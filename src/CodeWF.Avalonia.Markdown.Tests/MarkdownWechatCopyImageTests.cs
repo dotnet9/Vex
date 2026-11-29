@@ -96,8 +96,10 @@ public sealed class MarkdownWechatCopyImageTests(AvaloniaPlatformFixture platfor
             options: new MarkdownSocialCopyOptions { IncludeFragmentMarkers = false });
 
         Assert.DoesNotContain("data:image/png;base64,", content.Html);
-        // 块级公式走 MathBlock → CodeBlock 降级；行内公式回落行内代码样式的 LaTeX 源码
-        Assert.Contains("E=mc^2", content.Html);
+        // 块级公式走 MathBlock → CodeBlock 降级（降级路径同样过令牌着色，数字被 span
+        // 分段，断言按分段后形态）；行内公式回落行内代码样式的 LaTeX 源码。
+        Assert.Contains("E=mc^", content.Html);
+        Assert.Contains(">2</span>", content.Html);
         Assert.Contains("x^2", content.Html);
         // 回归钉：MathInline 不继承 CodeInline，此前落 _ 分支把类型名输出进正文
         Assert.DoesNotContain("MathInline", content.Html);

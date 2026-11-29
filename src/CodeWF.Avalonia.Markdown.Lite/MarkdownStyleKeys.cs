@@ -11,6 +11,10 @@ public static class MarkdownStyleKeys
     public const string SelectedBlock = "MdSelectedBlock";
     public const string Paragraph = "MdParagraph";
     public const string Heading = "MdHeading";
+
+    /// <summary>逐级标题前景资源前缀（CodeWFMarkdownHeading{n}Foreground，n=1..6）；
+    /// 排版主题为带色标题写主题强调色，导出与剪贴板复制共用这一组键。</summary>
+    public const string HeadingForegroundPrefix = "CodeWFMarkdownHeading";
     public const string HeadingBorder = "MdHeadingBorder";
     public const string Heading1 = "MdH1";
     public const string Heading2 = "MdH2";

@@ -37,6 +37,13 @@ public sealed record MarkdownExportStyle(
 
     public string QuoteBackgroundColor { get; init; } = PageBackgroundColor;
 
+    /// <summary>
+    /// 逐级标题前景色（H1..H6）。排版主题的带色标题（强调色/装饰色）在阅读视图
+    /// 与 HTML 导出里都有，剪贴板复制此前只取正文色导致主题观感丢失（全部退化
+    /// 成正文灰）——空表时各回退到 <see cref="HeadingColor"/>。
+    /// </summary>
+    public IReadOnlyList<string> HeadingColors { get; init; } = [];
+
     public static MarkdownExportStyle Resolve(string? typographyTheme, string? typographySize)
     {
         var palette = ResolvePalette(typographyTheme);
@@ -120,6 +127,16 @@ public sealed record MarkdownExportStyle(
             targetTheme,
             resolvedFallback.BorderColor);
 
+        // 逐级标题前景：排版主题经 CodeWFMarkdownHeading{n}Foreground 下发（带色标题写
+        // 主题强调色/装饰色，普通标题写前景色），缺失时以强调色兜底——比正文灰更贴近主题观感。
+        var headingColors = Enumerable.Range(1, 6)
+            .Select(level => GetColorResource(
+                resources,
+                MarkdownStyleKeys.HeadingForegroundPrefix + level,
+                targetTheme,
+                accentColor))
+            .ToArray();
+
         return new MarkdownExportStyle(
             resolvedFallback.BodyFontFamily,
             resolvedFallback.MonoFontFamily,
@@ -150,7 +167,8 @@ public sealed record MarkdownExportStyle(
                 resources,
                 MarkdownStyleKeys.QuoteBackgroundBrushResource,
                 targetTheme,
-                resolvedFallback.QuoteBackgroundColor)
+                resolvedFallback.QuoteBackgroundColor),
+            HeadingColors = headingColors
         };
     }
 

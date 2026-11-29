@@ -201,7 +201,10 @@ public static class MarkdownSocialCopyRenderer
 				=> RenderMermaidCopy(fenced, style, options),
 			MathBlock math when options.MathToImage
 				=> RenderMathCopy(math.Lines.ToString(), displayStyle: true, style, options),
-			CodeBlock codeBlock => RenderSocialCodeBlock(codeBlock, style),
+			// 围栏代码带语言走高亮；缩进代码与（转图关闭时的）数学块降级路径无语言。
+			FencedCodeBlock fenced when !(options.MermaidToImage && IsMermaidFence(fenced))
+				=> RenderSocialCodeBlock(fenced, fenced.Info?.Trim(), style),
+			CodeBlock codeBlock => RenderSocialCodeBlock(codeBlock, null, style),
 			ThematicBreakBlock => $"""<hr style="height: 1px; border: none; border-top: 1px solid {style.BorderColor}; margin: 24px 0;" />""",
 			Table table => RenderSocialTable(table, style, profile, options, footnotes),
 			HtmlBlock htmlBlock => options.AllowRawHtml
@@ -222,6 +225,9 @@ public static class MarkdownSocialCopyRenderer
 		var content = RenderSocialInlines(heading.Inline, style, profile, options, footnotes);
 		var toolName = WebUtility.HtmlEncode(ResolveToolName(options));
 		var level = Math.Clamp(heading.Level, 1, 6);
+		// 排版主题的逐级标题前景（CodeWFMarkdownHeading{n}Foreground）：带色标题
+		// 在阅读视图与 HTML 导出都有，剪贴板复制同样携带。
+		var headingColor = ResolveHeadingColor(style, level);
 		if (level == 2)
 		{
 			return profile.Format switch
@@ -230,7 +236,7 @@ public static class MarkdownSocialCopyRenderer
 					<h2 data-tool="{{toolName}}" style="font-weight: bold; color: {{style.HeadingColor}}; font-size: {{FormatCssNumber(style.Heading2FontSize)}}px; display: block; text-align: center; background-image: url(https://my-wechat.mdvex.com/mdvex/mountain_2_20191028221337.png); background-position: center center; background-repeat: no-repeat; background-attachment: initial; background-origin: initial; background-clip: initial; background-size: 63px; margin-top: 38px; margin-bottom: 10px;"><span class="prefix" style="display: none;"></span><span class="content" style="text-align: center; display: inline-block; height: 38px; line-height: 42px; color: {{style.HeadingColor}}; background-position: left center; background-repeat: no-repeat; background-attachment: initial; background-origin: initial; background-clip: initial; background-size: 63px; margin-top: 38px; font-size: {{FormatCssNumber(style.Heading3FontSize)}}px; margin-bottom: 10px;">{{content}}</span><span class="suffix"></span></h2>
 					""",
 				_ => $$"""
-					<h2 data-tool="{{toolName}}" style="margin-top: 30px; font-weight: bold; font-size: {{FormatCssNumber(style.Heading2FontSize)}}px; border-bottom: 2px solid {{style.BorderColor}}; margin-bottom: 30px; color: {{style.HeadingColor}};"><span class="prefix" style="display: none;"></span><span class="content" style="font-size: {{FormatCssNumber(style.Heading2FontSize)}}px; display: inline-block; border-bottom: 2px solid {{style.HeadingColor}};">{{content}}</span><span class="suffix"></span></h2>
+					<h2 data-tool="{{toolName}}" style="margin-top: 30px; font-weight: bold; font-size: {{FormatCssNumber(style.Heading2FontSize)}}px; border-bottom: 2px solid {{style.BorderColor}}; margin-bottom: 30px; color: {{headingColor}};"><span class="prefix" style="display: none;"></span><span class="content" style="font-size: {{FormatCssNumber(style.Heading2FontSize)}}px; display: inline-block; border-bottom: 2px solid {{headingColor}};">{{content}}</span><span class="suffix"></span></h2>
 					"""
 			};
 		}
@@ -244,8 +250,14 @@ public static class MarkdownSocialCopyRenderer
 			_ => style.Heading6FontSize
 		};
 		return $$"""
-			<h{{level}} data-tool="{{toolName}}" style="margin-top: 26px; margin-bottom: 16px; font-weight: bold; font-size: {{FormatCssNumber(fontSize)}}px; line-height: 1.35; color: {{style.HeadingColor}};">{{content}}</h{{level}}>
+			<h{{level}} data-tool="{{toolName}}" style="margin-top: 26px; margin-bottom: 16px; font-weight: bold; font-size: {{FormatCssNumber(fontSize)}}px; line-height: 1.35; color: {{headingColor}};">{{content}}</h{{level}}>
 			""";
+	}
+
+	private static string ResolveHeadingColor(MarkdownExportStyle style, int level)
+	{
+		var colors = style.HeadingColors;
+		return level >= 1 && colors.Count >= level ? colors[level - 1] : style.HeadingColor;
 	}
 
 	private static string RenderSocialParagraph(
@@ -299,14 +311,15 @@ public static class MarkdownSocialCopyRenderer
 			""";
 	}
 
-	private static string RenderSocialCodeBlock(CodeBlock codeBlock, MarkdownExportStyle style) =>
-		RenderSocialCodeText(codeBlock.Lines.ToString().TrimEnd(), style);
+	private static string RenderSocialCodeBlock(CodeBlock codeBlock, string? language, MarkdownExportStyle style) =>
+		RenderSocialCodeText(codeBlock.Lines.ToString().TrimEnd(), language, style);
 
-	private static string RenderSocialCodeText(string code, MarkdownExportStyle style)
+	private static string RenderSocialCodeText(string code, string? language, MarkdownExportStyle style)
 	{
-		var encoded = WebUtility.HtmlEncode(code);
+		// 公众号剥掉 class 与样式表，语法着色只能内联到每个令牌的 span 上。
+		var highlighted = MarkdownCodeHighlighter.Highlight(code, language, style.CodeBackgroundColor);
 		return $$"""
-			<pre style="margin: 14px 0; padding: 14px; border-radius: 6px; background: {{style.CodeBackgroundColor}}; color: {{style.CodeForegroundColor}}; overflow: auto; font-size: {{FormatCssNumber(style.CodeFontSize)}}px; line-height: 1.55;"><code style="font-family: {{FormatCssFontFamily(style.MonoFontFamily)}}; background: transparent; color: inherit; padding: 0;">{{encoded}}</code></pre>
+			<pre style="margin: 14px 0; padding: 14px; border-radius: 6px; background: {{style.CodeBackgroundColor}}; color: {{style.CodeForegroundColor}}; overflow: auto; font-size: {{FormatCssNumber(style.CodeFontSize)}}px; line-height: 1.55;"><code style="font-family: {{FormatCssFontFamily(style.MonoFontFamily)}}; background: transparent; color: inherit; padding: 0;">{{highlighted}}</code></pre>
 			""";
 	}
 
@@ -454,7 +467,7 @@ public static class MarkdownSocialCopyRenderer
 		var image = MarkdownCopyImageConverter.TryRenderMermaid(fenced.Lines.ToString().Trim());
 		if (image is null)
 		{
-			return RenderSocialCodeBlock(fenced, style);
+			return RenderSocialCodeBlock(fenced, fenced.Info?.Trim(), style);
 		}
 
 		return RenderCopyImage(image, style, blockLevel: true);
@@ -467,7 +480,7 @@ public static class MarkdownSocialCopyRenderer
 		if (image is null)
 		{
 			// 回落源码展示：与 MathBlock → CodeBlock 继承路径的降级形态一致。
-			return RenderSocialCodeText(trimmed, style);
+			return RenderSocialCodeText(trimmed, null, style);
 		}
 
 		return RenderCopyImage(image, style, blockLevel: true);
