@@ -110,9 +110,9 @@ public sealed class ShellDocumentUtilityActions : IShellDocumentUtilityActions
         return false;
     }
 
-    public async Task CopyHtmlAsync(DocumentSnapshot document, string markdown, string? target, bool linkToFootnote = false, string? footnoteSectionTitle = null)
+    public async Task CopyHtmlAsync(DocumentSnapshot document, string markdown, string? target, WechatCopyOptions? options = null)
     {
-        var copied = await _exportService.CopyHtmlAsync(document with { Markdown = markdown }, target, linkToFootnote, footnoteSectionTitle);
+        var copied = await _exportService.CopyHtmlAsync(document with { Markdown = markdown }, target, options);
         if (copied)
         {
             _text.PublishCopiedHtmlToPlatform(target);
@@ -126,7 +126,8 @@ public sealed class ShellDocumentUtilityActions : IShellDocumentUtilityActions
     public async Task<bool> OpenWechatPublishAssistantAsync(DocumentSnapshot document, string markdown)
     {
         var report = MarkdownWechatPublishAudit.Analyze(markdown, _preferences.SyntaxOptions.CreatePipeline());
-        var model = _text.BuildWechatAssistantModel(report);
+        // 审计模型按默认复制计划（全转换）分级：已转换项以信息行展示。
+        var model = _text.BuildWechatAssistantModel(report, new WechatCopyOptions());
         var owner = GetMainWindow();
         var window = new WechatPublishAssistantWindow(model);
         if (owner is null)
@@ -141,7 +142,11 @@ public sealed class ShellDocumentUtilityActions : IShellDocumentUtilityActions
             return false;
         }
 
-        await CopyHtmlAsync(document, markdown, "wechat", model.LinkToFootnote, model.FootnoteSectionTitle);
+        await CopyHtmlAsync(document, markdown, "wechat", new WechatCopyOptions(
+            model.LinkToFootnote,
+            model.FootnoteSectionTitle,
+            model.MermaidToImage,
+            model.MathToImage));
         return true;
     }
 

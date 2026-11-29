@@ -16,10 +16,10 @@ public interface IMarkdownExportService
 
     /// <summary>
     /// 富文本复制到目标平台（wechat/zhihu/juejin 或 null 走通用 HTML）。
-    /// linkToFootnote：把正文外链转成「锚点 [n] + 文末清单」——公众号正文外链
-    /// 不可点击，转引用才能保住链接信息；footnoteSectionTitle 为清单标题文案。
+    /// 选项仅对公众号目标生效：外链转文末引用（正文外链不可点）、
+    /// mermaid 与公式转 PNG 内联（正文不执行 JS、不认 LaTeX）。
     /// </summary>
-    Task<bool> CopyHtmlAsync(DocumentSnapshot document, string? target, bool linkToFootnote = false, string? footnoteSectionTitle = null);
+    Task<bool> CopyHtmlAsync(DocumentSnapshot document, string? target, WechatCopyOptions? options = null);
 
     Task<string?> OpenHtmlPrintPreviewAsync(DocumentSnapshot document);
 }

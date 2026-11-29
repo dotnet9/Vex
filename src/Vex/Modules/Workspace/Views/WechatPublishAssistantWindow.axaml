@@ -98,10 +98,17 @@
                     </ItemsControl>
                 </ScrollViewer>
             </Border>
-            <CheckBox
-                Grid.Row="2"
-                Content="{Binding FootnoteOptionText}"
-                IsChecked="{Binding LinkToFootnote, Mode=TwoWay}" />
+            <StackPanel Grid.Row="2" Spacing="8">
+                <CheckBox
+                    Content="{Binding FootnoteOptionText}"
+                    IsChecked="{Binding LinkToFootnote, Mode=TwoWay}" />
+                <CheckBox
+                    Content="{Binding MermaidOptionText}"
+                    IsChecked="{Binding MermaidToImage, Mode=TwoWay}" />
+                <CheckBox
+                    Content="{Binding MathOptionText}"
+                    IsChecked="{Binding MathToImage, Mode=TwoWay}" />
+            </StackPanel>
             <StackPanel
                 Grid.Row="3"
                 HorizontalAlignment="Right"

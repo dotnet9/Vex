@@ -165,7 +165,7 @@ public sealed class MarkdownExportService : IMarkdownExportService
         return path;
     }
 
-    public async Task<bool> CopyHtmlAsync(DocumentSnapshot document, string? target, bool linkToFootnote = false, string? footnoteSectionTitle = null)
+    public async Task<bool> CopyHtmlAsync(DocumentSnapshot document, string? target, WechatCopyOptions? options = null)
     {
         var clipboard = GetMainWindow()?.Clipboard;
         if (clipboard is null)
@@ -175,16 +175,19 @@ public sealed class MarkdownExportService : IMarkdownExportService
 
         if (MarkdownSocialCopyProfiles.TryResolve(target, out var profile))
         {
-            // 库层选项的组装收口在这一个实现：接口保持原始参数，Vex.Core 不依赖 UI 库。
-            var options = new MarkdownSocialCopyOptions
+            // 库层选项的组装收口在这一个实现：接口用 Vex.Core 自有记录，不依赖 UI 库。
+            // mermaid/公式转图只对公众号目标有意义；知乎/掘金直接复制时保持默认关。
+            var libraryOptions = new MarkdownSocialCopyOptions
             {
                 SyntaxOptions = _preferences.SyntaxOptions,
-                LinkToFootnote = linkToFootnote,
-                FootnoteSectionTitle = string.IsNullOrWhiteSpace(footnoteSectionTitle)
+                LinkToFootnote = options?.LinkToFootnote ?? false,
+                FootnoteSectionTitle = string.IsNullOrWhiteSpace(options?.FootnoteSectionTitle)
                     ? new MarkdownSocialCopyOptions().FootnoteSectionTitle
-                    : footnoteSectionTitle
+                    : options.FootnoteSectionTitle,
+                MermaidToImage = options?.MermaidToImage ?? false,
+                MathToImage = options?.MathToImage ?? false
             };
-            var content = MarkdownSocialCopyRenderer.Render(ToExportDocument(document), profile, ResolveExportStyle(), options);
+            var content = MarkdownSocialCopyRenderer.Render(ToExportDocument(document), profile, ResolveExportStyle(), libraryOptions);
             await MarkdownHtmlClipboard.SetHtmlAsync(clipboard, content);
             return true;
         }

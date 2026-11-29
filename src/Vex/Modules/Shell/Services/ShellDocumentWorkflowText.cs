@@ -115,25 +115,31 @@ public sealed class ShellDocumentWorkflowText : IShellDocumentWorkflowText
 
     private string Format(string key, params object?[] args) => _localizer.Format(key, args);
 
-    public WechatPublishAssistantModel BuildWechatAssistantModel(MarkdownWechatAuditReport report)
+    public WechatPublishAssistantModel BuildWechatAssistantModel(MarkdownWechatAuditReport report, WechatCopyOptions copyOptions)
     {
         var rows = new List<WechatPublishAuditRow>();
         foreach (var issue in report.Issues)
         {
             rows.Add(issue.Code switch
             {
-                MarkdownWechatAuditCode.ExternalLinks => Row(issue,
-                    _localizer.Format(VexL.WechatAuditExternalLinksTitle, issue.Count),
-                    VexL.WechatAuditExternalLinksHint),
+                MarkdownWechatAuditCode.ExternalLinks => copyOptions.LinkToFootnote
+                    ? InfoRow(_localizer.Format(VexL.WechatAuditExternalLinksTitle, issue.Count), VexL.WechatAuditExternalLinksHintConverted)
+                    : Row(issue,
+                        _localizer.Format(VexL.WechatAuditExternalLinksTitle, issue.Count),
+                        VexL.WechatAuditExternalLinksHint),
                 MarkdownWechatAuditCode.RemoteImages => Row(issue,
                     _localizer.Format(VexL.WechatAuditRemoteImagesTitle, issue.Count),
                     VexL.WechatAuditRemoteImagesHint),
-                MarkdownWechatAuditCode.MermaidBlocks => Row(issue,
-                    _localizer.Format(VexL.WechatAuditMermaidTitle, issue.Count),
-                    VexL.WechatAuditMermaidHint),
-                MarkdownWechatAuditCode.MathBlocks => Row(issue,
-                    _localizer.Format(VexL.WechatAuditMathTitle, issue.Count),
-                    VexL.WechatAuditMathHint),
+                MarkdownWechatAuditCode.MermaidBlocks => copyOptions.MermaidToImage
+                    ? InfoRow(_localizer.Format(VexL.WechatAuditMermaidTitle, issue.Count), VexL.WechatAuditMermaidHintConverted)
+                    : Row(issue,
+                        _localizer.Format(VexL.WechatAuditMermaidTitle, issue.Count),
+                        VexL.WechatAuditMermaidHint),
+                MarkdownWechatAuditCode.MathBlocks => copyOptions.MathToImage
+                    ? InfoRow(_localizer.Format(VexL.WechatAuditMathTitle, issue.Count), VexL.WechatAuditMathHintConverted)
+                    : Row(issue,
+                        _localizer.Format(VexL.WechatAuditMathTitle, issue.Count),
+                        VexL.WechatAuditMathHint),
                 MarkdownWechatAuditCode.HtmlBlocks => Row(issue,
                     _localizer.Format(VexL.WechatAuditHtmlTitle, issue.Count),
                     VexL.WechatAuditHtmlHint),
@@ -150,11 +156,17 @@ public sealed class ShellDocumentWorkflowText : IShellDocumentWorkflowText
             Intro = _localizer.Get(VexL.WechatAssistantIntro),
             Issues = rows,
             FootnoteOptionText = _localizer.Get(VexL.WechatAssistantFootnoteOption),
+            MermaidOptionText = _localizer.Get(VexL.WechatAssistantMermaidOption),
+            MathOptionText = _localizer.Get(VexL.WechatAssistantMathOption),
             CopyText = _localizer.Get(VexL.WechatAssistantCopy),
             CloseText = _localizer.Get(VexL.Close),
             FootnoteSectionTitle = _localizer.Get(VexL.WechatFootnoteSectionTitle)
         };
     }
+
+    /// <summary>信息行：转换计划内的项不构成发布障碍，样式与说明随计划切换。</summary>
+    private static WechatPublishAuditRow InfoRow(string title, string hint) =>
+        new() { IsWarning = false, Title = title, Hint = hint };
 
     private WechatPublishAuditRow Row(MarkdownWechatAuditIssue issue, string title, string hintKey) =>
         new()

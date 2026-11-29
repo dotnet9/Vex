@@ -1,4 +1,5 @@
 using Vex.Core.Models;
+using Vex.Core.Services;
 using Vex.Modules.Shell.ViewModels;
 
 namespace Vex.Modules.Shell.Services;
@@ -8,7 +9,7 @@ public interface IShellDocumentUtilityActions
 
     Task<bool> ExportAsync(DocumentSnapshot document, string markdown, string? format);
 
-    Task CopyHtmlAsync(DocumentSnapshot document, string markdown, string? target, bool linkToFootnote = false, string? footnoteSectionTitle = null);
+    Task CopyHtmlAsync(DocumentSnapshot document, string markdown, string? target, WechatCopyOptions? options = null);
 
     /// <summary>
     /// 公众号发布助手：审计当前文档并弹助手对话框；用户确认复制后

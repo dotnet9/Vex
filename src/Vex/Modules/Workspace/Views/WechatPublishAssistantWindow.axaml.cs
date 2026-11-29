@@ -46,6 +46,10 @@ public sealed class WechatPublishAssistantModel
 
     public string FootnoteOptionText { get; init; } = string.Empty;
 
+    public string MermaidOptionText { get; init; } = string.Empty;
+
+    public string MathOptionText { get; init; } = string.Empty;
+
     public string CopyText { get; init; } = string.Empty;
 
     public string CloseText { get; init; } = string.Empty;
@@ -55,6 +59,12 @@ public sealed class WechatPublishAssistantModel
 
     /// <summary>外链转文末引用开关（默认开——公众号正文外链不可点）。</summary>
     public bool LinkToFootnote { get; set; } = true;
+
+    /// <summary>mermaid 转图片开关（默认开——公众号不执行 JS）。</summary>
+    public bool MermaidToImage { get; set; } = true;
+
+    /// <summary>公式转图片开关（默认开——公众号不渲染 LaTeX）。</summary>
+    public bool MathToImage { get; set; } = true;
 
     public bool CopyConfirmed { get; private set; }
 

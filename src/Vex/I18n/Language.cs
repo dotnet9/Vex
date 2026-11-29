@@ -316,6 +316,11 @@ public static class VexL
     public static readonly string WechatAssistantFootnoteOption = "Vex.VexL.WechatAssistantFootnoteOption";
     public static readonly string WechatAssistantCopy = "Vex.VexL.WechatAssistantCopy";
     public static readonly string WechatFootnoteSectionTitle = "Vex.VexL.WechatFootnoteSectionTitle";
+    public static readonly string WechatAssistantMermaidOption = "Vex.VexL.WechatAssistantMermaidOption";
+    public static readonly string WechatAssistantMathOption = "Vex.VexL.WechatAssistantMathOption";
+    public static readonly string WechatAuditExternalLinksHintConverted = "Vex.VexL.WechatAuditExternalLinksHintConverted";
+    public static readonly string WechatAuditMermaidHintConverted = "Vex.VexL.WechatAuditMermaidHintConverted";
+    public static readonly string WechatAuditMathHintConverted = "Vex.VexL.WechatAuditMathHintConverted";
     public static readonly string Save = "Vex.VexL.Save";
     public static readonly string SaveAs = "Vex.VexL.SaveAs";
     public static readonly string SaveAll = "Vex.VexL.SaveAll";
