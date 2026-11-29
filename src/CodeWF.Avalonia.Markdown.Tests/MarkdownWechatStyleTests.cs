@@ -50,6 +50,22 @@ public sealed class MarkdownWechatStyleTests(AvaloniaPlatformFixture platform)
     }
 
     [Fact]
+    public void WechatCopy_FrontMatter_ExcludedFromBody()
+    {
+        // 元数据不带进公众号正文：YamlFrontMatterBlock 继承 CodeBlock，
+        // 不显式跳过会以代码块形态把 YAML 整段泄漏进复制内容。
+        const string document = "---\ntitle: 测试文章\ndescription: 描述文本\ntags: [a, b]\n---\n\n## 正文标题\n\n正文一段。";
+        var content = MarkdownSocialCopyRenderer.RenderMarkdown(
+            document, MarkdownSocialCopyProfiles.Wechat,
+            options: new MarkdownSocialCopyOptions { IncludeFragmentMarkers = false });
+
+        Assert.DoesNotContain("title:", content.Html);
+        Assert.DoesNotContain("description:", content.Html);
+        Assert.Contains("正文标题", content.Html);
+        Assert.Contains("正文一段", content.Html);
+    }
+
+    [Fact]
     public void WechatCopy_CodeBlock_HighlightsTokensInline()
     {
         const string document = "```csharp\n// 注释\nvar name = \"值\";\n```";

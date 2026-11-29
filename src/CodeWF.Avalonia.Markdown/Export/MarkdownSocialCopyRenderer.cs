@@ -7,6 +7,7 @@ using Markdig.Extensions.Tables;
 using Markdig.Extensions.TaskLists;
 using Markdig.Syntax;
 using Markdig.Extensions.Mathematics;
+using Markdig.Extensions.Yaml;
 using Markdig.Syntax.Inlines;
 
 using Avalonia.Media;
@@ -24,8 +25,11 @@ namespace CodeWF.Avalonia.Markdown;
 /// </summary>
 public static class MarkdownSocialCopyRenderer
 {
+	// YAML front matter 扩展必须启用：不识别则元数据按普通段落泄漏进复制内容
+	// （识别出 YamlFrontMatterBlock 后由渲染分支显式跳过）。
 	private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
 		.UseAdvancedExtensions()
+		.UseYamlFrontMatter()
 		.Build();
 
 	public static MarkdownHtmlCopyContent RenderMarkdown(
@@ -195,6 +199,9 @@ public static class MarkdownSocialCopyRenderer
 			ParagraphBlock paragraph => RenderSocialParagraph(paragraph, style, profile, options, footnotes),
 			ListBlock list => RenderSocialList(list, style, profile, options, footnotes),
 			QuoteBlock quote => RenderSocialQuote(quote, style, profile, options, footnotes),
+			// front matter 元数据不带进公众号正文（YamlFrontMatterBlock 继承
+			// CodeBlock，须在代码块分支之前显式跳过，否则 YAML 会以代码块形态泄漏）。
+			YamlFrontMatterBlock => string.Empty,
 			// mermaid / 数学块在公众号环境都不渲染：转图分支置于 CodeBlock 之前
 			// （MathBlock 继承 CodeBlock，必须先截获）；渲染失败回落源码展示。
 			FencedCodeBlock fenced when options.MermaidToImage && IsMermaidFence(fenced)
