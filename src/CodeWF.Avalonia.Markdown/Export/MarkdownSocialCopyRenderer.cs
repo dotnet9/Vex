@@ -136,12 +136,18 @@ public static class MarkdownSocialCopyRenderer
 	{
         var parsed = Markdig.Markdown.Parse(document.Markdown, options.SyntaxOptions?.CreatePipeline() ?? Pipeline);
 		EmbedLocalImages(parsed, document.FilePath);
-		var body = RenderSocialBlocks(parsed, style, profile, options);
+		var footnotes = options.LinkToFootnote ? new MarkdownSocialFootnotes() : null;
+		var body = RenderSocialBlocks(parsed, style, profile, options, footnotes);
 		if (profile.AppendSuffix)
 		{
 			body = string.IsNullOrWhiteSpace(body)
 				? RenderSuffix(style, profile, options)
 				: $"{body}{Environment.NewLine}{RenderSuffix(style, profile, options)}";
+		}
+
+		if (footnotes is { Count: > 0 })
+		{
+			body = $"{body}{Environment.NewLine}{RenderFootnoteSection(footnotes, style, options)}";
 		}
 
 		var toolName = WebUtility.HtmlEncode(ResolveToolName(options));
@@ -157,12 +163,13 @@ public static class MarkdownSocialCopyRenderer
 		IEnumerable<Block> blocks,
 		MarkdownExportStyle style,
 		MarkdownSocialCopyProfile profile,
-		MarkdownSocialCopyOptions options)
+		MarkdownSocialCopyOptions options,
+		MarkdownSocialFootnotes? footnotes)
 	{
 		var builder = new StringBuilder();
 		foreach (var block in blocks)
 		{
-			var html = RenderSocialBlock(block, style, profile, options);
+			var html = RenderSocialBlock(block, style, profile, options, footnotes);
 			if (!string.IsNullOrWhiteSpace(html))
 			{
 				builder.AppendLine(html);
@@ -176,21 +183,22 @@ public static class MarkdownSocialCopyRenderer
 		Block block,
 		MarkdownExportStyle style,
 		MarkdownSocialCopyProfile profile,
-		MarkdownSocialCopyOptions options)
+		MarkdownSocialCopyOptions options,
+		MarkdownSocialFootnotes? footnotes)
 	{
 		return block switch
 		{
-			HeadingBlock heading => RenderSocialHeading(heading, style, profile, options),
-			ParagraphBlock paragraph => RenderSocialParagraph(paragraph, style, profile, options),
-			ListBlock list => RenderSocialList(list, style, profile, options),
-			QuoteBlock quote => RenderSocialQuote(quote, style, profile, options),
+			HeadingBlock heading => RenderSocialHeading(heading, style, profile, options, footnotes),
+			ParagraphBlock paragraph => RenderSocialParagraph(paragraph, style, profile, options, footnotes),
+			ListBlock list => RenderSocialList(list, style, profile, options, footnotes),
+			QuoteBlock quote => RenderSocialQuote(quote, style, profile, options, footnotes),
 			CodeBlock codeBlock => RenderSocialCodeBlock(codeBlock, style),
 			ThematicBreakBlock => $"""<hr style="height: 1px; border: none; border-top: 1px solid {style.BorderColor}; margin: 24px 0;" />""",
-			Table table => RenderSocialTable(table, style, profile, options),
+			Table table => RenderSocialTable(table, style, profile, options, footnotes),
 			HtmlBlock htmlBlock => options.AllowRawHtml
 				? htmlBlock.Lines.ToString()
 				: WebUtility.HtmlEncode(htmlBlock.Lines.ToString()),
-			ContainerBlock container => RenderSocialBlocks(container, style, profile, options),
+			ContainerBlock container => RenderSocialBlocks(container, style, profile, options, footnotes),
 			_ => string.Empty
 		};
 	}
@@ -199,9 +207,10 @@ public static class MarkdownSocialCopyRenderer
 		HeadingBlock heading,
 		MarkdownExportStyle style,
 		MarkdownSocialCopyProfile profile,
-		MarkdownSocialCopyOptions options)
+		MarkdownSocialCopyOptions options,
+		MarkdownSocialFootnotes? footnotes)
 	{
-		var content = RenderSocialInlines(heading.Inline, style, profile, options);
+		var content = RenderSocialInlines(heading.Inline, style, profile, options, footnotes);
 		var toolName = WebUtility.HtmlEncode(ResolveToolName(options));
 		var level = Math.Clamp(heading.Level, 1, 6);
 		if (level == 2)
@@ -234,9 +243,10 @@ public static class MarkdownSocialCopyRenderer
 		ParagraphBlock paragraph,
 		MarkdownExportStyle style,
 		MarkdownSocialCopyProfile profile,
-		MarkdownSocialCopyOptions options)
+		MarkdownSocialCopyOptions options,
+		MarkdownSocialFootnotes? footnotes)
 	{
-		var content = RenderSocialInlines(paragraph.Inline, style, profile, options);
+		var content = RenderSocialInlines(paragraph.Inline, style, profile, options, footnotes);
 		if (string.IsNullOrWhiteSpace(content))
 		{
 			return string.Empty;
@@ -250,7 +260,8 @@ public static class MarkdownSocialCopyRenderer
 		ListBlock list,
 		MarkdownExportStyle style,
 		MarkdownSocialCopyProfile profile,
-		MarkdownSocialCopyOptions options)
+		MarkdownSocialCopyOptions options,
+		MarkdownSocialFootnotes? footnotes)
 	{
 		var tag = list.IsOrdered ? "ol" : "ul";
 		var builder = new StringBuilder();
@@ -258,7 +269,7 @@ public static class MarkdownSocialCopyRenderer
 		foreach (var item in list.OfType<ListItemBlock>())
 		{
 			builder.Append("<li style=\"margin: 4px 0; padding-left: 2px;\">");
-			builder.Append(RenderSocialBlocks(item, style, profile, options));
+			builder.Append(RenderSocialBlocks(item, style, profile, options, footnotes));
 			builder.Append("</li>");
 		}
 
@@ -270,9 +281,10 @@ public static class MarkdownSocialCopyRenderer
 		QuoteBlock quote,
 		MarkdownExportStyle style,
 		MarkdownSocialCopyProfile profile,
-		MarkdownSocialCopyOptions options)
+		MarkdownSocialCopyOptions options,
+		MarkdownSocialFootnotes? footnotes)
 	{
-		var body = RenderSocialBlocks(quote, style, profile, options);
+		var body = RenderSocialBlocks(quote, style, profile, options, footnotes);
 		return $$"""
 			<blockquote style="margin: 14px 0; padding: 8px 14px; border-left: 4px solid {{style.QuoteBorderColor}}; background: {{style.QuoteBackgroundColor}}; color: {{style.MutedColor}};">{{body}}</blockquote>
 			""";
@@ -290,7 +302,8 @@ public static class MarkdownSocialCopyRenderer
 		Table table,
 		MarkdownExportStyle style,
 		MarkdownSocialCopyProfile profile,
-		MarkdownSocialCopyOptions options)
+		MarkdownSocialCopyOptions options,
+		MarkdownSocialFootnotes? footnotes)
 	{
 		var builder = new StringBuilder();
 		builder.Append($"""<table style="border-collapse: collapse; width: 100%; margin: 14px 0; font-size: {FormatCssNumber(style.TableFontSize)}px; color: {style.BodyColor};">""");
@@ -302,7 +315,7 @@ public static class MarkdownSocialCopyRenderer
 				var tag = row.IsHeader ? "th" : "td";
 				var background = row.IsHeader ? $" background: {style.TableHeaderBackgroundColor};" : string.Empty;
 				builder.Append($"""<{tag} style="border: 1px solid {style.BorderColor}; padding: 8px 10px; text-align: left;{background}">""");
-				builder.Append(RenderSocialBlocks(cell, style, profile, options));
+				builder.Append(RenderSocialBlocks(cell, style, profile, options, footnotes));
 				builder.Append($"</{tag}>");
 			}
 
@@ -317,7 +330,8 @@ public static class MarkdownSocialCopyRenderer
 		ContainerInline? container,
 		MarkdownExportStyle style,
 		MarkdownSocialCopyProfile profile,
-		MarkdownSocialCopyOptions options)
+		MarkdownSocialCopyOptions options,
+		MarkdownSocialFootnotes? footnotes)
 	{
 		if (container is null)
 		{
@@ -328,7 +342,7 @@ public static class MarkdownSocialCopyRenderer
 		var inline = container.FirstChild;
 		while (inline is not null)
 		{
-			builder.Append(RenderSocialInline(inline, style, profile, options));
+			builder.Append(RenderSocialInline(inline, style, profile, options, footnotes));
 			inline = inline.NextSibling;
 		}
 
@@ -339,21 +353,22 @@ public static class MarkdownSocialCopyRenderer
 		MarkdigInline inline,
 		MarkdownExportStyle style,
 		MarkdownSocialCopyProfile profile,
-		MarkdownSocialCopyOptions options)
+		MarkdownSocialCopyOptions options,
+		MarkdownSocialFootnotes? footnotes)
 	{
 		return inline switch
 		{
 			LiteralInline literal => WebUtility.HtmlEncode(literal.Content.ToString()),
 			LineBreakInline => "<br />",
 			CodeInline code => $"""<code style="font-family: {FormatCssFontFamily(style.MonoFontFamily)}; font-size: {FormatCssNumber(style.CodeFontSize)}px; color: {style.InlineCodeForegroundColor}; background: {style.InlineCodeBackgroundColor}; padding: 2px 4px; border-radius: 4px;">{WebUtility.HtmlEncode(code.Content)}</code>""",
-			EmphasisInline emphasis => RenderSocialEmphasis(emphasis, style, profile, options),
-			LinkInline { IsImage: true } image => RenderSocialImage(image, style, profile, options),
-			LinkInline link => RenderSocialLink(link, style, profile, options),
+			EmphasisInline emphasis => RenderSocialEmphasis(emphasis, style, profile, options, footnotes),
+			LinkInline { IsImage: true } image => RenderSocialImage(image, style, profile, options, footnotes),
+			LinkInline link => RenderSocialLink(link, style, profile, options, footnotes),
 			TaskList taskList => taskList.Checked ? "[x] " : "[ ] ",
 			HtmlInline htmlInline => options.AllowRawHtml
 				? htmlInline.Tag
 				: WebUtility.HtmlEncode(htmlInline.Tag),
-			ContainerInline nested => RenderSocialInlines(nested, style, profile, options),
+			ContainerInline nested => RenderSocialInlines(nested, style, profile, options, footnotes),
 			_ => WebUtility.HtmlEncode(inline.ToString() ?? string.Empty)
 		};
 	}
@@ -362,9 +377,10 @@ public static class MarkdownSocialCopyRenderer
 		EmphasisInline emphasis,
 		MarkdownExportStyle style,
 		MarkdownSocialCopyProfile profile,
-		MarkdownSocialCopyOptions options)
+		MarkdownSocialCopyOptions options,
+		MarkdownSocialFootnotes? footnotes)
 	{
-		var content = RenderSocialInlines(emphasis, style, profile, options);
+		var content = RenderSocialInlines(emphasis, style, profile, options, footnotes);
 		return emphasis.DelimiterCount >= 2
 			? $"<strong style=\"font-weight: bold;\">{content}</strong>"
 			: $"<em style=\"font-style: italic;\">{content}</em>";
@@ -374,15 +390,26 @@ public static class MarkdownSocialCopyRenderer
 		LinkInline link,
 		MarkdownExportStyle style,
 		MarkdownSocialCopyProfile profile,
-		MarkdownSocialCopyOptions options)
+		MarkdownSocialCopyOptions options,
+		MarkdownSocialFootnotes? footnotes)
 	{
-		var content = RenderSocialInlines(link, style, profile, options);
+		var content = RenderSocialInlines(link, style, profile, options, footnotes);
 		if (!TryGetSafeUri(link.Url, allowDataImage: false, out var safeUrl))
 		{
 			return content;
 		}
 
 		var url = WebUtility.HtmlEncode(safeUrl);
+		// 微信公众号正文外链不可点击：http/https 链接转「锚点 [n] + 文末清单」，
+		// 保留链接文字的强调样式；锚点与相对路径不受影响。
+		if (footnotes is not null
+		    && Uri.TryCreate(safeUrl, UriKind.Absolute, out var uri)
+		    && uri.Scheme is "http" or "https")
+		{
+			var index = footnotes.Add(GetInlinePlainText(link), safeUrl);
+			return $"""<span style="{BuildSocialLinkStyle(style)}">{content}</span><sup style="font-size: 12px; color: {style.LinkColor}; font-weight: bold; vertical-align: super; line-height: 0; margin-left: 2px;">[{index}]</sup>""";
+		}
+
 		return $"""<a href="{url}" style="{BuildSocialLinkStyle(style)}">{content}</a>""";
 	}
 
@@ -390,16 +417,92 @@ public static class MarkdownSocialCopyRenderer
 		LinkInline image,
 		MarkdownExportStyle style,
 		MarkdownSocialCopyProfile profile,
-		MarkdownSocialCopyOptions options)
+		MarkdownSocialCopyOptions options,
+		MarkdownSocialFootnotes? footnotes)
 	{
 		if (!TryGetSafeUri(image.Url, allowDataImage: true, out var safeUrl))
 		{
-			return WebUtility.HtmlEncode(RenderSocialInlines(image, style, profile, options));
+			return WebUtility.HtmlEncode(RenderSocialInlines(image, style, profile, options, footnotes));
 		}
 
 		var url = WebUtility.HtmlEncode(safeUrl);
-		var alt = WebUtility.HtmlEncode(RenderSocialInlines(image, style, profile, options));
+		var alt = WebUtility.HtmlEncode(RenderSocialInlines(image, style, profile, options, footnotes));
 		return $"""<img src="{url}" alt="{alt}" style="max-width: 100%; display: block; margin: 14px auto;" />""";
+	}
+
+	private static string GetInlinePlainText(ContainerInline? container)
+	{
+		var builder = new StringBuilder();
+		var inline = container?.FirstChild;
+		while (inline is not null)
+		{
+			switch (inline)
+			{
+				case LiteralInline literal:
+					builder.Append(literal.Content.ToString());
+					break;
+				case CodeInline code:
+					builder.Append(code.Content);
+					break;
+				case LineBreakInline:
+					builder.Append(' ');
+					break;
+				case ContainerInline nested:
+					builder.Append(GetInlinePlainText(nested));
+					break;
+			}
+
+			inline = inline.NextSibling;
+		}
+
+		return builder.ToString().Trim();
+	}
+
+	/// <summary>文末引用清单：文末「参考资料」区块与正文中锚点 [n] 的唯一数据源。</summary>
+	internal sealed class MarkdownSocialFootnotes
+	{
+		private readonly List<(string Label, string Url)> _items = [];
+		private readonly Dictionary<string, int> _indexByUrl = new(StringComparer.Ordinal);
+
+		public int Count => _items.Count;
+
+		/// <summary>登记外链并返回 1 起始的序号；同一 URL 复用首个序号（首个链接文字为准）。</summary>
+		public int Add(string label, string url)
+		{
+			if (_indexByUrl.TryGetValue(url, out var index))
+			{
+				return index;
+			}
+
+			_items.Add((label, url));
+			_indexByUrl[url] = _items.Count;
+			return _items.Count;
+		}
+
+		public IReadOnlyList<(string Label, string Url)> Items => _items;
+	}
+
+	private static string RenderFootnoteSection(
+		MarkdownSocialFootnotes footnotes,
+		MarkdownExportStyle style,
+		MarkdownSocialCopyOptions options)
+	{
+		var builder = new StringBuilder();
+		builder.Append($"""<section style="margin-top: 28px; padding-top: 12px; border-top: 1px solid {style.BorderColor};">""");
+		builder.Append(Environment.NewLine);
+		builder.Append($"""<p style="margin: 0 0 8px; font-weight: bold; font-size: {FormatCssNumber(style.BodyFontSize)}px; color: {style.HeadingColor};">{WebUtility.HtmlEncode(options.FootnoteSectionTitle)}</p>""");
+		builder.Append(Environment.NewLine);
+		var items = footnotes.Items;
+		for (var index = 0; index < items.Count; index += 1)
+		{
+			var (label, url) = items[index];
+			var text = string.IsNullOrWhiteSpace(label) ? url : $"{label}：{url}";
+			builder.Append($"""<p style="margin: 4px 0; font-size: 12px; line-height: 1.6; color: {style.MutedColor}; word-break: break-all;">[{index + 1}] {WebUtility.HtmlEncode(text)}</p>""");
+			builder.Append(Environment.NewLine);
+		}
+
+		builder.Append("</section>");
+		return builder.ToString();
 	}
 
 	private static bool TryGetSafeUri(string? value, bool allowDataImage, out string safeUri)
