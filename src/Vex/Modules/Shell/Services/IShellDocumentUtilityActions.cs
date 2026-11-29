@@ -8,7 +8,13 @@ public interface IShellDocumentUtilityActions
 
     Task<bool> ExportAsync(DocumentSnapshot document, string markdown, string? format);
 
-    Task CopyHtmlAsync(DocumentSnapshot document, string markdown, string? target);
+    Task CopyHtmlAsync(DocumentSnapshot document, string markdown, string? target, bool linkToFootnote = false, string? footnoteSectionTitle = null);
+
+    /// <summary>
+    /// 公众号发布助手：审计当前文档并弹助手对话框；用户确认复制后
+    /// 按对话框里的选项执行「复制到公众号」并发布状态反馈。
+    /// </summary>
+    Task<bool> OpenWechatPublishAssistantAsync(DocumentSnapshot document, string markdown);
 
     Task PrintAsync(DocumentSnapshot document, string markdown);
 

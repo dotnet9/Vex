@@ -32,6 +32,8 @@ public enum ShellActionKind
     Export,
     [VexCommand(VexCommandKeys.GroupFile, VexCommandKeys.CopyHtml)]
     CopyHtml,
+    // 公众号发布助手：仅标题菜单入口，不进命令目录（复制动作的引导期白名单一致放行）。
+    OpenWechatPublishAssistant,
     [VexCommand(VexCommandKeys.GroupFile, VexCommandKeys.Print, Gesture = "Ctrl+Shift+P")]
     Print,
     [VexCommand(VexCommandKeys.GroupFile, VexCommandKeys.CloseDocument, Gesture = "Ctrl+W")]

@@ -1,4 +1,7 @@
+using CodeWF.Avalonia.Markdown;
+
 using Vex.Core.Models;
+using Vex.Modules.Workspace.Views;
 
 namespace Vex.Modules.Shell.Services;
 
@@ -68,4 +71,7 @@ void PublishHtmlExportCanceled();
     void PublishRecentFileRemovedMissing();
 
     void PublishSaveCanceledActionIncomplete();
+
+    /// <summary>按当前界面语言构造公众号发布助手的审计模型（行标题含计数，说明给处置建议）。</summary>
+    WechatPublishAssistantModel BuildWechatAssistantModel(MarkdownWechatAuditReport report);
 }

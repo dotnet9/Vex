@@ -48,7 +48,7 @@ public sealed class ShellActionCoordinator
         try
         {
             if (_shell.Workbench.IsGuiding && (_shell.Workbench.GuideStep != 5
-                || command.Action is not (ShellActionKind.Save or ShellActionKind.SaveAs or ShellActionKind.Export or ShellActionKind.CopyHtml))) return;
+                || command.Action is not (ShellActionKind.Save or ShellActionKind.SaveAs or ShellActionKind.Export or ShellActionKind.CopyHtml or ShellActionKind.OpenWechatPublishAssistant))) return;
             if (command.Action is ShellActionKind.NewDocument or ShellActionKind.Open or ShellActionKind.OpenFolder or ShellActionKind.AddFolderToWorkspace
                 or ShellActionKind.QuickOpen or ShellActionKind.OpenRecentDocument or ShellActionKind.ReopenWithEncoding
                 or ShellActionKind.CloseDocument or ShellActionKind.Delete)
@@ -117,6 +117,9 @@ public sealed class ShellActionCoordinator
                     break;
                 case ShellActionKind.CopyHtml:
                     await _shell.CopyHtml(command.Parameter);
+                    break;
+                case ShellActionKind.OpenWechatPublishAssistant:
+                    await _shell.OpenWechatPublishAssistant();
                     break;
                 case ShellActionKind.Print:
                     await _shell.Print();

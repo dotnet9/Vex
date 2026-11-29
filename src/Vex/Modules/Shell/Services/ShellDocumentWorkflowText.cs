@@ -1,6 +1,8 @@
 using Avalonia.Controls.Notifications;
+using CodeWF.Avalonia.Markdown;
 using Vex.Core.Models;
 using Vex.Core.Services;
+using Vex.Modules.Workspace.Views;
 
 namespace Vex.Modules.Shell.Services;
 
@@ -112,6 +114,55 @@ public sealed class ShellDocumentWorkflowText : IShellDocumentWorkflowText
     private string Text(string key) => _localizer.Get(key);
 
     private string Format(string key, params object?[] args) => _localizer.Format(key, args);
+
+    public WechatPublishAssistantModel BuildWechatAssistantModel(MarkdownWechatAuditReport report)
+    {
+        var rows = new List<WechatPublishAuditRow>();
+        foreach (var issue in report.Issues)
+        {
+            rows.Add(issue.Code switch
+            {
+                MarkdownWechatAuditCode.ExternalLinks => Row(issue,
+                    _localizer.Format(VexL.WechatAuditExternalLinksTitle, issue.Count),
+                    VexL.WechatAuditExternalLinksHint),
+                MarkdownWechatAuditCode.RemoteImages => Row(issue,
+                    _localizer.Format(VexL.WechatAuditRemoteImagesTitle, issue.Count),
+                    VexL.WechatAuditRemoteImagesHint),
+                MarkdownWechatAuditCode.MermaidBlocks => Row(issue,
+                    _localizer.Format(VexL.WechatAuditMermaidTitle, issue.Count),
+                    VexL.WechatAuditMermaidHint),
+                MarkdownWechatAuditCode.MathBlocks => Row(issue,
+                    _localizer.Format(VexL.WechatAuditMathTitle, issue.Count),
+                    VexL.WechatAuditMathHint),
+                MarkdownWechatAuditCode.HtmlBlocks => Row(issue,
+                    _localizer.Format(VexL.WechatAuditHtmlTitle, issue.Count),
+                    VexL.WechatAuditHtmlHint),
+                MarkdownWechatAuditCode.WordCount => Row(issue,
+                    _localizer.Format(VexL.WechatAuditWordCountTitle, report.WordCount, report.ReadingMinutes),
+                    VexL.WechatAuditWordCountHint),
+                _ => Row(issue, _localizer.Get(issue.Code.ToString()), string.Empty)
+            });
+        }
+
+        return new WechatPublishAssistantModel
+        {
+            Title = _localizer.Get(VexL.WechatAssistantTitle),
+            Intro = _localizer.Get(VexL.WechatAssistantIntro),
+            Issues = rows,
+            FootnoteOptionText = _localizer.Get(VexL.WechatAssistantFootnoteOption),
+            CopyText = _localizer.Get(VexL.WechatAssistantCopy),
+            CloseText = _localizer.Get(VexL.Close),
+            FootnoteSectionTitle = _localizer.Get(VexL.WechatFootnoteSectionTitle)
+        };
+    }
+
+    private WechatPublishAuditRow Row(MarkdownWechatAuditIssue issue, string title, string hintKey) =>
+        new()
+        {
+            IsWarning = issue.Severity == MarkdownWechatAuditSeverity.Warning,
+            Title = title,
+            Hint = string.IsNullOrWhiteSpace(hintKey) ? string.Empty : _localizer.Get(hintKey)
+        };
 
     private void Publish(string key) => _statusPublisher.PublishResource(key);
 

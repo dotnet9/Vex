@@ -165,7 +165,7 @@ public sealed class MarkdownExportService : IMarkdownExportService
         return path;
     }
 
-    public async Task<bool> CopyHtmlAsync(DocumentSnapshot document, string? target)
+    public async Task<bool> CopyHtmlAsync(DocumentSnapshot document, string? target, bool linkToFootnote = false, string? footnoteSectionTitle = null)
     {
         var clipboard = GetMainWindow()?.Clipboard;
         if (clipboard is null)
@@ -175,8 +175,16 @@ public sealed class MarkdownExportService : IMarkdownExportService
 
         if (MarkdownSocialCopyProfiles.TryResolve(target, out var profile))
         {
-            var content = MarkdownSocialCopyRenderer.Render(ToExportDocument(document), profile, ResolveExportStyle(),
-                new MarkdownSocialCopyOptions { SyntaxOptions = _preferences.SyntaxOptions });
+            // 库层选项的组装收口在这一个实现：接口保持原始参数，Vex.Core 不依赖 UI 库。
+            var options = new MarkdownSocialCopyOptions
+            {
+                SyntaxOptions = _preferences.SyntaxOptions,
+                LinkToFootnote = linkToFootnote,
+                FootnoteSectionTitle = string.IsNullOrWhiteSpace(footnoteSectionTitle)
+                    ? new MarkdownSocialCopyOptions().FootnoteSectionTitle
+                    : footnoteSectionTitle
+            };
+            var content = MarkdownSocialCopyRenderer.Render(ToExportDocument(document), profile, ResolveExportStyle(), options);
             await MarkdownHtmlClipboard.SetHtmlAsync(clipboard, content);
             return true;
         }

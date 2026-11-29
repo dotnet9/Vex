@@ -48,6 +48,9 @@
                 <MenuItem Header="{i18n:I18n {x:Static l:VexL.CopyToWechat}}" Command="{Binding CopyHtml}" CommandParameter="wechat" />
                 <MenuItem Header="{i18n:I18n {x:Static l:VexL.CopyToZhihu}}" Command="{Binding CopyHtml}" CommandParameter="zhihu" />
                 <MenuItem Header="{i18n:I18n {x:Static l:VexL.CopyToJuejin}}" Command="{Binding CopyHtml}" CommandParameter="juejin" />
+                <Separator />
+                <!-- 发布助手：复制前审计公众号不友好的元素（外链/远程图/mermaid/公式/HTML），一键转文末引用。 -->
+                <MenuItem Header="{i18n:I18n {x:Static l:VexL.WechatAssistantOpen}}" Command="{Binding OpenWechatPublishAssistant}" />
             </MenuItem>
             <MenuItem Header="{i18n:I18n {x:Static l:VexL.MenuImport}}">
                 <MenuItem Header="{i18n:I18n Vex.VexL.MenuImportHtml}" Command="{Binding ImportFrom}" CommandParameter="HTML" />

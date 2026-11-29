@@ -2,11 +2,14 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using CodeWF.Avalonia.Markdown;
 using Vex.Core.Models;
 using Vex.Core.Services;
 using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
+using Vex.Modules.Workspace.Views;
 
 namespace Vex.Modules.Shell.Services;
 
@@ -107,9 +110,9 @@ public sealed class ShellDocumentUtilityActions : IShellDocumentUtilityActions
         return false;
     }
 
-    public async Task CopyHtmlAsync(DocumentSnapshot document, string markdown, string? target)
+    public async Task CopyHtmlAsync(DocumentSnapshot document, string markdown, string? target, bool linkToFootnote = false, string? footnoteSectionTitle = null)
     {
-        var copied = await _exportService.CopyHtmlAsync(document with { Markdown = markdown }, target);
+        var copied = await _exportService.CopyHtmlAsync(document with { Markdown = markdown }, target, linkToFootnote, footnoteSectionTitle);
         if (copied)
         {
             _text.PublishCopiedHtmlToPlatform(target);
@@ -119,6 +122,33 @@ public sealed class ShellDocumentUtilityActions : IShellDocumentUtilityActions
             _text.PublishCopyHtmlUnavailable();
         }
     }
+
+    public async Task<bool> OpenWechatPublishAssistantAsync(DocumentSnapshot document, string markdown)
+    {
+        var report = MarkdownWechatPublishAudit.Analyze(markdown, _preferences.SyntaxOptions.CreatePipeline());
+        var model = _text.BuildWechatAssistantModel(report);
+        var owner = GetMainWindow();
+        var window = new WechatPublishAssistantWindow(model);
+        if (owner is null)
+        {
+            window.Show();
+            return false;
+        }
+
+        await window.ShowDialog(owner);
+        if (!model.CopyConfirmed)
+        {
+            return false;
+        }
+
+        await CopyHtmlAsync(document, markdown, "wechat", model.LinkToFootnote, model.FootnoteSectionTitle);
+        return true;
+    }
+
+    private static Window? GetMainWindow() =>
+        Avalonia.Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop
+            ? desktop.MainWindow
+            : null;
 
     public async Task PrintAsync(DocumentSnapshot document, string markdown)
     {

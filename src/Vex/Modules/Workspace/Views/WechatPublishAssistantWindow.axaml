@@ -1,0 +1,122 @@
+<codewf:CodeWFWindow
+    x:Class="Vex.Modules.Workspace.Views.WechatPublishAssistantWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:codewf="https://codewf.com"
+    xmlns:views="using:Vex.Modules.Workspace.Views"
+    x:DataType="views:WechatPublishAssistantModel"
+    Title="{Binding Title}"
+    TitleBarHeight="40" CaptionButtonWidth="46" CaptionGlyphSize="14"
+    Width="520"
+    Height="540"
+    MinWidth="480"
+    MinHeight="420"
+    CanMaximize="False"
+    CanMinimize="False"
+    CanResize="False"
+    Icon="/Assets/logo.ico"
+    IsFullScreenButtonVisible="False"
+    IsMinimizeButtonVisible="False"
+    IsRestoreButtonVisible="False"
+    ShowInTaskbar="False"
+    WindowStartupLocation="CenterOwner">
+    <!-- 审计行两档底色：警告暖底 / 信息冷底，行首圆点同色，直接读出严重度。 -->
+    <Window.Styles>
+        <Style Selector="Border.audit-row">
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style Selector="Border.audit-row.warn">
+            <Setter Property="Background" Value="#26F59E0B" />
+        </Style>
+        <Style Selector="Border.audit-row.info">
+            <Setter Property="Background" Value="#263B82F6" />
+        </Style>
+        <Style Selector="Border.audit-glyph.warn">
+            <Setter Property="Background" Value="#F59E0B" />
+        </Style>
+        <Style Selector="Border.audit-glyph.info">
+            <Setter Property="Background" Value="#3B82F6" />
+        </Style>
+    </Window.Styles>
+    <Border
+        Background="{DynamicResource VexPanelBackgroundBrush}"
+        Padding="24">
+        <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="12">
+            <TextBlock
+                FontSize="13"
+                Text="{Binding Intro}"
+                TextWrapping="Wrap" />
+            <Border
+                Grid.Row="1"
+                Padding="12"
+                VerticalAlignment="Top"
+                Background="{DynamicResource TextBlockCodeBackground}"
+                BorderBrush="{DynamicResource VexPanelBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Issues}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="views:WechatPublishAuditRow">
+                                <Border
+                                    Classes="audit-row"
+                                    Classes.warn="{Binding IsWarning}"
+                                    Classes.info="{Binding IsInfo}">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                        <Border
+                                            Width="22"
+                                            Height="22"
+                                            Classes="audit-glyph"
+                                            Classes.warn="{Binding IsWarning}"
+                                            Classes.info="{Binding IsInfo}">
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontSize="12"
+                                                FontWeight="Bold"
+                                                Foreground="#FFFFFF"
+                                                Text="{Binding Glyph}" />
+                                        </Border>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock
+                                                FontSize="13"
+                                                FontWeight="SemiBold"
+                                                Text="{Binding Title}"
+                                                TextWrapping="Wrap" />
+                                            <TextBlock
+                                                FontSize="12"
+                                                Opacity="0.8"
+                                                Text="{Binding Hint}"
+                                                TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+            <CheckBox
+                Grid.Row="2"
+                Content="{Binding FootnoteOptionText}"
+                IsChecked="{Binding LinkToFootnote, Mode=TwoWay}" />
+            <StackPanel
+                Grid.Row="3"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal"
+                Spacing="8">
+                <Button
+                    Click="Cancel_OnClick"
+                    Content="{Binding CloseText}"
+                    MinWidth="86" />
+                <Button
+                    Classes="primary"
+                    Click="Copy_OnClick"
+                    Content="{Binding CopyText}"
+                    MinWidth="86" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</codewf:CodeWFWindow>
