@@ -1,15 +1,10 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
-using CodeWF.Avalonia.Markdown;
 using Vex.Core.Models;
 using Vex.Core.Services;
 using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
-using Vex.Modules.Workspace.Views;
 
 namespace Vex.Modules.Shell.Services;
 
@@ -112,6 +107,13 @@ public sealed class ShellDocumentUtilityActions : IShellDocumentUtilityActions
 
     public async Task CopyHtmlAsync(DocumentSnapshot document, string markdown, string? target, WechatCopyOptions? options = null)
     {
+        // 公众号目标缺省启用完整转换计划（外链转文末引用 + mermaid/公式转 PNG），
+        // 清单标题随界面语言；知乎/掘金直通复制不转换。
+        if (options is null && string.Equals(target?.Trim(), "wechat", StringComparison.OrdinalIgnoreCase))
+        {
+            options = new WechatCopyOptions(FootnoteSectionTitle: _text.WechatFootnoteSectionTitle);
+        }
+
         var copied = await _exportService.CopyHtmlAsync(document with { Markdown = markdown }, target, options);
         if (copied)
         {
@@ -123,44 +125,11 @@ public sealed class ShellDocumentUtilityActions : IShellDocumentUtilityActions
         }
     }
 
-    public async Task<bool> OpenWechatPublishAssistantAsync(DocumentSnapshot document, string markdown)
-    {
-        var report = MarkdownWechatPublishAudit.Analyze(markdown, _preferences.SyntaxOptions.CreatePipeline());
-        // 审计模型按默认复制计划（全转换）分级：已转换项以信息行展示。
-        var model = _text.BuildWechatAssistantModel(report, new WechatCopyOptions());
-        var owner = GetMainWindow();
-        var window = new WechatPublishAssistantWindow(model);
-        if (owner is null)
-        {
-            window.Show();
-            return false;
-        }
-
-        await window.ShowDialog(owner);
-        if (!model.CopyConfirmed)
-        {
-            return false;
-        }
-
-        await CopyHtmlAsync(document, markdown, "wechat", new WechatCopyOptions(
-            model.LinkToFootnote,
-            model.FootnoteSectionTitle,
-            model.MermaidToImage,
-            model.MathToImage));
-        return true;
-    }
-
-    private static Window? GetMainWindow() =>
-        Avalonia.Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop
-            ? desktop.MainWindow
-            : null;
-
     public async Task PrintAsync(DocumentSnapshot document, string markdown)
     {
         var path = await _exportService.OpenHtmlPrintPreviewAsync(document with { Markdown = markdown });
         _text.PublishPrintPreviewResult(path is null);
     }
-
 
     /// <summary>
     /// 按图片偏好准备资源路径；同名内容不同的图片使用新文件名，不覆盖已有素材。

@@ -1,8 +1,4 @@
-using CodeWF.Avalonia.Markdown;
-
 using Vex.Core.Models;
-using Vex.Core.Services;
-using Vex.Modules.Workspace.Views;
 
 namespace Vex.Modules.Shell.Services;
 
@@ -73,7 +69,6 @@ void PublishHtmlExportCanceled();
 
     void PublishSaveCanceledActionIncomplete();
 
-    /// <summary>按当前界面语言构造公众号发布助手的审计模型（行标题含计数，说明给处置建议）。
-    /// 复制计划内已转换的项降为信息行——它们不再构成发布障碍。</summary>
-    WechatPublishAssistantModel BuildWechatAssistantModel(MarkdownWechatAuditReport report, WechatCopyOptions copyOptions);
+    /// <summary>公众号复制文末清单标题（随界面语言），复制服务透传给渲染器。</summary>
+    string WechatFootnoteSectionTitle { get; }
 }

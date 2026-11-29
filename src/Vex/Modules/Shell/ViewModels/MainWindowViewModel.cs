@@ -1233,11 +1233,6 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         () => _documentUtilities.CopyHtmlAsync(_document, Markdown, target),
         _text.CopyTargetName(target));
 
-    public Task OpenWechatPublishAssistant() => RunWithErrorOverlayAsync(
-        VexL.ErrorMessageCannotCopyHtmlFormat,
-        () => _documentUtilities.OpenWechatPublishAssistantAsync(_document, Markdown),
-        _text.CopyTargetName("wechat"));
-
     public Task Print() => RunWithErrorOverlayAsync(
         VexL.ErrorMessageCannotPrintFormat,
         () => _documentUtilities.PrintAsync(_document, Markdown));

@@ -9,13 +9,11 @@ public interface IShellDocumentUtilityActions
 
     Task<bool> ExportAsync(DocumentSnapshot document, string markdown, string? format);
 
-    Task CopyHtmlAsync(DocumentSnapshot document, string markdown, string? target, WechatCopyOptions? options = null);
-
     /// <summary>
-    /// 公众号发布助手：审计当前文档并弹助手对话框；用户确认复制后
-    /// 按对话框里的选项执行「复制到公众号」并发布状态反馈。
+    /// 富文本复制到目标平台。target=wechat 且未显式给 options 时，
+    /// 自动应用公众号默认转换计划（外链转文末引用 + mermaid/公式转 PNG）。
     /// </summary>
-    Task<bool> OpenWechatPublishAssistantAsync(DocumentSnapshot document, string markdown);
+    Task CopyHtmlAsync(DocumentSnapshot document, string markdown, string? target, WechatCopyOptions? options = null);
 
     Task PrintAsync(DocumentSnapshot document, string markdown);
 

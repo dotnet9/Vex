@@ -120,8 +120,6 @@ public sealed class ShellTitleMenuViewModel : ReactiveObject
 
     public void CopyHtml(string? target) => Publish(ShellActionKind.CopyHtml, target);
 
-    public void OpenWechatPublishAssistant() => Publish(ShellActionKind.OpenWechatPublishAssistant);
-
     public void Print() => Publish(ShellActionKind.Print);
 
     public void CloseDocument() => Publish(ShellActionKind.CloseDocument);
