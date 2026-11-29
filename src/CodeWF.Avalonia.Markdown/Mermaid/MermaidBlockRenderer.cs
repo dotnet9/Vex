@@ -235,6 +235,33 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
     }
 
     /// <summary>
+    /// SVG 字符串管线：Mermaider 渲染 → 象限图统一化 → CSS 变量内联 → sankey 标签适配。
+    /// 视觉加载（SvgSource）与剪贴板光栅化（SKSvg，公众号复制转图）共用这一段字符串处理；
+    /// 象限图统一化必须先于 CSS 变量内联：内联会把 var(--_group-fill) 等目标串改写为具体色值，
+    /// 统一化的精确匹配将全部落空（12.1.6.1 回归根因）。
+    /// </summary>
+    internal static string? PrepareMermaidSvg(
+        string source,
+        MermaidRenderOptions options,
+        Func<string, MermaidRenderOptions, string>? renderSvg = null)
+    {
+        try
+        {
+            var svg = renderSvg is null ? MermaidRenderer.RenderSvg(source, options) : renderSvg(source, options);
+            if (options.Style == DiagramStyle.Quiet && Regex.IsMatch(source, @"^\s*quadrantChart\b", RegexOptions.Multiline | RegexOptions.CultureInvariant))
+                svg = NormalizeQuadrantCells(svg);
+            svg = InlineCssVariables(svg, options);
+            if (Regex.IsMatch(source, @"^\s*sankey(?:-beta)?\b", RegexOptions.Multiline | RegexOptions.CultureInvariant))
+                svg = FitSankeyLabels(svg);
+            return svg;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
     /// 取图表 SVG：按「源码 + 主题配色」缓存，块被虚拟化回收后重新物化时
     /// 直接复用已解析的 SVG，不再跑一遍布局与 CSS 变量内联。失败不进入缓存，
     /// 用户可在错误面板主动重试，块重新物化时也会再次尝试。
@@ -256,22 +283,18 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
         }
 
         SvgSource? svgSource = null;
-        try
+        var svg = PrepareMermaidSvg(source, options, renderSvg);
+        if (svg is not null)
         {
-            var svg = renderSvg is null ? MermaidRenderer.RenderSvg(source, options) : renderSvg(source, options);
-            // 象限图统一化必须先于 CSS 变量内联：内联会把 var(--_group-fill) 等目标串改写为具体色值，
-            // 统一化的精确匹配将全部落空（12.1.6.1 回归根因）。
-            if (options.Style == DiagramStyle.Quiet && Regex.IsMatch(source, @"^\s*quadrantChart\b", RegexOptions.Multiline | RegexOptions.CultureInvariant))
-                svg = NormalizeQuadrantCells(svg);
-            svg = InlineCssVariables(svg, options);
-            if (Regex.IsMatch(source, @"^\s*sankey(?:-beta)?\b", RegexOptions.Multiline | RegexOptions.CultureInvariant))
-                svg = FitSankeyLabels(svg);
-            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(svg));
-            svgSource = SvgSource.LoadFromStream(stream);
-        }
-        catch
-        {
-            svgSource = null;
+            try
+            {
+                using var stream = new MemoryStream(Encoding.UTF8.GetBytes(svg));
+                svgSource = SvgSource.LoadFromStream(stream);
+            }
+            catch
+            {
+                svgSource = null;
+            }
         }
 
         if (svgSource is not null)
@@ -338,11 +361,12 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
     /// <summary>
     /// 按当前主题变体构造渲染选项；颜色来自 CodeWFMarkdownMermaid* 画刷资源
     /// （排版主题可覆盖），字面量仅作资源缺失时的兜底。
+    /// forceTheme：剪贴板转图（公众号复制）等脱离应用主题的场景固定浅色。
     /// </summary>
-    internal static MermaidRenderOptions GetRenderOptions(string? source = null)
+    internal static MermaidRenderOptions GetRenderOptions(string? source = null, global::Avalonia.Styling.ThemeVariant? forceTheme = null)
     {
         var app = Application.Current;
-        var theme = app?.ActualThemeVariant ?? ThemeVariant.Light;
+        var theme = forceTheme ?? app?.ActualThemeVariant ?? ThemeVariant.Light;
         var isDark = IsDarkTheme(theme);
 
         return new MermaidRenderOptions

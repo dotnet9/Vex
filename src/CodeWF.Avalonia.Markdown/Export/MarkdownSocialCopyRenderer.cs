@@ -6,7 +6,10 @@ using Markdig;
 using Markdig.Extensions.Tables;
 using Markdig.Extensions.TaskLists;
 using Markdig.Syntax;
+using Markdig.Extensions.Mathematics;
 using Markdig.Syntax.Inlines;
+
+using Avalonia.Media;
 
 using CodeWF.Toolkit.Lang;
 using CodeWF.Avalonia.Markdown.Shared.Rendering;
@@ -192,6 +195,12 @@ public static class MarkdownSocialCopyRenderer
 			ParagraphBlock paragraph => RenderSocialParagraph(paragraph, style, profile, options, footnotes),
 			ListBlock list => RenderSocialList(list, style, profile, options, footnotes),
 			QuoteBlock quote => RenderSocialQuote(quote, style, profile, options, footnotes),
+			// mermaid / 数学块在公众号环境都不渲染：转图分支置于 CodeBlock 之前
+			// （MathBlock 继承 CodeBlock，必须先截获）；渲染失败回落源码展示。
+			FencedCodeBlock fenced when options.MermaidToImage && IsMermaidFence(fenced)
+				=> RenderMermaidCopy(fenced, style, options),
+			MathBlock math when options.MathToImage
+				=> RenderMathCopy(math.Lines.ToString(), displayStyle: true, style, options),
 			CodeBlock codeBlock => RenderSocialCodeBlock(codeBlock, style),
 			ThematicBreakBlock => $"""<hr style="height: 1px; border: none; border-top: 1px solid {style.BorderColor}; margin: 24px 0;" />""",
 			Table table => RenderSocialTable(table, style, profile, options, footnotes),
@@ -290,11 +299,14 @@ public static class MarkdownSocialCopyRenderer
 			""";
 	}
 
-	private static string RenderSocialCodeBlock(CodeBlock codeBlock, MarkdownExportStyle style)
+	private static string RenderSocialCodeBlock(CodeBlock codeBlock, MarkdownExportStyle style) =>
+		RenderSocialCodeText(codeBlock.Lines.ToString().TrimEnd(), style);
+
+	private static string RenderSocialCodeText(string code, MarkdownExportStyle style)
 	{
-		var code = WebUtility.HtmlEncode(codeBlock.Lines.ToString().TrimEnd());
+		var encoded = WebUtility.HtmlEncode(code);
 		return $$"""
-			<pre style="margin: 14px 0; padding: 14px; border-radius: 6px; background: {{style.CodeBackgroundColor}}; color: {{style.CodeForegroundColor}}; overflow: auto; font-size: {{FormatCssNumber(style.CodeFontSize)}}px; line-height: 1.55;"><code style="font-family: {{FormatCssFontFamily(style.MonoFontFamily)}}; background: transparent; color: inherit; padding: 0;">{{code}}</code></pre>
+			<pre style="margin: 14px 0; padding: 14px; border-radius: 6px; background: {{style.CodeBackgroundColor}}; color: {{style.CodeForegroundColor}}; overflow: auto; font-size: {{FormatCssNumber(style.CodeFontSize)}}px; line-height: 1.55;"><code style="font-family: {{FormatCssFontFamily(style.MonoFontFamily)}}; background: transparent; color: inherit; padding: 0;">{{encoded}}</code></pre>
 			""";
 	}
 
@@ -364,6 +376,10 @@ public static class MarkdownSocialCopyRenderer
 			EmphasisInline emphasis => RenderSocialEmphasis(emphasis, style, profile, options, footnotes),
 			LinkInline { IsImage: true } image => RenderSocialImage(image, style, profile, options, footnotes),
 			LinkInline link => RenderSocialLink(link, style, profile, options, footnotes),
+			// 行内公式恒定截获（此前落 _ 分支输出类型名——MathInline 不继承 CodeInline 的预存在缺陷）：
+			// 转图开启走 data URI，关闭回落行内代码样式的 LaTeX 源码。
+			MathInline inlineMath when options.MathToImage => RenderInlineMathCopy(inlineMath, style, options),
+			MathInline inlineMath => RenderInlineMathSource(inlineMath, style),
 			TaskList taskList => taskList.Checked ? "[x] " : "[ ] ",
 			HtmlInline htmlInline => options.AllowRawHtml
 				? htmlInline.Tag
@@ -428,6 +444,81 @@ public static class MarkdownSocialCopyRenderer
 		var url = WebUtility.HtmlEncode(safeUrl);
 		var alt = WebUtility.HtmlEncode(RenderSocialInlines(image, style, profile, options, footnotes));
 		return $"""<img src="{url}" alt="{alt}" style="max-width: 100%; display: block; margin: 14px auto;" />""";
+	}
+
+	private static bool IsMermaidFence(FencedCodeBlock fenced) =>
+		string.Equals(fenced.Info?.Trim(), "mermaid", StringComparison.OrdinalIgnoreCase);
+
+	private static string RenderMermaidCopy(FencedCodeBlock fenced, MarkdownExportStyle style, MarkdownSocialCopyOptions options)
+	{
+		var image = MarkdownCopyImageConverter.TryRenderMermaid(fenced.Lines.ToString().Trim());
+		if (image is null)
+		{
+			return RenderSocialCodeBlock(fenced, style);
+		}
+
+		return RenderCopyImage(image, style, blockLevel: true);
+	}
+
+	private static string RenderMathCopy(string latex, bool displayStyle, MarkdownExportStyle style, MarkdownSocialCopyOptions options)
+	{
+		var trimmed = latex.Trim();
+		var image = MarkdownCopyImageConverter.TryRenderMath(trimmed, displayStyle, style.BodyFontSize, ResolveStyleColor(style.BodyColor));
+		if (image is null)
+		{
+			// 回落源码展示：与 MathBlock → CodeBlock 继承路径的降级形态一致。
+			return RenderSocialCodeText(trimmed, style);
+		}
+
+		return RenderCopyImage(image, style, blockLevel: true);
+	}
+
+	private static string RenderInlineMathCopy(MathInline inlineMath, MarkdownExportStyle style, MarkdownSocialCopyOptions options)
+	{
+		var latex = inlineMath.Content.ToString().Trim();
+		var image = MarkdownCopyImageConverter.TryRenderMath(latex, displayStyle: false, style.BodyFontSize, ResolveStyleColor(style.BodyColor));
+		// 渲染失败回落行内代码样式的 LaTeX 源码。
+		return image is null
+			? RenderInlineMathSource(inlineMath, style)
+			: RenderCopyImage(image, style, blockLevel: false);
+	}
+
+	private static string RenderInlineMathSource(MathInline inlineMath, MarkdownExportStyle style)
+	{
+		var latex = inlineMath.Content.ToString().Trim();
+		return string.Concat(
+			"<code style=\"font-family: ", FormatCssFontFamily(style.MonoFontFamily),
+			"; font-size: ", FormatCssNumber(style.CodeFontSize), "px; color: ", style.InlineCodeForegroundColor,
+			"; background: ", style.InlineCodeBackgroundColor, "; padding: 2px 4px; border-radius: 4px;\">",
+			WebUtility.HtmlEncode(latex), "</code>");
+	}
+
+	/// <summary>转图 img：块级居中展示（显式逻辑宽防 2x 光栅被按像素放大），行内随基线对齐。</summary>
+	private static string RenderCopyImage(MarkdownCopyImage image, MarkdownExportStyle style, bool blockLevel)
+	{
+		var uri = $"data:image/png;base64,{Convert.ToBase64String(image.PngBytes)}";
+		if (blockLevel)
+		{
+			return string.Concat(
+				"<img src=\"", uri, "\" style=\"max-width: 100%; width: ", FormatCssNumber(image.Width),
+				"px; height: auto; display: block; margin: 14px auto;\" />");
+		}
+
+		return string.Concat(
+			"<img src=\"", uri, "\" style=\"width: ", FormatCssNumber(image.Width),
+			"px; height: ", FormatCssNumber(image.Height), "px; vertical-align: middle;\" />");
+	}
+
+	private static Color ResolveStyleColor(string hex)
+	{
+		try
+		{
+			return Color.Parse(hex);
+		}
+		catch (FormatException)
+		{
+			return Colors.Black;
+		}
 	}
 
 	private static string GetInlinePlainText(ContainerInline? container)

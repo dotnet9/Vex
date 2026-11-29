@@ -33,4 +33,16 @@ public sealed record MarkdownSocialCopyOptions
 
 	/// <summary>文末引用清单的标题，仅在 <see cref="LinkToFootnote"/> 生效且存在外链时出现。</summary>
 	public string FootnoteSectionTitle { get; init; } = "参考链接";
+
+	/// <summary>
+	/// mermaid 块复制时离屏渲染为 PNG 内联（浅色主题）。公众号不执行 JS，
+	/// 源码降级没有阅读价值；渲染失败仍回落源码展示。默认关。
+	/// </summary>
+	public bool MermaidToImage { get; init; }
+
+	/// <summary>
+	/// 数学公式（块级 $$ 与行内 $）复制时离屏渲染为 PNG 内联。公众号不渲染
+	/// LaTeX/MathML；渲染失败仍回落源码展示。默认关。
+	/// </summary>
+	public bool MathToImage { get; init; }
 }
