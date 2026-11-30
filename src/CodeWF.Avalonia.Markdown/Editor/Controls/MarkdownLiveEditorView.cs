@@ -837,6 +837,45 @@ public partial class MarkdownLiveEditorView : UserControl
     /// </summary>
     public Func<MarkdownClipboardImage, Task<string?>>? ClipboardImageSaver { get; set; }
 
+    /// <summary>HTML 粘贴转换器（宿主接 DI 的 IMarkdownHtmlPasteConverter）；未接入时网页内容按普通文本粘贴。</summary>
+    public IMarkdownHtmlPasteConverter? HtmlPasteConverter { get; set; }
+
+    /// <summary>HTML 粘贴转换完成（含损失数），宿主据此发 toast；纯文本/图片粘贴不触发。</summary>
+    public event EventHandler<MarkdownHtmlPasteCompletedEventArgs>? HtmlPasteCompleted;
+
+    /// <summary>
+    /// 粘贴级联（参照 TKCode.Arc RichTextEditor 的格式级联）：图片（文件/截图落盘）
+    /// → HTML 三格式读取转 Markdown（带损失提示事件）→ 回落 TextBox 默认文本粘贴。
+    /// 纯文本 Markdown 不做块拆分，维持默认插入行为。
+    /// </summary>
+    private async Task<bool> HandleClipboardPasteAsync()
+    {
+        if (await HandleClipboardImagePasteAsync())
+        {
+            return true;
+        }
+
+        var converter = HtmlPasteConverter;
+        if (converter is null) return false;
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is null) return false;
+        try
+        {
+            var html = await MarkdownClipboardHtmlReader.TryReadHtmlAsync(clipboard);
+            if (string.IsNullOrWhiteSpace(html)) return false;
+            var result = converter.Html2MarkdownWithIssues(html);
+            if (string.IsNullOrWhiteSpace(result.Markdown)) return false;
+            InsertText(result.Markdown);
+            HtmlPasteCompleted?.Invoke(this, new MarkdownHtmlPasteCompletedEventArgs(result.Issues.Count));
+            return true;
+        }
+        catch
+        {
+            // 剪贴板/转换不可达：回落默认粘贴。
+            return false;
+        }
+    }
+
     private async Task<bool> HandleClipboardImagePasteAsync()
     {
         var saver = ClipboardImageSaver;
@@ -1453,7 +1492,7 @@ public partial class MarkdownLiveEditorView : UserControl
         view.AddHandler(InputElement.KeyDownEvent, OnBlockKeyDown, RoutingStrategies.Tunnel);
         view.TextEntering = e => OnBlockTextInput(view, e);
         view.FenceCompleted = fenceView => TryEnterFenceMarker(fenceView);
-        view.PasteFromClipboard = HandleClipboardImagePasteAsync;
+        view.PasteFromClipboard = HandleClipboardPasteAsync;
         view.ReorderDragStarted += BeginReorderDrag;
     }
 

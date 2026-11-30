@@ -17,6 +17,7 @@
       "GitBadgeDeleted": "已刪除",
       "GitSyncPushLabel": "推送",
       "LoadingLargeDocument": "正在載入大文件（{0} KB）…",
+      "PasteConvertedWithLoss": "已從 HTML 轉換貼上，{0} 項未能保留",
       "GitSyncPullLabel": "拉取",
       "GitSyncFetchLabel": "獲取",
       "GitSyncPublishLabel": "發布倉庫…",

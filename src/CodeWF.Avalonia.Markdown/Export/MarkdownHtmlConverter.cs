@@ -8,6 +8,22 @@ namespace CodeWF.Avalonia.Markdown;
 /// </summary>
 public static class MarkdownHtmlConverter
 {
+	/// <summary>HTML→Markdown 转换损失项：dropped-element=被丢弃的元素（svg/script 等），
+	/// unknown-element=未识别标签（退化为子内容）。供粘贴级联的损失提示使用。</summary>
+	public sealed record MarkdownHtmlConversionIssue(string Code, string Detail);
+
+	/// <summary>带损失清单的转换结果；Markdown 为 null 表示无法转换。</summary>
+	public sealed record MarkdownHtmlPasteResult(string? Markdown, IReadOnlyList<MarkdownHtmlConversionIssue> Issues);
+
+	// 损失收集通道：转换器是深递归静态方法族，穿参改动面大；调用方一次性设置线程槽，
+	// 旧调用路径（值为 null）零成本不受影响。
+	private static readonly ThreadLocal<List<MarkdownHtmlConversionIssue>?> CurrentIssues = new();
+
+	private static void RecordIssue(string code, string detail)
+	{
+		CurrentIssues.Value?.Add(new MarkdownHtmlConversionIssue(code, detail));
+	}
+
 	private static readonly HashSet<string> VoidElements = new(StringComparer.OrdinalIgnoreCase)
 	{
 		"area",
@@ -215,6 +231,29 @@ public static class MarkdownHtmlConverter
 	/// </summary>
 	public static string Html2Markdown(string htmlContent)
 	{
+		return Html2Markdown(htmlContent, out _);
+	}
+
+	/// <summary>带损失清单的转换：issue 记录被丢弃元素与未识别标签，不打断转换。</summary>
+	public static string Html2Markdown(string htmlContent, out IReadOnlyList<MarkdownHtmlConversionIssue> issues)
+	{
+		ArgumentNullException.ThrowIfNull(htmlContent);
+
+		var collected = new List<MarkdownHtmlConversionIssue>();
+		CurrentIssues.Value = collected;
+		try
+		{
+			issues = collected;
+			return Html2MarkdownCore(htmlContent);
+		}
+		finally
+		{
+			CurrentIssues.Value = null;
+		}
+	}
+
+	private static string Html2MarkdownCore(string htmlContent)
+	{
 		ArgumentNullException.ThrowIfNull(htmlContent);
 
 		var fragment = ExtractClipboardFragment(htmlContent, out var isClipboardHtml);
@@ -240,6 +279,12 @@ public static class MarkdownHtmlConverter
 			? ConvertBlocks(root.Children, 0)
 			: ConvertInlineChildren(root.Children);
 		return NormalizeMarkdown(markdown);
+	}
+
+	private static string RecordUnknownElement(HtmlNode node)
+	{
+		RecordIssue("unknown-element", node.Name);
+		return ConvertInlineChildren(node.Children);
 	}
 
 	private static string ExtractClipboardFragment(string htmlContent, out bool isClipboardHtml)
@@ -327,6 +372,7 @@ public static class MarkdownHtmlConverter
 
 		if (IgnoredElements.Contains(node.Name))
 		{
+			RecordIssue("dropped-element", node.Name);
 			return string.Empty;
 		}
 
@@ -612,6 +658,7 @@ public static class MarkdownHtmlConverter
 
 		if (IgnoredElements.Contains(node.Name))
 		{
+			RecordIssue("dropped-element", node.Name);
 			return string.Empty;
 		}
 
@@ -626,6 +673,7 @@ public static class MarkdownHtmlConverter
 			"img" => ConvertImage(node),
 			"input" => ConvertInput(node),
 			"p" => ConvertInlineChildren(node.Children),
+			_ when !KnownHtmlElements.Contains(node.Name) => RecordUnknownElement(node),
 			_ => ConvertInlineChildren(node.Children)
 		};
 	}
@@ -723,10 +771,13 @@ public static class MarkdownHtmlConverter
 		var builder = new StringBuilder();
 		foreach (var child in node.Children)
 		{
-			if (!IgnoredElements.Contains(child.Name))
+			if (IgnoredElements.Contains(child.Name))
 			{
-				builder.Append(GetInnerText(child));
+				RecordIssue("dropped-element", child.Name);
+				continue;
 			}
+
+			builder.Append(GetInnerText(child));
 		}
 
 		return builder.ToString();
@@ -790,6 +841,7 @@ public static class MarkdownHtmlConverter
 
 		if (IgnoredElements.Contains(node.Name))
 		{
+			RecordIssue("dropped-element", node.Name);
 			return;
 		}
 
@@ -1075,6 +1127,7 @@ public static class MarkdownHtmlConverter
 
 				if (IgnoredElements.Contains(name) && !VoidElements.Contains(name))
 				{
+					RecordIssue("dropped-element", name);
 					index = SkipElementContent(html, index, name);
 					continue;
 				}

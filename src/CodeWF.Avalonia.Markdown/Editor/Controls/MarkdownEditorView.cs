@@ -48,6 +48,10 @@ public partial class MarkdownEditorView : UserControl
     private readonly MarkdownEditorOptions _options;
     private readonly IHighlightingDefinition _codeHighlighting;
     private readonly IMarkdownEditorActionService _actions;
+
+    /// <summary>运行时注入 HTML 粘贴转换器（宿主 DI 解析后接线，激活源码编辑器粘贴网页转 Markdown）。</summary>
+    public void ConfigureHtmlPaste(IMarkdownHtmlPasteConverter converter) =>
+        (_actions as MarkdownEditorActionService)?.SetHtmlPasteConverter(converter);
     private readonly IMarkdownEditorSearchService _search;
     private readonly Border _container;
     private readonly TextEditor _editor;

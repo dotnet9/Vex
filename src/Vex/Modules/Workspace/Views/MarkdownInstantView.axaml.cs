@@ -5,10 +5,12 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CodeWF.Toolkit.EventBus;
+using Microsoft.Extensions.DependencyInjection;
 using Vex.Core.Messaging;
 using CodeWF.Avalonia.Markdown.Editor.Controls;
 using CodeWF.Avalonia.Markdown.Editor.Services;
 using Vex.Modules.Shell.ViewModels;
+using Vex.Modules.Shell.Services;
 
 namespace Vex.Modules.Workspace.Views;
 
@@ -52,6 +54,20 @@ public sealed partial class MarkdownInstantView : UserControl
             var indicator = this.FindControl<Border>("InstantLoadIndicator");
             if (indicator is not null) indicator.IsVisible = false;
         };
+        // 粘贴级联接线：DI 解析 HTML→Markdown 转换器（粘贴网页内容自动转 Markdown），
+        // 转换有损失时经 toast 轻提示（不打断输入）。
+        var htmlPasteConverter = App.Services.GetService<IMarkdownHtmlPasteConverter>();
+        if (htmlPasteConverter is not null)
+        {
+            Editor.HtmlPasteConverter = htmlPasteConverter;
+            Editor.HtmlPasteCompleted += (_, e) =>
+            {
+                if (e.IssueCount <= 0) return;
+                App.Services.GetRequiredService<IShellToastPublisher>()
+                    .Publish(string.Format(VexL.PasteConvertedWithLoss, e.IssueCount),
+                        Avalonia.Controls.Notifications.NotificationType.Information);
+            };
+        }
         AttachedToVisualTree += (_, _) => EventBus.Default.Subscribe(this);
         DetachedFromVisualTree += (_, _) => EventBus.Default.Unsubscribe(this);
         SizeChanged += (_, _) => UpdatePadding();

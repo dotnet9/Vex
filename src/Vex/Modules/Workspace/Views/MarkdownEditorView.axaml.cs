@@ -24,6 +24,8 @@ public partial class MarkdownEditorView : UserControl
         InitializeComponent();
         // 原 ViewModelLocator 反射装配改为构造自取容器单例。
         DataContext = App.Services.GetRequiredService<MarkdownEditorViewModel>();
+        // 源码编辑器粘贴网页转 Markdown：库控件默认不传 converter（原为死接线），宿主 DI 解析后注入。
+        MarkdownEditor.ConfigureHtmlPaste(App.Services.GetRequiredService<IMarkdownHtmlPasteConverter>());
         MarkdownEditor.Editor.FontFamily = Vex.Core.Services.VexFonts.Code;
         // 原型 .source-scroll textarea:focus-visible 是 outline-offset:-2 的内环（盒内 2px、无圆角），
         // 与别处外环相反；键盘焦点落在 TextArea（TextEditor 本身不可聚焦），故挂在 TextArea 上。

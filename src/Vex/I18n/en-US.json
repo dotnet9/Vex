@@ -17,6 +17,7 @@
       "GitBadgeDeleted": "Deleted",
       "GitSyncPushLabel": "Push",
       "LoadingLargeDocument": "Loading large document ({0} KB)…",
+      "PasteConvertedWithLoss": "Pasted as converted Markdown; {0} item(s) could not be preserved",
       "GitSyncPullLabel": "Pull",
       "GitSyncFetchLabel": "Fetch",
       "GitSyncPublishLabel": "Publish repository…",

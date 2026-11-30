@@ -9,6 +9,9 @@ public interface IMarkdownHtmlPasteConverter
 {
     /// <summary>把剪贴板里的 HTML 片段转成 Markdown；无法转换时返回 null。</summary>
     string? Html2Markdown(string html);
+
+    /// <summary>带损失清单的转换（丢弃元素/未识别标签），供粘贴级联发转换损失提示。</summary>
+    CodeWF.Avalonia.Markdown.MarkdownHtmlConverter.MarkdownHtmlPasteResult Html2MarkdownWithIssues(string html);
 }
 
 /// <summary>剪贴板 HTML 格式名（平台约定字符串，避免依赖导出包的类型）。</summary>
@@ -19,4 +22,15 @@ internal static class MarkdownHtmlPasteFormats
     public const string MacHtml = "public.html";
 
     public const string WindowsHtml = "HTML Format";
+}
+
+/// <summary>HTML 粘贴转换完成事件参数：IssueCount=未能保留的元素数（0=无损）。</summary>
+public sealed class MarkdownHtmlPasteCompletedEventArgs : EventArgs
+{
+    public MarkdownHtmlPasteCompletedEventArgs(int issueCount)
+    {
+        IssueCount = issueCount;
+    }
+
+    public int IssueCount { get; }
 }

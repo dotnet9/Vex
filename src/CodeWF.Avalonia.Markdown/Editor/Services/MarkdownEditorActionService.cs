@@ -22,7 +22,10 @@ public sealed class MarkdownEditorActionService : IMarkdownEditorActionService
     private readonly IMarkdownEditorTemplateService _templates;
     private readonly IMarkdownEditorMutationService _textMutationService;
     private readonly MarkdownEditorOptions _options;
-    private readonly IMarkdownHtmlPasteConverter? _htmlPaste;
+    private IMarkdownHtmlPasteConverter? _htmlPaste;
+
+    /// <summary>运行时注入/替换 HTML 粘贴转换器（宿主在 DI 解析后接线）。</summary>
+    internal void SetHtmlPasteConverter(IMarkdownHtmlPasteConverter? converter) => _htmlPaste = converter;
 
     public MarkdownEditorActionService(
         IMarkdownEditorTemplateService templates,
@@ -216,28 +219,8 @@ public sealed class MarkdownEditorActionService : IMarkdownEditorActionService
         }
     }
 
-    private static async Task<string?> TryGetClipboardHtmlAsync(IClipboard clipboard)
-    {
-        var htmlFormat = DataFormat.CreateStringPlatformFormat(MarkdownHtmlPasteFormats.HtmlMime);
-        var html = await clipboard.TryGetValueAsync(htmlFormat);
-        if (!string.IsNullOrWhiteSpace(html))
-        {
-            return html;
-        }
-
-        var macHtmlFormat = DataFormat.CreateStringPlatformFormat(MarkdownHtmlPasteFormats.MacHtml);
-        html = await clipboard.TryGetValueAsync(macHtmlFormat);
-        if (!string.IsNullOrWhiteSpace(html))
-        {
-            return html;
-        }
-
-        var windowsHtmlFormat = DataFormat.CreateBytesPlatformFormat(MarkdownHtmlPasteFormats.WindowsHtml);
-        var windowsHtml = await clipboard.TryGetValueAsync(windowsHtmlFormat);
-        return windowsHtml is { Length: > 0 }
-            ? Encoding.UTF8.GetString(windowsHtml)
-            : null;
-    }
+    private static Task<string?> TryGetClipboardHtmlAsync(IClipboard clipboard)
+        => MarkdownClipboardHtmlReader.TryReadHtmlAsync(clipboard);
 
     private void WrapSelection(
         TextEditor editor,

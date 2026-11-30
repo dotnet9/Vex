@@ -17,6 +17,7 @@
       "GitBadgeDeleted": "削除済み",
       "GitSyncPushLabel": "プッシュ",
       "LoadingLargeDocument": "大きな文書を読み込み中（{0} KB）…",
+      "PasteConvertedWithLoss": "HTML から Markdown に変換して貼り付けました。{0} 項目は保持できませんでした",
       "GitSyncPullLabel": "プル",
       "GitSyncFetchLabel": "フェッチ",
       "GitSyncPublishLabel": "リポジトリを公開…",
