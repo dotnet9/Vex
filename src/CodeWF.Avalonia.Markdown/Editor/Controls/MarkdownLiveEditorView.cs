@@ -7,6 +7,7 @@ using global::Avalonia.Input.Platform;
 using global::Avalonia.Interactivity;
 using global::Avalonia.Layout;
 using global::Avalonia.Media;
+using global::Avalonia.Platform.Storage;
 using global::Avalonia.Styling;
 
 using CodeWF.Avalonia.Markdown.Editor;
@@ -199,6 +200,11 @@ public partial class MarkdownLiveEditorView : UserControl
         AttachedToVisualTree += (_, _) => ApplyThemedVisuals();
         ApplyThemedVisuals();
         InitializeDocumentSelection();
+        // 图片文件拖放：编辑器子树内命中时拦截（Handled 阻断冒泡，窗口级链路只兜子树外
+        // 区域）；落点定位到块内偏移插入。纯文本/非图片文件拖放不吞，维持既有行为。
+        global::Avalonia.Input.DragDrop.SetAllowDrop(this, true);
+        AddHandler(global::Avalonia.Input.DragDrop.DragOverEvent, OnImageFileDragOver);
+        AddHandler(global::Avalonia.Input.DragDrop.DropEvent, OnImageFileDrop);
         AddHandler(KeyDownEvent, (_, e) =>
         {
             if (e.KeyModifiers == KeyModifiers.Control && e.Key is Key.Z or Key.Y)
@@ -922,6 +928,87 @@ public partial class MarkdownLiveEditorView : UserControl
 
     private static bool IsImagePath(string path) => Path.GetExtension(path) is ".png" or ".jpg" or ".jpeg" or ".gif"
         or ".bmp" or ".webp" or ".svg" or ".ico" or ".avif";
+
+    // ---- 图片文件拖放（参照 TKCode.Arc RichTextEditor 的拖放插入；落点经块内命中偏移） ----
+
+    private void OnImageFileDragOver(object? sender, DragEventArgs e)
+    {
+        if (FindFirstImageFilePath(e) is null)
+        {
+            return;
+        }
+
+        e.DragEffects = DragDropEffects.Copy;
+        e.Handled = true;
+    }
+
+    private void OnImageFileDrop(object? sender, DragEventArgs e)
+    {
+        if (FindFirstImageFilePath(e) is null)
+        {
+            return;
+        }
+
+        e.DragEffects = DragDropEffects.Copy;
+        e.Handled = true;
+        _ = InsertImageFileAtDropAsync(e);
+    }
+
+    internal static string? FindFirstImageFilePath(DragEventArgs e)
+    {
+        var files = e.DataTransfer.TryGetFiles();
+        if (files is null)
+        {
+            return null;
+        }
+
+        foreach (var item in files)
+        {
+            var path = item.TryGetLocalPath();
+            if (!string.IsNullOrWhiteSpace(path) && File.Exists(path) && IsImagePath(path))
+            {
+                return path;
+            }
+        }
+
+        return null;
+    }
+
+    private async Task InsertImageFileAtDropAsync(DragEventArgs e)
+    {
+        var path = FindFirstImageFilePath(e);
+        if (path is null)
+        {
+            return;
+        }
+
+        // 落点定位：纵坐标找最近块 → 聚焦 → 块内命中偏移；定位失败落活动块光标。
+        var index = FindNearestBlockIndex(e.GetPosition(_container).Y);
+        if (index >= 0)
+        {
+            FocusBlock(index);
+            FindBlockView(_blockViews[index])?.BeginEdit(
+                FindBlockView(_blockViews[index])?.GetPositionTextOffset(e.GetPosition(FindBlockView(_blockViews[index])!)) ?? 0);
+        }
+
+        await InsertImageFileAsync(path);
+    }
+
+    /// <summary>落盘并插入图片 markdown（拖放与粘贴共用）：saver 返回空 = 落盘失败不插入
+    /// （失败 toast 由宿主 saver 负责）；未接 saver 时插入原始路径。</summary>
+    internal async Task InsertImageFileAsync(string filePath)
+    {
+        var saver = ClipboardImageSaver;
+        var path = saver is null
+            ? filePath
+            : await saver(new MarkdownClipboardImage(filePath, []));
+        if (string.IsNullOrEmpty(path))
+        {
+            return;
+        }
+
+        InsertText($"![]({path})");
+    }
 
     /// <summary>按块序号聚焦（0 基）。</summary>
     /// <summary>按点击的纵坐标找最近的块（垂直范围内直接命中，否则取距离最小者）。</summary>

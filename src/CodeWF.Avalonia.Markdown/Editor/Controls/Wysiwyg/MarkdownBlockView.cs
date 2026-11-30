@@ -632,12 +632,15 @@ internal sealed class MarkdownBlockView : UserControl
         e.Handled = true;
     }
 
-    internal int GetPointerTextOffset(PointerEventArgs e)
+    internal int GetPointerTextOffset(PointerEventArgs e) => GetPositionTextOffset(e.GetPosition(this));
+
+    /// <summary>按块内坐标求源码偏移（拖放落点定位与指针事件共用同一命中口径）。</summary>
+    internal int GetPositionTextOffset(Point position)
     {
         if (_editing && _editor.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault() is { } presenter)
-            return Math.Clamp(presenter.TextLayout.HitTestPoint(e.GetPosition(presenter)).TextPosition, 0, ModelText.Length);
+            return Math.Clamp(presenter.TextLayout.HitTestPoint(position).TextPosition, 0, ModelText.Length);
         var offset = _preview is null
-            ? MarkdownTextRunParser.GetSourceOffset(ModelText, _richText.GetTextOffset(e.GetPosition(_richText)))
+            ? MarkdownTextRunParser.GetSourceOffset(ModelText, _richText.GetTextOffset(position))
             : ModelText.Length;
         if (_preview is not null)
         {
@@ -645,7 +648,7 @@ internal sealed class MarkdownBlockView : UserControl
                 .FirstOrDefault(block => !_isCode || block.Classes.Contains("MdCodeBlockText"));
             if (text?.TextLayout is { } layout)
             {
-                var visible = layout.HitTestPoint(e.GetPosition(text)).TextPosition;
+                var visible = layout.HitTestPoint(position).TextPosition;
                 offset = _isCode || Model.Kind == MarkdownBlockKind.Raw ? visible
                     : MarkdownTextRunParser.GetSourceOffset(ModelText, visible);
             }
