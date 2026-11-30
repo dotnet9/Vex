@@ -1,4 +1,4 @@
-{
+﻿{
   "language": "English",
   "description": "English",
   "cultureName": "en-US",
@@ -17,7 +17,12 @@
       "GitBadgeDeleted": "Deleted",
       "GitSyncPushLabel": "Push",
       "LoadingLargeDocument": "Loading large document ({0} KB)…",
-      "PasteConvertedWithLoss": "Pasted as converted Markdown; {0} item(s) could not be preserved",
+      "PasteConvertedWithLossDetail": "Pasted as converted Markdown; {0} item(s) could not be preserved ({1})",
+      "PasteLossStyles": "styles & scripts",
+      "PasteLossMetadata": "page metadata",
+      "PasteLossImage": "images",
+      "PasteLossUnknown": "unknown tags",
+      "PasteLossOther": "others"
       "GitSyncPullLabel": "Pull",
       "GitSyncFetchLabel": "Fetch",
       "GitSyncPublishLabel": "Publish repository…",

@@ -24,7 +24,8 @@ internal static class MarkdownHtmlPasteFormats
     public const string WindowsHtml = "HTML Format";
 }
 
-/// <summary>HTML 粘贴转换完成事件参数：IssueCount=未能保留的元素数（0=无损）。</summary>
+/// <summary>HTML 粘贴转换完成事件参数：IssueCount=未能保留的元素数（0=无损）；
+/// Issues=原始损失清单（Code+Detail），供宿主做分类明细。</summary>
 public sealed class MarkdownHtmlPasteCompletedEventArgs : EventArgs
 {
     public MarkdownHtmlPasteCompletedEventArgs(int issueCount)
@@ -33,4 +34,7 @@ public sealed class MarkdownHtmlPasteCompletedEventArgs : EventArgs
     }
 
     public int IssueCount { get; }
+
+    public IReadOnlyList<CodeWF.Avalonia.Markdown.MarkdownHtmlConverter.MarkdownHtmlConversionIssue> Issues { get; init; } =
+        Array.Empty<CodeWF.Avalonia.Markdown.MarkdownHtmlConverter.MarkdownHtmlConversionIssue>();
 }

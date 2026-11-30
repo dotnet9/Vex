@@ -872,7 +872,7 @@ public partial class MarkdownLiveEditorView : UserControl
             var result = converter.Html2MarkdownWithIssues(html);
             if (string.IsNullOrWhiteSpace(result.Markdown)) return false;
             InsertText(result.Markdown);
-            HtmlPasteCompleted?.Invoke(this, new MarkdownHtmlPasteCompletedEventArgs(result.Issues.Count));
+            HtmlPasteCompleted?.Invoke(this, new MarkdownHtmlPasteCompletedEventArgs(result.Issues.Count) { Issues = result.Issues });
             return true;
         }
         catch

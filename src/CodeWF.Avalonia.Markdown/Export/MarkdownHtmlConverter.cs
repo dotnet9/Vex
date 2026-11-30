@@ -729,11 +729,12 @@ public static class MarkdownHtmlConverter
 	{
 		if (!node.Attributes.TryGetValue("src", out var src) || string.IsNullOrWhiteSpace(src))
 		{
+			RecordIssue("dropped-image", node.Attributes.TryGetValue("alt", out var alt) && alt.Length > 0 ? alt : "img");
 			return string.Empty;
 		}
 
-		node.Attributes.TryGetValue("alt", out var alt);
-		return $"![{EscapeLinkText(WebUtility.HtmlDecode(alt ?? string.Empty).Trim())}]({EscapeLinkTarget(WebUtility.HtmlDecode(src).Trim())})";
+		node.Attributes.TryGetValue("alt", out var altText);
+		return $"![{EscapeLinkText(WebUtility.HtmlDecode(altText ?? string.Empty).Trim())}]({EscapeLinkTarget(WebUtility.HtmlDecode(src).Trim())})";
 	}
 
 	private static string ConvertInput(HtmlNode node)

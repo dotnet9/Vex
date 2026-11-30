@@ -15,7 +15,12 @@ public static class VexL
     public static readonly string GitBadgeDeleted = "Vex.VexL.GitBadgeDeleted";
     public static readonly string GitSyncPushLabel = "Vex.VexL.GitSyncPushLabel";
     public static readonly string LoadingLargeDocument = "Vex.VexL.LoadingLargeDocument";
-    public static readonly string PasteConvertedWithLoss = "Vex.VexL.PasteConvertedWithLoss";
+    public static readonly string PasteConvertedWithLossDetail = "Vex.VexL.PasteConvertedWithLossDetail";
+    public static readonly string PasteLossStyles = "Vex.VexL.PasteLossStyles";
+    public static readonly string PasteLossMetadata = "Vex.VexL.PasteLossMetadata";
+    public static readonly string PasteLossImage = "Vex.VexL.PasteLossImage";
+    public static readonly string PasteLossUnknown = "Vex.VexL.PasteLossUnknown";
+    public static readonly string PasteLossOther = "Vex.VexL.PasteLossOther";
     public static readonly string GitSyncPullLabel = "Vex.VexL.GitSyncPullLabel";
     public static readonly string GitSyncFetchLabel = "Vex.VexL.GitSyncFetchLabel";
     public static readonly string GitSyncPublishLabel = "Vex.VexL.GitSyncPublishLabel";

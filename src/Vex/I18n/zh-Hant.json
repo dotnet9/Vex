@@ -1,4 +1,4 @@
-{
+﻿{
   "language": "繁體中文",
   "description": "中文（繁體）",
   "cultureName": "zh-Hant",
@@ -17,7 +17,12 @@
       "GitBadgeDeleted": "已刪除",
       "GitSyncPushLabel": "推送",
       "LoadingLargeDocument": "正在載入大文件（{0} KB）…",
-      "PasteConvertedWithLoss": "已從 HTML 轉換貼上，{0} 項未能保留",
+      "PasteConvertedWithLossDetail": "已從 HTML 轉換貼上，{0} 項未能保留（{1}）",
+      "PasteLossStyles": "樣式與腳本",
+      "PasteLossMetadata": "網頁中繼資料",
+      "PasteLossImage": "圖片",
+      "PasteLossUnknown": "未識別標籤",
+      "PasteLossOther": "其他"
       "GitSyncPullLabel": "拉取",
       "GitSyncFetchLabel": "獲取",
       "GitSyncPublishLabel": "發布倉庫…",

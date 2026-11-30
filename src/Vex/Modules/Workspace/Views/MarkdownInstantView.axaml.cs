@@ -14,6 +14,19 @@ using Vex.Modules.Shell.Services;
 
 namespace Vex.Modules.Workspace.Views;
 
+public partial class MarkdownInstantView
+{
+    /// <summary>损失类别键 → 本地化键。</summary>
+    private string LossCategoryResourceKey(string category) => category switch
+    {
+        Vex.Modules.Workspace.Services.MarkdownPasteLossSummarizer.CategoryStyles => VexL.PasteLossStyles,
+        Vex.Modules.Workspace.Services.MarkdownPasteLossSummarizer.CategoryMetadata => VexL.PasteLossMetadata,
+        Vex.Modules.Workspace.Services.MarkdownPasteLossSummarizer.CategoryImage => VexL.PasteLossImage,
+        Vex.Modules.Workspace.Services.MarkdownPasteLossSummarizer.CategoryUnknown => VexL.PasteLossUnknown,
+        _ => VexL.PasteLossOther,
+    };
+}
+
 public sealed partial class MarkdownInstantView : UserControl
 {
     public MarkdownLiveEditorView Editor => InstantEditor;
@@ -55,16 +68,20 @@ public sealed partial class MarkdownInstantView : UserControl
             if (indicator is not null) indicator.IsVisible = false;
         };
         // 粘贴级联接线：DI 解析 HTML→Markdown 转换器（粘贴网页内容自动转 Markdown），
-        // 转换有损失时经 toast 轻提示（不打断输入）。
+        // 转换有损失时经 toast 轻提示并带分类明细（不打断输入）。
         var htmlPasteConverter = App.Services.GetService<IMarkdownHtmlPasteConverter>();
         if (htmlPasteConverter is not null)
         {
+            var localizer = App.Services.GetRequiredService<Vex.Core.Services.IAppLocalizer>();
             Editor.HtmlPasteConverter = htmlPasteConverter;
             Editor.HtmlPasteCompleted += (_, e) =>
             {
                 if (e.IssueCount <= 0) return;
+                var summary = Vex.Modules.Workspace.Services.MarkdownPasteLossSummarizer.Summarize(e.Issues);
+                var detail = string.Join("、", summary.Select(pair =>
+                    $"{localizer.Get(LossCategoryResourceKey(pair.Category))}×{pair.Count}"));
                 App.Services.GetRequiredService<IShellToastPublisher>()
-                    .Publish(string.Format(VexL.PasteConvertedWithLoss, e.IssueCount),
+                    .Publish(localizer.Format(VexL.PasteConvertedWithLossDetail, e.IssueCount, detail),
                         Avalonia.Controls.Notifications.NotificationType.Information);
             };
         }

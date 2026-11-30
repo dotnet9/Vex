@@ -47,6 +47,20 @@ public sealed class MarkdownHtmlConverterTests
     }
 
     [Fact]
+    public void ImageWithoutSrcIsRecordedAsDropped()
+    {
+        var markdown = MarkdownHtmlConverter.Html2Markdown(
+            "<div><img alt=\"cover\"><p>after</p></div>",
+            out var issues);
+
+        // 缺 src 的图片不产出 markdown（现状语义不变），但损失清单记为图片类。
+        Assert.DoesNotContain("![", markdown);
+        var dropped = Assert.Single(issues);
+        Assert.Equal("dropped-image", dropped.Code);
+        Assert.Equal("cover", dropped.Detail);
+    }
+
+    [Fact]
     public void LegacyOverloadKeepsWorkingWithoutIssuesChannel()
     {
         var markdown = MarkdownHtmlConverter.Html2Markdown(

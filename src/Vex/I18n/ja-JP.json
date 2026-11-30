@@ -1,4 +1,4 @@
-{
+﻿{
   "language": "Japanese",
   "description": "日本語",
   "cultureName": "ja-JP",
@@ -17,7 +17,12 @@
       "GitBadgeDeleted": "削除済み",
       "GitSyncPushLabel": "プッシュ",
       "LoadingLargeDocument": "大きな文書を読み込み中（{0} KB）…",
-      "PasteConvertedWithLoss": "HTML から Markdown に変換して貼り付けました。{0} 項目は保持できませんでした",
+      "PasteConvertedWithLossDetail": "HTML から Markdown に変換して貼り付けました。{0} 項目は保持できませんでした（{1}）",
+      "PasteLossStyles": "スタイルとスクリプト",
+      "PasteLossMetadata": "ページメタデータ",
+      "PasteLossImage": "画像",
+      "PasteLossUnknown": "未対応タグ",
+      "PasteLossOther": "その他"
       "GitSyncPullLabel": "プル",
       "GitSyncFetchLabel": "フェッチ",
       "GitSyncPublishLabel": "リポジトリを公開…",
