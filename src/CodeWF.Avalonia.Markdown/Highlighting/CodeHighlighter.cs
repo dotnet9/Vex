@@ -26,6 +26,15 @@ internal static class CodeHighlighter
     private static readonly Dictionary<HighlightCacheKey, HighlightedLine[]> HighlightCache = new();
     private static readonly Queue<HighlightCacheKey> HighlightCacheOrder = new();
 
+    /// <summary>测试钩子：同步分词（GetHighlightedLines）调用计数——异步路径应为 0。</summary>
+    internal static long SyncTokenizeCalls => Interlocked.Read(ref _syncTokenizeCalls);
+
+    private static long _syncTokenizeCalls;
+
+    /// <summary>测试钩子：替换后台分词函数（默认 <see cref="TokenizeForBackground"/>），
+    /// 供换装时序测试注入延迟/桩；生产路径恒为 null。</summary>
+    internal static Func<string, string, bool, MarkdownCodeHighlightSession?, CancellationToken, object>? TokenizeForBackgroundOverride;
+
     public static Control Render(
         string code,
         string language,
@@ -39,9 +48,6 @@ internal static class CodeHighlighter
     {
         var themeName = isDark ? ThemeName.DarkPlus : ThemeName.LightPlus;
         var (grammar, theme) = GetOrCreateGrammar(NormalizeLanguage(language), themeName);
-        var lines = grammar is null
-            ? null
-            : GetHighlightedLines(code, language, themeName, grammar, theme, isDark, session);
         var normalized = code.Replace("\r\n", "\n");
         var lineCount = normalized.Count(character => character == '\n') + 1;
 
@@ -49,11 +55,12 @@ internal static class CodeHighlighter
         // 词法状态经同一会话跨块延续，分块不改变配色。
         // 后台分词判定：行数超分块阈值，或字符量超 16KB——中等长度代码块在巨文档里
         // 动辄几十上百个，同步分词累计秒级（实测 127 块文档首载冻结数秒的真凶）。
-        if (grammar is not null && lines is not null
+        if (grammar is not null
             && (lineCount > MarkdownCodeChunking.ThresholdLines || code.Length > 16_000))
         {
-            // 后台分词：先出纯文本骨架（零分词成本），分词在后台线程完成后
-            // 原位换装高亮排版——文档加载的首屏不再被视口内代码块的 TextMate 分词阻塞。
+            // 后台分词：Render 零分词（此前在此处同步全量分词后丢弃、后台再分一次，
+            // 首载每个长块双倍分词且第一遍打在 UI 线程），先出纯文本骨架，分词在
+            // 后台线程完成后原位换装高亮排版——首屏不再被视口内代码块的分词阻塞。
             var asyncBody = new AsyncHighlightedCodeBody(
                 normalized, language, lineCount, isDark, fontFamily, fontSize, lineHeight,
                 session, hasGlobalSelection, copyGlobalSelectionAsync,
@@ -65,6 +72,11 @@ internal static class CodeHighlighter
                 });
             return Wrap(asyncBody, isDark, lineCount, fontFamily, fontSize, lineHeight);
         }
+
+        // 同步路径：此处才分词。
+        var lines = grammar is null
+            ? null
+            : GetHighlightedLines(code, language, themeName, grammar, theme, isDark, session);
 
         // 长代码以文本样式区间排版，避免为每个 token 建立参与主题匹配的逻辑树节点。
         SelectableTextBlock textBlock = lines is { Length: >= 64 }
@@ -129,23 +141,19 @@ internal static class CodeHighlighter
         double fontSize,
         double lineHeight)
     {
-        // 分块正文自带行号列（行号与代码列等高），这里只包滚动容器。
-        if (content is not ChunkedHighlightedCodeBody)
+        var lineNumbers = CreateLineNumbers(lineCount, isDark, fontFamily, fontSize, lineHeight);
+        var grid = new Grid
         {
-            var lineNumbers = CreateLineNumbers(lineCount, isDark, fontFamily, fontSize, lineHeight);
-            var grid = new Grid
+            ColumnDefinitions =
             {
-                ColumnDefinitions =
-                {
-                    new ColumnDefinition(GridLength.Auto),
-                    new ColumnDefinition(new GridLength(1, GridUnitType.Star))
-                }
-            };
-            grid.Children.Add(lineNumbers);
-            Grid.SetColumn(content, 1);
-            grid.Children.Add(content);
-            content = grid;
-        }
+                new ColumnDefinition(GridLength.Auto),
+                new ColumnDefinition(new GridLength(1, GridUnitType.Star))
+            }
+        };
+        grid.Children.Add(lineNumbers);
+        Grid.SetColumn(content, 1);
+        grid.Children.Add(content);
+        content = grid;
 
         var scrollViewer = new ScrollViewer
         {
@@ -262,15 +270,16 @@ internal static class CodeHighlighter
     /// 选择高亮缓存策略：有会话时走行级增量（流式只重算增长行），否则走整码 LRU。
     /// 语言/主题变化时整会话重算——跨行状态与配色都随主题变。
     /// </summary>
-    private static HighlightedLine[] GetHighlightedLines(
-        string code,
-        string language,
-        ThemeName themeName,
-        IGrammar grammar,
-        Theme theme,
-        bool isDark,
-        MarkdownCodeHighlightSession? session)
-    {
+	private static HighlightedLine[] GetHighlightedLines(
+		string code,
+		string language,
+		ThemeName themeName,
+		IGrammar grammar,
+		Theme theme,
+		bool isDark,
+		MarkdownCodeHighlightSession? session)
+	{
+		Interlocked.Increment(ref _syncTokenizeCalls);
         if (session is null)
         {
             return GetOrCreateHighlightedLines(code, NormalizeLanguage(language), themeName, grammar, theme, isDark);
@@ -570,114 +579,6 @@ internal static class CodeHighlighter
         }
     }
 
-    /// <summary>
-    /// 长代码分块正文：每块 <see cref="MarkdownCodeChunking.LinesPerChunk"/> 行独立排版，
-    /// 行号按整篇行数一次生成（与代码列等高）；流式追加时只重建首个变化行所在的块及其后续块。
-    /// </summary>
-    private sealed class ChunkedHighlightedCodeBody : Grid, IMarkdownCodeBodyUpdate
-    {
-        private readonly StackPanel _codeColumn;
-        private readonly Func<string, HighlightedLine[]?> _tokenize;
-        private readonly FontFamily _fontFamily;
-        private readonly double _fontSize;
-        private readonly double _lineHeight;
-        private readonly Func<bool>? _hasGlobalSelection;
-        private readonly Func<Task>? _copyGlobalSelectionAsync;
-        private readonly List<HighlightedCodeTextBlock> _chunks = [];
-        private string _normalized;
-
-        public ChunkedHighlightedCodeBody(
-            string code,
-            HighlightedLine[] lines,
-            FontFamily fontFamily,
-            double fontSize,
-            double lineHeight,
-            bool isDark,
-            Func<string, HighlightedLine[]?> tokenize,
-            Func<bool>? hasGlobalSelection,
-            Func<Task>? copyGlobalSelectionAsync)
-        {
-            ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
-            ColumnDefinitions.Add(new ColumnDefinition(new GridLength(1, GridUnitType.Star)));
-            _fontFamily = fontFamily;
-            _fontSize = fontSize;
-            _lineHeight = lineHeight;
-            _normalized = code;
-            _tokenize = tokenize;
-            _hasGlobalSelection = hasGlobalSelection;
-            _copyGlobalSelectionAsync = copyGlobalSelectionAsync;
-
-            var codeLines = code.Split('\n');
-            Children.Add(CreateLineNumbers(codeLines.Length, isDark, fontFamily, fontSize, lineHeight));
-            _codeColumn = new StackPanel { Orientation = global::Avalonia.Layout.Orientation.Vertical };
-            Grid.SetColumn(_codeColumn, 1);
-            Children.Add(_codeColumn);
-            for (var chunk = 0; chunk < ChunkCount(codeLines.Length); chunk++)
-            {
-                AddChunk(chunk, codeLines, lines);
-            }
-        }
-
-        public bool TryUpdate(string code)
-        {
-            var normalized = code.Replace("\r\n", "\n");
-            var lines = normalized.Split('\n');
-            if (lines.Length <= MarkdownCodeChunking.ThresholdLines)
-            {
-                return false;
-            }
-
-            var highlighted = _tokenize(normalized);
-            if (highlighted is null || highlighted.Length != lines.Length)
-            {
-                return false;
-            }
-
-            var oldLines = _normalized.Split('\n');
-            var shared = Math.Min(oldLines.Length, lines.Length);
-            var firstChanged = 0;
-            while (firstChanged < shared && oldLines[firstChanged] == lines[firstChanged])
-            {
-                firstChanged++;
-            }
-
-            var firstChunk = firstChanged / MarkdownCodeChunking.LinesPerChunk;
-            while (_chunks.Count > firstChunk)
-            {
-                _codeColumn.Children.Remove(_chunks[^1]);
-                _chunks.RemoveAt(_chunks.Count - 1);
-            }
-
-            for (var chunk = firstChunk; chunk < ChunkCount(lines.Length); chunk++)
-            {
-                AddChunk(chunk, lines, highlighted);
-            }
-
-            _normalized = normalized;
-            return true;
-        }
-
-        private void AddChunk(int chunk, string[] lines, IReadOnlyList<HighlightedLine> highlighted)
-        {
-            var start = chunk * MarkdownCodeChunking.LinesPerChunk;
-            var end = Math.Min(start + MarkdownCodeChunking.LinesPerChunk, lines.Length);
-            var chunkLines = new HighlightedLine[end - start];
-            for (var line = start; line < end; line++)
-            {
-                chunkLines[line - start] = highlighted[line];
-            }
-
-            var text = string.Join('\n', lines, start, end - start);
-            var block = new HighlightedCodeTextBlock(text, chunkLines);
-            ConfigureCodeTextBlock(block, _fontFamily, _fontSize, _lineHeight, _hasGlobalSelection, _copyGlobalSelectionAsync);
-            _chunks.Add(block);
-            _codeColumn.Children.Add(block);
-        }
-
-        private static int ChunkCount(int lineCount) =>
-            (lineCount + MarkdownCodeChunking.LinesPerChunk - 1) / MarkdownCodeChunking.LinesPerChunk;
-    }
-
     public sealed record HighlightedToken(
         string Text,
         IBrush? Foreground,
@@ -782,7 +683,9 @@ internal static class CodeHighlighter
             var estimated = _lineCount * EstimatedMillisecondsPerLine;
             if (estimated <= SyncBudgetMilliseconds)
             {
-                ApplyHighlight();
+                // 同步预算分支：真实分词后换装。此前缺参调用让工厂落到空 token 数组——
+                // 行少但字符超 16KB 的压缩代码（每行最贵、最需要配色的场景）高亮为空。
+                ApplyHighlight(TokenizeForBackground(_normalized, _language, _isDark, _session, CancellationToken.None));
                 return;
             }
 
@@ -795,7 +698,9 @@ internal static class CodeHighlighter
             var sw = Stopwatch.StartNew();
             Task.Run(() =>
             {
-                var lines = CodeHighlighter.TokenizeForBackground(code, language, isDark, session, token);
+                var lines = CodeHighlighter.TokenizeForBackgroundOverride is { } overrideFn
+                    ? overrideFn(code, language, isDark, session, token)
+                    : CodeHighlighter.TokenizeForBackground(code, language, isDark, session, token);
                 sw.Stop();
                 global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
                 {
@@ -824,6 +729,19 @@ internal static class CodeHighlighter
             // 本体只管后台分词时序与槽位替换，渲染细节留在高亮器内。
             var highlighted = _highlightedFactory(
                 tokenLines, _normalized, _isDark, _fontFamily, _fontSize, _lineHeight, _hasGlobalSelection, _copyGlobalSelectionAsync);
+
+            // 骨架→高亮保持用户在骨架期的状态：换行模式（此前换装重置回 NoWrap，骨架期
+            // 切换的 wrap 在高亮版上失效）与选区偏移（Text 相同 1:1 平移；此前换装清零）。
+            if (highlighted is SelectableTextBlock target && _plainTextBlock is { } skeleton)
+            {
+                target.TextWrapping = skeleton.TextWrapping;
+                if (skeleton.SelectionEnd > skeleton.SelectionStart)
+                {
+                    target.SelectionStart = skeleton.SelectionStart;
+                    target.SelectionEnd = skeleton.SelectionEnd;
+                }
+            }
+
             Child = highlighted;
             _plainTextBlock = null;
         }
