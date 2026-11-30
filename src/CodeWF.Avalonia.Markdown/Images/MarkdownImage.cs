@@ -47,6 +47,84 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
     private static long _imagePreviewCacheBytes;
     private static long _imageCacheGeneration;
 
+    // ---- 失败负缓存：加载失败（404/断网/损坏文件）在 TTL 内不再发起加载 ----
+    // 否则虚拟化每次重物化、重新渲染都从头打网络/磁盘，长文档滚动被失败请求反复拖慢。
+    // 参照 TKCode.Arc 图片管线失败地址负缓存与仓内先例（MarkdownInlinePresenter 30s 冷却窗）。
+    private const long DefaultFailedLoadTtlMilliseconds = 30_000;
+    private static readonly Dictionary<string, long> FailedLoadMilliseconds = new(StringComparer.Ordinal);
+    private static readonly object FailedLoadGate = new();
+
+    /// <summary>测试钩子：负缓存时钟（默认环境启动毫秒）。</summary>
+    internal static Func<long> FailedLoadClock { get; set; } = static () => Environment.TickCount64;
+
+    /// <summary>测试钩子：负缓存 TTL（毫秒）。</summary>
+    internal static long FailedLoadTtlMilliseconds { get; set; } = DefaultFailedLoadTtlMilliseconds;
+
+    internal static int FailedLoadCount
+    {
+        get
+        {
+            lock (FailedLoadGate) return FailedLoadMilliseconds.Count;
+        }
+    }
+
+    internal static bool IsNegativeCached(string cacheKey)
+    {
+        var now = FailedLoadClock();
+        lock (FailedLoadGate)
+        {
+            if (!FailedLoadMilliseconds.TryGetValue(cacheKey, out var failedAt))
+            {
+                return false;
+            }
+
+            if (now - failedAt < FailedLoadTtlMilliseconds)
+            {
+                return true;
+            }
+
+            // 过期：顺手移除，避免长期运行下字典被失败地址撑大。
+            FailedLoadMilliseconds.Remove(cacheKey);
+            return false;
+        }
+    }
+
+    internal static void MarkLoadFailed(string cacheKey)
+    {
+        lock (FailedLoadGate)
+        {
+            FailedLoadMilliseconds[cacheKey] = FailedLoadClock();
+        }
+    }
+
+    internal static void MarkLoadSucceeded(string cacheKey)
+    {
+        lock (FailedLoadGate)
+        {
+            FailedLoadMilliseconds.Remove(cacheKey);
+        }
+    }
+
+    internal static int? SelectDecodeTargetWidth(Size? knownPixelSize, double lastMeasuredContentWidth, double renderScaling)
+    {
+        double? displayWidth = knownPixelSize is { Width: > 0 } size
+            ? Math.Max(CalculateDisplaySizeFor(size).Width, lastMeasuredContentWidth)
+            : null;
+        return MarkdownImageDecodePolicy.SelectTargetWidth(
+            knownPixelSize is { Width: > 0 } pixels ? (int)pixels.Width : null,
+            displayWidth,
+            renderScaling);
+    }
+
+    /// <summary>与实例 <see cref="CalculateDisplaySize"/> 同规则的纯函数版（默认上限口径）。</summary>
+    private static (double Width, double Height) CalculateDisplaySizeFor(Size pixelSize)
+    {
+        var maxWidth = DefaultMaxImageWidth;
+        var maxHeight = DefaultMaxImageHeight;
+        var maxScale = Math.Min(1, Math.Min(maxWidth / Math.Max(1, pixelSize.Width), maxHeight / Math.Max(1, pixelSize.Height)));
+        return (Math.Max(1, pixelSize.Width) * maxScale, Math.Max(1, pixelSize.Height) * maxScale);
+    }
+
     internal readonly record struct PreparedMarkdownImage(Bitmap Bitmap, byte[] PreviewBytes, int FrameCount);
     private readonly record struct LoadedMarkdownImage(MarkdownImageSource Source, string CacheKey);
 
@@ -83,6 +161,9 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
     private Point? _pressedPoint;
     private bool _isPointerDragging;
     private Size _imagePixelSize;
+
+    /// <summary>上次量测得到的内容宽（FillAvailableWidth 下=可用宽），作为分桶解码的显示宽线索。</summary>
+    private double _lastMeasuredContentWidth;
 
     // ---- 图上方源码编辑（Typora 式，仅编辑态 MarkdownViewer 的独立成段图片） ----
     private readonly DispatcherTimer _sourcePreviewTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
@@ -276,6 +357,22 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
             SetContent(CreateSizedImageHolder(knownSize));
         }
 
+        // 失败负缓存命中：TTL 内不再发起加载（虚拟化重物化不重复打网络），直接展示失败占位。
+        if (IsNegativeCached(cacheKey))
+        {
+            await ShowFallbackAsync(
+                version,
+                string.Format(MarkdownLocalization.GetResource(CodeWF.Avalonia.Markdown.MarkdownL.ImageLoadFailed), AltText ?? source));
+            return;
+        }
+
+        // 分桶解码目标：尺寸缓存已知原图宽时按「估算显示宽 × 渲染缩放」取桶，只降不升；
+        // 首看（无尺寸缓存）保持全尺寸解码，解码后回填尺寸缓存，稳态吃降采样红利。
+        var decodeTargetWidth = SelectDecodeTargetWidth(
+            knownSize,
+            _lastMeasuredContentWidth,
+            (this.VisualRoot as global::Avalonia.Rendering.IPresentationSource)?.RenderScaling ?? 1);
+
         try
         {
             token.ThrowIfCancellationRequested();
@@ -283,7 +380,10 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
                 () => LoadBytesAsync(source, imageBasePath, resolvedPath, cacheGeneration, token),
                 token);
             token.ThrowIfCancellationRequested();
-            var prepared = await PrepareAsync(loaded.Source, loaded.CacheKey, cacheGeneration, token);
+            var prepared = await PrepareAsync(loaded.Source, loaded.CacheKey, cacheGeneration, token,
+                bitmapDecoder: decodeTargetWidth is { } target
+                    ? bytes => Bitmap.DecodeToWidth(new MemoryStream(bytes), target)
+                    : null);
             var fileName = loaded.Source.FileName;
 
             await Dispatcher.UIThread.InvokeAsync(() =>
@@ -316,6 +416,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
                 SetContent(content);
                 ImageDimensionCache[loaded.CacheKey] = _imagePixelSize;
                 PersistImageDimensions();
+                MarkLoadSucceeded(loaded.CacheKey);
                 oldBitmap?.Dispose();
                 oldAnimatedStream?.Dispose();
             });
@@ -325,12 +426,14 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         }
         catch (FileNotFoundException ex)
         {
+            MarkLoadFailed(cacheKey);
             await ShowFallbackAsync(
                 version,
                 string.Format(MarkdownLocalization.GetResource(CodeWF.Avalonia.Markdown.MarkdownL.ImageFileNotFound), ex.FileName ?? source));
         }
         catch
         {
+            MarkLoadFailed(cacheKey);
             await ShowFallbackAsync(
                 version,
                 string.Format(MarkdownLocalization.GetResource(CodeWF.Avalonia.Markdown.MarkdownL.ImageLoadFailed), AltText ?? source));
@@ -578,6 +681,10 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
             ImagePreviewCache.Clear();
             ImagePreviewCacheOrder.Clear();
             _imagePreviewCacheBytes = 0;
+        }
+        lock (FailedLoadGate)
+        {
+            FailedLoadMilliseconds.Clear();
         }
         MarkdownImageDiskCache.Clear();
     }
@@ -1113,6 +1220,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
             var fill = Sizing == MarkdownImageSizing.FillAvailableWidth && double.IsFinite(availableSize.Width);
             var natural = CalculateDisplaySize(_imagePixelSize.Width, _imagePixelSize.Height);
             var width = fill ? Math.Max(1, availableSize.Width - image.Margin.Left - image.Margin.Right) : natural.Width;
+            _lastMeasuredContentWidth = width;
             image.MaxWidth = fill ? double.PositiveInfinity : DefaultMaxImageWidth;
             image.MaxHeight = fill ? double.PositiveInfinity : DefaultMaxImageHeight;
             image.Width = width;

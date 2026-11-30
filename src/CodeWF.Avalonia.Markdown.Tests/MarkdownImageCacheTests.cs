@@ -1,5 +1,7 @@
+using Avalonia.Media.Imaging;
 using CodeWF.Avalonia.Markdown.Controls;
 using CodeWF.Avalonia.Markdown.Tests;
+using SkiaSharp;
 using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
@@ -148,5 +150,100 @@ public sealed class MarkdownImageCacheTests(AvaloniaPlatformFixture platform)
             MarkdownImageDiskCache.CacheDirectory = previousDirectory;
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    [Fact]
+    public Task PrepareAsyncAppliesBucketedDecoderToBitmap() => platform.RunAsync(async () =>
+    {
+        MarkdownImage.InvalidateRemoteCaches();
+        var source = new MarkdownImageSource(CreateTestPng(160, 80), "photo.png", false, false, null);
+        var generation = MarkdownImage.CacheGeneration;
+        try
+        {
+            var full = await MarkdownImage.PrepareAsync(source, "bucket-full", generation, CancellationToken.None);
+            var bucketed = await MarkdownImage.PrepareAsync(source, "bucket-half", generation, CancellationToken.None,
+                bitmapDecoder: bytes => Bitmap.DecodeToWidth(new MemoryStream(bytes), 80));
+            Assert.Equal(160, full.Bitmap.PixelSize.Width);
+            Assert.Equal(80, full.Bitmap.PixelSize.Height);
+            Assert.Equal(80, bucketed.Bitmap.PixelSize.Width);
+            Assert.Equal(40, bucketed.Bitmap.PixelSize.Height);
+        }
+        finally
+        {
+            MarkdownImage.InvalidateRemoteCaches();
+        }
+    });
+
+    [Fact]
+    public void NegativeCacheExpiresWithinTtlAndClearsOnInvalidate()
+    {
+        var originalClock = MarkdownImage.FailedLoadClock;
+        var originalTtl = MarkdownImage.FailedLoadTtlMilliseconds;
+        var clock = 1_000L;
+        MarkdownImage.FailedLoadClock = () => clock;
+        MarkdownImage.FailedLoadTtlMilliseconds = 30_000;
+        try
+        {
+            MarkdownImage.InvalidateRemoteCaches();
+            Assert.Equal(0, MarkdownImage.FailedLoadCount);
+
+            MarkdownImage.MarkLoadFailed("missing.png");
+            Assert.True(MarkdownImage.IsNegativeCached("missing.png"));
+            Assert.Equal(1, MarkdownImage.FailedLoadCount);
+
+            clock += 29_999;
+            Assert.True(MarkdownImage.IsNegativeCached("missing.png"));
+
+            clock += 2; // 越过 TTL：过期并在查询时顺手移除。
+            Assert.False(MarkdownImage.IsNegativeCached("missing.png"));
+            Assert.Equal(0, MarkdownImage.FailedLoadCount);
+
+            MarkdownImage.MarkLoadFailed("missing.png");
+            MarkdownImage.MarkLoadFailed("broken.png");
+            MarkdownImage.MarkLoadSucceeded("broken.png");
+            Assert.True(MarkdownImage.IsNegativeCached("missing.png"));
+            Assert.False(MarkdownImage.IsNegativeCached("broken.png"));
+
+            MarkdownImage.InvalidateRemoteCaches();
+            Assert.Equal(0, MarkdownImage.FailedLoadCount);
+            Assert.False(MarkdownImage.IsNegativeCached("missing.png"));
+        }
+        finally
+        {
+            MarkdownImage.FailedLoadClock = originalClock;
+            MarkdownImage.FailedLoadTtlMilliseconds = originalTtl;
+            MarkdownImage.InvalidateRemoteCaches();
+        }
+    }
+
+    [Fact]
+    public Task FailedLoadRecordsNegativeCacheForRetrySkip() => platform.RunAsync(async () =>
+    {
+        MarkdownImage.InvalidateRemoteCaches();
+        var image = new MarkdownImage { Source = "missing-" + Guid.NewGuid().ToString("N") + ".png" };
+        var cacheKey = MarkdownImageSourceLoader.CreateCacheKey(image.Source, null, null);
+        try
+        {
+            var deadline = Environment.TickCount64 + 10_000;
+            while (!MarkdownImage.IsNegativeCached(cacheKey) && Environment.TickCount64 < deadline)
+            {
+                await Task.Delay(25);
+            }
+
+            Assert.True(MarkdownImage.IsNegativeCached(cacheKey));
+        }
+        finally
+        {
+            MarkdownImage.InvalidateRemoteCaches();
+        }
+    });
+
+    private static byte[] CreateTestPng(int width, int height)
+    {
+        using var surface = SKSurface.Create(new SKImageInfo(width, height));
+        surface.Canvas.Clear(SKColors.SteelBlue);
+        using var image = surface.Snapshot();
+        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+        return data.ToArray();
     }
 }

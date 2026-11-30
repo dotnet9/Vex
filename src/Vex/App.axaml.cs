@@ -145,6 +145,9 @@ public partial class App : Application
             CodeWF.Avalonia.Markdown.Controls.MarkdownImage.DimensionCachePathResolver = () =>
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "Vex", "image-dimensions.tsv");
+            // 远程图片磁盘缓存（此前一直未启用=每次重新下载）：二次打开/断网可看，与内存 LRU 配合。
+            CodeWF.Avalonia.Markdown.MarkdownImageDiskCache.CacheDirectory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "image-cache");
             ApplyInitialTheme();
             desktop.MainWindow = Services.GetRequiredService<MainWindow>();
             desktop.MainWindow.Show();
