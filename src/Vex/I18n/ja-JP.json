@@ -1,4 +1,4 @@
-﻿{
+{
   "language": "Japanese",
   "description": "日本語",
   "cultureName": "ja-JP",
@@ -22,7 +22,7 @@
       "PasteLossMetadata": "ページメタデータ",
       "PasteLossImage": "画像",
       "PasteLossUnknown": "未対応タグ",
-      "PasteLossOther": "その他"
+      "PasteLossOther": "その他",
       "GitSyncPullLabel": "プル",
       "GitSyncFetchLabel": "フェッチ",
       "GitSyncPublishLabel": "リポジトリを公開…",

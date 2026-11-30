@@ -1,4 +1,4 @@
-﻿{
+{
   "language": "繁體中文",
   "description": "中文（繁體）",
   "cultureName": "zh-Hant",
@@ -22,7 +22,7 @@
       "PasteLossMetadata": "網頁中繼資料",
       "PasteLossImage": "圖片",
       "PasteLossUnknown": "未識別標籤",
-      "PasteLossOther": "其他"
+      "PasteLossOther": "其他",
       "GitSyncPullLabel": "拉取",
       "GitSyncFetchLabel": "獲取",
       "GitSyncPublishLabel": "發布倉庫…",

@@ -1,4 +1,4 @@
-﻿{
+{
   "language": "简体中文",
   "description": "中文（简体）",
   "cultureName": "zh-CN",
@@ -22,7 +22,7 @@
       "PasteLossMetadata": "网页元数据",
       "PasteLossImage": "图片",
       "PasteLossUnknown": "未识别标签",
-      "PasteLossOther": "其他"
+      "PasteLossOther": "其他",
       "GitSyncPullLabel": "拉取",
       "GitSyncFetchLabel": "获取",
       "GitSyncPublishLabel": "发布仓库…",

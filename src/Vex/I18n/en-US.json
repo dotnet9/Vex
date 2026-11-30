@@ -1,4 +1,4 @@
-﻿{
+{
   "language": "English",
   "description": "English",
   "cultureName": "en-US",
@@ -22,7 +22,7 @@
       "PasteLossMetadata": "page metadata",
       "PasteLossImage": "images",
       "PasteLossUnknown": "unknown tags",
-      "PasteLossOther": "others"
+      "PasteLossOther": "others",
       "GitSyncPullLabel": "Pull",
       "GitSyncFetchLabel": "Fetch",
       "GitSyncPublishLabel": "Publish repository…",
