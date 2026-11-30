@@ -55,8 +55,8 @@ public static class SingleInstance
                 using var reader = new StreamReader(server, Encoding.UTF8);
                 var payload = await reader.ReadToEndAsync();
                 var paths = payload.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .Where(File.Exists).ToArray();
-                // 复用启动参数通道：主实例按既有逻辑打开文件。
+                    .Where(path => File.Exists(path) || Directory.Exists(path)).ToArray();
+                // 复用启动参数通道：主实例按既有逻辑打开文件或把文件夹作为工作区。
                 // 管道线程不得直接触碰 Avalonia 对象：命令必须投递到 UI 线程处理。
                 Avalonia.Threading.Dispatcher.UIThread.Post(() =>
                     CodeWF.Toolkit.EventBus.EventBus.Default.Publish(

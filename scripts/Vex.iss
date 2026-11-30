@@ -48,6 +48,12 @@ english.OpenWithVex=Open with Vex
 chinesesimplified.OpenWithVex=用 Vex 打开
 english.MarkdownAssociation=Register Vex as an opening option for Markdown files
 chinesesimplified.MarkdownAssociation=注册 Vex 为 Markdown 文件的打开方式候选
+english.OpenFolderWithVex=Open with Vex
+chinesesimplified.OpenFolderWithVex=使用Vex打开
+english.ExplorerMenuTask=Add "Open with Vex" to the Explorer folder background context menu
+chinesesimplified.ExplorerMenuTask=在资源管理器空白处右键菜单添加「使用Vex打开」
+english.ShellIntegration=Shell integration:
+chinesesimplified.ShellIntegration=外壳集成：
 english.FileAssociations=File associations:
 chinesesimplified.FileAssociations=文件关联：
 
@@ -73,9 +79,16 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\{#MarkdownExtension
 #define MarkdownExtension ".mdown"
 #emit RegisterMarkdownExtension
 
+; 资源管理器文件夹空白处右键「使用Vex打开」：%V 由系统替换为当前文件夹，
+; 目录参数走既有的启动参数→工作区链路（ShellExternalPathResolver.Folder）。
+Root: HKCU; Subkey: "Software\Classes\Directory\Background\shell\OpenWithVex"; ValueType: string; ValueName: ""; ValueData: "{cm:OpenFolderWithVex}"; Flags: uninsdeletekey; Tasks: explorermenu
+Root: HKCU; Subkey: "Software\Classes\Directory\Background\shell\OpenWithVex"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\Vex.exe"",0"; Tasks: explorermenu
+Root: HKCU; Subkey: "Software\Classes\Directory\Background\shell\OpenWithVex\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Vex.exe"" ""%V"""; Tasks: explorermenu
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 Name: "markdownassociation"; Description: "{cm:MarkdownAssociation}"; GroupDescription: "{cm:FileAssociations}"
+Name: "explorermenu"; Description: "{cm:ExplorerMenuTask}"; GroupDescription: "{cm:ShellIntegration}"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,Vex.dll.config,Vex.exe.config"; Flags: ignoreversion recursesubdirs createallsubdirs
