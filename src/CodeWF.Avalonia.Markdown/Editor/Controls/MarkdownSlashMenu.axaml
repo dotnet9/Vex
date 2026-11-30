@@ -1,0 +1,25 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:CodeWF.Avalonia.Markdown.Editor.Controls"
+             x:Class="CodeWF.Avalonia.Markdown.Editor.Controls.MarkdownSlashMenu"
+             x:DataType="local:MarkdownSlashMenuViewModel" FontSize="14"
+             Foreground="{DynamicResource CodeWFMarkdownSelectionForegroundBrush}">
+  <UserControl.Styles>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="9,6"/><Setter Property="MinHeight" Value="0"/>
+      <Setter Property="MinWidth" Value="0"/><Setter Property="Margin" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/><Setter Property="CornerRadius" Value="5"/>
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource CodeWFMarkdownSelectionHoverBrush}"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource CodeWFMarkdownSelectionHoverBrush}"/>
+    </Style>
+  </UserControl.Styles>
+  <Border Padding="4" CornerRadius="8" Background="{DynamicResource CodeWFMarkdownSelectionBackgroundBrush}"
+          BorderBrush="{DynamicResource CodeWFMarkdownSelectionBorderBrush}" BorderThickness="1"
+          BoxShadow="{DynamicResource CodeWFMarkdownSelectionShadow}">
+    <ListBox x:Name="ItemsList" MinWidth="190" MaxHeight="264" Background="Transparent"
+             BorderThickness="0" Padding="0" Focusable="False"/>
+  </Border>
+</UserControl>

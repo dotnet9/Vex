@@ -1693,6 +1693,17 @@ public partial class MarkdownLiveEditorView : UserControl
     private void OnBlockTextInput(object? sender, TextInputEventArgs e)
     {
         if (e.Text is not { Length: > 0 } input || sender is not MarkdownBlockView { ActiveEditor: { } box } view) return;
+        // slash 菜单触发："/" 且位于块首/空白后（不吞字符——"/" 照常进入文本作为过滤基底）。
+        if (input == "/")
+        {
+            var slashCaret = Math.Min(box.SelectionStart, box.SelectionEnd);
+            var slashText = box.Text ?? string.Empty;
+            if (slashCaret == 0 || char.IsWhiteSpace(slashText[slashCaret - 1]))
+            {
+                TryOpenSlashMenu(view, box);
+            }
+        }
+
         var start = Math.Min(box.SelectionStart, box.SelectionEnd);
         var end = Math.Max(box.SelectionStart, box.SelectionEnd);
         var text = box.Text ?? string.Empty;
@@ -1727,6 +1738,37 @@ public partial class MarkdownLiveEditorView : UserControl
 
     private void OnBlockKeyDown(object? sender, KeyEventArgs e)
     {
+        // slash 菜单打开时的键拦截（Tunnel 先于块 OnKeyDown：Enter 不再拆块）。
+        if (_slash is not null && sender is MarkdownBlockView slashView && ReferenceEquals(slashView, _slashBlock))
+        {
+            switch (e.Key)
+            {
+                case Key.Down:
+                    _slash.Move(1);
+                    _slashMenu?.Refresh(_slash);
+                    e.Handled = true;
+                    return;
+                case Key.Up:
+                    _slash.Move(-1);
+                    _slashMenu?.Refresh(_slash);
+                    e.Handled = true;
+                    return;
+                case Key.Enter:
+                case Key.Tab:
+                    ConfirmSlashMenu();
+                    e.Handled = true;
+                    return;
+                case Key.Escape:
+                    CloseSlashMenu();
+                    e.Handled = true;
+                    return;
+                case Key.Left:
+                case Key.Right:
+                    CloseSlashMenu();
+                    return;
+            }
+        }
+
         if (sender is not MarkdownBlockView view || !_autoPairEnabled)
         {
             return;

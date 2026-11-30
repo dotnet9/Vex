@@ -67,6 +67,14 @@
           "SelectionItalic": "Italic",
           "SelectionLink": "Link",
           "SelectionList": "List",
+          "SlashHeading3": "Heading 3",
+          "SlashQuote": "Quote",
+          "SlashNumberedList": "Numbered list",
+          "SlashTaskList": "Task list",
+          "SlashCodeBlock": "Code block",
+          "SlashTable": "Table",
+          "SlashDivider": "Divider",
+          "SlashImage": "Image",
           "SelectionStrike": "Strikethrough",
           "EditorReorderGripToolTip": "Drag to reorder"
         }

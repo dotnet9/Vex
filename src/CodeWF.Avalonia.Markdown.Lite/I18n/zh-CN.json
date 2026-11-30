@@ -68,6 +68,14 @@
           "SelectionItalic": "斜体",
           "SelectionLink": "链接",
           "SelectionList": "列表",
+          "SlashHeading3": "标题 3",
+          "SlashQuote": "引用块",
+          "SlashNumberedList": "有序列表",
+          "SlashTaskList": "待办列表",
+          "SlashCodeBlock": "代码块",
+          "SlashTable": "表格",
+          "SlashDivider": "分隔线",
+          "SlashImage": "图片",
           "SelectionStrike": "删除线"
         }
       }

@@ -67,6 +67,14 @@
           "SelectionItalic": "斜體",
           "SelectionLink": "連結",
           "SelectionList": "清單",
+          "SlashHeading3": "標題 3",
+          "SlashQuote": "引用塊",
+          "SlashNumberedList": "有序清單",
+          "SlashTaskList": "待辦清單",
+          "SlashCodeBlock": "程式碼區塊",
+          "SlashTable": "表格",
+          "SlashDivider": "分隔線",
+          "SlashImage": "圖片",
           "SelectionStrike": "刪除線",
           "EditorReorderGripToolTip": "拖曳排序"
         }

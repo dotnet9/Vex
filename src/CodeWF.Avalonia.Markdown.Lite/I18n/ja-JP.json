@@ -67,6 +67,14 @@
           "SelectionItalic": "斜体",
           "SelectionLink": "リンク",
           "SelectionList": "リスト",
+          "SlashHeading3": "見出し 3",
+          "SlashQuote": "引用",
+          "SlashNumberedList": "番号付きリスト",
+          "SlashTaskList": "タスクリスト",
+          "SlashCodeBlock": "コードブロック",
+          "SlashTable": "テーブル",
+          "SlashDivider": "区切り線",
+          "SlashImage": "画像",
           "SelectionStrike": "取り消し線",
           "EditorReorderGripToolTip": "ドラッグで並べ替え"
         }

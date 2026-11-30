@@ -71,6 +71,14 @@ namespace CodeWF.Avalonia.Markdown
         public static readonly string SelectionItalic = "CodeWF.Avalonia.Markdown.MarkdownL.SelectionItalic";
         public static readonly string SelectionLink = "CodeWF.Avalonia.Markdown.MarkdownL.SelectionLink";
         public static readonly string SelectionList = "CodeWF.Avalonia.Markdown.MarkdownL.SelectionList";
+        public static readonly string SlashHeading3 = "CodeWF.Avalonia.Markdown.MarkdownL.SlashHeading3";
+        public static readonly string SlashQuote = "CodeWF.Avalonia.Markdown.MarkdownL.SlashQuote";
+        public static readonly string SlashNumberedList = "CodeWF.Avalonia.Markdown.MarkdownL.SlashNumberedList";
+        public static readonly string SlashTaskList = "CodeWF.Avalonia.Markdown.MarkdownL.SlashTaskList";
+        public static readonly string SlashCodeBlock = "CodeWF.Avalonia.Markdown.MarkdownL.SlashCodeBlock";
+        public static readonly string SlashTable = "CodeWF.Avalonia.Markdown.MarkdownL.SlashTable";
+        public static readonly string SlashDivider = "CodeWF.Avalonia.Markdown.MarkdownL.SlashDivider";
+        public static readonly string SlashImage = "CodeWF.Avalonia.Markdown.MarkdownL.SlashImage";
         public static readonly string SelectionStrike = "CodeWF.Avalonia.Markdown.MarkdownL.SelectionStrike";
     }
 
