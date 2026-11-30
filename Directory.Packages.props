@@ -6,7 +6,9 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- 自研包（CodeWF.Avalonia.Controls/Lang/DataGrid、CodeWF.Toolkit 全系）：nuget.org 引用（迁移后不再用 submodule）。
-         Markdown/MindView 为仓内源码工程（Controls/ 目录），高频改动区随本仓迭代。 -->
+         Markdown/MindView 为仓内源码工程（Controls/ 目录），高频改动区随本仓迭代。
+         注意：nuget.org 上旧线 12.2.52 仍 listed，SemVer 排序压过新线 12.2.0.x，「最新版本」误报以旧线为准——勿跟随，
+         版本线以库仓 tag（v12.2.0.1）为准。 -->
     <PackageVersion Include="ModelContextProtocol" Version="2.4.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
     <PackageVersion Include="xunit.v3" Version="$(XunitVersion)" />
@@ -34,11 +36,13 @@
     <PackageVersion Include="Avalonia.Controls.DataGrid" Version="$(AvaloniaControlsDataGridVersion)" />
     <PackageVersion Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
     <PackageVersion Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
-    <PackageVersion Include="Avalonia.Markup.Xaml.Loader" Version="$(AvaloniaVersion)" />
     <PackageVersion Include="Svg.Skia" Version="$(SvgSkiaVersion)" />
     <PackageVersion Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
     <PackageVersion Include="Markdig" Version="$(MarkdigVersion)" />
     <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
+    <!-- SkiaSharp/HarfBuzzSharp 为 Win7 兼容冻结线：此版本经导入表扫描验证仅依赖垫片覆盖的
+         api-ms-win-core-synch-l1-2-0（三导出）。升级前必须重扫 libSkiaSharp/libHarfBuzzSharp/av_libglesv2
+         导入表并过 Win7 真机，见 docs/博客_Win7兼容.md。 -->
     <PackageVersion Include="SkiaSharp" Version="$(SkiaSharpVersion)" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="$(SkiaSharpVersion)" />
     <PackageVersion Include="SkiaSharp.NativeAssets.macOS" Version="$(SkiaSharpVersion)" />
@@ -55,7 +59,6 @@
     <PackageVersion Include="ReactiveUI.Avalonia" Version="$(ReactiveUIAvaloniaVersion)" />
     <PackageVersion Include="Semi.Avalonia" Version="$(SemiAvaloniaVersion)" />
     <PackageVersion Include="Semi.Avalonia.ColorPicker" Version="$(SemiAvaloniaVersion)" />
-    <PackageVersion Include="System.Drawing.Common" Version="$(DotNetLibrariesVersion)" />
     <PackageVersion Include="System.Reactive" Version="$(SystemReactiveVersion)" />
     <!-- Git 管理界面（Vex.Git）：LibGit2Sharp 嵌入式本地操作 + HTTPS PAT 推送，版本跟 Vox 同款已验证组合。 -->
     <PackageVersion Include="LibGit2Sharp" Version="$(LibGit2SharpVersion)" />
@@ -63,6 +66,5 @@
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="$(MicrosoftSourceLinkGitHubVersion)" />
     <PackageVersion Include="VC-LTL" Version="$(VcLtlVersion)" />
     <PackageVersion Include="YY-Thunks" Version="$(YYThunksVersion)" />
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(DotNetLibrariesVersion)" />
   </ItemGroup>
 </Project>
