@@ -21,7 +21,7 @@ if ($content -notmatch 'Name: "chinesesimplified"; MessagesFile: "Languages\\Chi
 if ($definition.BaseName -eq 'Vex') {
     if ($content -notmatch '(?m)^Name: "markdownassociation"; Description: "\{cm:MarkdownAssociation\}"; GroupDescription: "\{cm:FileAssociations\}"\s*$') { throw 'Vex 必须提供默认选中的 Markdown 打开候选选项。' }
     $registryLines = @($content -split "`r?`n" | Where-Object { $_ -match '^Root:' })
-    if ($registryLines.Count -ne 11 -or @($registryLines | Where-Object { $_ -notmatch '; Tasks: markdownassociation\s*$' }).Count -ne 0) { throw 'Vex 所有候选、图标和右键注册项必须受 Markdown 选项控制。' }
+    if ($registryLines.Count -ne 14 -or @($registryLines | Where-Object { $_ -notmatch '; Tasks: (markdownassociation|explorermenu)\s*$' }).Count -ne 0) { throw 'Vex 所有候选、图标和右键注册项必须受安装任务开关控制。' }
     if ($content -match 'UserChoice|ValueName: "ProgId"') { throw 'Vex 不能修改用户的默认打开选择。' }
 }
 $license = Join-Path $repository 'LICENSE'
