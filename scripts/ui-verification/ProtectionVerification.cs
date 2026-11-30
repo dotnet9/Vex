@@ -244,6 +244,6 @@ public sealed class VerificationExports : IMarkdownExportService
     public Task<string?> ExportPdfAsync(DocumentSnapshot document) => Export();
     public Task<string?> ExportPngAsync(DocumentSnapshot document) => Export();
     public Task<string?> ExportWordAsync(DocumentSnapshot document) => Export();
-    public Task<bool> CopyHtmlAsync(DocumentSnapshot document, string? target) => Task.FromResult(false);
+    public Task<bool> CopyHtmlAsync(DocumentSnapshot document, string? target, WechatCopyOptions? options = null) => Task.FromResult(false);
     public Task<string?> OpenHtmlPrintPreviewAsync(DocumentSnapshot document) => Export();
 }
