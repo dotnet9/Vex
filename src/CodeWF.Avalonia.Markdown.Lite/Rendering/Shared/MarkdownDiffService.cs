@@ -5,10 +5,13 @@ public readonly record struct MarkdownRenderDiff(
 	int ReplaceStartIndex,
 	int ReplaceEndIndex,
 	int NewStartIndex,
-	int NewEndIndex)
+	int NewEndIndex,
+	IReadOnlyList<int>? ExtraInvalidatedKeys = null)
 {
 	public int OldRemoveCount => Math.Max(0, ReplaceEndIndex - ReplaceStartIndex);
 	public int NewInsertCount => Math.Max(0, NewEndIndex - NewStartIndex);
+
+	public IReadOnlyList<int> ExtraKeys => ExtraInvalidatedKeys ?? [];
 
 	public static MarkdownRenderDiff Full { get; } = new(true, 0, 0, 0, 0);
 	public static MarkdownRenderDiff NoChange { get; } = new(false, 0, 0, 0, 0);
@@ -35,7 +38,7 @@ public static class MarkdownDiffService
 			return MarkdownRenderDiff.Full;
 		}
 
-		if (HasGlobalDependencyRisk(oldModel, newModel))
+		if (HasGlobalDependencyRisk(oldModel, newModel, out var extraKeys))
 		{
 			return MarkdownRenderDiff.Full;
 		}
@@ -60,7 +63,7 @@ public static class MarkdownDiffService
 
 		var oldChangedCount = oldSuffix - prefix + 1;
 		var newChangedCount = newSuffix - prefix + 1;
-		if (oldChangedCount < 0 && newChangedCount < 0)
+		if (oldChangedCount < 0 && newChangedCount < 0 && extraKeys.Count == 0)
 		{
 			return MarkdownRenderDiff.NoChange;
 		}
@@ -75,7 +78,8 @@ public static class MarkdownDiffService
 			prefix,
 			oldSuffix + 1,
 			prefix,
-			newSuffix + 1);
+			newSuffix + 1,
+			DistinctExtras(extraKeys, prefix, oldSuffix + 1, newModel));
 	}
 
 	/// <summary>
@@ -100,7 +104,7 @@ public static class MarkdownDiffService
 			return null;
 		}
 
-		if (HasGlobalDependencyRisk(oldModel, newModel))
+		if (HasGlobalDependencyRisk(oldModel, newModel, out var dirtyExtras) || dirtyExtras.Count > 0)
 		{
 			return null;
 		}
@@ -232,22 +236,137 @@ public static class MarkdownDiffService
 		return model.Blocks.Count;
 	}
 
-	private static bool HasGlobalDependencyRisk(MarkdownDocumentModel oldModel, MarkdownDocumentModel newModel)
+	/// <summary>
+	/// 全局依赖风险判定（参照 TKCode.Arc StreamMark ReferenceRegistry 的定向刷新思路）：
+	/// 有反向索引时把「全局哈希不等→全量」细化为「定义差异→受影响块散点失效」——
+	/// 标题集变化只刷新 TOC 块；脚注编号序漂移只刷新引用块与脚注组；链接引用定义
+	/// 变化只刷新使用该 label 的块。受影响块占比超九成仍回退全量（散点不如整篇）。
+	/// 无索引（流式端暂不构建）走旧全局哈希保守口径。
+	/// </summary>
+	private static bool HasGlobalDependencyRisk(
+		MarkdownDocumentModel oldModel,
+		MarkdownDocumentModel newModel,
+		out IReadOnlyList<int> extraInvalidatedKeys)
 	{
 		if ((oldModel.DependencyFlags & MarkdownDependencyFlags.Global)
 			!= (newModel.DependencyFlags & MarkdownDependencyFlags.Global))
 		{
+			extraInvalidatedKeys = [];
 			return true;
 		}
 
 		if ((oldModel.DependencyFlags & MarkdownDependencyFlags.Global) == 0)
 		{
+			extraInvalidatedKeys = [];
 			return false;
 		}
 
-		var oldGlobalHash = CombineGlobalHash(oldModel);
-		var newGlobalHash = CombineGlobalHash(newModel);
-		return oldGlobalHash != newGlobalHash;
+		var oldIndex = oldModel.ReferenceIndex;
+		var newIndex = newModel.ReferenceIndex;
+		if (oldIndex is null || newIndex is null)
+		{
+			extraInvalidatedKeys = [];
+			return CombineGlobalHash(oldModel) != CombineGlobalHash(newModel);
+		}
+
+		var extras = new List<int>();
+
+		// 1) 标题集变化：TOC 块自身文本恒为「[TOC]」（主区间复用不换血），定向重渲染。
+		if (oldIndex.HeadingSignature != newIndex.HeadingSignature)
+		{
+			for (var i = 0; i < newModel.Blocks.Count; i++)
+			{
+				if (newModel.Blocks[i].Kind == MarkdownBlockKind.Toc)
+				{
+					extras.Add(newModel.Blocks[i].SourceSpan.Start);
+				}
+			}
+		}
+
+		// 2) 链接引用定义变化（URL/标题/增删 label）：段落源码未变哈希不变会被复用，
+		//    但解析产物（LinkInline.Url）已按新定义重解析——使用块定向刷新。
+		//    （脚注无需同款散点：Markdig 的 FootnoteGroup Span 覆盖整篇文档，组块哈希
+		//    =全文哈希，任何编辑都会把组块拽进主区间重建，脚注编号随之刷新——旧逻辑
+		//    在脚注文档上因同一原因「永远全量」，此处已收敛为主区间替换。）
+		foreach (var label in CollectChangedLabels(oldIndex.LinkReferenceDefinitions, newIndex.LinkReferenceDefinitions))
+		{
+			if (newIndex.LinkRefUsers.TryGetValue(label, out var users))
+			{
+				extras.AddRange(users);
+			}
+		}
+
+		if (extras.Count > 0)
+		{
+			extras.Sort();
+		}
+
+		extraInvalidatedKeys = extras;
+
+		// 占比保护：受影响块超过九成（且绝对数超过下限——小文档散点仍然便宜），散点不如整篇。
+		return extras.Count > 8 && extras.Count > newModel.Blocks.Count * 9 / 10;
+	}
+
+	private static IReadOnlyList<int> DistinctExtras(IReadOnlyList<int> keys, int replaceStart, int replaceEnd, MarkdownDocumentModel newModel)
+	{
+		if (keys.Count == 0)
+		{
+			return [];
+		}
+
+		var seen = new HashSet<int>();
+		var result = new List<int>(keys.Count);
+		foreach (var key in keys)
+		{
+			if (!seen.Add(key))
+			{
+				continue;
+			}
+
+			// 主区间内的块已被替换覆盖，不重复列入散点。
+			if (key >= 0 && IsKeyWithinReplacedRange(key, replaceStart, replaceEnd, newModel))
+			{
+				continue;
+			}
+
+			result.Add(key);
+		}
+
+		return result;
+	}
+
+	private static bool IsKeyWithinReplacedRange(int key, int replaceStart, int replaceEnd, MarkdownDocumentModel newModel)
+	{
+		for (var i = replaceStart; i < replaceEnd && i < newModel.Blocks.Count; i++)
+		{
+			if (newModel.Blocks[i].SourceSpan.Start == key)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static IEnumerable<string> CollectChangedLabels(
+		IReadOnlyDictionary<string, ulong> oldDefinitions,
+		IReadOnlyDictionary<string, ulong> newDefinitions)
+	{
+		foreach (var pair in oldDefinitions)
+		{
+			if (!newDefinitions.TryGetValue(pair.Key, out var hash) || hash != pair.Value)
+			{
+				yield return pair.Key;
+			}
+		}
+
+		foreach (var label in newDefinitions.Keys)
+		{
+			if (!oldDefinitions.ContainsKey(label))
+			{
+				yield return label;
+			}
+		}
 	}
 
 	private static ulong CombineGlobalHash(MarkdownDocumentModel model)

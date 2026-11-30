@@ -1451,6 +1451,7 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
 
         if (diff.OldRemoveCount == 0 && diff.NewInsertCount == 0)
         {
+            ApplyExtraInvalidatedBlocks(diff.ExtraKeys, newModel, text, diff);
             _renderedMarkdown = text;
             _renderedModel = newModel;
             _lastRenderMode = MarkdownRenderMode.Incremental;
@@ -1485,11 +1486,60 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
             newModel.Blocks.Skip(diff.NewStartIndex).Take(diff.NewInsertCount),
             text, newModel.Blocks.Count);
         ReplaceRenderedBlocks(diff.ReplaceStartIndex, diff.ReplaceEndIndex, renderedNewBlocks, newModel);
+        ApplyExtraInvalidatedBlocks(diff.ExtraKeys, newModel, text, diff);
 
         _renderedMarkdown = text;
         _renderedModel = newModel;
         _lastRenderMode = MarkdownRenderMode.Incremental;
         return true;
+    }
+
+    /// <summary>
+    /// 应用引用反向索引的散点失效（标题集变化→TOC、脚注编号漂移→引用块、链接引用
+    /// 定义变化→使用块）：逐 key 定位新模型块索引，走 SetCodeBlockFolded/RerenderTocBlocks
+    /// 同款单块定向重建。key=SourceSpan.Start（与 _blockStates 块键同约定）。
+    /// </summary>
+    private void ApplyExtraInvalidatedBlocks(IReadOnlyList<int> keys, MarkdownDocumentModel newModel, string text, MarkdownRenderDiff diff)
+    {
+        if (keys.Count == 0)
+        {
+            return;
+        }
+
+        var replaceStart = diff.ReplaceStartIndex;
+        var replaceEnd = diff.ReplaceEndIndex;
+        var anyReplaced = false;
+        foreach (var key in keys)
+        {
+            var index = -1;
+            for (var i = 0; i < newModel.Blocks.Count; i++)
+            {
+                if (newModel.Blocks[i].SourceSpan.Start == key)
+                {
+                    index = i;
+                    break;
+                }
+            }
+
+            if (index < 0 || (index >= replaceStart && index < replaceEnd))
+            {
+                continue;
+            }
+
+            _blockStates.RemoveBlock(key);
+            var renderedNew = CreateRenderedBlocks([newModel.Blocks[index]], text, newModel.Blocks.Count);
+            if (renderedNew.Count > 0)
+            {
+                ReplaceRenderedBlocks(index, index + 1, renderedNew, newModel);
+                anyReplaced = true;
+            }
+        }
+
+        if (anyReplaced)
+        {
+            InvalidateDocumentLayout();
+            ReapplySearchIfActive();
+        }
     }
 
     /// <summary>
