@@ -8,6 +8,8 @@ public sealed class NaturalStringComparer : IComparer<string>
 {
     public static readonly NaturalStringComparer Descending = new(descending: true);
 
+    public static readonly NaturalStringComparer Ascending = new(descending: false);
+
     private readonly bool _descending;
 
     public NaturalStringComparer(bool descending = false) => _descending = descending;

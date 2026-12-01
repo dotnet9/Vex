@@ -432,7 +432,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
             "natural-desc" => flat.OrderBy(node => node.Name, Core.Services.NaturalStringComparer.Descending),
             "modified" => flat.OrderBy(node => node.ModifiedTime ?? DateTimeOffset.MaxValue),
             "created" => flat.OrderBy(node => node.CreatedTime ?? DateTimeOffset.MaxValue),
-            _ => flat.OrderBy(node => node.Name, StringComparer.OrdinalIgnoreCase),
+            _ => flat.OrderBy(node => node.Name, Core.Services.NaturalStringComparer.Ascending),
         };
         foreach (var node in ordered)
         {
@@ -475,7 +475,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
         return node;
     }
 
-    private static IReadOnlyList<DocumentFileNode> BuildDocumentFileNodes(
+    internal static IReadOnlyList<DocumentFileNode> BuildDocumentFileNodes(
         IReadOnlyList<DocumentFile> files,
         string? workspaceRootPath)
     {
@@ -483,7 +483,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
         if (string.IsNullOrWhiteSpace(rootPath))
         {
             return files
-                .OrderBy(file => file.Path, StringComparer.OrdinalIgnoreCase)
+                .OrderBy(file => file.Path, Core.Services.NaturalStringComparer.Ascending)
                 .Select(file => new DocumentFileNode(file.Name, file.Path, false, documentFile: file))
                 .ToList();
         }
@@ -525,7 +525,9 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
     private static IReadOnlyList<DocumentFileNode> BuildChildren(MutableDocumentFolderNode folder)
     {
         var nodes = new List<DocumentFileNode>();
-        foreach (var childFolder in folder.Folders.Values)
+        // 文件树子项按资源管理器式自然序：数字段按数值（1、2、…、10），文件夹在前。
+        foreach (var childFolder in folder.Folders.Values
+                     .OrderBy(childFolder => childFolder.Name, Core.Services.NaturalStringComparer.Ascending))
         {
             nodes.Add(new DocumentFileNode(
                 childFolder.Name,
@@ -534,7 +536,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
                 BuildChildren(childFolder)));
         }
 
-        foreach (var file in folder.Files.OrderBy(file => file.Name, StringComparer.OrdinalIgnoreCase))
+        foreach (var file in folder.Files.OrderBy(file => file.Name, Core.Services.NaturalStringComparer.Ascending))
         {
             nodes.Add(new DocumentFileNode(file.Name, file.Path, false, documentFile: file));
         }
