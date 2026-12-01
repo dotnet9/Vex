@@ -52,7 +52,7 @@ internal sealed class MarkdownBlockView : UserControl
     private readonly Border _root;
     private readonly Grid _layer = new();
     private readonly Canvas _editingLayer = new() { IsVisible = false };
-    private SelectableTextBlock? _editingText;
+    private Control? _editingText;
     private bool _inlineEditing;
     private MarkdownViewer? _preview;
     private readonly bool _isCode;
@@ -944,15 +944,25 @@ internal sealed class MarkdownBlockView : UserControl
         // text 查找失败走回退分支，漏隐身会让旧预览叠在新输入上——拆块后必现的重叠
         // （muya/Typora 的块是单表面，无此缝；此处编辑框成为唯一可见文本面）。
         HideDisplaySurfaces();
-        var text = _preview?.GetVisualDescendants().OfType<SelectableTextBlock>()
-            .FirstOrDefault(block => !_isCode || block.Classes.Contains("MdCodeBlockText"));
+        // 显示面两种形态都要寻址：SelectableTextBlock（富段落回退路径）与
+        // MarkdownTextSegmentView（纯文本+强调+行内码的自绘段控件，任务项/普通段落
+        // 的大多数落在这里）——此前只找前者，任务项进编辑必落 fallback 分支，
+        // 字族/字号/行高取的是兜底值而非预览真值（编辑↔渲染文字跳变的根因）。
+        // 段控件字体属性均为 TextBlock.*Property.AddOwner，同一属性键统一 GetValue。
+        var text = _preview?.GetVisualDescendants().OfType<Control>()
+            .FirstOrDefault(block => (!_isCode || block.Classes.Contains("MdCodeBlockText"))
+                && (block is SelectableTextBlock or global::CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView));
         if (text is not null && text.TranslatePoint(default, _layer) is { } point)
         {
             if (_editingText is not null && !ReferenceEquals(_editingText, text)) _editingText.Opacity = 1;
             _editingText = text; text.Opacity = _isCode ? 1 : 0;
             // 代码沿用预览的语法高亮；选区只由上方的输入层绘制，避免遗留只读选区。
-            if (_isCode) text.SelectionStart = text.SelectionEnd = 0;
+            if (_isCode && text is SelectableTextBlock codeText) codeText.SelectionStart = codeText.SelectionEnd = 0;
             Canvas.SetLeft(_editor, point.X); Canvas.SetTop(_editor, point.Y);
+            var previewFontSize = text.GetValue(TextBlock.FontSizeProperty);
+            var previewFontWeight = text.GetValue(TextBlock.FontWeightProperty);
+            var previewFontFamily = text.GetValue(TextBlock.FontFamilyProperty);
+            var previewLineHeight = text.GetValue(TextBlock.LineHeightProperty);
 
             if (_isCode)
             {
@@ -960,8 +970,8 @@ internal sealed class MarkdownBlockView : UserControl
                 _editor.Width = Math.Max(1, text.Bounds.Width);
                 _editor.TextWrapping = TextWrapping.NoWrap;
                 _editor.Foreground = Brushes.Transparent;
-                _editor.FontSize = text.FontSize; _editor.FontWeight = text.FontWeight; _editor.FontFamily = text.FontFamily;
-                _editor.LineHeight = text.LineHeight;
+                _editor.FontSize = previewFontSize; _editor.FontWeight = previewFontWeight; _editor.FontFamily = previewFontFamily;
+                _editor.LineHeight = previewLineHeight;
                 if (text.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault() is { } codeScroll)
                 {
                     // 输入层位于预览上方，只能覆盖代码的可见文字范围，不能挡住滚动条。
@@ -989,9 +999,9 @@ internal sealed class MarkdownBlockView : UserControl
                 HideDisplaySurfaces();
                 _editor.Width = Math.Max(120, _layer.Bounds.Width - point.X - 8);
                 _editor.TextWrapping = TextWrapping.Wrap;
-                _editor.Foreground = text.Foreground;
-                _editor.FontSize = text.FontSize; _editor.FontWeight = text.FontWeight; _editor.FontFamily = text.FontFamily;
-                _editor.LineHeight = text.LineHeight;
+                _editor.Foreground = text.GetValue(TextBlock.ForegroundProperty);
+                _editor.FontSize = previewFontSize; _editor.FontWeight = previewFontWeight; _editor.FontFamily = previewFontFamily;
+                _editor.LineHeight = previewLineHeight;
                 _editingLayer.MinHeight = Math.Max(0, _editor.Bounds.Bottom + 4);
             }
 

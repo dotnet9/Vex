@@ -309,7 +309,9 @@ public sealed class MarkdownBlockEditorCore
             return null;
 
         var language = edited[(marker + 3)..].Trim();
-        if (language.Length > 0 && language.Contains(' ')) return null;
+        // CommonMark：info string 含反引号本就不是合法围栏开护栏——不转换（回落拆段），
+        // 堵住上游任何污染（如配对残留的反引号）把脏语言写进模型。
+        if (language.Contains(' ') || language.Contains('`')) return null;
         model.Kind = MarkdownBlockKind.Code;
         model.IsFenced = true;
         model.Language = language;

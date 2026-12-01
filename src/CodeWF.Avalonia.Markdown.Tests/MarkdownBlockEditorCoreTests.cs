@@ -608,6 +608,17 @@ public class MarkdownBlockEditorCoreTests
     }
 
     [Fact]
+    public void EnterFenceMarker_BacktickInLanguage_IsRejected()
+    {
+        // CommonMark：info string 含反引号不是合法围栏——拒绝转换（回落普通拆段），
+        // 不给上游污染（配对残留反引号）留写脏语言的口子。
+        var model = new MarkdownBlockModel { Kind = MarkdownBlockKind.Paragraph, Text = "" };
+        var core = new MarkdownBlockEditorCore([model]);
+        Assert.Null(core.EnterFenceMarker(0, "", 0, 0, "```csharp`"));
+        Assert.Equal(MarkdownBlockKind.Paragraph, model.Kind);
+    }
+
+    [Fact]
     public void EnterFenceMarker_InsideExistingCodeBlock_IsRejected()
     {
         var model = new MarkdownBlockModel { Kind = MarkdownBlockKind.Code, Text = "", IsFenced = true };

@@ -21,7 +21,8 @@ public sealed class TextAutoPairOptions
     public static readonly IReadOnlyDictionary<string, string> DefaultPairs =
         new Dictionary<string, string>
         {
-            ["`"] = "`",
+            // 反引号不配对：``` 围栏键入流优先（Typora 同为不配对）——配对会在第三枚 `
+            // 落在行尾时再补一枚，"```lang" 键入被污染成 "```lang`"，语言提取随之带反引号。
             ["("] = ")",
             ["["] = "]",
             ["{"] = "}",

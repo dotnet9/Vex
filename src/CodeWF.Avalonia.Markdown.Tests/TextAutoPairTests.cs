@@ -87,4 +87,14 @@ public sealed class TextAutoPairTests
 
         Assert.Equal(new TextAutoPairResult(50, 2, "**xx**", 56), result);
     }
+
+    [Fact]
+    public void Backtick_IsNotPaired_FenceTypingStaysClean()
+    {
+        // ``` 围栏键入流优先（Typora 同为不配对）：配对曾在第三枚 ` 落行尾时再补一枚，
+        // "```lang" 被污染成 "```lang`"，围栏补全的语言提取随之带反引号（语言框污染根因）。
+        Assert.Null(TextAutoPair.HandleTextInput(string.Empty, 0, 0, "`"));
+        Assert.Null(TextAutoPair.HandleTextInput("``", 2, 0, "`"));
+        Assert.Null(TextAutoPair.HandleTextInput("```csharp", 9, 0, "`"));
+    }
 }

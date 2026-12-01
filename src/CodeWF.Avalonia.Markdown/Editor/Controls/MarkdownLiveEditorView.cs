@@ -1694,7 +1694,13 @@ public partial class MarkdownLiveEditorView : UserControl
         if (index < 0) return false;
         var lineText = view.Model.Text;
         if (!lineText.TrimStart().StartsWith("```", StringComparison.Ordinal)) return false;
-        if (_core.EnterFenceMarker(index, lineText, lineText.Length, lineText.Length, lineText) is null) return false;
+        // 坐标语义是"选区被 input 替换"：整行 committed 文本整体作为 input，选区取整行。
+        // 此前传 start=end=Length 使核心在行尾再 Insert 一遍整行——edited 翻倍，
+        // 语言提取变成 "lang```lang"（语言框污染真根因）。
+        if (_core.EnterFenceMarker(index, lineText, 0, lineText.Length, lineText) is null) return false;
+        // 旧输入框还留着段落原文（```lang）；先同步成转换后的模型态（正文空），
+        // 否则失焦延迟提交会把段落原文回写成代码块正文（语言框污染链的放大器）。
+        view.SyncEditorFromModel(0);
         RefreshBlockView(index);
         RevealBlock(index);
         _activeIndex = index;
