@@ -1323,6 +1323,18 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         Action? cancellation = null)
     {
         CommitPendingEditsRequested?.Invoke(this, EventArgs.Empty);
+
+        // 自动保存开启（磁盘唯一真值语义，2026-10-27 拍板）：未落盘的修改静默保存后
+        // 直接继续切换，不弹三按钮确认——「程序知道自动保存，就知道存就行」。
+        // 有文件路径才可静默落盘；静默保存失败（磁盘满/占用等）回落三按钮确认，
+        // 把决策还给用户。
+        if (_settingsStore?.Current.AutoSave == true
+            && DocumentInfo.IsModified
+            && DocumentInfo.CurrentFilePath is not null)
+        {
+            return SaveSilentlyThenContinueAsync(continuation);
+        }
+
         return _unsavedChanges.RunAsync(
             DocumentInfo.IsModified,
             DocumentInfo.CurrentFilePath,
@@ -1330,6 +1342,24 @@ public sealed partial class MainWindowViewModel : ReactiveObject
             cancellation,
             () => SaveAsync(),
             () => DocumentInfo.IsModified);
+    }
+
+    private async Task SaveSilentlyThenContinueAsync(Func<Task> continuation)
+    {
+        try
+        {
+            await SaveAsync();
+        }
+        catch (Exception)
+        {
+            // 静默保存失败（磁盘满/文件占用等）：回落三按钮确认，决策还给用户。
+            await _unsavedChanges.RunAsync(
+                DocumentInfo.IsModified, DocumentInfo.CurrentFilePath,
+                continuation, null, () => SaveAsync(), () => DocumentInfo.IsModified);
+            return;
+        }
+
+        await continuation();
     }
 
     private Func<Task> GuardedAction(string messageResourceKey, Func<Task> action, params object?[] messageArgs)
