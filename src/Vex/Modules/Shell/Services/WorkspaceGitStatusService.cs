@@ -66,10 +66,14 @@ public sealed class WorkspaceGitStatusService : IDisposable
     /// 移入退役列表由工作者线程在采集后统一释放。</summary>
     public void SetWorkspace(string? workspaceRoot)
     {
+        // 向上发现仓库根：打开的工作区可能是仓库的子目录（IsValid 是 NoSearch 语义
+        // 只认目录本身，子目录此前被误判为非仓库→徽章静默禁用，要点开 Git 视图借
+        // 其刷新才补状态）。
+        var repoRoot = GitService.FindRepositoryRoot(workspaceRoot);
         lock (_gate)
         {
             _pendingRoot = workspaceRoot;
-            var sameRoot = _gitRoot is not null && workspaceRoot is not null && SamePath(_gitRoot, workspaceRoot);
+            var sameRoot = _gitRoot is not null && repoRoot is not null && SamePath(_gitRoot, repoRoot);
             if (!sameRoot)
             {
                 if (_git is not null)
@@ -79,11 +83,10 @@ public sealed class WorkspaceGitStatusService : IDisposable
 
                 _git = null;
                 _gitRoot = null;
-                if (!string.IsNullOrWhiteSpace(workspaceRoot) && Directory.Exists(workspaceRoot)
-                    && GitService.IsRepository(workspaceRoot))
+                if (repoRoot is not null)
                 {
-                    _git = new GitService(workspaceRoot);
-                    _gitRoot = workspaceRoot;
+                    _git = new GitService(repoRoot);
+                    _gitRoot = repoRoot;
                 }
             }
 
@@ -266,11 +269,25 @@ public sealed class WorkspaceGitStatusService : IDisposable
             return;
         }
 
-        // 工作区已切走（期望根与服务根不符）：把树清零而不是抹上别的仓库的状态。
-        var effective = SamePath(expected, repoRoot)
+        // 工作区已切走（期望根与服务根不符且不在仓库内）：把树清零而不是抹上别的仓库的状态。
+        // 期望根是仓库子目录（打开仓库内深层目录）时合法：状态按绝对路径匹配，仓库内
+        // 工作区之外的条目没有对应节点，自然不生效。
+        var effective = SamePath(expected, repoRoot) || IsWorkspaceWithinRepository(expected, repoRoot)
             ? statuses
             : new Dictionary<string, WorkspaceGitStatus>(StringComparer.OrdinalIgnoreCase);
         WorkspaceGitStatusTree.Apply(provider(), effective);
+    }
+
+    private static bool IsWorkspaceWithinRepository(string? workspaceRoot, string? repoRoot)
+    {
+        if (string.IsNullOrWhiteSpace(workspaceRoot) || string.IsNullOrWhiteSpace(repoRoot))
+        {
+            return false;
+        }
+
+        var relative = Path.GetRelativePath(repoRoot, workspaceRoot);
+        return relative == "." || (!relative.StartsWith("..", StringComparison.Ordinal)
+            && !Path.IsPathRooted(relative));
     }
 
     private static WorkspaceGitStatus MapKind(LibGit2Sharp.FileStatus state)

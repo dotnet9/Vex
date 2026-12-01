@@ -81,6 +81,34 @@ public sealed class GitService : IDisposable
     public static bool IsRepository(string path) =>
         !string.IsNullOrWhiteSpace(path) && Directory.Exists(path) && Repository.IsValid(path);
 
+    /// <summary>向上发现仓库的工作树根：打开的目录可能是仓库的子目录（IsValid 是
+    /// NoSearch 语义只认目录本身，Discover 会向上查找 .git）。非仓库返回 null。
+    /// 注意只用 Discover（纯目录探测）——并发采集期间建/释原生 Repository 句柄有
+    /// 崩溃先例，此处绝不建句柄。</summary>
+    public static string? FindRepositoryRoot(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+        {
+            return null;
+        }
+
+        var discovered = Repository.Discover(path);
+        if (string.IsNullOrEmpty(discovered))
+        {
+            return null;
+        }
+
+        var gitDir = Path.GetFullPath(discovered).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        if (!string.Equals(Path.GetFileName(gitDir), ".git", StringComparison.OrdinalIgnoreCase))
+        {
+            // 非标准 gitdir（链接 worktree 等）无法从该形态反推工作树根，不支持。
+            return null;
+        }
+
+        var workdir = Path.GetDirectoryName(gitDir);
+        return string.IsNullOrEmpty(workdir) ? null : workdir;
+    }
+
     /// <summary>在目录初始化本地仓库，默认分支 main（原型口径）。
     /// LibGit2Sharp 的 Init 第二参是 gitdir 而非分支名：先按默认惯例 init，
     /// 再把 unborn HEAD 的符号引用改指 main（unborn 状态下 HEAD 是普通文件，直接改写安全）。</summary>

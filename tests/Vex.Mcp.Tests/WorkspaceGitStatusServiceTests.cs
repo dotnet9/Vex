@@ -207,6 +207,33 @@ public sealed class WorkspaceGitStatusServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task SubDirectoryOfWorkspace_StillDetectsRepository()
+    {
+        // 打开仓库的「子目录」：Repository.IsValid 是 NoSearch 语义（只认目录本身，
+        // 不向上发现 .git），此前子目录会被误判为非仓库→徽章静默禁用，要点开 Git
+        // 视图才借其刷新补状态。向上发现仓库根后，子目录同样直接出徽章。
+        var sub = Path.Combine(_root, "sub");
+        Directory.CreateDirectory(sub);
+        var tracked = new DocumentFileNode("a.md", Path.Combine(sub, "a.md"), isFolder: false);
+        var subFolder = new DocumentFileNode("sub", sub, isFolder: true, children: [tracked]);
+        _roots.Clear();
+        _roots.Add(subFolder);
+
+        File.WriteAllText(Path.Combine(sub, "a.md"), "first\n");
+        using (var git = new GitService(_root))
+        {
+            git.CommitAll("track sub file");
+        }
+
+        File.AppendAllText(Path.Combine(sub, "a.md"), "second\n");
+        _service.SetWorkspace(sub);
+        await _service.RefreshNowAsync();
+
+        Assert.Equal(WorkspaceGitStatus.Modified, tracked.GitStatus);
+        Assert.Equal(WorkspaceGitStatus.Modified, subFolder.GitStatus);
+    }
+
+    [Fact]
     public async Task RequestRefresh_IgnoredFilesStayNone()
     {
         // RetrieveStatus 默认含 Ignored 条目：忽略文件不得进入前导槽（保持空槽）。
