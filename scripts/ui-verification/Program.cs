@@ -310,7 +310,7 @@ if (mode == "parity")
     Console.WriteLine("Native parity captures: " + output);
     return;
 }
-if (mode is "span-styles" or "mermaid" or "documents" or "document-open-child" or "updates" or "vex" or "preferences" or "locale" or "buttons" or "danger-buttons" or "path-identity" or "layout" or "editing-tools" or "workspace" or "workbench" or "performance" or "file-tree" or "file-icons" or "file-tree-probe" or "tooltip-probe" or "workspace-files" or "current-file-protection" or "pointer-regressions" or "stress" or "presentation" or "html-tables" or "media-layout")
+if (mode is "span-styles" or "mermaid" or "documents" or "document-open-child" or "record-demos" or "updates" or "vex" or "preferences" or "locale" or "buttons" or "danger-buttons" or "path-identity" or "layout" or "editing-tools" or "workspace" or "workbench" or "performance" or "file-tree" or "file-icons" or "file-tree-probe" or "tooltip-probe" or "workspace-files" or "current-file-protection" or "pointer-regressions" or "stress" or "presentation" or "html-tables" or "media-layout")
 {
     AppBuilder.Configure<VerificationVexApp>().UseSkia().With(VexFonts.Options).UseReactiveUI(_ => { })
         .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
@@ -336,6 +336,7 @@ if (mode is "span-styles" or "mermaid" or "documents" or "document-open-child" o
         File.WriteAllText(Path.Combine(output, "child-pid.txt"), Environment.ProcessId.ToString());
         window.Close(); return;
     }
+    if (mode == "record-demos") { UiVerification.DemoGifRecorder.Run((Vex.Modules.Shell.Views.MainWindow)window, vm, output); window.Close(); return; }
     if (mode == "updates") { VerifyUpdates(app, window, vm); window.Close(); return; }
     if (mode == "media-layout") { VerifyMediaLayout((Vex.Modules.Shell.Views.MainWindow)window, vm); window.Close(); return; }
     if (mode == "html-tables") { VerifyHtmlTables((Vex.Modules.Shell.Views.MainWindow)window, vm); window.Close(); return; }

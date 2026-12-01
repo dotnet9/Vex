@@ -447,7 +447,36 @@ public class MarkdownBlockEditorCoreTests
         Assert.Same(source, model.Source);
     }
 
-    // ---- 块首标记族（muya/Typora 输入转换）：# 标题、-/*/＋ 无序、N./N) 有序 ----
+    // ---- 块首标记族（muya/Typora 输入转换）：# 标题、-/*/＋ 无序、N./N) 有序、[] 任务 ----
+
+    [Theory]
+    [InlineData("[] ", false)]
+    [InlineData("[ ] ", false)]
+    [InlineData("[x] ", true)]
+    [InlineData("[X] ", true)]
+    public void EnterBlockMarker_TaskSpace_PromotesToTaskListItem(string marker, bool checkedState)
+    {
+        var model = new MarkdownBlockModel { Kind = MarkdownBlockKind.Paragraph, Text = "" };
+        var core = new MarkdownBlockEditorCore([model]);
+        var result = core.EnterBlockMarker(0, "", 0, 0, marker + "正文");
+        Assert.NotNull(result);
+        Assert.Equal(MarkdownBlockKind.ListItem, model.Kind);
+        Assert.True(model.IsTask);
+        Assert.False(model.IsOrdered);
+        Assert.Equal(checkedState, model.IsChecked);
+        Assert.Equal("正文", model.Text);
+    }
+
+    [Theory]
+    [InlineData("[", " ")]
+    [InlineData("[x", " ")]
+    public void EnterBlockMarker_IncompleteTaskMarker_StaysLiteral(string text, string input)
+    {
+        var model = new MarkdownBlockModel { Kind = MarkdownBlockKind.Paragraph, Text = text };
+        var core = new MarkdownBlockEditorCore([model]);
+        Assert.Null(core.EnterBlockMarker(0, text, text.Length, text.Length, input));
+        Assert.Equal(MarkdownBlockKind.Paragraph, model.Kind);
+    }
 
     [Theory]
     [InlineData("# ", 1)]

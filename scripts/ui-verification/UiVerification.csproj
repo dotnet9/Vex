@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>$(RepositoryTargetFramework)</TargetFramework>
@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="SixLabors.ImageSharp" />
     <TrimmerRootDescriptor Include="../../src/Vex/Properties/Trimming/TrimmerRoots.xml" />
     <ProjectReference Include="..\..\src\Vex\Vex.csproj" />
     <Content Include="../../design/tests/fixtures/parity-sample.md" Link="parity-sample.md" CopyToOutputDirectory="PreserveNewest" />

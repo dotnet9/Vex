@@ -547,6 +547,19 @@ public partial class MarkdownLiveEditorView : UserControl
         CodeWF.Toolkit.Logging.Logger.Debug("SetText len=" + (markdown?.Length ?? -1));
         ContextSourceLine = 1;
         _suppressChanged = true;
+        // 强制退出编辑中的块视图（Esc 丢弃未提交编辑）：编辑视图持有旧模型引用与
+        // 常驻编辑器，不退出则其提交链路会把旧编辑内容写进重建后的文档（泄漏实证：
+        // 录制器逐演示 Reset 时，前一演示的编辑内容混入新文档）。
+        foreach (var wrapper in _blockViews)
+        {
+            if (FindBlockView(wrapper) is not { } blockView || !blockView.IsEditing) continue;
+            blockView.EditingInput?.RaiseEvent(new KeyEventArgs
+            {
+                RoutedEvent = InputElement.KeyDownEvent,
+                Source = blockView.EditingInput,
+                Key = Key.Escape,
+            });
+        }
         if (markdown?.Length > AsyncParseThreshold)
         {
             // 巨文档：解析转后台线程（真机实测 UI 线程 165ms），完成后回 UI 线程应用；

@@ -95,13 +95,27 @@ internal sealed class MarkdownBlockView : UserControl
             // 语言选择占用代码块原有的下方留白，出现光标时不推动正文。
             _layer.RowDefinitions = new RowDefinitions("Auto,20");
             Grid.SetRowSpan(_editingLayer, 2);
+            // 语言框默认只读（Typora 式：右下角仅显示语言名，点击才进入编辑）——
+            // 只读态 TextInput 直接被 TextBox 忽略，键入字符永不污染语言框。
             _codeLanguage = new TextBox
             {
                 Classes = { "MdCodeLanguageInput" }, Width = 180, Height = 24, MinHeight = 0,
                 Padding = new Thickness(8, 2), FontSize = 12, TextAlignment = TextAlignment.Center, PlaceholderText = "text",
                 Background = options.CodeBackgroundBrush, Foreground = options.TextBrush,
                 BorderBrush = options.SeparatorBrush, BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(3)
+                CornerRadius = new CornerRadius(3), IsReadOnly = true, Cursor = new Cursor(StandardCursorType.Hand)
+            };
+            _codeLanguage.PointerPressed += (_, e) =>
+            {
+                if (!_editing) return;
+                _codeLanguage.IsReadOnly = false;
+                _codeLanguage.Focus();
+                e.Handled = true;
+            };
+            _codeLanguage.LostFocus += (_, _) =>
+            {
+                _codeLanguage.IsReadOnly = true;
+                CommitIfFocusLeft();
             };
             _codeLanguage.TextChanged += (_, _) =>
             {
@@ -112,10 +126,9 @@ internal sealed class MarkdownBlockView : UserControl
             };
             _codeLanguage.KeyDown += (_, e) =>
             {
-                if (e.Key == Key.Enter) { _editor.Focus(); e.Handled = true; }
+                if (e.Key == Key.Enter) { _editor.Focus(); _codeLanguage.IsReadOnly = true; e.Handled = true; }
                 else if (e.Key == Key.Escape) { CancelEdit(); e.Handled = true; }
             };
-            _codeLanguage.LostFocus += (_, _) => CommitIfFocusLeft();
             _editingLayer.Children.Add(_codeLanguage);
         }
 
@@ -927,6 +940,10 @@ internal sealed class MarkdownBlockView : UserControl
     }
     private void PositionInlineEditor()
     {
+        // 显示面隐身是前置动作，无论哪个定位分支：段落经段控件自绘后（无 STB 可寻址）
+        // text 查找失败走回退分支，漏隐身会让旧预览叠在新输入上——拆块后必现的重叠
+        // （muya/Typora 的块是单表面，无此缝；此处编辑框成为唯一可见文本面）。
+        HideDisplaySurfaces();
         var text = _preview?.GetVisualDescendants().OfType<SelectableTextBlock>()
             .FirstOrDefault(block => !_isCode || block.Classes.Contains("MdCodeBlockText"));
         if (text is not null && text.TranslatePoint(default, _layer) is { } point)
@@ -935,25 +952,49 @@ internal sealed class MarkdownBlockView : UserControl
             _editingText = text; text.Opacity = _isCode ? 1 : 0;
             // 代码沿用预览的语法高亮；选区只由上方的输入层绘制，避免遗留只读选区。
             if (_isCode) text.SelectionStart = text.SelectionEnd = 0;
-            Canvas.SetLeft(_editor, point.X); Canvas.SetTop(_editor, point.Y); _editor.Width = Math.Max(1, text.Bounds.Width);
-            _editor.FontSize = text.FontSize; _editor.FontWeight = text.FontWeight; _editor.FontFamily = text.FontFamily;
-            _editor.LineHeight = text.LineHeight; _editor.Foreground = _isCode ? Brushes.Transparent : text.Foreground;
-            _editor.TextWrapping = _isCode ? TextWrapping.NoWrap : TextWrapping.Wrap;
-            if (_isCode && text.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault() is { } codeScroll)
+            Canvas.SetLeft(_editor, point.X); Canvas.SetTop(_editor, point.Y);
+
+            if (_isCode)
             {
-                // 输入层位于预览上方，只能覆盖代码的可见文字范围，不能挡住滚动条。
-                var clip = new Rect(text.Bounds.Size);
-                if (codeScroll.GetVisualDescendants().OfType<ScrollContentPresenter>().FirstOrDefault() is { } viewport
-                    && viewport.TranslatePoint(default, text) is { } viewportOrigin)
-                    clip = clip.Intersect(new Rect(viewportOrigin, viewport.Bounds.Size));
-                foreach (var bar in codeScroll.GetVisualDescendants().OfType<global::Avalonia.Controls.Primitives.ScrollBar>().Where(bar => bar.IsVisible))
+                // 代码：编辑框宽度贴预览文本（透明字叠高亮层），保持既有裁剪逻辑。
+                _editor.Width = Math.Max(1, text.Bounds.Width);
+                _editor.TextWrapping = TextWrapping.NoWrap;
+                _editor.Foreground = Brushes.Transparent;
+                _editor.FontSize = text.FontSize; _editor.FontWeight = text.FontWeight; _editor.FontFamily = text.FontFamily;
+                _editor.LineHeight = text.LineHeight;
+                if (text.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault() is { } codeScroll)
                 {
-                    if (bar.TranslatePoint(default, text) is not { } origin) continue;
-                    if (bar.Orientation == Orientation.Horizontal)
-                        clip = clip.Intersect(new Rect(clip.X, clip.Y, clip.Width, Math.Max(0, origin.Y - clip.Y)));
+                    // 输入层位于预览上方，只能覆盖代码的可见文字范围，不能挡住滚动条。
+                    var clip = new Rect(text.Bounds.Size);
+                    if (codeScroll.GetVisualDescendants().OfType<ScrollContentPresenter>().FirstOrDefault() is { } viewport
+                        && viewport.TranslatePoint(default, text) is { } viewportOrigin)
+                        clip = clip.Intersect(new Rect(viewportOrigin, viewport.Bounds.Size));
+                    foreach (var bar in codeScroll.GetVisualDescendants().OfType<global::Avalonia.Controls.Primitives.ScrollBar>().Where(bar => bar.IsVisible))
+                    {
+                        if (bar.TranslatePoint(default, text) is not { } origin) continue;
+                        if (bar.Orientation == Orientation.Horizontal)
+                            clip = clip.Intersect(new Rect(clip.X, clip.Y, clip.Width, Math.Max(0, origin.Y - clip.Y)));
+                    }
+                    _editor.Clip = new RectangleGeometry(clip);
                 }
-                _editor.Clip = new RectangleGeometry(clip);
             }
+            else
+            {
+                // 文本块：编辑期间整段预览隐身，编辑框是唯一可见文本面——
+                // ①占满光标行右侧可用宽（旧实现按预览行宽定宽，长文本在窄框内换行）；
+                // ②层高显式跟随编辑框底部（Canvas 不量测子级，换行行超出块界会叠到
+                //   下一块=「输入与其他元素重叠」）。LayoutUpdated 每帧重跑，两帧内收敛。
+                // 显示面有两个候选（_preview MarkdownViewer / _richText），按 _layer
+                // 实际子级隐身——此前只隐 _richText，_preview 在显示面时旧文本照画=重叠。
+                HideDisplaySurfaces();
+                _editor.Width = Math.Max(120, _layer.Bounds.Width - point.X - 8);
+                _editor.TextWrapping = TextWrapping.Wrap;
+                _editor.Foreground = text.Foreground;
+                _editor.FontSize = text.FontSize; _editor.FontWeight = text.FontWeight; _editor.FontFamily = text.FontFamily;
+                _editor.LineHeight = text.LineHeight;
+                _editingLayer.MinHeight = Math.Max(0, _editor.Bounds.Bottom + 4);
+            }
+
             if (_codeLanguage is not null && text.GetVisualAncestors().OfType<Border>().FirstOrDefault(border => border.Classes.Contains("MdCodeBlock")) is { } frame
                 && frame.TranslatePoint(new Point(frame.Bounds.Width, frame.Bounds.Height), _layer) is { } bottom)
             {
@@ -965,12 +1006,14 @@ internal sealed class MarkdownBlockView : UserControl
         {
             // 预览无可用文字几何（空文档 Viewer 零段落，或无预览）：Canvas 上未定位且
             // 空文本期望宽为 0，编辑框不可见——光标"消失"。回退到块顶原点 + 面板宽。
+            // 显式设正文字号/字族/前景（不再依赖继承默认≈12——编辑态字号骤小的根因）。
             _richText.Opacity = 0;
             _editor.Width = Math.Max(1, _layer.Bounds.Width > 1 ? _layer.Bounds.Width : _richText.Bounds.Width);
-            _editor.FontSize = _richText.FontSize;
-            _editor.FontWeight = _richText.FontWeight;
             Canvas.SetLeft(_editor, 0);
             Canvas.SetTop(_editor, 0);
+            _editor.FontSize = Math.Max(_options.FontSize, 15);
+            _editor.FontFamily = _options.ContentFontFamily;
+            _editor.Foreground = _options.TextBrush;
             _editingLayer.IsVisible = true;
         }
     }
@@ -979,11 +1022,32 @@ internal sealed class MarkdownBlockView : UserControl
         StopWatchingDiagramPointer();
         _layer.Children.Remove(_editor);
         _editor.Clip = null;
-        _inlineEditing = false; _editingLayer.IsVisible = false; _richText.Opacity = 1;
+        _inlineEditing = false; _editingLayer.IsVisible = false;
+        RestoreDisplaySurfaces();
         if (ReferenceEquals(_root.Child, _editor)) _root.Child = null;
         if (!_editingLayer.Children.Contains(_editor)) _editingLayer.Children.Add(_editor);
         if (_editingText is not null) _editingText.Opacity = 1;
         _editingText = null;
+    }
+
+    /// <summary>编辑期间把显示面（_layer 中除编辑层外的全部子级）隐身——显示面候选有
+    /// _preview（MarkdownViewer）与 _richText 两个，按实际子级处理，漏一个就双绘重叠。
+    /// 代码块例外：编辑框前景透明、叠于语法高亮预览之上，隐预览=代码隐形（回归防护）。</summary>
+    private void HideDisplaySurfaces()
+    {
+        if (_isCode) return;
+        foreach (var child in _layer.Children)
+        {
+            if (!ReferenceEquals(child, _editingLayer)) child.Opacity = 0;
+        }
+    }
+
+    private void RestoreDisplaySurfaces()
+    {
+        foreach (var child in _layer.Children)
+        {
+            if (!ReferenceEquals(child, _editingLayer)) child.Opacity = 1;
+        }
     }
 
     // 即时编辑保持「底部语言输入框」的既有约定（测试 CodeLanguageAppearsBelow... 守住）；

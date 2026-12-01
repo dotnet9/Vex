@@ -185,6 +185,8 @@ public sealed class MarkdownBlockEditorCore
 
         MarkdownBlockKind kind; int headingLevel = 0, orderedNumber = 0, markerLength;
         var ordered = false;
+        var isTask = false;
+        var taskChecked = false;
         if (rest.Length > 1 && rest[0] == '>' && rest[1] is ' ' or '\t')
         {
             kind = MarkdownBlockKind.Quote; markerLength = 2;
@@ -207,6 +209,10 @@ public sealed class MarkdownBlockEditorCore
         {
             kind = MarkdownBlockKind.ListItem; ordered = true;
         }
+        else if (TryParseTaskMarker(rest, out taskChecked, out markerLength))
+        {
+            kind = MarkdownBlockKind.ListItem; isTask = true;
+        }
         else return null;
 
         // 光标必须落在标记之后（正在块首打字），文档中部的巧合命中不转换。
@@ -225,6 +231,12 @@ public sealed class MarkdownBlockEditorCore
             case MarkdownBlockKind.ListItem when ordered:
                 model.Kind = MarkdownBlockKind.ListItem;
                 model.IsOrdered = true; model.OrderedNumber = orderedNumber;
+                model.QuoteDepth = 0; model.IndentLevel = 0;
+                break;
+            case MarkdownBlockKind.ListItem when isTask:
+                model.Kind = MarkdownBlockKind.ListItem;
+                model.IsTask = true; model.IsChecked = taskChecked;
+                model.IsOrdered = false; model.OrderedNumber = 0;
                 model.QuoteDepth = 0; model.IndentLevel = 0;
                 break;
             case MarkdownBlockKind.ListItem:
@@ -254,6 +266,28 @@ public sealed class MarkdownBlockEditorCore
         if (!int.TryParse(rest[..digits], out number)) return false;
         markerLength = digits + 2;
         return true;
+    }
+
+    /// <summary>任务标记 [] / [ ] / [x] / [X] + 空格，返回勾选态与标记长度（含空格）。</summary>
+    private static bool TryParseTaskMarker(string rest, out bool checked_, out int markerLength)
+    {
+        checked_ = false; markerLength = 0;
+        // 形态一：[] + 空格；形态二：[ ]/[x]/[X] + 空格。
+        if (rest.Length >= 3 && rest[0] == '[' && rest[1] == ']' && rest[2] == ' ')
+        {
+            markerLength = 3;
+            return true;
+        }
+
+        if (rest.Length >= 4 && rest[0] == '[' && rest[2] == ']' && rest[3] == ' '
+            && rest[1] is ' ' or 'x' or 'X')
+        {
+            checked_ = rest[1] is 'x' or 'X';
+            markerLength = 4;
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>
