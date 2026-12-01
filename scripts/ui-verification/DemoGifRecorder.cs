@@ -58,40 +58,42 @@ internal static class DemoGifRecorder
 
         Record(editor, window, "intro-overview", output, sequence =>
         {
+            // 开场全景：从空白文档开始，连续键入展示即时编辑核心体验——
+            // 标题转换、正文键入、待办列表、退出待办列表，全程连续无静置。
             editor.SetText(string.Empty);
             editor.FocusBlock(0);
-            sequence.Idle(2);
-            // 标题
+            sequence.Idle(3);
+
+            // 1. 行首敲 # + 空格 → 段落变标题
             sequence.Type("# 信号采样与触发链路");
             sequence.Idle(5);
             sequence.Key(Key.Enter);
             sequence.Idle(2);
-            // 正文
+
+            // 2. 正文段
             sequence.Type("采样率与触发阈值按实测配置，异常自动回落默认通道。");
-            sequence.Idle(3);
+            sequence.Idle(4);
             sequence.Key(Key.Enter);
             sequence.Idle(2);
-            // 待办
+
+            // 3. 待办列表（[] + 空格 → 复选框项；Enter 自动续项；空项 Enter 退出）
             sequence.Type("[] 回归采样通道");
             sequence.Idle(4);
             sequence.Key(Key.Enter);
             sequence.Idle(2);
-            // 代码块
-            sequence.Type("```csharp");
-            sequence.Idle(3);
+            sequence.Type("校验触发阈值与回落");
+            sequence.Idle(4);
             sequence.Key(Key.Enter);
             sequence.Idle(2);
-            sequence.Type("var sample = ReadChannel(0);");
-            sequence.Idle(4);
-            // 引用
-            sequence.Key(Key.Enter);
+            sequence.Key(Key.Enter); // 空待办项 Enter → 降级退出列表
             sequence.Idle(2);
-            sequence.Type("> 异常自动回落默认通道");
-            sequence.Idle(4);
+
+            // 4. 正文段（退出待办列表后回到普通段落）
+            sequence.Type("以上配置均可按通道覆盖。");
+            sequence.Idle(5);
         });
 
-
-                Record(editor, window, "enter-split", output, sequence =>
+        Record(editor, window, "enter-split", output, sequence =>
         {
             sequence.Reset(DemoDocument);
             sequence.Focus(0, caret: 6);
@@ -152,18 +154,20 @@ internal static class DemoGifRecorder
 
         Record(editor, window, "task-list", output, sequence =>
         {
+            // 与文章文案严格对齐：[] + 空格当场转出复选框项，回车自动续项。
             sequence.Reset(DemoDocument);
             sequence.FocusLastEnd();
             sequence.Idle(2);
             sequence.Key(Key.Enter);
+            sequence.Idle(1);
+            sequence.Type("[] ");
+            sequence.Idle(4); // 复选框当场出现
             sequence.Type("回归采样通道");
             sequence.Idle(3);
             sequence.Key(Key.Enter); // 任务项自动续项
+            sequence.Idle(1);
             sequence.Type("校验触发阈值与回落");
-            sequence.Idle(3);
-            sequence.Key(Key.Enter); // 任务项自动续项
-            sequence.Type("异常自动回落默认通道并写入审计日志");
-            sequence.Idle(3);
+            sequence.Idle(4);
         });
 
         Record(editor, window, "quote-nesting", output, sequence =>
