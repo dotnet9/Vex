@@ -234,29 +234,33 @@ internal sealed class MarkdownBlockView : UserControl
             _layer.MinHeight = _editor.MinHeight;
             _editor.Template = new FuncControlTemplate<TextBox>((box, scope) =>
             {
-                var presenter = new MarkdownInlinePresenter(_options, _isCode || Model.Kind == MarkdownBlockKind.Raw) { Name = "PART_TextPresenter" };
+                // 同引擎排版（2026-12-02 立项）：IncrementalTextPresenter 用渲染态段视图
+                // 同款 IncrementalTextLayout 排版，断行/字距与渲染态逐像素一致
+                // （两引擎度量差 ~5% 导致的点击变样式根治）。属性桥与官方 presenter 同面。
+                var presenter = new IncrementalTextPresenter { Name = "PART_TextPresenter" };
                 scope.Register("PART_TextPresenter", presenter);
-                // 与标准 TextBox 模板一致，由输入框单向驱动 presenter；反向光标绑定会在 Shift 选择时清空选区。
                 foreach (var (boxProperty, presenterProperty) in new (AvaloniaProperty, AvaloniaProperty)[]
                          {
-                             (TextBox.TextProperty, TextPresenter.TextProperty),
-                             (TextBox.CaretIndexProperty, TextPresenter.CaretIndexProperty),
-                             (TextBox.SelectionStartProperty, TextPresenter.SelectionStartProperty),
-                             (TextBox.SelectionEndProperty, TextPresenter.SelectionEndProperty),
+                             (TextBox.TextProperty, IncrementalTextPresenter.TextProperty),
+                             (TextBox.CaretIndexProperty, IncrementalTextPresenter.CaretIndexProperty),
+                             (TextBox.SelectionStartProperty, IncrementalTextPresenter.SelectionStartProperty),
+                             (TextBox.SelectionEndProperty, IncrementalTextPresenter.SelectionEndProperty),
                              (TextBox.FontFamilyProperty, global::Avalonia.Controls.Documents.TextElement.FontFamilyProperty),
                              (TextBox.FontSizeProperty, global::Avalonia.Controls.Documents.TextElement.FontSizeProperty),
                              (TextBox.FontWeightProperty, global::Avalonia.Controls.Documents.TextElement.FontWeightProperty),
-                             (TextBox.FontStyleProperty, global::Avalonia.Controls.Documents.TextElement.FontStyleProperty),
                              (TextBox.ForegroundProperty, global::Avalonia.Controls.Documents.TextElement.ForegroundProperty),
-                             (TextBox.CaretBrushProperty, TextPresenter.CaretBrushProperty),
-                             (TextBox.SelectionBrushProperty, TextPresenter.SelectionBrushProperty),
-                             (TextBox.SelectionForegroundBrushProperty, TextPresenter.SelectionForegroundBrushProperty),
-                             (TextBox.TextWrappingProperty, TextPresenter.TextWrappingProperty),
-                             (TextBox.LineHeightProperty, TextPresenter.LineHeightProperty),
+                             (TextBox.CaretBrushProperty, IncrementalTextPresenter.CaretBrushProperty),
+                             (TextBox.SelectionBrushProperty, IncrementalTextPresenter.SelectionBrushProperty),
+                             (TextBox.TextWrappingProperty, IncrementalTextPresenter.TextWrappingProperty),
+                             (TextBox.LineHeightProperty, IncrementalTextPresenter.LineHeightProperty),
+                             (TextBox.TextAlignmentProperty, IncrementalTextPresenter.TextAlignmentProperty),
                          })
                 {
                     presenter.Bind(presenterProperty, box.GetObservable(boxProperty));
                 }
+                // IME 组合串由官方 TextBoxTextInputMethodClient 直写 presenter 的 PreeditText
+                // （SetCurrentValue on TextPresenter.PreeditTextProperty，继承属性对子类生效），
+                // 无需模板桥。
                 var scroll = new ScrollViewer { Name = "PART_ScrollViewer", Content = presenter,
                     HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
                     VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
@@ -997,6 +1001,13 @@ internal sealed class MarkdownBlockView : UserControl
             var previewFontWeight = text.GetValue(TextBlock.FontWeightProperty);
             var previewFontFamily = text.GetValue(TextBlock.FontFamilyProperty);
             var previewLineHeight = text.GetValue(TextBlock.LineHeightProperty);
+            // 段视图 LineHeight 绑定主题（MarkdownViewer.ParagraphLineHeight，默认 28），
+            // 但主题延迟生效时控件值可能是 NaN——直接从宿主 Viewer 读绑定源兜底，
+            // 否则编辑框落到自身默认行距（紧），点击后两行挤紧=「行距变了」（真机对比截图实锤）。
+            if (double.IsNaN(previewLineHeight) && _preview is not null)
+            {
+                previewLineHeight = _preview.GetValue(MarkdownViewer.ParagraphLineHeightProperty);
+            }
 
             if (_isCode)
             {
@@ -1031,11 +1042,28 @@ internal sealed class MarkdownBlockView : UserControl
                 // 显示面有两个候选（_preview MarkdownViewer / _richText），按 _layer
                 // 实际子级隐身——此前只隐 _richText，_preview 在显示面时旧文本照画=重叠。
                 HideDisplaySurfaces();
+                // 编辑框宽度=layer 全宽（已知边界：IncrementalTextLayout 与 TextBox
+                // TextLayout 度量差 ~5%，临界宽度段落点击前后换行点可能移动——2026-12-02
+                // 双引擎断行对齐实验（段宽贴齐/+12/+32）均无法复刻断点，根治需编辑框
+                // 换 IncrementalTextLayout 同引擎排版，单独立项）。
                 _editor.Width = Math.Max(120, _layer.Bounds.Width - point.X - 8);
                 _editor.TextWrapping = TextWrapping.Wrap;
                 _editor.Foreground = text.GetValue(TextBlock.ForegroundProperty);
                 _editor.FontSize = previewFontSize; _editor.FontWeight = previewFontWeight; _editor.FontFamily = previewFontFamily;
                 _editor.LineHeight = previewLineHeight;
+                // 点击不变样式（2026-12-02 用户反馈）：对齐跟随段视图（Left/Start 渲染等价
+                // 但显式同步消除歧义）；单行段落的编辑框高度贴段视图实际行框——旧固定
+                // MinHeight（1.6×字号）高于单行行框，TextBox 垂直居中使文字位移 2~3px
+                // （「点击后文字动了/变样式」的微移来源）。
+                _editor.TextAlignment = text.GetValue(TextBlock.TextAlignmentProperty);
+                if (!double.IsNaN(previewLineHeight) && previewLineHeight > 0)
+                {
+                    _editor.MinHeight = previewLineHeight;
+                }
+                else
+                {
+                    _editor.MinHeight = Math.Max(text.Bounds.Height, previewFontSize * 1.4);
+                }
                 _editingLayer.MinHeight = Math.Max(0, _editor.Bounds.Bottom + 4);
             }
 
