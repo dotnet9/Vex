@@ -1,6 +1,7 @@
 ﻿using AnimatedImage.Avalonia;
 using Avalonia;
 using global::Avalonia.Controls;
+using global::Avalonia.Controls.Documents;
 using global::Avalonia.Controls.Metadata;
 using global::Avalonia.Controls.Primitives;
 using global::Avalonia.Input;
@@ -158,6 +159,14 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
     private bool _isAnimated;
     private long _loadVersion;
     private CancellationTokenSource? _loadCts;
+    /// <summary>当前 Source 的加载是否已完成过（成功或失败占位）。行内场景 attach 重试
+    /// 只针对「从未完成」：完成过的控件依赖 detach 保留的内容复用，重载会引发闪烁循环。</summary>
+    private bool _hasCompletedLoad;
+    private string? _completedSource;
+    /// <summary>行内宿主缓存（附着时判定）：null=尚未附着，量测按 natural 兜底。</summary>
+    private bool? _inlineHosted;
+    /// <summary>行高自愈尝试次数（3 次总闸，防 stale 场景无限重试）。</summary>
+    private int _rehostAttempts;
     private Point? _pressedPoint;
     private bool _isPointerDragging;
     private Size _imagePixelSize;
@@ -228,12 +237,90 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         set => SetValue(ImageSourceResolverProperty, value);
     }
 
+    /// <summary>
+    /// 图片内容就绪（加载成功/失败占位）后触发。
+    /// </summary>
+    public event EventHandler? ContentLoaded;
+
+    /// <summary>内容就绪通知：标记完成态，广播事件，再做行内自愈（见 TryRehostIntoTextHost）。</summary>
+    private void InvokeContentLoaded()
+    {
+        _hasCompletedLoad = true;
+        _completedSource = Source?.Trim();
+        ContentLoaded?.Invoke(this, EventArgs.Empty);
+        if (this.IsAttachedToVisualTree())
+        {
+            Dispatcher.UIThread.Post(TryRehostIntoTextHost, DispatcherPriority.Background);
+        }
+        else
+        {
+            AttachedToVisualTree += OnAttachedForRehost;
+        }
+    }
+
+    private void OnAttachedForRehost(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        AttachedToVisualTree -= OnAttachedForRehost;
+        Dispatcher.UIThread.Post(TryRehostIntoTextHost, DispatcherPriority.Background);
+    }
+
+    /// <summary>
+    /// 行内图片自愈：段内行内图片的行高是 TextLayout 排版快照，而 TextBlock 的量测
+    /// 短路条件（嵌入控件 IsMeasureValid 且宽度未变）会让异步加载完成后的尺寸变化
+    /// 永远不被看见——图片绘制溢出行框、行高保持旧值。此处先自失效再失效宿主
+    /// TextBlock：宿主量测时官方的 MeasureEmbeddedControls 会看到 Child 尺寸变化
+    /// （resized）并丢弃 TextLayout 重建，行高随之跟上真实图片尺寸。独立成段是块级
+    /// 布局（每帧强制重测），找不到宿主即跳过。stale 检查（行框已容纳图片则跳过）
+    /// 是防循环关键：虚拟化每次重挂都会走到这里，无检查会形成 Post→布局→attach→Post
+    /// 的派发死循环（RunJobs 永不返回，2026-12-02 headless 实锤）。
+    /// </summary>
+    private void TryRehostIntoTextHost()
+    {
+        var host = this.GetVisualAncestors().OfType<SelectableTextBlock>().FirstOrDefault();
+        if (host is null || host.Bounds.Height >= DesiredSize.Height) return;
+        // 3 次总闸：stale 但修复手段失效时不能无限重试（attach 补发场景下会形成风暴）。
+        if (++_rehostAttempts > 3) return;
+        // 行框是 TextLayout 排版快照：宿主只在「嵌入控件尺寸变化（resized）」时重建，
+        // 纯 InvalidateMeasure 对恒定尺寸永远无效。微抖内容 Image 宽 0.5px 强制一次
+        // resized，让行框跟上真实图片高度；视觉不可感知。
+        if (_contentHost?.Content is Image jitter && _imagePixelSize.Width > 0)
+        {
+            jitter.Width += 0.5;
+        }
+        InvalidateMeasure();
+        host.InvalidateMeasure();
+    }
+
     static MarkdownImage()
     {
         AffectsMeasure<MarkdownImage>(SizingProperty);
         SourceProperty.Changed.AddClassHandler<MarkdownImage>((image, _) => image.QueueLoad());
         ImageBasePathProperty.Changed.AddClassHandler<MarkdownImage>((image, _) => image.QueueLoad());
         ImageSourceResolverProperty.Changed.AddClassHandler<MarkdownImage>((image, _) => image.QueueLoad());
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        // 行内宿主判定必须在附着时做并缓存：首次量测发生在附着前（祖先链不可见，
+        // 判空走 fill），附着后判真走 natural——两态随窗口化物化翻转=宽度反馈振荡
+        // （2026-12-02 headless 实锤，MarkdownImage 376↔386 无限重排）。未附着期间
+        // 用 natural 兜底（尺寸恒定，块级 fill 在附着后第一帧跟上）。
+        _inlineHosted = this.GetVisualAncestors().OfType<SelectableTextBlock>().Any();
+        // 行内图片（InlineUIContainer）的排版尺寸是 TextLayout 的一次性快照且之后无布局
+        // 活动重测——模板应用挂在首次量测上，而首次量测因快照恒 0 永不发生，PART_ContentHost
+        // 拿不到、加载链路全死（0×0 死锁的根）。附着即手动应用模板，断掉这层依赖。
+        ApplyTemplate();
+        // 在途加载不因 detach 作废（见 OnDetachedFromVisualTree）：结果送达时照常
+        // SetContent，重挂即显示，无需 attach 重试（重试在虚拟化边界会无限循环）。
+        // 行高自愈补发：内容就绪通知（InvokeContentLoaded 的 Post）可能被随后的 detach
+        // 抢时序空转（离树找不到宿主）。attach 时对「行框仍矮于图片」的实例补发一次——
+        // TryRehostIntoTextHost 的 stale 检查保证已收敛行框空转，不触发失效链，
+        // 不会重现无门禁时代（2026-12-02）的 attach→失效→attach 布局风暴。
+        if (_hasCompletedLoad && _bitmap is not null)
+        {
+            Dispatcher.UIThread.Post(TryRehostIntoTextHost, DispatcherPriority.Background);
+        }
     }
 
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -274,9 +361,11 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
     {
         // 块被重渲染/虚拟化回收前先提交未落盘的源码，避免用户输入丢失（与 MermaidDiagramView 一致）。
         CommitSourceEdit();
-        Interlocked.Increment(ref _loadVersion);
-        CancelCurrentLoad();
-        ClearImageState();
+        // 不作废在途加载、不清已加载内容：detach（窗口摘挂/宿主 Inlines 重建）只是暂时
+        // 离树，在途结果到达时照常 SetContent（挂载与否不影响内容状态），重挂即显示。
+        // 此前 detach 取消+作废在途加载导致「结果被丢弃且无人重启」，逼出过 attach 重试，
+        // 而重试在虚拟化边界形成无限循环（闪烁/布局死循环，2026-12-02 双实锤）。
+        // 位图生命周期随实例 GC 与静态预览缓存（ImagePreviewCache）管理。
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -285,6 +374,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         var source = Source?.Trim();
         var version = Interlocked.Increment(ref _loadVersion);
         CancelCurrentLoad();
+        _rehostAttempts = 0;
 
         if (string.IsNullOrWhiteSpace(source))
         {
@@ -417,6 +507,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
                 ImageDimensionCache[loaded.CacheKey] = _imagePixelSize;
                 PersistImageDimensions();
                 MarkLoadSucceeded(loaded.CacheKey);
+                InvokeContentLoaded();
                 oldBitmap?.Dispose();
                 oldAnimatedStream?.Dispose();
             });
@@ -1217,8 +1308,19 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
     {
         if (_contentHost?.Content is Image image && _imagePixelSize.Width > 0)
         {
-            var fill = Sizing == MarkdownImageSizing.FillAvailableWidth && double.IsFinite(availableSize.Width);
+            // 行内（InlineUIContainer 嵌在段落里）禁用无条件贴满：fill 宽度随可用宽缩放，
+            // 与「内容高→滚动条出现→宽变窄→图变矮→高<视口→滚动条消失」形成宽度反馈
+            // 振荡（2026-12-02 真机闪烁实锤）。行内判定用附着时缓存的 _inlineHosted
+            // （量测可能先于附着，现场判祖先链会两态翻转）。
+            // 行内大图自适应块级化：自然宽超过可用宽近半时按块级贴满——图占满整行、
+            // 后续文字被挤到下一行，观感与普通图片块一致（用户语义：大图不与文字混排）。
+            // 阈值 0.45（而非 0.5）避免 900/969 这类边界在滚动条伸缩下反复跨越阈值。
             var natural = CalculateDisplaySize(_imagePixelSize.Width, _imagePixelSize.Height);
+            var inlineHosted = _inlineHosted == true;
+            var fill = Sizing == MarkdownImageSizing.FillAvailableWidth
+                       && double.IsFinite(availableSize.Width)
+                       && (!inlineHosted
+                           || natural.Width > Math.Max(1, availableSize.Width) * 0.45);
             var width = fill ? Math.Max(1, availableSize.Width - image.Margin.Left - image.Margin.Right) : natural.Width;
             _lastMeasuredContentWidth = width;
             image.MaxWidth = fill ? double.PositiveInfinity : DefaultMaxImageWidth;
@@ -1313,6 +1415,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
             }
 
             SetContent(fallback);
+            InvokeContentLoaded();
             oldBitmap?.Dispose();
             oldAnimatedStream?.Dispose();
         });

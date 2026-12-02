@@ -4,6 +4,7 @@ using global::Avalonia.Controls;
 using global::Avalonia.Controls.Documents;
 using global::Avalonia.Layout;
 using global::Avalonia.Media;
+using global::Avalonia.VisualTree;
 using CodeWF.Avalonia.Markdown.Controls;
 using CodeWF.Avalonia.Markdown.Shared.Rendering;
 using Markdig.Extensions.Footnotes;
@@ -595,9 +596,12 @@ internal sealed class MarkdownInlineRenderer(IMarkdownRenderContext context)
         var altText = MarkdownPlainTextExtractor.ExtractPlainText(imageInline);
         if (imageInline.Url is { } source && _context.CreateImageControl(source, altText) is { } imageControl)
         {
+            // 行内图片尺寸快照由图片控件自愈（见 MarkdownImage.TryRehostIntoTextHost）：
+            // 异步加载完成前 TextLayout 的 inline 尺寸快照恒 0，且之后无布局活动可打破。
             return CreateInlineContainer(imageControl);
         }
 
+        // 宿主未注册图片控件工厂（纯阅读库）时回退占位文本，保留 alt 文本。
         return new Run(string.IsNullOrWhiteSpace(altText) ? "[image]" : $"[image] {altText}");
     }
 

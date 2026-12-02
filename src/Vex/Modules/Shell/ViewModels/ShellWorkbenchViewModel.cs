@@ -65,9 +65,18 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         appearance.Changed += (_, _) => ApplyLiveAppearance();
         display.Changed += (_, _) => { if (_live is { } live) live.EnableAutoPair = display.EnableAutoPair; };
         _view = settings.Current.WorkbenchView is WorkbenchLayoutKeys.Read or WorkbenchLayoutKeys.ViewMindMap ? settings.Current.WorkbenchView : WorkbenchLayoutKeys.ViewEdit;
-        _edit = WorkbenchLayoutKeys.ResolveEditMode(settings.Current.EditMode);
-        _workspaceLayout = WorkbenchLayoutOption.All.Any(option => option.Id == settings.Current.WorkspaceLayout)
-            ? settings.Current.WorkspaceLayout! : _view == WorkbenchLayoutKeys.ViewMindMap ? WorkbenchLayoutKeys.Map : _view == WorkbenchLayoutKeys.Read ? WorkbenchLayoutKeys.Read : _edit;
+        // 2026-12-02 缺省反转迁移：旧缺省把未显式选择过的用户写成 instant（含持久化布局）；
+        // 未认领（InstantEditOptIn≠true）的即时一律视为未配置回落源码。用户此后在界面切到
+        // 即时布局会落盘 optIn 标记，此后永久尊重。
+        var unclaimedInstant = settings.Current.InstantEditOptIn != true;
+        var savedWorkspaceLayout = settings.Current.WorkspaceLayout;
+        _edit = WorkbenchLayoutKeys.ResolveEditMode(
+            settings.Current.EditMode == WorkbenchLayoutKeys.Instant && unclaimedInstant
+                ? null
+                : settings.Current.EditMode);
+        _workspaceLayout = WorkbenchLayoutOption.All.Any(option => option.Id == savedWorkspaceLayout)
+            && !(unclaimedInstant && (savedWorkspaceLayout == WorkbenchLayoutKeys.Instant || savedWorkspaceLayout == WorkbenchLayoutKeys.InstantMap))
+                ? savedWorkspaceLayout! : _view == WorkbenchLayoutKeys.ViewMindMap ? WorkbenchLayoutKeys.Map : _view == WorkbenchLayoutKeys.Read ? WorkbenchLayoutKeys.Read : _edit;
         if (LayoutOption.Editor is { } initialMode) _edit = initialMode;
         _summaryLength = Math.Clamp(settings.Current.MindMapSummaryLength ?? 30, 1, 120);
         _mindMapLayout = settings.Current.MindMapLayout is { } savedLayout && MindMapLayoutKeys.Contains(savedLayout) ? savedLayout : "right";
@@ -391,7 +400,14 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         _showMapSource = option.Map && option.Editor == WorkbenchLayoutKeys.Source;
         if (IsInstantEditing) SynchronizeLive();
         NotifyModes();
-        _settings.Update(s => s with { WorkspaceLayout = id, WorkbenchView = _view, EditMode = _edit });
+        // 显式选过即时布局的用户落盘认领标记：缺省反转后只有认领过的 instant 在下次启动被尊重。
+        _settings.Update(s => s with
+        {
+            WorkspaceLayout = id,
+            WorkbenchView = _view,
+            EditMode = _edit,
+            InstantEditOptIn = _edit == WorkbenchLayoutKeys.Instant ? true : s.InstantEditOptIn
+        });
         AutoCollapseNavForReading(_view);
         MakeRoomForThreeViewsOnNarrowWindow(id);
     }

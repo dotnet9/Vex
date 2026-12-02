@@ -16,8 +16,11 @@ public static class WorkbenchLayoutKeys
     public const string ViewEdit = "edit";
     public const string ViewMindMap = "mindmap";
 
+    /// <summary>编辑席位形态的缺省决策：只有显式配置过「即时」才进即时编辑；
+    /// 未配置/旧值/未知值一律源码（2026-12-02 拍板：即时编辑定位为体验性功能，
+    /// 块切换重叠与行内图片等缺陷未清，默认入口收敛到源码）。</summary>
     public static string ResolveEditMode(string? savedMode) =>
-        savedMode == Source ? Source : Instant;
+        savedMode == Instant ? Instant : Source;
 }
 
 /// <summary>固定视图组合。源码和即时编辑共用一个编辑器席位。</summary>

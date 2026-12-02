@@ -665,6 +665,21 @@ internal sealed class MarkdownBlockView : UserControl
                 offset = _isCode || Model.Kind == MarkdownBlockKind.Raw ? visible
                     : MarkdownTextRunParser.GetSourceOffset(ModelText, visible);
             }
+            else
+            {
+                // 自绘段控件路径：段视图自己做 TextLayout 级命中（跨块拖选的末端块此前
+                // 落到 ModelText.Length 兜底，拖选末端恒吸到段尾）。
+                var segment = _preview.GetVisualDescendants()
+                    .OfType<global::CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView>()
+                    .FirstOrDefault(block => !_isCode || block.Classes.Contains("MdCodeBlockText"));
+                if (segment is CodeWF.Avalonia.Markdown.Shared.Rendering.IMarkdownTextSelectionVisual visual
+                    && this.TranslatePoint(position, segment) is { } local)
+                {
+                    var visible = visual.HitTestOffset(local);
+                    offset = _isCode || Model.Kind == MarkdownBlockKind.Raw ? visible
+                        : MarkdownTextRunParser.GetSourceOffset(ModelText, visible);
+                }
+            }
         }
         return Math.Clamp(offset, 0, ModelText.Length);
     }
@@ -680,7 +695,26 @@ internal sealed class MarkdownBlockView : UserControl
         if (_preview is null) return;
         var text = _preview.GetVisualDescendants().OfType<SelectableTextBlock>()
             .FirstOrDefault(block => !_isCode || block.Classes.Contains("MdCodeBlockText"));
-        if (text is null) return;
+        if (text is null)
+        {
+            // 自绘段控件路径（普通段落/列表项的多数）：跨块选择的中间块此前拿不到选区
+            // 视觉——文档级选区范围正确但视觉缺整段，表现为拖选"跳段"（2026-12-02 真机）。
+            // 源码偏移经 GetTextOffset 换算成段内可见偏移后交给 IMarkdownTextSelectionVisual。
+            var segment = _preview.GetVisualDescendants()
+                .OfType<global::CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView>()
+                .FirstOrDefault(block => !_isCode || block.Classes.Contains("MdCodeBlockText"));
+            if (segment is null) return;
+            if (start == 0 && end == 0)
+            {
+                ((CodeWF.Avalonia.Markdown.Shared.Rendering.IMarkdownTextSelectionVisual)segment).ClearSelection();
+                return;
+            }
+
+            var visibleStart = _isCode || Model.Kind == MarkdownBlockKind.Raw ? start : MarkdownTextRunParser.GetTextOffset(ModelText, start);
+            var visibleEnd = _isCode || Model.Kind == MarkdownBlockKind.Raw ? end : MarkdownTextRunParser.GetTextOffset(ModelText, end);
+            ((CodeWF.Avalonia.Markdown.Shared.Rendering.IMarkdownTextSelectionVisual)segment).ApplySelection(visibleStart, visibleEnd);
+            return;
+        }
         text.SelectionStart = _isCode || Model.Kind == MarkdownBlockKind.Raw ? start : MarkdownTextRunParser.GetTextOffset(ModelText, start);
         text.SelectionEnd = _isCode || Model.Kind == MarkdownBlockKind.Raw ? end : MarkdownTextRunParser.GetTextOffset(ModelText, end);
     }

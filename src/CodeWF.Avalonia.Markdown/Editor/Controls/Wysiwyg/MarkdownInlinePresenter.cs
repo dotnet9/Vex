@@ -7,6 +7,7 @@ using global::Avalonia.Utilities;
 using global::Avalonia.VisualTree;
 using System.Buffers;
 using System.Collections.Concurrent;
+using System.Text;
 using CodeWF.Avalonia.Markdown.MathRendering;
 using CodeWF.Avalonia.Markdown.Shared.Rendering;
 
@@ -95,12 +96,38 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
             try
             {
                 if (!File.Exists(p)) return null;
+                if (LooksLikeSvg(p))
+                {
+                    // 本地 SVG 与远程 SVG 同管线（Skia 光栅化）——Avalonia Bitmap 解码器
+                    // 不认 SVG，直接喂字节会抛异常恒回退显源码。
+                    using var png = new MemoryStream(MarkdownSvgRasterizer.RenderToPngBytes(File.ReadAllBytes(p)));
+                    return Bitmap.DecodeToWidth(png, 640);
+                }
                 using var stream = File.OpenRead(p);
                 return Bitmap.DecodeToWidth(stream, 640);
             }
             catch
             {
                 return null;
+            }
+        }
+
+        // 扩展名之外再看内容前缀（.svg 内容写错扩展名的文档同样命中光栅化管线）。
+        static bool LooksLikeSvg(string p)
+        {
+            if (string.Equals(Path.GetExtension(p), ".svg", StringComparison.OrdinalIgnoreCase)) return true;
+            try
+            {
+                using var stream = File.OpenRead(p);
+                Span<byte> prefix = stackalloc byte[64];
+                var read = stream.Read(prefix);
+                var head = Encoding.UTF8.GetString(prefix[..read]).TrimStart('\uFEFF', ' ', '\t', '\r', '\n');
+                return head.StartsWith("<svg", StringComparison.OrdinalIgnoreCase)
+                       || head.StartsWith("<?xml", StringComparison.OrdinalIgnoreCase) && head.Contains("<svg", StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
             }
         }
     }

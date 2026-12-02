@@ -47,6 +47,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private const string WorkbenchView = nameof(AppSettings.WorkbenchView);
     private const string WorkspaceLayout = nameof(AppSettings.WorkspaceLayout);
     private const string EditMode = nameof(AppSettings.EditMode);
+    private const string InstantEditOptIn = nameof(AppSettings.InstantEditOptIn);
     private const string MindMapSummaryLength = nameof(AppSettings.MindMapSummaryLength);
     private const string MindMapShowParagraphs = nameof(AppSettings.MindMapShowParagraphs);
     private const string MindMapShowCode = nameof(AppSettings.MindMapShowCode);
@@ -263,6 +264,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
             WorkbenchView = Get<string>(configuration, WorkbenchView),
             WorkspaceLayout = Get<string>(configuration, WorkspaceLayout),
             EditMode = Get<string>(configuration, EditMode),
+            InstantEditOptIn = Get<bool?>(configuration, InstantEditOptIn),
             MindMapSummaryLength = Get<int?>(configuration, MindMapSummaryLength),
             MindMapShowParagraphs = Get<bool?>(configuration, MindMapShowParagraphs),
             MindMapShowCode = Get<bool?>(configuration, MindMapShowCode),
@@ -370,6 +372,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
                 [WorkbenchView] = settings.WorkbenchView,
                 [WorkspaceLayout] = settings.WorkspaceLayout,
                 [EditMode] = settings.EditMode,
+                [InstantEditOptIn] = settings.InstantEditOptIn,
                 [MindMapSummaryLength] = settings.MindMapSummaryLength,
                 [MindMapShowParagraphs] = settings.MindMapShowParagraphs,
                 [MindMapShowCode] = settings.MindMapShowCode,

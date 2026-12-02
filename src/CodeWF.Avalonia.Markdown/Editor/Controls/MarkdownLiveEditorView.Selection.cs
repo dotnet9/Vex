@@ -339,11 +339,19 @@ public partial class MarkdownLiveEditorView
     private void ReplaceDocumentSelection(string replacement)
     {
         if (_documentSelection is not { } range) return;
-        var previous = CaptureSnapshot(); var text = Text.Remove(range.Start, range.Length).Insert(range.Start, replacement);
+        var before = CaptureSnapshot();
+        var text = Text.Remove(range.Start, range.Length).Insert(range.Start, replacement);
+        // 跨块替换必须可撤销：压整篇快照条目（与击键路径同一撤销栈）。此前只设旧字段
+        // _lastSnapshot——撤销栈 CanUndo 只认 _undo.Count，跨块替换一直不可撤销
+        // （2026-12-02 复活指针回归探针时实锤：替换后服务层/键盘 Undo 双双空转）。
+        _undo.Add(new SnapshotEntry(before));
+        TrimUndo();
+        _redo.Clear();
+        _lastUndoPush = Environment.TickCount64;
+        _undoSeparate = true;
         _restoringHistory = true;
         try { SetText(text); }
         finally { _restoringHistory = false; }
-        _lastSnapshot = previous;
         FocusSourceOffset(range.Start + replacement.Length); RaiseChanged();
     }
 

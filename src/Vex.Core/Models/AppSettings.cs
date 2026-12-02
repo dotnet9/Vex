@@ -5,6 +5,9 @@ public sealed record AppSettings
     public string? WorkbenchView { get; init; }
     public string? WorkspaceLayout { get; init; }
     public string? EditMode { get; init; }
+    /// <summary>用户在界面上显式选过「即时」编辑形态。2026-12-02 编辑缺省反转为源码后，
+    /// 该标记用于区分存量盘上被旧缺省写入的 instant 与用户真实偏好：未认领的 instant 视为未配置。</summary>
+    public bool? InstantEditOptIn { get; init; }
     public int? MindMapSummaryLength { get; init; }
     public bool? MindMapShowParagraphs { get; init; }
     public bool? MindMapShowCode { get; init; }
