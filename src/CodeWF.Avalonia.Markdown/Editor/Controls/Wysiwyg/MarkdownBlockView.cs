@@ -174,7 +174,11 @@ internal sealed class MarkdownBlockView : UserControl
         AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
         PointerCaptureLost += (_, _) => _selectionPointer = null;
         UpdateRichText();
-        LayoutUpdated += (_, _) => { if (_inlineEditing) PositionInlineEditor(); };
+        LayoutUpdated += (_, _) =>
+        {
+            if (_inlineEditing) PositionInlineEditor();
+            if (HasImageSyntax && _editing && _inlineEditing) UpdateInlineImageHost();
+        };
         DetachedFromVisualTree += (_, _) => StopWatchingDiagramPointer();
     }
 
@@ -1100,6 +1104,60 @@ internal sealed class MarkdownBlockView : UserControl
         if (!_editingLayer.Children.Contains(_editor)) _editingLayer.Children.Add(_editor);
         if (_editingText is not null) _editingText.Opacity = 1;
         _editingText = null;
+        // P1.5 行内图片兄弟层撤下（同块下次进编辑按需重挂）
+        if (_inlineImageHost is not null)
+        {
+            _editingLayer.Children.Remove(_inlineImageHost);
+            _inlineImageHost = null;
+        }
+    }
+
+    /// <summary>P1.5 行内图片兄弟层：presenter 的 Render 被基类 sealed，位图由块视图
+    /// 挂 Image 兄弟并按 presenter 暴露的占位矩形定位（挂载+定位都在此处完成）。</summary>
+    private Image? _inlineImageHost;
+
+    private void UpdateInlineImageHost()
+    {
+        var presenter = _editor.GetVisualDescendants().OfType<IncrementalTextPresenter>().FirstOrDefault();
+        if (presenter is not null && presenter.ImageUrl is null)
+        {
+            // 从 ModelText 解析图片 URL/基准路径注入（presenter 排版源据此放 FFFC 占位）
+            var match = System.Text.RegularExpressions.Regex.Match(ModelText, @"!\[([^\]]*)\]\(([^)]+)\)");
+            if (match.Success)
+            {
+                presenter.ImageUrl = match.Groups[2].Value;
+                presenter.ImageBasePath = _options.ImageBasePath;
+                presenter.RefreshExternalInputs();
+            }
+        }
+        var rect = presenter?.GetImagePlaceholderRect();
+        var bitmap = presenter?.ResolvedImage;
+        if (rect is not { } target || bitmap is null)
+        {
+            if (_inlineImageHost is not null)
+            {
+                _editingLayer.Children.Remove(_inlineImageHost);
+                _inlineImageHost = null;
+            }
+            return;
+        }
+
+        if (_inlineImageHost is null)
+        {
+            _inlineImageHost = new Image { IsHitTestVisible = false };
+            _editingLayer.Children.Add(_inlineImageHost);
+        }
+        if (!ReferenceEquals(_inlineImageHost.Source, bitmap)) _inlineImageHost.Source = bitmap;
+        // presenter 位于 _editingLayer 的 ScrollViewer 内：占位矩形是 presenter 本地坐标，
+        // 经 presenter.TranslatePoint 转到 _editingLayer 坐标系。
+        if (presenter!.TranslatePoint(target.Position, _editingLayer) is { } mapped)
+        {
+            Canvas.SetLeft(_inlineImageHost, mapped.X);
+            Canvas.SetTop(_inlineImageHost, mapped.Y);
+            _inlineImageHost.Width = target.Width;
+            _inlineImageHost.Height = target.Height;
+            _inlineImageHost.IsVisible = true;
+        }
     }
 
     /// <summary>编辑期间把显示面（_layer 中除编辑层外的全部子级）隐身——显示面候选有

@@ -117,14 +117,33 @@ internal static class SvgOverlapVerification
         window.MouseDown(imageGlyph, MouseButton.Left); Render();
         window.MouseUp(imageGlyph, MouseButton.Left); Render();
         Thread.Sleep(300); Render();
-        var imagePresenter = imgBlock.GetVisualDescendants()
-            .FirstOrDefault(p => p.GetType().Name == "MarkdownInlinePresenter");
-        var imageOverlays = imagePresenter?.GetType()
-            .GetField("_imageOverlays", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
-            .GetValue(imagePresenter) as System.Collections.IEnumerable;
-        var overlayCount = imageOverlays is { } list ? list.Cast<object>().Count() : 0;
-        Shot("svg-instant");
-        Check(overlayCount >= 1, "Instant editor resolves the local SVG into overlay geometry: " + overlayCount);
+        // P1.5 同引擎排版：行内图片不再走 MarkdownInlinePresenter 叠绘，改由
+        // IncrementalTextPresenter 内嵌绘制（ResolvedImage 非空 + 占位矩形存在）。
+        var inlinePresenter = imgBlock.GetVisualDescendants()
+            .FirstOrDefault(p => p.GetType().Name == "IncrementalTextPresenter");
+        if (inlinePresenter is CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg.IncrementalTextPresenter incremental)
+        {
+            var resolved = incremental.ResolvedImage;
+            var rect = incremental.GetImagePlaceholderRect();
+            var urlDump = incremental.ImageUrl;
+            var baseDump = incremental.ImageBasePath;
+            Shot("svg-instant");
+            Console.WriteLine($"  P1.5 ImageUrl='{urlDump}' ImageBasePath='{baseDump}' resolved={(resolved is not null ? "ok" : "null")} rect={rect?.Width:0}x{rect?.Height:0}");
+            Check(resolved is not null && rect is { Width: > 50 },
+                $"Instant editor embeds the local SVG inline (url='{urlDump}' bitmap={(resolved is not null ? "ok" : "null")}, rect={rect?.Width:0}x{rect?.Height:0})");
+        }
+        else
+        {
+            // 旧路径回退兼容（MarkdownInlinePresenter 叠绘）：保留旧断言
+            var legacyPresenter = imgBlock.GetVisualDescendants()
+                .FirstOrDefault(p => p.GetType().Name == "MarkdownInlinePresenter");
+            var overlays = legacyPresenter?.GetType()
+                .GetField("_imageOverlays", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
+                .GetValue(legacyPresenter) as System.Collections.IEnumerable;
+            var overlayCount = overlays is { } list ? list.Cast<object>().Count() : 0;
+            Shot("svg-instant");
+            Check(overlayCount >= 1, "Instant editor resolves the local SVG into overlay geometry: " + overlayCount);
+        }
 
         // ================= Part C：点击段落不重叠（编辑框=块内唯一可见文本面）=================
         // 结构对照真机文章：段落 / 图片块 / 段落 / 标题 / 正文 / 列表。
