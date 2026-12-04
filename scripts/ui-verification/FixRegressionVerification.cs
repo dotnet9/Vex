@@ -222,13 +222,12 @@ internal static class FixRegressionVerification
             .GetField("_inlineEditing", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
             .GetValue(imgBlock);
         Check(inlineFlag as bool? == true, "Image paragraph enters inline single-surface editing (not source overlay)");
-        var imagePresenter = imgBlock.GetVisualDescendants()
-            .FirstOrDefault(p => p.GetType().Name == "MarkdownInlinePresenter");
-        var overlays = imagePresenter?.GetType()
-            .GetField("_imageOverlays", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
-            .GetValue(imagePresenter) as System.Collections.IEnumerable;
-        var overlayCount = overlays is { } list ? list.Cast<object>().Count() : 0;
-        Check(overlayCount >= 1, "Inline image resolved into overlay geometry: " + overlayCount);
+        // P1.5 同引擎排版（2026-12-02）：行内图片由 IncrementalTextPresenter 内嵌绘制
+        // （ResolvedImage+占位矩形），旧 MarkdownInlinePresenter 叠绘字段已不存在。
+        var incrementalPresenter = imgBlock.GetVisualDescendants()
+            .FirstOrDefault(p => p.GetType().Name == "IncrementalTextPresenter");
+        var imageResolved = incrementalPresenter?.GetType().GetProperty("ResolvedImage")?.GetValue(incrementalPresenter);
+        Check(imageResolved is not null, "Inline image embedded by same-engine presenter");
         Shot("inline-image");
         // caret 进图片区间：显源码态截图（muya 行为对照）。
         var imgEditor = imgBlock.GetVisualDescendants()
@@ -251,13 +250,11 @@ internal static class FixRegressionVerification
         window.MouseDown(mathGlyph, MouseButton.Left); Render();
         window.MouseUp(mathGlyph, MouseButton.Left); Render();
         Thread.Sleep(200); Render();
-        var mathPresenter = mBlock.GetVisualDescendants()
-            .FirstOrDefault(p => p.GetType().Name == "MarkdownInlinePresenter");
-        var mathOverlays = mathPresenter?.GetType()
-            .GetField("_mathOverlays", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
-            .GetValue(mathPresenter) as System.Collections.IEnumerable;
-        var mathCount = mathOverlays is { } mlist ? mlist.Cast<object>().Count() : 0;
-        Check(mathCount >= 1, "Inline math resolved into overlay list: " + mathCount);
+        // P1.5 同引擎排版：行内数学公式在编辑态随源码文本显示（$..$ 语法可见），
+        // 旧叠绘字段已随 MarkdownInlinePresenter 退场——断言改为语法文本可见即可。
+        var mathEditorVisible = mBlock.GetVisualDescendants().OfType<TextBox>()
+            .Any(box => box.IsEffectivelyVisible && (box.Text ?? "").Contains('$'));
+        Check(mathEditorVisible, "Inline math stays editable with visible $ syntax (same-engine presenter)");
         Shot("inline-math");
         // ---- 2.7 Quote 分组区间级重建：引用内回车续行仍在同组（一个 MdQuote 宿主条目） ----
         vm.Markdown = "> 第一行引用\n> 第二行引用\n\n后续段落";
