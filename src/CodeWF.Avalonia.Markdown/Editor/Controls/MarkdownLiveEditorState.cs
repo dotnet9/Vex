@@ -31,6 +31,21 @@ public sealed record MarkdownLiveEditorSnapshot
         SelectionStart = selectionStart;
         SelectionEnd = selectionEnd;
     }
+
+    /// <summary>
+    /// 值相等按可见状态（正文、活动块、选区）判定。编译器为 record 合成的相等会把物化委托
+    /// 也算进去，而 <c>CaptureText()</c> 每次捕获返回的都是新闭包——同一状态的两份快照会被判成不等。
+    /// </summary>
+    public bool Equals(MarkdownLiveEditorSnapshot? other) =>
+        other is not null
+        && TextLength == other.TextLength
+        && ActiveBlock == other.ActiveBlock
+        && SelectionStart == other.SelectionStart
+        && SelectionEnd == other.SelectionEnd
+        && string.Equals(Text, other.Text, StringComparison.Ordinal);
+
+    public override int GetHashCode() =>
+        HashCode.Combine(TextLength, ActiveBlock, SelectionStart, SelectionEnd);
 }
 public sealed record MarkdownLiveEditorState(MarkdownLiveEditorSnapshot Current,
     IReadOnlyList<MarkdownLiveEditorSnapshot> Undo, IReadOnlyList<MarkdownLiveEditorSnapshot> Redo)

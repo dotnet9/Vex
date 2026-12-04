@@ -141,6 +141,18 @@ if (mode == "scroll-drag")
     window.Close();
     return;
 }
+if (mode == "record-scroll")
+{
+    AppBuilder.Configure<VerificationVexApp>().UseSkia().With(VexFonts.Options).UseReactiveUI(_ => { })
+        .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+    var app = (VerificationVexApp)Application.Current!;
+    var window = (Vex.Modules.Shell.Views.MainWindow)app.CreateShell();
+    window.Show();
+    UiVerification.ScrollDragGifRecorder.Run(window, (MainWindowViewModel)window.DataContext!, output,
+        args.ElementAtOrDefault(2) ?? ScrollDragSamplePath());
+    window.Close();
+    return;
+}
 if (mode == "virtualization-toggle")
 {
     AppBuilder.Configure<VerificationVexApp>().UseSkia().With(VexFonts.Options).UseReactiveUI(_ => { })
@@ -3128,8 +3140,13 @@ void VerifyEditingTools(VerificationVexApp app, Vex.Modules.Shell.Views.MainWind
         for (var i = 0; i < 30; i++) wb.DecreasePresentationText();
         Check(wb.PresentationZoom == 1 && !wb.CanDecreasePresentationText, "Presentation text has a readable lower bound");
         window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); window.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Pump();
-        Check(!wb.IsPresenting && wb.IsInstantEditing && vm.Layout.CurrentWindowState == prior && live.CaptureState().Current == originalState.Current,
-            "Escape restores mode, active block, selection and prior window state: " + prior);
+        var restoredState = live.CaptureState();
+        string Describe(CodeWF.Avalonia.Markdown.Editor.Controls.MarkdownLiveEditorSnapshot snapshot) =>
+            $"(block={snapshot.ActiveBlock} sel={snapshot.SelectionStart}..{snapshot.SelectionEnd} len={snapshot.TextLength})";
+        Check(!wb.IsPresenting && wb.IsInstantEditing && vm.Layout.CurrentWindowState == prior && restoredState.Current == originalState.Current,
+            $"Escape restores mode, active block, selection and prior window state: {prior} " +
+            $"(presenting={wb.IsPresenting} instant={wb.IsInstantEditing} window={vm.Layout.CurrentWindowState} " +
+            $"before={Describe(originalState.Current)} after={Describe(restoredState.Current)})");
         var persisted = app.Resolve<IAppSettingsStore>().Current;
         // 演示字号按需求跨会话保留，其它布局与排版偏好必须一位不动。
         Check(persisted with { PresentationScale = originalSettings.PresentationScale } == originalSettings
