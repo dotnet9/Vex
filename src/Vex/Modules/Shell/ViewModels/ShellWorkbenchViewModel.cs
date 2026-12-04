@@ -581,7 +581,11 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         try
         {
             if (sameText) _live.ImageBasePath = _document.FilePath;
-            else if (_liveDocumentPath == _document.FilePath)
+            // 空文档必须走整篇重置：空白文档的「光标就位、直接可输」契约挂在 SetText
+            // （_pendingBlankFocus → FocusBlock），对齐式改写刻意不抢焦点（预览勾选回写
+            // 语义），清空后 active=-1、焦点优雅丢失，直接回车无响应（fix-regression 2.8 钉）。
+            // 任务勾选回写的文档永远非空，对齐路径不受影响。
+            else if (_document.Markdown.Length > 0 && _liveDocumentPath == _document.FilePath)
                 _live.ApplyExternalEdit(_document.Markdown, 0, _live.Text.Length);
             else
                 _live.SetText(_document.Markdown, _document.FilePath);
