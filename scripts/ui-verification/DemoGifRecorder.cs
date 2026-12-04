@@ -503,7 +503,7 @@ internal static class DemoGifRecorder
         EncodeGif(frames, Path.Combine(output, "record-demos", name + ".gif"));
     }
 
-    private static void EncodeGif(IReadOnlyList<string> frameFiles, string target)
+    internal static void EncodeGif(IReadOnlyList<string> frameFiles, string target)
     {
         using SixLabors.ImageSharp.Image<Rgba32> gif = SixLabors.ImageSharp.Image.Load<Rgba32>(frameFiles[0]);
         for (var i = 1; i < frameFiles.Count; i++)
