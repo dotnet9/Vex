@@ -17,7 +17,7 @@
             <x:Double x:Key="ControlContentThemeFontSize">14</x:Double>
             <!-- 由弹出窗口按屏幕工作区限制高度，避免主题默认的 400 像素截断正常菜单。 -->
             <x:Double x:Key="MenuFlyoutMaxHeight">Infinity</x:Double>
-            <!-- AvaloniaEdit 的 Simple 主题要求宿主提供这几个字体令牌（Fluent 主题过去自带） -->
+            <!-- AvaloniaEdit 的字体令牌：Simple 主题曾要求宿主提供；现用 Semi 主题仍保留，编辑器跟随应用字体。 -->
             <StaticResource x:Key="FontFamilyNormal" ResourceKey="DefaultFontFamily" />
             <x:Double x:Key="FontSizeNormal">14</x:Double>
             <FontWeight x:Key="FontWeightNormal">Normal</FontWeight>
@@ -28,7 +28,9 @@
         <semi:SemiTheme Locale="zh-CN" />
         <semi:UrsaSemiTheme Locale="zh-CN" />
         <semiCp:ColorPickerSemiTheme />
-        <StyleInclude Source="avares://AvaloniaEdit/Themes/Simple/AvaloniaEdit.xaml" />
+        <!-- AvaloniaEdit 用 Semi 主题（闭源免费包 Semi.Avalonia.AvaloniaEdit，须与 SemiTheme 搭配）。
+             Simple 内置主题不再引入；库测试仍各自引 Simple 主题，互不影响。 -->
+        <semi:AvaloniaEditSemiTheme />
         <codewf:ACSemiTheme />
         <!-- 库故意不进默认主题的两组宿主级观感：常驻滚动条轨道与提示浮层折行。 -->
         <StyleInclude Source="avares://CodeWF.Avalonia.Controls/Themes/Styles/Chrome.axaml" />

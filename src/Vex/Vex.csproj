@@ -63,6 +63,7 @@
     <PackageReference Include="ReverseMarkdown" />
     <PackageReference Include="Semi.Avalonia" />
     <PackageReference Include="Semi.Avalonia.ColorPicker" />
+    <PackageReference Include="Semi.Avalonia.AvaloniaEdit" />
     <PackageReference Include="System.Reactive" />
     <PackageReference Include="VC-LTL" />
     <PackageReference Include="YY-Thunks" />

@@ -59,6 +59,7 @@
     <PackageVersion Include="ReactiveUI.Avalonia" Version="$(ReactiveUIAvaloniaVersion)" />
     <PackageVersion Include="Semi.Avalonia" Version="$(SemiAvaloniaVersion)" />
     <PackageVersion Include="Semi.Avalonia.ColorPicker" Version="$(SemiAvaloniaVersion)" />
+    <PackageVersion Include="Semi.Avalonia.AvaloniaEdit" Version="$(SemiAvaloniaEditVersion)" />
     <PackageVersion Include="System.Reactive" Version="$(SystemReactiveVersion)" />
     <!-- Git 管理界面（Vex.Git）：LibGit2Sharp 嵌入式本地操作 + HTTPS PAT 推送，版本跟 Vox 同款已验证组合。 -->
     <PackageVersion Include="LibGit2Sharp" Version="$(LibGit2SharpVersion)" />
