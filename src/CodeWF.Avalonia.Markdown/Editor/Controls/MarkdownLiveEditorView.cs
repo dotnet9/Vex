@@ -45,6 +45,7 @@ public partial class MarkdownLiveEditorView : UserControl
     private readonly MarkdownBlockEditorCore _core;
     private readonly MarkdownLiveTextBuffer _textBuffer;
     private readonly Border _container;
+    private readonly Canvas _reorderIndicatorHost;
     private readonly Border _paneHead;
     private readonly TextBlock _paneTitle;
     private readonly Border _chipHost;
@@ -162,7 +163,19 @@ public partial class MarkdownLiveEditorView : UserControl
         BuildPaneHead(out _paneHead, out _chipHost, out _paneTitle);
         UpdatePaneHead();
 
-        _container = new Border { Child = _blockHost, MaxWidth = DocumentMaxWidth };
+        // 拖拽指示线的覆盖层：与块宿主同 Grid、同坐标系（容器相对），必然渲染。
+        // 曾挂 AdornerLayer：裸 Children.Add 不被排布、从不绘制（功能出生至今指示线
+        // 从未现形）；补 SetAdornedElement 后能画了，但排布与 Canvas 偏移更新对不上账，
+        // 指示线钉在首次排布处不跟随指针——自持覆盖层两条都绕开。
+        _reorderIndicatorHost = new Canvas { IsHitTestVisible = false, ZIndex = 20 };
+        _container = new Border
+        {
+            MaxWidth = DocumentMaxWidth,
+            Child = new Grid
+            {
+                Children = { _blockHost, _reorderIndicatorHost }
+            }
+        };
         // Typora 行为：点击块间/文档空白，光标落到最近的段落块（空白文档也能点击落光标）。
         // 点在块内时交给块自己的 OnPointerPressed（BeginEdit 保 caret），这里只接管空白区。
         // 挂自身根 Tunnel：点击落在块宿主边界外（文档下方空白）时事件不经过 _container，
@@ -1614,8 +1627,7 @@ public partial class MarkdownLiveEditorView : UserControl
             Height = 2,
             IsHitTestVisible = false,
         };
-        var adornerLayer = global::Avalonia.Controls.Primitives.AdornerLayer.GetAdornerLayer(_container);
-        adornerLayer?.Children.Add(indicator);
+        _reorderIndicatorHost.Children.Add(indicator);
         Canvas.SetLeft(indicator, 0);
         indicator.Width = _container.Bounds.Width > 0 ? _container.Bounds.Width : double.NaN;
         var dragTarget = fromIndex;
@@ -1649,7 +1661,7 @@ public partial class MarkdownLiveEditorView : UserControl
             grip.PointerMoved -= OnDragMove;
             grip.PointerReleased -= OnDragRelease;
             pointer.Capture(null);
-            if (adornerLayer is not null) adornerLayer.Children.Remove(indicator);
+            _reorderIndicatorHost.Children.Remove(indicator);
             if (dragTarget != fromIndex && dragTarget != fromIndex + 1)
             {
                 MoveBlockTo(fromIndex, dragTarget);

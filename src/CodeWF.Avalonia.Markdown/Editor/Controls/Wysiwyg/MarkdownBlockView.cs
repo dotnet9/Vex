@@ -150,15 +150,21 @@ internal sealed class MarkdownBlockView : UserControl
             IsVisible = false,
             Cursor = new Cursor(StandardCursorType.SizeAll),
         };
-        ToolTip.SetTip(_grip, "拖动排序");
-        _grip.PointerPressed += (_, args) =>
+        // 提示走库内本地化（EditorReorderGripToolTip 四语齐全）：提交信息宣称接线了，
+        // 实际 Language.cs 字段缺失、此处硬编码中文——再生成与消费两侧断链，成文时补上。
+        ToolTip.SetTip(_grip, MarkdownLocalization.GetResource(MarkdownL.EditorReorderGripToolTip));
+        // 按下交给宿主做块重排序。必须 handledEventsToo:true：ButtonBase 的类处理器
+        // 会把 PointerPressed 标成 Handled，默认订阅永远轮不到——块拖拽自出生起
+        // 按下即被吞（录制素材时经装饰层无指示线实锤），与 SetDisplay 的孤儿化同批修复。
+        // Handled 已真不早退：那枚 Handled 正是基类类处理器设置的，穿透它才是本意。
+        _grip.AddHandler(Button.PointerPressedEvent, (_, args) =>
         {
             if (args.GetCurrentPoint(_grip).Properties.IsLeftButtonPressed && !_editing)
             {
                 ReorderDragStarted?.Invoke(this, args);
                 args.Handled = true;
             }
-        };
+        }, RoutingStrategies.Bubble, handledEventsToo: true);
         _layer.Children.Add(_grip);
         PropertyChanged += (_, args) =>
         {
@@ -968,7 +974,16 @@ internal sealed class MarkdownBlockView : UserControl
 
     private void SetDisplay(Control display)
     {
-        if (!_layer.Children.Contains(display)) { _layer.Children.Clear(); _layer.Children.Add(display); _layer.Children.Add(_editingLayer); }
+        if (!_layer.Children.Contains(display))
+        {
+            _layer.Children.Clear();
+            _layer.Children.Add(display);
+            _layer.Children.Add(_editingLayer);
+            // 拖拽把手是构造期常驻件：Clear 把它一起清掉后必须补回（挂在最上层），
+            // 否则首次显示面切换后把手游离在树外——悬停照常把 IsVisible 置真，
+            // 界面上却永远不出现（块拖拽自 11-21 出生即此病，录制博文素材时抓出）。
+            if (_grip is not null) _layer.Children.Add(_grip);
+        }
         Grid.SetRow(display, IsSourceOverlay ? 1 : 0);
         if (IsSourceOverlay)
         {

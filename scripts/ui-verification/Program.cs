@@ -153,6 +153,17 @@ if (mode == "record-scroll")
     window.Close();
     return;
 }
+if (mode == "record-reorder")
+{
+    AppBuilder.Configure<VerificationVexApp>().UseSkia().With(VexFonts.Options).UseReactiveUI(_ => { })
+        .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+    var app = (VerificationVexApp)Application.Current!;
+    var window = (Vex.Modules.Shell.Views.MainWindow)app.CreateShell();
+    window.Show();
+    UiVerification.ReorderDragRecorder.Run(window, (MainWindowViewModel)window.DataContext!, output);
+    window.Close();
+    return;
+}
 if (mode == "virtualization-toggle")
 {
     AppBuilder.Configure<VerificationVexApp>().UseSkia().With(VexFonts.Options).UseReactiveUI(_ => { })

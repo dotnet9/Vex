@@ -80,6 +80,7 @@ namespace CodeWF.Avalonia.Markdown
         public static readonly string SlashDivider = "CodeWF.Avalonia.Markdown.MarkdownL.SlashDivider";
         public static readonly string SlashImage = "CodeWF.Avalonia.Markdown.MarkdownL.SlashImage";
         public static readonly string SelectionStrike = "CodeWF.Avalonia.Markdown.MarkdownL.SelectionStrike";
+        public static readonly string EditorReorderGripToolTip = "CodeWF.Avalonia.Markdown.MarkdownL.EditorReorderGripToolTip";
     }
 
 }

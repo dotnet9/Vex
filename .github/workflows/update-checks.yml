@@ -93,6 +93,11 @@ jobs:
         run: |
           dotnet artifacts/bin/UiVerification/release/UiVerification.dll scroll-drag artifacts/scroll-drag
           if ($LASTEXITCODE -ne 0) { throw 'Scroll drag verification failed' }
+      - name: 块拖拽把手可用
+        shell: pwsh
+        run: |
+          dotnet artifacts/bin/UiVerification/release/UiVerification.dll record-reorder artifacts/record-reorder
+          if ($LASTEXITCODE -ne 0) { throw 'Block reorder verification failed' }
       - name: 真实 Inno 夹具窗口交接
         shell: pwsh
         run: |
@@ -117,4 +122,5 @@ jobs:
             artifacts/blog-frontmatter
             artifacts/scroll-drag/*.txt
             artifacts/scroll-drag/*.csv
+            artifacts/record-reorder/*.png
             ${{ runner.temp }}/vex-update-fixture/verification
