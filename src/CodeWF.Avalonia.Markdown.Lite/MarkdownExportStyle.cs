@@ -245,9 +245,17 @@ public sealed record MarkdownExportStyle(
 
     private static string ToCssColor(Color color)
     {
-        return color.A == byte.MaxValue
-            ? $"#{color.R:X2}{color.G:X2}{color.B:X2}"
-            : $"#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}";
+        if (color.A == byte.MaxValue)
+        {
+            return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+        }
+
+        // 富文本编辑器（公众号等）不解析 8 位 #AARRGGBB：带透明度的主题色按白底
+        // 合成成不透明 6 位——半透明底色在浅色正文上叠出来仍是原观感，直接透传
+        // 则会被剥掉、落到编辑器默认底色。
+        var alpha = color.A / 255d;
+        byte OverWhite(byte channel) => (byte)Math.Round(channel * alpha + 255 * (1 - alpha));
+        return $"#{OverWhite(color.R):X2}{OverWhite(color.G):X2}{OverWhite(color.B):X2}";
     }
 
     private static ExportPalette ResolvePalette(string? typographyTheme)

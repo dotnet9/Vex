@@ -243,7 +243,7 @@ public static class MarkdownSocialCopyRenderer
 					<h2 data-tool="{{toolName}}" style="font-weight: bold; color: {{style.HeadingColor}}; font-size: {{FormatCssNumber(style.Heading2FontSize)}}px; display: block; text-align: center; background-image: url(https://my-wechat.mdvex.com/mdvex/mountain_2_20191028221337.png); background-position: center center; background-repeat: no-repeat; background-attachment: initial; background-origin: initial; background-clip: initial; background-size: 63px; margin-top: 38px; margin-bottom: 10px;"><span class="prefix" style="display: none;"></span><span class="content" style="text-align: center; display: inline-block; height: 38px; line-height: 42px; color: {{style.HeadingColor}}; background-position: left center; background-repeat: no-repeat; background-attachment: initial; background-origin: initial; background-clip: initial; background-size: 63px; margin-top: 38px; font-size: {{FormatCssNumber(style.Heading3FontSize)}}px; margin-bottom: 10px;">{{content}}</span><span class="suffix"></span></h2>
 					""",
 				_ => $$"""
-					<h2 data-tool="{{toolName}}" style="margin-top: 30px; font-weight: bold; font-size: {{FormatCssNumber(style.Heading2FontSize)}}px; border-bottom: 2px solid {{style.BorderColor}}; margin-bottom: 30px; color: {{headingColor}};"><span class="prefix" style="display: none;"></span><span class="content" style="font-size: {{FormatCssNumber(style.Heading2FontSize)}}px; display: inline-block; border-bottom: 2px solid {{headingColor}};">{{content}}</span><span class="suffix"></span></h2>
+					<h2 data-tool="{{toolName}}" style="margin-top: 30px; font-weight: bold; font-size: {{FormatCssNumber(style.Heading2FontSize)}}px; border-bottom: 2px solid {{headingColor}}; margin-bottom: 30px; color: {{headingColor}};"><span class="prefix" style="display: none;"></span><span class="content" style="font-size: {{FormatCssNumber(style.Heading2FontSize)}}px; display: inline-block; border-bottom: 2px solid {{headingColor}};">{{content}}</span><span class="suffix"></span></h2>
 					"""
 			};
 		}
@@ -313,8 +313,11 @@ public static class MarkdownSocialCopyRenderer
 		MarkdownSocialFootnotes? footnotes)
 	{
 		var body = RenderSocialBlocks(quote, style, profile, options, footnotes);
+		// 公众号编辑器把 <blockquote> 整体替换成自带的引用组件——内联样式被丢弃，
+		// 底色落到编辑器默认的青绿块。改用 section 携带样式；background 必须用
+		// background-color 长写，公众号剥掉 background 简写。
 		return $$"""
-			<blockquote style="margin: 14px 0; padding: 8px 14px; border-left: 4px solid {{style.QuoteBorderColor}}; background: {{style.QuoteBackgroundColor}}; color: {{style.MutedColor}};">{{body}}</blockquote>
+			<section style="margin: 14px 0; padding: 8px 14px; border-left: 4px solid {{style.QuoteBorderColor}}; background-color: {{style.QuoteBackgroundColor}}; color: {{style.MutedColor}};">{{body}}</section>
 			""";
 	}
 
@@ -323,10 +326,11 @@ public static class MarkdownSocialCopyRenderer
 
 	private static string RenderSocialCodeText(string code, string? language, MarkdownExportStyle style)
 	{
-		// 公众号剥掉 class 与样式表，语法着色只能内联到每个令牌的 span 上。
+		// 公众号剥掉 class 与样式表，语法着色只能内联到每个令牌的 span 上；
+		// 底色用 background-color 长写（background 简写被剥，代码块会落到编辑器默认底色）。
 		var highlighted = MarkdownCodeHighlighter.Highlight(code, language, style.CodeBackgroundColor);
 		return $$"""
-			<pre style="margin: 14px 0; padding: 14px; border-radius: 6px; background: {{style.CodeBackgroundColor}}; color: {{style.CodeForegroundColor}}; overflow: auto; font-size: {{FormatCssNumber(style.CodeFontSize)}}px; line-height: 1.55;"><code style="font-family: {{FormatCssFontFamily(style.MonoFontFamily)}}; background: transparent; color: inherit; padding: 0;">{{highlighted}}</code></pre>
+			<pre style="margin: 14px 0; padding: 14px; border-radius: 6px; background-color: {{style.CodeBackgroundColor}}; color: {{style.CodeForegroundColor}}; overflow: auto; font-size: {{FormatCssNumber(style.CodeFontSize)}}px; line-height: 1.55;"><code style="font-family: {{FormatCssFontFamily(style.MonoFontFamily)}}; background-color: transparent; color: inherit; padding: 0;">{{highlighted}}</code></pre>
 			""";
 	}
 
@@ -345,8 +349,13 @@ public static class MarkdownSocialCopyRenderer
 			foreach (var cell in row.OfType<TableCell>())
 			{
 				var tag = row.IsHeader ? "th" : "td";
-				var background = row.IsHeader ? $" background: {style.TableHeaderBackgroundColor};" : string.Empty;
-				builder.Append($"""<{tag} style="border: 1px solid {style.BorderColor}; padding: 8px 10px; text-align: left;{background}">""");
+				// 表头底色必须 background-color 长写（background 简写被公众号剥掉，
+				// 表头此前退化成白底）；阅读视图的表格只有横向行线，全网格竖线在
+				// 公众号正文里比正文还重——单元格只保留下边框，表头底线加粗。
+				var cellStyle = row.IsHeader
+					? $"background-color: {style.TableHeaderBackgroundColor}; font-weight: bold; border-bottom: 2px solid {style.BorderColor}; padding: 8px 10px; text-align: left;"
+					: $"border-bottom: 1px solid {style.BorderColor}; padding: 8px 10px; text-align: left;";
+				builder.Append($"""<{tag} style="{cellStyle}">""");
 				builder.Append(RenderSocialBlocks(cell, style, profile, options, footnotes));
 				builder.Append($"</{tag}>");
 			}
@@ -392,7 +401,7 @@ public static class MarkdownSocialCopyRenderer
 		{
 			LiteralInline literal => WebUtility.HtmlEncode(literal.Content.ToString()),
 			LineBreakInline => "<br />",
-			CodeInline code => $"""<code style="font-family: {FormatCssFontFamily(style.MonoFontFamily)}; font-size: {FormatCssNumber(style.CodeFontSize)}px; color: {style.InlineCodeForegroundColor}; background: {style.InlineCodeBackgroundColor}; padding: 2px 4px; border-radius: 4px;">{WebUtility.HtmlEncode(code.Content)}</code>""",
+			CodeInline code => $"""<code style="font-family: {FormatCssFontFamily(style.MonoFontFamily)}; font-size: {FormatCssNumber(style.CodeFontSize)}px; color: {style.InlineCodeForegroundColor}; background-color: {style.InlineCodeBackgroundColor}; padding: 2px 4px; border-radius: 4px;">{WebUtility.HtmlEncode(code.Content)}</code>""",
 			EmphasisInline emphasis => RenderSocialEmphasis(emphasis, style, profile, options, footnotes),
 			LinkInline { IsImage: true } image => RenderSocialImage(image, style, profile, options, footnotes),
 			LinkInline link => RenderSocialLink(link, style, profile, options, footnotes),
@@ -509,7 +518,7 @@ public static class MarkdownSocialCopyRenderer
 		return string.Concat(
 			"<code style=\"font-family: ", FormatCssFontFamily(style.MonoFontFamily),
 			"; font-size: ", FormatCssNumber(style.CodeFontSize), "px; color: ", style.InlineCodeForegroundColor,
-			"; background: ", style.InlineCodeBackgroundColor, "; padding: 2px 4px; border-radius: 4px;\">",
+			"; background-color: ", style.InlineCodeBackgroundColor, "; padding: 2px 4px; border-radius: 4px;\">",
 			WebUtility.HtmlEncode(latex), "</code>");
 	}
 
@@ -653,7 +662,7 @@ public static class MarkdownSocialCopyRenderer
 
 	private static string BuildSocialRootStyle(MarkdownExportStyle style)
 	{
-		return $"font-size: {FormatCssNumber(style.BodyFontSize)}px; color: {style.BodyColor}; background: {style.PageBackgroundColor}; padding: 25px 30px; line-height: {FormatCssNumber(style.LineHeightRatio + 0.2d)}; word-spacing: 0px; letter-spacing: 0px; word-break: break-word; word-wrap: break-word; text-align: justify; font-family: {FormatCssFontFamily(style.BodyFontFamily)}; margin-top: -10px;";
+		return $"font-size: {FormatCssNumber(style.BodyFontSize)}px; color: {style.BodyColor}; background-color: {style.PageBackgroundColor}; padding: 25px 30px; line-height: {FormatCssNumber(style.LineHeightRatio + 0.2d)}; word-spacing: 0px; letter-spacing: 0px; word-break: break-word; word-wrap: break-word; text-align: justify; font-family: {FormatCssFontFamily(style.BodyFontFamily)}; margin-top: -10px;";
 	}
 
 	private static string BuildSocialParagraphStyle(MarkdownExportStyle style)
