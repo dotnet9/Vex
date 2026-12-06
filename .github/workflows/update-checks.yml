@@ -91,13 +91,25 @@ jobs:
       - name: 滚动条快拖不卡死
         shell: pwsh
         run: |
-          dotnet artifacts/bin/UiVerification/release/UiVerification.dll scroll-drag artifacts/scroll-drag
-          if ($LASTEXITCODE -ne 0) { throw 'Scroll drag verification failed' }
+          $log = dotnet artifacts/bin/UiVerification/release/UiVerification.dll scroll-drag artifacts/scroll-drag 2>&1
+          $log | ForEach-Object { Write-Host $_ }
+          if ($LASTEXITCODE -ne 0) {
+            $tail = ($log | Select-Object -Last 25) -join "`n"
+            Write-Output "::error::scroll-drag 探针失败，输出末尾：`n$tail"
+            $tail | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+            throw 'Scroll drag verification failed'
+          }
       - name: 块拖拽把手可用
         shell: pwsh
         run: |
-          dotnet artifacts/bin/UiVerification/release/UiVerification.dll record-reorder artifacts/record-reorder
-          if ($LASTEXITCODE -ne 0) { throw 'Block reorder verification failed' }
+          $log = dotnet artifacts/bin/UiVerification/release/UiVerification.dll record-reorder artifacts/record-reorder 2>&1
+          $log | ForEach-Object { Write-Host $_ }
+          if ($LASTEXITCODE -ne 0) {
+            $tail = ($log | Select-Object -Last 25) -join "`n"
+            Write-Output "::error::record-reorder 探针失败，输出末尾：`n$tail"
+            $tail | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+            throw 'Block reorder verification failed'
+          }
       - name: 真实 Inno 夹具窗口交接
         shell: pwsh
         run: |

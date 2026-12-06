@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -53,8 +53,12 @@ internal static class ScrollDragProbe
 
         if (!File.Exists(path)) throw new FileNotFoundException("Pass a large Markdown document as the third argument.", path);
 
-        var preview = window.Workspace.FindControl<MarkdownPreviewView>("PreviewGuideTarget")!;
-        var viewer = preview.FindControl<CodeWF.Avalonia.Markdown.Controls.MarkdownViewer>("PreviewMarkdownViewer")!;
+        var preview = window.Workspace.FindControl<MarkdownPreviewView>("PreviewGuideTarget")
+            ?? throw new InvalidOperationException(
+                $"PreviewGuideTarget 未找到：workspace={window.Workspace.GetType().Name} 布局={vm.Workbench.CurrentLayout?.Key}");
+        var viewer = preview.FindControl<CodeWF.Avalonia.Markdown.Controls.MarkdownViewer>("PreviewMarkdownViewer")
+            ?? throw new InvalidOperationException(
+                $"PreviewMarkdownViewer 未找到：preview={preview.GetType().Name} 子控件数={preview.GetVisualDescendants().Count()}");
         var screen = window.Screens.ScreenFromWindow(window) ?? window.Screens.Primary;
         window.Width = screen is null ? 1600 : screen.WorkingArea.Width / screen.Scaling;
         window.Height = screen is null ? 900 : screen.WorkingArea.Height / screen.Scaling;
