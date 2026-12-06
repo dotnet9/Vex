@@ -183,7 +183,9 @@ internal sealed class MarkdownBlockView : UserControl
         LayoutUpdated += (_, _) =>
         {
             if (_inlineEditing) PositionInlineEditor();
-            if (HasImageSyntax && _editing && _inlineEditing) UpdateInlineImageHost();
+            // 编辑中始终喂行内图片宿主：图片语法被删掉时要走撤下分支（只守 HasImageSyntax
+            // 会让守卫短路，悬空 Image 永不回收）。
+            if (_editing && _inlineEditing) UpdateInlineImageHost();
         };
         DetachedFromVisualTree += (_, _) => StopWatchingDiagramPointer();
     }
@@ -1134,16 +1136,35 @@ internal sealed class MarkdownBlockView : UserControl
     private void UpdateInlineImageHost()
     {
         var presenter = _editor.GetVisualDescendants().OfType<IncrementalTextPresenter>().FirstOrDefault();
+        // 以编辑框实时文本判定图片语法：常驻编辑下删掉图片语法后 HasImageSyntax
+        // （按 ModelText）虽转 false，但此前的注入不撤——828×518 的 Image 兄弟悬在
+        // 可见的编辑层上，占位与位图都不回收（删除图片后的大白占位）。
+        var sourceText = _editing ? (_editor.Text ?? ModelText) : ModelText;
+        var match = System.Text.RegularExpressions.Regex.Match(sourceText, @"!\[([^\]]*)\]\(([^)]+)\)");
+        if (!match.Success)
+        {
+            if (presenter is not null && presenter.ImageUrl is not null)
+            {
+                presenter.ImageUrl = null;
+                presenter.ImageBasePath = null;
+                presenter.RefreshExternalInputs();
+            }
+
+            if (_inlineImageHost is not null)
+            {
+                _editingLayer.Children.Remove(_inlineImageHost);
+                _inlineImageHost = null;
+            }
+
+            return;
+        }
+
         if (presenter is not null && presenter.ImageUrl is null)
         {
             // 从 ModelText 解析图片 URL/基准路径注入（presenter 排版源据此放 FFFC 占位）
-            var match = System.Text.RegularExpressions.Regex.Match(ModelText, @"!\[([^\]]*)\]\(([^)]+)\)");
-            if (match.Success)
-            {
-                presenter.ImageUrl = match.Groups[2].Value;
-                presenter.ImageBasePath = _options.ImageBasePath;
-                presenter.RefreshExternalInputs();
-            }
+            presenter.ImageUrl = match.Groups[2].Value;
+            presenter.ImageBasePath = _options.ImageBasePath;
+            presenter.RefreshExternalInputs();
         }
         var rect = presenter?.GetImagePlaceholderRect();
         var bitmap = presenter?.ResolvedImage;
