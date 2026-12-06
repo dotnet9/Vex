@@ -169,7 +169,68 @@ internal static class ScrollDragProbe
 
         File.WriteAllText(Path.Combine(output, "scroll-drag-report.txt"),
             "ScrollDragProbe\n" + string.Join("\n", report) + "\n");
+        WriteBlockHeightProfile(viewer, output);
         Console.WriteLine("PASS scroll drag probe complete");
+    }
+
+    /// <summary>
+    /// 估高画像：虚拟化关的一轮结束时全部块都已实测，逐块落一份「类型 / 源码长度 / 实测高」，
+    /// 表格另带行列与单元格字符数。按类型估高的常数靠这份画像校准，不靠拍脑袋。
+    /// </summary>
+    private static void WriteBlockHeightProfile(CodeWF.Avalonia.Markdown.Controls.MarkdownViewer viewer, string output)
+    {
+        var panel = viewer.GetVisualDescendants().OfType<CodeWF.Avalonia.Markdown.Controls.WindowedStackPanel>().Single();
+        var lines = new List<string> { "index,kind,heavy,sourceChars,measured,estimate,rows,columns,cellChars,longestCell,detail" };
+        var model = viewer.CurrentModel;
+        var headingCount = model.Blocks.Count(block => block.Kind == CodeWF.Avalonia.Markdown.Shared.Rendering.MarkdownBlockKind.Heading);
+        var width = panel.Bounds.Width;
+        for (var i = 0; i < model.Blocks.Count && i < panel.ItemCount; i++)
+        {
+            var block = model.Blocks[i];
+            // 估高列直接问估高委托：这一轮全部块都已实测，估与测逐块并排，偏差一目了然。
+            var estimate = panel.EstimateHeightResolver?.Invoke(i, width) ?? double.NaN;
+            var rows = 0;
+            var columns = 0;
+            var cellChars = 0;
+            var longestCell = 0;
+            // 细分特征：标题级别 / 代码行数 / 列表项数 / 引用内块数；目录记全文标题数。
+            var detail = block.SyntaxBlock switch
+            {
+                Markdig.Syntax.HeadingBlock heading => heading.Level,
+                Markdig.Syntax.FencedCodeBlock fenced => fenced.Lines.Count,
+                Markdig.Syntax.ListBlock list => list.Count,
+                Markdig.Syntax.QuoteBlock quote => quote.Count,
+                _ => block.Kind == CodeWF.Avalonia.Markdown.Shared.Rendering.MarkdownBlockKind.Toc ? headingCount : 0,
+            };
+            if (block.SyntaxBlock is Markdig.Extensions.Tables.Table table)
+            {
+                var tableRows = table.OfType<Markdig.Extensions.Tables.TableRow>().ToList();
+                rows = tableRows.Count;
+                columns = tableRows.Count > 0 ? tableRows.Max(row => row.Count) : 0;
+                foreach (var cell in tableRows.SelectMany(row => row.OfType<Markdig.Extensions.Tables.TableCell>()))
+                {
+                    var length = cell.Span.End - cell.Span.Start + 1;
+                    cellChars += length;
+                    longestCell = Math.Max(longestCell, length);
+                }
+            }
+
+            lines.Add(string.Join(',',
+                i, block.Kind, block.IsHeavy,
+                Math.Max(0, block.SourceSpan.End - block.SourceSpan.Start), panel.GetItemHeight(i).ToString("F0"),
+                estimate.ToString("F0"), rows, columns, cellChars, longestCell, detail));
+        }
+
+        File.WriteAllText(Path.Combine(output, "block-heights.csv"), string.Join("\n", lines) + "\n");
+        Console.WriteLine($"SCROLLDRAG block profile: {lines.Count - 1} blocks -> block-heights.csv | " +
+            $"ParagraphFontSize={viewer.ParagraphFontSize} ParagraphLineHeight={viewer.ParagraphLineHeight} " +
+            $"CodeBlockFontSize={viewer.CodeBlockFontSize} CodeBlockLineHeight={viewer.CodeBlockLineHeight} " +
+            $"CodeBlockWrap={viewer.CodeBlockWrap} BlockSpacing={viewer.BlockSpacing} panelWidth={panel.Bounds.Width:0} | " +
+            $"HeadingFontSize={viewer.Heading1FontSize}/{viewer.Heading2FontSize}/{viewer.Heading3FontSize}/" +
+            $"{viewer.Heading4FontSize}/{viewer.Heading5FontSize}/{viewer.Heading6FontSize} " +
+            $"ParagraphMargin={viewer.ParagraphMargin} HeadingMargin={viewer.HeadingMargin} " +
+            $"ListParagraphMargin={viewer.ListFirstParagraphMargin}/{viewer.ListNestedParagraphMargin} " +
+            $"Typography={viewer.TypographyTheme}/{viewer.TypographySize}");
     }
 
     /// <summary>与视口相交的每个条目都已物化且延迟块内容就绪（同库测试 AssertGaps 口径）。</summary>

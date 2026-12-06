@@ -212,6 +212,10 @@ internal static class ScrollDragGifRecorder
             var move = (targetOffset - scroll.Offset.Y) / range * trackLength;
             DragStep(ThumbCenter() + new Vector(0, move));
         }
+
+        // 收尾：把滑块一路推到轨道顶端再松手。逐步拖动按滑块位移折算偏移，滑块尺寸的亚像素取整
+        // 会让最后一步落在离顶几十到上千像素的地方；真实用户拖回顶部同样是「拖过头」、由滚动视图夹到 0。
+        DragStep(trackTop + new Vector(0, -thumb.Bounds.Height));
         window.MouseUp(ThumbCenter(), MouseButton.Left);
         Idle(3);
 

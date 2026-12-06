@@ -43,7 +43,8 @@ foreach ($scenario in @(
         @{ mode = 'documents'; args = '' },
         @{ mode = 'mermaid'; args = '' },
         @{ mode = 'blog-frontmatter'; args = '' },
-        @{ mode = 'presentation'; args = '' })) {
+        @{ mode = 'presentation'; args = '' },
+        @{ mode = 'scroll-drag'; args = '' })) {
     Step "UiVerification：$($scenario.mode)" { Invoke-Expression "dotnet `"$uvDll`" $($scenario.mode) `"$out/$($scenario.mode)`" $($scenario.args)" }
 }
 
