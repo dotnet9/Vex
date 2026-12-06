@@ -56,6 +56,15 @@ public class WindowedStackPanel : Panel
 
         public bool Measured { get; set; }
 
+        /// <summary>量测本条目时用的宽度约束；不大于 1 说明那一轮是零宽度首帧，结果不作数。</summary>
+        public double MeasuredWidth { get; set; } = double.NaN;
+
+        /// <summary>量测本条目时宿主的高度样式签名（跨切换高度缓存按它分桶）。</summary>
+        public int MeasuredStyle { get; set; }
+
+        /// <summary>高度来自跨切换缓存的预填而非本轮真实量测：不回写缓存，首次实测不报振荡。</summary>
+        public bool Prefilled { get; set; }
+
         /// <summary>上一帧布局时是否落在视口窗口内（判定「彻底离开」用）。</summary>
         public bool InWindow { get; set; } = true;
 
@@ -159,11 +168,21 @@ public class WindowedStackPanel : Panel
     public Func<int, bool>? KeepAliveCandidateResolver { get; set; }
 
     /// <summary>
-    /// 未量测子项的按类型估高委托（下标 → 估算高度）。返回非正/非有限值表示无意见，
+    /// 未量测子项的按类型估高委托（下标，量测宽度 → 估算高度）。返回非正/非有限值表示无意见，
     /// 回落 <see cref="_estimateFallbackHeight"/> 平均值。虚拟化 extent 的首帧精度
     /// 直接决定滚动条比例与锚点补偿次数；块型混杂的文档上全局平均偏差一半以上。
+    /// 传入的是最近一轮量测的宽度：正文折几行由宽度决定，同一块在窄栏里更高。
     /// </summary>
-    public Func<int, double>? EstimateHeightResolver { get; set; }
+    public Func<int, double, double>? EstimateHeightResolver { get; set; }
+
+    private double _estimateWidth = double.NaN;
+
+    /// <summary>
+    /// 宿主的高度样式签名：影响子项高度的样式（字号、行高、字体、间距）一变就换一个值。
+    /// 面板把它记在每个条目的量测结果上，跨切换高度缓存按「量测时的样式 + 宽度桶」读写——
+    /// 旧排版下量出的高度不会在换排版主题后被子项预填成「已量测」。
+    /// </summary>
+    public int HeightStyleStamp { get; set; }
 
     public bool EnableVirtualization
     {
@@ -334,6 +353,7 @@ public class WindowedStackPanel : Panel
         _anchorIndex = 0;
         _entries.Clear();
         _pinnedIndices.Clear();
+        _heightHints.Clear();
         Children.Clear();
         _decorators.Clear();
         _layoutIndexDirty = true;
@@ -577,6 +597,13 @@ public class WindowedStackPanel : Panel
             width = 0;
         }
 
+        if (width > 1)
+        {
+            _estimateWidth = width;
+        }
+
+        ApplyHeightHints(width);
+
         // 窗口判定用的是量测前的缓存条带高度；本轮尺寸变化后，后续条目的真实位置会整体平移，
         // 旧窗口判定可能漏掉视口（含 overscan）内的条目。这里用量测后的真实条带高度重放窗口判定，
         // 把漏掉的条目在下一轮补物化，直到没有遗漏。每轮至少新物化一个条目，因此循环必然收敛。
@@ -628,14 +655,20 @@ public class WindowedStackPanel : Panel
                 if (entry.Realized)
                 {
                     var previousMeasuredSize = entry.Measured ? entry.Size : -1d;
+                    // 上一轮也是有效宽度下的真实量测，高度变化才值得比较：零宽度首帧之后、
+                    // 缓存预填之后的第一次实测，高度对不上是预期内的收敛，不算振荡。
+                    var comparable = entry.Measured && !entry.Prefilled && entry.MeasuredWidth > 1;
                     entry.Control.Measure(new Size(width, double.PositiveInfinity));
                     var desired = entry.Control.DesiredSize;
                     entry.Size = desired.Height;
                     entry.Measured = true;
+                    entry.MeasuredWidth = width;
+                    entry.MeasuredStyle = HeightStyleStamp;
+                    entry.Prefilled = false;
                     // 高度振荡检测：已量测条目在同一布局循环的多轮重放间高度反复变化，
                     // 会令 extent 振荡 → 无限布局循环（表现为滚动到某处 UI 线程持续满载）。
                     // 记录变化条目（节流由调用方日志层处理），供定位振荡源头。
-                    if (previousMeasuredSize >= 0 && Math.Abs(previousMeasuredSize - desired.Height) > 0.5)
+                    if (comparable && Math.Abs(previousMeasuredSize - desired.Height) > 0.5)
                     {
                         OscillatingEntry?.Invoke(this, (i, previousMeasuredSize, desired.Height,
                             entry.Control.GetType().Name, entry.Control.Classes.ToString() ?? string.Empty));
@@ -1032,42 +1065,102 @@ public class WindowedStackPanel : Panel
     }
 
     /// <summary>
-    /// 跨切换块高度缓存：块指纹 → 量测高度（按宽度桶隔离）。虚拟化的 extent 估算失真
+    /// 跨切换块高度缓存：块指纹 + 量测时的样式签名与宽度桶 → 量测高度。虚拟化的 extent 估算失真
     /// 会引发锚点补偿风暴（滚轮 offset 被补偿改写数百 px，缩略条脱节）——切回已读文档时
     /// 按指纹预填真实高度，extent 从首帧即准确，风暴消失。思路同 StreamMark 块结果缓存。
+    /// 只收真实量测：估值、零宽度首帧、上一次预填的结果都不回写——缓存一旦被估值污染，
+    /// 再渲染时它们会被预填成「已量测」，比没有缓存更糟。宽度桶取条目量测时的宽度，
+    /// 而不是渲染那一刻的宿主宽度（渲染常发生在排列之前，那时宽度还是 0）。
     /// </summary>
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(ulong Hash, int WidthBucket), double> s_heightCache = new();
+    private const double HeightCacheWidthBucketSize = 240d;
+    private const int HeightCacheMaxEntries = 50_000;
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(ulong Hash, int Style, int WidthBucket), double> s_heightCache = new();
 
-    public static void CacheItemHeight(ulong hash, int widthBucket, double height)
+    /// <summary>缓存查找线索：高度要到量测宽度确定后才能查，先连同样式签名挂在条目上。</summary>
+    private readonly List<(ItemEntry Entry, ulong Hash, int Style)> _heightHints = [];
+
+    public static void CacheItemHeight(ulong hash, int styleStamp, double measuredWidth, double height)
     {
-        if (height > 1)
+        if (height <= 1 || !(measuredWidth > 1))
         {
-            s_heightCache[(hash, widthBucket)] = height;
+            return;
         }
+
+        if (s_heightCache.Count >= HeightCacheMaxEntries)
+        {
+            // 条目只有几十字节，但进程常驻、文档无限：到顶整体清空比 LRU 简单，命中率损失可忽略。
+            ClearItemHeightCache();
+        }
+
+        s_heightCache[(hash, styleStamp, HeightCacheWidthBucket(measuredWidth))] = height;
     }
 
-    /// <summary>按条目下标预填缓存高度（未量测才填，量测值永远优先）。宿主侧块序号与条目
-    /// 一一对应，取代旧的按控件引用线性查找——建篇逐块预填 O(n²) 是巨文档打开顿挫的一环。</summary>
-    public bool TryPrefillItemHeightAt(int index, ulong hash, int widthBucket)
+    /// <summary>清空跨切换高度缓存（测试隔离用；缓存键漏掉某个度量维度时也是止损口）。</summary>
+    public static void ClearItemHeightCache() => s_heightCache.Clear();
+
+    /// <summary>
+    /// 登记跨切换高度缓存的查找线索。宽度要到首次量测才知道，所以这里只登记、不查缓存，
+    /// 待 <see cref="ApplyHeightHints"/> 在量测宽度确定后按「指纹 + 样式 + 宽度桶」预填。
+    /// </summary>
+    public void SetItemHeightHint(int index, ulong hash, int styleStamp)
     {
+        if (index < 0 || index >= _entries.Count)
+        {
+            return;
+        }
+
+        _heightHints.Add((_entries[index], hash, styleStamp));
+    }
+
+    /// <summary>
+    /// 取条目的真实量测结果（含量测时的装饰高）。预填与零宽度首帧的结果不算数——
+    /// 跨切换高度缓存只收这一类。
+    /// </summary>
+    public bool TryGetMeasuredItemHeight(int index, out double height, out double measuredWidth, out int styleStamp)
+    {
+        height = 0d;
+        measuredWidth = double.NaN;
+        styleStamp = 0;
         if (index < 0 || index >= _entries.Count)
         {
             return false;
         }
 
         var entry = _entries[index];
-        if (entry.Measured)
+        if (!entry.Measured || entry.Prefilled || entry.MeasuredWidth <= 1)
         {
             return false;
         }
-        if (!s_heightCache.TryGetValue((hash, widthBucket), out var height) || height <= 1)
-        {
-            return false;
-        }
-        entry.Size = height;
-        entry.Measured = true;
-        _layoutIndexDirty = true;
+
+        height = BandSize(index);
+        measuredWidth = entry.MeasuredWidth;
+        styleStamp = entry.MeasuredStyle;
         return true;
+    }
+
+    private static int HeightCacheWidthBucket(double width) =>
+        (int)Math.Clamp(width / HeightCacheWidthBucketSize, 0, 20);
+
+    private void ApplyHeightHints(double width)
+    {
+        if (_heightHints.Count == 0 || !(width > 1))
+        {
+            return;
+        }
+
+        var bucket = HeightCacheWidthBucket(width);
+        foreach (var (entry, hash, style) in _heightHints)
+        {
+            if (!entry.Measured && s_heightCache.TryGetValue((hash, style, bucket), out var height) && height > 1)
+            {
+                entry.Size = height;
+                entry.Measured = true;
+                entry.Prefilled = true;
+                _layoutIndexDirty = true;
+            }
+        }
+
+        _heightHints.Clear();
     }
 
     /// <summary>高度振荡诊断：条目已量测后尺寸仍变化的回调（宿主注入日志）。</summary>
@@ -1081,10 +1174,10 @@ public class WindowedStackPanel : Panel
     private double ResolveSize(int index, ItemEntry entry) =>
         entry.Measured ? entry.Size : ResolveEstimate(index);
 
-    /// <summary>未量测子项的估高：按类型委托优先（宿主了解块型），否则全局平均值。</summary>
+    /// <summary>未量测子项的估高：按类型委托优先（宿主了解块型与量测宽度），否则全局平均值。</summary>
     private double ResolveEstimate(int index)
     {
-        if (EstimateHeightResolver?.Invoke(index) is { } estimate
+        if (EstimateHeightResolver?.Invoke(index, _estimateWidth) is { } estimate
             && double.IsFinite(estimate) && estimate > 0)
         {
             return estimate;

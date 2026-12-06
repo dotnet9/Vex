@@ -168,8 +168,8 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
         });
     }
 
-    /// <summary>dump 全部代码块的 Model.Language 与语言框 Text（语言框污染排查），落文件绕开 xunit 输出捕获。</summary>
-    private static void DumpCodeLanguages(MarkdownLiveEditorView view, string stage)
+    /// <summary>代码块语言框的不变式：编辑态下语言框显示的内容必须等于模型语言（框在 BeginEdit 才有值）。</summary>
+    private static void AssertCodeLanguageBoxesMatchModel(MarkdownLiveEditorView view)
     {
         foreach (var blockView in view.GetVisualDescendants()
                      .Where(candidate => candidate.GetType().Name == "MarkdownBlockView"))
@@ -184,27 +184,22 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
             var editing = blockView.GetType().GetField("_editing",
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
                 .GetValue(blockView);
-            File.AppendAllText(@"E:\github\temp_files\probe-lang-dump.txt",
-                $"LANG[{stage}] model=[{language}] box=[{box?.Text}] editing={editing}\n");
-            // 不变式（仅编辑态）：语言框显示内容必须等于模型语言（框在 BeginEdit 才有值）。
             if (editing is true) Assert.Equal(language, box?.Text);
         }
     }
 
     [Fact]
-    public void TaskItem_FontSurface_Compare()
+    public void TaskItem_EditSurfaceKeepsRenderedFontFamilyAndSize()
     {
         platform.Run(() =>
         {
             var (view, window, box) = Setup("- [ ] 回归采样通道\n\n- [ ] 校验触发阈值与回落");
             try
             {
-                var dump = @"E:\github\temp_files\font-surface.txt";
                 // 对照用户实拍场景：块 0 保持渲染面，块 1 进入编辑态。
                 view.FocusBlock(1);
-                Dispatcher.UIThread.RunJobs();
                 static bool AnyPreviewText(MarkdownLiveEditorView host) => host.GetVisualDescendants()
-                    .OfType<global::Avalonia.Controls.Control>()
+                    .OfType<Control>()
                     .Any(candidate => candidate is SelectableTextBlock
                         || candidate.GetType().Name == "MarkdownTextSegmentView");
                 for (var round = 0; round < 10 && !AnyPreviewText(view); round++)
@@ -212,49 +207,26 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
                     window.UpdateLayout();
                     Dispatcher.UIThread.RunJobs();
                 }
-                File.WriteAllText(dump, "== 渲染面（块 0 预览 SelectableTextBlock）==\n");
-                foreach (var blockView in view.GetVisualDescendants()
-                             .Where(candidate => candidate.GetType().Name == "MarkdownBlockView"))
-                {
-                    var rich = blockView.GetType().GetField("_richText",
-                        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(blockView) as global::Avalonia.AvaloniaObject;
-                    if (rich is null) continue;
-                    var family = rich.GetValue(global::Avalonia.Controls.Documents.TextElement.FontFamilyProperty);
-                    var size = rich.GetValue(global::Avalonia.Controls.Documents.TextElement.FontSizeProperty);
-                    var weight = rich.GetValue(global::Avalonia.Controls.Documents.TextElement.FontWeightProperty);
-                    File.AppendAllText(dump,
-                        $"family=[{family?.Name}] size={size} weight={weight} lineHeight={rich.GetType().GetProperty("LineHeight")?.GetValue(rich)}\n");
-                }
-
-                File.AppendAllText(dump, "== 渲染面预览文本控件（两种形态）==\n");
-                foreach (var text in view.GetVisualDescendants().OfType<global::Avalonia.Controls.Control>()
-                             .Where(candidate => candidate is SelectableTextBlock
-                                 || candidate.GetType().Name == "MarkdownTextSegmentView"))
-                {
-                    var family = text.GetValue(global::Avalonia.Controls.TextBlock.FontFamilyProperty);
-                    var size = text.GetValue(global::Avalonia.Controls.TextBlock.FontSizeProperty);
-                    var weight = text.GetValue(global::Avalonia.Controls.TextBlock.FontWeightProperty);
-                    var lineHeight = text.GetValue(global::Avalonia.Controls.TextBlock.LineHeightProperty);
-                    File.AppendAllText(dump,
-                        $"type={text.GetType().Name} family=[{family?.Name}] size={size} weight={weight} lineHeight={lineHeight}\n");
-                }
 
                 window.UpdateLayout();
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
-                File.AppendAllText(dump, "== 编辑面（块 1 _editor，布局收敛后）==\n");
-                foreach (var blockView in view.GetVisualDescendants()
-                             .Where(candidate => candidate.GetType().Name == "MarkdownBlockView"))
-                {
-                    var editor = blockView.GetType().GetField("_editor",
-                        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(blockView) as TextBox;
-                    var editing = blockView.GetType().GetField("_editing",
-                        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(blockView);
-                    if (editor is null || editing is not true) continue;
-                    File.AppendAllText(dump,
-                        $"family=[{editor.FontFamily.Name}] size={editor.FontSize} weight={editor.FontWeight} " +
-                        $"lineHeight={editor.LineHeight} fg={editor.Foreground} padding={editor.Padding}\n");
-                }
+
+                // 点进段落不能「变样式」：编辑面的字体族、字号必须与同一视图里的渲染面一致。
+                // 行高不在此比——渲染面走自然行高（NaN），编辑面是显式值，逐像素一致由应用层
+                // paragraph-style 探针按排版结果比对。
+                var preview = view.GetVisualDescendants().OfType<Control>()
+                    .First(candidate => candidate is SelectableTextBlock
+                        || candidate.GetType().Name == "MarkdownTextSegmentView");
+                var editor = view.GetVisualDescendants()
+                    .Where(candidate => candidate.GetType().Name == "MarkdownBlockView")
+                    .Select(blockView => blockView.GetType().GetField("_editor",
+                        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
+                        .GetValue(blockView))
+                    .OfType<TextBox>()
+                    .First();
+                Assert.Equal(preview.GetValue(TextBlock.FontFamilyProperty), editor.FontFamily);
+                Assert.Equal(preview.GetValue(TextBlock.FontSizeProperty), editor.FontSize);
             }
             finally
             {
@@ -276,15 +248,17 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
                 Dispatcher.UIThread.RunJobs();
                 Enter(view);
                 Dispatcher.UIThread.RunJobs();
-                DumpCodeLanguages(view, "after-fence-enter");
+                AssertCodeLanguageBoxesMatchModel(view);
 
                 Type(view, "var sample = ReadChannel(0);");
                 Enter(view);
                 Type(view, "var trigger = CheckThreshold(sample);");
                 Dispatcher.UIThread.RunJobs();
-                DumpCodeLanguages(view, "after-typing");
-                File.AppendAllText(@"E:\github\temp_files\probe-lang-dump.txt",
-                    "FENCE-SERIALIZED=[" + view.Text + "]\n");
+                AssertCodeLanguageBoxesMatchModel(view);
+
+                // 语言名不得污染围栏：序列化结果是干净的 ```csharp 围栏加两行代码。
+                Assert.DoesNotContain("csharp```", view.Text);
+                Assert.Contains("```csharp\nvar sample = ReadChannel(0);\nvar trigger = CheckThreshold(sample);", view.Text);
             }
             finally
             {
@@ -304,11 +278,11 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
                 // 重新解析路径：序列化形态载入 → 点进代码块 → 语言框必须仍是纯语言名。
                 view.SetText("```csharp\nvar sample = ReadChannel(0);\nvar trigger = CheckThreshold(sample);\n```");
                 Dispatcher.UIThread.RunJobs();
-                DumpCodeLanguages(view, "after-settext");
+                AssertCodeLanguageBoxesMatchModel(view);
 
                 view.FocusBlock(1);
                 Dispatcher.UIThread.RunJobs();
-                DumpCodeLanguages(view, "after-focus");
+                AssertCodeLanguageBoxesMatchModel(view);
                 Assert.Single(view.GetVisualDescendants().Where(candidate =>
                 {
                     var model = candidate.GetType().GetProperty("Model")?.GetValue(candidate);

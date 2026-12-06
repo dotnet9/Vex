@@ -344,6 +344,7 @@ public partial class MarkdownViewer
         }
 
         _lastParseDuration = result.Duration;
+        StoreBlockHeightsBeforeReplacing(result.Snapshot.Text);
         var dirtySpan = result.DirtySpanValid ? result.DirtySpan : (MarkdownTextSpan?)null;
         if (!result.IsFirstParse && TryRenderIncremental(result.Snapshot.Text, result.Model, dirtySpan))
         {
@@ -423,6 +424,7 @@ public partial class MarkdownViewer
             return;
         }
 
+        StoreBlockHeightsBeforeReplacing(text);
         if (!TryRenderIncremental(text, snapshot.Model, null))
         {
             RenderDocumentFull(text, snapshot.Model);

@@ -936,6 +936,7 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
             panel.KeepAliveBudget = HeavyBlockKeepAliveBudget;
             panel.KeepAliveUnknownCount = HeavyBlockKeepAliveUnknownCount;
             panel.EstimateHeightResolver = EstimateBlockHeightAt;
+            panel.HeightStyleStamp = HeightStyleStamp;
             SubscribeViewerScrollHost();
         }
 
@@ -987,6 +988,9 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        // 离树后条目可能随下一次整篇重建被清掉：先把真实量测结果留在跨切换高度缓存里。
+        StoreBlockHeightsToCache();
+
         // 作废挂起的分帧续建：控件离树后不再往已分离的宿主追加块。
         _chunkedBuildGeneration++;
         _chunkedBuildActive = false;
@@ -1149,41 +1153,296 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
     private bool IsHeavyBlockAt(int index) =>
         index >= 0 && index < _renderedBlocks.Count && _renderedBlocks[index].IsHeavy;
 
+    /// <summary>量测宽度未知（首帧之前被问到）时的估高宽度，取常见阅读列宽。</summary>
+    private const double EstimateFallbackWidth = 960d;
+
+    /// <summary>
+    /// 标题字号 → 块高的经验系数（含主题的边距、边框与内边距），按 Simple/Normal 排版实测：
+    /// 32→79、22.4→80、18.4→48、16→34、16→27、16→27。下标是标题级别。
+    /// </summary>
+    private static readonly double[] s_headingHeightFactors = [0d, 2.47, 3.57, 2.61, 2.13, 1.69, 1.69];
+
+    // 估高缓存：估高要遍历 inline 量文本宽度，而未量测条目每轮布局都会被问到几次，逐次重算不划算。
+    // 按「文档模型 + 量测宽度 + 高度样式签名」整体失效；0 与 NaN 表示未算过/无意见。
+    private MarkdownDocumentModel? _estimateCacheModel;
+    private double[] _estimateCache = [];
+    private double _estimateCacheWidth = double.NaN;
+    private int _estimateCacheStyle;
+
     /// <summary>
     /// 按块类型的未量测估高（借鉴 StreamMark 的按类型 Estimate）：虚拟化 extent 的
     /// 首帧精度直接决定滚动条比例与锚点补偿次数，全局平均估高在块型混杂的巨文档上
-    /// 偏差一半以上。代码/表格能从语法块拿到行数就用真值；无意见返回 NaN 回落平均值。
+    /// 偏差一半以上。无意见返回 NaN，面板回落平均值。
     /// </summary>
-    private double EstimateBlockHeightAt(int index)
+    private double EstimateBlockHeightAt(int index, double width)
     {
         if (index < 0 || index >= _renderedModel.Blocks.Count)
         {
             return double.NaN;
         }
 
-        var block = _renderedModel.Blocks[index];
-        var sourceLength = Math.Max(0, block.SourceSpan.End - block.SourceSpan.Start);
-        return block.Kind switch
+        var style = HeightStyleStamp;
+        if (!ReferenceEquals(_estimateCacheModel, _renderedModel))
         {
-            MarkdownBlockKind.Heading => block.SyntaxBlock is Markdig.Syntax.HeadingBlock heading
-                ? 24 + (34 - Math.Clamp(heading.Level, 1, 6) * 4) + ParagraphLineHeight * .6
-                : 24 + 22 + ParagraphLineHeight * .6,
-            MarkdownBlockKind.Code => block.SyntaxBlock is Markdig.Syntax.FencedCodeBlock fenced && fenced.Lines.Count > 0
-                ? fenced.Lines.Count * (CodeBlockFontSize * 1.6) + 64
-                : Math.Max(1, sourceLength / 50) * (CodeBlockFontSize * 1.6) + 64,
-            MarkdownBlockKind.Table => block.SyntaxBlock is Markdig.Extensions.Tables.Table table && table.Count > 0
-                ? table.Count * 40 + 30
-                : Math.Max(1, sourceLength / 80) * 40 + 30,
-            MarkdownBlockKind.Image => 300,
-            MarkdownBlockKind.Math => 140,
-            MarkdownBlockKind.Toc => 200,
-            MarkdownBlockKind.Slide => 420,
-            MarkdownBlockKind.Quote or MarkdownBlockKind.List or MarkdownBlockKind.Footnote =>
-                Math.Max(1, sourceLength / 60) * ParagraphLineHeight * .7 + 20,
-            MarkdownBlockKind.ThematicBreak => 24,
-            MarkdownBlockKind.LinkReference => 0,
-            _ => Math.Max(1, sourceLength / 60) * ParagraphLineHeight * .8 + 16,
-        };
+            _estimateCacheModel = _renderedModel;
+            _estimateCache = new double[_renderedModel.Blocks.Count];
+        }
+        else if (_estimateCacheWidth != width || _estimateCacheStyle != style)
+        {
+            Array.Clear(_estimateCache);
+        }
+
+        _estimateCacheWidth = width;
+        _estimateCacheStyle = style;
+        ref var cached = ref _estimateCache[index];
+        if (cached == 0d)
+        {
+            cached = EstimateBlockHeightCore(_renderedModel.Blocks[index], width);
+        }
+
+        return cached;
+    }
+
+    /// <summary>
+    /// 各类型的估高公式。常数不靠拍：<c>ScrollDragProbe</c>（scroll-drag）把全块实测高度落成
+    /// block-heights.csv 画像，每个分支对着画像校准——32.5 万字符、1602 块的样本上各主要类型的
+    /// 合计偏差在 ±5% 内、全文 −3%。正文类按「渲染文本宽度 ÷ 可用宽度」折行，换窗幅、换字号仍成立。
+    /// </summary>
+    private double EstimateBlockHeightCore(MarkdownDocumentBlock block, double width)
+    {
+        if (!(width > 1))
+        {
+            width = EstimateFallbackWidth;
+        }
+
+        var syntax = block.SyntaxBlock;
+        var sourceLength = Math.Max(0, block.SourceSpan.End - block.SourceSpan.Start);
+        var paragraphChrome = ParagraphMargin.Top + ParagraphMargin.Bottom;
+        switch (block.Kind)
+        {
+            case MarkdownBlockKind.Heading:
+            {
+                var level = syntax is HeadingBlock heading ? Math.Clamp(heading.Level, 1, 6) : 1;
+                var fontSize = level switch
+                {
+                    1 => Heading1FontSize,
+                    2 => Heading2FontSize,
+                    3 => Heading3FontSize,
+                    4 => Heading4FontSize,
+                    5 => Heading5FontSize,
+                    _ => Heading6FontSize,
+                };
+                return s_headingHeightFactors[level] * fontSize
+                    + (EstimateTextLines(syntax, width, fontSize) - 1) * fontSize * 1.3;
+            }
+
+            case MarkdownBlockKind.Code:
+            {
+                // 图表围栏（mermaid 等）渲染成图，高度与行数弱相关，但按行数估仍比固定常数准：
+                // 画像里 4 行的图多数 120px、6 行的 535px，单独给常数两头都不讨好。
+                var lines = syntax is FencedCodeBlock { Lines.Count: > 0 } fenced
+                    ? fenced.Lines.Count
+                    : Math.Max(1, sourceLength / 50);
+                return 70 + lines * CodeBlockLineHeight;
+            }
+
+            case MarkdownBlockKind.Table:
+            {
+                var rows = syntax is Table { Count: > 0 } table ? table.Count : Math.Max(1, sourceLength / 80);
+                var cellChars = 0;
+                if (syntax is Table source)
+                {
+                    foreach (var cell in source.Descendants<TableCell>())
+                    {
+                        // 单元格 Span 含两侧竖线与留白，各扣一个字符。
+                        cellChars += Math.Max(0, cell.Span.End - cell.Span.Start + 1 - 2);
+                    }
+                }
+
+                // 单行行高 40，另按单元格字符量计折行：文本越多行越高，折行成本与字号成正比、与宽度成反比。
+                return 30 + rows * 40 + cellChars * 40 * ParagraphFontSize / width;
+            }
+
+            case MarkdownBlockKind.Image:
+                return 340;
+
+            case MarkdownBlockKind.Math:
+                return 80;
+
+            case MarkdownBlockKind.Toc:
+                // 目录只收 1～3 级标题（同 SpecialBlockRenderer），一行高约为正文字号的 1.4 倍。
+                return _renderedModel.Blocks.Count(item => item.Kind == MarkdownBlockKind.Heading
+                        && item.SyntaxBlock is HeadingBlock { Level: >= 1 and <= 3 })
+                    * ParagraphFontSize * 1.4;
+
+            case MarkdownBlockKind.FootnoteGroup:
+                return EstimateFootnoteGroupHeight(syntax, width);
+
+            case MarkdownBlockKind.ThematicBreak:
+                return 33;
+
+            case MarkdownBlockKind.Slide:
+                return 420;
+
+            case MarkdownBlockKind.LinkReference:
+                return 0;
+
+            case MarkdownBlockKind.Quote:
+                // 提示块/引用：容器留白 69 + 若干段落。
+                return 69 + syntax.Descendants<ParagraphBlock>().Sum(paragraph =>
+                    paragraphChrome + EstimateTextLines(paragraph, width, ParagraphFontSize) * ParagraphLineHeight);
+
+            case MarkdownBlockKind.List:
+            {
+                var items = 0;
+                var lines = 0;
+                if (syntax is ListBlock list)
+                {
+                    // 列表项含嵌套层；缩进让可用宽度少约 48px。
+                    foreach (var item in list.Descendants<ListItemBlock>())
+                    {
+                        items++;
+                        foreach (var paragraph in item.OfType<ParagraphBlock>())
+                        {
+                            lines += EstimateTextLines(paragraph, width - 48, ParagraphFontSize);
+                        }
+                    }
+                }
+
+                return items == 0
+                    ? paragraphChrome + Math.Max(1, sourceLength / 60) * ParagraphLineHeight
+                    : items * ParagraphLineHeight * 1.3 + (lines - items) * ParagraphLineHeight * .9;
+            }
+
+            default:
+                return paragraphChrome + EstimateTextLines(syntax, width, ParagraphFontSize) * ParagraphLineHeight;
+        }
+    }
+
+    /// <summary>
+    /// 渲染文本的折行数：按「全角 1em、ASCII 0.5em、空白 0.25em」量 inline 文本宽度，除以可用宽度；
+    /// 硬换行（及开启软换行时的换行）各起一行。图片的替代文本不渲染，不计。容器块按其中的叶块逐个累加。
+    /// </summary>
+    private int EstimateTextLines(Block? block, double width, double fontSize)
+    {
+        if (block is null || !(width > 1) || !(fontSize > 0))
+        {
+            return 1;
+        }
+
+        var softBreaks = SyntaxOptions is { SoftBreaks: true };
+
+        var lines = 0;
+        foreach (var leaf in block is LeafBlock ? new[] { block } : block.Descendants<Block>().ToArray())
+        {
+            if (leaf is not LeafBlock { Inline: not null } text)
+            {
+                continue;
+            }
+
+            var em = 0d;
+            var count = 0;
+            void CloseSegment()
+            {
+                count += Math.Max(1, (int)Math.Ceiling(em * fontSize / width));
+                em = 0;
+            }
+
+            void Visit(Markdig.Syntax.Inlines.Inline? inline)
+            {
+                for (var node = inline; node is not null; node = node.NextSibling)
+                {
+                    switch (node)
+                    {
+                        case Markdig.Syntax.Inlines.LinkInline { IsImage: true }:
+                            break;
+                        case Markdig.Syntax.Inlines.LinkInline link:
+                            Visit(link.FirstChild);
+                            break;
+                        case Markdig.Syntax.Inlines.LiteralInline literal:
+                            AddTextWidth(literal.Content.ToString(), ref em);
+                            break;
+                        case Markdig.Syntax.Inlines.CodeInline code:
+                            AddTextWidth(code.Content, ref em);
+                            break;
+                        case Markdig.Syntax.Inlines.LineBreakInline lineBreak:
+                            if (lineBreak.IsHard || softBreaks)
+                            {
+                                CloseSegment();
+                            }
+                            else
+                            {
+                                em += .25;
+                            }
+
+                            break;
+                        case Markdig.Syntax.Inlines.AutolinkInline autolink:
+                            AddTextWidth(autolink.Url, ref em);
+                            break;
+                        case Markdig.Syntax.Inlines.ContainerInline container:
+                            Visit(container.FirstChild);
+                            break;
+                        default:
+                            // 其余行内节点（任务复选框、公式、脚注回链…）各按一个全角字符计。
+                            // 不能退回 ToString()：Markdig 的 Inline.ToString() 返回的是类型全名，
+                            // 一个被多处引用的脚注带着几十个回链，量出来的就是几十串类型名。
+                            em += node is Markdig.Extensions.Footnotes.FootnoteLink ? .75 : 1;
+                            break;
+                    }
+                }
+            }
+
+            Visit(text.Inline);
+            CloseSegment();
+            lines += count;
+        }
+
+        return Math.Max(1, lines);
+    }
+
+    private static void AddTextWidth(string? text, ref double em)
+    {
+        foreach (var c in text ?? string.Empty)
+        {
+            if (c >= 0x2E80)
+            {
+                em += 1;
+            }
+            else if (char.IsWhiteSpace(c))
+            {
+                em += .25;
+            }
+            else if (c < 0x80)
+            {
+                em += .5;
+            }
+            else
+            {
+                em += .6;
+            }
+        }
+    }
+
+    /// <summary>
+    /// 脚注组估高按「几条脚注、每条几行」算，不能按源码长度：Markdig 给脚注组的 SourceSpan
+    /// 覆盖整篇文档（定义散落各处，渲染时统一挂在文末），按长度估会把一篇 32 万字符的文档
+    /// 估出十三万像素的脚注——实测不到两百像素，一块就占掉首帧 extent 的三成。
+    /// </summary>
+    private double EstimateFootnoteGroupHeight(Block? syntaxBlock, double width)
+    {
+        if (syntaxBlock is not FootnoteGroup group)
+        {
+            return ParagraphLineHeight + 52;
+        }
+
+        // 分割线 + 组外边距 40；每条脚注一行正文加条目间距 44，长脚注按序号列让出的宽度折行。
+        var height = 40d;
+        foreach (var footnote in group.OfType<Footnote>())
+        {
+            height += EstimateTextLines(footnote, width - 80, ParagraphFontSize) * ParagraphLineHeight + 44;
+        }
+
+        return height;
     }
 
     private void QueueRenderDocument(MarkdownRenderMode mode)
@@ -1247,6 +1506,9 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
         // 文本真的变了则块键不再可信，交由下方清空。
         var sameDocument = string.Equals(text, _renderedMarkdown, StringComparison.Ordinal);
 
+        // 条目马上要被清掉：先把它们的真实量测结果留在跨切换高度缓存里。
+        StoreBlockHeightsToCache();
+
         foreach (var block in _renderedBlocks)
         {
             block.Cleanup();
@@ -1307,7 +1569,7 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
         foreach (var renderedBlock in CreateRenderedBlocks(_renderedModel.Blocks, text))
         {
             AddBlockControl(renderedBlock.Control);
-            PrefillCachedHeight(renderedBlock);
+            RegisterHeightHint(renderedBlock);
             _renderedBlocks.Add(renderedBlock);
             ApplyBlockStyleContext(renderedBlock.Control, _renderedBlocks.Count - 1, _renderedModel);
         }
@@ -1315,47 +1577,116 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
         RefreshSelectionBlocks(preserveSelection: sameDocument);
         InvalidateDocumentLayout();
         ReapplySearchIfActive();
-        StoreBlockHeightsToCache();
     }
 
-    /// <summary>宽度桶：缓存键按宿主宽度分桶，避免不同限宽下的高度互相污染。</summary>
-    private int HeightWidthBucket() =>
-        (int)Math.Clamp((_documentHost?.Bounds.Width ?? 900) / 240, 0, 20);
+    /// <summary>
+    /// 参与高度样式签名的属性：它们决定块的量测高度。跨切换高度缓存按签名分桶，换排版主题、
+    /// 字号、行高、字体之后，旧样式下的高度不会被预填进新排版。新增度量相关的 StyledProperty
+    /// 必须归入本表或 <see cref="HeightStyleIgnoredProperties"/>，单测逐个核对全部登记属性。
+    /// 延迟构建：静态数组若写成字段初始化，会受各 partial 文件里属性的初始化先后牵制。
+    /// </summary>
+    internal static IReadOnlyList<AvaloniaProperty> HeightStyleProperties() =>
+    [
+        TypographyThemeProperty, TypographySizeProperty, SyntaxOptionsProperty,
+        ContentFontFamilyProperty, CodeFontFamilyProperty,
+        ParagraphFontSizeProperty, ParagraphLineHeightProperty, ParagraphMarginProperty,
+        Heading1FontSizeProperty, Heading2FontSizeProperty, Heading3FontSizeProperty,
+        Heading4FontSizeProperty, Heading5FontSizeProperty, Heading6FontSizeProperty, HeadingMarginProperty,
+        BlockSpacingProperty,
+        CodeBlockFontSizeProperty, CodeBlockLineHeightProperty, CodeBlockWrapProperty, CodeLanguageFontSizeProperty,
+        ShowCodeBlockHeaderProperty, EnableCodeBlockFoldingProperty,
+        UnorderedListMarkerWidthProperty, OrderedListMarkerMinWidthProperty,
+        OrderedListMarkerCharacterWidthProperty, OrderedListMarkerExtraWidthProperty,
+        ListFirstParagraphMarginProperty, ListNestedParagraphMarginProperty,
+        ShowTocNumbersProperty,
+    ];
 
-    /// <summary>块指纹命中高度缓存时预填条目高度（切回已读文档 extent 首帧即准确）。
-    /// 调用点先挂面板后登记 _renderedBlocks，条目下标即当前块数。</summary>
-    private void PrefillCachedHeight(RenderedBlock renderedBlock)
+    /// <summary>与块高度无关的属性：颜色画刷、行为开关、文档内容本身、选区与搜索状态、虚拟化与保留预算。</summary>
+    internal static IReadOnlyList<AvaloniaProperty> HeightStyleIgnoredProperties() =>
+    [
+        MarkdownProperty, ImageBasePathProperty, ImageSourceResolverProperty, StreamingSourceProperty,
+        TextBrushProperty, MutedTextBrushProperty, AccentBrushProperty, AccentForegroundBrushProperty,
+        TocForegroundBrushProperty, BorderLineBrushProperty, QuoteBackgroundBrushProperty,
+        CodeBackgroundBrushProperty, InlineCodeBackgroundBrushProperty, TableHeaderBackgroundBrushProperty,
+        SearchHighlightBrushProperty, SearchCurrentBrushProperty, SelectedTextProperty, HasSelectionProperty,
+        DocumentBottomPaddingProperty,
+        EnableVirtualizationProperty, VirtualizationThresholdProperty,
+        HeavyBlockKeepAliveBudgetProperty, HeavyBlockKeepAliveUnknownCountProperty,
+        IsDefaultContextMenuEnabledProperty, IsDiagramEditingEnabledProperty, IsMediaZoomEnabledProperty,
+        IsTaskEditingEnabledProperty, StreamingRevealProperty, StreamingRevealDurationProperty,
+    ];
+
+    private int _heightStyleStamp;
+    private bool _heightStyleStampValid;
+
+    /// <summary>当前高度样式签名；失效时重算并推给面板（面板把它记在每一轮量测的条目上）。</summary>
+    private int HeightStyleStamp
     {
-        if (_virtualizingHost is { } host)
+        get
         {
-            host.TryPrefillItemHeightAt(_renderedBlocks.Count, renderedBlock.ContentHash, HeightWidthBucket());
+            if (!_heightStyleStampValid)
+            {
+                var hash = new HashCode();
+                foreach (var property in HeightStyleProperties())
+                {
+                    hash.Add(GetValue(property));
+                }
+
+                _heightStyleStamp = hash.ToHashCode();
+                _heightStyleStampValid = true;
+                if (_virtualizingHost is { } host)
+                {
+                    host.HeightStyleStamp = _heightStyleStamp;
+                }
+            }
+
+            return _heightStyleStamp;
+        }
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        // 任何属性变化都重算一次高度样式签名并推给面板：逐个归类再决定算不算，比重算本身还贵。
+        _heightStyleStampValid = false;
+        _ = HeightStyleStamp;
+    }
+
+    /// <summary>块指纹连同样式签名登记高度缓存线索：量测宽度确定后由面板预填真实高度
+    /// （切回已读文档 extent 首帧即准确）。调用点先挂面板后登记 _renderedBlocks，条目下标即当前块数。</summary>
+    private void RegisterHeightHint(RenderedBlock renderedBlock)
+    {
+        _virtualizingHost?.SetItemHeightHint(_renderedBlocks.Count, renderedBlock.ContentHash, HeightStyleStamp);
+    }
+
+    /// <summary>文本要变、部分块控件即将被增量替换之前：把现有条目的真实量测结果落缓存。</summary>
+    private void StoreBlockHeightsBeforeReplacing(string text)
+    {
+        if (!string.Equals(text, _renderedMarkdown, StringComparison.Ordinal))
+        {
+            StoreBlockHeightsToCache();
         }
     }
 
     /// <summary>
-    /// 布局稳定后把条目量测高度写入跨切换缓存（索引与 _renderedBlocks 一一对应，
-    /// GetItemHeight 含装饰高，作为该块的估算/预填值）。
+    /// 把条目的真实量测结果写入跨切换高度缓存。必须在条目被清掉之前调用——切文档时这是
+    /// 上一份文档的高度落缓存的唯一时机。估值、预填、零宽度首帧由面板那边筛掉。
     /// </summary>
     private void StoreBlockHeightsToCache()
     {
-        if (_virtualizingHost is not { } host || _renderedBlocks.Count == 0)
+        if (_virtualizingHost is not { } host)
         {
             return;
         }
 
-        var bucket = HeightWidthBucket();
-        Dispatcher.UIThread.Post(() =>
+        var count = Math.Min(_renderedBlocks.Count, host.ItemCount);
+        for (var i = 0; i < count; i++)
         {
-            if (_virtualizingHost is not { } current || current != host) return;
-            for (var i = 0; i < Math.Min(_renderedBlocks.Count, current.ItemCount); i++)
+            if (host.TryGetMeasuredItemHeight(i, out var height, out var width, out var style))
             {
-                var height = current.GetItemHeight(i);
-                if (height > 1)
-                {
-                    WindowedStackPanel.CacheItemHeight(_renderedBlocks[i].ContentHash, bucket, height);
-                }
+                WindowedStackPanel.CacheItemHeight(_renderedBlocks[i].ContentHash, style, width, height);
             }
-        }, DispatcherPriority.Background);
+        }
     }
 
     /// <summary>
@@ -1394,7 +1725,6 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
             RefreshSelectionBlocks(preserveSelection: false);
             InvalidateDocumentLayout();
             ReapplySearchIfActive();
-            StoreBlockHeightsToCache();
             return;
         }
 
@@ -1402,7 +1732,7 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
         foreach (var renderedBlock in CreateRenderedBlocks(slice, _renderedMarkdown, _chunkedBuildTotalBlocks))
         {
             AddBlockControl(renderedBlock.Control);
-            PrefillCachedHeight(renderedBlock);
+            RegisterHeightHint(renderedBlock);
             _renderedBlocks.Add(renderedBlock);
             ApplyBlockStyleContext(renderedBlock.Control, _renderedBlocks.Count - 1, _renderedModel);
         }
