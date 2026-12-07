@@ -53,20 +53,25 @@ internal static class ScrollDragProbe
 
         if (!File.Exists(path)) throw new FileNotFoundException("Pass a large Markdown document as the third argument.", path);
 
-        var preview = window.Workspace.FindControl<MarkdownPreviewView>("PreviewGuideTarget")
-            ?? throw new InvalidOperationException(
-                $"PreviewGuideTarget 未找到：workspace={window.Workspace.GetType().Name} 布局={vm.Workbench.CurrentLayout?.Key}");
-        var viewer = preview.FindControl<CodeWF.Avalonia.Markdown.Controls.MarkdownViewer>("PreviewMarkdownViewer")
-            ?? throw new InvalidOperationException(
-                $"PreviewMarkdownViewer 未找到：preview={preview.GetType().Name} 子控件数={preview.GetVisualDescendants().Count()}");
         var screen = window.Screens.ScreenFromWindow(window) ?? window.Screens.Primary;
         window.Width = screen is null ? 1600 : screen.WorkingArea.Width / screen.Scaling;
         window.Height = screen is null ? 900 : screen.WorkingArea.Height / screen.Scaling;
         window.WindowState = WindowState.Maximized;
 
+        // 先开文档、先切阅读布局，再找预览面板：干净配置（CI）下新用户默认进即时编辑，
+        // PreviewGuideTarget 只在阅读布局里——此前先找控件，CI 上必 NRE（4 秒退出）。
         Frame();
         Check(vm.OpenPathAsync(path) is { } openTask && WaitReady(() => openTask.IsCompleted, "open"), "Sample document opens");
-        vm.Workbench.SelectLayout("read"); Frame();
+        vm.Workbench.SelectLayout("read"); Frame(); Frame();
+
+        var preview = window.Workspace.FindControl<MarkdownPreviewView>("PreviewGuideTarget")
+            ?? throw new InvalidOperationException(
+                $"PreviewGuideTarget 未找到：workspace={window.Workspace.GetType().Name} 布局={vm.Workbench.WorkspaceLayout}");
+        var viewer = preview.FindControl<CodeWF.Avalonia.Markdown.Controls.MarkdownViewer>("PreviewMarkdownViewer")
+            ?? throw new InvalidOperationException(
+                $"PreviewMarkdownViewer 未找到：preview={preview.GetType().Name} 子控件数={preview.GetVisualDescendants().Count()}");
+
+        Frame();
 
         var report = new List<string>();
         var rounds = new List<object>();
