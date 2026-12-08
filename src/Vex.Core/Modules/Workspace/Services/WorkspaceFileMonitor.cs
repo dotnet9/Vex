@@ -33,10 +33,10 @@ public sealed class WorkspaceFileMonitor : IDisposable
         _timer = new Timer(Flush);
         if (!RuntimeFeature.IsDynamicCodeSupported)
         {
-            // NativeAOT 发布：FileSystemWatcher 事件管线存在随机无栈 NRE（写文件/事件分派时
-            // 直接 fail-fast，事件查看器无托管栈）。AOT 禁用事件监控，改用周期性 recovery
-            // 刷新兜底——每 10 秒触发一次全量缓存失效+重新枚举，文件树自动更新。
-            // 非 AOT（调试）保持事件监控。
+            // NativeAOT 发布：本应用曾在 FSW 事件管线随机无栈 fail-fast（写文件/事件分派时
+            // 触发，0xC0000409、转储无托管栈；根因未定位——官方限制清单无此条，社区无同类
+            // 确认报告）。防御性禁用事件监控，改用周期性 recovery 刷新兜底——每 10 秒触发
+            // 一次全量缓存失效+重新枚举，文件树自动更新。非 AOT（调试）保持事件监控。
             _rescanTimer = new Timer(RescanTick, null, RescanIntervalMs, RescanIntervalMs);
             return;
         }

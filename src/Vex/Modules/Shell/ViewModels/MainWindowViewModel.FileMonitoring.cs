@@ -1,4 +1,5 @@
 using Avalonia.Threading;
+using System.Runtime.CompilerServices;
 
 namespace Vex.Modules.Shell.ViewModels;
 
@@ -13,8 +14,101 @@ public sealed partial class MainWindowViewModel
     private DateTime? _firstFileEventUtc;
     private bool _fileWatcherNeedsRestart;
 
+    // 单文件外部变化轮询：AOT 下是唯一感知路径（FSW 事件监控禁用，见 StartCurrentFileWatcher）；
+    // JIT 上兜 FSW 静默死亡的底——溢出后停止抛事件有官方确认案例（dotnet/runtime#81226）。
+    // 只做戳比较，无变化零动作；间隔与工作区指纹轮询同频。
+    private const int CurrentFilePollIntervalMs = 10_000;
+    private Timer? _currentFilePollTimer;
+    private (bool Exists, long Length, DateTimeOffset WriteTime) _lastPolledFileStamp;
+    private string? _lastPolledImageStamp;
+
+    private void StartCurrentFilePolling()
+    {
+        StopCurrentFilePolling();
+        if (_watchedFilePath is not { } path) return;
+        _lastPolledFileStamp = ReadFileStamp(path);
+        _lastPolledImageStamp = ComputeDirectoryImageStamp(Path.GetDirectoryName(path));
+        _currentFilePollTimer = new Timer(_ => Dispatcher.UIThread.Post(CurrentFilePollTick),
+            null, CurrentFilePollIntervalMs, CurrentFilePollIntervalMs);
+    }
+
+    private void StopCurrentFilePolling()
+    {
+        _currentFilePollTimer?.Dispose();
+        _currentFilePollTimer = null;
+    }
+
+    private void CurrentFilePollTick()
+    {
+        try
+        {
+            if (_watchedFilePath is not { } path) return;
+            var stamp = ReadFileStamp(path);
+            if (stamp != _lastPolledFileStamp)
+            {
+                _lastPolledFileStamp = stamp;
+                ScheduleCurrentFileCheck();
+            }
+
+            // 同目录图片：单文件打开（无工作区根）时没有工作区事件流，同目录外部改图在这里感知。
+            var imageStamp = ComputeDirectoryImageStamp(Path.GetDirectoryName(path));
+            if (imageStamp != _lastPolledImageStamp)
+            {
+                _lastPolledImageStamp = imageStamp;
+                var imagePaths = ListDirectoryImagePaths(Path.GetDirectoryName(path));
+                if (imagePaths.Count > 0)
+                {
+                    CodeWF.Avalonia.Markdown.Controls.MarkdownImage.ReloadReferencing(imagePaths);
+                }
+            }
+        }
+        catch (Exception)
+        {
+            // 轮询永不打断文档操作；下一轮再试。
+        }
+    }
+
+    private static string? ComputeDirectoryImageStamp(string? directory)
+    {
+        if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory)) return null;
+        try
+        {
+            var count = 0;
+            var latest = 0L;
+            foreach (var file in Directory.EnumerateFiles(directory))
+            {
+                if (!IsReferencedImageFilePath(file)) continue;
+                count++;
+                var ticks = File.GetLastWriteTimeUtc(file).Ticks;
+                if (ticks > latest) latest = ticks;
+            }
+
+            return $"{count}:{latest}";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    private static IReadOnlyList<string> ListDirectoryImagePaths(string? directory)
+    {
+        if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory)) return [];
+        try
+        {
+            return Directory.EnumerateFiles(directory)
+                .Where(IsReferencedImageFilePath)
+                .ToList();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+    }
+
     private void StopCurrentFileWatcher()
     {
+        StopCurrentFilePolling();
         lock (_fileCheckGate)
         {
             ++_fileWatchEpoch;
@@ -41,25 +135,43 @@ public sealed partial class MainWindowViewModel
 
     private void HandleWatchedFileChanged(object sender, FileSystemEventArgs args)
     {
-        if (!ReferenceEquals(sender, _currentFileWatcher) || _watchedFilePath is not { } path) return;
-        if (PathsEqual(path, args.FullPath) || args is RenamedEventArgs renamed && PathsEqual(path, renamed.OldFullPath))
+        // FSW 回调跑在线程池上，处理器抛未捕获异常会终止整个进程（#41737 设计行为，JIT/AOT 同罪）：
+        // 与工作区监视器的 GuardCrash 同一口径，处理器自身必须兜底。
+        try
         {
-            ScheduleCurrentFileCheck();
+            if (!ReferenceEquals(sender, _currentFileWatcher) || _watchedFilePath is not { } path) return;
+            if (PathsEqual(path, args.FullPath) || args is RenamedEventArgs renamed && PathsEqual(path, renamed.OldFullPath))
+            {
+                ScheduleCurrentFileCheck();
+            }
+            else if (IsReferencedImageFilePath(args.FullPath))
+            {
+                // 监视器盯的是文档所在目录：被引用图片同目录改写时走到这里（单文件打开、无工作区根的场景，
+                // 工作区事件流覆盖不到）。FSW 线程触发，派发 UI 线程做精确重载。
+                Dispatcher.UIThread.Post(() =>
+                    CodeWF.Avalonia.Markdown.Controls.MarkdownImage.ReloadReferencing([args.FullPath]));
+            }
         }
-        else if (IsReferencedImageFilePath(args.FullPath))
+        catch (Exception exception)
         {
-            // 监视器盯的是文档所在目录：被引用图片同目录改写时走到这里（单文件打开、无工作区根的场景，
-            // 工作区事件流覆盖不到）。FSW 线程触发，派发 UI 线程做精确重载。
-            Dispatcher.UIThread.Post(() =>
-                CodeWF.Avalonia.Markdown.Controls.MarkdownImage.ReloadReferencing([args.FullPath]));
+            CodeWF.Toolkit.Logging.Logger.Debug($"单文件监视事件处理异常（不中断监视）：{exception.Message}");
         }
     }
 
     private void HandleCurrentFileWatcherError(object sender, ErrorEventArgs args)
     {
-        if (!ReferenceEquals(sender, _currentFileWatcher)) return;
-        _fileWatcherNeedsRestart = true;
-        ScheduleCurrentFileCheck();
+        // 同 HandleWatchedFileChanged：线程池回调必须自兜底，且这里正是「长跑静默死亡」的
+        // 唯一信号口（#81226/#137415）——标记重启后由下一次戳检查或戳轮询接管。
+        try
+        {
+            if (!ReferenceEquals(sender, _currentFileWatcher)) return;
+            _fileWatcherNeedsRestart = true;
+            ScheduleCurrentFileCheck();
+        }
+        catch (Exception exception)
+        {
+            CodeWF.Toolkit.Logging.Logger.Debug($"单文件监视 Error 处理异常（不中断监视）：{exception.Message}");
+        }
     }
 
     private void ScheduleCurrentFileCheck()

@@ -1,6 +1,7 @@
 using Avalonia.Threading;
 using CodeWF.Toolkit.EventBus;
 using ReactiveUI;
+using System.Runtime.CompilerServices;
 using Vex.Core.Messaging;
 using Vex.Core.Models;
 using CodeWF.Avalonia.Markdown.Shared.Rendering;
@@ -1480,19 +1481,32 @@ public sealed partial class MainWindowViewModel : ReactiveObject
 
         _watchedFilePath = fullPath;
         _watchedFileLastWriteTimeUtc = TryGetLastWriteTimeUtc(fullPath);
-        _currentFileWatcher = new FileSystemWatcher(directory)
+        if (!RuntimeFeature.IsDynamicCodeSupported)
         {
-            NotifyFilter = NotifyFilters.FileName
-                           | NotifyFilters.LastWrite
-                           | NotifyFilters.Size
-                           | NotifyFilters.CreationTime
-        };
-        _currentFileWatcher.Changed += HandleWatchedFileChanged;
-        _currentFileWatcher.Created += HandleWatchedFileChanged;
-        _currentFileWatcher.Deleted += HandleWatchedFileChanged;
-        _currentFileWatcher.Renamed += HandleWatchedFileChanged;
-        _currentFileWatcher.Error += HandleCurrentFileWatcherError;
-        _currentFileWatcher.EnableRaisingEvents = true;
+            // NativeAOT：本应用曾在 FSW 事件管线出现随机无栈 fail-fast（0xC0000409，处理器
+            // 来不及执行、转储无托管栈，根因未定位——官方限制清单无此条，社区无同类确认
+            // 报告，dotnet/runtime#95811 被官方归因为应用自身生命周期）。防御性禁用事件
+            // 监控，与工作区监视器同一决策；外部变化完全靠 StartCurrentFilePolling。
+        }
+        else
+        {
+            _currentFileWatcher = new FileSystemWatcher(directory)
+            {
+                NotifyFilter = NotifyFilters.FileName
+                               | NotifyFilters.LastWrite
+                               | NotifyFilters.Size
+                               | NotifyFilters.CreationTime
+            };
+            _currentFileWatcher.Changed += HandleWatchedFileChanged;
+            _currentFileWatcher.Created += HandleWatchedFileChanged;
+            _currentFileWatcher.Deleted += HandleWatchedFileChanged;
+            _currentFileWatcher.Renamed += HandleWatchedFileChanged;
+            _currentFileWatcher.Error += HandleCurrentFileWatcherError;
+            _currentFileWatcher.EnableRaisingEvents = true;
+        }
+        // 周期戳检查双端都跑：AOT 是唯一感知路径；JIT 上是 FSW 静默丢事件（缓冲溢出无
+        // Error 通知等）时的兜底——丢了事件本来就意味着永远查不到。稳态每轮一次 FileInfo。
+        StartCurrentFilePolling();
         ScheduleCurrentFileCheck();
     }
 
