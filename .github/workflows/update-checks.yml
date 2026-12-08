@@ -92,7 +92,7 @@ jobs:
         shell: pwsh
         run: |
           Write-Output "::error::dll 存在：$(Test-Path 'artifacts/bin/UiVerification/release/UiVerification.dll')"
-          $log = dotnet artifacts/bin/UiVerification/release/UiVerification.dll scroll-drag artifacts/scroll-drag 2>&1
+          $log = dotnet artifacts/bin/UiVerification/release/UiVerification.dll scroll-drag artifacts/scroll-drag "$PWD\docs\Markdown功能示例.md" 2>&1
           Write-Output "::error::dotnet 退出码=$LASTEXITCODE 输出行数=$($log.Count)"
           $log | Select-Object -First 12 | ForEach-Object { Write-Output "::error::HEAD $_" }
           if ($LASTEXITCODE -ne 0) {
