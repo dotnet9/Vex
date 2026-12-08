@@ -82,6 +82,16 @@ public sealed class ShellTitleMenuViewModel : ReactiveObject
 
     public void OpenRecentDocument5Async() => Publish(ShellActionKind.OpenRecentDocument, "4");
 
+    public void OpenRecentFolder1Async() => Publish(ShellActionKind.OpenRecentFolder, "0");
+
+    public void OpenRecentFolder2Async() => Publish(ShellActionKind.OpenRecentFolder, "1");
+
+    public void OpenRecentFolder3Async() => Publish(ShellActionKind.OpenRecentFolder, "2");
+
+    public void OpenRecentFolder4Async() => Publish(ShellActionKind.OpenRecentFolder, "3");
+
+    public void OpenRecentFolder5Async() => Publish(ShellActionKind.OpenRecentFolder, "4");
+
     public void ReopenWithEncodingAsync(string? encodingName) => Publish(ShellActionKind.ReopenWithEncoding, encodingName);
 
     public void SaveAsync() => Publish(ShellActionKind.Save);

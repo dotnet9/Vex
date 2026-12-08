@@ -743,6 +743,8 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         if (!string.IsNullOrWhiteSpace(workspaceFolder))
         {
             UpdateCurrentWorkspaceFolder(workspaceFolder, true);
+            // 最近文件夹记录：对话框、拖放、启动续接都从这条路径过（工作区归属已确立）。
+            Recent.AddRecentFolder(workspaceFolder);
         }
 
         _documentFiles = files.ToArray();
@@ -1282,6 +1284,29 @@ public sealed partial class MainWindowViewModel : ReactiveObject
                 VexL.ErrorMessageCannotOpenFileFormat,
                 async () => await LoadDocumentPathAsync(path),
                 path));
+    }
+
+    /// <summary>打开最近文件夹（工作区）：目录已消失则移出列表并提示，与最近文件同口径。</summary>
+    public async Task OpenRecentFolderAsync(int index)
+    {
+        if (!Recent.TryGetFolder(index, out var recent) || recent is null)
+        {
+            _text.PublishRecentFolderUnavailable();
+            return;
+        }
+
+        if (!Directory.Exists(recent.Path))
+        {
+            Recent.RemoveRecentFolder(recent.Path);
+            _text.PublishRecentFolderRemovedMissing();
+            return;
+        }
+
+        await RequestUnsavedConfirmationAsync(
+            GuardedAction(
+                VexL.ErrorMessageCannotOpenFolderFormat,
+                () => OpenFolderPathCoreAsync(recent.Path),
+                recent.Path));
     }
 
     private bool _closeReviewPending;

@@ -238,6 +238,7 @@ internal static class RuntimeVerification
             services.AddSingleton<IAutoSaveDraftService>(new AutoSaveDraftService
                 { StorageDirectory = Path.Combine(_uiDirectory, "drafts") });
             services.AddSingleton<IRecentDocumentStore>(new EmptyRecentDocuments());
+            services.AddSingleton<IRecentFolderStore>(new EmptyRecentFolders());
         }
         public MainWindow CreateShell()
         {
@@ -248,6 +249,12 @@ internal static class RuntimeVerification
     }
 
     private sealed class EmptyRecentDocuments : IRecentDocumentStore
+    {
+        public IReadOnlyList<RecentDocument> Load(int maxCount) => [];
+        public void Save(IEnumerable<RecentDocument> documents) { }
+    }
+
+    private sealed class EmptyRecentFolders : IRecentFolderStore
     {
         public IReadOnlyList<RecentDocument> Load(int maxCount) => [];
         public void Save(IEnumerable<RecentDocument> documents) { }

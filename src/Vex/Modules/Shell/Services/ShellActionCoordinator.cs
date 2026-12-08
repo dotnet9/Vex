@@ -50,7 +50,7 @@ public sealed class ShellActionCoordinator
             if (_shell.Workbench.IsGuiding && (_shell.Workbench.GuideStep != 5
                 || command.Action is not (ShellActionKind.Save or ShellActionKind.SaveAs or ShellActionKind.Export or ShellActionKind.CopyHtml))) return;
             if (command.Action is ShellActionKind.NewDocument or ShellActionKind.Open or ShellActionKind.OpenFolder or ShellActionKind.AddFolderToWorkspace
-                or ShellActionKind.QuickOpen or ShellActionKind.OpenRecentDocument or ShellActionKind.ReopenWithEncoding
+                or ShellActionKind.QuickOpen or ShellActionKind.OpenRecentDocument or ShellActionKind.OpenRecentFolder or ShellActionKind.ReopenWithEncoding
                 or ShellActionKind.CloseDocument or ShellActionKind.Delete)
                 _shell.Workbench.ExitGuide();
             switch (command.Action)
@@ -93,6 +93,9 @@ public sealed class ShellActionCoordinator
                     break;
                 case ShellActionKind.OpenRecentDocument:
                     await OpenRecentDocumentAsync(command.Parameter);
+                    break;
+                case ShellActionKind.OpenRecentFolder:
+                    await OpenRecentFolderAsync(command.Parameter);
                     break;
                 case ShellActionKind.ReopenWithEncoding:
                     await _shell.ReopenWithEncodingAsync(command.Parameter);
@@ -157,6 +160,13 @@ public sealed class ShellActionCoordinator
     {
         return int.TryParse(indexText, out var index)
             ? _shell.OpenRecentDocumentAsync(index)
+            : Task.CompletedTask;
+    }
+
+    private Task OpenRecentFolderAsync(string? indexText)
+    {
+        return int.TryParse(indexText, out var index)
+            ? _shell.OpenRecentFolderAsync(index)
             : Task.CompletedTask;
     }
 

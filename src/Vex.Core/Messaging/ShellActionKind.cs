@@ -16,6 +16,8 @@ public enum ShellActionKind
     Import,
     [VexCommand(VexCommandKeys.GroupFile, VexCommandKeys.OpenRecent)]
     OpenRecentDocument,
+    // 无 VexCommand 特性：不进命令面板，仅由「最近打开」子菜单的文件夹分区触发。
+    OpenRecentFolder,
     [VexCommand(VexCommandKeys.GroupFile, VexCommandKeys.ReopenWithEncoding)]
     ReopenWithEncoding,
     [VexCommand(VexCommandKeys.GroupFile, VexCommandKeys.Save, Gesture = "Ctrl+S")]

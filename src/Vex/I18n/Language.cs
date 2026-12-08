@@ -300,6 +300,7 @@ public static class VexL
     public static readonly string QuickOpen = "Vex.VexL.QuickOpen";
     public static readonly string OpenRecent = "Vex.VexL.OpenRecent";
     public static readonly string ClearRecent = "Vex.VexL.ClearRecent";
+    public static readonly string RecentFolders = "Vex.VexL.RecentFolders";
     public static readonly string ReopenWithEncoding = "Vex.VexL.ReopenWithEncoding";
     public static readonly string CopyToWechat = "Vex.VexL.CopyToWechat";
     public static readonly string CopyToZhihu = "Vex.VexL.CopyToZhihu";
@@ -584,6 +585,7 @@ public static class VexL
     public static readonly string EmptyNoFiles = "Vex.VexL.EmptyNoFiles";
     public static readonly string EmptyNoHeadings = "Vex.VexL.EmptyNoHeadings";
     public static readonly string RecentNoFiles = "Vex.VexL.RecentNoFiles";
+    public static readonly string RecentNoFolders = "Vex.VexL.RecentNoFolders";
     public static readonly string FindBarFind = "Vex.VexL.FindBarFind";
     public static readonly string FindBarText = "Vex.VexL.FindBarText";
     public static readonly string FindBarReplace = "Vex.VexL.FindBarReplace";
@@ -730,6 +732,8 @@ public static class VexL
     public static readonly string StatusStatisticsSummaryFormat = "Vex.VexL.StatusStatisticsSummaryFormat";
     public static readonly string StatusRecentFileUnavailable = "Vex.VexL.StatusRecentFileUnavailable";
     public static readonly string StatusRecentFileRemovedMissing = "Vex.VexL.StatusRecentFileRemovedMissing";
+    public static readonly string StatusRecentFolderUnavailable = "Vex.VexL.StatusRecentFolderUnavailable";
+    public static readonly string StatusRecentFolderRemovedMissing = "Vex.VexL.StatusRecentFolderRemovedMissing";
     public static readonly string StatusSaveCanceledActionIncomplete = "Vex.VexL.StatusSaveCanceledActionIncomplete";
     public static readonly string DeleteConfirmFileFormat = "Vex.VexL.DeleteConfirmFileFormat";
     public static readonly string DeleteConfirmCurrentFile = "Vex.VexL.DeleteConfirmCurrentFile";

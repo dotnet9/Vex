@@ -107,6 +107,10 @@ public sealed class ShellDocumentWorkflowText : IShellDocumentWorkflowText
 
     public void PublishRecentFileRemovedMissing() => Publish(VexL.StatusRecentFileRemovedMissing);
 
+    public void PublishRecentFolderUnavailable() => Publish(VexL.StatusRecentFolderUnavailable);
+
+    public void PublishRecentFolderRemovedMissing() => Publish(VexL.StatusRecentFolderRemovedMissing);
+
     public void PublishSaveCanceledActionIncomplete() => Publish(VexL.StatusSaveCanceledActionIncomplete);
 
     private string Text(string key) => _localizer.Get(key);

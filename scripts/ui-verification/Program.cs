@@ -3590,6 +3590,7 @@ public sealed class VerificationVexApp : Vex.App
         services.AddSingleton<IAppSettingsStore>(UseRealSettings ? new AppSettingsStore() : new MemorySettings());
         services.AddSingleton<IAutoSaveDraftService>(new MemoryDrafts());
         services.AddSingleton<IRecentDocumentStore>(new MemoryRecent());
+        services.AddSingleton<IRecentFolderStore>(new MemoryRecentFolders());
         services.AddSingleton<IMcpOperationAuditService>(new MemoryAudit());
         services.AddSingleton<IDocumentWindowLauncher>(new VerificationDocumentWindows());
     }
@@ -3648,6 +3649,12 @@ public sealed class MemoryDrafts : IAutoSaveDraftService
     }
 }
 public sealed class MemoryRecent : IRecentDocumentStore
+{
+    public IReadOnlyList<RecentDocument> Load(int maxCount) => [];
+    public void Save(IEnumerable<RecentDocument> documents) { }
+}
+
+public sealed class MemoryRecentFolders : IRecentFolderStore
 {
     public IReadOnlyList<RecentDocument> Load(int maxCount) => [];
     public void Save(IEnumerable<RecentDocument> documents) { }

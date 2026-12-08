@@ -84,6 +84,7 @@ public partial class App : Application
         services.AddSingleton<IHelpService, HelpService>();
         services.AddSingleton<IDocumentWindowLauncher, ShellProcessLauncher>();
         services.AddSingleton<IRecentDocumentStore, RecentDocumentStore>();
+        services.AddSingleton<IRecentFolderStore, RecentFolderStore>();
         services.AddSingleton<IShellStatusPublisher, ShellStatusPublisher>();
         services.AddSingleton<IShellOverlayService, ShellOverlayService>();
         services.AddSingleton<IShellToastPublisher, ShellToastPublisher>();

@@ -30,7 +30,15 @@
                 <MenuItem Header="{Binding Recent.RecentDocument3Text}" Command="{Binding OpenRecentDocument3Async}" IsVisible="{Binding Recent.HasRecentDocument3}"  helpers:ToolTipHelper.Text="{Binding Recent.RecentDocument3ToolTip}" helpers:ToolTipHelper.MaxWidth="320" />
                 <MenuItem Header="{Binding Recent.RecentDocument4Text}" Command="{Binding OpenRecentDocument4Async}" IsVisible="{Binding Recent.HasRecentDocument4}"  helpers:ToolTipHelper.Text="{Binding Recent.RecentDocument4ToolTip}" helpers:ToolTipHelper.MaxWidth="320" />
                 <MenuItem Header="{Binding Recent.RecentDocument5Text}" Command="{Binding OpenRecentDocument5Async}" IsVisible="{Binding Recent.HasRecentDocument5}"  helpers:ToolTipHelper.Text="{Binding Recent.RecentDocument5ToolTip}" helpers:ToolTipHelper.MaxWidth="320" />
-                <Separator />
+                <!-- 最近文件夹分区：无记录时整段隐藏（分隔线 + 分区标题 + 五个槽位）。 -->
+                <Separator IsVisible="{Binding Recent.HasRecentFolders}" />
+                <MenuItem Header="{i18n:I18n {x:Static l:VexL.RecentFolders}}" IsVisible="{Binding Recent.HasRecentFolders}" IsEnabled="False" />
+                <MenuItem Header="{Binding Recent.RecentFolder1Text}" Command="{Binding OpenRecentFolder1Async}" IsVisible="{Binding Recent.HasRecentFolder1}"  helpers:ToolTipHelper.Text="{Binding Recent.RecentFolder1ToolTip}" helpers:ToolTipHelper.MaxWidth="320" />
+                <MenuItem Header="{Binding Recent.RecentFolder2Text}" Command="{Binding OpenRecentFolder2Async}" IsVisible="{Binding Recent.HasRecentFolder2}"  helpers:ToolTipHelper.Text="{Binding Recent.RecentFolder2ToolTip}" helpers:ToolTipHelper.MaxWidth="320" />
+                <MenuItem Header="{Binding Recent.RecentFolder3Text}" Command="{Binding OpenRecentFolder3Async}" IsVisible="{Binding Recent.HasRecentFolder3}"  helpers:ToolTipHelper.Text="{Binding Recent.RecentFolder3ToolTip}" helpers:ToolTipHelper.MaxWidth="320" />
+                <MenuItem Header="{Binding Recent.RecentFolder4Text}" Command="{Binding OpenRecentFolder4Async}" IsVisible="{Binding Recent.HasRecentFolder4}"  helpers:ToolTipHelper.Text="{Binding Recent.RecentFolder4ToolTip}" helpers:ToolTipHelper.MaxWidth="320" />
+                <MenuItem Header="{Binding Recent.RecentFolder5Text}" Command="{Binding OpenRecentFolder5Async}" IsVisible="{Binding Recent.HasRecentFolder5}"  helpers:ToolTipHelper.Text="{Binding Recent.RecentFolder5ToolTip}" helpers:ToolTipHelper.MaxWidth="320" />
+                <Separator IsVisible="{Binding Recent.HasRecentFolders}" />
                 <MenuItem Header="{i18n:I18n {x:Static l:VexL.ClearRecent}}" Command="{Binding Recent.ClearRecentDocuments}" />
             </MenuItem>
             <Separator />
