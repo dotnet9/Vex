@@ -15,9 +15,11 @@
     <ArtifactsPath Condition="'$(CI)' == 'true'">$(MSBuildThisFileDirectory)artifacts\</ArtifactsPath>
     <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts\packages\</PackageOutputPath>
     <Version>2.2.2.5</Version>
-    <!-- 本文件只保留应用本体一个 Version 节点（release.yml 的版本一致性校验按单节点读取）。
-         迁入库（Markdown / Markdown.Lite / Markdown.Core / MindView）沿用 CodeWF.Avalonia
-         的 12.1.6.x 版本线，在各库 csproj 内覆写 <Version>。 -->
+    <LibrariesVersion>12.2.0.6</LibrariesVersion>
+    <!-- 本文件放两个版本节点：Version = 应用本体（release.yml 版本一致性校验读取）；
+         LibrariesVersion = 迁入库共享版本线（Markdown / Markdown.Lite / Markdown.Core /
+         MindView，publish-nuget.yml 的 tag 校验读本节点），四库 csproj 以
+         $(LibrariesVersion) 覆写，发版只改这里一处。 -->
     <Authors>Vex Contributors</Authors>
     <Company>CodeWF</Company>
     <Title>Vex - 维刻</Title>
