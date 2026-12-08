@@ -302,6 +302,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        RegisterLiveImage(this);
         // 行内宿主判定必须在附着时做并缓存：首次量测发生在附着前（祖先链不可见，
         // 判空走 fill），附着后判真走 natural——两态随窗口化物化翻转=宽度反馈振荡
         // （2026-12-02 headless 实锤，MarkdownImage 376↔386 无限重排）。未附着期间
@@ -359,6 +360,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        UnregisterLiveImage(this);
         // 块被重渲染/虚拟化回收前先提交未落盘的源码，避免用户输入丢失（与 MermaidDiagramView 一致）。
         CommitSourceEdit();
         // 不作废在途加载、不清已加载内容：detach（窗口摘挂/宿主 Inlines 重建）只是暂时
@@ -659,6 +661,89 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
 
         return resolver(source);
     }
+
+    #region 引用文件变化的精确重载
+
+    // 场景：文档没变、被引用的本地图片在外部被改写（绘图工具重存/构建产物更新）。
+    // 缓存键本身已含文件大小+写入时间（CreateLocalFileCacheKey），重算键必然穿透缓存，
+    // 缺的只是「有人告诉图片控件该重算了」——在这里按变更路径精确重载，不命中零成本。
+    private static readonly List<WeakReference<MarkdownImage>> LiveImages = new();
+    private static readonly object LiveImagesGate = new();
+
+    private static void RegisterLiveImage(MarkdownImage image)
+    {
+        lock (LiveImagesGate)
+        {
+            for (var i = 0; i < LiveImages.Count; i++)
+            {
+                if (LiveImages[i].TryGetTarget(out var existing) && ReferenceEquals(existing, image)) return;
+            }
+
+            LiveImages.Add(new WeakReference<MarkdownImage>(image));
+        }
+    }
+
+    private static void UnregisterLiveImage(MarkdownImage image)
+    {
+        lock (LiveImagesGate)
+        {
+            for (var i = LiveImages.Count - 1; i >= 0; i--)
+            {
+                if (!LiveImages[i].TryGetTarget(out var existing) || ReferenceEquals(existing, image))
+                {
+                    LiveImages.RemoveAt(i);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 外部文件变化后的精确重载：仅重载「当前引用着该文件」的在树图片实例。
+    /// 必须在 UI 线程调用（QueueLoad 操作实例状态）。虚拟化离树/已回收实例不在登记表里，
+    /// 不会白跑；重物化实例走自己的加载链路，天然拿到新键。
+    /// </summary>
+    internal static void ReloadReferencing(IReadOnlyCollection<string> changedPaths)
+    {
+        if (changedPaths.Count == 0) return;
+        MarkdownImage[] snapshot;
+        lock (LiveImagesGate)
+        {
+            LiveImages.RemoveAll(weak => !weak.TryGetTarget(out _));
+            snapshot = LiveImages
+                .Select(weak => weak.TryGetTarget(out var image) ? image : null)
+                .OfType<MarkdownImage>()
+                .ToArray();
+        }
+
+        foreach (var image in snapshot)
+        {
+            if (changedPaths.Any(image.ReferencesLocalPath))
+            {
+                image.QueueLoad();
+            }
+        }
+    }
+
+    /// <summary>本实例是否引用着 changedPath：用缓存键同款解析链取键，取键首段（本地文件全路径）比对。
+    /// 远程/数据 URI 的键不含该路径段，自然不命中。</summary>
+    internal bool ReferencesLocalPath(string changedPath)
+    {
+        var source = Source?.Trim();
+        if (string.IsNullOrWhiteSpace(source)) return false;
+        var resolvedPath = TryResolveLocalSource(source);
+        var cacheKey = MarkdownImageSourceLoader.CreateCacheKey(
+            source, ImageBasePath, resolvedPath is not null ? _ => resolvedPath : null);
+        var separator = cacheKey.IndexOf('|');
+        if (separator <= 0) return false;
+        var keyPath = cacheKey[..separator];
+        return string.Equals(keyPath, changedPath,
+            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+    }
+
+    /// <summary>测试观测点：最近一次加载排队的版本号。</summary>
+    internal long CurrentLoadVersion => Interlocked.Read(ref _loadVersion);
+
+    #endregion
 
     internal static bool TryGetCachedImageBytes(string source, out MarkdownImageSource result)
     {

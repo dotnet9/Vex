@@ -43,7 +43,16 @@ public sealed partial class MainWindowViewModel
     {
         if (!ReferenceEquals(sender, _currentFileWatcher) || _watchedFilePath is not { } path) return;
         if (PathsEqual(path, args.FullPath) || args is RenamedEventArgs renamed && PathsEqual(path, renamed.OldFullPath))
+        {
             ScheduleCurrentFileCheck();
+        }
+        else if (IsReferencedImageFilePath(args.FullPath))
+        {
+            // 监视器盯的是文档所在目录：被引用图片同目录改写时走到这里（单文件打开、无工作区根的场景，
+            // 工作区事件流覆盖不到）。FSW 线程触发，派发 UI 线程做精确重载。
+            Dispatcher.UIThread.Post(() =>
+                CodeWF.Avalonia.Markdown.Controls.MarkdownImage.ReloadReferencing([args.FullPath]));
+        }
     }
 
     private void HandleCurrentFileWatcherError(object sender, ErrorEventArgs args)

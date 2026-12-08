@@ -33,13 +33,23 @@ public sealed class InlineImageDeleteReclaimTests(AvaloniaPlatformFixture platfo
     {
         platform.Run(() =>
         {
+            // 自包含图片素材：此前硬编码旧机器的 D 盘绝对路径，换机后文件不存在、位图永不挂载、测试超时红。
+            var imageDirectory = Path.Combine(Path.GetTempPath(), "vex-inline-image-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(imageDirectory);
+            var imagePath = Path.Combine(imageDirectory, "inline.png");
+            using (var bitmap = new global::Avalonia.Media.Imaging.WriteableBitmap(new global::Avalonia.PixelSize(600, 400), new global::Avalonia.Vector(96, 96), global::Avalonia.Platform.PixelFormat.Bgra8888))
+            {
+                using var stream = File.Create(imagePath);
+                bitmap.Save(stream);
+            }
+
             var view = new MarkdownLiveEditorView();
             var window = new Window { Width = 900, Height = 800, Content = view };
             window.Show();
             Dispatcher.UIThread.RunJobs();
             try
             {
-                view.SetText("![截图](D:/github/apps/Vex/docs/图片/主界面.png)\n\n以上配置均可按通道覆盖。");
+                view.SetText($"![截图]({imagePath})\n\n以上配置均可按通道覆盖。");
                 Pump(window);
 
                 // 进入常驻编辑：行内图片由 IncrementalTextPresenter 解码、位图挂编辑层。
@@ -75,6 +85,7 @@ public sealed class InlineImageDeleteReclaimTests(AvaloniaPlatformFixture platfo
             {
                 window.Close();
                 Dispatcher.UIThread.RunJobs();
+                try { Directory.Delete(imageDirectory, recursive: true); } catch (IOException) { }
             }
         });
     }

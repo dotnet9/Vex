@@ -69,7 +69,22 @@ public sealed partial class MainWindowViewModel
             if (args.Generation != _workspaceFiles.Generation || _guideDocument is not null) return;
             if (args.IsRecovery || args.ChangedPaths.Any(path => _watchedFilePath is { } current && PathsEqual(path, current)))
                 ScheduleCurrentFileCheck();
+            // 被引用图片的外部改写（JIT=FSW 事件、AOT=10 秒指纹轮询，双路都汇聚到这里）：
+            // 按路径精确重载命中的在树图片，不命中零成本。文档本体不变，其余块不受扰。
+            var changedImagePaths = args.ChangedPaths.Where(IsReferencedImageFilePath).ToArray();
+            if (changedImagePaths.Length > 0)
+            {
+                CodeWF.Avalonia.Markdown.Controls.MarkdownImage.ReloadReferencing(changedImagePaths);
+            }
             if (args.Error is not null) _statusPublisher.PublishResource(VexL.ErrorMessageActionFailed);
         });
+    }
+
+    /// <summary>当前文档渲染可能引用的图片文件后缀（本地文件，含 SVG/GIF）。</summary>
+    private static bool IsReferencedImageFilePath(string path)
+    {
+        var extension = Path.GetExtension(path);
+        return extension is ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp"
+            or ".svg" or ".bmp" or ".avif" or ".tiff" or ".ico";
     }
 }
