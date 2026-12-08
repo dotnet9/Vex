@@ -13,6 +13,9 @@ internal static class MarkdownUrlPolicy
 			&& uri.Scheme is "http" or "https" or "mailto";
 	}
 
+	/// <summary>测试注入点：设置后 Open 走该委托，不启动真实进程。</summary>
+	internal static Action<string>? OpenOverride;
+
 	/// <summary>
 	/// 链接文字是否疑似伪装：文字本身像 URL（scheme:// 或 www. 开头），
 	/// 但其主机与实际目标主机不一致——典型钓鱼形态
@@ -48,6 +51,12 @@ internal static class MarkdownUrlPolicy
 	{
 		if (!IsAllowedExternalUri(url))
 		{
+			return;
+		}
+
+		if (OpenOverride is { } opener)
+		{
+			opener(url!.Trim());
 			return;
 		}
 

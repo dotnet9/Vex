@@ -132,11 +132,10 @@ internal static class MarkdownLinkInteraction
 
         segment.LinkActivated += (_, args) =>
         {
+            // 只上报宿主（防钓鱼确认/遥测），打开由段控件自身的 OnPointerReleased 负责
+            // （raise 后检查 args.Cancel 再开）。此前这里也开一次，与段控件的打开叠加成
+            // 一次点击两个浏览器 Tab。
             context.RaiseLinkClicked(args);
-            if (!args.Cancel && !string.IsNullOrWhiteSpace(args.Url))
-            {
-                UrlHelper.Open(args.Url);
-            }
         };
     }
 
