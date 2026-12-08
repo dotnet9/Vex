@@ -1598,12 +1598,21 @@ void VerifyMediaLayout(Vex.Modules.Shell.Views.MainWindow window, MainWindowView
         {
             var expectedRatio = imageName.EndsWith("svg") ? .375 : .5;
             vm.Markdown = $"## 自适应图片\n\n![图示]({imageName})\n\n图片与正文宽度对齐。"; Pump();
-            PumpUntil(() => host.GetVisualDescendants().OfType<Image>().Any(image => image.Classes.Contains("MdImageContent") && image.Width > 0 && DisplayedIn(image)
-                && Math.Abs(image.Bounds.Height / image.Bounds.Width - expectedRatio) < .005));
-            SettleRendering();
-            var image = host.GetVisualDescendants().OfType<Image>()
-                .Single(item => item.Classes.Contains("MdImageContent") && DisplayedIn(item)
+            // 捕获式断言：Settle 渲染可能替换/重排图片宿主实例，PumpUntil 命中后在 Settle
+            // 后重取当前匹配——此前 Settle 后重跑 .Single 偶发查零直接崩（门禁间歇红，
+            // 2026-12-08 tag 推送实锤，负载相关）。
+            Image? FindAdaptiveImage() => host.GetVisualDescendants().OfType<Image>()
+                .FirstOrDefault(item => item.Classes.Contains("MdImageContent") && DisplayedIn(item)
                     && Math.Abs(item.Bounds.Height / item.Bounds.Width - expectedRatio) < .005);
+            Image? image = null;
+            PumpUntil(() =>
+            {
+                image = FindAdaptiveImage();
+                return image is not null;
+            });
+            SettleRendering();
+            image = FindAdaptiveImage() ?? image ?? throw new InvalidOperationException(
+                $"{width} {theme} {layout} {imageName}: 自适应图片宿主在 Settle 后消失");
             Check(TryDocumentWidth(image, out var documentWidth) && Math.Abs(image.Bounds.Width - documentWidth) < 3,
                 $"{width} {theme} {layout} {imageName}: image fills document width ({image.Bounds.Width:F1}/{documentWidth:F1})");
             Check(Math.Abs(image.Bounds.Height / image.Bounds.Width - expectedRatio) < .005,
