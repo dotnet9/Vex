@@ -163,6 +163,13 @@ public sealed class ShellGitViewModelTests : IDisposable
         File.WriteAllBytes(Path.Combine(_root, "pic.png"), [0x89, 0x50]);
         await vm.RefreshAsync();
         vm.SelectedChange = vm.Changes.Single(c => c.Path == "pic.png");
+        // png 现已进入图片对比态（V2.3.0.0）：文本 diff 为空；解码回调按宿主路由（无头宿主后台内联，不等待）
+        Assert.True(vm.IsImageDiff);
+        Assert.Empty(vm.UnifiedRows);
+        // 非图片二进制：占位说明行。
+        File.WriteAllBytes(Path.Combine(_root, "blob.dat"), [0x00, 0x01]);
+        await vm.RefreshAsync();
+        vm.SelectedChange = vm.Changes.Single(c => c.Path == "blob.dat");
         Assert.Single(vm.UnifiedRows);
         Assert.Equal("二进制文件，不展示文本对比", vm.UnifiedRows[0].Text);
     }

@@ -1793,7 +1793,8 @@ public sealed class ShellGitViewModel : ReactiveObject
     {
         _imageDiffEpoch++;
         var epoch = _imageDiffEpoch;
-        var uiScheduler = TaskScheduler.FromCurrentSynchronizationContext();
+        // 回调按宿主路由：UI 宿主捕获调度器回 UI 线程；无同步上下文的宿主（MCP 无头测试）落默认调度器内联回写
+        var uiScheduler = UiSchedulerOrNull();
         IsImageDiff = true;
         var oldBytes = ReadAllBytes(streams.Old);
         var newBytes = ReadAllBytes(streams.New);
@@ -1832,7 +1833,20 @@ public sealed class ShellGitViewModel : ReactiveObject
             OldImageMeta = oldMeta;
             NewImageMeta = newMeta;
             ImageDiffInfo = info;
-        }, CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, uiScheduler);
+        }, CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, uiScheduler ?? TaskScheduler.Default);
+    }
+
+    /// <summary>捕获 UI 调度器；无同步上下文的宿主（MCP 无头测试）返回 null。</summary>
+    private static TaskScheduler? UiSchedulerOrNull()
+    {
+        try
+        {
+            return SynchronizationContext.Current is null ? null : TaskScheduler.FromCurrentSynchronizationContext();
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     private sealed record ImageSideInfo(IImage? Image, SKBitmap? Pixels, byte[] Bytes);
