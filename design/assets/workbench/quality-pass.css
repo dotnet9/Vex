@@ -1,0 +1,184 @@
+/* Vex 原型品质收敛：仅使用既有主题令牌，不另造配色体系。 */
+:root {
+  --vex-quality-focus: 0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent);
+  --vex-quality-hover: color-mix(in srgb,var(--accent) 6%,var(--panel));
+  --vex-quality-line: color-mix(in srgb,var(--border) 78%,transparent);
+}
+
+/* 全局控件：统一反馈节奏，保留各组件既有尺寸与语义。 */
+.app-window button,
+.app-window a,
+.app-window input,
+.app-window select,
+.app-window textarea {
+  transition: background-color 120ms ease,border-color 120ms ease,color 120ms ease,box-shadow 120ms ease;
+}
+.app-window :is(button,a,[role="button"],[tabindex]):focus-visible {
+  outline:2px solid var(--focus-ring,var(--accent));
+  outline-offset:2px;
+  box-shadow:var(--vex-quality-focus);
+}
+.app-window button:disabled,
+.app-window [aria-disabled="true"] {
+  cursor:not-allowed;
+  opacity:.52;
+  box-shadow:none;
+}
+.app-window :is(input,textarea,select):not(:disabled):not([readonly]):hover {
+  border-color:color-mix(in srgb,var(--accent) 42%,var(--field-border,var(--border)));
+}
+
+/* 顶栏与导航：把品牌、当前文档和导航状态分出层级。 */
+.app-window > .titlebar {
+  border-bottom-color:var(--vex-quality-line);
+}
+.titlebar .brand {
+  letter-spacing:.01em;
+}
+.titlebar .document-title {
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.nav-rail .rail-item,
+.sidebar .file-row,
+.structure-sidebar .structure-item {
+  transition:background-color 120ms ease,color 120ms ease;
+}
+.sidebar .file-row:hover:not(.selected):not(.active),
+.structure-sidebar .structure-item:hover:not(.on) {
+  background:var(--vex-quality-hover);
+}
+.sidebar .file-row:focus-visible,
+.structure-sidebar .structure-item:focus-visible {
+  position:relative;
+  z-index:1;
+}
+
+/* 写作区：编辑与阅读内容拥有稳定、舒适的行距。 */
+.app-window :is(.source-pane,.reading-pane,.instant-scroll) {
+  min-width:0;
+}
+.app-window :is(.md-body,#instant-content) {
+  overflow-wrap:anywhere;
+}
+.app-window .md-body :is(p,li,blockquote) {
+  line-height:1.8;
+}
+.app-window .md-body :is(pre,table,.md-diagram,.md-math-block) {
+  max-width:100%;
+}
+.app-window .md-body pre {
+  border:1px solid var(--vex-quality-line);
+  border-radius:var(--vex-radius-md);
+}
+.app-window .md-body :is(th,td) {
+  border-color:var(--vex-quality-line);
+}
+#edit-options {
+  border-bottom-color:var(--vex-quality-line);
+}
+#edit-options .format-button {
+  border-radius:var(--vex-radius-sm);
+}
+#edit-options .format-button:active {
+  transform:translateY(1px);
+}
+
+/* 弹窗与浮层：统一边界、层次和内容滚动行为。 */
+.app-window .win-layer .mini-window,
+.app-window .win-layer .dialog {
+  border-color:var(--vex-quality-line);
+  box-shadow:var(--shadow-pop);
+}
+.app-window .mini-titlebar {
+  border-bottom-color:var(--vex-quality-line);
+}
+.app-window .dlg-actions,
+.app-window .dialog-actions {
+  border-top-color:var(--vex-quality-line);
+}
+.app-window .menu-flyout,
+.app-window .submenu,
+.app-window .flyout,
+.app-window .git-popover {
+  border-color:var(--vex-quality-line);
+  box-shadow:var(--shadow-pop);
+}
+.app-window .menu-item:hover:not([aria-disabled="true"]) {
+  background:var(--vex-quality-hover);
+}
+
+/* Git 面板：文件选择是主入口，右侧差异区域保持清晰安静。 */
+.git-workspace .git-row {
+  transition:background-color 110ms ease;
+}
+.git-workspace .git-row:focus-visible {
+  outline:2px solid var(--focus-ring,var(--accent));
+  outline-offset:-2px;
+}
+.git-workspace .git-row.selected {
+  box-shadow:inset 2px 0 0 var(--accent);
+}
+.git-workspace .git-file-head,
+.git-workspace .git-commit-head {
+  background:var(--panel);
+  border-bottom-color:var(--vex-quality-line);
+}
+.git-workspace .git-diff-row .text {
+  line-height:1.75;
+}
+.git-workspace .git-commit-box {
+  border-top-color:var(--vex-quality-line);
+}
+
+/* 脑图与辅助面板：弱化卡片感，突出内容关系。 */
+#map-viewport {
+  overscroll-behavior:contain;
+}
+.map-node {
+  transition:box-shadow 120ms ease,border-color 120ms ease,background-color 120ms ease;
+}
+.map-node:focus-visible {
+  outline:2px solid var(--focus-ring,var(--accent));
+  outline-offset:3px;
+}
+.view-panel .view-heading,
+.view-panel .map-toolbar {
+  border-bottom-color:var(--vex-quality-line);
+}
+
+/* 小屏与低动态偏好。 */
+@media (max-width:900px) {
+  .app-window .win-layer .dialog-content {
+    padding:18px;
+  }
+  .git-workspace .git-main {
+    grid-template-columns:minmax(250px,36%) minmax(0,1fr);
+  }
+}
+@media (max-width:620px) {
+  .app-window .win-layer .mini-window,
+  .app-window .win-layer .dialog {
+    max-width:calc(100vw - 20px);
+  }
+  .git-workspace .git-main {
+    grid-template-columns:minmax(190px,42%) minmax(0,1fr);
+  }
+  .git-workspace .git-file-head {
+    padding-inline:10px;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-window button,
+  .app-window a,
+  .app-window input,
+  .app-window select,
+  .app-window textarea,
+  .sidebar .file-row,
+  .structure-sidebar .structure-item,
+  .git-workspace .git-row,
+  .map-node {
+    transition:none!important;
+  }
+}
