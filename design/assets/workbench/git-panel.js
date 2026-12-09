@@ -29,6 +29,7 @@
   /* 会话态：tab、选中项与 Diff 显示偏好不持久化 */
   var tab = 'changes', selectedChange = null, selectedCommit = null, selectedCommitFile = null;
   var diffMode = 'unified', hideWhitespace = false, diffOptionsOpen = false;
+  var imageDiffMode = 'split', imageDiffPosition = 50;
 
   var query = new URLSearchParams(location.search);
   if (!state.repo && (query.get('scenario') === 'git' || query.get('git') === '1')) initRepo(true);
@@ -41,7 +42,15 @@
       { path: '笔记/模板中心调研.md', status: 'M', checked: true,
         diff: [[' ', '### 模板格式'], ['-', '模板携带 YAML 元数据（title/kind/standard）。'], ['+', '模板 = 纯 Markdown 文件，分组对应子文件夹，无元数据。'], ['+', '唯一标识 = 分组 + 模板名，同名覆盖仅限我的模板。'], ['+', '   '], [' ', '另存为模板不展示预览，内容取自当前文档。']] },
       { path: 'assets/截图.png', status: 'A', checked: true,
-        diff: [['+', '（二进制文件，桌面版展示图片对比）']] },
+        diff: [['+', '（图片文件）']] },
+      { path: '文档/产品需求.docx', status: 'M', checked: true,
+        diff: [[' ', '# 产品需求说明'], [' ', '## 工作区'], ['-', '仅支持 Markdown 文档管理。'], ['+', '支持 Markdown 与 Office 文档内容差异。'], ['+', '文件类型由扩展名自动识别。']] },
+      { path: '演示/季度计划.pptx', status: 'M', checked: true,
+        diff: [[' ', '第 1 页 · 季度计划'], ['-', '完善编辑器体验'], ['+', '完善编辑器与 Git 工作区体验'], [' ', '第 2 页 · 交付计划']] },
+      { path: '数据/迭代计划.xlsx', status: 'M', checked: true,
+        diff: [[' ', '任务\\t负责人\\t状态'], [' ', 'Git 面板\\tAlex\\t完成'], ['-', '文档对比\\tSam\\t待开发'], ['+', '文档对比\\tSam\\t已完成']] },
+      { path: '评审/技术记录.pdf', status: 'M', checked: true,
+        diff: [[' ', '第 1 页 · 技术评审'], ['-', '性能验证尚未完成。'], ['+', '性能验证已完成，结果符合预期。']] },
       { path: '草稿/待整理.md', status: '??', checked: false,
         diff: [['+', '# 待整理'], ['+', '- 阅读视图的断行规则'], ['+', '- 导图摘要长度默认值'], ['+', '- 模板分组的文件夹语义']] }
     ];
@@ -106,12 +115,29 @@
       ? diff.filter(function (r) { return r[0] === ' ' || String(r[1]).trim(); })
       : diff;
   }
+  function fileExtension(file) {
+    var match = String(file && file.path || '').toLowerCase().match(/\.([a-z0-9]+)$/);
+    return match ? match[1] : '';
+  }
+  function imageDiffHtml(file) {
+    var modes = [['split', '并排'], ['swipe', '滑动'], ['onion', '洋葱皮'], ['difference', '差值']];
+    var controls = '<div class="git-image-toolbar">' + modes.map(function (mode) {
+      return '<button type="button" data-git-image-mode="' + mode[0] + '" aria-pressed="' + String(imageDiffMode === mode[0]) + '">' + mode[1] + '</button>';
+    }).join('') + '</div>';
+    return controls + '<div class="git-image-stage ' + imageDiffMode + '" style="--git-compare:' + imageDiffPosition + '%;--git-opacity:' + (imageDiffPosition / 100) + '">'
+      + '<div class="git-image-art old" aria-label="旧版图片"></div><div class="git-image-art new" aria-label="修改后图片"></div><span class="git-image-splitter" aria-hidden="true"></span></div>'
+      + '<div class="git-image-range"><span>HEAD</span><input type="range" min="0" max="100" value="' + imageDiffPosition + '" data-git-image-position aria-label="图片对比位置"><span>工作区</span></div>';
+  }
   function diffHtml(file) {
+    var ext = fileExtension(file);
+    if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'].indexOf(ext) >= 0) return imageDiffHtml(file);
     var rows = effectiveDiff(file.diff);
     var stats = diffStats(rows);
     var hunk = '@@ -1,' + (rows.length - stats.add) + ' +' + 1 + ',' + (rows.length - stats.del) + ' @@';
     var body = diffMode === 'split' ? splitRowsHtml(rows) : unifiedRowsHtml(rows);
-    return '<div class="git-hunk-head">' + esc(hunk) + '</div><div class="git-diff ' + diffMode + '">' + body + '</div>';
+    var format = { docx: 'DOCX', pptx: 'PPTX', xlsx: 'XLSX', pdf: 'PDF' }[ext];
+    return (format ? '<div class="git-format-hint">' + format + ' · 文本内容差异</div>' : '')
+      + '<div class="git-hunk-head">' + esc(hunk) + '</div><div class="git-diff ' + diffMode + '">' + body + '</div>';
   }
   function unifiedRowsHtml(rows) {
     var left = 1, right = 1, html = '';
@@ -374,6 +400,16 @@
   }
 
   /* ---------- 事件（pane 元素只绑一次） ---------- */
+  pane.addEventListener('input', function (event) {
+    if (event.target.matches('[data-git-image-position]')) {
+      imageDiffPosition = Number(event.target.value) || 0;
+      var stage = pane.querySelector('.git-image-stage');
+      if (stage) {
+        stage.style.setProperty('--git-compare', imageDiffPosition + '%');
+        stage.style.setProperty('--git-opacity', String(imageDiffPosition / 100));
+      }
+    }
+  });
   pane.addEventListener('click', function (event) {
     var target = event.target.closest('[data-git]');
     if (target) {
@@ -391,6 +427,8 @@
     if (event.target.closest('.git-popover')) return; /* 弹层内点击不重渲染 */
     var tabBtn = event.target.closest('[data-git-tab]');
     if (tabBtn) { tab = tabBtn.dataset.gitTab; diffOptionsOpen = false; render(); return; }
+    var imageMode = event.target.closest('[data-git-image-mode]');
+    if (imageMode) { imageDiffMode = imageMode.dataset.gitImageMode; render(); return; }
     var item = event.target.closest('[data-git-file]');
     if (item) {
       if (event.target.closest('input[type=checkbox]')) return;
