@@ -182,3 +182,164 @@
     transition:none!important;
   }
 }
+
+/* P1：主工作区、阅读、脑图与 Git 的细节收敛。 */
+
+/* 三栏工作区：分隔条可发现但不抢眼，活动面板边界明确。 */
+.sidebar-splitter,
+.structure-splitter {
+  background:transparent;
+  transition:background-color 120ms ease;
+}
+.sidebar-splitter:hover,
+.structure-splitter:hover,
+.sidebar-splitter:focus-visible,
+.structure-splitter:focus-visible {
+  background:color-mix(in srgb,var(--accent) 16%,transparent);
+}
+.view-panel {
+  min-width:0;
+  min-height:0;
+}
+.view-panel .view-heading {
+  min-height:38px;
+}
+.view-panel.active-view .view-heading {
+  color:var(--fg);
+}
+.view-panel .view-heading :is(button,[role="button"]) {
+  border-radius:var(--vex-radius-sm);
+}
+.workspace-tabs {
+  gap:3px;
+}
+.workspace-tabs > button {
+  border-radius:var(--vex-radius-sm);
+  transition:background-color 120ms ease,color 120ms ease;
+}
+
+/* 阅读与即时预览：长文更容易扫读，代码/表格仍允许横向查看。 */
+.view-panel .reading-scroll .md-body,
+.view-panel .instant-scroll .md-body {
+  width:min(100%,900px);
+  margin-inline:auto;
+  padding-inline:clamp(22px,5vw,56px);
+}
+.view-panel .reading-scroll .md-body > :first-child,
+.view-panel .instant-scroll .md-body > :first-child {
+  margin-top:0;
+}
+.view-panel .reading-scroll .md-body h1,
+.view-panel .instant-scroll .md-body h1 {
+  line-height:1.35;
+  letter-spacing:-.025em;
+}
+.view-panel .reading-scroll .md-body h2,
+.view-panel .instant-scroll .md-body h2 {
+  line-height:1.4;
+}
+.view-panel .reading-scroll .md-body :is(pre,table),
+.view-panel .instant-scroll .md-body :is(pre,table) {
+  width:100%;
+  overflow-x:auto;
+}
+.source-scroll textarea {
+  tab-size:2;
+  line-height:1.75;
+}
+
+/* 格式工具栏：图标按钮对齐、分组边界克制。 */
+#format-toolbar {
+  align-items:center;
+}
+#format-toolbar .format-button {
+  min-width:28px;
+  min-height:28px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+#format-toolbar .format-button .ico {
+  width:15px;
+  height:15px;
+}
+#format-toolbar .format-divider {
+  height:17px;
+}
+
+/* 脑图：节点层级靠尺寸与边框表达，不堆叠投影。 */
+#map-scene .map-node {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+#map-scene .map-node.root {
+  font-weight:650;
+}
+#map-scene .map-links path {
+  vector-effect:non-scaling-stroke;
+}
+.map-pane .node-inspector {
+  border:1px solid var(--vex-hairline,var(--border));
+  border-radius:var(--vex-radius-md);
+  box-shadow:var(--shadow-pop);
+  overflow:hidden;
+}
+.map-pane .inspector-head,
+.map-pane .inspector-foot {
+  border-color:var(--vex-hairline,var(--border));
+}
+
+/* Git：状态、路径与差异统计形成稳定的阅读顺序。 */
+.git-workspace .git-topbar {
+  border-bottom-color:var(--vex-quality-line);
+}
+.git-workspace .git-row {
+  min-height:34px;
+  padding-block:6px;
+}
+.git-workspace .git-path {
+  line-height:1.5;
+}
+.git-workspace .git-status {
+  width:16px;
+  height:16px;
+  border-radius:4px;
+}
+.git-workspace .git-file-stats {
+  font-variant-numeric:tabular-nums;
+}
+.git-workspace .git-hunk-head {
+  position:sticky;
+  top:0;
+  z-index:1;
+}
+.git-workspace .git-commit-box textarea:focus-visible {
+  outline-offset:1px;
+}
+.git-workspace .git-empty-hero {
+  max-width:620px;
+  margin-inline:auto;
+}
+.git-workspace .git-image-toolbar button[aria-pressed="true"] {
+  color:var(--accent);
+  background:var(--accent-soft);
+  border-color:color-mix(in srgb,var(--accent) 34%,var(--border));
+}
+
+/* 设置、模板等宽弹窗：内容滚动，操作区始终可见。 */
+.template-window,
+.dialog.template-edit-window {
+  min-height:0;
+}
+.template-window .template-foot,
+.dialog.template-edit-window > .dlg-actions {
+  position:sticky;
+  bottom:0;
+  z-index:2;
+  background:var(--panel);
+}
+.template-list,
+.template-preview,
+.template-edit-body {
+  overscroll-behavior:contain;
+}
