@@ -343,3 +343,165 @@
 .template-edit-body {
   overscroll-behavior:contain;
 }
+
+/* P2：窄窗口、短窗口与空状态的最后一轮适配。 */
+
+/* 空状态不依赖大面积装饰，标题、说明与操作保持清晰的阅读顺序。 */
+.workspace-welcome,
+.blank-document-note,
+.map-empty-hint,
+.git-blank,
+.git-empty-hero {
+  text-wrap:pretty;
+}
+.workspace-welcome p,
+.blank-document-note,
+.map-empty-hint span,
+.git-blank p,
+.git-empty-hero p {
+  max-width:48ch;
+  line-height:1.75;
+}
+.workspace-welcome .btn,
+.git-empty-actions .btn {
+  min-height:34px;
+}
+.workflow-notice {
+  align-items:flex-start;
+  gap:10px 14px;
+}
+.workflow-notice p {
+  min-width:0;
+}
+.workflow-actions button {
+  min-height:32px;
+}
+#document-save-details {
+  max-width:min(440px,calc(100vw - 24px));
+}
+
+/* 中等窗口：让内容优先，逐步收起低频装饰信息。 */
+@media (max-width:1100px) {
+  .app-window > .titlebar {
+    gap:5px;
+  }
+  .titlebar .document-title {
+    max-width:180px;
+  }
+  .view-panel .reading-scroll .md-body,
+  .view-panel .instant-scroll .md-body {
+    padding-inline:clamp(18px,3vw,34px);
+  }
+  .git-workspace .git-main {
+    grid-template-columns:minmax(230px,34%) minmax(0,1fr);
+  }
+  .git-workspace .git-topname {
+    max-width:160px;
+  }
+}
+
+/* 小窗口：三栏不硬挤；侧栏可滚动，差异内容保持可读。 */
+@media (max-width:760px) {
+  .app-window > .titlebar {
+    gap:3px;
+    padding-left:7px;
+  }
+  .app-window > .titlebar .caption-btn {
+    width:34px;
+  }
+  .app-window .titlebar-toggle {
+    width:28px;
+    margin-right:0;
+  }
+  .app-window .tb-menuitem {
+    padding-inline:5px;
+    font-size:12px;
+  }
+  .view-panel .reading-scroll .md-body,
+  .view-panel .instant-scroll .md-body {
+    padding:20px 18px;
+  }
+  .git-workspace {
+    left:var(--vex-rail-w,48px);
+  }
+  .git-workspace .git-topbar {
+    gap:4px;
+    padding-inline:7px;
+  }
+  .git-workspace .git-fetch small,
+  .git-workspace .git-chip {
+    display:none;
+  }
+  .git-workspace .git-main {
+    grid-template-columns:minmax(190px,40%) minmax(0,1fr);
+  }
+  .git-workspace .git-row {
+    gap:5px;
+    padding-inline:8px;
+  }
+  .git-workspace .git-file-head {
+    gap:5px;
+    padding-inline:8px;
+  }
+  .git-workspace .git-file-stats {
+    gap:4px;
+  }
+  .git-workspace .git-commit-box {
+    padding:8px;
+  }
+  .git-workspace .git-commit-box .git-hint {
+    display:none;
+  }
+  .template-body {
+    grid-template-columns:minmax(180px,34%) minmax(0,1fr);
+  }
+  .template-foot {
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .template-foot-spacer {
+    display:none;
+  }
+}
+
+/* 极短窗口：对话框与侧栏内部滚动，不让底部操作被挤出视口。 */
+@media (max-height:620px) {
+  .app-window .win-layer .mini-window,
+  .app-window .win-layer .dialog,
+  .workflow-dialog {
+    max-height:calc(100dvh - 20px);
+  }
+  .app-window .dialog-content,
+  .app-window .template-preview,
+  .app-window .template-list {
+    overscroll-behavior:contain;
+  }
+  .app-window .tour-card {
+    max-height:calc(100dvh - 24px);
+    overflow:auto;
+  }
+}
+
+/* 对比模式、选择态和错误态始终有非颜色提示。 */
+.git-workspace .git-row.selected,
+.git-workspace .git-tab.on,
+.git-workspace .git-image-toolbar button[aria-pressed="true"] {
+  outline-offset:-2px;
+}
+.git-workspace .git-image-toolbar button:focus-visible {
+  outline:2px solid var(--focus-ring,var(--accent));
+  outline-offset:2px;
+}
+#document-save-status[data-status="error"],
+.workflow-notice[data-kind="error"] {
+  border-color:var(--status-error,var(--danger));
+}
+@media (forced-colors:active) {
+  .app-window :is(button,a,[role="button"],[tabindex]):focus-visible,
+  .git-workspace .git-row.selected {
+    outline:2px solid Highlight;
+  }
+  .git-workspace .git-status {
+    border:1px solid currentColor;
+  }
+}
