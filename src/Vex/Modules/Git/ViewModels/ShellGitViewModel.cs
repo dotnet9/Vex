@@ -1,8 +1,11 @@
 using System.Collections.ObjectModel;
 using Avalonia.Controls.Notifications;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CodeWF.Toolkit.EventBus;
 using ReactiveUI;
+using SkiaSharp;
 using Vex.Core.Messaging;
 using Vex.Core.Models;
 using Vex.Core.Services;
@@ -23,6 +26,15 @@ public enum GitDiffViewMode
 {
     Unified,
     Split,
+}
+
+/// <summary>图片对比视图模式（参考 GitHub Desktop：2-up 并排 / Swipe 滑动 / Onion Skin 洋葱皮 / Difference 差值）。</summary>
+public enum GitImageDiffViewMode
+{
+    TwoUp,
+    Swipe,
+    OnionSkin,
+    Difference,
 }
 
 /// <summary>Unified 单行：左右行号 + 符号 + 文本。</summary>
@@ -249,6 +261,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         _preferences = preferences;
         _credentials = credentials;
         SetDiffModeCommand = new RelayCommand<string?>(SetDiffMode);
+        SetImageDiffModeCommand = new RelayCommand<string?>(SetImageDiffMode);
         CreateTagCommand = new AsyncRelayCommand<string?>(CreateTagAsync);
         DiscardChangeCommand = new AsyncRelayCommand<GitChangeItem?>(async item => await DiscardChangeAsync(item));
         RenameBranchCommand = new AsyncRelayCommand<string?>(RenameBranchFromDialogAsync);
@@ -1068,6 +1081,8 @@ public sealed class ShellGitViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(CanCommit));
         this.RaisePropertyChanged(nameof(CommitButtonText));
         this.RaisePropertyChanged(nameof(AllChecked));
+        this.RaisePropertyChanged(nameof(ShowWorkdirImageDiff));
+        this.RaisePropertyChanged(nameof(ShowCommitImageDiff));
     }
 
     /// <summary>状态描边标志的本地化说明（修改/新增/删除/未跟踪）。</summary>
@@ -1536,6 +1551,7 @@ public sealed class ShellGitViewModel : ReactiveObject
 
     private void LoadWorkdirDiff()
     {
+        ClearImageDiff();
         if (_service is null || SelectedChange is not { } change)
         {
             _diffHunks = [];
@@ -1544,7 +1560,17 @@ public sealed class ShellGitViewModel : ReactiveObject
             return;
         }
         HasDiffSelection = true;
-        _diffHunks = _service.TextDiff(change.Path)?.Hunks ?? BinaryNoticeHunks();
+        var workdirDiff = _service.TextDiff(change.Path);
+        if (workdirDiff is null && GitService.IsImageDiffPath(change.Path))
+        {
+            // 图片：不落占位行，后台解码新旧两版并排预览
+            LoadImageDiff(change.Path, _service.OpenImageStreams(change.Path));
+            _diffHunks = [];
+        }
+        else
+        {
+            _diffHunks = workdirDiff?.Hunks ?? NoticeHunks(change.Path);
+        }
         RecomputeDiffView();
     }
 
@@ -1602,6 +1628,7 @@ public sealed class ShellGitViewModel : ReactiveObject
 
     private void LoadCommitFileDiff()
     {
+        ClearImageDiff();
         if (_service is null || SelectedCommit is not { } commit || SelectedCommitFile is not { } file)
         {
             _diffHunks = [];
@@ -1612,13 +1639,305 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         HasCommitFileSelection = true;
         HasDiffSelection = true;
-        _diffHunks = _service.CommitTextDiff(commit.Sha, file.Path)?.Hunks ?? BinaryNoticeHunks();
+        var commitDiff = _service.CommitTextDiff(commit.Sha, file.Path);
+        if (commitDiff is null && GitService.IsImageDiffPath(file.Path))
+        {
+            // 图片：历史提交的父版本 ↔ 该提交版本并排预览
+            LoadImageDiff(file.Path, _service.OpenCommitImageStreams(commit.Sha, file.Path));
+            _diffHunks = [];
+        }
+        else
+        {
+            _diffHunks = commitDiff?.Hunks ?? NoticeHunks(file.Path);
+        }
         RecomputeDiffView();
     }
 
-    /// <summary>二进制文件（无文本 diff）的占位行（原型 seed：二进制文件展示图片对比说明行）。</summary>
-    private IReadOnlyList<DiffHunk> BinaryNoticeHunks() =>
-        [new DiffHunk(string.Empty, [new DiffLine('+', _localizer.Get(VexL.GitBinaryFileNote))])];
+    /// <summary>无文本 diff 的占位行（原型 seed：二进制文件展示图片对比说明行）。
+    /// 可转换的办公文档（docx/xlsx/pptx/pdf）出现在此说明解析失败；其余按二进制说明。</summary>
+    private IReadOnlyList<DiffHunk> NoticeHunks(string path) =>
+        [new DiffHunk(string.Empty, [new DiffLine('+', _localizer.Get(
+            DocumentTextExtractor.IsConvertiblePath(path) ? VexL.GitDocumentDiffFailedNote : VexL.GitBinaryFileNote))])];
+
+    // ===== 图片对比：图片文件不再只落二进制占位，新旧版本并排预览 =====
+
+    private bool _isImageDiff;
+    /// <summary>当前选中项是否处于图片对比态（面板按页签限定显示）。
+    /// 注意不能依赖 RaiseAndSetIfChanged 返回值做联动刷新：它返回的是新值而非"是否变化"，
+    /// 值变 false 时条件不成立——两白块残留 bug 的根因。</summary>
+    public bool IsImageDiff
+    {
+        get => _isImageDiff;
+        set
+        {
+            if (_isImageDiff == value) return;
+            this.RaiseAndSetIfChanged(ref _isImageDiff, value);
+            this.RaisePropertyChanged(nameof(ShowWorkdirImageDiff));
+            this.RaisePropertyChanged(nameof(ShowCommitImageDiff));
+        }
+    }
+
+    public bool ShowWorkdirImageDiff => IsImageDiff && IsChangesTab;
+    public bool ShowCommitImageDiff => IsImageDiff && IsHistoryTab;
+
+    private GitImageDiffViewMode _imageDiffMode = GitImageDiffViewMode.TwoUp;
+
+    /// <summary>图片对比模式（参考 GitHub Desktop：并排 / 滑动 / 洋葱皮 / 差值）。</summary>
+    public GitImageDiffViewMode ImageDiffMode
+    {
+        get => _imageDiffMode;
+        set
+        {
+            if (_imageDiffMode == value) return;
+            this.RaiseAndSetIfChanged(ref _imageDiffMode, value);
+            this.RaisePropertyChanged(nameof(IsTwoUp));
+            this.RaisePropertyChanged(nameof(IsSwipe));
+            this.RaisePropertyChanged(nameof(IsOnionSkin));
+            this.RaisePropertyChanged(nameof(IsDifference));
+            this.RaisePropertyChanged(nameof(IsSwipeOrOnion));
+        }
+    }
+
+    /// <summary>RadioButton 的 IsChecked 绑只读计算属性无法回写，走命令（与 SetDiffMode 同口径）。</summary>
+    public RelayCommand<string?> SetImageDiffModeCommand { get; }
+
+    /// <summary>命令入口：mode 取 "TwoUp" / "Swipe" / "OnionSkin" / "Difference"。</summary>
+    public void SetImageDiffMode(string? mode)
+    {
+        ImageDiffMode = mode switch
+        {
+            "Swipe" => GitImageDiffViewMode.Swipe,
+            "OnionSkin" => GitImageDiffViewMode.OnionSkin,
+            "Difference" => GitImageDiffViewMode.Difference,
+            _ => GitImageDiffViewMode.TwoUp,
+        };
+    }
+
+    public bool IsTwoUp => ImageDiffMode == GitImageDiffViewMode.TwoUp;
+    public bool IsSwipe => ImageDiffMode == GitImageDiffViewMode.Swipe;
+    public bool IsOnionSkin => ImageDiffMode == GitImageDiffViewMode.OnionSkin;
+    public bool IsDifference => ImageDiffMode == GitImageDiffViewMode.Difference;
+    public bool IsSwipeOrOnion => ImageDiffMode is GitImageDiffViewMode.Swipe or GitImageDiffViewMode.OnionSkin;
+
+    private double _imageDiffSlider = 50;
+
+    /// <summary>Swipe 的旧版可见比例 / Onion Skin 的旧版不透明度（0-100）。</summary>
+    public double ImageDiffSlider
+    {
+        get => _imageDiffSlider;
+        set
+        {
+            if (_imageDiffSlider == value) return;
+            this.RaiseAndSetIfChanged(ref _imageDiffSlider, value);
+            this.RaisePropertyChanged(nameof(OnionOpacity));
+        }
+    }
+
+    /// <summary>洋葱皮模式：旧版叠加层的不透明度（随滑块）。</summary>
+    public double OnionOpacity => Math.Clamp(ImageDiffSlider / 100.0, 0, 1);
+
+    private IImage? _diffImage;
+
+    /// <summary>差值模式图像（新旧逐像素 Difference 混合；任一侧缺失为 null）。</summary>
+    public IImage? DiffImage { get => _diffImage; set => this.RaiseAndSetIfChanged(ref _diffImage, value); }
+
+    private IImage? _normalizedOldImage;
+
+    /// <summary>滑动/洋葱皮用的旧版归一化画布（与新版同尺寸、左上对齐；单侧缺失为 null）。</summary>
+    public IImage? NormalizedOldImage { get => _normalizedOldImage; set => this.RaiseAndSetIfChanged(ref _normalizedOldImage, value); }
+
+    private IImage? _normalizedNewImage;
+
+    /// <summary>滑动/洋葱皮用的新版归一化画布。</summary>
+    public IImage? NormalizedNewImage { get => _normalizedNewImage; set => this.RaiseAndSetIfChanged(ref _normalizedNewImage, value); }
+
+    private string _oldImageMeta = string.Empty;
+
+    /// <summary>旧版本元信息（宽高 · 字节），2-up 模式每侧脚注。</summary>
+    public string OldImageMeta { get => _oldImageMeta; set => this.RaiseAndSetIfChanged(ref _oldImageMeta, value); }
+
+    private string _newImageMeta = string.Empty;
+
+    /// <summary>新版本元信息（宽高 · 字节）。</summary>
+    public string NewImageMeta { get => _newImageMeta; set => this.RaiseAndSetIfChanged(ref _newImageMeta, value); }
+
+    private IImage? _oldImage;
+    public IImage? OldImage { get => _oldImage; set => this.RaiseAndSetIfChanged(ref _oldImage, value); }
+
+    private IImage? _newImage;
+    public IImage? NewImage { get => _newImage; set => this.RaiseAndSetIfChanged(ref _newImage, value); }
+
+    private string _imageDiffInfo = string.Empty;
+    public string ImageDiffInfo { get => _imageDiffInfo; set => this.RaiseAndSetIfChanged(ref _imageDiffInfo, value); }
+
+    /// <summary>后台解码序号：选中项切换后丢弃过期的解码结果，防止旧图串位。</summary>
+    private int _imageDiffEpoch;
+
+    private void ClearImageDiff()
+    {
+        _imageDiffEpoch++;
+        IsImageDiff = false;
+        (OldImage as IDisposable)?.Dispose();
+        (NewImage as IDisposable)?.Dispose();
+        (DiffImage as IDisposable)?.Dispose();
+        OldImage = null;
+        NewImage = null;
+        DiffImage = null;
+        OldImageMeta = string.Empty;
+        NewImageMeta = string.Empty;
+        ImageDiffInfo = string.Empty;
+    }
+
+    /// <summary>解码新旧两版图像（后台线程），回 UI 线程填充并排预览与尺寸/字节/像素变化说明。</summary>
+    private void LoadImageDiff(string path, (Stream? Old, Stream? New) streams)
+    {
+        _imageDiffEpoch++;
+        var epoch = _imageDiffEpoch;
+        var uiScheduler = TaskScheduler.FromCurrentSynchronizationContext();
+        IsImageDiff = true;
+        var oldBytes = ReadAllBytes(streams.Old);
+        var newBytes = ReadAllBytes(streams.New);
+        if (oldBytes is null && newBytes is null)
+        {
+            ClearImageDiff();
+            return;
+        }
+        _ = Task.Run(() =>
+        {
+            // 全部 Skia 合成留在后台线程：归一化画布（滑动/洋葱皮像素级对齐用）、差值混合、PNG 编码
+            var oldSide = DecodeImageSide(oldBytes);
+            var newSide = DecodeImageSide(newBytes);
+            var normalizedOldBitmap = NormalizeToCanvas(oldSide.Pixels, newSide.Pixels);
+            var normalizedNewBitmap = NormalizeToCanvas(newSide.Pixels, oldSide.Pixels);
+            var diffBitmap = BlendDifference(normalizedOldBitmap, normalizedNewBitmap);
+            return (oldSide, newSide,
+                ToImage(normalizedOldBitmap), ToImage(normalizedNewBitmap), ToImage(diffBitmap),
+                oldSide.Pixels is { } oldPixels ? SideInfo(oldPixels, oldBytes?.Length ?? 0) : string.Empty,
+                newSide.Pixels is { } newPixels ? SideInfo(newPixels, newBytes?.Length ?? 0) : string.Empty,
+                BuildImageDiffInfo(oldSide, newSide, oldBytes, newBytes));
+        }).ContinueWith(t =>
+        {
+            if (epoch != _imageDiffEpoch) return; // 已切换选中项：丢弃过期结果
+            var (oldSide, newSide, normalizedOld, normalizedNew, diff, oldMeta, newMeta, info) = t.Result;
+            (OldImage as IDisposable)?.Dispose();
+            (NewImage as IDisposable)?.Dispose();
+            (DiffImage as IDisposable)?.Dispose();
+            (NormalizedOldImage as IDisposable)?.Dispose();
+            (NormalizedNewImage as IDisposable)?.Dispose();
+            OldImage = oldSide.Image;
+            NewImage = newSide.Image;
+            NormalizedOldImage = normalizedOld;
+            NormalizedNewImage = normalizedNew;
+            DiffImage = diff;
+            OldImageMeta = oldMeta;
+            NewImageMeta = newMeta;
+            ImageDiffInfo = info;
+        }, CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, uiScheduler);
+    }
+
+    private sealed record ImageSideInfo(IImage? Image, SKBitmap? Pixels, byte[] Bytes);
+
+    private static ImageSideInfo DecodeImageSide(byte[]? bytes)
+    {
+        if (bytes is null || bytes.Length == 0) return new(null, null, []);
+        IImage? image = null;
+        try
+        {
+            using var stream = new MemoryStream(bytes);
+            image = new Bitmap(stream);
+        }
+        catch
+        {
+            // 无法解码的图像：预览留空，信息行仍给出字节量
+        }
+        return new(image, SKBitmap.Decode(bytes), bytes);
+    }
+
+    private string BuildImageDiffInfo(ImageSideInfo oldSide, ImageSideInfo newSide, byte[]? oldBytes, byte[]? newBytes)
+    {
+        var parts = new List<string>();
+        if (oldSide.Image is null && newSide.Image is not null) parts.Add(_localizer.Get(VexL.GitImageDiffAdded));
+        else if (oldSide.Image is not null && newSide.Image is null) parts.Add(_localizer.Get(VexL.GitImageDiffDeleted));
+        if (oldSide.Pixels is { } o && newSide.Pixels is { } n)
+        {
+            var same = o.Width == n.Width && o.Height == n.Height && BytesEqual(o.Bytes, n.Bytes);
+            parts.Add(_localizer.Get(same ? VexL.GitImageDiffSamePixels : VexL.GitImageDiffChangedPixels));
+            if (oldBytes is { Length: > 0 } && newBytes is { Length: > 0 })
+            {
+                // GitHub Desktop 口径：字节差值 + 新大小占旧大小的百分比
+                var deltaKiB = (newBytes.Length - oldBytes.Length) / 1024.0;
+                var percent = newBytes.Length * 100.0 / oldBytes.Length;
+                parts.Add($"Diff: {(deltaKiB >= 0 ? "+" : string.Empty)}{deltaKiB:0.#} KiB ({percent:0}%)");
+            }
+        }
+        else
+        {
+            // 单侧缺失：整体信息行补该侧元信息（2-up 侧脚注为空）
+            if (oldSide.Pixels is { } oldOnly) parts.Add(SideInfo(oldOnly, oldBytes?.Length ?? 0));
+            if (newSide.Pixels is { } newOnly) parts.Add(SideInfo(newOnly, newBytes?.Length ?? 0));
+        }
+        return string.Join("  ·  ", parts);
+    }
+
+    /// <summary>把源位图绘制到与对照图取并集尺寸的画布（左上对齐），滑动/洋葱皮模式据此像素级对齐；同尺寸直接复用源位图。</summary>
+    private static SKBitmap? NormalizeToCanvas(SKBitmap? source, SKBitmap? other)
+    {
+        if (source is null) return null;
+        var width = Math.Max(source.Width, other?.Width ?? 0);
+        var height = Math.Max(source.Height, other?.Height ?? 0);
+        if (width == source.Width && height == source.Height) return source;
+        using var surface = SKSurface.Create(new SKImageInfo(width, height));
+        var canvas = surface.Canvas;
+        canvas.Clear(SKColors.Transparent);
+        canvas.DrawBitmap(source, 0, 0);
+        using var snapshot = surface.Snapshot();
+        return SKBitmap.FromImage(snapshot);
+    }
+
+    /// <summary>逐像素 Difference 混合：完全相同区域变黑，变化区域高亮（GitHub Desktop Difference 同思路）。</summary>
+    private static SKBitmap? BlendDifference(SKBitmap? oldBitmap, SKBitmap? newBitmap)
+    {
+        if (oldBitmap is null || newBitmap is null) return null;
+        using var surface = SKSurface.Create(new SKImageInfo(oldBitmap.Width, oldBitmap.Height));
+        var canvas = surface.Canvas;
+        canvas.Clear(SKColors.Transparent);
+        canvas.DrawBitmap(oldBitmap, 0, 0);
+        using var paint = new SKPaint { BlendMode = SKBlendMode.Difference };
+        canvas.DrawBitmap(newBitmap, 0, 0, paint);
+        using var snapshot = surface.Snapshot();
+        return SKBitmap.FromImage(snapshot);
+    }
+
+    /// <summary>SKBitmap → Avalonia 位图（PNG 编码绕行；Skia 位图由 GC 终结器回收）。</summary>
+    private static IImage? ToImage(SKBitmap? bitmap)
+    {
+        if (bitmap is null) return null;
+        try
+        {
+            using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+            using var stream = new MemoryStream();
+            data.SaveTo(stream);
+            stream.Position = 0;
+            return new Bitmap(stream);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static string SideInfo(SKBitmap pixels, int bytes) =>
+        $"{pixels.Width}×{pixels.Height} · {bytes / 1024.0:0.#} KB";
+
+    private static bool BytesEqual(ReadOnlySpan<byte> a, ReadOnlySpan<byte> b) => a.SequenceEqual(b);
+
+    private static byte[]? ReadAllBytes(Stream? stream)
+    {
+        if (stream is null) return null;
+        using var memory = new MemoryStream();
+        using (stream) stream.CopyTo(memory);
+        return memory.ToArray();
+    }
 
     /// <summary>刷新派生的视图开关（列表计数/空态/占位等跨属性联动）。</summary>
     private void RaiseViewFlags()
@@ -1635,6 +1954,8 @@ public sealed class ShellGitViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(CanPush));
         this.RaisePropertyChanged(nameof(CanPull));
         this.RaisePropertyChanged(nameof(AllChecked));
+        this.RaisePropertyChanged(nameof(ShowWorkdirImageDiff));
+        this.RaisePropertyChanged(nameof(ShowCommitImageDiff));
     }
 
     /// <summary>按 DiffMode/HideWhitespace 重建 Unified/Split 视图与增删统计（原型 effectiveDiff + splitPairs）。</summary>

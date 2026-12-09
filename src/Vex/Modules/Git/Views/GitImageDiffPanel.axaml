@@ -1,0 +1,77 @@
+<UserControl x:Class="Vex.Modules.Git.Views.GitImageDiffPanel"
+    xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:i18n="https://codewf.com" xmlns:l="clr-namespace:Vex" xmlns:vm="using:Vex.Modules.Git.ViewModels"
+    x:DataType="vm:ShellGitViewModel">
+    <!-- 图片对比面板：2-up 并排 / Swipe 滑动 / Onion Skin 洋葱皮 / Difference 差值（参考 GitHub Desktop）。 -->
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="12" Spacing="10">
+            <TextBlock FontSize="11.5" Foreground="{DynamicResource VexMutedBrush}" Text="{Binding ImageDiffInfo}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4">
+                <RadioButton Margin="2,0" Content="{i18n:I18n {x:Static l:VexL.GitImageDiffMode2Up}}" GroupName="GitImageDiffMode"
+                             IsChecked="{Binding IsTwoUp, Mode=OneWay}" Command="{Binding SetImageDiffModeCommand}" CommandParameter="TwoUp" />
+                <RadioButton Margin="2,0" Content="{i18n:I18n {x:Static l:VexL.GitImageDiffModeSwipe}}" GroupName="GitImageDiffMode"
+                             IsChecked="{Binding IsSwipe, Mode=OneWay}" Command="{Binding SetImageDiffModeCommand}" CommandParameter="Swipe" />
+                <RadioButton Margin="2,0" Content="{i18n:I18n {x:Static l:VexL.GitImageDiffModeOnion}}" GroupName="GitImageDiffMode"
+                             IsChecked="{Binding IsOnionSkin, Mode=OneWay}" Command="{Binding SetImageDiffModeCommand}" CommandParameter="OnionSkin" />
+                <RadioButton Margin="2,0" Content="{i18n:I18n {x:Static l:VexL.GitImageDiffModeDifference}}" GroupName="GitImageDiffMode"
+                             IsChecked="{Binding IsDifference, Mode=OneWay}" Command="{Binding SetImageDiffModeCommand}" CommandParameter="Difference" />
+            </StackPanel>
+            <Slider x:Name="ModeSlider" Maximum="100" Minimum="0" Value="{Binding ImageDiffSlider}"
+                    IsVisible="{Binding IsSwipeOrOnion}" Width="420" HorizontalAlignment="Center" />
+
+            <!-- 2-up：左右并排 + 每侧宽高/字节脚注 -->
+            <Grid IsVisible="{Binding IsTwoUp}" ColumnDefinitions="*,14,*">
+                <StackPanel Spacing="6">
+                    <TextBlock FontSize="11.5" Foreground="{DynamicResource VexMutedBrush}"
+                               Text="{i18n:I18n {x:Static l:VexL.GitImageDiffOld}}" />
+                    <Border Background="{DynamicResource VexChromeBrush}" BorderBrush="{DynamicResource VexPanelBorderBrush}"
+                            BorderThickness="1" CornerRadius="6" Padding="8" MinHeight="120">
+                        <Image Source="{Binding OldImage}" Stretch="Uniform" MaxWidth="420" MaxHeight="320"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock FontSize="11.5" Foreground="{DynamicResource VexMutedBrush}" Text="{Binding OldImageMeta}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="6">
+                    <TextBlock FontSize="11.5" Foreground="{DynamicResource VexMutedBrush}"
+                               Text="{i18n:I18n {x:Static l:VexL.GitImageDiffNew}}" />
+                    <Border Background="{DynamicResource VexChromeBrush}" BorderBrush="{DynamicResource VexPanelBorderBrush}"
+                            BorderThickness="1" CornerRadius="6" Padding="8" MinHeight="120">
+                        <Image Source="{Binding NewImage}" Stretch="Uniform" MaxWidth="420" MaxHeight="320"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock FontSize="11.5" Foreground="{DynamicResource VexMutedBrush}" Text="{Binding NewImageMeta}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Swipe：底层新版，上层旧版按滑块比例横向裁剪（归一化画布保证像素级对齐，裁剪由 code-behind 更新） -->
+            <Grid IsVisible="{Binding IsSwipe}">
+                <Panel>
+                    <Image x:Name="SwipeNewImage" Source="{Binding NormalizedNewImage}" Stretch="Uniform" MaxWidth="860" MaxHeight="500"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Image x:Name="SwipeOldImage" Source="{Binding NormalizedOldImage}" Stretch="Uniform" MaxWidth="860" MaxHeight="500"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Panel>
+                <TextBlock Text="{i18n:I18n {x:Static l:VexL.GitImageDiffOld}}" FontSize="11.5" Margin="8,8,0,0"
+                           HorizontalAlignment="Left" VerticalAlignment="Top" Foreground="{DynamicResource VexMutedBrush}" />
+                <TextBlock Text="{i18n:I18n {x:Static l:VexL.GitImageDiffNew}}" FontSize="11.5" Margin="0,0,8,8"
+                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Foreground="{DynamicResource VexMutedBrush}" />
+            </Grid>
+
+            <!-- Onion Skin：新版打底，旧版按滑块不透明度叠加 -->
+            <Grid IsVisible="{Binding IsOnionSkin}">
+                <Panel>
+                    <Image Source="{Binding NormalizedNewImage}" Stretch="Uniform" MaxWidth="860" MaxHeight="500"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Image Source="{Binding NormalizedOldImage}" Opacity="{Binding OnionOpacity}" Stretch="Uniform" MaxWidth="860" MaxHeight="500"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Panel>
+            </Grid>
+
+            <!-- Difference：逐像素差值合成（相同区域黑、变化区域高亮） -->
+            <Grid IsVisible="{Binding IsDifference}">
+                <Image Source="{Binding DiffImage}" Stretch="Uniform" MaxWidth="860" MaxHeight="500"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

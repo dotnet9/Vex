@@ -1,7 +1,7 @@
 <UserControl x:Class="Vex.Modules.Git.Views.ShellGitView"
     xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:helpers="using:CodeWF.Avalonia.Controls.Helpers" xmlns:i18n="https://codewf.com" xmlns:l="clr-namespace:Vex"
-    xmlns:converters="using:Vex.Modules.Shell.Views"
+    xmlns:converters="using:Vex.Modules.Shell.Views" xmlns:views="using:Vex.Modules.Git.Views"
     xmlns:vm="using:Vex.Modules.Git.ViewModels" x:DataType="vm:ShellGitViewModel">
     <!-- 原型 .git-workspace：全客户区面板，背景取面板色，左缘 1px 发丝线（rail 已自带给右缘的 1px）。 -->
     <UserControl.Styles>
@@ -889,6 +889,10 @@
                                 </Panel>
                             </ScrollViewer>
                         </Border>
+                        <!-- 图片对比：模式化预览（2-up/Swipe/Onion Skin/Difference） -->
+                        <Border Grid.Row="2" Classes="git-diff" IsVisible="{Binding ShowWorkdirImageDiff}">
+                            <views:GitImageDiffPanel />
+                        </Border>
                         <!-- 未选中 / 二进制占位 -->
                         <StackPanel Grid.Row="2" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8"
                                     IsVisible="{Binding ShowChangeBlank}">
@@ -1047,6 +1051,10 @@
                                                 </ItemsControl>
                                             </Panel>
                                         </ScrollViewer>
+                                    </Border>
+                                    <!-- 图片对比（历史）：父提交版本 ↔ 该提交版本，模式化预览 -->
+                                    <Border Grid.Row="2" Classes="git-diff" IsVisible="{Binding ShowCommitImageDiff}">
+                                        <views:GitImageDiffPanel />
                                     </Border>
                                     <StackPanel Grid.Row="2" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8"
                                                 IsVisible="{Binding ShowCommitFileBlank}">

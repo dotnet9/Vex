@@ -179,14 +179,30 @@ public sealed class GitService : IDisposable
             var tip = repo.Head.Tip;
             foreach (var path in paths)
             {
-                if (IsBinaryPath(path)) continue;
                 var full = System.IO.Path.Combine(_repoRoot, path.Replace('/', System.IO.Path.DirectorySeparatorChar));
+                var resolution = TextConvResolver.Resolve(_repoRoot, path);
+                if (resolution.Disabled) continue; // -diff：git 口径按二进制，不显示计数
                 if (new FileInfo(full).Length > 1024 * 1024) continue; // 大文件跳过行统计（-1 不显示计数）
-                var newLines = ReadWorkingLines(path);
-                IReadOnlyList<string> oldLines = [];
-                if (tip is not null && tip.Tree[path]?.Target is Blob oldBlob)
+                IReadOnlyList<string> oldLines, newLines;
+                if (ShouldConvert(path, resolution))
                 {
-                    oldLines = TextDiffBuilder.ReadBlobLines(oldBlob);
+                    // 办公文档/textconv 按提取文本统计 +/- 行数（沿用同一 1MB 上限；解析失败保持 -1）
+                    Func<Stream?> openOld = tip?.Tree[path]?.Target is Blob oldBlob ? () => oldBlob.GetContentStream() : () => null;
+                    var oldText = ConvertSide(path, resolution, openOld);
+                    var newText = ConvertSide(path, resolution, () => OpenWorkingStream(path));
+                    if (oldText is null || newText is null) continue;
+                    oldLines = TextDiffBuilder.SplitLines(oldText);
+                    newLines = TextDiffBuilder.SplitLines(newText);
+                }
+                else
+                {
+                    if (IsBinaryPath(path) || StreamHasNul(tip?.Tree[path]?.Target as Blob) || FileHasNul(full)) continue;
+                    newLines = ReadWorkingLines(path);
+                    oldLines = [];
+                    if (tip is not null && tip.Tree[path]?.Target is Blob blobForLines)
+                    {
+                        oldLines = TextDiffBuilder.ReadBlobLines(blobForLines);
+                    }
                 }
                 var (added, deleted) = TextDiffBuilder.CountRows(oldLines, newLines);
                 stats[path.Replace('\\', '/')] = (added, deleted);
@@ -197,14 +213,18 @@ public sealed class GitService : IDisposable
             // 行统计失败（如无 HEAD 的空仓库 diff 异常）：保持空表，UI 不显示计数。
         }
 
-        // 未跟踪文件在部分 diff 口径下不产生 patch：新增的文本文件按行数补齐（二进制保持未知）。
+        // 未跟踪文件在部分 diff 口径下不产生 patch：新增的文本文件按行数补齐（二进制/转换失败保持未知）。
         foreach (var path in paths)
         {
             if (stats.ContainsKey(path)) continue;
             try
             {
                 var full = System.IO.Path.Combine(_repoRoot, path.Replace('/', System.IO.Path.DirectorySeparatorChar));
-                if (File.Exists(full) && !IsBinaryPath(path)) stats[path] = (File.ReadLines(full).Count(), 0);
+                if (File.Exists(full) && !IsBinaryPath(path) && !DocumentTextExtractor.IsConvertiblePath(path)
+                    && !TextConvResolver.Resolve(_repoRoot, path).Disabled)
+                {
+                    stats[path] = (File.ReadLines(full).Count(), 0);
+                }
             }
             catch
             {
@@ -214,10 +234,76 @@ public sealed class GitService : IDisposable
         return stats;
     }
 
+    /// <summary>确定不可对比的二进制扩展名（图片/压缩包/可执行等 + 旧版 Office 无内置解析）；
+    /// docx/xlsx/pptx/pdf 走 DocumentTextExtractor.IsConvertiblePath 的转换对比，不在本黑名单。</summary>
     private static bool IsBinaryPath(string path)
     {
         var ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
-        return ext is ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".ico" or ".pdf" or ".zip" or ".dll" or ".exe";
+        return ext is ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".ico" or ".zip" or ".dll" or ".exe"
+            or ".doc" or ".xls" or ".ppt" or ".odt";
+    }
+
+    /// <summary>是否应走"转文本对比"：可内置提取的办公文档，或仓库配置了 textconv（-diff 显式禁用除外）。</summary>
+    private static bool ShouldConvert(string path, TextConvResolver.Resolution resolution) =>
+        !resolution.Disabled && (resolution.HasCommand || DocumentTextExtractor.IsConvertiblePath(path));
+
+    /// <summary>单侧内容转文本：先 textconv（外部配置优先）；office 文档再走内置提取器，
+    /// 其他文件（textconv 配置的普通文本等）原样读文本；流不存在返回空串（新增/删除整侧），转换失败返回 null。</summary>
+    private static string? ConvertSide(string path, TextConvResolver.Resolution resolution, Func<Stream?> open)
+    {
+        using var original = open();
+        if (original is null) return string.Empty;
+        var buffered = new MemoryStream();
+        original.CopyTo(buffered);
+        buffered.Seek(0, SeekOrigin.Begin);
+        var converted = TextConvResolver.TryConvert(resolution.Command, buffered);
+        if (converted is not null) return converted;
+        buffered.Seek(0, SeekOrigin.Begin);
+        if (DocumentTextExtractor.IsConvertiblePath(path))
+        {
+            return DocumentTextExtractor.TryExtract(buffered, path);
+        }
+        using var reader = new StreamReader(buffered, Encoding.UTF8);
+        return reader.ReadToEnd();
+    }
+
+    /// <summary>两侧内容转文本后走托管 diff：任一侧解析失败返回 null（占位）；两侧全空不产出 diff。</summary>
+    private static TextDiff? ConvertedDiff(string path, TextConvResolver.Resolution resolution, Func<Stream?> openOld, Func<Stream?> openNew)
+    {
+        var oldText = ConvertSide(path, resolution, openOld);
+        var newText = ConvertSide(path, resolution, openNew);
+        if (oldText is null || newText is null) return null;
+        if (oldText.Length == 0 && newText.Length == 0) return null;
+        return TextDiffBuilder.BuildFromText(path, oldText, newText);
+    }
+
+    /// <summary>工作区文件流（转文本对比的新侧）；文件不存在（删除）返回 null。</summary>
+    private Stream? OpenWorkingStream(string path)
+    {
+        var full = System.IO.Path.Combine(_repoRoot, path.Replace('/', System.IO.Path.DirectorySeparatorChar));
+        return File.Exists(full) ? File.OpenRead(full) : null;
+    }
+
+    /// <summary>前 8KB 含 NUL 视为二进制（git 同口径）：黑名单外未知的二进制不再被当文本读出乱码。</summary>
+    private static bool StreamHasNul(Blob? blob)
+    {
+        if (blob is null) return false;
+        using var stream = blob.GetContentStream();
+        return HasNulPrefix(stream);
+    }
+
+    private static bool FileHasNul(string fullPath)
+    {
+        if (!File.Exists(fullPath)) return false;
+        using var stream = File.OpenRead(fullPath);
+        return HasNulPrefix(stream);
+    }
+
+    private static bool HasNulPrefix(Stream stream)
+    {
+        Span<byte> buffer = stackalloc byte[8192];
+        var read = stream.Read(buffer);
+        return buffer[..read].IndexOf((byte)0) >= 0;
     }
 
     public IReadOnlyList<CommitInfo> History(int count = 30) => History(skip: 0, count);
@@ -282,7 +368,8 @@ public sealed class GitService : IDisposable
         repo.Commits.FirstOrDefault(c => c.Sha.StartsWith(sha, StringComparison.OrdinalIgnoreCase))
         ?? throw new GitServiceException(GitServiceError.CommitNotFound, $"提交不存在：{sha}", sha);
 
-    /// <summary>工作区单文件文本 diff（HEAD → 工作区）；未跟踪新文件整文件视为新增；二进制返回 null。</summary>
+    /// <summary>工作区单文件文本 diff（HEAD → 工作区）；未跟踪新文件整文件视为新增；
+    /// 办公文档/textconv 路径转文本对比；二进制或转换失败返回 null。</summary>
     public TextDiff? TextDiff(string path)
     {
         var repo = Repo();
@@ -292,8 +379,19 @@ public sealed class GitService : IDisposable
         {
             return ReadFileAsAdded(path);
         }
-        // AOT：Diff.Compare 会 fail-fast，改走托管 diff（HEAD blob ↔ 工作区）。
         var headBlob = tip.Tree[path]?.Target as Blob;
+        // 办公文档/textconv：两侧内容转文本后走托管 diff（占位回落由调用方按 null 处理）。
+        var resolution = TextConvResolver.Resolve(_repoRoot, path);
+        if (resolution.Disabled) return null;
+        if (ShouldConvert(path, resolution))
+        {
+            Func<Stream?> openOld = headBlob is null ? () => null : () => headBlob.GetContentStream();
+            return ConvertedDiff(path, resolution, openOld, () => OpenWorkingStream(path));
+        }
+        // AOT：Diff.Compare 会 fail-fast，改走托管 diff（HEAD blob ↔ 工作区）。
+        // NUL 嗅探：黑名单外未知二进制不再读出乱码。
+        var full = System.IO.Path.Combine(_repoRoot, path.Replace('/', System.IO.Path.DirectorySeparatorChar));
+        if (StreamHasNul(headBlob) || FileHasNul(full)) return null;
         var oldLines = headBlob is null ? [] : TextDiffBuilder.ReadBlobLines(headBlob);
         var newLines = ReadWorkingLines(path);
         if (oldLines.Count == 0 && newLines.Count == 0) return null;
@@ -302,13 +400,25 @@ public sealed class GitService : IDisposable
 
     private TextDiff? ReadFileAsAdded(string path)
     {
-        if (IsBinaryPath(path)) return null;
+        var resolution = TextConvResolver.Resolve(_repoRoot, path);
+        if (IsBinaryPath(path) || resolution.Disabled) return null;
         var full = System.IO.Path.Combine(_repoRoot, path.Replace('/', System.IO.Path.DirectorySeparatorChar));
         if (!File.Exists(full)) return null;
         try
         {
-            var lines = File.ReadAllLines(full);
-            return new TextDiff(path, [new DiffHunk("@@ -0,0 +1," + lines.Length + " @@", lines.Select(l => new DiffLine('+', l)).ToList())]);
+            IReadOnlyList<DiffLine> lines;
+            if (ShouldConvert(path, resolution))
+            {
+                var text = ConvertSide(path, resolution, () => OpenWorkingStream(path));
+                if (text is null) return null;
+                lines = TextDiffBuilder.SplitLines(text).Select(l => new DiffLine('+', l)).ToList();
+            }
+            else
+            {
+                if (FileHasNul(full)) return null;
+                lines = File.ReadAllLines(full).Select(l => new DiffLine('+', l)).ToList();
+            }
+            return new TextDiff(path, [new DiffHunk("@@ -0,0 +1," + lines.Count + " @@", lines)]);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -316,17 +426,26 @@ public sealed class GitService : IDisposable
         }
     }
 
-    /// <summary>历史提交里某文件的文本 diff（该提交 → 其父提交）；二进制返回 null。</summary>
+    /// <summary>历史提交里某文件的文本 diff（该提交 → 其父提交）；二进制或转换失败返回 null。</summary>
     public TextDiff? CommitTextDiff(string sha, string path)
     {
         var repo = Repo();
         var commit = FindCommit(repo, sha);
+        var resolution = TextConvResolver.Resolve(_repoRoot, path);
         var parent = commit.Parents.FirstOrDefault();
         if (parent is null)
         {
             // 初始提交：与空树比等价于整文件新增（AOT 下 Compare(null, …) 会抛无栈 NRE）。
             var blob = commit.Tree[path]?.Target as LibGit2Sharp.Blob;
             if (blob is null) return null;
+            if (resolution.Disabled) return null;
+            if (ShouldConvert(path, resolution))
+            {
+                var converted = ConvertSide(path, resolution, blob.GetContentStream);
+                if (converted is null) return null;
+                var convertedLines = TextDiffBuilder.SplitLines(converted).Select(l => new DiffLine('+', l)).ToList();
+                return new TextDiff(path, [new DiffHunk("@@ -0,0 +1," + convertedLines.Count + " @@", convertedLines)]);
+            }
             using var reader = new StreamReader(blob.GetContentStream(), Encoding.UTF8);
             var lines = new List<DiffLine>();
             string? line;
@@ -337,6 +456,14 @@ public sealed class GitService : IDisposable
         var parentBlob = parent.Tree[path]?.Target as Blob;
         var commitBlob = commit.Tree[path]?.Target as Blob;
         if (parentBlob is null && commitBlob is null) return null;
+        if (resolution.Disabled) return null;
+        if (ShouldConvert(path, resolution))
+        {
+            Func<Stream?> openParent = parentBlob is null ? () => null : () => parentBlob.GetContentStream();
+            Func<Stream?> openCommit = commitBlob is null ? () => null : () => commitBlob.GetContentStream();
+            return ConvertedDiff(path, resolution, openParent, openCommit);
+        }
+        if (StreamHasNul(parentBlob) || StreamHasNul(commitBlob)) return null;
         var oldLines = parentBlob is null ? [] : TextDiffBuilder.ReadBlobLines(parentBlob);
         var newLines = commitBlob is null ? [] : TextDiffBuilder.ReadBlobLines(commitBlob);
         return TextDiffBuilder.Build(path, oldLines, newLines);
@@ -392,6 +519,32 @@ public sealed class GitService : IDisposable
             }
         }
         return new TextDiff(path, hunks);
+    }
+
+    /// <summary>是否图片扩展名（Git 面板图片对比用；与二进制黑名单的图片集合一致）。</summary>
+    public static bool IsImageDiffPath(string path)
+    {
+        var ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
+        return ext is ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".ico" or ".bmp";
+    }
+
+    /// <summary>图片对比扩展点：HEAD 中某文件流 + 工作区文件流成对返回（缺失一侧为 null，删除/新增同理）。</summary>
+    public (Stream? Old, Stream? New) OpenImageStreams(string path)
+    {
+        var repo = Repo();
+        var headBlob = repo.Head.Tip?.Tree[path]?.Target as Blob;
+        return (headBlob?.GetContentStream(), OpenWorkingStream(path));
+    }
+
+    /// <summary>历史提交里某文件的新旧图像流（父提交 blob ↔ 提交 blob；初始提交旧侧 null）。</summary>
+    public (Stream? Old, Stream? New) OpenCommitImageStreams(string sha, string path)
+    {
+        var repo = Repo();
+        var commit = FindCommit(repo, sha);
+        var parent = commit.Parents.FirstOrDefault();
+        var parentBlob = parent?.Tree[path]?.Target as Blob;
+        var commitBlob = commit.Tree[path]?.Target as Blob;
+        return (parentBlob?.GetContentStream(), commitBlob?.GetContentStream());
     }
 
     /// <summary>HEAD 中某文件的流（二进制对比扩展点）；HEAD 不含该文件（新增）返回 null。</summary>

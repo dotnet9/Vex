@@ -86,6 +86,17 @@ public static class VexL
     public static readonly string GitOpenInExplorer = "Vex.VexL.GitOpenInExplorer";
     public static readonly string GitRevealMissingToast = "Vex.VexL.GitRevealMissingToast";
     public static readonly string GitBinaryFileNote = "Vex.VexL.GitBinaryFileNote";
+    public static readonly string GitDocumentDiffFailedNote = "Vex.VexL.GitDocumentDiffFailedNote";
+    public static readonly string GitImageDiffOld = "Vex.VexL.GitImageDiffOld";
+    public static readonly string GitImageDiffNew = "Vex.VexL.GitImageDiffNew";
+    public static readonly string GitImageDiffSamePixels = "Vex.VexL.GitImageDiffSamePixels";
+    public static readonly string GitImageDiffChangedPixels = "Vex.VexL.GitImageDiffChangedPixels";
+    public static readonly string GitImageDiffAdded = "Vex.VexL.GitImageDiffAdded";
+    public static readonly string GitImageDiffDeleted = "Vex.VexL.GitImageDiffDeleted";
+    public static readonly string GitImageDiffMode2Up = "Vex.VexL.GitImageDiffMode2Up";
+    public static readonly string GitImageDiffModeSwipe = "Vex.VexL.GitImageDiffModeSwipe";
+    public static readonly string GitImageDiffModeOnion = "Vex.VexL.GitImageDiffModeOnion";
+    public static readonly string GitImageDiffModeDifference = "Vex.VexL.GitImageDiffModeDifference";
     public static readonly string GitNavRepository = "Vex.VexL.GitNavRepository";
     public static readonly string GitSidebarToggle = "Vex.VexL.GitSidebarToggle";
     public static readonly string GitOutlineToggle = "Vex.VexL.GitOutlineToggle";

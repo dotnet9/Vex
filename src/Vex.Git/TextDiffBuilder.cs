@@ -27,7 +27,8 @@ public static class TextDiffBuilder
         return Build(path, oldLines, newLines);
     }
 
-    private static List<string> SplitLines(string? text)
+    /// <summary>文本 → 行列表（统一 \r\n 口径；转换文本 diff 复用）。</summary>
+    public static List<string> SplitLines(string? text)
     {
         if (string.IsNullOrEmpty(text)) return [];
         var lines = text.Replace("\r\n", "\n").TrimEnd('\n').Split('\n');

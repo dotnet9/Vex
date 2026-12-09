@@ -359,6 +359,35 @@ internal static class RuntimeVerification
                     pushTag.GetAwaiter().GetResult();
                     Console.WriteLine("GIT-EXEC pushed-tag " + argument);
                     break;
+                case "image-switch":
+                {
+                    // 图片对比回归门禁：选 png 解码 → 切 xlsx → 图片对比态与面板必须完全隐藏（两白块残留即失败）。
+                    SelectGitChange(git, p => p.EndsWith(".png", StringComparison.Ordinal), "png");
+                    var decodeDeadline = DateTime.UtcNow.AddSeconds(10);
+                    while (git.OldImage is null || git.NewImage is null)
+                    {
+                        if (DateTime.UtcNow >= decodeDeadline) break;
+                        Dispatcher.UIThread.RunJobs();
+                        Thread.Sleep(20);
+                    }
+                    if (git.OldImage is null || git.NewImage is null) throw new InvalidOperationException("图片解码超时。");
+                    if (!git.IsImageDiff) throw new InvalidOperationException("图片文件未进入图片对比态。");
+                    SelectGitChange(git, p => p.Contains("季度数据"), "xlsx");
+                    Thread.Sleep(300); // 给过期的解码回调留串位窗口
+                    Dispatcher.UIThread.RunJobs();
+                    if (git.IsImageDiff || git.ShowWorkdirImageDiff)
+                    {
+                        throw new InvalidOperationException("切换文件后图片对比态未清除。");
+                    }
+                    var view = window.GetVisualDescendants().OfType<Modules.Git.Views.ShellGitView>().First();
+                    var stalePanels = view.GetVisualDescendants().OfType<Avalonia.Controls.TextBlock>()
+                        .Where(t => t.Text is "旧版本" or "新版本")
+                        .Select(t => t.GetVisualAncestors().OfType<Avalonia.Controls.Border>().First())
+                        .Any(b => b.IsEffectivelyVisible);
+                    if (stalePanels) throw new InvalidOperationException("切换文件后图片对比面板仍可见（视觉树）。");
+                    Console.WriteLine("GIT-IMAGE-SWITCH PASS");
+                    break;
+                }
                 default:
                     throw new ArgumentException("未知 git 动作：" + action);
             }
@@ -367,6 +396,15 @@ internal static class RuntimeVerification
         {
             window.Close();
         }
+    }
+
+    private static void SelectGitChange(Modules.Git.ViewModels.ShellGitViewModel git, Func<string, bool> match, string label)
+    {
+        var change = git.VisibleChanges.FirstOrDefault(c => match(c.Path))
+            ?? throw new InvalidOperationException("找不到变更文件：" + label);
+        git.SelectedChange = change;
+        Dispatcher.UIThread.RunJobs();
+        Console.WriteLine($"选中 {label}: {change.Path}");
     }
 
     public static void RunGit(string repositoryPath)
