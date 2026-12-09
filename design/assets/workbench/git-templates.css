@@ -302,3 +302,10 @@ body.git-mode #tb-git-menu { display:flex; }
 .git-image-stage.difference .git-image-art.new{clip-path:none;filter:grayscale(1) contrast(1.8);background:repeating-linear-gradient(135deg,#202522 0 7px,#b8d5c2 7px 10px,#343b37 10px 17px)}.git-image-stage.difference .git-image-splitter{display:none}
 .git-image-range{display:flex;align-items:center;gap:10px;max-width:460px;margin:12px auto;color:var(--muted);font-size:10px}.git-image-range input{flex:1;min-width:0;accent-color:var(--accent)}
 @media(max-width:640px){.git-image-stage{min-height:210px}.git-image-art{inset:10% 5%}.git-image-toolbar{flex-wrap:wrap}}
+
+/* 并排模式真正左右分栏；滑动/叠加/差值继续共用同一画布。 */
+.git-image-stage.split .git-image-art.old{inset:8% 51% 8% 5%}
+.git-image-stage.split .git-image-art.new{inset:8% 5% 8% 51%;clip-path:none}
+.git-image-stage.split .git-image-splitter{display:none}
+.git-image-stage.swipe .git-image-art.old,.git-image-stage.onion .git-image-art.old,.git-image-stage.difference .git-image-art.old{inset:8% 12%}
+.git-image-stage.swipe .git-image-art.new,.git-image-stage.onion .git-image-art.new,.git-image-stage.difference .git-image-art.new{inset:8% 12%}
