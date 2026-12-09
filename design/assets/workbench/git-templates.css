@@ -285,3 +285,20 @@ body.git-mode #tb-git-menu { display:inline-flex; }
 body.git-mode #tb-git-menu { display:flex; }
 .file-context-menu .menu-sep { min-height:0; height:1px; margin:5px 4px; padding:0; background:var(--border); pointer-events:none; }
 .file-context-menu .menu-sep:hover { background:var(--border); }
+
+/* 文件差异：扩展名自动决定文本或图片预览；图片仅保留四种必要视图。 */
+.git-format-hint{display:inline-flex;margin:0 0 8px;padding:3px 7px;border-radius:4px;background:var(--hover);color:var(--muted);font-size:10px;font-weight:650;letter-spacing:.04em}
+.git-image-toolbar{display:flex;gap:5px;align-items:center;margin:8px 0 12px}
+.git-image-toolbar button{padding:5px 9px;border:1px solid var(--border);border-radius:5px;background:var(--panel);color:var(--muted);font-size:11px;cursor:pointer}
+.git-image-toolbar button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.git-image-stage{height:min(56vh,460px);min-height:250px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--border);border-radius:7px;background-color:var(--sidebar);background-image:linear-gradient(45deg,var(--border) 25%,transparent 25%),linear-gradient(-45deg,var(--border) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,var(--border) 75%),linear-gradient(-45deg,transparent 75%,var(--border) 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+.git-image-art{position:absolute;inset:8% 12%;border-radius:4px;box-shadow:0 5px 22px #0002;background:linear-gradient(145deg,#dce8e0 0 25%,#f7f1e6 25% 62%,#c4d5ca 62%);overflow:hidden}
+.git-image-art:before{content:"";position:absolute;left:14%;top:13%;width:34%;height:74%;border-radius:48% 48% 12% 12%;background:linear-gradient(155deg,#8aa995,#e9c8a4 68%,#597d70);box-shadow:180px 18px 0 -18px #8aa995}
+.git-image-art:after{content:"";position:absolute;right:12%;top:12%;width:25%;height:76%;background:linear-gradient(180deg,#f3e8d4,#b5c9bc);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.git-image-art.old{filter:saturate(.7)}.git-image-art.new{background:linear-gradient(145deg,#dce8e0 0 22%,#f7f1e6 22% 60%,#c4d5ca 60%);clip-path:inset(0 0 0 var(--git-compare))}
+.git-image-splitter{display:none;position:absolute;top:0;bottom:0;left:var(--git-compare);width:2px;background:var(--accent);box-shadow:0 0 0 1px #fff8}
+.git-image-stage.swipe .git-image-art.new{clip-path:inset(0 0 0 var(--git-compare))}.git-image-stage.swipe .git-image-splitter{display:block}
+.git-image-stage.onion .git-image-art.new{clip-path:none;opacity:var(--git-opacity);mix-blend-mode:multiply}.git-image-stage.onion .git-image-splitter{display:none}
+.git-image-stage.difference .git-image-art.new{clip-path:none;filter:grayscale(1) contrast(1.8);background:repeating-linear-gradient(135deg,#202522 0 7px,#b8d5c2 7px 10px,#343b37 10px 17px)}.git-image-stage.difference .git-image-splitter{display:none}
+.git-image-range{display:flex;align-items:center;gap:10px;max-width:460px;margin:12px auto;color:var(--muted);font-size:10px}.git-image-range input{flex:1;min-width:0;accent-color:var(--accent)}
+@media(max-width:640px){.git-image-stage{min-height:210px}.git-image-art{inset:10% 5%}.git-image-toolbar{flex-wrap:wrap}}
