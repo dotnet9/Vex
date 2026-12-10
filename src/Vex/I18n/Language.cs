@@ -1269,4 +1269,14 @@ public static class VexL
     public static readonly string PrefFileListFontSize = "Vex.VexL.PrefFileListFontSize";
     public static readonly string MermaidVenn = "Vex.VexL.MermaidVenn";
     public static readonly string MermaidTreeView = "Vex.VexL.MermaidTreeView";
+    public static readonly string MermaidGroup4 = "Vex.VexL.MermaidGroup4";
+    public static readonly string MermaidSwimlane = "Vex.VexL.MermaidSwimlane";
+    public static readonly string MermaidUseCase = "Vex.VexL.MermaidUseCase";
+    public static readonly string MermaidZenUml = "Vex.VexL.MermaidZenUml";
+    public static readonly string MermaidAgentflow = "Vex.VexL.MermaidAgentflow";
+    public static readonly string MermaidIshikawa = "Vex.VexL.MermaidIshikawa";
+    public static readonly string MermaidWardley = "Vex.VexL.MermaidWardley";
+    public static readonly string MermaidCynefin = "Vex.VexL.MermaidCynefin";
+    public static readonly string MermaidEventModeling = "Vex.VexL.MermaidEventModeling";
+    public static readonly string MermaidGrid = "Vex.VexL.MermaidGrid";
 }

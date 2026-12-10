@@ -2058,9 +2058,9 @@ void VerifyMermaidWorkspace(Vex.Modules.Shell.Views.MainWindow window, MainWindo
     var readingReadyMs = timer.Elapsed.TotalMilliseconds;
     Check(preview.Markdown == text,"Showing reading view synchronizes the latest document");
     var blocks = Markdown.Parse(text).OfType<Markdig.Syntax.FencedCodeBlock>().Where(block => block.Info?.Trim() == "mermaid").ToArray();
-    Check(blocks.Length == 24,"The shipped catalog contains all 24 diagrams");
-    Check(blocks.Select(block => block.Lines.ToString().TrimStart().Split([' ', '\r', '\n'])[0]).Distinct().Count() == 24,
-        "The shipped catalog covers 24 distinct Mermaid types, including Venn and TreeView");
+    Check(blocks.Length == 33,"The shipped catalog contains all 33 diagrams");
+    Check(blocks.Select(block => block.Lines.ToString().TrimStart().Split([' ', '\r', '\n'])[0]).Distinct().Count() == 33,
+        "The shipped catalog covers 33 distinct Mermaid types, including the Vex-rendered extras");
     var warmSwitchMs = new List<double>();
     vm.Workbench.SelectLayout("instant");Pump();
     for (var pass=0;pass<3;pass++)
@@ -2122,7 +2122,7 @@ void VerifyMermaidWorkspace(Vex.Modules.Shell.Views.MainWindow window, MainWindo
     }
     var sourceEditor = window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownEditorView>("EditorGuideTarget")!
         .FindControl<MarkdownEditorView>("MarkdownEditor")!;
-    // 菜单收敛后 24 个模板键改从工具带 Mermaid 图鉴 Flyout 取（ShellEditorOptionsView 内 dg-card）。
+    // 模板键改从工具带 Mermaid 图鉴 Flyout 取（ShellEditorOptionsView 内 dg-card，33 家族 5 组）。
     // 1118 改版后图鉴是 4 组 TabControl：未选中页不物化内容，须逐页选中收集卡片的模板键。
     var templateKeys = new List<string>();
     if (window.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => button.Name == "FormatMermaidGallery") is { } galleryButton
@@ -2144,7 +2144,7 @@ void VerifyMermaidWorkspace(Vex.Modules.Shell.Views.MainWindow window, MainWindo
         galleryFlyout.Hide();
         Pump();
     }
-    Check(templateKeys.Distinct().Count() == 24, "Insertion menu exposes all 24 distinct template keys");
+    Check(templateKeys.Distinct().Count() == 33, "Insertion menu exposes all 33 distinct template keys");
     foreach (var layout in new[] { "source", "instant" })
     {
         vm.Workbench.SelectLayout(layout); Pump();
@@ -2157,8 +2157,10 @@ void VerifyMermaidWorkspace(Vex.Modules.Shell.Views.MainWindow window, MainWindo
             Check(vm.Markdown.StartsWith("\n\n```mermaid\n") && !vm.Markdown.Contains("C#\n\n```"),
                 $"{layout}/{key}: host insertion replaces the selected source");
             var fence = Markdown.Parse(vm.Markdown).OfType<Markdig.Syntax.FencedCodeBlock>().Single();
-            var svg = Mermaider.MermaidRenderer.RenderSvg(fence.Lines.ToString());
-            Check(System.Xml.Linq.XDocument.Parse(svg).Root?.Name.LocalName == "svg", $"{layout}/{key}: inserted template produces SVG");
+            // 33 家族统一走库端分发管线：Mermaider 24 类 + Vex 侧自渲染 9 类（直接调 Mermaider 会对新家族抛 not supported）。
+            var options = CodeWF.Avalonia.Markdown.Mermaid.MermaidBlockRenderer.GetRenderOptions(fence.Lines.ToString());
+            var svg = CodeWF.Avalonia.Markdown.Mermaid.MermaidBlockRenderer.PrepareMermaidSvg(fence.Lines.ToString(), options);
+            Check(svg is not null && System.Xml.Linq.XDocument.Parse(svg).Root?.Name.LocalName == "svg", $"{layout}/{key}: inserted template produces SVG");
         }
     }
     vm.Workbench.SelectLayout("source");Pump();vm.Markdown=text;Pump();

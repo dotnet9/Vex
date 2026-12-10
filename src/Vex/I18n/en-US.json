@@ -1270,7 +1270,17 @@
       "MapSummaryCharacters": "chars",
       "PrefFileListFontSize": "File list font size",
       "MermaidVenn": "Venn",
-      "MermaidTreeView": "Directory tree"
+      "MermaidTreeView": "Directory tree",
+      "MermaidGroup4": "Structure & flow extended",
+      "MermaidSwimlane": "Swimlane",
+      "MermaidUseCase": "Use case",
+      "MermaidZenUml": "ZenUML sequence",
+      "MermaidAgentflow": "Agent flow",
+      "MermaidIshikawa": "Fishbone",
+      "MermaidWardley": "Wardley map",
+      "MermaidCynefin": "Cynefin",
+      "MermaidEventModeling": "Event modeling",
+      "MermaidGrid": "Grid layout"
     }
   }
 }

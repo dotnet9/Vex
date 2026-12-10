@@ -1270,7 +1270,17 @@
       "MapSummaryCharacters": "文字",
       "PrefFileListFontSize": "ファイル一覧の文字サイズ",
       "MermaidVenn": "ベン図",
-      "MermaidTreeView": "ディレクトリツリー"
+      "MermaidTreeView": "ディレクトリツリー",
+      "MermaidGroup4": "構造とフロー拡張",
+      "MermaidSwimlane": "スイムレーン図",
+      "MermaidUseCase": "ユースケース図",
+      "MermaidZenUml": "ZenUML シーケンス",
+      "MermaidAgentflow": "エージェントフロー",
+      "MermaidIshikawa": "フィッシュボーン図",
+      "MermaidWardley": "Wardley マップ",
+      "MermaidCynefin": "Cynefin",
+      "MermaidEventModeling": "イベントモデリング",
+      "MermaidGrid": "グリッドレイアウト"
     }
   }
 }

@@ -18,7 +18,7 @@ internal static class MermaidSourceLayoutVerification
                 "docs", "演示文档", "Mermaid 图表图鉴.md")))
             .OfType<Markdig.Syntax.FencedCodeBlock>()
             .Where(block => block.Info == "mermaid").Select(block => block.Lines.ToString().Replace("\r\n", "\n").TrimEnd('\n')).ToArray();
-        Check(sources.Length == 24, "All 24 bundled Mermaid types are covered by source layout regression");
+        Check(sources.Length == 33, "All 33 bundled Mermaid types are covered by source layout regression");
         window.Width = 1400; window.Height = 1000;
         void Render() { Dispatcher.UIThread.RunJobs(); window.UpdateLayout(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); }
         void Click(Control control)

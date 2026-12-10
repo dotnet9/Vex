@@ -18,7 +18,7 @@
 
     '正文':['正文','正文','Body text','本文'],
     'Mermaid 图表':['Mermaid 图表','Mermaid 圖表','Mermaid diagrams','Mermaid 図'],
-    'Mermaid 图表（24 类图鉴）':['Mermaid 图表（24 类图鉴）','Mermaid 圖表（24 類圖鑑）','Mermaid diagrams (24 types)','Mermaid 図（24種）'],
+    'Mermaid 图表（33 类图鉴）':['Mermaid 图表（33 类图鉴）','Mermaid 圖表（33 類圖鑑）','Mermaid diagrams (33 types)','Mermaid 図（33種）'],
     '分割线':['分割线','分割線','Divider','区切り線'],
     '脚注':['脚注','腳註','Footnote','脚注'],
     '搜索命令…':['搜索命令…','搜索命令…','Search commands…','コマンドを検索…'],
@@ -33,7 +33,7 @@
     'Enter 执行':['Enter 执行','Enter 執行','Enter Run','Enter 実行'],
     'Esc 关闭':['Esc 关闭','Esc 關閉','Esc Close','Esc 閉じる'],
     'Mermaid 图鉴':['Mermaid 图鉴','Mermaid 圖鑑','Mermaid gallery','Mermaid ギャラリー'],
-    '24 类图表 · 单击插入':['24 类图表 · 单击插入','24 類圖表 · 單擊插入','24 diagram types · click to insert','24種の図 · クリックで挿入'],
+    '33 类图表 · 单击插入':['33 类图表 · 单击插入','33 類圖表 · 單擊插入','33 diagram types · click to insert','33種の図 · クリックで挿入'],
     '关闭图鉴':['关闭图鉴','關閉圖鑑','Close gallery','ギャラリーを閉じる'],
     '从模板新建…':['从模板新建…','從範本新建…','New from template…','テンプレートから新規作成…'],
     '另存为模板…':['另存为模板…','另存為範本…','Save as template…','テンプレートとして保存…'],

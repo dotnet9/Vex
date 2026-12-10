@@ -486,20 +486,37 @@ internal static class RuntimeVerification
             throw new InvalidOperationException("Published sample documents or their offline image are missing.");
         var catalog = File.ReadAllText(Path.Combine(BundledDocuments.SamplesFolder, "Mermaid 图表图鉴.md"));
         var diagrams = Regex.Matches(catalog, @"(?m)^```mermaid\s*\r?\n([\s\S]*?)^```\s*$");
+        // 24 类 Mermaider 家族 + 9 类 Vex 侧自渲染家族（ExtraDiagramRegistry 接管）= 33 全集。
         string[] diagramTypes = ["flowchart", "sequenceDiagram", "stateDiagram-v2", "journey", "gantt", "timeline",
             "gitGraph", "kanban", "classDiagram", "erDiagram", "requirementDiagram", WorkbenchLayoutKeys.ViewMindMap, "block-beta",
             "C4Context", "architecture-beta", "packet-beta", "pie", "quadrantChart", "xychart-beta", "sankey-beta",
-            "radar-beta", "treemap-beta", "venn-beta", "treeView-beta"];
-        var actualTypes = diagrams.Select(diagram => diagram.Groups[1].Value.TrimStart().Split([' ', '\r', '\n'])[0]);
+            "radar-beta", "treemap-beta", "venn-beta", "treeView-beta",
+            "swimlane-beta", "usecase-beta", "zenuml", "agentflow", "ishikawa-beta", "wardley-beta",
+            "cynefin-beta", "eventmodeling", "grid"];
+        var actualTypes = diagrams.Select(diagram =>
+        {
+            var head = diagram.Groups[1].Value.TrimStart();
+            // grid 家族的源以 config front-matter 开头（layout: grid），剥离后首 token 会与真
+            // flowchart 撞车，识别到 grid 布局声明直接归类为 grid。
+            if (head.StartsWith("---"))
+            {
+                if (Regex.IsMatch(head, @"layout:\s*grid\b")) return "grid";
+                head = Regex.Replace(head, @"\A---\s*\r?\n.*?\r?\n---\s*(\r?\n)?", "", RegexOptions.Singleline).TrimStart();
+            }
+            return head.Split([' ', '\r', '\n'])[0];
+        });
         if (diagrams.Count != diagramTypes.Length || !actualTypes.ToHashSet().SetEquals(diagramTypes))
-            throw new InvalidOperationException("Published Mermaid catalog must contain all 24 distinct diagram types.");
+            throw new InvalidOperationException("Published Mermaid catalog must contain all 33 distinct diagram types.");
+        var renderOptions = new RenderOptions
+        {
+            Bg = "#FFFFFF", Fg = "#302C3C", Accent = "#8B7CF6", Transparent = true,
+            DataPalette = ["#8B7CF6", "#D9AD53", "#70A98B", "#C583B5", "#62A5C2"]
+        };
         foreach (Match diagram in diagrams)
         {
-            var svg = MermaidRenderer.RenderSvg(diagram.Groups[1].Value, new RenderOptions
-            {
-                Bg = "#FFFFFF", Fg = "#302C3C", Accent = "#8B7CF6", Transparent = true,
-                DataPalette = ["#8B7CF6", "#D9AD53", "#70A98B", "#C583B5", "#62A5C2"]
-            });
+            // Mermaider 只覆盖 24 类；自渲染家族经 MermaidBlockRenderer 的分发管线出图。
+            var svg = CodeWF.Avalonia.Markdown.Mermaid.MermaidBlockRenderer.PrepareMermaidSvg(diagram.Groups[1].Value, renderOptions)
+                ?? throw new InvalidOperationException("Native Mermaid rendering did not produce an SVG diagram.");
             if (XDocument.Parse(svg).Root?.Name.LocalName != "svg")
                 throw new InvalidOperationException("Native Mermaid rendering did not produce an SVG diagram.");
         }

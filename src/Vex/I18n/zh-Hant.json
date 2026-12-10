@@ -1270,7 +1270,17 @@
       "MapSummaryCharacters": "字",
       "PrefFileListFontSize": "檔案清單字級",
       "MermaidVenn": "韋恩圖",
-      "MermaidTreeView": "目錄樹"
+      "MermaidTreeView": "目錄樹",
+      "MermaidGroup4": "結構與流程擴展",
+      "MermaidSwimlane": "泳道圖",
+      "MermaidUseCase": "用例圖",
+      "MermaidZenUml": "ZenUML 時序",
+      "MermaidAgentflow": "Agent 流程",
+      "MermaidIshikawa": "魚骨圖",
+      "MermaidWardley": "Wardley 地圖",
+      "MermaidCynefin": "Cynefin 框架",
+      "MermaidEventModeling": "事件建模",
+      "MermaidGrid": "網格佈局"
     }
   }
 }

@@ -2,7 +2,7 @@
 
 ![从 C# 文档模型到 Avalonia 界面](图片/dotnet-avalonia-pipeline.svg)
 
-用图表说明 C# 对象、.NET 服务与 Avalonia 桌面交互，比把每个细节塞进一段话更容易阅读。本页收录当前渲染器支持的 24 类图表，每种保留一个可直接编辑的短示例。
+用图表说明 C# 对象、.NET 服务与 Avalonia 桌面交互，比把每个细节塞进一段话更容易阅读。本页收录当前渲染器支持的 33 类图表，每种保留一个可直接编辑的短示例。
 
 源码与文档：<https://mermaid.js.org>
 
@@ -339,6 +339,142 @@ treeView-beta
         Program.cs
         AvaloniaNotes.csproj
 ```
+
+## 泳道图
+
+```mermaid
+swimlane-beta LR
+  subgraph 写作者
+    draft[起草初稿]
+    revise[修订润色]
+  end
+  subgraph 编辑器
+    sync[同步预览]
+  end
+  draft --> sync
+  sync -->|建议| revise
+```
+
+
+## 用例图
+
+```mermaid
+usecase-beta
+actor Writer("写作者")
+systemBoundary Vex
+  Draft("起草文档")
+  Export("导出分享")
+end
+Writer --> Draft
+Writer --> Export
+Export ..> : include Draft
+```
+
+
+## ZenUML 时序
+
+```mermaid
+zenuml
+  title 保存与预览
+  Writer->Vex: 编辑正文
+  Vex.render() {
+    return 渲染结果
+  }
+  Vex->Writer: 更新预览
+```
+
+
+## Agent 流程
+
+```mermaid
+agentflow TB
+  topic["选题"]@{ shape: input }
+  flow writer["写作 Agent"]
+    outline["列提纲"]@{ shape: task }
+    search["资料检索"]@{ shape: tool }
+    outline --> search
+  end
+  publish["发布"]@{ shape: action }
+  topic --> writer
+  writer --> publish
+```
+
+
+## 鱼骨图
+
+```mermaid
+ishikawa-beta
+    文章迟迟未完成
+    时间
+        碎片时间多
+    素材
+        论据不足
+            检索太慢
+    状态
+        完美主义
+```
+
+
+## Wardley 地图
+
+```mermaid
+wardley-beta
+title 写作工具链
+anchor Writer [0.92, 0.80]
+component 编辑器 [0.60, 0.55]
+component 本地文件 [0.30, 0.85]
+Writer -> 编辑器
+编辑器 -> 本地文件
+evolve 编辑器 0.85
+```
+
+
+## Cynefin 框架
+
+```mermaid
+cynefin-beta
+  title 写作决策
+  clear
+    "固定栏目更新"
+  complicated
+    "长文结构打磨"
+  complex
+    "选题方向探索"
+  chaotic
+    "热点抢发"
+```
+
+
+## 事件建模
+
+```mermaid
+eventmodeling
+
+tf 01 ui 编辑器界面
+tf 02 cmd 保存草稿 [[SaveDraft]]
+tf 03 evt 草稿已保存 [[DraftSaved]]
+
+data SaveDraft {
+  path: 'notes.md'
+}
+data DraftSaved {
+  bytes: number
+}
+```
+
+
+## 网格布局
+
+```mermaid
+---
+config:
+  layout: grid
+---
+flowchart TB
+  A[选题]@{ row: 1, column: 1 } --> B[写作]@{ row: 1, column: 2 }
+  B --> C[发布]@{ row: 2, column: 2 }
+```
+
 
 ---
 

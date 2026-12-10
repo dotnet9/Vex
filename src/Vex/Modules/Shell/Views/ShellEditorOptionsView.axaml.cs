@@ -106,6 +106,7 @@ public partial class ShellEditorOptionsView : UserControl
         "flowchart", "sequence", "state", "journey", "gantt", "timeline", "git", "kanban",
         "class", "er", "requirement", WorkbenchLayoutKeys.ViewMindMap, "block", "c4", "architecture", "packet",
         "pie", "quadrant", "xy", "sankey", "radar", "treemap", "venn", "treeview",
+        "swimlane", "usecase", "zenuml", "agentflow", "ishikawa", "wardley", "cynefin", "eventmodeling", "grid",
     ];
 
     /// <summary>后台线程预解析 24 张自包含 SVG（AssetLoader 读流 → SvgSource），启动后即开始。</summary>

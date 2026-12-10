@@ -1,4 +1,4 @@
-/* Templates supported by the bundled Mermaid 11.17 renderer. */
+/* Templates: 24 Mermaider families + 9 Vex-rendered extras (swimlane/usecase/zenuml/agentflow/ishikawa/wardley/cynefin/eventmodeling/grid). */
 (() => {
   'use strict';
   const items = [
@@ -25,7 +25,16 @@
     {key:'sankey',label:'桑基图',group:'数据与比较',source:'sankey-beta\n\nIdeas,Draft,40\nIdeas,Notes,20\nDraft,Published,30\nDraft,Revision,10'},
     {key:'radar',label:'雷达图',group:'数据与比较',source:'radar-beta\n  title "写作自评"\n  axis clarity["清晰"], structure["结构"], detail["细节"], rhythm["节奏"]\n  curve draft["初稿"]{3, 4, 3, 2}\n  curve revised["修订"]{5, 4, 4, 4}\n  max 5'},
     {key:'treemap',label:'矩形树图',group:'数据与比较',source:'treemap-beta\n  "文章"\n    "构思"\n      "灵感": 20\n      "提纲": 15\n    "正文"\n      "论述": 45\n      "案例": 20'},
-    {key:'venn',label:'韦恩图',group:'数据与比较',source:'venn-beta\n  set A["C#"]\n  set B["AXAML"]\n  set C[".NET"]\n  union A, B["Avalonia 应用"]\n  union A, C["服务与模型"]'}
+    {key:'venn',label:'韦恩图',group:'数据与比较',source:'venn-beta\n  set A["C#"]\n  set B["AXAML"]\n  set C[".NET"]\n  union A, B["Avalonia 应用"]\n  union A, C["服务与模型"]'},
+    {key:'swimlane',label:'泳道图',group:'结构与流程扩展',source:'swimlane-beta LR\n  subgraph 写作者\n    draft[起草初稿]\n    revise[修订润色]\n  end\n  subgraph 编辑器\n    sync[同步预览]\n  end\n  draft --> sync\n  sync -->|建议| revise'},
+    {key:'usecase',label:'用例图',group:'结构与流程扩展',source:'usecase-beta\nactor Writer("写作者")\nsystemBoundary Vex\n  Draft("起草文档")\n  Export("导出分享")\nend\nWriter --> Draft\nWriter --> Export\nExport ..> : include Draft'},
+    {key:'zenuml',label:'ZenUML 时序',group:'结构与流程扩展',source:'zenuml\n  title 保存与预览\n  Writer->Vex: 编辑正文\n  Vex.render() {\n    return 渲染结果\n  }\n  Vex->Writer: 更新预览'},
+    {key:'agentflow',label:'Agent 流程',group:'结构与流程扩展',source:'agentflow TB\n  topic["选题"]@{ shape: input }\n  flow writer["写作 Agent"]\n    outline["列提纲"]@{ shape: task }\n    search["资料检索"]@{ shape: tool }\n    outline --> search\n  end\n  publish["发布"]@{ shape: action }\n  topic --> writer\n  writer --> publish'},
+    {key:'ishikawa',label:'鱼骨图',group:'结构与流程扩展',source:'ishikawa-beta\n    文章迟迟未完成\n    时间\n        碎片时间多\n    素材\n        论据不足\n            检索太慢\n    状态\n        完美主义'},
+    {key:'wardley',label:'Wardley 地图',group:'结构与流程扩展',source:'wardley-beta\ntitle 写作工具链\nanchor Writer [0.92, 0.80]\ncomponent 编辑器 [0.60, 0.55]\ncomponent 本地文件 [0.30, 0.85]\nWriter -> 编辑器\n编辑器 -> 本地文件\nevolve 编辑器 0.85'},
+    {key:'cynefin',label:'Cynefin 框架',group:'结构与流程扩展',source:'cynefin-beta\n  title 写作决策\n  clear\n    "固定栏目更新"\n  complicated\n    "长文结构打磨"\n  complex\n    "选题方向探索"\n  chaotic\n    "热点抢发"'},
+    {key:'eventmodeling',label:'事件建模',group:'结构与流程扩展',source:'eventmodeling\n\ntf 01 ui 编辑器界面\ntf 02 cmd 保存草稿 [[SaveDraft]]\ntf 03 evt 草稿已保存 [[DraftSaved]]\n\ndata SaveDraft {\n  path: notes.md\n}\ndata DraftSaved {\n  bytes: number\n}'},
+    {key:'grid',label:'网格布局',group:'结构与流程扩展',source:'---\nconfig:\n  layout: grid\n---\nflowchart TB\n  A[选题]@{ row: 1, column: 1 } --> B[写作]@{ row: 1, column: 2 }\n  B --> C[发布]@{ row: 2, column: 2 }'}
   ];
   const snippet = key => '\n\n```mermaid\n' + (items.find(item => item.key === key) || items[0]).source + '\n```\n\n';
   const label = source => {

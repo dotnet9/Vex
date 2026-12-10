@@ -31,6 +31,9 @@ public sealed class ShellCommandPaletteViewModel : ReactiveObject
         ("packet", VexL.MermaidPacket), ("pie", VexL.MermaidPie), ("quadrant", VexL.MermaidQuadrant),
         ("xy", VexL.MermaidXy), ("sankey", VexL.MermaidSankey), ("radar", VexL.MermaidRadar),
         ("treemap", VexL.MermaidTreemap), ("venn", VexL.MermaidVenn), ("treeview", VexL.MermaidTreeView),
+        ("swimlane", VexL.MermaidSwimlane), ("usecase", VexL.MermaidUseCase), ("zenuml", VexL.MermaidZenUml),
+        ("agentflow", VexL.MermaidAgentflow), ("ishikawa", VexL.MermaidIshikawa), ("wardley", VexL.MermaidWardley),
+        ("cynefin", VexL.MermaidCynefin), ("eventmodeling", VexL.MermaidEventModeling), ("grid", VexL.MermaidGrid),
     ];
 
     /// <summary>
