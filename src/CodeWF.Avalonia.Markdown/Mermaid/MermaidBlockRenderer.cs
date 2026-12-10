@@ -235,7 +235,8 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
     }
 
     /// <summary>
-    /// SVG 字符串管线：Mermaider 渲染 → 象限图统一化 → CSS 变量内联 → sankey 标签适配。
+    /// SVG 字符串管线：Vex 侧家族（Mermaider 未覆盖的 9 类）→ Mermaider 渲染 →
+    /// 象限图统一化 → CSS 变量内联 → sankey 标签适配。
     /// 视觉加载（SvgSource）与剪贴板光栅化（SKSvg，公众号复制转图）共用这一段字符串处理；
     /// 象限图统一化必须先于 CSS 变量内联：内联会把 var(--_group-fill) 等目标串改写为具体色值，
     /// 统一化的精确匹配将全部落空（12.1.6.1 回归根因）。
@@ -247,7 +248,9 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
     {
         try
         {
-            var svg = renderSvg is null ? MermaidRenderer.RenderSvg(source, options) : renderSvg(source, options);
+            string svg;
+            if (Mermaid.Extra.ExtraDiagramRenderer.TryRender(source, options, out var extra)) svg = extra ?? throw new FormatException("diagram parse failed.");
+            else svg = renderSvg is null ? MermaidRenderer.RenderSvg(source, options) : renderSvg(source, options);
             if (options.Style == DiagramStyle.Quiet && Regex.IsMatch(source, @"^\s*quadrantChart\b", RegexOptions.Multiline | RegexOptions.CultureInvariant))
                 svg = NormalizeQuadrantCells(svg);
             svg = InlineCssVariables(svg, options);
