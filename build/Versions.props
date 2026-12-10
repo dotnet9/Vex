@@ -1,29 +1,30 @@
 <Project>
   <PropertyGroup>
     <MarkdigVersion>1.6.0</MarkdigVersion>
-    <MicrosoftNetTestSdkVersion>18.12.0</MicrosoftNetTestSdkVersion>
-    <XunitVersion>4.0.3</XunitVersion>
-    <XunitRunnerVisualStudioVersion>4.0.1</XunitRunnerVisualStudioVersion>
+    <MicrosoftNetTestSdkVersion>18.13.0</MicrosoftNetTestSdkVersion>
+    <XunitVersion>4.0.4</XunitVersion>
+    <XunitRunnerVisualStudioVersion>4.0.2</XunitRunnerVisualStudioVersion>
     <CodeWFAvaloniaVersion>12.2.0.1</CodeWFAvaloniaVersion>
     <CodeWFToolkitVersion>1.1.10</CodeWFToolkitVersion>
-    <AvaloniaVersion>12.2.0</AvaloniaVersion>
+    <AvaloniaVersion>12.2.1</AvaloniaVersion>
     <AvaloniaEditVersion>12.0.0</AvaloniaEditVersion>
     <AvaloniaControlsDataGridVersion>12.1.2</AvaloniaControlsDataGridVersion>
-    <SvgSkiaVersion>5.2.4</SvgSkiaVersion>
+    <SvgSkiaVersion>5.2.5</SvgSkiaVersion>
     <!-- Win7 冻结线：升级前重扫预编译 DLL 导入表 + Win7 真机验证（Directory.Packages.props 同名注释） -->
     <SkiaSharpVersion>4.159.0-rc.1.26567.13</SkiaSharpVersion>
     <HarfBuzzSharpVersion>15.0.0.100-rc.1.26567.13</HarfBuzzSharpVersion>
-    <UrsaAvaloniaVersion>2.3.1</UrsaAvaloniaVersion>
-    <PdfPigVersion>0.1.17-alpha-202611292238-b740a</PdfPigVersion>
-    <ReverseMarkdownVersion>6.3.1</ReverseMarkdownVersion>
+    <UrsaAvaloniaVersion>2.3.2</UrsaAvaloniaVersion>
+    <PdfPigVersion>0.1.17-alpha-202612060029-d6339</PdfPigVersion>
+    <ReverseMarkdownVersion>6.4.1</ReverseMarkdownVersion>
     <ReactiveUIAvaloniaVersion>12.1.9</ReactiveUIAvaloniaVersion>
-    <SemiAvaloniaVersion>12.1.0.2</SemiAvaloniaVersion>
+    <!-- Semi 12.2.0-beta2 对齐 Avalonia 12.2.1；引入传递依赖 Irihi.Avalonia.Shared 0.5.0（自动随解析流入）。 -->
+    <SemiAvaloniaVersion>12.2.0-beta2</SemiAvaloniaVersion>
     <!-- Semi 的 AvaloniaEdit 主题随 AvaloniaEdit 的版本线走（须与 AvaloniaEditVersion 相同）；闭源免费包（铱泓 EULA）。 -->
     <SemiAvaloniaEditVersion>12.0.0</SemiAvaloniaEditVersion>
-    <DotNetLibrariesVersion>11.0.0</DotNetLibrariesVersion>
+    <DotNetLibrariesVersion>11.0.1</DotNetLibrariesVersion>
     <LibGit2SharpVersion>0.32.0</LibGit2SharpVersion>
     <SystemReactiveVersion>7.0.0</SystemReactiveVersion>
-    <MicrosoftSourceLinkGitHubVersion>11.0.100</MicrosoftSourceLinkGitHubVersion>
+    <MicrosoftSourceLinkGitHubVersion>11.0.101</MicrosoftSourceLinkGitHubVersion>
     <VcLtlVersion>5.3.1</VcLtlVersion>
     <YYThunksVersion>1.2.4-beta.2</YYThunksVersion>
   </PropertyGroup>

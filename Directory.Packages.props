@@ -9,18 +9,19 @@
          Markdown/MindView 为仓内源码工程（Controls/ 目录），高频改动区随本仓迭代。
          注意：nuget.org 上旧线 12.2.52 仍 listed，SemVer 排序压过新线 12.2.0.x，「最新版本」误报以旧线为准——勿跟随，
          版本线以库仓 tag（v12.2.0.1）为准。 -->
-    <PackageVersion Include="ModelContextProtocol" Version="2.4.0" />
+    <PackageVersion Include="ModelContextProtocol" Version="2.4.1" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
     <PackageVersion Include="xunit.v3" Version="$(XunitVersion)" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudioVersion)" />
-    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
-    <PackageVersion Include="ModelContextProtocol.Core" Version="2.4.0" />
+    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
+    <PackageVersion Include="ModelContextProtocol.Core" Version="2.4.1" />
     <PackageVersion Include="AnimatedImage.Avalonia" Version="2.1.4" />
     <PackageVersion Include="Mermaider" Version="0.19.0" />
-    <PackageVersion Include="Svg.Controls.Skia.Avalonia" Version="12.2.0" />
+    <PackageVersion Include="Svg.Controls.Skia.Avalonia" Version="12.2.0.1" />
     <PackageVersion Include="Sylinko.CSharpMath.Avalonia" Version="12.0.0" />
-    <PackageVersion Include="TextMateSharp" Version="3.0.0-preview.1" />
-    <PackageVersion Include="TextMateSharp.Grammars" Version="3.0.0-preview.1" />
+    <!-- TextMateSharp 3.0.1 起转正式（原 3.0.0-preview.1）。 -->
+    <PackageVersion Include="TextMateSharp" Version="3.0.1" />
+    <PackageVersion Include="TextMateSharp.Grammars" Version="3.0.1" />
     <PackageVersion Include="CodeWF.Avalonia.Controls" Version="$(CodeWFAvaloniaVersion)" />
     <PackageVersion Include="CodeWF.Avalonia.DataGrid" Version="$(CodeWFAvaloniaVersion)" />
     <PackageVersion Include="CodeWF.Avalonia.Lang" Version="$(CodeWFAvaloniaVersion)" />
@@ -64,8 +65,9 @@
     <!-- Git 管理界面（Vex.Git）：LibGit2Sharp 嵌入式本地操作 + HTTPS PAT 推送，版本跟 Vox 同款已验证组合。 -->
     <PackageVersion Include="LibGit2Sharp" Version="$(LibGit2SharpVersion)" />
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="$(DotNetLibrariesVersion)" />
-    <!-- 演示动图录制器（scripts/ui-verification record-demos）专用：GIF 编码。 -->
-    <PackageVersion Include="SixLabors.ImageSharp" Version="3.1.11" />
+    <!-- 演示动图录制器（scripts/ui-verification record-demos）专用：GIF 编码。
+         3.2 起构建期强制 license 校验（Release 拦构建），4.x 为破坏性大版本；仅此脚本消费，守 3.1 尾版。 -->
+    <PackageVersion Include="SixLabors.ImageSharp" Version="3.1.12" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="$(MicrosoftSourceLinkGitHubVersion)" />
     <PackageVersion Include="VC-LTL" Version="$(VcLtlVersion)" />
     <PackageVersion Include="YY-Thunks" Version="$(YYThunksVersion)" />
