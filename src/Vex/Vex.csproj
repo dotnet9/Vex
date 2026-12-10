@@ -64,7 +64,6 @@
     <PackageReference Include="Semi.Avalonia" />
     <PackageReference Include="Semi.Avalonia.ColorPicker" />
     <PackageReference Include="Semi.Avalonia.AvaloniaEdit" />
-    <PackageReference Include="SkiaSharp" />
     <PackageReference Include="System.Reactive" />
     <PackageReference Include="VC-LTL" />
     <PackageReference Include="YY-Thunks" />
@@ -107,11 +106,5 @@
       <LastGenOutput>ReleaseTags.cs</LastGenOutput>
     </None>
     <EmbeddedResource Include="I18n\*.json" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="..\..\native\win7-shim\api-ms-win-core-synch-l1-2-0.dll"
-             CopyToOutputDirectory="PreserveNewest"
-             Link="api-ms-win-core-synch-l1-2-0.dll"
-             Condition="'$(RuntimeIdentifier)' == 'win-x64' or '$(RuntimeIdentifier)' == 'win-x86' or '$(RuntimeIdentifier)' == ''" />
   </ItemGroup>
 </Project>

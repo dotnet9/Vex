@@ -17,7 +17,7 @@
     <PackageVersion Include="ModelContextProtocol.Core" Version="2.4.1" />
     <PackageVersion Include="AnimatedImage.Avalonia" Version="2.1.4" />
     <PackageVersion Include="Mermaider" Version="0.19.0" />
-    <PackageVersion Include="Svg.Controls.Skia.Avalonia" Version="12.2.0.1" />
+    <PackageVersion Include="Svg.Controls.Skia.Avalonia" Version="12.0.0.13" />
     <PackageVersion Include="Sylinko.CSharpMath.Avalonia" Version="12.0.0" />
     <!-- TextMateSharp 3.0.1 起转正式（原 3.0.0-preview.1）。 -->
     <PackageVersion Include="TextMateSharp" Version="3.0.1" />
@@ -41,19 +41,6 @@
     <PackageVersion Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
     <PackageVersion Include="Markdig" Version="$(MarkdigVersion)" />
     <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
-    <!-- SkiaSharp/HarfBuzzSharp 为 Win7 兼容冻结线：此版本经导入表扫描验证仅依赖垫片覆盖的
-         api-ms-win-core-synch-l1-2-0（三导出）。升级前必须重扫 libSkiaSharp/libHarfBuzzSharp/av_libglesv2
-         导入表并过 Win7 真机，见 docs/博客_Win7兼容.md。 -->
-    <PackageVersion Include="SkiaSharp" Version="$(SkiaSharpVersion)" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="$(SkiaSharpVersion)" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.macOS" Version="$(SkiaSharpVersion)" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.WebAssembly" Version="$(SkiaSharpVersion)" />
-    <PackageVersion Include="SkiaSharp.NativeAssets.Win32" Version="$(SkiaSharpVersion)" />
-    <PackageVersion Include="HarfBuzzSharp" Version="$(HarfBuzzSharpVersion)" />
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="$(HarfBuzzSharpVersion)" />
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.macOS" Version="$(HarfBuzzSharpVersion)" />
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="$(HarfBuzzSharpVersion)" />
-    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Win32" Version="$(HarfBuzzSharpVersion)" />
     <PackageVersion Include="Irihi.Ursa.Themes.Semi" Version="$(UrsaAvaloniaVersion)" />
     <PackageVersion Include="PdfPig" Version="$(PdfPigVersion)" />
     <PackageVersion Include="ReverseMarkdown" Version="$(ReverseMarkdownVersion)" />

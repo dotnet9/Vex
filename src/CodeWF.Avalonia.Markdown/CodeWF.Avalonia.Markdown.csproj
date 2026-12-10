@@ -18,7 +18,6 @@
     <PackageReference Include="Avalonia.AvaloniaEdit" />
     <PackageReference Include="AnimatedImage.Avalonia" />
     <PackageReference Include="Mermaider" />
-    <PackageReference Include="SkiaSharp" />
     <PackageReference Include="Svg.Controls.Skia.Avalonia" />
     <PackageReference Include="Svg.Skia" />
     <PackageReference Include="Avalonia.Skia" />

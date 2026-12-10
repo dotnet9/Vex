@@ -9,10 +9,10 @@
     <AvaloniaVersion>12.2.1</AvaloniaVersion>
     <AvaloniaEditVersion>12.0.0</AvaloniaEditVersion>
     <AvaloniaControlsDataGridVersion>12.1.2</AvaloniaControlsDataGridVersion>
-    <SvgSkiaVersion>5.2.5</SvgSkiaVersion>
-    <!-- Win7 冻结线：升级前重扫预编译 DLL 导入表 + Win7 真机验证（Directory.Packages.props 同名注释） -->
-    <SkiaSharpVersion>4.159.0-rc.1.26567.13</SkiaSharpVersion>
-    <HarfBuzzSharpVersion>15.0.0.100-rc.1.26567.13</HarfBuzzSharpVersion>
+    <!-- Svg.Skia 5.2.0 起最低要求 SkiaSharp 4.148.0；4.x 的 libSkiaSharp 以 LOAD_LIBRARY_SEARCH_DEFAULT_DIRS 加载 dwrite，
+         未打 KB2533623 的 Win7 上字体管理器建不出来（启动 NRE）。5.1.1 随 Avalonia 解析出 SkiaSharp 3.119.4（普通 LoadLibraryW）；
+         Svg.Controls.Skia.Avalonia 须同步停在最后一个 5.1.1 基线版 12.0.0.13。 -->
+    <SvgSkiaVersion>5.1.1</SvgSkiaVersion>
     <UrsaAvaloniaVersion>2.3.2</UrsaAvaloniaVersion>
     <PdfPigVersion>0.1.17-alpha-202612060029-d6339</PdfPigVersion>
     <ReverseMarkdownVersion>6.4.1</ReverseMarkdownVersion>

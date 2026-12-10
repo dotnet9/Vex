@@ -107,3 +107,13 @@ Condition 排除了 linux 与 macOS 的 RID，非 Windows 发布不含此 DLL。
 win7-archive 分支正式退役删除，文档四处口径同步更新——主线已兼容，冻结分支没有存在理由。版本 V2.2.0.0。
 
 一条主线，Win7 到 Win11，维护成本回到一份代码。
+
+## 后记：垫片退役与渲染基线（2026-12-10）
+
+SkiaSharp/HarfBuzzSharp 不再钉版，也不再直接引用，随 Avalonia 与 Svg.Skia 传递解析。解析结果停在 Avalonia 12.2.1 自己的依赖基线：SkiaSharp 3.119.4 / HarfBuzzSharp 8.3.1.3（Svg.Skia 5.1.1 + Svg.Controls.Skia.Avalonia 12.0.0.13）。这两个版本的原生库都不导入 api-ms-win-core-synch-l1-2-0，启动链上还引用它的只剩 ANGLE 加载器 av_libglesv2.dll——它由 Avalonia 在运行时按渲染模式加载，不在进程启动的静态导入链上。
+
+去掉垫片后 Win7 x64 正常启动运行：Avalonia 的默认渲染顺序是 AngleEgl → Software，ANGLE 加载失败即回退软件渲染，界面一致，代价是 Win7 上没有 GPU 加速。据此垫片源码（native/win7-shim/）与随包的 Content 项一并移除，Win7 兼容收敛为两层：VC-LTL 管主程序 CRT，YY-Thunks 管主程序的新系统 API。
+
+停在 3.119.4 不是顺手，而是纯净 Win7 逼出来的。一台全新安装、未打补丁的 Win7 SP1 上，SkiaSharp 4.x 的构建启动即抛空引用，位置在 `SKTypeface.get_Default`。逐版本反汇编 libSkiaSharp.dll 可以看到差别：3.x 用 `LoadLibraryW` 加载 dwrite.dll；4.x（抽查 4.148.0 ～ 4.159.0 共十一个版本）改成 `LoadLibraryExW(..., LOAD_LIBRARY_SEARCH_DEFAULT_DIRS)`，且没有回退。这个标志在 Win7 上依赖更新 KB2533623（后被 KB3063858 取代），而纯净的 SP1 早于它——调用失败，Skia 拿不到 DWriteCreateFactory，字体管理器为空，SkiaSharp 随即对空句柄取值。更新已就位的 Win7 上 4.x 不受影响，此前验证所用的虚拟机正是这种情况，垫片方案因此没有暴露这一点。
+
+升级提醒：Svg.Skia 自 5.2.0 起最低要求 SkiaSharp 4.148.0，Svg.Controls.Skia.Avalonia 自 12.0.0.14 起跟随 5.2 系。把这两个包升上去，未打补丁的 Win7 就会回到启动崩溃；约束记在 build/Versions.props 的注释里。想保留 Win7 上的 ANGLE 硬件加速，按本文第三层把垫片放回 exe 同目录即可。
