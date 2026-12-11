@@ -23,12 +23,14 @@ public sealed class RecentFolderStore : IRecentFolderStore
                 .Take(maxCount)
                 .ToArray();
         }
-        catch (IOException)
+        catch (IOException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[RecentFolderStore] {ex}", ex);
             return [];
         }
-        catch (UnauthorizedAccessException)
+        catch (UnauthorizedAccessException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[RecentFolderStore] {ex}", ex);
             return [];
         }
     }
@@ -58,12 +60,14 @@ public sealed class RecentFolderStore : IRecentFolderStore
             // 与最近文件同口径：只接受系统能规范化的本地路径，避免坏数据影响启动。
             return new RecentDocument(Path.GetFullPath(path));
         }
-        catch (ArgumentException)
+        catch (ArgumentException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[RecentFolderStore] {ex}", ex);
             return null;
         }
-        catch (NotSupportedException)
+        catch (NotSupportedException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[RecentFolderStore] {ex}", ex);
             return null;
         }
     }

@@ -8,4 +8,8 @@
     <PackageReference Include="PdfPig" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CodeWF.Toolkit.Logging" />
+  </ItemGroup>
 </Project>

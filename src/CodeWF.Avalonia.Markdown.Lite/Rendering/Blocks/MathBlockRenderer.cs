@@ -46,8 +46,9 @@ internal sealed class MathBlockRenderer : IMarkdownBlockRenderer
         {
             view = context.CreateMathView(latex, 20, MarkdownMathLineStyle.Display);
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MathBlockRenderer] {ex}", ex);
             view = null;
         }
 

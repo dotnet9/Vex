@@ -63,6 +63,7 @@ public static partial class MindMapDocumentCodec
         }
         catch (Exception exception)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MindMapDocumentCodec.Import] {exception}", exception);
             Trace.TraceWarning($"Mind map document import failed. format={format}: {exception}");
             return CreateMetadataNode(
                 format,

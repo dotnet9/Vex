@@ -213,8 +213,9 @@ public sealed class MarkdownEditorActionService : IMarkdownEditorActionService
             runTextMutation(() => _textMutationService.InsertText(editor, markdown));
             return true;
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownEditorActionService] {ex}", ex);
             return false;
         }
     }

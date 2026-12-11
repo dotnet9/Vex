@@ -310,11 +310,12 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
                 _ => _localizer.Get(VexL.McpTestSuccess)
             };
         }
-        catch (System.Net.Http.HttpRequestException)
+        catch (System.Net.Http.HttpRequestException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[McpSettingsViewModel] {ex}", ex);
             TestResult = _localizer.Get(VexL.McpTestNotRunning);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException ex)
         {
             TestResult = _localizer.Get(VexL.McpTestTimeout);
         }

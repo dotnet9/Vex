@@ -1,4 +1,4 @@
-﻿using Vex.Core.Models;
+using Vex.Core.Models;
 using Vex.Core.Services;
 using static Vex.Modules.Workspace.Services.WorkspaceFileMonitor;
 
@@ -57,8 +57,9 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
                     path => IsKnownDirectory(session, path),
                     (changes, recovery, error) => OnMonitorChanged(session, changes, recovery, error));
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[WorkspaceFileService] {ex}", ex);
                 _session = previous;
                 _generation--;
                 session.Cancellation.Dispose();
@@ -230,6 +231,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[WorkspaceFileService] {ex}", ex);
             completion.TrySetException(ex);
         }
         finally
@@ -544,6 +546,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[WorkspaceFileService] {ex}", ex);
             lock (_gate)
             {
                 if (ReferenceEquals(session.IndexTask, completion.Task)) session.IndexTask = null;

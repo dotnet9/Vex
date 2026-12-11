@@ -153,8 +153,9 @@ public sealed class AppSettingsStore : IAppSettingsStore
                     crossProcess = null; // 超时不阻塞 UI：退化为进程内锁路径
                 }
             }
-            catch (AbandonedMutexException)
+            catch (AbandonedMutexException ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[AppSettingsStore] {ex}", ex);
                 // 上个持有者异常退出：互斥体已归我们所有，继续正常流程。
             }
             try
@@ -446,8 +447,9 @@ public sealed class AppSettingsStore : IAppSettingsStore
             if (typeof(T) == typeof(double?)) return (T?)(object?)(double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var real) ? real : null);
             if (typeof(T) == typeof(string)) return (T?)(object)raw;
         }
-        catch (FormatException)
+        catch (FormatException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Debug($"[AppSettingsStore] {ex}");
             return default;
         }
 
@@ -470,8 +472,9 @@ public sealed class AppSettingsStore : IAppSettingsStore
                     ? System.Security.Cryptography.ProtectedData.Unprotect(bytes, null, System.Security.Cryptography.DataProtectionScope.CurrentUser)
                     : bytes);
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[AppSettingsStore] {ex}", ex);
             // 密文损坏（如配置在用户间拷贝）：返回空，令牌需重新生成，避免半截值参与校验。
             return null;
         }

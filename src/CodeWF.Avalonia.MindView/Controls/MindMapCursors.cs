@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
@@ -44,8 +44,9 @@ internal static class MindMapCursors
             using var stream = AssetLoader.Open(new Uri($"avares://CodeWF.Avalonia.MindView/Assets/Cursors/{name}"));
             return new Cursor(new Bitmap(stream), hotspot);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MindMapCursors] {ex}", ex);
             return null;
         }
     }

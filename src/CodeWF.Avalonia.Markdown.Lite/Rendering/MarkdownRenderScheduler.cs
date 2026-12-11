@@ -176,7 +176,7 @@ public sealed class MarkdownRenderScheduler
 				await Task.Delay(_coalesceWindow, cts.Token).ConfigureAwait(false);
 			}
 		}
-		catch (OperationCanceledException)
+		catch (OperationCanceledException ex)
 		{
 			return;
 		}
@@ -240,6 +240,7 @@ public sealed class MarkdownRenderScheduler
 		}
 		catch (Exception ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownRenderScheduler] {ex}", ex);
 			failure = ex;
 		}
 

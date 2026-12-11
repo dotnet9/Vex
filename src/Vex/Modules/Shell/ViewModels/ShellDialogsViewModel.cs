@@ -87,8 +87,9 @@ public sealed class ShellDialogsViewModel : ReactiveObject
                 icon: MessageBoxIcon.Error,
                 button: MessageBoxButton.OK);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellDialogsViewModel] {ex}", ex);
             // 对话框宿主不可用时静默放弃，状态栏提示仍已发出。
         }
     }

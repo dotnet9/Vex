@@ -719,8 +719,9 @@ public sealed class MarkdownExportService : IMarkdownExportService
         {
             return Uri.UnescapeDataString(url);
         }
-        catch (UriFormatException)
+        catch (UriFormatException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Debug($"[MarkdownExportService] {ex}");
             return url;
         }
     }

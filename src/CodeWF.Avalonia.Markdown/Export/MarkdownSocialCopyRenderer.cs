@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Net;
 using System.Text;
 
@@ -544,8 +544,9 @@ public static class MarkdownSocialCopyRenderer
 		{
 			return Color.Parse(hex);
 		}
-		catch (FormatException)
+		catch (FormatException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Debug($"[MarkdownSocialCopyRenderer] {ex}");
 			return Colors.Black;
 		}
 	}
@@ -712,8 +713,9 @@ public static class MarkdownSocialCopyRenderer
 		{
 			return I18nManager.Instance.Culture?.Name ?? CultureInfo.CurrentUICulture.Name;
 		}
-		catch (InvalidOperationException)
+		catch (InvalidOperationException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownSocialCopyRenderer] {ex}", ex);
 			return CultureInfo.CurrentUICulture.Name;
 		}
 	}
@@ -756,8 +758,9 @@ public static class MarkdownSocialCopyRenderer
 		{
 			return string.Format(CultureInfo.CurrentCulture, format, linkHtml);
 		}
-		catch (FormatException)
+		catch (FormatException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Debug($"[MarkdownSocialCopyRenderer] {ex}");
 			return $"{WebUtility.HtmlEncode(format)} {linkHtml}";
 		}
 	}
@@ -929,8 +932,9 @@ public static class MarkdownSocialCopyRenderer
 		{
 			return Uri.UnescapeDataString(url);
 		}
-		catch (UriFormatException)
+		catch (UriFormatException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Debug($"[MarkdownSocialCopyRenderer] {ex}");
 			return url;
 		}
 	}

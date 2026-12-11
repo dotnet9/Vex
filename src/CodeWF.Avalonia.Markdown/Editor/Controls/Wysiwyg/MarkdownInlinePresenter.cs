@@ -106,8 +106,9 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
                 using var stream = File.OpenRead(p);
                 return Bitmap.DecodeToWidth(stream, 640);
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownInlinePresenter] {ex}", ex);
                 return null;
             }
         }
@@ -125,8 +126,9 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
                 return head.StartsWith("<svg", StringComparison.OrdinalIgnoreCase)
                        || head.StartsWith("<?xml", StringComparison.OrdinalIgnoreCase) && head.Contains("<svg", StringComparison.OrdinalIgnoreCase);
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownInlinePresenter] {ex}", ex);
                 return false;
             }
         }
@@ -153,8 +155,9 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
             }
             failed = bitmap is null;
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownInlinePresenter] {ex}", ex);
             failed = true;
         }
         finally

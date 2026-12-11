@@ -341,8 +341,9 @@ public class MindMapMiniMap : Control
         {
             return Color.Parse(string.IsNullOrWhiteSpace(node.AccentColor) ? fallback : node.AccentColor);
         }
-        catch (FormatException)
+        catch (FormatException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Debug($"[MindMapMiniMap] {ex}");
             return Color.Parse(fallback);
         }
     }

@@ -60,6 +60,7 @@ public sealed class ShellHelpViewModel
         }
         catch (Exception exception)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellHelpViewModel] {exception}", exception);
             _dialogs.ShowError(VexL.ErrorMessageCannotOpenHelpFormat, exception, GetHelpTopicDisplayName(topic));
         }
     }

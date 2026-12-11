@@ -39,8 +39,9 @@ public sealed class MarkdownEditorLocalizer : IMarkdownEditorLocalizer
         {
             return string.Format(template, args);
         }
-        catch (FormatException)
+        catch (FormatException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Debug($"[MarkdownEditorLocalizer] {ex}");
             return template;
         }
     }

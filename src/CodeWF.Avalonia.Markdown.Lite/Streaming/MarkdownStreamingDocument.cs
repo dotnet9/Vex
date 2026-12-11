@@ -215,6 +215,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 			}
 			catch (Exception exception)
 			{
+			    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownStreamingDocument] {exception}", exception);
 				// 解析失败保留上一份快照（规格 B2），旧代失败不再打扰宿主。
 				if (IsCurrent(generation, version))
 				{
@@ -529,6 +530,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 				}
 				catch (Exception exception)
 				{
+				    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownStreamingDocument] {exception}", exception);
 					System.Diagnostics.Debug.WriteLine($"Markdown streaming callback failed: {exception}");
 				}
 			}, action);
@@ -541,6 +543,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 		}
 		catch (Exception exception)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownStreamingDocument] {exception}", exception);
 			System.Diagnostics.Debug.WriteLine($"Markdown streaming callback failed: {exception}");
 		}
 	}

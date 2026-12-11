@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Net;
 
 using CodeWF.Toolkit.Lang;
@@ -157,8 +157,9 @@ public static class MarkdownHtmlExporter
 		{
 			return I18nManager.Instance.Culture?.Name ?? CultureInfo.CurrentUICulture.Name;
 		}
-		catch (InvalidOperationException)
+		catch (InvalidOperationException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownHtmlExporter] {ex}", ex);
 			return CultureInfo.CurrentUICulture.Name;
 		}
 	}

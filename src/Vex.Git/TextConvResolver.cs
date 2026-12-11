@@ -46,8 +46,9 @@ public static class TextConvResolver
             File.WriteAllBytes(tempFile, bytes);
             return RunCommand(command, tempFile);
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[TextConvResolver] {ex}", ex);
             return null;
         }
         finally
@@ -80,8 +81,9 @@ public static class TextConvResolver
                 matched = diff is not null ? diff["diff=".Length..] : (attributes.Contains("-diff") ? string.Empty : matched);
             }
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[TextConvResolver] {ex}", ex);
             // 读取失败按无映射处理
         }
         return matched;
@@ -127,8 +129,9 @@ public static class TextConvResolver
                 }
                 return process.ExitCode == 0 && output.Length > 0 ? output : null;
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[TextConvResolver] {ex}", ex);
                 return null; // 未装 git 等环境缺失：缓存 null，走内置提取
             }
         });
@@ -169,8 +172,9 @@ public static class TextConvResolver
             }
             return process.ExitCode == 0 && output.Length > 0 ? output : null;
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[TextConvResolver] {ex}", ex);
             // 命令不存在/执行异常：回落内置提取
             return null;
         }

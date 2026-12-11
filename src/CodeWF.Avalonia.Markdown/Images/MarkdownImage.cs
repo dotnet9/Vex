@@ -1,4 +1,4 @@
-﻿using AnimatedImage.Avalonia;
+using AnimatedImage.Avalonia;
 using Avalonia;
 using global::Avalonia.Controls;
 using global::Avalonia.Controls.Documents;
@@ -514,18 +514,20 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
                 oldAnimatedStream?.Dispose();
             });
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException ex)
         {
         }
         catch (FileNotFoundException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImage] {ex}", ex);
             MarkLoadFailed(cacheKey);
             await ShowFallbackAsync(
                 version,
                 string.Format(MarkdownLocalization.GetResource(CodeWF.Avalonia.Markdown.MarkdownL.ImageFileNotFound), ex.FileName ?? source));
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImage] {ex}", ex);
             MarkLoadFailed(cacheKey);
             await ShowFallbackAsync(
                 version,
@@ -594,8 +596,9 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
             using var codec = SKCodec.Create(sourceData);
             return codec?.FrameCount ?? 1;
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImage] {ex}", ex);
             return 1;
         }
     }
@@ -1160,8 +1163,9 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
             using var previewStream = new MemoryStream(_previewBytes);
             previewBitmap = new Bitmap(previewStream);
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImage] {ex}", ex);
             return;
         }
 
@@ -1201,8 +1205,9 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
             using var previewStream = new MemoryStream(_previewBytes);
             previewBitmap = new Bitmap(previewStream);
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImage] {ex}", ex);
             return;
         }
 

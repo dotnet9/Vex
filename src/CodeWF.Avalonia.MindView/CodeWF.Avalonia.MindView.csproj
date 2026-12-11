@@ -21,4 +21,8 @@
     <EmbeddedResource Include="I18n/*.json" />
     <AvaloniaResource Include="Assets/Cursors/*.png" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CodeWF.Toolkit.Logging" />
+  </ItemGroup>
 </Project>

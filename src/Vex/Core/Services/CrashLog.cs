@@ -65,7 +65,7 @@ public static class CrashLog
             File.WriteAllText(file, builder.ToString(), Encoding.UTF8);
             PruneOldLogs();
         }
-        catch
+        catch (Exception ex)
         {
             // 崩溃日志自身失败不能再抛（多半已在终止路径上）。
         }

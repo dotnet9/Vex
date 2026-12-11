@@ -175,8 +175,9 @@ public static partial class MindMapDocumentCodec
                     _ => FromPlainText(text, filePath)
                 };
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[MindMapDocumentCodec.Import.Archives] {ex}", ex);
                 // 继续尝试包内下一个文本文件。
             }
         }

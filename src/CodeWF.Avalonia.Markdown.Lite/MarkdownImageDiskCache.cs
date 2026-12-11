@@ -28,20 +28,24 @@ public static class MarkdownImageDiskCache
 		{
 			return File.ReadAllBytes(path);
 		}
-		catch (DirectoryNotFoundException)
+		catch (DirectoryNotFoundException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImageDiskCache] {ex}", ex);
 			return null;
 		}
-		catch (FileNotFoundException)
+		catch (FileNotFoundException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImageDiskCache] {ex}", ex);
 			return null;
 		}
-		catch (IOException)
+		catch (IOException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImageDiskCache] {ex}", ex);
 			return null;
 		}
-		catch (UnauthorizedAccessException)
+		catch (UnauthorizedAccessException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImageDiskCache] {ex}", ex);
 			return null;
 		}
 	}
@@ -70,12 +74,14 @@ public static class MarkdownImageDiskCache
 				File.Move(temporaryPath, path, overwrite: true);
 			}
 		}
-		catch (IOException)
+		catch (IOException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImageDiskCache] {ex}", ex);
 			// 磁盘满/被占用等：缓存写入失败不影响图片加载。
 		}
-		catch (UnauthorizedAccessException)
+		catch (UnauthorizedAccessException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImageDiskCache] {ex}", ex);
 		}
 	}
 
@@ -97,20 +103,24 @@ public static class MarkdownImageDiskCache
 					{
 						File.Delete(path);
 					}
-					catch (IOException)
+					catch (IOException ex)
 					{
+					    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImageDiskCache] {ex}", ex);
 					}
-					catch (UnauthorizedAccessException)
+					catch (UnauthorizedAccessException ex)
 					{
+					    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImageDiskCache] {ex}", ex);
 					}
 				}
 			}
 		}
-		catch (IOException)
+		catch (IOException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImageDiskCache] {ex}", ex);
 		}
-		catch (UnauthorizedAccessException)
+		catch (UnauthorizedAccessException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImageDiskCache] {ex}", ex);
 		}
 	}
 

@@ -34,12 +34,14 @@ public static class SingleInstance
             writer.WriteLine(string.Join('\n', args));
             return true;
         }
-        catch (TimeoutException)
+        catch (TimeoutException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[SingleInstance] {ex}", ex);
             return false;
         }
-        catch (IOException)
+        catch (IOException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[SingleInstance] {ex}", ex);
             return false;
         }
     }
@@ -62,8 +64,9 @@ public static class SingleInstance
                     CodeWF.Toolkit.EventBus.EventBus.Default.Publish(
                         new Vex.Core.Messaging.ShellStartupArgumentsCommand(paths)));
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[SingleInstance] {ex}", ex);
                 // 管道异常不终止主实例；下一轮重建。
             }
         }

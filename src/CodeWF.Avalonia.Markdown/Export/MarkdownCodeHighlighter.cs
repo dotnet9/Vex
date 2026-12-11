@@ -130,8 +130,9 @@ internal static partial class MarkdownCodeHighlighter
 			var luminance = (0.299 * color.R + 0.587 * color.G + 0.114 * color.B) / 255d;
 			return luminance < 0.5 ? DarkBackground : LightBackground;
 		}
-		catch (FormatException)
+		catch (FormatException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Debug($"[MarkdownCodeHighlighter] {ex}");
 			return LightBackground;
 		}
 	}

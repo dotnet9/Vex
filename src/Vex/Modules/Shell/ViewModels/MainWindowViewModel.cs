@@ -1213,6 +1213,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         }
         catch (Exception exception)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MainWindowViewModel] {exception}", exception);
             Dialogs.ShowError(VexL.ErrorMessageImageDropFailed, exception);
         }
 
@@ -1376,8 +1377,9 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         {
             await SaveAsync();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MainWindowViewModel] {ex}", ex);
             // 静默保存失败（磁盘满/文件占用等）：回落三按钮确认，决策还给用户。
             await _unsavedChanges.RunAsync(
                 DocumentInfo.IsModified, DocumentInfo.CurrentFilePath,
@@ -1401,6 +1403,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         }
         catch (Exception exception)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MainWindowViewModel] {exception}", exception);
             if (messageResourceKey == VexL.ErrorMessageCannotSaveFormat) { Protection.SaveError = exception.Message; return; }
             if (messageResourceKey == VexL.ErrorMessageCannotExportFormat) { Protection.ExportError = exception.Message; return; }
             Dialogs.ShowError(messageResourceKey, exception, messageArgs);

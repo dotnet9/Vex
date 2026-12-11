@@ -170,8 +170,9 @@ internal static class MarkdownImageByteLoader
 		{
 			decoded = Uri.UnescapeDataString(normalized);
 		}
-		catch (UriFormatException)
+		catch (UriFormatException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Debug($"[MarkdownImageByteLoader] {ex}");
 			decoded = normalized;
 		}
 

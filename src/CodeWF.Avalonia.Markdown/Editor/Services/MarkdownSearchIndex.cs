@@ -100,6 +100,7 @@ internal sealed class MarkdownSearchIndex(TextDocument document)
         }
         catch (RegexMatchTimeoutException exception)
         {
+            CodeWF.Toolkit.Logging.Logger.Debug($"[MarkdownSearchIndex] {exception}");
             _matches = [];
             _failure = MarkdownSearchFailure.TimedOut;
             _failureDetail = exception.Message;
@@ -151,6 +152,7 @@ internal sealed class MarkdownSearchIndex(TextDocument document)
         }
         catch (ArgumentException exception)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownSearchIndex] {exception}", exception);
             failure = MarkdownSearchFailure.InvalidRegex;
             failureDetail = exception.Message;
             return null;

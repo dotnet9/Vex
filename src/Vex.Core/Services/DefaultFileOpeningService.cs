@@ -27,6 +27,7 @@ public static class DefaultFileOpeningService
         }
         catch (Exception exception)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[DefaultFileOpeningService] {exception}", exception);
             Trace.TraceWarning($"Configuring default file opening failed. {exception}");
         }
     }
@@ -160,6 +161,7 @@ public static class DefaultFileOpeningService
             }
             catch (Exception exception)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[DefaultFileOpeningService] {exception}", exception);
                 Trace.TraceWarning($"{fileName} default file opening integration failed. {exception}");
             }
         }
@@ -218,6 +220,7 @@ public static class DefaultFileOpeningService
             }
             catch (Exception exception)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[DefaultFileOpeningService] {exception}", exception);
                 Trace.TraceWarning($"{fileName} default file opening integration failed. {exception}");
             }
         }

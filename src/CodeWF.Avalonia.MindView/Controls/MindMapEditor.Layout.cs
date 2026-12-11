@@ -371,8 +371,9 @@ public partial class MindMapEditor
         {
             return Color.Parse(string.IsNullOrWhiteSpace(node.AccentColor) ? fallback : node.AccentColor);
         }
-        catch (FormatException)
+        catch (FormatException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Debug($"[MindMapEditor.Layout] {ex}");
             return Color.Parse(fallback);
         }
     }

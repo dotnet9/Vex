@@ -51,8 +51,9 @@ public static partial class MarkdownImportService
                 zlib.CopyTo(output);
                 content = Encoding.Latin1.GetString(output.ToArray());
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImportService] {ex}", ex);
                 content = stream.Groups[1].Value;
             }
             foreach (Match text in PdfText().Matches(content))

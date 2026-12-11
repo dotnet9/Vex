@@ -421,8 +421,9 @@ internal sealed class MarkdownInlineRenderer(IMarkdownRenderContext context)
             view.VerticalAlignment = VerticalAlignment.Center;
             return CreateInlineContainer(view);
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownInlineRenderer] {ex}", ex);
             return new Run($"${latex}$");
         }
     }

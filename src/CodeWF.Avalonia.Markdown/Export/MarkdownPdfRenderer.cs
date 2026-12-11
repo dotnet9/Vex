@@ -645,8 +645,9 @@ public sealed class MarkdownPdfRenderer
             resources.TrackBitmap(bitmap);
             return true;
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownPdfRenderer] {ex}", ex);
             bitmap?.Dispose();
             bitmap = null;
             return false;
@@ -1232,8 +1233,9 @@ public sealed class MarkdownPdfRenderer
         {
             return SKColor.Parse(color);
         }
-        catch (ArgumentException)
+        catch (ArgumentException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownPdfRenderer] {ex}", ex);
             return fallback;
         }
     }

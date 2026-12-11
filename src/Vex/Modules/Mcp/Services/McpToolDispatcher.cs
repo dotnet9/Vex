@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using Vex.Core.Models;
 using System.Text;
 using System.Text.Json;
@@ -130,6 +130,7 @@ public sealed class McpToolDispatcher : IMcpToolDispatcher
         }
         catch (Exception exception)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[McpToolDispatcher] {exception}", exception);
             RecordAudit(toolName, result: null, exception.Message);
             return TextResult(exception.Message, isError: true);
         }
@@ -292,6 +293,7 @@ public sealed class McpToolDispatcher : IMcpToolDispatcher
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[McpToolDispatcher] {ex}", ex);
             return Text("拉取失败：" + ex.Message);
         }
     }

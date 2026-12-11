@@ -29,8 +29,9 @@ public static class GitBadgeConverters
             {
                 return App.Services.GetService(typeof(IAppLocalizer)) as IAppLocalizer;
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[GitBadgeConverters] {ex}", ex);
                 // 设计器/headless 无服务容器：提示词回落键名。
                 return null;
             }

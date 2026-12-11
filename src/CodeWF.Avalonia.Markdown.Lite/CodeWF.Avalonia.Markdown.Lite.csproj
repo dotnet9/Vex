@@ -37,4 +37,8 @@
     <EmbeddedResource Include="I18n\*.json" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <PackageReference Include="CodeWF.Toolkit.Logging" />
+  </ItemGroup>
 </Project>

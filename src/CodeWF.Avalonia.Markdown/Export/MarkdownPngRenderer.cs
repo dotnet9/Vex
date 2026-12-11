@@ -627,8 +627,9 @@ public sealed class MarkdownPngRenderer
             bitmap = LoadBitmap(imageSource);
             return true;
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownPngRenderer] {ex}", ex);
             bitmap?.Dispose();
             bitmap = null;
             return false;

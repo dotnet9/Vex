@@ -44,8 +44,9 @@ public sealed class WorkspaceFileMonitor : IDisposable
         {
             AttachWatcher();
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[WorkspaceFileMonitor] {ex}", ex);
             _timer.Dispose();
             _watcher?.Dispose();
             throw;
@@ -166,6 +167,7 @@ public sealed class WorkspaceFileMonitor : IDisposable
         try { action(); }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[WorkspaceFileMonitor] {ex}", ex);
             var dump = "MONITOR THREAD CRASH thread=" + Environment.CurrentManagedThreadId + " " + ex;
             Console.WriteLine(dump);
             try

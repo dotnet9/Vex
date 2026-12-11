@@ -338,6 +338,7 @@ public sealed class MarkdownEditorSearchService : IMarkdownEditorSearchService
         }
         catch (ArgumentException exception)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownEditorSearchService] {exception}", exception);
             PublishSearchResultFormat(MarkdownEditorText.SearchInvalidRegexFormat, exception.Message);
             return false;
         }

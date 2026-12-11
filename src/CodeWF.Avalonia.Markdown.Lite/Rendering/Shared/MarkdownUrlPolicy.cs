@@ -64,8 +64,9 @@ internal static class MarkdownUrlPolicy
 		{
 			Process.Start(new ProcessStartInfo(url!) { UseShellExecute = true });
 		}
-		catch
+		catch (Exception ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownUrlPolicy] {ex}", ex);
 			// Link activation must not interrupt Markdown rendering.
 		}
 	}

@@ -62,8 +62,9 @@ public sealed partial class MainWindowViewModel
                 }
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MainWindowViewModel.FileMonitoring] {ex}", ex);
             // 轮询永不打断文档操作；下一轮再试。
         }
     }

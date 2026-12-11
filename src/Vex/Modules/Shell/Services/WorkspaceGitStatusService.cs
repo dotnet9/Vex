@@ -236,6 +236,7 @@ public sealed class WorkspaceGitStatusService : IDisposable
         }
         catch (Exception exception)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[WorkspaceGitStatusService] {exception}", exception);
             DisposeRetired(retired);
             System.Diagnostics.Debug.WriteLine($"Git status refresh failed: {exception.Message}");
             return null;

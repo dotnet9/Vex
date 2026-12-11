@@ -291,8 +291,9 @@ public static partial class MindMapDocumentCodec
             document = XDocument.Parse(decoded);
             return IsDrawIoDocument(document);
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MindMapDocumentCodec.Import.Xml] {ex}", ex);
             return false;
         }
     }
@@ -344,8 +345,9 @@ public static partial class MindMapDocumentCodec
         {
             return Convert.FromBase64String(normalized);
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MindMapDocumentCodec.Import.Xml] {ex}", ex);
             return null;
         }
     }
@@ -364,8 +366,9 @@ public static partial class MindMapDocumentCodec
             text = Encoding.UTF8.GetString(output.ToArray());
             return !string.IsNullOrWhiteSpace(text);
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MindMapDocumentCodec.Import.Xml] {ex}", ex);
             return false;
         }
     }
@@ -376,8 +379,9 @@ public static partial class MindMapDocumentCodec
         {
             return Uri.UnescapeDataString(value);
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MindMapDocumentCodec.Import.Xml] {ex}", ex);
             return value;
         }
     }

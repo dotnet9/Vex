@@ -240,7 +240,7 @@ public sealed partial class ShellFilesViewModel
                 RebuildWorkspaceProjection();
             });
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException ex)
         {
             await Dispatcher.UIThread.InvokeAsync(() =>
             {

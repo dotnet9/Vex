@@ -1,4 +1,4 @@
-﻿using Vex.Core.Models;
+using Vex.Core.Models;
 using Vex.Core.Services;
 
 namespace Vex.Modules.Shell.Services;
@@ -22,12 +22,14 @@ public sealed class RecentDocumentStore : IRecentDocumentStore
                 .Take(maxCount)
                 .ToArray();
         }
-        catch (IOException)
+        catch (IOException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[RecentDocumentStore] {ex}", ex);
             return [];
         }
-        catch (UnauthorizedAccessException)
+        catch (UnauthorizedAccessException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[RecentDocumentStore] {ex}", ex);
             return [];
         }
     }
@@ -57,12 +59,14 @@ public sealed class RecentDocumentStore : IRecentDocumentStore
             // 最近文件是轻量状态，加载时只接受系统能规范化的本地路径，避免坏数据影响启动。
             return new RecentDocument(Path.GetFullPath(path));
         }
-        catch (ArgumentException)
+        catch (ArgumentException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[RecentDocumentStore] {ex}", ex);
             return null;
         }
-        catch (NotSupportedException)
+        catch (NotSupportedException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[RecentDocumentStore] {ex}", ex);
             return null;
         }
     }
@@ -91,8 +95,9 @@ public sealed class RecentDocumentStore : IRecentDocumentStore
                     File.Copy(legacy, path, overwrite: false);
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[RecentDocumentStore] {ex}", ex);
                 // 迁移失败不阻塞读取，按无历史记录处理
             }
 

@@ -44,8 +44,9 @@ public static class DocumentTextExtractor
                 _ => null,
             };
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[DocumentTextExtractor] {ex}", ex);
             // 损坏包/加密文档/缺部件：不阻断面板，回落占位。
             return null;
         }

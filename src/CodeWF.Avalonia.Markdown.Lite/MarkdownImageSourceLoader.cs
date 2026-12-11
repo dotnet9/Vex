@@ -234,8 +234,9 @@ public static class MarkdownImageSourceLoader
 		{
 			return Uri.UnescapeDataString(source);
 		}
-		catch (UriFormatException)
+		catch (UriFormatException ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Debug($"[MarkdownImageSourceLoader] {ex}");
 			return source;
 		}
 	}

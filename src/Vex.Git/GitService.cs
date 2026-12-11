@@ -208,8 +208,9 @@ public sealed class GitService : IDisposable
                 stats[path.Replace('\\', '/')] = (added, deleted);
             }
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitService] {ex}", ex);
             // 行统计失败（如无 HEAD 的空仓库 diff 异常）：保持空表，UI 不显示计数。
         }
 
@@ -226,8 +227,9 @@ public sealed class GitService : IDisposable
                     stats[path] = (File.ReadLines(full).Count(), 0);
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[GitService] {ex}", ex);
                 // 读取失败（占用/编码）：不补。
             }
         }
@@ -664,8 +666,9 @@ public sealed class GitService : IDisposable
             var repo = Repo();
             return repo.Network.Remotes["origin"]?.Url;
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitService] {ex}", ex);
             return null;
         }
     }

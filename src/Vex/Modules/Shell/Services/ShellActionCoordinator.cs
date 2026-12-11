@@ -149,6 +149,7 @@ public sealed class ShellActionCoordinator
         }
         catch (Exception exception)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellActionCoordinator] {exception}", exception);
             var messageKey = command.Action == ShellActionKind.NewWindow
                 ? VexL.ErrorMessageCannotStartNewWindow
                 : VexL.ErrorMessageActionFailed;

@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
@@ -128,8 +128,9 @@ public partial class ShellEditorOptionsView : UserControl
                 if (svgSource is not null && GetGallerySource(key) is { } latest && latest.CacheKey == cacheKey)
                     GallerySources[key] = (cacheKey, svgSource);
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[ShellEditorOptionsView.axaml] {ex}", ex);
                 // 单张渲染失败不阻塞其余；卡片保留文字标签。
             }
         }

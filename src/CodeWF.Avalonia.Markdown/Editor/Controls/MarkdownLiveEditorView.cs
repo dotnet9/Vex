@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using global::Avalonia.Controls;
 using global::Avalonia.Controls.Presenters;
 using global::Avalonia.VisualTree;
@@ -901,8 +901,9 @@ public partial class MarkdownLiveEditorView : UserControl
             HtmlPasteCompleted?.Invoke(this, new MarkdownHtmlPasteCompletedEventArgs(result.Issues.Count) { Issues = result.Issues });
             return true;
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownLiveEditorView] {ex}", ex);
             // 剪贴板/转换不可达：回落默认粘贴。
             return false;
         }
@@ -937,8 +938,9 @@ public partial class MarkdownLiveEditorView : UserControl
                 }
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownLiveEditorView] {ex}", ex);
             // 剪贴板读取或格式不可达：回落默认粘贴。
         }
         return false;

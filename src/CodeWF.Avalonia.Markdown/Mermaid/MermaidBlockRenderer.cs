@@ -176,11 +176,12 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
                     border.Classes.Remove("MdMermaidFallback");
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException ex)
             {
             }
             catch (Exception exception)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[MermaidBlockRenderer] {exception}", exception);
                 if (!token.IsCancellationRequested)
                 {
                     ShowFallback(exception.Message);
@@ -258,8 +259,9 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
                 svg = FitSankeyLabels(svg);
             return svg;
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MermaidBlockRenderer] {ex}", ex);
             return null;
         }
     }
@@ -294,8 +296,9 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
                 using var stream = new MemoryStream(Encoding.UTF8.GetBytes(svg));
                 svgSource = SvgSource.LoadFromStream(stream);
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[MermaidBlockRenderer] {ex}", ex);
                 svgSource = null;
             }
         }

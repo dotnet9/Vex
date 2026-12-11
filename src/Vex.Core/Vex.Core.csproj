@@ -37,4 +37,8 @@
     </None>
   </ItemGroup>
 
+
+  <ItemGroup>
+    <PackageReference Include="CodeWF.Toolkit.Logging" />
+  </ItemGroup>
 </Project>

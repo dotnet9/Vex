@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using CodeWF.Avalonia.Markdown.Core.Blocks;
 using global::Avalonia.Controls;
 using global::Avalonia.Input;
@@ -366,8 +366,9 @@ internal sealed class MarkdownBlockView : UserControl
         {
             if (await handler()) return;
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownBlockView] {ex}", ex);
             // 钩子异常回落默认粘贴。
         }
         if (_editing)

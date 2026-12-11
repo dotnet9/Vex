@@ -139,8 +139,9 @@ public sealed class McpServerHost : IMcpServerHost
             {
                 await _app.StopAsync();
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[McpServerHost] {ex}", ex);
                 // 已停止
             }
 
@@ -148,8 +149,9 @@ public sealed class McpServerHost : IMcpServerHost
             {
                 await _app.DisposeAsync();
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[McpServerHost] {ex}", ex);
                 // 已释放
             }
         }

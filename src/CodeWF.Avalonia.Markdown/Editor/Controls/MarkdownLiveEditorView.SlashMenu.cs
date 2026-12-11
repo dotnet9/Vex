@@ -69,8 +69,9 @@ public partial class MarkdownLiveEditorView
         {
             _slashPopup.IsOpen = true;
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownLiveEditorView.SlashMenu] {ex}", ex);
             // headless 测试平台无 Popup 实现也不建 overlay：弹层不可见但状态机照常
             // （菜单已开、过滤/确认/关闭全可测）；生产平台不受影响。
         }

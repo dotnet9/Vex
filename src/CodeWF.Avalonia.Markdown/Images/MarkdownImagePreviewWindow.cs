@@ -1,4 +1,4 @@
-﻿using AnimatedImage.Avalonia;
+using AnimatedImage.Avalonia;
 using Avalonia;
 using global::Avalonia.Controls;
 using global::Avalonia.Input;
@@ -126,8 +126,9 @@ internal sealed class MarkdownImagePreviewWindow : Window
                 RenderTransformOrigin = RelativePoint.Center
             };
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImagePreviewWindow] {ex}", ex);
             return CreateBitmapContent(fallbackBitmap);
         }
     }

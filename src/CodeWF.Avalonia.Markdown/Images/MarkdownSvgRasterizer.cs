@@ -78,8 +78,9 @@ public static class MarkdownSvgRasterizer
 				? Encoding.UTF8.GetBytes(document.ToString(SaveOptions.DisableFormatting))
 				: svgBytes;
 		}
-		catch
+		catch (Exception ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownSvgRasterizer] {ex}", ex);
 			return svgBytes;
 		}
 	}

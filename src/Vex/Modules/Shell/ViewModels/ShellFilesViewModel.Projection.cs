@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using Avalonia.Threading;
 using Vex.Core.Models;
 using Vex.Core.Services;
@@ -148,7 +148,7 @@ public sealed partial class ShellFilesViewModel
                 NotifyDocumentFilesChanged();
             });
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException ex)
         {
             await Dispatcher.UIThread.InvokeAsync(() =>
             {

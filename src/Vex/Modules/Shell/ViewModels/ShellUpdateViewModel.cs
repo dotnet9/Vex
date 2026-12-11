@@ -167,8 +167,9 @@ public sealed class ShellUpdateViewModel : ReactiveObject, IDialogContext, IDisp
             if (_state == UpdateState.Available && !_windowPresented)
                 _toast?.Publish(_localizer.Format(VexL.UpdateFoundToastFormat, LatestVersionText));
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellUpdateViewModel] {ex}", ex);
             // 静默检查的兜底：CheckCoreAsync 内部已归零状态，这里不再向用户暴露任何失败细节。
         }
     }
@@ -240,6 +241,7 @@ public sealed class ShellUpdateViewModel : ReactiveObject, IDialogContext, IDisp
         catch (OperationCanceledException) when (operation.IsCancellationRequested) { SetState(silent ? UpdateState.Idle : UpdateState.Canceled); }
         catch (Exception error)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellUpdateViewModel] {error}", error);
             if (silent) SetState(UpdateState.Idle);
             else { _error = error.Message; SetState(UpdateState.Failed); }
         }

@@ -34,8 +34,9 @@ public static class CodeWFMarkdownMathExtensions
                 context.BindTheme(view, MarkdownMathView.ForegroundProperty, MarkdownViewer.TextBrushProperty);
                 return view;
             }
-            catch
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[CodeWFMarkdownMathExtensions] {ex}", ex);
                 return null;
             }
         });

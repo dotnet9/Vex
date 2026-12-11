@@ -359,8 +359,9 @@ public sealed class ShellGitViewModel : ReactiveObject
             HasMoreHistory = batch.Count >= HistoryPageSize;
             this.RaisePropertyChanged(nameof(HasMoreHistory));
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             HasMoreHistory = false;
             this.RaisePropertyChanged(nameof(HasMoreHistory));
         }
@@ -424,6 +425,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitPushFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
     }
@@ -506,6 +508,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitPushFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
     }
@@ -524,6 +527,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitPushFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
         finally
@@ -864,6 +868,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitPushFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
     }
@@ -982,8 +987,9 @@ public sealed class ShellGitViewModel : ReactiveObject
                     true, branch, ahead ?? 0, behind ?? 0, service.RemoteRawUrl(),
                     service.Changes(), service.History());
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
                 return new GitSnapshot(false, string.Empty, 0, 0, null, [], []);
             }
         });
@@ -1179,6 +1185,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitCommitFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
             return;
         }
@@ -1206,6 +1213,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitPushFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
             return;
         }
@@ -1274,6 +1282,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitPushFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
     }
@@ -1298,6 +1307,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitPushFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
     }
@@ -1317,6 +1327,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitPushFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
     }
@@ -1334,6 +1345,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitPushFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
     }
@@ -1363,6 +1375,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitPushFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
     }
@@ -1413,6 +1426,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitCommitFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
     }
@@ -1440,6 +1454,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitCommitFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
         finally
@@ -1474,6 +1489,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitPushFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
         finally
@@ -1509,6 +1525,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitPullFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
         finally
@@ -1843,8 +1860,9 @@ public sealed class ShellGitViewModel : ReactiveObject
         {
             return SynchronizationContext.Current is null ? null : TaskScheduler.FromCurrentSynchronizationContext();
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             return null;
         }
     }
@@ -1860,8 +1878,9 @@ public sealed class ShellGitViewModel : ReactiveObject
             using var stream = new MemoryStream(bytes);
             image = new Bitmap(stream);
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             // 无法解码的图像：预览留空，信息行仍给出字节量
         }
         return new(image, SKBitmap.Decode(bytes), bytes);
@@ -1934,8 +1953,9 @@ public sealed class ShellGitViewModel : ReactiveObject
             stream.Position = 0;
             return new Bitmap(stream);
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             return null;
         }
     }
@@ -2128,6 +2148,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
             _toasts.Publish(_localizer.Format(VexL.GitCommitFailedFormat, LocalizeGitError(ex)), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
     }

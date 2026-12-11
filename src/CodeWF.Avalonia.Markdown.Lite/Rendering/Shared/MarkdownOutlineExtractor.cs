@@ -70,8 +70,9 @@ public static class MarkdownOutlineExtractor
 		{
 			items.AddRange(Extract(MarkdownParser.Parse(source, pipeline)));
 		}
-		catch
+		catch (Exception ex)
 		{
+		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownOutlineExtractor] {ex}", ex);
 			// 解析失败不影响编辑，退化为行扫描。
 		}
 

@@ -195,8 +195,9 @@ public sealed class IncrementalTextPresenter : TextPresenter
                 _resolvedImage = new Bitmap(stream);
             }
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[IncrementalTextPresenter] {ex}", ex);
             _resolvedImage = null;
         }
         return _resolvedImage;

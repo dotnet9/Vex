@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -945,6 +945,7 @@ internal static class RuntimeVerification
             }
             catch (TimeoutException exception)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[RuntimeVerification] {exception}", exception);
                 var previewPanel = target.GetVisualDescendants().OfType<CodeWF.Avalonia.Markdown.Controls.WindowedStackPanel>().FirstOrDefault();
                 throw new TimeoutException(
                     $"Layout did not settle for {quietMilliseconds} ms: offset={lastOffset:0}, extent={lastExtent:0}, " +

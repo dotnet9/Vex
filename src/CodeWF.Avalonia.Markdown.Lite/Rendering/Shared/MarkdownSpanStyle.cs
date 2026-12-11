@@ -171,8 +171,9 @@ public sealed record MarkdownSpanStyle(string? Foreground = null, string? Backgr
                     _ => null,
                 };
             }
-            catch (FormatException)
+            catch (FormatException ex)
             {
+                CodeWF.Toolkit.Logging.Logger.Debug($"[MarkdownSpanStyle] {ex}");
                 return null;
             }
         }

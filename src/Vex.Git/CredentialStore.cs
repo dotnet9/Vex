@@ -169,8 +169,9 @@ public sealed class ProtectedFileCredentialStore : ICredentialStore
             // AOT 源生成上下文：NativeAOT 下反射序列化被禁用（PAT 凭据读写崩溃路径）。
             return JsonSerializer.Deserialize(plain, CredentialJsonContext.Default.DictionaryStringString) ?? [];
         }
-        catch
+        catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[CredentialStore] {ex}", ex);
             return [];
         }
     }
