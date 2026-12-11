@@ -14,7 +14,7 @@
     <ArtifactsPath Condition="'$(CI)' != 'true'">$(MSBuildThisFileDirectory)..\..\temp_files\vex-build\</ArtifactsPath>
     <ArtifactsPath Condition="'$(CI)' == 'true'">$(MSBuildThisFileDirectory)artifacts\</ArtifactsPath>
     <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts\packages\</PackageOutputPath>
-    <Version>2.4.0.0</Version>
+    <Version>2.4.1.0</Version>
     <LibrariesVersion>12.2.0.6</LibrariesVersion>
     <!-- 本文件放两个版本节点：Version = 应用本体（release.yml 版本一致性校验读取）；
          LibrariesVersion = 迁入库共享版本线（Markdown / Markdown.Lite / Markdown.Core /
