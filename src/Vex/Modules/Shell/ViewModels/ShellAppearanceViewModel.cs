@@ -499,6 +499,9 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             : LanguageOptions.FirstOrDefault(item => item.CultureName.Equals(cultureName, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>启动语言判定：配置了就用配置的；没配置过一律默认中文简体。
+    /// 不探测系统语言——Windows「首选 UI 语言列表」顺序会残留（装过语言包后
+    /// ja 排在 zh 前），中文系统曾被默认成日语（真机案例）。</summary>
     private string GetInitialCulture(string? savedCultureName)
     {
         if (FindLanguage(savedCultureName) is { } savedLanguage)
@@ -506,20 +509,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             return savedLanguage.CultureName;
         }
 
-        var osCulture = CultureInfo.CurrentUICulture;
-        if (FindLanguage(osCulture.Name) is { } exactLanguage)
-        {
-            return exactLanguage.CultureName;
-        }
-
-        if (osCulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.OrdinalIgnoreCase))
-        {
-            return IsTraditionalChineseCulture(osCulture.Name) ? "zh-Hant" : "zh-CN";
-        }
-
-        return osCulture.TwoLetterISOLanguageName.Equals("ja", StringComparison.OrdinalIgnoreCase)
-            ? "ja-JP"
-            : "en-US";
+        return "zh-CN";
     }
 
     private static bool IsTraditionalChineseCulture(string cultureName)
