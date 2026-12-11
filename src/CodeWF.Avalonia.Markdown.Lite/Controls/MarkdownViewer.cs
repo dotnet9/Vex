@@ -927,7 +927,18 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
         _documentHost = e.NameScope.Find<Panel>(DocumentHostPartName);
         if (_documentHost is WindowedStackPanel panel)
         {
-            _virtualizingHost = panel;
+            if (!ReferenceEquals(_virtualizingHost, panel))
+            {
+                // 模板重应用换宿主：先退订旧宿主的物化通知，防双订阅重复刷新。
+                if (_virtualizingHost is { } oldHost)
+                {
+                    oldHost.RealizedSetChanged -= QueueSelectionBlocksRefresh;
+                }
+
+                _virtualizingHost = panel;
+                panel.RealizedSetChanged += QueueSelectionBlocksRefresh;
+            }
+
             panel.ScrollHost ??= ResolveScrollHost();
             // 只有重块参与离屏保留：轻量段落照常解体，内存占用最小。
             panel.KeepAliveCandidateResolver = IsHeavyBlockAt;
@@ -1575,6 +1586,9 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
         }
 
         RefreshSelectionBlocks(preserveSelection: sameDocument);
+        // 虚拟化渲染此刻注册的是惰性空壳（DeferredMarkdownBlock 未量测、无子树），
+        // 全是整块兜底或空表——等下一拍布局物化后再重建注册表（与物化通知共用排队）。
+        QueueSelectionBlocksRefresh();
         InvalidateDocumentLayout();
         ReapplySearchIfActive();
     }
@@ -1721,10 +1735,7 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
         var take = Math.Min(modelBlockCount, _chunkedBuildTotalBlocks - _chunkedBuildNextModelIndex);
         if (take <= 0)
         {
-            _chunkedBuildActive = false;
-            RefreshSelectionBlocks(preserveSelection: false);
-            InvalidateDocumentLayout();
-            ReapplySearchIfActive();
+            FinishChunkedBuild();
             return;
         }
 
@@ -1745,11 +1756,26 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
 
         if (_chunkedBuildNextModelIndex >= _chunkedBuildTotalBlocks)
         {
-            _chunkedBuildActive = false;
+            // 此前这里直接 return：最后一帧绕过下方 take<=0 的收尾分支，选区块表从未注册
+            //（分帧长文档上点选/拖选全无响应，直到下一次整篇重渲染才“复活”）。
+            FinishChunkedBuild();
             return;
         }
         var next = Math.Min(ChunkedBuildChunkSize, _chunkedBuildTotalBlocks - _chunkedBuildNextModelIndex);
         Dispatcher.UIThread.Post(() => BuildNextChunk(generation, next), DispatcherPriority.Background);
+    }
+
+    /// <summary>分帧续建收尾（唯一出口）：清活动标志并一次性重建选区块表。</summary>
+    private void FinishChunkedBuild()
+    {
+        _chunkedBuildActive = false;
+        RefreshSelectionBlocks(preserveSelection: false);
+        // 虚拟化分帧时注册的是惰性空壳（DeferredMarkdownBlock 未量测、无子树）——
+        // 等下一拍布局物化后再重建注册表；非虚拟化分帧是真实控件，本拍注册已正确，
+        // 补拍由 QueueSelectionBlocksRefresh 的虚拟化判定自然短路。
+        QueueSelectionBlocksRefresh();
+        InvalidateDocumentLayout();
+        ReapplySearchIfActive();
     }
 
     private bool TryRenderIncremental(string text, MarkdownDocumentModel? parsedModel, MarkdownTextSpan? dirtySpan)

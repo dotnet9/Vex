@@ -109,6 +109,12 @@ public partial class MarkdownPreviewView : UserControl
         DetachedFromVisualTree += (_, _) => SetViewModel(null);
         PreviewScrollViewer.ScrollChanged += OnPreviewScrollChanged;
         PreviewScrollViewer.SizeChanged += (_, _) => ApplyDocumentGeometry();
+        // Avalonia 12 的 ScrollViewer 默认 GotFocus 即 BringIntoView（把焦点元素滚进视口）。
+        // 阅读视图首按必经焦点收编（viewer.Focus()），触发时视口整体平移（长文档 +30px 实测），
+        // 按下点之下内容换位——拖选锚点之后的每个 move 全部落错块，表格框选整段失效
+        //（库级单测不触发：焦点已在窗内时无此滚动）。滚动管辖权本就全在本视图
+        //（光标跟随/大纲导航/阅读锚点），这里彻底关掉焦点滚动，防同类漂移复发。
+        PreviewScrollViewer.SetValue(ScrollViewer.BringIntoViewOnFocusChangeProperty, false);
         // 用户接管：滚轮或按下即取消大纲跳转/恢复环的程序化纠正，否则定时器还会
         // 持续改写偏移数秒——表现正是「滚动后点击视图漂移、光标下文字换了位导致误选」。
         PreviewScrollViewer.AddHandler(PointerWheelChangedEvent, OnUserTakesOverScroll, RoutingStrategies.Tunnel);

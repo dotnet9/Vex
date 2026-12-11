@@ -241,6 +241,15 @@ public class WindowedStackPanel : Panel
     /// <summary>当前子项数量（含未物化项）。</summary>
     public int ItemCount => _entries.Count;
 
+    /// <summary>
+    /// 物化集合变化（本轮量测有子项挂上/摘下，或被 <see cref="RealizeItem"/> 显式物化）。
+    /// 惰性内容宿主（DeferredMarkdownBlock）在离屏解体时销毁子树、再物化时重建——按实例
+    /// 缓存的下游状态（选区注册等）须在下一拍重建，订阅方自行合并与节流。
+    /// </summary>
+    public event Action? RealizedSetChanged;
+
+    private bool _realizationToggled;
+
     /// <summary>当前是否实际处于虚拟化状态（开关打开且子项数达到阈值）。</summary>
     public bool IsVirtualizing => EnableVirtualization && _entries.Count >= Math.Max(1, VirtualizationThreshold);
 
@@ -381,6 +390,7 @@ public class WindowedStackPanel : Panel
         }
 
         entry.Realized = true;
+        _realizationToggled = true;
         Children.Insert(RealizedIndexBefore(index), entry.Control);
         InvalidateMeasure();
         return true;
@@ -701,6 +711,13 @@ public class WindowedStackPanel : Panel
         var size = new Size(maxWidth, Math.Max(0, y));
         _layoutIndexDirty = true;
         CompensateAnchor(size.Height);
+        // 本轮量测有物化切换：通知下游（选区注册按实例缓存，须重建）。同步回调——
+        // 订阅方合并排队，不在布局内做重活。
+        if (_realizationToggled)
+        {
+            _realizationToggled = false;
+            RealizedSetChanged?.Invoke();
+        }
         return size;
     }
 
@@ -1026,6 +1043,7 @@ public class WindowedStackPanel : Panel
             return;
         }
 
+        _realizationToggled = true;
         if (realized)
         {
             entry.Realized = true;

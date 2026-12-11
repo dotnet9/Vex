@@ -250,6 +250,75 @@ public sealed class MarkdownTableProbeTests(AvaloniaPlatformFixture platform)
         }
     });
 
+    [Fact]
+    public void VirtualizedDocument_Table_DragSelectsByCellBorders() => platform.Run(() =>
+    {
+        // 真机长文档（≥VirtualizationThreshold 40 块）每块被包进 DeferredMarkdownBlock
+        // 惰性装饰器，RenderedBlock.Control 不再是 MarkdownTableBlock 本体——此前表格识别
+        // 直接 is 判定永远落空，退到段视图兜底：单元格 padding 命不中、无行列语义，
+        // 真机表现为表格框选失效。库级单测此前只测短文档（无装饰器），漏掉该路径。
+        var filler = string.Join("\n\n", Enumerable.Range(1, 50).Select(i => $"第 {i} 段铺垫内容，触发块虚拟化。"));
+        var doc = "| 状态 | 归属 | 说明 |\n| --- | --- | --- |\n| 面板结构 | Canvas.xml | 引擎消费 |\n| 字段生效 | 内联属性 | 读内联生效 |\n\n" + filler;
+        var viewer = new MarkdownViewer { Markdown = doc, Width = 950 };
+        // 真实宿主条件：表格工具条工厂使 DecorateTable 产出 MarkdownTableBlock（有工具条叠加的表格块）。
+        viewer.TableToolsFactory = (_, _) => new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Children = { new TextBlock { Text = "复制 Markdown" } },
+        };
+        var window = new Window { Width = 1000, Height = 500, Content = viewer };
+        window.Show();
+        try
+        {
+            for (var pass = 0; pass < 30; pass++)
+            {
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+
+            var host = (Visual)typeof(MarkdownViewer).GetField("_documentHost",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(viewer)!;
+            var controller = (CodeWF.Avalonia.Markdown.Shared.Rendering.MarkdownSelectionController)typeof(MarkdownViewer)
+                .GetField("_selectionController", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                .GetValue(viewer)!;
+
+            // 虚拟化路径确实生效（DeferredMarkdownBlock 已在用）。
+            var deferred = viewer.GetVisualDescendants()
+                .FirstOrDefault(c => c.GetType().Name == "DeferredMarkdownBlock");
+            Assert.NotNull(deferred);
+
+            // 注册块按单元格 Border 展开（有行列语义），不是段视图兜底（Row=-1）。
+            var blocksField = typeof(MarkdownSelectionController).GetField("_blocks",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            var blocks = (System.Collections.Generic.IReadOnlyList<MarkdownSelectionBlock>)blocksField.GetValue(controller)!;
+            var tableBlocks = blocks.Where(b => b.PlainText is "状态" or "面板结构" or "字段生效").ToList();
+            Assert.True(tableBlocks.Count >= 3, $"表格子块未按单元格注册：{string.Join(",", blocks.Take(9).Select(b => b.PlainText))}");
+            Assert.Contains(tableBlocks, b => b.Row >= 0 && b.Col >= 0);
+
+            // 跨格拖选：r1c0 → r2c1，同行 Tab、跨行换行，中间格整段纳入。
+            // （首末格端点受 caret 点击语义影响差 1 字，与列表回归钉同一口径，不断言端点。）
+            var grid = viewer.GetVisualDescendants().OfType<Grid>().First(g => g.Classes.Contains("MdTable"));
+            var cells = grid.Children.OfType<Border>().OrderBy(Grid.GetRow).ThenBy(Grid.GetColumn).ToList();
+            Point Center(Control control) => control.TranslatePoint(new Point(0, 0), host)!.Value
+                + new Vector(control.Bounds.Width / 2, control.Bounds.Height / 2);
+            Assert.True(controller.Begin(Center(cells[3])));
+            Assert.True(controller.Extend(Center(cells[7])));
+            var selected = controller.SelectedText;
+            Assert.Contains("Canvas.xml", selected);
+            Assert.Contains("引擎消费", selected);
+            Assert.Contains("字段生效", selected);
+            // 同行 Tab 拼接、跨行换行拼接（行列语义来自单元格 Border 注册）。
+            Assert.Contains("Canvas.xml\t引擎消费", selected);
+            Assert.Contains("\n字段生效", selected);
+        }
+        finally
+        {
+            window.Close();
+            Dispatcher.UIThread.RunJobs();
+        }
+    });
+
     /// <summary>仓库内路径随测试源码定位解析，不绑定具体盘符/检出位置。</summary>
     private static string ResolveRepositoryPath(string relativePath,
         [System.Runtime.CompilerServices.CallerFilePath] string testFile = "") =>
