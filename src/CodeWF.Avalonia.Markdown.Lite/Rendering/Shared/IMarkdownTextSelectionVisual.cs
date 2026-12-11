@@ -12,6 +12,9 @@ namespace CodeWF.Avalonia.Markdown.Shared.Rendering;
 /// </summary>
 public interface IMarkdownTextSelectionVisual
 {
+	/// <summary>段视图承载的纯文本（容器块子块展开注册与区间切分的依据）。</summary>
+	string PlainText { get; }
+
 	/// <summary>块内文档坐标点 → 纯文本偏移（含边界夹取）。</summary>
 	int HitTestOffset(Point documentPoint);
 

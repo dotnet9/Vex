@@ -119,8 +119,11 @@ public partial class MarkdownViewer
 
     private void RefreshSelectionBlocks(bool preserveSelection = false)
     {
-        // 表格按单元格展开为子块（同块键 + SubIndex 区分）：跨格拖选命中到具体格，
-        // 复制按行 Tab、跨行换行拼接——网页表格复制语义；其余块保持一表一项。
+        // 子块展开选区（网页语义）：容器块（表格/列表/引用/嵌套内容）子树里的段视图
+        // 按视觉树序（即文档序）展开为子块——跨项/跨格拖选命中到具体段，中间块随
+        // 锚点-活跃点区间整段纳入；无段视图的块（图表/图片等）回退整块注册。
+        // 此前容器块整体注册一个块，区间投影只落到第一个段视图——列表跨项漏选、
+        // 表格框选失效、列表内代码块命中错行同根同源。
         var blocks = new List<MarkdownSelectionBlock>();
         foreach (var block in _renderedBlocks)
         {
@@ -143,6 +146,32 @@ public partial class MarkdownViewer
                         subIndex++,
                         Grid.GetRow(cell),
                         Grid.GetColumn(cell)));
+                }
+
+                if (subIndex > 0)
+                {
+                    continue;
+                }
+
+                // 单元格枚举失效（结构改版等）时不再跳过整表——落到下方段视图展开兜底，
+                // 否则表格区域没有任何可选块（表现为框选完全无效）。
+            }
+
+            var visuals = block.Control.GetVisualDescendants()
+                .OfType<CodeWF.Avalonia.Markdown.Shared.Rendering.IMarkdownTextSelectionVisual>()
+                .Where(visual => visual.PlainText.Length > 0)
+                .ToList();
+            if (visuals.Count > 0)
+            {
+                var subIndex = 0;
+                foreach (var visual in visuals)
+                {
+                    blocks.Add(new MarkdownSelectionBlock(
+                        (Control)visual,
+                        block.Start,
+                        new MarkdownTextSpan(0, visual.PlainText.Length),
+                        visual.PlainText,
+                        subIndex++));
                 }
 
                 continue;

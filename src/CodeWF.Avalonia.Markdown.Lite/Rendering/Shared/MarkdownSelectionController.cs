@@ -100,7 +100,9 @@ internal sealed class MarkdownSelectionController
 				{
 					if (block.BlockKey == pendingKey)
 					{
-						builder.Append(block.Row == pendingRow ? '\t' : '\n');
+						// 行列语义仅属于表格单元格子块（Row>=0）；列表等非表格子块同键但无行列，
+						// 必须换行拼接——此前误用 Tab 会把列表项粘成一行。
+						builder.Append(block.Row >= 0 && pendingRow >= 0 && block.Row == pendingRow ? '\t' : '\n');
 					}
 					else
 					{
