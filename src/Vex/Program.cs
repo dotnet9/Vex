@@ -12,15 +12,22 @@ internal sealed class Program
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         Vex.Core.Services.CrashLog.Install();
+        // 生产口径 Information：过程调试（SetText 分解/滚动补偿/打开计时）不进文件；
+        // 需要诊断时本地临时改 Debug 重跑。文件按天单文件（yyyy-MM-dd.log，Toolkit 1.1.11
+        // 起去进程 ID 前缀），100MB 滚动，保留 30 天；模板去掉 (Logger) 类别前缀。
         CodeWF.Toolkit.Logging.Logger.Initialize(new CodeWF.Toolkit.Logging.LoggerOptions
         {
-            MinimumLevel = LogLevel.Debug,
+            MinimumLevel = LogLevel.Information,
             EnableConsole = false,
             File = new CodeWF.Toolkit.Logging.FileLogOptions
             {
                 DirectoryPath = System.IO.Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "logs"),
-                RetentionDays = 7,
+                RetentionDays = 30,
+                MaxFileSizeBytes = 100L * 1024 * 1024,
+                OutputTemplate = "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} 【{Level:zh}】 {Message}{NewLine}{Exception}",
+                // 文件名业务规则由宿主定义（按天单文件，无进程 ID 前缀）。
+                FileNameTemplate = "{Date}.log",
             },
         });
         if (args is ["--verify-ui", var uiDirectory])

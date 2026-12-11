@@ -41,12 +41,25 @@ public partial class App : Application
         CodeWF.Avalonia.Markdown.CodeWFMarkdownHtmlExtensions.UseHtmlTables();
         AvaloniaXamlLoader.Load(this);
         var langPlugin = new JsonLangPlugin();
-        I18nManager.Instance.Register(langPlugin, new CultureInfo("zh-CN"), out _);
+        I18nManager.Instance.Register(langPlugin, new CultureInfo("zh-CN"), out var registerError);
+        if (registerError is not null)
+        {
+            // i18n 初始化失败会让全部界面回退显示语言键名原文：必须留下可查的诊断记录。
+            CodeWF.Toolkit.Logging.Logger.Error("I18n language plugin registration failed.", new InvalidOperationException(registerError));
+        }
         // 本地化 json 内嵌在各程序集（Vex 主工程 + Vex.Core + 自研库 Markdown），AddResource 扫嵌入资源合并键池；
         // I18n 标记扩展走全局池查键，库程序集不入池则库内 axaml 的键会回退成键名原文。
         // 宿主输出目录文件仍可覆盖（ApplyFileOverrides 优先级最高），无目录时纯嵌入生效。
-        I18nManager.Instance.AddResource(typeof(App).Assembly, typeof(Vex.Core.Messaging.ShellActionKind).Assembly,
-            typeof(CodeWF.Avalonia.Markdown.MarkdownLocalization).Assembly);
+        try
+        {
+            I18nManager.Instance.AddResource(typeof(App).Assembly, typeof(Vex.Core.Messaging.ShellActionKind).Assembly,
+                typeof(CodeWF.Avalonia.Markdown.MarkdownLocalization).Assembly);
+        }
+        catch (Exception ex)
+        {
+            // 嵌入资源合并失败（理论上不可达）：必须留痕——否则全部界面静默回退显示键名原文无从排查。
+            CodeWF.Toolkit.Logging.Logger.Error("I18n embedded resource merge failed.", ex);
+        }
         I18nManager.Instance.CultureChanged += OnCultureChanged;
         ApplyControlCulture();
 

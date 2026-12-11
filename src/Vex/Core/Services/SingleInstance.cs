@@ -36,7 +36,8 @@ public static class SingleInstance
         }
         catch (TimeoutException ex)
         {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[SingleInstance] {ex}", ex);
+            // 首次启动（无已运行实例）管道必然连不通：预期路径，降调试级，不作为警告。
+            CodeWF.Toolkit.Logging.Logger.Debug($"[SingleInstance] no running instance: {ex.Message}");
             return false;
         }
         catch (IOException ex)
