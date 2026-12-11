@@ -55,8 +55,9 @@ internal static class EventModelingDiagram
             resetFlags.Add(isReset);
             x += boxWidth + columnGap;
         }
-        var height = 40 + slotTops + SlotOrder.Length * slotStep;
+        // 高度按实际占用收口：固定五槽会把空槽位也留白（样例通常只用到 UI/CMD/EVT 三槽）。
         var width = x - columnGap + margin;
+        var maxBottom = 40 + slotTops;
 
         // 列顶帧号标签 + reset 标旗。
         for (var c = 0; c < columns.Count; c++)
@@ -78,10 +79,10 @@ internal static class EventModelingDiagram
                 var slot = slotTops + Array.IndexOf(SlotOrder, statement.Kind) * slotStep;
                 var color = palette.DataTypes[(int)statement.Kind % palette.DataTypes.Length];
 
-                // 盒体：类型色头部 + 名称。
-                svg.Rect(columnX[c], slot, boxWidth, boxHeader, color, "none", 0, rx: 6);
-                svg.Rect(columnX[c], slot, boxWidth, boxHeader, color, ExtraPalette.NodeStroke, 1, rx: 6, opacity: 0.16);
-                svg.Text(columnX[c] + 10, slot + 20, KindLabel(statement.Kind), ExtraPalette.Text, 11, 600, anchor: "start");
+                // 盒体：类型色淡底 + 类型色描边（与其他家族的 tint 视觉权重一致）。
+                svg.Rect(columnX[c], slot, boxWidth, boxHeader, color, "none", 0, rx: 6, opacity: 0.16);
+                svg.Rect(columnX[c], slot, boxWidth, boxHeader, "none", color, 1.25, rx: 6);
+                svg.Text(columnX[c] + 10, slot + 20, KindLabel(statement.Kind), color, 11, 600, anchor: "start");
                 svg.Text(columnX[c] + boxWidth - 10, slot + 20,
                     ExtraText.Ellipsize(statement.Name, boxWidth - 62, 12, 600), ExtraPalette.Text, 12, 600, anchor: "end");
 
@@ -99,6 +100,7 @@ internal static class EventModelingDiagram
                 }
                 boxTop[statement] = slot;
                 boxBottom[statement] = bottom;
+                maxBottom = Math.Max(maxBottom, bottom);
             }
         }
 
@@ -136,7 +138,7 @@ internal static class EventModelingDiagram
             }
         }
 
-        return svg.Build(width, height);
+        return svg.Build(width, Math.Max(maxBottom + 30, 140));
 
         float MidY(List<Statement> column)
         {

@@ -88,8 +88,8 @@ internal static class AgentFlowDiagram
 
         var containerById = model.Containers.ToDictionary(c => c.Id, c => c, StringComparer.Ordinal);
         var nodeById = allNodes.ToDictionary(n => n.Id, n => n, StringComparer.Ordinal);
-        var edges = model.Edges.Where(e => nodeById.ContainsKey(e.From) && nodeById.ContainsKey(e.To)
-            || containerById.ContainsKey(e.From) && containerById.ContainsKey(e.To)).ToList();
+        bool Known(string id) => nodeById.ContainsKey(id) || containerById.ContainsKey(id);
+        var edges = model.Edges.Where(e => Known(e.From) && Known(e.To)).ToList();
 
         // 顶层布局：跨容器边折算到「宿主顶层容器」上参与分层。
         var layout = ExtraLayeredLayout.Arrange(topOrder, topSizes,
@@ -152,7 +152,7 @@ internal static class AgentFlowDiagram
             svg.Text((layout.Width + margin * 2) / 2, 26, ExtraText.Ellipsize(model.Title, (float)layout.Width, 16, 600),
                 ExtraPalette.Text, 16, 600);
 
-        // 边先画（压在容器下层）。端点可落到容器（flow 到 flow 的引用边）。
+        // 端点可落到容器（flow 到 flow 的引用边，或容器内节点连到外部节点）。
         var containerCenters = new Dictionary<string, (double X, double Y)>(StringComparer.Ordinal);
         foreach (var container in model.Containers)
         {
@@ -162,27 +162,8 @@ internal static class AgentFlowDiagram
         }
         (double X, double Y) CenterOf(string id) => nodeCenters.TryGetValue(id, out var p) ? p : containerCenters[id];
         (float W, float H) SizeOf(string id) => sizes.TryGetValue(id, out var s) ? s : containerSizes[id];
-        foreach (var edge in edges)
-        {
-            var (fx, fy) = CenterOf(edge.From);
-            var (tx, ty) = CenterOf(edge.To);
-            var (fw, fh) = SizeOf(edge.From);
-            var (tw, th) = SizeOf(edge.To);
-            var (sx, sy) = BorderPoint(tx - fx, ty - fy, fw, fh);
-            var (ex, ey) = BorderPoint(fx - tx, fy - ty, tw, th);
-            var dashed = edge.Style == "dashed";
-            var (stroke, width) = edge.Style switch
-            {
-                "dashed" => (ExtraPalette.Line, 1.3),
-                _ => (ExtraPalette.LineStrong, 1.5),
-            };
-            svg.Edge(fx + sx, fy + sy, tx + ex, ty + ey, stroke, width, dashed ? "5 4" : null,
-                edge.Style == "cross" ? ExtraSvgBuilder.ArrowKind.Cross : ExtraSvgBuilder.ArrowKind.Open);
-            if (edge.Label is not null)
-                svg.EdgeLabel((fx + tx) / 2, (fy + ty) / 2 - 8, edge.Label, ExtraPalette.TextSec, ExtraPalette.BgToken);
-        }
 
-        // 容器再画（盖住穿过边），最后画成员节点。
+        // 容器先画（边的底层），边随后压在容器上（容器内的成员边可见），节点最后盖住边端点。
         void DrawContainers(IEnumerable<Container> containers)
         {
             foreach (var container in containers)
@@ -202,6 +183,25 @@ internal static class AgentFlowDiagram
             }
         }
         DrawContainers(model.Containers);
+        foreach (var edge in edges)
+        {
+            var (fx, fy) = CenterOf(edge.From);
+            var (tx, ty) = CenterOf(edge.To);
+            var (fw, fh) = SizeOf(edge.From);
+            var (tw, th) = SizeOf(edge.To);
+            var (sx, sy) = BorderPoint(tx - fx, ty - fy, fw, fh);
+            var (ex, ey) = BorderPoint(fx - tx, fy - ty, tw, th);
+            var dashed = edge.Style == "dashed";
+            var (stroke, width) = edge.Style switch
+            {
+                "dashed" => (ExtraPalette.Line, 1.3),
+                _ => (ExtraPalette.LineStrong, 1.5),
+            };
+            svg.Edge(fx + sx, fy + sy, tx + ex, ty + ey, stroke, width, dashed ? "5 4" : null,
+                edge.Style == "cross" ? ExtraSvgBuilder.ArrowKind.Cross : ExtraSvgBuilder.ArrowKind.Open);
+            if (edge.Label is not null)
+                svg.EdgeLabel((fx + tx) / 2, (fy + ty) / 2 - 8, edge.Label, ExtraPalette.TextSec, ExtraPalette.BgToken);
+        }
         foreach (var node in allNodes.Where(n => nodeCenters.ContainsKey(n.Id)))
             DrawNode(svg, node, nodeCenters[node.Id], sizes[node.Id]);
 
@@ -365,7 +365,8 @@ internal static class AgentFlowDiagram
 
             // 边行：a --> b / a -.-> b / a --x b / a -- label --> b / 链式。
             // 行内可内联节点定义（a["A"] --> b["B"]），先注册再连边。
-            if (line.Contains("--"))
+            // dashed(-.->) 与 thick(==>) 不含连续双减号，门槛必须同时认这三种箭头记号。
+            if (line.Contains("--") || line.Contains("-.->") || line.Contains("==>"))
             {
                 foreach (var inline in Regex.Matches(line, @"(?<id>[\w.\-]+)\[\s*""?(?<label>[^""]*?)""?\s*\]").Cast<Match>())
                 {

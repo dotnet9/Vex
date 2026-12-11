@@ -45,22 +45,6 @@ internal static class CynefinDiagram
             svg.Text(x + 12, y + 34, DomainTitle(domain), color, 15, 600, anchor: "start");
             svg.Text(x + 12, y + 52, Practice(domain), ExtraPalette.TextSec, 12, anchor: "start");
 
-            var items = model.Items.GetValueOrDefault(domain) ?? [];
-            var itemY = y + 76;
-            const float lineHeight = 21;
-            var maxItems = (int)((panelH - 96) / lineHeight);
-            for (var i = 0; i < Math.Min(items.Count, maxItems); i++)
-            {
-                var wrapped = ExtraText.Wrap(items[i], panelW - 48, 13);
-                foreach (var (line, lineIndex) in wrapped.Select((l, li) => (l, li)))
-                {
-                    if (lineIndex == 0) svg.Text(x + 18, itemY, "•", ExtraPalette.TextMuted, 12, anchor: "start");
-                    svg.Text(x + 32, itemY + lineIndex * lineHeight, line, ExtraPalette.Text, 13, anchor: "start");
-                }
-                itemY += lineHeight * wrapped.Count;
-            }
-            if (items.Count > maxItems)
-                svg.Text(x + 12, y + panelH - 10, $"… +{items.Count - maxItems}", ExtraPalette.TextMuted, 12, anchor: "start");
         }
 
         // 中央「混淆」椭圆：盖在四域交界上。
@@ -92,6 +76,33 @@ internal static class CynefinDiagram
             DrawArrowHead(svg, labelPoint, end, ExtraPalette.AccentToken);
             if (label is not null)
                 svg.EdgeLabel(labelPoint.X, labelPoint.Y - 12, label, ExtraPalette.TextMuted, ExtraPalette.BgToken);
+        }
+
+        // 条目最后画：压在迁移边上，保证文字始终可读。
+        var hueItems = 0;
+        foreach (var domain in Order)
+        {
+            var index = Array.IndexOf(Order, domain);
+            var x = margin + (index % 2) * (panelW + gap);
+            var y = titleBand + index / 2 * (panelH + gap);
+            var color = palette.DataTypes[hueItems++ % palette.DataTypes.Length];
+
+            var items = model.Items.GetValueOrDefault(domain) ?? [];
+            var itemY = y + 76;
+            const float lineHeight = 21;
+            var maxItems = (int)((panelH - 96) / lineHeight);
+            for (var i = 0; i < Math.Min(items.Count, maxItems); i++)
+            {
+                var wrapped = ExtraText.Wrap(items[i], panelW - 48, 13);
+                foreach (var (line, lineIndex) in wrapped.Select((l, li) => (l, li)))
+                {
+                    if (lineIndex == 0) svg.Text(x + 18, itemY, "•", ExtraPalette.TextMuted, 12, anchor: "start");
+                    svg.Text(x + 32, itemY + lineIndex * lineHeight, line, ExtraPalette.Text, 13, anchor: "start");
+                }
+                itemY += lineHeight * wrapped.Count;
+            }
+            if (items.Count > maxItems)
+                svg.Text(x + 12, y + panelH - 10, $"… +{items.Count - maxItems}", ExtraPalette.TextMuted, 12, anchor: "start");
         }
 
         return svg.Build(width, height);

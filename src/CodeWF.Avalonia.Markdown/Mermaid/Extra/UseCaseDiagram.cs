@@ -40,8 +40,10 @@ internal static class UseCaseDiagram
                 : ((caseW, ExtraText.Wrap(element.Label, caseW - 28, 13).Count * 18 + 34));
 
         var order = model.Elements.Select(e => e.Id).ToList();
+        // 分层只受实线关联/聚合边驱动：include/extend/泛化是修饰关系，参与松弛会把用例顶出边界分组。
         var layout = ExtraLayeredLayout.Arrange(order, sizes.ToDictionary(p => p.Key, p => ((double, double))p.Value),
-            model.Edges.Select(e => (e.From, e.To)).ToList(), horizontal, nodeGap: 40, layerGap: 84);
+            model.Edges.Where(e => e.Kind is EdgeKind.Association or EdgeKind.AggregateEnd or EdgeKind.AggregateStart)
+                .Select(e => (e.From, e.To)).ToList(), horizontal, nodeGap: 40, layerGap: 84);
 
         // 元素定位。
         var centers = new Dictionary<string, (double X, double Y)>(StringComparer.Ordinal);
@@ -229,7 +231,7 @@ internal static class UseCaseDiagram
             if (actor.Success)
             {
                 AddElement(actor.Groups["id"].Value,
-                    actor.Groups["label"].Success && actor.Groups["label"].Value.Length > 0 ? actor.Groups["label"].Value : actor.Groups["id"].Value,
+                    actor.Groups["label"].Success && actor.Groups["label"].Value.Length > 0 ? Unquote(actor.Groups["label"].Value) : actor.Groups["id"].Value,
                     ElementKind.Actor,
                     actor.Groups["stereo"].Success ? $"<<{actor.Groups["stereo"].Value}>>" : null);
                 continue;
@@ -270,8 +272,8 @@ internal static class UseCaseDiagram
             if (useCase.Success && useCase.Groups["id"].Success)
             {
                 var id = useCase.Groups["id"].Value;
-                var label = useCase.Groups["paren"].Success && useCase.Groups["paren"].Value.Length > 0 ? useCase.Groups["paren"].Value
-                    : useCase.Groups["bracket"].Success && useCase.Groups["bracket"].Value.Length > 0 ? useCase.Groups["bracket"].Value
+                var label = useCase.Groups["paren"].Success && useCase.Groups["paren"].Value.Length > 0 ? Unquote(useCase.Groups["paren"].Value)
+                    : useCase.Groups["bracket"].Success && useCase.Groups["bracket"].Value.Length > 0 ? Unquote(useCase.Groups["bracket"].Value)
                     : id;
                 AddElement(id, label, ElementKind.UseCase, null);
                 continue;

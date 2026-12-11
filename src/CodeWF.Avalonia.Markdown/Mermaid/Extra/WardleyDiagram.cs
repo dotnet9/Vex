@@ -101,7 +101,7 @@ internal static class WardleyDiagram
             var labelDy = c.LabelOffset?.Dy ?? -14;
             svg.Text(x + labelDx, y + labelDy, c.Name, ExtraPalette.Text, 13, c.IsAnchor ? 600 : 400, anchor: "start");
             if (c.Annotation is not null)
-                svg.Text(x + labelDx, y + labelDy + 15, c.Annotation, ExtraPalette.TextMuted, 11, anchor: "start");
+                svg.Text(x, y + 20, c.Annotation, ExtraPalette.TextMuted, 11);
         }
 
         return svg.Build(width, height);

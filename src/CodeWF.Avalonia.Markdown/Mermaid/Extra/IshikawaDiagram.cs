@@ -114,10 +114,11 @@ internal static class IshikawaDiagram
         }
         if (lines.Count == 0) throw new FormatException("ishikawa diagram needs a problem line.");
 
-        // 缩进单位：最小非零前导空格数（容忍 2/4 空格与 Tab 两种风格）。
-        // 层级相对问题行：同级（0）为类别，+1 为原因，更深为子原因。
-        var unit = Math.Max(1, lines.Where(l => l.Level > 0).Min(l => l.Level));
-        int LevelOf(int indent) => indent / unit;
+        // 层级以问题行缩进为基准：同缩进（0）为类别，+1 为原因，更深为子原因。
+        // 问题行与类别行常为同一缩进，直接按绝对缩进分级会把全部类别并进第一根刺。
+        var problemIndent = lines[0].Level;
+        var unit = Math.Max(1, lines.Where(l => l.Level - problemIndent > 0).Min(l => l.Level - problemIndent));
+        int LevelOf(int indent) => (indent - problemIndent) / unit;
 
         var problem = lines[0].Text;
         var categories = new List<Category>();

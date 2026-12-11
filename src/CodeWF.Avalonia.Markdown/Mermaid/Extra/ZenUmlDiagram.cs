@@ -69,13 +69,13 @@ internal static class ZenUmlDiagram
         var height = titleBand + headerH + usedHeight + 46;
         return svg.Build(width, height);
 
-        double RenderStatements(List<Statement> items, double y, int depth)
+        double RenderStatements(List<Statement> items, double y, int depth, string? caller = null)
         {
             var activationOffsets = new Dictionary<string, int>(StringComparer.Ordinal);
-            foreach (var item in items) y = RenderOne(item, y, depth);
+            foreach (var item in items) y = RenderOne(item, y, depth, caller);
             return y;
 
-            double RenderOne(Statement statement, double y, int depth)
+            double RenderOne(Statement statement, double y, int depth, string? caller)
             {
                 switch (statement)
                 {
@@ -106,12 +106,20 @@ internal static class ZenUmlDiagram
                         var x = X(call.Participant);
                         var barOffset = activationOffsets.TryGetValue(call.Participant, out var known) ? known : 0;
                         activationOffsets[call.Participant] = barOffset + 1;
-                        svg.Text(x + 18 + barOffset * 12, y + 4, call.Text, ExtraPalette.Text, 12, 600, anchor: "start");
-                        var inner = RenderStatements(call.Children, y + 26, depth + 1);
-                        svg.Rect(x - 5 + barOffset * 12, y + 10, 10, Math.Max(inner - y, 30), ExtraPalette.AccentFill,
+                        // 他人块内的方法调用 = 调用者→被调者的同步箭头（ZenUML 语义），自调用只有文字。
+                        if (caller is not null && caller != call.Participant)
+                        {
+                            var fromX = X(caller);
+                            var sx = fromX + (fromX < x ? 6 : -6);
+                            var ex = x + (fromX < x ? -6 - barOffset * 12 : 6 + barOffset * 12);
+                            svg.Edge(sx, y + 8, ex, y + 8, ExtraPalette.AccentToken, 1.5);
+                        }
+                        svg.Text(x + 18 + barOffset * 12, y + 22, call.Text, ExtraPalette.Text, 12, 600, anchor: "start");
+                        var inner = RenderStatements(call.Children, y + 44, depth + 1, call.Participant);
+                        svg.Rect(x - 5 + barOffset * 12, y + 26, 10, Math.Max(inner - y, 30), ExtraPalette.AccentFill,
                             ExtraPalette.AccentStroke, 1, rx: 2);
                         activationOffsets[call.Participant] = barOffset;
-                        return Math.Max(inner, y + 44);
+                        return Math.Max(inner, y + 60);
                     }
                     case Fragment fragment:
                     {
@@ -119,13 +127,13 @@ internal static class ZenUmlDiagram
                         var left = span.Count == 0 ? centers.First() : span.Min(id => X(id)) - widths[columnByIndex.GetValueOrDefault(span[0], 0)] / 2;
                         var right = span.Count == 0 ? centers.Last() : span.Max(id => X(id)) + widths[columnByIndex.GetValueOrDefault(span[^1], 0)] / 2;
                         var frameTop = y;
-                        var inner = RenderStatements(fragment.Children, y + 36, depth);
+                        var inner = RenderStatements(fragment.Children, y + 36, depth, caller);
                         double elseBottom = inner;
                         if (fragment.ElseChildren is { Count: > 0 } elseChildren)
                         {
                             svg.Line(left - 10, inner + 8, right + 10, inner + 8, ExtraPalette.LineSoft, 1, dash: "4 4");
                             svg.Text(left - 2, inner + 25, "else", ExtraPalette.TextSec, 11, 600, anchor: "start");
-                            elseBottom = RenderStatements(elseChildren, inner + 32, depth);
+                            elseBottom = RenderStatements(elseChildren, inner + 32, depth, caller);
                         }
                         var frameHeight = Math.Max(elseBottom, inner) - frameTop + 10;
                         // 描边框后画：不遮挡子内容；fill=none 走 Rect 的 none 描边。
@@ -168,6 +176,7 @@ internal static class ZenUmlDiagram
     private static (string? Title, List<Participant> Participants, List<Statement> Statements) Parse(string source)
     {
         string? title = null;
+        var pendingReturn = false; // @return 独立行标志：作用于紧随其后的一条消息
         var participants = new List<Participant>();
         var byId = new Dictionary<string, int>(StringComparer.Ordinal);
         var statements = new List<Statement>();
@@ -214,8 +223,14 @@ internal static class ZenUmlDiagram
                 continue;
             }
 
-            var returnAnnotated = line.StartsWith("@return", StringComparison.Ordinal) || line.StartsWith("@reply", StringComparison.Ordinal);
-            if (returnAnnotated) line = line[7..].Trim();
+            // @return/@reply 可独立成行修饰紧随的消息（标志跨行保持），也可内联在同一行行首。
+            if (line.StartsWith("@return", StringComparison.Ordinal) || line.StartsWith("@reply", StringComparison.Ordinal))
+            {
+                pendingReturn = true;
+                continue;
+            }
+            var returnAnnotated = pendingReturn;
+            pendingReturn = false;
 
             if (line is "}" or "};")
             {
