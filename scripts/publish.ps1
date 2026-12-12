@@ -1,5 +1,5 @@
 ﻿# 统一发布入口：scripts/publish.ps1
-# 用法：pwsh scripts/publish.ps1 [-RuntimeIdentifier win-x64] [-Version 0.0.0]
+# 用法：pwsh scripts/publish.ps1 [-RuntimeIdentifier win-x64] [-Version 0.0.0] [-MetadataProfile complete|lean]
 # 输出：artifacts/publish/<rid>/<AppName>/
 [CmdletBinding()]
 param(
@@ -8,7 +8,11 @@ param(
     [string] $ArtifactsRoot = "",
     [string] $PublishRoot = "",
     [string] $RuntimeFrameworkVersion = "",
-    [string] $NativeCompilerTargetsPath = ""
+    [string] $NativeCompilerTargetsPath = "",
+    # ILC 元数据配方：complete=完整反射元数据（默认，历史发布口径）；
+    # lean=精简元数据（CompleteTypeMetadata=false + Speed），2026-12-12 实测 win-x64 184.6MB→154.5MB（−16%），
+    # runtime/layout/ui 三验证模式全过——DI 反射激活与 STJ 在门禁巡回路径上完好。
+    [string] $MetadataProfile = "complete"
 )
 
 $ErrorActionPreference = "Stop"
@@ -34,10 +38,20 @@ $tfm = if ($RuntimeIdentifier.StartsWith("win-", [StringComparison]::OrdinalIgno
 # ILC 使用单线程与工作站 GC，避免本机编译器在生成类型信息时崩溃；不改变应用 GC。
 # PublishAot/Trimmed/SingleFile 由主工程 pubxml 携带（FolderProfile__*.pubxml），不走全局参数：
 # -p: 全局属性会渗到依赖链上的 Vex.Generators（netstandard2.0），触发 NETSDK1207 不支持 AOT。
+# IlcFoldIdenticalMethodBodies 只认 true/false：targets 会把 "all" 等非法值静默降级为 generic 折叠。
+if ($MetadataProfile -notin @("complete", "lean")) { throw "未知 MetadataProfile：$MetadataProfile（可选 complete/lean）" }
 $ilcArgs = @(
     "-p:DebugSymbols=true", "-p:DebugType=portable",
-    "-p:IlcGenerateCompleteTypeMetadata=true", "-p:IlcTrimMetadata=false", "-p:IlcSingleThreaded=true", "-p:IlcUseServerGc=false",
-    "-p:IlcOptimizationPreference=Size", "-p:IlcFoldIdenticalMethodBodies=true")
+    "-p:IlcSingleThreaded=true", "-p:IlcUseServerGc=false",
+    "-p:IlcFoldIdenticalMethodBodies=true")
+if ($MetadataProfile -eq "lean") {
+    # lean：关完整元数据 + 元数据裁剪照默认开启（TrimMetadata=true 覆盖官方口径的 false，
+    # 否则省 25MB 的裁剪被禁用）+ Speed 优化。Windows 上 StripSymbols 是 no-op
+    # （targets 只对非 Windows 执行剥离），不需要显式传。
+    $ilcArgs += "-p:IlcGenerateCompleteTypeMetadata=false", "-p:IlcTrimMetadata=true", "-p:IlcOptimizationPreference=Speed"
+} else {
+    $ilcArgs += "-p:IlcGenerateCompleteTypeMetadata=true", "-p:IlcTrimMetadata=false", "-p:IlcOptimizationPreference=Size"
+}
 # macOS 保留符号（ld_classic 不支持压缩调试段）
 if ($RuntimeIdentifier.StartsWith("osx-", [StringComparison]::OrdinalIgnoreCase)) { $ilcArgs += "-p:StripSymbols=false" }
 if ($ArtifactsRoot) { $ilcArgs += "-p:ArtifactsPath=$([IO.Path]::GetFullPath($ArtifactsRoot))" }
