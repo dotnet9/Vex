@@ -54,7 +54,7 @@
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="$(DotNetLibrariesVersion)" />
     <!-- 演示动图录制器（scripts/ui-verification record-demos）专用：GIF 编码。
          3.2 起构建期强制 license 校验（Release 拦构建），4.x 为破坏性大版本；仅此脚本消费，守 3.1 尾版。 -->
-    <PackageVersion Include="SixLabors.ImageSharp" Version="3.1.12" />
+    <PackageVersion Include="SixLabors.ImageSharp" Version="3.2.1" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="$(MicrosoftSourceLinkGitHubVersion)" />
     <PackageVersion Include="VC-LTL" Version="$(VcLtlVersion)" />
     <PackageVersion Include="YY-Thunks" Version="$(YYThunksVersion)" />
