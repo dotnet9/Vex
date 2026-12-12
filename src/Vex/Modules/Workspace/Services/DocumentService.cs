@@ -182,20 +182,33 @@ public sealed class DocumentService : IDocumentService
     }
 
     // 逐路径写入锁：同一文档的保存/另存串行，避免并发保存交叉写坏内容。
-    private static readonly Dictionary<string, SemaphoreSlim> WriteLocks = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly StringComparer WritePathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+    private static readonly Dictionary<string, SemaphoreSlim> WriteLocks = new(WritePathComparer);
     private static readonly object WriteLocksGate = new();
 
     private static SemaphoreSlim WriteLock(string path)
     {
+        var normalizedPath = Path.GetFullPath(path);
         lock (WriteLocksGate)
         {
-            if (!WriteLocks.TryGetValue(path, out var semaphore))
+            if (!WriteLocks.TryGetValue(normalizedPath, out var semaphore))
             {
                 semaphore = new SemaphoreSlim(1, 1);
-                WriteLocks[path] = semaphore;
+                WriteLocks[normalizedPath] = semaphore;
             }
             return semaphore;
         }
+    }
+
+    public async Task<DocumentSnapshot> CreatePathAsync(string path, string markdown, Encoding encoding, bool overwrite)
+    {
+        if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("Document path is required.", nameof(path));
+        var fullPath = Path.GetFullPath(path);
+        var semaphore = WriteLock(fullPath);
+        await semaphore.WaitAsync();
+        try { await WriteAtomicallyAsync(fullPath, markdown, encoding, overwrite); }
+        finally { semaphore.Release(); }
+        return new DocumentSnapshot(fullPath, Path.GetFileName(fullPath), markdown, encoding, false);
     }
 
     public async Task<DocumentSnapshot?> SaveAsync(DocumentSnapshot document)
@@ -246,7 +259,7 @@ public sealed class DocumentService : IDocumentService
     /// 原子写：先写同目录隐藏临时文件（同卷保证 Move 为元数据操作），再替换目标。
     /// 断电/崩溃最坏情况留下 .vex-tmp 残片，原文件不会变成半截内容。
     /// </summary>
-    private static async Task WriteAtomicallyAsync(string path, string markdown, Encoding encoding)
+    private static async Task WriteAtomicallyAsync(string path, string markdown, Encoding encoding, bool overwrite = true)
     {
         var directory = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
         // 唯一临时文件名避免不同写入者互相截断或清理对方的临时文件。
@@ -254,7 +267,7 @@ public sealed class DocumentService : IDocumentService
         try
         {
             await File.WriteAllTextAsync(tempPath, markdown, encoding);
-            File.Move(tempPath, path, overwrite: true);
+            File.Move(tempPath, path, overwrite);
         }
         finally
         {
