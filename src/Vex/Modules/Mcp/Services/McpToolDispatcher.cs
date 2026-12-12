@@ -555,7 +555,13 @@ public sealed class McpToolDispatcher : IMcpToolDispatcher
             Directory.CreateDirectory(directory);
         }
 
-        await File.WriteAllTextAsync(fullPath, input.Content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        // 复用文档服务的逐路径写锁与原子替换，避免 MCP 创建/覆盖绕过普通保存保护。
+        await _documentService.SaveAsync(new DocumentSnapshot(
+            fullPath,
+            Path.GetFileName(fullPath),
+            input.Content,
+            new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
+            false));
         var opened = await _shell.OpenPathFromMcpAsync(fullPath);
         return opened
             ? new OperationResult("ok", "document created and opened")
