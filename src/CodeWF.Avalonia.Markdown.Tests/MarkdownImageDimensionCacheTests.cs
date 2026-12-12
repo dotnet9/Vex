@@ -16,8 +16,11 @@ public sealed class MarkdownImageDimensionCacheTests
         using var allowLoadToFinish = new ManualResetEventSlim();
         using var secondStarted = new ManualResetEventSlim();
 
-        static (bool Found, Size Size) Read() =>
-            (MarkdownImage.TryGetImageDimensions("shared-image", out var size), size);
+        static (bool Found, Size Size) Read()
+        {
+            var found = MarkdownImage.TryGetImageDimensions("shared-image", out var size);
+            return (found, size);
+        }
 
         MarkdownImage.DimensionCachePathResolver = () =>
         {
