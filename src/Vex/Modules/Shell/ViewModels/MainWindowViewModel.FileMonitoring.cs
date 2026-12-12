@@ -74,17 +74,23 @@ public sealed partial class MainWindowViewModel
         if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory)) return null;
         try
         {
+            var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+            var hash = new HashCode();
             var count = 0;
-            var latest = 0L;
-            foreach (var file in Directory.EnumerateFiles(directory))
+            foreach (var file in Directory.EnumerateFiles(directory)
+                         .Where(IsReferencedImageFilePath)
+                         .OrderBy(Path.GetFileName, comparer))
             {
-                if (!IsReferencedImageFilePath(file)) continue;
+                var info = new FileInfo(file);
+                if (!info.Exists) continue;
                 count++;
-                var ticks = File.GetLastWriteTimeUtc(file).Ticks;
-                if (ticks > latest) latest = ticks;
+                // 不能只看文件数和目录最新时间：较旧时间戳图片被替换时，旧指纹会完全不变。
+                hash.Add(Path.GetFileName(file), comparer);
+                hash.Add(info.Length);
+                hash.Add(info.LastWriteTimeUtc.Ticks);
             }
 
-            return $"{count}:{latest}";
+            return $"{count}:{hash.ToHashCode():X8}";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

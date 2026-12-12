@@ -17,6 +17,7 @@ internal static class CurrentFileProtectionVerification
         var results = new List<string>();
         var root = Path.Combine(output, "current-protection-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
+        VerifyImagePollingFingerprint(root, results);
         var path = Path.Combine(root, "current.md");
         File.WriteAllText(path, "# Saved baseline\n");
         Pump(vm.OpenPathAsync(path));
