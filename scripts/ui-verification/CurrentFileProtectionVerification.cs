@@ -217,6 +217,50 @@ internal static class CurrentFileProtectionVerification
             while (timer.ElapsedMilliseconds < milliseconds) { Pump(); Thread.Sleep(20); }
         }
     }
+
+    private static void VerifyImagePollingFingerprint(string root, List<string> results)
+    {
+        var directory = Path.Combine(root, "image-stamps");
+        Directory.CreateDirectory(directory);
+        var older = Path.Combine(directory, "older.png");
+        var newest = Path.Combine(directory, "newest.jpg");
+        File.WriteAllText(older, "old");
+        File.WriteAllText(newest, "newest");
+        var oldTime = DateTime.UtcNow.AddHours(-2);
+        var latestTime = DateTime.UtcNow.AddHours(-1);
+        File.SetLastWriteTimeUtc(older, oldTime);
+        File.SetLastWriteTimeUtc(newest, latestTime);
+
+        var stampMethod = typeof(MainWindowViewModel).GetMethod(
+            "ComputeDirectoryImageStamp", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+        var filterMethod = typeof(MainWindowViewModel).GetMethod(
+            "IsReferencedImageFilePath", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+        string? Stamp() => (string?)stampMethod.Invoke(null, [directory]);
+        bool IsImage(string path) => (bool)filterMethod.Invoke(null, [path])!;
+        void Check(bool condition, string message)
+        {
+            if (!condition) throw new InvalidOperationException(message);
+            results.Add("PASS " + message);
+            Console.WriteLine("PASS " + message);
+        }
+
+        var before = Stamp();
+        File.WriteAllText(older, "replacement with a different size");
+        File.SetLastWriteTimeUtc(older, oldTime);
+        Check(Stamp() != before,
+            "AOT image polling fingerprint detects an older-timestamp image replacement");
+
+        before = Stamp();
+        var renamed = Path.Combine(directory, "renamed.png");
+        File.Move(older, renamed);
+        File.SetLastWriteTimeUtc(renamed, oldTime);
+        Check(Stamp() != before,
+            "AOT image polling fingerprint detects same-count image renames");
+
+        Check(IsImage(Path.Combine(directory, "UPPERCASE.PNG")),
+            "Image file monitoring recognizes uppercase extensions");
+    }
+
 }
 
 /// <summary>除指定的一次候选读取外，所有行为委托给真实文档服务。</summary>
