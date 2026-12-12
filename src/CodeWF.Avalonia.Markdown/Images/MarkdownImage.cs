@@ -506,7 +506,11 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
                 _isAnimated = isAnimated;
 
                 SetContent(content);
-                ImageDimensionCache[loaded.CacheKey] = _imagePixelSize;
+                // LoadAsync 的读取在后台线程，持久化枚举也使用同一把锁；写入必须同样受锁保护。
+                lock (ImageByteCacheGate)
+                {
+                    ImageDimensionCache[loaded.CacheKey] = _imagePixelSize;
+                }
                 PersistImageDimensions();
                 MarkLoadSucceeded(loaded.CacheKey);
                 InvokeContentLoaded();
