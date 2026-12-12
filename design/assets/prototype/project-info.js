@@ -47,7 +47,6 @@ window.VexProject = {
     "System.Reactive",
     "LibGit2Sharp",
     "System.Security.Cryptography.ProtectedData",
-    "SixLabors.ImageSharp",
     "Microsoft.SourceLink.GitHub",
     "VC-LTL",
     "YY-Thunks"
