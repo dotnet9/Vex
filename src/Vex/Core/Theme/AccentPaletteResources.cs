@@ -17,7 +17,8 @@ internal static class AccentPaletteResources
         return Mix(accent, ink, 0.26);
     });
 
-    /// <summary>下载进度条左侧的星号宽度：pct(0-100) → 星号 GridLength，右段自动占余量。</summary>
+    /// <summary>药丸进度的星号宽度：pct(0-100) → 星号 GridLength。星号按比例分栏，
+    /// 左段传 pct、右段必须传 100 - pct；右段写死 <c>*</c>（即 1 份）时左段占比是 pct/(pct+1)。</summary>
     public static FuncValueConverter<double, GridLength> ProgressTrack { get; } =
         new(value => new GridLength(Math.Clamp(value, 0, 100), GridUnitType.Star));
 

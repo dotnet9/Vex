@@ -3463,8 +3463,20 @@ void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm
         Check(icon.Background is ISolidColorBrush brand && brand.Color == ((ISolidColorBrush)view.FindResource("VexBrandBrush")!).Color,
             "Update logo uses the shared brand color: " + scenario);
     }
+    // 标题栏药丸的进度分栏按量到的宽度钉住：左段（混色）宽 ÷ 分栏总宽 ≈ 百分比。
+    // 星号分栏的右段曾写死 1 份，左段占比成了 pct/(pct+1)——21% 被画成约 95%，只有 0% 附近才看着对。
+    void VerifyPillFill(int percentage, string scenario)
+    {
+        var track = pill.FindControl<Button>("PillButton")!.GetVisualDescendants().OfType<Grid>()
+            .First(grid => grid.IsVisible && grid.Children.OfType<Border>().Any());
+        var fill = track.Children.OfType<Border>().Single();
+        var ratio = track.Bounds.Width > 0 ? fill.Bounds.Width / track.Bounds.Width : double.NaN;
+        Check(Math.Abs(ratio - percentage / 100d) < 0.02,
+            $"Title bar pill fill tracks the download percentage ({percentage}%): {scenario}, measured {ratio:P0}");
+    }
     Check(model.IsIndeterminate, "A download without a known size uses indeterminate progress");
     VerifyDownloadLayout("unknown size");
+    VerifyPillFill(0, "unknown size");
     Capture(win, "updates-downloading-indeterminate");
     var downloadCulture = vm.Appearance.SelectedLanguage;
     var downloadTheme = vm.Appearance.SelectedTheme;
@@ -3478,6 +3490,7 @@ void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm
         {
             service.DownloadProgress!.Report(new UpdateDownloadProgress(percentage, 100)); Pump();
             VerifyDownloadLayout($"{culture}/{theme}/{percentage}%");
+            VerifyPillFill(percentage, $"{culture}/{theme}");
             Check(!model.IsIndeterminate && model.Progress == percentage,
                 $"Download progress displays {percentage}%: {culture}/{theme}");
         }

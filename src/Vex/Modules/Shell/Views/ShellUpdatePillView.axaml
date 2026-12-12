@@ -29,11 +29,13 @@
                         CornerRadius="{TemplateBinding CornerRadius}">
                         <Panel>
                             <!-- 下载进度：左段（0..pct）accent 掺 26% 墨的混色覆盖，右段露出 accent 底，
-                                 与原型 linear-gradient(90deg, mix(accent 74%, fg) pct%, accent pct%) 同形。 -->
+                                 与原型 linear-gradient(90deg, mix(accent 74%, fg) pct%, accent pct%) 同形。
+                                 两段都是星号宽度（pct* / (100-pct)*）才按比例分栏：右段写死 *（=1 份）时
+                                 左段占比是 pct/(pct+1)，21% 会被画成约 95%。 -->
                             <Grid IsVisible="{Binding IsDownloading}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="{Binding PillProgress, Converter={x:Static theme:AccentPaletteResources.ProgressTrack}}" />
-                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="{Binding PillRemainder, Converter={x:Static theme:AccentPaletteResources.ProgressTrack}}" />
                                 </Grid.ColumnDefinitions>
                                 <Border Background="{DynamicResource VexAccentProgressBrush}" CornerRadius="11,0,0,11" />
                             </Grid>

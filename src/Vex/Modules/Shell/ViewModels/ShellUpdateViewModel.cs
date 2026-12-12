@@ -136,6 +136,9 @@ public sealed class ShellUpdateViewModel : ReactiveObject, IDialogContext, IDisp
     };
     /// <summary>药丸进度（0-100）：供「accent 底 + 左段混色」的星号分栏使用。</summary>
     public double PillProgress => IsDownloading ? Progress : 0;
+    /// <summary>药丸进度的右段（100 - 进度），同为星号：星号按比例分栏，右段若固定 1 份，
+    /// 左段占比就成了 pct/(pct+1)——21% 会被画成约 95%。</summary>
+    public double PillRemainder => IsDownloading ? Math.Max(0, 100 - Progress) : 100;
     public string PillTip => _state switch
     {
         UpdateState.Downloading => _localizer.Get(VexL.UpdatePillDownloadingTip),
@@ -311,7 +314,7 @@ public sealed class ShellUpdateViewModel : ReactiveObject, IDialogContext, IDisp
                      nameof(Progress), nameof(ProgressText), nameof(ActionText), nameof(StatusText), nameof(ReleaseNotes), nameof(DownloadPath), nameof(HasDownload),
                      nameof(ShowAction), nameof(ShowLater), nameof(IsPrimaryAction), nameof(HasReleaseNotes), nameof(PhaseTitle), nameof(PhaseDetail),
                      nameof(ReleaseSections), nameof(ShowVersionHeaders),
-                     nameof(PillVisible), nameof(PillReady), nameof(PillText), nameof(PillProgress), nameof(PillTip),
+                     nameof(PillVisible), nameof(PillReady), nameof(PillText), nameof(PillProgress), nameof(PillRemainder), nameof(PillTip),
                      nameof(BubbleTitle), nameof(BubbleDate), nameof(HasBubble), nameof(BubbleQuotes), nameof(BubbleGroups), nameof(HasBubbleQuotes) })
             this.RaisePropertyChanged(property);
     }
