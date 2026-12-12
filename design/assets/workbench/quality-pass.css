@@ -759,3 +759,122 @@
     transition: none !important;
   }
 }
+
+
+/* P2：窄窗口下把双栏管理界面改为可顺序浏览，避免差异列被压成窄条。 */
+@media (max-width:620px) {
+  .git-workspace .git-topbar {
+    overflow-x:auto;
+    overflow-y:hidden;
+    scrollbar-width:thin;
+    overscroll-behavior-x:contain;
+  }
+  .git-workspace .git-topbar > * {
+    flex:0 0 auto;
+  }
+  .git-workspace .git-top-spacer {
+    flex:0 0 4px;
+  }
+  .git-workspace .git-main {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(150px,42%) minmax(0,1fr);
+  }
+  .git-workspace .git-left {
+    border-right:0;
+    border-bottom:1px solid var(--border);
+  }
+  .git-workspace .git-right {
+    min-height:0;
+  }
+  .git-workspace .git-right-cols {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(92px,28%) minmax(0,1fr);
+  }
+  .git-workspace .git-commit-files {
+    border-right:0;
+    border-bottom:1px solid var(--border);
+  }
+  .git-workspace .git-commit-files .git-list {
+    max-height:100%;
+    min-height:0;
+  }
+  .git-workspace .git-diff-col {
+    min-height:0;
+  }
+  .git-workspace .git-commit-box {
+    gap:6px;
+    padding:7px 9px;
+  }
+  .git-workspace .git-description {
+    min-height:42px;
+    max-height:64px;
+  }
+
+  .mini-window.wide.template-window {
+    width:calc(100vw - 16px);
+    height:calc(100dvh - 20px);
+    max-height:calc(100dvh - 20px);
+  }
+  .template-window .template-body {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(150px,38%) minmax(0,1fr);
+  }
+  .template-window .template-list-col {
+    border-right:0;
+    border-bottom:1px solid var(--border);
+    padding-top:8px;
+  }
+  .template-window .template-groups {
+    margin-bottom:6px;
+  }
+  .template-window .template-tags {
+    padding-bottom:6px;
+    margin-bottom:3px;
+  }
+  .template-window .template-item {
+    padding-block:7px;
+  }
+  .template-window .template-preview .md-body {
+    padding:14px 16px;
+  }
+  .template-window .template-foot {
+    flex-wrap:wrap;
+    gap:6px;
+    padding:8px 10px;
+  }
+  .template-window .template-foot-spacer {
+    display:none;
+  }
+}
+
+/* 短视口：长表单在内容区滚动，底部确认操作始终留在可见区域。 */
+@media (max-height:620px) {
+  .app-window .win-layer .dialog:not(.template-edit-window) {
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    overflow:hidden;
+  }
+  .app-window .win-layer .dialog:not(.template-edit-window) > .dialog-content {
+    flex:1 1 auto;
+    min-height:0;
+    max-height:calc(100dvh - 76px);
+    overflow:auto;
+    overscroll-behavior:contain;
+  }
+  .app-window .win-layer .dialog:not(.template-edit-window) .dlg-actions {
+    position:sticky;
+    bottom:0;
+    z-index:2;
+    padding-block:10px;
+    background:var(--panel);
+    box-shadow:0 -8px 14px color-mix(in srgb,var(--fg) 5%,transparent);
+  }
+  .template-edit-window .template-edit-grid {
+    grid-template-columns:minmax(0,1fr);
+    gap:6px;
+  }
+  .template-edit-window .template-edit-body textarea {
+    min-height:110px;
+  }
+}
