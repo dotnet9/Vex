@@ -1362,12 +1362,21 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         }
     }
 
-    private static bool TryGetImageDimensions(string cacheKey, out Size size)
+    internal static bool TryGetImageDimensions(string cacheKey, out Size size)
     {
         LoadImageDimensions();
         lock (ImageByteCacheGate)
         {
             return ImageDimensionCache.TryGetValue(cacheKey, out size) && size.Width > 0;
+        }
+    }
+
+    internal static void ResetDimensionCacheForTests()
+    {
+        lock (ImageByteCacheGate)
+        {
+            ImageDimensionCache.Clear();
+            _dimensionCacheLoaded = false;
         }
     }
 
