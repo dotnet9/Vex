@@ -324,7 +324,8 @@ internal sealed class ImagePlaceholderSource(
     GenericTextRunProperties props,
     Bitmap image,
     int imageStart,
-    int imageSyntaxLength) : ITextSource
+    int imageSyntaxLength,
+    double maxWidth) : ITextSource
 {
     public TextRun? GetTextRun(int textSourceIndex)
     {
@@ -333,7 +334,7 @@ internal sealed class ImagePlaceholderSource(
         // 命中图片占位区间：返回 drawable run（TextFormatter 把它当作单个对象字符）
         if (textSourceIndex >= imageStart && textSourceIndex < imageStart + 1)
         {
-            return new InlineImageDrawableRun(image, double.PositiveInfinity);
+            return new InlineImageDrawableRun(image, maxWidth);
         }
         if (textSourceIndex == imageStart + 1)
         {
