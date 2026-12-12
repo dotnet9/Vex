@@ -77,9 +77,10 @@ internal static class ReadingPointerVerification
         offsetBeforeGesture = readingScroll.Offset.Y;
         window.MouseMove(clickPoint, RawInputModifiers.None);
         window.MouseDown(clickPoint, MouseButton.Left, RawInputModifiers.LeftMouseButton);
-        window.MouseMove(clickPoint + new Vector(28, 0), RawInputModifiers.LeftMouseButton);
-        window.MouseUp(clickPoint + new Vector(28, 0), MouseButton.Left, RawInputModifiers.LeftMouseButton);
+        window.MouseMove(clickPoint + new Vector(48, 0), RawInputModifiers.LeftMouseButton);
+        window.MouseUp(clickPoint + new Vector(48, 0), MouseButton.Left, RawInputModifiers.LeftMouseButton);
         Render();
+        Check(viewer.HasSelection, "Dragging across a reading paragraph creates a real text selection");
         Check(Math.Abs(readingScroll.Offset.Y - offsetBeforeGesture) < .5,
             "Selecting reading text does not move the reading viewport");
         vm.Markdown = originalMarkdown;
