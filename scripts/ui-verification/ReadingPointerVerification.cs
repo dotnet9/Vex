@@ -31,7 +31,7 @@ internal static class ReadingPointerVerification
         // 阅读视口交互优先于已排队的编辑器光标跟随：长文档中先排入一个指向文首的
         // 跟随请求，再在当前可见段落点击/拖选；请求不得在指针手势之后把阅读页拉走。
         var originalMarkdown = vm.Markdown;
-        var longReadingDocument = string.Join("\\n\\n", Enumerable.Range(1, 90)
+        var longReadingDocument = string.Join("\n\n", Enumerable.Range(1, 90)
             .Select(index => $"第 {index} 段阅读内容，用于验证点击与文本选择不会触发程序化滚动。"));
         var previewView = window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownPreviewView>("PreviewGuideTarget")!;
         var previewVm = (MarkdownPreviewViewModel)previewView.DataContext!;
@@ -48,11 +48,19 @@ internal static class ReadingPointerVerification
             "Reading pointer stability fixture realizes a genuinely scrollable long document");
         readingScroll.Offset = new Vector(0, Math.Min(720, readingScroll.Extent.Height - readingScroll.Viewport.Height));
         Render();
-        var clickTarget = viewer.GetVisualDescendants().OfType<Control>()
-            .Where(control => control is SelectableTextBlock
-                or CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView)
-            .FirstOrDefault(control => control.TranslatePoint(default, readingScroll) is { } origin
-                && origin.Y >= 24 && origin.Y + control.Bounds.Height <= readingScroll.Viewport.Height - 24);
+        Control? clickTarget = null;
+        var targetDeadline = DateTime.UtcNow.AddSeconds(8);
+        while (clickTarget is null && DateTime.UtcNow < targetDeadline)
+        {
+            Render();
+            clickTarget = viewer.GetVisualDescendants().OfType<Control>()
+                .Where(control => control is SelectableTextBlock
+                    or CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView)
+                .FirstOrDefault(control => control.Bounds.Width > 8 && control.Bounds.Height > 8
+                    && control.TranslatePoint(default, readingScroll) is { } origin
+                    && origin.Y >= 8 && origin.Y + control.Bounds.Height <= readingScroll.Viewport.Height - 8);
+            if (clickTarget is null) Thread.Sleep(10);
+        }
         Check(clickTarget is not null, "Reading pointer stability fixture has a paragraph inside the viewport");
         var clickPoint = clickTarget!.TranslatePoint(
             new Point(Math.Min(24, clickTarget.Bounds.Width / 2), Math.Min(10, clickTarget.Bounds.Height / 2)), window)!.Value;
