@@ -84,7 +84,15 @@ public sealed partial class MainWindowViewModel
     private static bool IsReferencedImageFilePath(string path)
     {
         var extension = Path.GetExtension(path);
-        return extension is ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp"
-            or ".svg" or ".bmp" or ".avif" or ".tiff" or ".ico";
+        return extension.Equals(".png", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".gif", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".webp", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".svg", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".bmp", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".avif", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".tiff", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".ico", StringComparison.OrdinalIgnoreCase);
     }
 }
