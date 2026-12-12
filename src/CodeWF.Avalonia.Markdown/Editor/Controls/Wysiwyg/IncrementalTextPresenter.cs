@@ -30,6 +30,10 @@ public sealed class IncrementalTextPresenter : TextPresenter
         set => SetValue(ParagraphLineHeightProperty, value);
     }
 
+    private double EffectiveParagraphLineHeight =>
+        double.IsFinite(ParagraphLineHeight) && ParagraphLineHeight > 0 ? ParagraphLineHeight :
+        double.IsFinite(LineHeight) && LineHeight > 0 ? LineHeight : 30.4;
+
     /// <summary>行内图片 URL（与文字同段的软换行图；空=无图）。P1.5 内嵌绘制。</summary>
     public static readonly StyledProperty<string?> ImageUrlProperty =
         AvaloniaProperty.Register<IncrementalTextPresenter, string?>(nameof(ImageUrl));
@@ -117,7 +121,7 @@ public sealed class IncrementalTextPresenter : TextPresenter
             var runProps = new GenericTextRunProperties(
                 new Typeface(FontFamily, FontStyle, FontWeight, FontStretch, FontVariations),
                 fontRenderingEmSize: FontSize, foregroundBrush: Foreground, cultureInfo: CultureInfo.CurrentCulture);
-            var fixedProps = new GenericTextParagraphProperties(runProps, TextAlignment, TextWrapping, ParagraphLineHeight);
+            var fixedProps = new GenericTextParagraphProperties(runProps, TextAlignment, TextWrapping, EffectiveParagraphLineHeight);
             var naturalProps = new GenericTextParagraphProperties(runProps, TextAlignment, TextWrapping);
             if (inlineImage is not null)
             {

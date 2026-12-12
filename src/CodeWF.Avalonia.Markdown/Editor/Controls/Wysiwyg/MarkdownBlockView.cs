@@ -260,11 +260,13 @@ internal sealed class MarkdownBlockView : UserControl
                              (TextBox.FontFamilyProperty, global::Avalonia.Controls.Documents.TextElement.FontFamilyProperty),
                              (TextBox.FontSizeProperty, global::Avalonia.Controls.Documents.TextElement.FontSizeProperty),
                              (TextBox.FontWeightProperty, global::Avalonia.Controls.Documents.TextElement.FontWeightProperty),
+                             (TextBox.FontStyleProperty, global::Avalonia.Controls.Documents.TextElement.FontStyleProperty),
                              (TextBox.ForegroundProperty, global::Avalonia.Controls.Documents.TextElement.ForegroundProperty),
                              (TextBox.CaretBrushProperty, IncrementalTextPresenter.CaretBrushProperty),
                              (TextBox.SelectionBrushProperty, IncrementalTextPresenter.SelectionBrushProperty),
                              (TextBox.TextWrappingProperty, IncrementalTextPresenter.TextWrappingProperty),
                              (TextBox.LineHeightProperty, IncrementalTextPresenter.LineHeightProperty),
+                             (TextBox.LineHeightProperty, IncrementalTextPresenter.ParagraphLineHeightProperty),
                              (TextBox.TextAlignmentProperty, IncrementalTextPresenter.TextAlignmentProperty),
                          })
                 {
@@ -1008,7 +1010,8 @@ internal sealed class MarkdownBlockView : UserControl
         // MarkdownTextSegmentView（纯文本+强调+行内码的自绘段控件，任务项/普通段落
         // 的大多数落在这里）——此前只找前者，任务项进编辑必落 fallback 分支，
         // 字族/字号/行高取的是兜底值而非预览真值（编辑↔渲染文字跳变的根因）。
-        // 段控件字体属性均为 TextBlock.*Property.AddOwner，同一属性键统一 GetValue。
+        // 段控件的 FontFamily/Foreground/TextAlignment 复用 TextBlock 属性键；
+        // FontSize/FontWeight/FontStyle/LineHeight 是自有属性，定位编辑框时须按控件类型读取。
         var text = _preview?.GetVisualDescendants().OfType<Control>()
             .FirstOrDefault(block => (!_isCode || block.Classes.Contains("MdCodeBlockText"))
                 && (block is SelectableTextBlock or global::CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView));
@@ -1019,10 +1022,15 @@ internal sealed class MarkdownBlockView : UserControl
             // 代码沿用预览的语法高亮；选区只由上方的输入层绘制，避免遗留只读选区。
             if (_isCode && text is SelectableTextBlock codeText) codeText.SelectionStart = codeText.SelectionEnd = 0;
             Canvas.SetLeft(_editor, point.X); Canvas.SetTop(_editor, point.Y);
-            var previewFontSize = text.GetValue(TextBlock.FontSizeProperty);
-            var previewFontWeight = text.GetValue(TextBlock.FontWeightProperty);
+            // MarkdownTextSegmentView 的字号/字重/字形/行高是独立注册属性，并非
+            // TextBlock.AddOwner；从 TextBlock 属性键读取会拿到继承值/默认值（常见表现
+            // 是段落实际 14px，编辑框却读到 12px）。按真实渲染控件读取有效样式。
+            var segmentStyle = text as global::CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView;
+            var previewFontSize = segmentStyle?.FontSize ?? text.GetValue(TextBlock.FontSizeProperty);
+            var previewFontWeight = segmentStyle?.FontWeight ?? text.GetValue(TextBlock.FontWeightProperty);
+            var previewFontStyle = segmentStyle?.FontStyle ?? text.GetValue(TextBlock.FontStyleProperty);
             var previewFontFamily = text.GetValue(TextBlock.FontFamilyProperty);
-            var previewLineHeight = text.GetValue(TextBlock.LineHeightProperty);
+            var previewLineHeight = segmentStyle?.LineHeight ?? text.GetValue(TextBlock.LineHeightProperty);
             // 段视图 LineHeight 绑定主题（MarkdownViewer.ParagraphLineHeight，默认 28），
             // 但主题延迟生效时控件值可能是 NaN——直接从宿主 Viewer 读绑定源兜底，
             // 否则编辑框落到自身默认行距（紧），点击后两行挤紧=「行距变了」（真机对比截图实锤）。
@@ -1037,7 +1045,7 @@ internal sealed class MarkdownBlockView : UserControl
                 _editor.Width = Math.Max(1, text.Bounds.Width);
                 _editor.TextWrapping = TextWrapping.NoWrap;
                 _editor.Foreground = Brushes.Transparent;
-                _editor.FontSize = previewFontSize; _editor.FontWeight = previewFontWeight; _editor.FontFamily = previewFontFamily;
+                _editor.FontSize = previewFontSize; _editor.FontWeight = previewFontWeight; _editor.FontStyle = previewFontStyle; _editor.FontFamily = previewFontFamily;
                 _editor.LineHeight = previewLineHeight;
                 if (text.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault() is { } codeScroll)
                 {
@@ -1071,7 +1079,7 @@ internal sealed class MarkdownBlockView : UserControl
                 _editor.Width = Math.Max(120, _layer.Bounds.Width - point.X - 8);
                 _editor.TextWrapping = TextWrapping.Wrap;
                 _editor.Foreground = text.GetValue(TextBlock.ForegroundProperty);
-                _editor.FontSize = previewFontSize; _editor.FontWeight = previewFontWeight; _editor.FontFamily = previewFontFamily;
+                _editor.FontSize = previewFontSize; _editor.FontWeight = previewFontWeight; _editor.FontStyle = previewFontStyle; _editor.FontFamily = previewFontFamily;
                 _editor.LineHeight = previewLineHeight;
                 // 点击不变样式（2026-12-02 用户反馈）：对齐跟随段视图（Left/Start 渲染等价
                 // 但显式同步消除歧义）；单行段落的编辑框高度贴段视图实际行框——旧固定
