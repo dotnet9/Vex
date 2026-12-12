@@ -8,7 +8,7 @@ namespace CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg;
 /// <summary>
 /// 行内图片 drawable run（P1.5）：图片语法区间在编辑态排版源中占一个 U+FFFC
 /// 对象替换符，TextFormatter 在该位置向 ITextSource 索取本 run——位图按等比
-/// 缩放绘制（宽 320 上限，与旧叠绘管线一致），行高不足时由
+/// 缩放绘制（宽度不超过当前段落可用宽度），行高不足时由
 /// IncrementalTextLayout 的 natural 行高回退机制撑行。
 /// </summary>
 public sealed class InlineImageDrawableRun : DrawableTextRun

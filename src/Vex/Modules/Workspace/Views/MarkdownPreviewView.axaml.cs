@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Input;
 using Avalonia.Threading;
 using CodeWF.Avalonia.Markdown.Controls;
 using CodeWF.Toolkit.EventBus;
@@ -118,6 +119,7 @@ public partial class MarkdownPreviewView : UserControl
         // 用户接管：滚轮或按下即取消大纲跳转/恢复环的程序化纠正，否则定时器还会
         // 持续改写偏移数秒——表现正是「滚动后点击视图漂移、光标下文字换了位导致误选」。
         PreviewScrollViewer.AddHandler(PointerWheelChangedEvent, OnUserTakesOverScroll, RoutingStrategies.Tunnel);
+        PreviewScrollViewer.AddHandler(PointerMovedEvent, OnReadingPointerMoved, RoutingStrategies.Tunnel);
         PreviewScrollViewer.AddHandler(PointerPressedEvent, OnUserTakesOverScroll, RoutingStrategies.Tunnel);
         // 拖动滚动条期间暂停阅读采样：Thumb 拖动全程 ScrollChanged 高频触发，采样器
         // 会随每次触发在拖动中途复活（命中测试 O(块数)×探针 + 全文行号扫描），与拖动
@@ -310,6 +312,15 @@ public partial class MarkdownPreviewView : UserControl
     }
 
     public void FlushDiagramEdits() => CodeWF.Avalonia.Markdown.Mermaid.MermaidEditing.CommitPendingEdits(PreviewMarkdownViewer);
+
+    // 鼠标移入阅读内容通常发生在按下之前。光标跟随任务若恰在 MouseMove 与
+    // PointerPressed 之间执行，单靠按下取消已经太晚——点击前视口就先被拉走。
+    // 移动只作废待执行的编辑器跟随，不取消大纲导航/恢复环；真正按下仍走下方接管逻辑。
+    private void OnReadingPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_viewModel?.IsPresenting == true) return;
+        _scrollRequestVersion++;
+    }
 
     // 用户按下/滚轮 = 接管滚动：立即停掉大纲跳转与恢复环，防止程序化纠正继续拖动视口。
     private void OnUserTakesOverScroll(object? sender, RoutedEventArgs e)

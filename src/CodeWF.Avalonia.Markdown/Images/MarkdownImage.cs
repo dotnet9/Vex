@@ -506,7 +506,11 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
                 _isAnimated = isAnimated;
 
                 SetContent(content);
-                ImageDimensionCache[loaded.CacheKey] = _imagePixelSize;
+                // LoadAsync 的读取在后台线程，持久化枚举也使用同一把锁；写入必须同样受锁保护。
+                lock (ImageByteCacheGate)
+                {
+                    ImageDimensionCache[loaded.CacheKey] = _imagePixelSize;
+                }
                 PersistImageDimensions();
                 MarkLoadSucceeded(loaded.CacheKey);
                 InvokeContentLoaded();
@@ -1321,23 +1325,27 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
 
     private static void LoadImageDimensions()
     {
-        if (_dimensionCacheLoaded)
+        // 首次读取与后续缓存写入/持久化共用同一把锁：不能先发布 loaded=true 再慢慢读文件，
+        // 否则并发解码线程会误以为缓存已初始化，跳过尺寸命中并触发 0→真实高度的布局跳变。
+        lock (ImageByteCacheGate)
         {
-            return;
-        }
-        _dimensionCacheLoaded = true;
-        try
-        {
-            var path = DimensionCachePathResolver?.Invoke();
-            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+            if (_dimensionCacheLoaded)
             {
                 return;
             }
-            lock (ImageByteCacheGate)
+
+            _dimensionCacheLoaded = true;
+            try
             {
+                var path = DimensionCachePathResolver?.Invoke();
+                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                {
+                    return;
+                }
+
                 foreach (var line in File.ReadLines(path))
                 {
-                    var parts = line.Split('	');
+                    var parts = line.Split('\t');
                     if (parts.Length == 3
                         && int.TryParse(parts[1], out var width)
                         && int.TryParse(parts[2], out var height)
@@ -1347,19 +1355,28 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
                     }
                 }
             }
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException)
-        {
-            // 文件损坏等场景静默放弃：进程内缓存照常工作。
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException)
+            {
+                // 文件损坏等场景静默放弃：进程内缓存照常工作。
+            }
         }
     }
 
-    private static bool TryGetImageDimensions(string cacheKey, out Size size)
+    internal static bool TryGetImageDimensions(string cacheKey, out Size size)
     {
         LoadImageDimensions();
         lock (ImageByteCacheGate)
         {
             return ImageDimensionCache.TryGetValue(cacheKey, out size) && size.Width > 0;
+        }
+    }
+
+    internal static void ResetDimensionCacheForTests()
+    {
+        lock (ImageByteCacheGate)
+        {
+            ImageDimensionCache.Clear();
+            _dimensionCacheLoaded = false;
         }
     }
 

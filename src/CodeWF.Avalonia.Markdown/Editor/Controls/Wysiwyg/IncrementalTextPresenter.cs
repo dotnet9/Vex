@@ -56,6 +56,8 @@ public sealed class IncrementalTextPresenter : TextPresenter
 
     /// <summary>已解析的图片位图（P1.5 单图语义；加载/栅格化失败为 null → 显示源码文本）。</summary>
     private Bitmap? _resolvedImage;
+    private string? _resolvedImageUrl;
+    private string? _resolvedImageBasePath;
     private string composed = string.Empty;
     private int imageStartForRender;
 
@@ -125,7 +127,7 @@ public sealed class IncrementalTextPresenter : TextPresenter
             var naturalProps = new GenericTextParagraphProperties(runProps, TextAlignment, TextWrapping);
             if (inlineImage is not null)
             {
-                _authoritative.Format(new ImagePlaceholderSource(layoutText, runProps, inlineImage, imageStart, imageSyntaxLength),
+                _authoritative.Format(new ImagePlaceholderSource(layoutText, runProps, inlineImage, imageStart, imageSyntaxLength, _lastConstraint),
                     layoutText.Length, _lastConstraint, fixedProps, naturalProps, 0, _authoritativeCache);
             }
             else
@@ -169,6 +171,15 @@ public sealed class IncrementalTextPresenter : TextPresenter
     /// 不感知这些属性，必须显式失效否则排版停留注入前形态。</summary>
     public void RefreshExternalInputs()
     {
+        // 图片源或相对路径基准变化时，不能复用旧位图（同一编辑块替换图片此前会继续显示旧图）。
+        if (!string.Equals(_resolvedImageUrl, ImageUrl, StringComparison.Ordinal)
+            || !string.Equals(_resolvedImageBasePath, ImageBasePath, StringComparison.Ordinal))
+        {
+            _resolvedImage?.Dispose();
+            _resolvedImage = null;
+            _resolvedImageUrl = ImageUrl;
+            _resolvedImageBasePath = ImageBasePath;
+        }
         InvalidateTextLayout();
     }
 
@@ -313,7 +324,8 @@ internal sealed class ImagePlaceholderSource(
     GenericTextRunProperties props,
     Bitmap image,
     int imageStart,
-    int imageSyntaxLength) : ITextSource
+    int imageSyntaxLength,
+    double maxWidth) : ITextSource
 {
     public TextRun? GetTextRun(int textSourceIndex)
     {
@@ -322,7 +334,7 @@ internal sealed class ImagePlaceholderSource(
         // 命中图片占位区间：返回 drawable run（TextFormatter 把它当作单个对象字符）
         if (textSourceIndex >= imageStart && textSourceIndex < imageStart + 1)
         {
-            return new InlineImageDrawableRun(image, double.PositiveInfinity);
+            return new InlineImageDrawableRun(image, maxWidth);
         }
         if (textSourceIndex == imageStart + 1)
         {

@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Vex.Modules.Shell.ViewModels;
@@ -54,6 +55,14 @@ internal static class SvgOverlapVerification
               <text x="160" y="72" font-size="30" fill="#7ee0c0" text-anchor="middle" font-family="sans-serif">SVG 探针</text>
             </svg>
             """);
+        // 大图与替换图：钉住行高必须使用实际显示尺寸，且同一编辑块换 URL 后不能复用旧位图。
+        var largePngPath = System.IO.Path.Combine(output, "probe-large.png");
+        var smallPngPath = System.IO.Path.Combine(output, "probe-small.png");
+        using (var bitmap = new WriteableBitmap(new PixelSize(1600, 1200), new Vector(96, 96), global::Avalonia.Platform.PixelFormat.Bgra8888))
+        using (var stream = System.IO.File.Create(largePngPath)) bitmap.Save(stream);
+        using (var bitmap = new WriteableBitmap(new PixelSize(320, 160), new Vector(96, 96), global::Avalonia.Platform.PixelFormat.Bgra8888))
+        using (var stream = System.IO.File.Create(smallPngPath)) bitmap.Save(stream);
+
         var docPath = System.IO.Path.Combine(output, "svg-overlap-probe.md");
         System.IO.File.WriteAllText(docPath, """
             # SVG 与点击重叠探针
@@ -61,6 +70,8 @@ internal static class SvgOverlapVerification
             第一段正文，点击后进入行内编辑，编辑框应成为块内唯一可见文本面。
 
             ![封面](probe-cover.svg)
+
+            ![大图](probe-large.png)
 
             第二段正文紧随图片块之后，验证跨过图片块的常驻编辑不串位。
 
@@ -144,6 +155,52 @@ internal static class SvgOverlapVerification
             Shot("svg-instant");
             Check(overlayCount >= 1, "Instant editor resolves the local SVG into overlay geometry: " + overlayCount);
         }
+
+        // ================= Part B2：大图行框与替换图片缓存 =================
+        var largeBlock = BlockViews().FirstOrDefault(b => b.GetVisualDescendants().OfType<TextBox>()
+            .Any(box => (box.Text ?? "").Contains("![大图]", StringComparison.Ordinal)));
+        Check(largeBlock is not null, "Large inline image paragraph block found");
+        var largeImageBlock = largeBlock!;
+        largeImageBlock.BringIntoView();
+        Render();
+        var largePoint = largeImageBlock.TranslatePoint(new Point(30, largeImageBlock.Bounds.Height / 2), window)
+            ?? throw new InvalidOperationException("Large image block unmapped");
+        window.MouseMove(largePoint, RawInputModifiers.None);
+        window.MouseDown(largePoint, MouseButton.Left);
+        window.MouseUp(largePoint, MouseButton.Left);
+        var largePresenter = largeImageBlock.GetVisualDescendants()
+            .OfType<CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg.IncrementalTextPresenter>().FirstOrDefault();
+        var largeDeadline = DateTime.UtcNow.AddSeconds(8);
+        while (DateTime.UtcNow < largeDeadline
+            && (largePresenter?.ResolvedImage is null || largePresenter.GetImagePlaceholderRect() is null))
+        {
+            Render();
+            largePresenter = largeImageBlock.GetVisualDescendants()
+                .OfType<CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg.IncrementalTextPresenter>().FirstOrDefault();
+            Thread.Sleep(20);
+        }
+        var largeRect = largePresenter?.GetImagePlaceholderRect();
+        var largeGeometryValid = largeRect is { } geometry
+            && geometry.Width > 100
+            && geometry.Width <= largeImageBlock.Bounds.Width + 1
+            && geometry.Height < 1200
+            && geometry.Top < 1;
+        Check(largePresenter?.ResolvedImage?.PixelSize.Width == 1600 && largeGeometryValid,
+            $"Large inline image uses constrained line metrics and overlay geometry: block={largeImageBlock.Bounds}, rect={largeRect}");
+
+        var largeEditor = largeImageBlock.GetVisualDescendants().OfType<TextBox>()
+            .First(box => (box.Text ?? "").Contains("![大图]", StringComparison.Ordinal));
+        largeEditor.Text = "![替换](probe-small.png)";
+        largeDeadline = DateTime.UtcNow.AddSeconds(8);
+        while (DateTime.UtcNow < largeDeadline && largePresenter?.ResolvedImage?.PixelSize.Width != 320)
+        {
+            Render();
+            largePresenter = largeImageBlock.GetVisualDescendants()
+                .OfType<CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg.IncrementalTextPresenter>().FirstOrDefault();
+            Thread.Sleep(20);
+        }
+        Check(largePresenter?.ResolvedImage?.PixelSize.Width == 320,
+            "Replacing an inline image reloads the new bitmap instead of reusing the previous image");
 
         // ================= Part C：点击段落不重叠（编辑框=块内唯一可见文本面）=================
         // 结构对照真机文章：段落 / 图片块 / 段落 / 标题 / 正文 / 列表。

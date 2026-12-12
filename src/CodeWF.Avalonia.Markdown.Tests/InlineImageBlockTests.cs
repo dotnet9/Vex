@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.VisualTree;
 
 using CodeWF.Avalonia.Markdown.Core.Blocks;
@@ -101,4 +102,94 @@ public sealed class InlineImageBlockTests(AvaloniaPlatformFixture platform)
             await System.Threading.Tasks.Task.CompletedTask;
         });
     }
+
+    [Fact]
+    public void LargeImage_UsesConstrainedLineMetrics_AndReloadsWhenSourceChanges()
+    {
+        platform.Run(() =>
+        {
+            var directory = Path.Combine(Path.GetTempPath(), "vex-inline-sizing-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            var largePath = Path.Combine(directory, "large.png");
+            var smallPath = Path.Combine(directory, "small.png");
+
+            static void SaveBitmap(string path, int width, int height)
+            {
+                using var bitmap = new WriteableBitmap(
+                    new PixelSize(width, height), new Vector(96, 96),
+                    global::Avalonia.Platform.PixelFormat.Bgra8888);
+                using var stream = File.Create(path);
+                bitmap.Save(stream);
+            }
+
+            SaveBitmap(largePath, 1200, 800);
+            SaveBitmap(smallPath, 320, 160);
+
+            var model = new MarkdownBlockModel
+            {
+                Kind = MarkdownBlockKind.Paragraph,
+                Text = "![large](large.png)"
+            };
+            var view = new MarkdownBlockView(model, isCode: false,
+                new MarkdownBlockViewOptions { ImageBasePath = directory });
+            var window = new Window { Width = 720, Height = 900, Content = view };
+            window.Show();
+
+            void Pump()
+            {
+                for (var i = 0; i < 6; i++)
+                {
+                    Dispatcher.UIThread.RunJobs();
+                    window.UpdateLayout();
+                    global::Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                }
+            }
+
+            try
+            {
+                Pump();
+                view.BeginEdit(0);
+                var presenter = view.GetVisualDescendants()
+                    .OfType<IncrementalTextPresenter>().FirstOrDefault();
+                var deadline = Environment.TickCount64 + 5000;
+                while (Environment.TickCount64 < deadline
+                    && (presenter?.ResolvedImage is null || presenter.GetImagePlaceholderRect() is null))
+                {
+                    Pump();
+                    presenter = view.GetVisualDescendants().OfType<IncrementalTextPresenter>().FirstOrDefault();
+                }
+
+                Assert.NotNull(presenter);
+                var activePresenter = presenter!;
+                Assert.Equal(1200, activePresenter.ResolvedImage?.PixelSize.Width);
+                var largeRect = activePresenter.GetImagePlaceholderRect();
+                Assert.True(largeRect.HasValue, "Large image should expose its inline placeholder geometry.");
+                Assert.True(largeRect!.Value.Width <= view.Bounds.Width + 1,
+                    $"Image width must fit the editor: image={largeRect.Value.Width:F1}, editor={view.Bounds.Width:F1}");
+                Assert.True(largeRect.Value.Height < 800,
+                    "The displayed image must be scaled to the paragraph width.");
+                Assert.True(largeRect.Value.Top < 1,
+                    $"The image must not be vertically centered inside its unscaled intrinsic row: top={largeRect.Value.Top:F1}");
+
+                view.EditingInput.Text = "![small](small.png)";
+                deadline = Environment.TickCount64 + 5000;
+                while (Environment.TickCount64 < deadline
+                    && activePresenter.ResolvedImage?.PixelSize.Width != 320)
+                {
+                    Pump();
+                    activePresenter = view.GetVisualDescendants().OfType<IncrementalTextPresenter>().FirstOrDefault()
+                        ?? throw new InvalidOperationException("Inline text presenter was detached while replacing the image.");
+                }
+
+                Assert.Equal(320, activePresenter.ResolvedImage?.PixelSize.Width);
+            }
+            finally
+            {
+                window.Close();
+                Dispatcher.UIThread.RunJobs();
+                try { Directory.Delete(directory, recursive: true); } catch (IOException) { }
+            }
+        });
+    }
+
 }
