@@ -505,3 +505,161 @@
     border:1px solid currentColor;
   }
 }
+
+/* P0：写作主路径精修——工作区留白、工具栏秩序与长文阅读节奏。
+   仅复用既有主题令牌，不改变三栏结构、面板行为或任何交互入口。 */
+:root {
+  --vex-reading-measure: 780px;
+  --vex-writing-gutter: clamp(20px, 3.2vw, 48px);
+}
+
+/* 写作工具带：维持单行高度与原有按钮顺序，让高频动作更容易辨认。 */
+#edit-options {
+  min-width: 0;
+  gap: 8px;
+  padding-inline: clamp(10px, 1.2vw, 18px);
+  background: var(--panel);
+}
+#format-toolbar {
+  min-width: 0;
+  gap: 3px;
+  margin-left: 0;
+}
+#format-toolbar .format-button {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: var(--vex-radius-sm);
+  color: var(--muted);
+}
+#format-toolbar .format-button .ico {
+  width: 16px;
+  height: 16px;
+}
+#format-toolbar .format-button:hover,
+#format-toolbar .format-button:focus-visible {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+#format-toolbar .format-divider {
+  height: 18px;
+  margin-inline: 5px;
+  background: var(--vex-quality-line);
+}
+#edit-options > .typography-trigger {
+  min-height: 30px;
+  padding-inline: 9px;
+  border: 1px solid transparent;
+  border-radius: var(--vex-radius-sm);
+  color: var(--muted);
+}
+#edit-options > .typography-trigger:hover,
+#edit-options > .typography-trigger[aria-expanded="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* 即时编辑与阅读共用舒适行宽；不限制代码块、表格等需要横向浏览的内容。 */
+.view-panel .reading-scroll .md-body,
+.view-panel .instant-scroll .md-body {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: min(100%, var(--vex-reading-measure));
+  margin-inline: auto;
+  padding-inline: var(--vex-writing-gutter);
+}
+.view-panel .reading-scroll .md-body,
+.view-panel .instant-scroll .md-body {
+  line-height: 1.82;
+}
+.view-panel .reading-scroll .md-body > p,
+.view-panel .instant-scroll .md-body > p {
+  margin-block: 0 1em;
+  line-height: 1.82;
+}
+.view-panel .reading-scroll .md-body :is(ul,ol),
+.view-panel .instant-scroll .md-body :is(ul,ol) {
+  padding-inline-start: 1.65em;
+}
+.view-panel .reading-scroll .md-body li,
+.view-panel .instant-scroll .md-body li {
+  padding-inline-start: .18em;
+  margin-block: .22em;
+  line-height: 1.78;
+}
+.view-panel .reading-scroll .md-body h1,
+.view-panel .instant-scroll .md-body h1 {
+  margin-block: .12em .9em;
+  line-height: 1.32;
+  letter-spacing: -.025em;
+}
+.view-panel .reading-scroll .md-body h2,
+.view-panel .instant-scroll .md-body h2 {
+  margin-block: 1.65em .65em;
+  line-height: 1.42;
+}
+.view-panel .reading-scroll .md-body h3,
+.view-panel .instant-scroll .md-body h3 {
+  margin-block: 1.35em .55em;
+  line-height: 1.48;
+}
+.view-panel .reading-scroll .md-body blockquote,
+.view-panel .instant-scroll .md-body blockquote {
+  margin-block: 1.1em;
+  padding: .72em 1em;
+  line-height: 1.78;
+}
+.view-panel .reading-scroll .md-body :is(pre,table),
+.view-panel .instant-scroll .md-body :is(pre,table) {
+  max-width: 100%;
+}
+.view-panel .reading-scroll .md-body img,
+.view-panel .instant-scroll .md-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 源码区与正文区边界更清楚，行号与源码仍沿用同一既有行高。 */
+.view-panel .source-pane {
+  min-width: 0;
+  background: var(--editor-bg);
+}
+.view-panel .source-pane .pane-head {
+  padding-inline: 16px;
+  background: var(--vex-chrome, var(--panel));
+  border-bottom-color: var(--vex-quality-line);
+}
+.view-panel .source-scroll {
+  min-width: 0;
+  background: var(--editor-bg);
+}
+.view-panel .reading-pane {
+  min-width: 0;
+  background: var(--document-bg, var(--bg));
+}
+.view-panel .reading-pane .pane-head {
+  padding-inline: 16px;
+  background: var(--vex-chrome, var(--panel));
+  border-bottom-color: var(--vex-quality-line);
+}
+
+/* 窄窗口优先保留可编辑区域；阅读留白随列宽收缩，不挤压三栏结构。 */
+@media (max-width: 1100px) {
+  :root { --vex-writing-gutter: clamp(16px, 2.6vw, 28px); }
+  #edit-options { gap: 5px; }
+  #format-toolbar { gap: 1px; }
+  #format-toolbar .format-divider { margin-inline: 3px; }
+}
+@media (max-width: 760px) {
+  :root { --vex-writing-gutter: 16px; }
+  #edit-options { padding-inline: 7px; }
+  #format-toolbar .format-button {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+  }
+}
+
