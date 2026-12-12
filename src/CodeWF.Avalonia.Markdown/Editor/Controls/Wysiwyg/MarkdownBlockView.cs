@@ -1152,6 +1152,12 @@ internal sealed class MarkdownBlockView : UserControl
         var match = System.Text.RegularExpressions.Regex.Match(sourceText, @"!\[([^\]]*)\]\(([^)]+)\)");
         if (!match.Success)
         {
+            if (_inlineImageHost is not null)
+            {
+                _editingLayer.Children.Remove(_inlineImageHost);
+                _inlineImageHost = null;
+            }
+
             if (presenter is not null && presenter.ImageUrl is not null)
             {
                 presenter.ImageUrl = null;
@@ -1159,19 +1165,22 @@ internal sealed class MarkdownBlockView : UserControl
                 presenter.RefreshExternalInputs();
             }
 
+            return;
+        }
+
+        var imageUrl = match.Groups[2].Value;
+        if (presenter is not null
+            && (!string.Equals(presenter.ImageUrl, imageUrl, StringComparison.Ordinal)
+                || !string.Equals(presenter.ImageBasePath, _options.ImageBasePath, StringComparison.Ordinal)))
+        {
+            // 替换图片或切换文档基准目录时，先撤下旧 Image，再让 presenter 释放旧位图并重排。
             if (_inlineImageHost is not null)
             {
                 _editingLayer.Children.Remove(_inlineImageHost);
                 _inlineImageHost = null;
             }
 
-            return;
-        }
-
-        if (presenter is not null && presenter.ImageUrl is null)
-        {
-            // 从 ModelText 解析图片 URL/基准路径注入（presenter 排版源据此放 FFFC 占位）
-            presenter.ImageUrl = match.Groups[2].Value;
+            presenter.ImageUrl = imageUrl;
             presenter.ImageBasePath = _options.ImageBasePath;
             presenter.RefreshExternalInputs();
         }
