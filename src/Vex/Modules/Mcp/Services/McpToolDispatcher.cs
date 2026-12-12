@@ -555,13 +555,10 @@ public sealed class McpToolDispatcher : IMcpToolDispatcher
             Directory.CreateDirectory(directory);
         }
 
-        // 复用文档服务的逐路径写锁与原子替换，避免 MCP 创建/覆盖绕过普通保存保护。
-        await _documentService.SaveAsync(new DocumentSnapshot(
-            fullPath,
-            Path.GetFileName(fullPath),
-            input.Content,
-            new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
-            false));
+        // 创建与覆盖均在文档服务的逐路径锁内完成；禁止覆盖时由文件系统原子拒绝竞争写入。
+        await _documentService.CreatePathAsync(
+            fullPath, input.Content,
+            new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), input.Overwrite);
         var opened = await _shell.OpenPathFromMcpAsync(fullPath);
         return opened
             ? new OperationResult("ok", "document created and opened")
