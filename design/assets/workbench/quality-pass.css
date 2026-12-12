@@ -663,3 +663,99 @@
   }
 }
 
+
+
+/* P1：文件导航、布局选择与菜单焦点的最后一轮收敛。
+   不改变文件树结构、模式切换行为或弹层交互，仅补齐状态辨识与键盘反馈。 */
+.sidebar #files-pane > .file-list {
+  scroll-padding-block: 8px;
+  overscroll-behavior: contain;
+}
+.sidebar .file-row {
+  position: relative;
+  min-width: 0;
+  outline-offset: -2px;
+}
+.sidebar .file-row.selected,
+.sidebar .file-row.active {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.sidebar .file-row.selected:hover,
+.sidebar .file-row.active:hover {
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+}
+.sidebar .file-row:focus-visible,
+.sidebar .file-directory > summary:focus-visible,
+.sidebar .files-sort-item:focus-visible {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: -2px;
+}
+.sidebar .file-directory > summary {
+  min-width: 0;
+  padding-inline: 7px;
+  border-radius: var(--vex-radius-xs);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.sidebar .file-directory > summary:hover,
+.sidebar .file-directory > summary:focus-visible {
+  color: var(--fg);
+}
+.sidebar .file-directory > summary span {
+  font-weight: 550;
+}
+.sidebar #file-empty:not([hidden]) {
+  margin: 12px 10px;
+  padding: 18px 12px;
+  border: 1px dashed var(--vex-quality-line);
+  border-radius: var(--vex-radius-sm);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* 布局预设：悬停、键盘焦点与当前方案使用同一组轻量状态。 */
+.workspace-layout-menu .layout-preset {
+  min-width: 0;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.workspace-layout-menu .layout-preset:hover:not([aria-pressed="true"]) {
+  border-color: var(--vex-quality-line);
+  background: var(--vex-quality-hover);
+}
+.workspace-layout-menu .layout-preset:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: 1px;
+}
+.workspace-layout-menu .layout-preset[aria-pressed="true"] .layout-name {
+  color: var(--accent);
+  font-weight: 650;
+}
+.workspace-layout-menu .layout-preset[aria-pressed="true"] .layout-miniature {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
+}
+
+/* 菜单项选中态不只依赖背景色；弹层内容区避免滚动链传递到工作区。 */
+.app-window :is(.menu-flyout, .submenu, .flyout, .files-sort-menu, .file-context-menu) {
+  overscroll-behavior: contain;
+}
+.app-window .menu-item[aria-checked="true"],
+.app-window .menu-item[aria-current="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.app-window .menu-item:focus-visible,
+.app-window .files-sort-item:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent));
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar .file-directory > summary,
+  .workspace-layout-menu .layout-preset {
+    transition: none !important;
+  }
+}
