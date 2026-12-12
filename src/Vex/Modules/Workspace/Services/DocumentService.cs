@@ -100,7 +100,16 @@ public sealed class DocumentService : IDocumentService
             return null;
         }
 
-        await File.WriteAllTextAsync(target, markdown, Utf8NoBom);
+        var importLock = WriteLock(target);
+        await importLock.WaitAsync();
+        try
+        {
+            await WriteAtomicallyAsync(target, markdown, Utf8NoBom);
+        }
+        finally
+        {
+            importLock.Release();
+        }
         return await OpenPathAsync(target);
     }
 
@@ -212,16 +221,25 @@ public sealed class DocumentService : IDocumentService
     public async Task<bool> TryAutoSaveAsync(DocumentSnapshot document, string lastSavedMarkdown)
     {
         if (document.FilePath is not { } path || !File.Exists(path)) return false;
-        // 校验持独占读句柄（禁止校验期间外部写入）；写入改为临时文件+替换的原子写——
-        // 校验与替换之间留下极小的外部写入竞窗，由文件监视的外部修改流程兜底，
-        // 换取断电/崩溃时不会把原文截断成半截（验收文档「保存非事务性」项收敛）。
-        string onDisk;
-        await using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None, 4096, useAsync: true))
-        using (var reader = new StreamReader(stream, document.Encoding, detectEncodingFromByteOrderMarks: true))
-            onDisk = await reader.ReadToEndAsync();
-        if (onDisk != lastSavedMarkdown) return false;
-        await WriteAtomicallyAsync(path, document.Markdown, document.Encoding);
-        return true;
+
+        // 自动保存与手动保存、另存为及导入共用逐路径锁，避免并发写入交叉覆盖。
+        var semaphore = WriteLock(path);
+        await semaphore.WaitAsync();
+        try
+        {
+            // 校验持独占读句柄；替换前仍有极小外部写入竞窗，由文件监视流程负责发现。
+            string onDisk;
+            await using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None, 4096, useAsync: true))
+            using (var reader = new StreamReader(stream, document.Encoding, detectEncodingFromByteOrderMarks: true))
+                onDisk = await reader.ReadToEndAsync();
+            if (onDisk != lastSavedMarkdown) return false;
+            await WriteAtomicallyAsync(path, document.Markdown, document.Encoding);
+            return true;
+        }
+        finally
+        {
+            semaphore.Release();
+        }
     }
 
     /// <summary>
@@ -231,7 +249,8 @@ public sealed class DocumentService : IDocumentService
     private static async Task WriteAtomicallyAsync(string path, string markdown, Encoding encoding)
     {
         var directory = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
-        var tempPath = Path.Combine(directory, $".{Path.GetFileName(path)}.vex-tmp");
+        // 唯一临时文件名避免不同写入者互相截断或清理对方的临时文件。
+        var tempPath = Path.Combine(directory, $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.vex-tmp");
         try
         {
             await File.WriteAllTextAsync(tempPath, markdown, encoding);
