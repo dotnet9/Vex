@@ -56,6 +56,8 @@ public sealed class IncrementalTextPresenter : TextPresenter
 
     /// <summary>已解析的图片位图（P1.5 单图语义；加载/栅格化失败为 null → 显示源码文本）。</summary>
     private Bitmap? _resolvedImage;
+    private string? _resolvedImageUrl;
+    private string? _resolvedImageBasePath;
     private string composed = string.Empty;
     private int imageStartForRender;
 
@@ -125,7 +127,7 @@ public sealed class IncrementalTextPresenter : TextPresenter
             var naturalProps = new GenericTextParagraphProperties(runProps, TextAlignment, TextWrapping);
             if (inlineImage is not null)
             {
-                _authoritative.Format(new ImagePlaceholderSource(layoutText, runProps, inlineImage, imageStart, imageSyntaxLength),
+                _authoritative.Format(new ImagePlaceholderSource(layoutText, runProps, inlineImage, imageStart, imageSyntaxLength, _lastConstraint),
                     layoutText.Length, _lastConstraint, fixedProps, naturalProps, 0, _authoritativeCache);
             }
             else
@@ -169,6 +171,15 @@ public sealed class IncrementalTextPresenter : TextPresenter
     /// 不感知这些属性，必须显式失效否则排版停留注入前形态。</summary>
     public void RefreshExternalInputs()
     {
+        // 图片源或相对路径基准变化时，不能复用旧位图（同一编辑块替换图片此前会继续显示旧图）。
+        if (!string.Equals(_resolvedImageUrl, ImageUrl, StringComparison.Ordinal)
+            || !string.Equals(_resolvedImageBasePath, ImageBasePath, StringComparison.Ordinal))
+        {
+            _resolvedImage?.Dispose();
+            _resolvedImage = null;
+            _resolvedImageUrl = ImageUrl;
+            _resolvedImageBasePath = ImageBasePath;
+        }
         InvalidateTextLayout();
     }
 
