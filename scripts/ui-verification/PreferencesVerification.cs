@@ -372,6 +372,21 @@ internal static class PreferencesVerification
         preferences.WatermarkPreview = false;
 
         var documents = app.Resolve<IDocumentService>();
+        var createPath = Path.Combine(Path.GetDirectoryName(documentPath)!, "atomic-create.md");
+        async Task<bool> TryCreate(string content)
+        {
+            try { await documents.CreatePathAsync(createPath, content, new UTF8Encoding(false), overwrite: false); return true; }
+            catch (IOException) { return false; }
+        }
+        var createResults = Task.WhenAll(TryCreate("# Creator A\\n"), TryCreate("# Creator B\\n"));
+        Pump(createResults);
+        var createdContent = File.ReadAllText(createPath);
+        Check(createResults.Result.Count(result => result) == 1
+            && (createdContent == "# Creator A\\n" || createdContent == "# Creator B\\n"),
+            "Concurrent no-overwrite creation has exactly one winner and preserves complete content");
+        var overwrite = documents.CreatePathAsync(createPath, "# Replaced\\n", new UTF8Encoding(false), overwrite: true);
+        Pump(overwrite);
+        Check(File.ReadAllText(createPath) == "# Replaced\\n", "Explicit overwrite atomically replaces the existing document");
         preferences.DefaultEncoding = "utf-8-bom";
         var fresh = documents.CreateNew();
         Check(fresh.Encoding.GetPreamble().Length == 3 && fresh.Markdown.Contains("\r\n"), "New document honors default encoding and newline");
