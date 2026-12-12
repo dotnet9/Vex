@@ -353,6 +353,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             if (SetProperty(ref _selectedTypography, value))
             {
                 OnPropertyChanged(nameof(CurrentTypographyTheme));
+                OnPropertyChanged(nameof(TypographyLabel));
                 PublishTypographyState();
                 PersistAppearanceSettings();
             }
@@ -360,6 +361,13 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
     }
 
     public string? CurrentTypographyTheme => SelectedTypography?.Key;
+
+    /// <summary>当前排版主题名（原型 data-typography-label：触发器上的「简约」等）。</summary>
+    public string TypographyLabel => CurrentTypographyTheme is null
+        ? string.Empty
+        : CodeWF.Avalonia.Markdown.Themes.ArticleTypographyResolver.All
+            .FirstOrDefault(item => item.Key == CurrentTypographyTheme)?.Name
+            ?? CurrentTypographyTheme;
 
     public string CurrentTypographySize => MarkdownDensity switch
     {

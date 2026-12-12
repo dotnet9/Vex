@@ -67,6 +67,8 @@ if (mode == "layout-parity")
         .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
     var app = (VerificationVexApp)Application.Current!;
     var window = (Vex.Modules.Shell.Views.MainWindow)app.CreateShell();
+    // 与原型 capture-parity-layout 同态：1440×900 + 即时布局（排版触发器只在该布局可见）。
+    window.Width = 1440; window.Height = 900;
     window.Show();
     try
     {
@@ -76,6 +78,7 @@ if (mode == "layout-parity")
         // 与 VisualParityCapture 同通道写正文（事件总线驱动统计/文件列表同步）。
         if (File.Exists(sample)) CodeWF.Toolkit.EventBus.EventBus.Default.Publish(
             new Vex.Core.Messaging.MarkdownTextChangedCommand(File.ReadAllText(sample), 1, 1, 24));
+        vm.Workbench.SelectLayout("instant");
         Dispatcher.UIThread.RunJobs(); window.UpdateLayout();
         Thread.Sleep(600); Dispatcher.UIThread.RunJobs(); window.UpdateLayout();
         Vex.Modules.Shell.Views.LayoutParityCapture.Capture(window, output);
