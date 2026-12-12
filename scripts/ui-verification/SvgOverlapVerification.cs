@@ -159,31 +159,35 @@ internal static class SvgOverlapVerification
         var largeBlock = BlockViews().FirstOrDefault(b => b.GetVisualDescendants().OfType<TextBox>()
             .Any(box => (box.Text ?? "").Contains("![大图]", StringComparison.Ordinal)));
         Check(largeBlock is not null, "Large inline image paragraph block found");
-        largeBlock!.BringIntoView();
+        var largeImageBlock = largeBlock!;
+        largeImageBlock.BringIntoView();
         Render();
-        var largePoint = largeBlock.TranslatePoint(new Point(30, largeBlock.Bounds.Height / 2), window)
+        var largePoint = largeImageBlock.TranslatePoint(new Point(30, largeImageBlock.Bounds.Height / 2), window)
             ?? throw new InvalidOperationException("Large image block unmapped");
         window.MouseMove(largePoint, RawInputModifiers.None);
         window.MouseDown(largePoint, MouseButton.Left);
         window.MouseUp(largePoint, MouseButton.Left);
-        var largePresenter = largeBlock.GetVisualDescendants()
+        var largePresenter = largeImageBlock.GetVisualDescendants()
             .OfType<CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg.IncrementalTextPresenter>().FirstOrDefault();
         var largeDeadline = DateTime.UtcNow.AddSeconds(8);
         while (DateTime.UtcNow < largeDeadline
             && (largePresenter?.ResolvedImage is null || largePresenter.GetImagePlaceholderRect() is null))
         {
             Render();
-            largePresenter = largeBlock.GetVisualDescendants()
+            largePresenter = largeImageBlock.GetVisualDescendants()
                 .OfType<CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg.IncrementalTextPresenter>().FirstOrDefault();
             Thread.Sleep(20);
         }
         var largeRect = largePresenter?.GetImagePlaceholderRect();
-        Check(largePresenter?.ResolvedImage?.PixelSize.Width == 1600 && largeRect is { Width: > 100 }
-            && largeRect.Value.Width <= largeBlock.Bounds.Width + 1
-            && largeRect.Value.Height < 1200 && largeRect.Value.Top < 1,
-            $"Large inline image uses constrained line metrics and overlay geometry: block={largeBlock.Bounds}, rect={largeRect}");
+        var largeGeometryValid = largeRect is { } geometry
+            && geometry.Width > 100
+            && geometry.Width <= largeImageBlock.Bounds.Width + 1
+            && geometry.Height < 1200
+            && geometry.Top < 1;
+        Check(largePresenter?.ResolvedImage?.PixelSize.Width == 1600 && largeGeometryValid,
+            $"Large inline image uses constrained line metrics and overlay geometry: block={largeImageBlock.Bounds}, rect={largeRect}");
 
-        var largeEditor = largeBlock.GetVisualDescendants().OfType<TextBox>()
+        var largeEditor = largeImageBlock.GetVisualDescendants().OfType<TextBox>()
             .First(box => (box.Text ?? "").Contains("![大图]", StringComparison.Ordinal));
         largeEditor.Text = "![替换](probe-small.png)";
         largeDeadline = DateTime.UtcNow.AddSeconds(8);
