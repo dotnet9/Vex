@@ -315,6 +315,9 @@ public partial class MarkdownPreviewView : UserControl
     private void OnUserTakesOverScroll(object? sender, RoutedEventArgs e)
     {
         if (_viewModel?.IsPresenting == true) return;
+        // 输入事件可能与上一个编辑器光标/Markdown 通知排入的后台跟随任务交错。
+        // 用户已按下或滚轮接管视口后，旧任务必须失效，不能在点击/拖选后补滚一次。
+        _scrollRequestVersion++;
         if (_outlineNavigation is not null)
         {
             _outlineNavigation.Dispose();
@@ -658,7 +661,7 @@ public partial class MarkdownPreviewView : UserControl
 
     private void QueueScrollToEditorPosition()
     {
-        if (_restoringScrollPosition || _outlineNavigation is not null || _viewModel?.IsPresenting == true) return;
+        if (_restoringScrollPosition || _outlineNavigation is not null || _userScrolling || _viewModel?.IsPresenting == true) return;
         var version = ++_scrollRequestVersion;
         Dispatcher.UIThread.Post(() =>
         {
@@ -668,7 +671,7 @@ public partial class MarkdownPreviewView : UserControl
 
     private void ScrollToEditorPosition()
     {
-        if (_viewModel is null || _restoringScrollPosition || _viewModel.IsPresenting)
+        if (_viewModel is null || _restoringScrollPosition || _userScrolling || _viewModel.IsPresenting)
         {
             return;
         }

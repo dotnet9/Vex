@@ -8,6 +8,7 @@ using Avalonia.VisualTree;
 using CodeWF.Avalonia.Markdown.Controls;
 using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
+using Vex.Modules.Workspace.ViewModels;
 
 internal static class ReadingPointerVerification
 {
@@ -26,6 +27,62 @@ internal static class ReadingPointerVerification
             Console.WriteLine("PASS " + message);
         }
         Render();
+
+        // 阅读视口交互优先于已排队的编辑器光标跟随：长文档中先排入一个指向文首的
+        // 跟随请求，再在当前可见段落点击/拖选；请求不得在指针手势之后把阅读页拉走。
+        var originalMarkdown = vm.Markdown;
+        var longReadingDocument = string.Join("\\n\\n", Enumerable.Range(1, 90)
+            .Select(index => $"第 {index} 段阅读内容，用于验证点击与文本选择不会触发程序化滚动。"));
+        var previewView = window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownPreviewView>("PreviewGuideTarget")!;
+        var previewVm = (MarkdownPreviewViewModel)previewView.DataContext!;
+        var readingScroll = viewer.GetVisualAncestors().OfType<ScrollViewer>().First();
+        vm.Markdown = longReadingDocument;
+        var documentDeadline = DateTime.UtcNow.AddSeconds(12);
+        while (viewer.CurrentModel.Source != longReadingDocument && DateTime.UtcNow < documentDeadline)
+        {
+            Render();
+            Thread.Sleep(5);
+        }
+        Render();
+        Check(viewer.CurrentModel.Source == longReadingDocument && readingScroll.Extent.Height > readingScroll.Viewport.Height * 2,
+            "Reading pointer stability fixture realizes a genuinely scrollable long document");
+        readingScroll.Offset = new Vector(0, Math.Min(720, readingScroll.Extent.Height - readingScroll.Viewport.Height));
+        Render();
+        var clickTarget = viewer.GetVisualDescendants().OfType<Control>()
+            .Where(control => control is SelectableTextBlock
+                or CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView)
+            .FirstOrDefault(control => control.TranslatePoint(default, readingScroll) is { } origin
+                && origin.Y >= 24 && origin.Y + control.Bounds.Height <= readingScroll.Viewport.Height - 24);
+        Check(clickTarget is not null, "Reading pointer stability fixture has a paragraph inside the viewport");
+        var clickPoint = clickTarget!.TranslatePoint(
+            new Point(Math.Min(24, clickTarget.Bounds.Width / 2), Math.Min(10, clickTarget.Bounds.Height / 2)), window)!.Value;
+        var offsetBeforeGesture = readingScroll.Offset.Y;
+        // 两次值变化排入最后一次「回文首」跟随；紧接着的鼠标按下应作废该后台请求。
+        previewVm.PreviewSourceLine = 2;
+        previewVm.PreviewSourceLine = 1;
+        window.MouseMove(clickPoint, RawInputModifiers.None);
+        window.MouseDown(clickPoint, MouseButton.Left, RawInputModifiers.LeftMouseButton);
+        window.MouseUp(clickPoint, MouseButton.Left, RawInputModifiers.LeftMouseButton);
+        Render();
+        Check(Math.Abs(readingScroll.Offset.Y - offsetBeforeGesture) < .5,
+            "Clicking a reading paragraph cancels stale caret-follow scrolling");
+        offsetBeforeGesture = readingScroll.Offset.Y;
+        window.MouseMove(clickPoint, RawInputModifiers.None);
+        window.MouseDown(clickPoint, MouseButton.Left, RawInputModifiers.LeftMouseButton);
+        window.MouseMove(clickPoint + new Vector(28, 0), RawInputModifiers.LeftMouseButton);
+        window.MouseUp(clickPoint + new Vector(28, 0), MouseButton.Left, RawInputModifiers.LeftMouseButton);
+        Render();
+        Check(Math.Abs(readingScroll.Offset.Y - offsetBeforeGesture) < .5,
+            "Selecting reading text does not move the reading viewport");
+        vm.Markdown = originalMarkdown;
+        documentDeadline = DateTime.UtcNow.AddSeconds(12);
+        while (viewer.CurrentModel.Source != originalMarkdown && DateTime.UtcNow < documentDeadline)
+        {
+            Render();
+            Thread.Sleep(5);
+        }
+        Render();
+
         if (menus)
         foreach (var scaling in new[] { 1d, 1.25, 1.5, 2 })
         foreach (var theme in new[] { "light", "dark" })
