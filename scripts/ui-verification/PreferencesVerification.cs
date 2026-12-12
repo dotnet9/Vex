@@ -383,6 +383,21 @@ internal static class PreferencesVerification
         var saved = documents.TryAutoSaveAsync(snapshot, baseline); Pump(saved);
         Check(saved.Result && File.ReadAllText(documentPath) == snapshot.Markdown, "Auto save writes an unchanged disk document");
         Check(File.ReadAllBytes(documentPath).Take(3).SequenceEqual(new byte[] { 239, 187, 191 }), "Auto save retains BOM encoding");
+
+        // 并发手动保存与自动保存必须串行使用独立原子临时文件，磁盘最终只能是完整版本。
+        var savePayloads = Enumerable.Range(0, 8)
+            .Select(index => $"# Concurrent {index}\\n" + new string((char)('A' + index), 32_768))
+            .ToArray();
+        var concurrentWrites = savePayloads
+            .Select(payload => (Task)documents.SaveAsync(snapshot with { Markdown = payload })!)
+            .Append(documents.TryAutoSaveAsync(snapshot with { Markdown = "# Auto concurrent\\n" }, snapshot.Markdown))
+            .ToArray();
+        Pump(Task.WhenAll(concurrentWrites));
+        var finalDisk = File.ReadAllText(documentPath);
+        Check(savePayloads.Contains(finalDisk) || finalDisk == "# Auto concurrent\\n",
+            "Concurrent manual and automatic saves leave one complete document version");
+        Check(!Directory.EnumerateFiles(Path.GetDirectoryName(documentPath)!, $".{Path.GetFileName(documentPath)}.*.vex-tmp").Any(),
+            "Atomic save removes its unique temporary files after concurrent writes");
         File.WriteAllText(documentPath, "# External\n");
         var conflict = documents.TryAutoSaveAsync(snapshot, baseline); Pump(conflict);
         Check(!conflict.Result && File.ReadAllText(documentPath) == "# External\n", "Auto save preserves external changes even without relying on timestamps");
