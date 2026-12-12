@@ -1,3 +1,4 @@
+using System.Text;
 using Vex.Core.Models;
 
 namespace Vex.Core.Services;
@@ -22,6 +23,8 @@ public interface IDocumentService
     Task<IReadOnlyList<DocumentFile>> OpenFolderPathAsync(string folder);
 
     bool IsSupportedDocumentPath(string path);
+
+    Task<DocumentSnapshot> CreatePathAsync(string path, string markdown, Encoding encoding, bool overwrite);
 
     Task<DocumentSnapshot?> SaveAsync(DocumentSnapshot document);
 
