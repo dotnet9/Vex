@@ -204,10 +204,23 @@ internal static class PrototypeChromeVerification
             var outlineSurface = window.Workspace.FindControl<Border>("OutlineGuideTarget")!;
             var outlineOrigin = outlineSurface.TranslatePoint(default, window)!.Value;
             // 大纲只有坞设形态（11-20 拍板）：宽度=大纲列宽，且整块落在窗内、右侧保留布局列。
-            Check(outlineOrigin.X >= 0 && outlineOrigin.X + outlineSurface.Bounds.Width <= window.ClientSize.Width
-                && outlineSurface.Bounds.Width == vm.Layout.OutlineWidth
-                && vm.Layout.OutlineColumnWidth.Value == vm.Layout.OutlineWidth,
-                "Outline remains inside the desktop window as a reserved layout column");
+            // 窄窗（11-20 移除悬浮形态后无让位空间）自动收起：列归零、整块不出窗，用户宽度保留。
+            if (vm.Layout.IsOutlineAutoCollapsed)
+            {
+                Check(outlineOrigin.X >= 0 && outlineOrigin.X + outlineSurface.Bounds.Width <= window.ClientSize.Width
+                    && outlineSurface.Bounds.Width == 0 && vm.Layout.OutlineColumnWidth.Value == 0,
+                    "Narrow windows auto-collapse the outline column and keep it inside the window");
+            }
+            else
+            {
+                Check(outlineOrigin.X >= 0 && outlineOrigin.X + outlineSurface.Bounds.Width <= window.ClientSize.Width
+                    && outlineSurface.Bounds.Width == vm.Layout.OutlineWidth
+                    && vm.Layout.OutlineColumnWidth.Value == vm.Layout.OutlineWidth,
+                    $"Outline remains inside the desktop window as a reserved layout column " +
+                    $"(origin={outlineOrigin.X:0.0}, surfaceW={outlineSurface.Bounds.Width:0.0}, " +
+                    $"clientW={window.ClientSize.Width}, outlineW={vm.Layout.OutlineWidth}, " +
+                    $"columnW={vm.Layout.OutlineColumnWidth.Value:0.0}, animators={Vex.Core.Motion.WidthAnimator.RunningCount})");
+            }
             // 大纲侧搜索框已随「大纲 UI 下沉库 MarkdownOutlinePanel」退役（面板内筛选框由库
             // MarkdownOutlinePanelTests 覆盖），这里只核对文件侧栏的搜索壳与图标坐标。
             {
@@ -543,8 +556,11 @@ internal static class PrototypeChromeVerification
         vm.Workbench.SelectLayout("source-render"); Render();
         Check(!surface.UseLayoutRounding && surface.ColumnDefinitions[1].ActualWidth == 0
             && Math.Abs(surface.ColumnDefinitions[0].ActualWidth - surface.Bounds.Width * vm.Layout.SplitRatio("source-render:h")) < .01
-            && columnSplit.Bounds.Width >= 10,
-            "Split panes retain fractional widths without a visible gap and keep a full resize hit area");
+            && columnSplit.Bounds.Width >= 6, // 发丝缝设计：1px 本体 + 5px 右扩命中（451ad4a6），Bounds 6px
+            $"Split panes retain fractional widths without a visible gap and keep a full resize hit area " +
+            $"(surfaceW={surface.Bounds.Width:0.0}, col0={surface.ColumnDefinitions[0].ActualWidth:0.0}, " +
+            $"expected0={surface.Bounds.Width * vm.Layout.SplitRatio("source-render:h"):0.0}, " +
+            $"splitW={columnSplit.Bounds.Width:0.0}, autoCollapse={vm.Layout.IsOutlineAutoCollapsed})");
         columnSplit.Focus();
         window.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null); Render();
         Check(Math.Abs(vm.Layout.SplitRatio("source-render:h") - .55) < .001, "Right arrow widens the left view by one 5% step");

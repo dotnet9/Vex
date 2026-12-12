@@ -35,6 +35,8 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
     private bool _isThreeViewLayout;
     private bool? _outlineBeforeFocus;
     private bool _isOutlineResizing;
+    /// <summary>窄窗自动收起：空间放不下大纲列时收起（用户宽度保留，拉宽自动恢复），11-20 拍板移除悬浮形态后的窄窗兜底。</summary>
+    private bool _outlineAutoCollapsed;
     private readonly WidthAnimator _sidebarAnimator;
     private readonly WidthAnimator _outlineAnimator;
     private readonly Dictionary<string, double> _splitRatios;
@@ -48,6 +50,12 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
 
     /// <summary>原型 #structure-splitter 的 aria 范围与默认读数：280–480，起步 312。</summary>
     public const double DefaultOutlineWidth = 312d;
+
+    /// <summary>正文编辑列最小宽（ShellWorkspaceView 第 3 列 MinWidth 同源），窄窗收起判定用。</summary>
+    /// <summary>正文编辑列最小宽（ShellWorkspaceView 第 3 列 MinWidth 同源），窄窗收起判定用。</summary>
+    public double ContentMinWidth => 280d;
+    /// <summary>窄窗判定余量：导航栏 56 + 工作区边距，WorkspaceWidth 是含它们的窗口全宽。</summary>
+    private const double ChromeAllowance = 64d;
 
     private const double MinOutlineWidth = 280d;
 
@@ -249,23 +257,39 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
         }
     }
     private double VisibleOutlineWidth => _outlineAnimator.Value ?? OutlineTargetWidth;
-    private double OutlineTargetWidth => ShowOutlineSidebar ? OutlineWidth : 0;
+    private double OutlineTargetWidth => ShowOutlineSidebar && !_outlineAutoCollapsed ? OutlineWidth : 0;
+    /// <summary>窄窗自动收起中：大纲列归零，用户设定的 OutlineWidth 不被覆盖。</summary>
+    public bool IsOutlineAutoCollapsed => _outlineAutoCollapsed && ShowOutlineSidebar;
     public GridLength OutlineColumnWidth
     {
         get => new(VisibleOutlineWidth);
-        // 动画期间的插值宽度不回写用户设定宽度。
-        set { if (ShowOutlineSidebar && _outlineAnimator.Value is null && value.IsAbsolute) OutlineWidth = value.Value; }
+        // 动画期间的插值宽度不回写用户设定宽度；窄窗自动收起的 0 宽度同样不回写。
+        set { if (ShowOutlineSidebar && !_outlineAutoCollapsed && _outlineAnimator.Value is null && value.IsAbsolute) OutlineWidth = value.Value; }
     }
-    public double MinimumOutlineWidth => ShowOutlineSidebar && _outlineAnimator.Value is null ? MinOutlineWidth : 0;
+    public double MinimumOutlineWidth => ShowOutlineSidebar && !_outlineAutoCollapsed && _outlineAnimator.Value is null ? MinOutlineWidth : 0;
     public double MaximumOutlineWidth => ShowOutlineSidebar || _outlineAnimator.Value is not null ? MaxOutlineWidth : 0;
-    public GridLength OutlineSplitterWidth => new(ShowOutlineSidebar ? BlockGap : 0);
+    public GridLength OutlineSplitterWidth => new(ShowOutlineSidebar && !_outlineAutoCollapsed ? BlockGap : 0);
     public void BeginOutlineResize() => _isOutlineResizing = true;
     public void CompleteOutlineResize() { _isOutlineResizing = false; PersistLayoutSettings(); }
     public void ToggleOutline() => IsOutlineVisible = !ShowOutlineSidebar;
     private void NotifyOutlineLayout()
     {
-        foreach (var name in new[] { nameof(ShowOutlineSidebar), nameof(OutlineColumnWidth), nameof(OutlineSplitterWidth), nameof(MinimumOutlineWidth), nameof(MaximumOutlineWidth) })
+        UpdateOutlineNarrowState();
+        foreach (var name in new[] { nameof(ShowOutlineSidebar), nameof(OutlineColumnWidth), nameof(OutlineSplitterWidth), nameof(MinimumOutlineWidth), nameof(MaximumOutlineWidth), nameof(IsOutlineAutoCollapsed) })
             OnPropertyChanged(name);
+    }
+
+    /// <summary>窄窗自动收起判定：侧栏 + 分栏缝 + 正文最小宽(280) + 大纲分栏缝 + 大纲最小宽(280)
+    /// 放不下时收起大纲列。WorkspaceWidth 由窗口 Bounds 变化驱动，侧栏开合/动画各自触发。</summary>
+    public void UpdateOutlineNarrowState()
+    {
+        var availableForOutline = _workspaceWidth - ChromeAllowance - VisibleSidebarWidth - SidebarSplitterWidth.Value - ContentMinWidth - OutlineSplitterWidth.Value;
+        var shouldCollapse = ShowOutlineSidebar && availableForOutline < MinOutlineWidth;
+        if (_outlineAutoCollapsed != shouldCollapse)
+        {
+            _outlineAutoCollapsed = shouldCollapse;
+            OnPropertyChanged(nameof(IsOutlineAutoCollapsed));
+        }
     }
     /// <summary>演示只临时隐藏界面，不改写用户布局偏好。</summary>
     public bool IsPresentationMode

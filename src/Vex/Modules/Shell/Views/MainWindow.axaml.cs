@@ -27,6 +27,18 @@ public partial class MainWindow : CodeWFWindow
     private bool _isCloseConfirmed;
     public WorkspaceViewController WorkspaceViews => Workspace.ViewController;
 
+    /// <summary>DataContext 挂上时推送一次窗口宽度：SizeChanged 只在变化时触发，
+    /// 构造期订阅早于赋值，首帧尺寸不推送就会丢（窄窗收起判定依赖它）。</summary>
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (DataContext is MainWindowViewModel vm)
+        {
+            vm.Layout.IsCompactWindow = Bounds.Width < 1100;
+            vm.Layout.WorkspaceWidth = Bounds.Width;
+        }
+    }
+
     public MainWindow()
     {
         InitializeComponent();

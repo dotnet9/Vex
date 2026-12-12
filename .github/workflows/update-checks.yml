@@ -110,6 +110,11 @@ jobs:
             $tail | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
             throw 'Block reorder verification failed'
           }
+      - name: 工作台原型 chrome 与大纲窄窗收起
+        shell: pwsh
+        run: |
+          dotnet artifacts/bin/UiVerification/release/UiVerification.dll prototype-chrome artifacts/prototype-chrome
+          if ($LASTEXITCODE -ne 0) { throw 'Prototype chrome verification failed' }
       - name: 真实 Inno 夹具窗口交接
         shell: pwsh
         run: |
@@ -135,4 +140,5 @@ jobs:
             artifacts/scroll-drag/*.txt
             artifacts/scroll-drag/*.csv
             artifacts/record-reorder/*.png
+            artifacts/prototype-chrome
             ${{ runner.temp }}/vex-update-fixture/verification

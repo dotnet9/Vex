@@ -31,7 +31,7 @@
                     MinWidth="{Binding Layout.MinimumVisibleSidebarWidth}"
                     MaxWidth="{Binding Layout.MaximumVisibleSidebarWidth}" />
                 <ColumnDefinition Width="{Binding Layout.SidebarSplitterWidth}" />
-                <ColumnDefinition Width="*" MinWidth="280" />
+                <ColumnDefinition Width="*" MinWidth="{Binding Layout.ContentMinWidth}" />
                 <ColumnDefinition Width="{Binding Layout.OutlineSplitterWidth}" />
                 <ColumnDefinition Width="{Binding Layout.OutlineColumnWidth, Mode=TwoWay}"
                     MinWidth="{Binding Layout.MinimumOutlineWidth}" MaxWidth="{Binding Layout.MaximumOutlineWidth}" />

@@ -46,9 +46,10 @@ internal static class DesktopParityVerification
         Check(right.TranslatePoint(default, window)!.Value.X > fileX + 500, "Outline sits to the right of the document");
         window.CaptureRenderedFrame()?.Save(Path.Combine(output, "desktop-wide.png"));
         window.Width = 800; window.Height = 480; Render();
-        Check(layout.ShowOutlineSidebar && layout.IsOutlineVisible && right.Bounds.Width >= 280
-            && Math.Abs(right.Bounds.Width - layout.OutlineWidth) < 1,
-            "Narrow window keeps the outline docked as a layout column without overwriting the preference");
+        // 窄窗自动收起（悬浮形态 11-20 退役后的兜底）：列归零不出窗，用户宽度不被覆盖。
+        Check(layout.IsOutlineAutoCollapsed && layout.OutlineWidth >= 280
+            && right.Bounds.Width == 0 && layout.OutlineColumnWidth.Value == 0,
+            "Narrow window auto-collapses the outline column without overwriting the preference");
         layout.ToggleOutline(); Render();
         Check(!layout.ShowOutlineSidebar,
             "Manual toggle closes the outline in the narrow window");
