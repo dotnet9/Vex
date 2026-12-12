@@ -52,8 +52,15 @@ internal static class ParagraphStyleProbe
             return;
         }
 
-        static string Dump(Avalonia.Visual c, string label) =>
-            $"{label}: fs={c.GetValue(TextBlock.FontSizeProperty):0.0} ff={c.GetValue(TextBlock.FontFamilyProperty).Name} fw={c.GetValue(TextBlock.FontWeightProperty)} lh={c.GetValue(TextBlock.LineHeightProperty):0.0} fg={(c.GetValue(TextBlock.ForegroundProperty) as SolidColorBrush)?.Color} ta={c.GetValue(TextBlock.TextAlignmentProperty)} margin={(c is Control cc ? cc.Margin : default)} padding=???";
+        static string Dump(Avalonia.Visual c, string label)
+        {
+            var segment = c as CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView;
+            var fontSize = segment?.FontSize ?? c.GetValue(TextBlock.FontSizeProperty);
+            var fontWeight = segment?.FontWeight ?? c.GetValue(TextBlock.FontWeightProperty);
+            var fontStyle = segment?.FontStyle ?? c.GetValue(TextBlock.FontStyleProperty);
+            var lineHeight = segment?.LineHeight ?? c.GetValue(TextBlock.LineHeightProperty);
+            return $"{label}: fs={fontSize:0.0} ff={c.GetValue(TextBlock.FontFamilyProperty).Name} fw={fontWeight} style={fontStyle} lh={lineHeight:0.0} fg={(c.GetValue(TextBlock.ForegroundProperty) as SolidColorBrush)?.Color} ta={c.GetValue(TextBlock.TextAlignmentProperty)} margin={(c is Control cc ? cc.Margin : default)}";
+        }
 
         var segment = paragraphBlock.GetVisualDescendants()
             .First(c => c.GetType().Name == "MarkdownTextSegmentView");
@@ -75,6 +82,29 @@ internal static class ParagraphStyleProbe
         var editor = paragraphBlock.GetVisualDescendants().OfType<TextBox>().FirstOrDefault();
         if (editor is null) { Console.WriteLine("STYLE-PROBE: editor not found after click"); return; }
         Console.WriteLine("AFTER  " + Dump(editor, "editor"));
+        if (segment is CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView segmentStyle)
+        {
+            var expectedLineHeight = double.IsFinite(segmentStyle.LineHeight)
+                ? segmentStyle.LineHeight
+                : viewer?.GetValue(CodeWF.Avalonia.Markdown.Controls.MarkdownViewer.ParagraphLineHeightProperty) ?? double.NaN;
+            void Check(bool condition, string message)
+            {
+                if (!condition) throw new InvalidOperationException(message);
+                Console.WriteLine("PASS " + message);
+            }
+            Check(Math.Abs(editor.FontSize - segmentStyle.FontSize) < .01,
+                $"Click preserves rendered font size ({segmentStyle.FontSize:0.0}px)");
+            Check(editor.FontWeight == segmentStyle.FontWeight,
+                "Click preserves rendered font weight");
+            Check(editor.FontStyle == segmentStyle.FontStyle,
+                "Click preserves rendered font style");
+            Check(editor.FontFamily.Name == segmentStyle.FontFamily.Name,
+                "Click preserves rendered font family");
+            Check(editor.TextAlignment == segmentStyle.TextAlignment,
+                "Click preserves rendered text alignment");
+            Check(double.IsFinite(expectedLineHeight) && Math.Abs(editor.LineHeight - expectedLineHeight) < .01,
+                $"Click preserves rendered line height ({expectedLineHeight:0.0}px)");
+        }
         Console.WriteLine($"GEOMETRY segment bounds={segment.Bounds.Width:0.0}x{segment.Bounds.Height:0.0} editorBounds={editor.Bounds.Width:0.0}x{editor.Bounds.Height:0.0} editorWidth={editor.Width:0.0}");
         // 两个引擎的第一行断点宽度对比（找换行差异的来源）
         var segLayout = segment.GetType().GetField("_layout", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(segment);

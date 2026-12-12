@@ -88,6 +88,11 @@ jobs:
         run: |
           dotnet artifacts/bin/UiVerification/release/UiVerification.dll presentation artifacts/presentation
           if ($LASTEXITCODE -ne 0) { throw 'Presentation verification failed' }
+      - name: 即时编辑点击前后样式一致性
+        shell: pwsh
+        run: |
+          dotnet artifacts/bin/UiVerification/release/UiVerification.dll paragraph-style artifacts/paragraph-style
+          if ($LASTEXITCODE -ne 0) { throw 'Paragraph style verification failed' }
       - name: 阅读指针与视口稳定性回归
         shell: pwsh
         run: |
