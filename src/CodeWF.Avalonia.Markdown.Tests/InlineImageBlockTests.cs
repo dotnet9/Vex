@@ -159,8 +159,9 @@ public sealed class InlineImageBlockTests(AvaloniaPlatformFixture platform)
                 }
 
                 Assert.NotNull(presenter);
-                Assert.Equal(1200, presenter!.ResolvedImage?.PixelSize.Width);
-                var largeRect = presenter.GetImagePlaceholderRect();
+                var activePresenter = presenter!;
+                Assert.Equal(1200, activePresenter.ResolvedImage?.PixelSize.Width);
+                var largeRect = activePresenter.GetImagePlaceholderRect();
                 Assert.True(largeRect.HasValue, "Large image should expose its inline placeholder geometry.");
                 Assert.True(largeRect!.Value.Width <= view.Bounds.Width + 1,
                     $"Image width must fit the editor: image={largeRect.Value.Width:F1}, editor={view.Bounds.Width:F1}");
@@ -172,13 +173,14 @@ public sealed class InlineImageBlockTests(AvaloniaPlatformFixture platform)
                 view.EditingInput.Text = "![small](small.png)";
                 deadline = Environment.TickCount64 + 5000;
                 while (Environment.TickCount64 < deadline
-                    && presenter.ResolvedImage?.PixelSize.Width != 320)
+                    && activePresenter.ResolvedImage?.PixelSize.Width != 320)
                 {
                     Pump();
-                    presenter = view.GetVisualDescendants().OfType<IncrementalTextPresenter>().FirstOrDefault()!;
+                    activePresenter = view.GetVisualDescendants().OfType<IncrementalTextPresenter>().FirstOrDefault()
+                        ?? throw new InvalidOperationException("Inline text presenter was detached while replacing the image.");
                 }
 
-                Assert.Equal(320, presenter.ResolvedImage?.PixelSize.Width);
+                Assert.Equal(320, activePresenter.ResolvedImage?.PixelSize.Width);
             }
             finally
             {
