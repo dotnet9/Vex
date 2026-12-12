@@ -8,6 +8,7 @@
   <ItemGroup>
     <AssemblyMetadata Include="Website" Value="$(PackageProjectUrl)" />
     <PackageReference Include="CodeWF.Toolkit.Core" />
+    <PackageReference Include="CodeWF.Toolkit.Logging" />
     <PackageReference Include="Avalonia" />
     <PackageReference Include="ReactiveUI.Avalonia" />
     <PackageReference Include="Irihi.Ursa.Themes.Semi" />
