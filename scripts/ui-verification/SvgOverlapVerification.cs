@@ -58,9 +58,9 @@ internal static class SvgOverlapVerification
         // 大图与替换图：钉住行高必须使用实际显示尺寸，且同一编辑块换 URL 后不能复用旧位图。
         var largePngPath = System.IO.Path.Combine(output, "probe-large.png");
         var smallPngPath = System.IO.Path.Combine(output, "probe-small.png");
-        using (var bitmap = new WriteableBitmap(new PixelSize(1600, 1200), new Vector(96, 96), PixelFormat.Bgra8888))
+        using (var bitmap = new WriteableBitmap(new PixelSize(1600, 1200), new Vector(96, 96), global::Avalonia.Platform.PixelFormat.Bgra8888))
         using (var stream = System.IO.File.Create(largePngPath)) bitmap.Save(stream);
-        using (var bitmap = new WriteableBitmap(new PixelSize(320, 160), new Vector(96, 96), PixelFormat.Bgra8888))
+        using (var bitmap = new WriteableBitmap(new PixelSize(320, 160), new Vector(96, 96), global::Avalonia.Platform.PixelFormat.Bgra8888))
         using (var stream = System.IO.File.Create(smallPngPath)) bitmap.Save(stream);
 
         var docPath = System.IO.Path.Combine(output, "svg-overlap-probe.md");
@@ -195,7 +195,7 @@ internal static class SvgOverlapVerification
         while (DateTime.UtcNow < largeDeadline && largePresenter?.ResolvedImage?.PixelSize.Width != 320)
         {
             Render();
-            largePresenter = largeBlock.GetVisualDescendants()
+            largePresenter = largeImageBlock.GetVisualDescendants()
                 .OfType<CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg.IncrementalTextPresenter>().FirstOrDefault();
             Thread.Sleep(20);
         }
