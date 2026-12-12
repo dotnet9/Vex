@@ -88,6 +88,11 @@ jobs:
         run: |
           dotnet artifacts/bin/UiVerification/release/UiVerification.dll presentation artifacts/presentation
           if ($LASTEXITCODE -ne 0) { throw 'Presentation verification failed' }
+      - name: 阅读指针与视口稳定性回归
+        shell: pwsh
+        run: |
+          dotnet artifacts/bin/UiVerification/release/UiVerification.dll reading-pointer artifacts/reading-pointer
+          if ($LASTEXITCODE -ne 0) { throw 'Reading pointer verification failed' }
       - name: 滚动条快拖不卡死
         shell: pwsh
         run: |
