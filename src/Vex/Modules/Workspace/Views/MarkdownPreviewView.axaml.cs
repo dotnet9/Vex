@@ -45,6 +45,7 @@ public partial class MarkdownPreviewView : UserControl
     private bool _restoreQueued;
     private string? _restoreSource;
     private int _scrollRequestVersion;
+    private IDisposable? _editorFollowTimer;
     /// <summary>导航收敛环自己驱动视口的标志：ScrollChanged 见到非本标志驱动的偏移变更即作废导航。</summary>
     private bool _navDrivingOffset;
     private int _restoreAttempts;
@@ -320,6 +321,8 @@ public partial class MarkdownPreviewView : UserControl
     {
         if (_viewModel?.IsPresenting == true) return;
         _scrollRequestVersion++;
+        _editorFollowTimer?.Dispose();
+        _editorFollowTimer = null;
     }
 
     // 用户按下/滚轮 = 接管滚动：立即停掉大纲跳转与恢复环，防止程序化纠正继续拖动视口。
@@ -329,6 +332,8 @@ public partial class MarkdownPreviewView : UserControl
         // 输入事件可能与上一个编辑器光标/Markdown 通知排入的后台跟随任务交错。
         // 用户已按下或滚轮接管视口后，旧任务必须失效，不能在点击/拖选后补滚一次。
         _scrollRequestVersion++;
+        _editorFollowTimer?.Dispose();
+        _editorFollowTimer = null;
         if (_outlineNavigation is not null)
         {
             _outlineNavigation.Dispose();
@@ -674,10 +679,14 @@ public partial class MarkdownPreviewView : UserControl
     {
         if (_restoringScrollPosition || _outlineNavigation is not null || _userScrolling || _viewModel?.IsPresenting == true) return;
         var version = ++_scrollRequestVersion;
-        Dispatcher.UIThread.Post(() =>
+        _editorFollowTimer?.Dispose();
+        // 延后一个短输入窗口：阅读内容上方的鼠标移动/按下优先取消跟随，
+        // 避免后台队列在 MouseMove 到 PointerPressed 之间抢先改写阅读视口。
+        _editorFollowTimer = DispatcherTimer.RunOnce(() =>
         {
+            _editorFollowTimer = null;
             if (version == _scrollRequestVersion) ScrollToEditorPosition();
-        }, DispatcherPriority.Background);
+        }, TimeSpan.FromMilliseconds(80));
     }
 
     private void ScrollToEditorPosition()
