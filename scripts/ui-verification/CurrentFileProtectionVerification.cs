@@ -253,6 +253,7 @@ public sealed class ControlledDocumentService : IDocumentService
     public Task<IReadOnlyList<DocumentFile>> OpenFolderAsync() => _inner.OpenFolderAsync();
     public Task<IReadOnlyList<DocumentFile>> OpenFolderPathAsync(string folder) => _inner.OpenFolderPathAsync(folder);
     public bool IsSupportedDocumentPath(string path) => _inner.IsSupportedDocumentPath(path);
+    public Task<DocumentSnapshot> CreatePathAsync(string path, string markdown, System.Text.Encoding encoding, bool overwrite) => _inner.CreatePathAsync(path, markdown, encoding, overwrite);
     public Task<DocumentSnapshot?> SaveAsync(DocumentSnapshot document) => _inner.SaveAsync(document);
     public Task<bool> TryAutoSaveAsync(DocumentSnapshot document, string lastSavedMarkdown) => _inner.TryAutoSaveAsync(document, lastSavedMarkdown);
     public Task<DocumentSnapshot?> SaveAsAsync(DocumentSnapshot document) => _inner.SaveAsAsync(document);
