@@ -69,6 +69,8 @@ internal static class ReadingPointerVerification
         previewVm.PreviewSourceLine = 2;
         previewVm.PreviewSourceLine = 1;
         window.MouseMove(clickPoint, RawInputModifiers.None);
+        Check(Math.Abs(readingScroll.Offset.Y - offsetBeforeGesture) < .5,
+            "Moving over reading text cancels pending caret-follow scrolling before the click");
         window.MouseDown(clickPoint, MouseButton.Left, RawInputModifiers.LeftMouseButton);
         window.MouseUp(clickPoint, MouseButton.Left, RawInputModifiers.LeftMouseButton);
         Render();
