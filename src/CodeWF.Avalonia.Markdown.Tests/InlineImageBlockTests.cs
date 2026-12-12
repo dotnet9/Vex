@@ -117,7 +117,7 @@ public sealed class InlineImageBlockTests(AvaloniaPlatformFixture platform)
             {
                 using var bitmap = new WriteableBitmap(
                     new PixelSize(width, height), new Vector(96, 96),
-                    PixelFormat.Bgra8888);
+                    global::Avalonia.Platform.PixelFormat.Bgra8888);
                 using var stream = File.Create(path);
                 bitmap.Save(stream);
             }
