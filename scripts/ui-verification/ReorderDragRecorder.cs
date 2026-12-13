@@ -64,7 +64,7 @@ internal static class ReorderDragRecorder
 
         Button? FindGrip() => editor.GetVisualDescendants()
             .OfType<Button>()
-            .FirstOrDefault(candidate => candidate.Classes.Contains("md-block-grip") && candidate.IsVisible);
+            .FirstOrDefault(candidate => candidate.Classes.Contains("md-block-grip") && candidate.IsEffectivelyVisible);
 
         var folder = Path.Combine(output, "record-reorder");
         Directory.CreateDirectory(folder);
@@ -90,7 +90,9 @@ internal static class ReorderDragRecorder
         var gripCenter = Center(grip);
         window.MouseDown(gripCenter, MouseButton.Left);
         Frame();
-        Check(IndicatorCount(editor) > 0, "按下后插入指示线出现在覆盖层");
+        var indicator = FindIndicator(editor);
+        Check(indicator is not null && indicator.IsEffectivelyVisible && Math.Abs(indicator.Bounds.Height - 2) < .5,
+            "按下后两像素插入指示线实际显示在覆盖层");
         Capture("2-press");
 
         // 3) 拖动：指示线随「块中线」规则移动——先越过代码块中线，再停在列表末项与
@@ -106,6 +108,10 @@ internal static class ReorderDragRecorder
         Capture("3-drag-mid");
         window.MouseMove(new Point(gripCenter.X, targetY));
         Frame(); Frame();
+        var expectedIndicatorY = paragraph.TranslatePoint(default, window)!.Value.Y - 1;
+        var actualIndicatorY = indicator!.TranslatePoint(default, window)!.Value.Y;
+        Check(Math.Abs(actualIndicatorY - expectedIndicatorY) < 2,
+            $"插入指示线跟随指针并停在目标段落上方：actual={actualIndicatorY:0.0}, expected={expectedIndicatorY:0.0}");
         Capture("4-drag-target");
 
         // 4) 松手落位：引用移到列表之后（跳三行）。断言按内容出现顺序，不依赖
@@ -151,8 +157,14 @@ internal static class ReorderDragRecorder
     }
 
     /// <summary>容器覆盖层上的指示线数量（按下出线、松手撤线的直接证据）。</summary>
-    private static int IndicatorCount(MarkdownLiveEditorView editor) =>
+    private static Avalonia.Controls.Canvas? IndicatorHost(MarkdownLiveEditorView editor) =>
         editor.GetType().GetField("_reorderIndicatorHost",
             System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
-        .GetValue(editor) is Avalonia.Controls.Canvas host ? host.Children.Count : -1;
+        .GetValue(editor) as Avalonia.Controls.Canvas;
+
+    private static Control? FindIndicator(MarkdownLiveEditorView editor) =>
+        IndicatorHost(editor)?.Children.OfType<Control>().SingleOrDefault();
+
+    private static int IndicatorCount(MarkdownLiveEditorView editor) =>
+        IndicatorHost(editor)?.Children.Count ?? -1;
 }
