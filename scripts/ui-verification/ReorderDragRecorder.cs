@@ -44,6 +44,7 @@ internal static class ReorderDragRecorder
         editor.SetText(DemoDocument);
         Frame(); Frame();
         var baseline = (editor.Text ?? string.Empty).Replace("\r\n", "\n");
+        var modelBaseline = vm.Markdown ?? string.Empty;
 
         var blockViews = editor.GetVisualDescendants()
             .Where(candidate => candidate.GetType().Name == "MarkdownBlockView")
@@ -84,7 +85,6 @@ internal static class ReorderDragRecorder
         window.MouseDown(gripCenter, MouseButton.Left);
         Frame();
         Check(IndicatorCount(editor) == 1, "拖拽开始后创建唯一插入指示线");
-        grip.Focus();
         grip.RaiseEvent(new KeyEventArgs
         {
             RoutedEvent = InputElement.KeyDownEvent,
@@ -94,7 +94,7 @@ internal static class ReorderDragRecorder
         Frame();
         Check(IndicatorCount(editor) == 0
               && (editor.Text ?? string.Empty).Replace("\r\n", "\n") == baseline
-              && (vm.Markdown ?? string.Empty).Replace("\r\n", "\n") == baseline,
+              && (vm.Markdown ?? string.Empty) == modelBaseline,
             "Escape 取消拖拽并清理指示线，文档顺序保持不变");
         window.MouseUp(gripCenter, MouseButton.Left);
         Frame();

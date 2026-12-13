@@ -1548,7 +1548,7 @@ public partial class MarkdownLiveEditorView : UserControl
             grip.PointerMoved -= OnDragMove;
             grip.PointerReleased -= OnDragRelease;
             grip.PointerCaptureLost -= OnDragCaptureLost;
-            grip.RemoveHandler(InputElement.KeyDownEvent, OnDragKeyDown);
+            this.RemoveHandler(InputElement.KeyDownEvent, OnDragKeyDown);
             pointer.Capture(null);
             _reorderIndicatorHost.Children.Remove(indicator);
             if (commit && dragTarget != fromIndex && dragTarget != fromIndex + 1)
@@ -1595,7 +1595,7 @@ public partial class MarkdownLiveEditorView : UserControl
         grip.PointerMoved += OnDragMove;
         grip.PointerReleased += OnDragRelease;
         grip.PointerCaptureLost += OnDragCaptureLost;
-        grip.AddHandler(InputElement.KeyDownEvent, OnDragKeyDown, RoutingStrategies.Tunnel);
+        this.AddHandler(InputElement.KeyDownEvent, OnDragKeyDown, RoutingStrategies.Tunnel);
         PositionIndicator(fromIndex);
     }
 

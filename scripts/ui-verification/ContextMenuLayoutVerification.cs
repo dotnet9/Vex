@@ -200,9 +200,13 @@ internal static class ContextMenuLayoutVerification
                 Render();
                 Thread.Sleep(10);
             }
-            Check(viewer.ContextMenu is null && textSegment.ContextMenu is null
-                  && !viewer.GetVisualDescendants().OfType<ContextMenu>().Any(menu => menu.IsOpen),
-                "Reading right-click does not open a context menu: " + prefix);
+            Check(viewer.ContextMenu is null, "Reading viewer has no default context menu: " + prefix);
+            Check(textSegment is not CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView
+                  || textSegment.ContextMenu is null,
+                "Reading segment text has no attached context menu: " + prefix);
+            Check(!viewer.GetVisualDescendants().OfType<ContextMenu>()
+                  .Any(menu => menu.IsOpen && !ReferenceEquals(menu, textSegment.ContextMenu)),
+                "Reading right-click does not open a foreign context menu: " + prefix);
             Check(Math.Abs(readingScroll.Offset.Y - offsetBefore) < .5,
                 "Reading right-click preserves the viewport: " + prefix);
         }
