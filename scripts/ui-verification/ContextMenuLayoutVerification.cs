@@ -175,10 +175,15 @@ internal static class ContextMenuLayoutVerification
             var segment = viewer.GetVisualDescendants()
                 .OfType<CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView>()
                 .FirstOrDefault(item => item.PlainText.StartsWith(prefix, StringComparison.Ordinal));
-            Check(segment is not null, "Reading text is rendered by the self-drawn segment: " + prefix);
-            segment!.BringIntoView();
+            var textSegment = segment
+                ?? throw new InvalidOperationException("Reading text is not rendered by the self-drawn segment: " + prefix);
+            Check(textSegment.IsEffectivelyVisible && textSegment.Bounds.Width > 12 && textSegment.Bounds.Height > 0,
+                "Reading text is realized with usable bounds: " + prefix);
+            textSegment.BringIntoView();
             Render();
-            var point = segment.TranslatePoint(new Point(12, segment.Bounds.Height / 2), window)!.Value;
+            var point = textSegment.TranslatePoint(new Point(12, textSegment.Bounds.Height / 2), window)!.Value;
+            Check(point.X >= 0 && point.Y >= 0 && point.X < window.ClientSize.Width && point.Y < window.ClientSize.Height,
+                "Reading right-click target lies inside the client: " + prefix);
             var offsetBefore = readingScroll.Offset.Y;
             window.MouseMove(point);
             window.MouseDown(point, MouseButton.Right);
@@ -188,7 +193,7 @@ internal static class ContextMenuLayoutVerification
                 Render();
                 Thread.Sleep(10);
             }
-            Check(viewer.ContextMenu is null && segment.ContextMenu is null
+            Check(viewer.ContextMenu is null && textSegment.ContextMenu is null
                   && !viewer.GetVisualDescendants().OfType<ContextMenu>().Any(menu => menu.IsOpen),
                 "Reading right-click does not open a context menu: " + prefix);
             Check(Math.Abs(readingScroll.Offset.Y - offsetBefore) < .5,
