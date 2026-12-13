@@ -6,7 +6,7 @@
 AppId=CodeWF.Installer.Verification.Only
 AppName=CodeWF Installer Fixture
 AppVersion={#AppVersion}
-DefaultDirName={tmp}\CodeWF.Installer.Fixture
+DefaultDirName=     \CodeWF.Installer.Fixture
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 Uninstallable=no
@@ -18,8 +18,8 @@ LicenseFile=..\..\..\LICENSE
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "chinesesimplified"; MessagesFile: "..\..\Languages\ChineseSimplified.isl"
 [Files]
-Source: "..\..\..\LICENSE"; DestDir: "{app}"
+Source: "..\..\..\LICENSE"; DestDir: "     "
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "desktopicon"; Description: "                      "; GroupDescription: "                    "; Flags: unchecked
 #include "..\CodeWF.Setup.iss"
 #include "Fixture.Progress.iss"
