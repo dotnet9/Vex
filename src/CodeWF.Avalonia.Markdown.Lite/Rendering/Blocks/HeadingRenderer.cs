@@ -10,9 +10,6 @@ using CodeWF.Avalonia.Markdown.Themes;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 标题渲染器：下边框强调 + 按级别取字号，内容走内联转换与链接交互。
-/// </summary>
 internal sealed class HeadingRenderer : IMarkdownBlockRenderer
 {
     public Control? TryRender(Block block, string? sourceMarkdown, IMarkdownRenderContext context)
@@ -32,14 +29,14 @@ internal sealed class HeadingRenderer : IMarkdownBlockRenderer
 
         var textBlock = context.CreateSelectableText(MarkdownStyleKeys.Heading, MarkdownStyleKeys.GetHeadingClass(heading.Level));
         textBlock.FontWeight = FontWeight.Bold;
-        // 读屏按标题级别导航（Avalonia 12 无 TextPattern，级别是最有用的语义信息）。
+        
         global::Avalonia.Automation.AutomationProperties.SetHeadingLevel(textBlock, heading.Level);
         context.BindTheme(textBlock, SelectableTextBlock.ForegroundProperty, MarkdownViewer.TextBrushProperty, BindingPriority.Style);
         context.BindTheme(textBlock, SelectableTextBlock.FontFamilyProperty, MarkdownViewer.ContentFontFamilyProperty);
         context.BindTheme(textBlock, SelectableTextBlock.FontSizeProperty, GetHeadingFontSizeProperty(heading.Level));
 
-        // 自绘文本段路径：纯文本+强调+行内码+链接的标题走轻量段控件（块成本一个数量级）；
-        // 含内联图片/公式/脚注/上下标/非 br 内联 HTML 的标题回退既有 SelectableTextBlock 路径。
+        
+        
         var softBreakAsNewline = context is MarkdownViewer { SyntaxOptions.SoftBreaks: not false };
         var segmentPath = MarkdownSegmentContentBuilder.TryBuild(heading.Inline, softBreakAsNewline,
             out var segmentContent, out var linkSpans);
@@ -145,8 +142,7 @@ internal sealed class HeadingRenderer : IMarkdownBlockRenderer
         };
     }
 
-    /// <summary>按排版主题装配自绘文本段（字体沿用 textBlock 上已解析的值，其余四项接资源绑定）。</summary>
-    private static Control BuildSegment(
+        private static Control BuildSegment(
         MarkdownSegmentContent content,
         IReadOnlyList<MarkdownLinkSpan> linkSpans,
         SelectableTextBlock textBlock,

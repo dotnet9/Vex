@@ -51,7 +51,7 @@ public sealed class ShellToastPublisher : IShellToastPublisher
     {
         _pending.Clear();
         if (_manager is null) return;
-        // Ursa 2.2 的退场动画在卸载时会修改父集合；先逐项完成关闭，再卸载承载层。
+        
         foreach (var card in _manager.GetVisualDescendants().OfType<ToastCard>().ToArray())
         {
             card.Close();

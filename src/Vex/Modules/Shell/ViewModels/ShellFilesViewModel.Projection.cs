@@ -99,7 +99,7 @@ public sealed partial class ShellFilesViewModel
         _indexCancellation = CancellationTokenSource.CreateLinkedTokenSource(_workspaceCancellation.Token);
         var revision = ++_projectionRevision;
         SetIndexStatus(true, false);
-        // 完整索引尚未完成时不展示过期搜索结果，也不误报“无匹配项”。
+        
         FilteredDocumentFileNodes.Clear();
         foreach (var node in FlatDocumentFileNodes) node.DetachDocument();
         FlatDocumentFileNodes.Clear();

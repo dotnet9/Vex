@@ -79,7 +79,7 @@ internal static class ProtectionVerification
             vm.Markdown += "\nContinue editing"; Pump();
             Check(vm.Protection.HasSaveError && window.GetVisualDescendants().OfType<ShellWorkflowNotice>().Single().IsVisible,
                 "Save failure stays visible while editing continues");
-            // 危险态（原型 design-system.css:48）：底转 status-error-bg、底边转 status-error、标题前景同色，role 升 alert。
+            
             Pump();
             var noticeView = window.GetVisualDescendants().OfType<ShellWorkflowNotice>().Single();
             var noticeBorder = window.GetVisualDescendants().OfType<ShellWorkflowNotice>().Single()
@@ -114,7 +114,7 @@ internal static class ProtectionVerification
             "Successful export retry preserves typography and does not mark Markdown saved");
         Pump(vm.SaveAsync());
 
-        // 使用真实磁盘监听，不直接调用待测的重新载入方法。
+        
         var current = vm.Markdown;
         File.WriteAllText(path, "# external version\n\nDisk change");
         Until(() => vm.Protection.HasExternal);
@@ -137,7 +137,7 @@ internal static class ProtectionVerification
         Check(vm.Markdown == current && vm.DocumentInfo.IsModified, "External loading is one reversible shared-history edit");
         Pump(vm.SaveAsync());
 
-        // 自动保存开启：外部修改必须静默载入并 toast 告知，不得出现提醒条或对比层（2026-10-27 用户需求）。
+        
         var appSettings = app.Resolve<IAppSettingsStore>();
         appSettings.Update(settings => settings with { AutoSave = true, AutoSaveDelay = 2 });
         var beforeSilent = vm.Markdown;

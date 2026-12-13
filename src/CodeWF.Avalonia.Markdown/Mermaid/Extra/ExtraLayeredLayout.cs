@@ -1,14 +1,10 @@
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>最简分层布局（UseCase/AgentFlow 等图论家族共用）：最长路径定层、
-/// 声明序稳定排序、单轮父重心排序减交叉、层内留白。不做完整 Sugiyama——
-/// 自建家族的目标是「文档级可读」，不是大数据集最优。位置语义一律为节点左上角。</summary>
 internal static class ExtraLayeredLayout
 {
     internal sealed record Result(IReadOnlyDictionary<string, (double X, double Y)> Positions, double Width, double Height);
 
-    /// <summary>order 为节点声明序（层内稳定排序的兜底）；sizes 为已测好的节点尺寸。</summary>
-    public static Result Arrange(
+        public static Result Arrange(
         IReadOnlyList<string> order,
         IReadOnlyDictionary<string, (double W, double H)> sizes,
         IReadOnlyList<(string From, string To)> edges,
@@ -21,7 +17,7 @@ internal static class ExtraLayeredLayout
 
         var rank = order.ToDictionary(id => id, _ => 0, StringComparer.Ordinal);
 
-        // 最长路径分层：沿边松弛 rank[to] ≥ rank[from]+1；环用迭代上限截断（order.Count 轮后必收敛）。
+        
         for (var round = 0; round < order.Count + 1; round++)
         {
             var changed = false;
@@ -43,7 +39,7 @@ internal static class ExtraLayeredLayout
             .Select(group => group.ToList())
             .ToList();
 
-        // 单轮父重心排序：层内按「父节点在上一层的位置均值」排，减少边交叉；无父者按声明序沉底。
+        
         for (var index = 1; index < layers.Count; index++)
         {
             var layer = layers[index];
@@ -63,7 +59,7 @@ internal static class ExtraLayeredLayout
             });
         }
 
-        // 逐层放置：主轴按层累计，交叉轴各层内容整体居中，层内节点间留 nodeGap。
+        
         var positions = new Dictionary<string, (double X, double Y)>(StringComparer.Ordinal);
         var layerExtents = layers
             .Select(layer => layer.Sum(id => (horizontal ? sizes[id].W : sizes[id].H) + nodeGap) - nodeGap)

@@ -26,8 +26,8 @@ public static class MarkdownParser
 		var headingSignature = new StringBuilder();
 		var linkReferenceDefinitions = new Dictionary<string, ulong>(StringComparer.Ordinal);
 
-		// 链接引用定义组此前被裸 skip（LinkReference 旗标因此是死旗标，定义变化永远
-		// 不触发失效）。仍不产生可见块，但提取 label→定义哈希供 diff 做定向失效。
+		
+		
 		foreach (var group in document.Descendants<LinkReferenceDefinitionGroup>())
 		{
 			foreach (var definition in group.OfType<LinkReferenceDefinition>())
@@ -112,8 +112,7 @@ public static class MarkdownParser
 		return new MarkdownDocumentModel(source, blocks, plainText.ToString().TrimEnd(), flags, referenceIndex);
 	}
 
-	/// <summary>构建引用反向索引：标签→使用块 key；签名哈希供 diff 比较标题集与脚注编号序。</summary>
-	private static MarkdownReferenceIndex BuildReferenceIndex(
+		private static MarkdownReferenceIndex BuildReferenceIndex(
 		List<MarkdownDocumentBlock> blocks,
 		Dictionary<string, ulong> linkReferenceDefinitions,
 		string headingSignature,
@@ -192,8 +191,7 @@ public static class MarkdownParser
 		}
 	}
 
-	/// <summary>采集块内 inline 使用的脚注/链接引用标签（递归引用、列表、表格单元格）。</summary>
-	private static void CollectUsedLabels(Block block, List<string> footnotes, List<string> linkRefs)
+		private static void CollectUsedLabels(Block block, List<string> footnotes, List<string> linkRefs)
 	{
 		switch (block)
 		{
@@ -251,8 +249,7 @@ public static class MarkdownParser
 			Math.Clamp(end, Math.Clamp(start, 0, markdownLength), markdownLength));
 	}
 
-	/// <summary>块内容哈希（开放围栏快速路径与解析器共用同一算法，保证快照内哈希可比）。</summary>
-	internal static ulong ComputeBlockHash(string sourceText, MarkdownBlockKind kind, MarkdownDependencyFlags flags)
+		internal static ulong ComputeBlockHash(string sourceText, MarkdownBlockKind kind, MarkdownDependencyFlags flags)
 	{
 		return ComputeHash(sourceText, kind, flags);
 	}
@@ -276,8 +273,7 @@ public static class MarkdownParser
 		static ulong Mix(ulong hash, byte value) => (hash ^ value) * prime;
 	}
 
-	/// <summary>块明文提取（开放围栏快速路径与解析器共用，保证 PlainText 逐字符一致）。</summary>
-	internal static string ExtractPlainText(Block block)
+		internal static string ExtractPlainText(Block block)
 	{
 		var builder = new StringBuilder();
 		AppendPlainTextBlock(builder, block, 0);

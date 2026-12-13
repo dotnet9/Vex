@@ -5,17 +5,11 @@ using Avalonia.Media;
 
 namespace CodeWF.Avalonia.Markdown.Shared.Rendering;
 
-/// <summary>
-/// 行内 <c>&lt;span style="..."&gt;</c> 的白名单样式（color / background-color / font-size）。
-/// 值保留作者写法（如 "#c92a2a"、"18px"），渲染端再经 <see cref="TryGetColor"/> / <see cref="TryGetFontSize"/>
-/// 解析为画刷与字号；白名单外或解析失败的属性被丢弃，避免任意样式注入。
-/// </summary>
 public sealed record MarkdownSpanStyle(string? Foreground = null, string? Background = null, double? FontSize = null)
 {
     public bool IsEmpty => Foreground is null && Background is null && FontSize is null;
 
-    /// <summary>内层样式覆盖外层（未声明的属性继承外层），模拟 CSS 层叠。</summary>
-    public MarkdownSpanStyle Over(MarkdownSpanStyle inner) => new(
+        public MarkdownSpanStyle Over(MarkdownSpanStyle inner) => new(
         inner.Foreground ?? Foreground,
         inner.Background ?? Background,
         inner.FontSize ?? FontSize);
@@ -24,8 +18,7 @@ public sealed record MarkdownSpanStyle(string? Foreground = null, string? Backgr
         @"(color|background-color|font-size)\s*:\s*([^;""']+)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-    /// <summary>解析 style 属性文本；只保留白名单属性，全部无效时返回 null。</summary>
-    public static MarkdownSpanStyle? FromDeclarations(string? styleText)
+        public static MarkdownSpanStyle? FromDeclarations(string? styleText)
     {
         if (string.IsNullOrWhiteSpace(styleText))
         {
@@ -55,8 +48,7 @@ public sealed record MarkdownSpanStyle(string? Foreground = null, string? Backgr
         return style.IsEmpty ? null : style;
     }
 
-    /// <summary>字号：仅接受 px（与原型约定一致），clamp 8–64；非法值返回 null。</summary>
-    public static double? TryGetFontSize(string? value)
+        public static double? TryGetFontSize(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -72,12 +64,7 @@ public sealed record MarkdownSpanStyle(string? Foreground = null, string? Backgr
         return Math.Clamp(double.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), 8, 64);
     }
 
-    /// <summary>
-    /// 作者色可读性回退（移植 StreamMark HtmlPaint 的 Readable 策略）：作者色与背景对比度不足时
-    /// 放弃该色改用主题色，避免暗色主题下深色文字变黑洞。背景优先取 span 自身背景色，
-    /// 否则按前景亮度推断主题底（亮文字视为暗色主题 #1E1E1E，否则白色）。
-    /// </summary>
-    public static Color? EnsureReadable(Color? authored, Color? background, Color fallback)
+        public static Color? EnsureReadable(Color? authored, Color? background, Color fallback)
     {
         if (authored is not { } color)
         {
@@ -115,14 +102,12 @@ public sealed record MarkdownSpanStyle(string? Foreground = null, string? Backgr
         return 0.2126 * Channel(color.R) + 0.7152 * Channel(color.G) + 0.0722 * Channel(color.B);
     }
 
-    /// <summary>颜色解析：#RGB/#RGBA/#RRGGBB/#RRGGBBAA、rgb()/rgba()、常用 CSS 命名色。</summary>
-    public static Color? TryGetColor(string? value)
+        public static Color? TryGetColor(string? value)
     {
         return string.IsNullOrWhiteSpace(value) ? null : ColorCache.GetOrAdd(value.Trim(), ParseColor);
     }
 
-    /// <summary>按 CSS 值取共享画刷（解析失败返回 null），避免每次渲染新建 SolidColorBrush。</summary>
-    public static IBrush? GetBrush(string? value)
+        public static IBrush? GetBrush(string? value)
     {
         return TryGetColor(value) is { } color ? BrushCache.GetOrAdd((color.A, color.R, color.G, color.B), ToBrush) : null;
 

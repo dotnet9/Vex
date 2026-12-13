@@ -9,9 +9,9 @@
     xmlns:vm="using:Vex.Modules.Shell.ViewModels"
     x:DataType="vm:ShellUpdateViewModel">
     <UserControl.Styles>
-        <!-- 评审修订（原型 C1）：药丸幽灵化——accent 12% 软底 + 32% 描边 + accent 文字 + 前置圆点，
-             不再以实底 accent 抢主操作焦点；下载中切回实底 accent（进度渐变与 on-accent 读数不受影响）。
-             文字前景仍钉在模板内，不吃标题栏继承前景。 -->
+        
+
+
         <Style Selector="Button.upd-pill">
             <Setter Property="Height" Value="22" />
             <Setter Property="Padding" Value="0" />
@@ -28,10 +28,10 @@
                         BorderThickness="{TemplateBinding BorderThickness}"
                         CornerRadius="{TemplateBinding CornerRadius}">
                         <Panel>
-                            <!-- 下载进度：左段（0..pct）accent 掺 26% 墨的混色覆盖，右段露出 accent 底，
-                                 与原型 linear-gradient(90deg, mix(accent 74%, fg) pct%, accent pct%) 同形。
-                                 两段都是星号宽度（pct* / (100-pct)*）才按比例分栏：右段写死 *（=1 份）时
-                                 左段占比是 pct/(pct+1)，21% 会被画成约 95%。 -->
+                            
+
+
+
                             <Grid IsVisible="{Binding IsDownloading}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="{Binding PillProgress, Converter={x:Static theme:AccentPaletteResources.ProgressTrack}}" />
@@ -59,12 +59,12 @@
                 </ControlTemplate>
             </Setter>
         </Style>
-        <!-- 悬停加档一阶；下载中不换底，进度读数不被悬停态打乱（原型 JS 内联背景优先于 hover）。 -->
+        
         <Style Selector="Button.upd-pill:pointerover:not(.downloading)">
             <Setter Property="Background" Value="{DynamicResource VexAccentGhostHoverBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource StudioAccentColor}" />
         </Style>
-        <!-- 下载中：实底 accent，圆点隐藏，文字回 on-accent。 -->
+        
         <Style Selector="Button.upd-pill.downloading">
             <Setter Property="Background" Value="{DynamicResource StudioPrimary}" />
             <Setter Property="BorderBrush" Value="{DynamicResource StudioPrimary}" />
@@ -75,7 +75,7 @@
         <Style Selector="Button.upd-pill.downloading /template/ TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource StudioOnPrimary}" />
         </Style>
-        <!-- 原型 upd-pill-pulse：就绪后脉冲环（accent-soft 淡环呼吸三次）提示「重启以更新」。 -->
+        
         <Style Selector="Border.upd-pill-pulse">
             <Setter Property="Margin" Value="-4" />
             <Setter Property="Opacity" Value="0" />
@@ -99,7 +99,7 @@
                 </Animation>
             </Style.Animations>
         </Style>
-        <!-- 原型 .upd-quote：[系统要求]/[注意] 行升为引用块（muted 左线 + 4% 前景底）。 -->
+        
         <Style Selector="ItemsControl.upd-quote">
             <Setter Property="Margin" Value="0,8,0,2" />
         </Style>
@@ -117,7 +117,7 @@
             <Setter Property="LineHeight" Value="19" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
-        <!-- 原型 .upd-group：标签标题带 6px 色点，色档与更新窗 update-tag 同源（新增 success/优化 info/修复 warning/删除 danger）。 -->
+        
         <Style Selector="StackPanel.upd-group">
             <Setter Property="Margin" Value="0,0,0,2" />
         </Style>
@@ -128,7 +128,7 @@
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Background" Value="{DynamicResource VexMutedBrush}" />
         </Style>
-        <!-- 默认标题文案（muted）先声明；四档语义色的变体后声明才能盖过它。 -->
+        
         <Style Selector="StackPanel.upd-group > TextBlock">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="Bold" />
@@ -171,7 +171,7 @@
             <Setter Property="FontSize" Value="11.5" />
             <Setter Property="Margin" Value="0,0,6,0" />
         </Style>
-        <!-- 原型 .upd-pop-log：脚部左侧的文字链接钮。 -->
+        
         <Style Selector="Button.upd-pop-log">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
@@ -187,7 +187,7 @@
     </UserControl.Styles>
 
     <Panel IsVisible="{Binding PillVisible}">
-        <!-- 脉冲环垫在药丸外圈，Z 序在下、不吃命中。 -->
+        
         <Border Classes="upd-pill-pulse" Classes.ready="{Binding PillReady}" IsVisible="{Binding PillReady}" />
         <Button
             x:Name="PillButton"
@@ -196,7 +196,7 @@
             Click="Pill_OnClick"
             helpers:ToolTipHelper.Text="{Binding PillTip}"
             AutomationProperties.Name="{Binding PillText}" />
-        <!-- 日志气泡（原型 upd-pop）：轻 dismissing，点药丸本身经由 pass-through 交给 Click 切换开关。 -->
+        
         <Popup
             x:Name="ChangelogPop"
             HorizontalOffset="0"

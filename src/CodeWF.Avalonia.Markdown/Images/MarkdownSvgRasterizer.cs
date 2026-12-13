@@ -7,9 +7,6 @@ using Svg.Skia;
 
 namespace CodeWF.Avalonia.Markdown;
 
-/// <summary>
-/// Rasterizes SVG image bytes for Markdown preview, export, and clipboard scenarios.
-/// </summary>
 public static class MarkdownSvgRasterizer
 {
 	public const int DefaultMaxRasterDimension = 4096;
@@ -55,9 +52,7 @@ public static class MarkdownSvgRasterizer
 		return data?.ToArray() ?? throw new InvalidDataException("SVG picture could not be encoded.");
 	}
 
-	/// <summary>剥掉 Skia 不支持的 CSS filter 属性（加载即静默忽略导致观感漂移）；
-	/// 本库内 SVG 光栅化（图片与剪贴板转图）共用这一步预处理。</summary>
-	internal static byte[] PrepareForSkia(byte[] svgBytes)
+		internal static byte[] PrepareForSkia(byte[] svgBytes)
 	{
 		try
 		{

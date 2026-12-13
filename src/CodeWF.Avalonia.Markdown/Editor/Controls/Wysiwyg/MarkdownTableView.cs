@@ -7,7 +7,6 @@ using CodeWF.Avalonia.Markdown.Themes;
 using CodeWF.Toolkit.Lang;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg;
-/// <summary>所见即所得视图里一个表格块的编辑视图（每个单元格就地编辑）。</summary>
 internal sealed class MarkdownTableView : UserControl
 {
     private readonly Grid _grid = new global::CodeWF.Avalonia.Markdown.Rendering.MarkdownTableGrid();
@@ -76,8 +75,7 @@ internal sealed class MarkdownTableView : UserControl
         }
     }
 
-    /// <summary>单元格内容变化回调。</summary>
-    public Action<MarkdownTableView>? CellsChanged { get; set; }
+        public Action<MarkdownTableView>? CellsChanged { get; set; }
     public Action<MarkdownBlockView>? CellEditingStarted { get; set; }
     public Action? CellSelectionChanged { get; set; }
     private MarkdownBlockView? _activeCell;
@@ -86,8 +84,7 @@ internal sealed class MarkdownTableView : UserControl
     internal (int Row, int Column)? ActiveCellPosition => _activeCellPosition;
     internal MarkdownBlockView? FirstCell => _cells.SelectMany(row => row).FirstOrDefault();
 
-    /// <summary>请求增删行列（参数为 0=加行 1=删行 2=加列 3=删列）。</summary>
-    public Action<MarkdownTableView, int>? StructureChangeRequested { get; set; }
+        public Action<MarkdownTableView, int>? StructureChangeRequested { get; set; }
 
     public MarkdownBlockModel Model => _model;
 

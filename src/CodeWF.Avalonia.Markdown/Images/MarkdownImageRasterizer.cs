@@ -2,9 +2,6 @@ using SkiaSharp;
 
 namespace CodeWF.Avalonia.Markdown;
 
-/// <summary>
-/// Converts loaded Markdown image bytes into static PNG preview bytes.
-/// </summary>
 public static class MarkdownImageRasterizer
 {
 	public const long DefaultMaxPixelCount = 16_777_216;

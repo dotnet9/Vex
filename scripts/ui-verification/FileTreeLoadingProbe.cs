@@ -6,7 +6,6 @@ using Vex.Core.Services;
 using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Workspace.Services;
 
-/// <summary>以真实工作区和磁盘事件验证按层加载、缓存和监控的读取范围。</summary>
 internal static class FileTreeLoadingProbe
 {
     public static void Run(VerificationVexApp app, Window window, string output)

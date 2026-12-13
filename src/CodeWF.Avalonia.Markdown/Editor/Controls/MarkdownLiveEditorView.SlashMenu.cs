@@ -9,12 +9,6 @@ using CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Controls;
 
-/// <summary>
-/// slash 菜单状态机（参照 TKCode.Arc RichTextEditor 的 slash 交互）：输入 "/"（行首或
-/// 空白后）弹出锚定光标的块类型菜单；"/" 与后续输入照常进文本框作为过滤串（不拦截
-/// 输入，IME 安全）；Enter/Tab 确认（删除 "/过滤" 后应用动作或插模板）、Esc 关闭、
-/// 上下循环导航、光标移到 "/" 之前或出现空白/换行自动关闭。
-/// </summary>
 public partial class MarkdownLiveEditorView
 {
     private MarkdownSlashMenuViewModel? _slash;
@@ -45,7 +39,7 @@ public partial class MarkdownLiveEditorView
         _slashIndex = caret;
         box.TextChanged += OnSlashTextChanged;
 
-        // 锚定光标：块内 caret 像素界 → 换算到视图坐标（选区工具条同款定位）。
+        
         var anchor = view.GetTextBounds(caret) is { } bounds
                      && view.TranslatePoint(bounds.TopLeft, this) is { } origin
             ? new Rect(origin, bounds.Size)
@@ -72,8 +66,8 @@ public partial class MarkdownLiveEditorView
         catch (InvalidOperationException ex)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownLiveEditorView.SlashMenu] {ex}", ex);
-            // headless 测试平台无 Popup 实现也不建 overlay：弹层不可见但状态机照常
-            // （菜单已开、过滤/确认/关闭全可测）；生产平台不受影响。
+            
+            
         }
     }
 
@@ -99,9 +93,7 @@ public partial class MarkdownLiveEditorView
         _slashMenu?.Refresh(_slash);
     }
 
-    /// <summary>确认：删 "/过滤" 区间 → 关菜单 → 块转换类走 ApplyAction、模板类插文本。
-    /// 编辑与撤销均走既有链路（box 手术 + CurrentText 回写 + RaiseChanged）。</summary>
-    private void ConfirmSlashMenu()
+        private void ConfirmSlashMenu()
     {
         if (_slash is null || _slashBox is null || _slashBlock is null)
         {

@@ -4,7 +4,6 @@ using Xunit;
 
 namespace Vex.Core.Tests;
 
-/// <summary>HTML 粘贴损失分类汇总契约：归类、计数与首次出现顺序。</summary>
 public sealed class MarkdownPasteLossSummarizerTests
 {
     private static MarkdownHtmlConverter.MarkdownHtmlConversionIssue Issue(string code, string detail) => new(code, detail);

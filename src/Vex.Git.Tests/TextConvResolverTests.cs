@@ -4,10 +4,6 @@ using Xunit;
 
 namespace Vex.Git.Tests;
 
-/// <summary>
-/// git textconv 外部转换：.gitattributes 映射 + .git/config 驱动解析、外部命令优先、
-/// 失败回落内置提取、-diff 显式禁用。依赖系统 git 的用例在缺失环境时跳过。
-/// </summary>
 public sealed class TextConvResolverTests : IDisposable
 {
     private readonly TestRepository _repo = new();
@@ -80,7 +76,7 @@ public sealed class TextConvResolverTests : IDisposable
 
         Assert.NotNull(diff);
         var rows = TextConvRows(diff);
-        // 外部命令输出替换了真实文本内容（每次调用临时文件路径不同，两侧产出 +/- 行），证明走了 textconv
+        
         Assert.Contains(rows, r => r.Text.Contains("EXTERNAL-CONV"));
         Assert.DoesNotContain(rows, r => r.Text.Contains("真实内容"));
     }
@@ -117,7 +113,7 @@ public sealed class TextConvResolverTests : IDisposable
     public void Resolve_ComplexPatternIgnored_FallsBackToBuiltin()
     {
         if (!GitAvailable()) Assert.Skip("系统 git 不可用");
-        _repo.SetGitAttributes("docs/**/*.docx diff=fancyword\n"); // 复杂 glob：解析器忽略
+        _repo.SetGitAttributes("docs/**/*.docx diff=fancyword\n"); 
         _repo.SetTextConvDriver("fancyword", EchoCommand + " EXTERNAL-CONV");
 
         var resolution = TextConvResolver.Resolve(_repo.Root, "docs/a.docx");

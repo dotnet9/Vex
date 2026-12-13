@@ -6,10 +6,6 @@ using global::Avalonia.Media;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 无高亮器时的长代码分块正文：超过阈值按 <see cref="MarkdownCodeChunking.LinesPerChunk"/>
-/// 行切块，流式追加只重建尾部变化的块，前面的块保留控件实例与排版结果。
-/// </summary>
 internal sealed class PlainCodeChunkBody : StackPanel, IMarkdownCodeBodyUpdate
 {
     private readonly IMarkdownRenderContext _context;

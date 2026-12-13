@@ -19,7 +19,6 @@ using CodeWF.Avalonia.Markdown.Rendering;
 
 namespace CodeWF.Avalonia.Markdown.Controls;
 
-/// <summary>正文图片的尺寸策略；默认保留原有自然尺寸与最大尺寸约束。</summary>
 public enum MarkdownImageSizing
 {
     Natural,
@@ -48,18 +47,16 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
     private static long _imagePreviewCacheBytes;
     private static long _imageCacheGeneration;
 
-    // ---- 失败负缓存：加载失败（404/断网/损坏文件）在 TTL 内不再发起加载 ----
-    // 否则虚拟化每次重物化、重新渲染都从头打网络/磁盘，长文档滚动被失败请求反复拖慢。
-    // 参照 TKCode.Arc 图片管线失败地址负缓存与仓内先例（MarkdownInlinePresenter 30s 冷却窗）。
+    
+    
+    
     private const long DefaultFailedLoadTtlMilliseconds = 30_000;
     private static readonly Dictionary<string, long> FailedLoadMilliseconds = new(StringComparer.Ordinal);
     private static readonly object FailedLoadGate = new();
 
-    /// <summary>测试钩子：负缓存时钟（默认环境启动毫秒）。</summary>
-    internal static Func<long> FailedLoadClock { get; set; } = static () => Environment.TickCount64;
+        internal static Func<long> FailedLoadClock { get; set; } = static () => Environment.TickCount64;
 
-    /// <summary>测试钩子：负缓存 TTL（毫秒）。</summary>
-    internal static long FailedLoadTtlMilliseconds { get; set; } = DefaultFailedLoadTtlMilliseconds;
+        internal static long FailedLoadTtlMilliseconds { get; set; } = DefaultFailedLoadTtlMilliseconds;
 
     internal static int FailedLoadCount
     {
@@ -84,7 +81,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
                 return true;
             }
 
-            // 过期：顺手移除，避免长期运行下字典被失败地址撑大。
+            
             FailedLoadMilliseconds.Remove(cacheKey);
             return false;
         }
@@ -117,8 +114,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
             renderScaling);
     }
 
-    /// <summary>与实例 <see cref="CalculateDisplaySize"/> 同规则的纯函数版（默认上限口径）。</summary>
-    private static (double Width, double Height) CalculateDisplaySizeFor(Size pixelSize)
+        private static (double Width, double Height) CalculateDisplaySizeFor(Size pixelSize)
     {
         var maxWidth = DefaultMaxImageWidth;
         var maxHeight = DefaultMaxImageHeight;
@@ -159,22 +155,17 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
     private bool _isAnimated;
     private long _loadVersion;
     private CancellationTokenSource? _loadCts;
-    /// <summary>当前 Source 的加载是否已完成过（成功或失败占位）。行内场景 attach 重试
-    /// 只针对「从未完成」：完成过的控件依赖 detach 保留的内容复用，重载会引发闪烁循环。</summary>
-    private bool _hasCompletedLoad;
+        private bool _hasCompletedLoad;
     private string? _completedSource;
-    /// <summary>行内宿主缓存（附着时判定）：null=尚未附着，量测按 natural 兜底。</summary>
-    private bool? _inlineHosted;
-    /// <summary>行高自愈尝试次数（3 次总闸，防 stale 场景无限重试）。</summary>
-    private int _rehostAttempts;
+        private bool? _inlineHosted;
+        private int _rehostAttempts;
     private Point? _pressedPoint;
     private bool _isPointerDragging;
     private Size _imagePixelSize;
 
-    /// <summary>上次量测得到的内容宽（FillAvailableWidth 下=可用宽），作为分桶解码的显示宽线索。</summary>
-    private double _lastMeasuredContentWidth;
+        private double _lastMeasuredContentWidth;
 
-    // ---- 图上方源码编辑（Typora 式，仅编辑态 MarkdownViewer 的独立成段图片） ----
+    
     private readonly DispatcherTimer _sourcePreviewTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
     private readonly List<IDisposable> _sourceBindings = [];
     private bool _sourceEditing;
@@ -205,12 +196,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
     public static readonly StyledProperty<string?> ImageBasePathProperty =
         AvaloniaProperty.Register<MarkdownImage, string?>(nameof(ImageBasePath));
 
-    /// <summary>
-    /// 图片源解析回调：对 http(s) 源在远程获取前调用，返回本地文件路径即离线加载
-    /// （仍走白名单与大小限制），返回 null 按原样远程获取。典型用途：CDN URL
-    /// 反向映射本地文件离线显示。
-    /// </summary>
-    public static readonly StyledProperty<Func<string, string?>?> ImageSourceResolverProperty =
+        public static readonly StyledProperty<Func<string, string?>?> ImageSourceResolverProperty =
         AvaloniaProperty.Register<MarkdownImage, Func<string, string?>?>(nameof(ImageSourceResolver));
 
     public string? Source
@@ -237,13 +223,9 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         set => SetValue(ImageSourceResolverProperty, value);
     }
 
-    /// <summary>
-    /// 图片内容就绪（加载成功/失败占位）后触发。
-    /// </summary>
-    public event EventHandler? ContentLoaded;
+        public event EventHandler? ContentLoaded;
 
-    /// <summary>内容就绪通知：标记完成态，广播事件，再做行内自愈（见 TryRehostIntoTextHost）。</summary>
-    private void InvokeContentLoaded()
+        private void InvokeContentLoaded()
     {
         _hasCompletedLoad = true;
         _completedSource = Source?.Trim();
@@ -264,25 +246,15 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         Dispatcher.UIThread.Post(TryRehostIntoTextHost, DispatcherPriority.Background);
     }
 
-    /// <summary>
-    /// 行内图片自愈：段内行内图片的行高是 TextLayout 排版快照，而 TextBlock 的量测
-    /// 短路条件（嵌入控件 IsMeasureValid 且宽度未变）会让异步加载完成后的尺寸变化
-    /// 永远不被看见——图片绘制溢出行框、行高保持旧值。此处先自失效再失效宿主
-    /// TextBlock：宿主量测时官方的 MeasureEmbeddedControls 会看到 Child 尺寸变化
-    /// （resized）并丢弃 TextLayout 重建，行高随之跟上真实图片尺寸。独立成段是块级
-    /// 布局（每帧强制重测），找不到宿主即跳过。stale 检查（行框已容纳图片则跳过）
-    /// 是防循环关键：虚拟化每次重挂都会走到这里，无检查会形成 Post→布局→attach→Post
-    /// 的派发死循环（RunJobs 永不返回，2026-12-02 headless 实锤）。
-    /// </summary>
-    private void TryRehostIntoTextHost()
+        private void TryRehostIntoTextHost()
     {
         var host = this.GetVisualAncestors().OfType<SelectableTextBlock>().FirstOrDefault();
         if (host is null || host.Bounds.Height >= DesiredSize.Height) return;
-        // 3 次总闸：stale 但修复手段失效时不能无限重试（attach 补发场景下会形成风暴）。
+        
         if (++_rehostAttempts > 3) return;
-        // 行框是 TextLayout 排版快照：宿主只在「嵌入控件尺寸变化（resized）」时重建，
-        // 纯 InvalidateMeasure 对恒定尺寸永远无效。微抖内容 Image 宽 0.5px 强制一次
-        // resized，让行框跟上真实图片高度；视觉不可感知。
+        
+        
+        
         if (_contentHost?.Content is Image jitter && _imagePixelSize.Width > 0)
         {
             jitter.Width += 0.5;
@@ -303,21 +275,21 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
     {
         base.OnAttachedToVisualTree(e);
         RegisterLiveImage(this);
-        // 行内宿主判定必须在附着时做并缓存：首次量测发生在附着前（祖先链不可见，
-        // 判空走 fill），附着后判真走 natural——两态随窗口化物化翻转=宽度反馈振荡
-        // （2026-12-02 headless 实锤，MarkdownImage 376↔386 无限重排）。未附着期间
-        // 用 natural 兜底（尺寸恒定，块级 fill 在附着后第一帧跟上）。
+        
+        
+        
+        
         _inlineHosted = this.GetVisualAncestors().OfType<SelectableTextBlock>().Any();
-        // 行内图片（InlineUIContainer）的排版尺寸是 TextLayout 的一次性快照且之后无布局
-        // 活动重测——模板应用挂在首次量测上，而首次量测因快照恒 0 永不发生，PART_ContentHost
-        // 拿不到、加载链路全死（0×0 死锁的根）。附着即手动应用模板，断掉这层依赖。
+        
+        
+        
         ApplyTemplate();
-        // 在途加载不因 detach 作废（见 OnDetachedFromVisualTree）：结果送达时照常
-        // SetContent，重挂即显示，无需 attach 重试（重试在虚拟化边界会无限循环）。
-        // 行高自愈补发：内容就绪通知（InvokeContentLoaded 的 Post）可能被随后的 detach
-        // 抢时序空转（离树找不到宿主）。attach 时对「行框仍矮于图片」的实例补发一次——
-        // TryRehostIntoTextHost 的 stale 检查保证已收敛行框空转，不触发失效链，
-        // 不会重现无门禁时代（2026-12-02）的 attach→失效→attach 布局风暴。
+        
+        
+        
+        
+        
+        
         if (_hasCompletedLoad && _bitmap is not null)
         {
             Dispatcher.UIThread.Post(TryRehostIntoTextHost, DispatcherPriority.Background);
@@ -361,13 +333,13 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         UnregisterLiveImage(this);
-        // 块被重渲染/虚拟化回收前先提交未落盘的源码，避免用户输入丢失（与 MermaidDiagramView 一致）。
+        
         CommitSourceEdit();
-        // 不作废在途加载、不清已加载内容：detach（窗口摘挂/宿主 Inlines 重建）只是暂时
-        // 离树，在途结果到达时照常 SetContent（挂载与否不影响内容状态），重挂即显示。
-        // 此前 detach 取消+作废在途加载导致「结果被丢弃且无人重启」，逼出过 attach 重试，
-        // 而重试在虚拟化边界形成无限循环（闪烁/布局死循环，2026-12-02 双实锤）。
-        // 位图生命周期随实例 GC 与静态预览缓存（ImagePreviewCache）管理。
+        
+        
+        
+        
+        
         base.OnDetachedFromVisualTree(e);
     }
 
@@ -417,11 +389,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         oldAnimatedStream?.Dispose();
     }
 
-    /// <summary>
-    /// 解码结果只保留在静态缓存里；控件被回收/重建时 <see cref="ClearImageState"/> 不应丢弃它，
-    /// 否则块重新物化又要从字节重新解码（SVG/GIF 还要重新光栅化），滚动就卡。
-    /// </summary>
-    private void TrimImageState()
+        private void TrimImageState()
     {
         _bitmap = null;
         _imageBytes = null;
@@ -440,16 +408,16 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
             ? _ => resolvedPath
             : null);
 
-        // 像素尺寸缓存命中：控件重建（块解体/重物化）时同步恢复真实宽高，
-        // 首轮量测即为正确高度——否则 0 高起步、异步解码后跳变，extent 反复修正
-        // 引发锚点补偿风暴（滚轮冻结/滚动条脱节）。
+        
+        
+        
         if (TryGetImageDimensions(cacheKey, out var knownSize))
         {
             _imagePixelSize = knownSize;
             SetContent(CreateSizedImageHolder(knownSize));
         }
 
-        // 失败负缓存命中：TTL 内不再发起加载（虚拟化重物化不重复打网络），直接展示失败占位。
+        
         if (IsNegativeCached(cacheKey))
         {
             await ShowFallbackAsync(
@@ -458,8 +426,8 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
             return;
         }
 
-        // 分桶解码目标：尺寸缓存已知原图宽时按「估算显示宽 × 渲染缩放」取桶，只降不升；
-        // 首看（无尺寸缓存）保持全尺寸解码，解码后回填尺寸缓存，稳态吃降采样红利。
+        
+        
         var decodeTargetWidth = SelectDecodeTargetWidth(
             knownSize,
             _lastMeasuredContentWidth,
@@ -506,7 +474,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
                 _isAnimated = isAnimated;
 
                 SetContent(content);
-                // LoadAsync 的读取在后台线程，持久化枚举也使用同一把锁；写入必须同样受锁保护。
+                
                 lock (ImageByteCacheGate)
                 {
                     ImageDimensionCache[loaded.CacheKey] = _imagePixelSize;
@@ -570,11 +538,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         }, cancellationToken);
     }
 
-    /// <summary>
-    /// 取静态预览字节：SVG/GIF 需要光栅化，结果按缓存 Key 复用，
-    /// 让被回收后重新物化的图片块跳过解析与光栅化。
-    /// </summary>
-    private static byte[] ResolvePreviewBytes(string cacheKey, MarkdownImageSource loadResult, long cacheGeneration)
+        private static byte[] ResolvePreviewBytes(string cacheKey, MarkdownImageSource loadResult, long cacheGeneration)
     {
         if (!loadResult.IsSvg && !loadResult.IsGif)
         {
@@ -591,8 +555,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         return previewBytes;
     }
 
-    /// <summary>GIF 只有一帧时按静态图渲染，避免为一张图启动动画时钟。</summary>
-    private static int CountGifFrames(byte[] bytes)
+        private static int CountGifFrames(byte[] bytes)
     {
         try
         {
@@ -671,9 +634,9 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
 
     #region 引用文件变化的精确重载
 
-    // 场景：文档没变、被引用的本地图片在外部被改写（绘图工具重存/构建产物更新）。
-    // 缓存键本身已含文件大小+写入时间（CreateLocalFileCacheKey），重算键必然穿透缓存，
-    // 缺的只是「有人告诉图片控件该重算了」——在这里按变更路径精确重载，不命中零成本。
+    
+    
+    
     private static readonly List<WeakReference<MarkdownImage>> LiveImages = new();
     private static readonly object LiveImagesGate = new();
 
@@ -704,12 +667,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         }
     }
 
-    /// <summary>
-    /// 外部文件变化后的精确重载：仅重载「当前引用着该文件」的在树图片实例。
-    /// 必须在 UI 线程调用（QueueLoad 操作实例状态）。虚拟化离树/已回收实例不在登记表里，
-    /// 不会白跑；重物化实例走自己的加载链路，天然拿到新键。
-    /// </summary>
-    internal static void ReloadReferencing(IReadOnlyCollection<string> changedPaths)
+        internal static void ReloadReferencing(IReadOnlyCollection<string> changedPaths)
     {
         if (changedPaths.Count == 0) return;
         MarkdownImage[] snapshot;
@@ -731,9 +689,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         }
     }
 
-    /// <summary>本实例是否引用着 changedPath：用缓存键同款解析链取键，取键首段（本地文件全路径）比对。
-    /// 远程/数据 URI 的键不含该路径段，自然不命中。</summary>
-    internal bool ReferencesLocalPath(string changedPath)
+        internal bool ReferencesLocalPath(string changedPath)
     {
         var source = Source?.Trim();
         if (string.IsNullOrWhiteSpace(source)) return false;
@@ -747,8 +703,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
             OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
     }
 
-    /// <summary>测试观测点：最近一次加载排队的版本号。</summary>
-    internal long CurrentLoadVersion => Interlocked.Read(ref _loadVersion);
+        internal long CurrentLoadVersion => Interlocked.Read(ref _loadVersion);
 
     #endregion
 
@@ -931,15 +886,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         None
     }
 
-    /// <summary>
-    /// 图片点击行为：编辑态 MarkdownViewer（IsDiagramEditingEnabled=true）中独立成段的图片
-    /// 在图上方展开源码编辑（Typora 式，回写走 MermaidEditing.EditCommitted 同一通道）；
-    /// 纯阅读（=false）独立成段的图片弹出放大查看对话框（纯查看，与 Mermaid 阅读态一致，
-    /// 即时编辑块内预览经 IsMediaZoomEnabled=false 保持无交互，点击交给块编辑流程）；
-    /// 行内图片、幻灯片等嵌入场景（无源码区间）以及 Viewer 之外的独立使用保持原有
-    /// 点击放大窗（MarkdownImagePreviewWindow，带缩放/旋转/另存）。
-    /// </summary>
-    private ImageClickAction ResolveClickAction()
+        private ImageClickAction ResolveClickAction()
     {
         var viewer = this.GetVisualAncestors().OfType<MarkdownViewer>().FirstOrDefault();
         if (viewer is null || MarkdownImageEdit.GetSourceSpan(this) is null || _sourceInput is null)
@@ -955,8 +902,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         return viewer.IsMediaZoomEnabled ? ImageClickAction.ReadingZoom : ImageClickAction.None;
     }
 
-    /// <summary>展开图上方源码框；已在编辑中时仅重新聚焦输入框。</summary>
-    private void BeginSourceEdit()
+        private void BeginSourceEdit()
     {
         if (_sourceEditing)
         {
@@ -984,7 +930,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         _sourcePreviewPending = false;
         _sourceInput.Text = _editSyntax;
 
-        // 源码框配色跟随 Viewer 主题属性（与 MermaidDiagramView 对源码框的 BindTheme 同一套来源）。
+        
         foreach (var binding in _sourceBindings)
         {
             binding.Dispose();
@@ -1005,8 +951,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         _sourceInput.CaretIndex = _sourceInput.Text?.Length ?? 0;
     }
 
-    /// <summary>提交源码：通过 MermaidEditing.EditCommitted 同一事件通道回写宿主（原文不匹配即拒绝过期回写）。</summary>
-    internal void CommitSourceEdit()
+        internal void CommitSourceEdit()
     {
         if (!_sourceEditing)
         {
@@ -1043,8 +988,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         viewer.RaiseEvent(new MermaidEditEventArgs(original, original[..start] + replacement + original[end..], start));
     }
 
-    /// <summary>Esc 取消：恢复点击前的图片显示，不产生文档回写。</summary>
-    private void CancelSourceEdit()
+        private void CancelSourceEdit()
     {
         if (!_sourceEditing)
         {
@@ -1086,8 +1030,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         }
     }
 
-    /// <summary>文档在编辑期间被外部改动：立即收起并拒绝过期回写（与 MermaidDiagramView 同策略）。</summary>
-    private void OnSourceViewerChanged(object? sender, AvaloniaPropertyChangedEventArgs args)
+        private void OnSourceViewerChanged(object? sender, AvaloniaPropertyChangedEventArgs args)
     {
         if (args.Property == MarkdownViewer.MarkdownProperty || args.Property == MarkdownViewer.ImageBasePathProperty)
         {
@@ -1097,7 +1040,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
 
     private void OnSourceOutsidePointer(object? sender, PointerPressedEventArgs args)
     {
-        // 从顶层监听，工具条/侧栏以及已处理过指针的控件也能结束图片源码编辑。
+        
         if (args.Source is Visual visual && (ReferenceEquals(visual, this) || visual.GetVisualAncestors().Contains(this)))
         {
             return;
@@ -1120,17 +1063,13 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         }
         else if (e.Key == Key.Enter && e.KeyModifiers is KeyModifiers.None or KeyModifiers.Control)
         {
-            // 图片源码一行为主：回车（含 Ctrl+Enter，与 Mermaid 源码提交一致）即提交。
+            
             CommitSourceEdit();
             e.Handled = true;
         }
     }
 
-    /// <summary>
-    /// 编辑中按语法可用性做实时预览（300ms 防抖，与 MermaidDiagramView 的预览节奏一致）：
-    /// 语法不完整时保持当前画面，避免半截路径把图片打成加载失败。
-    /// </summary>
-    private static readonly System.Text.RegularExpressions.Regex SourceSyntax =
+        private static readonly System.Text.RegularExpressions.Regex SourceSyntax =
         new(@"^\s*!\[(?<alt>[^\]]*)\]\(\s*<?(?<url>[^)\s>]*)>?(?:\s+""(?<title>[^""]*)"")?\s*\)\s*$",
             System.Text.RegularExpressions.RegexOptions.Compiled);
 
@@ -1151,8 +1090,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         }
     }
 
-    /// <summary>保存、关闭或切换文档前提交仍有焦点的图片源码（宿主经 MermaidEditing.CommitPendingEdits 调用）。</summary>
-    internal void CommitPendingSourceEdit() => CommitSourceEdit();
+        internal void CommitPendingSourceEdit() => CommitSourceEdit();
 
     private void OpenPreviewWindow()
     {
@@ -1191,12 +1129,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         }
     }
 
-    /// <summary>
-    /// 纯阅读的放大查看对话框（纯查看）：同一图片源在 ~80% 可用区域的遮罩层里展示，
-    /// SVG 走矢量渲染、动图继续播帧，点遮罩或 Esc 关闭。与 <see cref="OpenPreviewWindow"/>
-    /// 的区别：阅读放大挂在宿主窗口 OverlayLayer 内、无工具条；预览窗是独立窗口。
-    /// </summary>
-    private void OpenReadingZoomDialog()
+        private void OpenReadingZoomDialog()
     {
         if (_bitmap is null || _previewBytes is null)
         {
@@ -1220,7 +1153,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         IDisposable? cleanup = null;
         if (_isSvg)
         {
-            // 矢量渲染：放大后文字与线条不发糊（失败时工厂内部回落预览位图）。
+            
             content = MarkdownImagePreviewWindow.CreateSvgContent(bytes, previewBitmap);
         }
         else if (_isAnimated)
@@ -1233,7 +1166,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
             content = MarkdownImagePreviewWindow.CreateBitmapContent(previewBitmap);
         }
 
-        // 遮罩内大图按卡片适配（Uniform），避免 Fill 在非等比卡片里拉伸变形。
+        
         switch (content)
         {
             case Image image:
@@ -1283,16 +1216,9 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         return image;
     }
 
-    /// <summary>
-    /// 像素尺寸缓存（cacheKey → 解码后像素尺寸）：块解体/重物化重建控件时，
-    /// 命中即同步恢复真实宽高，避免 0 高起步 → 解码后跳变的 extent 振荡布局风暴。
-    /// 进程内缓存之外还持久化到磁盘（<see cref="DimensionCachePathResolver"/> 由宿主
-    /// 提供路径）：应用重启后首轮滚动不再重演图片 0→满高跳变。
-    /// </summary>
-    private static readonly Dictionary<string, Size> ImageDimensionCache = new(StringComparer.Ordinal);
+        private static readonly Dictionary<string, Size> ImageDimensionCache = new(StringComparer.Ordinal);
 
-    /// <summary>尺寸缓存持久化文件路径解析器（宿主启动时设置；未设置则不持久化）。</summary>
-    public static Func<string>? DimensionCachePathResolver { get; set; }
+        public static Func<string>? DimensionCachePathResolver { get; set; }
 
     private static bool _dimensionCacheLoaded;
 
@@ -1319,14 +1245,14 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            // 持久化失败不影响功能：进程内缓存仍有效。
+            
         }
     }
 
     private static void LoadImageDimensions()
     {
-        // 首次读取与后续缓存写入/持久化共用同一把锁：不能先发布 loaded=true 再慢慢读文件，
-        // 否则并发解码线程会误以为缓存已初始化，跳过尺寸命中并触发 0→真实高度的布局跳变。
+        
+        
         lock (ImageByteCacheGate)
         {
             if (_dimensionCacheLoaded)
@@ -1357,7 +1283,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException)
             {
-                // 文件损坏等场景静默放弃：进程内缓存照常工作。
+                
             }
         }
     }
@@ -1380,8 +1306,7 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
         }
     }
 
-    /// <summary>按已知像素尺寸预建等宽等高占位（解码完成后由真实内容替换，视觉无跳变）。</summary>
-    private Control CreateSizedImageHolder(Size pixelSize)
+        private Control CreateSizedImageHolder(Size pixelSize)
     {
         var (width, height) = CalculateDisplaySize(pixelSize.Width, pixelSize.Height);
         var image = new Image
@@ -1415,13 +1340,13 @@ public class MarkdownImage : TemplatedControl, CodeWF.Avalonia.Markdown.Renderin
     {
         if (_contentHost?.Content is Image image && _imagePixelSize.Width > 0)
         {
-            // 行内（InlineUIContainer 嵌在段落里）禁用无条件贴满：fill 宽度随可用宽缩放，
-            // 与「内容高→滚动条出现→宽变窄→图变矮→高<视口→滚动条消失」形成宽度反馈
-            // 振荡（2026-12-02 真机闪烁实锤）。行内判定用附着时缓存的 _inlineHosted
-            // （量测可能先于附着，现场判祖先链会两态翻转）。
-            // 行内大图自适应块级化：自然宽超过可用宽近半时按块级贴满——图占满整行、
-            // 后续文字被挤到下一行，观感与普通图片块一致（用户语义：大图不与文字混排）。
-            // 阈值 0.45（而非 0.5）避免 900/969 这类边界在滚动条伸缩下反复跨越阈值。
+            
+            
+            
+            
+            
+            
+            
             var natural = CalculateDisplaySize(_imagePixelSize.Width, _imagePixelSize.Height);
             var inlineHosted = _inlineHosted == true;
             var fill = Sizing == MarkdownImageSizing.FillAvailableWidth

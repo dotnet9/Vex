@@ -6,9 +6,9 @@ namespace Vex.Core.Services;
 
 public sealed class AppSettingsStore : IAppSettingsStore
 {
-    // 配置位置：用户数据目录（%LOCALAPPDATA%/Vex/settings.json）。不再写入应用目录旁的
-    // Vex.dll.config（exe-config 约定会随输出目录分裂、装进系统目录还有写权限问题）。
-    // 测试经 ConfigFilePathOverride 重定向到临时目录；不做旧文件迁移。
+    
+    
+    
     internal static string ConfigFilePathOverride { get; set; } = string.Empty;
 
     internal static string ConfigFilePath =>
@@ -132,32 +132,28 @@ public sealed class AppSettingsStore : IAppSettingsStore
         }
     }
 
-    /// <summary>跨进程配置互斥（验收项「配置只有进程内锁」收敛）：多实例并存的读-改-写
-    /// 在同一命名互斥体下串行，消除"实例 A 读盘 → 实例 B 写盘 → 实例 A 写盘"丢键窗口。
-    /// 互斥体按用户会话命名（配置本就按用户目录存取）；等待超时回落进程内锁路径，
-    /// 死锁不会卡住 UI（极小概率的并发竞争最多丢一次更新，与未加锁前一致）。</summary>
-    private static readonly Mutex ConfigMutex = new(initiallyOwned: false, @"Local\Vex.AppSettings.Write");
+        private static readonly Mutex ConfigMutex = new(initiallyOwned: false, @"Local\Vex.AppSettings.Write");
 
     public AppSettings Update(Func<AppSettings, AppSettings> update)
     {
         lock (_syncRoot)
         {
-            // 以磁盘最新配置为基准做读-改-写合并：Update 调用点均为 with{指定键} 的部分更新，
-            // 其余键保留磁盘现状。此前以内存快照全量覆盖保存，多实例并存或配置文件被外部
-            // 修改后，任一实例退出都会用过期快照覆盖全部键（MCP 开关/Token 因此丢失）。
+            
+            
+            
             Mutex? crossProcess = null;
             try
             {
                 crossProcess = ConfigMutex;
                 if (!crossProcess.WaitOne(TimeSpan.FromSeconds(2)))
                 {
-                    crossProcess = null; // 超时不阻塞 UI：退化为进程内锁路径
+                    crossProcess = null; 
                 }
             }
             catch (AbandonedMutexException ex)
             {
                 CodeWF.Toolkit.Logging.Logger.Warn($"[AppSettingsStore] {ex}", ex);
-                // 上个持有者异常退出：互斥体已归我们所有，继续正常流程。
+                
             }
             try
             {
@@ -391,12 +387,11 @@ public sealed class AppSettingsStore : IAppSettingsStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
         {
-            // 用户设置保存失败不应打断当前编辑流程，后续可接入统一错误提示。
+            
         }
     }
 
-    /// <summary>读用户目录的 settings.json（UTF-8，平铺键值）。文件缺失或损坏一律回落空表（全默认值）。</summary>
-    private static IReadOnlyDictionary<string, string> ReadConfiguration()
+        private static IReadOnlyDictionary<string, string> ReadConfiguration()
     {
         try
         {
@@ -411,8 +406,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
         }
     }
 
-    /// <summary>原子写 settings.json（临时文件 + 替换），值以固定文化序列化（小数点不随区域）。</summary>
-    private static void Persist(Dictionary<string, object?> values)
+        private static void Persist(Dictionary<string, object?> values)
     {
         var path = ConfigFilePath;
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -459,9 +453,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
         return default;
     }
 
-    /// <summary>MCP 访问令牌静态加密：Windows DPAPI（CurrentUser）/其他平台 Base64 兜底（文件权限即边界，
-    /// 与 Git 凭据存储同款策略）。dpapi: 前缀自描述；旧明文在下次保存时自动迁移为密文。</summary>
-    private const string SecretPrefix = "dpapi:";
+        private const string SecretPrefix = "dpapi:";
 
     private static string? LoadSecret(string? stored)
     {
@@ -478,7 +470,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
         catch (Exception ex)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[AppSettingsStore] {ex}", ex);
-            // 密文损坏（如配置在用户间拷贝）：返回空，令牌需重新生成，避免半截值参与校验。
+            
             return null;
         }
     }
@@ -486,7 +478,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private static string? SaveSecret(string? plain)
     {
         if (string.IsNullOrEmpty(plain)) return plain;
-        if (plain.StartsWith(SecretPrefix, StringComparison.Ordinal)) return plain; // 已是密文（多实例合并回写）
+        if (plain.StartsWith(SecretPrefix, StringComparison.Ordinal)) return plain; 
         var bytes = System.Text.Encoding.UTF8.GetBytes(plain);
         var protectedBytes = OperatingSystem.IsWindows()
             ? System.Security.Cryptography.ProtectedData.Protect(bytes, null, System.Security.Cryptography.DataProtectionScope.CurrentUser)

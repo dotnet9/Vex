@@ -106,8 +106,7 @@ public sealed partial class ShellFilesViewModel
         }
     }
 
-    /// <summary>仅显式定位结果时逐层加载，普通快照及监控刷新不主动展开路径。</summary>
-    public async Task RevealDocumentAsync(DocumentFile? file, CancellationToken cancellationToken = default)
+        public async Task RevealDocumentAsync(DocumentFile? file, CancellationToken cancellationToken = default)
     {
         if (file is null || _workspaceFiles is null || _workspacePath is null) return;
         var generation = _workspaceGeneration;

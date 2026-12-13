@@ -10,10 +10,6 @@ using Inline = global::Avalonia.Controls.Documents.Inline;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 数学块渲染器：受理 $$..$$ / \[..\] / MathBlock，
-/// 化学式（\ce{}）降级为上下标文本，其余交给 CSharpMath。
-/// </summary>
 internal sealed class MathBlockRenderer : IMarkdownBlockRenderer
 {
     public Control? TryRender(Block block, string? sourceMarkdown, IMarkdownRenderContext context)

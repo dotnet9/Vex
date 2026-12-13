@@ -1,8 +1,5 @@
 namespace CodeWF.Avalonia.MindView;
 
-/// <summary>
-/// Shared tree layout algorithm for mind-map roots.
-/// </summary>
 public static class MindMapTreeLayout
 {
     private static double DefaultRootX => GetDouble(MindViewStyleKeys.DefaultRootXResource, 420);

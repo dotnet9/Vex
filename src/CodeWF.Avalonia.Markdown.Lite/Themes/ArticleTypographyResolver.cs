@@ -2,10 +2,6 @@ using global::Avalonia.Controls;
 
 namespace CodeWF.Avalonia.Markdown.Themes;
 
-/// <summary>
-/// 排版查找的统一入口：内置目录（生成的静态表）+ 应用运行时注册的用户排版。
-/// 渲染器与导出统一走这里，生成文件不感知用户数据。
-/// </summary>
 public static class ArticleTypographyResolver
 {
     private static readonly object Gate = new();
@@ -51,12 +47,7 @@ public static class ArticleTypographyResolver
         }
     }
 
-    /// <summary>
-    /// 以内置「简约」为模板派生用户排版：改名称/强调与装饰色/字体/行距/H2 装饰，其余沿用。
-    /// <paramref name="h2Decoration"/> 取 leftBar / underline / tint / none，与编写层同名档位一致；
-    /// 只重写 H2 的边框、内距、色块与圆角，正文字号与行距不动。
-    /// </summary>
-    public static ArticleTypography CreateCustom(string key, string name, string accentLight, string accentDark,
+        public static ArticleTypography CreateCustom(string key, string name, string accentLight, string accentDark,
         string decorationLight, string decorationDark, string font, double leading, string h2Decoration = "leftBar")
     {
         var template = ArticleTypographyCatalog.Find("Simple")
@@ -80,8 +71,7 @@ public static class ArticleTypographyResolver
         };
     }
 
-    /// <summary>把编写层的四档 H2 装饰换成渲染层资源能表达的边框/内距/色块/圆角；em 按该级字号折算成像素。</summary>
-    private static ArticleHeadingStyle WithHeadingStyle(ArticleHeadingStyle heading, string decoration)
+        private static ArticleHeadingStyle WithHeadingStyle(ArticleHeadingStyle heading, string decoration)
     {
         heading = heading with
         {

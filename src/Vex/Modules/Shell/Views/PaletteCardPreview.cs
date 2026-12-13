@@ -7,7 +7,6 @@ using Vex.Core.Models;
 
 namespace Vex.Modules.Shell.Views;
 
-/// <summary>配色卡展示真实的侧栏、纸面、文字与强调色，随当前明暗模式更新。</summary>
 internal sealed class PaletteCardPreview : UserControl
 {
     public PaletteCardPreview(PaletteOption palette)

@@ -11,10 +11,6 @@ using CodeWF.Avalonia.Markdown.Shared.Rendering;
 
 namespace CodeWF.Avalonia.Markdown;
 
-/// <summary>
-/// Creates rich HTML clipboard payloads that paste targets such as Chromium,
-/// WeChat Official Account, Zhihu, and Juejin can recognize.
-/// </summary>
 public static class MarkdownHtmlClipboard
 {
 	private static readonly MarkdownPipeline ClipboardPipeline = new MarkdownPipelineBuilder()
@@ -31,10 +27,7 @@ public static class MarkdownHtmlClipboard
 	public static readonly DataFormat<string> MacHtmlFormat = DataFormat.CreateStringPlatformFormat(MacHtmlFormatName);
 	public static readonly DataFormat<byte[]> WindowsHtmlFormat = DataFormat.CreateBytesPlatformFormat(WindowsHtmlFormatName);
 
-	/// <summary>
-	/// Writes HTML to the clipboard with native rich-text formats and a plain text fallback.
-	/// </summary>
-	public static async Task SetHtmlAsync(IClipboard clipboard, string html, string? text = null)
+		public static async Task SetHtmlAsync(IClipboard clipboard, string html, string? text = null)
 	{
 		ArgumentNullException.ThrowIfNull(clipboard);
 
@@ -49,10 +42,7 @@ public static class MarkdownHtmlClipboard
 		return SetHtmlAsync(clipboard, content.Html, content.Text);
 	}
 
-	/// <summary>
-	/// Converts HTML copied from a web page into Markdown text.
-	/// </summary>
-	public static string Html2Markdown(string htmlContent)
+		public static string Html2Markdown(string htmlContent)
 	{
 		return MarkdownHtmlConverter.Html2Markdown(htmlContent);
 	}
@@ -695,11 +685,7 @@ public static class MarkdownHtmlClipboard
 		return MarkdownSocialCopyRenderer.RenderFile(markdownFilePath, profile, theme, options);
 	}
 
-	/// <summary>
-	/// Builds an Avalonia data transfer object containing text/plain, text/html,
-	/// macOS public.html, and Windows CF_HTML formats.
-	/// </summary>
-	public static DataTransfer CreateHtmlDataTransfer(string html, string? text = null)
+		public static DataTransfer CreateHtmlDataTransfer(string html, string? text = null)
 	{
 		ArgumentNullException.ThrowIfNull(html);
 
@@ -722,10 +708,7 @@ public static class MarkdownHtmlClipboard
 		return CreateHtmlDataTransfer(content.Html, content.Text);
 	}
 
-	/// <summary>
-	/// Ensures the HTML document contains CF_HTML fragment markers.
-	/// </summary>
-	public static string NormalizeHtmlForClipboard(string html)
+		public static string NormalizeHtmlForClipboard(string html)
 	{
 		ArgumentNullException.ThrowIfNull(html);
 
@@ -751,11 +734,7 @@ public static class MarkdownHtmlClipboard
 			""";
 	}
 
-	/// <summary>
-	/// Builds the Windows CF_HTML string. Offsets are UTF-8 byte offsets from the
-	/// beginning of the payload, as required by the native clipboard format.
-	/// </summary>
-	public static string BuildWindowsClipboardHtml(string html)
+		public static string BuildWindowsClipboardHtml(string html)
 	{
 		ArgumentNullException.ThrowIfNull(html);
 
@@ -778,11 +757,7 @@ public static class MarkdownHtmlClipboard
 		return header + clipboardHtml;
 	}
 
-	/// <summary>
-	/// Builds UTF-8 bytes for Windows CF_HTML. Windows HTML Format is a byte
-	/// clipboard format, not a UTF-16 text format.
-	/// </summary>
-	public static byte[] BuildWindowsClipboardHtmlBytes(string html)
+		public static byte[] BuildWindowsClipboardHtmlBytes(string html)
 	{
 		return Encoding.UTF8.GetBytes(BuildWindowsClipboardHtml(html));
 	}

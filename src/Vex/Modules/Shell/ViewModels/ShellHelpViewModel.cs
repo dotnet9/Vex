@@ -3,7 +3,7 @@ using Vex.Modules.Shell.Services;
 
 namespace Vex.Modules.Shell.ViewModels;
 
-// 处理帮助菜单入口；Shell 只协调菜单动作，文档和网站打开细节收口到帮助服务。
+
 public sealed class ShellHelpViewModel
 {
     private readonly IHelpService _helpService;

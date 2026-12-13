@@ -19,7 +19,7 @@ namespace Vex.Modules.Shell.Views;
 public sealed class ShellAppearanceMenuView : UserControl
 {
     private ShellAppearanceViewModel? _vm;
-    private readonly Grid _palettes = new() { ColumnDefinitions = new("*,*,*"), ColumnSpacing = 6, RowSpacing = 6, Margin = new Thickness(2), ClipToBounds = false }; // Margin 容纳选中 Ring 外扩，防边缘裁切
+    private readonly Grid _palettes = new() { ColumnDefinitions = new("*,*,*"), ColumnSpacing = 6, RowSpacing = 6, Margin = new Thickness(2), ClipToBounds = false }; 
     private readonly Dictionary<PaletteOption, (Button Button, TextBlock Check, Border Ring)> _paletteButtons = [];
     private readonly Dictionary<string, Button> _modeButtons = [];
     private readonly Dictionary<string, Button> _densityButtons = [];
@@ -30,9 +30,7 @@ public sealed class ShellAppearanceMenuView : UserControl
     public Button LanguageButton { get; private set; } = null!;
     public const double MenuWidth = 430;
 
-    /// <summary>外观菜单外框宽绑定：随密度令牌（VexUiAppearanceMenuWidth）live 缩放，令牌缺失回落 430 原型值。</summary>
-    /// <summary>资源宽度 → 减去两侧内距（外框宽 → 内容面板宽）的观察器适配。</summary>
-    private sealed class MenuWidthObservable(IObservable<object?> source) : IObservable<double>
+        private sealed class MenuWidthObservable(IObservable<object?> source) : IObservable<double>
     {
         public IDisposable Subscribe(IObserver<double> observer) =>
             source.Subscribe(value =>
@@ -40,11 +38,8 @@ public sealed class ShellAppearanceMenuView : UserControl
                 if (value is double width) observer.OnNext(width - 2 * MenuInset);
             });
     }
-    /// <summary>原型 *{box-sizing:border-box}：430 是含 14 内距与 1px 发丝描边的外框宽，
-    /// 内容面板按 430 − 2×(14+1) 收口，弹层才不会被内容宽顶成 432。</summary>
-    private const double MenuInset = 15;
-    /// <summary>语言菜单沿用 248 菜单标准外框（workspace-chrome.css:6 --title-menu-width）。</summary>
-    public const double LanguageMenuWidth = 248;
+        private const double MenuInset = 15;
+        public const double LanguageMenuWidth = 248;
 
     private static readonly string[] DensityKeys = ["compact", "normal", "relaxed"];
 
@@ -73,8 +68,7 @@ public sealed class ShellAppearanceMenuView : UserControl
         Build();
     }
 
-    /// <summary>新增/编辑用户配色：对话框确认后注册并应用（对应原型 openPaletteDialog）。</summary>
-    private async void OpenPaletteDialog(Vex.Core.Models.PaletteOption? editing)
+        private async void OpenPaletteDialog(Vex.Core.Models.PaletteOption? editing)
     {
         var definition = editing?.Definition;
         string[]? seed = definition is null
@@ -90,22 +84,19 @@ public sealed class ShellAppearanceMenuView : UserControl
             result.Colors[4], result.Colors[5], result.Colors[6], result.Colors[7]);
     }
 
-    /// <summary>弹出层开合状态回写给工作台，引导门控据此判定「外观已展开」。</summary>
-    private void SetAppearanceMenuOpen(bool open)
+        private void SetAppearanceMenuOpen(bool open)
     {
         if (DataContext is MainWindowViewModel shell) shell.Workbench.IsAppearanceMenuOpen = open;
     }
 
-    /// <summary>引导「继续」代点开合外观弹出层。</summary>
-    private void OnAppearanceMenuRequested(object? sender, EventArgs e)
+        private void OnAppearanceMenuRequested(object? sender, EventArgs e)
     {
         var flyout = AppearanceButton.Flyout;
         if (flyout is null) return;
         if (flyout.IsOpen) flyout.Hide(); else flyout.ShowAt(AppearanceButton);
     }
 
-    /// <summary>弹出层内容区，作为引导步骤的高亮目标。</summary>
-    public Control MenuContent => _scroll ?? throw new InvalidOperationException("Appearance menu is not built yet");
+        public Control MenuContent => _scroll ?? throw new InvalidOperationException("Appearance menu is not built yet");
 
     private void CultureChanged(object? sender, EventArgs e)
     {
@@ -142,19 +133,15 @@ public sealed class ShellAppearanceMenuView : UserControl
         if (_addCard is not null) _addCard.IsVisible = !_vm.PaletteOptions.Any(option => option.Key.StartsWith("user:", StringComparison.Ordinal));
     }
 
-    /// <summary>按当前主题解析画刷资源，供选中态着色（主题/配色切换会触发 Build 或 Changed 重放）。</summary>
-    private IBrush? Brush(string key) => this.TryFindResource(key, out var value) ? value as IBrush : null;
+        private IBrush? Brush(string key) => this.TryFindResource(key, out var value) ? value as IBrush : null;
 
-    // strong 沿用菜单的 14×1.6 行盒；12px 是字形字号，不能把整行压成 15px。
+    
     private static TextBlock SectionTitle(string text)
     {
         var label = Label(text); label.FontWeight = FontWeight.SemiBold; label.LineHeight = 22.4; return label;
     }
 
-    /// <summary>原型 .density-options.vex-segmented（workspace-chrome.css:330）：外观菜单里界面密度与明暗模式两行
-    /// 用的是同一枚标准分段控件——gap 6、button{flex:1} 等宽，轨道、滑动指示块、选中字色字重全部走 Vex.Controls
-    /// 的共享配方，宿主不再自画选中底色。</summary>
-    private Border SegmentRow(string? automationPrefix, Action<Button, string> register, params (string Text, Action Action, string Id)[] items)
+        private Border SegmentRow(string? automationPrefix, Action<Button, string> register, params (string Text, Action Action, string Id)[] items)
     {
         var segments = new SegmentedPanel { FillItems = true };
         Resource(segments, SegmentedPanel.SpacingProperty, this, "VexUiGap6");
@@ -175,12 +162,12 @@ public sealed class ShellAppearanceMenuView : UserControl
         if (_vm is null) return;
         _paletteButtons.Clear(); _modeButtons.Clear(); _densityButtons.Clear(); _languageRows.Clear(); _palettes.Children.Clear();
         AppearanceButton = Button("", () => { });
-        // 标题栏两枚工具图标统一 14px，按钮仍保留 32px 点击区域。
-        // 弹出层打开时 accent-soft 底 + 强调色图标（title-picker-open）。
+        
+        
         AppearanceButton.Classes.Add("tb-glyph");
-        // 用户提供的新图标（主题色.svg，1024 视图框面性双色），整体填充前景色随状态换。
-        // 用户提供的新图标（24 基准预缩放坐标）：主题色两笔合入 GeometryGroup 统一均匀适配，
-        // 地球单路径；填充前景色随状态换（glyph-fill）。
+        
+        
+        
         var contrastGeometry = new Avalonia.Media.GeometryGroup { Children =
         {
             Geometry.Parse("M12 22.5C6.2 22.5 1.5 17.8 1.5 12S6.2 1.5 12 1.5 22.5 6.2 22.5 12c0 1.9 -2.1 2.3 -4 2.7 -1.3 0.3 -2.6 0.5 -3.1 1.2 -0.7 0.8 -0.8 2 -0.9 3.1 -0.2 1.6 -0.3 3.5 -2.5 3.5zm0 -20c-5.2 0 -9.5 4.3 -9.5 9.5s4.3 9.5 9.5 9.5c1.1 0 1.3 -0.8 1.5 -2.6 0.1 -1.3 0.2 -2.7 1.1 -3.7 0.8 -0.9 2.3 -1.2 3.7 -1.5 1.9 -0.4 3.2 -0.7 3.2 -1.7 0 -5.2 -4.3 -9.5 -9.5 -9.5z"),
@@ -196,7 +183,7 @@ public sealed class ShellAppearanceMenuView : UserControl
         AppearanceButton.Name = "TitleBarAppearanceButton";
         ToolTipHelper.SetText(AppearanceButton, Text("Appearance"));
         Avalonia.Automation.AutomationProperties.SetName(AppearanceButton, Text("Appearance"));
-        // 原型 .studio-language summary：纯图标钮，悬停 hover 底。
+        
         LanguageButton = Button("", () => { });
         LanguageButton.Classes.Add("tb-glyph");
         LanguageButton.Content = new Avalonia.Controls.Shapes.Path
@@ -213,13 +200,13 @@ public sealed class ShellAppearanceMenuView : UserControl
             (Text("DensityCompact"), () => _vm.SelectedDensity = "compact", "compact"),
             (Text("DensityNormal"), () => _vm.SelectedDensity = "normal", "normal"),
             (Text("DensityRelaxed"), () => _vm.SelectedDensity = "relaxed", "relaxed"));
-        // 原型 theme.js：明暗模式行与密度行同为 .density-options.vex-segmented，无独立样式。
+        
         var modeRow = SegmentRow("Mode_", (button, id) => _modeButtons[id] = button, _vm.ThemeOptions
             .OrderBy(m => m.Key == "light" ? 0 : m.Key == "dark" ? 1 : 2)
             .Select(mode => (Text(mode.Key switch { "light" => "ThemeLight", "dark" => "ThemeDark", _ => "ThemeSystem" }),
                 new Action(() => _vm.SelectedTheme = mode), mode.Key))
             .ToArray());
-        // 原型 .studio-palettes：推荐置顶的 3×3 卡片网格；自定义配色卡替换末尾「＋」块。
+        
         var ordered = _vm.PaletteOptions.OrderBy(option => option.IsRecommended ? 0 : 1).ToArray();
         for (var index = 0; index < ordered.Length; index++)
         {
@@ -233,7 +220,7 @@ public sealed class ShellAppearanceMenuView : UserControl
         _palettes.RowDefinitions = new RowDefinitions(string.Join(",", Enumerable.Repeat("Auto", (ordered.Length + 3) / 3)));
         _palettes.Children.Add(_addCard);
         var content = new StackPanel { Margin = default };
-        // 已打开的外观菜单在密度切换时必须立即变宽/变窄（验证器钉住）——宽度走资源绑定而非 Build 时取值。
+        
         content.Bind(Layoutable.WidthProperty, new MenuWidthObservable(content.GetResourceObservable("VexUiAppearanceMenuWidth")));
         content.Children.Add(SectionTitle(Text("AppearanceDensityTitle")));
         content.Children.Add(densityRow);
@@ -243,27 +230,27 @@ public sealed class ShellAppearanceMenuView : UserControl
         _palettes.Margin = new Thickness(0, 7, 0, 0);
         _palettes.Bind(Grid.RowSpacingProperty, this.GetResourceObservable("VexUiGap6"));
         _palettes.Bind(Grid.ColumnSpacingProperty, this.GetResourceObservable("VexUiGap6"));
-        // 重建时 _palettes 仍挂在上一版内容面板上，先摘除再入新树。
+        
         if (_palettes.Parent is Panel previousHost) previousHost.Children.Remove(_palettes);
         content.Children.Add(_palettes);
         _scroll = new ScrollViewer { Content = content, MaxHeight = 646, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden };
         TextOptions.SetTextRenderingMode(_scroll, TextRenderingMode.Antialias);
-        // 模板外圈为投影留出 32/20/32/44；定位仍以可见边框对齐按钮，顶部间隔 3px。
+        
         var appearanceFlyout = new Flyout { Content = _scroll, Placement = PlacementMode.BottomEdgeAlignedRight, HorizontalOffset = 32, VerticalOffset = -17 };
         appearanceFlyout.FlyoutPresenterClasses.Add("design-title-picker");
         appearanceFlyout.Opening += (_, _) => _scroll.MaxHeight = Math.Max(140, Math.Min(646, (TopLevel.GetTopLevel(this)?.ClientSize.Height ?? 820) - 114));
         appearanceFlyout.Opened += (_, _) => { SetAppearanceMenuOpen(true); AppearanceButton.Classes.Add("title-picker-open"); };
         appearanceFlyout.Closed += (_, _) => { SetAppearanceMenuOpen(false); AppearanceButton.Classes.Remove("title-picker-open"); };
         AppearanceButton.Flyout = appearanceFlyout;
-        // 语言菜单保持 248px 菜单标准（外观面板 430px 属内容面板）：248 − 2×(6 内距 + 1 描边)。
+        
         var languageMenuWidth = global::Avalonia.Application.Current?.Resources.TryGetResource("VexUiLanguageMenuWidth", null, out var languageWidth) == true
             && languageWidth is double languageValue ? languageValue : LanguageMenuWidth;
         var languages = new StackPanel { Width = languageMenuWidth - 14, Spacing = 2 };
         _languageRows.Clear();
         foreach (var language in _vm.LanguageOptions)
         {
-            // 原型 .studio-language [role=menuitemradio]：24px 语言简写徽标 + 名称 + 右侧 ✓，
-            // 选中行 accent-soft 底 + 强调色文字，徽标反白为实心强调色。
+            
+            
             var chipText = new TextBlock { Text = language.CultureName switch { "zh-CN" => "中", "zh-Hant" => "繁", "ja-JP" => "日", _ => "EN" }, FontSize = 11, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             var chip = new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(7), Child = chipText };
             var name = Label(language.CultureName switch { "zh-CN" => "简体中文", "zh-Hant" => "繁體中文", "ja-JP" => "日本語", _ => "English" }, 13); name.Margin = new Thickness(10, 0, 0, 0); name.VerticalAlignment = VerticalAlignment.Center;
@@ -307,7 +294,7 @@ public sealed class ShellAppearanceMenuView : UserControl
             Resource(badge, Border.BackgroundProperty, this, "VexAccentBrush");
             root.Children.Add(badge);
         }
-        // design-system.css 的高优先级规则把选中勾移到卡片右侧中间。
+        
         var check = new TextBlock
         {
             Classes = { "palette-selected-check" }, Text = "✓", FontSize = 15, FontWeight = FontWeight.Bold,
@@ -317,7 +304,7 @@ public sealed class ShellAppearanceMenuView : UserControl
         };
         Resource(check, TextBlock.ForegroundProperty, this, "VexAccentBrush");
         root.Children.Add(check);
-        // 原型选中态 = accent 描边 + 外扩 1px 强调色环，由 .palette-card-on 与 Ring 覆层呈现。
+        
         var paletteKey = palette.Key;
         if (paletteKey?.StartsWith("user:", StringComparison.Ordinal) == true)
         {
@@ -335,7 +322,7 @@ public sealed class ShellAppearanceMenuView : UserControl
         Avalonia.Automation.AutomationProperties.SetName(card, palette.Name + "，" + palette.Purpose);
         Avalonia.Automation.AutomationProperties.SetAutomationId(card, "PaletteCard_" + paletteKey);
         card.Click += (_, _) => { if (_vm is not null) _vm.SelectedPalette = palette; };
-        // 原型选中环 box-shadow:0 0 0 1px var(--accent)：Button 无 BoxShadow 属性，用外扩 1px 的描边 Border 覆层等效呈现。
+        
         var ring = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7), Margin = new Thickness(-1), IsHitTestVisible = false, IsVisible = false };
         Resource(ring, Border.BorderBrushProperty, this, "VexAccentBrush");
         var host = new Grid { ClipToBounds = false };
@@ -352,7 +339,7 @@ public sealed class ShellAppearanceMenuView : UserControl
             StrokeDashArray = new AvaloniaList<double> { 4, 3 }, IsHitTestVisible = false
         };
         Resource(dash, Shape.StrokeProperty, this, "VexPanelBorderBrush");
-        // 原型 .palette-add：1px dashed --border、--vex-radius-sm(6px) 圆角，悬停整块换成强调色。
+        
         dash.Classes.Add("palette-add-dash");
         var content = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Spacing = 5 };
         var symbol = new TextBlock

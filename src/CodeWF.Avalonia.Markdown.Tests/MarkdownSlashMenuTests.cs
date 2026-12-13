@@ -10,7 +10,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>slash 菜单 VM 契约：过滤包含匹配忽略大小写、选中循环导航、确认取当前项。</summary>
 public sealed class MarkdownSlashMenuViewModelTests
 {
     private static readonly MarkdownSlashMenuItem[] Items =
@@ -57,9 +56,9 @@ public sealed class MarkdownSlashMenuViewModelTests
         Assert.Equal("Quote", vm.SelectedItem!.Label);
         vm.Move(-1);
         Assert.Equal("Heading 1", vm.SelectedItem!.Label);
-        vm.Move(-1); // 首项↑回绕到末项
+        vm.Move(-1); 
         Assert.Equal("Divider", vm.SelectedItem!.Label);
-        vm.Move(1); // 末项↓回绕回首项
+        vm.Move(1); 
         Assert.Equal("Heading 1", vm.SelectedItem!.Label);
     }
 
@@ -96,7 +95,6 @@ public sealed class MarkdownSlashMenuViewModelTests
     }
 }
 
-/// <summary>slash 菜单 headless 接线：TextEntering "/" 开菜单、过滤、Enter 确认转换。</summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownSlashMenuWireTests(AvaloniaPlatformFixture platform)
 {
@@ -122,12 +120,12 @@ public sealed class MarkdownSlashMenuWireTests(AvaloniaPlatformFixture platform)
                 var box = block.EditingInput;
                 Assert.NotNull(box);
 
-                // 输入 "/"（TextEntering 通道）→ 菜单开。
+                
                 RaiseTextInput(box, "/");
                 Dispatcher.UIThread.RunJobs();
 
-                // Enter 确认首项（Tunnel 拦截，不拆块）；过滤行为已由 VM 纯测覆盖，
-                // 标签随界面语言变化，接线测试用文化无关的「确认首项」路径。
+                
+                
                 RaiseKey(box, Key.Enter);
                 Dispatcher.UIThread.RunJobs();
 
@@ -170,7 +168,7 @@ public sealed class MarkdownSlashMenuWireTests(AvaloniaPlatformFixture platform)
                 RaiseKey(box, Key.Escape);
                 Dispatcher.UIThread.RunJobs();
 
-                // Esc 关菜单但不回退文本："/t" 保留为字面量。
+                
                 Assert.Equal("/t", view.Text);
             }
             finally

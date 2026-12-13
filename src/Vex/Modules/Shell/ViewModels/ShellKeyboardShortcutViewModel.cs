@@ -24,7 +24,7 @@ public sealed class ShellKeyboardShortcutViewModel : ReactiveObject
         var hasShift = keyModifiers.HasFlag(KeyModifiers.Shift);
         var hasAlt = keyModifiers.HasFlag(KeyModifiers.Alt);
 
-        // 窗口级快捷键只做意图路由，文件 I/O 与未保存确认继续由 ShellActionCoordinator 统一处理。
+        
         if ((hasControl || keyModifiers.HasFlag(KeyModifiers.Meta)) && key == Key.OemComma)
             return PublishShellAction(ShellActionKind.ShowPreferences);
         if (hasControl && hasShift && key == Key.N) return PublishShellAction(ShellActionKind.NewWindow);
@@ -56,8 +56,8 @@ public sealed class ShellKeyboardShortcutViewModel : ReactiveObject
 
         if (hasControl && hasShift && key == Key.P) return PublishShellAction(ShellActionKind.Print);
 
-        // 评审修订（原型 C5）：补齐格式快捷键（Typora 惯例）——链接/行内代码/删除线/高亮/上下标，
-        // 经 EditorActionCommand 走既有分发（工具条、菜单与 MCP 工具同一通道）。
+        
+        
         if (hasControl && !hasAlt && !hasShift && key == Key.K)
             return PublishEditorAction(EditorActionKind.Link);
         if (hasControl && hasShift && key == Key.OemTilde)

@@ -12,11 +12,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 表格块悬浮交互回归：悬浮出现工具条、移出收起；
-/// 显隐全程表格与外框布局零位移——工具条曾占独立 Auto 行，悬浮出现把表格下推、
-/// 指针落出网格又收起，形成布局振荡（真机表现为表格不停晃动），现工具条悬浮叠加、不占布局。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownTableHoverTests(AvaloniaPlatformFixture platform)
 {
@@ -56,7 +51,7 @@ public sealed class MarkdownTableHoverTests(AvaloniaPlatformFixture platform)
             var posBefore = TablePos();
             var blockHeightBefore = block.Bounds.Height;
 
-            // 悬浮：工具条出现，且表格位置与外框高度零位移（布局振荡回归守卫）。
+            
             block.RaiseEvent(RaisePointer(InputElement.PointerEnteredEvent, block));
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
@@ -64,7 +59,7 @@ public sealed class MarkdownTableHoverTests(AvaloniaPlatformFixture platform)
             Assert.Equal(posBefore, TablePos());
             Assert.Equal(blockHeightBefore, block.Bounds.Height);
 
-            // 移出：工具条收起，布局依旧零位移。
+            
             block.RaiseEvent(RaisePointer(InputElement.PointerExitedEvent, block));
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();

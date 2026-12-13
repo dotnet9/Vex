@@ -2,8 +2,6 @@ using SkiaSharp;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>自建家族的文字量测：与 Mermaider 输出一致用 Inter 度量（Sankey 适配同源），
-/// 提供宽度测量、超宽省略与自动换行——Svg.Skia 不做自动换行，多行必须拆成多个 text 元素。</summary>
 internal static class ExtraText
 {
     private static readonly SKTypeface Typeface = SKTypeface.FromFamilyName("Inter") ?? SKTypeface.Default;
@@ -15,8 +13,7 @@ internal static class ExtraText
         return font.MeasureText(text);
     }
 
-    /// <summary>把超宽文本截为「前文…」，保证宽度不超过 maxWidth；返回截后的文本。</summary>
-    public static string Ellipsize(string text, float maxWidth, float size, int weight = 400)
+        public static string Ellipsize(string text, float maxWidth, float size, int weight = 400)
     {
         if (Measure(text, size, weight) <= maxWidth) return text;
         const char ellipsis = '…';
@@ -28,8 +25,7 @@ internal static class ExtraText
         return ellipsis.ToString();
     }
 
-    /// <summary>自动换行：显式 \n 直接分行；超宽的行贪心断行，优先断在空格（拉丁词），CJK 逐字断。</summary>
-    public static List<string> Wrap(string text, float maxWidth, float size, int weight = 400)
+        public static List<string> Wrap(string text, float maxWidth, float size, int weight = 400)
     {
         var lines = new List<string>();
         foreach (var raw in text.Replace("\r\n", "\n").Split('\n'))
@@ -41,7 +37,7 @@ internal static class ExtraText
             }
 
             var current = string.Empty;
-            var lastBreak = -1; // current 内最后一个可断位置（空格之后）
+            var lastBreak = -1; 
             foreach (var t in raw)
             {
                 var candidate = current + t;
@@ -53,7 +49,7 @@ internal static class ExtraText
                 }
                 if (current.Length == 0)
                 {
-                    // 单字符即超宽（极端窄框）：保底放入，避免死循环。
+                    
                     lines.Add(t.ToString());
                     continue;
                 }

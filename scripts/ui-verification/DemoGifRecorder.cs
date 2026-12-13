@@ -14,15 +14,9 @@ using Vex.Modules.Shell.ViewModels;
 
 namespace UiVerification;
 
-/// <summary>
-/// 演示动图录制器（博文素材）：即时编辑的关键行为逐帧捕获后编码为 GIF——
-/// 回车拆块、块首标记转换、围栏补全、退格合并。帧驱动复用 DocsShotCapture 的
-/// Record 范式（DispatcherFrame + ForceRenderTimerTick + CaptureRenderedFrame），
-/// 编码用 ImageSharp（每帧 FrameDelay=6cs ≈ 60ms）。输出：{output}/record-demos/*.gif。
-/// </summary>
 internal static class DemoGifRecorder
 {
-    private const int FrameDelayCentiseconds = 8; // 80ms/帧，单支 4~5 秒
+    private const int FrameDelayCentiseconds = 8; 
 
     private const string DemoDocument =
         "采样率与触发阈值按实测配置。\n\n"
@@ -58,25 +52,25 @@ internal static class DemoGifRecorder
 
         Record(editor, window, "intro-overview", output, sequence =>
         {
-            // 开场全景：从空白文档开始，连续键入展示即时编辑核心体验——
-            // 标题转换、正文键入、待办列表、退出待办列表，全程连续无静置。
+            
+            
             editor.SetText(string.Empty);
             editor.FocusBlock(0);
             sequence.Idle(3);
 
-            // 1. 行首敲 # + 空格 → 段落变标题
+            
             sequence.Type("# 信号采样与触发链路");
             sequence.Idle(5);
             sequence.Key(Key.Enter);
             sequence.Idle(2);
 
-            // 2. 正文段
+            
             sequence.Type("采样率与触发阈值按实测配置，异常自动回落默认通道。");
             sequence.Idle(4);
             sequence.Key(Key.Enter);
             sequence.Idle(2);
 
-            // 3. 待办列表（[] + 空格 → 复选框项；Enter 自动续项；空项 Enter 退出）
+            
             sequence.Type("[] 回归采样通道");
             sequence.Idle(4);
             sequence.Key(Key.Enter);
@@ -85,10 +79,10 @@ internal static class DemoGifRecorder
             sequence.Idle(4);
             sequence.Key(Key.Enter);
             sequence.Idle(2);
-            sequence.Key(Key.Enter); // 空待办项 Enter → 降级退出列表
+            sequence.Key(Key.Enter); 
             sequence.Idle(2);
 
-            // 4. 正文段（退出待办列表后回到普通段落）
+            
             sequence.Type("以上配置均可按通道覆盖。");
             sequence.Idle(5);
         });
@@ -115,7 +109,7 @@ internal static class DemoGifRecorder
             sequence.Key(Key.Enter);
             sequence.Type("1. 配置采样率与触发阈值");
             sequence.Idle(2);
-            sequence.Key(Key.Enter); // 列表自动续项：编号递增到 2
+            sequence.Key(Key.Enter); 
             sequence.Type("校验逻辑触发与回落路径，确保采样精度");
             sequence.Idle(3);
         });
@@ -154,17 +148,17 @@ internal static class DemoGifRecorder
 
         Record(editor, window, "task-list", output, sequence =>
         {
-            // 与文章文案严格对齐：[] + 空格当场转出复选框项，回车自动续项。
+            
             sequence.Reset(DemoDocument);
             sequence.FocusLastEnd();
             sequence.Idle(2);
             sequence.Key(Key.Enter);
             sequence.Idle(1);
             sequence.Type("[] ");
-            sequence.Idle(4); // 复选框当场出现
+            sequence.Idle(4); 
             sequence.Type("回归采样通道");
             sequence.Idle(3);
-            sequence.Key(Key.Enter); // 任务项自动续项
+            sequence.Key(Key.Enter); 
             sequence.Idle(1);
             sequence.Type("校验触发阈值与回落");
             sequence.Idle(4);
@@ -219,7 +213,7 @@ internal static class DemoGifRecorder
             Console.WriteLine("GIF " + gif);
         }
 
-        // 诊断：块模型语言/文本终态（语言标签污染排查）。
+        
         foreach (var view in editor.GetVisualDescendants().OfType<Control>())
         {
             if (view.GetType().Name != "MarkdownBlockView") continue;
@@ -234,7 +228,7 @@ internal static class DemoGifRecorder
         }
     }
 
-    // ===== 序列 DSL：每步对「活动块编辑框」做真实事件驱动，逐帧捕获 =====
+    
 
     private sealed class Sequence(MarkdownLiveEditorView editor, Window window, List<string> frames, string folder)
     {
@@ -251,10 +245,7 @@ internal static class DemoGifRecorder
             }
         }
 
-        /// <summary>活动编辑框 = 树内聚焦的 TextBox 优先；无焦点（宿主重建中）时补帧等
-        /// 焦点回归，仍无才回退首个可见框——代码块编辑框每字符提交后会被宿主重建，
-        /// 直接回退会把后续字符打进语言框。</summary>
-        private TextBox? FindActiveEditor()
+                private TextBox? FindActiveEditor()
         {
             for (var attempt = 0; attempt < 4; attempt++)
             {
@@ -268,8 +259,7 @@ internal static class DemoGifRecorder
                 .OfType<TextBox>().FirstOrDefault(box => box.IsEffectivelyVisible);
         }
 
-        /// <summary>重置文档到指定内容并聚焦首块末尾（演示间互不污染）。</summary>
-        public void Reset(string document)
+                public void Reset(string document)
         {
             CloseEditorIfOpen();
             editor.SetText(document);
@@ -280,7 +270,7 @@ internal static class DemoGifRecorder
 
         private void CloseEditorIfOpen()
         {
-            // Esc 原子取消编辑态：视图与模型回滚到编辑前（与真机 Esc 同一路径）。
+            
             if (FindActiveEditor() is { } box)
             {
                 box.RaiseEvent(new KeyEventArgs
@@ -294,9 +284,7 @@ internal static class DemoGifRecorder
             RenderFrames(window, 2);
         }
 
-        /// <summary>等待宿主全文收敛到期望内容（结构操作异步落地：拆块/合并/重建），
-        /// 期间逐帧捕获（GIF 保留过渡形态），超时抛出避免静默错帧。</summary>
-        public void WaitText(string contains, int frames = 90)
+                public void WaitText(string contains, int frames = 90)
         {
             for (var i = 0; i < frames; i++)
             {
@@ -309,8 +297,7 @@ internal static class DemoGifRecorder
             }
         }
 
-        /// <summary>聚焦指定块的光标位置（FocusBlock 后在活动编辑框上定位 caret）。</summary>
-        public void Focus(int index, int caret)
+                public void Focus(int index, int caret)
         {
             editor.FocusBlock(index);
             RenderFrames(window, 2);
@@ -322,8 +309,7 @@ internal static class DemoGifRecorder
 
         public void FocusLastEnd() => editor.FocusLastParagraph();
 
-        /// <summary>末帧状态静置补帧（统一时长用）。</summary>
-        public void HoldFrame()
+                public void HoldFrame()
         {
             RenderFrames(window, 1);
             Capture();
@@ -338,8 +324,7 @@ internal static class DemoGifRecorder
             }
         }
 
-        /// <summary>逐字符输入（触发 TextEntering 通道：块首标记转换/自动配对全部生效）。</summary>
-        public void Type(string text, int perChar = 2)
+                public void Type(string text, int perChar = 2)
         {
             foreach (var ch in text)
             {
@@ -368,8 +353,7 @@ internal static class DemoGifRecorder
             Capture();
         }
 
-        /// <summary>诊断转储：块视图层内所有文本面的透明度/坐标/内容（重叠排查用）。</summary>
-        public void DumpVisualState(string tag)
+                public void DumpVisualState(string tag)
         {
             Console.WriteLine($"==== DUMP {tag} ====");
             Console.WriteLine($"host text len={(editor.Text ?? string.Empty).Length}");
@@ -389,7 +373,7 @@ internal static class DemoGifRecorder
                     $"size=({box.Bounds.Width:F0}x{box.Bounds.Height:F0}) text=[{Snippet(box.Text)}]");
             }
 
-            // 自定义绘制面（内部类型不走 STB），反射按类型名枚举：透明度/挂树/Bounds/Text。
+            
             foreach (var control in editor.GetVisualDescendants().OfType<Control>())
             {
                 var name = control.GetType().Name;
@@ -410,7 +394,7 @@ internal static class DemoGifRecorder
                 }
             }
 
-            // 经验枚举：编辑器子树全部控件类型计数 + 富文本视图逐个几何。
+            
             var typeCounts = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var control in editor.GetVisualDescendants().OfType<Control>())
             {
@@ -428,7 +412,7 @@ internal static class DemoGifRecorder
 
             Console.WriteLine("TYPES: " + string.Join(",", typeCounts.Select(pair => pair.Key + "=" + pair.Value).OrderBy(piece => piece)));
 
-            // 窗口级扫描：任何包含「阈值按实测配置」的文本控件（幽灵必须现形）。
+            
             foreach (var textControl in window.GetVisualDescendants().OfType<TextBlock>())
             {
                 var content = textControl.Text;
@@ -468,7 +452,7 @@ internal static class DemoGifRecorder
             bitmap.Save(stream);
             frames.Add(file);
 
-            // 临时诊断（重叠排查）：每帧捕获时打印活动编辑框的真实几何。
+            
             if (FindActiveEditor() is { } box)
             {
                 var origin = box.TranslatePoint(default, window);
@@ -480,8 +464,7 @@ internal static class DemoGifRecorder
         }
     }
 
-    /// <summary>录制一段演示：建帧目录 → 执行序列（内部逐帧捕获）→ 编码 GIF。</summary>
-    private static void Record(MarkdownLiveEditorView editor, Window window, string name, string output,
+        private static void Record(MarkdownLiveEditorView editor, Window window, string name, string output,
         Action<Sequence> script)
     {
         var folder = Path.Combine(output, "record-demos", name);
@@ -512,9 +495,9 @@ internal static class DemoGifRecorder
             gif.Frames.InsertFrame(gif.Frames.Count, frame.Frames.RootFrame);
         }
 
-        // 时长统一 5~6 秒：按帧数摊派延迟（短帧率高播、长帧率低播），内容连续无静置。
-        var delay = Math.Clamp(550 / frameFiles.Count, 4, 12); // 时长目标 5.5s
-        if (frameFiles.Count > 300) delay = 3; // 微信 300 帧上限
+        
+        var delay = Math.Clamp(550 / frameFiles.Count, 4, 12); 
+        if (frameFiles.Count > 300) delay = 3; 
         foreach (var frame in gif.Frames)
         {
             frame.Metadata.GetGifMetadata().FrameDelay = delay;

@@ -3,7 +3,6 @@ using System.Text;
 
 namespace Vex.Core.Services;
 
-/// <summary>资源管理器式自然名称比较：数字段按数值、其余按不区分大小写序。</summary>
 public sealed class NaturalStringComparer : IComparer<string>
 {
     public static readonly NaturalStringComparer Descending = new(descending: true);

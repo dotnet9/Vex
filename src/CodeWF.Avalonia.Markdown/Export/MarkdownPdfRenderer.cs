@@ -680,7 +680,7 @@ public sealed class MarkdownPdfRenderer
             return;
         }
 
-        // 行内 <span style>：开/闭标签以兄弟节点出现，用栈把样式带给后续兄弟，段落结束自然清空。
+        
         var spanStack = new Stack<MarkdownSpanStyle>();
         foreach (var inline in container)
         {
@@ -691,7 +691,7 @@ public sealed class MarkdownPdfRenderer
     private static PdfTextStyle WithSpan(PdfTextStyle style, MarkdownSpanStyle span, out SKColor? background)
     {
         background = MarkdownSpanStyle.TryGetColor(span.Background) is { } bg ? new SKColor(bg.R, bg.G, bg.B) : null;
-        // 作者色可读性回退：与段落底色对比不足（如暗色导出配深色文字）时沿用段落色。
+        
         var color = EnsureReadableSkia(
             MarkdownSpanStyle.TryGetColor(span.Foreground),
             ToAvaloniaColor(background),
@@ -767,8 +767,7 @@ public sealed class MarkdownPdfRenderer
         }
     }
 
-    /// <summary>嵌套容器递归：新建子栈继承当前栈（容器结束不影响兄弟），避免跨层级串样式。</summary>
-    private static void AppendInlineChildren(
+        private static void AppendInlineChildren(
         List<PdfInline> inlines,
         ContainerInline container,
         PdfTextStyle currentStyle,
@@ -788,8 +787,7 @@ public sealed class MarkdownPdfRenderer
         }
     }
 
-    /// <summary>处理 span 开/闭标签：开标签压栈（外层样式叠加），闭标签弹栈；其余标签按原文输出。</summary>
-    private static void AppendSpanTag(string? tag, Stack<MarkdownSpanStyle>? spanStack)
+        private static void AppendSpanTag(string? tag, Stack<MarkdownSpanStyle>? spanStack)
     {
         if (spanStack is null || string.IsNullOrWhiteSpace(tag))
         {

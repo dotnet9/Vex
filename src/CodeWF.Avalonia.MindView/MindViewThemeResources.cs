@@ -156,7 +156,7 @@ internal static class MindViewThemeResources
     {
         if (owner is StyledElement styledElement)
         {
-            // 自定义变体保留自身资源；显式明暗属性仍可选择标准变体。
+            
             var themeVariant = styledElement.ActualThemeVariant;
             if (IsDark(owner) != IsDarkVariant(themeVariant))
                 themeVariant = IsDark(owner) ? ThemeVariant.Dark : ThemeVariant.Light;

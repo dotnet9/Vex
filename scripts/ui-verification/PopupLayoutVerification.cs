@@ -34,8 +34,8 @@ internal static class PopupLayoutVerification
             vm.Appearance.SelectLanguageByCulture(culture); Render();
             Check(vm.Appearance.SelectedLanguage?.CultureName == culture, "Title-menu locale is selected: " + culture);
             var menu = title.FindControl<Menu>("TitleMenuBar")!;
-            // 11-17 菜单收敛 6→3（文件/视图/帮助）；11-24 GHD 改版加第 4 项 Git（仅 Git 模式显示）：
-            // 文件模式下折叠不参与布局，量测只算可见顶级项。
+            
+            
             var topItems = menu.Items.OfType<MenuItem>().Where(item => item.IsVisible).ToArray();
             Check(topItems.Length == 3 && topItems.All(item => Math.Abs(item.Bounds.Height - 28) < .01)
                 && topItems.Zip(topItems.Skip(1)).All(pair => Math.Abs(pair.Second.Bounds.X - pair.First.Bounds.Right - 2) < .01),
@@ -44,7 +44,7 @@ internal static class PopupLayoutVerification
                 "Git title menu stays registered but collapsed outside git mode");
             if (OperatingSystem.IsWindows() && culture == "zh-CN")
             {
-                // 11-17 收敛后三顶级菜单（文件/视图/帮助）在 zh-CN 的自然总宽；换字体度量时此值须重测。
+                
                 Check(Math.Abs(menu.Bounds.Width - 203.788) < .1,
                     $"Chinese title-menu width follows the measured prototype without per-item rounding: {menu.Bounds.Width:0.###}");
                 var titleLayer = window.GetVisualDescendants().OfType<Control>().Single(control => control.Name == "PART_TitleBarLayer");
@@ -65,7 +65,7 @@ internal static class PopupLayoutVerification
         }
         var file = title.FileMenuTarget;
         Console.WriteLine($"MENU COUNTS file={file.Items.Count}");
-        // 菜单树对齐原型 interact.js 的 MENUS：无「保存全部」，配色/排版入口在外观弹层而非菜单。
+        
         var localizer = app.Resolve<Vex.Core.Services.IAppLocalizer>();
         string HeaderText(object? header) => header?.ToString() ?? string.Empty;
         var fileHeaders = file.Items.OfType<MenuItem>().Select(row => HeaderText(row.Header)).ToArray();
@@ -78,7 +78,7 @@ internal static class PopupLayoutVerification
             "File menu exposes recent/export/import/reopen submenus");
         foreach (var item in ((Menu)title.Content!).Items.OfType<MenuItem>())
         {
-            // Git 菜单仅 Git 模式显示（需要工作区仓库上下文），文件模式下不开弹层、不量测。
+            
             if (!item.IsVisible) continue;
             item.IsSubMenuOpen = true; Render();
             var popup = item.GetVisualDescendants().OfType<Popup>().First();
@@ -86,7 +86,7 @@ internal static class PopupLayoutVerification
             Console.WriteLine($"MENU PANEL {item.Header}: {panel.GetType().Name} {panel.Bounds} scroll={(panel is ScrollViewer ? 1 : 0) + panel.GetVisualDescendants().OfType<ScrollViewer>().Count()}");
             Check(double.IsNaN(panel.Width) && panel.Bounds.Width > 100
                 && panel.Bounds.Width <= panel.MaxWidth + 1, "Menu panel measures its content within the screen: " + item.Header);
-            // 原型 .menu-flyout > .flyout{max-height:calc(100vh - 76px);overflow-y:auto}：文件菜单并入工具条目后必须可滚动，不能裁掉尾部条目。
+            
             Check(panel.Bounds.Height <= 820 - 56 + 1 && (panel is ScrollViewer || panel.GetVisualDescendants().OfType<ScrollViewer>().Any()),
                 "Menu panel caps at the window height and scrolls: " + item.Header + " " + panel.Bounds.Height);
             Check(item.Items.OfType<MenuItem>().All(row => row.Bounds.Height >= 32), "Menu rows retain the prototype's 32px target: " + item.Header);
@@ -108,7 +108,7 @@ internal static class PopupLayoutVerification
             Console.WriteLine($"CAPTURE {name}: {panel.Bounds}");
             item.IsSubMenuOpen = false; Render();
         }
-        // 排版级联已迁到外观弹层（ShellAppearanceMenuView），滚动可达性由 prototype-appearance 模式覆盖。
+        
         vm.Appearance.SelectLanguageByCulture("zh-CN"); vm.Appearance.SelectPaletteByKey("indigo"); Render();
         var appearance = window.FindControl<ShellAppearanceMenuView>("AppearanceMenu")!;
         void VerifyPaletteSymbols(Control content)
@@ -214,7 +214,7 @@ internal static class PopupLayoutVerification
         vm.Workbench.ShowTypography = true; Render();
         var gallery = window.FindControl<ShellTypographyGallery>("TypographyGallery")!;
         var cardScroll = gallery.GetVisualDescendants().OfType<ScrollViewer>().First();
-        // 原型 #typography-panel：渲染密度胶囊在顶部（卡片滚动区之上），页脚复选框已随原型移除。
+        
         var densityPill = gallery.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("density-pill"));
         Check(densityPill.TranslatePoint(default, gallery)!.Value.Y < cardScroll.TranslatePoint(default, gallery)!.Value.Y, "Render density pills sit above the scrolling cards");
         var cards = gallery.GetVisualDescendants().OfType<Button>().Where(b => b.Name?.StartsWith("Typography_") == true && b.IsVisible).Take(3).ToArray();
@@ -247,7 +247,7 @@ internal static class PopupLayoutVerification
         }
         Capture(preferenceCard, "preferences");
         ((ShellPreferencesViewModel)preferences.DataContext!).Close(); Render();
-        // 原型 .vex-pref-segmented：外观页的界面动效/界面圆角两行都是 196 等宽三段分段控件。
+        
         overlay.ShowPreferencesAsync(app.Resolve<ShellPreferencesViewModel>(), "appearance"); Render();
         var appearancePage = window.GetVisualDescendants().OfType<ShellPreferencesOverlayView>().Single();
         var appearanceCard = appearancePage.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("dialog-card"));
@@ -328,8 +328,8 @@ internal static class PopupLayoutVerification
         var renameView = window.GetVisualDescendants().OfType<ShellRenameDialogView>().Single();
         var renameCard = renameView.GetVisualDescendants().OfType<Border>().Single(border => border.Classes.Contains("dialog-card"));
         Check(renameCard.Bounds.Width == 480, "Rename retains the unified 480px dialog frame");
-        // 原型 .input 的 min-height 是写死的 32（theme.css:252），不吃密度档；旧断言的 36 没有原型出处。
-        // 32 量的是外框：search-frame 的 1px 描边吃掉 2px，内层编辑区 30（与查找条 28/26 同一算法）。
+        
+        
         var renameInput = renameView.FindControl<TextBox>("NameTextBox")!;
         var renameShell = renameInput.GetVisualAncestors().OfType<Grid>().First(g => g.Classes.Contains("search-shell"));
         Check(renameShell.Bounds.Height == 32 && renameInput.Bounds.Height == 30,
@@ -339,7 +339,7 @@ internal static class PopupLayoutVerification
         Check(renameFrame.CornerRadius == (CornerRadius)Application.Current!.FindResource("VexDensityCornerRadiusPill")!
             && renameInput.FontFamily.Name.Contains("Cascadia Code", StringComparison.Ordinal),
             "Rename input is the prototype .input mono: pill frame plus monospace family");
-        // 对话框打开即聚焦文件名（code-behind），柔光应当已经亮起：与侧栏搜索/查找条同一焦点配方。
+        
         var renameSettle = System.Diagnostics.Stopwatch.StartNew();
         while (renameGlow.Opacity < 1 && renameSettle.ElapsedMilliseconds < 500) Render();
         Application.Current!.TryGetResource("VexAccentBrush", window.ActualThemeVariant, out var renameAccentResource);

@@ -22,8 +22,8 @@ public sealed partial class MainWindowViewModel
         if (choice != DocumentReviewChoice.Load || !ReferenceEquals(Protection.Recovery, draft)) return;
         await RequestUnsavedConfirmationAsync(() =>
         {
-            // 独立未保存文档，来源路径绝不作为恢复文档的保存目标。
-            // 「.恢复」这一段是显示与另存为默认名的一部分，随界面语言走，所以取资源里的整条文件名格式。
+            
+            
             ApplyDocument(new DocumentSnapshot(null, _localizer.Format(VexL.RecoveryFileName, Path.GetFileNameWithoutExtension(draft.FileName)),
                 draft.Markdown, new UTF8Encoding(false), true), restoreDraft: false);
             _recoverySource = source;
@@ -60,7 +60,7 @@ public sealed partial class MainWindowViewModel
                 async () => { CommitPendingEditsRequested?.Invoke(this, EventArgs.Empty); await _documentService.SaveAsAsync(_document with { Markdown = Markdown }); }));
             if (choice == DocumentReviewChoice.Cancel || documentVersion != _documentOpenVersion || _document.FilePath != path) return;
             CommitPendingEditsRequested?.Invoke(this, EventArgs.Empty);
-            // 弹窗期间输入或磁盘候选变化，旧决定失效，重新展示两个最新版本。
+            
             if (editRevision != _documentVersion || candidateRevision != _externalCandidateRevision
                 || !ReferenceEquals(Protection.External, incoming)) continue;
             if (eventRevision != Interlocked.Read(ref _fileEventRevision))
@@ -73,7 +73,7 @@ public sealed partial class MainWindowViewModel
             if (choice == DocumentReviewChoice.Keep) return;
             _document = incoming;
             _lastSavedMarkdown = incoming.Markdown;
-            // 通过统一内容通道载入，保留已有历史，撤销可找回载入前的内容。
+            
             Markdown = incoming.Markdown;
             RefreshDocumentInfo();
             RefreshDocumentFileInList(path!);

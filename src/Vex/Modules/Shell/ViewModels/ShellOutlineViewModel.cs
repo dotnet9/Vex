@@ -11,11 +11,6 @@ using Vex.Modules.Shell.Services;
 
 namespace Vex.Modules.Shell.ViewModels;
 
-/// <summary>
-/// 大纲侧栏状态：条目来自命令（Markdown 派生，库条目类型），行 UI 与筛选/折叠渲染已下沉到
-/// 库的 MarkdownOutlinePanel（View 薄壳 AttachPanel 接入）；这里只保留展开持久化、
-/// 当前章跟随与导航下发。
-/// </summary>
 public sealed class ShellOutlineViewModel : ReactiveObject, IRegionTabItem
 {
     private readonly IShellStatusPublisher _statusPublisher;
@@ -45,13 +40,11 @@ public sealed class ShellOutlineViewModel : ReactiveObject, IRegionTabItem
 
     private IReadOnlyList<OutlineRow> _currentRows = [];
 
-    /// <summary>验收脚本契约：当前文档的大纲行（与展开键同序）。</summary>
-    public IReadOnlyList<OutlineRow> OutlineItems => _currentRows;
+        public IReadOnlyList<OutlineRow> OutlineItems => _currentRows;
 
     private OutlineRow? _currentOutlineItem;
 
-    /// <summary>光标/阅读位置所在章节行（验收脚本契约；面板同步高亮与滚动）。</summary>
-    public OutlineRow? CurrentOutlineItem
+        public OutlineRow? CurrentOutlineItem
     {
         get => _currentOutlineItem;
         private set
@@ -63,9 +56,7 @@ public sealed class ShellOutlineViewModel : ReactiveObject, IRegionTabItem
 
     private bool _showOutlineNumbers;
 
-    /// <summary>大纲条目前的层级章节序号显隐（默认不显示，见 AppSettings.ShowOutlineNumbers）。
-    /// 序号始终已算好，这里只切面板样式，翻开关不需要重建大纲。</summary>
-    public bool ShowOutlineNumbers
+        public bool ShowOutlineNumbers
     {
         get => _showOutlineNumbers;
         set
@@ -77,14 +68,11 @@ public sealed class ShellOutlineViewModel : ReactiveObject, IRegionTabItem
         }
     }
 
-    /// <summary>面板头关闭钮：切换大纲停靠显隐（视图只负责回收焦点）。</summary>
-    public ReactiveCommand<ReactiveUI.Primitives.RxVoid, ReactiveUI.Primitives.RxVoid> ToggleOutlineCommand { get; }
+        public ReactiveCommand<ReactiveUI.Primitives.RxVoid, ReactiveUI.Primitives.RxVoid> ToggleOutlineCommand { get; }
 
-    /// <summary>面板头关闭钮：切换大纲停靠显隐（视图只负责回收焦点）。</summary>
-    public void ToggleOutline() => _layout.ToggleOutline();
+        public void ToggleOutline() => _layout.ToggleOutline();
 
-    /// <summary>View 挂载面板（区域视图可能随语言重建，单例 VM 只认最新挂载的面板）。</summary>
-    public void AttachPanel(MarkdownOutlinePanel panel)
+        public void AttachPanel(MarkdownOutlinePanel panel)
     {
         if (ReferenceEquals(_panel, panel)) return;
         if (_panel is { } old)
@@ -110,15 +98,15 @@ public sealed class ShellOutlineViewModel : ReactiveObject, IRegionTabItem
     [EventHandler]
     public void ApplyOutlineItemsChanged(OutlineItemsChangedCommand command)
     {
-        // 评审修订（UI 验证抓到的真实竞态）：EventBus 的异步分发可能把处理器派到非 UI 线程，
-        // 而大纲面板的集合重建只允许在 UI 线程进行（并发 SetItems/Refilter 会索引越界）。
-        // 到不了 UI 线程时转投调度器串行执行。
+        
+        
+        
         if (!Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
         {
             Avalonia.Threading.Dispatcher.UIThread.Post(() => ApplyOutlineItemsChanged(command));
             return;
         }
-        // 大纲由 Markdown 派生生成，这里只更新展示状态，跳转仍通过事件总线发给编辑器。
+        
         _items = command.Items;
         ReapplyRows();
         UpdateReadingState(_lastCaretLine, _lastLineCount);
@@ -146,8 +134,7 @@ public sealed class ShellOutlineViewModel : ReactiveObject, IRegionTabItem
         UpdateReadingState(command.Line, _lastLineCount);
     }
 
-    /// <summary>把命令条目灌进面板并按持久化状态盖章折叠（展开键由库生成，历史配置口径不变）。</summary>
-    private void ReapplyRows()
+        private void ReapplyRows()
     {
         var panel = _panel;
         if (panel is null) return;
@@ -172,7 +159,7 @@ public sealed class ShellOutlineViewModel : ReactiveObject, IRegionTabItem
 
     private void OnPanelExpandedChanged(object? sender, OutlineRow row)
     {
-        // 用户折叠/展开即落盘；宿主自身的初始盖章不经过此事件。
+        
         var index = IndexOf(_currentRows, row);
         if (index >= 0 && index < _expansionKeys.Count)
         {
@@ -184,8 +171,7 @@ public sealed class ShellOutlineViewModel : ReactiveObject, IRegionTabItem
         }
     }
 
-    /// <summary>当前章换算：按行号找最后一条 ≤ 光标行，交面板盖章（滚动与"指针悬停不挪动"由面板负责）。</summary>
-    private void UpdateReadingState(int caretLine, int lineCount)
+        private void UpdateReadingState(int caretLine, int lineCount)
     {
         _lastCaretLine = caretLine;
         _lastLineCount = lineCount;
@@ -214,8 +200,7 @@ public sealed class ShellOutlineViewModel : ReactiveObject, IRegionTabItem
         _panel.CurrentRow = CurrentOutlineItem;
     }
 
-    /// <summary>面板行导航：换算回命令条目后统一走这里（验收脚本也直接调用条目重载）。</summary>
-    public void NavigateToOutlineItem(OutlineRow row)
+        public void NavigateToOutlineItem(OutlineRow row)
     {
         UpdateReadingState(row.Line, _lastLineCount);
         CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new NavigateToLineCommand(row.Line));

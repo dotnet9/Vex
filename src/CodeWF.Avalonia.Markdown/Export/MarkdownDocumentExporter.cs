@@ -2,9 +2,6 @@ using global::Avalonia.Media.Imaging;
 
 namespace CodeWF.Avalonia.Markdown;
 
-/// <summary>
-/// One-stop export facade for Markdown documents.
-/// </summary>
 public static class MarkdownDocumentExporter
 {
 	public static void ExportMarkdown(
@@ -150,10 +147,7 @@ public static class MarkdownDocumentExporter
 		MarkdownDocxExporter.Export(document, path, style ?? MarkdownExportStyle.Resolve(null, null));
 	}
 
-	/// <summary>
-	/// 导出自包含单文件 HTML（内联样式，本地图片内嵌为 data URI）。
-	/// </summary>
-	public static void ExportHtml(
+		public static void ExportHtml(
 		MarkdownExportDocument document,
 		string path,
 		MarkdownExportStyle? style = null,
@@ -162,10 +156,7 @@ public static class MarkdownDocumentExporter
 		MarkdownHtmlExporter.Export(document, path, style, options);
 	}
 
-	/// <summary>
-	/// 生成可直接用于打印预览或剪贴板的 HTML 文档内容。
-	/// </summary>
-	public static string RenderHtml(
+		public static string RenderHtml(
 		MarkdownExportDocument document,
 		MarkdownExportStyle? style = null,
 		MarkdownHtmlDocumentOptions? options = null)

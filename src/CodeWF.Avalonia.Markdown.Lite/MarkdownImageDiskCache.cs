@@ -3,18 +3,11 @@ using System.Security.Cryptography;
 
 namespace CodeWF.Avalonia.Markdown;
 
-/// <summary>
-/// 远程图片磁盘缓存（进程外持久化）。默认禁用；宿主启动时设置
-/// <see cref="CacheDirectory"/> 即启用（TKCode 式做法：磁盘缓存 +
-/// 进程内存 LRU 配合，二次打开同一文档图片秒出、断网可看）。
-/// 所有 IO 尽力而为：损坏/被清理只表现为缓存未命中。
-/// </summary>
 public static class MarkdownImageDiskCache
 {
 	private static readonly object Gate = new();
 
-	/// <summary>缓存目录；null 或空表示禁用。</summary>
-	public static string? CacheDirectory { get; set; }
+		public static string? CacheDirectory { get; set; }
 
 	public static byte[]? TryRead(string key)
 	{
@@ -68,7 +61,7 @@ public static class MarkdownImageDiskCache
 			lock (Gate)
 			{
 				Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-				// 原子写入：临时文件后移动，避免并发读到半截文件。
+				
 				var temporaryPath = path + ".tmp-" + Guid.NewGuid().ToString("N");
 				File.WriteAllBytes(temporaryPath, bytes);
 				File.Move(temporaryPath, path, overwrite: true);
@@ -77,7 +70,7 @@ public static class MarkdownImageDiskCache
 		catch (IOException ex)
 		{
 		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownImageDiskCache] {ex}", ex);
-			// 磁盘满/被占用等：缓存写入失败不影响图片加载。
+			
 		}
 		catch (UnauthorizedAccessException ex)
 		{

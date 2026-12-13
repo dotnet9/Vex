@@ -24,7 +24,6 @@ using Vex.Modules.Shell.Views;
 
 namespace Vex;
 
-/// <summary>显式验证正式原生发布产物，只读输出资源，并在指定目录验证偏好持久化。</summary>
 internal static class RuntimeVerification
 {
     private static string _uiDirectory = string.Empty;
@@ -33,8 +32,8 @@ internal static class RuntimeVerification
     {
         Run(directory);
         _uiDirectory = Path.GetFullPath(directory);
-        // 偏好真隔离：重定向到验证目录内的独立配置（此前一直读写用户真实 settings.json，
-        // 门禁结果随宿主机器的用户配置漂移），沙箱按当前默认值生成，门禁可复现。
+        
+        
         Vex.Core.Services.AppSettingsStore.ConfigFilePathOverride =
             Path.Combine(_uiDirectory, "settings.json");
         new AppSettingsStore().Update(settings => settings with
@@ -198,7 +197,7 @@ internal static class RuntimeVerification
 
         void Activate(int index)
         {
-            // 大纲行 UI 已下沉到库面板：按同序索引换算面板行后走面板导航入口。
+            
             outlinePanel.Navigate(outlinePanel.Rows[index]);
         }
         bool Landed(int line) => viewer.TryGetSourceLineBounds(line, out var sourceBounds)
@@ -260,9 +259,7 @@ internal static class RuntimeVerification
         public void Save(IEnumerable<RecentDocument> documents) { }
     }
 
-    /// <summary>git 执行模式：Vex 程序作为本仓库（或指定仓库）git 操作的统一入口——
-    /// commit/tag/push 全走面板同一套 GitService（SSH 推送内部转系统 git，属于 Vex 的封装行为）。</summary>
-    public static void RunGitExecute(string repositoryPath, string action, string? argument, string? pathsCsv = null)
+        public static void RunGitExecute(string repositoryPath, string action, string? argument, string? pathsCsv = null)
     {
         AppBuilder.Configure<NativeVerificationApp>().UsePlatformDetect().With(VexFonts.Options)
             .UseReactiveUI(_ => { }).SetupWithoutStarting();
@@ -297,7 +294,7 @@ internal static class RuntimeVerification
             {
                 case "commit":
                     git.Summary = argument ?? throw new ArgumentException("commit 需要提交信息。");
-                    // pathsCsv 非空时按路径部分提交（分批提交历史用），否则全勾提交。
+                    
                     var commitPaths = string.IsNullOrWhiteSpace(pathsCsv)
                         ? null
                         : pathsCsv.Split(',').Select(p => p.Trim().Replace('/', System.IO.Path.DirectorySeparatorChar)).ToArray();
@@ -322,7 +319,7 @@ internal static class RuntimeVerification
                     break;
                 case "tag":
                     {
-                        // async-void 命令不可等待：无头通道必须等真实完成，失败透出而非无条件报成功。
+                        
                         var tagTask = git.CreateTagHeadlessAsync(argument ?? throw new ArgumentException("tag 需要名称。"));
                         var tagDeadline = DateTime.UtcNow.AddSeconds(60);
                         while (!tagTask.IsCompleted)
@@ -361,7 +358,7 @@ internal static class RuntimeVerification
                     break;
                 case "image-switch":
                 {
-                    // 图片对比回归门禁：选 png 解码 → 切 xlsx → 图片对比态与面板必须完全隐藏（两白块残留即失败）。
+                    
                     SelectGitChange(git, p => p.EndsWith(".png", StringComparison.Ordinal), "png");
                     var decodeDeadline = DateTime.UtcNow.AddSeconds(10);
                     while (git.OldImage is null || git.NewImage is null)
@@ -373,7 +370,7 @@ internal static class RuntimeVerification
                     if (git.OldImage is null || git.NewImage is null) throw new InvalidOperationException("图片解码超时。");
                     if (!git.IsImageDiff) throw new InvalidOperationException("图片文件未进入图片对比态。");
                     SelectGitChange(git, p => p.Contains("季度数据"), "xlsx");
-                    Thread.Sleep(300); // 给过期的解码回调留串位窗口
+                    Thread.Sleep(300); 
                     Dispatcher.UIThread.RunJobs();
                     if (git.IsImageDiff || git.ShowWorkdirImageDiff)
                     {
@@ -456,7 +453,7 @@ internal static class RuntimeVerification
         }
         finally
         {
-            window.Hide(); // Close 会触发 headless 渲染竞态（CompositingRenderer），进程退出即回收
+            window.Hide(); 
         }
     }
 
@@ -474,7 +471,7 @@ internal static class RuntimeVerification
             if (Path.GetFileName(FileIconCatalog.Default.ResolveIconFilePath(name, false)) != expected)
                 throw new InvalidOperationException("Published Markdown file icon is missing: " + name);
         }
-        // 快速开始按相对路径引用功能截图，应用内离线阅读要求图片随包，缺一张就少一幅画面。
+        
         foreach (Match image in Regex.Matches(File.ReadAllText(BundledDocuments.GetPath("快速开始.md")), @"!\[[^\]]*\]\(([^)]+\.(?:png|gif))\)"))
         {
             var relative = image.Groups[1].Value.Replace('/', Path.DirectorySeparatorChar);
@@ -486,7 +483,7 @@ internal static class RuntimeVerification
             throw new InvalidOperationException("Published sample documents or their offline image are missing.");
         var catalog = File.ReadAllText(Path.Combine(BundledDocuments.SamplesFolder, "Mermaid 图表图鉴.md"));
         var diagrams = Regex.Matches(catalog, @"(?m)^```mermaid\s*\r?\n([\s\S]*?)^```\s*$");
-        // 24 类 Mermaider 家族 + 9 类 Vex 侧自渲染家族（ExtraDiagramRegistry 接管）= 33 全集。
+        
         string[] diagramTypes = ["flowchart", "sequenceDiagram", "stateDiagram-v2", "journey", "gantt", "timeline",
             "gitGraph", "kanban", "classDiagram", "erDiagram", "requirementDiagram", WorkbenchLayoutKeys.ViewMindMap, "block-beta",
             "C4Context", "architecture-beta", "packet-beta", "pie", "quadrantChart", "xychart-beta", "sankey-beta",
@@ -496,8 +493,8 @@ internal static class RuntimeVerification
         var actualTypes = diagrams.Select(diagram =>
         {
             var head = diagram.Groups[1].Value.TrimStart();
-            // grid 家族的源以 config front-matter 开头（layout: grid），剥离后首 token 会与真
-            // flowchart 撞车，识别到 grid 布局声明直接归类为 grid。
+            
+            
             if (head.StartsWith("---"))
             {
                 if (Regex.IsMatch(head, @"layout:\s*grid\b")) return "grid";
@@ -514,17 +511,17 @@ internal static class RuntimeVerification
         };
         foreach (Match diagram in diagrams)
         {
-            // Mermaider 只覆盖 24 类；自渲染家族经 MermaidBlockRenderer 的分发管线出图。
+            
             var svg = CodeWF.Avalonia.Markdown.Mermaid.MermaidBlockRenderer.PrepareMermaidSvg(diagram.Groups[1].Value, renderOptions)
                 ?? throw new InvalidOperationException("Native Mermaid rendering did not produce an SVG diagram.");
             if (XDocument.Parse(svg).Root?.Name.LocalName != "svg")
                 throw new InvalidOperationException("Native Mermaid rendering did not produce an SVG diagram.");
         }
-        // 走实际启动集成入口，确认 Windows 自检不会重新注册用户取消的打开方式。
+        
         if (OperatingSystem.IsWindows()) DefaultFileOpeningService.Configure();
         var root = Path.GetFullPath(directory);
         Directory.CreateDirectory(root);
-        // 语言 json 已内嵌程序集（不再拷贝输出目录），验证走与 App 相同的 AddResource 嵌入注册。
+        
         var manager = I18nManager.Instance;
         manager.Register(new JsonLangPlugin(), CultureInfo.GetCultureInfo("en-US"));
         manager.AddResource(typeof(VexL).Assembly, typeof(Vex.Core.Messaging.ShellActionKind).Assembly);
@@ -557,11 +554,7 @@ internal static class RuntimeVerification
         Console.WriteLine(result);
     }
 
-    /// <summary>
-    /// 布局真值探针：大纲悬浮/坞设切换、正文列贴底对齐、阅读长文全量布局空白。
-    /// 三类问题都以运行时几何为准（容器底边差、视口内未物化条目带），并留整窗截图。
-    /// </summary>
-    public static void RunLayout(string directory)
+        public static void RunLayout(string directory)
     {
         _uiDirectory = Path.GetFullPath(directory);
         Directory.CreateDirectory(_uiDirectory);
@@ -580,9 +573,9 @@ internal static class RuntimeVerification
         try
         {
             var model = (MainWindowViewModel)window.DataContext!;
-            // 用户的验收文档形态：多级标题 + 操作/预期/实际段落 + XAML 代码栅栏。
-            // 16 章起复刻 5.1C 家族的两个特征：反引号内大量空格对齐的超宽行内代码、
-            // 括号里成对裸反引号（2.0`2`），行尾超宽在源码视图里横向溢出。
+            
+            
+            
             var sections = new StringBuilder();
             for (var section = 1; section <= 40; section++)
             {
@@ -618,7 +611,7 @@ internal static class RuntimeVerification
                         .AppendLine("<Setter Property=\"Width\" Value=\"12\" />").AppendLine("```").AppendLine();
                     if (sub == 1 && wide && section % 4 == 0)
                     {
-                        // 表格（重块 + 工具条装饰）与 mermaid（异步出图、量测后变高）穿插在宽行内码区。
+                        
                         sections.AppendLine("| 头卡 | 字段 | V1 行为 |").AppendLine("| --- | --- | --- |")
                             .AppendLine("| 101 | 运行选项 | `inp-chk` |").AppendLine("| 102 | 单位制 | `british` |")
                             .AppendLine("| 105 | CPU 预留 | `1.5` |").AppendLine();
@@ -637,7 +630,7 @@ internal static class RuntimeVerification
             var opening = model.OpenPathAsync(documentPath);
             Wait(window, () => opening.IsCompleted);
             opening.GetAwaiter().GetResult();
-            // 对齐用户实机环境：SoftSage 衬线排版主题（其验收文档即在主题下阅读）。
+            
             model.Appearance.SelectTypographyByKey("SoftSage");
             SettleStable(window, 800);
             model.Layout.IsOutlineVisible = true;
@@ -655,7 +648,7 @@ internal static class RuntimeVerification
             {
                 window.UpdateLayout();
                 var layout = model.Layout;
-                // 悬浮形态已移除：任何窗幅、任何布局，大纲展开即坞设列（outlineCol>0），不得再出现悬浮卡。
+                
                 var docked = layout.ShowOutlineSidebar && layout.OutlineColumnWidth.Value > 0
                     && !outlineTarget.Classes.Contains("overlay");
                 report.Add($"[{tag}] size={window.Width:0}x{window.Height:0} layout={model.Workbench.WorkspaceLayout} " +
@@ -670,7 +663,7 @@ internal static class RuntimeVerification
                 bitmap.Save(Path.Combine(_uiDirectory, tag + ".png"));
             }
 
-            // 一、大纲悬浮与正文贴底：三档窗幅 × 四种布局全扫。
+            
             foreach (var (width, height) in new[] { (1280, 820), (1000, 700), (900, 640) })
             {
                 window.Width = width;
@@ -684,8 +677,8 @@ internal static class RuntimeVerification
                 }
             }
 
-            // 二、阅读空白：dock 几何使用小合成稿；以下全部改用仓库内的真实长文档，
-            // 避免合成文本遗漏图片、公式、脚注、HTML、Grid Table 与异步图表。
+            
+            
             var fixturePath = FindRepositoryDocument("docs/Markdown功能示例.md");
             var openingFixture = model.OpenPathAsync(fixturePath);
             Wait(window, () => openingFixture.IsCompleted);
@@ -695,8 +688,8 @@ internal static class RuntimeVerification
             model.Layout.IsOutlineVisible = true;
             report.Add($"[fixture] path={fixturePath} bytes={new FileInfo(fixturePath).Length}");
 
-            // 按用户手势序列——源码编辑态缩窗 → 切阅读 → 大纲跳到宽行内代码区（5.1C 形态）→
-            // 逐屏下滚（每步探一次视口内未物化条目）→ 放大窗幅，捕捉空白首次出现的位置与当时条目尺寸。
+            
+            
             window.Width = 1280;
             window.Height = 820;
             model.Workbench.SelectLayout(WorkbenchLayoutKeys.Source);
@@ -718,8 +711,8 @@ internal static class RuntimeVerification
 
             var blanks = new List<string>();
             var stableFailures = new List<string>();
-            // 虚拟化默认开启（巨文档全量物化真实成本过高，V2.2.2.x 短暂默认关闭已回退）：
-            // 质量红线始终是视口零空白带（下方 ProbeBlank 断言），不再约束物化模式。
+            
+            
             void ProbeBlank(string tag)
             {
                 window.UpdateLayout();
@@ -764,7 +757,7 @@ internal static class RuntimeVerification
                     .Invoke(preview, [preview, new global::Avalonia.Interactivity.RoutedEventArgs()]);
             }
 
-            // 大纲跳到宽行内代码区开头（复刻「从 5.1C 开始」的落点）。
+            
             var wideRow = outlinePanel.Rows[Math.Min(48, outlinePanel.Rows.Count - 1)];
             outlinePanel.Navigate(wideRow);
             SettleStable(window, 1200);
@@ -776,7 +769,7 @@ internal static class RuntimeVerification
                 Screenshot("read-jump");
             }
 
-            // 逐屏下滚：捕捉空白首次出现与最严重一步。
+            
             TakeOverScroll();
             string? worstStep = null;
             double worstBlank = 0;
@@ -797,7 +790,7 @@ internal static class RuntimeVerification
             }
             if (worstStep is not null) report.Add($"[read] worstStep={worstStep} worstBlankBands={worstBlank}");
 
-            // 放大窗幅（用户「调整窗体大小」路径），复探一次。
+            
             window.Width = 1400;
             window.Height = 940;
             SettleStable(window, 1200);
@@ -805,8 +798,8 @@ internal static class RuntimeVerification
             if (blanks.Count > 0) stableFailures.Add("read-enlarged");
             Screenshot("read-enlarged");
 
-            // 三、渲染进行中的滚动风暴：阅读态在场重开文档，不等渲染静默就开始逐屏下滚，
-            // 复刻「渲染时底部逐渐抬升」的观察时序；捕到空白立即截图保鲜。
+            
+            
             window.Width = 1000;
             window.Height = 700;
             SettleStable(window, 500);
@@ -831,7 +824,7 @@ internal static class RuntimeVerification
                 Thread.Sleep(120);
                 Dispatcher.UIThread.RunJobs();
             }
-            // 风暴后再静默复探：区分「瞬时未收敛」与「稳定坏态」。
+            
             SettleStable(window, 1200);
             ProbeBlank("live-settled");
             if (blanks.Count > 0) stableFailures.Add("live-settled");
@@ -840,8 +833,8 @@ internal static class RuntimeVerification
                 throw new InvalidOperationException("Reading layout verification changed the comprehensive repository document.");
             }
 
-            // 四、真实手工测试长文：跨整篇比例跳滚，并在窄窗/宽窗下复探。
-            // 这份文档没有重复生成，可直接发现与合成压力样本不同的块高组合。
+            
+            
             var manualDocumentPath = FindRepositoryDocument("docs/测试文档.md");
             var openingManual = model.OpenPathAsync(manualDocumentPath);
             Wait(window, () => openingManual.IsCompleted);
@@ -901,7 +894,7 @@ internal static class RuntimeVerification
             var fullPanel = fullViewer?.GetVisualDescendants().OfType<CodeWF.Avalonia.Markdown.Controls.WindowedStackPanel>().FirstOrDefault();
             if (fullPanel is { IsVirtualizing: false, ItemCount: > 0 })
             {
-                // 全量宿主没有估算窗口需要收敛；异步图片只会改变真实高度，不会留下未物化条带。
+                
                 Wait(target, () =>
                 {
                     fullViewer = target.GetVisualDescendants().OfType<CodeWF.Avalonia.Markdown.Controls.MarkdownViewer>().FirstOrDefault();
@@ -917,7 +910,7 @@ internal static class RuntimeVerification
                 return;
             }
 
-            // 虚拟化宿主仍需等真实条带高度与滚动几何连续静默，估算窗口才完成收敛。
+            
             var lastChange = Environment.TickCount64;
             double lastOffset = -1, lastExtent = -1, lastDesired = -1;
             try

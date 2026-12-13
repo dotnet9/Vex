@@ -5,7 +5,7 @@
              xmlns:i18n="https://codewf.com" xmlns:l="clr-namespace:Vex"
              x:DataType="vm:ShellCommandPaletteViewModel"
              IsVisible="{Binding IsOpen, RelativeSource={RelativeSource Self}}">
-  <!-- 命令面板（F1）：命令收敛后的全命令检索入口（原型 cp-backdrop/cp-panel 语义）。 -->
+  
   <Panel x:Name="Backdrop" Classes="cp-backdrop" Tapped="Backdrop_OnTapped">
     <Border Classes="cp-panel" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,88,0,0">
       <StackPanel>

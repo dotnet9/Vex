@@ -10,12 +10,6 @@ using Vex.Modules.Shell.Views;
 using Vex.Modules.Workspace.ViewModels;
 using Vex.Modules.Workspace.Views;
 
-/// <summary>
-/// 阅读缩放到最大档时正文会不会被截断：虚拟化面板把每个块的高度缓成一份测量值，
-/// 字号变了却没人让缓存作废，块就按旧高度排位，正文最后一行被裁掉、图表挤进占位高度。
-/// 这里按「实测高度 vs 排布高度」逐块比对，并把内容总高度是否随缩放长上去一起钉住。
-/// 用法：dotnet <harness>.dll zoom-truncate artifacts/zoom
-/// </summary>
 internal static class ZoomTruncationProbe
 {
     private const string Document = """
@@ -78,7 +72,7 @@ internal static class ZoomTruncationProbe
             window.CaptureRenderedFrame()?.Save(file);
             Console.WriteLine("SHOT " + file);
         }
-        // 只认文档面板里的块：弹层、大纲、状态栏里的文本也继承 TextBlock，混进来会误报。
+        
         static Control[] Host(Control viewer) => viewer.GetVisualDescendants()
             .OfType<Control>()
             .First(control => control.GetType().Name == "WindowedStackPanel")
@@ -98,20 +92,20 @@ internal static class ZoomTruncationProbe
                     $" margin={block.Margin}{font}");
             }
         }
-        // DesiredSize 含外边距、Bounds 不含，直接相减每块都会差出一个 margin（100% 下 13/16/46 就是它），
-        // 于是同口径比较：槽位 = 实排高 + 上下边距。
+        
+        
         static double Slot(Control block) => block.Bounds.Height + block.Margin.Top + block.Margin.Bottom;
         static double NeededAt(Control block, double width)
         {
             block.Measure(new Size(width, double.PositiveInfinity));
             return block.DesiredSize.Height;
         }
-        // 面板自己量出来的高度（不改布局，截图前后都能读）：量到的高度大于排出的槽位，说明排位用了
-        // 别的（缓存的）高度，正文最后一行就被裁。
+        
+        
         static Control[] Stale(Control[] blocks) => blocks.Where(block =>
             block.Bounds.Height > 1 && block.DesiredSize.Height - Slot(block) > 0.5).ToArray();
-        // 地面真值：按实排宽重问一次需要多高。注意这次 Measure 会改写块内的文字排版，
-        // 所以必须在截完静息图之后再调，否则图里的裁字可能是探针自己造出来的。
+        
+        
         static Control[] Truncated(Control[] blocks) => blocks.Where(block =>
         {
             if (block.Bounds.Height <= 1 || block.Bounds.Width <= 1) return false;
@@ -121,8 +115,8 @@ internal static class ZoomTruncationProbe
             $"{block.GetType().Name}[{string.Join(',', block.Classes)}] 实排宽={block.Bounds.Width:F0}" +
             $" 槽位={Slot(block):F1}(margin {block.Margin.Top:F1}+{block.Margin.Bottom:F1})" +
             $" 面板量得={block.DesiredSize.Height:F1} 重测需高={NeededAt(block, block.Bounds.Width):F1}";
-        // 截图里每块的下沿都被下一块盖掉，说明面板推进 y 用的不是这块实际排出的高度。
-        // 逐对算「下一块顶 - 本块底」，负数即重叠（也就是肉眼看到的截断）。
+        
+        
         static (int Count, double Worst) Overlap(Control[] blocks)
         {
             var ordered = blocks.Where(block => block.Bounds.Height > 1)
@@ -145,7 +139,7 @@ internal static class ZoomTruncationProbe
         }
 
         window.Width = 1280; window.Height = 820;
-        // 批量跑时共享的设置文件可能残留前一个模式的密度/排版档——探针显式重置，保证基线与运行顺序无关。
+        
         vm.Appearance.SelectedDensity = "normal";
         vm.Appearance.SelectLanguageByCulture("zh-CN");
         vm.Appearance.SelectThemeByKey("light");
@@ -168,7 +162,7 @@ internal static class ZoomTruncationProbe
                 $" viewer={viewer.Bounds.Width:F0}x{viewer.Bounds.Height:F0}" +
                 $" 窗口={window.Bounds.Width:F0}x{window.Bounds.Height:F0} 缩放={window.RenderScaling:F2}");
         }
-        // 面板自己的账本：每项缓存的槽位高、是否已量测、以及实排顶边。三行对不上就是截断的位置。
+        
         void Ledger(string label)
         {
             var panel = (CodeWF.Avalonia.Markdown.Controls.WindowedStackPanel)(Control)Host(viewer)[0].GetVisualParent()!;
@@ -184,7 +178,7 @@ internal static class ZoomTruncationProbe
                     $" 重测需高={need:F1} 类型={child?.GetType().Name ?? "未物化"}[{string.Join(',', child?.Classes ?? [])}]");
             }
 
-            // 登记项与 Children 必须一一对应，否则排位循环里的 childIndex 会串位。
+            
             var registered = Enumerable.Range(0, panel.ItemCount).Select(panel.GetRealizedItem).ToHashSet();
             var index = 0;
             foreach (var child in ((Panel)panel).Children)
@@ -252,8 +246,8 @@ internal static class ZoomTruncationProbe
             var truncated = Truncated(realised);
             foreach (var block in truncated)
                 Console.WriteLine($"TRUNCATED {zoom}% {Why(block)}");
-            // 诊断：先让块宿主与窗口整体重测一遍。若截断随之消失，缺的是「字号变了没人触发布局失效」；
-            // 若仍在，那是排位本身按旧缓存高度算，得改面板。
+            
+            
             if (stale.Length > 0 || truncated.Length > 0 || overlap.Count > 0)
             {
                 var panel = (Control)realised[0].GetVisualParent()!;
@@ -273,7 +267,7 @@ internal static class ZoomTruncationProbe
             Check(stale.Length == 0, $"{zoom}% 没有块按旧高度排位（{realised.Length} 块实测）");
             Check(truncated.Length == 0, $"{zoom}% 没有块在实排宽度下被截断（{realised.Length} 块实测）");
 
-            // 原型 --vex-content-zoom 是整篇布局缩放：字号与行高停在排版档基准值，放大体现在物理像素上。
+            
             var fontSize = FirstFontSize(realised);
             Check(Math.Abs(fontSize - baselineFontSize) < .01,
                 $"{zoom}% 字号仍是排版档基准 {fontSize:F1}（缩放不进字号，行高/边距才不会与字脱钩）");
@@ -282,9 +276,9 @@ internal static class ZoomTruncationProbe
                 $"{zoom}% 正文物理宽 {physicalWidth:F0} 不超出窗格 {scroller.Viewport.Width:F0}（横向不溢出）");
             var column = viewer.Bounds.Width + viewer.Margin.Left + viewer.Margin.Right;
             var available = Math.Max(0, scroller.Viewport.Width - scroller.Padding.Left - scroller.Padding.Right);
-            // 阅读列宽合同（正文随显示器扩展至屏宽一半）：上限 = VM.MaximumReadingWidth
-            // （屏宽/2/缩放，headless 默认屏宽 1920）+ 水平留白，且不超视口可用宽；
-            // 缩放回算已含在 MaximumReadingWidth 里（除以 scale）。旧的 820 定宽是组合预览口径，不再适用单阅读。
+            
+            
+            
             var marginLr = viewer.Margin.Left + viewer.Margin.Right;
             var expected = Math.Min(pvm.MaximumReadingWidth + marginLr, available / scale);
             Check(Math.Abs(column - expected) < 2,
@@ -295,14 +289,14 @@ internal static class ZoomTruncationProbe
             var physicalRatio = ownRatio * scale;
             Console.WriteLine($"EXTENT {zoom}% 滚动高度={scroller.Extent.Height:F0}（相对 100% 为 {extentRatio:F2}×，" +
                 $"小倍率时被视口高度兜住）；面板 own {ownRatio:F2}×＝列宽变窄多出的行数，×缩放 = {physicalRatio:F2}×");
-            // 下限 0.85：阅读列宽自适应屏宽（屏宽/2）后行数随列宽变化，物理总高允许偏离等比更多；
-            // 上限 1.35 仍防「缩放后块高完全不重排」的回归。
+            
+            
             Check(physicalRatio >= scale * .85 && physicalRatio <= scale * 1.35,
                 $"{zoom}% 正文物理总高跟上缩放（{physicalRatio:F2}×，允许带 {scale * .85:F2}–{scale * 1.35:F2}）");
             Check(scroller.Extent.Height >= ownHeight * scale - 1,
                 $"{zoom}% 滚动范围覆盖缩放后的正文（{scroller.Extent.Height:F0} ≥ {ownHeight * scale:F0}）");
 
-            // 滚到底再验一次：代码块最后一行与收尾段落最容易露出「按旧槽位排位」的破绽。
+            
             scroller.Offset = new Vector(0, Math.Max(0, scroller.Extent.Height - scroller.Viewport.Height));
             Render();
             Shot($"zoom-{zoom}-bottom");
@@ -314,13 +308,13 @@ internal static class ZoomTruncationProbe
                 Console.WriteLine($"TAIL-TRUNCATED {zoom}% {Why(block)}");
             Check(tailTruncated.Length == 0, $"{zoom}% 滚到底后没有块被截断（{tail.Length} 块实测）");
 
-            // 图表：虚拟化下只有落进视口的块会物化，滚到中段再核对 SVG 块画全没有。
+            
             scroller.Offset = new Vector(0, Math.Max(0, (scroller.Extent.Height - scroller.Viewport.Height) * .45));
             Render();
             Thread.Sleep(600);
             Render();
             Shot($"zoom-{zoom}-middle");
-            // 图表块被延迟容器包着，面板直接子级看到的是 DeferredMarkdownBlock，得往下找 MdMermaid。
+            
             var diagram = viewer.GetVisualDescendants().OfType<Border>()
                 .FirstOrDefault(block => block.Classes.Contains("MdMermaid"));
             Console.WriteLine($"MIDDLE {zoom}% offset={scroller.Offset.Y:F0} extent={scroller.Extent.Height:F0} viewport={scroller.Viewport.Height:F0}" +
@@ -329,8 +323,8 @@ internal static class ZoomTruncationProbe
             if (diagram is not null)
             {
                 var picture = diagram.GetVisualDescendants().OfType<Image>().FirstOrDefault();
-                // 原型 .diagram-preview：图嵌在 22 留白、最低 120 的卡里，右上角的 mermaid 徽标站在这条留白带。
-                // 没有这张卡，缩放把图压扁后徽标就盖在节点上（200% 下块只有 80 高，徽标占掉一半）。
+                
+                
                 var card = diagram.GetVisualDescendants().OfType<Border>()
                     .FirstOrDefault(item => item.Classes.Contains("MdMermaidPreview"));
                 var badge = diagram.GetVisualDescendants().OfType<Button>()
@@ -347,9 +341,9 @@ internal static class ZoomTruncationProbe
                     $"{zoom}% 图表完整落在块内（没被占位高度裁掉）");
                 Check(card is not null && card.Padding.Left >= 22 && card.Bounds.Height >= 120,
                     $"{zoom}% 图表卡留出徽标站位（own {card?.Bounds.Height:F0} ≥ 120，留白 {(card?.Padding.Left ?? 0):F0}）");
-                // 徽标是悬浮件，原型靠卡片留白 + 120 最低高把它让在图形上方。图形按 Uniform 居中，
-                // 所以「不压过画面纵向 35%」等价于「不压到居中的节点带」——修之前 200% 这里压到 52%。
-                // 阅读页签已收敛为纯浏览：图表不带徽标（也就没有可被压住的徽标），让位检查只在有徽标时跑。
+                
+                
+                
                 if (badge is null)
                 {
                     Console.WriteLine($"BADGE {zoom}% 阅读形态图表无 mermaid 徽标，跳过让位检查");
@@ -373,7 +367,7 @@ internal static class ZoomTruncationProbe
         Render();
         Check(Math.Abs(Height("回退", Host(viewer)) - baselineHeight) < 1, "缩放回 100% 后高度复原（缓存未污染）");
 
-        // 暗色下图表卡的描边与徽标底色都走主题资源，留一张图证。
+        
         vm.Appearance.SelectThemeByKey("dark");
         Render();
         scroller.Offset = new Vector(0, Math.Max(0, (scroller.Extent.Height - scroller.Viewport.Height) * .45));

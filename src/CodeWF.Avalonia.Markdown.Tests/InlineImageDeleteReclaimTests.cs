@@ -7,13 +7,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 即时编辑删除图片的回收回归钉。含图段落属「常驻编辑」（纯文本块失焦不翻态），
-/// 图片语法被删掉后 HasImageSyntax（按 ModelText）转 false 曾让 UpdateInlineImageHost
-/// 的守卫短路——只注入不撤下，828×518 的 Image 兄弟悬在可见的编辑层上，占位与位图
-/// 都不回收，表现为删除图片后的大白占位。现在以编辑框实时文本判定语法，语法消失即
-/// 撤注入、撤位图层。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class InlineImageDeleteReclaimTests(AvaloniaPlatformFixture platform)
 {
@@ -23,7 +16,7 @@ public sealed class InlineImageDeleteReclaimTests(AvaloniaPlatformFixture platfo
         {
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
-            // 图片解码挂在渲染帧上：headless 单元会话没有帧循环，手动推帧。
+            
             global::Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         }
     }
@@ -33,7 +26,7 @@ public sealed class InlineImageDeleteReclaimTests(AvaloniaPlatformFixture platfo
     {
         platform.Run(() =>
         {
-            // 自包含图片素材：此前硬编码旧机器的 D 盘绝对路径，换机后文件不存在、位图永不挂载、测试超时红。
+            
             var imageDirectory = Path.Combine(Path.GetTempPath(), "vex-inline-image-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(imageDirectory);
             var imagePath = Path.Combine(imageDirectory, "inline.png");
@@ -52,7 +45,7 @@ public sealed class InlineImageDeleteReclaimTests(AvaloniaPlatformFixture platfo
                 view.SetText($"![截图]({imagePath})\n\n以上配置均可按通道覆盖。");
                 Pump(window);
 
-                // 进入常驻编辑：行内图片由 IncrementalTextPresenter 解码、位图挂编辑层。
+                
                 view.FocusBlock(0);
                 var deadline = Environment.TickCount64 + 20_000;
                 var mounted = false;

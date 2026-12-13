@@ -6,10 +6,6 @@ using Markdig.Syntax;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// HTML 块渲染器：不可见锚点、受限的 style span（对齐/颜色）、
-/// 多图幻灯片回落，其余降级为弱化文本。
-/// </summary>
 internal sealed class HtmlBlockRenderer : IMarkdownBlockRenderer
 {
     public Control? TryRender(Block block, string? sourceMarkdown, IMarkdownRenderContext context)

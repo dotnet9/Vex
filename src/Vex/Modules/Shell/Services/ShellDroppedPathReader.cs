@@ -27,12 +27,11 @@ public sealed class ShellDroppedPathReader : IShellDroppedPathReader
 
     private static bool IsAvailableLocalFile(string? path)
     {
-        // 拖放事件可能包含虚拟文件或空路径，先只接收可由本地文件系统访问的文件。
+        
         return !string.IsNullOrWhiteSpace(path) && File.Exists(path);
     }
 
-    /// <summary>拖入的路径是否为受支持的图片扩展名。</summary>
-    public static bool IsSupportedImage(string path)
+        public static bool IsSupportedImage(string path)
     {
         if (string.IsNullOrWhiteSpace(path))
         {

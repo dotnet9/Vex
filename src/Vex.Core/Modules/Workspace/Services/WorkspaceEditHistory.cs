@@ -1,6 +1,5 @@
 namespace Vex.Modules.Workspace.Services;
 
-/// <summary>源码、即时编辑和章节操作共用一条正文历史，视图重建不会丢失撤销。</summary>
 public sealed class WorkspaceEditHistory
 {
     public sealed record Snapshot(string Current, string[] Undo, string[] Redo);

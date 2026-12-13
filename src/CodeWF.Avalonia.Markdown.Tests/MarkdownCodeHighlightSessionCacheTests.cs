@@ -4,11 +4,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 高亮会话跨切换指纹缓存回归：换文档整篇重建会话后，同 (Tag, code) 命中指纹缓存
-/// 整表搬回 token（分词器零调用）；不同 Tag 或不同代码视为键不同，照常分词。
-/// 静态缓存在测试进程内跨用例共享：代码一律掺 GUID 保证键唯一，避免用例间互相命中。
-/// </summary>
 public sealed class MarkdownCodeHighlightSessionCacheTests
 {
 	private static string UniqueCode(string body) => body + " // " + Guid.NewGuid().ToString("N");
@@ -70,7 +65,7 @@ public sealed class MarkdownCodeHighlightSessionCacheTests
 		var (_, firstCalls) = Run(session, head);
 		var (tokens, secondCalls) = Run(session, head + "\nint b;");
 		Assert.Equal(1, firstCalls);
-		// 流式追加走既有前缀复用：只有新增行分词。
+		
 		Assert.Equal(1, secondCalls);
 		Assert.Equal(2, tokens.Count);
 	}

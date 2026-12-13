@@ -6,9 +6,6 @@ using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>Cynefin 框架图（cynefin / cynefin-beta）：四域定式布局——复杂（左上）、
-/// 繁复（右上）、混沌（左下）、清晰（右下），中央叠放「混淆」椭圆；域下条目列表化，
-/// 域间可用 A --> B : "标签" 声明迁移边。域色取数据类型调色板（渲染期烘焙字面量）。</summary>
 internal static class CynefinDiagram
 {
     private enum Domain { Complex, Complicated, Clear, Chaotic, Confusion }
@@ -39,7 +36,7 @@ internal static class CynefinDiagram
             var y = titleBand + index / 2 * (panelH + gap);
             var color = palette.DataTypes[hue++ % palette.DataTypes.Length];
 
-            // 域面板：类型色 8% 底 + 顶部 4px 色带 + 左上域名与惯用实践词。
+            
             svg.Rect(x, y, panelW, panelH, color, ExtraPalette.NodeStroke, 1, rx: 10, opacity: 0.08);
             svg.Rect(x + 10, y + 10, panelW - 20, 4, color, "none", 0, rx: 2);
             svg.Text(x + 12, y + 34, DomainTitle(domain), color, 15, 600, anchor: "start");
@@ -47,7 +44,7 @@ internal static class CynefinDiagram
 
         }
 
-        // 中央「混淆」椭圆：盖在四域交界上。
+        
         var center = (x: width / 2, y: titleBand + panelH + gap / 2);
         svg.Ellipse(center.x, center.y, 92, 44, ExtraPalette.BgToken, ExtraPalette.LineStrong, 1.25);
         var confusionItems = model.Items.GetValueOrDefault(Domain.Confusion) ?? [];
@@ -57,7 +54,7 @@ internal static class CynefinDiagram
         if (confusionItems.Count > 2)
             svg.Text(center.x, center.y + 14 + 2 * 15, $"… +{confusionItems.Count - 2}", ExtraPalette.TextMuted, 11);
 
-        // 域间迁移边：域中心到域中心的二次贝塞尔，标签胶囊压在曲线中点。
+        
         var centers = new Dictionary<Domain, (double X, double Y)>();
         foreach (var domain in Order)
         {
@@ -78,7 +75,7 @@ internal static class CynefinDiagram
                 svg.EdgeLabel(labelPoint.X, labelPoint.Y - 12, label, ExtraPalette.TextMuted, ExtraPalette.BgToken);
         }
 
-        // 条目最后画：压在迁移边上，保证文字始终可读。
+        
         var hueItems = 0;
         foreach (var domain in Order)
         {

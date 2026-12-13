@@ -11,7 +11,7 @@ public partial class ShellWorkflowNotice : UserControl
     public ShellWorkflowNotice()
     {
         InitializeComponent();
-        // 危险态类名走接线而非 Classes 绑定：编译绑定对 Classes 索引器在本仓验证中不生效（探测记录于 ui-verification）。
+        
         DataContextChanged += (_, _) =>
         {
             if (_protection is not null) _protection.PropertyChanged -= OnProtectionPropertyChanged;

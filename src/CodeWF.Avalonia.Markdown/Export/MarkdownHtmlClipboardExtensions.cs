@@ -2,9 +2,6 @@ using global::Avalonia.Input.Platform;
 
 namespace CodeWF.Avalonia.Markdown;
 
-/// <summary>
-/// Convenience methods for copying Markdown as rich HTML through an Avalonia clipboard.
-/// </summary>
 public static class MarkdownHtmlClipboardExtensions
 {
 	public static Task SetMarkdownHtmlAsync(

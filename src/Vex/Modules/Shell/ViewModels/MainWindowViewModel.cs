@@ -98,7 +98,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         _overlays = overlays; _localizer = localizer;
         _workspaceFiles = workspaceFiles;
         Git = git;
-        // Git 面板的三条供给线：工作区根目录、PAT 输入层、远程地址层（Git 模块不反向依赖 Shell 视图）。
+        
         git.WorkspaceFolderProvider = () => WorkspaceFolderPath;
         git.PatPrompt = () => overlays.ShowGitPatAsync();
         git.RemoteDialog = () => overlays.ShowGitRemoteAsync(git.RemoteRawUrl);
@@ -110,7 +110,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         _drafts.StateChanged += (_, _) => Dispatcher.UIThread.Post(() => Protection.DraftError = _drafts.LastError);
         CodeWF.Toolkit.EventBus.EventBus.Default.Subscribe(this);
 
-        // 启动空白：不生成默认标题模板（CreateNew 会带 "# 未命名 + 正文"），内容区就是纯空白。
+        
         _document = _documentService.CreateNew() with { Markdown = string.Empty };
         _lastSavedMarkdown = string.Empty;
         Markdown = string.Empty;
@@ -122,8 +122,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
     public event EventHandler? CloseWindowRequested;
     public event EventHandler? CommitPendingEditsRequested;
 
-    /// <summary>只刷新文件时间文案，保留树节点、选择、过滤及未保存内容。</summary>
-    private void OnCultureChanged(object? sender, EventArgs args)
+        private void OnCultureChanged(object? sender, EventArgs args)
     {
         if (!Dispatcher.UIThread.CheckAccess())
         {
@@ -138,8 +137,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
     public ShellAppearanceViewModel Appearance { get; }
     public Vex.Modules.Git.ViewModels.ShellGitViewModel Git { get; }
 
-    /// <summary>左柱文件/Git 双模式（原型 body.git-mode）：Git 模式整体替换编辑工作区；会话态不持久化。</summary>
-    public bool IsGitMode
+        public bool IsGitMode
     {
         get => _isGitMode;
         set
@@ -182,13 +180,13 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         var target = _externalPaths.ResolveStartupArgument(normalizedArguments);
         if (target.Path is not { Length: > 0 } path)
         {
-            // 未带参数时保持启动时的空白文档：文件列表里有什么，只由用户自己打开决定（帮助菜单另有「演示文档」入口）。
+            
             if (normalizedArguments.Length == 0 && _settingsStore.Current.RestoreWorkspace == true)
             {
                 await RestoreLastWorkspaceFolderAsync();
             }
 
-            // 升级续接：更新安装完成后的首次无参启动，恢复最近打开的文档（标记消费即清）。
+            
             if (normalizedArguments.Length == 0 && new UpdateResumeMarker().TryConsume())
             {
                 await RestoreLastOpenedDocumentAsync();
@@ -237,7 +235,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
                 () => OpenFolderPathCoreAsync(folderPath),
                 folderPath));
 
-        /* FR-15 多文件夹工作区：主根恢复后，追加会话中保存的附加根（缺失目录静默跳过）。 */
+        
         foreach (var extra in _settingsStore.Current.WorkspaceExtraFolders ?? [])
         {
             if (string.IsNullOrWhiteSpace(extra) || !Directory.Exists(extra)) continue;
@@ -250,8 +248,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         }
     }
 
-    /// <summary>升级续接：打开最近文档列表的第一项（= 最后一次打开的文件）；文件已不存在则静默跳过。</summary>
-    private async Task RestoreLastOpenedDocumentAsync()
+        private async Task RestoreLastOpenedDocumentAsync()
     {
         var recentPath = new Vex.Modules.Shell.Services.RecentDocumentStore().Load(1).FirstOrDefault()?.Path;
         if (string.IsNullOrWhiteSpace(recentPath) || !File.Exists(recentPath))
@@ -337,8 +334,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
 
     public IReadOnlyList<DocumentFile> DocumentFiles => _documentFiles;
 
-    /// <summary>完整清单只供搜索、快速打开和 MCP 按需请求。</summary>
-    public Task<IReadOnlyList<DocumentFile>> GetWorkspaceFilesAsync(CancellationToken cancellationToken = default)
+        public Task<IReadOnlyList<DocumentFile>> GetWorkspaceFilesAsync(CancellationToken cancellationToken = default)
         => _workspaceFiles.RootPath is null ? Task.FromResult(_documentFiles) : _workspaceFiles.GetFilesAsync(cancellationToken);
 
     public string? WorkspaceFolderPath => _currentWorkspaceFolderPath;
@@ -395,7 +391,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         if (refreshImmediately)
         {
             CancelScheduledMarkdownDerivedStateRefresh();
-            // 修改态同步刷新保证保存/关闭判定即时一致；大纲与字数重活仍在后台。
+            
             RefreshDocumentInfo();
             RefreshMarkdownDerivedState();
             CodeWF.Toolkit.Logging.Logger.Debug($"SetMarkdown len={normalized.Length} 派生态刷新完成 t={sw.ElapsedMilliseconds}ms");
@@ -421,7 +417,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
     {
         if (_autoSaveInProgress || Protection.HasExternal || Protection.HasFileReadError || _settingsStore.Current.AutoSave != true || _guideDocument is not null
             || _document.FilePath is not { } path || !DocumentInfo.IsModified || !File.Exists(path)) return;
-        // 外部写入应先由文件监控流程处理，自动保存不得覆盖未确认的磁盘改动。
+        
         if (_watchedFileLastWriteTimeUtc is not { } watched || new DateTimeOffset(File.GetLastWriteTimeUtc(path)) != watched) return;
         var snapshot = _document with { Markdown = Markdown };
         _autoSaveInProgress = true;
@@ -439,7 +435,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             Protection.SaveError = exception.Message;
-            // 保留修改状态和恢复草稿，由用户通过普通保存流程处理磁盘错误。
+            
             _statusPublisher.PublishResource(VexL.ErrorMessageActionFailed);
         }
         finally { _autoSaveInProgress = false; }
@@ -455,11 +451,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
             });
     }
 
-    /// <summary>
-    /// 从模板新建文档：走新建确认流，随后以模板内容填充新文档，
-    /// 文件名默认为模板名（保存时可改）。模板中心「新建文档」入口。
-    /// </summary>
-    public Task NewDocumentFromTemplateAsync(string fileName, string markdown)
+        public Task NewDocumentFromTemplateAsync(string fileName, string markdown)
     {
         return RequestUnsavedConfirmationAsync(
             () =>
@@ -473,11 +465,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
             });
     }
 
-    /// <summary>
-    /// 应用模板到当前文档：整体替换正文（同 ReplaceMarkdownFromMcp 通道，自动保存调度接管后续）；
-    /// 非编辑视图（阅读/导图）静默忽略，由调用方以 toast 提示。
-    /// </summary>
-    public void ApplyTemplateToCurrentDocument(string markdown)
+        public void ApplyTemplateToCurrentDocument(string markdown)
     {
         if (!Workbench.IsEditing) return;
         Markdown = markdown;
@@ -539,8 +527,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
             GuardedAction(VexL.ErrorMessageCannotOpenFile, OpenAsyncCore));
     }
 
-    /// <summary>导入 HTML/PDF/Word：转换落盘后按常规打开流程载入。</summary>
-    public async Task ImportAsync(string? format)
+        public async Task ImportAsync(string? format)
     {
         await RequestUnsavedConfirmationAsync(
             GuardedAction(VexL.ErrorMessageCannotOpenFile, async () =>
@@ -560,10 +547,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         }
     }
 
-    /// <summary>
-    /// Ctrl+P 快速打开的候选列表：当前文件夹文档 + 最近文件，按路径去重。
-    /// </summary>
-    public IReadOnlyList<QuickOpenItem> BuildQuickOpenItems()
+        public IReadOnlyList<QuickOpenItem> BuildQuickOpenItems()
     {
         var items = new List<QuickOpenItem>();
         var seen = new HashSet<string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
@@ -596,14 +580,12 @@ public sealed partial class MainWindowViewModel : ReactiveObject
             .ToArray();
     }
 
-    /// <summary>按路径载入文档；交互入口先处理未保存确认。</summary>
-    public Task OpenPathAsync(string path) => RunWithErrorOverlayAsync(
+        public Task OpenPathAsync(string path) => RunWithErrorOverlayAsync(
         VexL.ErrorMessageCannotOpenFile,
         () => OpenPathCoreAsync(path),
         Path.GetFileName(path));
 
-    /// <summary>从 HTML / Word / PDF 导入为未保存文档：转换写入临时 md 后按普通文档打开。</summary>
-    public async Task ImportAsync(object? parameter)
+        public async Task ImportAsync(object? parameter)
     {
         var kind = parameter as string ?? "html";
         var patterns = kind switch
@@ -654,8 +636,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         await ApplyDocumentFilesAsync(await _documentService.OpenFolderAsync(), true);
     }
 
-    /// <summary>FR-15 多文件夹工作区：向当前工作区追加一个根文件夹（添加不改归属，只挂载）。</summary>
-    public async Task AddFolderToWorkspaceAsync()
+        public async Task AddFolderToWorkspaceAsync()
     {
         var window = Avalonia.Application.Current?.ApplicationLifetime
             is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime lifetime
@@ -672,7 +653,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         if (!Directory.Exists(path)) return;
         await RequestUnsavedConfirmationAsync(GuardedAction(VexL.ErrorMessageCannotOpenFolder, () =>
         {
-            /* FR-15：已有工作区时追加为附加根；冷启动（未打开工作区）等价于打开文件夹。 */
+            
             if (_workspaceFiles.RootPath is not null)
                 _workspaceFiles.AddRoot(path);
             else
@@ -686,8 +667,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         }));
     }
 
-    /// <summary>FR-15：把选中路径所属的附加根从工作区摘除（不删除磁盘文件；主根不可移除）。</summary>
-    public Task RemoveWorkspaceFolderAsync(string? path) => Task.Run(() =>
+        public Task RemoveWorkspaceFolderAsync(string? path) => Task.Run(() =>
     {
         var root = _workspaceFiles.RootPaths.Skip(1).FirstOrDefault(candidate =>
             path is not null && (PathsEqual(candidate, path) || path.StartsWith(candidate, StringComparison.OrdinalIgnoreCase)));
@@ -705,7 +685,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         await LoadDocumentPathAsync(path);
     }
 
-    // 文件列表连续点击时，慢文件的较早结果不能覆盖用户最后选择的文件。
+    
     private async Task<bool> LoadDocumentPathAsync(string path, string? encodingName = null, bool revealPath = true)
     {
         var request = ++_documentOpenVersion;
@@ -744,7 +724,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         if (!string.IsNullOrWhiteSpace(workspaceFolder))
         {
             UpdateCurrentWorkspaceFolder(workspaceFolder, true);
-            // 最近文件夹记录：对话框、拖放、启动续接都从这条路径过（工作区归属已确立）。
+            
             Recent.AddRecentFolder(workspaceFolder);
         }
 
@@ -770,7 +750,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
             CodeWF.Toolkit.Logging.Logger.Debug($"打开目录：t={openSw.ElapsedMilliseconds}ms 首文件已载入");
         }
 
-        // 文件载入会同步文档选择；最后再将导航焦点落在本次打开的文件夹。
+        
         if (workspaceGeneration == _workspaceFiles.Generation)
             PublishDocumentFilesChanged(firstFile, focusWorkspaceRoot: true);
     }
@@ -851,7 +831,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
 
     public async Task SaveAllAsync()
     {
-        // 当前仍是单文档编辑器，保留“保存全部”入口时必须明确只保存当前文档。
+        
         await SaveAsync();
         _text.PublishSaveAllResult(DocumentInfo.IsModified);
     }
@@ -970,7 +950,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         _lastSavedMarkdown = snapshot.Markdown;
         if (snapshot.FilePath is { Length: > 0 } path)
         {
-            /* FR-15：路径仍在任一已挂载根内时，不得关闭工作区会话（Close 会销毁全部根与监控器）。 */
+            
             if (_watchedFolderPath is { Length: > 0 } watchedFolder
                 && !_workspaceFiles.RootPaths.Any(root => IsPathUnderDirectory(path, root)))
             {
@@ -990,7 +970,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         PublishWorkspaceDocumentState();
         StartCurrentFileWatcher();
         _text.PublishOpened(snapshot.FileName);
-        // 文件真实切换时广播，阅读/即时/源码视图把滚动条与光标复位到顶部。
+        
         if (switchedFromOtherDocument)
         {
             CodeWF.Toolkit.EventBus.EventBus.Default.Publish(
@@ -1048,9 +1028,9 @@ public sealed partial class MainWindowViewModel : ReactiveObject
     private void RefreshMarkdownDerivedState()
     {
         PublishWorkspaceDocumentState();
-        // 派生态两项重活全部移出 UI 线程（316KB 实测：字数统计+大纲解析合计数百毫秒，
-        // 是打开目录/切换文件顿挫的最大单段）。后台一次算齐，回 UI 线程应用，
-        // 版本守卫丢弃过期结果。大纲/字数晚几百毫秒出现无感，冻结有感。
+        
+        
+        
         var version = ++_outlineBuildVersion;
         var markdown = Markdown;
         var guideDocument = _guideDocument;
@@ -1075,8 +1055,8 @@ public sealed partial class MainWindowViewModel : ReactiveObject
                     return;
                 }
                 CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new OutlineItemsChangedCommand(items));
-                // 修改态必须回用实时文档态：捕获的 lastSaved 是编辑前基线，若保存发生在
-                // 后台计算期间，沿用捕获值会把刚清零的 IsModified 重新置脏。
+                
+                
                 DocumentInfo.Refresh(_document, _markdown, _lastSavedMarkdown, statistics);
                 if (guideDocument is null && draftsEnabled)
                 {
@@ -1157,19 +1137,18 @@ public sealed partial class MainWindowViewModel : ReactiveObject
 
     private void RefreshDocumentInfo()
     {
-        // 轻量同步刷新（标题/路径/修改态）：字数统计与大纲解析的重活仍由
-        // RefreshMarkdownDerivedState 在后台完成后应用，此处不做全文扫描。
+        
+        
         DocumentInfo.RefreshState(_document, Markdown, _lastSavedMarkdown);
     }
 
     private void SyncDocumentFileList(string path, bool revealPath = true)
     {
         var selected = _documentFiles.FirstOrDefault(file => PathsEqual(file.Path, path));
-        // 已打开的深层文档不要求整棵树预先存在，也不在 UI 线程扫描目录。
+        
         selected ??= new DocumentFile(path, Path.GetFileName(path), Path.GetFileName(Path.GetDirectoryName(path)) ?? string.Empty, string.Empty, string.Empty);
         CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new DocumentFileSelectionChangedCommand(selected, revealPath: revealPath));
-        /* FR-15：检查全部已挂载根（不再只查主根），避免附加根文件触发 InitializeDocumentWorkspaceAsync
-           → EnsureDocumentWorkspaceAsync 早退 → SyncDocumentFileList → Initialize… 的无限递归。 */
+        
         if (_workspaceFiles.RootPaths is not { Count: > 0 } roots || !roots.Any(root => IsPathUnderDirectory(path, root)))
             _ = InitializeDocumentWorkspaceAsync(path);
     }
@@ -1194,8 +1173,8 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         _ = HandleImageDroppedAsync(command.SourcePath);
     }
 
-    // 拖入图片：复制到 assets/ 后把 ![](assets/xxx.png) 插到编辑器当前插入点，
-    // 文本变更仍走 EventBus 的编辑器通道，撤销栈保持一致。
+    
+    
     private async Task HandleImageDroppedAsync(string sourcePath)
     {
         if (!Workbench.IsEditing) return;
@@ -1253,12 +1232,11 @@ public sealed partial class MainWindowViewModel : ReactiveObject
 
     public void ShowFindPanel()
     {
-        // 原型 git-panel.js 口径：Git 模式下查找等正文操作先回到文件模式。
+        
         if (IsGitMode) IsGitMode = false;
         FindBar.ShowFindPanel();
     }
-    /// <summary>图标栏设置入口：与 Ctrl+, 同一意图通道，偏好/MCP 不再重复挂在文件菜单。</summary>
-    public void ShowPreferences() => CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.ShowPreferences));
+        public void ShowPreferences() => CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.ShowPreferences));
     public void ShowReplacePanel() => FindBar.ShowReplacePanel();
     public void CloseFindPanel() => FindBar.CloseFindPanel();
     public void FindNext() => FindBar.FindNext();
@@ -1288,8 +1266,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
                 path));
     }
 
-    /// <summary>打开最近文件夹（工作区）：目录已消失则移出列表并提示，与最近文件同口径。</summary>
-    public async Task OpenRecentFolderAsync(int index)
+        public async Task OpenRecentFolderAsync(int index)
     {
         if (!Recent.TryGetFolder(index, out var recent) || recent is null)
         {
@@ -1351,10 +1328,10 @@ public sealed partial class MainWindowViewModel : ReactiveObject
     {
         CommitPendingEditsRequested?.Invoke(this, EventArgs.Empty);
 
-        // 自动保存开启（磁盘唯一真值语义，2026-10-27 拍板）：未落盘的修改静默保存后
-        // 直接继续切换，不弹三按钮确认——「程序知道自动保存，就知道存就行」。
-        // 有文件路径才可静默落盘；静默保存失败（磁盘满/占用等）回落三按钮确认，
-        // 把决策还给用户。
+        
+        
+        
+        
         if (_settingsStore?.Current.AutoSave == true
             && DocumentInfo.IsModified
             && DocumentInfo.CurrentFilePath is not null)
@@ -1380,7 +1357,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         catch (Exception ex)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[MainWindowViewModel] {ex}", ex);
-            // 静默保存失败（磁盘满/文件占用等）：回落三按钮确认，决策还给用户。
+            
             await _unsavedChanges.RunAsync(
                 DocumentInfo.IsModified, DocumentInfo.CurrentFilePath,
                 continuation, null, () => SaveAsync(), () => DocumentInfo.IsModified);
@@ -1486,10 +1463,10 @@ public sealed partial class MainWindowViewModel : ReactiveObject
         _watchedFileLastWriteTimeUtc = TryGetLastWriteTimeUtc(fullPath);
         if (!RuntimeFeature.IsDynamicCodeSupported)
         {
-            // NativeAOT：本应用曾在 FSW 事件管线出现随机无栈 fail-fast（0xC0000409，处理器
-            // 来不及执行、转储无托管栈，根因未定位——官方限制清单无此条，社区无同类确认
-            // 报告，dotnet/runtime#95811 被官方归因为应用自身生命周期）。防御性禁用事件
-            // 监控，与工作区监视器同一决策；外部变化完全靠 StartCurrentFilePolling。
+            
+            
+            
+            
         }
         else
         {
@@ -1507,14 +1484,14 @@ public sealed partial class MainWindowViewModel : ReactiveObject
             _currentFileWatcher.Error += HandleCurrentFileWatcherError;
             _currentFileWatcher.EnableRaisingEvents = true;
         }
-        // 周期戳检查双端都跑：AOT 是唯一感知路径；JIT 上是 FSW 静默丢事件（缓冲溢出无
-        // Error 通知等）时的兜底——丢了事件本来就意味着永远查不到。稳态每轮一次 FileInfo。
+        
+        
         StartCurrentFilePolling();
         ScheduleCurrentFileCheck();
     }
 
-    // 自动保存开启时外部修改静默载入（2026-10-27 用户拍板：磁盘为唯一真值，绝不弹「请先比较」）。
-    // 载入前取消挂起的自动保存；未落盘键入随载入丢弃，载入前内容经统一内容通道进撤销栈可找回，toast 告知结果。
+    
+    
     private void ApplyExternalVersionSilently(DocumentSnapshot incoming)
     {
         _autoSaveTimer?.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
@@ -1541,7 +1518,7 @@ public sealed partial class MainWindowViewModel : ReactiveObject
             return;
         }
 
-        // 外部版本载入只失效当前摘要，保留稳定的 DocumentFile 实例和树节点引用。
+        
         existing.ModifiedText = _documentFileFactory.GetModifiedText(path);
         existing.Preview = string.Empty;
         PublishDocumentFilesChanged(existing);

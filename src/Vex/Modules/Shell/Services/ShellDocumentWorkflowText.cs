@@ -4,8 +4,8 @@ using Vex.Core.Services;
 
 namespace Vex.Modules.Shell.Services;
 
-// 主窗口文档流程的状态栏和确认框文案集中在这里，避免 MainWindowViewModel 因多语言格式化继续膨胀。
-// 保存/导出/复制等完成型事件走 Toast 反馈，进度与提示类事件留在状态栏。
+
+
 public sealed class ShellDocumentWorkflowText : IShellDocumentWorkflowText
 {
     private readonly IAppLocalizer _localizer;

@@ -4,7 +4,6 @@ using ReactiveUI;
 
 namespace Vex.Modules.Shell.ViewModels;
 
-/// <summary>自定义排版编辑（对应原型 typography-dialog）：名称 + 双明暗强调/装饰色 + 字体 + 行距 + H2 装饰。</summary>
 public sealed class ShellTypographyEditModel(string? editingKey, string name = "") : ReactiveObject, IDialogContext
 {
     private static string L(string key) => I18nManager.Instance.GetResource(key) ?? string.Empty;
@@ -32,8 +31,7 @@ public sealed class ShellTypographyEditModel(string? editingKey, string name = "
     public string Font { get => _font; set => this.RaiseAndSetIfChanged(ref _font, value); }
     public double Leading { get => _leading; set => this.RaiseAndSetIfChanged(ref _leading, value); }
 
-    /// <summary>H2 装饰档位，取值与原型 #typography-dialog 的 select 一致：leftBar / underline / tint / none。</summary>
-    public string HeadingDecoration { get => _headingDecoration; set => this.RaiseAndSetIfChanged(ref _headingDecoration, value); }
+        public string HeadingDecoration { get => _headingDecoration; set => this.RaiseAndSetIfChanged(ref _headingDecoration, value); }
 
     public event EventHandler<object?>? RequestClose;
     public void Cancel() => RequestClose?.Invoke(this, false);
@@ -42,7 +40,7 @@ public sealed class ShellTypographyEditModel(string? editingKey, string name = "
     public void Apply()
     {
         var colors = new[] { AccentLight, AccentDark, DecoLight, DecoDark };
-        // 只校验长度和井号会让 #GGGGGG 通过，之后库在烘焙画刷时才抛异常——错误点远离输入框。
+        
         if (colors.Any(value => !ShellPaletteEditModel.TryParseHex(value.Trim().ToUpperInvariant())))
         {
             Report = L(VexL.CustomColorInvalid);

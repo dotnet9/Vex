@@ -4,10 +4,6 @@ using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>自建家族的配色。结构色一律走 Mermaider 的 CSS 变量词汇（由 MermaidBlockRenderer
-/// 的 InlineCssVariables 统一内联，与库端图型同一主题表现）；数据类型色（泳道编号、事件建模
-/// 盒型、Cynefin 域等）没有对应变量，按主题色在渲染期烘焙为字面量——主题切换改变 options、
-/// 缓存键随之改变触发重渲，与 Mermaider 数据调色板同机制。</summary>
 internal sealed class ExtraPalette
 {
     public const string BgToken = "var(--bg)";
@@ -32,8 +28,7 @@ internal sealed class ExtraPalette
     public string Fg { get; }
     public string Accent { get; }
 
-    /// <summary>烘焙好的数据类型字面量色（≥5 档），事件建模/Cynefin/泳道等按序取用。</summary>
-    public string[] DataTypes { get; }
+        public string[] DataTypes { get; }
 
     private readonly Rgb _bgRgb;
     private readonly Rgb _fgRgb;
@@ -61,8 +56,7 @@ internal sealed class ExtraPalette
 
     public static ExtraPalette From(MermaidRenderOptions options) => new(options);
 
-    /// <summary>字面量混色：fg/accent 以百分比混入 bg（与 InlineCssVariables 的 color-mix 公式一致）。</summary>
-    public string MixFg(double percent) => Hex(Mix(_fgRgb, percent, _bgRgb));
+        public string MixFg(double percent) => Hex(Mix(_fgRgb, percent, _bgRgb));
 
     public string MixAccent(double percent) => Hex(Mix(_accentRgb, percent, _bgRgb));
 

@@ -1,7 +1,7 @@
-// CSS 自定义属性与 color-mix() 的字面量化。
-// Skia 不实现 CSS 级联：fill="var(--accent, #FAFAFA)"、color-mix(in srgb, …) 这类写法会被当成
-// 无效颜色直接画成黑色——象限图四格、分组标题这类「带回退的嵌套表达式」整块糊掉。
-// 这里只按 CSS 的求值顺序把 var()/color-mix() 展平成字面量，不实现 var() 之外的级联语义。
+
+
+
+
 
 using System.Globalization;
 using System.Text;
@@ -17,11 +17,7 @@ internal static class CssColorResolver
         public readonly bool Opaque => A == byte.MaxValue;
     }
 
-    /// <summary>
-    /// 把 <paramref name="text"/> 里所有 <c>var()</c> 与 <c>color-mix()</c> 展开成字面量。
-    /// <paramref name="tokens"/> 是「--变量名 → 字面量」的权威表，命中即用它，未命中才走回退值。
-    /// </summary>
-    public static string Flatten(string text, IReadOnlyDictionary<string, string> tokens)
+        public static string Flatten(string text, IReadOnlyDictionary<string, string> tokens)
         => Substitute(text, tokens, 0);
 
     private static string Substitute(string text, IReadOnlyDictionary<string, string> tokens, int depth)
@@ -40,7 +36,7 @@ internal static class CssColorResolver
                 break;
             }
 
-            // 两个函数都可能嵌套出现，先处理更靠前的那个，剩下的交给递归。
+            
             int start, head;
             if (mixAt >= 0 && (varAt < 0 || mixAt < varAt))
             {
@@ -65,7 +61,7 @@ internal static class CssColorResolver
             var resolved = head == 4
                 ? ResolveVar(body, tokens, depth)
                 : ResolveMix(body, tokens, depth);
-            // 解不出来就原样交回，让调用方的兜底逻辑决定怎么处理，别把文档改坏。
+            
             builder.Append(resolved ?? text[start..(close + 1)]);
             cursor = close + 1;
         }
@@ -75,7 +71,7 @@ internal static class CssColorResolver
 
     private static string? ResolveVar(string body, IReadOnlyDictionary<string, string> tokens, int depth)
     {
-        // 回退值本身可以含逗号（color-mix、rgb），所以只在第一个顶层逗号处切一刀。
+        
         var split = IndexOfTopLevel(body, ',');
         var name = (split < 0 ? body : body[..split]).Trim();
         if (name.StartsWith("--", StringComparison.Ordinal) && tokens.TryGetValue(name, out var token))
@@ -83,7 +79,7 @@ internal static class CssColorResolver
             return Substitute(token, tokens, depth + 1);
         }
 
-        // CSS 里的空白 insignificant，但展开后要落到 fill 属性上，留着一个前导空格就是脏值。
+        
         return split < 0 ? null : Substitute(body[(split + 1)..].Trim(), tokens, depth + 1);
     }
 
@@ -92,13 +88,13 @@ internal static class CssColorResolver
         var parts = SplitTopLevel(body, ',');
         if (parts.Count < 3) return null;
 
-        // 语法是 color-mix(in srgb, A p%, B q%)；色彩空间段不参与计算，只按位置取两色。
+        
         var first = Substitute(parts[1], tokens, depth + 1);
         var second = Substitute(parts[2], tokens, depth + 1);
         if (!TryColor(first, out var a) || !TryColor(second, out var b)) return null;
 
-        // 只写一侧时另一侧取补数（CSS 里 A 16% 就是 B 84%）；两侧都写才按和归一。
-        // 把缺省当成 50% 会把 16% 算成 16/66，节点底色整体偏深。
+        
+        
         var hasA = TryPercent(first, out var rawA);
         var hasB = TryPercent(second, out var rawB);
         double aPercent, bPercent;
@@ -124,8 +120,8 @@ internal static class CssColorResolver
 
         if (aPercent < 0 || bPercent < 0) return null;
 
-        // 通道按预乘 alpha 插值：透明的一侧不该贡献颜色，否则 transparent 会把邻色拽向纯黑。
-        // 取整口径沿用 MermaidBlockRenderer 镜像公式的截断，两条路径算出的同一个色不会差 1。
+        
+        
         var weightA = aPercent / 100;
         var weightB = bPercent / 100;
         var alphaA = a.A / 255d;
@@ -147,8 +143,7 @@ internal static class CssColorResolver
         ? $"#{color.R:X2}{color.G:X2}{color.B:X2}"
         : $"rgba({color.R}, {color.G}, {color.B}, {Math.Round(color.A / 255d, 3):0.###})";
 
-    /// <summary>解析 <c>#rgb</c>/<c>#rrggbb</c>/<c>#rrggbbaa</c>/<c>rgb()</c>/<c>rgba()</c>/<c>transparent</c> 与常用颜色名。</summary>
-    private static bool TryColor(string? text, out Rgba color)
+        private static bool TryColor(string? text, out Rgba color)
     {
         color = default;
         if (string.IsNullOrWhiteSpace(text)) return false;
@@ -221,8 +216,7 @@ internal static class CssColorResolver
         return (byte)Math.Clamp(Math.Round(value <= 1 ? value * 255 : value), 0, 255);
     }
 
-    /// <summary>color-mix 的百分比是跟在颜色后面的独立记号，因此只认结尾的那一个。</summary>
-    private static bool TryPercent(string text, out double percent)
+        private static bool TryPercent(string text, out double percent)
     {
         percent = 0;
         var trimmed = text.TrimEnd();
@@ -245,8 +239,7 @@ internal static class CssColorResolver
     private static bool IsHex(string value)
         => value.All(Uri.IsHexDigit);
 
-    /// <summary>从 <paramref name="open"/> 指向的 '(' 找到配对的 ')'，引号内的括号不参与计数。</summary>
-    private static int MatchParen(string text, int open)
+        private static int MatchParen(string text, int open)
     {
         var depth = 0;
         char quote = '\0';

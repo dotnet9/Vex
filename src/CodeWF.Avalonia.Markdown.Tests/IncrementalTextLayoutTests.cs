@@ -8,11 +8,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 行级增量排版引擎等价性回归：从差异行起重排 ≡ 整段从零排版。
-/// 覆盖：全量排版与 TextLayout 行界一致、追加/中插/中删增量等价、
-/// 禁则（行首句号被拉回）由整篇对照兜住、硬换行尾空行、两端对齐接管、命中测试一致。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class IncrementalTextLayoutTests(AvaloniaPlatformFixture platform)
 {
@@ -76,9 +71,9 @@ public sealed class IncrementalTextLayoutTests(AvaloniaPlatformFixture platform)
 	});
 
 	[Theory]
-	[InlineData(30)]    // 纯追加：差异点在段中
-	[InlineData(60)]   // 追加跨过换行点
-	[InlineData(90)]   // 追加接近段尾，禁则字符推到行首候选
+	[InlineData(30)]    
+	[InlineData(60)]   
+	[InlineData(90)]   
 	public void IncrementalAppend_FromDiffLine_MatchesFullFormat(int prefixLength) => platform.Run(() =>
 	{
 		var prefix = MixedText[..prefixLength];
@@ -91,8 +86,8 @@ public sealed class IncrementalTextLayoutTests(AvaloniaPlatformFixture platform)
 	});
 
 	[Theory]
-	[InlineData(30, 90)]   // 中段替换（删除+插入复合）
-	[InlineData(100, 40)]  // 删到更短：行数收缩
+	[InlineData(30, 90)]   
+	[InlineData(100, 40)]  
 	public void IncrementalReplace_FromDiffLine_MatchesFullFormat(int keep, int replaceTo) => platform.Run(() =>
 	{
 		var before = MixedText;
@@ -112,8 +107,8 @@ public sealed class IncrementalTextLayoutTests(AvaloniaPlatformFixture platform)
 	[Fact]
 	public void IncrementalCJKRetreat_CoversLineHeadKinsuku() => platform.Run(() =>
 	{
-		// 禁则场景：句号不能落在行首。前缀末尾恰好在断行机会附近，追加「。」后
-		// 依照禁则它必须与前一行末字同行或被前一行的字顶替——与整篇排版逐行一致即视为覆盖。
+		
+		
 		var body = "设置参数后保存配置文件并重新启动服务进程测试禁则处理规则";
 		var prefix = body[..26];
 		var full = body + "。";
@@ -122,7 +117,7 @@ public sealed class IncrementalTextLayoutTests(AvaloniaPlatformFixture platform)
 		var natural = BuildParagraph(runs);
 		incremental.Format(new StringTextSource(full, runs), full.Length, Width, fixedHeight, natural, prefix.Length, null);
 		AssertLinesMatch(incremental, ReferenceLayout(full), "禁则追加");
-		// 文本以句号结尾且无硬换行：末行不应是空行。
+		
 		Assert.True(incremental.TextLines[^1].Length > 0 || full.EndsWith('\n'), "末行不应为空");
 	});
 

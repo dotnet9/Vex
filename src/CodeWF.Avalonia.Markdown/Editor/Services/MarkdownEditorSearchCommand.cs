@@ -1,6 +1,5 @@
 namespace CodeWF.Avalonia.Markdown.Editor.Services;
 
-/// <summary>查找/替换动作。</summary>
 public enum MarkdownEditorSearchAction
 {
     Count,
@@ -10,7 +9,6 @@ public enum MarkdownEditorSearchAction
     ReplaceAll
 }
 
-/// <summary>查找/替换请求。</summary>
 public sealed class MarkdownEditorSearchCommand
 {
     public MarkdownEditorSearchCommand(

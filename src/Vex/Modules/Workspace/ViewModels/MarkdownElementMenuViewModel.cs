@@ -4,7 +4,6 @@ using Vex.Core.Messaging;
 
 namespace Vex.Modules.Workspace.ViewModels;
 
-/// <summary>把当前上下文块的应用菜单动作交给现有文档命令通道。</summary>
 public sealed class MarkdownElementMenuViewModel : ReactiveObject
 {
     private int _sourceLine = 1;

@@ -14,11 +14,6 @@ internal sealed record MarkdownSelectionBlock(
 	int Row = -1,
 	int Col = -1);
 
-/// <summary>
-/// 选区坐标：只存值——块键（源码起始偏移）+ 块内子块序号（表格按单元格展开时区分列格）
-/// 与块内纯文本偏移。文本始终按块模型取，不依赖控件实例，所以流式重建控件、虚拟化回收
-/// 之后选区与复制都不受影响。
-/// </summary>
 internal readonly record struct MarkdownTextPoint(int BlockKey, int Offset, int SubIndex = 0);
 
 internal sealed class MarkdownSelectionController
@@ -32,8 +27,7 @@ internal sealed class MarkdownSelectionController
 	private readonly HashSet<MarkdownTextProjection> _selectedSegments = [];
 	private readonly HashSet<IMarkdownTextSelectionVisual> _selectedVisuals = [];
 
-	/// <summary>块控件子树内的自绘选区视觉（自绘文本段）：存在时接管命中与选区可视化。</summary>
-	private static IMarkdownTextSelectionVisual? FindSelectionVisual(Control control)
+		private static IMarkdownTextSelectionVisual? FindSelectionVisual(Control control)
 	{
 		if (control is IMarkdownTextSelectionVisual self)
 		{
@@ -73,8 +67,8 @@ internal sealed class MarkdownSelectionController
 				return string.Empty;
 			}
 
-			// 跨块拼接：不同块之间空行分段（网页语义）；同一块内（表格按单元格展开的子块）
-			// 同行单元格用 Tab、换行单元格用换行——对应网页表格复制的行列结构。
+			
+			
 			var parts = new List<string>();
 			var builder = new System.Text.StringBuilder();
 			var hasPending = false;
@@ -100,8 +94,8 @@ internal sealed class MarkdownSelectionController
 				{
 					if (block.BlockKey == pendingKey)
 					{
-						// 行列语义仅属于表格单元格子块（Row>=0）；列表等非表格子块同键但无行列，
-						// 必须换行拼接——此前误用 Tab 会把列表项粘成一行。
+						
+						
 						builder.Append(block.Row >= 0 && pendingRow >= 0 && block.Row == pendingRow ? '\t' : '\n');
 					}
 					else
@@ -120,11 +114,7 @@ internal sealed class MarkdownSelectionController
 		}
 	}
 
-	/// <summary>
-	/// 重建块列表。选区按块键重新定位：键仍在（同一块的控件被替换/回收）就保留，
-	/// 键消失（内容真的换了）就清空。控件引用只用于绘制选中底色与命中测试。
-	/// </summary>
-	public void SetBlocks(
+		public void SetBlocks(
 		IEnumerable<MarkdownSelectionBlock> blocks,
 		Visual? coordinateRoot = null,
 		bool preserveSelection = false)
@@ -223,12 +213,12 @@ internal sealed class MarkdownSelectionController
 
 	private int HitTestBlock(Point documentPoint)
 	{
-		// 同一行的表格子块（单元格）Y 区间重叠，须按完整包含区分；先取精确包含，
-		// 再退回按 Y 命中（点击块间空隙/左右边距时沿用旧语义，就近落块）。
+		
+		
 		for (var i = 0; i < _blocks.Count; i++)
 		{
-			// 虚拟化下未物化块已脱离坐标树：TranslatePoint 失败时旧 Bounds 是上一帧的残值，
-			// 拿它命中会把锚点钉到错误块上（表现为点击后冒出莫名选区）。
+			
+			
 			if (!IsBlockHittable(_blocks[i]))
 			{
 				continue;
@@ -269,9 +259,7 @@ internal sealed class MarkdownSelectionController
 		return control.Bounds;
 	}
 
-	/// <summary>控件挂在坐标树（即滚动宿主的可视树）上才算可命中；跨树 TranslatePoint 返回 null，
-	/// 脱离树的块只保留纯文本选区语义（复制/跨块选区），不参与命中测试。</summary>
-	private bool IsBlockHittable(MarkdownSelectionBlock block) =>
+		private bool IsBlockHittable(MarkdownSelectionBlock block) =>
 		_coordinateRoot is not null
 		&& block.Control.TranslatePoint(new Point(0, 0), _coordinateRoot) is not null;
 
@@ -286,9 +274,9 @@ internal sealed class MarkdownSelectionController
 
 	private int HitTestOffset(MarkdownSelectionBlock block, Point point)
 	{
-		// 自绘选区视觉接管：命中由段控件自己做 TextLayout 级命中测试。
-		// 传入点先从坐标根转到视觉本地——段布局命中按本地坐标解释，
-		// 直接传文档坐标会把偏移错位一个块起点（此前所有段控件块选区偏移失准的根因）。
+		
+		
+		
 		if (FindSelectionVisual(block.Control) is { } visual)
 		{
 			var localPoint = point;
@@ -303,7 +291,7 @@ internal sealed class MarkdownSelectionController
 		}
 
 		var projected = MarkdownTextProjections.Create(block.Control, block.PlainText).ToArray();
-		// 图表、图片等非文字块没有可投影的字形，端点沿用块模型的首尾。
+		
 		if (projected.Length == 0)
 			return point.Y < GetDocumentBounds(block.Control).Center.Y ? 0 : block.PlainText.Length;
 		var formulas = projected.Where(item => item.TextBlock is null)
@@ -383,7 +371,7 @@ internal sealed class MarkdownSelectionController
 			var block = _blocks[i];
 			var fromOffset = i == start ? from.Offset : 0;
 			var toOffset = i == end ? to.Offset : block.PlainText.Length;
-			// 自绘选区视觉接管：按块内纯文本区间绘制，不投影、不加整块选中类。
+			
 			if (FindSelectionVisual(block.Control) is { } visual)
 			{
 				_selectedVisuals.Add(visual);

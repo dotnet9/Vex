@@ -9,19 +9,11 @@ using Vex.Core.Models;
 
 namespace Vex.Modules.Shell.ViewModels;
 
-/// <summary>命令面板条目：标签/分类/快捷键与执行委托。</summary>
 public sealed record ShellCommandItem(string Group, string Label, string? Gesture, Action Execute);
 
-/// <summary>
-/// 命令面板（F1）：全部编辑/插入/格式/视图/帮助命令的检索与执行。
-/// 命令表编译期由 [VexCommand] 特性标注经 VexCommandCatalogGenerator 收集（AOT 安全），
-/// 分组/标签/图表名全部是 I18n 键（Language.cs 常量 + localizer 四语言回退链），
-/// CultureChanged 时整表重建，面板文案随语言即时切换。
-/// </summary>
 public sealed class ShellCommandPaletteViewModel : ReactiveObject
 {
-    /// <summary>Mermaid 片段键 → 图表名 I18n 键（与图鉴同源，键名见 Language.cs 的 Mermaid* 段）。</summary>
-    private static readonly (string Snippet, string NameKey)[] MermaidCharts =
+        private static readonly (string Snippet, string NameKey)[] MermaidCharts =
     [
         ("flowchart", VexL.MermaidFlowchart), ("sequence", VexL.MermaidSequence), ("state", VexL.MermaidState),
         ("journey", VexL.MermaidJourney), ("gantt", VexL.MermaidGantt), ("timeline", VexL.MermaidTimeline),
@@ -36,11 +28,7 @@ public sealed class ShellCommandPaletteViewModel : ReactiveObject
         ("cynefin", VexL.MermaidCynefin), ("eventmodeling", VexL.MermaidEventModeling), ("grid", VexL.MermaidGrid),
     ];
 
-    /// <summary>
-    /// 文件/视图/帮助命令的快捷键集中表（真值源是标题菜单 ShellTitleMenuView.axaml 的
-    /// InputGesture；这里只读展示，菜单调整时同步本表）。
-    /// </summary>
-    private static class Gestures
+        private static class Gestures
     {
         public const string NewDocument = "Ctrl+N";
         public const string NewWindow = "Ctrl+Shift+N";
@@ -71,14 +59,13 @@ public sealed class ShellCommandPaletteViewModel : ReactiveObject
         localizer.CultureChanged += (_, _) => RebuildCommands();
     }
 
-    /// <summary>整表重建：键 → 文案的翻译只发生在这一处，语言切换后面板文案即时跟随。</summary>
-    private void RebuildCommands()
+        private void RebuildCommands()
     {
         var menu = _menu;
         var actions = menu.EditorActions;
         var list = new List<ShellCommandItem>();
 
-        // ---- 编辑/插入/格式动作（VexCommandCatalog 编译期目录驱动，与工具带同一命令源）----
+        
         foreach (var entry in VexCommandCatalog.Items)
         {
             if (entry.Action is EditorActionKind kind)
@@ -90,11 +77,11 @@ public sealed class ShellCommandPaletteViewModel : ReactiveObject
             }
         }
 
-        // 查找/替换不走 EditorActionKind（开关查找条而非插入动作）。
+        
         list.Add(new ShellCommandItem(_localizer.Get(VexL.CommandGroupEdit), _localizer.Get(VexL.FindBarFind), Gestures.Find, menu.ShowFindPanel));
         list.Add(new ShellCommandItem(_localizer.Get(VexL.CommandGroupEdit), _localizer.Get(VexL.FindBarReplace), Gestures.Replace, menu.ShowReplacePanel));
 
-        // ---- Mermaid 图表（片段键表驱动，图表名与图鉴同源）----
+        
         foreach (var (snippet, nameKey) in MermaidCharts)
         {
             var snippetCaptured = snippet;
@@ -103,7 +90,7 @@ public sealed class ShellCommandPaletteViewModel : ReactiveObject
                 () => actions.InsertSnippet(snippetCaptured)));
         }
 
-        // ---- 文件（title menu VM 命令源，标签键与菜单项同源）----
+        
         var fileCommands = new (string LabelKey, string? Gesture, Action Execute)[]
         {
             (VexL.NewDocument, Gestures.NewDocument, () => menu.NewDocument()),
@@ -137,7 +124,7 @@ public sealed class ShellCommandPaletteViewModel : ReactiveObject
             list.Add(new ShellCommandItem(_localizer.Get(VexL.CommandGroupFile), _localizer.Get(labelKey), gesture, execute));
         }
 
-        // ---- 视图 ----
+        
         var viewCommands = new (string LabelKey, string? Gesture, Action Execute)[]
         {
             (VexL.WBPresentation, Gestures.Presentation, () => menu.Workbench.StartPresentation()),
@@ -151,7 +138,7 @@ public sealed class ShellCommandPaletteViewModel : ReactiveObject
             list.Add(new ShellCommandItem(_localizer.Get(VexL.CommandGroupView), _localizer.Get(labelKey), gesture, execute));
         }
 
-        // ---- 帮助（帮助主题跳转键与帮助菜单同源）----
+        
         var helpCommands = new (string LabelKey, string Topic)[]
         {
             (VexL.OnboardingGuide, "guide"),

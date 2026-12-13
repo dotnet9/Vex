@@ -11,10 +11,6 @@ using Xunit;
 
 namespace Vex.Mcp.Tests;
 
-/// <summary>
-/// MCP 传输层端到端测试：FakeDispatcher 充当工具业务，走真实 Kestrel + 官方 SDK 的
-/// Streamable HTTP 传输，覆盖握手、会话、鉴权、工具与资源四个协议面。
-/// </summary>
 public sealed class McpServerHostTests
 {
     private const string Token = "vex_mcp_test_token_0123456789abcdef";
@@ -116,7 +112,7 @@ public sealed class McpServerHostTests
         const string initialize =
             """{"jsonrpc":"2.0","id":"init","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"Vex","version":"1.0"}}}""";
 
-        // MCP 规范：POST 缺少 Accept（需同时含 application/json 与 text/event-stream）时 SDK 直接回 406
+        
         var withoutAccept = await fixture.PostWithoutAcceptAsync(initialize);
         Assert.Equal(406, withoutAccept.Status);
 
@@ -132,8 +128,7 @@ public sealed class McpServerHostTests
         Assert.Equal(McpServerState.Stopped, fixture.Host.State);
     }
 
-    /// <summary>SDK 的 Streamable HTTP 以 SSE 帧回包，提取 data 行的 JSON；纯 JSON 回包原样返回。</summary>
-    private static string ExtractJson(string body)
+        private static string ExtractJson(string body)
     {
         foreach (var line in body.Split('\n'))
         {
@@ -184,7 +179,7 @@ public sealed class McpServerHostTests
             }
 
             Assert.Equal(McpServerState.Running, host.State);
-            // FakeLocalizer.Format 只回传末参，StatusText 即端点地址
+            
             return new McpFixture(host, dispatcher, new HttpClient { BaseAddress = new Uri(host.StatusText) });
         }
 
@@ -261,8 +256,7 @@ public sealed class McpServerHostTests
             return await SendAsync(request);
         }
 
-        /// <summary>不带 Accept 头的发送变体：复现应用内自测器缺失 Accept 的请求。</summary>
-        public async Task<(int Status, string Body, string? Session)> PostWithoutAcceptAsync(string json)
+                public async Task<(int Status, string Body, string? Session)> PostWithoutAcceptAsync(string json)
         {
             using var request = new HttpRequestMessage(HttpMethod.Post, "")
             {

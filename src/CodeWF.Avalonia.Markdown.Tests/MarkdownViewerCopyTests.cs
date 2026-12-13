@@ -15,16 +15,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 阅读视图复制链路回归：Ctrl+C 的处理挂 viewer 的 Tunnel KeyDown，要求键盘焦点
-/// 在 viewer 子树内，而块内原生选择（SelectableTextBlock）不取焦点、宿主焦点也未必
-/// 在阅读区——此前 Ctrl+C 在阅读视图无声失效。修复：点击阅读区时收编焦点（延后到
-/// bubble 之后落，避免被原生点击焦点清除）；复制级联：跨块选择 → 块内原生选择 →
-/// 整篇渲染文本。本测试手动构造 KeyDown 路由事件（headless 键盘管线不派发原始输入），
-/// 直接驱动 tunnel 处理器验证级联顺序与剪贴板结果。
-/// 文档里的「带 &lt;b&gt;…&lt;/b&gt;」段落走回退路径（内联 HTML 不被段桥支持），
-/// 专门保住「块内原生选择」级联的覆盖面。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownViewerCopyTests(AvaloniaPlatformFixture platform)
 {
@@ -58,7 +48,7 @@ public sealed class MarkdownViewerCopyTests(AvaloniaPlatformFixture platform)
 
     private static void SelectAcrossBlocks(MarkdownViewer viewer, Control from)
     {
-        // 走真实选择控制器：Begin 在 from 位置，Extend 到文档中部（internal 类，测试工程可见）。
+        
         var controller = (CodeWF.Avalonia.Markdown.Shared.Rendering.MarkdownSelectionController)
             typeof(MarkdownViewer).GetField("_selectionController", InstancePrivate)!.GetValue(viewer)!;
         var host = (Visual)typeof(MarkdownViewer).GetField("_documentHost", InstancePrivate)!.GetValue(viewer)!;
@@ -113,7 +103,7 @@ public sealed class MarkdownViewerCopyTests(AvaloniaPlatformFixture platform)
                 Dispatcher.UIThread.RunJobs(); window.UpdateLayout();
 
                 viewer.Focus();
-                // 回退路径段落（内联 HTML）保留了 SelectableTextBlock：块内原生选择在此验证。
+                
                 var target = (SelectableTextBlock)FindTextControl(viewer, "<b>")!;
                 SelectNative(target, 4, 10);
                 var native = target.SelectedText;
@@ -145,13 +135,13 @@ public sealed class MarkdownViewerCopyTests(AvaloniaPlatformFixture platform)
                 Dispatcher.UIThread.RunJobs(); window.UpdateLayout();
 
                 viewer.Focus();
-                // 剪贴板是 headless 全局 stub：清掉上一条测试的残留，隔离断言。
+                
                 TopLevel.GetTopLevel(viewer)!.Clipboard!.ClearAsync().GetAwaiter().GetResult();
                 var anyBlock = FindTextControl(viewer, "第一段")!;
                 RaiseCtrlC(anyBlock);
                 Dispatcher.UIThread.RunJobs();
 
-                // 无选区不得兜底复制整篇——误点一下再按 Ctrl+C 就拿到全文，体感失控。
+                
                 Assert.Null(ClipboardText(viewer));
             }
             finally

@@ -6,9 +6,6 @@ using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>鱼骨图（ishikawa / ishikawa-beta）：首行问题，缩进层级依次为
-/// 类别（主刺）、原因、子原因。经典鱼骨布局：中轴右侧鱼头，类别沿轴上下交替出斜刺，
-/// 原因沿刺水平排布，文字按内容宽度反推画布宽度保证不截断。</summary>
 internal static class IshikawaDiagram
 {
     private sealed record Category(string Name, List<(string Text, List<string> Subs)> Causes);
@@ -25,7 +22,7 @@ internal static class IshikawaDiagram
         var maxCauses = categories.Count == 0 ? 1 : categories.Max(c => c.Causes.Count);
         var branchLength = Math.Clamp(maxCauses * causeStep + 34, 120, 230);
 
-        // 文本反推画布：左侧留白 = 斜刺横向偏移 + 最长原因行宽 + 边距。
+        
         var leftNeed = 60f;
         foreach (var category in categories)
             foreach (var (text, subs) in category.Causes)
@@ -41,7 +38,7 @@ internal static class IshikawaDiagram
         var spineY = height / 2;
         var headX = width - 24 - headWidth;
 
-        // 鱼头 + 中轴。
+        
         svg.Rect(headX, spineY - headHeight / 2, headWidth, headHeight, ExtraPalette.AccentFill, ExtraPalette.AccentStroke, 1.25, rx: 10);
         DrawHeadLabel(svg, headX + headWidth / 2, spineY, problem, headWidth - 20);
         svg.Edge(24, spineY, headX - 2, spineY, ExtraPalette.LineStrong, 2.25);
@@ -55,16 +52,16 @@ internal static class IshikawaDiagram
             var direction = above ? -1 : 1;
             var tipY = spineY + direction * branchLength;
 
-            // 斜刺：轴上锚点 → 上/下尖端。
+            
             svg.Line(anchorX, spineY, anchorX - branchDx, tipY, ExtraPalette.LineStrong, 1.75);
 
-            // 类别标签：刺端胶囊。
+            
             var labelWidth = ExtraText.Measure(categories[i].Name, 14, 600) + 20;
             var labelX = Math.Max(12, anchorX - branchDx - labelWidth / 2);
             svg.Rect(labelX, tipY - 14, labelWidth, 28, ExtraPalette.GroupHdr, ExtraPalette.GroupStroke, 1, rx: 8);
             svg.Text(labelX + labelWidth / 2, tipY + 5, categories[i].Name, ExtraPalette.Text, 14, 600);
 
-            // 原因沿刺水平排布：右端锚在刺上，文字向左延伸。
+            
             for (var k = 0; k < categories[i].Causes.Count; k++)
             {
                 var (text, subs) = categories[i].Causes[k];
@@ -87,7 +84,7 @@ internal static class IshikawaDiagram
 
         if (categories.Count == 0)
         {
-            // 无类别：只画鱼头，提示补类别。
+            
             svg.Text(24 + 40, spineY + 5, "—", ExtraPalette.TextMuted, 14);
         }
 
@@ -114,8 +111,8 @@ internal static class IshikawaDiagram
         }
         if (lines.Count == 0) throw new FormatException("ishikawa diagram needs a problem line.");
 
-        // 层级以问题行缩进为基准：同缩进（0）为类别，+1 为原因，更深为子原因。
-        // 问题行与类别行常为同一缩进，直接按绝对缩进分级会把全部类别并进第一根刺。
+        
+        
         var problemIndent = lines[0].Level;
         var unit = Math.Max(1, lines.Where(l => l.Level - problemIndent > 0).Min(l => l.Level - problemIndent));
         int LevelOf(int indent) => (indent - problemIndent) / unit;

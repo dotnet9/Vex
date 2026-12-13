@@ -73,6 +73,5 @@ void PublishHtmlExportCanceled();
 
     void PublishSaveCanceledActionIncomplete();
 
-    /// <summary>公众号复制文末清单标题（随界面语言），复制服务透传给渲染器。</summary>
-    string WechatFootnoteSectionTitle { get; }
+        string WechatFootnoteSectionTitle { get; }
 }

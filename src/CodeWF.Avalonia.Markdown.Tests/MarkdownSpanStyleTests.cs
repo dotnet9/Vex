@@ -36,8 +36,8 @@ public class MarkdownSpanStyleTests
 
     [Theory]
     [InlineData("18px", 18)]
-    [InlineData("86px", 64)] // clamp 上限
-    [InlineData("2px", 8)]   // clamp 下限
+    [InlineData("86px", 64)] 
+    [InlineData("2px", 8)]   
     public void TryGetFontSize_clamps_to_range(string value, double expected)
     {
         Assert.Equal(expected, MarkdownSpanStyle.TryGetFontSize(value));
@@ -88,7 +88,7 @@ public class MarkdownSpanStyleTests
     [Fact]
     public void EnsureReadable_drops_low_contrast_color_on_inferred_dark_surface()
     {
-        // 亮色文字 → 推断暗色主题底（#1E1E1E）→ 对比不足时弃用（模拟暗色主题下的浅灰字）。
+        
         var authored = Color.FromRgb(0x3A, 0x3A, 0x3A);
         var surface = Color.FromRgb(0x1E, 0x1E, 0x1E);
         var fallback = Colors.White;
@@ -99,7 +99,7 @@ public class MarkdownSpanStyleTests
     [Fact]
     public void EnsureReadable_uses_span_background_for_contrast()
     {
-        // 深红文字垫深红底：对背景对比不足 → 回退；垫浅黄底：可读 → 保留。
+        
         var authored = Color.FromRgb(0xB2, 0x14, 0x0C);
         var darkRed = Color.FromRgb(0x8E, 0x08, 0x05);
         Assert.Equal(Colors.Black, MarkdownSpanStyle.EnsureReadable(authored, darkRed, Colors.Black));

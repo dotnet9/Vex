@@ -8,10 +8,6 @@ using Microsoft.CodeAnalysis.Text;
 
 namespace Vex.Generators;
 
-/// <summary>
-/// 命令目录生成器：编译期收集 [VexCommand] 标注的 ShellActionKind / EditorActionKind
-/// 枚举成员，产出 VexCommandCatalog.Items 静态表供命令面板消费（AOT 安全，无运行时反射）。
-/// </summary>
 [Generator(LanguageNames.CSharp)]
 public sealed class VexCommandCatalogGenerator : IIncrementalGenerator
 {
@@ -78,7 +74,7 @@ public sealed class VexCommandCatalogGenerator : IIncrementalGenerator
             }
         }
 
-        // 排序键：枚举声明顺序（KeepAnnotationCount）保证目录顺序与枚举一致。
+        
         var order = member.Identifier.Text;
         return new Entry(group, label, gesture, action, order);
     }

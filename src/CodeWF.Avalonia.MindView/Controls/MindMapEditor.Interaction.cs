@@ -414,7 +414,7 @@ public partial class MindMapEditor
         _isPanningCanvas = true;
         _panStartPointer = e.GetPosition(_scrollViewer);
         _panStartOffset = _scrollViewer.Offset;
-        // 原型 workbench.css:140：拖动中 grabbing（握拳），Windows 走内嵌 .cur，其他平台回退四向箭头。
+        
         _canvas.Cursor = MindMapCursors.Grabbing ?? new Cursor(StandardCursorType.SizeAll);
         _scrollViewer.Cursor = MindMapCursors.Grabbing ?? new Cursor(StandardCursorType.SizeAll);
         e.Pointer.Capture(_scrollViewer);
@@ -452,7 +452,7 @@ public partial class MindMapEditor
     private void StopCanvasPan()
     {
         _isPanningCanvas = false;
-        // 原型 workbench.css:139：画布常态 grab（张手），Windows 走内嵌 .cur，其他平台回退手掌。
+        
         _canvas.Cursor = MindMapCursors.Grab ?? new Cursor(StandardCursorType.Hand);
         _scrollViewer.Cursor = Cursor.Default;
     }
@@ -1165,7 +1165,7 @@ public partial class MindMapEditor
 
         if (placement == MindMapDropPlacement.Child)
         {
-            // 拖到节点中部时用虚线框提示“成为子节点”的最终结果。
+            
             var rect = bounds.Inflate(7);
             context.BeginFigure(rect.TopLeft, isFilled: false);
             context.LineTo(rect.TopRight);
@@ -1179,7 +1179,7 @@ public partial class MindMapEditor
         var y = placement == MindMapDropPlacement.Before
             ? bounds.Top - 8
             : bounds.Bottom + 8;
-        // 拖到上下边缘时只画一条插入线，表示调整同级顺序。
+        
         var start = new Point(bounds.Left - 16, y);
         var end = new Point(bounds.Right + 16, y);
         context.BeginFigure(start, isFilled: false);

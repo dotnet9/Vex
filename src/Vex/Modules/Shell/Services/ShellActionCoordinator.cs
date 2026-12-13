@@ -39,7 +39,7 @@ public sealed class ShellActionCoordinator
     [EventHandler]
     public void ApplyShellAction(ShellActionCommand command)
     {
-        // 菜单控件只发布用户意图，这里统一转回 Shell 文档流程，避免 View 直接耦合主窗口。
+        
         _ = HandleShellActionAsync(command);
     }
 

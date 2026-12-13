@@ -2,20 +2,10 @@ using Markdig.Syntax;
 
 namespace CodeWF.Avalonia.Markdown.Shared.Rendering;
 
-/// <summary>
-/// 任务列表勾选标记在源码中的位置，<see cref="Start"/> 指向 "["，<see cref="End"/> 指向 "]" 之后。
-/// </summary>
 public sealed record MarkdownTaskMarker(int Start, int End, bool IsChecked, int Line);
 
-/// <summary>
-/// 任务列表勾选回写结果：新 Markdown 文本与被改写的源码区间。
-/// </summary>
 public sealed record MarkdownTaskWriteResult(string Markdown, MarkdownTextSpan ChangedSpan, bool IsChecked);
 
-/// <summary>
-/// GFM 任务列表回写：在源码中定位 "- [ ]" / "- [x]" 的勾选标记并按需改写，
-/// 返回新文本与变更区间，宿主以单次替换消费，避免整篇重设。
-/// </summary>
 public static class MarkdownTaskListWriter
 {
 	public static IReadOnlyList<MarkdownTaskMarker> FindTaskMarkers(string? markdown)
@@ -73,10 +63,7 @@ public static class MarkdownTaskListWriter
 		return markers;
 	}
 
-	/// <summary>
-	/// 在指定源码区间（通常为列表项块）内定位第一个勾选标记。
-	/// </summary>
-	public static bool TryLocateTaskMarker(
+		public static bool TryLocateTaskMarker(
 		string? markdown,
 		int start,
 		int end,
@@ -134,10 +121,7 @@ public static class MarkdownTaskListWriter
 			isChecked);
 	}
 
-	/// <summary>
-	/// 按源码偏移定位勾选标记并改写；偏移可落在标记区间内的任意位置。
-	/// </summary>
-	public static MarkdownTaskWriteResult? SetTaskStateAtOffset(
+		public static MarkdownTaskWriteResult? SetTaskStateAtOffset(
 		string? markdown,
 		int sourceOffset,
 		bool isChecked)
@@ -167,10 +151,7 @@ public static class MarkdownTaskListWriter
 		return null;
 	}
 
-	/// <summary>
-	/// 按所在块区间定位勾选标记并改写。
-	/// </summary>
-	public static MarkdownTaskWriteResult? SetTaskStateInBlock(
+		public static MarkdownTaskWriteResult? SetTaskStateInBlock(
 		string? markdown,
 		int blockStart,
 		int blockEnd,

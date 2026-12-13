@@ -12,10 +12,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// [TOC] 与行内图片渲染探针：dump 视觉树实际产物（条目文本/缩进/前景色、行内图片容器），
-/// 用于对照回归前后差异。输出写文件供人工比对。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownTocProbeTests(AvaloniaPlatformFixture platform)
 {
@@ -54,7 +50,7 @@ public sealed class MarkdownTocProbeTests(AvaloniaPlatformFixture platform)
 				dump.AppendLine($"InlineUIContainer child={container.Child?.GetType().Name ?? "null"}");
 			}
 
-			// 探针报告写入仓库 artifacts（已 gitignore），路径随测试源码定位解析。
+			
 			var reportPath = System.IO.Path.Combine(ResolveRepositoryPath(
 				System.IO.Path.Combine("artifacts", "toc-probe-report.txt")));
 			System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(reportPath)!);
@@ -67,8 +63,7 @@ public sealed class MarkdownTocProbeTests(AvaloniaPlatformFixture platform)
 		}
 	});
 
-	/// <summary>仓库内路径随测试源码定位解析，不绑定具体盘符/检出位置。</summary>
-	private static string ResolveRepositoryPath(string relativePath,
+		private static string ResolveRepositoryPath(string relativePath,
 		[System.Runtime.CompilerServices.CallerFilePath] string testFile = "") =>
 		System.IO.Path.GetFullPath(System.IO.Path.Combine(
 			System.IO.Path.GetDirectoryName(testFile)!, "..", "..", relativePath));
@@ -88,7 +83,7 @@ public sealed class MarkdownTocProbeTests(AvaloniaPlatformFixture platform)
 				window.UpdateLayout();
 			}
 
-			// TOC 条目是 SelectableTextBlock.MdListMarker（CreateToc 创建），不是段控件。
+			
 			string Dump() => string.Join(" | ", viewer.GetVisualDescendants()
 				.OfType<SelectableTextBlock>()
 				.Where(stb => stb.Classes.Contains("MdListMarker"))
@@ -103,7 +98,7 @@ public sealed class MarkdownTocProbeTests(AvaloniaPlatformFixture platform)
 				window.UpdateLayout();
 			}
 			var after = Dump();
-			// 序号诊断：直接调 WithNumbers，验证编号计算与 renderer 前缀条件
+			
 			var items = new System.Collections.Generic.List<CodeWF.Avalonia.Markdown.Shared.Rendering.MarkdownOutlineItem>
 			{
 				new(1, "A", 1, 0),
@@ -124,8 +119,7 @@ public sealed class MarkdownTocProbeTests(AvaloniaPlatformFixture platform)
 		}
 	});
 
-	/// <summary>诊断转储落仓内 gitignored artifacts——不绑机器私有盘符（旧实现写死 E:\，无该盘的机器必失败）。</summary>
-	private static string ProbeDumpPath(string fileName,
+		private static string ProbeDumpPath(string fileName,
 		[System.Runtime.CompilerServices.CallerFilePath] string testFile = "")
 	{
 		var artifacts = System.IO.Path.GetFullPath(

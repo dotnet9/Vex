@@ -8,7 +8,7 @@
     x:DataType="vm:ShellQuickOpenViewModel">
     <Border Classes="dialog-card" Width="620" MaxHeight="520">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
-            <!-- 快速打开也是搜索输入：与侧栏搜索/查找/重命名同一套 search-shell 焦点配方（原型 .input）。 -->
+            
             <Grid Classes="search-shell" Height="32">
                 <Border Classes="search-glow"/>
                 <Border Classes="search-frame" Padding="10,0">

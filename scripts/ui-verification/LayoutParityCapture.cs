@@ -4,11 +4,6 @@ using Avalonia.VisualTree;
 
 namespace Vex.Modules.Shell.Views;
 
-/// <summary>
-/// 布局锚点 parity（native 侧）：与 design/tests/capture-parity-layout.cjs 的锚点表一一对应，
-/// 输出相对主窗左上角的元素几何 JSON（±2px/边由 layout-score 比对）。
-/// 段落结构锚点两端形态不同（原型 select / 原生按钮+Flyout），取各自形态几何，语义对齐。
-/// </summary>
 public static class LayoutParityCapture
 {
     private static readonly string[] AnchorNames =

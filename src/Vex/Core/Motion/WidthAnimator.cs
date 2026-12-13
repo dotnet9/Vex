@@ -3,10 +3,6 @@ using Avalonia.Threading;
 
 namespace Vex.Core.Motion;
 
-/// <summary>
-/// 列宽逐帧插值：Avalonia 的 ColumnDefinition 不参与 Transitions，收起/展开只能按帧回调驱动绑定值，
-/// 效果对应原型的 width 过渡。关闭动效或首尾同宽时直接停在终值，不产生中间态。
-/// </summary>
 public sealed class WidthAnimator
 {
     private static readonly TimeSpan Frame = TimeSpan.FromMilliseconds(16);
@@ -23,11 +19,9 @@ public sealed class WidthAnimator
         _timer.Tick += (_, _) => Tick();
     }
 
-    /// <summary>动画进行中的插值宽度；空闲时为 null，绑定值回到用户设定宽度。</summary>
-    public double? Value { get; private set; }
+        public double? Value { get; private set; }
 
-    /// <summary>正在播放的插值器数量：无头 UI 测试用它等待布局稳定后再量几何。</summary>
-    public static int RunningCount { get; private set; }
+        public static int RunningCount { get; private set; }
 
     public void Animate(double from, double to, TimeSpan duration)
     {
@@ -53,7 +47,7 @@ public sealed class WidthAnimator
     private void Tick()
     {
         var progress = Math.Clamp(_elapsed.ElapsedMilliseconds / _duration.TotalMilliseconds, 0, 1);
-        // ease-out：起步快、收尾稳，对应原型 .24s ease 的观感。
+        
         Value = _from + (_to - _from) * (1 - Math.Pow(1 - progress, 3));
         if (progress >= 1) Stop();
         _onFrame();

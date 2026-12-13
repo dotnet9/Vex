@@ -9,13 +9,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 宿主绕过登记 API、直接往 <c>Children</c> 里塞子项（表格上方的工具条就是这么挂的）时，
-/// 面板必须把这块装饰当作所属条目的附加高度来排。
-/// 此前它会让排位游标与条目下标错位一位：每个块拿到邻居的高度，正文最后一块干脆没人排，
-/// 被前一块直接盖住——阅读视图里看到的就是「段落被截断」。
-/// 两个互为副本的 WindowedStackPanel 用同一组断言跑一遍，顺带钉住两侧行为一致。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class WindowedStackPanelDecoratorTests(AvaloniaPlatformFixture platform)
 {
@@ -73,7 +66,7 @@ public sealed class WindowedStackPanelDecoratorTests(AvaloniaPlatformFixture pla
         Dispatcher.UIThread.RunJobs();
         try
         {
-            // 装饰不占条目：宿主的「块号 ↔ 条目号」对齐不能因为多挂了一个控件就整体后移。
+            
             Assert.Equal(4, panel.ItemCount);
             Assert.Equal(0, blocks[0].Bounds.Y);
             Assert.Equal(20, toolbar.Bounds.Y);
@@ -122,7 +115,7 @@ public sealed class WindowedStackPanelDecoratorTests(AvaloniaPlatformFixture pla
         {
             Assert.Equal(0, first.Bounds.Y);
             Assert.Equal(30, second.Bounds.Y);
-            // 尾巴上没有别的条目可依附，就排在最后一块之下，并计入总高。
+            
             Assert.Equal(70, footnote.Bounds.Y);
             Assert.Equal(85, panel.View.DesiredSize.Height);
         }

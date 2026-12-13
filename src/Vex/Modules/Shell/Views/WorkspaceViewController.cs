@@ -15,7 +15,6 @@ using System.ComponentModel;
 
 namespace Vex.Modules.Shell.Views;
 
-/// <summary>每种视图只创建一次；独立窗口迁移同一控件，共享主窗口的文档和命令。</summary>
 public sealed class WorkspaceViewController
 {
     private readonly MainWindow _window;
@@ -36,8 +35,7 @@ public sealed class WorkspaceViewController
     private Grid? _editorLayout;
     private Control? _editorOptions;
 
-    /// <summary>原型 #edit-options 是编辑块的第一个子级：钉住=占位行，取消钉住=悬浮在正文顶端。</summary>
-    private void ApplyEditorPin()
+        private void ApplyEditorPin()
     {
         if (_editorOptions is null || _editorLayout is null) return;
         var pinned = _pinPreferences?.PinEditorToolbar ?? true;
@@ -45,18 +43,12 @@ public sealed class WorkspaceViewController
         _editorOptions.VerticalAlignment = pinned ? VerticalAlignment.Stretch : VerticalAlignment.Top;
     }
 
-    /// <summary>阅读窗格头（控制器自建），承载「钉」按钮；钉住状态由偏好驱动。</summary>
-    public Border ReadingHeader => _headers["render"];
+        public Border ReadingHeader => _headers["render"];
     public ToggleButton? ReadingPin { get; private set; }
 
-    /// <summary>阅读窗格头居中的排版入口。主窗体拿它豁免「点外面即关」，第二次点击才能回到开合语义。</summary>
-    public Control? RenderTypographyTrigger => _renderTypographyTrigger;
+        public Control? RenderTypographyTrigger => _renderTypographyTrigger;
 
-    /// <summary>
-    /// 当前可用的排版入口：原型 workspace.js:67 把编辑格式条里那颗克隆给阅读窗格，两个落点只有一个在场，
-    /// 排版弹层（typography.js:183 position）按可见的那颗重排左沿与顶边，所以取钮也按同一口径回退。
-    /// </summary>
-    public Button? ActiveTypographyTrigger
+        public Button? ActiveTypographyTrigger
     {
         get
         {
@@ -66,8 +58,7 @@ public sealed class WorkspaceViewController
         }
     }
 
-    /// <summary>钉住 = 窗格头占位行；取消钉住 = 悬浮于阅读区顶端，静默至悬停或聚焦。</summary>
-    private void ApplyReadingPin()
+        private void ApplyReadingPin()
     {
         if (ReadingPin is null) return;
         var pinned = _pinPreferences?.PinReadingToolbar ?? true;
@@ -95,17 +86,16 @@ public sealed class WorkspaceViewController
     private FloatingSession? _presentationSession;
     private (CodeWF.Avalonia.MindView.Controls.MarkdownMindMapView.ViewportState Viewport, object? Root)? _presentationMapState;
     private readonly TextBlock _empty = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-    // 原型 workspace-chrome.css 覆盖为 gap:0；把手靠负外距保留命中面积。
+    
     private readonly GridSplitter _horizontalSplit = new() { Classes = { "workspace-gap", "gap-horizontal" }, ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.PreviousAndNext };
     private readonly GridSplitter _verticalSplit = new() { Classes = { "workspace-gap", "gap-vertical" }, ResizeDirection = GridResizeDirection.Rows, ResizeBehavior = GridResizeBehavior.PreviousAndNext };
     private static GridLength NoGap => new(0);
     public IReadOnlyDictionary<string, CodeWFWindow> FloatingWindows => _floating;
-    // 原型 makeHandle() 的 key = 「视图预设 : 轴向」：同一预设下左右与上下各存一份比例。
+    
     private string SplitKey(bool vertical) => (_vm?.Workbench.WorkspaceLayout ?? WorkbenchLayoutKeys.ViewEdit) + (vertical ? ":v" : ":h");
     private static GridLength Star(double value) => new(value, GridUnitType.Star);
 
-    /// <summary>未分栏的一侧收成 0、另一侧独占；分栏时按持久化比例分配星值。</summary>
-    private void ApplySplit(bool vertical, bool enabled)
+        private void ApplySplit(bool vertical, bool enabled)
     {
         var ratio = enabled && _vm is not null ? _vm.Layout.SplitRatio(SplitKey(vertical)) : 1d;
         if (vertical)
@@ -120,8 +110,7 @@ public sealed class WorkspaceViewController
         }
     }
 
-    /// <summary>把手聚焦时方向键按 5% 步进，Home/End 撞到 20%/80% 边界（原型 keydown 分支）。</summary>
-    private void OnSplitKeyDown(bool vertical, KeyEventArgs e)
+        private void OnSplitKeyDown(bool vertical, KeyEventArgs e)
     {
         if (_vm is null) return;
         var step = (vertical, e.Key) switch
@@ -143,8 +132,7 @@ public sealed class WorkspaceViewController
 
     private string[] _topIds = [];
 
-    /// <summary>拖拽落点后按实测块宽反推比例：GridSplitter 会把星值改写成像素值，只有量块不受单位影响。</summary>
-    private void CaptureSplitRatio(bool vertical)
+        private void CaptureSplitRatio(bool vertical)
     {
         if (_vm is null) return;
         _surface.UpdateLayout();
@@ -164,11 +152,7 @@ public sealed class WorkspaceViewController
 
     private Grid? _tabRow;
 
-    /// <summary>
-    /// 排版入口在两个落点之间迁移：单阅读视图进标签行第 1 列（贴着右端的布局钮），其余布局回阅读窗格标题行。
-    /// 原型 workspace.js:185 用 insertBefore 挪的是同一个节点，这里也只改父级，不重建控件。
-    /// </summary>
-    private void ParkTypographyTrigger(bool inTabRow, Grid renderBar)
+        private void ParkTypographyTrigger(bool inTabRow, Grid renderBar)
     {
         if (_renderTypographyTrigger is not { } trigger) return;
         var target = inTabRow ? _tabRow ??= _window.Workspace.FindControl<Grid>("TabRowGrid") : renderBar;
@@ -187,7 +171,7 @@ public sealed class WorkspaceViewController
     public WorkspaceViewController(MainWindow window, Grid surface, StackPanel shelf)
     {
         _window = window; _surface = surface; _shelf = shelf;
-        // 浏览器的星列可落在半像素；保留分栏比例，避免正文位置靠平移补偿。
+        
         surface.UseLayoutRounding = false;
         var source = window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownEditorView>("EditorGuideTarget")!;
         source.UseLayoutRounding = true;
@@ -211,8 +195,8 @@ public sealed class WorkspaceViewController
         preview.FindControl<Border>("PaneHeader")!.IsVisible = false;
         var editors = new Grid(); editors.Children.Add(source); editors.Children.Add(instant);
         Add("editor", editors); Add("render", preview); Add(WorkbenchLayoutKeys.Map, map);
-        // 原型把格式条移进编辑块（panels.editor.insertBefore(..., .view-body)）：块内才能被圆角裁切，
-        // 也让浮动窗格带走工具条；名称仍注册在 ShellWorkspaceView 的作用域中。
+        
+        
         _editorOptions = window.Workspace.FindControl<Control>("EditorOptions");
         if (_editorOptions is not null && _editorLayout is not null)
         {
@@ -232,11 +216,7 @@ public sealed class WorkspaceViewController
         CodeWF.Toolkit.Lang.I18nManager.Instance.CultureChanged += CultureChanged;
         Attach();
     }
-    /// <summary>
-    /// 刷新阅读窗格头排版入口的当前主题名。排版卡选择只改 Appearance 状态，
-    /// 名字 TextBlock 是命令式赋值，不订阅属性变更就会停在旧主题名（「排版生效但名称未更新」）。
-    /// </summary>
-    private void AppearanceChanged(object? sender, PropertyChangedEventArgs e)
+        private void AppearanceChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(ShellAppearanceViewModel.SelectedTypography)
             or nameof(ShellAppearanceViewModel.CurrentTypographyTheme))
@@ -248,11 +228,11 @@ public sealed class WorkspaceViewController
     private void UpdateRenderTypographyName()
     {
         if (_renderTypographyName is null || _vm is null) return;
-        // NameKey 已含完整 Vex.VexL. 前缀，直接查资源，避免 WorkbenchText.Get 二次拼接。
+        
         _renderTypographyName.Text = CodeWF.Toolkit.Lang.I18nManager.Instance.GetResource(_vm.Appearance.SelectedTypography?.NameKey ?? "Vex.VexL.TypographyBasic") ?? string.Empty;
     }
 
-    // 语言切换可能来自后台线程，把手文案与 ToolTip 都必须在 UI 线程写入。
+    
     private void CultureChanged(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() =>
     {
         NameSplit(_horizontalSplit, "ViewSplitHorizontal"); NameSplit(_verticalSplit, "ViewSplitVertical");
@@ -297,14 +277,14 @@ public sealed class WorkspaceViewController
         content.ClearValue(Grid.ColumnProperty); content.ClearValue(Grid.ColumnSpanProperty); content.ClearValue(Grid.RowProperty);
         var layout = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
         if (id == "editor") _editorLayout = layout;
-        // Border 的圆角不裁子级：窗格自绘底色（编辑器/预览纸面）会顶穿块的四角，内层按内圆角 9px 裁切。
-        // 原型面板直角（.view-panel radius 0），不再圆角裁切。
+        
+        
         layout.SizeChanged += (_, e) => layout.Clip = _vm?.Workbench.IsPresenting == true
             ? null
             : new RectangleGeometry(new Rect(default, e.NewSize), 0, 0);
         if (id == "render")
         {
-            // 原型 .view-heading：36px、随块底透明、65% 底边；题注居左、排版入口居中、钉按钮居右。编辑器与导图窗格按原型不设标题行。
+            
             var header = new Border { Classes = { "workspace-pane-header" }, BorderThickness = new Thickness(0, 0, 0, 1) };
             header.Bind(Border.HeightProperty, _window.GetResourceObservable("VexUiHeaderHeight"));
             header.Bind(Border.BorderBrushProperty, _window.GetResourceObservable("VexPaneHeadBorderBrush"));
@@ -319,12 +299,12 @@ public sealed class WorkspaceViewController
             Grid.SetColumn(caption, 0); bar.Children.Add(caption);
             _renderCaption = caption; _renderLabel = label;
             var typography = new Button { Classes = { "wb-quiet", "typography-trigger" }, VerticalAlignment = VerticalAlignment.Center };
-            // 反射方法绑定（Binding("Workbench.ToggleTypography")）在裁剪后的发布产物里解析不出命令，改直调视图模型。
+            
             typography.Click += (_, _) => _vm?.Workbench.ToggleTypography();
             _renderTypographyTrigger = typography;
             _renderTypographyPrefix = new TextBlock { Text = WorkbenchText.Get("Typography"), VerticalAlignment = VerticalAlignment.Center };
             _renderTypographyName = new TextBlock { FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
-            // 原型 .typography-trigger{gap:7px}（appearance.css:18），标签[data-typography-label] 才转 600 与正文色（editing.css:10）。
+            
             _renderTypographyName.Bind(TextBlock.ForegroundProperty, _window.GetResourceObservable("VexValueBrush"));
             var trigger = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7 };
             trigger.Children.Add(_renderTypographyPrefix); trigger.Children.Add(_renderTypographyName);
@@ -341,7 +321,7 @@ public sealed class WorkspaceViewController
             header.Child = bar; _headers[id] = header; layout.Children.Add(header); Grid.SetRow(content, 1);
         }
         layout.Children.Add(content);
-        // 窗格内容一律占第二行（*）：Auto 行只留给题注，否则无期望高度的窗格（导图）会被压扁。
+        
         Grid.SetRow(content, 1);
         var frame = new Border { Classes = { "workspace-block" }, Child = layout, Tag = id };
         frame.Bind(Border.BorderBrushProperty, _window.GetResourceObservable("VexPanelBorderBrush")); _frames[id] = frame;
@@ -361,8 +341,8 @@ public sealed class WorkspaceViewController
             {
                 frame.DataContext = _vm;
                 frame.IsVisible = wanted.Contains(id);
-                // 原型 .deck-stage 是整幅纸面：演示时窗格不带块描边、圆角与投影，内层裁切也一并放开，
-                // 退出演示还权给 .workspace-block 样式（本地值会盖住样式，所以必须 ClearValue 而不是设回字面量）。
+                
+                
                 if (state.IsPresenting)
                 {
                     frame.CornerRadius = new CornerRadius(0);
@@ -380,7 +360,7 @@ public sealed class WorkspaceViewController
                 }
                 if (!_floating.ContainsKey(id) && frame.Parent is null) _surface.Children.Add(frame);
             }
-            // 原型只为阅读窗格保留标题行；单阅读视图时标题行整行收起，排版入口迁进标签行右端（workspace.js:179-185）。
+            
             if (_headers.TryGetValue("render", out var renderHeader) && renderHeader.Child is Grid renderBar)
             {
                 _renderLabel!.Text = Label("render");
@@ -393,15 +373,15 @@ public sealed class WorkspaceViewController
                 ParkTypographyTrigger(singleRender, renderBar);
                 _renderTypographyTrigger!.IsVisible = inPlace;
             }
-            // 阅读正文留白/限宽由 MarkdownPreviewView.ApplyDocumentGeometry 统一处理。
+            
             ApplyReadingPin(); ApplyEditorPin();
             var local = wanted.Where(id => !_floating.ContainsKey(id)).ToArray();
-            // 原型视图网格 = */间隙/*：上下两行时导图横向铺满，未启用的槽位与间隙收成 0。
+            
             var top = local.Length == 3 ? local[..2] : local;
             var twoUp = local.Length >= 2;
             var stacked = local.Length == 3;
             _topIds = top;
-            // 原型 makeHandle().apply()：比例来自持久化的「预设 : 轴向」记录，未分栏的一侧收成 0。
+            
             ApplySplit(false, twoUp); ApplySplit(true, stacked);
             _surface.ColumnDefinitions[1].Width = NoGap;
             _surface.RowDefinitions[1].Height = NoGap;

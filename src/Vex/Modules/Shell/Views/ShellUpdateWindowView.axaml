@@ -8,8 +8,8 @@
     x:DataType="vm:ShellUpdateViewModel">
     <UserControl.Styles>
         <Style Selector="Button"><Setter Property="CornerRadius" Value="8"/></Style>
-        <!-- 原型 .update-tag：10px/600、胶囊 999、内边距 2×7，四档语义色（新增 success / 优化 info / 修复 warning / 删除 danger）。
-             胶囊只吃圆角档位，直角档随圆角缩放归零，与原型一致。 -->
+        
+
         <Style Selector="Border.update-tag"><Setter Property="Padding" Value="7,2"/><Setter Property="CornerRadius" Value="{DynamicResource VexDensityCornerRadiusPill}"/></Style>
         <Style Selector="Border.update-tag TextBlock"><Setter Property="FontSize" Value="10"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="LineHeight" Value="15"/></Style>
         <Style Selector="Border.update-tag.tag-new TextBlock"><Setter Property="Foreground" Value="{DynamicResource VexSuccessBrush}"/></Style>
@@ -21,9 +21,9 @@
         <Style Selector="Border.update-tag.tag-remove TextBlock"><Setter Property="Foreground" Value="{DynamicResource VexDangerBrush}"/></Style>
         <Style Selector="Border.update-tag.tag-remove"><Setter Property="Background" Value="{DynamicResource VexDangerSoftBrush}"/></Style>
     </UserControl.Styles>
-    <!-- 非模态更新窗的窗体内容（原型 .update-body）：窗口自带系统标题栏（可最小化），
-         这里只承载英雄区、进度、类型化更新日志与操作按钮；版本头部、进度、按钮全部钉住，
-         只有更新日志区在自身最大高度内滚动——操作按钮不会被长日志顶出可视区。 -->
+    
+
+
     <Grid Margin="30,26,30,22" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="18">
 
         <Grid x:Name="UpdateHeader" ColumnDefinitions="48,*" ColumnSpacing="17">
@@ -74,7 +74,7 @@
             </ScrollViewer>
         </Border>
         <WrapPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
-            <!-- 原型 #layer-update .update-actions .btn：min 104×36、8×16 内距、13px；档位键由密度引擎实时给出。 -->
+            
             <Button x:Name="UpdateCancel" Margin="0,0,10,0" Command="{Binding CancelCommand}" Content="{i18n:I18n {x:Static l:VexL.Cancel}}" IsVisible="{Binding IsDownloading}" MinWidth="104" MinHeight="{DynamicResource VexUiDialogButtonHeight}" Padding="{DynamicResource VexUiDialogActionPadding}" FontSize="13"/>
             <Button x:Name="UpdateDismiss" Margin="0,0,10,0" Click="Close_OnClick" Content="{i18n:I18n {x:Static l:VexL.UpdateLater}}" IsVisible="{Binding ShowLater}" MinWidth="104" MinHeight="{DynamicResource VexUiDialogButtonHeight}" Padding="{DynamicResource VexUiDialogActionPadding}" FontSize="13"/>
             <Button x:Name="UpdateAction" Classes.primary="{Binding IsPrimaryAction}" Command="{Binding UpdateCommand}" Content="{Binding ActionText}" IsVisible="{Binding ShowAction}" MinWidth="104" MinHeight="{DynamicResource VexUiDialogButtonHeight}" Padding="{DynamicResource VexUiDialogActionPadding}" FontSize="13"/>

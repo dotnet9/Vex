@@ -102,8 +102,7 @@ public sealed class ShellFindBarViewModel : ReactiveObject
         }
     }
 
-    /// <summary>原型 #find-count 没词时整枚 hidden，不占行里的位置。</summary>
-    public bool HasFindQuery => !string.IsNullOrWhiteSpace(SearchText);
+        public bool HasFindQuery => !string.IsNullOrWhiteSpace(SearchText);
 
     public string SearchError => _searchError;
 
@@ -111,13 +110,11 @@ public sealed class ShellFindBarViewModel : ReactiveObject
 
     public bool ShowFindCount => HasFindQuery && !HasSearchError;
 
-    /// <summary>原型徽标只报命中数（「N 处匹配」/「当前正文无匹配」），当前位置另有读数。</summary>
-    public string FindCountText => _matchTotal > 0
+        public string FindCountText => _matchTotal > 0
         ? _localizer.Format(VexL.FindCountMatches, _matchTotal)
         : _localizer.Get(VexL.FindCountNone);
 
-    /// <summary>步进落在第几处命中：查找流程用它判断光标真的动了。</summary>
-    public int CurrentMatch => _currentMatch;
+        public int CurrentMatch => _currentMatch;
 
     public string ReplacementText
     {

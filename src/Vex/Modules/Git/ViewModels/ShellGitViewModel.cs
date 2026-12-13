@@ -14,21 +14,18 @@ using Vex.Modules.Shell.Services;
 
 namespace Vex.Modules.Git.ViewModels;
 
-/// <summary>Git 面板页签（原型 Changes/History 双页签）。</summary>
 public enum GitPanelTab
 {
     Changes,
     History,
 }
 
-/// <summary>Diff 显示模式（原型右上齿轮弹层：Unified 单栏 / Split 左右对照）。</summary>
 public enum GitDiffViewMode
 {
     Unified,
     Split,
 }
 
-/// <summary>图片对比视图模式（参考 GitHub Desktop：2-up 并排 / Swipe 滑动 / Onion Skin 洋葱皮 / Difference 差值）。</summary>
 public enum GitImageDiffViewMode
 {
     TwoUp,
@@ -37,7 +34,6 @@ public enum GitImageDiffViewMode
     Difference,
 }
 
-/// <summary>Unified 单行：左右行号 + 符号 + 文本。</summary>
 public sealed record GitDiffRow(int? LeftNumber, int? RightNumber, char Sign, string Text, char Kind)
 {
     public bool IsAdded => Kind == '+';
@@ -48,7 +44,6 @@ public sealed record GitDiffRow(int? LeftNumber, int? RightNumber, char Sign, st
     public string RightNumberText => RightNumber?.ToString() ?? string.Empty;
 }
 
-/// <summary>Split 单元格：行号 + 文本 + 类别（' '/'+'/'-'；'e' = 空侧）。</summary>
 public sealed record GitDiffCell(int? Number, string Text, char Kind)
 {
     public bool IsEmpty => Kind == 'e';
@@ -58,10 +53,8 @@ public sealed record GitDiffCell(int? Number, string Text, char Kind)
     public string NumberText => Number?.ToString() ?? string.Empty;
 }
 
-/// <summary>Split 左右配对行：−块与其后的 + 块按行配对，余者单侧留空。</summary>
 public sealed record GitDiffPairRow(GitDiffCell Left, GitDiffCell Right);
 
-/// <summary>分支下拉行：分组头或分支行（GitHub Desktop 分支列表口径）。</summary>
 public sealed record GitBranchRow(
     string Name,
     bool IsCurrent,
@@ -72,13 +65,10 @@ public sealed record GitBranchRow(
     public string Display => IsGroupHeader ? GroupName : Name;
 }
 
-/// <summary>已打开仓库下拉行（工作区主根 + 附加根中的 git 仓库）。</summary>
 public sealed record GitRepoRow(string Path, string Name, bool IsCurrent);
 
-/// <summary>分支名称弹层结果：新名称 + 基准分支（rename 时基准与旧分支相同）。</summary>
 public sealed record GitBranchDialogResult(string Name, string BaseBranch);
 
-/// <summary>分支名称弹层请求：create 模式带「基于…」二选一；rename 模式预填旧名。</summary>
 public sealed record GitBranchDialogRequest(
     GitBranchDialogMode Mode,
     string InitialName,
@@ -91,10 +81,8 @@ public sealed record GitBranchDialogRequest(
 
 public enum GitBranchDialogMode { Create, Rename }
 
-/// <summary>同步按钮语义（GitHub Desktop push-pull-button 状态机）。</summary>
 public enum GitSyncKind { Push, Pull, Fetch, Publish }
 
-/// <summary>变更列表行：octicon 状态 + 目录/文件名拆分 + 勾选态 + 行级增删统计。</summary>
 public sealed class GitChangeItem : ReactiveObject
 {
     private bool _checked;
@@ -128,29 +116,24 @@ public sealed class GitChangeItem : ReactiveObject
     public GitChangeKind Kind { get; }
     public string StatusLabel { get; }
 
-    /// <summary>未跟踪默认不勾选（原型 seed 口径），其余默认勾选。</summary>
-    public bool Checked { get => _checked; set { this.RaiseAndSetIfChanged(ref _checked, value); } }
+        public bool Checked { get => _checked; set { this.RaiseAndSetIfChanged(ref _checked, value); } }
 
     public bool IsSelected { get => _isSelected; set { this.RaiseAndSetIfChanged(ref _isSelected, value); } }
 
-    /// <summary>状态描边标志的样式开关（黄点/绿加号/红减号/灰问号）。</summary>
-    public bool IsModified => Kind == GitChangeKind.Modified || Kind == GitChangeKind.Renamed;
+        public bool IsModified => Kind == GitChangeKind.Modified || Kind == GitChangeKind.Renamed;
     public bool IsAdded => Kind == GitChangeKind.Added;
     public bool IsDeleted => Kind == GitChangeKind.Deleted;
     public bool IsUntracked => Kind == GitChangeKind.Untracked;
 
-    /// <summary>状态说明（描边标志 tooltip，构造时按当前语言传入）。</summary>
-    public string StatusText { get; }
+        public string StatusText { get; }
 
-    /// <summary>行级增删统计（-1 = 未知/二进制，UI 不显示计数）。</summary>
-    public int LinesAdded { get; }
+        public int LinesAdded { get; }
     public int LinesDeleted { get; }
     public bool HasLineStats => LinesAdded >= 0 && LinesDeleted >= 0;
     public string LinesAddedText => LinesAdded >= 0 ? $"+{LinesAdded}" : string.Empty;
     public string LinesDeletedText => LinesDeleted >= 0 ? $"−{LinesDeleted}" : string.Empty;
 
-    /// <summary>映射到文件树徽章同款状态枚举（octicon 字形与配色共用 GitBadgeConverters）。</summary>
-    public WorkspaceGitStatus Status => Kind switch
+        public WorkspaceGitStatus Status => Kind switch
     {
         GitChangeKind.Added => WorkspaceGitStatus.New,
         GitChangeKind.Untracked => WorkspaceGitStatus.Untracked,
@@ -162,7 +145,6 @@ public sealed class GitChangeItem : ReactiveObject
     };
 }
 
-/// <summary>历史文件行：状态描边 + 路径。</summary>
 public sealed record GitCommitFileItem(string Path, string StatusLabel)
 {
     public bool IsModified => StatusLabel is "M" or "R";
@@ -171,7 +153,6 @@ public sealed record GitCommitFileItem(string Path, string StatusLabel)
     public bool IsUntracked => StatusLabel == "?";
 }
 
-/// <summary>历史提交行。</summary>
 public sealed class GitCommitItem
 {
     public GitCommitItem(CommitInfo info, string timeText)
@@ -191,14 +172,9 @@ public sealed class GitCommitItem
 
     public bool HasTag => !string.IsNullOrEmpty(Tag);
 
-    /// <summary>列表 meta（原型：作者 · 时间）。</summary>
-    public string MetaText => Author + " · " + TimeText;
+        public string MetaText => Author + " · " + TimeText;
 }
 
-/// <summary>
-/// Git 管理面板（原型 git-panel.js 的正式实现）：仓库探测 → 初始化/添加远程 → Changes/History 双页签
-/// → 勾选提交（Summary 必填）→ HTTPS+PAT 推送拉取（SSH 交系统 git 并以警示芯片提示）→ Unified/Split 双 Diff。
-/// </summary>
 public sealed class ShellGitViewModel : ReactiveObject
 {
     private readonly IAppLocalizer _localizer;
@@ -237,9 +213,7 @@ public sealed class ShellGitViewModel : ReactiveObject
     private int _commitDeleted;
     private bool _isBusy;
 
-    /// <summary>网络操作进行中（根修：此前各操作只 Raise 自己的 CanXxx，其他按钮的可用性
-    /// 状态滞留——「提交后推送按钮点不了」的根因）。</summary>
-    private bool IsBusy
+        private bool IsBusy
     {
         get => _isBusy;
         set
@@ -276,26 +250,19 @@ public sealed class ShellGitViewModel : ReactiveObject
                 SyncAutoCommitTimer();
             }
         };
-        // 工作区整体切换（打开/切换目录）时重建 Git 面板上下文。
+        
         CodeWF.Toolkit.EventBus.EventBus.Default.Subscribe(this);
     }
 
-    /// <summary>工作区根目录来源（MainWindowViewModel 注入；未打开文件夹时 Git 功能不可用）。
-    /// 已选中仓库根时优先生效（仓库下拉切换）。</summary>
-    public Func<string?>? WorkspaceFolderProvider { get; set; }
+        public Func<string?>? WorkspaceFolderProvider { get; set; }
 
-    /// <summary>工作区根目录来源（主根 + 附加根；仓库下拉数据源）。</summary>
-    public Func<IReadOnlyList<string>>? WorkspaceRootsProvider { get; set; }
+        public Func<IReadOnlyList<string>>? WorkspaceRootsProvider { get; set; }
 
-    /// <summary>仓库下拉当前选中的根（null = 跟随主根；打开/切换目录时重置回主根）。</summary>
-    public string? SelectedRepoRoot { get; private set; }
+        public string? SelectedRepoRoot { get; private set; }
 
-    /// <summary>Git 模式开关（标题栏 Git 菜单显隐的数据源；Enter/Exit 维护）。</summary>
-    public bool IsGitMode { get; private set; }
+        public bool IsGitMode { get; private set; }
 
-    /// <summary>工作区整体切换：Git 面板跟随新主根重建上下文（打开目录 ≠ 添加附加根——附加根只进仓库下拉）。
-    /// 路径未变（同目录刷新）时跳过；非仓库目录清空面板回英雄区。</summary>
-    private void ApplyWorkspaceRootChanged(string? newRoot)
+        private void ApplyWorkspaceRootChanged(string? newRoot)
     {
         if (string.IsNullOrWhiteSpace(newRoot)) return;
         var sameRoot = _workspaceFolder is not null && string.Equals(
@@ -320,34 +287,26 @@ public sealed class ShellGitViewModel : ReactiveObject
     public void ApplyDocumentFilesChanged(DocumentFilesChangedCommand command) =>
         ApplyWorkspaceRootChanged(command.WorkspaceRootPath);
 
-    /// <summary>PAT 输入弹层（宿主注入）：HTTPS 远程无已存凭据时调用，返回 null 表示取消。</summary>
-    public Func<Task<string?>>? PatPrompt { get; set; }
+        public Func<Task<string?>>? PatPrompt { get; set; }
 
-    /// <summary>放弃更改确认浮层（宿主注入）：返回 false 表示取消。</summary>
-    public Func<string, Task<bool>>? DiscardConfirm { get; set; }
+        public Func<string, Task<bool>>? DiscardConfirm { get; set; }
 
-    /// <summary>远程地址弹层（宿主注入）：返回 null 表示取消。</summary>
-    public Func<Task<string?>>? RemoteDialog { get; set; }
+        public Func<Task<string?>>? RemoteDialog { get; set; }
 
     public ObservableCollection<GitChangeItem> Changes { get; } = [];
     public ObservableCollection<GitCommitItem> History { get; } = [];
 
-    /// <summary>分支下拉行（含分组头；GitHub Desktop 分支列表口径：默认/最近/其他）。</summary>
-    public ObservableCollection<GitBranchRow> BranchRows { get; } = [];
+        public ObservableCollection<GitBranchRow> BranchRows { get; } = [];
 
-    /// <summary>已打开仓库（工作区主根 + 附加根中的 git 仓库；GitHub Desktop Current repository ▾ 口径）。</summary>
-    public ObservableCollection<GitRepoRow> OpenRepos { get; } = [];
+        public ObservableCollection<GitRepoRow> OpenRepos { get; } = [];
 
-    /// <summary>历史分页页大小（滚动近底部续拉下一批，原型滚动加载口径）。</summary>
-    public const int HistoryPageSize = 30;
+        public const int HistoryPageSize = 30;
 
     private bool _isLoadingHistory;
 
-    /// <summary>还有更多历史可加载（上一批满页即假定有更多）。</summary>
-    public bool HasMoreHistory { get; private set; }
+        public bool HasMoreHistory { get; private set; }
 
-    /// <summary>续拉下一批历史（追加到列表尾部；正在加载或无更多时静默跳过）。</summary>
-    public async Task LoadMoreHistoryAsync()
+        public async Task LoadMoreHistoryAsync()
     {
         if (_service is null || !HasRepo || _isLoadingHistory || !HasMoreHistory) return;
         _isLoadingHistory = true;
@@ -390,15 +349,11 @@ public sealed class ShellGitViewModel : ReactiveObject
     public void ShowChangesTab() => Tab = GitPanelTab.Changes;
     public void ShowHistoryTab() => Tab = GitPanelTab.History;
 
-    /// <summary>资源管理器定位委托：默认 Toolkit 跨平台 FileHelper（explorer /select、open -R、桌面环境分发）；
-    /// 验证工程换替身避免真启进程。</summary>
-    public Action<string> RevealInExplorer { get; set; } = CodeWF.Toolkit.Core.FileExtensions.FileHelper.OpenFolderAndSelectFile;
+        public Action<string> RevealInExplorer { get; set; } = CodeWF.Toolkit.Core.FileExtensions.FileHelper.OpenFolderAndSelectFile;
 
-    /// <summary>打开变更文件所在目录并选中（右键菜单）。</summary>
-    public RelayCommand<GitChangeItem?> OpenChangeInExplorerCommand { get; }
+        public RelayCommand<GitChangeItem?> OpenChangeInExplorerCommand { get; }
 
-    /// <summary>打开历史提交文件所在目录并选中（右键菜单）。</summary>
-    public RelayCommand<GitCommitFileItem?> OpenCommitFileInExplorerCommand { get; }
+        public RelayCommand<GitCommitFileItem?> OpenCommitFileInExplorerCommand { get; }
 
     private void RevealChange(GitChangeItem? item)
     {
@@ -420,7 +375,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
-            // 已删除的变更磁盘上无文件：提示而非静默。
+            
             _toasts.Publish(_localizer.Get(VexL.GitRevealMissingToast), Avalonia.Controls.Notifications.NotificationType.Warning);
         }
         catch (Exception ex)
@@ -430,15 +385,13 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>在 HEAD 打轻量 tag（可选立即推送）：发布流程「升版提交后打发布 tag」的面板入口。</summary>
-    public AsyncRelayCommand<string?> CreateTagCommand { get; }
+        public AsyncRelayCommand<string?> CreateTagCommand { get; }
     public AsyncRelayCommand<GitChangeItem?> DiscardChangeCommand { get; }
     public AsyncRelayCommand<string?> RenameBranchCommand { get; }
     public AsyncRelayCommand<string?> DeleteBranchCommand { get; }
 
 
-    /// <summary>GitService 稳定错误码 → 本地化文案；未知异常回落原始消息。</summary>
-    private string LocalizeGitError(Exception exception) => exception is GitServiceException service
+        private string LocalizeGitError(Exception exception) => exception is GitServiceException service
         ? service.Code switch
         {
             GitServiceError.CommitIdentityMissing => _localizer.Get(VexL.GitErrorCommitIdentityMissing),
@@ -453,25 +406,19 @@ public sealed class ShellGitViewModel : ReactiveObject
     private string _newTagName = string.Empty;
     private bool _tagAlsoPush = true;
 
-    /// <summary>tag 名称输入（Flyout 表单绑定）。</summary>
-    public string NewTagName { get => _newTagName; set => this.RaiseAndSetIfChanged(ref _newTagName, value); }
+        public string NewTagName { get => _newTagName; set => this.RaiseAndSetIfChanged(ref _newTagName, value); }
 
-    /// <summary>创建后同时推送（默认勾选：发布 tag 触发 CI）。</summary>
-    public bool TagAlsoPush { get => _tagAlsoPush; set => this.RaiseAndSetIfChanged(ref _tagAlsoPush, value); }
+        public bool TagAlsoPush { get => _tagAlsoPush; set => this.RaiseAndSetIfChanged(ref _tagAlsoPush, value); }
 
-    /// <summary>tag 名称规则：发布 tag（v 开头数字）或任意非空合法名。</summary>
-    /// <summary>分支管理（占位：桌面版后续提供分支列表/切换/创建）。</summary>
-    public void BranchManage() => _toasts.Publish(_localizer.Get(VexL.GitBranchManagementToast));
+        public void BranchManage() => _toasts.Publish(_localizer.Get(VexL.GitBranchManagementToast));
 
-    /// <summary>tag 表单预设置：alsoPush 决定「同时推送」初始勾选（分支下拉两个入口分别进入）。</summary>
-    public void PrepareTagFlyout(bool alsoPush)
+        public void PrepareTagFlyout(bool alsoPush)
     {
         NewTagName = string.Empty;
         TagAlsoPush = alsoPush;
     }
 
-    /// <summary>无头通道（--git-run tag）：等待完成的 tag 创建；不自动推送（推送走 push-tag 动作保持正交）。</summary>
-    public Task CreateTagHeadlessAsync(string? name)
+        public Task CreateTagHeadlessAsync(string? name)
     {
         TagAlsoPush = false;
         return CreateTagAsync(name);
@@ -513,8 +460,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>推送 tag 到 origin（发布 tag 触发 CI 的关键一步）。</summary>
-    public async Task PushTagAsync(string? name)
+        public async Task PushTagAsync(string? name)
     {
         if (_service is null || !HasRemote || string.IsNullOrWhiteSpace(name)) return;
         IsBusy = true;
@@ -545,19 +491,16 @@ public sealed class ShellGitViewModel : ReactiveObject
         LastSyncText = DateTime.Now.ToString("HH:mm");
     }
 
-    /// <summary>已存 PAT（HTTPS 远程；无弹层打扰的静默解析，供 MCP/自动化通道使用）。</summary>
-    public string? ResolveStoredPat()
+        public string? ResolveStoredPat()
     {
         if (!IsHttpsRemote) return null;
         var host = _service?.RemoteCredentialHost();
         return string.IsNullOrEmpty(host) ? null : _credentials.GetPat(host);
     }
 
-    /// <summary>Diff Options 弹层的模式切换（RadioButton 的 IsChecked 绑只读计算属性无法回写，走命令）。</summary>
-    public RelayCommand<string?> SetDiffModeCommand { get; }
+        public RelayCommand<string?> SetDiffModeCommand { get; }
 
-    /// <summary>命令入口：mode 取 "Unified" / "Split"。</summary>
-    public void SetDiffMode(string? mode) => DiffMode = mode == "Split" ? GitDiffViewMode.Split : GitDiffViewMode.Unified;
+        public void SetDiffMode(string? mode) => DiffMode = mode == "Split" ? GitDiffViewMode.Split : GitDiffViewMode.Unified;
 
     public bool HasRepo { get => _hasRepo; private set => this.RaiseAndSetIfChanged(ref _hasRepo, value); }
 
@@ -585,8 +528,7 @@ public sealed class ShellGitViewModel : ReactiveObject
     public bool IsSshRemote { get => _isSshRemote; private set => this.RaiseAndSetIfChanged(ref _isSshRemote, value); }
     private bool _isSshRemote;
 
-    /// <summary>远程协议芯片文案（origin · HTTPS / origin · SSH）。</summary>
-    public string RemoteChipText => HasRemote ? "origin · " + (IsSshRemote ? "SSH" : "HTTPS") : string.Empty;
+        public string RemoteChipText => HasRemote ? "origin · " + (IsSshRemote ? "SSH" : "HTTPS") : string.Empty;
 
     public int Ahead { get => _ahead; private set { this.RaiseAndSetIfChanged(ref _ahead, value); this.RaisePropertyChanged(nameof(SyncChipText)); this.RaisePropertyChanged(nameof(HasSyncDelta)); RaiseSyncProps(); } }
 
@@ -596,8 +538,7 @@ public sealed class ShellGitViewModel : ReactiveObject
 
     public string SyncChipText => (Ahead > 0 ? "↑" + Ahead + " " : string.Empty) + (Behind > 0 ? "↓" + Behind : string.Empty);
 
-    /// <summary>上次同步时间（顶栏小字）；null 显示 —。</summary>
-    public string? LastSyncText { get => _lastSyncText; private set => this.RaiseAndSetIfChanged(ref _lastSyncText, value); }
+        public string? LastSyncText { get => _lastSyncText; private set => this.RaiseAndSetIfChanged(ref _lastSyncText, value); }
 
     public string LastSyncDisplay => LastSyncText ?? "—";
 
@@ -605,9 +546,7 @@ public sealed class ShellGitViewModel : ReactiveObject
 
     private double _leftColumnWidth = 300;
 
-    /// <summary>左右面板分隔（原型 minmax(300px,38%) 的可拖拽化）：拖动即时生效，会话态。
-    /// 列宽绑定的类型口径是 GridLength（sidebar-column 同款），双精度直接绑定不会转换。</summary>
-    public Avalonia.Controls.GridLength LeftColumnWidth
+        public Avalonia.Controls.GridLength LeftColumnWidth
     {
         get => new(_leftColumnWidth);
         set
@@ -622,8 +561,7 @@ public sealed class ShellGitViewModel : ReactiveObject
 
     private double _commitFileListWidth = 220;
 
-    /// <summary>History 右区 [文件列表 | 对比] 两栏的分隔（原型 minmax(220px,288px) 的可拖拽化），会话态。</summary>
-    public Avalonia.Controls.GridLength CommitFileListWidth
+        public Avalonia.Controls.GridLength CommitFileListWidth
     {
         get => new(_commitFileListWidth);
         set
@@ -686,8 +624,7 @@ public sealed class ShellGitViewModel : ReactiveObject
 
     public string CommitButtonText => _localizer.Format(VexL.GitCommitButton, CheckedCount, BranchName.Length == 0 ? "main" : BranchName);
 
-    /// <summary>全选框：全勾 = true；设置即批量勾选/取消（原型 git-stage-all）。</summary>
-    public bool AllChecked
+        public bool AllChecked
     {
         get => Changes.Count > 0 && Changes.All(item => item.Checked);
         set
@@ -699,8 +636,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>合成 hunk 头（原型 diffHtml 的 @@ -1,N +1,M @@ 口径，按显示行数计算）。</summary>
-    public string DiffHeaderText
+        public string DiffHeaderText
     {
         get
         {
@@ -734,18 +670,15 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>Unified 行序列（右区主 diff 视图）。</summary>
-    public IReadOnlyList<GitDiffRow> UnifiedRows { get => _unifiedRows; private set => this.RaiseAndSetIfChanged(ref _unifiedRows, value); }
+        public IReadOnlyList<GitDiffRow> UnifiedRows { get => _unifiedRows; private set => this.RaiseAndSetIfChanged(ref _unifiedRows, value); }
 
-    /// <summary>Split 配对行序列。</summary>
-    public IReadOnlyList<GitDiffPairRow> SplitRows { get => _splitRows; private set => this.RaiseAndSetIfChanged(ref _splitRows, value); }
+        public IReadOnlyList<GitDiffPairRow> SplitRows { get => _splitRows; private set => this.RaiseAndSetIfChanged(ref _splitRows, value); }
 
     public int DiffAdded { get => _diffAdded; private set => this.RaiseAndSetIfChanged(ref _diffAdded, value); }
 
     public int DiffDeleted { get => _diffDeleted; private set => this.RaiseAndSetIfChanged(ref _diffDeleted, value); }
 
-    /// <summary>右区当前有可展示的文件（Changes 选中或 History 选中文件）。</summary>
-    public bool HasDiffSelection
+        public bool HasDiffSelection
     {
         get => _hasDiffSelection;
         private set
@@ -768,11 +701,9 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>历史详情头：提交主题。</summary>
-    public string CommitSubject { get => _commitSubject; private set => this.RaiseAndSetIfChanged(ref _commitSubject, value); }
+        public string CommitSubject { get => _commitSubject; private set => this.RaiseAndSetIfChanged(ref _commitSubject, value); }
 
-    /// <summary>历史详情头：作者 · 时间 · hash。</summary>
-    public string CommitMeta { get => _commitMeta; private set => this.RaiseAndSetIfChanged(ref _commitMeta, value); }
+        public string CommitMeta { get => _commitMeta; private set => this.RaiseAndSetIfChanged(ref _commitMeta, value); }
 
     public int CommitAdded { get => _commitAdded; private set => this.RaiseAndSetIfChanged(ref _commitAdded, value); }
 
@@ -807,8 +738,7 @@ public sealed class ShellGitViewModel : ReactiveObject
     public bool CanSync => HasRepo && !_isBusy;
     public bool CanManageBranch => HasRepo && !_isBusy;
 
-    /// <summary>同步按钮语义（GitHub Desktop push-pull-button 口径）：随状态换动作，永不禁用。</summary>
-    public GitSyncKind SyncKind
+        public GitSyncKind SyncKind
     {
         get
         {
@@ -827,8 +757,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         _ => _localizer.Get(VexL.GitSyncPublishLabel),
     };
 
-    /// <summary>副文案：上次拉取时间 / 从未拉取 / 未配置远程。</summary>
-    public string SyncSubText => !HasRemote
+        public string SyncSubText => !HasRemote
         ? _localizer.Get(VexL.GitNoRemoteHint)
         : LastSyncText is null ? _localizer.Get(VexL.GitNeverFetched) : _localizer.Get(VexL.GitLastFetch) + " " + LastSyncText;
 
@@ -840,8 +769,7 @@ public sealed class ShellGitViewModel : ReactiveObject
     public bool HasBadgeUp => SyncBadgeUp.Length > 0;
     public bool HasBadgeDown => SyncBadgeDown.Length > 0;
 
-    /// <summary>同步按钮点击分发（GitHub Desktop：一个按钮随状态换动作）。</summary>
-    public async Task SyncAsync()
+        public async Task SyncAsync()
     {
         switch (SyncKind)
         {
@@ -852,15 +780,14 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>获取远端（顶栏同步按钮 Fetch 态；仅更新远端跟踪信息，不动工作区）。</summary>
-    public async Task FetchAsync()
+        public async Task FetchAsync()
     {
         if (_service is null || !HasRemote || IsBusy) return;
         IsBusy = true;
         try
         {
             var pat = IsHttpsRemote ? await ResolvePatAsync() : null;
-            // 网络 IO 放后台线程：网络操作在 UI 线程执行会冻结界面。
+            
             await Task.Run(() => _service.Fetch(pat ?? string.Empty));
             LastSyncText = NowText();
             _toasts.Publish(_localizer.Get(VexL.GitFetchDoneToast));
@@ -873,8 +800,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>分支筛选词（分支下拉筛选框；空=全部）。</summary>
-    private string _branchFilter = string.Empty;
+        private string _branchFilter = string.Empty;
     public string BranchFilter
     {
         get => _branchFilter;
@@ -902,8 +828,7 @@ public sealed class ShellGitViewModel : ReactiveObject
 
     public bool HasChanges => Changes.Count > 0;
 
-    /// <summary>全选行文案（原型 {0} 个变更文件）。</summary>
-    public string ChangeCountText => _localizer.Format(VexL.GitChangeCount, Changes.Count);
+        public string ChangeCountText => _localizer.Format(VexL.GitChangeCount, Changes.Count);
 
     public bool IsCleanWorkdir => HasRepo && IsChangesTab && Changes.Count == 0;
 
@@ -913,8 +838,7 @@ public sealed class ShellGitViewModel : ReactiveObject
 
     public bool ShowCommitFileBlank => IsHistoryTab && HasCommitDetail && SelectedCommitFile is null;
 
-    /// <summary>Changes 右区占位仅在未选中任何文件时显示；二进制文件走 diff 区的占位说明行（原型 seed 同款）。</summary>
-    public bool ShowChangeBlank => IsChangesTab && SelectedChange is null;
+        public bool ShowChangeBlank => IsChangesTab && SelectedChange is null;
 
     public string ChangeBlankText => _localizer.Get(VexL.GitSelectFileHint);
 
@@ -923,20 +847,17 @@ public sealed class ShellGitViewModel : ReactiveObject
     public string CommitAddedText => "+" + CommitAdded;
     public string CommitDeletedText => "−" + CommitDeleted;
 
-    /// <summary>历史文件列表头（原型 {0} 个文件变更）。</summary>
-    public string CommitFileCountText => _localizer.Format(VexL.GitFileChangesCount, CommitFiles.Count);
+        public string CommitFileCountText => _localizer.Format(VexL.GitFileChangesCount, CommitFiles.Count);
 
     public string PushHint => !HasRemote
         ? _localizer.Get(VexL.GitNoRemoteHint)
         : Ahead > 0 ? _localizer.Format(VexL.GitAheadHint, Ahead) : _localizer.Get(VexL.GitSyncedHint);
 
-    /// <summary>右区有可展示内容：Unified 看 UnifiedRows，Split 看 SplitRows（此前只看 Unified，切 Split 整区消失）。</summary>
-    public bool HasDiffText => HasDiffSelection && (IsUnified ? UnifiedRows.Count > 0 : SplitRows.Count > 0);
+        public bool HasDiffText => HasDiffSelection && (IsUnified ? UnifiedRows.Count > 0 : SplitRows.Count > 0);
 
     public bool HasCommitFileDiffText => HasCommitFileSelection && (IsUnified ? UnifiedRows.Count > 0 : SplitRows.Count > 0);
 
-    /// <summary>进入 Git 模式：探测工作区仓库并刷新全部状态。</summary>
-    public void Enter()
+        public void Enter()
     {
         IsGitMode = true;
         this.RaisePropertyChanged(nameof(IsGitMode));
@@ -948,8 +869,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         RefreshInBackground();
     }
 
-    /// <summary>退出 Git 模式：停掉自动提交定时器并释放常驻仓库句柄。</summary>
-    public void Exit()
+        public void Exit()
     {
         StopAutoCommitTimer();
         IsGitMode = false;
@@ -958,12 +878,11 @@ public sealed class ShellGitViewModel : ReactiveObject
         _service = null;
     }
 
-    /// <summary>全量刷新：仓库状态、变更、历史、远程芯片（异步，完成后回 UI 线程）。</summary>
-    private int _refreshEpoch;
+        private int _refreshEpoch;
 
     public async Task RefreshAsync()
     {
-        // 自主探测工作区根（Enter 之外，提交/推送后的刷新也直接可用）；未打开文件夹才是真无仓库。
+        
         _workspaceFolder ??= WorkspaceFolderProvider?.Invoke();
         if (_workspaceFolder is null)
         {
@@ -971,12 +890,12 @@ public sealed class ShellGitViewModel : ReactiveObject
             ResetState();
             return;
         }
-        // Enter 的自动刷新与显式刷新可能并发：旧快照晚到直接丢弃，集合重建只允许最新一次。
+        
         var epoch = ++_refreshEpoch;
         var repoRoot = _workspaceFolder;
         GitSnapshot result;
-        // 采集放后台线程（大仓库 RetrieveStatus/History/行统计是秒级 IO+计算，UI 线程跑会挂界面）；
-        // 托管化后这里只剩值调用 API，线程安全；集合修改由 UiDispatch 保证回 UI 线程。
+        
+        
         result = await Task.Run(() =>
         {
             try
@@ -994,7 +913,7 @@ public sealed class ShellGitViewModel : ReactiveObject
             }
         });
         if (epoch != _refreshEpoch) return;
-        // 常驻服务复用（句柄创建/释放风暴是 AOT 无栈 NRE 源）：换仓库或关闭时释放旧句柄。
+        
         if (result.HasRepo && repoRoot is not null)
         {
             if (ReferenceEquals(_service, null) || !_service.Owns(repoRoot))
@@ -1008,11 +927,11 @@ public sealed class ShellGitViewModel : ReactiveObject
             _service?.Dispose();
             _service = null;
         }
-        // 集合与派生属性一律回 UI 线程更新：headless/验证夹具无 SyncContext，await 续体落在线程池，
-        // 后台重建 ObservableCollection 会与绑定枚举交错成无栈 NRE（AOT 下直接 fail-fast）。
+        
+        
         await UiDispatch(() => ApplySnapshot(result));
-        // 变更操作（提交/推送/拉取/放弃/自动提交）都经此刷新收尾：广播给文件树 Git 徽章重算
-        // （提交不改工作区内容，文件监控收不到；Enter 的例行刷新只是多一次零差量重算，无副作用）。
+        
+        
         CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new WorkspaceGitMutatedCommand(_workspaceFolder));
     }
 
@@ -1037,10 +956,10 @@ public sealed class ShellGitViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(CanCommit));
         this.RaisePropertyChanged(nameof(CommitButtonText));
         RefreshVisibleChanges();
-        // 原型口径：右区默认空白，选中由用户点击驱动；仅当此前选中的文件仍存在时保持选中。
+        
         SelectedChange = SelectedChange is { } current ? Changes.FirstOrDefault(item => item.Path == current.Path) : null;
         ReplaceAll(History, snapshot.History.Select(info => new GitCommitItem(info, FormatCommitTime(info.When))));
-        // 首屏一批：满页即假定还有更早提交，滚动近底部时续拉。
+        
         HasMoreHistory = snapshot.History.Count >= HistoryPageSize;
         this.RaisePropertyChanged(nameof(HasMoreHistory));
         this.RaisePropertyChanged(nameof(RepoName));
@@ -1091,13 +1010,10 @@ public sealed class ShellGitViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(ShowCommitImageDiff));
     }
 
-    /// <summary>状态描边标志的本地化说明（修改/新增/删除/未跟踪）。</summary>
-    /// <summary>会话内最近检出的分支（本会话记录，不持久化；GHD「Recent branches」组的轻量实现）。</summary>
-    private readonly List<string> _recentBranches = [];
+        private readonly List<string> _recentBranches = [];
     private string _defaultBranchName = string.Empty;
 
-    /// <summary>按 GHD 分组重建分支行：默认分支 → 最近分支（去默认，会话内）→ 其他。</summary>
-    private void RefreshBranchRows()
+        private void RefreshBranchRows()
     {
         var rows = ReplaceBranchRows(_service?.LocalBranches() ?? []);
         this.RaisePropertyChanged(nameof(BranchName));
@@ -1117,7 +1033,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         void AddHeader(string title) => rows.Add(new GitBranchRow(string.Empty, false, title, string.Empty, IsGroupHeader: true));
         void AddBranch(Vex.Git.GitService.LocalBranchInfo b, string group)
         {
-            // 筛选词：分支名包含即呈现（GHD SectionFilterList 的包含口径）。
+            
             if (filter.Length > 0 && !b.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)) return;
             rows.Add(new GitBranchRow(b.Name, b.IsCurrent, group,
                 b.LastCommitTime is { } time ? FormatCommitTime(time) : string.Empty, IsGroupHeader: false));
@@ -1137,13 +1053,11 @@ public sealed class ShellGitViewModel : ReactiveObject
         return rows;
     }
 
-    /// <summary>当前分支名（切分器/检出后保持最新）。</summary>
-    public string CurrentBranchName() => _service is null
+        public string CurrentBranchName() => _service is null
         ? string.Empty
         : _service.LocalBranches().FirstOrDefault(b => b.IsCurrent)?.Name ?? string.Empty;
 
-    /// <summary>重建已打开仓库行（工作区主根 + 附加根中的 git 仓库；当前置顶打勾）。</summary>
-    private void RefreshOpenRepos()
+        private void RefreshOpenRepos()
     {
         var roots = WorkspaceRootsProvider?.Invoke() ?? [];
         var rows = roots.Where(GitService.IsRepository)
@@ -1157,8 +1071,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(RepoChipName));
     }
 
-    /// <summary>仓库芯片文案：当前选中的仓库名。</summary>
-    public string RepoChipName => _workspaceFolder is null ? string.Empty : Path.GetFileName(_workspaceFolder.TrimEnd(Path.DirectorySeparatorChar));
+        public string RepoChipName => _workspaceFolder is null ? string.Empty : Path.GetFileName(_workspaceFolder.TrimEnd(Path.DirectorySeparatorChar));
 
     internal string StatusTextOf(GitChangeKind kind) => kind switch
     {
@@ -1170,8 +1083,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         _ => _localizer.Get(VexL.GitStatusUntracked),
     };
 
-    /// <summary>初始化本地仓库（工作区根目录；未打开文件夹先提示）。</summary>
-    public async Task InitRepositoryAsync()
+        public async Task InitRepositoryAsync()
     {
         var folder = WorkspaceFolderProvider?.Invoke();
         if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
@@ -1195,8 +1107,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         await RefreshAsync();
     }
 
-    /// <summary>远程地址弹层回调：校验 HTTPS/SSH 形态后保存 origin。</summary>
-    public async Task SaveRemoteAsync(string? url)
+        public async Task SaveRemoteAsync(string? url)
     {
         if (_service is null) return;
         var value = url?.Trim() ?? string.Empty;
@@ -1209,7 +1120,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         {
             _service.SetRemote(value);
             try { _service.TrackOrigin(); }
-            catch { /* 无 HEAD 时尚不能跟踪，推送前再试 */ }
+            catch {  }
         }
         catch (Exception ex)
         {
@@ -1221,34 +1132,26 @@ public sealed class ShellGitViewModel : ReactiveObject
         await RefreshAsync();
     }
 
-    /// <summary>原型校验：https://…、git@…、ssh://… 三种形态。</summary>
-    public static bool IsValidRemoteUrl(string url) =>
+        public static bool IsValidRemoteUrl(string url) =>
         System.Text.RegularExpressions.Regex.IsMatch(url, @"^https?://\S+$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
         || System.Text.RegularExpressions.Regex.IsMatch(url, @"^git@\S+:\S+")
         || System.Text.RegularExpressions.Regex.IsMatch(url, @"^ssh://\S+$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
-    // ===== 分支下拉与 Git 菜单（GitHub Desktop 分支管理；原型 design/Git-Badges.html REV3+）=====
+    
 
-    /// <summary>分支名称弹层（宿主注入）：create 模式带「基于…」二选一；返回 null 表示取消。</summary>
-    public Func<GitBranchDialogRequest, Task<GitBranchDialogResult?>>? BranchNameDialog { get; set; }
+        public Func<GitBranchDialogRequest, Task<GitBranchDialogResult?>>? BranchNameDialog { get; set; }
 
-    /// <summary>合并分支弹层（宿主注入）：传入可选源分支，返回选中的源；null 取消。</summary>
-    public Func<IReadOnlyList<string>, Task<string?>>? MergeDialog { get; set; }
+        public Func<IReadOnlyList<string>, Task<string?>>? MergeDialog { get; set; }
 
-    /// <summary>删除分支确认弹层（宿主注入）：返回 false 表示取消。</summary>
-    public Func<string, Task<bool>>? BranchDeleteConfirm { get; set; }
+        public Func<string, Task<bool>>? BranchDeleteConfirm { get; set; }
 
-    /// <summary>tag 表单请求挂在哪个提交上（null = HEAD）。</summary>
-    public string? TagTargetSha { get; private set; }
+        public string? TagTargetSha { get; private set; }
 
-    /// <summary>分支下拉当前选中行（行右键 重命名/复制/删除 的目标）。</summary>
-    public GitBranchRow? SelectedBranchRow { get; set; }
-    /// <summary>复制分支名的 toast（剪贴板在视图层写入）。</summary>
-    public void CopyBranchNameToast(string name) => _toasts.Publish(_localizer.Get(VexL.GitBranchCopiedToast).Replace("{0}", name));
+        public GitBranchRow? SelectedBranchRow { get; set; }
+        public void CopyBranchNameToast(string name) => _toasts.Publish(_localizer.Get(VexL.GitBranchCopiedToast).Replace("{0}", name));
 
 
-    /// <summary>tag 表单锚点请求（历史右键入口；ShellGitView 订阅后在分支芯片上展开表单）。</summary>
-    public event EventHandler? TagFlyoutRequested;
+        public event EventHandler? TagFlyoutRequested;
 
     public void RequestTagFlyout(bool alsoPush, string? sha)
     {
@@ -1256,21 +1159,17 @@ public sealed class ShellGitViewModel : ReactiveObject
         TagFlyoutRequested?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>标题栏 Git 菜单：打 tag…（在分支芯片上展开 tag 表单）。</summary>
-    public void RequestCreateTagFlyout() => RequestTagFlyout(false, null);
+        public void RequestCreateTagFlyout() => RequestTagFlyout(false, null);
 
-    /// <summary>标题栏 Git 菜单：推送 tag…（预勾选同时推送）。</summary>
-    public void RequestPushTagFlyout() => RequestTagFlyout(true, null);
+        public void RequestPushTagFlyout() => RequestTagFlyout(true, null);
 
-    /// <summary>tag 表单预设置（指定提交；历史右键入口）。</summary>
-    public void PrepareTagFlyout(bool alsoPush, string? targetSha)
+        public void PrepareTagFlyout(bool alsoPush, string? targetSha)
     {
         PrepareTagFlyout(alsoPush);
         TagTargetSha = targetSha;
     }
 
-    /// <summary>切换检出分支（保留工作区未提交变更；冲突 toast）。</summary>
-    public async Task SwitchBranchAsync(string? name)
+        public async Task SwitchBranchAsync(string? name)
     {
         if (_service is null || string.IsNullOrWhiteSpace(name) || name == BranchName) return;
         try
@@ -1287,8 +1186,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>新建分支（弹层收集名称与基准分支；创建后检出）。分支下拉与标题栏 Git 菜单共用。</summary>
-    public async Task ShowNewBranchDialogAsync() => await CreateBranchFromDialogAsync();
+        public async Task ShowNewBranchDialogAsync() => await CreateBranchFromDialogAsync();
 
     public async Task CreateBranchFromDialogAsync()
     {
@@ -1312,8 +1210,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>重命名分支（行右键；弹层预填旧名）。</summary>
-    public async Task RenameBranchFromDialogAsync(string? oldName)
+        public async Task RenameBranchFromDialogAsync(string? oldName)
     {
         if (_service is null || string.IsNullOrWhiteSpace(oldName) || BranchNameDialog is null) return;
         var request = new GitBranchDialogRequest(GitBranchDialogMode.Rename, oldName, [], string.Empty, oldName);
@@ -1332,8 +1229,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>删除分支（确认弹层；当前分支由服务端拒绝并 toast）。</summary>
-    public async Task DeleteBranchFromDialogAsync(string? name)
+        public async Task DeleteBranchFromDialogAsync(string? name)
     {
         if (_service is null || string.IsNullOrWhiteSpace(name)) return;
         if (BranchDeleteConfirm is not null && !await BranchDeleteConfirm.Invoke(name)) return;
@@ -1350,8 +1246,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>合并分支（弹层选源；合并进当前分支，冲突 toast）。</summary>
-    public async Task MergeFromDialogAsync()
+        public async Task MergeFromDialogAsync()
     {
         if (_service is null || MergeDialog is null) return;
         var others = _service.LocalBranches().Where(b => !b.IsCurrent).Select(b => b.Name).ToList();
@@ -1380,8 +1275,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>切换仓库（已打开仓库下拉；把 Git 面板重绑到该仓库根并刷新）。</summary>
-    public async Task SwitchRepoAsync(string? rootPath)
+        public async Task SwitchRepoAsync(string? rootPath)
     {
         if (string.IsNullOrWhiteSpace(rootPath) || !GitService.IsRepository(rootPath)) return;
         if (_workspaceFolder is not null && string.Equals(_workspaceFolder, rootPath, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)) return;
@@ -1399,11 +1293,9 @@ public sealed class ShellGitViewModel : ReactiveObject
         if (_recentBranches.Count > 5) _recentBranches.RemoveRange(5, _recentBranches.Count - 5);
     }
 
-    /// <summary>分支按钮（原型占位：分支管理在桌面版中提供）。</summary>
-    public void ShowBranchPlaceholder() => _toasts.Publish(_localizer.Get(VexL.GitBranchManagementToast));
+        public void ShowBranchPlaceholder() => _toasts.Publish(_localizer.Get(VexL.GitBranchManagementToast));
 
-    /// <summary>顶栏仓库按钮 / 空仓库英雄区：弹远程地址层（宿主注入），保存走 SaveRemoteAsync。</summary>
-    public async Task OpenRemoteDialogAsync()
+        public async Task OpenRemoteDialogAsync()
     {
         if (RemoteDialog is null) return;
         var url = await RemoteDialog.Invoke();
@@ -1411,9 +1303,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         await SaveRemoteAsync(url);
     }
 
-    /// <summary>勾选暂存后提交；Summary 必填，身份未配置/无勾选时阻断并提示。</summary>
-    /// <summary>放弃更改：受跟踪文件还原、未跟踪文件移除；走确认浮层。</summary>
-    public async Task DiscardChangeAsync(GitChangeItem? item)
+        public async Task DiscardChangeAsync(GitChangeItem? item)
     {
         if (_service is null || item is null) return;
         var path = item.Path;
@@ -1463,8 +1353,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>推送：HTTPS 走 PAT（无已存凭据先弹输入），SSH 交系统 git。</summary>
-    public async Task PushAsync()
+        public async Task PushAsync()
     {
         if (_service is null) return;
         if (!HasRemote || Ahead == 0)
@@ -1478,10 +1367,10 @@ public sealed class ShellGitViewModel : ReactiveObject
             var pat = await ResolvePatAsync();
             if (pat == null && IsHttpsRemote)
             {
-                return; // 用户取消 PAT 输入
+                return; 
             }
             var branch = BranchName;
-            // 网络 IO 放后台线程：推送传输可达秒级～分钟级，阻塞 UI 线程会冻结界面。
+            
             await Task.Run(() => _service.Push(pat ?? string.Empty, branch: branch));
             LastSyncText = NowText();
             _toasts.Publish(_localizer.Format(VexL.GitPushToastFormat, branch));
@@ -1498,8 +1387,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>拉取：fetch + 仅快进合并；一次点击完成（原型模拟的两段式为演示口径）。</summary>
-    public async Task PullAsync()
+        public async Task PullAsync()
     {
         if (_service is null || !HasRemote) return;
         IsBusy = true;
@@ -1508,7 +1396,7 @@ public sealed class ShellGitViewModel : ReactiveObject
             var pat = IsHttpsRemote ? await ResolvePatAsync() : null;
             if (pat == null && IsHttpsRemote)
             {
-                return; // 用户取消 PAT 输入
+                return; 
             }
             var pulled = await Task.Run(() => _service.PullFastForward(pat));
             if (pulled > 0)
@@ -1536,8 +1424,7 @@ public sealed class ShellGitViewModel : ReactiveObject
 
     private bool IsHttpsRemote => HasRemote && !IsSshRemote;
 
-    /// <summary>HTTPS 凭据解析：凭据库已有直接用；无记录弹 PAT 输入，勾选保存则写入凭据库。SSH 远端不需要（返回空串）。</summary>
-    private async Task<string?> ResolvePatAsync()
+        private async Task<string?> ResolvePatAsync()
     {
         if (IsSshRemote) return string.Empty;
         var host = _service?.RemoteCredentialHost();
@@ -1551,13 +1438,12 @@ public sealed class ShellGitViewModel : ReactiveObject
         if (remember)
         {
             try { _credentials.SavePat(host, token); }
-            catch { /* 保存失败不阻断本次操作 */ }
+            catch {  }
         }
         return token;
     }
 
-    /// <summary>PAT 弹层答案打包：token + "\n" + (remember ? "1" : "0")。</summary>
-    public static string EncodePatAnswer(string token, bool remember) => token + "\n" + (remember ? "1" : "0");
+        public static string EncodePatAnswer(string token, bool remember) => token + "\n" + (remember ? "1" : "0");
 
     private static (string Token, bool Remember) DecodePatAnswer(string combined)
     {
@@ -1580,7 +1466,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         var workdirDiff = _service.TextDiff(change.Path);
         if (workdirDiff is null && GitService.IsImageDiffPath(change.Path))
         {
-            // 图片：不落占位行，后台解码新旧两版并排预览
+            
             LoadImageDiff(change.Path, _service.OpenImageStreams(change.Path));
             _diffHunks = [];
         }
@@ -1623,8 +1509,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(HasCommitDetail));
     }
 
-    /// <summary>整次提交的 +/- 行合计（逐文件文本 diff 累加；二进制计 0）。</summary>
-    private (int Added, int Deleted) CommitStats(string sha, IReadOnlyList<CommitFileChange> changes)
+        private (int Added, int Deleted) CommitStats(string sha, IReadOnlyList<CommitFileChange> changes)
     {
         int added = 0, deleted = 0;
         foreach (var change in changes)
@@ -1659,7 +1544,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         var commitDiff = _service.CommitTextDiff(commit.Sha, file.Path);
         if (commitDiff is null && GitService.IsImageDiffPath(file.Path))
         {
-            // 图片：历史提交的父版本 ↔ 该提交版本并排预览
+            
             LoadImageDiff(file.Path, _service.OpenCommitImageStreams(commit.Sha, file.Path));
             _diffHunks = [];
         }
@@ -1670,19 +1555,14 @@ public sealed class ShellGitViewModel : ReactiveObject
         RecomputeDiffView();
     }
 
-    /// <summary>无文本 diff 的占位行（原型 seed：二进制文件展示图片对比说明行）。
-    /// 可转换的办公文档（docx/xlsx/pptx/pdf）出现在此说明解析失败；其余按二进制说明。</summary>
-    private IReadOnlyList<DiffHunk> NoticeHunks(string path) =>
+        private IReadOnlyList<DiffHunk> NoticeHunks(string path) =>
         [new DiffHunk(string.Empty, [new DiffLine('+', _localizer.Get(
             DocumentTextExtractor.IsConvertiblePath(path) ? VexL.GitDocumentDiffFailedNote : VexL.GitBinaryFileNote))])];
 
-    // ===== 图片对比：图片文件不再只落二进制占位，新旧版本并排预览 =====
+    
 
     private bool _isImageDiff;
-    /// <summary>当前选中项是否处于图片对比态（面板按页签限定显示）。
-    /// 注意不能依赖 RaiseAndSetIfChanged 返回值做联动刷新：它返回的是新值而非"是否变化"，
-    /// 值变 false 时条件不成立——两白块残留 bug 的根因。</summary>
-    public bool IsImageDiff
+        public bool IsImageDiff
     {
         get => _isImageDiff;
         set
@@ -1699,8 +1579,7 @@ public sealed class ShellGitViewModel : ReactiveObject
 
     private GitImageDiffViewMode _imageDiffMode = GitImageDiffViewMode.TwoUp;
 
-    /// <summary>图片对比模式（参考 GitHub Desktop：并排 / 滑动 / 洋葱皮 / 差值）。</summary>
-    public GitImageDiffViewMode ImageDiffMode
+        public GitImageDiffViewMode ImageDiffMode
     {
         get => _imageDiffMode;
         set
@@ -1715,11 +1594,9 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>RadioButton 的 IsChecked 绑只读计算属性无法回写，走命令（与 SetDiffMode 同口径）。</summary>
-    public RelayCommand<string?> SetImageDiffModeCommand { get; }
+        public RelayCommand<string?> SetImageDiffModeCommand { get; }
 
-    /// <summary>命令入口：mode 取 "TwoUp" / "Swipe" / "OnionSkin" / "Difference"。</summary>
-    public void SetImageDiffMode(string? mode)
+        public void SetImageDiffMode(string? mode)
     {
         ImageDiffMode = mode switch
         {
@@ -1738,8 +1615,7 @@ public sealed class ShellGitViewModel : ReactiveObject
 
     private double _imageDiffSlider = 50;
 
-    /// <summary>Swipe 的旧版可见比例 / Onion Skin 的旧版不透明度（0-100）。</summary>
-    public double ImageDiffSlider
+        public double ImageDiffSlider
     {
         get => _imageDiffSlider;
         set
@@ -1750,33 +1626,27 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>洋葱皮模式：旧版叠加层的不透明度（随滑块）。</summary>
-    public double OnionOpacity => Math.Clamp(ImageDiffSlider / 100.0, 0, 1);
+        public double OnionOpacity => Math.Clamp(ImageDiffSlider / 100.0, 0, 1);
 
     private IImage? _diffImage;
 
-    /// <summary>差值模式图像（新旧逐像素 Difference 混合；任一侧缺失为 null）。</summary>
-    public IImage? DiffImage { get => _diffImage; set => this.RaiseAndSetIfChanged(ref _diffImage, value); }
+        public IImage? DiffImage { get => _diffImage; set => this.RaiseAndSetIfChanged(ref _diffImage, value); }
 
     private IImage? _normalizedOldImage;
 
-    /// <summary>滑动/洋葱皮用的旧版归一化画布（与新版同尺寸、左上对齐；单侧缺失为 null）。</summary>
-    public IImage? NormalizedOldImage { get => _normalizedOldImage; set => this.RaiseAndSetIfChanged(ref _normalizedOldImage, value); }
+        public IImage? NormalizedOldImage { get => _normalizedOldImage; set => this.RaiseAndSetIfChanged(ref _normalizedOldImage, value); }
 
     private IImage? _normalizedNewImage;
 
-    /// <summary>滑动/洋葱皮用的新版归一化画布。</summary>
-    public IImage? NormalizedNewImage { get => _normalizedNewImage; set => this.RaiseAndSetIfChanged(ref _normalizedNewImage, value); }
+        public IImage? NormalizedNewImage { get => _normalizedNewImage; set => this.RaiseAndSetIfChanged(ref _normalizedNewImage, value); }
 
     private string _oldImageMeta = string.Empty;
 
-    /// <summary>旧版本元信息（宽高 · 字节），2-up 模式每侧脚注。</summary>
-    public string OldImageMeta { get => _oldImageMeta; set => this.RaiseAndSetIfChanged(ref _oldImageMeta, value); }
+        public string OldImageMeta { get => _oldImageMeta; set => this.RaiseAndSetIfChanged(ref _oldImageMeta, value); }
 
     private string _newImageMeta = string.Empty;
 
-    /// <summary>新版本元信息（宽高 · 字节）。</summary>
-    public string NewImageMeta { get => _newImageMeta; set => this.RaiseAndSetIfChanged(ref _newImageMeta, value); }
+        public string NewImageMeta { get => _newImageMeta; set => this.RaiseAndSetIfChanged(ref _newImageMeta, value); }
 
     private IImage? _oldImage;
     public IImage? OldImage { get => _oldImage; set => this.RaiseAndSetIfChanged(ref _oldImage, value); }
@@ -1787,8 +1657,7 @@ public sealed class ShellGitViewModel : ReactiveObject
     private string _imageDiffInfo = string.Empty;
     public string ImageDiffInfo { get => _imageDiffInfo; set => this.RaiseAndSetIfChanged(ref _imageDiffInfo, value); }
 
-    /// <summary>后台解码序号：选中项切换后丢弃过期的解码结果，防止旧图串位。</summary>
-    private int _imageDiffEpoch;
+        private int _imageDiffEpoch;
 
     private void ClearImageDiff()
     {
@@ -1805,12 +1674,11 @@ public sealed class ShellGitViewModel : ReactiveObject
         ImageDiffInfo = string.Empty;
     }
 
-    /// <summary>解码新旧两版图像（后台线程），回 UI 线程填充并排预览与尺寸/字节/像素变化说明。</summary>
-    private void LoadImageDiff(string path, (Stream? Old, Stream? New) streams)
+        private void LoadImageDiff(string path, (Stream? Old, Stream? New) streams)
     {
         _imageDiffEpoch++;
         var epoch = _imageDiffEpoch;
-        // 回调按宿主路由：UI 宿主捕获调度器回 UI 线程；无同步上下文的宿主（MCP 无头测试）落默认调度器内联回写
+        
         var uiScheduler = UiSchedulerOrNull();
         IsImageDiff = true;
         var oldBytes = ReadAllBytes(streams.Old);
@@ -1822,7 +1690,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         _ = Task.Run(() =>
         {
-            // 全部 Skia 合成留在后台线程：归一化画布（滑动/洋葱皮像素级对齐用）、差值混合、PNG 编码
+            
             var oldSide = DecodeImageSide(oldBytes);
             var newSide = DecodeImageSide(newBytes);
             var normalizedOldBitmap = NormalizeToCanvas(oldSide.Pixels, newSide.Pixels);
@@ -1835,7 +1703,7 @@ public sealed class ShellGitViewModel : ReactiveObject
                 BuildImageDiffInfo(oldSide, newSide, oldBytes, newBytes));
         }).ContinueWith(t =>
         {
-            if (epoch != _imageDiffEpoch) return; // 已切换选中项：丢弃过期结果
+            if (epoch != _imageDiffEpoch) return; 
             var (oldSide, newSide, normalizedOld, normalizedNew, diff, oldMeta, newMeta, info) = t.Result;
             (OldImage as IDisposable)?.Dispose();
             (NewImage as IDisposable)?.Dispose();
@@ -1853,8 +1721,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         }, CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, uiScheduler ?? TaskScheduler.Default);
     }
 
-    /// <summary>捕获 UI 调度器；无同步上下文的宿主（MCP 无头测试）返回 null。</summary>
-    private static TaskScheduler? UiSchedulerOrNull()
+        private static TaskScheduler? UiSchedulerOrNull()
     {
         try
         {
@@ -1881,7 +1748,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         catch (Exception ex)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[ShellGitViewModel] {ex}", ex);
-            // 无法解码的图像：预览留空，信息行仍给出字节量
+            
         }
         return new(image, SKBitmap.Decode(bytes), bytes);
     }
@@ -1897,7 +1764,7 @@ public sealed class ShellGitViewModel : ReactiveObject
             parts.Add(_localizer.Get(same ? VexL.GitImageDiffSamePixels : VexL.GitImageDiffChangedPixels));
             if (oldBytes is { Length: > 0 } && newBytes is { Length: > 0 })
             {
-                // GitHub Desktop 口径：字节差值 + 新大小占旧大小的百分比
+                
                 var deltaKiB = (newBytes.Length - oldBytes.Length) / 1024.0;
                 var percent = newBytes.Length * 100.0 / oldBytes.Length;
                 parts.Add($"Diff: {(deltaKiB >= 0 ? "+" : string.Empty)}{deltaKiB:0.#} KiB ({percent:0}%)");
@@ -1905,15 +1772,14 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
         else
         {
-            // 单侧缺失：整体信息行补该侧元信息（2-up 侧脚注为空）
+            
             if (oldSide.Pixels is { } oldOnly) parts.Add(SideInfo(oldOnly, oldBytes?.Length ?? 0));
             if (newSide.Pixels is { } newOnly) parts.Add(SideInfo(newOnly, newBytes?.Length ?? 0));
         }
         return string.Join("  ·  ", parts);
     }
 
-    /// <summary>把源位图绘制到与对照图取并集尺寸的画布（左上对齐），滑动/洋葱皮模式据此像素级对齐；同尺寸直接复用源位图。</summary>
-    private static SKBitmap? NormalizeToCanvas(SKBitmap? source, SKBitmap? other)
+        private static SKBitmap? NormalizeToCanvas(SKBitmap? source, SKBitmap? other)
     {
         if (source is null) return null;
         var width = Math.Max(source.Width, other?.Width ?? 0);
@@ -1927,8 +1793,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         return SKBitmap.FromImage(snapshot);
     }
 
-    /// <summary>逐像素 Difference 混合：完全相同区域变黑，变化区域高亮（GitHub Desktop Difference 同思路）。</summary>
-    private static SKBitmap? BlendDifference(SKBitmap? oldBitmap, SKBitmap? newBitmap)
+        private static SKBitmap? BlendDifference(SKBitmap? oldBitmap, SKBitmap? newBitmap)
     {
         if (oldBitmap is null || newBitmap is null) return null;
         using var surface = SKSurface.Create(new SKImageInfo(oldBitmap.Width, oldBitmap.Height));
@@ -1941,8 +1806,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         return SKBitmap.FromImage(snapshot);
     }
 
-    /// <summary>SKBitmap → Avalonia 位图（PNG 编码绕行；Skia 位图由 GC 终结器回收）。</summary>
-    private static IImage? ToImage(SKBitmap? bitmap)
+        private static IImage? ToImage(SKBitmap? bitmap)
     {
         if (bitmap is null) return null;
         try
@@ -1973,8 +1837,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         return memory.ToArray();
     }
 
-    /// <summary>刷新派生的视图开关（列表计数/空态/占位等跨属性联动）。</summary>
-    private void RaiseViewFlags()
+        private void RaiseViewFlags()
     {
         this.RaisePropertyChanged(nameof(HasChanges));
         this.RaisePropertyChanged(nameof(ChangeCountText));
@@ -1992,8 +1855,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(ShowCommitImageDiff));
     }
 
-    /// <summary>按 DiffMode/HideWhitespace 重建 Unified/Split 视图与增删统计（原型 effectiveDiff + splitPairs）。</summary>
-    private void RecomputeDiffView()
+        private void RecomputeDiffView()
     {
         var rows = new List<(char Kind, string Text)>();
         foreach (var hunk in _diffHunks)
@@ -2053,7 +1915,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(DiffHeaderText));
         this.RaisePropertyChanged(nameof(HasDiffText));
         this.RaisePropertyChanged(nameof(HasCommitFileDiffText));
-        // HasDiffText 是计算属性：其变化必须连带刷新占位开关，否则占位与 diff 并存。
+        
         this.RaisePropertyChanged(nameof(ShowChangeBlank));
         this.RaisePropertyChanged(nameof(ChangeBlankText));
         this.RaisePropertyChanged(nameof(ShowCommitFileBlank));
@@ -2061,8 +1923,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(DiffDeletedText));
     }
 
-    /// <summary>Unified 行序列 → Split 左右配对：−块与其后的 + 块按行配对，余者单侧留空（原型 splitPairs）。</summary>
-    private static IReadOnlyList<(string? Del, string? Add, string? Ctx)> SplitPairs(IReadOnlyList<(char Kind, string Text)> rows)
+        private static IReadOnlyList<(string? Del, string? Add, string? Ctx)> SplitPairs(IReadOnlyList<(char Kind, string Text)> rows)
     {
         var pairs = new List<(string?, string?, string?)>();
         var i = 0;
@@ -2092,8 +1953,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         return pairs;
     }
 
-    /// <summary>提交时间文案：今天 HH:mm / 昨天 HH:mm / MM-dd HH:mm（原型 commit-meta 口径）。</summary>
-    public string FormatCommitTime(DateTimeOffset when)
+        public string FormatCommitTime(DateTimeOffset when)
     {
         var local = when.ToLocalTime();
         var today = DateTimeOffset.Now;
@@ -2104,7 +1964,7 @@ public sealed class ShellGitViewModel : ReactiveObject
 
     private static string NowText() => DateTime.Now.ToString("HH:mm");
 
-    /* ---------- 定时自动提交（偏好开关默认关；界面不显示状态，与原型一致） ---------- */
+    
 
     private DispatcherTimer? _autoCommitTimer;
 
@@ -2118,8 +1978,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         StartAutoCommitTimer();
     }
 
-    /// <summary>启动自动提交定时器（间隔来自偏好；重复调用先复位，避免计时器叠加）。</summary>
-    private void StartAutoCommitTimer()
+        private void StartAutoCommitTimer()
     {
         StopAutoCommitTimer();
         _autoCommitTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(Math.Max(1, _preferences.GitAutoCommitInterval)) };
@@ -2133,8 +1992,7 @@ public sealed class ShellGitViewModel : ReactiveObject
         _autoCommitTimer = null;
     }
 
-    /// <summary>定时器到点：有变更才提交（模板 {date} 占位 HH:mm），无变更自动跳过；只提交本地，不推送。</summary>
-    public async Task AutoCommitTickAsync()
+        public async Task AutoCommitTickAsync()
     {
         if (_service is null || !HasRepo || Changes.Count == 0) return;
         var template = _preferences.GitAutoCommitMessage;
@@ -2153,16 +2011,12 @@ public sealed class ShellGitViewModel : ReactiveObject
         }
     }
 
-    /// <summary>Enter 的 fire-and-forget 刷新：异常吞掉（快照内部已兜底）。</summary>
-    private void RefreshInBackground() => RefreshAsync().ContinueWith(t => _ = t.Exception, TaskScheduler.Default);
+        private void RefreshInBackground() => RefreshAsync().ContinueWith(t => _ = t.Exception, TaskScheduler.Default);
 
-    /// <summary>UI 线程派发器：默认走 Avalonia Dispatcher；验证夹具注入直执行替身，
-    /// 避免 xunit 无调度线程时 RunJobs/线程亲和的连环坑。</summary>
-    public Func<Action, Task> UiDispatch { get; set; } =
+        public Func<Action, Task> UiDispatch { get; set; } =
         action => Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(action).GetTask();
 }
 
-/// <summary>RefreshAsync 的一次快照（线程池采集，回 UI 线程后套用）。</summary>
 internal sealed record GitSnapshot(
     bool HasRepo,
     string Branch,

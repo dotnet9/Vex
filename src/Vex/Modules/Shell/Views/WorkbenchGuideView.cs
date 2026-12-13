@@ -13,7 +13,6 @@ using Vex.Modules.Shell.ViewModels;
 
 namespace Vex.Modules.Shell.Views;
 
-/// <summary>六幕引导视图：聚光遮罩、卡片与气泡的呈现、锚点解析与输入转发；编排逻辑在 <see cref="WorkbenchGuideViewModel"/>。</summary>
 public sealed class WorkbenchGuideView : Panel, WorkbenchGuideViewModel.IStage
 {
     private readonly WorkbenchGuideViewModel _vm = new();
@@ -71,7 +70,7 @@ public sealed class WorkbenchGuideView : Panel, WorkbenchGuideViewModel.IStage
         header.Children.Add(_title); Grid.SetColumn(_skip, 1); header.Children.Add(_skip); _skip.Click += (_, _) => Finish();
         stack.Children.Add(header);
         stack.Children.Add(_description); stack.Children.Add(_feedback);
-        // 点状进度：每幕一颗，当前幕加长高亮（对应原型 story-dots），可点击直接跳幕。
+        
         var dotsRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         for (var i = 0; i < 6; i++)
         {
@@ -86,14 +85,14 @@ public sealed class WorkbenchGuideView : Panel, WorkbenchGuideViewModel.IStage
         _counter = countText;
         dotsRow.Children.Add(countText);
         stack.Children.Add(dotsRow);
-        // 动作行（对齐原型）：左「跳过本段」/ 右「继续」，文字按钮两端对齐。
+        
         var actions = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
         _skipBottom.Click += (_, _) => { if (_vm.Phase == WorkbenchGuideViewModel.GuidePhase.Intro) Finish(); else _vm.SkipAct(); };
         Grid.SetColumn(_skipBottom, 0); actions.Children.Add(_skipBottom);
         Grid.SetColumn(_next, 1); actions.Children.Add(_next);
         stack.Children.Add(actions);
         _card.Child = new ScrollViewer { Content = stack, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
-        // 顶部品牌渐变条（§15 全界面唯一渐变），随主题 accent 回放。
+        
         _brandBar.SetValue(Layoutable.MarginProperty, new Thickness(0));
         _brandBar.Background = FindBrush("VexTitleGradBrush", "#7466E0");
         var cardLayout = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
@@ -123,7 +122,7 @@ public sealed class WorkbenchGuideView : Panel, WorkbenchGuideViewModel.IStage
         _savedTypography = vm.Appearance.SelectedTypography;
         _outline = vm.Layout.IsOutlineVisible; _sidebar = vm.Layout.IsSidebarVisible; _focus = vm.Layout.IsFocusMode;
         _mapSettings = vm.Workbench.ShowMapSettings; _typography = vm.Workbench.ShowTypography;
-        // 引导门控要高亮工具条内的入口，全程钉住三处工具条，避免目标悬浮隐藏成空高亮。
+        
         var preferences = vm.Workbench.Preferences;
         _savedPins = (preferences.PinEditorToolbar, preferences.PinReadingToolbar, preferences.PinMapToolbar);
         preferences.PinEditorToolbar = true; preferences.PinReadingToolbar = true; preferences.PinMapToolbar = true;
@@ -195,8 +194,7 @@ public sealed class WorkbenchGuideView : Panel, WorkbenchGuideViewModel.IStage
 
     public void ShowStep(int index) { if (IsVisible) _vm.StartAct(index); }
 
-    /// <summary>锚点语义键 → 实际控件。</summary>
-    private Control? Resolve(string anchor)
+        private Control? Resolve(string anchor)
     {
         if (_window is null) return null;
         return anchor switch
@@ -206,11 +204,11 @@ public sealed class WorkbenchGuideView : Panel, WorkbenchGuideViewModel.IStage
             WorkbenchGuideViewModel.Anchor.Preview => _window.Workspace.FindControl<Control>("PreviewGuideTarget"),
             WorkbenchGuideViewModel.Anchor.Map => _window.Workspace.FindControl<Control>("MindMapGuideTarget"),
             WorkbenchGuideViewModel.Anchor.OutlinePanel => _window.Workspace.FindControl<Control>("OutlineGuideTarget"),
-            // Git 原型稿：大纲折叠钮移到标题栏，引导聚光改指标题栏宿主。
+            
             WorkbenchGuideViewModel.Anchor.OutlineToggle => _window.FindControl<Control>("TitlebarOutlineToggle"),
-            // 原型 [data-action="typography"]:not([hidden])：即时编辑在格式条、单阅读视图在标签行，聚光灯跟着当前在场的那颗走。
+            
             WorkbenchGuideViewModel.Anchor.TypographyButton => _window.WorkspaceViews.ActiveTypographyTrigger,
-            // 视图页签从底栏上移到原型 .workspace-tabrow 后，布局入口就是页签行右端的 .workspace-viewswitch-more。
+            
             WorkbenchGuideViewModel.Anchor.LayoutButton => _window.Workspace.FindControl<Button>("EditorModeButton"),
             WorkbenchGuideViewModel.Anchor.LayoutGallery => _window.Workspace.FindControl<WorkspaceLayoutGallery>("LayoutGallery"),
             WorkbenchGuideViewModel.Anchor.PresentationTools => _window.FindControl<Control>("PresentationTools"),
@@ -240,8 +238,7 @@ public sealed class WorkbenchGuideView : Panel, WorkbenchGuideViewModel.IStage
         scroll.Offset = top ? default : new Vector(scroll.Offset.X, Math.Max(0, scroll.Extent.Height - scroll.Viewport.Height));
     }
 
-    /// <summary>轮询预览里的 Mermaid 图表块，出图（Image.Source 就绪）才放行；5 秒超时降级，保证引导不被卡死。</summary>
-    void WorkbenchGuideViewModel.IStage.WaitForDiagrams(Action done)
+        void WorkbenchGuideViewModel.IStage.WaitForDiagrams(Action done)
     {
         var preview = _window?.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownPreviewView>("PreviewGuideTarget");
         var deadline = DateTime.UtcNow.AddSeconds(5);
@@ -305,8 +302,7 @@ public sealed class WorkbenchGuideView : Panel, WorkbenchGuideViewModel.IStage
         return _vm.GateAnchorKeys.Any(anchor => Hit(anchor, source));
     }
 
-    /// <summary>门控纠正：视图判定点击落在两级门范围内但不是目标时转发给编排。</summary>
-    public void PointerRejected(Visual source)
+        public void PointerRejected(Visual source)
     {
         if (_vm.GateScopeKey is { } scope && Hit(scope, source)) _vm.RejectPointer();
     }
@@ -430,7 +426,7 @@ public sealed class WorkbenchGuideView : Panel, WorkbenchGuideViewModel.IStage
         _card.Margin = new Thickness(placement.X, placement.Y, 0, 0);
         _mask.Card = placement;
 
-        // 指向箭头：卡片贴目标侧时置于目标与卡片之间的缝隙，旋转 45° 菱形指向目标。
+        
         if (_arrow.IsVisible)
         {
             var cardRect = new Rect(placement.X, placement.Y, width, height);
@@ -452,7 +448,7 @@ public sealed class WorkbenchGuideView : Panel, WorkbenchGuideViewModel.IStage
             var point = control.TranslatePoint(default, this);
             if (point is not { } origin)
             {
-                // 弹出层（如菜单子项）与引导不在同一棵可视树，退回到最近的可视宿主。
+                
                 var fallback = control.GetVisualAncestors().OfType<Control>().FirstOrDefault(item => item.TranslatePoint(default, this) is not null)
                     ?? _focusTargets.FirstOrDefault(item => item != control && item.TranslatePoint(default, this) is not null);
                 if (fallback is null) return;

@@ -21,7 +21,6 @@ public sealed record ArticleQuoteStyle(string Border, string Padding, string Mar
     public CornerRadius? Corners { get; init; }
 }
 
-/// <summary>正文、卡片和导出共用的文章排版定义；标题装饰与文字强调分别取色。</summary>
 public sealed record ArticleTypography(string Key, string Name, string EnglishName, string Purpose, bool Recommended,
     double BodySize, double Leading, string LightText, string DarkText, string LightDecoration, string DarkDecoration,
     string Font, ArticleHeadingStyle[] Headings, string ExportCss, string CompactExportCss,
@@ -43,8 +42,8 @@ public sealed record ArticleTypography(string Key, string Name, string EnglishNa
             [MarkdownStyleKeys.ParagraphLineHeightResource] = BodySize * Leading,
             ["CodeWFMarkdownBlockSpacing"] = 0d,
             ["CodeWFMarkdownParagraphMargin"] = new Thickness(0, 0, 0, BodySize * .85),
-            // 目录 margin 是 CSS 折叠后语义，Avalonia 相邻 margin 相加：标题/引用顶边距扣除前块下边距，
-            // 表格下边距按段落块语义补齐，保证跨引擎的块节奏一致。
+            
+            
             ["CodeWFMarkdownHeadingMargin"] = new Thickness(0, Math.Max(0, BodySize * 1.4 - BodySize * .85), 0, BodySize * .45),
             ["CodeWFMarkdownQuotePadding"] = Thickness.Parse(Quote.Padding),
             ["CodeWFMarkdownQuoteMargin"] = WithReducedTop(Thickness.Parse(Quote.Margin), 8),
@@ -70,8 +69,7 @@ public sealed record ArticleTypography(string Key, string Name, string EnglishNa
         return resources;
     }
 
-    /// <summary>扣除前块折叠掉的下边距，顶边距不足时归零。</summary>
-    private static Thickness WithReducedTop(Thickness margin, double reduction) =>
+        private static Thickness WithReducedTop(Thickness margin, double reduction) =>
         new(margin.Left, Math.Max(0, margin.Top - reduction), margin.Right, margin.Bottom);
 
     private ResourceDictionary Colors(bool dark)

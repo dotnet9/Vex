@@ -71,8 +71,7 @@ public sealed class ShellRecentDocumentsViewModel : ReactiveObject
 
     public ObservableCollection<RecentDocument> RecentDocuments { get; } = [];
 
-    /// <summary>最近打开的工作区文件夹；条目复用 <see cref="RecentDocument"/>（展示形态同「文件名 - 父目录」）。</summary>
-    public ObservableCollection<RecentDocument> RecentFolders { get; } = [];
+        public ObservableCollection<RecentDocument> RecentFolders { get; } = [];
 
     public bool HasRecentFolders => RecentFolders.Count > 0;
 

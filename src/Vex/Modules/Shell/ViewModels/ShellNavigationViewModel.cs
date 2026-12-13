@@ -36,7 +36,7 @@ public sealed class ShellNavigationViewModel : ReactiveObject
     [EventHandler]
     public void ApplyShellSidebarTabSelected(ShellSidebarTabSelectedCommand command)
     {
-        // 侧边栏页签选择统一走事件总线，避免布局菜单直接引用文件/大纲 ViewModel。
+        
         SelectedSideTabIndex = command.SelectedIndex;
     }
 

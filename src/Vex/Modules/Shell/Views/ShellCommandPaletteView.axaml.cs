@@ -7,10 +7,6 @@ using Vex.Modules.Shell.ViewModels;
 
 namespace Vex.Modules.Shell.Views;
 
-/// <summary>
-/// 命令面板视图（F1）：VM 由宿主注入；本控件只承担键盘循环与开关。
-/// 面板常驻可视树（IsVisible 切换），不走 Popup——命中测试遮罩点击即关。
-/// </summary>
 public partial class ShellCommandPaletteView : UserControl
 {
     public ShellCommandPaletteView()
@@ -18,7 +14,7 @@ public partial class ShellCommandPaletteView : UserControl
         InitializeComponent();
         IsVisible = false;
         QueryInput.AddHandler(KeyDownEvent, OnQueryKeyDown, RoutingStrategies.Tunnel);
-        // 单击条目即执行（原型 cp-item click 同款）：Tapped 在容器层捕获，点击即关面板跑命令。
+        
         ResultsList.AddHandler(TappedEvent, OnResultsTapped, RoutingStrategies.Bubble);
     }
 

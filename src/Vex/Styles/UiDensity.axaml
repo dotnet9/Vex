@@ -1,7 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:u="https://irihi.tech/ursa" xmlns:vex="clr-namespace:Vex.Controls"
         xmlns:ui="using:Vex.Core.Markup">
-  <!-- 界面操作空间的三档密度；正文排版与用户文件字号保持独立。 -->
+  
   <Style Selector="Border.panel-head, Border.panel-tools">
     <Setter Property="Height" Value="{DynamicResource VexUiHeaderHeight}" />
     <Setter Property="Padding" Value="{DynamicResource VexUiHeaderPadding}" />

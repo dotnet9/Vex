@@ -4,10 +4,6 @@ using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>Vex 侧家族渲染入口：PrepareMermaidSvg 在调 Mermaider 前先问这里。
-/// 命中自建家族 → 永远走自渲染（Mermaider 对它们只会报 not supported）；
-/// 未命中 → 返回 false 交回 Mermaider。解析失败抛 FormatException，
-/// 由 PrepareMermaidSvg 的既有 catch 转「渲染失败 + 源码」回落面板。</summary>
 internal static class ExtraDiagramRenderer
 {
     public static bool TryRender(string source, MermaidRenderOptions options, out string? svg)

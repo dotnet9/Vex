@@ -5,7 +5,6 @@ using Vex.Modules.Shell.ViewModels;
 
 namespace Vex.Modules.Shell.Views.Behaviors;
 
-/// <summary>只连接窗口几何与生命周期，恢复策略和设置持久化由布局 ViewModel 处理。</summary>
 public static class ShellWindowPlacement
 {
     public static readonly AttachedProperty<ShellWindowLayoutViewModel?> LayoutProperty =
@@ -23,7 +22,7 @@ public static class ShellWindowPlacement
         var size = layout.RestoreWindowPlacement(workArea, new Size(window.MinWidth, window.MinHeight));
         window.Width = size.Width;
         window.Height = size.Height;
-        // 有已保存位置才落 Manual：首次启动仍沿用 XAML 的 CenterScreen。
+        
         layout.RestoreWindowPosition(window);
         window.SizeChanged += OnSizeChanged;
         window.PositionChanged += OnPositionChanged;
@@ -36,7 +35,7 @@ public static class ShellWindowPlacement
     private static void OnSizeChanged(object? sender, SizeChangedEventArgs args)
     {
         var window = (Window)sender!;
-        // Win32 先通知尺寸再通知状态；等状态稳定后再判断，避免记录最大化/最小化/演示尺寸。
+        
         Dispatcher.UIThread.Post(() =>
         {
             if (window.IsVisible && window.WindowState == WindowState.Normal)

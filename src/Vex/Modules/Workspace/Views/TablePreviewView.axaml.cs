@@ -12,17 +12,14 @@ using Ursa.Controls;
 
 namespace Vex.Modules.Workspace.Views;
 
-/// <summary>窗内大表格预览：常规规模用可选格网（跨行/列拖选复制），超大表由 DataGrid 虚拟化。</summary>
 public partial class TablePreviewView : UserControl, IDialogContext
 {
-    /// <summary>可选格网的行数上限：全部单元格物化为控件，超出走 DataGrid 虚拟化路径。</summary>
-    private const int SelectableRowLimit = 300;
+        private const int SelectableRowLimit = 300;
 
     private TopLevel? _window;
     public event EventHandler<object?>? RequestClose;
 
-    /// <summary>展示行（已含表头、已按列数补齐）。</summary>
-    private IReadOnlyList<string[]> _rows = [];
+        private IReadOnlyList<string[]> _rows = [];
     private bool _hasHeader;
 
     private readonly List<(SelectableTextBlock Cell, int Row, int Col)> _cells = [];
@@ -69,7 +66,7 @@ public partial class TablePreviewView : UserControl, IDialogContext
         SizeChanged += (_, _) => Vex.Controls.OverlayDialogLayout.CenterAfterLayout(this);
     }
 
-    // ---- 常规规模：可选格网（跨行/列拖选，Ctrl+C 复制） ----
+    
 
     private void BuildSelectableTable()
     {
@@ -121,8 +118,8 @@ public partial class TablePreviewView : UserControl, IDialogContext
             }
         }
 
-        // 单元格指针事件在格网层统一接管（Tunnel 先于可选文本块原生选择）：
-        // 按下定锚、拖动矩形扩选，Ctrl+C 按行 Tab、跨行换行拼接复制。
+        
+        
         grid.AddHandler(PointerPressedEvent, OnSelectableCellPressed, RoutingStrategies.Tunnel);
         grid.PointerMoved += OnSelectablePointerMoved;
         grid.PointerReleased += OnSelectablePointerReleased;
@@ -214,8 +211,7 @@ public partial class TablePreviewView : UserControl, IDialogContext
 
     private static (int From, int To) Normalize(int a, int b) => a <= b ? (a, b) : (b, a);
 
-    /// <summary>选区文本：行内 Tab、跨行换行；首行是否含表头随选区覆盖决定。</summary>
-    private string? BuildSelectedText()
+        private string? BuildSelectedText()
     {
         if (_anchorCell is null || SelectableTableHost.IsVisible is false)
         {
@@ -261,7 +257,7 @@ public partial class TablePreviewView : UserControl, IDialogContext
         }
     }
 
-    // ---- 超大表：DataGrid 虚拟化路径 ----
+    
 
     private void BuildVirtualizedTable(int columns)
     {

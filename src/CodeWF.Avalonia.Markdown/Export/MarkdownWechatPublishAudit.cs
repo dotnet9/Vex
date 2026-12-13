@@ -8,41 +8,31 @@ namespace CodeWF.Avalonia.Markdown;
 
 public enum MarkdownWechatAuditSeverity
 {
-	/// <summary>纯信息行（不构成发布障碍）。</summary>
-	Info,
+		Info,
 
-	/// <summary>公众号环境不支持的元素，建议先转换或确认。</summary>
-	Warning
+		Warning
 }
 
 public enum MarkdownWechatAuditCode
 {
-	/// <summary>正文外链：公众号正文里不可点击。</summary>
-	ExternalLinks,
+		ExternalLinks,
 
-	/// <summary>远程图片：非微信白名单域名可能被清理，本地图会自动内联为 data URI。</summary>
-	RemoteImages,
+		RemoteImages,
 
-	/// <summary>mermaid 块：公众号不渲染，建议先导出为图片。</summary>
-	MermaidBlocks,
+		MermaidBlocks,
 
-	/// <summary>数学公式块：公众号不渲染，建议先转图片或文字。</summary>
-	MathBlocks,
+		MathBlocks,
 
-	/// <summary>原始 HTML 块：默认被转义为纯文本展示。</summary>
-	HtmlBlocks,
+		HtmlBlocks,
 
-	/// <summary>字数与预计阅读时长（信息行）。</summary>
-	WordCount
+		WordCount
 }
 
-/// <summary>单项审计结论：类别 + 严重度 + 计数。文案由宿主按 <see cref="Code"/> 本地化。</summary>
 public sealed record MarkdownWechatAuditIssue(
 	MarkdownWechatAuditSeverity Severity,
 	MarkdownWechatAuditCode Code,
 	int Count);
 
-/// <summary>公众号发布审计结果：各元素的原始计数 + 非零项的问题清单。</summary>
 public sealed record MarkdownWechatAuditReport(
 	int ExternalLinks,
 	int AnchorLinks,
@@ -55,12 +45,6 @@ public sealed record MarkdownWechatAuditReport(
 	int ReadingMinutes,
 	IReadOnlyList<MarkdownWechatAuditIssue> Issues);
 
-/// <summary>
-/// 公众号发布前审计：统计公众号环境不友好或不可渲染的元素（外链、远程图、
-/// mermaid、公式、原始 HTML），并按中文口径估字数与阅读时长（CJK 每字计 1、
-/// 连续拉丁/数字串计 1，每分钟 400 字）。只做统计与分级，不做转换——
-/// 转换由 <see cref="MarkdownSocialCopyRenderer"/> 的 <c>LinkToFootnote</c> 等选项承担。
-/// </summary>
 public static partial class MarkdownWechatPublishAudit
 {
 	public const int ReadingWordsPerMinute = 400;
@@ -115,7 +99,7 @@ public static partial class MarkdownWechatPublishAudit
 			.Count(fenced => string.Equals(fenced.Info?.Trim(), "mermaid", StringComparison.OrdinalIgnoreCase));
 		var htmlBlocks = document.Descendants<HtmlBlock>().Count();
 
-		// 数学块与字数按文本口径统计（先剥掉围栏代码，避免代码示例里的 $$ 误报）。
+		
 		var fencedFree = FencePattern().Replace(markdown, string.Empty);
 		var mathBlocks = MathBlockPattern().Matches(fencedFree).Count;
 		var prose = HtmlTagPattern().Replace(ImagePattern().Replace(fencedFree, string.Empty), string.Empty);

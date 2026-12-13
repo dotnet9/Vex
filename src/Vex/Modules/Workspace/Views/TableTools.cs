@@ -6,14 +6,9 @@ using Avalonia.Media;
 
 namespace Vex.Modules.Workspace.Views;
 
-/// <summary>
-/// 阅读视图表格工具（对应原型 .md-table-toolbar）：表格上方常驻一行
-/// 右对齐的纯文字动作（复制 Markdown / 下载 CSV / 预览表格）。数据由库的表格模型提供。
-/// </summary>
 public static class TableTools
 {
-    /// <summary>表格工具条上的文字动作：内容绑资源键，语言切换即时跟着换。</summary>
-    private static Button TableTool(string labelKey)
+        private static Button TableTool(string labelKey)
     {
         var button = new Button { Classes = { "md-table-tool" } };
         button.ContentTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<string>((text, _) =>
@@ -25,8 +20,8 @@ public static class TableTools
 
     public static Control Create(MarkdownTableData data)
     {
-        // 工具条是文档渲染时现建的，切语言不会重排正文，所以三个动作钮的文字用资源绑定挂在控件上，
-        // 跟着 I18nManager 的文化走（与 TabControlRegionAdapter 的页签标题同一口径）。
+        
+        
         var copy = TableTool(VexL.TableCopyMarkdown);
         var csv = TableTool(VexL.TableDownloadCsv);
         var preview = TableTool(VexL.TablePreview);
@@ -56,7 +51,7 @@ public static class TableTools
             }
         };
         preview.Click += (_, _) => _ = TablePreviewView.Show(data.Rows, preview, data.HasHeader);
-        // 原型：flex justify-end、间距 2px 的一行裸按钮，无边框底衬。
+        
         return new StackPanel
         {
             Orientation = Avalonia.Layout.Orientation.Horizontal,

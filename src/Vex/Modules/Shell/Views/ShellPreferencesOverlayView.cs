@@ -17,22 +17,21 @@ using Vex.Modules.Shell.ViewModels;
 
 namespace Vex.Modules.Shell.Views;
 
-/// <summary>复用应用中的实际设置模型，按桌面原型提供分类导航和即时设置。</summary>
 public sealed class ShellPreferencesOverlayView : UserControl
 {
     private readonly ShellPreferencesViewModel _model;
     private readonly IAppLocalizer _localizer;
     private readonly ListBox _navigation = new() { Classes = { "preferences-navigation" }, Padding = new Thickness(10, 18), Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
-    // 左栏底部固定入口：打开应用数据目录（%LOCALAPPDATA%/Vex：日志、草稿、模板、审计与配置）。
+    
     private readonly Button _openDataFolder;
     private readonly TextBlock _openDataFolderLabel;
-    // 原型两栏背景：左栏 --panel、右栏 --bg，浅深主题下有明暗差。浏览器侧是覆盖式滚动条，
-    // 截图不占位；原生用 Hidden 保持同宽内容列（滚轮/触摸板仍可滚动）。
+    
+    
     private readonly ScrollViewer _scroll = new() { Name = "PreferencesContent", Padding = new Thickness(20), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden };
     private readonly TextBlock _title = new() { FontSize = 15, LineHeight = 22.5, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _card;
     private Window? _owner;
-    // MCP 分类下「服务/客户端/审计」页签的选择：整页会随语言重建，所以选择记在视图上。
+    
     private int _mcpTab;
     private readonly (string Id, string Key)[] _categories =
     [ ("general", VexL.PrefGeneral), ("editor", VexL.PrefEditor),
@@ -56,8 +55,8 @@ public sealed class ShellPreferencesOverlayView : UserControl
         BindResource(headerFrame, Border.BackgroundProperty, "VexPopBrush");
         grid.Children.Add(headerFrame);
         var body = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
-        // 原型契约：标题栏与左栏同用 --panel（铬色），右栏配置区用更浅的 --bg。
-        // 左栏分上下两行：分类导航 + 底部固定「打开应用数据目录」入口。
+        
+        
         var navigationPane = new Grid { RowDefinitions = new RowDefinitions("*,Auto") };
         navigationPane.Children.Add(_navigation);
         _openDataFolder = BuildOpenDataFolderButton();
@@ -69,11 +68,11 @@ public sealed class ShellPreferencesOverlayView : UserControl
         BindResource(_scroll, BackgroundProperty, "VexPopBrush");
         body.Children.Add(navigationFrame); Grid.SetColumn(_scroll, 1); body.Children.Add(_scroll);
         Grid.SetRow(body, 1); grid.Children.Add(body);
-        // 改值即生效：去掉「设置已保存 / 完成」页脚（对应原型偏好浮层）。
-        // 宿主挂在 CodeWFWindow.OverlayContent 整窗浮层槽（含标题条），与原型
-        // .vex-settings-host 同几何：卡片直接在整窗内居中，无需负边距补偿。
+        
+        
+        
         _card = new Border { Name = "PreferencesCard", Classes = { "dialog-card" }, Padding = new Thickness(0), BorderThickness = new Thickness(1), ClipToBounds = true, Child = grid };
-        // surface.css 的 --vex-r-pop 使用 md 档：标准圆角 8，保留整圈 1px 描边。
+        
         BindResource(_card, Border.CornerRadiusProperty, "VexDensityCornerRadiusMd");
         BindResource(_card, Border.WidthProperty, "VexUiPreferencesCardWidth");
         BindResource(_card, Border.HeightProperty, "VexUiPreferencesCardHeight");
@@ -120,29 +119,28 @@ public sealed class ShellPreferencesOverlayView : UserControl
         _title.Text = L(VexL.PreferencesTitle);
         _openDataFolderLabel.Text = L(VexL.PrefOpenDataFolder);
         Avalonia.Automation.AutomationProperties.SetName(_openDataFolder, L(VexL.PrefOpenDataFolder));
-        // 字形与 _categories 逐项对应：文件、编辑、图片、调色板、导出（向上箭头，同原型 i-export）、Git 分支、终端。
+        
         string[] icons = ["M7 2H15L20 7V22H4V2Z M14 2V8H20", "M12 4H4V20H20V12 M18 2L22 6L12 16L8 17L9 13Z", "M3 5H21V19H3Z M8 11A1.5 1.5 0 1 0 8 11.01 M5 17L10 12L13 15L16 12L19 15", "M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 0-4H12a2 2 0 0 1 0-4h3.5a5.5 5.5 0 0 0 0-11H12Z M7.5 9h.1 M11 6.5h.1 M16 7.5h.1", "M21 15V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V15 M17 8L12 3L7 8 M12 3V15", "M6 3V15 M18 9A3 3 0 1 0 18 3A3 3 0 0 0 18 9 M6 21A3 3 0 1 0 6 15A3 3 0 0 0 6 21 M18 9A9 9 0 0 1 9 18", "M5 7L10 12L5 17 M13 17H20"];
         _navigation.ItemsSource = _categories.Select((c, i) =>
         {
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("17,*"), ColumnSpacing = 10 };
             var icon = new Avalonia.Controls.Shapes.Path { Data = Geometry.Parse(icons[i]), StrokeThickness = 1.8, StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round };
-            // 保留 SVG 的 24px viewBox，不能把路径的墨迹边界直接拉满 17px。
+            
             var iconCanvas = new Canvas { Width = 24, Height = 24 }; iconCanvas.Children.Add(icon);
             row.Children.Add(new Viewbox { Width = 17, Height = 17, Child = iconCanvas, VerticalAlignment = VerticalAlignment.Center });
             var label = new TextBlock { Text = L(c.Key), Classes = { "pref-navigation-label" }, VerticalAlignment = VerticalAlignment.Center }; Grid.SetColumn(label, 1); row.Children.Add(label);
-            // 11-03 密度重构误删标签 14/21 本地值且未补类样式（字号掉回继承、harness 断言红）：
-            // 接密度令牌 MenuFontSize/BodyLineHeight（正常档 14/21，三档密度联动）。
+            
+            
             BindResource(label, Avalonia.Controls.TextBlock.FontSizeProperty, "VexUiMenuFontSize");
             BindResource(label, Avalonia.Controls.TextBlock.LineHeightProperty, "VexUiBodyLineHeight");
             var item = new ListBoxItem { Content = row, Classes = { "pref-navigation-item" }, Margin = new Thickness(0, 0, 0, 3), HorizontalContentAlignment = HorizontalAlignment.Stretch };
-            // 原型 .vex-settings-nav button 用 --vex-radius-xs（4 基线，只乘 --radius-scale），不是固定 5。
+            
             BindResource(item, ListBoxItem.CornerRadiusProperty, "VexDensityCornerRadiusXs");
             return item;
         }).ToArray();
         _navigation.SelectedIndex = selected;
     }
-    /// <summary>左栏底部「打开应用数据目录」：13px 文件夹图标 + 文案，样式对齐分类导航条目。</summary>
-    private Button BuildOpenDataFolderButton()
+        private Button BuildOpenDataFolderButton()
     {
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("17,*"), ColumnSpacing = 10 };
         var icon = new Avalonia.Controls.Shapes.Path
@@ -177,15 +175,14 @@ public sealed class ShellPreferencesOverlayView : UserControl
             CornerRadius = new CornerRadius(4),
         };
         BindResource(button, ForegroundProperty, "VexMutedBrush");
-        // 悬浮反馈：前景与导航项 hover 同源（VexValueBrush），离开还原 Muted。
+        
         button.PointerEntered += (_, _) => BindResource(button, ForegroundProperty, "VexValueBrush");
         button.PointerExited += (_, _) => BindResource(button, ForegroundProperty, "VexMutedBrush");
         button.Click += (_, _) => OpenAppDataFolder();
         return button;
     }
 
-    /// <summary>打开应用数据目录（%LOCALAPPDATA%/Vex：日志、草稿、模板、审计与配置）。</summary>
-    private void OpenAppDataFolder()
+        private void OpenAppDataFolder()
     {
         try
         {
@@ -212,25 +209,25 @@ public sealed class ShellPreferencesOverlayView : UserControl
         switch (SelectedCategory)
         {
             case "general":
-                // 界面语言入口收敛到标题栏语言菜单，偏好「通用与文件」不再重复放置。
+                
                 Choice(page, "Vex.VexL.PrefStartup", p, nameof(p.RestoreWorkspace), [(L("Vex.VexL.PrefEmptyWorkspace"), false), (L("Vex.VexL.PrefRecentWorkspace"), true)]);
                 Toggle(page, VexL.PrefAutoSave, p, nameof(p.AutoSave));
-                // 评审修订（原型 C4）：子选项随父开关联动——自动保存关闭时「停止输入后保存」禁用。
+                
                 var saveDelay = Choice(page, VexL.PrefSaveDelay, p, nameof(p.AutoSaveDelay), [("2 " + L("Vex.VexL.PrefSeconds"), 2), ("5 " + L("Vex.VexL.PrefSeconds"), 5), ("10 " + L("Vex.VexL.PrefSeconds"), 10)]);
                 saveDelay.Bind(Avalonia.Input.InputElement.IsEnabledProperty, new Binding(nameof(p.AutoSave)) { Source = p });
                 saveDelay.SetValue(OpacityProperty, 1.0);
                 saveDelay.Classes.Add("pref-child");
                 Toggle(page, VexL.PrefRecovery, p, nameof(p.RecoveryDrafts));
                 Heading(page, "Vex.VexL.PrefNewDefaults");
-                // 评审修订（原型 C4）：编码/换行符随「新文档默认值」缩进表从属。
+                
                 var encoding = Choice(page, VexL.PrefEncoding, p, nameof(p.DefaultEncoding), [("UTF-8", "utf-8"), ("UTF-8 BOM", "utf-8-bom"), ("GB18030", "GB18030")]);
                 encoding.Classes.Add("pref-child");
                 var newline = Choice(page, VexL.PrefNewline, p, nameof(p.DefaultNewline), [(L(VexL.PrefSystemFont), "system"), ("LF", "LF"), ("CRLF", "CRLF")]);
                 newline.Classes.Add("pref-child");
                 break;
             case "editor":
-                // 对齐原型 editor 页：仅 编辑区字体、缩进 与「代码与源码」组（自动换行、源码行号），
-                // 末尾追加「大纲显示章节序号」（与源码行号同为编号显示偏好，原型 editor 页同步放置）。
+                
+                
                 Choice(page, VexL.PrefBodyFont, p, nameof(p.BodyFont), [(L(VexL.PrefSystemFont), "system"), (L(VexL.PrefSerifFont), "serif"), (L(VexL.PrefMonoFont), "mono")]);
                 Number(page, VexL.PrefFileListFontSize, p, nameof(p.FileListFontSize), 10, 18, .5m);
                 Choice(page, VexL.PrefIndent, p, nameof(p.IndentSize), [(LF("Vex.VexL.PrefSpaceUnit", 2), 2), (LF("Vex.VexL.PrefSpaceUnit", 4), 4), (LF("Vex.VexL.PrefSpaceUnit", 8), 8)]);
@@ -238,18 +235,18 @@ public sealed class ShellPreferencesOverlayView : UserControl
                 Toggle(page, VexL.PrefWrap, p, nameof(p.CodeWrap));
                 Toggle(page, VexL.PrefSourceLineNumbers, _model.Display, nameof(_model.Display.ShowLineNumbers));
                 Toggle(page, VexL.PrefOutlineNumbers, _model.Outline, nameof(_model.Outline.ShowOutlineNumbers));
-                // 阅读视图长文档虚拟化为恒开能力（非偏好项）：超大文档只为视口附近建块，
-                // 小文档（低于面板阈值）自动按普通布局处理。历史版本曾作为可关闭偏好，
-                // 但关闭路径在巨文档上是「整篇同步重建 = 界面挂起」，故移除入口。
+                
+                
+                
                 break;
             case "images":
                 Toggle(page, VexL.PrefImageCopy, p, nameof(p.ImageCopy)); Toggle(page, VexL.PrefImageRelative, p, nameof(p.ImageRelative));
                 FolderRow(page, VexL.PrefImageFolder, p, nameof(p.ImageFolder));
                 break;
             case "appearance":
-                // 对应原型外观页：界面动效 + 界面圆角两个三态分段控件，再是水印参数与实时样例；
-                // 【文档水印】标题标签已按拍板移除（外观页过长出现滚动条），配置项与功能原样保留；
-                // 配色与排版入口在标题栏「外观」，水印开关只在视图菜单出现一处，偏好页不重复放置。
+                
+                
+                
                 Segmented(page, VexL.MenuMotion, _model.Layout, nameof(_model.Layout.MotionMode),
                     () => _model.Layout.MotionMode, value => _model.Layout.MotionMode = value,
                     [(MotionModes.Full, L("Vex.VexL.MotionFull")), (MotionModes.Reduced, L("Vex.VexL.MotionReduced")), (MotionModes.Off, L("Vex.VexL.MotionOff"))],
@@ -266,7 +263,7 @@ public sealed class ShellPreferencesOverlayView : UserControl
                 page.Children.Add(BuildWatermarkSample());
                 break;
             case "export":
-                // 对齐原型 export 页；水印「所见即所得」——文档显示水印导出即包含，不再单设开关。
+                
                 Toggle(page, VexL.PrefExportOpen, p, nameof(p.ExportOpen));
                 Heading(page, "PDF");
                 Choice(page, VexL.PrefPdfSize, p, nameof(p.PdfSize), [("A4", "A4"), ("Letter", "Letter"), ("A5", "A5")]);
@@ -275,7 +272,7 @@ public sealed class ShellPreferencesOverlayView : UserControl
                 Toggle(page, VexL.PrefHtmlStyle, p, nameof(p.HtmlStyle));
                 break;
             case "git":
-                // 对齐原型偏好 Git 页（preferences.js case 'git'）：定时自动提交（默认关）+ 同步说明。
+                
                 Heading(page, VexL.GitPrefAutoCommitHeading);
                 Toggle(page, VexL.GitPrefAutoCommit, p, nameof(p.GitAutoCommit), VexL.GitPrefAutoCommitNote);
                 Range(page, VexL.GitPrefInterval, p, nameof(p.GitAutoCommitInterval), 5, 120, L(VexL.GitPrefMinutesSuffix));
@@ -292,8 +289,8 @@ public sealed class ShellPreferencesOverlayView : UserControl
                 page.Children.Add(syncNote);
                 break;
             case "mcp":
-                // 对齐原型 .vex-mcp-tabs：它就是 .vex-segmented 的一份宿主——轨道、滑动指示块、选中字色字重
-                // 全走共享配方，宿主只给 gap 4、button{flex:1} 等宽与 28×密度的基准高；页签与内容之间留 16。
+                
+                
                 var mcpRoot = new StackPanel();
                 BindResource(mcpRoot, StackPanel.SpacingProperty, "VexUiGap16");
                 var mcpHost = new ContentControl();
@@ -325,7 +322,7 @@ public sealed class ShellPreferencesOverlayView : UserControl
                     tab.Click += (_, _) => SelectTab(index);
                     mcpPeers.Add(tab); tabBar.Children.Add(tab);
                 }
-                // 换语言会整页重建，页签选择属于用户状态，得跟着复原而不是退回第一个。
+                
                 SelectTab(_mcpTab);
                 mcpRoot.Children.Add(tabTrack); mcpRoot.Children.Add(mcpHost);
                 page.Children.Add(mcpRoot);
@@ -335,8 +332,7 @@ public sealed class ShellPreferencesOverlayView : UserControl
     private void BindResource(AvaloniaObject target, AvaloniaProperty property, string key) => DesignSelectionControls.Resource(target, property, this, key);
     private string LF(string key, params object?[] args) => _localizer.Format(key, args);
 
-    /// <summary>服务状态行（原型 .vex-mcp-status）：三个 MCP 子页共用，绿灯与红字跟着模型属性走。</summary>
-    private Control BuildMcpStatusRow()
+        private Control BuildMcpStatusRow()
     {
         var mcp = _model.Mcp;
         var dot = new Border { Classes = { "mcp-dot" } };
@@ -350,19 +346,14 @@ public sealed class ShellPreferencesOverlayView : UserControl
             dot.Classes.Set("starting", mcp.IsStatusStarting);
             row.Classes.Set("error", mcp.IsStatusError);
         }
-        // 样式类只能命令式改，所以订阅跟着视觉树挂卸：切换页签重建页面时不会留下旧行的订阅。
+        
         void Changed(object? sender, PropertyChangedEventArgs args) => Sync();
         row.AttachedToVisualTree += (_, _) => { mcp.PropertyChanged += Changed; Sync(); };
         row.DetachedFromVisualTree += (_, _) => mcp.PropertyChanged -= Changed;
         return row;
     }
 
-    /// <summary>
-    /// 配置正文块（原型 pre.vex-code：12/16 内边距、14/21 等宽、可整段选中复制）。
-    /// 传 <paramref name="highlight"/> 时改走 MarkdownViewer 的围栏语法，与阅读区代码块同一套 TextMate 着色；
-    /// 读取文档正文那块仍是纯文本，原型也没有为它上色。
-    /// </summary>
-    private Border BuildMcpCode(string? name, string property, object source, string? visibleProperty = null, string? highlight = null)
+        private Border BuildMcpCode(string? name, string property, object source, string? visibleProperty = null, string? highlight = null)
     {
         Control text;
         if (highlight is { } language)
@@ -370,16 +361,16 @@ public sealed class ShellPreferencesOverlayView : UserControl
             var code = new MarkdownViewer
             {
                 Name = name ?? string.Empty,
-                // MCP 配置代码块同样带头部（语言标签 + 复制/下载/换行），与原型一致。
+                
                 CodeBlockWrap = true,
                 EnableCodeBlockFolding = false,
                 DocumentBottomPadding = 0,
-                // MCP 与阅读区代码块共用 MarkdownViewer 的代码框；原型的配置块为 14px/21px。
+                
                 CodeFontFamily = McpCodeFontFamily,
                 CodeBlockFontSize = 14,
                 CodeBlockLineHeight = 21
             };
-            // 底色与外框同资源：库按代码块实际背景的亮度挑 DarkPlus/LightPlus token，透明底会被判成深色。
+            
             BindResource(code, MarkdownViewer.CodeBackgroundBrushProperty, "VexCodeBackgroundBrush");
             code.Bind(MarkdownViewer.MarkdownProperty, new Binding(property) { Source = source, Converter = new CodeFenceConverter(language) });
             text = code;
@@ -397,8 +388,7 @@ public sealed class ShellPreferencesOverlayView : UserControl
 
     private static readonly FontFamily McpCodeFontFamily = new("Cascadia Code, Cascadia Mono, SFMono-Regular, Consolas, JetBrains Mono, Microsoft YaHei UI, monospace");
 
-    /// <summary>把正文包成围栏代码块交给 MarkdownViewer；围栏长度按正文里最长的反引号串加长。</summary>
-    private sealed class CodeFenceConverter(string language) : IValueConverter
+        private sealed class CodeFenceConverter(string language) : IValueConverter
     {
         public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
         {
@@ -412,8 +402,7 @@ public sealed class ShellPreferencesOverlayView : UserControl
         public object? ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => BindingOperations.DoNothing;
     }
 
-    /// <summary>客户端页（对齐原型 .vex-mcp-tabs.vex-mcp-subtabs.vex-segmented）：状态行 + 与一级同语言的胶囊分段 + 配置正文。</summary>
-    private Control BuildMcpClientsPage()
+        private Control BuildMcpClientsPage()
     {
         var page = new StackPanel { Spacing = 0 };
         var host = new ContentControl();
@@ -456,7 +445,7 @@ public sealed class ShellPreferencesOverlayView : UserControl
         test.Click += async (_, _) => await mcp.TestConnectionAsync();
         actions.Children.Add(copy); actions.Children.Add(test);
         pane.Children.Add(actions);
-        // 原型 #vex-test-result：连接结果原地回显，不另弹提示。
+        
         var result = new TextBlock { FontSize = 13, Margin = new Thickness(0, 12, 0, 0), TextWrapping = TextWrapping.Wrap };
         result.Bind(TextBlock.TextProperty, new Binding(nameof(McpSettingsViewModel.TestResult)) { Source = mcp });
         result.Bind(IsVisibleProperty, new Binding(nameof(McpSettingsViewModel.HasTestResult)) { Source = mcp });
@@ -475,7 +464,7 @@ public sealed class ShellPreferencesOverlayView : UserControl
         write.Click += async (_, _) => await mcp.RequestDocumentEditAsync();
         actions.Children.Add(read); actions.Children.Add(write);
         pane.Children.Add(actions);
-        // 请求区（原型 #vex-mcp-request）：正文预览走 .vex-code，提示文字按校验条/正文两种语言渲染。
+        
         var error = new TextBlock { FontSize = 12, LineHeight = 18, Margin = new Thickness(0, 8), TextWrapping = TextWrapping.Wrap };
         BindResource(error, TextBlock.ForegroundProperty, "SemiColorDanger");
         error.Bind(TextBlock.TextProperty, new Binding(nameof(McpSettingsViewModel.RequestMessage)) { Source = mcp });
@@ -489,10 +478,9 @@ public sealed class ShellPreferencesOverlayView : UserControl
         return pane;
     }
 
-    /// <summary>目录字段行：输入框 + 「…」浏览按钮（资源目录、授权目录等）。路径可能很长，输入框占满剩余宽度。</summary>
-    private void FolderRow(StackPanel page, string label, object source, string property)
+        private void FolderRow(StackPanel page, string label, object source, string property)
     {
-        // 几何与圆角一律走 .pref-field-fill / .pref-browse（原型 .vex-pref-folder），别在这里再写一份。
+        
         var text = new TextBox { Name = property, Classes = { "pref-field-fill" } };
         text.Bind(TextBox.TextProperty, new Binding(property) { Source = source, Mode = BindingMode.TwoWay });
         var browse = new Button { Content = "…", Classes = { "pref-browse" } };
@@ -519,8 +507,8 @@ public sealed class ShellPreferencesOverlayView : UserControl
     }
     private void Row(StackPanel page, string label, Control control, string? note = null, bool fill = false)
     {
-        // fill = 控件吃满剩余宽度（路径类输入框），否则按内容自适应并靠右。
-        // 原型普通行 53px；带说明的行由 21 + 4 + 19.2 行盒自然撑高。
+        
+        
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions(fill ? "Auto,*" : "*,Auto"), ColumnSpacing = 24, MinHeight = 0 };
         BindResource(row, Grid.ColumnSpacingProperty, "VexUiGap24");
         var labels = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -536,12 +524,7 @@ public sealed class ShellPreferencesOverlayView : UserControl
         return toggle;
     }
 
-    /// <summary>
-    /// 原型 .vex-pref-segmented（preferences.js 的 segmented()）：互斥项一律用共享分段控件呈现，
-    /// 轨道固定 196 等分（prototype.css:214-215），段高走 --control-h-sm、内距与字号走密度令牌。
-    /// 值改变既可能来自这里，也可能来自标题栏菜单，所以选中态订阅回模型，且随视觉树挂卸避免换页后留下旧订阅。
-    /// </summary>
-    private void Segmented(StackPanel page, string label, INotifyPropertyChanged source, string property,
+        private void Segmented(StackPanel page, string label, INotifyPropertyChanged source, string property,
         Func<string> get, Action<string> set, (string Value, string Label)[] options, string? note = null)
     {
         var bar = new SegmentedPanel { FillItems = true };
@@ -608,10 +591,10 @@ public sealed class ShellPreferencesOverlayView : UserControl
             item.Click += (_, _) => preferences.WatermarkColor = hex;
             presets.Children.Add(item);
         }
-        // 对齐原型 type=color：预设色板之上提供完整颜色选择器（光谱 + 分量）。
+        
         var pickerPanel = new StackPanel { Margin = new Thickness(8) };
         var picker = new ColorPicker { Width = 280, HorizontalAlignment = HorizontalAlignment.Left };
-        try { picker.Color = Color.Parse(preferences.WatermarkColor); } catch { /* 默认色即可 */ }
+        try { picker.Color = Color.Parse(preferences.WatermarkColor); } catch {  }
         picker.ColorChanged += (_, args) => preferences.WatermarkColor = args.NewColor.ToString();
         pickerPanel.Children.Add(picker);
         presets.Margin = new Thickness(8, 4, 8, 8);
@@ -623,7 +606,7 @@ public sealed class ShellPreferencesOverlayView : UserControl
     private Control BuildWatermarkSample()
     {
         var p = _model.Preferences;
-        // 原型 .vex-watermark-sample：strong 固定 17px/500，span 12px muted，列间距 10。
+        
         var slogan = new TextBlock { Text = L(VexL.AboutShortSlogan), FontSize = 17, FontWeight = FontWeight.Medium, TextWrapping = TextWrapping.Wrap };
         BindResource(slogan, TextBlock.ForegroundProperty, "VexEditorForegroundBrush");
         var byline = new TextBlock { Text = "维刻 Vex", FontSize = 12 };
@@ -669,7 +652,7 @@ public sealed class ShellPreferencesOverlayView : UserControl
         var items = choices.Select(x => new ChoiceItem(x.Label, x.Value)).ToArray();
         var combo = new ComboBox { Name = property, Classes = { "pref-field" }, ItemsSource = items,
             ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<ChoiceItem>((x, _) => new TextBlock { Text = x?.Label }) };
-        // 显式映射选项，避免 NativeAOT 对私有记录的反射路径及初始化空选区写回设置。
+        
         combo.Bind(ComboBox.SelectedItemProperty, new Binding(property) { Source = source, Mode = BindingMode.TwoWay, Converter = new ChoiceSelectionConverter(items) }); Row(page, label, combo);
         return combo;
     }

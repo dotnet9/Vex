@@ -7,9 +7,6 @@ using Vex.Core.Motion;
 using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
 
-/// <summary>
-/// 一次性探针：验证界面动效/界面圆角三档真的写进了运行时令牌，并留一份文本证据。
-/// </summary>
 internal static class MotionRadiusProbe
 {
     public static void Run(VerificationVexApp app, MainWindow window, string output)
@@ -45,7 +42,7 @@ internal static class MotionRadiusProbe
         Render();
         Snap("off+square");
 
-        // 直角档下的真实边界：分段轨道与缩放坞都吃同一个 pill 令牌，应随档位归零。
+        
         var track = window.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Classes.Contains("segmented-track"));
         if (track is not null) sb.AppendLine($"square segmented track radius={track.CornerRadius.TopLeft}");
         var dock = window.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Classes.Contains("vex-zoomdock"));

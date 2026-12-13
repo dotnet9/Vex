@@ -2,11 +2,6 @@ using global::Avalonia;
 
 namespace CodeWF.Avalonia.MindView;
 
-/// <summary>
-/// 六种布局的共享入口。几何参考原型 map-layout.js：布局永不改变文档顺序；
-/// 节点尺寸来自 MindMapLayoutMetrics 的估算，画布边界由编辑器自行扩展。
-/// 深度全程显式传递（节点没有父引用）。
-/// </summary>
 public static class MindMapLayout
 {
     public static void Arrange(IEnumerable<MindMapNode>? roots, MindMapLayoutKind kind = MindMapLayoutKind.Right)
@@ -14,7 +9,7 @@ public static class MindMapLayout
         if (roots is null) return;
         var list = roots as IList<MindMapNode> ?? roots.ToList();
         if (list.Count == 0) return;
-        // 多根文档只保证单侧树形的既有行为；其余布局要求单一主题中心。
+        
         if (list.Count > 1 || kind == MindMapLayoutKind.Right)
         {
             MindMapTreeLayout.Arrange(list);
@@ -39,8 +34,7 @@ public static class MindMapLayout
 
     private static Size SizeOf(MindMapNode node, int depth) => MindMapLayoutMetrics.EstimateNodeSize(node, depth + 1);
 
-    /// <summary>双侧平衡：一级分支贪心分到负载较小的一侧，两侧各自做镜像的横向树。</summary>
-    private static void Balanced(MindMapNode root)
+        private static void Balanced(MindMapNode root)
     {
         var rootSize = SizeOf(root, 0);
         var sides = new List<MindMapNode>[2] { [], [] };
@@ -111,8 +105,7 @@ public static class MindMapLayout
         return Math.Max(height, node.Children.Sum(child => SubtreeHeight(child, depth + 1)) + VerticalSpacing * (node.Children.Count - 1));
     }
 
-    /// <summary>中心放射：一级分支按叶子数分配角度，半径随深度增加，碰撞时绕中心推开。</summary>
-    private static void Radial(MindMapNode root)
+        private static void Radial(MindMapNode root)
     {
         var rootSize = SizeOf(root, 0);
         var centerX = RootX;
@@ -132,7 +125,7 @@ public static class MindMapLayout
             PlaceRadial(root.Children[i], 1, centerX, centerY, childAngle, span, ringStep, leaves[i]);
             angle += span;
         }
-        // 两轮碰撞推开：子树包围盒重叠时绕中心小幅旋转。
+        
         for (var pass = 0; pass < 2; pass++)
         {
             for (var i = 0; i < root.Children.Count; i++)
@@ -208,8 +201,7 @@ public static class MindMapLayout
         node.Y = centerY + Math.Sin(rotated) * radius - size.Height / 2;
     }
 
-    /// <summary>向下树形：层自上而下，叶子从左到右顺序铺开，父节点居中于子节点之上。</summary>
-    private static void Down(MindMapNode root)
+        private static void Down(MindMapNode root)
     {
         var cursor = RootX;
         MeasureDown(root, 0, ref cursor);
@@ -243,8 +235,7 @@ public static class MindMapLayout
         foreach (var child in node.Children) PlaceDown(child, depth + 1, childTop);
     }
 
-    /// <summary>目录树：深度缩进的纵向列表（对应原型目录树）。</summary>
-    private static void Outline(MindMapNode root)
+        private static void Outline(MindMapNode root)
     {
         var cursor = RootY;
         WalkOutline(root, 0, RootX, ref cursor);
@@ -259,8 +250,7 @@ public static class MindMapLayout
         foreach (var child in node.Children) WalkOutline(child, depth + 1, x + 64, ref cursor);
     }
 
-    /// <summary>鱼骨图：一级分支沿主脊上下交替，子项沿分支向外排布（对应原型鱼骨图）。</summary>
-    private static void Fishbone(MindMapNode root)
+        private static void Fishbone(MindMapNode root)
     {
         var rootSize = SizeOf(root, 0);
         var spineY = RootY;

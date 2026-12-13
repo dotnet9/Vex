@@ -11,7 +11,7 @@ using Vex.Modules.Shell.Services;
 
 namespace Vex.Modules.Shell.ViewModels;
 
-// 管理 Shell 窗口布局状态，避免主 ViewModel 继续混入纯窗口显示逻辑。
+
 public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
 {
     private readonly IAppSettingsStore _settingsStore;
@@ -35,27 +35,20 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
     private bool _isThreeViewLayout;
     private bool? _outlineBeforeFocus;
     private bool _isOutlineResizing;
-    /// <summary>窄窗自动收起：空间放不下大纲列时收起（用户宽度保留，拉宽自动恢复），11-20 拍板移除悬浮形态后的窄窗兜底。</summary>
-    private bool _outlineAutoCollapsed;
+        private bool _outlineAutoCollapsed;
     private readonly WidthAnimator _sidebarAnimator;
     private readonly WidthAnimator _outlineAnimator;
     private readonly Dictionary<string, double> _splitRatios;
 
-    /// <summary>侧栏默认宽度，与 design/index.html 主区栅格一致。</summary>
-    public const double DefaultSidebarWidth = 226d;
+        public const double DefaultSidebarWidth = 226d;
 
-    /// <summary>原型 --block-gap：块之间的间隙宽度，分栏把手本体即这段间隙。</summary>
-    // 原型侧栏与正文的分界是 1px 发丝缝（.sidebar-splitter w=1、col-resize）。
+        
     public const double BlockGap = 1d;
 
-    /// <summary>原型 #structure-splitter 的 aria 范围与默认读数：280–480，起步 312。</summary>
-    public const double DefaultOutlineWidth = 312d;
+        public const double DefaultOutlineWidth = 312d;
 
-    /// <summary>正文编辑列最小宽（ShellWorkspaceView 第 3 列 MinWidth 同源），窄窗收起判定用。</summary>
-    /// <summary>正文编辑列最小宽（ShellWorkspaceView 第 3 列 MinWidth 同源），窄窗收起判定用。</summary>
-    public double ContentMinWidth => 280d;
-    /// <summary>窄窗判定余量：导航栏 56 + 工作区边距，WorkspaceWidth 是含它们的窗口全宽。</summary>
-    private const double ChromeAllowance = 64d;
+        public double ContentMinWidth => 280d;
+        private const double ChromeAllowance = 64d;
 
     private const double MinOutlineWidth = 280d;
 
@@ -107,11 +100,7 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
         set => SetSidebarVisible(value, persist: true);
     }
 
-    /// <summary>
-    /// 原型 workspace.js 进三视图且窗口窄于 1250 时替用户收起文件导航。那是布局让位，
-    /// 不是偏好改动：写回 App.config 会把用户自己的开关盖掉，下次开窗就找不回来了。
-    /// </summary>
-    public void CollapseSidebarForLayout() => SetSidebarVisible(false, persist: false);
+        public void CollapseSidebarForLayout() => SetSidebarVisible(false, persist: false);
 
     private void SetSidebarVisible(bool value, bool persist)
     {
@@ -142,8 +131,7 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
         }
     }
 
-    /// <summary>侧栏当前宽度（px）：可拖分隔条调整并记忆。</summary>
-    public double SidebarWidth
+        public double SidebarWidth
     {
         get => _sidebarWidth;
         set
@@ -161,8 +149,7 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
         }
     }
 
-    /// <summary>拖动期间即时更新内存布局，结束时统一保存，避免每个像素同步写入配置。</summary>
-    public void BeginSidebarResize() => _isSidebarResizing = true;
+        public void BeginSidebarResize() => _isSidebarResizing = true;
 
     public void CompleteSidebarResize()
     {
@@ -175,7 +162,7 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
         get => new(VisibleSidebarWidth);
         set
         {
-            // 动画期间的插值宽度不回写用户设定宽度。
+            
             if (ShowSidebar && _sidebarAnimator.Value is null && value.IsAbsolute && double.IsFinite(value.Value)) SidebarWidth = value.Value;
         }
     }
@@ -185,11 +172,9 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
     public bool ShowSidebar => IsSidebarVisible && !IsPresentationMode;
     public bool ShowDocumentTools => !IsFocusMode && !IsPresentationMode;
 
-    /// <summary>原型 .split-handle：分屏比例限 20%–80%，键盘方向键每次走 5%。</summary>
-    public const double SplitRatioMin = .2, SplitRatioMax = .8, SplitRatioStep = .05;
+        public const double SplitRatioMin = .2, SplitRatioMax = .8, SplitRatioStep = .05;
 
-    /// <summary>原型 vex-design-split-ratio：按「视图预设 + 轴向」记住每处分屏的比例，缺省对半。</summary>
-    public double SplitRatio(string key) => _splitRatios.TryGetValue(key, out var ratio) ? ratio : .5;
+        public double SplitRatio(string key) => _splitRatios.TryGetValue(key, out var ratio) ? ratio : .5;
 
     public void SetSplitRatio(string key, double value)
     {
@@ -228,8 +213,8 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
     }
 
     public bool ShowOutlineSidebar => IsOutlineVisible && !IsPresentationMode && !IsFocusMode;
-    // 11-20 用户拍板：大纲不再有悬浮形态——展开即占布局列宽，窄窗由正文列（MinWidth 280）自己让位，
-    // 全屏、缩窗、三视图一律同款；旧 IsOutlineOverlay 的 640/1400 阈值随悬浮卡样式一并移除。
+    
+    
     public bool IsThreeViewLayout
     {
         get => _isThreeViewLayout;
@@ -258,12 +243,11 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
     }
     private double VisibleOutlineWidth => _outlineAnimator.Value ?? OutlineTargetWidth;
     private double OutlineTargetWidth => ShowOutlineSidebar && !_outlineAutoCollapsed ? OutlineWidth : 0;
-    /// <summary>窄窗自动收起中：大纲列归零，用户设定的 OutlineWidth 不被覆盖。</summary>
-    public bool IsOutlineAutoCollapsed => _outlineAutoCollapsed && ShowOutlineSidebar;
+        public bool IsOutlineAutoCollapsed => _outlineAutoCollapsed && ShowOutlineSidebar;
     public GridLength OutlineColumnWidth
     {
         get => new(VisibleOutlineWidth);
-        // 动画期间的插值宽度不回写用户设定宽度；窄窗自动收起的 0 宽度同样不回写。
+        
         set { if (ShowOutlineSidebar && !_outlineAutoCollapsed && _outlineAnimator.Value is null && value.IsAbsolute) OutlineWidth = value.Value; }
     }
     public double MinimumOutlineWidth => ShowOutlineSidebar && !_outlineAutoCollapsed && _outlineAnimator.Value is null ? MinOutlineWidth : 0;
@@ -279,9 +263,7 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
             OnPropertyChanged(name);
     }
 
-    /// <summary>窄窗自动收起判定：侧栏 + 分栏缝 + 正文最小宽(280) + 大纲分栏缝 + 大纲最小宽(280)
-    /// 放不下时收起大纲列。WorkspaceWidth 由窗口 Bounds 变化驱动，侧栏开合/动画各自触发。</summary>
-    public void UpdateOutlineNarrowState()
+        public void UpdateOutlineNarrowState()
     {
         var availableForOutline = _workspaceWidth - ChromeAllowance - VisibleSidebarWidth - SidebarSplitterWidth.Value - ContentMinWidth - OutlineSplitterWidth.Value;
         var shouldCollapse = ShowOutlineSidebar && availableForOutline < MinOutlineWidth;
@@ -291,8 +273,7 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
             OnPropertyChanged(nameof(IsOutlineAutoCollapsed));
         }
     }
-    /// <summary>演示只临时隐藏界面，不改写用户布局偏好。</summary>
-    public bool IsPresentationMode
+        public bool IsPresentationMode
     {
         get => _isPresentationMode;
         set
@@ -320,10 +301,7 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
 
     public GridLength PreviewSplitterWidth => IsSourceMode && IsPreviewVisible ? new GridLength(1) : new GridLength(0);
 
-    /// <summary>
-    /// 界面动效三档（原型 data-motion）：完整、精简（时长 ×0.35）、关闭（时长归零，过渡立即到达终态）。
-    /// </summary>
-    public string MotionMode
+        public string MotionMode
     {
         get => _motionMode;
         set
@@ -335,17 +313,13 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
         }
     }
 
-    /// <summary>视图菜单与偏好页共用的动效快开关：只切「开 ↔ 关闭」，关掉再打开回到完整档。</summary>
-    public bool EnableMotion
+        public bool EnableMotion
     {
         get => _motionMode != MotionModes.Off;
         set => MotionMode = value ? MotionModes.Full : MotionModes.Off;
     }
 
-    /// <summary>
-    /// 专注模式：隐藏侧栏与文档工具（保留标题栏），退出时恢复进入前的可见性。
-    /// </summary>
-    public bool IsFocusMode
+        public bool IsFocusMode
     {
         get => _isFocusMode;
         set
@@ -389,8 +363,7 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
         }
     }
 
-    /// <summary>打字机模式：编辑器把光标行保持在视口垂直居中。</summary>
-    public bool IsTypewriterMode
+        public bool IsTypewriterMode
     {
         get => _isTypewriterMode;
         set
@@ -490,7 +463,7 @@ public sealed partial class ShellWindowLayoutViewModel : ReactiveObject
 
     public void ToggleSourceMode()
     {
-        // 源代码模式现在只控制源码编辑面板，不再联动侧边栏或预览面板。
+        
         IsSourceMode = !IsSourceMode;
         _statusPublisher.PublishResource(IsSourceMode ? VexL.StatusSourceModeEnabled : VexL.StatusSourceModeDisabled);
         if (IsSourceMode)

@@ -60,8 +60,8 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
         _selectedTheme = FindTheme(settings.ThemeKey)
                          ?? FindTheme("system")
                          ?? ThemeOptions.FirstOrDefault();
-        // 旧设置里可能残留已下线的配色键；此时与 App.ApplyInitialTheme 一致回落到默认青碧
-        // （与品牌绿同族），而不是列表首项（石墨），否则启动期会先渲染青碧再被覆盖成石墨。
+        
+        
         _selectedPalette = PaletteOptions.FirstOrDefault(item =>
             item.Key.Equals(settings.PaletteKey ?? settings.ThemeKey, StringComparison.OrdinalIgnoreCase))
             ?? PaletteOptions.FirstOrDefault(item => item.Key.Equals("teal", StringComparison.OrdinalIgnoreCase))
@@ -74,7 +74,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
         _radiusMode = settings.RadiusMode is "compact" or "square" ? settings.RadiusMode : "standard";
         _radiusScale = RadiusScale(_radiusMode);
         ApplyUiDensity(_selectedDensity);
-        // 未落盘的旧设置用 IsCompactLayout 迁移出初始档，保持升级前后正文大小一致。
+        
         _markdownDensity = settings.MdSize is "compact" or "normal" or "relaxed"
             ? settings.MdSize
             : (settings.IsCompactLayout == true ? "compact" : "normal");
@@ -95,7 +95,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
 
         PublishTypographyState();
         _isInitializing = false;
-        // 仅在启动时将旧版本未经确认写入的语言值正规化；普通外观保存不能触碰语言键。
+        
         PersistAppearanceSettings(migrateLegacyLanguage: migrateLegacyLanguage);
         _localizer.CultureChanged += OnCultureChanged;
     }
@@ -136,8 +136,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
         }
     }
 
-    /// <summary>标题栏三态按钮与视图菜单共用同一份主题设置。</summary>
-    public StudioThemeMode ThemeMode
+        public StudioThemeMode ThemeMode
     {
         get => SelectedTheme?.Mode ?? StudioThemeMode.System;
         set => SelectedTheme = ThemeOptions.First(option => option.Mode == value);
@@ -156,8 +155,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
         }
     }
 
-    /// <summary>界面密度三档（对应原型 data-density）：切档即把 density.css 的显式值表写入应用资源。</summary>
-    public string SelectedDensity
+        public string SelectedDensity
     {
         get => _selectedDensity;
         set
@@ -171,11 +169,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
         }
     }
 
-    /// <summary>
-    /// 界面圆角三档（原型 data-radius，prototype.css:19-20）：标准 ×1、紧凑 ×0.5、直角 ×0。
-    /// 只缩放圆角令牌，控件高宽一律不动。
-    /// </summary>
-    public string RadiusMode
+        public string RadiusMode
     {
         get => _radiusMode;
         set
@@ -192,8 +186,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
 
     private static double RadiusScale(string mode) => mode switch { "compact" => .5, "square" => 0, _ => 1 };
 
-    /// <summary>Markdown 渲染密度三档（对应原型 data-mdsize，基准正文 13/15/17）。</summary>
-    public string MarkdownDensity
+        public string MarkdownDensity
     {
         get => _markdownDensity;
         set
@@ -209,8 +202,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
         }
     }
 
-    /// <summary>把渲染密度传导给 Mermaid 图表（Mermaider FontSize/间距，规则 §11 图表与正文同档）。</summary>
-    private static void ApplyDiagramDensity(string density)
+        private static void ApplyDiagramDensity(string density)
     {
         if (global::Avalonia.Application.Current is not { } app) return;
         var (fontSize, nodeSpacing, layerSpacing) = density switch
@@ -224,8 +216,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
         app.Resources["CodeWFMarkdownMermaidLayerSpacing"] = layerSpacing;
     }
 
-    /// <summary>新增（key 为空）或编辑用户排版：注册后刷新目录并选中，随设置持久化。</summary>
-    public string RegisterCustomTypography(string key, string name, string accentLight, string accentDark,
+        public string RegisterCustomTypography(string key, string name, string accentLight, string accentDark,
         string decorationLight, string decorationDark, string font, double leading, string headingDecoration = "leftBar")
     {
         key = string.IsNullOrWhiteSpace(key) ? "user:" + Guid.NewGuid().ToString("N")[..8] : key;
@@ -254,8 +245,8 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
         {
             TypographyOptions.Add(option);
         }
-        // 先广播目录变化再改选中项：卡片弹层按目录重建自己的条目表，若先改选中，弹层会拿着
-        // 「刚被删掉的那张卡」重绘徽章，而那条排版已经查不回来了。
+        
+        
         OnPropertyChanged(nameof(TypographyOptions));
         SelectedTypography = TypographyOptions.FirstOrDefault(item => item.Key == current)
             ?? TypographyOptions.FirstOrDefault(item => item.Key == preferredKey)
@@ -264,7 +255,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
 
     private void PersistCustomTypographies()
     {
-        // 装饰档位不回读 Headings（边框/内距折算后无法唯一还原成档名），所以随记录一起存档位键本身。
+        
         var records = CodeWF.Avalonia.Markdown.Themes.ArticleTypographyResolver.All
             .Where(item => item.Key != null && item.Key.StartsWith("user:", StringComparison.Ordinal))
             .Select(item => string.Join('|', item.Key, item.Name,
@@ -274,13 +265,11 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
         _settingsStore.Update(settings => settings with { CustomTypographies = string.Join(';', records) });
     }
 
-    /// <summary>取用户排版的 H2 装饰档名，供编辑浮层回填当前选择。</summary>
-    public string HeadingDecoration(string key) =>
+        public string HeadingDecoration(string key) =>
         CodeWF.Avalonia.Markdown.Themes.ArticleTypographyResolver.Find(key) is { } typography
             ? HeadingDecorationOf(typography.Headings[1]) : "leftBar";
 
-    /// <summary>把 H2 的边框/内距/色块/圆角折回原型那四档档名；库里 <c>CreateCustom</c> 只按这四档写入。</summary>
-    private static string HeadingDecorationOf(CodeWF.Avalonia.Markdown.Themes.ArticleHeadingStyle h2) =>
+        private static string HeadingDecorationOf(CodeWF.Avalonia.Markdown.Themes.ArticleHeadingStyle h2) =>
         h2.Border switch
         {
             "0,0,0,2" => "underline",
@@ -288,14 +277,13 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             _ => h2.Tint > 0 ? "tint" : "none",
         };
 
-    /// <summary>启动时恢复用户排版。</summary>
-    public void LoadCustomTypographies(string? persisted)
+        public void LoadCustomTypographies(string? persisted)
     {
         if (string.IsNullOrWhiteSpace(persisted)) return;
         foreach (var record in persisted.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var fields = record.Split('|');
-            // 8 段是 H2 装饰选择器落地前的记录：那时的渲染等价于「无装饰」，按此补齐而不是重新派生一档。
+            
             if ((fields.Length != 8 && fields.Length != 9) || !fields[0].StartsWith("user:", StringComparison.Ordinal)) continue;
             try
             {
@@ -305,7 +293,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
                     fields.Length == 9 ? fields[8] : "none");
                 CodeWF.Avalonia.Markdown.Themes.ArticleTypographyResolver.Register(typography);
             }
-            catch { /* 单条损坏不阻塞其余排版 */ }
+            catch {  }
         }
         ReloadTypographyOptions(SelectedTypography?.Key ?? "Simple");
     }
@@ -316,8 +304,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             SelectedPalette = option;
     }
 
-    /// <summary>新增（key 为空）或编辑用户配色：注册后刷新目录并选中。</summary>
-    public string RegisterCustomPalette(string key, string name, string note,
+        public string RegisterCustomPalette(string key, string name, string note,
         string lightPaper, string lightSurface, string lightInk, string lightAccent,
         string darkPaper, string darkSurface, string darkInk, string darkAccent)
     {
@@ -328,8 +315,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
         return saved;
     }
 
-    /// <summary>删除用户配色；删除当前选中项时回退默认配色。</summary>
-    public bool RemoveCustomPalette(string key)
+        public bool RemoveCustomPalette(string key)
     {
         if (!_themeService.RemoveCustomPalette(key)) return false;
         ReloadPaletteOptions();
@@ -366,8 +352,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
 
     public string? CurrentTypographyTheme => SelectedTypography?.Key;
 
-    /// <summary>当前排版主题名（原型 data-typography-label：触发器上的「简约」等）。</summary>
-    public string TypographyLabel => CurrentTypographyTheme is null
+        public string TypographyLabel => CurrentTypographyTheme is null
         ? string.Empty
         : CodeWF.Avalonia.Markdown.Themes.ArticleTypographyResolver.All
             .FirstOrDefault(item => item.Key == CurrentTypographyTheme)?.Name
@@ -394,8 +379,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
         }
     }
 
-    /// <summary>全局切语时同步语言选择，避免同项重选无法切回。</summary>
-    private void OnCultureChanged(object? sender, EventArgs args)
+        private void OnCultureChanged(object? sender, EventArgs args)
     {
         if (!Dispatcher.UIThread.CheckAccess())
         {
@@ -403,7 +387,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             return;
         }
 
-        // 直接同步选中项，避免进入业务设置器再次切语或写入偏好。
+        
         SetProperty(ref _selectedLanguage, FindLanguage(_localizer.Culture.Name), nameof(SelectedLanguage));
     }
 
@@ -486,9 +470,9 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             RadiusMode = RadiusMode,
             MdSize = MarkdownDensity,
             IsCompactLayout = IsCompactLayout,
-            // 语言是独立的用户偏好，只能由明确的语言选择动作写入。
-            // 外观 ViewModel 可能存在于独立文档进程中；其 SelectedLanguage 是启动时快照，
-            // 若随主题/密度等无关设置一起写盘，会把另一个进程刚选的新语言覆盖回旧值。
+            
+            
+            
             CultureName = markLanguageSelectionExplicit || migrateLegacyLanguage
                 ? SelectedLanguage?.CultureName
                 : settings.CultureName,
@@ -517,9 +501,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             : LanguageOptions.FirstOrDefault(item => item.CultureName.Equals(cultureName, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>启动语言判定：保留用户明确选择的语言，但修复旧版本启动/安装链路中
-    /// 未经用户选择便写入的 ja-JP。只有语言菜单的显式选择动作才会写入确认标记。</summary>
-    private string GetInitialCulture(string? savedCultureName, bool? hasExplicitLanguageSelection)
+        private string GetInitialCulture(string? savedCultureName, bool? hasExplicitLanguageSelection)
     {
         if (string.Equals(savedCultureName, "ja-JP", StringComparison.OrdinalIgnoreCase)
             && hasExplicitLanguageSelection != true)

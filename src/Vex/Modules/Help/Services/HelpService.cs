@@ -41,7 +41,7 @@ public sealed class HelpService : IHelpService
             throw new FileNotFoundException(_localizer.Get(VexL.HelpDetailDocumentNotFound), path);
         }
 
-        // 原型 dlg-doc：更新日志与鸣谢在独立只读窗体中打开，不占用主窗口文档位。
+        
         var window = new HelpDocumentWindow(
             Path.GetFileNameWithoutExtension(fileName),
             File.ReadAllText(path));

@@ -7,11 +7,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// P1 连续所见即所得·代码块常驻编辑（Typora 对齐）：代码块失焦不翻回渲染态——
-/// 其编辑态视觉与预览同形，模型逐键同步无内容可丢；Mermaid 源码覆盖不在此列。
-/// 注意 Avalonia 12 TextBox.TextChanged 异步触发，编辑链断言前须 RunJobs。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownLivePersistentEditTests(AvaloniaPlatformFixture platform)
 {
@@ -31,7 +26,7 @@ public sealed class MarkdownLivePersistentEditTests(AvaloniaPlatformFixture plat
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
 
-                view.FocusBlock(1); // 代码块
+                view.FocusBlock(1); 
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
                 Assert.True(view.ActiveBlockIndex == 1);
@@ -41,7 +36,7 @@ public sealed class MarkdownLivePersistentEditTests(AvaloniaPlatformFixture plat
                 window.UpdateLayout();
                 Assert.Contains("var b = 2;", view.Text);
 
-                // 焦点移走（点入别的块）：代码块不翻态，仍处编辑态且模型同步。
+                
                 view.FocusBlock(0);
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
@@ -50,7 +45,7 @@ public sealed class MarkdownLivePersistentEditTests(AvaloniaPlatformFixture plat
                 Assert.NotNull(blockView);
                 Assert.True(blockView!.IsEditing, "代码块失焦后应保持编辑态（常驻）");
 
-                // 回到代码块继续编辑：无需重新进入，直接续写。
+                
                 view.FocusBlock(1);
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();

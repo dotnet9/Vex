@@ -5,7 +5,6 @@ using Avalonia.Media.Imaging;
 
 namespace Vex.Modules.Shell.Services;
 
-/// <summary>按文件名、扩展名和文件夹展开状态解析本地图标，并共享已解码位图。</summary>
 public sealed class FileIconCatalog : IDisposable
 {
     private readonly string _root;
@@ -16,7 +15,7 @@ public sealed class FileIconCatalog : IDisposable
     private readonly object _imageLock = new();
     private bool _disposed;
 
-    // 转换器共用一个目录，应用退出时释放解码后的非托管图片。
+    
     public static FileIconCatalog Default { get; } = CreateDefault();
 
     public FileIconCatalog(string root)
@@ -26,8 +25,7 @@ public sealed class FileIconCatalog : IDisposable
         LoadTheme(Path.Combine(_root, "local-overrides.json"));
     }
 
-    /// <summary>未知文件或资源不可用时返回 null，由视图显示原有矢量图标。</summary>
-    public IImage? Resolve(string name, bool isFolder, bool expanded = false, bool light = false, bool isRoot = false)
+        public IImage? Resolve(string name, bool isFolder, bool expanded = false, bool light = false, bool isRoot = false)
     {
         var path = ResolveIconFilePath(name, isFolder, expanded, light, isRoot);
         if (path is null) return null;
@@ -51,8 +49,7 @@ public sealed class FileIconCatalog : IDisposable
         }
     }
 
-    /// <summary>解析实际图片路径，供资源完整性及映射验证使用。</summary>
-    public string? ResolveIconFilePath(string name, bool isFolder, bool expanded = false, bool light = false, bool isRoot = false)
+        public string? ResolveIconFilePath(string name, bool isFolder, bool expanded = false, bool light = false, bool isRoot = false)
     {
         string? id;
         if (isFolder)
@@ -65,7 +62,7 @@ public sealed class FileIconCatalog : IDisposable
         else
         {
             id = FindMapping("fileNames", name, light);
-            // 从第一个点开始尝试，确保 axaml.cs 等复合扩展名先于 cs。
+            
             for (var dot = name.IndexOf('.'); id is null && dot >= 0; dot = name.IndexOf('.', dot + 1))
             {
                 id = FindMapping("fileExtensions", name[(dot + 1)..], light);
@@ -114,7 +111,7 @@ public sealed class FileIconCatalog : IDisposable
                 }
             }
             ReadMappings(root, _maps);
-            // 本地覆盖优先于上游浅色规则，避免自定义映射只在深色下生效。
+            
             if (Path.GetFileName(path) == "local-overrides.json") ReadMappings(root, _lightMaps);
             if (root.TryGetProperty("light", out var light)) ReadMappings(light, _lightMaps);
         }

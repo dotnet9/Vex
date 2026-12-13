@@ -7,7 +7,6 @@ using Vex.Modules.Shell.Services;
 
 namespace Vex.Modules.Appearance.Services;
 
-/// <summary>应用只保存选项，配色由字符串 Key 注册表（规则 §13）与派生引擎维护；用户配色随设置持久化。</summary>
 public sealed class ThemeService : IThemeService, IDisposable
 {
     private StudioThemeController? _controller;
@@ -56,8 +55,7 @@ public sealed class ThemeService : IThemeService, IDisposable
         if (palette.Key.StartsWith("user:", StringComparison.Ordinal)) AuditCustomPalette(palette, theme.Mode == StudioThemeMode.Dark);
     }
 
-    /// <summary>明暗切换后复核用户自定义色板对比度（规则 §5），不达标经 Toast 提示。</summary>
-    private void AuditCustomPalette(PaletteOption palette, bool dark)
+        private void AuditCustomPalette(PaletteOption palette, bool dark)
     {
         if (_toastPublisher is null) return;
         var baseColors = dark ? palette.Definition.Dark : palette.Definition.Light;
@@ -71,7 +69,7 @@ public sealed class ThemeService : IThemeService, IDisposable
         if (CodeWF.Avalonia.Controls.Themes.StudioPaletteEngine.ContrastRatio(accent, paper) < 4.5) issues.Add(_localizer.Get(VexL.ContrastAuditAccent));
         if (issues.Count > 0)
         {
-            // 提示串（含「浅色/深色」限定词、问题分隔符与整句格式）全部取 I18n 资源，代码里只出现资源键。
+            
             _toastPublisher.Publish(_localizer.Format(VexL.ContrastAuditSummary, palette.Name,
                     _localizer.Get(dark ? VexL.ThemeDark : VexL.ThemeLight), string.Join(_localizer.Get(VexL.ContrastAuditJoin), issues)),
                 Avalonia.Controls.Notifications.NotificationType.Warning);
@@ -101,8 +99,7 @@ public sealed class ThemeService : IThemeService, IDisposable
 
     public void InvalidatePaletteOptions() => _palettes = null;
 
-    /// <summary>启动时恢复持久化的用户配色（竖线分字段的紧凑记录，避免 AOT 反射序列化）。</summary>
-    public void LoadCustomPalettes(string? persisted)
+        public void LoadCustomPalettes(string? persisted)
     {
         if (string.IsNullOrWhiteSpace(persisted)) return;
         foreach (var record in persisted.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
@@ -114,7 +111,7 @@ public sealed class ThemeService : IThemeService, IDisposable
                 Controller.Registry.Register(new StudioPaletteRegistry.UserPalette(fields[0], fields[1], fields[2],
                     fields[3], fields[4], fields[5], fields[6], fields[7], fields[8], fields[9], fields[10]));
             }
-            catch { /* 单条损坏不阻塞其余配色 */ }
+            catch {  }
         }
     }
 

@@ -8,7 +8,6 @@ using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
 using Vex.Modules.Workspace.Services;
 
-/// <summary>使用真实磁盘事件核验外部候选不覆盖正在编辑的正文及比较修订保护。</summary>
 internal static class CurrentFileProtectionVerification
 {
     public static void Run(VerificationVexApp app, Window window, string output)
@@ -134,7 +133,7 @@ internal static class CurrentFileProtectionVerification
         Check(vm.Markdown == latestInput && vm.DocumentInfo.IsModified,
             "Injected workspace watcher recovery preserves unsaved current content");
 
-        // 清理本验证器的未保存状态，使正常关闭不进入额外确认对话框。
+        
         Keep();
         Pump(vm.SaveAsync());
         var controlled = (ControlledDocumentService)app.Resolve<IDocumentService>();
@@ -178,7 +177,7 @@ internal static class CurrentFileProtectionVerification
         }
         void PumpUntilComparisonSettles(Task task)
         {
-            // 生产可选择直接保留提示或重新比较；两者都不得先覆盖正文。
+            
             var deadline = DateTime.UtcNow.AddSeconds(3);
             do { Pump(); Thread.Sleep(10); } while (!task.IsCompleted && Review() is null && DateTime.UtcNow < deadline);
             Pump();
@@ -263,7 +262,6 @@ internal static class CurrentFileProtectionVerification
 
 }
 
-/// <summary>除指定的一次候选读取外，所有行为委托给真实文档服务。</summary>
 public sealed class ControlledDocumentService : IDocumentService
 {
     private readonly DocumentService _inner;

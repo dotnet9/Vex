@@ -19,7 +19,7 @@ public sealed class DocumentFileFactory : IDocumentFileFactory
 
     public DocumentFile Create(string path, string? workspaceRoot = null)
     {
-        // 文件列表展示文案集中在工厂内，避免 DocumentFile 反向依赖运行时本地化服务。
+        
         var info = new FileInfo(path);
         var lastWrite = info.Exists ? new DateTimeOffset(info.LastWriteTimeUtc) : default;
         var created = info.Exists ? new DateTimeOffset(info.CreationTimeUtc) : default;

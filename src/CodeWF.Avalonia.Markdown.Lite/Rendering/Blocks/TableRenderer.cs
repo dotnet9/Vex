@@ -9,9 +9,6 @@ using Markdig.Syntax;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 表格渲染器：按内容分配列宽，含表头底色与行/列分隔线。
-/// </summary>
 internal sealed class TableRenderer : IMarkdownBlockRenderer
 {
     public Control? TryRender(Block block, string? sourceMarkdown, IMarkdownRenderContext context)
@@ -94,15 +91,15 @@ internal sealed class TableRenderer : IMarkdownBlockRenderer
 
     private static Control? CreateTableCellBlock(Block block, bool isHeader, IMarkdownRenderContext context)
     {
-        // 图片段落也必须经过块管线，才能正常挂载模板并按单元格宽度量测。
+        
         var child = context.ConvertBlock(block, null);
 
         if (child is SelectableTextBlock textBlock)
         {
             if (block is ParagraphBlock) textBlock.Margin = new Thickness(0);
-            // 单元格正文字号与段落同源：直接跟随 MarkdownViewer 的正文排版尺寸/行高，
-            // 主题与排版档位（TypographyTheme/TypographySize）变化时与正文一致缩放；
-            // 表头仅保留加粗与底色差异，不再整体缩小。HTML 显式设置的行内字号在行内渲染层落本地值，不受此处影响。
+            
+            
+            
             context.BindTheme(textBlock, SelectableTextBlock.FontSizeProperty, MarkdownViewer.ParagraphFontSizeProperty);
             context.BindTheme(textBlock, SelectableTextBlock.LineHeightProperty, MarkdownViewer.ParagraphLineHeightProperty);
             if (isHeader)

@@ -5,17 +5,6 @@ using Avalonia.Media.TextFormatting;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 文本片段的逐行增量排版：与 <see cref="TextLayout"/> 结果相同（行高、对齐、空行、命中测试），
-/// 但可以从任意差异位置重新排版——流式追加/编辑时只从差异点所在行的前一行重新整形断行，
-/// 之前的行（及其绘制）保持不变，长段落不再整段重排。
-/// 基于 StreamMark 的 SegmentLayout（MIT，© StreamMark contributors）移植适配。
-/// </summary>
-/// <remarks>
-/// 从行首重新开始等价于整段排版：行首本身是断行机会，前一行的断行只取决于它自己的文字与紧随其后的字符，
-/// 因此从差异点所在行的前一行开始即可覆盖禁则（如行首不能是句号）把前一行末字拉到下一行的情况。
-/// 两端对齐依赖 Avalonia 内部的词间对齐实现，整段交给 <see cref="TextLayout"/> 排版后接管其行。
-/// </remarks>
 public sealed class IncrementalTextLayout : IDisposable
 {
     private readonly List<Line> _lines = [];
@@ -28,8 +17,7 @@ public sealed class IncrementalTextLayout : IDisposable
         _textLines = new LineList(_lines);
     }
 
-    /// <summary>所有行（按显示顺序）。</summary>
-    public IReadOnlyList<TextLine> TextLines => _textLines;
+        public IReadOnlyList<TextLine> TextLines => _textLines;
 
     public double Height { get; private set; }
 
@@ -37,8 +25,7 @@ public sealed class IncrementalTextLayout : IDisposable
 
     public double WidthIncludingTrailingWhitespace { get; private set; }
 
-    /// <summary>排版宽度（不换行时为无穷大）。</summary>
-    public double MaxWidth { get; private set; } = double.NaN;
+        public double MaxWidth { get; private set; } = double.NaN;
 
     internal int LineCount => _lines.Count;
 
@@ -52,11 +39,7 @@ public sealed class IncrementalTextLayout : IDisposable
 
     internal TextLine LineAt(int index) => _lines[index].Text;
 
-    /// <summary>
-    /// 排版。<paramref name="from"/> 是新文本与上次排版文本第一个不同的位置（0 或宽度变化时整段重排）。
-    /// 返回第一个被替换的行号（之前的行对象未变）。
-    /// </summary>
-    public int Format(ITextSource source, int textLength, double maxWidth, TextParagraphProperties fixedHeight,
+        public int Format(ITextSource source, int textLength, double maxWidth, TextParagraphProperties fixedHeight,
         TextParagraphProperties natural, int from, TextRunCache? cache)
     {
         _flowDirection = fixedHeight.FlowDirection;
@@ -64,7 +47,7 @@ public sealed class IncrementalTextLayout : IDisposable
         if (from > 0 && _lines.Count > 0 && maxWidth.Equals(MaxWidth) && fixedHeight.TextAlignment != TextAlignment.Justify)
         {
             restart = Math.Max(0, LineIndexOf(from) - 1);
-            // 末尾的空行（硬换行之后）没有自己的文字：从产生它的那一行开始
+            
             while (restart > 0 && _lines[restart].IsEmpty)
             {
                 restart--;
@@ -109,7 +92,7 @@ public sealed class IncrementalTextLayout : IDisposable
             }
             if (Overflows(line))
             {
-                // 固定行高会把整行裁到该高度：行内有更高的对象（图片、大公式）时这一行用自然行高
+                
                 line.Dispose();
                 line = formatter.FormatLine(source, position, maxWidth, natural, null, null);
                 if (line is null)
@@ -130,7 +113,7 @@ public sealed class IncrementalTextLayout : IDisposable
                 return;
             }
         }
-        // 文字以换行结束：后面还有一个空行（光标、选区落在这里）
+        
         if (_lines.Count > 0 && _lines[^1].Text.NewLineLength > 0 && position >= textLength)
         {
             AddEmptyLine(position, maxWidth, fixedHeight);
@@ -147,7 +130,7 @@ public sealed class IncrementalTextLayout : IDisposable
             layout = new TextLayout(source, natural, maxWidth: maxWidth);
         }
 #pragma warning restore CS0618
-        // 接管各行（之后由本对象释放）；TextLayout 自身只持有行，不需要单独释放
+        
         foreach (var line in layout.TextLines)
         {
             _lines.Add(new Line(line, line.FirstTextSourceIndex, line.Length, IsEmpty: line.Length == 0));
@@ -168,7 +151,7 @@ public sealed class IncrementalTextLayout : IDisposable
 
     private void AddEmptyLine(int position, double maxWidth, TextParagraphProperties properties)
     {
-        // 空行由 TextLayout 对空文本源生成（TextFormatter 不公开创建空行的方法）；行对象之后由本对象释放
+        
         var empty = new TextLayout(EmptySource.Instance, properties, maxWidth: double.IsFinite(maxWidth) ? maxWidth : double.PositiveInfinity);
         _lines.Add(new Line(empty.TextLines[0], position, 0, IsEmpty: true));
     }
@@ -192,8 +175,7 @@ public sealed class IncrementalTextLayout : IDisposable
         WidthIncludingTrailingWhitespace = withWhitespace;
     }
 
-    /// <summary>包含源码位置 <paramref name="position"/> 的行（超出末尾时为最后一行）。</summary>
-    internal int LineIndexOf(int position)
+        internal int LineIndexOf(int position)
     {
         int lo = 0, hi = _lines.Count - 1, result = 0;
         while (lo <= hi)
@@ -231,7 +213,7 @@ public sealed class IncrementalTextLayout : IDisposable
         return result;
     }
 
-    // ---- 命中测试：与 TextLayout 的同名方法语义一致 ----
+    
 
     public Rect HitTestTextPosition(int textPosition)
     {
@@ -244,7 +226,7 @@ public sealed class IncrementalTextLayout : IDisposable
             textPosition = _textLength;
         }
         var index = LineIndexOf(textPosition);
-        // 位置正好在一行末尾（不是最后一行）时属于下一行
+        
         while (index + 1 < _lines.Count && _lines[index].Start + _lines[index].Length <= textPosition)
         {
             index++;

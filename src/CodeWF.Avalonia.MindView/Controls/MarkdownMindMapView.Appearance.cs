@@ -10,8 +10,7 @@ namespace CodeWF.Avalonia.MindView.Controls;
 
 public sealed partial class MarkdownMindMapView
 {
-    /// <summary>未填充根节点使用的面板底色；默认跟随卡片底色。</summary>
-    public static readonly StyledProperty<IBrush?> PanelBrushProperty = AvaloniaProperty.Register<MarkdownMindMapView, IBrush?>(nameof(PanelBrush));
+        public static readonly StyledProperty<IBrush?> PanelBrushProperty = AvaloniaProperty.Register<MarkdownMindMapView, IBrush?>(nameof(PanelBrush));
     public static readonly StyledProperty<IBrush?> MutedTextBrushProperty = AvaloniaProperty.Register<MarkdownMindMapView, IBrush?>(nameof(MutedTextBrush));
     public IBrush? PanelBrush { get => GetValue(PanelBrushProperty); set => SetValue(PanelBrushProperty, value); }
     public IBrush? MutedTextBrush { get => GetValue(MutedTextBrushProperty); set => SetValue(MutedTextBrushProperty, value); }
@@ -59,7 +58,7 @@ public sealed partial class MarkdownMindMapView
         return card;
     }
 
-    // 布局的最小行盒与卡片的文字/描边盒不同；公开定位和居中必须包含实际绘制高度。
+    
     private static double RenderedHeight(MarkdownMindMapNode node, Rect rect) =>
         Math.Max(rect.Height, (node.Kind is MarkdownMindMapNodeKind.Document or MarkdownMindMapNodeKind.Heading ? 22.12 : 20)
             * Math.Clamp((rect.Height - 22) / 20, 1, 4) + 24);
@@ -112,7 +111,7 @@ public sealed partial class MarkdownMindMapView
             card.BorderThickness = new Thickness(2);
             card.Background = Mix(alertColor, background, .10, dark);
         }
-        // 外圈单独表达选中，不能覆盖线框/脉络样式自身的边框。
+        
         var gap = (PanelBrush ?? background) as ISolidColorBrush;
         card.BoxShadow = node == _selected ? BoxShadows.Parse(FormattableString.Invariant($"0 0 0 3 {gap?.Color ?? (dark ? Colors.Black : Colors.White)}, 0 0 0 5 {AccentColor}")) : default;
     }

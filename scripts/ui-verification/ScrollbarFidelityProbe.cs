@@ -10,10 +10,6 @@ using Avalonia.VisualTree;
 using Vex.Core.Services;
 using Vex.Modules.Shell.Views;
 
-/// <summary>
-/// 一次性探针：滚动条对照原型 workspace-chrome.css:22-35 —— 9px 全透明轨道、2px 内缩的 5px 可见滑块、
-/// muted 28% 常驻 / 48% 悬停、pill 圆角，以及点轨道翻页真的能滚（ScrollTrackPaging）。
-/// </summary>
 internal static class ScrollbarFidelityProbe
 {
     public static void Run(VerificationVexApp app, MainWindow window, string output)
@@ -25,7 +21,7 @@ internal static class ScrollbarFidelityProbe
         }
         void Render() { Dispatcher.UIThread.RunJobs(); window.UpdateLayout(); Dispatcher.UIThread.RunJobs(); }
         window.Width = 1280; window.Height = 800; Render();
-        // 种一篇足够长的正文，让当前视口真的出竖向滚动条（不绑定具体布局，哪个窗格在滚就量哪个）。
+        
         var longDoc = "# 滚动条\n\n" + string.Join("\n\n", Enumerable.Repeat("一段足够长的正文，用来把阅读视口撑出滚动条，验证轨道与滑块的度量。", 160));
         app.Resolve<IWorkspaceDocumentState>().UpdateDocument(longDoc, null);
         Render();
@@ -43,7 +39,7 @@ internal static class ScrollbarFidelityProbe
             "Idle thumb paints muted at 28% with the density pill radius");
         Check(thumb.Bounds.Height > 32 && thumb.Bounds.Height < scroll.Viewport.Height,
             $"Thumb length tracks the viewport/extent ratio instead of collapsing: {thumb.Bounds.Height:0.#}");
-        // 点滑块下方的轨道 = 朝下翻一页（原型浏览器行为，由 ScrollTrackPaging 接管）。
+        
         var before = scroll.Offset.Y;
         var pagePoint = bar.TranslatePoint(new Point(bar.Bounds.Width / 2, bar.Bounds.Height - 20), window)!.Value;
         window.MouseDown(pagePoint, MouseButton.Left); window.MouseUp(pagePoint, MouseButton.Left); Render();
@@ -52,7 +48,7 @@ internal static class ScrollbarFidelityProbe
         var upPoint = bar.TranslatePoint(new Point(bar.Bounds.Width / 2, 3), window)!.Value;
         window.MouseDown(upPoint, MouseButton.Left); window.MouseUp(upPoint, MouseButton.Left); Render();
         Check(scroll.Offset.Y < afterPage, $"Clicking the track above the thumb pages back up: {afterPage:0.#} -> {scroll.Offset.Y:0.#}");
-        // 拖拽仍归 Thumb：按住滑块中部往下拖，视口跟着走且不被翻页行为拦截。
+        
         var thumbCenter = thumb.TranslatePoint(new Point(thumb.Bounds.Width / 2, thumb.Bounds.Height / 2), window)!.Value;
         var beforeDrag = scroll.Offset.Y;
         window.MouseDown(thumbCenter, MouseButton.Left);

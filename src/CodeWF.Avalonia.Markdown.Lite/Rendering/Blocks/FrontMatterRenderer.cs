@@ -7,13 +7,6 @@ using Markdig.Syntax;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// Front matter（FR-16）：文档顶部的 YAML 元数据块渲染为 GitHub 风格的两列
-/// 键值表（左键右值，行分隔线，列表值渲染为徽章），文本可选中复制。键值按
-/// 「key: value」与「- item」逐行解析，无法解析的行归入上一键的原始展示；
-/// 样式经 CodeWFMarkdownFrontMatter* 资源键随主题解析。源码/即时编辑保持
-/// 原样 YAML 文本，不受此渲染影响。
-/// </summary>
 internal sealed class FrontMatterRenderer : IMarkdownBlockRenderer
 {
     private static readonly System.Text.RegularExpressions.Regex KeyLine =
@@ -147,7 +140,7 @@ internal sealed class FrontMatterRenderer : IMarkdownBlockRenderer
             }
             else if (entries.Count > 0)
             {
-                // 无法解析的行归入上一键原样展示，避免内容凭空消失。
+                
                 var last = entries[^1];
                 last.Value = string.IsNullOrEmpty(last.Value) ? line.Trim() : $"{last.Value}\n{line.Trim()}";
                 entries[^1] = last;

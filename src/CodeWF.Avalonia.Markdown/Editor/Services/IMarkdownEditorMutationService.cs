@@ -8,11 +8,9 @@ public interface IMarkdownEditorMutationService
 {
     void WrapSelection(TextEditor editor, string prefix, string suffix, string placeholder);
 
-    /// <summary>给选区包上行内 <c>&lt;span style&gt;</c>（property 见 <see cref="MarkdownSpanOperations.Properties"/>）；同款再执行一次解包。</summary>
-    void WrapSpan(TextEditor editor, string property, string value);
+        void WrapSpan(TextEditor editor, string property, string value);
 
-    /// <summary>剥掉选区内所有行内样式 span 标签（保留其他 Markdown 标记）。</summary>
-    void ClearSpanStyles(TextEditor editor);
+        void ClearSpanStyles(TextEditor editor);
 
     void InsertText(TextEditor editor, string insertion);
 

@@ -4,10 +4,6 @@ using Xunit;
 
 namespace Vex.Core.Tests;
 
-/// <summary>
-/// Git 状态到文件树的批量应用与文件夹聚合：文件按绝对路径查表（Windows 口径不区分大小写），
-/// 文件夹自底向上取后代最强状态；重复应用同一字典必须零变化（差量刷新的依据）。
-/// </summary>
 public sealed class WorkspaceGitStatusTreeTests
 {
     private static DocumentFileNode File(string path) => new(System.IO.Path.GetFileName(path), path, isFolder: false);
@@ -54,7 +50,7 @@ public sealed class WorkspaceGitStatusTreeTests
     [Fact]
     public void Apply_FolderAggregatesStrongestDescendant_BottomUp()
     {
-        // docs 下只有修改,src 下有嵌套的新增与冲突——冲突应穿透两层文件夹聚合胜出。
+        
         var nested = Folder(@"C:\ws\src\deep", File(@"C:\ws\src\deep\a.cs"));
         var src = Folder(@"C:\ws\src", File(@"C:\ws\src\b.cs"), nested);
         var docs = Folder(@"C:\ws\docs", File(@"C:\ws\docs\rule.md"));
@@ -80,7 +76,7 @@ public sealed class WorkspaceGitStatusTreeTests
         WorkspaceGitStatusTree.Apply(roots, Dict());
         Assert.Equal(WorkspaceGitStatus.None, folder.GitStatus);
 
-        // REV2：未跟踪不参与文件夹聚合（空槽），有变更的后代才给字形。
+        
         WorkspaceGitStatusTree.Apply(roots, Dict((@"C:\ws\a.cs", WorkspaceGitStatus.Untracked)));
         Assert.Equal(WorkspaceGitStatus.None, folder.GitStatus);
 
@@ -124,7 +120,7 @@ public sealed class WorkspaceGitStatusTreeTests
     [Fact]
     public void Apply_TrackedCleanFileGetsLockState_AndFolderIgnoresIt()
     {
-        // 前导状态槽语义（REV2）：受管干净文件=挂锁；挂锁与未跟踪不参与文件夹聚合。
+        
         var clean = File(@"C:\ws\keep.md");
         var untracked = File(@"C:\ws\draft.md");
         var folder = Folder(@"C:\ws", clean, untracked);
@@ -135,7 +131,7 @@ public sealed class WorkspaceGitStatusTreeTests
 
         Assert.Equal(WorkspaceGitStatus.TrackedClean, clean.GitStatus);
         Assert.Equal(WorkspaceGitStatus.Untracked, untracked.GitStatus);
-        Assert.Equal(WorkspaceGitStatus.None, folder.GitStatus); // 干净文件夹无字形
+        Assert.Equal(WorkspaceGitStatus.None, folder.GitStatus); 
     }
 
     [Fact]

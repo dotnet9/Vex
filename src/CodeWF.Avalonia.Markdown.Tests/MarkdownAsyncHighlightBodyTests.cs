@@ -8,10 +8,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 长代码后台高亮正文的契约：Render 异步路径零同步分词（双分词回归防护）、
-/// 同步预算分支真实分词（空 token 回归防护）、骨架→高亮换装保持选区与换行。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownAsyncHighlightBodyTests(AvaloniaPlatformFixture platform)
 {
@@ -53,8 +49,8 @@ public sealed class MarkdownAsyncHighlightBodyTests(AvaloniaPlatformFixture plat
     [Fact]
     public Task SyncBudgetBranchTokenizesInsteadOfEmptyHighlight() => platform.RunAsync(async () =>
     {
-        // 行数少（估算 ≤16ms 同步预算）但直接构造异步体：换装必须带真实 token，
-        // 不能落回空数组（此前行少字符多的压缩代码高亮为空）。
+        
+        
         var code = MakeCode(30);
         object? capturedTokenLines = null;
         var body = new CodeHighlighter.AsyncHighlightedCodeBody(
@@ -99,7 +95,7 @@ public sealed class MarkdownAsyncHighlightBodyTests(AvaloniaPlatformFixture plat
         window.Show();
         try
         {
-            // 骨架期：用户切换 wrap、选中一段文本。
+            
             skeletonSnapshot = Assert.IsType<SelectableTextBlock>(body.Child);
             skeletonSnapshot.TextWrapping = TextWrapping.Wrap;
             skeletonSnapshot.SelectionStart = 5;
@@ -135,7 +131,7 @@ public sealed class MarkdownAsyncHighlightBodyTests(AvaloniaPlatformFixture plat
         var skeleton = Assert.IsType<SelectableTextBlock>(body.Child);
         try
         {
-            // 在途时离树：换装作废（文档切换/回收不再浪费），骨架不被替换。
+            
             window.Content = null;
             await Task.Delay(50);
             gate.TrySetResult();
@@ -187,7 +183,7 @@ public sealed class MarkdownAsyncHighlightBodyTests(AvaloniaPlatformFixture plat
 
     private static Control UnwrapScroll(Control content)
     {
-        // Wrap 结构：ScrollViewer → Grid（行号列+正文列）→ 正文。
+        
         while (content is ScrollViewer { Content: Control inner })
         {
             content = inner;

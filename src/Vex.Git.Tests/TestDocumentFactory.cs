@@ -3,11 +3,9 @@ using System.Text;
 
 namespace Vex.Git.Tests;
 
-/// <summary>测试用最小 Office/PDF 文档构造器：程序化产出确定性字节，供提取器与 GitService diff 集成测试。</summary>
 internal static class TestDocumentFactory
 {
-    /// <summary>构造 docx：按 (样式, 文本) 列表生成 word/document.xml（文本可含 XML 实体如 &amp;amp;）。</summary>
-    public static byte[] Docx(params (string? Style, string Text)[] paragraphs)
+        public static byte[] Docx(params (string? Style, string Text)[] paragraphs)
     {
         var body = new StringBuilder();
         foreach (var (style, text) in paragraphs)
@@ -23,8 +21,7 @@ internal static class TestDocumentFactory
         return Zip(("word/document.xml", documentXml));
     }
 
-    /// <summary>构造 docx 表格（表内段落应按文档顺序出现在提取文本里）。</summary>
-    public static byte[] DocxWithTable(params string[] cellTexts)
+        public static byte[] DocxWithTable(params string[] cellTexts)
     {
         var cells = string.Concat(cellTexts.Select(c => $"<w:tc><w:p><w:r><w:t>{c}</w:t></w:r></w:p></w:tc>"));
         var documentXml =
@@ -33,8 +30,7 @@ internal static class TestDocumentFactory
         return Zip(("word/document.xml", documentXml));
     }
 
-    /// <summary>构造 xlsx：Sheet1 演示共享串、列空档（A1 有值 C1 有值）、内联串；Data 为空表。</summary>
-    public static byte[] Xlsx()
+        public static byte[] Xlsx()
     {
         const string mainNs = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
         var workbookXml =
@@ -67,8 +63,7 @@ internal static class TestDocumentFactory
             ("xl/worksheets/sheet2.xml", sheet2Xml));
     }
 
-    /// <summary>构造 pptx：按给定页码/段落生成 slide 部件（调用方可乱序传入以验证排序）。</summary>
-    public static byte[] Pptx(params (int Number, string[] Paragraphs)[] slides)
+        public static byte[] Pptx(params (int Number, string[] Paragraphs)[] slides)
     {
         var entries = new List<(string Name, string Content)>();
         foreach (var (number, paragraphs) in slides)
@@ -83,8 +78,7 @@ internal static class TestDocumentFactory
         return Zip([.. entries]);
     }
 
-    /// <summary>构造最小合法 PDF（单页 + Helvetica 文本），xref 偏移精确计算（PdfPig 正常解析）。</summary>
-    public static byte[] MinimalPdf(string text)
+        public static byte[] MinimalPdf(string text)
     {
         var streamBody = Encoding.ASCII.GetBytes($"BT /F1 12 Tf 20 100 Td ({text}) Tj ET");
         byte[] streamObject =
@@ -126,8 +120,7 @@ internal static class TestDocumentFactory
         return output.ToArray();
     }
 
-    /// <summary>把 (部件名, 内容) 打成 OPC 风格 zip 包字节。</summary>
-    private static byte[] Zip(params (string Name, string Content)[] entries)
+        private static byte[] Zip(params (string Name, string Content)[] entries)
     {
         using var output = new MemoryStream();
         using (var archive = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true))

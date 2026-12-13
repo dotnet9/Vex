@@ -41,9 +41,7 @@ internal static class MarkdownTemplates
         _ => null
     };
 
-    /// <summary>纯 mermaid 源码（剥掉 Get 返回值里的插入用围栏），图鉴缩略图渲染用；
-    /// 渲染管线要纯源码，围栏串只适合插入编辑器。</summary>
-    public static string? GetDiagramSource(string key)
+        public static string? GetDiagramSource(string key)
     {
         var snippet = Get(key);
         if (snippet is null) return null;

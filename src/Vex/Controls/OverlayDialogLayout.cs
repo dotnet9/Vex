@@ -7,7 +7,7 @@ namespace Vex.Controls;
 
 internal static class OverlayDialogLayout
 {
-    // Ursa 先按旧内容尺寸定位；等新尺寸完成布局后再居中。
+    
     public static void CenterAfterLayout(Control content) => Dispatcher.UIThread.Post(() =>
     {
         if (content.GetVisualAncestors().OfType<DialogControlBase>().FirstOrDefault() is not { } dialog

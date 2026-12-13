@@ -4,10 +4,6 @@ using System.Text.RegularExpressions;
 
 namespace Vex.Modules.Workspace.Services;
 
-/// <summary>
-/// 导入 HTML / Word (.docx) / PDF 为 Markdown（对应原型文件菜单「导入」）。
-/// HTML 走共享转换器；docx 解包 OOXML 取段落与标题样式；PDF 尽力解压内容流提取文本行。
-/// </summary>
 public static partial class MarkdownImportService
 {
     public static string ConvertHtml(string html) =>
@@ -33,8 +29,7 @@ public static partial class MarkdownImportService
         return builder.ToString().TrimEnd() + "\n";
     }
 
-    /// <summary>尽力而为的 PDF 文本提取：解压内容流并收集文本显示算子；无依赖、纯文本级。</summary>
-    public static string ConvertPdf(byte[] bytes)
+        public static string ConvertPdf(byte[] bytes)
     {
         var raw = Encoding.Latin1.GetString(bytes);
         var builder = new StringBuilder();
@@ -68,7 +63,7 @@ public static partial class MarkdownImportService
 
     private static byte[] CompressedBytes(string hexOrRaw)
     {
-        // 内容流在 Latin1 字符串里：逐字符还原字节。
+        
         var bytes = new byte[hexOrRaw.Length];
         for (var i = 0; i < hexOrRaw.Length; i++) bytes[i] = (byte)(hexOrRaw[i] & 0xFF);
         return bytes;

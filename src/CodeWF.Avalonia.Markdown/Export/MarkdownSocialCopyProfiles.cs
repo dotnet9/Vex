@@ -1,8 +1,5 @@
 namespace CodeWF.Avalonia.Markdown;
 
-/// <summary>
-/// Built-in social editor copy profiles.
-/// </summary>
 public static class MarkdownSocialCopyProfiles
 {
 	public static readonly MarkdownSocialCopyProfile Wechat = new("wechat", MarkdownSocialCopyFormat.Wechat);

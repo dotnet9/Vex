@@ -3,10 +3,6 @@ using System.Text.RegularExpressions;
 
 namespace CodeWF.Avalonia.Markdown.MathRendering;
 
-/// <summary>
-/// LaTeX 文本规范化：把 \ce{} 化学式降级为上下标纯文本，
-/// 供 CSharpMath 渲染前的输入清洗使用。
-/// </summary>
 internal static class MathLatexNormalizer
 {
     public static string NormalizeLatex(string latex)

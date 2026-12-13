@@ -1,6 +1,5 @@
 namespace Vex.Core.Services;
 
-/// <summary>随应用发布的文档；macOS 文档放在应用包的 Resources 目录。</summary>
 public static class BundledDocuments
 {
     public static string SamplesFolder => Path.Combine(Folder, "演示文档");

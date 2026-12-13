@@ -12,11 +12,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 虚拟化阅读的大纲导航落点回归（AOT 门禁 RuntimeVerification.VerifyOutline 的 JIT 复现）：
-/// 50 章长文（≈500 块）虚拟化开启，导航到第 40 章后落点必须收敛到视口顶 14px±2。
-/// 曾因逐类估高污染未物化块的前缀和，滚动目标按估位计算、物化修正后无人重算，落点永不成立。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownViewerOutlineNavTests(AvaloniaPlatformFixture platform)
 {
@@ -36,7 +31,7 @@ public sealed class MarkdownViewerOutlineNavTests(AvaloniaPlatformFixture platfo
             EnableVirtualization = true,
             VirtualizationThreshold = 1,
         };
-        // headless ScrollViewer 必须自带模板注册 presenter，否则 Extent 恒 0。
+        
         var presenter = new ScrollContentPresenter { Content = viewer };
         var scroll = new ScrollViewer
         {
@@ -53,7 +48,7 @@ public sealed class MarkdownViewerOutlineNavTests(AvaloniaPlatformFixture platfo
             var source = MakeDocument();
             viewer.Markdown = source;
 
-            // 等首屏与若干分帧建块完成。
+            
             var settleDeadline = DateTime.UtcNow.AddSeconds(10);
             while (DateTime.UtcNow < settleDeadline)
             {
@@ -62,7 +57,7 @@ public sealed class MarkdownViewerOutlineNavTests(AvaloniaPlatformFixture platfo
                 Thread.Sleep(10);
             }
 
-            // 模拟产品导航定时器节奏：50ms/跳，验证滚动落点在分帧建块下收敛。
+            
             var targetLine = 39 * 18 + 1;
             var deadline = Environment.TickCount64 + 8000;
             while (Environment.TickCount64 < deadline)

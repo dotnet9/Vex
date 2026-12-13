@@ -3,7 +3,6 @@ using Markdig.Syntax;
 
 namespace Vex.Modules.Workspace.Services;
 
-/// <summary>章节使用 AST 的实际源码范围；正文、围栏代码、换行和子章节随整章移动。</summary>
 public sealed class MarkdownChapterDocument
 {
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().UseYamlFrontMatter().Build();

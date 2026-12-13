@@ -7,7 +7,6 @@ using Markdig;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg;
 
-/// <summary>一段带样式的文本（富文本渲染的最小单元）。</summary>
 public readonly record struct MarkdownTextRun(
     string Text,
     bool Bold = false,
@@ -23,7 +22,6 @@ public readonly record struct MarkdownTextRun(
     int SourceLength = 0,
     string? MathLatex = null);
 
-/// <summary>把行内 Markdown 文本切成带样式的 <see cref="MarkdownTextRun"/> 列表。</summary>
 public static class MarkdownTextRunParser
 {
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
@@ -31,8 +29,7 @@ public static class MarkdownTextRunParser
         .UsePreciseSourceLocation()
         .Build();
 
-    /// <summary>解析行内 Markdown（支持 **粗**、*斜*、`码`、~~删~~、[链接](url)、&lt;span style&gt; 行内样式、$行内数学$）。</summary>
-    public static List<MarkdownTextRun> Parse(string? inlineMarkdown, MarkdownSyntaxOptions? syntaxOptions = null)
+        public static List<MarkdownTextRun> Parse(string? inlineMarkdown, MarkdownSyntaxOptions? syntaxOptions = null)
     {
         var runs = new List<MarkdownTextRun>();
         var text = inlineMarkdown ?? string.Empty;
@@ -41,8 +38,8 @@ public static class MarkdownTextRunParser
             return runs;
         }
 
-        // 行内数学预提取（判定语义与阅读视图一致）：必须在 Markdig 之前切段——
-        // 上标等行内扩展会把 $...$ 内部文本切碎，逐 run 配对必然失败。
+        
+        
         var prevEnd = 0;
         foreach (var (start, length, latex) in ExtractMathSegments(text))
         {
@@ -59,8 +56,7 @@ public static class MarkdownTextRunParser
         return runs;
     }
 
-    /// <summary>解析 [prevEnd, end) 区间文本并把 run 源偏移平移到全文坐标。</summary>
-    private static void ParseRange(List<MarkdownTextRun> runs, string text, int prevEnd, int end,
+        private static void ParseRange(List<MarkdownTextRun> runs, string text, int prevEnd, int end,
         MarkdownSyntaxOptions? syntaxOptions)
     {
         var slice = text[prevEnd..end];
@@ -80,8 +76,7 @@ public static class MarkdownTextRunParser
         runs.AddRange(sliceRuns.Select(r => r with { SourceStart = r.SourceStart + prevEnd }));
     }
 
-    /// <summary>$...$ 段提取（$$ 块级数学不在此处理；成对即取，trim 内文）。</summary>
-    private static List<(int Start, int Length, string Latex)> ExtractMathSegments(string text)
+        private static List<(int Start, int Length, string Latex)> ExtractMathSegments(string text)
     {
         var segments = new List<(int, int, string)>();
         var index = 0;
@@ -102,15 +97,13 @@ public static class MarkdownTextRunParser
         return segments;
     }
 
-    /// <summary>纯文本（不做 Markdown 解析），用于代码块/原始块。</summary>
-    public static List<MarkdownTextRun> Plain(string? text, bool code = false)
+        public static List<MarkdownTextRun> Plain(string? text, bool code = false)
     {
         var value = text ?? string.Empty;
         return value.Length == 0 ? [] : [new MarkdownTextRun(value, Code: code)];
     }
 
-    /// <summary>产出用于拼接回 Markdown 的纯文本（去掉样式标记）。</summary>
-    public static string ToPlainText(IEnumerable<MarkdownTextRun> runs)
+        public static string ToPlainText(IEnumerable<MarkdownTextRun> runs)
     {
         var builder = new StringBuilder();
         foreach (var run in runs)
@@ -121,8 +114,7 @@ public static class MarkdownTextRunParser
         return builder.ToString();
     }
 
-    /// <summary>把可见文字偏移映射回行内 Markdown，跳过隐藏的格式标记。</summary>
-    public static int GetSourceOffset(string markdown, int textOffset)
+        public static int GetSourceOffset(string markdown, int textOffset)
     {
         var remaining = Math.Max(0, textOffset);
         foreach (var run in Parse(markdown))
@@ -133,8 +125,7 @@ public static class MarkdownTextRunParser
         return markdown.Length;
     }
 
-    /// <summary>源码选区映射到预览文字，格式标记本身不占可见宽度。</summary>
-    public static int GetTextOffset(string markdown, int sourceOffset)
+        public static int GetTextOffset(string markdown, int sourceOffset)
     {
         var visible = 0;
         foreach (var run in Parse(markdown))
@@ -184,7 +175,7 @@ public static class MarkdownTextRunParser
         MarkdownSpanStyle? style,
         Stack<MarkdownSpanStyle>? spanStack)
     {
-        // <span style> 是兄弟序列：文字节点的有效样式 = 参数样式叠加当前栈顶（开标签压栈后覆盖后续兄弟）。
+        
         var effective = spanStack is { Count: > 0 }
             ? (style ?? new MarkdownSpanStyle()).Over(spanStack.Peek())
             : style;
@@ -207,7 +198,7 @@ public static class MarkdownTextRunParser
                 return true;
 
             case Markdig.Syntax.Inlines.HtmlInline html:
-                // <span style> 开/闭标签以兄弟节点形式出现：开标签压栈，后续兄弟取栈顶样式，闭标签弹栈。
+                
                 if (spanStack is null)
                 {
                     return false;
@@ -221,7 +212,7 @@ public static class MarkdownTextRunParser
                 var open = SpanOpenPattern.Match(tag);
                 if (open.Success)
                 {
-                    // 叠加基是栈顶（嵌套时继承外层 span），而不是进入时的参数样式。
+                    
                     var outer = spanStack.Count > 0 ? spanStack.Peek() : style ?? new MarkdownSpanStyle();
                     var parsed = MarkdownSpanStyle.FromDeclarations(open.Groups[1].Success ? open.Groups[1].Value : open.Groups[2].Value);
                     spanStack.Push(parsed is null ? outer : outer.Over(parsed));
@@ -249,7 +240,7 @@ public static class MarkdownTextRunParser
                     spanStack);
 
             case Markdig.Syntax.Inlines.LinkInline link when link.IsImage:
-                // 行内图片：整段语法 ![alt](url) 是一个嵌入对象 run（Text=alt 供显源码与回退占位）。
+                
                 runs.Add(new MarkdownTextRun(CollectText(link), LinkUrl: link.Url,
                     ImageUrl: link.Url, SourceStart: link.Span.Start, SourceLength: link.Span.Length));
                 return true;
@@ -258,7 +249,7 @@ public static class MarkdownTextRunParser
                 return AppendInlines(runs, link, bold, italic, strike, link.Url, style, spanStack);
 
             case Markdig.Syntax.Inlines.LineBreakInline lineBreak:
-                // 预览保留软换行，输入层必须使用相同换行规则，避免点入时整段重排。
+                
                 runs.Add(new MarkdownTextRun("\n", SourceStart: lineBreak.Span.Start));
                 return true;
 

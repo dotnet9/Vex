@@ -9,10 +9,6 @@ using Avalonia.Threading;
 using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
 
-/// <summary>
-/// 临时探针：打开排版弹层，逐项打印与原型一致的几何/字号指标（原型侧由 design/tests/probe-typography.cjs 读数）。
-/// 用法：dotnet run --project scripts/ui-verification/UiVerification.csproj -c Release -- typography-probe artifacts/typo-probe
-/// </summary>
 internal static class TypographyProbe
 {
     public static void Run(VerificationVexApp app, MainWindow window, string output)
@@ -63,12 +59,12 @@ internal static class TypographyProbe
                 + (extras.Length > 0 ? "\t" + string.Join("\t", extras) : ""));
         }
 
-        // 弹层外框：gallery 自身即 wb-popover 的宿主角（内容 Border 是它的 Content）。
+        
         Line("POPOVER", gallery);
         if (gallery.Content is Control border) Line("POPOVER-INNER", border);
         if (gallery.Content is Border outer) Console.WriteLine($"POPOVER-BG\t{outer.Background}\tpadding={outer.Padding}");
 
-        // 密度分段条
+        
         foreach (var track in gallery.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("segmented-track")))
         {
             Line("SEG-TRACK", track, $"bg={track.Background}\tpadding={track.Padding}\tradius={track.CornerRadius}");
@@ -88,7 +84,7 @@ internal static class TypographyProbe
             if (label is not null) Line("DENSITY-LABEL", label, $"fs={label.FontSize}\tfg={label.Foreground}");
         }
 
-        // 网格与卡片
+        
         var cards = gallery.GetVisualDescendants().OfType<Button>().Where(b => b.Name?.StartsWith("Typography_") == true).ToList();
         Console.WriteLine($"CARD-COUNT\t{cards.Count}");
         foreach (var card in cards)
@@ -113,9 +109,9 @@ internal static class TypographyProbe
         var add = gallery.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "AddCustomTypography");
         if (add is not null) Line("ADD", add);
 
-        // 卡片外观契约（原型实测：probe-typography.cjs 读 .typography-card 计算样式 =
-        // 1px 描边 / radius-md(8) / surface 底 / box-shadow:none，hover 只把描边换成强调色）。
-        // 结构断言吃前两档，描边颜色与「没有脏光」一律回到位图上数像素。
+        
+        
+        
         if (cards.Count > 0)
         {
             void Check(bool value, string message)
@@ -140,7 +136,7 @@ internal static class TypographyProbe
             frame.Save(stream);
             using var raster = SkiaSharp.SKBitmap.Decode(stream.ToArray())!;
             int Distance(SkiaSharp.SKColor p) => Math.Abs(p.Red - accent.R) + Math.Abs(p.Green - accent.G) + Math.Abs(p.Blue - accent.B);
-            // 描边落在卡片左缘那两三像素里，抗锯齿会把它摊开，取这一小片里最贴强调色的一枚。
+            
             int EdgeDistance(SkiaSharp.SKBitmap bmp)
             {
                 var best = int.MaxValue;
@@ -149,7 +145,7 @@ internal static class TypographyProbe
                         best = Math.Min(best, Distance(bmp.GetPixel(x, y)));
                 return best;
             }
-            // 卡底下方三行：原型 box-shadow:none，落出来的必须是弹层原本的底，多一个暗像素都算投影没退干净。
+            
             var baseline = raster.GetPixel((int)cardBox.X - 12, (int)cardBox.Bottom + 1);
             var leaked = 0;
             for (var y = (int)cardBox.Bottom + 1; y < cardBox.Bottom + 4; y++)

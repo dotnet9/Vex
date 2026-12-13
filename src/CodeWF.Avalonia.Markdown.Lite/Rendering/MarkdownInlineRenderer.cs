@@ -15,10 +15,6 @@ using Inline = global::Avalonia.Controls.Documents.Inline;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 内联转换引擎：Markdig 内联树 → Avalonia Inline 集合
-/// （字面量、行内代码、行内公式/化学、注音、强调、链接、图片、脚注引用、HTML）。
-/// </summary>
 internal sealed class MarkdownInlineRenderer(IMarkdownRenderContext context)
 {
     private readonly IMarkdownRenderContext _context = context;
@@ -30,7 +26,7 @@ internal sealed class MarkdownInlineRenderer(IMarkdownRenderContext context)
             yield break;
         }
 
-        // 行内 <span style> 以兄弟节点形式出现在扁平序列里，需要成对配对后包裹子内容。
+        
         var nodes = new List<Markdig.Syntax.Inlines.Inline>();
         for (var node = container.FirstChild; node is not null; node = node.NextSibling)
         {
@@ -62,7 +58,7 @@ internal sealed class MarkdownInlineRenderer(IMarkdownRenderContext context)
 
             if (nodes[index] is HtmlInline orphan && orphan.Tag?.Equals("</span>", StringComparison.OrdinalIgnoreCase) == true)
             {
-                // 无配对开标签的闭标签：丢弃标签本身，内容照常排版。
+                
                 index++;
                 continue;
             }
@@ -134,7 +130,7 @@ internal sealed class MarkdownInlineRenderer(IMarkdownRenderContext context)
             return span;
         }
 
-        // 作者色可读性回退：与主题文字对比不足（如暗色主题配深色文字）时弃用作者色。
+        
         var themeText = (_context as MarkdownViewer)?.TextBrush is SolidColorBrush themeBrush ? themeBrush.Color : default(Color?);
         var background = MarkdownSpanStyle.TryGetColor(style.Background);
         if (MarkdownSpanStyle.EnsureReadable(MarkdownSpanStyle.TryGetColor(style.Foreground), background,
@@ -328,7 +324,7 @@ internal sealed class MarkdownInlineRenderer(IMarkdownRenderContext context)
             yield break;
         }
 
-        // <a>/<span> 标签本身不渲染：链接由 LinkInline 呈现，span 样式由 ConvertRange 配对包裹。
+        
         if (Regex.IsMatch(html, @"^</?(a|span)\b", RegexOptions.IgnoreCase))
         {
             yield break;
@@ -597,12 +593,12 @@ internal sealed class MarkdownInlineRenderer(IMarkdownRenderContext context)
         var altText = MarkdownPlainTextExtractor.ExtractPlainText(imageInline);
         if (imageInline.Url is { } source && _context.CreateImageControl(source, altText) is { } imageControl)
         {
-            // 行内图片尺寸快照由图片控件自愈（见 MarkdownImage.TryRehostIntoTextHost）：
-            // 异步加载完成前 TextLayout 的 inline 尺寸快照恒 0，且之后无布局活动可打破。
+            
+            
             return CreateInlineContainer(imageControl);
         }
 
-        // 宿主未注册图片控件工厂（纯阅读库）时回退占位文本，保留 alt 文本。
+        
         return new Run(string.IsNullOrWhiteSpace(altText) ? "[image]" : $"[image] {altText}");
     }
 

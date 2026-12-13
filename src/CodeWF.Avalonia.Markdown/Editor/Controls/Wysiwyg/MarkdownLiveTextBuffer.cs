@@ -2,10 +2,6 @@ using CodeWF.Avalonia.Markdown.Core.Blocks;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg;
 
-/// <summary>
-/// 即时编辑的全文缓存：块模型列表（与宿主视图共享同一实例）是唯一真相，全文文本是派生缓存。
-/// 纯文本编辑只重算被编辑组，正文以分段 rope 保存；仅在读取全文的边界物化为字符串。
-/// </summary>
 internal sealed class MarkdownLiveTextBuffer(List<MarkdownBlockModel> models)
 {
     private MarkdownTextRope _rope = MarkdownTextRope.FromString(string.Empty);

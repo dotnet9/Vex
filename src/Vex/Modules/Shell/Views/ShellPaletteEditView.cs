@@ -7,7 +7,6 @@ using static Vex.Modules.Shell.Views.DesignSelectionControls;
 
 namespace Vex.Modules.Shell.Views;
 
-/// <summary>自定义配色编辑浮层（对应原型 #palette-dialog）。</summary>
 public sealed class ShellPaletteEditView : UserControl
 {
     public ShellPaletteEditView(ShellPaletteEditModel model)
@@ -17,8 +16,8 @@ public sealed class ShellPaletteEditView : UserControl
 
         var title = new TextBlock { Text = model.Title, FontSize = 15, FontWeight = Avalonia.Media.FontWeight.SemiBold };
 
-        // 对齐原型 #palette-dialog：名称/描述为紧凑行（无前置标签，Watermark 提示）；
-        // 浅色态/深色态两组并排，每行 = 色块 + 中文标签 + #RRGGBB 输入。
+        
+        
         var nameBox = Field(VexL.WBPaletteNameHint, model.Name, 12, value => model.Name = value);
         var noteBox = Field(VexL.WBPaletteNoteHint, model.Note, 20, value => model.Note = value);
 
@@ -40,7 +39,7 @@ public sealed class ShellPaletteEditView : UserControl
                 TrySetSwatch(swatch, color);
                 var input = new TextBox { Text = color, Width = 96, Height = 28, FontSize = 12, FontFamily = VexFonts.Code, CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 3) };
                 var preview = swatch;
-                // 必须同时回写 model.Colors：只刷预览会让「保存并应用」拿到初始色，用户改动静默丢失。
+                
                 input.PropertyChanged += (_, args) =>
                 {
                     if (args.Property != TextBox.TextProperty) return;
@@ -90,6 +89,6 @@ public sealed class ShellPaletteEditView : UserControl
     private static void TrySetSwatch(Border swatch, string hex)
     {
         try { if (ShellPaletteEditModel.TryParseHex(hex)) swatch.Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(hex)); }
-        catch { /* 非法输入保持原色 */ }
+        catch {  }
     }
 }

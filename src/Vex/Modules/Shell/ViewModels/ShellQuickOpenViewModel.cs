@@ -4,13 +4,8 @@ using ReactiveUI;
 
 namespace Vex.Modules.Shell.ViewModels;
 
-/// <summary>快速打开候选项：文件路径 + 展示文本（文件名 - 文件夹）。</summary>
 public sealed record QuickOpenItem(string Path, string DisplayName, string LocationText);
 
-/// <summary>
-/// Ctrl+P 快速打开浮层：对「最近文件 + 当前文件夹文档」做不区分大小写的包含匹配，
-/// 上下键选择、回车打开、Esc 取消；结果为空时回车不动作。
-/// </summary>
 public sealed class ShellQuickOpenViewModel : ReactiveObject, Irihi.Avalonia.Shared.Contracts.IDialogContext
 {
     private readonly List<QuickOpenItem> _allItems;
@@ -95,8 +90,7 @@ public sealed class ShellQuickOpenViewModel : ReactiveObject, Irihi.Avalonia.Sha
         SelectedIndex = next;
     }
 
-    /// <summary>确认打开：把选中项作为结果关闭浮层；无结果时不关闭。</summary>
-    public void Confirm()
+        public void Confirm()
     {
         if (SelectedItem is { } item)
         {

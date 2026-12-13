@@ -2,10 +2,6 @@ using Xunit;
 
 namespace Vex.Git.Tests;
 
-/// <summary>
-/// 办公文档文本提取：docx 段落顺序/标题样式/实体解码/表格段落，xlsx 共享串与列空档，
-/// pptx 页序排序，pdf 页文本；损坏包回落 null；不可 Seek 流自动缓冲。
-/// </summary>
 public sealed class DocumentTextExtractorTests
 {
     [Fact]
@@ -74,7 +70,7 @@ public sealed class DocumentTextExtractorTests
     [InlineData("doc.pdf")]
     public void CorruptPackages_ReturnNull(string path)
     {
-        byte[] garbage = [(byte)0x50, 0x4b, 0x03, 0x04, 0x00, 0x01, 0x02, 0x03]; // 伪 PK 头的坏字节
+        byte[] garbage = [(byte)0x50, 0x4b, 0x03, 0x04, 0x00, 0x01, 0x02, 0x03]; 
 
         Assert.Null(DocumentTextExtractor.TryExtract(new MemoryStream(garbage), path));
     }
@@ -82,7 +78,7 @@ public sealed class DocumentTextExtractorTests
     [Fact]
     public void ZipWithoutMainPart_ReturnsNull()
     {
-        // 合法 zip 但缺 word/document.xml
+        
         using var output = new MemoryStream();
         using (var archive = new System.IO.Compression.ZipArchive(output, System.IO.Compression.ZipArchiveMode.Create, true))
         {
@@ -117,8 +113,7 @@ public sealed class DocumentTextExtractorTests
         Assert.Equal(expected, DocumentTextExtractor.IsConvertiblePath(path));
     }
 
-    /// <summary>只读且不可 Seek 的测试流（模拟部分管道流）。</summary>
-    private sealed class NonSeekableStream(Stream inner) : Stream
+        private sealed class NonSeekableStream(Stream inner) : Stream
     {
         public override bool CanSeek => false;
         public override bool CanRead => true;

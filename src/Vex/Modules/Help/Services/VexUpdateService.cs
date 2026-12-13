@@ -3,7 +3,6 @@ using Vex.Core.Services;
 
 namespace Vex.Modules.Help.Services;
 
-/// <summary>检查、下载和校验复用 Toolkit；Windows 使用 Vex 安装器的就绪握手。</summary>
 public sealed class VexUpdateService : IUpdateService, IDisposable
 {
     private readonly UpdateService _updates = new(new UpdateServiceOptions

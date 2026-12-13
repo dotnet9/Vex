@@ -10,7 +10,6 @@ using Vex.Modules.Mcp.Services;
 
 namespace Vex.Modules.Shell.ViewModels;
 
-/// <summary>MCP 服务配置：对应原型偏好页 MCP 三个页签的数据与动作（服务、客户端、审计）。</summary>
 public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared.Contracts.IDialogContext
 {
     private const int MinimumPort = 1024;
@@ -60,7 +59,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
         Load();
     }
 
-    // 浮层关闭语义：Ursa 对话框要求 VM 实现 IDialogContext。
+    
     public event EventHandler<object?>? RequestClose;
 
     public void Close() => RequestClose?.Invoke(this, null);
@@ -81,8 +80,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
         set => this.RaiseAndSetIfChanged(ref _host, value);
     }
 
-    /// <summary>端口输入框的原始文本：原型用普通 number 输入 + 校验文案，而不是步进器。</summary>
-    public string PortText
+        public string PortText
     {
         get => _portText;
         set
@@ -130,8 +128,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
         }
     }
 
-    /// <summary>授权范围下拉框选中项：0 当前文档 / 1 当前文件夹 / 2 指定目录（对应原型 select）。</summary>
-    public int AccessScopeIndex
+        public int AccessScopeIndex
     {
         get => AccessScope switch
         {
@@ -182,8 +179,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
 
     public bool IsStatusError { get; private set; }
 
-    /// <summary>校验错误条（对应原型 #vex-mcp-error）：为空时整行隐藏。</summary>
-    public string ValidationError
+        public string ValidationError
     {
         get => _validationError;
         private set
@@ -195,8 +191,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
 
     public bool HasValidationError => !string.IsNullOrEmpty(ValidationError);
 
-    /// <summary>测试连接结果（对应原型 #vex-test-result）。</summary>
-    public string TestResult
+        public string TestResult
     {
         get => _testResult;
         private set
@@ -208,8 +203,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
 
     public bool HasTestResult => !string.IsNullOrEmpty(TestResult);
 
-    /// <summary>stdio 页请求区的提示文本：原型对「请先启动服务」用红色校验条，对动作结果用正文，两者共用一个位置。</summary>
-    public string RequestMessage
+        public string RequestMessage
     {
         get => _requestMessage;
         private set
@@ -222,8 +216,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
 
     private bool _requestIsError;
 
-    /// <summary>置请求提示；isError 决定它按红色校验条还是普通正文渲染。</summary>
-    private void SetRequestMessage(string text, bool isError)
+        private void SetRequestMessage(string text, bool isError)
     {
         _requestIsError = isError;
         RequestMessage = text;
@@ -233,8 +226,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
 
     public bool HasRequestNote => !_requestIsError && !string.IsNullOrEmpty(RequestMessage);
 
-    /// <summary>stdio 页请求区的文档预览（对应原型把文档正文塞进 pre.vex-code）。</summary>
-    public string RequestCode
+        public string RequestCode
     {
         get => _requestCode;
         private set
@@ -248,16 +240,14 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
 
     public string Endpoint => $"http://{FormatEndpointHost(NormalizeHost(Host))}:{Math.Clamp(Port, MinimumPort, MaximumPort)}/mcp/";
 
-    /// <summary>服务可用 = 本地监听已就绪；stdio 页的两个动作都先做这道门。</summary>
-    public bool IsServiceReady => _serverHost.IsRunning;
+        public bool IsServiceReady => _serverHost.IsRunning;
 
     public void RegenerateToken()
     {
         Token = McpTokenGenerator.Generate();
     }
 
-    /// <summary>眼睛按钮：在掩码与明文之间切换（原型 aria-pressed 的 .vex-token-actions）。</summary>
-    public void ToggleTokenReveal()
+        public void ToggleTokenReveal()
     {
         IsTokenRevealed = !IsTokenRevealed;
     }
@@ -275,8 +265,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
 
     public Task CopyClientConfigurationAsync() => SetClipboardTextAsync(ClientConfiguration);
 
-    /// <summary>stdio 桥接配置：命令行客户端经 vex mcp bridge 访问本机服务。</summary>
-    public string StdioConfiguration
+        public string StdioConfiguration
     {
         get
         {
@@ -286,8 +275,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
         }
     }
 
-    /// <summary>测试连接：对服务端点发一次 MCP initialize 请求，结果写进 #vex-test-result。</summary>
-    public async Task TestConnectionAsync()
+        public async Task TestConnectionAsync()
     {
         TestResult = _localizer.Get(VexL.McpTestConnecting);
         try
@@ -295,7 +283,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
             using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(5) };
             using var request = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, Endpoint);
             request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + Token);
-            // MCP 规范要求 POST 的 Accept 同时含 application/json 与 text/event-stream，缺失会被官方 SDK 拒绝（406）。
+            
             request.Headers.TryAddWithoutValidation("Accept", "application/json");
             request.Headers.TryAddWithoutValidation("Accept", "text/event-stream");
             request.Content = new System.Net.Http.StringContent(
@@ -321,8 +309,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
         }
     }
 
-    /// <summary>stdio「读取当前文档」：直接走 MCP 工具链，正文以代码块回显（原型截断到 700 字）。</summary>
-    public async Task ReadDocumentAsync()
+        public async Task ReadDocumentAsync()
     {
         if (!PrepareRequestArea())
         {
@@ -343,16 +330,14 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
         }
     }
 
-    /// <summary>stdio「请求修改文档」：与真实 MCP 客户端走同一条路径，
-    /// 同意与否由应用的 MCP 确认对话框决定，页内只回显结果。</summary>
-    public async Task RequestDocumentEditAsync()
+        public async Task RequestDocumentEditAsync()
     {
         if (!PrepareRequestArea())
         {
             return;
         }
 
-        // 试写的示例段落属于界面文案，按当前语言取；前后各一个空行是 Markdown 的段落分隔，不是文案的一部分。
+        
         var arguments = System.Text.Json.JsonSerializer.SerializeToElement(new { text = "\n\n" + _localizer.Get(VexL.McpBridgeParagraph) + "\n" });
         var result = await _toolDispatcher.CallToolAsync("vex_insert_text", arguments);
         var text = result.Content.Count > 0 && result.Content[0] is ModelContextProtocol.Protocol.TextContentBlock block ? block.Text : string.Empty;
@@ -364,8 +349,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
             result.IsError == true);
     }
 
-    /// <summary>原型语义：未启动服务时请求区只给一条红色提示，其余动作不再执行。</summary>
-    private bool PrepareRequestArea()
+        private bool PrepareRequestArea()
     {
         RequestCode = string.Empty;
         if (!IsServiceReady)
@@ -378,8 +362,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
         return true;
     }
 
-    /// <summary>偏好页内嵌模式：改动去抖后自动落盘并重启服务（原型这一页没有「保存」按钮）。</summary>
-    public void EnableAutoApply()
+        public void EnableAutoApply()
     {
         if (_autoApplySubscription is not null)
         {
@@ -398,8 +381,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
         _autoApplySubscription = System.ObservableExtensions.Subscribe(changes, change => _ = ApplyAsync());
     }
 
-    /// <summary>离开页面时把还在去抖窗口里的改动写掉，避免关窗丢最后一次修改。</summary>
-    public Task FlushAutoApplyAsync() => _autoApplySubscription is null ? Task.CompletedTask : ApplyAsync();
+        public Task FlushAutoApplyAsync() => _autoApplySubscription is null ? Task.CompletedTask : ApplyAsync();
 
     public void CancelAutoApply()
     {
@@ -407,8 +389,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
         _autoApplySubscription = null;
     }
 
-    /// <summary>独立对话框的「取消」：只关窗，不落盘。</summary>
-    public void Cancel() => Close();
+        public void Cancel() => Close();
 
     public async Task SaveAsync()
     {
@@ -416,8 +397,7 @@ public sealed class McpSettingsViewModel : ReactiveObject, Irihi.Avalonia.Shared
         Close();
     }
 
-    /// <summary>校验 + 落盘 + 重启监听；失败时把原因写进校验条并返回 false（不关闭对话框）。</summary>
-    public async Task<bool> ApplyAsync()
+        public async Task<bool> ApplyAsync()
     {
         if (!TryNormalize(out var normalizedToken, out var normalizedPath, out var error))
         {

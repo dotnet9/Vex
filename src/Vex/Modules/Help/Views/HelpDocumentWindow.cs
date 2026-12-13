@@ -6,10 +6,6 @@ using CodeWF.Avalonia.Markdown.Controls;
 
 namespace Vex.Modules.Help.Views;
 
-/// <summary>
-/// 帮助文档只读窗口（更新日志、鸣谢）：对应原型的 dlg-doc 独立窗体，
-/// 以 MarkdownViewer 呈现随附文档，不接入编辑与保存链路。
-/// </summary>
 public sealed class HelpDocumentWindow : Window
 {
     public HelpDocumentWindow(string title, string markdown)
@@ -23,7 +19,7 @@ public sealed class HelpDocumentWindow : Window
         var viewer = new MarkdownViewer
         {
             Markdown = markdown,
-            // 只读帮助文档：点 Mermaid 图不展开源码输入，保持纯浏览。
+            
             IsDiagramEditingEnabled = false,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Stretch,

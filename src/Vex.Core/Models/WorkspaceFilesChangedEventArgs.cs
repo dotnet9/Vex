@@ -1,6 +1,5 @@
 namespace Vex.Core.Models;
 
-/// <summary>通知受影响的父目录和需要失效的文件；通知线程由消费者调度。</summary>
 public sealed class WorkspaceFilesChangedEventArgs(
     long generation,
     string rootPath,

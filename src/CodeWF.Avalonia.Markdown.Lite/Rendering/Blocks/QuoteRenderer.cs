@@ -7,9 +7,6 @@ using Markdig.Syntax;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 引用块渲染器：左边框 + 底色容器，内容递归走完整管线。
-/// </summary>
 internal sealed class QuoteRenderer : IMarkdownBlockRenderer
 {
     public Control? TryRender(Block block, string? sourceMarkdown, IMarkdownRenderContext context)

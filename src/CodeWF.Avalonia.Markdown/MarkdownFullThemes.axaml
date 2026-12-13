@@ -2,7 +2,7 @@
     x:Class="CodeWF.Avalonia.Markdown.Themes.MarkdownFullThemes"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- 复用 AvaloniaEdit 原生模板，资源独立于 Fluent / Simple 应用主题。 -->
+    
     <Styles.Resources>
         <ResourceDictionary>
             <x:Double x:Key="SearchPanelFontSize">14</x:Double>

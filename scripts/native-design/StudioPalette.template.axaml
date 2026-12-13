@@ -1,6 +1,6 @@
 ﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- 颜色令牌与画刷遵循 Semi 的主题字典结构。 -->
+    
     <Color x:Key="StudioBackgroundColor">#FFFFFF</Color>
     <Color x:Key="StudioSegmentedTrackColor">#000000</Color>
     <Color x:Key="StudioSegmentedThumbColor">#000000</Color>
@@ -33,7 +33,7 @@
         <GradientStop Offset="0" Color="{StaticResource StudioAccentColor}" />
         <GradientStop Offset="1" Color="{StaticResource StudioTextGradientEndColor}" />
     </LinearGradientBrush>
-    <!-- 语义色保持状态含义；文字色与实色底分别定义，避免白字落在浅黄或浅绿上。 -->
+    
     <SolidColorBrush x:Key="StudioOnPrimary">White</SolidColorBrush>
     <SolidColorBrush x:Key="StudioPrimaryHover">#4927BF</SolidColorBrush>
     <SolidColorBrush x:Key="StudioPrimaryPressed">#4122AA</SolidColorBrush>
@@ -45,9 +45,9 @@
     <SolidColorBrush x:Key="SemiColorWarningLight">#FDF3DC</SolidColorBrush>
     <SolidColorBrush x:Key="SemiColorDangerLight">#FDECEC</SolidColorBrush>
     <SolidColorBrush x:Key="SemiColorDangerLightActive">#F9DCDC</SolidColorBrush>
-    <SolidColorBrush x:Key="StatusBadgeLeftTextForeground">White</SolidColorBrush><!-- 默认/Debug 胶囊落在强调色上，取强调色的前景键 -->
-    <SolidColorBrush x:Key="StatusBadgeStatusTextForeground">White</SolidColorBrush><!-- 状态四枚胶囊落在状态实色上，白/黑取最差对比更高者 -->
-    <!-- 白字操作面使用独立渐变，装饰渐变保留明亮副色。 -->
+    <SolidColorBrush x:Key="StatusBadgeLeftTextForeground">White</SolidColorBrush>
+    <SolidColorBrush x:Key="StatusBadgeStatusTextForeground">White</SolidColorBrush>
+    
     <LinearGradientBrush x:Key="StudioActionGradient" StartPoint="0%,0%" EndPoint="100%,100%">
         <GradientStop Offset="0" Color="{StaticResource StudioPrimaryColor}" />
         <GradientStop Offset="1" Color="{StaticResource StudioGradientEndColor}" />
@@ -67,7 +67,7 @@
         <StaticResource x:Key="PgEditorBackground" ResourceKey="StudioSurface" />
         <SolidColorBrush x:Key="PgSelectedText">White</SolidColorBrush>
     </ResourceDictionary>
-    <!-- 现有控件模板通过资源别名使用配色。 -->
+    
     <StaticResource x:Key="CodeWFWindowBackground" ResourceKey="StudioBackground" />
     <StaticResource x:Key="CodeWFWindowTitleBarBackground" ResourceKey="StudioBackground" />
     <StaticResource x:Key="DockSurfaceWorkbenchBrush" ResourceKey="StudioBackground" />
@@ -125,7 +125,7 @@
     <StaticResource x:Key="SemiColorPrimary" ResourceKey="StudioAccent" />
     <StaticResource x:Key="SemiColorInformation" ResourceKey="StudioAccent" />
     <StaticResource x:Key="SystemAccentColor" ResourceKey="StudioAccentColor" />
-    <!-- Semi 的控件别名需随主题整体替换，避免静态资源保留默认蓝色。 -->
+    
     <SolidColorBrush x:Key="StudioAccentDisabled" Color="{StaticResource StudioAccentColor}" Opacity="0.4" />
     <SolidColorBrush x:Key="StudioPrimaryDisabled" Color="{StaticResource StudioPrimaryColor}" Opacity="0.4" />
     <StaticResource x:Key="AdornerLayerBorderBrush" ResourceKey="StudioBorder" />
@@ -233,7 +233,7 @@
     <StaticResource x:Key="StatusBadgeWarnBackground" ResourceKey="SemiColorWarningLight" />
     <StaticResource x:Key="StatusBadgeErrorBackground" ResourceKey="SemiColorDangerLight" />
     <StaticResource x:Key="StatusBadgeFatalBackground" ResourceKey="SemiColorDangerLightActive" />
-    <SolidColorBrush x:Key="StatusCardTopTextForeground">#5C6370</SolidColorBrush><!-- 状态卡内由各状态前景覆盖 -->
+    <SolidColorBrush x:Key="StatusCardTopTextForeground">#5C6370</SolidColorBrush>
     <StaticResource x:Key="StatusCardDebugBackground" ResourceKey="StudioRaised" />
     <StaticResource x:Key="StatusCardInfoBackground" ResourceKey="SemiColorSuccessLight" />
     <StaticResource x:Key="StatusCardWarnBackground" ResourceKey="SemiColorWarningLight" />
@@ -277,7 +277,7 @@
     <StaticResource x:Key="ComboBoxItemPressedBackground" ResourceKey="StudioBorder" />
     <StaticResource x:Key="ButtonSolidForeground" ResourceKey="StudioOnPrimary" />
     <StaticResource x:Key="ButtonSolidPrimaryPressedForeground" ResourceKey="StudioOnPrimary" />
-    <!-- 表格状态使用当前配色，正文和选中行共享可读的文字色。 -->
+    
     <StaticResource x:Key="SemiColorPrimaryLightPointerover" ResourceKey="StudioRaised" />
     <StaticResource x:Key="SemiColorPrimaryLightActive" ResourceKey="StudioBorder" />
     <StaticResource x:Key="DataGridBackground" ResourceKey="StudioSurface" />
@@ -310,7 +310,7 @@
     <StaticResource x:Key="TreeDataGridHeaderPointerOverForeground" ResourceKey="StudioText" />
     <StaticResource x:Key="TreeDataGridHeaderPressedForeground" ResourceKey="StudioText" />
     <StaticResource x:Key="TreeDataGridCellSelectedBackground" ResourceKey="StudioRaised" />
-    <!-- Dock 标题、工具按钮和浮动窗口跟随当前配色。 -->
+    
     <StaticResource x:Key="CodeWFDockHeaderBackgroundBrush" ResourceKey="StudioSurface" />
     <StaticResource x:Key="CodeWFDockHeaderForegroundBrush" ResourceKey="StudioText" />
     <StaticResource x:Key="CodeWFDockHeaderSecondaryForegroundBrush" ResourceKey="StudioMuted" />
@@ -330,7 +330,7 @@
     <StaticResource x:Key="CodeWFDockSplitterPointerOverBrush" ResourceKey="StudioAccent" />
     <StaticResource x:Key="DockWindowChromeTitleBarBackgroundBrush" ResourceKey="StudioSurface" />
     <StaticResource x:Key="DockWindowChromeBorderBrush" ResourceKey="StudioBorder" />
-    <!-- 日志与独立通知窗口共享品牌和语义令牌；默认资源仍由日志包独立提供。 -->
+    
     <StaticResource x:Key="CodeWFLogDesktopNotificationWindowBackground" ResourceKey="StudioBackground" />
     <StaticResource x:Key="CodeWFLogDesktopNotificationWindowBorderBrush" ResourceKey="StudioBorder" />
     <StaticResource x:Key="CodeWFLogDesktopNotificationTitleBarBackground" ResourceKey="StudioSurface" />

@@ -574,7 +574,7 @@ public partial class MindMapEditor
 
     private void ShowNoteEditor(MindMapNode node)
     {
-        // 备注输入框只有在用户显式添加或已有内容时显示，空备注失焦后会回收。
+        
         _editingNoteNodes.Add(node);
         SelectNode(node);
         UpdateNoteEditorVisibility(node);

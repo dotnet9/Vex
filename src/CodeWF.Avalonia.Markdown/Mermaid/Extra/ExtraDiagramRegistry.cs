@@ -2,9 +2,6 @@ using System.Text.RegularExpressions;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>Vex 侧自渲染的 Mermaid 家族：Mermaider（0.19.0）未覆盖且上游无排期的 9 类。
-/// 覆盖口径与 Mermaid 官方文档侧栏对齐（33 类全集）；渲染输出与 Mermaider 同一套
-/// CSS 变量词汇，经 MermaidBlockRenderer 既有管线内联色值后进 Skia。</summary>
 internal enum ExtraDiagramKind
 {
     Swimlane,
@@ -16,9 +13,7 @@ internal enum ExtraDiagramKind
     Cynefin,
     EventModeling,
 
-    /// <summary>grid 不是独立图型：config.layout=grid + 节点 @{row,column} 的 flowchart
-    /// 走网格布局；state/class/er 等其余图型声明 grid 时仍交 Mermaider（非网格排布的降级）。</summary>
-    GridFlowchart,
+        GridFlowchart,
 }
 
 internal static class ExtraDiagramRegistry
@@ -41,9 +36,7 @@ internal static class ExtraDiagramRegistry
         (new(@"^\s*event-?modeling\b", RegexOptions.Compiled | RegexOptions.IgnoreCase), ExtraDiagramKind.EventModeling),
     ];
 
-    /// <summary>识别 Vex 侧家族：剥掉 config front-matter 后按首行头部判断。
-    /// flowchart/graph 只有在 front-matter 声明 layout: grid 时才接管网格布局，其余仍交 Mermaider。</summary>
-    public static bool TryMatch(string source, out ExtraDiagramKind kind)
+        public static bool TryMatch(string source, out ExtraDiagramKind kind)
     {
         kind = default;
         if (string.IsNullOrWhiteSpace(source)) return false;

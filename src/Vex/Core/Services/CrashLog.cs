@@ -2,11 +2,6 @@ using System.Text;
 
 namespace Vex.Core.Services;
 
-/// <summary>
-/// 全局崩溃日志：Dispatcher / AppDomain / TaskScheduler 三路未处理异常落盘到
-/// %LocalAppData%\Vex\crash\（保留最近 10 份）。AOT 未捕获异常走 fail-fast 没有事件日志
-/// 托管栈，没有这份落盘就无法定位发布版崩溃。
-/// </summary>
 public static class CrashLog
 {
     private static readonly object Gate = new();
@@ -25,7 +20,7 @@ public static class CrashLog
 
         Avalonia.Threading.Dispatcher.UIThread.UnhandledException += (_, args) =>
         {
-            args.Handled = true; // 挂日志后继续跑，不让 UI 线程异常拖垮进程
+            args.Handled = true; 
             Write("ui-thread", args.Exception);
         };
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
@@ -50,7 +45,7 @@ public static class CrashLog
             builder.AppendLine("version: " + (typeof(CrashLog).Assembly.GetName().Version?.ToString() ?? "?"));
             var onUi = false;
             try { onUi = Avalonia.Threading.Dispatcher.UIThread.CheckAccess(); }
-            catch { /* headless/AOT 裸线程可能无调度器 */ }
+            catch {  }
             builder.AppendLine("thread: " + Environment.CurrentManagedThreadId + (onUi ? " (ui)" : " (bg)"));
             for (var ex = (Exception?)exception; ex is not null; ex = ex.InnerException)
             {
@@ -67,19 +62,18 @@ public static class CrashLog
         }
         catch (Exception ex)
         {
-            // 崩溃日志自身失败不能再抛（多半已在终止路径上）。
+            
         }
     }
 
-    /// <summary>只留最近 10 份：崩溃风暴不把数据目录塞满。</summary>
-    private static void PruneOldLogs()
+        private static void PruneOldLogs()
     {
         var files = new DirectoryInfo(Directory).GetFiles("crash-*.log")
             .OrderByDescending(f => f.Name).Skip(10);
         foreach (var file in files)
         {
             try { file.Delete(); }
-            catch { /* 占用即跳过 */ }
+            catch {  }
         }
     }
 }

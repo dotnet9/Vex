@@ -6,7 +6,6 @@ using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
 using Vex.Modules.Workspace.Views;
 
-/// <summary>同源样例正文的布局探针，与浏览器实际边框盒进行比较。</summary>
 internal static class RenderGeometryProbe
 {
     public static void Run(VerificationVexApp app, MainWindow window, string output)
@@ -38,8 +37,8 @@ internal static class RenderGeometryProbe
             var table = host.GetVisualDescendants().OfType<Border>().Single(c => c.Classes.Contains("MdTableContainer"));
             var tableGrid = table.GetVisualDescendants().OfType<Grid>().Single(c => c.Classes.Contains("MdTable"));
             var instant = layout == "instant";
-            // 12.1.6.3 表格字号与正文同源（12.5/23.75 → 16/30.4）后表格增高：基线重定
-            // （read 136.4 → 159.2，instant 110.4 → 102.96；边框/圆角/裁剪合同未变）。
+            
+            
             var expectedHeight = instant ? 102.96 : 159.2;
             if (CodeWF.Avalonia.Markdown.Rendering.MarkdownTableLayout.GetCollapseBorders(tableGrid)
                 || table.BorderThickness != new Thickness(instant ? 0 : 1)

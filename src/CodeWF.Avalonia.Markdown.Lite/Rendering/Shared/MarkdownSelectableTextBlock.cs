@@ -7,16 +7,9 @@ using global::Avalonia.Utilities;
 
 namespace CodeWF.Avalonia.Markdown.Shared.Rendering;
 
-/// <summary>
-///     修复 Avalonia 12.1 <see cref="global::Avalonia.Controls.SelectableTextBlock" /> 的选中渲染移位：
-///     基类在构造选区前景色覆盖时，用控件级 FontSize 与默认 BaselineAlignment 重建
-///     <see cref="TextRunProperties" />，行内代码、脚注等自定义字号或基线对齐的 Run
-///     被选中后会按控件字号重新排版，出现文字变大下沉、背景块与文本装饰丢失的移位。
-///     此子类只替换选中部分的前景色，完整保留 Run 原有的字号、字体、基线对齐、背景与文本装饰。
-/// </summary>
 internal class MarkdownSelectableTextBlock : global::Avalonia.Controls.SelectableTextBlock
 {
-    // 让针对 SelectableTextBlock 的主题样式（选区画刷、MdSelectedBlock 等）继续匹配子类。
+    
     protected override Type StyleKeyOverride => typeof(global::Avalonia.Controls.SelectableTextBlock);
 
     protected override TextLayout CreateTextLayout(string? text)
@@ -32,8 +25,8 @@ internal class MarkdownSelectableTextBlock : global::Avalonia.Controls.Selectabl
             : textRuns.Select(run => run.Properties?.FontRenderingEmSize ?? FontSize).DefaultIfEmpty(FontSize).Max();
         var mixedSizes = maxRunFontSize > FontSize + .01;
 
-        // LineSpacing 的段落属性设置器是 Avalonia 内部 API，子类无法复制；
-        // 未设置时（默认 0）两种构造完全等价，设置了则回退基类行为。
+        
+        
         var lineSpacing = GetValue(LineSpacingProperty);
         if (textRuns is null
             || Math.Abs(lineSpacing) > 0.0001
@@ -76,11 +69,7 @@ internal class MarkdownSelectableTextBlock : global::Avalonia.Controls.Selectabl
             MaxLines);
     }
 
-    /// <summary>
-    ///     为选中的文本片段构造只替换前景色的属性覆盖：字号、字体、基线对齐、背景与文本装饰
-    ///     全部沿用 Run 原有属性，避免基类用控件级属性重建导致的选中渲染移位。
-    /// </summary>
-    internal static List<ValueSpan<TextRunProperties>>? BuildSelectionOverrides(
+        internal static List<ValueSpan<TextRunProperties>>? BuildSelectionOverrides(
         IReadOnlyList<TextRun> textRuns,
         int start,
         int length,

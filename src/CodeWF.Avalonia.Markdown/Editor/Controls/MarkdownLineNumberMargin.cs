@@ -7,10 +7,6 @@ using AvaloniaEdit.Rendering;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Controls;
 
-/// <summary>
-/// 源码行号边距：普通行次色，光标当前行强调色加粗（原型 workbench.css 的
-/// .line-numbers div.current）。不响应指针（原型 .line-numbers pointer-events:none）。
-/// </summary>
 public sealed class MarkdownLineNumberMargin : AbstractMargin
 {
     private static readonly Typeface NormalTypeface =
@@ -21,17 +17,13 @@ public sealed class MarkdownLineNumberMargin : AbstractMargin
 
     private int _currentLine = -1;
 
-    /// <summary>行号字号（原型 .line-numbers 12px）。</summary>
-    public double FontSize { get; set; } = 12;
+        public double FontSize { get; set; } = 12;
 
-    /// <summary>行号列右侧留白（数字右对齐到正文起排前的余量）。</summary>
-    public double RightPadding { get; set; } = 14;
+        public double RightPadding { get; set; } = 14;
 
-    /// <summary>普通行号颜色；null 回落编辑器前景。</summary>
-    public IBrush? LineNumbersBrush { get; set; }
+        public IBrush? LineNumbersBrush { get; set; }
 
-    /// <summary>当前行号颜色；null 回落普通行号色。</summary>
-    public IBrush? CurrentLineBrush { get; set; }
+        public IBrush? CurrentLineBrush { get; set; }
 
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -69,7 +61,7 @@ public sealed class MarkdownLineNumberMargin : AbstractMargin
     internal Point GetTextOrigin(VisualLine visualLine, FormattedText formatted)
     {
         var firstLine = visualLine.TextLines[0];
-        // 行号与正文可以不同字号；按首个折行的基线对齐，不能直接共用行顶。
+        
         var baseline = visualLine.GetTextLineVisualYPosition(firstLine, VisualYPosition.Baseline);
         return new Point(
             Bounds.Width - RightPadding - formatted.Width,

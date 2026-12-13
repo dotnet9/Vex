@@ -11,10 +11,6 @@ using Vex.Modules.Shell.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 namespace Vex.Modules.Workspace.Views;
 
-/// <summary>
-/// 源码编辑器宿主视图：AvaloniaEdit 宿主、语法着色、自动配对、动作与查找全部由
-/// 库控件提供；应用菜单通过 AXAML 命令绑定到 ViewModel。
-/// </summary>
 public partial class MarkdownEditorView : UserControl
 {
     private ShellWindowLayoutViewModel? _layout;
@@ -22,13 +18,13 @@ public partial class MarkdownEditorView : UserControl
     public MarkdownEditorView()
     {
         InitializeComponent();
-        // 原 ViewModelLocator 反射装配改为构造自取容器单例。
+        
         DataContext = App.Services.GetRequiredService<MarkdownEditorViewModel>();
-        // 源码编辑器粘贴网页转 Markdown：库控件默认不传 converter（原为死接线），宿主 DI 解析后注入。
+        
         MarkdownEditor.ConfigureHtmlPaste(App.Services.GetRequiredService<IMarkdownHtmlPasteConverter>());
         MarkdownEditor.Editor.FontFamily = Vex.Core.Services.VexFonts.Code;
-        // 原型 .source-scroll textarea:focus-visible 是 outline-offset:-2 的内环（盒内 2px、无圆角），
-        // 与别处外环相反；键盘焦点落在 TextArea（TextEditor 本身不可聚焦），故挂在 TextArea 上。
+        
+        
         MarkdownEditor.Editor.TextArea.FocusAdorner = new Avalonia.Controls.Templates.FuncTemplate<Control>(() =>
             new Vex.Modules.Shell.Views.FocusRingBorder { Margin = new Avalonia.Thickness(2), BorderThickness = new Avalonia.Thickness(2), IsHitTestVisible = false });
         DataContextChanged += (_, _) => AttachViewModel();
@@ -40,7 +36,7 @@ public partial class MarkdownEditorView : UserControl
             if (_layout is not null) _layout.PropertyChanged -= LayoutChanged;
             _layout = null;
         };
-        // 控件正文变化统一由 ViewModel 回抛，文档载入期间的回抛会在 ViewModel 里被抑制。
+        
         MarkdownEditor.MarkdownChanged += (_, _) => ViewModel?.PublishTextChanged();
         MarkdownEditor.SearchResultProduced += (_, result) =>
             EventBus.Default.Publish(

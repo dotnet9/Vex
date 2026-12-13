@@ -6,10 +6,6 @@ using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>Agent 流程图（agentflow / agentflow-beta [LR|TB]）：节点 shape 家族
-/// （input/task/tool/decision/action/refdoc），flow/global 容器递归嵌套（成员盒纵排），
-/// connector 连接器（protocol/endpoint 注脚）；边实线/虚线（-.-）/叉头（--x）+ 标签；
-/// flow 声明 @{ view: "collapsed" } 时只画标题条不展开成员。</summary>
 internal static class AgentFlowDiagram
 {
     internal enum NodeShape { Input, Task, Tool, Decision, Action, RefDoc, Connector }
@@ -33,7 +29,7 @@ internal static class AgentFlowDiagram
         const float nodeGap = 26, containerGap = 44;
         var margin = 26f + (model.Title is null ? 0 : 40f);
 
-        // 成员盒尺寸。
+        
         var sizes = new Dictionary<string, (float W, float H)>(StringComparer.Ordinal);
         var allNodes = new List<FlowNode>();
         Collect(model.Containers, model.Roots, allNodes);
@@ -45,7 +41,7 @@ internal static class AgentFlowDiagram
                 : (nodeW, Math.Max(nodeH, lines.Count * 18 + 30));
         }
 
-        // 容器内容尺寸：成员盒沿主轴纵排；子容器先递归定尺寸再算父（声明序无关）。
+        
         var containerSizes = new Dictionary<string, (float W, float H)>(StringComparer.Ordinal);
         float SizeContainer(Container container)
         {
@@ -60,7 +56,7 @@ internal static class AgentFlowDiagram
             foreach (var memberId in container.MemberIds)
             {
                 var child = container.Children.FirstOrDefault(c => c.Id == memberId);
-                if (child is not null) SizeContainer(child); // 深度优先补齐子容器尺寸
+                if (child is not null) SizeContainer(child); 
                 var (w, h) = child is not null ? containerSizes[child.Id] : sizes[memberId];
                 innerW = Math.Max(innerW, w);
                 innerH += h + nodeGap;
@@ -72,7 +68,7 @@ internal static class AgentFlowDiagram
         }
         foreach (var container in model.Containers) SizeContainer(container);
 
-        // 顶层项：根容器 + 根节点一起进分层布局。
+        
         var topOrder = new List<string>();
         var topSizes = new Dictionary<string, (double W, double H)>(StringComparer.Ordinal);
         foreach (var container in model.Containers)
@@ -91,7 +87,7 @@ internal static class AgentFlowDiagram
         bool Known(string id) => nodeById.ContainsKey(id) || containerById.ContainsKey(id);
         var edges = model.Edges.Where(e => Known(e.From) && Known(e.To)).ToList();
 
-        // 顶层布局：跨容器边折算到「宿主顶层容器」上参与分层。
+        
         var layout = ExtraLayeredLayout.Arrange(topOrder, topSizes,
             edges.Select(e => (RootOf(e.From), RootOf(e.To))).Where(p => p.Item1 != p.Item2).Distinct().ToList(),
             model.Horizontal, nodeGap: 40, layerGap: 96);
@@ -104,12 +100,12 @@ internal static class AgentFlowDiagram
             {
                 if (container.MemberIds.Contains(id)) return container;
                 var nested = FindOwner(container.Children, id);
-                if (nested is not null) return container; // 归属顶层容器
+                if (nested is not null) return container; 
             }
             return null;
         }
 
-        // 容器绝对定位（成员沿主轴纵排）。
+        
         var nodeCenters = new Dictionary<string, (double X, double Y)>(StringComparer.Ordinal);
         var containerTops = new Dictionary<string, (double X, double Y)>(StringComparer.Ordinal);
         void Place(Container container, double x, double y)
@@ -152,7 +148,7 @@ internal static class AgentFlowDiagram
             svg.Text((layout.Width + margin * 2) / 2, 26, ExtraText.Ellipsize(model.Title, (float)layout.Width, 16, 600),
                 ExtraPalette.Text, 16, 600);
 
-        // 端点可落到容器（flow 到 flow 的引用边，或容器内节点连到外部节点）。
+        
         var containerCenters = new Dictionary<string, (double X, double Y)>(StringComparer.Ordinal);
         foreach (var container in model.Containers)
         {
@@ -163,7 +159,7 @@ internal static class AgentFlowDiagram
         (double X, double Y) CenterOf(string id) => nodeCenters.TryGetValue(id, out var p) ? p : containerCenters[id];
         (float W, float H) SizeOf(string id) => sizes.TryGetValue(id, out var s) ? s : containerSizes[id];
 
-        // 容器先画（边的底层），边随后压在容器上（容器内的成员边可见），节点最后盖住边端点。
+        
         void DrawContainers(IEnumerable<Container> containers)
         {
             foreach (var container in containers)
@@ -293,7 +289,7 @@ internal static class AgentFlowDiagram
         var roots = new List<FlowNode>();
         var edges = new List<EdgeInfo>();
 
-        // 栈式解析容器嵌套；成员 = 声明序的节点与子容器。
+        
         var stack = new List<Container>();
         Container? CurrentContainer() => stack.Count > 0 ? stack[^1] : null;
 
@@ -363,9 +359,9 @@ internal static class AgentFlowDiagram
                 continue;
             }
 
-            // 边行：a --> b / a -.-> b / a --x b / a -- label --> b / 链式。
-            // 行内可内联节点定义（a["A"] --> b["B"]），先注册再连边。
-            // dashed(-.->) 与 thick(==>) 不含连续双减号，门槛必须同时认这三种箭头记号。
+            
+            
+            
             if (line.Contains("--") || line.Contains("-.->") || line.Contains("==>"))
             {
                 foreach (var inline in Regex.Matches(line, @"(?<id>[\w.\-]+)\[\s*""?(?<label>[^""]*?)""?\s*\]").Cast<Match>())
@@ -405,7 +401,7 @@ internal static class AgentFlowDiagram
 
     private static void ParseEdgeLine(string line, Action<string, string, string?, string> add)
     {
-        // `a -- label --> b` 先归一为 `a -->|label| b`，后续统一按箭头+可选标签解析。
+        
         var normalized = Regex.Replace(line, @"--\s*(?<label>[^|>\-\r\n]+?)\s*-->", "-->|${label}|");
         var arrow = new Regex(@"\s*(?<arrow>--x|-\.->|==>|-->|--)\s*(?:\|\s*(?<label>[^|]*?)\s*\|\s*)?");
         var matches = arrow.Matches(normalized);

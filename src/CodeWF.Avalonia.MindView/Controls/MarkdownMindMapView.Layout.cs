@@ -5,8 +5,7 @@ namespace CodeWF.Avalonia.MindView.Controls;
 
 public sealed partial class MarkdownMindMapView
 {
-    /// <summary>Place 先按单侧树铺出尺寸，再按所选布局重排坐标（尺寸沿用测量结果）。</summary>
-    private void ApplyLayoutKind()
+        private void ApplyLayoutKind()
     {
         if (Root is null) return;
         if (LayoutKind is MindMapLayoutKind.Right or MindMapLayoutKind.Balanced)

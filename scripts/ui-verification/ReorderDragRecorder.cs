@@ -11,16 +11,9 @@ using Vex.Modules.Shell.Views;
 
 namespace UiVerification;
 
-/// <summary>
-/// 博文素材 + 交互回归：块拖拽排序的真鼠标事件全程——悬停出把手、按下接管指针循环、
-/// 插入指示线跟随（块中线分上下半）、松手落位、Ctrl+Z 整篇还原。每个关键状态落一张
-/// 稳定命名的 PNG（漫画分镜底图），同时编码 GIF；断言钉三条不变量：把手悬停可见、
-/// 落位后文档顺序改变、撤销后顺序与文本完全还原。输出：{output}/record-reorder/*。
-/// </summary>
 internal static class ReorderDragRecorder
 {
-    /// <summary>四块一组的演示文档：引用/代码/列表项/段落，重排跳三行、肉眼可辨。</summary>
-    private const string DemoDocument =
+        private const string DemoDocument =
         "> 引用：传感器在线，链路稳定。\n\n"
         + "```csharp\nvar sample = ReadChannel(0);\n```\n\n"
         + "- 采样通道一\n\n"
@@ -77,16 +70,16 @@ internal static class ReorderDragRecorder
             bitmap.Save(stream);
         }
 
-        // 1) 悬停引用块：把手 ⠿ 出现在右上角（非编辑态 + 非图表块才可见）。
-        //    把手必须挂在可视树上：SetDisplay 的显示面切换曾把它 Clear 掉且不补回，
-        //    悬停时 IsVisible 照常置真、界面上却永远不出现（出生即病，此处钉死）。
+        
+        
+        
         window.MouseMove(Center(quoteView));
         Frame(); Frame();
         var grip = FindGrip() ?? throw new InvalidOperationException("悬停后拖拽把手未显示（可见或未挂树）");
         Check(grip.IsAttachedToVisualTree(), "拖拽把手挂在可视树上");
         Capture("1-grip-hover");
 
-        // 2) 按下把手：宿主接管指针循环（Capture 到把手），指示线出现在容器覆盖层。
+        
         var gripCenter = Center(grip);
         window.MouseDown(gripCenter, MouseButton.Left);
         Frame();
@@ -95,8 +88,8 @@ internal static class ReorderDragRecorder
             "按下后两像素插入指示线实际显示在覆盖层");
         Capture("2-press");
 
-        // 3) 拖动：指示线随「块中线」规则移动——先越过代码块中线，再停在列表末项与
-        //    段落之间（insertBefore=4）。
+        
+        
         var listLast = blockViews[3];
         var paragraph = blockViews[4];
         var listBottom = listLast.TranslatePoint(default, window)!.Value.Y + listLast.Bounds.Height;
@@ -114,8 +107,8 @@ internal static class ReorderDragRecorder
             $"插入指示线跟随指针并停在目标段落上方：actual={actualIndicatorY:0.0}, expected={expectedIndicatorY:0.0}");
         Capture("4-drag-target");
 
-        // 4) 松手落位：引用移到列表之后（跳三行）。断言按内容出现顺序，不依赖
-        //    序列化的分隔细节（行距/前导空行随排版缓存实现变）。
+        
+        
         window.MouseUp(new Point(gripCenter.X, targetY), MouseButton.Left);
         Frame(); Frame();
         Check(IndicatorCount(editor) == 0, "松手后指示线撤出覆盖层");
@@ -137,7 +130,7 @@ internal static class ReorderDragRecorder
             "拖拽排序同步提交到文档模型，视图与源码顺序完全一致");
         Capture("5-dropped");
 
-        // 5) Ctrl+Z：撤销栈弹出落位前快照，整篇还原（与载入时的规范化文本逐字节一致）。
+        
         editor.RaiseEvent(new KeyEventArgs
         {
             RoutedEvent = InputElement.KeyDownEvent,
@@ -151,7 +144,7 @@ internal static class ReorderDragRecorder
             "Ctrl+Z 后视图与文档模型都逐字节恢复载入时文本");
         Capture("6-undone");
 
-        // 动图：六状态连播（每帧 3 次，约 1.8 秒）。
+        
         var loop = new List<string>();
         foreach (var name in new[] { "1-grip-hover", "2-press", "3-drag-mid", "4-drag-target", "5-dropped", "6-undone" })
         {
@@ -165,8 +158,7 @@ internal static class ReorderDragRecorder
         Console.WriteLine("PASS reorder drag probe complete");
     }
 
-    /// <summary>容器覆盖层上的指示线数量（按下出线、松手撤线的直接证据）。</summary>
-    private static Avalonia.Controls.Canvas? IndicatorHost(MarkdownLiveEditorView editor) =>
+        private static Avalonia.Controls.Canvas? IndicatorHost(MarkdownLiveEditorView editor) =>
         editor.GetType().GetField("_reorderIndicatorHost",
             System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
         .GetValue(editor) as Avalonia.Controls.Canvas;

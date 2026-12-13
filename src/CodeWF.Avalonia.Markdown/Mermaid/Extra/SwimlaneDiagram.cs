@@ -6,9 +6,6 @@ using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>泳道图（swimlane / swimlane-beta [LR|TB]）：subgraph 即泳道，节点用 flowchart
-/// 记号（[]/{}/[()]/(())），边支持标签与虚线；LR 泳道为竖列、TB 为横行，节点在泳道内
-/// 按声明序排布，跨道边直接连心（端点裁剪到盒缘）。classDef/class 与 accTitle 容忍忽略。</summary>
 internal static class SwimlaneDiagram
 {
     internal enum NodeShape { Rect, Diamond, Stadium, Circle }
@@ -43,16 +40,16 @@ internal static class SwimlaneDiagram
         var laneCount = Math.Max(model.Lanes.Count, 1);
         var perLaneCounts = model.Nodes.GroupBy(n => n.Lane).ToDictionary(g => g.Key, g => g.Count());
 
-        // 泳道主轴尺寸：头部 + 道内节点堆叠高度 + 垫底。
+        
         var laneMains = new float[laneCount];
         for (var i = 0; i < laneCount; i++)
             laneMains[i] = laneHeader + lanePad / 2 + perLaneCounts.GetValueOrDefault(i) * (nodeH + nodeGap) - nodeGap + lanePad / 2;
 
-        var laneCross = nodeW + lanePad;                       // 泳道横宽（LR 为列宽 / TB 为行高外的行宽基准）
+        var laneCross = nodeW + lanePad;                       
         var maxStackHeight = laneMains.DefaultIfEmpty(laneHeader + lanePad).Max();
 
-        // 画布：
-        // LR —— x 轴跨泳道（列宽 laneCross），y 轴为最高泳道内容；TB —— y 轴跨泳道，x 轴为最宽行。
+        
+        
         var maxRowWidth = 0f;
         for (var i = 0; i < laneCount; i++)
             maxRowWidth = Math.Max(maxRowWidth, perLaneCounts.GetValueOrDefault(i) * (nodeW + nodeGap) - nodeGap);
@@ -63,7 +60,7 @@ internal static class SwimlaneDiagram
             ? margin * 2 + maxStackHeight
             : margin * 2 + laneCount * laneMains.DefaultIfEmpty(laneHeader + lanePad).Sum() + (laneCount - 1) * laneGap;
 
-        // 泳道起点：LR 沿 x、TB 沿 y。
+        
         var laneOffsets = new float[laneCount];
         var offset = margin;
         for (var i = 0; i < laneCount; i++)
@@ -72,7 +69,7 @@ internal static class SwimlaneDiagram
             offset += (model.Horizontal ? laneCross : laneMains[i]) + laneGap;
         }
 
-        // 泳道面板 + 标题。
+        
         for (var i = 0; i < laneCount; i++)
         {
             var lane = i < model.Lanes.Count ? model.Lanes[i] : new Lane($"lane{i}", $"Lane {i + 1}", i);
@@ -93,7 +90,7 @@ internal static class SwimlaneDiagram
             }
         }
 
-        // 节点：道内按声明序沿主轴排队。
+        
         var centers = new Dictionary<string, (double X, double Y)>(StringComparer.Ordinal);
         var sizeOf = new Dictionary<string, (float W, float H)>(StringComparer.Ordinal);
         foreach (var node in model.Nodes.OrderBy(n => n.Lane).ThenBy(n => n.OrderInLane))
@@ -125,7 +122,7 @@ internal static class SwimlaneDiagram
             DrawNode(svg, node, cx, cy, w, h);
         }
 
-        // 边：连心 + 端点裁剪到盒缘。
+        
         foreach (var edge in model.Edges)
         {
             if (!centers.TryGetValue(edge.From, out var from) || !centers.TryGetValue(edge.To, out var to)) continue;
@@ -144,7 +141,7 @@ internal static class SwimlaneDiagram
 
     private static void DrawVerticalTitle(ExtraSvgBuilder svg, double x, double y, string title)
     {
-        // 竖排标题：逐字下排（中文自然；拉丁词逐字亦成立）。
+        
         var text = ExtraText.Ellipsize(title, 240, 13, 600);
         var start = y - (text.Length - 1) * 9;
         for (var i = 0; i < text.Length; i++)
@@ -198,7 +195,7 @@ internal static class SwimlaneDiagram
         var labels = new Dictionary<string, (string Label, NodeShape Shape)>(StringComparer.Ordinal);
         int? currentLane = null;
 
-        // 已声明节点不再覆盖：边行端点带的是裸 id，先声明的标签/形状/泳道才是权威。
+        
         void AddNode(string id, string label, NodeShape shape)
         {
             if (labels.ContainsKey(id)) return;
@@ -258,9 +255,7 @@ internal static class SwimlaneDiagram
             lanes.Add(new Lane($"lane{lanes.Count}", $"Lane {lanes.Count + 1}", lanes.Count));
     }
 
-    /// <summary>边行：a --> b / a -->|label| b / a -.-> b / 链式 a --> b --> c。
-    /// 返回 null 表示这不是边行（交回节点解析）。未知节点以匿名矩形归入当前泳道。</summary>
-    private static (List<string> NodeIds, List<EdgeInfo> Edges)? ParseEdgeLine(
+        private static (List<string> NodeIds, List<EdgeInfo> Edges)? ParseEdgeLine(
         string line, Action<string, string, NodeShape> addNode)
     {
         var arrow = new Regex(@"\s*(?<arrow>\.-->|-\.->|-->)\s*(?:\|\s*(?<label>[^|]*?)\s*\|\s*)?");

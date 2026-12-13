@@ -1,9 +1,5 @@
 namespace CodeWF.Avalonia.Markdown.Editor.Services;
 
-/// <summary>
-/// 编辑器模板文案（占位符与表格骨架）。由 <see cref="IMarkdownEditorLocalizer"/> 提供，
-/// 表格模板按调用时机即时读取，宿主切换语言后无需重建动作服务。
-/// </summary>
 public interface IMarkdownEditorTemplateService
 {
     string BoldPlaceholder { get; }
@@ -29,7 +25,6 @@ public interface IMarkdownEditorTemplateService
     string MathPlaceholder { get; }
 }
 
-/// <summary>基于 <see cref="IMarkdownEditorLocalizer"/> 与 <see cref="MarkdownEditorOptions"/> 的默认模板实现。</summary>
 public sealed class MarkdownEditorTemplateService : IMarkdownEditorTemplateService
 {
     private readonly IMarkdownEditorLocalizer _localizer;

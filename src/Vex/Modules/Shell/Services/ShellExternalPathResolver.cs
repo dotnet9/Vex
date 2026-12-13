@@ -41,7 +41,7 @@ public sealed class ShellExternalPathResolver : IShellExternalPathResolver
             return ShellExternalPathResult.Missing;
         }
 
-        // 拖放入口比启动参数更接近用户即时操作，先过滤不支持的文件，避免误读二进制内容。
+        
         return _documentService.IsSupportedDocumentPath(path)
             ? ShellExternalPathResult.File(path)
             : ShellExternalPathResult.Unsupported(path);

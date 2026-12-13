@@ -1,8 +1,5 @@
 namespace CodeWF.Avalonia.Markdown.Editor.Services;
 
-/// <summary>
-/// 编辑器动作种类（库内定义，宿主可自行映射自己的枚举/快捷键）。
-/// </summary>
 public enum MarkdownEditorAction
 {
     Undo,

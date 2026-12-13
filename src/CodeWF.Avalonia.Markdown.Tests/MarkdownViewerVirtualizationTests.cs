@@ -10,12 +10,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 阅读视图虚拟化（EnableVirtualization=true；应用偏好 ReadingVirtualization 当前默认关，
-/// 大文档按需开启）的功能不变量：远端重块（表格/代码/图表）延迟创建、只物化视口附近
-/// 条目，且与视口相交的每一块都已物化、内容就绪——滚动不得露出未建块的空白。
-/// 配置开关关闭（全量布局）的行为由 WindowedStackPanelViewportCoverageTests 钉住。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownViewerVirtualizationTests(AvaloniaPlatformFixture platform)
 {
@@ -65,14 +59,14 @@ public sealed class MarkdownViewerVirtualizationTests(AvaloniaPlatformFixture pl
                 $"virtualization must keep distant blocks unrealized: {panel.RealizedItemCount}/{panel.ItemCount}");
             AssertGaps(viewer, scroll, window, "initial viewport");
 
-            // 滚到中段（重块附近）：视口覆盖保持；延迟块量出真实高度后 extent 允许调整（估高收敛）。
+            
             var maximum = Math.Max(0, scroll.Extent.Height - scroll.Viewport.Height);
             scroll.Offset = new Vector(0, maximum / 2);
             Pump(24, window);
             AssertGaps(viewer, scroll, window, "middle viewport");
             Assert.True(scroll.Extent.Height > scroll.Viewport.Height, "document stays scrollable across virtualized scrolling");
 
-            // 滚到末端再回顶部：三次位置都要全覆盖。
+            
             scroll.Offset = new Vector(0, maximum);
             Pump(24, window);
             AssertGaps(viewer, scroll, window, "end viewport");
@@ -92,10 +86,10 @@ public sealed class MarkdownViewerVirtualizationTests(AvaloniaPlatformFixture pl
     [Fact]
     public void RapidLargeJumpsKeepRealizedSetWindowedAndCovered() => platform.Run(() =>
     {
-        // 快拖骨架残骸回归钉：残骸曾把冻结期的虚拟化判定算成 false，窗口判定退化为
-        // 全文档——任何一次外部触发的量测（锚点 Pin/Unpin 等）就会同步物化整篇巨文档，
-        // 表现为拖动滚动条快拖直接卡死。连续大步（远超 2 视口高）往返后，物化集合必须
-        // 始终保持窗口化，且落点视口全覆盖。
+        
+        
+        
+        
         var viewer = new MarkdownViewer { EnableVirtualization = true, Markdown = Document };
         var presenter = new ScrollContentPresenter { Content = viewer };
         var scroll = new ScrollViewer

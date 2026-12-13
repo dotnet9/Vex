@@ -6,10 +6,6 @@ using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>用例图（usecase / usecase-beta [direction LR|TB]）：actor 画小人、
-/// systemBoundary 画边界容器（对其成员取包围盒）、用例画椭圆；边支持关联（--）、
-/// 虚线 include/extend（..> : include X）、泛化（--|>，空心三角）、聚合/组合端点
-/// 圈与叉（--o / --x）；@{} 修饰与 <<stereotype>> 识别 stereotype 文本第二行。</summary>
 internal static class UseCaseDiagram
 {
     internal enum ElementKind { Actor, UseCase, Literal }
@@ -40,12 +36,12 @@ internal static class UseCaseDiagram
                 : ((caseW, ExtraText.Wrap(element.Label, caseW - 28, 13).Count * 18 + 34));
 
         var order = model.Elements.Select(e => e.Id).ToList();
-        // 分层只受实线关联/聚合边驱动：include/extend/泛化是修饰关系，参与松弛会把用例顶出边界分组。
+        
         var layout = ExtraLayeredLayout.Arrange(order, sizes.ToDictionary(p => p.Key, p => ((double, double))p.Value),
             model.Edges.Where(e => e.Kind is EdgeKind.Association or EdgeKind.AggregateEnd or EdgeKind.AggregateStart)
                 .Select(e => (e.From, e.To)).ToList(), horizontal, nodeGap: 40, layerGap: 84);
 
-        // 元素定位。
+        
         var centers = new Dictionary<string, (double X, double Y)>(StringComparer.Ordinal);
         foreach (var element in model.Elements)
         {
@@ -54,7 +50,7 @@ internal static class UseCaseDiagram
             centers[element.Id] = (x + w / 2, y + h / 2);
         }
 
-        // 边界容器包围盒：先画（垫底），成员被含在内。
+        
         foreach (var boundary in model.Boundaries)
         {
             var members = boundary.Members.Where(id => centers.ContainsKey(id)).ToList();
@@ -68,7 +64,7 @@ internal static class UseCaseDiagram
                 ExtraPalette.TextSec, 13, 600, anchor: "start");
         }
 
-        // 元素：actor 小人 / 用例椭圆。
+        
         foreach (var element in model.Elements)
         {
             var (cx, cy) = centers[element.Id];
@@ -93,7 +89,7 @@ internal static class UseCaseDiagram
             }
         }
 
-        // 边。
+        
         foreach (var edge in model.Edges)
         {
             if (!centers.TryGetValue(edge.From, out var from) || !centers.TryGetValue(edge.To, out var to)) continue;
@@ -201,7 +197,7 @@ internal static class UseCaseDiagram
             return elements.Count - 1;
         }
 
-        // 边解析：A --> B / A ..> : include X / A -- "label" --> B / A --|> B / A --o B / A <-- B …
+        
         var edgePattern = new Regex(
             @"^\s*(?<from>[\w.\-]+|""[^""]+"")\s*(?<rev1><)?\s*(?<left>--o|o--|--x|x--|\.\.>|\.\.>>|--\|>|--)\s*(?<lquote>""(?<label>[^""]*)"")?\s*(?<arrow>>)?\s*(?<colon>:)?\s*(?<inc>include|extend)?\s*(?<to>[\w.\-]+|""[^""]+"")?\s*$",
             RegexOptions.Compiled);
@@ -267,7 +263,7 @@ internal static class UseCaseDiagram
                 continue;
             }
 
-            // 独立用例声明：Id("Label") / Id[Label] / "Literal"。
+            
             var useCase = Regex.Match(line, @"^(?<id>[\w.\-]+)\s*(?:\(\s*""?(?<paren>[^)]*?)""?\s*\)|\[\s*""?(?<bracket>[^\]]*?)""?\s*\])?\s*(?:@\{[^}]*\})?\s*(?:<<[^>]*>>)?\s*$");
             if (useCase.Success && useCase.Groups["id"].Success)
             {

@@ -33,11 +33,9 @@ public sealed class ShellTitleMenuViewModel : ReactiveObject
         Git = git;
     }
 
-    /// <summary>标题栏「Git」菜单的数据源（仅 Git 模式显示；条目路由到 Git 面板单例）。</summary>
-    public Vex.Modules.Git.ViewModels.ShellGitViewModel Git { get; }
+        public Vex.Modules.Git.ViewModels.ShellGitViewModel Git { get; }
 
-    /// <summary>Git 菜单显隐：仅 Git 模式显示（文件模式由文件树徽章承担 Git 感知）。</summary>
-    public bool IsGitMode => Git.IsGitMode;
+        public bool IsGitMode => Git.IsGitMode;
 
     public ShellAppearanceViewModel Appearance { get; }
 
@@ -67,8 +65,7 @@ public sealed class ShellTitleMenuViewModel : ReactiveObject
 
     public void OpenFolderAsync() => Publish(ShellActionKind.OpenFolder);
 
-    /// <summary>FR-15 多文件夹工作区：追加一个文件夹根（由 Shell 弹文件夹选择器并挂载）。</summary>
-    public void AddFolderToWorkspace() => Publish(ShellActionKind.AddFolderToWorkspace);
+        public void AddFolderToWorkspace() => Publish(ShellActionKind.AddFolderToWorkspace);
 
     public void QuickOpenAsync() => Publish(ShellActionKind.QuickOpen);
 
@@ -108,10 +105,9 @@ public sealed class ShellTitleMenuViewModel : ReactiveObject
 
     public void Export(string? format) => Publish(ShellActionKind.Export, format);
 
-    /// <summary>导入入口（HTML/PDF/Word）：拾取源文件转换为 Markdown 后打开。</summary>
-    public void ImportFrom(string? format) => Publish(ShellActionKind.Import, format);
+        public void ImportFrom(string? format) => Publish(ShellActionKind.Import, format);
 
-    // 段落菜单的表格结构操作：走元素命令通道，SourceLine=0 表示作用于编辑器当前光标。
+    
     public void ElementTable(MarkdownTableAction action) =>
         CodeWF.Toolkit.EventBus.EventBus.Default.Publish(
             new MarkdownElementCommand(MarkdownElementOperation.Table, 0, tableAction: action));
@@ -143,7 +139,7 @@ public sealed class ShellTitleMenuViewModel : ReactiveObject
 
     private void Publish(ShellActionKind action, string? parameter = null)
     {
-        // 标题栏菜单只表达用户意图，文档保存、未保存确认和文件 I/O 仍由 Shell 协调层统一处理。
+        
         CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new ShellActionCommand(action, parameter));
     }
 }

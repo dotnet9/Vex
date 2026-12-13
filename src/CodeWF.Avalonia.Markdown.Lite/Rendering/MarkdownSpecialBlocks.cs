@@ -2,9 +2,6 @@ using Markdig.Syntax;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 特殊块判定与源文本提取：TOC/数学块识别、按块 Span 回切片段。
-/// </summary>
 internal static class MarkdownSpecialBlocks
 {
     public static bool IsTocBlock(Block block)

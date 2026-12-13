@@ -8,10 +8,6 @@ public sealed record TableHit(int Start, int Length, string Raw, int Row, int Co
 
 public sealed record ChangedTable(string Raw, int Row, int Column);
 
-/// <summary>
-/// 源码与即时渲染共用的块级文本操作：表格结构（Typora 式 20 项）、段落转换与块定位。
-/// 解析与序列化语义对齐原型 VexDocumentOps（分隔行校验、单元格转义与反引号串感知、列宽按内容补齐）。
-/// </summary>
 public static class MarkdownElementOperations
 {
     public static ParsedTable? ParseTable(string raw)
@@ -115,8 +111,7 @@ public static class MarkdownElementOperations
         string[] aligns() => table.Align.ToArray();
     }
 
-    /// <summary>计算表格文本内第 row 行第 column 单元格的字符偏移，用于操作后把光标带回原位。</summary>
-    public static int CellOffset(string tableRaw, int row, int column)
+        public static int CellOffset(string tableRaw, int row, int column)
     {
         var lines = tableRaw.Replace("\r\n", "\n").Split('\n');
         if (row < 0 || row >= lines.Length) return 0;
@@ -149,8 +144,7 @@ public static class MarkdownElementOperations
         return lineStart + line.Length;
     }
 
-    /// <summary>定位光标所在的表格块与其单元格；光标不在表格内时返回 null。</summary>
-    public static TableHit? FindTableAt(string document, int caret)
+        public static TableHit? FindTableAt(string document, int caret)
     {        if (caret < 0 || caret > document.Length) return null;
         var newline = document.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
         var lines = document.Replace("\r\n", "\n").Split('\n');
@@ -173,13 +167,12 @@ public static class MarkdownElementOperations
         var caretInTable = caret >= start && caret <= start + length;
         var cellLine = caretInTable ? line : first;
         var column = caretInTable ? Math.Clamp(caret - offsets[cellLine], 0, lines[cellLine].Length) : 0;
-        // 分隔行属于语法行，不在行模型内：其下的数据行序号要再减一。
+        
         var row = cellLine - first > 1 ? cellLine - first - 1 : cellLine - first;
         return new TableHit(start, length, raw, row, CellIndexAt(lines[cellLine], column));
     }
 
-    /// <summary>把 raw（一个块）整体转换为目标类型；语义对齐原型 convert()。</summary>
-    public static string ConvertBlock(string raw, string kind)
+        public static string ConvertBlock(string raw, string kind)
     {
         var lines = raw.Replace("\r\n", "\n").Split('\n').ToList();
         if (lines.Count == 2 && System.Text.RegularExpressions.Regex.IsMatch(lines[1], @"^\s*(=+|-+)\s*$")) lines.RemoveAt(1);
@@ -198,8 +191,7 @@ public static class MarkdownElementOperations
         }));
     }
 
-    /// <summary>定位光标所在块的字符范围：围栏感知，标题独立成块，列表项逐条，引用/表格/段落按连续行聚合。</summary>
-    public static (int Start, int Length) FindBlockAt(string document, int caret)
+        public static (int Start, int Length) FindBlockAt(string document, int caret)
     {
         var newline = document.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
         var lines = document.Replace("\r\n", "\n").Split('\n');
@@ -280,8 +272,7 @@ public static class MarkdownElementOperations
         return trimmed.Length > 1 && trimmed.StartsWith('|') && trimmed.EndsWith('|');
     }
 
-    /// <summary>按行内偏移求单元格序号：与 SplitCells 同一套转义/反引号规则数前面的分隔符；行首竖线不计。</summary>
-    private static int CellIndexAt(string line, int column)
+        private static int CellIndexAt(string line, int column)
     {
         var ticks = 0;
         var separators = 0;

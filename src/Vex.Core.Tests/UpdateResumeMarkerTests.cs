@@ -3,7 +3,6 @@ using Xunit;
 
 namespace Vex.Core.Tests;
 
-/// <summary>升级续接标记的写读清往返与时效语义。</summary>
 public sealed class UpdateResumeMarkerTests
 {
     [Fact]
@@ -18,7 +17,7 @@ public sealed class UpdateResumeMarkerTests
 
             Assert.True(File.Exists(Path.Combine(directory, "update-resume.txt")));
             Assert.True(marker.TryConsume(now));
-            Assert.False(marker.TryConsume(now)); // 第二次消费即无：标记读取即清。
+            Assert.False(marker.TryConsume(now)); 
         }
         finally
         {

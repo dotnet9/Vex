@@ -46,7 +46,7 @@ internal sealed class MermaidDiagramViewModel(string markdown, FencedCodeBlock b
             ? markdown.LastIndexOf('\n', Math.Min(origin + block.Span.End, markdown.Length - 1)) + 1
             : Math.Min(origin + block.Span.End + 1, markdown.Length);
         if (bodyEnd < bodyStart) return null;
-        // Markdig 去除了引用/列表前缀；写回时保留这些容器的续行缩进。
+        
         var first = block.Lines.Count > 0 ? origin + block.Lines.Lines[0].Slice.Start : bodyStart;
         var prefix = first >= bodyStart && first <= bodyEnd ? markdown[bodyStart..first] : string.Empty;
         var lines = Source.Replace("\r\n", "\n").TrimEnd('\n').Split('\n');

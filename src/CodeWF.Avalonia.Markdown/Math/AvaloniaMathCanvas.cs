@@ -9,21 +9,6 @@ using MathPath = CSharpMath.Rendering.FrontEnd.Path;
 
 namespace CodeWF.Avalonia.Markdown.MathRendering;
 
-/// <summary>
-/// CSharpMath 画布适配（Avalonia 12.1.3 兼容版）。
-/// <para>
-/// 官方 CSharpMath.Avalonia 12.0.0 的 <c>AvaloniaCanvas</c> / <c>AvaloniaPath</c> 依赖两条
-/// 在 Avalonia 12.1.3 上已失效的行为，导致公式只剩分式横线、其余字形全部不可见：
-/// </para>
-/// <list type="number">
-/// <item>先用 <c>StreamGeometryContext</c> 打开几何、再填充带填充色的图形时，图形与填充状态都写不进去；</item>
-/// <item>经由 <c>StreamGeometry.Parse</c> 得到的几何在 Avalonia 12.1.3 的 Skia 后端上不渲染。</item>
-/// </list>
-/// <para>
-/// 因此这里改为「累积路径指令 → 解析为几何 → 直接绘制」。数学字形是纯轮廓路径（不含文字），
-/// 无需 <c>IGraphicsContext</c> 的字形接口，实现 <c>ICanvas</c> 即可。
-/// </para>
-/// </summary>
 internal sealed class AvaloniaMathCanvas : ICanvas
 {
 	private readonly DrawingContext _drawingContext;

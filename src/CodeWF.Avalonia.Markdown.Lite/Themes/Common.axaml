@@ -8,8 +8,8 @@
                 <ResourceInclude Source="/Themes/Shared/_index.axaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- 文档大纲侧栏面板（MarkdownOutlinePanel）默认视觉：OutlinePanel* 资源键提供
-                 中性兜底，宿主在应用层同名覆写即可整体换肤（Vex 映射 Studio 令牌、Vox 映射 Vox 令牌）。 -->
+            
+
             <SolidColorBrush x:Key="OutlinePanelValueBrush" Color="#303030" />
             <SolidColorBrush x:Key="OutlinePanelMutedBrush" Color="#8A8A8A" />
             <SolidColorBrush x:Key="OutlinePanelAccentBrush" Color="#4C6FE8" />
@@ -24,8 +24,8 @@
             <x:Double x:Key="OutlinePanelRowMinHeight">32</x:Double>
             <Thickness x:Key="OutlinePanelRowPadding">0,6,6,6</Thickness>
 
-            <!-- 面板列表自带完整模板：不依赖宿主主题（Semi/Arc）的 ListBox/ListBoxItem 样式，
-                 任何宿主下容器生成与行呈现行为一致（ Vox 悬停抑制等已内联在模板里）。 -->
+            
+
             <ControlTheme x:Key="OutlinePanelListBoxTheme" TargetType="ListBox">
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0" />
@@ -55,8 +55,8 @@
                 <Setter Property="VerticalContentAlignment" Value="Stretch" />
                 <Setter Property="Template">
                     <ControlTemplate>
-                        <!-- 行面与悬停/当前底色画在 DataTemplate 的 Border.op-row 上，
-                             容器只提供通栏呈现；选中底透明（当前章由 .current 表达）。 -->
+                        
+
                         <ContentPresenter
                             Name="PART_ContentPresenter"
                             Content="{TemplateBinding Content}"
@@ -71,7 +71,7 @@
                 <Setter Property="Template">
                     <ControlTemplate TargetType="{x:Type md:MarkdownOutlinePanel}">
                         <Grid RowDefinitions="Auto,*">
-                            <!-- 筛选 pill：图标 + 输入 + 清除；文案与配色走资源键。 -->
+                            
                             <Border
                                 Classes="op-search"
                                 Height="32"
@@ -130,9 +130,9 @@
                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="md:OutlineRow">
-                                        <!-- 列定义固定 Auto,*（ColumnDefinitions 不能走样式）：序号列随内容，
-                                             隐藏态序号不可见且间距样式归 0，标题退回纯缩进位；
-                                             开启后序号与标题一个字距（间距样式见文件尾 op-numbers 一档）。 -->
+                                        
+
+
                                         <Border
                                             Classes.op-row="True"
                                             Classes.top="{Binding IsTopLevel}"
@@ -152,7 +152,7 @@
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
-                            <!-- 空态（无标题）与无匹配：accent 圆点 + 文案横排居中。 -->
+                            
                             <StackPanel
                                 Name="PART_EmptyState"
                                 Grid.Row="1"
@@ -225,8 +225,8 @@
                             Classes="MdDocument"
                             Orientation="Vertical"
                             Background="Transparent">
-                            <!-- 透明背景让空白区参与 hit test：点击空白也能命中 viewer，
-                                 焦点收编（Ctrl+C 复制链路）等指针交互依赖指针事件路由经过 viewer。 -->
+                            
+
                             <md:WindowedStackPanel
                                 Name="PART_DocumentHost"
                                 EnableVirtualization="{TemplateBinding EnableVirtualization}"
@@ -452,7 +452,7 @@
         <Setter Property="Padding" Value="{DynamicResource CodeWFMarkdownImagePreviewButtonPadding}" />
     </Style>
 
-    <!-- ============ 文档大纲侧栏面板（MarkdownOutlinePanel）行与筛选样式 ============ -->
+    
 
     <Style Selector="md|MarkdownOutlinePanel Border.op-search">
         <Setter Property="Background" Value="{DynamicResource OutlinePanelSearchBackgroundBrush}" />
@@ -480,8 +480,8 @@
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
     </Style>
 
-    <!-- 行的面与悬停/当前底色都画在 Border.op-row 上；序号与标题只隔一个字距
-         （普通行 7、H1 行 8），序号列宽随内容；默认（无 .op-numbers）单列标题。 -->
+    
+
     <Style Selector="md|MarkdownOutlinePanel Border.op-row">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="CornerRadius" Value="4" />
@@ -493,8 +493,8 @@
         <Setter Property="Background" Value="{DynamicResource OutlinePanelCurrentBrush}" />
     </Style>
 
-    <!-- 列定义固定 Auto,*（ColumnDefinitions 不能走样式）：序号列随内容，隐藏态序号不可见
-         且间距样式归 0，标题退回纯缩进位；间距一个字距（普通 7、H1 8）。 -->
+    
+
     <Style Selector="md|MarkdownOutlinePanel Border.op-row > Grid">
         <Setter Property="ColumnSpacing" Value="0" />
     </Style>
@@ -533,7 +533,7 @@
         <Setter Property="Grid.Column" Value="1" />
     </Style>
 
-    <!-- 当前章一档写在最后：同特异性按定义顺序裁决（悬停当前行时保持当前底色）。 -->
+    
     <Style Selector="md|MarkdownOutlinePanel Border.op-row.current TextBlock.op-title">
         <Setter Property="Foreground" Value="{DynamicResource OutlinePanelAccentBrush}" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -542,8 +542,8 @@
         <Setter Property="Foreground" Value="{DynamicResource OutlinePanelAccentBrush}" />
     </Style>
 
-    <!-- 大纲行容器：主题模板由宿主主题（Semi/Arc）供给，这里只覆写外观并抑制容器悬停/选中底色
-         （行的面与悬停/当前底色都画在 Border.op-row 上，容器只留通栏点击区）。 -->
+    
+
     <Style Selector="md|MarkdownOutlinePanel ListBoxItem">
         <Setter Property="Padding" Value="0" />
         <Setter Property="Margin" Value="0,0,0,1" />

@@ -5,13 +5,12 @@ using ReactiveUI;
 
 namespace Vex.Modules.Shell.ViewModels;
 
-/// <summary>自定义配色编辑（对应原型 palette-dialog）：名称/描述 + 双明暗各 4 色，其余语义键由引擎派生。</summary>
 public sealed class ShellPaletteEditModel(string? editingKey, string name = "", string note = "",
     string[]? colors = null) : ReactiveObject, IDialogContext
 {
     private static string L(string key) => I18nManager.Instance.GetResource(key) ?? string.Empty;
 
-    // 四语解析放在取值时而非静态构造：界面语言可在会话内切换，冻结会让浮层残留旧语言。
+    
     public static string[] ColorLabels =>
     [
         L(VexL.WBPaletteColorPaper), L(VexL.WBPaletteColorSurface), L(VexL.WBPaletteColorInk), L(VexL.WBPaletteColorAccent),
@@ -26,7 +25,7 @@ public sealed class ShellPaletteEditModel(string? editingKey, string name = "", 
     public string Report { get; private set; } = L(VexL.WBPaletteReport);
     public (string Name, string Note, string[] Colors)? Result { get; private set; }
 
-    // 复制一份：编辑框按索引直接回写 Colors，共享调用方数组会污染列表里的内置配色。
+    
     public string[] Colors { get; } = (colors is { Length: 8 } ? colors : DefaultColors).ToArray();
     public string Name { get => _name; set => this.RaiseAndSetIfChanged(ref _name, value); }
     public string Note { get => _note; set => this.RaiseAndSetIfChanged(ref _note, value); }
@@ -48,7 +47,7 @@ public sealed class ShellPaletteEditModel(string? editingKey, string name = "", 
         RequestClose?.Invoke(this, true);
     }
 
-    // Color.Parse 对非法十六进制是抛异常而非返回 false，不接住就会让「保存并应用」直接崩溃。
+    
     public static bool TryParseHex(string value)
     {
         if (value.Length != 7 || value[0] != '#') return false;

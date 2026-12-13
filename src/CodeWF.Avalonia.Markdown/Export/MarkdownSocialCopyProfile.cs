@@ -1,9 +1,5 @@
 namespace CodeWF.Avalonia.Markdown;
 
-/// <summary>
-/// Describes a social editor copy profile. Applications can pass custom profiles
-/// to reuse the renderer with their own target name or suffix behavior.
-/// </summary>
 public sealed record MarkdownSocialCopyProfile(
 	string TargetName,
 	MarkdownSocialCopyFormat Format)

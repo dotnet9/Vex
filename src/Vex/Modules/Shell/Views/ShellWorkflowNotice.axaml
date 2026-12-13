@@ -1,8 +1,8 @@
 ﻿<UserControl x:Class="Vex.Modules.Shell.Views.ShellWorkflowNotice" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:i18n="https://codewf.com" xmlns:l="clr-namespace:Vex" xmlns:vm="using:Vex.Modules.Shell.ViewModels" x:DataType="vm:MainWindowViewModel" IsVisible="{Binding Protection.HasNotice}">
  <UserControl.Styles>
-  <!-- 原型 design-system.css:48：error 态底边与标题转 status-error（随九配色派生），底转 status-error-bg；
-       role 升 alert（workflows.js），恢复草稿与外部版本保持 info 中性。 -->
+  
+
   <Style Selector="Border.notice">
    <Setter Property="Background" Value="{DynamicResource VexChromeBrush}" />
    <Setter Property="BorderBrush" Value="{DynamicResource VexHairlineBrush}" />

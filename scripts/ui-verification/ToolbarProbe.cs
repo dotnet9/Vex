@@ -12,10 +12,6 @@ using Ursa.Controls;
 using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
 
-/// <summary>
-/// 格式条布局探针：导出工具条与各键的期望/实际宽度、坐标与溢出判定，
-/// 用于回归验证 15 键（含 span 三键）在桌面窗口内显示或进入溢出菜单。
-/// </summary>
 internal static class ToolbarProbe
 {
     private static string B(Visual v) => v is Control c
@@ -84,7 +80,7 @@ internal static class ToolbarProbe
                 Console.WriteLine($"  child {child.GetType().Name} {B(child)}");
         }
 
-        // 分栏时格式工具只占源码半栏，先给足宽度再断言它们全部在主栏。
+        
         window.Width = 2240;
         vm.Workbench.SelectLayout("source-render");
         Render();

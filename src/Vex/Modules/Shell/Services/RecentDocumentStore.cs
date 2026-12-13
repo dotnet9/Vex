@@ -43,7 +43,7 @@ public sealed class RecentDocumentStore : IRecentDocumentStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // 最近文件保存失败不应打断当前文档操作，后续可接入统一错误提示。
+            
         }
     }
 
@@ -56,7 +56,7 @@ public sealed class RecentDocumentStore : IRecentDocumentStore
 
         try
         {
-            // 最近文件是轻量状态，加载时只接受系统能规范化的本地路径，避免坏数据影响启动。
+            
             return new RecentDocument(Path.GetFullPath(path));
         }
         catch (ArgumentException ex)
@@ -81,7 +81,7 @@ public sealed class RecentDocumentStore : IRecentDocumentStore
                 "Vex",
                 "recent-files.txt");
 
-            // 旧版列表在 Roaming（%APPDATA% 下），首次升级一次性迁到 Local（应用数据标准位置），旧文件保留作备份
+            
             try
             {
                 var legacy = Path.Combine(
@@ -98,7 +98,7 @@ public sealed class RecentDocumentStore : IRecentDocumentStore
             catch (Exception ex)
             {
                 CodeWF.Toolkit.Logging.Logger.Warn($"[RecentDocumentStore] {ex}", ex);
-                // 迁移失败不阻塞读取，按无历史记录处理
+                
             }
 
             return path;

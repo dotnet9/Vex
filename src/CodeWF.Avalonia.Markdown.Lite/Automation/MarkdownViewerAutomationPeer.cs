@@ -5,17 +5,9 @@ using CodeWF.Avalonia.Markdown.Controls;
 
 namespace CodeWF.Avalonia.Markdown.Automation;
 
-/// <summary>
-/// Viewer 根自动化 peer：向读屏器暴露"文档"角色与纯文本名称。
-///
-/// 能力边界（如实声明）：Avalonia 没有公开的 UIA TextPattern，读屏可以拿到
-/// 文档名称与子控件的名称/操作（文本块名称、复制按钮等），但无法做文本级
-/// 光标浏览与区间选择。
-/// </summary>
 public sealed class MarkdownViewerAutomationPeer(MarkdownViewer owner) : ControlAutomationPeer(owner)
 {
-	/// <summary>名称截断上限：完整纯文本可能极大，读屏器不需要全部。</summary>
-	private const int MaxNameLength = 2000;
+		private const int MaxNameLength = 2000;
 
 	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Document;
 

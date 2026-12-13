@@ -5,11 +5,6 @@ using Xunit;
 
 namespace Vex.Mcp.Tests;
 
-/// <summary>
-/// GitService 集成测试：真实临时仓库走 LibGit2Sharp 全流程——探测/初始化、变更清单、
-/// 勾选提交、历史与提交内文件、双 Diff（含未跟踪与二进制）、放弃更改、远端归一。
-/// 远程推送拉取依赖网络与凭据，不在此覆盖（UiVerification/UI 层演示）。
-/// </summary>
 public sealed class GitServiceTests : IDisposable
 {
     private readonly string _root;
@@ -42,7 +37,7 @@ public sealed class GitServiceTests : IDisposable
         Assert.False(GitService.IsRepository(_root));
         GitService.InitRepository(_root);
         Assert.True(GitService.IsRepository(_root));
-        // 默认分支 main（原型口径）。
+        
         var (branch, _, _) = CreateService().BranchState();
         Assert.Equal("main", branch);
     }
@@ -64,7 +59,7 @@ public sealed class GitServiceTests : IDisposable
         var modified = changes.Single(c => c.Path == "笔记/架构.md");
         Assert.Equal(GitChangeKind.Modified, modified.Kind);
         Assert.True(modified.HasLineStats);
-        Assert.Equal(2, modified.LinesAdded); // 改一行 + 增一行
+        Assert.Equal(2, modified.LinesAdded); 
         Assert.Equal(1, modified.LinesDeleted);
         var untracked = changes.Single(c => c.Path == "草稿/待整理.md");
         Assert.Equal(GitChangeKind.Untracked, untracked.Kind);
@@ -82,9 +77,9 @@ public sealed class GitServiceTests : IDisposable
         Assert.Equal("主题行", commit.MessageShort);
 
         var status = service.Status();
-        // b.md 未被提交：仍未跟踪。
+        
         Assert.True(status.Single(i => i.FilePath == "b.md").State.HasFlag(FileStatus.NewInWorkdir));
-        // 历史含完整描述。
+        
         var history = service.History();
         Assert.Single(history);
     }
@@ -92,8 +87,8 @@ public sealed class GitServiceTests : IDisposable
     [Fact]
     public void CommitPaths_without_repo_identity_falls_back_to_global_config()
     {
-        // 本机全局 user.name/email 存在时提交可直接成功；语义上 IdentityOrDefault 只在
-        // 仓库与全局都未配置时阻断（UI 层指引配置），这里验证仓库级身份优先落进提交。
+        
+        
         GitService.InitRepository(_root);
         var service = CreateService();
         SetIdentity(service);
@@ -132,14 +127,14 @@ public sealed class GitServiceTests : IDisposable
         var diff = service.TextDiff("a.md");
         Assert.NotNull(diff);
         var lines = diff.Hunks.SelectMany(h => h.Lines).ToList();
-        Assert.Contains(lines, l => l.Kind == ' ' && l.Text == "one"); // 上下文行未变
+        Assert.Contains(lines, l => l.Kind == ' ' && l.Text == "one"); 
         Assert.Contains(lines, l => l.Kind == '+' && l.Text == "three");
 
         var added = service.TextDiff("new.md");
         Assert.NotNull(added);
         Assert.All(added.Hunks.SelectMany(h => h.Lines), l => Assert.Equal('+', l.Kind));
 
-        // 解析器：纯文本 unified diff。
+        
         var parsed = GitService.ParsePatch("x.md", "@@ -1,2 +1,2 @@\n-old\n+new\n ctx\n");
         var hunk = Assert.Single(parsed.Hunks);
         Assert.Equal(3, hunk.Lines.Count);
@@ -170,7 +165,7 @@ public sealed class GitServiceTests : IDisposable
         Assert.Equal("docs: 加 b", history[0].Message);
         Assert.Equal("测试者", history[0].Author);
 
-        // 首次提交（无父）：CommitChanges 覆盖整棵树。
+        
         var initialChanges = service.CommitChanges(history[1].Sha);
         Assert.Single(initialChanges);
         Assert.Equal("a.md", initialChanges[0].Path);
@@ -192,7 +187,7 @@ public sealed class GitServiceTests : IDisposable
         WriteFile(_root, "new.md", "N\n");
 
         service.Discard("a.md");
-        // checkout 的行尾跟随用户全局 core.autocrlf 配置：断言按内容归一。
+        
         Assert.Equal("A", File.ReadAllText(Path.Combine(_root, "a.md")).TrimEnd('\r', '\n'));
         service.Discard("new.md");
         Assert.False(File.Exists(Path.Combine(_root, "new.md")));
@@ -236,7 +231,7 @@ public sealed class GitServiceTests : IDisposable
         service.SetRemote("https://github.com/dotnet9/Vex.git");
         Assert.False(service.IsSshRemote());
         Assert.Equal("github.com", service.RemoteCredentialHost());
-        // CommitUrl：sha → 远端 Web 地址（历史行跳转扩展点）。
+        
         Assert.Equal("https://github.com/dotnet9/Vex/commit/abc1234", service.CommitUrl("abc1234"));
     }
 

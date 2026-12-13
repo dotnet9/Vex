@@ -2,10 +2,6 @@ using CodeWF.Avalonia.Markdown;
 
 namespace Vex.Modules.Workspace.Services;
 
-/// <summary>
-/// HTML 粘贴转换损失的分类汇总：把损失清单按「样式与脚本 / 网页元数据 / 图片 /
-/// 未识别标签 / 其他」归组计数（保持首次出现顺序），供 toast 明细文案使用。
-/// </summary>
 public static class MarkdownPasteLossSummarizer
 {
     public const string CategoryStyles = "styles";
@@ -20,8 +16,7 @@ public static class MarkdownPasteLossSummarizer
     private static readonly HashSet<string> MetadataTags = new(StringComparer.OrdinalIgnoreCase)
         { "head", "meta", "link", "base", "title" };
 
-    /// <summary>归组计数：返回（类别键, 数量）序列，按首次出现顺序。</summary>
-    public static IReadOnlyList<(string Category, int Count)> Summarize(
+        public static IReadOnlyList<(string Category, int Count)> Summarize(
         IReadOnlyList<MarkdownHtmlConverter.MarkdownHtmlConversionIssue> issues)
     {
         var order = new List<string>();

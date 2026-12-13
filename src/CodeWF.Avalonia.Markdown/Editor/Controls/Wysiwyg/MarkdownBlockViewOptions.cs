@@ -2,10 +2,6 @@ using global::Avalonia.Media;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg;
 
-/// <summary>
-/// 所见即所得块视图的配色快照：由 <see cref="MarkdownLiveEditorView"/> 在宿主令牌变化时解析一次，
-/// 再注入每个块视图，避免控件与宿主调色板耦合。
-/// </summary>
 internal sealed class MarkdownBlockViewOptions
 {
     public MarkdownSyntaxOptions? SyntaxOptions { get; set; }
@@ -34,8 +30,7 @@ internal sealed class MarkdownBlockViewOptions
 
     public IBrush SeparatorBrush { get; private set; } = Brushes.LightGray;
 
-    /// <summary>应用一组解析后的画刷（null 视为“未解析”，保留原值）；有实际变化时返回 true。</summary>
-    public bool Apply(
+        public bool Apply(
         IBrush? text,
         IBrush? muted,
         IBrush? accent,

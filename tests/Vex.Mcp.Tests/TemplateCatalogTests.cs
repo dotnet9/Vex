@@ -4,10 +4,6 @@ using Xunit;
 
 namespace Vex.Mcp.Tests;
 
-/// <summary>
-/// 模板目录服务（目录驱动）：随包根只读保护、用户根扫描与覆盖语义、templates.json 元数据容错。
-/// 随包根 / 用户根都用临时目录模拟，不触碰用户数据与安装目录。
-/// </summary>
 public sealed class TemplateCatalogTests : IDisposable
 {
     private readonly string _builtinRoot;
@@ -82,7 +78,7 @@ public sealed class TemplateCatalogTests : IDisposable
     [Fact]
     public void Same_group_and_name_across_roots_is_blocked()
     {
-        // 用户根自建同名分组 + 同名文件 = 与随包根身份撞车，同样阻断。
+        
         Directory.CreateDirectory(Path.Combine(_userRoot, "软件研发"));
         File.WriteAllText(Path.Combine(_userRoot, "软件研发", "需求文档.md"), "用户版");
         var save = _catalog.SaveUserTemplate("软件研发", "需求文档", [], "覆盖内置");

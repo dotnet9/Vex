@@ -11,8 +11,8 @@
                 <ResourceInclude Source="Themes/Shared/Palette.axaml" />
                 <ResourceInclude Source="Themes/Controls/VexZoomDock.axaml" />
             </ResourceDictionary.MergedDictionaries>
-            <!-- 滚动条配色：几何（常驻 16px 轨道 + 10px 滑块）与提示浮层折行已由库的
-                 Themes/Styles/Chrome.axaml 整组接管，这里只留宿主按 Semi 变体调的滑块/箭头色。 -->
+            
+
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="ScrollBarButtonDefaultForeground" Color="#98A2B3" />

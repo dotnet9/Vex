@@ -7,11 +7,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 即时编辑每键热路径基准（手动跑，登记 docs/基准报告.md 后删除本文件）：
-/// 旧路径 = 每键整篇 <see cref="MarkdownBlockParser.Write"/>（且宿主选区回读 Text 再来一次，即 ×2）；
-/// 新路径 = 块文本同步 + 脏组 <see cref="MarkdownLiveTextBuffer.Splice"/>。
-/// </summary>
 public class MarkdownLiveSpliceBench(ITestOutputHelper output)
 {
     private static string BuildDocument(int paragraphCount, int paragraphLength)
@@ -29,9 +24,9 @@ public class MarkdownLiveSpliceBench(ITestOutputHelper output)
 
     public static TheoryData<int, int, int> Sizes { get; } = new()
     {
-        // 段落数, 段长(≈字符), 每键次数
-        { 400, 40, 100 },    // ≈20KB
-        { 3000, 60, 50 },    // ≈200KB
+        
+        { 400, 40, 100 },    
+        { 3000, 60, 50 },    
     };
 
     [Theory]
@@ -40,7 +35,7 @@ public class MarkdownLiveSpliceBench(ITestOutputHelper output)
     {
         var document = BuildDocument(paragraphs, paragraphLength);
 
-        // 旧路径：每键同步块文本后整篇序列化（旧 RaiseChanged 的 Text 读取；选区回读再加倍）。
+        
         var oldModels = MarkdownBlockParser.Parse(document);
         GC.Collect();
         GC.WaitForPendingFinalizers();
@@ -55,7 +50,7 @@ public class MarkdownLiveSpliceBench(ITestOutputHelper output)
         oldSw.Stop();
         var oldAlloc = GC.GetTotalAllocatedBytes(precise: true) - oldAllocStart;
 
-        // 新路径：块文本同步 + 脏组拼接（新 RaiseChanged；宿主回读 Text 为 O(1) 缓存）。
+        
         var newModels = MarkdownBlockParser.Parse(document);
         var buffer = new MarkdownLiveTextBuffer(newModels);
         buffer.Reset();
@@ -73,7 +68,7 @@ public class MarkdownLiveSpliceBench(ITestOutputHelper output)
         newSw.Stop();
         var newAlloc = GC.GetTotalAllocatedBytes(precise: true) - newAllocStart;
 
-        // 等价性：两条路径的最终全文一致。
+        
         Assert.Equal(MarkdownBlockParser.Write(oldModels), buffer.Text);
 
         output.WriteLine($"文档 {document.Length / 1024}KB / {paragraphs} 段 / {keystrokes} 键");
@@ -88,7 +83,7 @@ public class MarkdownPresenterCostBench(AvaloniaPlatformFixture platform, ITestO
     [Fact]
     public void Parse_Vs_Reshape_OnLargeParagraph() => platform.Run(() =>
     {
-        var paragraph = string.Concat(Enumerable.Repeat("这是一段用于测量的正文文字，包含中文与 ascii 123 混排。", 180)); // ≈9.7KB
+        var paragraph = string.Concat(Enumerable.Repeat("这是一段用于测量的正文文字，包含中文与 ascii 123 混排。", 180)); 
         GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
         var parseStart = GC.GetTotalAllocatedBytes(precise: true);
         var sw = Stopwatch.StartNew();
@@ -113,17 +108,13 @@ public class MarkdownPresenterCostBench(AvaloniaPlatformFixture platform, ITestO
     });
 }
 
-/// <summary>
-/// TextRunCache 增量重排收益（Avalonia 12.1.6 起 TextLayout 直接接受 TextRunCache）：
-/// 模拟段落末尾逐键追加——无缓存每次全量 reshape；有缓存按追加点 InvalidateFrom 后重建。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public class TextRunCacheBench(AvaloniaPlatformFixture platform, ITestOutputHelper output)
 {
     [Fact]
     public void AppendReshape_WithoutCache_Vs_WithCache() => platform.Run(() =>
     {
-        var paragraph = string.Concat(Enumerable.Repeat("这是一段用于测量的正文文字，包含中文与 ascii 123 混排。", 180)); // ≈9.7KB
+        var paragraph = string.Concat(Enumerable.Repeat("这是一段用于测量的正文文字，包含中文与 ascii 123 混排。", 180)); 
         var face = new global::Avalonia.Media.Typeface(global::Avalonia.Media.FontFamily.Default);
         global::Avalonia.Media.TextFormatting.TextLayout MakeLayout(string text, global::Avalonia.Media.TextFormatting.TextRunCache? cache) =>
             new(text, face, 15, global::Avalonia.Media.Brushes.Black, global::Avalonia.Media.TextAlignment.Left,
@@ -136,7 +127,7 @@ public class TextRunCacheBench(AvaloniaPlatformFixture platform, ITestOutputHelp
         for (var i = 0; i < 60; i++)
         {
             current += "字";
-            _ = MakeLayout(current, null); // 无缓存：整段重排
+            _ = MakeLayout(current, null); 
         }
         sw.Stop();
         var allocNoCache = GC.GetTotalAllocatedBytes(precise: true) - start;
@@ -146,11 +137,11 @@ public class TextRunCacheBench(AvaloniaPlatformFixture platform, ITestOutputHelp
         var sw2 = Stopwatch.StartNew();
         using var cache = new global::Avalonia.Media.TextFormatting.TextRunCache();
         current = paragraph;
-        _ = MakeLayout(current, cache); // 首次全量进缓存
+        _ = MakeLayout(current, cache); 
         for (var i = 0; i < 60; i++)
         {
             current += "字";
-            cache.InvalidateFrom(current.Length - 1); // 只失效追加点之后
+            cache.InvalidateFrom(current.Length - 1); 
             _ = MakeLayout(current, cache);
         }
         sw2.Stop();

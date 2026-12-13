@@ -37,7 +37,7 @@ internal static class WindowPlacementVerification
         Check(store.Current is { WindowWidth: 1060, WindowHeight: 700, IsWindowMaximized: false }, "Normal resize survives close");
         model = Model(store); window = Open(model);
         Check(window.Width == 1060 && window.Height == 700 && window.WindowState == WindowState.Normal, "Reopen restores normal dimensions and state");
-        // 模拟 Win32：尺寸通知先于最大化状态通知，同一个消息循环内不能污染普通尺寸。
+        
         window.Width = 1920; window.Height = 1040; window.UpdateLayout();
         window.WindowState = WindowState.Maximized; Pump(); window.Close();
         Check(store.Current is { WindowWidth: 1060, WindowHeight: 700, IsWindowMaximized: true }, "Maximized resize event order does not overwrite normal dimensions");

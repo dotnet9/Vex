@@ -194,7 +194,7 @@ public sealed class MarkdownImageCacheTests(AvaloniaPlatformFixture platform)
             clock += 29_999;
             Assert.True(MarkdownImage.IsNegativeCached("missing.png"));
 
-            clock += 2; // 越过 TTL：过期并在查询时顺手移除。
+            clock += 2; 
             Assert.False(MarkdownImage.IsNegativeCached("missing.png"));
             Assert.Equal(0, MarkdownImage.FailedLoadCount);
 

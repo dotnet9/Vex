@@ -10,12 +10,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 流式渲染内核基准（手动跑，结果登记 docs/基准报告.md；清洁数字请单独过滤运行本类）：
-/// 现状管线 = 每次追加全文重新 Markdig 解析；流式内核 = append-only 缓冲 + 冻结边界 + 尾部容错。
-/// 对照口径与 2026-10-19/10-26 外仓基准一致：20KB 混合文档 4 字符/token；
-/// 围栏快速路径 = 50KB 单一代码块 4 字符/token，常规路径对照为逐步 remend + 解析尾块。
-/// </summary>
 public class MarkdownStreamingBench(ITestOutputHelper output)
 {
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
@@ -99,7 +93,7 @@ public class MarkdownStreamingBench(ITestOutputHelper output)
         var text = BuildMixedDocument();
         var tokens = Tokenize(text, 4);
 
-        // 现状管线：每次追加都整篇重新解析（每步 substring 前缀 + 全篇 Markdig）。
+        
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();
@@ -115,7 +109,7 @@ public class MarkdownStreamingBench(ITestOutputHelper output)
         naiveStopwatch.Stop();
         var naiveAlloc = GC.GetTotalAllocatedBytes(precise: true) - naiveAllocStart;
 
-        // 流式内核：冻结前缀只解析一次，尾部容错补全后单独解析。
+        
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();
@@ -125,7 +119,7 @@ public class MarkdownStreamingBench(ITestOutputHelper output)
         streamingStopwatch.Stop();
         var streamingAlloc = GC.GetTotalAllocatedBytes(precise: true) - streamingAllocStart;
 
-        // 等价性：终局快照 ≡ 直接整篇解析（性能数字与正确性同时钉住）。
+        
         var expected = MarkdownParser.Parse(text, Pipeline).Blocks;
         Assert.Equal(expected.Count, final.Model.Blocks.Count);
         for (var i = 0; i < expected.Count; i++)
@@ -148,9 +142,9 @@ public class MarkdownStreamingBench(ITestOutputHelper output)
     {
         var text = BuildCodeBlockDocument();
         var tokens = Tokenize(text, 4);
-        var boundary = "```csharp\n".Length; // 常规路径对照的尾块起点（开围栏行之后）
+        var boundary = "```csharp\n".Length; 
 
-        // 流式内核：开放围栏快速路径（规格 §4.4）命中整个流式过程。
+        
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();
@@ -160,7 +154,7 @@ public class MarkdownStreamingBench(ITestOutputHelper output)
         streamingStopwatch.Stop();
         var streamingAlloc = GC.GetTotalAllocatedBytes(precise: true) - streamingAllocStart;
 
-        // 常规路径对照：每步对尾块 remend 补全 + Markdig 解析（不含切分与快照组装）。
+        
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();

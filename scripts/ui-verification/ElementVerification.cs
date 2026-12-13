@@ -15,10 +15,6 @@ using Vex.Modules.Workspace.ViewModels;
 using Vex.Modules.Workspace.Views;
 using LibEditorView = CodeWF.Avalonia.Markdown.Editor.Controls.MarkdownEditorView;
 
-/// <summary>
-/// 元素菜单与块级操作验证：表格结构 20 项语义、段落转换、任务切换、块插入/删除、
-/// 即时渲染块元素菜单命令链，以及图表原位编辑的展开与写回。
-/// </summary>
 internal static class ElementVerification
 {
     private const string Sample =
@@ -82,7 +78,7 @@ internal static class ElementVerification
         vm.Workbench.ShowSource(); Pump();
         SetDocument(Sample);
 
-        // 表格结构：光标置于表头单元格执行插入行/列、移动、对齐与删除。
+        
         CaretTo(OffsetOf("时间"));
         editorVm.TableAction(MarkdownTableAction.RowBelow); Pump();
         Check(MarkdownElementOperations.ParseTable(TableText(vm.Markdown)) is { } afterInsert
@@ -109,7 +105,7 @@ internal static class ElementVerification
         editorVm.TableAction(MarkdownTableAction.RowDelete); Pump();
         Check(MarkdownElementOperations.ParseTable(TableText(vm.Markdown))!.Rows.Length == 2, "删除行后回到 2 行");
 
-        // 段落转换：源码菜单动作经库动作服务改写当前块。
+        
         CaretTo(OffsetOf("普通段落文本"));
         editorVm.InsertAction(EditorActionKind.Heading2); Pump();
         Check(vm.Markdown.Contains("## 普通段落文本", StringComparison.Ordinal), "段落转换为二级标题");
@@ -128,7 +124,7 @@ internal static class ElementVerification
         Check(!vm.Markdown.Contains("1. [x]", StringComparison.Ordinal) && vm.Markdown.Contains("未完成任务", StringComparison.Ordinal),
             "转换为段落剥离列表前缀");
 
-        // 块操作：上方/下方插入段落、复制块、删除块。
+        
         CaretTo(OffsetOf("未完成任务"));
         var lineCountBefore = vm.Markdown.Split('\n').Length;
         editorVm.InsertParagraphBelow(); Pump();
@@ -141,14 +137,14 @@ internal static class ElementVerification
         editorVm.DeleteBlock(); Pump();
         Check(!vm.Markdown.StartsWith("\n", StringComparison.Ordinal), "删除块移除空块");
 
-        // 即时渲染块元素菜单：命令链（视图 → 总线 → ViewModel → 文本操作）。
+        
         vm.Workbench.ShowInstant(); Pump(); Pump();
         SetDocument(Sample);
         var instant = window.GetVisualDescendants().OfType<MarkdownInstantView>().Single();
         var elementMenu = instant.Editor.ContextMenu;
         Check(elementMenu is not null, "即时编辑器挂载元素菜单");
         elementMenu!.Open(instant.Editor); Pump();
-        // 菜单结构对齐原型 element-menu 的 rootChoices：四个子菜单在前，块级动作在后，顺序也要一致。
+        
         var localizer = new AppLocalizer();
         var menuBranches = elementMenu.Items.OfType<MenuItem>().ToArray();
         string Label(MenuItem item) => item.Header as string ?? string.Empty;
@@ -162,7 +158,7 @@ internal static class ElementVerification
 
         string[] ItemsOf(string branch) => menuBranches.Single(item => Label(item) == branch).Items
             .OfType<MenuItem>().Select(Label).ToArray();
-        // 原型把链接/图片/代码块/公式块收进「插入」，行内代码放在文字格式排里；此前这五项在元素菜单里一个都点不到。
+        
         Check(ItemsOf(localizer.Get(Vex.VexL.ElementMenuFormatText)).SequenceEqual(
         [
             localizer.Get(Vex.VexL.Bold), localizer.Get(Vex.VexL.Italic), localizer.Get(Vex.VexL.InlineCode),
@@ -175,7 +171,7 @@ internal static class ElementVerification
             localizer.Get(Vex.VexL.InsertParagraphAbove), localizer.Get(Vex.VexL.InsertParagraphBelow),
         ]), "插入子菜单按原型顺序含链接/图像/表格/代码块/公式块与上下方段落");
 
-        // 标签齐了还要证明按下去有反应：从菜单项自身触发，接住的必须是编辑器动作命令。
+        
         EditorActionCommand? menuAction = null;
         EventBus.Default.Subscribe<EditorActionCommand>(command => menuAction = command);
         var inlineCode = menuBranches.Single(item => Label(item) == localizer.Get(Vex.VexL.ElementMenuFormatText)).Items
@@ -196,7 +192,7 @@ internal static class ElementVerification
         Pump();
         Check(MarkdownElementOperations.ParseTable(TableText(vm.Markdown))!.Align[0] == "right", "元素菜单执行表格列对齐");
 
-        // 列表渲染一致性：即时与阅读的任务框尺寸、列表字号必须一致（回归：两模式样式漂移）。
+        
         SetDocument(ListSample);
         vm.Workbench.ShowInstant(); Pump(); Pump();
         var instantHost = window.GetVisualDescendants().OfType<MarkdownInstantView>().Single();
@@ -223,7 +219,7 @@ internal static class ElementVerification
         Check((int)instantBox.Bounds.Width == (int)readBox.Bounds.Width
             && (int)instantBox.Bounds.Height == (int)readBox.Bounds.Height,
             $"两模式任务框同尺寸（即时={instantBox.Bounds.Width:0.#}x{instantBox.Bounds.Height:0.#} 阅读={readBox.Bounds.Width:0.#}x{readBox.Bounds.Height:0.#}）");
-        // 分段条「更多」：组合布局时显示布局名并高亮；单一布局回落「更多」。
+        
         vm.Workbench.SelectLayout("source-render"); Pump();
         Check(vm.Workbench.IsMoreSegmentActive && vm.Workbench.MoreSegmentLabel == string.Format(Vex.Core.Models.WorkbenchText.Get("LayoutCurrentFormat"), vm.Workbench.LayoutOption.Name),
             "组合布局时更多段显示布局名并高亮");
@@ -240,12 +236,12 @@ internal static class ElementVerification
         window.CaptureRenderedFrame()?.Save(Path.Combine(output, "segment-source-render.png"));
         vm.Workbench.SelectLayout("source"); Pump(); Pump();
 
-        // 导入引擎：HTML → Markdown（文件菜单导入组的核心转换）。
+        
         var imported = DocumentImportService.FromHtml("<h1>导入标题</h1><p>正文 <strong>加粗</strong></p>");
         Check(imported.StartsWith("# 导入标题", StringComparison.Ordinal) && imported.Contains("**加粗**", StringComparison.Ordinal),
             "HTML 导入转换为 Markdown");
 
-        // 即时表格：点击单元格应出现就地编辑框（回归：点击无响应）。
+        
         SetDocument(TableOnlySample);
         vm.Workbench.ShowInstant(); Pump(); Pump(); Pump();
         var instant2 = window.GetVisualDescendants().OfType<MarkdownInstantView>().Single();
@@ -269,7 +265,7 @@ internal static class ElementVerification
             Check(cellEditor, "点击单元格进入就地编辑");
         }
 
-        // 图表原位编辑：编辑对照视图展开、源码编辑、Esc 收起并写回；阅读页签收敛为纯浏览。
+        
         vm.Workbench.SelectLayout("source-render"); Pump(); Pump();
         SetDocument("图表验证\n\n```mermaid\nflowchart LR\n  A --> B\n```\n");
         var previewView = window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownPreviewView>("PreviewGuideTarget")!;
@@ -293,7 +289,7 @@ internal static class ElementVerification
         Pump(); Pump();
         Check(vm.Markdown.Contains("A --> Z", StringComparison.Ordinal), "收起图表编辑写回正文");
 
-        // 阅读页签纯浏览：同一篇文档里点击图表不再展开源码面板，文档也不被改写。
+        
         vm.Workbench.ShowRead(); Pump(); Pump();
         var browseDeadline = DateTime.UtcNow.AddSeconds(15);
         Image? browseImage = null;
@@ -314,7 +310,7 @@ internal static class ElementVerification
             "阅读页签点击图表不再展开源码面板");
         Check(vm.Markdown.Contains("A --> Z", StringComparison.Ordinal), "阅读页签点击图表不改写正文");
 
-        // 面板视觉核对：外观弹层 / 语言弹层 / 搜索条（对照原型截图）。
+        
         var appearanceMenu = window.FindControl<ShellAppearanceMenuView>("AppearanceMenu")!;
         appearanceMenu.AppearanceButton.Flyout!.ShowAt(appearanceMenu.AppearanceButton); Pump();
         window.CaptureRenderedFrame()?.Save(Path.Combine(output, "panel-appearance.png"));
@@ -326,8 +322,8 @@ internal static class ElementVerification
             new ShellActionCommand(ShellActionKind.ShowFindPanel));
         Pump(); Pump();
         window.CaptureRenderedFrame()?.Save(Path.Combine(output, "panel-find.png"));
-        // 收起视觉核对段留下的查找条：后续表格预览段依赖稳定的预览布局与指针路由，
-        // 悬浮面板留在屏上会让 headless 点击命中浮层而不是表格工具钮。
+        
+        
         window.KeyPress(Avalonia.Input.Key.Escape, Avalonia.Input.RawInputModifiers.None, Avalonia.Input.PhysicalKey.Escape, null);
         Pump(); Pump();
         TablePreviewVerification.Run(window, output);

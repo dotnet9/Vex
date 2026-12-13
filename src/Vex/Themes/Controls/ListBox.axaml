@@ -98,7 +98,7 @@
         </Style.Resources>
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <!-- 原型 .file-list{padding:0 6px}（writing-chrome.css:29）：6px 收进列表面，行的通栏底色仍占满侧栏宽。 -->
+        
         <Setter Property="Padding" Value="6,0,16,0" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
     </Style>
@@ -114,8 +114,8 @@
         <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
 
-    <!-- 通栏模板行不再画底色：原型 summary 与 .file-row 的悬停/选中面都长在行盒上（各自带圆角与内缩），
-         模板行只留整行点击区。 -->
+    
+
     <Style Selector="TreeView.side-tree TreeViewItem, TreeView.side-tree TreeViewItem:selected, TreeView.side-tree TreeViewItem:pointerover, TreeView.side-tree TreeViewItem:selected:pointerover">
         <Setter Property="Background" Value="Transparent" />
     </Style>
@@ -126,8 +126,8 @@
         <Setter Property="Foreground" Value="{DynamicResource VexValueBrush}" />
         <Setter Property="Padding" Value="0" />
     </Style>
-    <!-- 展开角标画进盒内（原型 summary::before 与图标同行，行盒的高亮面才包得住它）：
-         模板自带槽位收掉后，缩进只剩逐级 16，与 .file-children{padding-left:16px} 同值。 -->
+    
+
     <Style Selector="TreeView.side-tree TreeViewItem /template/ ToggleButton#PART_ExpandCollapseChevron">
         <Setter Property="IsVisible" Value="False" />
     </Style>
@@ -144,9 +144,9 @@
         <Setter Property="Stroke" Value="{DynamicResource VexAccentBrush}" />
     </Style>
 
-    <!-- 行分两档，模板里不写死尺寸：夹走原型 .file-directory>summary（writing-chrome.css:39/44，
-         24 高、4 内距、无圆角、6 列距、12 图标、12 字静音），文档走 .file-row（:30/31/33，
-         28 高、8 内距、6 圆角、7 列距、13 图标、12.5 字、行下 1px 间距）。 -->
+    
+
+
     <Style Selector="TreeView.side-tree Border.file-card">
         <Setter Property="CornerRadius" Value="0" />
         <Setter Property="Height" Value="NaN" />
@@ -159,7 +159,7 @@
         <Setter Property="Padding" Value="8,0" />
         <Setter Property="Margin" Value="0,0,0,1" />
     </Style>
-    <!-- 悬停与选中面长在行盒上（原型 .file-directory>summary:hover 与 .file-row.selected）。 -->
+    
     <Style Selector="TreeView.side-tree Border.file-card:pointerover">
         <Setter Property="Background" Value="{DynamicResource VexHoverBrush}" />
     </Style>
@@ -204,7 +204,7 @@
         <Setter Property="Height" Value="13" />
     </Style>
 
-    <!-- 列距同样分档（原型 summary gap:6 / .file-row gap:7），只在样式里给，模板不写死。 -->
+    
     <Style Selector="TreeView.side-tree Grid.file-row">
         <Setter Property="ColumnSpacing" Value="6" />
     </Style>

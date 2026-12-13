@@ -31,8 +31,8 @@
     WindowStartupLocation="CenterScreen">
 
     <codewf:CodeWFWindow.LeftContent>
-        <!-- 原型 .titlebar 的 padding-left:16 由两层 8 叠出来：CodeWF 标题栏给左内容预留的
-             CodeWFTitleBarLeftContentMargin 是 8，这里再让开 8。 -->
+        
+
         <StackPanel
             Margin="8 0 10 0"
             Height="32"
@@ -40,7 +40,7 @@
             Spacing="12"
             VerticalAlignment="Center"
             IsEnabled="{Binding !IsInModalStatus, ElementName=ShellDialogHost}">
-            <!-- 对应原型 .brand：22×22 圆角标识 + 15px/750 字标，间距 7。 -->
+            
             <StackPanel x:Name="BrandRow" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
                 <Border
                     Width="22"
@@ -66,7 +66,7 @@
                     Text="Vex"
                     VerticalAlignment="Center" />
             </StackPanel>
-            <!-- 原型 Git 原型稿 .titlebar-toggle#sidebar-toggle：品牌后侧栏折叠钮（Git 模式隐藏，body.git-mode 同款）。 -->
+            
             <ToggleButton x:Name="TitlebarSidebarToggle" Classes="titlebar-toggle"
                           IsChecked="{Binding Layout.ShowSidebar, Mode=OneWay}"
                           Command="{Binding Layout.ToggleSidebar}"
@@ -79,9 +79,9 @@
                 </Panel>
             </ToggleButton>
             <shell:ShellTitleMenuView x:Name="TitleMenuView" VerticalAlignment="Center" Margin="4,0,0,0" />
-            <!-- 原型 upd-pill-wrap：更新药丸紧跟菜单之后左对齐，发现新版常驻标题栏，气泡挂在药丸正下方。 -->
+            
             <shell:ShellUpdatePillView x:Name="UpdatePill" VerticalAlignment="Center" Margin="2,0,0,0" />
-            <!-- 文档题名：CodeWFWindow 无 CenterContent 槽（在 TitleBar 内部类），题名居中需库支持，暂维持左对齐（原型收敛差异已记录）。 -->
+            
             <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsHitTestVisible="False">
                 <TextBlock
                     x:Name="TitleDocumentLabel"
@@ -101,11 +101,11 @@
     </codewf:CodeWFWindow.LeftContent>
 
     <codewf:CodeWFWindow.RightContent>
-        <!-- 原型 .studio-title-controls 只留外观/语言两枚图标钮：搜索已迁到图标栏与 Ctrl+F，不再重复挂标题栏。 -->
+        
         <StackPanel x:Name="TitleBarAppearance" Orientation="Horizontal" Spacing="6" Margin="0,0,12,0"
                     VerticalAlignment="Center" IsEnabled="{Binding !IsInModalStatus, ElementName=ShellDialogHost}">
             <shell:ShellAppearanceMenuView x:Name="AppearanceMenu"/>
-            <!-- 原型把大纲折叠钮移到外观/语言面板右侧（caption-btns 之前）；Git 模式隐藏。 -->
+            
             <ToggleButton x:Name="TitlebarOutlineToggle" Classes="titlebar-toggle" Margin="2,0,0,0"
                           IsChecked="{Binding Layout.ShowOutlineSidebar, Mode=OneWay}"
                           Command="{Binding Layout.ToggleOutline}"
@@ -120,14 +120,14 @@
         </StackPanel>
     </codewf:CodeWFWindow.RightContent>
 
-    <!-- 自定义窗口不含 UrsaWindow 的默认宿主，显式复用 Ursa 浮层控件。
-         放在整窗浮层槽（12.2.8 OverlayContent）里，遮罩才能像原型 .vex-settings-host 一样盖住标题条；
-         遮罩色走 VexScrimBrush（对齐原型 scrim 令牌：纯黑 40%/60% 随主题，ruleVersion 7 全色板同值）。 -->
+    
+
+
     <codewf:CodeWFWindow.OverlayContent>
         <u:OverlayDialogHost x:Name="ShellDialogHost" OverlayMaskBrush="{DynamicResource VexScrimBrush}" />
     </codewf:CodeWFWindow.OverlayContent>
 
-    <!-- CodeWFWindow 模板已预留标题栏高度，内容只添加原型同色的 1 像素分隔线。 -->
+    
     <Border x:Name="ShellTitleDivider"
             Classes.presentation="{Binding Workbench.IsPresenting}"
             BorderBrush="{DynamicResource VexTitleDividerBrush}">
@@ -143,26 +143,26 @@
         x:Name="ShellGuideRoot"
         Background="{DynamicResource VexWorkspaceCanvasBrush}"
         RowDefinitions="Auto,Auto,*,Auto">
-        <!-- 原型 .app-window：整窗即画布，块浮在其上（浅色掺 5% 墨，深色掺 30% 面板色）。 -->
+        
         <Border Grid.RowSpan="3" Background="{DynamicResource VexCanvasInkTintBrush}" IsHitTestVisible="False" />
         <Border Grid.Row="0" IsVisible="{Binding !Workbench.IsPresenting}">
             <shell:ShellWorkflowNotice/>
         </Border>
 
-        <!-- 原型 .nav-rail：窗口级图标栏（文件/大纲/搜索/设置）取代块角折叠钮，铬面全高贴左缘。
-             外层 Grid 承载图标栏，内层 WorkspaceColumns 的列号与拖动逻辑保持不变。 -->
+        
+
 
         <shell:ShellWorkspaceView x:Name="Workspace" x:FieldModifier="public" Grid.Row="2" />
 
-        <!-- 命令面板（F1）：菜单收敛后的全命令检索入口，窗口级浮层（常驻可视树，IsVisible 切换）。 -->
+        
         <shell:ShellCommandPaletteView x:Name="CommandPalette" x:FieldModifier="public" Grid.RowSpan="4" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" ZIndex="300" />
 
-        <!-- 原型 .vex-deck header：与正常标题条同高（令牌 app-titlebar-height 33px），面板底色 + 1px 底边；
-             文档名 13px/400 单行省略，右侧 25px 高的关闭钮（原型是 × 文本，这里画成 12px 描线叉，避免字体回退把字符画歪）。 -->
+        
+
         <shell:ShellPresentationHeaderView x:Name="PresentationHeaderView" x:FieldModifier="public" Grid.Row="0" IsVisible="{Binding Workbench.IsPresenting}" />
         <shell:ShellPresentationControlsView x:Name="PresentationControls" x:FieldModifier="public" Grid.Row="2" IsVisible="{Binding Workbench.IsPresenting}" />
-        <!-- 落点由 ShellTypographyGallery.Resize 现算：原型 typography.js:183 让弹层左沿贴着触发钮右沿、
-             顶边 = 钮底 + 8，坐标换算在宿主内完成（宿主自带窗缘内缩），所以这里只声明左上锚定，不写边距。 -->
+        
+
         <shell:ShellTypographyGallery x:Name="TypographyGallery" Grid.RowSpan="4" IsVisible="{Binding Workbench.ShowTypography}" HorizontalAlignment="Left" VerticalAlignment="Top" MaxHeight="700"/>
         <shell:WorkbenchGuideView x:Name="WorkbenchGuide" Grid.RowSpan="4"/>
     </Grid>

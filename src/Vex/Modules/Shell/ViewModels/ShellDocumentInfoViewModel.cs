@@ -6,7 +6,7 @@ using Vex.Core.Services;
 
 namespace Vex.Modules.Shell.ViewModels;
 
-// 保存当前文档的派生展示信息；文件读写流程仍由 MainWindowViewModel 统一协调。
+
 public sealed class ShellDocumentInfoViewModel : ReactiveObject
 {
     private readonly IAppLocalizer _localizer;
@@ -26,8 +26,7 @@ public sealed class ShellDocumentInfoViewModel : ReactiveObject
 
     public string CurrentDocumentTitle => $"{_document.FileName}{(IsModified ? " *" : string.Empty)}";
 
-    /// <summary>原型演示标题栏（.vex-deck header strong）用 <code>docs[doc].name</code>：只给文件名，未保存的「*」留在窗口标题栏。</summary>
-    public string CurrentDocumentName => _document.FileName;
+        public string CurrentDocumentName => _document.FileName;
 
     public string WorkspacePathText => CurrentFilePath is { } path ? Path.GetDirectoryName(path) ?? string.Empty : _localizer.Get(VexL.DocumentDefaultFileName);
 
@@ -58,7 +57,7 @@ public sealed class ShellDocumentInfoViewModel : ReactiveObject
     }
 
 
-    // 悬浮字数沿用原型「字数 N」的排布。
+    
     public string StatusWordCountText => $"{_localizer.Get(VexL.StatusWordCount)} {Statistics.Words}";
 
 
@@ -92,7 +91,7 @@ public sealed class ShellDocumentInfoViewModel : ReactiveObject
 
     private void RaiseDocumentStateChanged()
     {
-        // 刷新时一次性广播所有派生属性，避免调用方遗漏标题和文档工具字段。
+        
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(CurrentDocumentTitle));
         OnPropertyChanged(nameof(CurrentDocumentName));
@@ -109,7 +108,7 @@ public sealed class ShellDocumentInfoViewModel : ReactiveObject
 
     private void OnCultureChanged(object? sender, EventArgs e)
     {
-        // 这些字段是从当前文档派生出来的展示文案，语言切换时必须主动通知绑定刷新。
+        
         OnPropertyChanged(nameof(DocumentStateText));
         OnPropertyChanged(nameof(StatusWordCountText));
         OnPropertyChanged(nameof(PropertyLocationText));

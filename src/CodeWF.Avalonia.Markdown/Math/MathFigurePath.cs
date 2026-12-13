@@ -6,15 +6,6 @@ using MathPath = CSharpMath.Rendering.FrontEnd.Path;
 
 namespace CodeWF.Avalonia.Markdown.MathRendering;
 
-/// <summary>
-/// CSharpMath 路径适配：把「移动 / 直线 / 二次曲线 / 三次曲线 / 闭合」指令累积为
-/// <see cref="PathFigure"/> 与对应的 <see cref="PathSegment"/>，在 <see cref="Dispose"/> 时整体绘制。
-/// <para>
-/// 官方实现边写边用 <c>StreamGeometryContext</c>（先 <c>Open</c> 再 <c>BeginFigure</c>），
-/// 在 Avalonia 12.1.3 上填充图形与填充状态都写不进去，导致数学字形只剩分数线可见；
-/// 本实现改为直接组装图形与线段对象，绕开该缺陷。
-/// </para>
-/// </summary>
 internal sealed class MathFigurePath : MathPath
 {
 	private const double StrokeThickness = 1d;

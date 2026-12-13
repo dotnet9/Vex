@@ -97,8 +97,7 @@ internal sealed class MarkdownImagePreviewWindow : Window
         _animatedStream?.Dispose();
     }
 
-    /// <summary>位图内容：阅读放大对话框（MarkdownMediaZoomDialog）也复用这三类内容工厂，保持同一渲染口径。</summary>
-    internal static Control CreateBitmapContent(Bitmap bitmap)
+        internal static Control CreateBitmapContent(Bitmap bitmap)
     {
         return new Image
         {

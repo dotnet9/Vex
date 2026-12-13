@@ -26,14 +26,11 @@ internal static class CodeHighlighter
     private static readonly Dictionary<HighlightCacheKey, HighlightedLine[]> HighlightCache = new();
     private static readonly Queue<HighlightCacheKey> HighlightCacheOrder = new();
 
-    /// <summary>测试钩子：同步分词（GetHighlightedLines）调用计数——异步路径应为 0。</summary>
-    internal static long SyncTokenizeCalls => Interlocked.Read(ref _syncTokenizeCalls);
+        internal static long SyncTokenizeCalls => Interlocked.Read(ref _syncTokenizeCalls);
 
     private static long _syncTokenizeCalls;
 
-    /// <summary>测试钩子：替换后台分词函数（默认 <see cref="TokenizeForBackground"/>），
-    /// 供换装时序测试注入延迟/桩；生产路径恒为 null。</summary>
-    internal static Func<string, string, bool, MarkdownCodeHighlightSession?, CancellationToken, object>? TokenizeForBackgroundOverride;
+        internal static Func<string, string, bool, MarkdownCodeHighlightSession?, CancellationToken, object>? TokenizeForBackgroundOverride;
 
     public static Control Render(
         string code,
@@ -51,16 +48,16 @@ internal static class CodeHighlighter
         var normalized = code.Replace("\r\n", "\n");
         var lineCount = normalized.Count(character => character == '\n') + 1;
 
-        // 长代码按行切块：每块独立排版，流式追加只重建尾部块，前面的排版结果不重算。
-        // 词法状态经同一会话跨块延续，分块不改变配色。
-        // 后台分词判定：行数超分块阈值，或字符量超 16KB——中等长度代码块在巨文档里
-        // 动辄几十上百个，同步分词累计秒级（实测 127 块文档首载冻结数秒的真凶）。
+        
+        
+        
+        
         if (grammar is not null
             && (lineCount > MarkdownCodeChunking.ThresholdLines || code.Length > 16_000))
         {
-            // 后台分词：Render 零分词（此前在此处同步全量分词后丢弃、后台再分一次，
-            // 首载每个长块双倍分词且第一遍打在 UI 线程），先出纯文本骨架，分词在
-            // 后台线程完成后原位换装高亮排版——首屏不再被视口内代码块的分词阻塞。
+            
+            
+            
             var asyncBody = new AsyncHighlightedCodeBody(
                 normalized, language, lineCount, isDark, fontFamily, fontSize, lineHeight,
                 session, hasGlobalSelection, copyGlobalSelectionAsync,
@@ -73,19 +70,19 @@ internal static class CodeHighlighter
             return Wrap(asyncBody, isDark, lineCount, fontFamily, fontSize, lineHeight);
         }
 
-        // 同步路径：此处才分词。
+        
         var lines = grammar is null
             ? null
             : GetHighlightedLines(code, language, themeName, grammar, theme, isDark, session);
 
-        // 长代码以文本样式区间排版，避免为每个 token 建立参与主题匹配的逻辑树节点。
+        
         SelectableTextBlock textBlock = lines is { Length: >= 64 }
             ? new HighlightedCodeTextBlock(normalized, lines)
             : new SelectableTextBlock();
         ConfigureCodeTextBlock(textBlock, fontFamily, fontSize, lineHeight, hasGlobalSelection, copyGlobalSelectionAsync);
         if (textBlock is HighlightedCodeTextBlock) return Wrap(textBlock, isDark, lineCount, fontFamily, fontSize, lineHeight);
-        // SelectableTextBlock 每次收到 Inlines 变化都会重新拼接全文来校正选区。
-        // 先在未绑定的集合内完成构造，避免长代码的 token 数量带来平方级复制。
+        
+        
         var inlines = new InlineCollection();
 
         if (grammar is null)
@@ -121,8 +118,8 @@ internal static class CodeHighlighter
         textBlock.FontFamily = fontFamily;
         textBlock.FontSize = fontSize;
         textBlock.LineHeight = lineHeight;
-        // 选区底/前景不再本地写死：绑 Semi 的 TextBlockSelection* 资源（与宿主 SelectableTextBlock
-        // 样式同源），宿主可按资源键覆盖；此前深色主题下固定蓝底白字。
+        
+        
         textBlock.Bind(SelectableTextBlock.SelectionBrushProperty,
             textBlock.GetResourceObservable("TextBlockSelectionBackground"));
         textBlock.Bind(SelectableTextBlock.SelectionForegroundBrushProperty,
@@ -164,7 +161,7 @@ internal static class CodeHighlighter
         scrollViewer.Classes.Add(MarkdownStyleKeys.CodeBlockScrollViewer);
         scrollViewer.ScrollChanged += (_, _) =>
         {
-            // Semi 的横向滚动条覆盖内容；溢出时预留实际轨道高度，最后一行仍可见。
+            
             var height = scrollViewer.Extent.Width > scrollViewer.Viewport.Width + .5
                 ? Math.Max(16, scrollViewer.GetVisualDescendants().OfType<ScrollBar>()
                     .FirstOrDefault(bar => bar.Orientation == global::Avalonia.Layout.Orientation.Horizontal)?.Bounds.Height ?? 0)
@@ -190,7 +187,7 @@ internal static class CodeHighlighter
             FontFamily = fontFamily,
             FontSize = fontSize,
             LineHeight = lineHeight,
-            // 依据实际代码背景选择行号颜色，不随窗口明暗误判，也不额外衰减透明度。
+            
             Foreground = new ImmutableSolidColorBrush(isDark ? Color.FromRgb(0xAD, 0xB7, 0xC5) : Color.FromRgb(0x52, 0x60, 0x75)),
             TextAlignment = TextAlignment.Right,
             Margin = new Thickness(0, 0, 12, 0),
@@ -198,8 +195,7 @@ internal static class CodeHighlighter
         };
     }
 
-    /// <summary>复制菜单公开包装（异步高亮体与主渲染路径共用同一菜单行为）。</summary>
-    public static ContextMenu CreateCopyContextMenuPublic(
+        public static ContextMenu CreateCopyContextMenuPublic(
         SelectableTextBlock owner,
         Func<bool>? hasGlobalSelection,
         Func<Task>? copySelectionAsync) =>
@@ -228,8 +224,7 @@ internal static class CodeHighlighter
         return new ContextMenu { ItemsSource = new[] { copySelectionItem } };
     }
 
-    /// <summary>启动时预热常用语言在明暗两套主题下的语法装载，避免首个代码块渲染时才付语法解析成本。</summary>
-    public static void Prewarm(params string[] languages)
+        public static void Prewarm(params string[] languages)
     {
         foreach (var language in languages)
         {
@@ -266,11 +261,7 @@ internal static class CodeHighlighter
         return value;
     }
 
-    /// <summary>
-    /// 选择高亮缓存策略：有会话时走行级增量（流式只重算增长行），否则走整码 LRU。
-    /// 语言/主题变化时整会话重算——跨行状态与配色都随主题变。
-    /// </summary>
-	private static HighlightedLine[] GetHighlightedLines(
+    	private static HighlightedLine[] GetHighlightedLines(
 		string code,
 		string language,
 		ThemeName themeName,
@@ -328,12 +319,7 @@ internal static class CodeHighlighter
         return highlightedLines;
     }
 
-    /// <summary>
-    /// 后台分词入口（AsyncHighlightedCodeBody 专用）：脱离会话全量分词（后台线程无 UI
-    /// 亲和），行级缓存走 HighlightCache 静态表（同 code+language+theme 直接命中）。
-    /// 取消令牌仅在入口检查——分词本身不可中断，粒度由调用方按代码块控制。
-    /// </summary>
-    internal static object TokenizeForBackground(
+        internal static object TokenizeForBackground(
         string code,
         string language,
         bool isDark,
@@ -347,7 +333,7 @@ internal static class CodeHighlighter
         {
             return System.Array.Empty<HighlightedLine>();
         }
-        // 会话缓存的是 UI 线程写入的行级状态；后台路径统一走静态全量缓存，互不污染。
+        
         return GetOrCreateHighlightedLines(code, NormalizeLanguage(language), themeName, grammar, theme, isDark);
     }
 
@@ -431,31 +417,31 @@ internal static class CodeHighlighter
             (fontStyle & TextMateFontStyle.Italic) != 0 ? AvaloniaFontStyle.Italic : AvaloniaFontStyle.Normal);
     }
 
-    // 别名表移植自 StreamMark（MIT）LanguageAliases：围栏语言名/常见别名 → TextMateSharp.Grammars 的 language id。
-    // 表里没有的名字按 language id 原样解析，仍查不到由 GetOrCreateGrammar 回退 log 语法。
+    
+    
     private static readonly Dictionary<string, string> LanguageAliases = new(StringComparer.Ordinal)
     {
-        // C#
+        
         ["cs"] = "csharp", ["csharp"] = "csharp", ["c#"] = "csharp", ["c-sharp"] = "csharp", ["csx"] = "csharp", ["cake"] = "csharp",
-        // JavaScript / TypeScript
+        
         ["js"] = "javascript", ["javascript"] = "javascript", ["mjs"] = "javascript", ["cjs"] = "javascript", ["node"] = "javascript",
         ["ecmascript"] = "javascript", ["es6"] = "javascript",
         ["jsx"] = "javascriptreact", ["javascriptreact"] = "javascriptreact",
         ["ts"] = "typescript", ["typescript"] = "typescript", ["mts"] = "typescript", ["cts"] = "typescript",
         ["tsx"] = "typescriptreact", ["typescriptreact"] = "typescriptreact",
-        // Python
+        
         ["py"] = "python", ["python"] = "python", ["python3"] = "python", ["py3"] = "python", ["pyw"] = "python", ["gyp"] = "python",
-        // Shell
+        
         ["sh"] = "shellscript", ["bash"] = "shellscript", ["shell"] = "shellscript", ["zsh"] = "shellscript", ["ksh"] = "shellscript",
         ["console"] = "shellscript", ["shellscript"] = "shellscript", ["shell-session"] = "shellscript", ["shellsession"] = "shellscript",
         ["terminal"] = "shellscript",
         ["ps1"] = "powershell", ["powershell"] = "powershell", ["pwsh"] = "powershell", ["ps"] = "powershell", ["psm1"] = "powershell",
         ["psd1"] = "powershell",
         ["bat"] = "bat", ["cmd"] = "bat", ["batch"] = "bat", ["batchfile"] = "bat",
-        // 数据 / 配置
+        
         ["json"] = "json", ["json5"] = "jsonc", ["jsonc"] = "jsonc", ["jsonl"] = "json", ["ndjson"] = "json", ["geojson"] = "json",
         ["yaml"] = "yaml", ["yml"] = "yaml",
-        ["toml"] = "ini", // TextMateSharp.Grammars 没有 TOML 语法，INI 语法对 TOML 的键值/节/注释足够接近
+        ["toml"] = "ini", 
         ["ini"] = "ini", ["cfg"] = "properties", ["conf"] = "properties", ["properties"] = "properties", ["editorconfig"] = "ini",
         ["gitconfig"] = "properties",
         ["xml"] = "xml", ["svg"] = "xml", ["xaml"] = "xml", ["axaml"] = "xml", ["xsd"] = "xml", ["plist"] = "xml", ["csproj"] = "xml",
@@ -467,7 +453,7 @@ internal static class CodeHighlighter
         ["diff"] = "diff", ["patch"] = "diff", ["udiff"] = "diff",
         ["gitignore"] = "ignore", ["ignore"] = "ignore", ["dockerignore"] = "ignore",
         ["log"] = "log",
-        // 标记 / 文档
+        
         ["md"] = "markdown", ["markdown"] = "markdown", ["mkd"] = "markdown", ["mdown"] = "markdown",
         ["html"] = "html", ["htm"] = "html", ["xhtml"] = "html", ["shtml"] = "html", ["vue"] = "html", ["svelte"] = "html",
         ["css"] = "css", ["scss"] = "scss", ["less"] = "less",
@@ -477,7 +463,7 @@ internal static class CodeHighlighter
         ["razor"] = "razor", ["cshtml"] = "razor",
         ["hbs"] = "handlebars", ["handlebars"] = "handlebars",
         ["pug"] = "jade", ["jade"] = "jade",
-        // 系统语言
+        
         ["rs"] = "rust", ["rust"] = "rust",
         ["go"] = "go", ["golang"] = "go",
         ["java"] = "java",
@@ -494,7 +480,7 @@ internal static class CodeHighlighter
         ["asm"] = "x86asm", ["x86asm"] = "x86asm", ["nasm"] = "x86asm", ["x86"] = "x86asm", ["assembly"] = "x86asm",
         ["hlsl"] = "hlsl", ["shaderlab"] = "shaderlab",
         ["pascal"] = "pascal", ["delphi"] = "pascal", ["pas"] = "pascal",
-        // 脚本语言
+        
         ["rb"] = "ruby", ["ruby"] = "ruby", ["gemspec"] = "ruby", ["rake"] = "ruby", ["podfile"] = "ruby",
         ["php"] = "php",
         ["lua"] = "lua",
@@ -571,7 +557,7 @@ internal static class CodeHighlighter
                             foregroundBrush: foreground, backgroundBrush: token.Background)));
                     }
                 }
-                start++; // 源文本使用 LF；每行末尾的换行沿用默认样式。
+                start++; 
             }
             return new TextLayout(text ?? string.Empty, new Typeface(FontFamily, FontStyle, FontWeight, FontStretch),
                 FontSize, Foreground, TextAlignment, TextWrapping, lineHeight: LineHeight,
@@ -601,15 +587,7 @@ internal static class CodeHighlighter
 
     private readonly record struct HighlightCacheKey(string Code, string Language, ThemeName Theme);
 
-    /// <summary>
-    /// 长代码的后台高亮正文：同步先出纯文本骨架（零分词成本，块立即可见），
-    /// 分词在后台线程完成后原位换装为高亮排版（同一装饰器槽位，控件树引用稳定——
-    /// 选区/折叠/滚动锚点均不受影响）。换装前文本可读可选中（样式与高亮版一致），
-    /// 代价只是没有 token 配色。
-    /// 触发阈值：行数 × 每行预估成本，低于阈值的代码同步直出（同步分词 &lt; 16ms 无感）。
-    /// 取消：装饰器离树即作废后台任务（文档切换/滚动回收不再浪费分词）。
-    /// </summary>
-    public sealed class AsyncHighlightedCodeBody : Decorator, IMarkdownCodeBodyUpdate
+        public sealed class AsyncHighlightedCodeBody : Decorator, IMarkdownCodeBodyUpdate
     {
         private readonly string _normalized;
         private readonly FontFamily _fontFamily;
@@ -627,8 +605,7 @@ internal static class CodeHighlighter
         private bool _highlightApplied;
         private SelectableTextBlock? _plainTextBlock;
 
-        /// <summary>同步分词的无感阈值（毫秒）：超过才转后台。按 0.25ms/行经验估。</summary>
-        private const double SyncBudgetMilliseconds = 16;
+                private const double SyncBudgetMilliseconds = 16;
         private const double EstimatedMillisecondsPerLine = 0.25;
 
         public AsyncHighlightedCodeBody(
@@ -656,7 +633,7 @@ internal static class CodeHighlighter
             _hasGlobalSelection = hasGlobalSelection;
             _copyGlobalSelectionAsync = copyGlobalSelectionAsync;
 
-            // 同步骨架：纯文本，样式与高亮版一致（零分词成本）。
+            
             _plainTextBlock = new SelectableTextBlock();
             ConfigureCodeTextBlock(_plainTextBlock);
             _plainTextBlock.Text = normalized;
@@ -665,11 +642,10 @@ internal static class CodeHighlighter
             DetachedFromVisualTree += (_, _) => CancelHighlight();
         }
 
-        /// <inheritdoc />
-        public bool TryUpdate(string normalizedCode)
+                public bool TryUpdate(string normalizedCode)
         {
-            // 异步高亮体不处理流式追加：流式场景由会话同步路径接管（AppendOnly 文档代码块少且短）。
-            // 到达此处的唯一场景是宿主整篇重建，此时装饰器会被丢弃重建。
+            
+            
             return false;
         }
 
@@ -683,8 +659,8 @@ internal static class CodeHighlighter
             var estimated = _lineCount * EstimatedMillisecondsPerLine;
             if (estimated <= SyncBudgetMilliseconds)
             {
-                // 同步预算分支：真实分词后换装。此前缺参调用让工厂落到空 token 数组——
-                // 行少但字符超 16KB 的压缩代码（每行最贵、最需要配色的场景）高亮为空。
+                
+                
                 ApplyHighlight(TokenizeForBackground(_normalized, _language, _isDark, _session, CancellationToken.None));
                 return;
             }
@@ -725,13 +701,13 @@ internal static class CodeHighlighter
             _highlightCts?.Cancel();
             _highlightCts = null;
 
-            // 换装：工厂由 CodeHighlighter 注入（HighlightedCodeTextBlock 是其私有嵌套类），
-            // 本体只管后台分词时序与槽位替换，渲染细节留在高亮器内。
+            
+            
             var highlighted = _highlightedFactory(
                 tokenLines, _normalized, _isDark, _fontFamily, _fontSize, _lineHeight, _hasGlobalSelection, _copyGlobalSelectionAsync);
 
-            // 骨架→高亮保持用户在骨架期的状态：换行模式（此前换装重置回 NoWrap，骨架期
-            // 切换的 wrap 在高亮版上失效）与选区偏移（Text 相同 1:1 平移；此前换装清零）。
+            
+            
             if (highlighted is SelectableTextBlock target && _plainTextBlock is { } skeleton)
             {
                 target.TextWrapping = skeleton.TextWrapping;

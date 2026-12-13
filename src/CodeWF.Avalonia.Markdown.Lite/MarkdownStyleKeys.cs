@@ -1,9 +1,5 @@
 namespace CodeWF.Avalonia.Markdown;
 
-/// <summary>
-/// <see cref="Controls.MarkdownViewer" /> 输出的统一样式类名与资源 Key。
-/// 主题包只依赖这些常量，不需要感知渲染器内部控件结构。
-/// </summary>
 public static class MarkdownStyleKeys
 {
     public const string Document = "MdDocument";
@@ -12,9 +8,7 @@ public static class MarkdownStyleKeys
     public const string Paragraph = "MdParagraph";
     public const string Heading = "MdHeading";
 
-    /// <summary>逐级标题前景资源前缀（CodeWFMarkdownHeading{n}Foreground，n=1..6）；
-    /// 排版主题为带色标题写主题强调色，导出与剪贴板复制共用这一组键。</summary>
-    public const string HeadingForegroundPrefix = "CodeWFMarkdownHeading";
+        public const string HeadingForegroundPrefix = "CodeWFMarkdownHeading";
     public const string HeadingBorder = "MdHeadingBorder";
     public const string Heading1 = "MdH1";
     public const string Heading2 = "MdH2";

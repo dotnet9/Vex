@@ -15,10 +15,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 自绘文本段回归：内联桥的文本/样式区间/链接区间构建与回退判定，
-/// 标题渲染器段路径接入（支持内联 → 段控件；含图片等长尾内联 → 回退旧路径）。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownSegmentContentTests(AvaloniaPlatformFixture platform)
 {

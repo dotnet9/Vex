@@ -5,10 +5,6 @@ using Vex.Core.Services;
 
 namespace Vex.Modules.Workspace.Services;
 
-/// <summary>
-/// 字数统计走库的 <see cref="MarkdownTextStatisticsCalculator"/>（与渲染同一套正文口径：
-/// 代码块、表格、公式使用同一纯文本提取），本服务只做展示映射。
-/// </summary>
 public sealed class MarkdownStatisticsService : IMarkdownStatisticsService
 {
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()

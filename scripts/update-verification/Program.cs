@@ -80,16 +80,16 @@ using (var model = new ShellUpdateViewModel(service, localizer, opened.Add, () =
     var oldText = model.ActionText;
     using (var notes = new ShellUpdateViewModel(service, localizer, opened.Add, () => exits++))
     {
-        // 更新日志类型化：分节靠版本标题、标签靠资源键判定，胶囊文案跟着界面语言现取。
-        // 夹具的行内标签词由同一个 localizer 现取，正好复现「正文词形 = UpdateTagSource*」这条契约。
-        const char Open = '\uFF08', Close = '\uFF09'; // 《更新日志》分节日期的全角括号
+        
+        
+        const char Open = '\uFF08', Close = '\uFF09'; 
         string SectionNotes(string version, string date, string body) =>
             $"## V{version}{Open}{date}{Close}\n{body}\n";
         string TypedBody() =>
             $"- \u2728[{localizer.Get(VexL.UpdateTagSourceNew)}]-Typed first line\n" +
             $"- \U0001F41B[{localizer.Get(VexL.UpdateTagSourceFix)}]-Typed second line\n" +
             "- \U0001F604[Whatever]-Untagged fallback line\n";
-        // 发布正文从 Windows 粘贴时常带 CRLF：分节式子按 \n 写，不归一化整段日志会退化成散行。
+        
         service.Result = Available(true) with
         {
             Update = Available(true).Update! with

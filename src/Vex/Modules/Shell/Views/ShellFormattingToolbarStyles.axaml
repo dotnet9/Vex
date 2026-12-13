@@ -2,7 +2,7 @@
         xmlns:u="https://irihi.tech/ursa" xmlns:views="using:Vex.Modules.Shell.Views"
         xmlns:helpers="using:CodeWF.Avalonia.Controls.Helpers"
         xmlns:i18n="https://codewf.com" xmlns:l="clr-namespace:Vex" x:CompileBindings="False">
-  <!-- 保留 Ursa 的溢出测量与命令实例，菜单只补原型的双列标签和可滚动视口。 -->
+  
   <Style Selector="u|ToolBar.wb-formatbar">
     <Setter Property="ItemsPanel">
       <ItemsPanelTemplate><views:FormattingToolbarPanel /></ItemsPanelTemplate>
@@ -41,7 +41,7 @@
       </ControlTemplate>
     </Setter>
   </Style>
-  <!-- 同一模板随溢出状态显示标签，避免重建模板时图标仍挂在旧 ContentPresenter 上。 -->
+  
   <Style Selector="u|ToolBar.wb-formatbar Button.wb-format">
     <Setter Property="Focusable" Value="True" />
     <Setter Property="Template">

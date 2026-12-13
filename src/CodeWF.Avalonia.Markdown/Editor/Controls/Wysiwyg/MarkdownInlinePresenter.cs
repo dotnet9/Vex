@@ -13,9 +13,6 @@ using CodeWF.Avalonia.Markdown.Shared.Rendering;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg;
 
-/// <summary>保留 TextBox 的输入法、选择和光标；显示行内样式并保持源码字符索引。
-/// 行内图片：源码区间以零宽占位+撑行高样式维持索引契约，图片按版面几何叠绘；
-/// 光标/选区进入语法区间时显源码（muya 行为）。</summary>
 internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, bool plain) : TextPresenter
 {
     private double _availableWidth = double.PositiveInfinity;
@@ -24,25 +21,14 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
     protected override Size ArrangeOverride(Size finalSize)
     { _availableWidth = finalSize.Width; return base.ArrangeOverride(finalSize); }
 
-    /// <summary>当前版面的图片叠绘清单（CreateTextLayout 重建时刷新）。</summary>
-    private readonly List<ImageOverlay> _imageOverlays = [];
-    /// <summary>当前版面的行内数学叠绘清单（几何在绘制时按当前版面命中）。</summary>
-    private readonly List<MathOverlay> _mathOverlays = [];
+        private readonly List<ImageOverlay> _imageOverlays = [];
+        private readonly List<MathOverlay> _mathOverlays = [];
     private TextLayout? _lastLayout;
-    /// <summary>行内 run 解析缓存：键为源码引用与语法选项（光标/选区驱动的重建直接复用）。</summary>
-    private List<MarkdownTextRun>? _cachedRuns;
+        private List<MarkdownTextRun>? _cachedRuns;
     private string? _cachedRunsSource;
     private MarkdownSyntaxOptions? _cachedRunsOptions;
 
-    /// <summary>
-    /// Shaped 缓冲缓存（Avalonia 12.1+ TextRunCache）：段落末尾追加等场景只重排脏点之后，
-    /// 实测 9.7KB 段落追加 13.3 → 4.5 ms/次。失效策略（缺一即错，勿简化）：
-    /// ① 全局 shaping 签名（字体/字号/字距/行内码字体）或叠绘几何变化 → 全量失效；
-    /// ② 文本变化 → 失效回退到包含脏点的行首（缓存按行起始整行键控，只失效脏点会让
-    ///    行内编辑命中陈旧整行缓存）；③ 文本未变（选区/光标驱动的重建）→ 不失效，
-    ///    选区前景等颜色覆盖不影响 shaped 缓冲。行首索引来自上次版面 TextLines。
-    /// </summary>
-    private readonly TextRunCache _runCache = new();
+        private readonly TextRunCache _runCache = new();
     private string? _cachedLayoutText;
     private int[]? _cachedLineStarts = [];
     private string? _cachedShapingSignature;
@@ -55,18 +41,16 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
     private static readonly ConcurrentDictionary<string, Bitmap?> ImageBank = new(StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, MarkdownMathPainter> MathPainters = new(StringComparer.Ordinal);
 
-    /// <summary>远程图片（http/https）加载状态：位图就绪或失败冷却。Typora 对齐——编辑态内嵌网络图。</summary>
-    private sealed record RemoteImageEntry(Bitmap? Bitmap, DateTime AttemptedAt, bool Failed);
+        private sealed record RemoteImageEntry(Bitmap? Bitmap, DateTime AttemptedAt, bool Failed);
 
     private static readonly ConcurrentDictionary<string, RemoteImageEntry> RemoteImageBank = new(StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, byte> RemoteImageInFlight = new(StringComparer.Ordinal);
-    /// <summary>失败冷却窗：冷却期内不重试，避免断网时每次重排都打一次网络。</summary>
-    private static readonly TimeSpan RemoteImageRetryWindow = TimeSpan.FromSeconds(30);
+        private static readonly TimeSpan RemoteImageRetryWindow = TimeSpan.FromSeconds(30);
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        // 嵌入对象区间的显源码/叠绘随光标与选区切换，需要整层重建（纯文本块零开销）。
+        
         if ((_imageOverlays.Count > 0 || _mathOverlays.Count > 0)
             && change.Property.Name is "CaretIndex" or "SelectionStart" or "SelectionEnd")
             InvalidateTextLayout();
@@ -77,9 +61,9 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
         var path = ResolveImagePath(url, options.ImageBasePath);
         if (path is not null) return ImageBank.GetOrAdd(path, Decode);
 
-        // 远程图片：异步经 MarkdownImageSourceLoader（磁盘缓存 + 32MB 上限 + 宿主解析回调）。
-        // 首帧未就绪返回 null（调用方回退显源码），就绪后失效版面重排补绘；
-        // 失败进入 30s 冷却，避免断网时每次重排都打网络。
+        
+        
+        
         if (!Uri.TryCreate(url, UriKind.Absolute, out var remote) || remote.Scheme is not ("http" or "https")) return null;
         var key = remote.ToString();
         if (RemoteImageBank.TryGetValue(key, out var entry))
@@ -98,8 +82,8 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
                 if (!File.Exists(p)) return null;
                 if (LooksLikeSvg(p))
                 {
-                    // 本地 SVG 与远程 SVG 同管线（Skia 光栅化）——Avalonia Bitmap 解码器
-                    // 不认 SVG，直接喂字节会抛异常恒回退显源码。
+                    
+                    
                     using var png = new MemoryStream(MarkdownSvgRasterizer.RenderToPngBytes(File.ReadAllBytes(p)));
                     return Bitmap.DecodeToWidth(png, 640);
                 }
@@ -113,7 +97,7 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
             }
         }
 
-        // 扩展名之外再看内容前缀（.svg 内容写错扩展名的文档同样命中光栅化管线）。
+        
         static bool LooksLikeSvg(string p)
         {
             if (string.Equals(Path.GetExtension(p), ".svg", StringComparison.OrdinalIgnoreCase)) return true;
@@ -143,7 +127,7 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
             var source = await MarkdownImageSourceLoader.LoadAsync(url, options.ImageBasePath);
             if (source.IsSvg && source.Bytes.Length > 0)
             {
-                // SVG 远程图：栅格化为 PNG 后解码（与阅读视图同一栅格化管线）。
+                
                 var png = MarkdownSvgRasterizer.RenderToPngBytes(source.Bytes);
                 using var svgStream = new MemoryStream(png);
                 bitmap = new Bitmap(svgStream);
@@ -151,7 +135,7 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
             else if (source.Bytes.Length > 0)
             {
                 using var stream = new MemoryStream(source.Bytes);
-                bitmap = new Bitmap(stream); // GIF 取首帧（内嵌叠绘不做动画）
+                bitmap = new Bitmap(stream); 
             }
             failed = bitmap is null;
         }
@@ -172,10 +156,10 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
     {
         if (string.IsNullOrWhiteSpace(url)) return null;
         if (Uri.TryCreate(url, UriKind.Absolute, out var uri))
-            return uri.Scheme == "file" ? uri.LocalPath : null; // http(s) 等远程图暂不内嵌，回退源码显示
+            return uri.Scheme == "file" ? uri.LocalPath : null; 
         if (Path.IsPathRooted(url)) return url;
         if (string.IsNullOrEmpty(basePath)) return null;
-        // 应用契约：basePath 为文档完整路径（相对图片相对其所在目录解析）。
+        
         var baseDir = File.Exists(basePath) ? Path.GetDirectoryName(basePath) : basePath;
         return string.IsNullOrEmpty(baseDir) ? null : Path.GetFullPath(Path.Combine(baseDir, url));
     }
@@ -187,8 +171,8 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
         var face = new Typeface(FontFamily, FontStyle, FontWeight, FontStretch);
         _imageOverlays.Clear();
         _mathOverlays.Clear();
-        // 解析结果只依赖源码文本：光标/选区驱动的重建（叠绘显源码切换）直接复用，
-        // 避免每次重建都重扫整块 Markdown。
+        
+        
         if (!ReferenceEquals(_cachedRunsSource, source) || !Equals(_cachedRunsOptions, options.SyntaxOptions))
         {
             _cachedRuns = MarkdownTextRunParser.Parse(source, options.SyntaxOptions);
@@ -198,8 +182,8 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
         var runs = _cachedRuns!;
         var styles = new List<ValueSpan<TextRunProperties>>();
         string text;
-        // 隐藏的语法仍占一个源码索引，但不能包含实际换行而影响段落排版。
-        // 长段落逐键重建：显示缓冲走池化数组，避免每次整块堆分配。
+        
+        
         var display = ArrayPool<char>.Shared.Rent(Math.Max(1, source.Length));
         try
         {
@@ -211,7 +195,7 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
                 if (start > cursor) Hide(cursor, start - cursor);
                 if ((run.ImageUrl is not null || run.MathLatex is not null) && run.SourceLength > 0)
                 {
-                    // 嵌入对象（行内图片/行内数学）：整个语法区间显源码（光标/选区在内）或占位叠绘。
+                    
                     var spanLength = Math.Min(run.SourceLength, source.Length - start);
                     var em = FontSize * 2;
                     var revealed = SelectionStart != SelectionEnd
@@ -230,8 +214,8 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
                             var imageBitmap = LoadImage(run.ImageUrl);
                             if (imageBitmap is null)
                             {
-                                // 图片不可得（远程未就绪/加载失败/本地缺失）：回退显示源码——
-                                // 透明占位会让正文凭空消失；远程就绪后失效版面重排翻回叠绘。
+                                
+                                
                                 source.AsSpan(start, spanLength).CopyTo(display.AsSpan(start));
                                 styles.Add(new(start, spanLength,
                                     new GenericTextRunProperties(face, FontSize, foregroundBrush: Foreground)));
@@ -246,8 +230,8 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
                         {
                             _mathOverlays.Add(new MathOverlay(start, run.MathLatex!));
                         }
-                        // 占位字符用空格而非零宽符：全 em 下零宽符触发字体回退会崩掉整行 shaping
-                        //（实测整行文字消失）；空格有真实宽度（预留对象横空间）、无回退、透明不可见。
+                        
+                        
                         display.AsSpan(start, spanLength).Fill(' ');
                         styles.Add(new(start, spanLength, new GenericTextRunProperties(face,
                             em, foregroundBrush: Brushes.Transparent)));
@@ -262,7 +246,7 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
                     var typeface = new Typeface(run.Code ? options.CodeFontFamily : FontFamily,
                         run.Italic ? FontStyle.Italic : FontStyle, run.Bold ? FontWeight.Bold : FontWeight, FontStretch);
                     var decoration = run.Strike ? TextDecorations.Strikethrough : run.LinkUrl is not null ? TextDecorations.Underline : null;
-                    // 样式优先级：行内代码 > <span style>（对比度不足回退主题） > 链接 > 默认前景。
+                    
                     var themeTextColor = (Foreground as SolidColorBrush)?.Color ?? Colors.Black;
                     var spanBackgroundColor = MarkdownSpanStyle.TryGetColor(run.Background);
                     var foreground = run.Code ? options.CodeBrush
@@ -280,7 +264,7 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
                 cursor = start + length;
             }
             if (cursor < source.Length) Hide(cursor, source.Length - cursor);
-            // 池化数组可能比源码长，必须按长度切片构造字符串。
+            
             text = source.Length == 0 ? string.Empty : new string(display, 0, source.Length);
         }
         finally
@@ -289,9 +273,9 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
         }
         if (text.Length == 0)
         {
-            // 空块光标需要行高支撑：占位/隐藏管线对空源码产出空 TextLayout，
-            // HitTestTextPosition(0) 高度为 0，光标画出即不可见（真机"没有光标"根因）。
-            // 布局层填一个透明空格，仅撑行高；源码索引契约不动（TextBox.Text 仍为空）。
+            
+            
+            
             text = " ";
             styles.Add(new(0, 1, new GenericTextRunProperties(face, FontSize, foregroundBrush: Brushes.Transparent)));
         }
@@ -299,7 +283,7 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
         var compositionLength = PreeditText?.Length ?? 0;
         if (compositionLength > 0)
         {
-            // 预编辑沿用光标处的富文本样式，不重新解析未提交的 Markdown。
+            
             var inherited = styles.FirstOrDefault(s => s.Start <= compositionStart && s.Start + s.Length > compositionStart && s.Value.FontRenderingEmSize > .01).Value
                 ?? styles.LastOrDefault(s => s.Start < compositionStart && s.Value.FontRenderingEmSize > .01).Value
                 ?? new GenericTextRunProperties(face, FontSize, foregroundBrush: Foreground);
@@ -324,8 +308,8 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
         List<ValueSpan<TextRunProperties>> overrides;
         if (selectionStart == selectionEnd && compositionLength == 0)
         {
-            // 常态打字（无选区、无组合输入）没有任何跨度切分可做：样式即最终覆盖，
-            // 跳过逐 span 的边界数组分派（原本每个 span 都要分配数组再走一遍）。
+            
+            
             overrides = styles;
         }
         else
@@ -363,8 +347,7 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
         _cachedLineStarts = layout.TextLines.Select(line => line.FirstTextSourceIndex).ToArray();
         return layout;
 
-        /// <summary> shaped 缓存失效决策：见 _runCache 字段注释。text 为含组合插入的最终显示文本。</summary>
-        void ApplyShapedCacheInvalidation(string text)
+                void ApplyShapedCacheInvalidation(string text)
         {
             var shapingSignature = $"{FontFamily};{FontStyle};{FontWeight};{FontStretch};{FontSize};{LetterSpacing};{FontFeatures?.Count ?? 0};{options.CodeFontFamily}";
             var overlaySignature = _imageOverlays.Count == 0 ? string.Empty
@@ -397,8 +380,7 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
             new GenericTextRunProperties(face, .001, foregroundBrush: Brushes.Transparent)));
     }
 
-    /// <summary>显示尺寸：高 2×正文行字号封顶（更高会毒化整行版面，实测文字消失）、宽随可用宽收，保纵横比。</summary>
-    private (double Width, double Height) ImageDrawSize(Bitmap? bitmap)
+        private (double Width, double Height) ImageDrawSize(Bitmap? bitmap)
     {
         if (bitmap is null) return (0, 0);
         var maxWidth = Math.Max(80, _availableWidth - 32);
@@ -412,9 +394,7 @@ internal sealed class MarkdownInlinePresenter(MarkdownBlockViewOptions options, 
         return (width, height);
     }
 
-    /// <summary>叠绘嵌入对象（行内图片 + 行内数学；宿主 TextBox 渲染层调用，presenter 自身 Render 密封）。
-    /// 几何来自当前 TextLayout 命中测试，坐标映射到 coordinateSpace。</summary>
-    internal void DrawImageOverlays(DrawingContext context, Visual coordinateSpace)
+        internal void DrawImageOverlays(DrawingContext context, Visual coordinateSpace)
     {
         if ((_imageOverlays.Count == 0 && _mathOverlays.Count == 0) || _lastLayout is null) return;
         var offset = this.TranslatePoint(default, coordinateSpace);

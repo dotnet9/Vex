@@ -14,7 +14,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>表格选区诊断（手动跑）：设/不设 TableToolsFactory 两个变体复现「表格无法选择复制」。</summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownTableSelectionDiagProbe(AvaloniaPlatformFixture platform, ITestOutputHelper output)
 {
@@ -75,7 +74,7 @@ public sealed class MarkdownTableSelectionDiagProbe(AvaloniaPlatformFixture plat
 
                     if (cells is { Count: > 0 })
                     {
-                        // 指针级复现：真实输入注入走 Tunnel/bubble 全链（此前探针直调 API 绕过指针路由）。
+                        
                         var blocksField = typeof(MarkdownSelectionController).GetField("_blocks",
                             System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
                         var anchorField = typeof(MarkdownSelectionController).GetField("_anchor",
@@ -97,7 +96,7 @@ public sealed class MarkdownTableSelectionDiagProbe(AvaloniaPlatformFixture plat
                         window.MouseUp(move, MouseButton.Left);
                         Dispatcher.UIThread.RunJobs();
 
-                        // 内部状态 dump：块注册数、锚点/活跃点落在哪个块。
+                        
                         var blocks = (System.Collections.Generic.IReadOnlyList<MarkdownSelectionBlock>)blocksField.GetValue(controller)!;
                         output.WriteLine($"[factory={withFactory}] blocks registered: {blocks.Count}");
                         foreach (var b in blocks)
@@ -105,7 +104,7 @@ public sealed class MarkdownTableSelectionDiagProbe(AvaloniaPlatformFixture plat
                         output.WriteLine($"[factory={withFactory}] anchor={anchorField.GetValue(controller)} active={activeField.GetValue(controller)}");
                         output.WriteLine($"[factory={withFactory}] pointer-selected: {controller.SelectedText}");
 
-                        // 直调对照：绕过指针链直接 Extend 到 cells[4] 中心（host 坐标）。
+                        
                         var direct = cells[4].TranslatePoint(new Point(0, 0), host)!.Value
                             + new Vector(cells[4].Bounds.Width / 2, cells[4].Bounds.Height / 2);
                         var extended = controller.Extend(direct);

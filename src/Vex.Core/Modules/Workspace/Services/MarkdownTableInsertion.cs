@@ -2,7 +2,6 @@ namespace Vex.Modules.Workspace.Services;
 
 public sealed record TableDimensions(int Rows, int Columns);
 
-/// <summary>行数为内容行数，不含表头；分隔行属于 Markdown 语法，不计入行数。</summary>
 public static class MarkdownTableInsertion
 {
     public static string Create(TableDimensions size, Func<int, string> columnTitle)

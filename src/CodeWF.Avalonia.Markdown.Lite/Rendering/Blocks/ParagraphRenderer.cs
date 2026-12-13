@@ -9,10 +9,6 @@ using CodeWF.Avalonia.Markdown.Themes;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 段落渲染器：默认排版属性 + 内联内容 + 链接交互；
-/// 同时作为嵌套内容路径（列表/表格/脚注）的段落构造入口。
-/// </summary>
 internal sealed class ParagraphRenderer : IMarkdownBlockRenderer
 {
     public Control? TryRender(Block block, string? sourceMarkdown, IMarkdownRenderContext context)
@@ -26,18 +22,18 @@ internal sealed class ParagraphRenderer : IMarkdownBlockRenderer
         Thickness? marginOverride,
         IMarkdownRenderContext context)
     {
-        // 图自成行 → 块级渲染（Typora 语义）：软换行分隔的行若整行只有图片（允许空白），
-        // 该行按独立块图展示并贴满列宽——文章里「![封面](x.svg) 紧跟文字」这类无空行封面
-        // 此前被当段内行内混排（文字绕排到图侧、行框裁切），观感与普通图片块不一致
-        // （2026-12-02 真机反馈）。行内含任何文字的图（真行内混排）保持既有路径。
+        
+        
+        
+        
         if (paragraph.Inline is not null
             && TryBuildImageRowLayout(paragraph.Inline, stripTaskPrefix, context, marginOverride, out var imageRowLayout))
         {
             return imageRowLayout;
         }
 
-        // 自绘文本段路径：支持的纯文本+强调+行内码+链接段落走轻量段控件；
-        // 含内联图片/公式/脚注/上下标/非 br 内联 HTML 的段落回退既有 SelectableTextBlock 路径。
+        
+        
         var softBreakAsNewline = context is MarkdownViewer { SyntaxOptions.SoftBreaks: not false };
         var segmentPath = MarkdownSegmentContentBuilder.TryBuild(paragraph.Inline, softBreakAsNewline,
             out var segmentContent, out var linkSpans);
@@ -94,14 +90,7 @@ internal sealed class ParagraphRenderer : IMarkdownBlockRenderer
         return segment;
     }
 
-    /// <summary>
-    /// 图自成行布局：以换行（软/硬）为界把段落切行，整行只有图片（允许夹空白文本）的行
-    /// 改按独立块图渲染并贴满列宽；其余行维持 SelectableTextBlock 行内路径。存在至少一个
-    /// 图行时返回 true，<paramref name="layout"/> 为按序堆叠的容器。行内子项经
-    /// <see cref="Markdig.Syntax.Inlines.Inline.Remove"/> 摘挂原段容器后挂入行容器
-    /// （Markdig 禁止带父换父，直接 AppendChild 会抛 ArgumentException）。
-    /// </summary>
-    private static bool TryBuildImageRowLayout(
+        private static bool TryBuildImageRowLayout(
         global::Markdig.Syntax.Inlines.ContainerInline inlines,
         bool stripTaskPrefix,
         IMarkdownRenderContext context,
@@ -123,7 +112,7 @@ internal sealed class ParagraphRenderer : IMarkdownBlockRenderer
         }
         rows.Add(current);
 
-        // 无换行 = 单行段落，整行语义由既有路径处理（不改变任何单行段落行为）。
+        
         if (rows.Count <= 1) return false;
         if (!rows.Any(row => row.Count > 0 && row.All(IsBlankOrImageInline))) return false;
 
@@ -145,7 +134,7 @@ internal sealed class ParagraphRenderer : IMarkdownBlockRenderer
                 continue;
             }
 
-            // 文本行：摘挂行内子项到行容器后走既有转换（首个可见行带段落边距，其余零边距）。
+            
             var textRow = new global::Markdig.Syntax.Inlines.ContainerInline();
             foreach (var inline in row)
             {
@@ -172,8 +161,7 @@ internal sealed class ParagraphRenderer : IMarkdownBlockRenderer
         return true;
     }
 
-    /// <summary>行内元素是否为空白文本或图片（换行已在上层切行时消费）。</summary>
-    private static bool IsBlankOrImageInline(global::Markdig.Syntax.Inlines.Inline inline)
+        private static bool IsBlankOrImageInline(global::Markdig.Syntax.Inlines.Inline inline)
     {
         switch (inline)
         {

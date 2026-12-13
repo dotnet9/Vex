@@ -13,12 +13,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 长文档阅读视图「虚拟化开 / 关」加载剖析：量首屏（视口全覆盖且内容就绪）墙钟、
-/// 首屏物化数与整篇物化数，报告写入仓库 artifacts（已 gitignore）供基准摘录。
-/// 断言只钉确定性结论（开的物化数远小于总块数、关的等于总块数、两者视口都全覆盖），
-/// 墙钟只打印不断言——时间在 CI 上会抖，拿它做门槛必然制造不稳定测试。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownViewerVirtualizationProfileTests(AvaloniaPlatformFixture platform)
 {
@@ -30,8 +24,7 @@ public sealed class MarkdownViewerVirtualizationProfileTests(AvaloniaPlatformFix
 			? System.IO.File.ReadAllText(path)
 			: null;
 
-	/// <summary>仓库内路径随测试源码定位解析，不绑定具体盘符/检出位置。</summary>
-	private static string ResolveRepositoryPath(string relativePath,
+		private static string ResolveRepositoryPath(string relativePath,
 		[System.Runtime.CompilerServices.CallerFilePath] string testFile = "") =>
 		System.IO.Path.GetFullPath(System.IO.Path.Combine(
 			System.IO.Path.GetDirectoryName(testFile)!, "..", "..", relativePath));
@@ -84,8 +77,8 @@ public sealed class MarkdownViewerVirtualizationProfileTests(AvaloniaPlatformFix
 			var deadline = watch.ElapsedMilliseconds + 90_000;
 			try
 			{
-				// 就绪 = 与视口相交的每一块都已物化且内容就绪（非空延迟块）。Background 优先级的
-				// 分帧续建会被 RunJobs 一并泵出，因此「关」的首屏墙钟≈整篇建块的同步成本。
+				
+				
 				while (true)
 				{
 					Dispatcher.UIThread.RunJobs();
@@ -121,7 +114,7 @@ public sealed class MarkdownViewerVirtualizationProfileTests(AvaloniaPlatformFix
 		{
 			if (!panel.TryGetItemTop(index, out var top)) return false;
 			if (top + panel.GetItemHeight(index) <= viewportTop || top >= viewportBottom) continue;
-			// 相交块必须已物化；虚拟化路径的延迟块还必须已创建内容（全量路径块不是 Decorator）。
+			
 			if (panel.GetRealizedItem(index) is not Decorator { Child: not null }
 				&& panel.GetRealizedItem(index) is Decorator) return false;
 		}

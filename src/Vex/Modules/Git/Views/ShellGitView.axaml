@@ -3,13 +3,13 @@
     xmlns:helpers="using:CodeWF.Avalonia.Controls.Helpers" xmlns:i18n="https://codewf.com" xmlns:l="clr-namespace:Vex"
     xmlns:converters="using:Vex.Modules.Shell.Views" xmlns:views="using:Vex.Modules.Git.Views"
     xmlns:vm="using:Vex.Modules.Git.ViewModels" x:DataType="vm:ShellGitViewModel">
-    <!-- 原型 .git-workspace：全客户区面板，背景取面板色，左缘 1px 发丝线（rail 已自带给右缘的 1px）。 -->
+    
     <UserControl.Styles>
-        <!-- 分隔把手本体透明：1px 视觉缝由 git-left 右边框承担，把手只负责命中。 -->
+        
         <Style Selector="GridSplitter.git-splitter">
             <Setter Property="Background" Value="Transparent" />
         </Style>
-        <!-- 顶栏：44px，仓库 | 分支 | 拉取+上次同步 | 远程芯片 -->
+        
         <Style Selector="Border.git-topbar">
             <Setter Property="Height" Value="44" />
             <Setter Property="Padding" Value="12,0" />
@@ -43,7 +43,7 @@
             <Setter Property="Width" Value="12" />
             <Setter Property="Height" Value="12" />
         </Style>
-        <!-- 顶栏同步按钮（GitHub Desktop push-pull-button 口径）：主行+副行（上次拉取时间），↑绿 ↓红 徽章。 -->
+        
         <Style Selector="Button.git-syncbtn">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
@@ -92,7 +92,7 @@
             <Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        <!-- 芯片：远程协议 / 领先落后（原型 .git-chip） -->
+        
         <Style Selector="Border.git-chip">
             <Setter Property="CornerRadius" Value="10" />
             <Setter Property="Padding" Value="9,2" />
@@ -110,35 +110,35 @@
                 <Setter Property="Foreground" Value="{DynamicResource VexWarningBrush}" />
             </Style>
         </Style>
-        <!-- 顶栏分区底色：比面板灰半档，形成头-体两段式 -->
+        
         <Style Selector="Border.git-topbar">
             <Setter Property="Background" Value="{DynamicResource VexShellBackgroundBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource VexPanelBorderBrush}" />
             <Setter Property="BorderThickness" Value="0,0,0,1" />
         </Style>
-        <!-- 页签 pill：选中态 AccentSoft 圆角底 + 2px 指示条 -->
+        
         <Style Selector="ToggleButton.git-tab:checked /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource VexAccentSoftBrush}" />
             <Setter Property="CornerRadius" Value="7" />
         </Style>
-        <!-- 状态描边框内加同色淡底（四态一眼可分） -->
+        
         <Style Selector="Border.git-status.m"><Setter Property="Background" Value="#14B54708" /></Style>
         <Style Selector="Border.git-status.a"><Setter Property="Background" Value="#14056B42" /></Style>
         <Style Selector="Border.git-status.d"><Setter Property="Background" Value="#14DC2626" /></Style>
         <Style Selector="Border.git-status.u"><Setter Property="Background" Value="{DynamicResource VexCodeBackgroundBrush}" /></Style>
-        <!-- diff 删除/上下文正文弱化为 muted（还原原型 .del .text / .ctx .text） -->
+        
         <Style Selector="Border.git-diff-row.del TextBlock.dtext">
             <Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}" />
         </Style>
         <Style Selector="Border.git-diff-row.ctx TextBlock.dtext">
             <Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}" />
         </Style>
-        <!-- 主体左右两栏（原型 .git-main：minmax(300px,38%) + 1fr） -->
+        
         <Style Selector="Border.git-left">
             <Setter Property="BorderBrush" Value="{DynamicResource VexPanelBorderBrush}" />
             <Setter Property="BorderThickness" Value="0,0,1,0" />
         </Style>
-        <!-- 页签（原型 .git-tab：36px 等宽、下边 2px 指示条） -->
+        
         <Style Selector="ToggleButton.git-tab">
             <Setter Property="Height" Value="36" />
             <Setter Property="Background" Value="Transparent" />
@@ -171,7 +171,7 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}" />
         </Style>
-        <!-- 筛选行（原型 .git-filter） -->
+        
         <Style Selector="Border.git-filter">
             <Setter Property="Margin" Value="10,8" />
             <Setter Property="Padding" Value="8,0" />
@@ -201,7 +201,7 @@
         <Style Selector="Border.git-filter-dim">
             <Setter Property="Opacity" Value="0.75" />
         </Style>
-        <!-- 列表行（原型 .git-row：30px 起步、hover/selected 同款） -->
+        
         <Style Selector="ListBox.git-list">
             <Setter Property="Background" Value="Transparent" />
         </Style>
@@ -217,7 +217,7 @@
         <Style Selector="ListBoxItem.git-row:selected /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource VexAccentSoftBrush}" />
         </Style>
-        <!-- 文件状态描边标志（原型 .git-status：18×18 圆角描边小方框） -->
+        
         <Style Selector="Border.git-status">
             <Setter Property="Width" Value="18" />
             <Setter Property="Height" Value="18" />
@@ -251,11 +251,11 @@
                 <Setter Property="Foreground" Value="{DynamicResource VexDangerBrush}" />
             </Style>
         </Style>
-        <!-- 路径：目录灰、文件名正常（原型 .git-path .dir） -->
+        
         <Style Selector="TextBlock.git-dir">
             <Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}" />
         </Style>
-        <!-- 变更行新案（design/Git-Badges.html §04）：octicon 16 + 行数统计 + 彩色状态词。 -->
+        
         <Style Selector="Path.git-status-oct">
             <Setter Property="Width" Value="16" />
             <Setter Property="Height" Value="16" />
@@ -275,7 +275,7 @@
             <Setter Property="FontSize" Value="11.5" />
             <Setter Property="Foreground" Value="{DynamicResource VexGitDeletedBrush}" />
         </Style>
-        <!-- 提交行（原型 .commit-item） -->
+        
         <Style Selector="TextBlock.commit-subject">
             <Setter Property="FontSize" Value="12.5" />
             <Setter Property="FontWeight" Value="Normal" />
@@ -299,14 +299,14 @@
             <Setter Property="FontSize" Value="10" />
             <Setter Property="Foreground" Value="{DynamicResource VexAccentBrush}" />
         </Style>
-        <!-- 提交区（原型 .git-commit-box：底部铬面） -->
+        
         <Style Selector="Border.git-commit-box">
             <Setter Property="Padding" Value="12,10,12,12" />
             <Setter Property="Background" Value="{DynamicResource VexChromeBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource VexPanelBorderBrush}" />
             <Setter Property="BorderThickness" Value="0,1,0,0" />
         </Style>
-        <!-- 文件头快捷栏（原型 .git-file-head） -->
+        
         <Style Selector="Border.git-file-head">
             <Setter Property="Padding" Value="16,9" />
             <Setter Property="MinHeight" Value="38" />
@@ -355,7 +355,7 @@
             <Setter Property="Width" Value="10" />
             <Setter Property="Height" Value="10" />
         </Style>
-        <!-- Hunk 头（原型 .git-hunk-head） -->
+        
         <Style Selector="Border.git-hunk-head">
             <Setter Property="Padding" Value="16,4" />
             <Setter Property="Background" Value="{DynamicResource VexAccentSoftBrush}" />
@@ -367,7 +367,7 @@
             <Setter Property="FontSize" Value="10.5" />
             <Setter Property="Foreground" Value="{DynamicResource VexAccentBrush}" />
         </Style>
-        <!-- Diff 行（原型 .git-diff-row：unified 38/38/18/弹性列，11.5px 等宽 1.7 行高） -->
+        
         <Style Selector="Border.git-diff TextBlock">
             <Setter Property="FontFamily" Value="Cascadia Code, Consolas, monospace" />
             <Setter Property="FontSize" Value="11.5" />
@@ -409,7 +409,7 @@
             <Setter Property="Background" Value="{DynamicResource VexCodeBackgroundBrush}" />
             <Setter Property="Opacity" Value="0.6" />
         </Style>
-        <!-- 空态（原型 .git-blank） -->
+        
         <Style Selector="TextBlock.git-blank-text">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}" />
@@ -425,7 +425,7 @@
             <Setter Property="StrokeLineCap" Value="Round" />
             <Setter Property="StrokeJoin" Value="Round" />
         </Style>
-        <!-- 空仓库英雄区（原型 .git-empty-hero） -->
+        
         <Style Selector="Border.git-empty-ico">
             <Setter Property="Width" Value="52" />
             <Setter Property="Height" Value="52" />
@@ -458,10 +458,10 @@
     </UserControl.Styles>
 
     <Grid RowDefinitions="Auto,*" Background="{DynamicResource VexPanelBackgroundBrush}">
-        <!-- ===== 顶栏 ===== -->
+        
         <Border Classes="git-topbar">
             <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="10">
-                <!-- 仓库芯片：已打开仓库下拉（GHD Current repository ▾ 口径）；下拉内含远程设置 -->
+                
                 <Button x:Name="RepoButton" Grid.Column="0" Classes="git-topbtn" IsVisible="{Binding HasRepo}"
                         AutomationProperties.Name="{i18n:I18n {x:Static l:VexL.GitOpenRepos}}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
@@ -492,8 +492,8 @@
                         </Flyout>
                     </Button.Flyout>
                 </Button>
-                <!-- 分支芯片：GHD 两行式（分支名/当前分支）；下拉=筛选 + 新建分支 + 分组列表（切换/右键管理）+ 合并行。
-                     tag 表单 AttachedFlyout 保留在按钮上：历史提交右键「打 tag…」展开到此。 -->
+                
+
                 <Button x:Name="BranchButton" Grid.Column="1" Classes="git-topbtn" IsVisible="{Binding HasRepo}"
                         AutomationProperties.Name="{Binding BranchName}">
                     <StackPanel Orientation="Horizontal" Spacing="6">
@@ -547,7 +547,7 @@
                             </StackPanel>
                         </Flyout>
                     </Button.Flyout>
-                    <!-- tag 表单（AttachedFlyout：「打 tag…」默认不推送、「推送 tag…」预勾选同时推送） -->
+                    
                     <FlyoutBase.AttachedFlyout>
                         <Flyout Placement="BottomEdgeAlignedLeft">
                             <StackPanel MinWidth="240" Spacing="8">
@@ -563,7 +563,7 @@
                         </Flyout>
                     </FlyoutBase.AttachedFlyout>
                 </Button>
-                <!-- 同步按钮：随状态换动作（推送 origin ↑n / 拉取 origin ↓n / 获取 origin），永不矛盾禁用 -->
+                
                 <Button x:Name="SyncButton" Grid.Column="2" Classes="git-syncbtn" IsVisible="{Binding HasRepo}"
                         IsEnabled="{Binding CanSync}" Command="{Binding SyncAsync}"
                         AutomationProperties.Name="{Binding SyncTitle}">
@@ -582,7 +582,7 @@
                     </StackPanel>
                 </Button>
                 <Panel Grid.Column="3" />
-                <!-- 远程芯片（SSH 警示） -->
+                
                 <Border x:Name="RemoteChip" Grid.Column="4" Classes="git-chip" Classes.warn="{Binding IsSshRemote}" IsVisible="{Binding HasRemote}" VerticalAlignment="Center"
                         helpers:ToolTipHelper.Text="{i18n:I18n {x:Static l:VexL.GitRemoteSshTip}}">
                     <TextBlock Text="{Binding RemoteChipText}" />
@@ -590,9 +590,9 @@
             </Grid>
         </Border>
 
-        <!-- ===== 主体：无仓库英雄区 / 有仓库双栏 ===== -->
+        
         <Panel Grid.Row="1">
-            <!-- 空仓库英雄区 -->
+            
             <StackPanel IsVisible="{Binding !HasRepo}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10"
                         Margin="30,40">
                 <Border Classes="git-empty-ico">
@@ -610,15 +610,15 @@
                 </StackPanel>
             </StackPanel>
 
-            <!-- 有仓库：左列（页签+列表+提交区）| 右列（diff） -->
+            
             <Grid IsVisible="{Binding HasRepo}">
                 <Grid.ColumnDefinitions>
-                    <!-- 左列宽可拖拽（原型 minmax(300px,38%)）：宽度是唯一尺寸来源，双向绑定进 VM。 -->
+                    
                     <ColumnDefinition Width="{Binding LeftColumnWidth, Mode=TwoWay}" MinWidth="260" MaxWidth="640" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <!-- ===== 左列 ===== -->
+                
                 <Border Classes="git-left">
                     <Grid RowDefinitions="Auto,*,Auto">
                         <Grid ColumnDefinitions="*,*">
@@ -639,7 +639,7 @@
                         </Grid>
 
                         <Panel Grid.Row="1">
-                            <!-- Changes 页签 -->
+                            
                             <Grid IsVisible="{Binding IsChangesTab}" RowDefinitions="Auto,Auto,*,Auto">
                                 <Border Classes="git-filter">
                                     <Grid ColumnDefinitions="13,*,16" ColumnSpacing="7">
@@ -650,14 +650,14 @@
                                                  AutomationProperties.Name="{i18n:I18n {x:Static l:VexL.GitFilterLabel}}" />
                                     </Grid>
                                 </Border>
-                                <!-- 全选行 -->
+                                
                                 <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="14,0,14,6" IsVisible="{Binding HasChanges}">
                                     <CheckBox x:Name="StageAllCheck" IsChecked="{Binding AllChecked, Mode=TwoWay}"
                                               AutomationProperties.Name="{i18n:I18n {x:Static l:VexL.GitSelectAll}}" VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" FontSize="12.5"
                                                Foreground="{DynamicResource VexMutedBrush}" Text="{Binding ChangeCountText}" />
                                 </Grid>
-                                <!-- 变更列表 / 干净空态 -->
+                                
                                 <Panel Grid.Row="2">
                                     <ListBox x:Name="ChangesList" Classes="git-list" ItemsSource="{Binding VisibleChanges}"
                                              SelectedItem="{Binding SelectedChange}" Margin="0,0,0,4">
@@ -673,8 +673,8 @@
                                         </ListBox.ContextMenu>
                                             <ListBox.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:GitChangeItem">
-                                                    <!-- design/Git-Badges.html 新案：octicon 同款图标 + +/− 行数 + 状态词列
-                                                         （六态形状互异，替换旧 18px 框 + 6px 点；diff 头/历史文件行旧框后续打磨）。 -->
+                                                    
+
                                                     <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
                                                         <CheckBox IsChecked="{Binding Checked}" VerticalAlignment="Center"
                                                                   AutomationProperties.Name="{Binding Path}" />
@@ -716,7 +716,7 @@
                                         <TextBlock Classes="git-blank-text" Text="{i18n:I18n {x:Static l:VexL.GitCleanWorkdir}}" />
                                     </StackPanel>
                                 </Panel>
-                                <!-- 提交区 -->
+                                
                                 <Border Grid.Row="3" Classes="git-commit-box">
                                     <StackPanel Spacing="8">
                                         <TextBox x:Name="CommitSummaryBox" PlaceholderText="{i18n:I18n {x:Static l:VexL.GitSummaryPlaceholder}}"
@@ -733,12 +733,12 @@
                                                 <TextBlock Text="{Binding CommitButtonText}" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Button>
-                                        <!-- 推送已上顶栏同步按钮（随状态换动作），底部推送行退役。 -->
+                                        
                                     </StackPanel>
                                 </Border>
                             </Grid>
 
-                            <!-- History 页签 -->
+                            
                             <Grid IsVisible="{Binding IsHistoryTab}" RowDefinitions="Auto,*,Auto">
                                 <Border Classes="git-filter git-filter-dim" helpers:ToolTipHelper.Text="{i18n:I18n {x:Static l:VexL.GitBranchCompareTip}}">
                                     <Grid ColumnDefinitions="13,*" ColumnSpacing="7">
@@ -750,7 +750,7 @@
                                 </Border>
                                 <ListBox x:Name="HistoryList" Grid.Row="1" Classes="git-list" ItemsSource="{Binding History}"
                                          SelectedItem="{Binding SelectedCommit}" Margin="0,4,0,4">
-                                    <!-- 历史提交右键：打 tag 指定提交（GHD commit-list「Create Tag…」同位）+ 推送 tag。 -->
+                                    
                                     <ListBox.ContextMenu>
                                         <ContextMenu>
                                             <MenuItem Header="{i18n:I18n {x:Static l:VexL.GitBranchTagMenu}}" Click="TagOnCommit_OnClick" />
@@ -776,15 +776,15 @@
                     </Grid>
                 </Border>
 
-                <!-- 分隔把手：视觉 1px 缝由 git-left 右边框承担，负外边距把命中扩到缝两侧（sidebar-splitter 同款）。 -->
+                
                 <GridSplitter Grid.Column="1" Classes="git-splitter" Width="11" Margin="-5,0"
                               HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                               ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" ShowsPreview="False" />
-                <!-- ===== 右列：Changes 选中文件 diff / History 提交详情（画布色与左柱面板区分） ===== -->
+                
                 <Panel Grid.Column="2" Background="{DynamicResource VexWorkspaceCanvasBrush}">
-                    <!-- Changes 页签右区 -->
+                    
                     <Grid IsVisible="{Binding IsChangesTab}" RowDefinitions="Auto,Auto,*,Auto">
-                        <!-- 文件头快捷栏 -->
+                        
                         <Border Classes="git-file-head" IsVisible="{Binding HasDiffSelection}">
                             <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
                                 <Border Classes="git-status" Classes.m="{Binding SelectedChange.IsModified}" Classes.a="{Binding SelectedChange.IsAdded}"
@@ -826,7 +826,7 @@
                                         </Flyout>
                                     </Button.Flyout>
                                 </Button>
-                                <!-- 文件状态标志（与列表一致，右侧重复一枚，原型 git-head-status） -->
+                                
                                 <Border Grid.Column="4" Classes="git-status" Margin="6,0,0,0" VerticalAlignment="Center"
                                         helpers:ToolTipHelper.Text="{Binding SelectedChange.StatusText}"
                                         Classes.m="{Binding SelectedChange.IsModified}" Classes.a="{Binding SelectedChange.IsAdded}"
@@ -840,13 +840,13 @@
                                 </Border>
                             </Grid>
                         </Border>
-                        <!-- Hunk 头 -->
+                        
                         <Border Grid.Row="1" Classes="git-hunk-head" IsVisible="{Binding HasDiffText}">
                             <TextBlock Text="{Binding DiffHeaderText}" />
                         </Border>
-                        <!-- Unified / Split 双 Diff -->
+                        
                         <Border Grid.Row="2" Classes="git-diff" IsVisible="{Binding HasDiffText}">
-                            <!-- GHD 口径：diff 不横向滚动，长行 pre-wrap 换行；Split 两栏严格等分依赖有限宽度约束。 -->
+                            
                             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                                 <Panel>
                                     <ItemsControl x:Name="UnifiedDiff" ItemsSource="{Binding UnifiedRows}" IsVisible="{Binding IsUnified}">
@@ -889,11 +889,11 @@
                                 </Panel>
                             </ScrollViewer>
                         </Border>
-                        <!-- 图片对比：模式化预览（2-up/Swipe/Onion Skin/Difference） -->
+                        
                         <Border Grid.Row="2" Classes="git-diff" IsVisible="{Binding ShowWorkdirImageDiff}">
                             <views:GitImageDiffPanel />
                         </Border>
-                        <!-- 未选中 / 二进制占位 -->
+                        
                         <StackPanel Grid.Row="2" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8"
                                     IsVisible="{Binding ShowChangeBlank}">
                             <Viewbox Width="22" Height="22" HorizontalAlignment="Center"><Canvas Width="24" Height="24"><Path Classes="git-blank-ico" Data="{StaticResource WBColumnsIcon}" /></Canvas></Viewbox>
@@ -901,10 +901,10 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- History 页签右区 -->
+                    
                     <Grid IsVisible="{Binding IsHistoryTab}">
                         <Grid IsVisible="{Binding HasCommitDetail}" RowDefinitions="Auto,*">
-                            <!-- 提交详情头 -->
+                            
                             <Border Classes="git-file-head" Padding="16,12">
                                 <StackPanel Spacing="5">
                                     <StackPanel Orientation="Horizontal">
@@ -918,7 +918,7 @@
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
-                            <!-- [文件列表 | diff] 两栏：文件列表宽可拖拽（原型 minmax(220px,288px)）。 -->
+                            
                             <Grid Grid.Row="1">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="{Binding CommitFileListWidth, Mode=TwoWay}" MinWidth="200" MaxWidth="440" />
@@ -958,11 +958,11 @@
                                         </ListBox>
                                     </Grid>
                                 </Border>
-                                <!-- 分隔把手：视觉缝由文件列表右边框承担，命中负边距外扩。 -->
+                                
                                 <GridSplitter Grid.Column="1" Classes="git-splitter" Width="11" Margin="-5,0"
                                               HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                               ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" ShowsPreview="False" />
-                                <!-- 右侧 diff 列 -->
+                                
                                 <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*,Auto">
                                     <Border Classes="git-file-head" IsVisible="{Binding HasCommitFileSelection}">
                                         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
@@ -1052,7 +1052,7 @@
                                             </Panel>
                                         </ScrollViewer>
                                     </Border>
-                                    <!-- 图片对比（历史）：父提交版本 ↔ 该提交版本，模式化预览 -->
+                                    
                                     <Border Grid.Row="2" Classes="git-diff" IsVisible="{Binding ShowCommitImageDiff}">
                                         <views:GitImageDiffPanel />
                                     </Border>
@@ -1064,7 +1064,7 @@
                                 </Grid>
                             </Grid>
                         </Grid>
-                        <!-- 未选提交占位 -->
+                        
                         <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8"
                                     IsVisible="{Binding IsCommitBlank}">
                             <Viewbox Width="22" Height="22" HorizontalAlignment="Center"><Canvas Width="24" Height="24"><Path Classes="git-blank-ico" Data="{StaticResource WBSortClockIcon}" /></Canvas></Viewbox>

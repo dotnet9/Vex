@@ -22,7 +22,7 @@ public sealed partial class ShellWorkbenchViewModel
     public string ChapterBody => SelectedChapter() is { } chapter ? ChapterDocument.Body(chapter) : "";
     private MarkdownChapterDocument.Chapter? SelectedChapter() => SelectedNode is { Kind: MarkdownMindMapNodeKind.Heading } node
         ? ResolveChapter(node.SourceStart) : null;
-    // 输入后导图有短暂的防抖延迟；只把明确位于本次编辑之外的源码范围映射到新文档。
+    
     private MarkdownChapterDocument.Chapter? ResolveChapter(int start)
     {
         if (_mapDocumentPath != _document.FilePath) return null;

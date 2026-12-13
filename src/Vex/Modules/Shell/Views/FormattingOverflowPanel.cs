@@ -11,15 +11,14 @@ public sealed class FormattingToolbarPanel : Ursa.Controls.ToolBarPanel
             || toolbar.Classes.Contains("measure-compact"))
             return base.MeasureOverride(availableSize);
 
-        // Ursa also measures the parked items here. Use their row styles for the fit check,
-        // not the wider, localized menu labels. The popup retains its own measurement pass.
+        
+        
         toolbar.Classes.Add("measure-compact");
         try { return base.MeasureOverride(availableSize); }
         finally { toolbar.Classes.Remove("measure-compact"); }
     }
 }
 
-/// <summary>双列命令菜单；按钮和段落下拉框占格，分隔符不占格。</summary>
 public sealed class FormattingOverflowPanel : Panel
 {
     private const double Gap = 4;

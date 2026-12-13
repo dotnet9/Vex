@@ -4,7 +4,7 @@
     xmlns:semi="https://irihi.tech/semi">
     <Styles.Resources>
         <ResourceDictionary>
-            <!-- 侧栏页签独立模板，避免通用主题的等宽大页签和选中底色。 -->
+            
             <ControlTheme x:Key="SidebarTabItem" TargetType="TabItem">
                 <Setter Property="Focusable" Value="True" />
                 <Setter Property="FontSize" Value="12.5" />

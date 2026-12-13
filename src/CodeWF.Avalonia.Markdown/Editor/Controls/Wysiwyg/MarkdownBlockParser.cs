@@ -14,10 +14,6 @@ using CodeWF.Avalonia.Markdown.Editor.Services;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg;
 
-/// <summary>
-/// Markdown ↔ <see cref="MarkdownBlockModel"/> 双向转换：解析用一个 Markdig 管道，
-/// 回写用 <see cref="MarkdownSmartNewLine"/> 同样的行前缀规则，保证「渲染 → 编辑 → 回写」幂等。
-/// </summary>
 public static class MarkdownBlockParser
 {
     private const string TaskUncheckedPrefix = "- [ ] ";
@@ -28,8 +24,7 @@ public static class MarkdownBlockParser
         .UsePreciseSourceLocation()
         .Build();
 
-    /// <summary>解析 Markdown 文本为块列表。</summary>
-    public static List<MarkdownBlockModel> Parse(string? markdown)
+        public static List<MarkdownBlockModel> Parse(string? markdown)
     {
         var blocks = new List<MarkdownBlockModel>();
         var text = markdown ?? string.Empty;
@@ -45,8 +40,8 @@ public static class MarkdownBlockParser
 
         var document = Markdig.Markdown.Parse(text, Pipeline);
         var sourceCursor = 0;
-        // Markdig 把链接定义和脚注整理为合成分组；其 Span 可能从 0 开始，
-        // 且脚注组被移动到文档末尾。定义保留在源文 trivia 中，不能当作顺序正文切片。
+        
+        
         var sourceBlocks = document.Where(block => block is not LinkReferenceDefinitionGroup and not FootnoteGroup).ToList();
         foreach (var block in sourceBlocks)
         {
@@ -153,15 +148,9 @@ public static class MarkdownBlockParser
         return blocks;
     }
 
-    /// <summary>把块列表回写为 Markdown 文本。</summary>
-    public static string Write(IReadOnlyList<MarkdownBlockModel> blocks) => WriteWithSpans(blocks).Text;
+        public static string Write(IReadOnlyList<MarkdownBlockModel> blocks) => WriteWithSpans(blocks).Text;
 
-    /// <summary>
-    /// 整篇回写并同时记录每个组在结果文本中的区间（一次遍历，供编辑器做脏组拼接）。
-    /// 区间与 <see cref="Write"/> 的输出逐字符一致；生成组的区间同样有效，但其片段依赖前文状态，
-    /// 只能整体重写、不能单独拼接（<see cref="WriteGroupSegment"/> 仅支持非生成组）。
-    /// </summary>
-    public static (string Text, List<MarkdownGroupSpan> Spans) WriteWithSpans(IReadOnlyList<MarkdownBlockModel> blocks)
+        public static (string Text, List<MarkdownGroupSpan> Spans) WriteWithSpans(IReadOnlyList<MarkdownBlockModel> blocks)
     {
         var builder = new StringBuilder();
         var spans = new List<MarkdownGroupSpan>();
@@ -169,7 +158,7 @@ public static class MarkdownBlockParser
         {
             var source = blocks[index].Source;
             var first = index;
-            // 先无条件前进一格：Source 为 null 的块自成单块组（否则 while 不触发、死循环）。
+            
             index++;
             while (source is not null && index < blocks.Count && ReferenceEquals(blocks[index].Source, source))
             {
@@ -184,11 +173,7 @@ public static class MarkdownBlockParser
         return (builder.ToString(), spans);
     }
 
-    /// <summary>
-    /// 回写单个非生成组为文本片段：与 <see cref="Write"/> 对该组的输出逐字符一致。
-    /// 生成组的片段依赖前文（前导空行），必须走整体重写。
-    /// </summary>
-    public static string WriteGroupSegment(IReadOnlyList<MarkdownBlockModel> group, MarkdownBlockSource source, bool isLast)
+        public static string WriteGroupSegment(IReadOnlyList<MarkdownBlockModel> group, MarkdownBlockSource source, bool isLast)
     {
         if (source.IsGenerated)
         {
@@ -225,8 +210,8 @@ public static class MarkdownBlockParser
         var builder = new StringBuilder();
         foreach (var block in blocks)
         {
-            // 组成员是同一容器（列表/引用）的子块：紧凑连接，不加空行——
-            // 否则编辑任一成员会把紧列表改写成松散列表、引用成员之间插出空行。
+            
+            
             if (builder.Length > 0 && builder[^1] != '\n')
             {
                 builder.Append('\n');
@@ -277,7 +262,7 @@ public static class MarkdownBlockParser
                 break;
 
             case MarkdownBlockKind.Quote:
-                // 引用内标题保留级别（"## "），否则编辑引用组任一成员会把标题降级为普通行。
+                
                 var headingPrefix = block.HeadingLevel > 0
                     ? new string('#', Math.Clamp(block.HeadingLevel, 1, 6)) + " "
                     : string.Empty;
@@ -455,7 +440,7 @@ public static class MarkdownBlockParser
                         {
                             isTask = true;
                             isChecked = taskChecked;
-                            // TaskLists extension keeps the space after the marker; trim it for editing.
+                            
                             text = text.TrimStart();
                             if (text.Length >= 3 && text[0] == '[' && text[2] == ']') text = text[3..].TrimStart();
                         }
@@ -595,7 +580,7 @@ public static class MarkdownBlockParser
         var alignments = new List<TableCellAlignment>();
         var hasHeader = false;
 
-        // 该版本 Markdig 不填充 TableCell.ColumnIndex（恒为 -1），因此按行内顺序对照 ColumnDefinitions。
+        
         var columnCount = table.ColumnDefinitions.Count;
         foreach (var row in table)
         {
@@ -647,7 +632,7 @@ public static class MarkdownBlockParser
             rows.Add(cells);
         }
 
-        // Fallback single empty row when the table has no parsed rows.
+        
         if (rows.Count == 0)
         {
             rows.Add([string.Empty]);
@@ -662,11 +647,7 @@ public static class MarkdownBlockParser
         };
     }
 
-    /// <summary>
-    /// 识别 Markdig 的任务列表标记（<c>- [x]</c> / <c>- [ ]</c>）：开启 TaskLists 扩展后它是
-    /// <see cref="TaskListInline"/>，正文里已经不含 <c>[x]</c>，因此不能再按前缀剥离。
-    /// </summary>
-    private static bool TryGetTaskState(ContainerInline? inline, out bool isChecked)
+        private static bool TryGetTaskState(ContainerInline? inline, out bool isChecked)
     {
         isChecked = false;
         if (inline is null)
@@ -787,7 +768,7 @@ public static class MarkdownBlockParser
                 break;
 
             case Markdig.Syntax.Inlines.HtmlInline html:
-                // 行内 HTML（<span style> 等）原样回写：编辑块重序列化时标签不丢。
+                
                 builder.Append(html.Tag);
                 break;
 
@@ -847,7 +828,6 @@ public static class MarkdownBlockParser
         .Replace("|", "\\|", StringComparison.Ordinal);
 }
 
-/// <summary>组回写区间：该组（共享同一 <see cref="MarkdownBlockSource"/> 的连续块）在整篇回写文本中的范围。</summary>
 public readonly record struct MarkdownGroupSpan(int Start, int Length, int FirstBlockIndex, MarkdownBlockSource? Source)
 {
     public int End => Start + Length;

@@ -45,10 +45,10 @@ internal static class PreferencesVerification
         vm.Markdown = "# Preferences\n\nText ==highlight== and ~sub~.\n";
         vm.Workbench.ShowSource(); Render();
         var original = vm.Markdown;
-        // 复刻真实菜单触发路径：经事件总线由协调层打开，而不仅直调浮层服务。
+        
         CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.ShowPreferences));
         Render(); Render();
-        // 复刻真实菜单触发路径：总线 → 协调层 → 浮层，验证偏好设置能弹出。
+        
         CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.ShowPreferences));
         var menuDeadline = DateTime.UtcNow.AddSeconds(10);
         while (!window.GetVisualDescendants().OfType<ShellPreferencesOverlayView>().Any())
@@ -66,7 +66,7 @@ internal static class PreferencesVerification
         T Control<T>(string name) where T : Control => view.GetVisualDescendants().OfType<T>().Single(x => x.Name == name);
         Check(view.GetVisualDescendants().OfType<ListBox>().Single().ItemCount == 7, "Preferences has seven prototype categories (Git added)");
 
-        // 最新 surface.css：标题栏/配置区为 pop 面，只有左分类栏使用 chrome。
+        
         Application.Current!.TryGetResource("VexDialogChromeBrush", window.ActualThemeVariant, out var chrome);
         var chromeColor = ((ISolidColorBrush)chrome!).Color;
         Application.Current.TryGetResource("VexPopBrush", window.ActualThemeVariant, out var pop);
@@ -125,13 +125,13 @@ internal static class PreferencesVerification
         Control<NumericUpDown>(nameof(preferences.FileListFontSize)).Value = 11; Render();
         Check(preferences.FileListFontSize == 11, "File list font control updates the saved preference");
         preferences.FileListFontSize = 12.5; Render();
-        // 对齐原型 editor 页：缩进改为 2/4/8 空格下拉，页面只有 字体/缩进/自动换行/源码行号 四项。
+        
         Control<ComboBox>(nameof(preferences.IndentSize)).SelectedIndex = 1; Render();
         Check(preferences.IndentSize == 4, "Indent choice updates the typed preference");
         Control<Avalonia.Controls.Primitives.ToggleButton>(nameof(preferences.CodeWrap)).IsChecked = true; Render();
         var source = window.GetVisualDescendants().OfType<MarkdownEditorView>().Single();
         Check(source.Editor.WordWrap, "Editor settings update the attached source editor");
-        // 阅读长文档虚拟化已是恒开能力、不再是偏好项：偏好页不再出现该开关。
+        
         Check(window.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>()
             .All(toggle => toggle.Name != "ReadingVirtualization"),
             "Retired reading-virtualization toggle stays out of the preferences page");
@@ -163,21 +163,21 @@ internal static class PreferencesVerification
               && Math.Abs(restoredOrigin.Y + view.Bounds.Height / 2 - window.Bounds.Height / 2) <= 1,
             $"Preferences stays centered after a narrow desktop round trip: origin={restoredOrigin}, size={view.Bounds.Size}");
         view.SelectCategory("mcp"); Render();
-        // MCP 页：分段式标签（服务/客户端/审计），客户端页配置为已保存端点的合法 JSON。
+        
         Check(!view.GetVisualDescendants().OfType<TabControl>().Any(), "MCP page uses segmented tabs instead of a classic TabControl");
-        // 元素级对齐原型：.vex-pref-row 53 间距（32 控件 + 10×2 内距 + 1 分隔线）、input 180x32
-        //（字段与按钮同高，--control-h-md 档）、控件右边缘与正文列对齐。
+        
+        
         var portField = view.GetVisualDescendants().OfType<TextBox>().First(t => t.Classes.Contains("pref-field"));
         var portRow = portField.GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("pref-row"));
         Check(Math.Abs(portField.Bounds.Width - 180) < 0.6 && Math.Abs(portField.Bounds.Height - 32) < 0.6,
             "MCP form field keeps the prototype 180x32 box");
         Check(Math.Abs(portRow.Bounds.Height - 53) < 1.5, "MCP form row keeps the prototype 53px pitch");
-        // TranslatePoint 的入参是控件自身坐标系里的点，取右上角要用 Width 而不是 Bounds.Right。
+        
         var portRight = portField.TranslatePoint(new Point(portField.Bounds.Width, 0), view)!.Value.X;
         var rowRight = portRow.TranslatePoint(new Point(portRow.Bounds.Width, 0), view)!.Value.X;
         Check(Math.Abs(portRight - rowRight) < 0.6, "MCP form controls sit flush with the content column");
         Control<Button>("McpTabClients").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Render();
-        // 高亮后正文只剩 inlines，复制钮读的也是这份文本，所以断言先从 inlines 还原 JSON 再核对 token 色。
+        
         static (string Text, List<Color> Colors, SelectableTextBlock Runs, Border Box, Border Inner) Highlighted(MarkdownViewer viewer)
         {
             var code = viewer.GetVisualDescendants().OfType<SelectableTextBlock>().Single(t => t.Classes.Contains("MdCodeBlockText"));
@@ -210,7 +210,7 @@ internal static class PreferencesVerification
                       .Any(text => text.Tag as string == "CodeLineNumbers" && text.IsVisible),
                 $"MCP frame matches prototype after {context}: origin={origin}, padding={body.Padding}, font={frame.Runs.FontSize}/{frame.Runs.LineHeight}");
         }
-        // 原型 .vex-code.json 用的就是这两个主题的取值：库按代码块底色亮度挑 LightPlus / DarkPlus，所以跟着 data-theme 走。
+        
         foreach (var (theme, keyToken, stringToken) in new[]
                  { ("light", "#267f99", "#a31515"), ("dark", "#4ec9b0", "#ce9178") })
         {
@@ -239,8 +239,8 @@ internal static class PreferencesVerification
             window.CaptureRenderedFrame()?.Save(Path.Combine(output, "settings-mcp-stdio-" + theme + ".png"));
             Control<Button>("McpSubHttp").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Render();
         }
-        // 块面归 .mcp-code：库自带的第二层盒要压平，行号槽要收掉。
-        // 原型 .vex-code-frame：外框 1px + 30px 语言头 + 12px 正文上内距，正文原点为 17/43。
+        
+        
         var block = Highlighted(Control<MarkdownViewer>("McpClientConfiguration"));
         var inset = block.Runs.TranslatePoint(default, block.Box)!.Value;
         var hasLineNumbers = block.Box.GetVisualDescendants().OfType<SelectableTextBlock>()
@@ -268,11 +268,11 @@ internal static class PreferencesVerification
         model.Mcp.Token = previousToken; Render();
         window.CaptureRenderedFrame()?.Save(Path.Combine(output, "settings-mcp-stdio.png"));
         Control<Button>("McpTabAudit").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Render();
-        // 原型 table.vex-audit：表头与每行都是 11+18+11+1 = 41 的行程，只画横线不画竖线，
-        // 空态是贴在表头下面的一整行；有记录时最近一次调用排在第一行。
+        
+        
         var audit = Control<DataGrid>("AuditGrid");
         var auditEmpty = Control<Border>("EmptyRow");
-        // 表头里还有模板自带的左上角占位与末列填充，只有带列标题的那几个才是原型意义上的 th。
+        
         List<DataGridColumnHeader> AuditHeaders() => audit.GetVisualDescendants()
             .OfType<DataGridColumnHeader>().Where(header => header.Content is not null).ToList();
         var auditHeaders = AuditHeaders();
@@ -288,24 +288,24 @@ internal static class PreferencesVerification
         window.CaptureRenderedFrame()?.Save(Path.Combine(output, "settings-mcp-audit-empty.png"));
         model.Audit.Record(new McpOperationRecord(new DateTime(2026, 10, 27, 9, 8, 7, DateTimeKind.Utc), "vex_replace_text", "文档.md", "edit", true, true, false, "未找到匹配文本"));
         model.Audit.Record(new McpOperationRecord(new DateTime(2026, 10, 27, 9, 12, 3, DateTimeKind.Utc), "vex_read_document", "文档.md", "read", false, false, true, null));
-        // 审计服务不推事件，表只按「刷新」重新拉取——这正是 Vex 比原型多出来的那颗刷新钮的用途。
+        
         Control<Button>("RefreshButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Render();
         var auditRows = audit.GetVisualDescendants().OfType<DataGridRow>().ToArray();
         Check(!auditEmpty.IsVisible, "Audit empty row hides once records arrive");
         Check(auditRows.Length == 2 && auditRows.All(row => Math.Abs(row.Bounds.Height - 41) < 0.6),
             "Audit rows keep the prototype 41px pitch: " + string.Join("/", auditRows.Select(row => row.Bounds.Height.ToString("0.#"))));
-        // 主题的竖线是表头竖分隔与单元格右格线两种 Rectangle；原型只有横线，所以竖着的那根必须不存在。
+        
         Check(!audit.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Rectangle>()
                 .Any(line => line.IsVisible && line.Bounds.Width is > 0 and < 2 && line.Bounds.Height > 2),
             "Audit table draws no vertical rules");
-        // 视觉树里的行不一定按上下顺序枚举，取表顺序要按行的 Y 排。
+        
         List<string> AuditOrder() => audit.GetVisualDescendants().OfType<DataGridRow>().OrderBy(row => row.Bounds.Y)
             .Select(row => ((McpOperationRecord)row.DataContext!).ToolName).ToList();
         var auditOrder = AuditOrder();
         Check(auditOrder.SequenceEqual(new[] { "vex_read_document", "vex_replace_text" }),
             "Audit lists the newest call first, like the prototype record() unshift: " + string.Join("/", auditOrder));
-        // 换 DataGrid 换来的能力：三列表头都能点着排序（原型没有），时间列点一次升、再点一次降。
-        // 排序入口在 DataGridColumnHeader.OnClick 里，手工 RaiseEvent 点不动，只能走真指针事件。
+        
+        
         void ClickAuditHeader(string caption)
         {
             var header = AuditHeaders().First(x => x.Content?.ToString() == caption);
@@ -324,7 +324,7 @@ internal static class PreferencesVerification
         Check(AuditHeaders().Select(header => header.Content?.ToString())
             .SequenceEqual(new[] { "Time", "Action", "Result" }), "Audit headers re-localize with the app language");
         localizer.SetCulture("zh-CN"); Render();
-        // 整页会随语言重建，页签选择属于用户状态：换完语言审计页必须还在。
+        
         Check(SegmentedPanel.GetIsActive(Control<Button>("McpTabAudit")), "Audit tab stays selected across a locale switch");
         window.CaptureRenderedFrame()?.Save(Path.Combine(output, "settings-mcp-audit.png"));
         model.Close(); Pump(dialog);
@@ -399,7 +399,7 @@ internal static class PreferencesVerification
         Check(saved.Result && File.ReadAllText(documentPath) == snapshot.Markdown, "Auto save writes an unchanged disk document");
         Check(File.ReadAllBytes(documentPath).Take(3).SequenceEqual(new byte[] { 239, 187, 191 }), "Auto save retains BOM encoding");
 
-        // 并发手动保存与自动保存必须串行使用独立原子临时文件，磁盘最终只能是完整版本。
+        
         var savePayloads = Enumerable.Range(0, 8)
             .Select(index => $"# Concurrent {index}\\n" + new string((char)('A' + index), 32_768))
             .ToArray();
@@ -421,7 +421,7 @@ internal static class PreferencesVerification
             try { Pump(documents.TryAutoSaveAsync(snapshot, baseline)); throw new InvalidOperationException("Locked file was written"); }
             catch (IOException) { Console.WriteLine("PASS Auto save respects an external file lock"); }
         }
-        // 走真实调度器，确认用户停止输入后写回当前具名文件。
+        
         File.WriteAllText(documentPath, baseline);
         var open = vm.OpenPathAsync(documentPath); Render();
         foreach (var confirmation in window.GetVisualDescendants().OfType<ShellUnsavedDialogView>())
@@ -435,7 +435,7 @@ internal static class PreferencesVerification
         preferences.AutoSave = false;
         if (app.Resolve<IAppSettingsStore>() is AppSettingsStore)
         {
-            // 三处缩放坞的读数要跨会话保留：写盘后换成全新实例重读，确认 App.config 里的键真的落地。
+            
             preferences.MapZoom = 137; preferences.PresentationScale = 2.2; preferences.ContentZoom = 145;
             preferences.FileListFontSize = 11;
             var reread = new AppSettingsStore().Current;

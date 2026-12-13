@@ -5,11 +5,6 @@ using Xunit;
 
 namespace Vex.Core.Tests;
 
-/// <summary>
-/// 缩放类偏好（阅读 ContentZoom / 导图 MapZoom / 演示 PresentationScale）的持久化语义：
-/// 写入经 Clamp 收敛后通过 IAppSettingsStore.Update 落盘（内存桩验证，不碰真实用户配置）。
-/// 配置不一致（类型/键不匹配）由 AppSettingsStore.Get 回落 default 覆盖——无需兼容迁移。
-/// </summary>
 public sealed class EditorPreferencesZoomTests
 {
     private sealed class MemoryStore : IAppSettingsStore
@@ -70,7 +65,7 @@ public sealed class EditorPreferencesZoomTests
     [Fact]
     public void ZoomWrites_PersistThroughStoreUpdate()
     {
-        // 持久化语义：每次写都触发 Store.Update 落盘（读-改-写合并），跨会话可恢复。
+        
         var store = new MemoryStore();
         var preferences = new EditorPreferences(store);
         preferences.ContentZoom = 150;

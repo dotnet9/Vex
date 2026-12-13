@@ -9,10 +9,10 @@ public static class DefaultFileOpeningService
     private const string ApplicationName = "Vex";
     public static void Configure()
     {
-        // Windows 关联由安装选项或用户主动执行的便携脚本管理，启动时尊重未勾选的选择。
+        
         if (OperatingSystem.IsWindows()) return;
 
-        // 离屏测试和其他宿主引用 Vex 程序集时，不注册宿主程序的路径。
+        
         if (Assembly.GetEntryAssembly() != typeof(DefaultFileOpeningService).Assembly) return;
 
         try

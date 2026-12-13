@@ -6,14 +6,13 @@ using CodeWF.Avalonia.Markdown.Themes;
 
 namespace Vex.Modules.Workspace.Views;
 
-/// <summary>Desktop document polish from professional.css, layered over the reusable article definitions.</summary>
 internal static class VexDocumentTypography
 {
     public static void Register()
     {
         foreach (var article in ArticleTypographyCatalog.All)
             MarkdownTypographyThemeRegistry.Register(article.Key, () => Create(article));
-        // 颜色画刷已绑定应用主题；明暗切换无需重建字号、间距和所有正文控件的排版字典。
+        
     }
 
     private static ResourceDictionary Create(ArticleTypography article)
@@ -25,7 +24,7 @@ internal static class VexDocumentTypography
         resources["CodeWFMarkdownListMargin"] = new Thickness(0, 0, 0,
             article.BodySize * 1.15 - Math.Max(0, Thickness.Parse(article.Quote.Margin).Top - 8));
         resources["CodeWFMarkdownTableCellPadding"] = new Thickness(13, 10);
-        // 单元格字号/行高与正文同源（库层 TableRenderer 直接绑定 ParagraphFontSize/LineHeight），App 不再单独缩小表格字号。
+        
         resources["CodeWFMarkdownTableCornerRadius"] = new CornerRadius(10);
         resources["VexTableInnerMargin"] = new Thickness(0, article.BodySize * .75 * 1.35);
         resources["VexTableBlockMargin"] = new Thickness(0,

@@ -1,6 +1,5 @@
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>代码块下载的建议文件名：优先用围栏信息里的路径，否则按语言给扩展名。</summary>
 internal static class MarkdownCodeFileNames
 {
     private static readonly Dictionary<string, string> Extensions = new(StringComparer.OrdinalIgnoreCase)

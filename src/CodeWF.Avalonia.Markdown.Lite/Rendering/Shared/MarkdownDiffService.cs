@@ -82,14 +82,7 @@ public static class MarkdownDiffService
 			DistinctExtras(extraKeys, prefix, oldSuffix + 1, newModel));
 	}
 
-	/// <summary>
-	/// 叠加脏区间比较：变化集中在 <paramref name="dirtySpan"/> 内时，用窗口外块的
-	/// 索引一致性（变化区间之外的文本逐字节相同，块索引与内容必然一致）证明可以
-	/// 局部替换，避免长文一次局部编辑触发整篇全量渲染。
-	/// 任一校验不通过（围栏块跨界、引用定义漂移、全局依赖变化等）返回 null，
-	/// 由调用方降级到 <see cref="Compare"/> / 全量渲染。
-	/// </summary>
-	public static MarkdownRenderDiff? TryCompareWithinDirtySpan(
+		public static MarkdownRenderDiff? TryCompareWithinDirtySpan(
 		MarkdownDocumentModel oldModel,
 		MarkdownDocumentModel newModel,
 		MarkdownTextSpan dirtySpan)
@@ -141,13 +134,13 @@ public static class MarkdownDiffService
 			suffix++;
 		}
 
-		// 窗口之后的旧块必须整体被后缀复用，否则说明变化影响到了窗口之外，降级全量。
+		
 		if (suffix != requiredSuffix)
 		{
 			return null;
 		}
 
-		// 块首行哈希校验：窗口两侧的邻接块首行必须一致，否则复用键不可信。
+		
 		if (prefix > 0
 			&& newModel.Blocks.Count > prefix
 			&& GetFirstLineHash(oldModel.Blocks[prefix - 1]) != GetFirstLineHash(newModel.Blocks[prefix - 1]))
@@ -178,10 +171,7 @@ public static class MarkdownDiffService
 		return new MarkdownRenderDiff(false, prefix, oldReplaceEnd, prefix, newReplaceEnd);
 	}
 
-	/// <summary>
-	/// 块首行哈希：用于容忍纯插入场景下的块定位（首行未变即视为同一段落的锚点）。
-	/// </summary>
-	public static ulong GetFirstLineHash(MarkdownDocumentBlock block)
+		public static ulong GetFirstLineHash(MarkdownDocumentBlock block)
 	{
 		var source = block.SourceText;
 		var length = source.Length;
@@ -202,8 +192,8 @@ public static class MarkdownDiffService
 
 	public static bool CanReuse(MarkdownDocumentBlock oldBlock, MarkdownDocumentBlock newBlock)
 	{
-		// 流式快照的冻结块跨快照共享同一实例（规格 §2 对象共享），引用相同直接短路：
-		// 未变更前缀的比较成本从 O(总块数) 次哈希比较降到 O(新增块数)。
+		
+		
 		return ReferenceEquals(oldBlock, newBlock)
 			   || (oldBlock.ContentHash == newBlock.ContentHash
 				   && oldBlock.Kind == newBlock.Kind
@@ -236,14 +226,7 @@ public static class MarkdownDiffService
 		return model.Blocks.Count;
 	}
 
-	/// <summary>
-	/// 全局依赖风险判定（参照 TKCode.Arc StreamMark ReferenceRegistry 的定向刷新思路）：
-	/// 有反向索引时把「全局哈希不等→全量」细化为「定义差异→受影响块散点失效」——
-	/// 标题集变化只刷新 TOC 块；脚注编号序漂移只刷新引用块与脚注组；链接引用定义
-	/// 变化只刷新使用该 label 的块。受影响块占比超九成仍回退全量（散点不如整篇）。
-	/// 无索引（流式端暂不构建）走旧全局哈希保守口径。
-	/// </summary>
-	private static bool HasGlobalDependencyRisk(
+		private static bool HasGlobalDependencyRisk(
 		MarkdownDocumentModel oldModel,
 		MarkdownDocumentModel newModel,
 		out IReadOnlyList<int> extraInvalidatedKeys)
@@ -271,7 +254,7 @@ public static class MarkdownDiffService
 
 		var extras = new List<int>();
 
-		// 1) 标题集变化：TOC 块自身文本恒为「[TOC]」（主区间复用不换血），定向重渲染。
+		
 		if (oldIndex.HeadingSignature != newIndex.HeadingSignature)
 		{
 			for (var i = 0; i < newModel.Blocks.Count; i++)
@@ -283,11 +266,11 @@ public static class MarkdownDiffService
 			}
 		}
 
-		// 2) 链接引用定义变化（URL/标题/增删 label）：段落源码未变哈希不变会被复用，
-		//    但解析产物（LinkInline.Url）已按新定义重解析——使用块定向刷新。
-		//    （脚注无需同款散点：Markdig 的 FootnoteGroup Span 覆盖整篇文档，组块哈希
-		//    =全文哈希，任何编辑都会把组块拽进主区间重建，脚注编号随之刷新——旧逻辑
-		//    在脚注文档上因同一原因「永远全量」，此处已收敛为主区间替换。）
+		
+		
+		
+		
+		
 		foreach (var label in CollectChangedLabels(oldIndex.LinkReferenceDefinitions, newIndex.LinkReferenceDefinitions))
 		{
 			if (newIndex.LinkRefUsers.TryGetValue(label, out var users))
@@ -303,7 +286,7 @@ public static class MarkdownDiffService
 
 		extraInvalidatedKeys = extras;
 
-		// 占比保护：受影响块超过九成（且绝对数超过下限——小文档散点仍然便宜），散点不如整篇。
+		
 		return extras.Count > 8 && extras.Count > newModel.Blocks.Count * 9 / 10;
 	}
 
@@ -323,7 +306,7 @@ public static class MarkdownDiffService
 				continue;
 			}
 
-			// 主区间内的块已被替换覆盖，不重复列入散点。
+			
 			if (key >= 0 && IsKeyWithinReplacedRange(key, replaceStart, replaceEnd, newModel))
 			{
 				continue;

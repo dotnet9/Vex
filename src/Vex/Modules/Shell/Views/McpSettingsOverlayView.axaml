@@ -6,7 +6,7 @@
     xmlns:l="clr-namespace:Vex"
     xmlns:vm="using:Vex.Modules.Shell.ViewModels"
     x:DataType="vm:McpSettingsViewModel">
-    <!-- 原型 MCP 服务页就是一列 .vex-pref-row：左标签（可带注释）、右控件、行间分隔线；不再有卡片分组与保存按钮。 -->
+    
     <Border Classes="dialog-card" Width="620" MaxHeight="720">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
             <StackPanel x:Name="HeaderRow" Orientation="Horizontal" Spacing="12">
@@ -25,7 +25,7 @@
 
             <ScrollViewer Grid.Row="1">
                 <StackPanel Spacing="0">
-                    <!-- 启用行：注释「仅监听 127.0.0.1」随标签排在左侧，开关 34x20 靠右。 -->
+                    
                     <Border Classes="pref-row">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
                             <StackPanel VerticalAlignment="Center">
@@ -39,7 +39,7 @@
                         </Grid>
                     </Border>
 
-                    <!-- 状态行紧跟启用行（原型 .vex-pref-row + .vex-mcp-status：上 12 下 18）。 -->
+                    
                     <StackPanel Classes="mcp-status follow-row" Classes.error="{Binding IsStatusError}">
                         <Border Classes="mcp-dot" Classes.on="{Binding IsStatusRunning}" Classes.starting="{Binding IsStatusStarting}" />
                         <TextBlock Text="{Binding StatusText}" />
@@ -51,7 +51,7 @@
                                 Classes="pref-label"
                                 VerticalAlignment="Center"
                                 Text="{i18n:I18n {x:Static l:VexL.McpServerPort}}" />
-                            <!-- 原型用原生 number 输入 + 校验文案，不用步进器：端口越界交给下方校验条提示。 -->
+                            
                             <TextBox
                                 Grid.Column="1"
                                 Classes="pref-field"
@@ -65,7 +65,7 @@
                                 Classes="pref-label"
                                 VerticalAlignment="Center"
                                 Text="{i18n:I18n {x:Static l:VexL.McpAuthorizationToken}}" />
-                            <!-- 眼睛与重新生成两个 28x28 图标按钮叠在输入框右端（原型 .vex-token-actions）。 -->
+                            
                             <Panel Grid.Column="1" Width="180" Height="36">
                                 <TextBox
                                     Classes="pref-field"
@@ -119,7 +119,7 @@
                         </Grid>
                     </Border>
 
-                    <!-- 只有「指定目录」才出现授权目录行，输入框吃满剩余宽度并带「…」选择器。 -->
+                    
                     <Border Classes="pref-row" IsVisible="{Binding IsCustomFolderScope}">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="24">
                             <TextBlock
@@ -150,7 +150,7 @@
                         </Grid>
                     </Border>
 
-                    <!-- 校验条（原型 #vex-mcp-error）：仅在提交被拒时出现。 -->
+                    
                     <TextBlock
                         Classes="pref-error"
                         IsVisible="{Binding HasValidationError}"

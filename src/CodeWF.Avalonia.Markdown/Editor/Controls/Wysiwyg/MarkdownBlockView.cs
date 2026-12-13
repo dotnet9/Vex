@@ -17,7 +17,6 @@ using CodeWF.Avalonia.Markdown.Mermaid;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg;
 
-/// <summary>在 TextBox 默认插入之前处理已提交文本，保留输入法预编辑流程。</summary>
 internal class MarkdownInputTextBox : TextBox
 {
     protected override Type StyleKeyOverride => typeof(TextBox);
@@ -28,9 +27,7 @@ internal class MarkdownInputTextBox : TextBox
         if (!e.Handled) base.OnTextInput(e);
     }
 
-    /// <summary>行内图片叠绘：presenter.Render 密封，挂到 TextBox 渲染层（其层级在 presenter 文字之下，
-    /// 占位字符零宽且透明，视觉互不遮挡）。</summary>
-    public override void Render(DrawingContext context)
+        public override void Render(DrawingContext context)
     {
         base.Render(context);
         foreach (var presenter in this.GetVisualDescendants().OfType<MarkdownInlinePresenter>())
@@ -38,12 +35,6 @@ internal class MarkdownInputTextBox : TextBox
     }
 }
 
-/// <summary>
-/// 一个块的就地编辑视图：默认渲染为富文本（只读显示，可选中），点入后使用原位
-/// 富文本输入（<see cref="TextBox"/>）。纯文本块与代码块编辑态常驻（失焦不翻态，
-/// Esc 恢复进入前内容、Ctrl+Enter 显式提交）；其余块失焦提交回渲染。文本变化通过
-/// <see cref="TextCommitted"/> 回抛给宿主视图。
-/// </summary>
 internal sealed class MarkdownBlockView : UserControl
 {
     private readonly MarkdownRichTextView _richText = new();
@@ -61,11 +52,7 @@ internal sealed class MarkdownBlockView : UserControl
     private TopLevel? _diagramOwner;
     private bool IsDiagram => _isCode && string.Equals(Model.Language, "mermaid", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>
-    /// 块正文包含图片语法（不含表格单元格/代码）。渲染态（未首击）仍由 Viewer 出图；
-    /// 进入单表面后由 InlinePresenter 内嵌绘制（阶段 3），不再走源码覆盖模式。
-    /// </summary>
-    private bool HasImageSyntax => !_isCode && !_isTableCell && Model.Kind != MarkdownBlockKind.Raw
+        private bool HasImageSyntax => !_isCode && !_isTableCell && Model.Kind != MarkdownBlockKind.Raw
         && ModelText.Contains("![", StringComparison.Ordinal);
     private bool IsSourceOverlay => IsDiagram;
 
@@ -92,11 +79,11 @@ internal sealed class MarkdownBlockView : UserControl
 
         if (isCode && !IsDiagram)
         {
-            // 语言选择占用代码块原有的下方留白，出现光标时不推动正文。
+            
             _layer.RowDefinitions = new RowDefinitions("Auto,20");
             Grid.SetRowSpan(_editingLayer, 2);
-            // 语言框默认只读（Typora 式：右下角仅显示语言名，点击才进入编辑）——
-            // 只读态 TextInput 直接被 TextBox 忽略，键入字符永不污染语言框。
+            
+            
             _codeLanguage = new TextBox
             {
                 Classes = { "MdCodeLanguageInput" }, Width = 180, Height = 24, MinHeight = 0,
@@ -136,7 +123,7 @@ internal sealed class MarkdownBlockView : UserControl
 
         _editingLayer.Children.Add(_editor);
         _layer.Children.Add(_richText); _layer.Children.Add(_editingLayer);
-        // 拖拽把手（Notion 式 ⠿）：悬停显示于块右上角；按下交给宿主做块重排序。
+        
         _grip = new Button
         {
             Classes = { "md-block-grip" },
@@ -150,13 +137,13 @@ internal sealed class MarkdownBlockView : UserControl
             IsVisible = false,
             Cursor = new Cursor(StandardCursorType.SizeAll),
         };
-        // 提示走库内本地化（EditorReorderGripToolTip 四语齐全）：提交信息宣称接线了，
-        // 实际 Language.cs 字段缺失、此处硬编码中文——再生成与消费两侧断链，成文时补上。
+        
+        
         ToolTip.SetTip(_grip, MarkdownLocalization.GetResource(MarkdownL.EditorReorderGripToolTip));
-        // 按下交给宿主做块重排序。必须 handledEventsToo:true：ButtonBase 的类处理器
-        // 会把 PointerPressed 标成 Handled，默认订阅永远轮不到——块拖拽自出生起
-        // 按下即被吞（录制素材时经装饰层无指示线实锤），与 SetDisplay 的孤儿化同批修复。
-        // Handled 已真不早退：那枚 Handled 正是基类类处理器设置的，穿透它才是本意。
+        
+        
+        
+        
         _grip.AddHandler(Button.PointerPressedEvent, (_, args) =>
         {
             if (args.GetCurrentPoint(_grip).Properties.IsLeftButtonPressed && !_editing)
@@ -173,8 +160,8 @@ internal sealed class MarkdownBlockView : UserControl
         _root = new Border { Child = _layer };
         Content = _root;
 
-        // 先接管渲染块的点击，避免 SelectableTextBlock 在冒泡前后抢回焦点，
-        // 导致刚打开的编辑框立即触发 LostFocus 并消失。
+        
+        
         AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
         AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
         AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
@@ -183,19 +170,14 @@ internal sealed class MarkdownBlockView : UserControl
         LayoutUpdated += (_, _) =>
         {
             if (_inlineEditing) PositionInlineEditor();
-            // 编辑中始终喂行内图片宿主：图片语法被删掉时要走撤下分支（只守 HasImageSyntax
-            // 会让守卫短路，悬空 Image 永不回收）。
+            
+            
             if (_editing && _inlineEditing) UpdateInlineImageHost();
         };
         DetachedFromVisualTree += (_, _) => StopWatchingDiagramPointer();
     }
 
-    /// <summary>
-    /// 标题对齐随排版主题（ArticleHeadingStyle.Alignment）：SoftSage 等主题标题居中、其余居左。
-    /// 阅读视图由 HeadingRenderer 绑定同名资源；这里把对齐应用到编辑框——常驻编辑态
-    /// （纯文本块+代码块）的标题在打字时就保持主题对齐，不等到预览才居中。
-    /// </summary>
-    private void ApplyHeadingAlignment()
+        private void ApplyHeadingAlignment()
     {
         if (Model.Kind != MarkdownBlockKind.Heading || Model.HeadingLevel is < 1 or > 6) return;
         if (CodeWF.Avalonia.Markdown.Themes.ArticleTypographyResolver.Find(_options.TypographyTheme)
@@ -227,7 +209,7 @@ internal sealed class MarkdownBlockView : UserControl
             _editor.BorderBrush = _options.SeparatorBrush;
             if (!IsDiagram)
             {
-                // 图片源通常一行写完，不留图表源码卡的最小高度，编辑时更贴近 Typora 的紧凑源码框。
+                
                 _editor.MinHeight = 0;
             }
         }
@@ -236,19 +218,19 @@ internal sealed class MarkdownBlockView : UserControl
             _editor.Padding = new Thickness(0);
             _editor.BorderThickness = new Thickness(0);
             _editor.Background = Brushes.Transparent;
-            // 空文档/空段落：一行高度的空白块也要可点击可显光标（Typora 空文档行为）。
-            // MinWidth 兜底：Canvas 内空文本期望宽为 0，无它则编辑框 0 宽不可见——
-            // 真机实测内容照进（字数/模型更新）但光标与文字全部不可见。
+            
+            
+            
             _editor.MinWidth = 160;
             _editor.MinHeight = _runFontSize * 1.6;
-            // 空预览（Viewer 零段落）时 Grid 高度塌陷为 0：Canvas 不贡献量测尺寸，
-            // 块没有可视存在。层高兜底一行，光标/编辑框有绘制空间。
+            
+            
             _layer.MinHeight = _editor.MinHeight;
             _editor.Template = new FuncControlTemplate<TextBox>((box, scope) =>
             {
-                // 同引擎排版（2026-12-02 立项）：IncrementalTextPresenter 用渲染态段视图
-                // 同款 IncrementalTextLayout 排版，断行/字距与渲染态逐像素一致
-                // （两引擎度量差 ~5% 导致的点击变样式根治）。属性桥与官方 presenter 同面。
+                
+                
+                
                 var presenter = new IncrementalTextPresenter { Name = "PART_TextPresenter" };
                 scope.Register("PART_TextPresenter", presenter);
                 foreach (var (boxProperty, presenterProperty) in new (AvaloniaProperty, AvaloniaProperty)[]
@@ -272,9 +254,9 @@ internal sealed class MarkdownBlockView : UserControl
                 {
                     presenter.Bind(presenterProperty, box.GetObservable(boxProperty));
                 }
-                // IME 组合串由官方 TextBoxTextInputMethodClient 直写 presenter 的 PreeditText
-                // （SetCurrentValue on TextPresenter.PreeditTextProperty，继承属性对子类生效），
-                // 无需模板桥。
+                
+                
+                
                 var scroll = new ScrollViewer { Name = "PART_ScrollViewer", Content = presenter,
                     HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
                     VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
@@ -293,7 +275,7 @@ internal sealed class MarkdownBlockView : UserControl
             _stableSelectionStart = _editor.SelectionStart;
             _stableSelectionEnd = _editor.SelectionEnd;
         };
-        // Ctrl+Click 打开链接（Typora 交互，单击仍落光标）：命中 LinkUrl run 才拦截默认按下。
+        
         _editor.AddHandler(PointerPressedEvent, OnEditorPointerPressed, RoutingStrategies.Tunnel);
         _editor.LostFocus += (_, _) => CommitIfFocusLeft();
         _editor.AddHandler(KeyDownEvent, OnEditorKeyDown, RoutingStrategies.Tunnel);
@@ -336,31 +318,22 @@ internal sealed class MarkdownBlockView : UserControl
         }
     }
 
-    /// <summary>块内容变化的回调（参数：视图、新文本、变更前文本——勾选/语言等路径前者不变、旧文本为 null 表示未知）。</summary>
-    public Action<MarkdownBlockView, string, string?>? TextCommitted { get; set; }
+        public Action<MarkdownBlockView, string, string?>? TextCommitted { get; set; }
 
-    /// <summary>请求把焦点移到相邻块（参数为相对方向：-1 上一块，+1 下一块）。</summary>
-    public Action<int>? NavigateRequested { get; set; }
+        public Action<int>? NavigateRequested { get; set; }
     public Func<int, double?, bool>? BoundaryNavigateRequested { get; set; }
     public Func<int, bool>? MergeRequested { get; set; }
     public Action<int>? IndentRequested { get; set; }
 
-    /// <summary>编辑开始（宿主借此记录活动块并防虚拟化回收）。</summary>
-    public Action<MarkdownBlockView>? EditingStarted { get; set; }
-    /// <summary>编辑框选区/光标变化（驱动选区统计与浮条）。</summary>
-    public Action? EditorSelectionChanged { get; set; }
-    /// <summary>文本输入前钩子（自动配对等预编辑处理）。</summary>
-    internal Action<TextInputEventArgs>? TextEntering { get => _editor.BeforeTextInput; set => _editor.BeforeTextInput = value; }
+        public Action<MarkdownBlockView>? EditingStarted { get; set; }
+        public Action? EditorSelectionChanged { get; set; }
+        internal Action<TextInputEventArgs>? TextEntering { get => _editor.BeforeTextInput; set => _editor.BeforeTextInput = value; }
 
-    /// <summary>围栏补全判定（宿主强灌 ```/```lang 转代码块）：true=已转换并重建。</summary>
-    public Func<MarkdownBlockView, bool>? FenceCompleted { get; set; }
+        public Func<MarkdownBlockView, bool>? FenceCompleted { get; set; }
 
-    /// <summary>Ctrl+V 剪贴板钩子：返回 true 表示已处理（如图片落盘插入）；
-    /// false 或异常时回落 TextBox 默认文本粘贴。</summary>
-    public Func<Task<bool>>? PasteFromClipboard { get; set; }
+        public Func<Task<bool>>? PasteFromClipboard { get; set; }
 
-    /// <summary>拖拽把手按下（宿主接管指针循环做块重排序）。</summary>
-    public event EventHandler<PointerPressedEventArgs>? ReorderDragStarted;
+        public event EventHandler<PointerPressedEventArgs>? ReorderDragStarted;
 
     private async Task RunClipboardPasteAsync(Func<Task<bool>> handler)
     {
@@ -371,7 +344,7 @@ internal sealed class MarkdownBlockView : UserControl
         catch (Exception ex)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownBlockView] {ex}", ex);
-            // 钩子异常回落默认粘贴。
+            
         }
         if (_editing)
         {
@@ -388,8 +361,7 @@ internal sealed class MarkdownBlockView : UserControl
         if (!string.IsNullOrEmpty(text)) InsertText(MarkdownTableCellText.Normalize(text));
     }
 
-    /// <summary>回车拆块请求（参数为光标偏移）。</summary>
-    public Action<MarkdownBlockView, int>? SplitRequested { get; set; }
+        public Action<MarkdownBlockView, int>? SplitRequested { get; set; }
 
     public MarkdownBlockModel Model { get; }
 
@@ -400,8 +372,7 @@ internal sealed class MarkdownBlockView : UserControl
         set { _renderQuoteAsParagraph = value; UpdateRichText(); }
     }
 
-    /// <summary>正文字号；标题与代码块按类型设置。</summary>
-    public double RunFontSize
+        public double RunFontSize
     {
         get => _runFontSize;
         set
@@ -418,8 +389,7 @@ internal sealed class MarkdownBlockView : UserControl
         set { _richText.LineHeight = value; _editor.LineHeight = value; }
     }
 
-    /// <summary>外部修改模型后刷新显示并通知宿主（勾选等路径旧文本未知：旧文本参数为 null）。</summary>
-    public void NotifyModelChanged()
+        public void NotifyModelChanged()
     {
         RefreshFromModel();
         TextCommitted?.Invoke(this, Model.Text, null);
@@ -436,13 +406,11 @@ internal sealed class MarkdownBlockView : UserControl
         _editor.CaretIndex = start + text.Length;
     }
 
-    /// <summary>正在编辑时的底层文本框（用于格式化动作），否则为 null。</summary>
-    internal TextBox? ActiveEditor => _editing ? _editor : null;
+        internal TextBox? ActiveEditor => _editing ? _editor : null;
     internal TextBox EditingInput => _editor;
     internal (int Start, int End) SelectionBeforeTextChange => (_stableSelectionStart, _stableSelectionEnd);
 
-    /// <summary>当前编辑文本（非编辑态返回模型文本）。</summary>
-    internal string CurrentText => _editing ? _editor.Text ?? string.Empty : ModelText;
+        internal string CurrentText => _editing ? _editor.Text ?? string.Empty : ModelText;
 
     private string ModelText
     {
@@ -450,11 +418,9 @@ internal sealed class MarkdownBlockView : UserControl
         set { if (Model.Kind == MarkdownBlockKind.Raw) Model.Raw = value; else Model.Text = value; }
     }
 
-    /// <summary>进入编辑态并把光标放到行尾（等价于点入该块）。</summary>
-    public void BeginEditAtEnd() => BeginEdit(ModelText.Length);
+        public void BeginEditAtEnd() => BeginEdit(ModelText.Length);
 
-    /// <summary>进入编辑态，并把光标放到指定偏移。</summary>
-    public void BeginEdit(int caretIndex)
+        public void BeginEdit(int caretIndex)
     {
         if (_editing)
         {
@@ -499,8 +465,8 @@ internal sealed class MarkdownBlockView : UserControl
         EditingStarted?.Invoke(this);
         if (!_editor.IsFocused)
         {
-            // 真机上 BeginEdit 可能发生在视图可见性传播完成之前（切布局/文档切换瞬间），
-            // 同步 Focus 静默失败；推到布局稳定后重试一次（headless 时序不同，探针一直绿）。
+            
+            
             var retryCaret = Math.Clamp(caretIndex, 0, _editor.Text?.Length ?? 0);
             Dispatcher.UIThread.Post(() =>
             {
@@ -514,8 +480,7 @@ internal sealed class MarkdownBlockView : UserControl
         }
     }
 
-    /// <summary>回渲染（提交文本）。</summary>
-    public void CommitAndRender()
+        public void CommitAndRender()
     {
         if (!_editing)
         {
@@ -535,21 +500,12 @@ internal sealed class MarkdownBlockView : UserControl
         UpdateRichText();
     }
 
-    /// <summary>纯文本块（非覆盖/代码/含图/含式）：编辑态常驻，失焦不翻回渲染态。
-    /// 模型已逐键同步，失焦提交只剩「翻态」效果——那正是双态架构的脆弱源；渲染保真由
-    /// InlinePresenter（源码+富文本样式+语法标记隐藏）承担，复杂块仍走失焦提交回渲染。</summary>
-    public bool IsPureText =>
+        public bool IsPureText =>
         !_isCode && !_isTableCell && !IsDiagram
         && Model.Kind is MarkdownBlockKind.Paragraph or MarkdownBlockKind.Heading
             or MarkdownBlockKind.ListItem or MarkdownBlockKind.Quote;
 
-    /// <summary>
-    /// 常驻编辑（P1 连续所见即所得，Typora 对齐）：纯文本块之外，代码块也失焦不翻态——
-    /// 其编辑态视觉（透明前景输入层叠在语法高亮上）与提交后的预览完全同形，翻态只剩
-    /// 状态机意义而无视觉差异；模型逐键同步无内容可丢。Mermaid 源码覆盖不常驻
-    /// （编辑态多出源码卡，视觉必须翻回）。
-    /// </summary>
-    public bool IsPersistentEdit => IsPureText || (_isCode && !IsDiagram);
+        public bool IsPersistentEdit => IsPureText || (_isCode && !IsDiagram);
 
     private void CommitIfFocusLeft() => Dispatcher.UIThread.Post(() =>
     {
@@ -590,8 +546,7 @@ internal sealed class MarkdownBlockView : UserControl
         }
     }
 
-    /// <summary>外部替换内容（例如预览回写）时刷新显示。</summary>
-    public void RefreshFromModel()
+        public void RefreshFromModel()
     {
         if (_editing)
         {
@@ -601,12 +556,7 @@ internal sealed class MarkdownBlockView : UserControl
         UpdateRichText();
     }
 
-    /// <summary>
-    /// 外部已直接改写模型文本（增量结构操作：拆块截头/合并续接），编辑态下强制同步
-    /// 编辑器与覆盖定位——否则失焦提交会把编辑器里的旧全文写回截断后的模型造成内容回滚。
-    /// 非编辑态等价 RefreshFromModel。
-    /// </summary>
-    public void SyncEditorFromModel(int caretIndex)
+        public void SyncEditorFromModel(int caretIndex)
     {
         if (!_editing)
         {
@@ -638,7 +588,7 @@ internal sealed class MarkdownBlockView : UserControl
         BeginEdit(offset);
         _pointerSelectionAnchor = offset;
         _editor.SelectionStart = _editor.SelectionEnd = offset;
-        // 初次按下发生在只读预览上，TextBox 没有收到按下事件，必须保留拖选起点。
+        
         _selectionPointer = e.Pointer;
         e.Pointer.Capture(this);
         e.Handled = true;
@@ -647,8 +597,7 @@ internal sealed class MarkdownBlockView : UserControl
     internal static bool IsInteractiveChild(Visual source) => source.GetVisualAncestors().Prepend(source)
         .Any(element => element is global::Avalonia.Controls.Primitives.ScrollBar or Button);
 
-    /// <summary>Ctrl+Click：光标命中 LinkUrl run 时经共享策略打开（仅 http/https/mailto），拦截默认落光标。</summary>
-    private void OnEditorPointerPressed(object? sender, PointerPressedEventArgs e)
+        private void OnEditorPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (!IsPureText) return;
         var point = e.GetCurrentPoint(_editor);
@@ -666,8 +615,7 @@ internal sealed class MarkdownBlockView : UserControl
 
     internal int GetPointerTextOffset(PointerEventArgs e) => GetPositionTextOffset(e.GetPosition(this));
 
-    /// <summary>按块内坐标求源码偏移（拖放落点定位与指针事件共用同一命中口径）。</summary>
-    internal int GetPositionTextOffset(Point position)
+        internal int GetPositionTextOffset(Point position)
     {
         if (_editing && _editor.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault() is { } presenter)
         {
@@ -690,8 +638,8 @@ internal sealed class MarkdownBlockView : UserControl
             }
             else
             {
-                // 自绘段控件路径：段视图自己做 TextLayout 级命中（跨块拖选的末端块此前
-                // 落到 ModelText.Length 兜底，拖选末端恒吸到段尾）。
+                
+                
                 var segment = _preview.GetVisualDescendants()
                     .OfType<global::CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView>()
                     .FirstOrDefault(block => !_isCode || block.Classes.Contains("MdCodeBlockText"));
@@ -720,9 +668,9 @@ internal sealed class MarkdownBlockView : UserControl
             .FirstOrDefault(block => !_isCode || block.Classes.Contains("MdCodeBlockText"));
         if (text is null)
         {
-            // 自绘段控件路径（普通段落/列表项的多数）：跨块选择的中间块此前拿不到选区
-            // 视觉——文档级选区范围正确但视觉缺整段，表现为拖选"跳段"（2026-12-02 真机）。
-            // 源码偏移经 GetTextOffset 换算成段内可见偏移后交给 IMarkdownTextSelectionVisual。
+            
+            
+            
             var segment = _preview.GetVisualDescendants()
                 .OfType<global::CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView>()
                 .FirstOrDefault(block => !_isCode || block.Classes.Contains("MdCodeBlockText"));
@@ -805,16 +753,16 @@ internal sealed class MarkdownBlockView : UserControl
 
     private void OnEditorKeyDown(object? sender, KeyEventArgs e)
     {
-        // Ctrl+V：剪贴板含图片（文件复制/截图）时由宿主落盘并插入 Markdown 链接；
-        // 处理失败或未命中图片回落默认文本粘贴。
+        
+        
         if (e.Key == Key.V && e.KeyModifiers == KeyModifiers.Control && PasteFromClipboard is { } paste)
         {
             e.Handled = true;
             _ = RunClipboardPasteAsync(paste);
             return;
         }
-        // 中文输入法激活时，回车/退格等按键以 Key.ImeProcessed 形态到达（真机实测），
-        // 所有 case Key.Enter 全部不匹配——回车/边界导航/合并静默失效。用 PhysicalKey 归一化。
+        
+        
         var key = e.Key == Key.ImeProcessed
             ? e.PhysicalKey switch
             {
@@ -858,10 +806,10 @@ internal sealed class MarkdownBlockView : UserControl
                 CommitAndRender(); e.Handled = true; break;
 
             case Key.Enter when !_isCode && !HasImageSyntax && Model.Kind != MarkdownBlockKind.Raw && e.KeyModifiers == KeyModifiers.None:
-                // Typora 语义：回车=在光标处拆出新段落（焦点进新块），空段落可连续存在
-                // （末尾连敲即持续加空行）。有选区时先删选区再拆。
+                
+                
                 e.Handled = true;
-                // 围栏补全优先：整行恰为 ``` / ```lang 时转代码块源码编辑（Typora 行为）。
+                
                 if (FenceCompleted?.Invoke(this) == true) return;
                 var enterText = _editor.Text ?? string.Empty;
                 var enterStart = Math.Clamp(Math.Min(_editor.SelectionStart, _editor.SelectionEnd), 0, enterText.Length);
@@ -876,7 +824,7 @@ internal sealed class MarkdownBlockView : UserControl
                 break;
 
             case Key.Enter when HasImageSyntax && e.KeyModifiers == KeyModifiers.None:
-                // 图片源码一行为主：回车即提交，不走段内换行/拆块。
+                
                 CommitAndRender(); e.Handled = true; break;
 
             case Key.Enter when e.KeyModifiers == KeyModifiers.Shift:
@@ -890,8 +838,8 @@ internal sealed class MarkdownBlockView : UserControl
 
             case Key.Tab:
                 e.Handled = true;
-                // 列表项：Tab/Shift+Tab 缩进/降级（muya 键盘矩阵）；代码块：插入/退一格
-                //（选中多行整段缩进）；其余块保持提交+移焦点。
+                
+                
                 if (Model.Kind == MarkdownBlockKind.ListItem)
                 {
                     IndentRequested?.Invoke(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1);
@@ -905,7 +853,7 @@ internal sealed class MarkdownBlockView : UserControl
                     var codeText = _editor.Text ?? string.Empty;
                     if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
                     {
-                        // 退格：行首四空格（选中多行则逐行）删除一层。
+                        
                         var lineBegin = codeText.LastIndexOf('\n', Math.Max(0, codeStart - 1)) + 1;
                         var blockStart = codeText.IndexOf('\n', codeEnd) is { } stop && stop >= 0 ? stop : codeText.Length;
                         var segment = codeText[lineBegin..blockStart];
@@ -927,7 +875,7 @@ internal sealed class MarkdownBlockView : UserControl
                         _editor.SelectionStart = _editor.SelectionEnd = _editor.CaretIndex;
                         break;
                     }
-                    // 选中区每行行首插一层缩进（含选中首行）；选区平移覆盖整段缩进文本。
+                    
                     var selBegin = codeText.LastIndexOf('\n', Math.Max(0, codeStart - 1)) + 1;
                     var indented = codeText[selBegin..codeEnd].Replace("\n", "\n" + unit);
                     _editor.Text = codeText[..selBegin] + unit + indented + codeText[codeEnd..];
@@ -962,9 +910,9 @@ internal sealed class MarkdownBlockView : UserControl
         var useViewer = !_isTableCell || ModelText.Contains("![", StringComparison.Ordinal) || ModelText.Contains('$');
         if (useViewer)
         {
-            // 纯文本 inline 编辑中冻结预览：编辑框已覆盖显示，逐键击重解析预览
-            // （如输入 ">" 会被写成 ">\n" 立即渲染成空引用框）既闪假象又拖慢输入；
-            // 预览只服务失焦后的整块渲染。代码块前景透明透出高亮，必须继续刷新。
+            
+            
+            
             if (_editing && _inlineEditing && !_isCode) return;
             var preview = _preview ??= CreatePreview();
             preview.Classes.Set("MdLiveListContent", Model.Kind == MarkdownBlockKind.ListItem);
@@ -1000,9 +948,9 @@ internal sealed class MarkdownBlockView : UserControl
             _layer.Children.Clear();
             _layer.Children.Add(display);
             _layer.Children.Add(_editingLayer);
-            // 拖拽把手是构造期常驻件：Clear 把它一起清掉后必须补回（挂在最上层），
-            // 否则首次显示面切换后把手游离在树外——悬停照常把 IsVisible 置真，
-            // 界面上却永远不出现（块拖拽自 11-21 出生即此病，录制博文素材时抓出）。
+            
+            
+            
             if (_grip is not null) _layer.Children.Add(_grip);
         }
         Grid.SetRow(display, IsSourceOverlay ? 1 : 0);
@@ -1018,16 +966,16 @@ internal sealed class MarkdownBlockView : UserControl
     }
     private void PositionInlineEditor()
     {
-        // 显示面隐身是前置动作，无论哪个定位分支：段落经段控件自绘后（无 STB 可寻址）
-        // text 查找失败走回退分支，漏隐身会让旧预览叠在新输入上——拆块后必现的重叠
-        // （muya/Typora 的块是单表面，无此缝；此处编辑框成为唯一可见文本面）。
+        
+        
+        
         HideDisplaySurfaces();
-        // 显示面两种形态都要寻址：SelectableTextBlock（富段落回退路径）与
-        // MarkdownTextSegmentView（纯文本+强调+行内码的自绘段控件，任务项/普通段落
-        // 的大多数落在这里）——此前只找前者，任务项进编辑必落 fallback 分支，
-        // 字族/字号/行高取的是兜底值而非预览真值（编辑↔渲染文字跳变的根因）。
-        // 段控件的 FontFamily/Foreground/TextAlignment 复用 TextBlock 属性键；
-        // FontSize/FontWeight/FontStyle/LineHeight 是自有属性，定位编辑框时须按控件类型读取。
+        
+        
+        
+        
+        
+        
         var text = _preview?.GetVisualDescendants().OfType<Control>()
             .FirstOrDefault(block => (!_isCode || block.Classes.Contains("MdCodeBlockText"))
                 && (block is SelectableTextBlock or global::CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView));
@@ -1035,21 +983,21 @@ internal sealed class MarkdownBlockView : UserControl
         {
             if (_editingText is not null && !ReferenceEquals(_editingText, text)) _editingText.Opacity = 1;
             _editingText = text; text.Opacity = _isCode ? 1 : 0;
-            // 代码沿用预览的语法高亮；选区只由上方的输入层绘制，避免遗留只读选区。
+            
             if (_isCode && text is SelectableTextBlock codeText) codeText.SelectionStart = codeText.SelectionEnd = 0;
             Canvas.SetLeft(_editor, point.X); Canvas.SetTop(_editor, point.Y);
-            // MarkdownTextSegmentView 的字号/字重/字形/行高是独立注册属性，并非
-            // TextBlock.AddOwner；从 TextBlock 属性键读取会拿到继承值/默认值（常见表现
-            // 是段落实际 14px，编辑框却读到 12px）。按真实渲染控件读取有效样式。
+            
+            
+            
             var segmentStyle = text as global::CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView;
             var previewFontSize = segmentStyle?.FontSize ?? text.GetValue(TextBlock.FontSizeProperty);
             var previewFontWeight = segmentStyle?.FontWeight ?? text.GetValue(TextBlock.FontWeightProperty);
             var previewFontStyle = segmentStyle?.FontStyle ?? text.GetValue(TextBlock.FontStyleProperty);
             var previewFontFamily = text.GetValue(TextBlock.FontFamilyProperty);
             var previewLineHeight = segmentStyle?.LineHeight ?? text.GetValue(TextBlock.LineHeightProperty);
-            // 段视图 LineHeight 绑定主题（MarkdownViewer.ParagraphLineHeight，默认 28），
-            // 但主题延迟生效时控件值可能是 NaN——直接从宿主 Viewer 读绑定源兜底，
-            // 否则编辑框落到自身默认行距（紧），点击后两行挤紧=「行距变了」（真机对比截图实锤）。
+            
+            
+            
             if (double.IsNaN(previewLineHeight) && _preview is not null)
             {
                 previewLineHeight = _preview.GetValue(MarkdownViewer.ParagraphLineHeightProperty);
@@ -1057,7 +1005,7 @@ internal sealed class MarkdownBlockView : UserControl
 
             if (_isCode)
             {
-                // 代码：编辑框宽度贴预览文本（透明字叠高亮层），保持既有裁剪逻辑。
+                
                 _editor.Width = Math.Max(1, text.Bounds.Width);
                 _editor.TextWrapping = TextWrapping.NoWrap;
                 _editor.Foreground = Brushes.Transparent;
@@ -1065,7 +1013,7 @@ internal sealed class MarkdownBlockView : UserControl
                 _editor.LineHeight = previewLineHeight;
                 if (text.GetVisualAncestors().OfType<ScrollViewer>().FirstOrDefault() is { } codeScroll)
                 {
-                    // 输入层位于预览上方，只能覆盖代码的可见文字范围，不能挡住滚动条。
+                    
                     var clip = new Rect(text.Bounds.Size);
                     if (codeScroll.GetVisualDescendants().OfType<ScrollContentPresenter>().FirstOrDefault() is { } viewport
                         && viewport.TranslatePoint(default, text) is { } viewportOrigin)
@@ -1081,26 +1029,26 @@ internal sealed class MarkdownBlockView : UserControl
             }
             else
             {
-                // 文本块：编辑期间整段预览隐身，编辑框是唯一可见文本面——
-                // ①占满光标行右侧可用宽（旧实现按预览行宽定宽，长文本在窄框内换行）；
-                // ②层高显式跟随编辑框底部（Canvas 不量测子级，换行行超出块界会叠到
-                //   下一块=「输入与其他元素重叠」）。LayoutUpdated 每帧重跑，两帧内收敛。
-                // 显示面有两个候选（_preview MarkdownViewer / _richText），按 _layer
-                // 实际子级隐身——此前只隐 _richText，_preview 在显示面时旧文本照画=重叠。
+                
+                
+                
+                
+                
+                
                 HideDisplaySurfaces();
-                // 编辑框宽度=layer 全宽（已知边界：IncrementalTextLayout 与 TextBox
-                // TextLayout 度量差 ~5%，临界宽度段落点击前后换行点可能移动——2026-12-02
-                // 双引擎断行对齐实验（段宽贴齐/+12/+32）均无法复刻断点，根治需编辑框
-                // 换 IncrementalTextLayout 同引擎排版，单独立项）。
+                
+                
+                
+                
                 _editor.Width = Math.Max(120, _layer.Bounds.Width - point.X - 8);
                 _editor.TextWrapping = TextWrapping.Wrap;
                 _editor.Foreground = text.GetValue(TextBlock.ForegroundProperty);
                 _editor.FontSize = previewFontSize; _editor.FontWeight = previewFontWeight; _editor.FontStyle = previewFontStyle; _editor.FontFamily = previewFontFamily;
                 _editor.LineHeight = previewLineHeight;
-                // 点击不变样式（2026-12-02 用户反馈）：对齐跟随段视图（Left/Start 渲染等价
-                // 但显式同步消除歧义）；单行段落的编辑框高度贴段视图实际行框——旧固定
-                // MinHeight（1.6×字号）高于单行行框，TextBox 垂直居中使文字位移 2~3px
-                // （「点击后文字动了/变样式」的微移来源）。
+                
+                
+                
+                
                 _editor.TextAlignment = text.GetValue(TextBlock.TextAlignmentProperty);
                 if (!double.IsNaN(previewLineHeight) && previewLineHeight > 0)
                 {
@@ -1122,9 +1070,9 @@ internal sealed class MarkdownBlockView : UserControl
         }
         else
         {
-            // 预览无可用文字几何（空文档 Viewer 零段落，或无预览）：Canvas 上未定位且
-            // 空文本期望宽为 0，编辑框不可见——光标"消失"。回退到块顶原点 + 面板宽。
-            // 显式设正文字号/字族/前景（不再依赖继承默认≈12——编辑态字号骤小的根因）。
+            
+            
+            
             _richText.Opacity = 0;
             _editor.Width = Math.Max(1, _layer.Bounds.Width > 1 ? _layer.Bounds.Width : _richText.Bounds.Width);
             Canvas.SetLeft(_editor, 0);
@@ -1146,7 +1094,7 @@ internal sealed class MarkdownBlockView : UserControl
         if (!_editingLayer.Children.Contains(_editor)) _editingLayer.Children.Add(_editor);
         if (_editingText is not null) _editingText.Opacity = 1;
         _editingText = null;
-        // P1.5 行内图片兄弟层撤下（同块下次进编辑按需重挂）
+        
         if (_inlineImageHost is not null)
         {
             _editingLayer.Children.Remove(_inlineImageHost);
@@ -1154,16 +1102,14 @@ internal sealed class MarkdownBlockView : UserControl
         }
     }
 
-    /// <summary>P1.5 行内图片兄弟层：presenter 的 Render 被基类 sealed，位图由块视图
-    /// 挂 Image 兄弟并按 presenter 暴露的占位矩形定位（挂载+定位都在此处完成）。</summary>
-    private Image? _inlineImageHost;
+        private Image? _inlineImageHost;
 
     private void UpdateInlineImageHost()
     {
         var presenter = _editor.GetVisualDescendants().OfType<IncrementalTextPresenter>().FirstOrDefault();
-        // 以编辑框实时文本判定图片语法：常驻编辑下删掉图片语法后 HasImageSyntax
-        // （按 ModelText）虽转 false，但此前的注入不撤——828×518 的 Image 兄弟悬在
-        // 可见的编辑层上，占位与位图都不回收（删除图片后的大白占位）。
+        
+        
+        
         var sourceText = _editing ? (_editor.Text ?? ModelText) : ModelText;
         var match = System.Text.RegularExpressions.Regex.Match(sourceText, @"!\[([^\]]*)\]\(([^)]+)\)");
         if (!match.Success)
@@ -1189,7 +1135,7 @@ internal sealed class MarkdownBlockView : UserControl
             && (!string.Equals(presenter.ImageUrl, imageUrl, StringComparison.Ordinal)
                 || !string.Equals(presenter.ImageBasePath, _options.ImageBasePath, StringComparison.Ordinal)))
         {
-            // 替换图片或切换文档基准目录时，先撤下旧 Image，再让 presenter 释放旧位图并重排。
+            
             if (_inlineImageHost is not null)
             {
                 _editingLayer.Children.Remove(_inlineImageHost);
@@ -1218,8 +1164,8 @@ internal sealed class MarkdownBlockView : UserControl
             _editingLayer.Children.Add(_inlineImageHost);
         }
         if (!ReferenceEquals(_inlineImageHost.Source, bitmap)) _inlineImageHost.Source = bitmap;
-        // presenter 位于 _editingLayer 的 ScrollViewer 内：占位矩形是 presenter 本地坐标，
-        // 经 presenter.TranslatePoint 转到 _editingLayer 坐标系。
+        
+        
         if (presenter!.TranslatePoint(target.Position, _editingLayer) is { } mapped)
         {
             Canvas.SetLeft(_inlineImageHost, mapped.X);
@@ -1230,10 +1176,7 @@ internal sealed class MarkdownBlockView : UserControl
         }
     }
 
-    /// <summary>编辑期间把显示面（_layer 中除编辑层外的全部子级）隐身——显示面候选有
-    /// _preview（MarkdownViewer）与 _richText 两个，按实际子级处理，漏一个就双绘重叠。
-    /// 代码块例外：编辑框前景透明、叠于语法高亮预览之上，隐预览=代码隐形（回归防护）。</summary>
-    private void HideDisplaySurfaces()
+        private void HideDisplaySurfaces()
     {
         if (_isCode) return;
         foreach (var child in _layer.Children)
@@ -1250,8 +1193,8 @@ internal sealed class MarkdownBlockView : UserControl
         }
     }
 
-    // 即时编辑保持「底部语言输入框」的既有约定（测试 CodeLanguageAppearsBelow... 守住）；
-    // 头部与输入框并存属冗余，整合进头部可编辑留后续版本。
+    
+    
     private MarkdownViewer CreatePreview() => new()
     {
         DocumentBottomPadding = 0,
@@ -1259,8 +1202,8 @@ internal sealed class MarkdownBlockView : UserControl
         ShowCodeBlockHeader = false,
         CodeFontFamily = _options.CodeFontFamily,
         IsDefaultContextMenuEnabled = _options.IsDefaultContextMenuEnabled,
-        // 块内的图表/图片编辑由本视图（上方源码框）承担，内嵌预览保持纯渲染：
-        // 关闭阅读态放大（IsMediaZoomEnabled）避免点击预览弹遮罩对话框抢占块编辑入口。
+        
+        
         IsDiagramEditingEnabled = false,
         IsMediaZoomEnabled = false
     };

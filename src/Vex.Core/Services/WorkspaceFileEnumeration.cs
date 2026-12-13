@@ -2,7 +2,6 @@
 
 namespace Vex.Core.Services;
 
-/// <summary>工作区扫描跳过点目录及其后代，显式打开的工作区根目录不受影响。</summary>
 internal static class WorkspaceFileEnumeration
 {
     public static StringComparer PathComparer { get; } = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
@@ -61,14 +60,14 @@ internal static class WorkspaceFileEnumeration
         if (relative == ".") return true;
         if (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal)) return false;
         var parts = relative.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
-        // 最后一段允许普通点文件；目录事件的最后一段由调用方判断。
+        
         return !parts.Take(parts.Length - 1).Any(part => part.StartsWith(".", StringComparison.Ordinal));
     }
 
     private static EnumerationOptions CreateOptions(bool recurse) => new()
     {
         RecurseSubdirectories = recurse,
-        // 无权限子目录跳过而非整树失败：工作区里混入系统/受控目录时，其余文件照常加载。
+        
         IgnoreInaccessible = true,
         ReturnSpecialDirectories = false,
         AttributesToSkip = FileAttributes.ReparsePoint

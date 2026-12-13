@@ -11,11 +11,6 @@ using McpSdk = ModelContextProtocol.Server;
 
 namespace Vex.Modules.Mcp.Services;
 
-/// <summary>
-/// Vex 的 MCP 传输宿主：进程内 Kestrel 承载 ModelContextProtocol.AspNetCore 的 Streamable HTTP
-/// 传输（会话握手、协议版本协商由官方 SDK 处理），Bearer 鉴权在路由前拦截；
-/// 工具与资源的业务实现在 <see cref="McpToolDispatcher"/>（与 Vox 的 McpWebHost 同构）。
-/// </summary>
 public sealed class McpServerHost : IMcpServerHost
 {
     private readonly IAppSettingsStore _settingsStore;
@@ -116,7 +111,7 @@ public sealed class McpServerHost : IMcpServerHost
         }
         catch (Exception exception) when (exception is SocketException or IOException or InvalidOperationException)
         {
-            // 先释放监听器再落状态：StopAsync 会把状态改回「已停止」，失败原因必须写在它之后。
+            
             await StopAsync();
             State = McpServerState.Faulted;
             if (exception is SocketException or IOException)
@@ -142,7 +137,7 @@ public sealed class McpServerHost : IMcpServerHost
             catch (Exception ex)
             {
                 CodeWF.Toolkit.Logging.Logger.Warn($"[McpServerHost] {ex}", ex);
-                // 已停止
+                
             }
 
             try
@@ -152,7 +147,7 @@ public sealed class McpServerHost : IMcpServerHost
             catch (Exception ex)
             {
                 CodeWF.Toolkit.Logging.Logger.Warn($"[McpServerHost] {ex}", ex);
-                // 已释放
+                
             }
         }
 

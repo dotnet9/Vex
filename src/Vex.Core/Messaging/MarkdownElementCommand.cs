@@ -15,10 +15,6 @@ public enum MarkdownElementOperation
     DeleteBlock,
 }
 
-/// <summary>
-/// 即时渲染块上的元素菜单命令：以块的起始源码行定位，由编辑器 ViewModel 换算为文档偏移执行，
-/// 与源码右键菜单共用同一套文本操作。
-/// </summary>
 public sealed class MarkdownElementCommand : Command
 {
     public MarkdownElementOperation Operation { get; }
@@ -27,8 +23,7 @@ public sealed class MarkdownElementCommand : Command
 
     public string? ConvertKind { get; }
 
-    /// <summary>目标块的 1 起始源码行号。</summary>
-    public int SourceLine { get; }
+        public int SourceLine { get; }
 
     public MarkdownElementCommand(MarkdownElementOperation operation, int sourceLine,
         MarkdownTableAction? tableAction = null, string? convertKind = null)

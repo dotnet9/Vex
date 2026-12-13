@@ -2,9 +2,6 @@ using System.Text;
 
 namespace CodeWF.Avalonia.Markdown;
 
-/// <summary>
-/// Loads Markdown image sources from data URIs, local files, file URIs, and HTTP(S) URLs.
-/// </summary>
 public static class MarkdownImageSourceLoader
 {
 	public const long DefaultMaxRemoteImageBytes = 32L * 1024 * 1024;
@@ -37,8 +34,8 @@ public static class MarkdownImageSourceLoader
 		{
 			if (uri.Scheme is "http" or "https")
 			{
-				// 宿主解析回调先行（如 CDN URL 反查本地文件离线显示）：返回本地路径
-				// 时仍走白名单与大小限制的本地加载；返回 null/空白时按原样远程获取。
+				
+				
 				var resolvedLocal = resolveLocalSource?.Invoke(normalizedSource);
 				if (!string.IsNullOrWhiteSpace(resolvedLocal))
 				{
@@ -329,8 +326,7 @@ public static class MarkdownImageSourceLoader
 		return ReadRemoteResponseBytes(source, response.Content.Headers.ContentLength, maxRemoteImageBytes);
 	}
 
-	/// <summary>远程读取附带磁盘缓存：命中免网络，未命中取回后回存。</summary>
-	private static byte[] ReadRemoteBytesWithDiskCache(Uri uri, long maxRemoteImageBytes, bool writeDiskCache)
+		private static byte[] ReadRemoteBytesWithDiskCache(Uri uri, long maxRemoteImageBytes, bool writeDiskCache)
 	{
 		var cacheKey = "remote|" + uri.ToString();
 		var cached = MarkdownImageDiskCache.TryRead(cacheKey);
@@ -365,16 +361,14 @@ public static class MarkdownImageSourceLoader
 		return bytes;
 	}
 
-	// 本地图片白名单：配置后只允许读取根目录之内的本地图片（file:// 与
-	// 相对路径解析共用此约束）。TKCode 式做法：不可信文档的本地图片
-	// 只能来自已添加的项目目录。大小写不敏感，根按目录边界匹配。
+	
+	
+	
 	private static volatile string[] _allowedLocalImageRoots = [];
 
-	/// <summary>当前允许的本地图片根目录（绝对路径；空数组 = 不限制）。</summary>
-	public static IReadOnlyList<string> AllowedLocalImageRoots => _allowedLocalImageRoots;
+		public static IReadOnlyList<string> AllowedLocalImageRoots => _allowedLocalImageRoots;
 
-	/// <summary>设置本地图片白名单根目录（传空集合表示不限制）。</summary>
-	public static void SetAllowedLocalImageRoots(IEnumerable<string> roots)
+		public static void SetAllowedLocalImageRoots(IEnumerable<string> roots)
 	{
 		ArgumentNullException.ThrowIfNull(roots);
 		_allowedLocalImageRoots = roots
@@ -385,8 +379,7 @@ public static class MarkdownImageSourceLoader
 			.ToArray();
 	}
 
-	/// <summary>清空白名单（恢复不限制）。</summary>
-	public static void ClearAllowedLocalImageRoots() => _allowedLocalImageRoots = [];
+		public static void ClearAllowedLocalImageRoots() => _allowedLocalImageRoots = [];
 
 	private static void EnsureLocalPathAllowed(string path)
 	{

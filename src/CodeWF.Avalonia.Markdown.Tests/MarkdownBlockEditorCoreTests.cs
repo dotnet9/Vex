@@ -5,10 +5,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 块编辑核心的键盘行为测试（Enter 语义对齐 Mark Text muya）：
-/// 空文档首块、末尾连续回车加空行、选区拆块、空列表项降级、有序编号递增、退格合并。
-/// </summary>
 public class MarkdownBlockEditorCoreTests
 {
     private static MarkdownBlockModel Paragraph(string text) =>
@@ -40,9 +36,9 @@ public class MarkdownBlockEditorCoreTests
     [Fact]
     public void Enter_AtEndOfParagraph_SplitsAndFocusesNewEmptyBlock()
     {
-        // 用户场景：末尾连续回车=持续加空行。
+        
         var core = new MarkdownBlockEditorCore([Heading(1, "标题"), Paragraph("第一段")]);
-        var result = core.Enter(1, 3); // 光标在段末
+        var result = core.Enter(1, 3); 
 
         Assert.True(result.Changed);
         Assert.Equal(2, result.FocusIndex);
@@ -55,7 +51,7 @@ public class MarkdownBlockEditorCoreTests
     [Fact]
     public void Enter_ConsecutiveAtEnd_AppendsEmptyParagraphsEachTime()
     {
-        // 用户场景：末尾连敲三次回车，块数 2→5。
+        
         var core = new MarkdownBlockEditorCore([Heading(1, "标题"), Paragraph("第一段")]);
         var focus = 1;
         for (var attempt = 0; attempt < 3; attempt++)
@@ -71,7 +67,7 @@ public class MarkdownBlockEditorCoreTests
     public void Enter_InMiddle_SplitsTextBetweenBlocks()
     {
         var core = new MarkdownBlockEditorCore([Paragraph("前后拆分")]);
-        var result = core.Enter(0, 2); // 光标在"前|后拆分"
+        var result = core.Enter(0, 2); 
 
         Assert.True(result.Changed);
         Assert.Equal(2, core.Count);
@@ -84,7 +80,7 @@ public class MarkdownBlockEditorCoreTests
     public void Enter_InHeading_NewBlockBecomesParagraph()
     {
         var core = new MarkdownBlockEditorCore([Heading(2, "标题内容")]);
-        var result = core.Enter(0, 2); // 光标在"标题|内容"
+        var result = core.Enter(0, 2); 
 
         Assert.True(result.Changed);
         Assert.Equal(MarkdownBlockKind.Heading, core.Blocks[0].Kind);
@@ -96,7 +92,7 @@ public class MarkdownBlockEditorCoreTests
     [Fact]
     public void Enter_EmptyListItem_DegradesToParagraphWithoutNewBlock()
     {
-        // Mark Text 语义：空列表项回车=退出列表（降级为段落），不加新块。
+        
         var item = new MarkdownBlockModel
         {
             Kind = MarkdownBlockKind.ListItem, Text = string.Empty, IsOrdered = true, OrderedNumber = 2,
@@ -106,7 +102,7 @@ public class MarkdownBlockEditorCoreTests
         var result = core.Enter(0, 0);
 
         Assert.True(result.Changed);
-        Assert.Equal(1, core.Count); // 不新增块
+        Assert.Equal(1, core.Count); 
         Assert.Equal(0, result.FocusIndex);
         Assert.Equal(MarkdownBlockKind.Paragraph, item.Kind);
         Assert.False(item.IsOrdered);
@@ -126,14 +122,14 @@ public class MarkdownBlockEditorCoreTests
         };
         var core = new MarkdownBlockEditorCore([first, following]);
 
-        var result = core.Enter(0, 3); // 第一项末尾回车
+        var result = core.Enter(0, 3); 
 
         Assert.True(result.Changed);
         Assert.Equal(3, core.Count);
         Assert.Equal("第一项", core.Blocks[0].Text);
         Assert.Equal(string.Empty, core.Blocks[1].Text);
         Assert.Equal(2, core.Blocks[1].OrderedNumber);
-        Assert.Equal(3, core.Blocks[2].OrderedNumber); // 后续项编号被推后
+        Assert.Equal(3, core.Blocks[2].OrderedNumber); 
     }
 
     [Fact]
@@ -149,7 +145,7 @@ public class MarkdownBlockEditorCoreTests
     public void Enter_CaretClampedToTextLength()
     {
         var core = new MarkdownBlockEditorCore([Paragraph("短文")]);
-        var result = core.Enter(0, 999); // 越界 caret 被钳制到末尾
+        var result = core.Enter(0, 999); 
         Assert.True(result.Changed);
         Assert.Equal(string.Empty, core.Blocks[1].Text);
     }
@@ -165,7 +161,7 @@ public class MarkdownBlockEditorCoreTests
         Assert.Equal(1, core.Count);
         Assert.Equal("前一段后一段", core.Blocks[0].Text);
         Assert.Equal(0, result.FocusIndex);
-        Assert.Equal(3, result.Caret); // 光标落在合并点
+        Assert.Equal(3, result.Caret); 
     }
 
     [Fact]
@@ -198,7 +194,7 @@ public class MarkdownBlockEditorCoreTests
     [Fact]
     public void Enter_OnDemoDocument_TyporaFlow()
     {
-        // 完整流：标题+段落文档 → 段末连续回车加空行 → 再输入文字。
+        
         var core = new MarkdownBlockEditorCore([Heading(1, "探针标题"), Paragraph("第一段内容。")]);
         var focus = 1;
         for (var attempt = 0; attempt < 2; attempt++)
@@ -212,7 +208,7 @@ public class MarkdownBlockEditorCoreTests
         Assert.Equal(4, core.Count);
     }
 
-    // ---- 块转换矩阵（ConvertBlock，语义对齐 muya）----
+    
 
     [Fact]
     public void Convert_ParagraphToHeading_SetsLevelAndKeepsText()
@@ -303,7 +299,7 @@ public class MarkdownBlockEditorCoreTests
         Assert.False(core.ConvertBlock(-1, MarkdownBlockKind.Heading, 1));
     }
 
-    // ---- 列表缩进矩阵（IndentListItem，Tab/Shift+Tab）----
+    
 
     [Fact]
     public void Indent_ListItem_IncreasesLevel()
@@ -332,12 +328,12 @@ public class MarkdownBlockEditorCoreTests
         Assert.Equal(0, core.Blocks[0].IndentLevel);
     }
 
-    // ---- muya enterHandler/backspaceHandler spec 翻译（边界组合批）----
+    
 
     [Fact]
     public void Enter_AtStartOfParagraph_NewEmptyBlockAbove_CaretAtTextStart()
     {
-        // muya: "leaves the first block empty and carries the whole text onto the second"。
+        
         var core = new MarkdownBlockEditorCore([Paragraph("正文")]);
         var result = core.Enter(0, 0);
         Assert.True(result.Changed);
@@ -350,7 +346,7 @@ public class MarkdownBlockEditorCoreTests
     [Fact]
     public void Backspace_EmptyListItemStart_DegradesToParagraph()
     {
-        // muya list 语义：空列表项块首退格降级为段落（不是删除）。
+        
         var core = new MarkdownBlockEditorCore(
             [new MarkdownBlockModel { Kind = MarkdownBlockKind.ListItem, Text = string.Empty }]);
         var result = core.Backspace(0);
@@ -384,7 +380,7 @@ public class MarkdownBlockEditorCoreTests
     [Fact]
     public void Enter_OnTaskListItem_ContinuesAsUncheckedTask()
     {
-        // muya 任务列表语义：回车续接任务项，新项不继承勾选态。
+        
         var core = new MarkdownBlockEditorCore(
             [new MarkdownBlockModel { Kind = MarkdownBlockKind.ListItem, Text = "已完成", IsTask = true, IsChecked = true }]);
         var result = core.Enter(0, core.Blocks[0].Text.Length);
@@ -447,7 +443,7 @@ public class MarkdownBlockEditorCoreTests
         Assert.Same(source, model.Source);
     }
 
-    // ---- 块首标记族（muya/Typora 输入转换）：# 标题、-/*/＋ 无序、N./N) 有序、[] 任务 ----
+    
 
     [Theory]
     [InlineData("[] ", false)]
@@ -491,14 +487,14 @@ public class MarkdownBlockEditorCoreTests
         Assert.Equal(MarkdownBlockKind.Heading, model.Kind);
         Assert.Equal(level, model.HeadingLevel);
         Assert.Equal("正文", model.Text);
-        // 整段输入（"# 正文"）后光标落在正文末尾。
+        
         Assert.Equal(2, result!.Caret);
     }
 
     [Fact]
     public void EnterBlockMarker_BareMarkerThenLetter_IsRejected()
     {
-        // ">x" 无空格分隔不是合法标记（收紧语义）：真机流中空格时刻已完成转换。
+        
         var model = new MarkdownBlockModel { Kind = MarkdownBlockKind.Paragraph, Text = "  >" };
         var core = new MarkdownBlockEditorCore([model]);
         Assert.Null(core.EnterBlockMarker(0, "  >", 3, 3, "x"));
@@ -548,7 +544,7 @@ public class MarkdownBlockEditorCoreTests
     [Fact]
     public void EnterBlockMarker_MidTextHash_IsNotConverted()
     {
-        // 文档中部巧合命中不转换：光标必须紧跟标记之后。
+        
         var model = new MarkdownBlockModel { Kind = MarkdownBlockKind.Paragraph, Text = "前文 " };
         var core = new MarkdownBlockEditorCore([model]);
         Assert.Null(core.EnterBlockMarker(0, "前文 ", 4, 4, "# 标题"));
@@ -558,7 +554,7 @@ public class MarkdownBlockEditorCoreTests
     [Fact]
     public void EnterBlockMarker_InQuote_NonQuoteMarker_IsRejected()
     {
-        // 引用块内只有 > 参与转换（嵌套加深），# 等标记原样保留。
+        
         var model = new MarkdownBlockModel { Kind = MarkdownBlockKind.Quote, QuoteDepth = 1, Text = "" };
         var core = new MarkdownBlockEditorCore([model]);
         Assert.Null(core.EnterBlockMarker(0, "", 0, 0, "# 标题"));
@@ -568,7 +564,7 @@ public class MarkdownBlockEditorCoreTests
     [Fact]
     public void Enter_OnQuote_ContinuationInheritsSource()
     {
-        // 引用续行共享 Source：同组引用合并渲染为同一引用块（视图分组与序列化都依赖同源）。
+        
         var source = new MarkdownBlockSource(string.Empty, string.Empty, string.Empty, "\n", string.Empty);
         var core = new MarkdownBlockEditorCore(
             [new MarkdownBlockModel { Kind = MarkdownBlockKind.Quote, QuoteDepth = 1, Text = "第一行", Source = source }]);
@@ -577,7 +573,7 @@ public class MarkdownBlockEditorCoreTests
         Assert.True(ReferenceEquals(core.Blocks[1].Source, source), "continuation must share the quote Source");
         Assert.Equal(MarkdownBlockKind.Quote, core.Blocks[1].Kind);
     }
-    // ---- 围栏代码块补全（Typora 行为）：```lang + 回车 → 转代码块源码编辑 ----
+    
 
     [Theory]
     [InlineData("```", "")]
@@ -610,8 +606,8 @@ public class MarkdownBlockEditorCoreTests
     [Fact]
     public void EnterFenceMarker_BacktickInLanguage_IsRejected()
     {
-        // CommonMark：info string 含反引号不是合法围栏——拒绝转换（回落普通拆段），
-        // 不给上游污染（配对残留反引号）留写脏语言的口子。
+        
+        
         var model = new MarkdownBlockModel { Kind = MarkdownBlockKind.Paragraph, Text = "" };
         var core = new MarkdownBlockEditorCore([model]);
         Assert.Null(core.EnterFenceMarker(0, "", 0, 0, "```csharp`"));

@@ -2,10 +2,6 @@ using Xunit;
 
 namespace Vex.Git.Tests;
 
-/// <summary>
-/// GitService 二进制办公文档 diff 集成：真实临时仓库（LibGit2Sharp init + commit），
-/// 验证 docx/pdf 的提取对比、未跟踪/删除口径、行数统计、NUL 嗅探与损坏文档占位。
-/// </summary>
 public sealed class GitServiceDiffTests : IDisposable
 {
     private readonly TestRepository _repo = new();
@@ -77,7 +73,7 @@ public sealed class GitServiceDiffTests : IDisposable
     {
         _repo.Write("sample.docx", TestDocumentFactory.Docx((null, "相同内容")));
         _repo.CommitAll();
-        // 文本相同、包字节不同（多一个空段落）
+        
         _repo.Write("sample.docx", TestDocumentFactory.Docx((null, "相同内容"), (null, string.Empty)));
 
         var diff = _repo.Service.TextDiff("sample.docx");

@@ -12,13 +12,6 @@ using Vex.Core.Messaging;
 using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
 
-/// <summary>
-/// 一次性探针：键盘焦点可见性对照原型 design-system.css:3/16（按钮/页签/菜单 2px offset 2）、
-/// prototype.css:51（输入/下拉/数字框 offset 3）与 design-system.css:17 的 .source-scroll textarea（offset -2 内环）。
-/// Tab 走到的控件画外环、鼠标点焦点不画；search-shell 一族（含并入它的快速打开）只有 3px 柔光，不叠第二圈。
-/// 环不仅要在控制树里，还要真落在位图上：AdornerLayer 默认把 adorner 裁到被饰盒内，
-/// 只查结构会把「只剩左上角」的残环当成功，故四边中点逐像素验收。
-/// </summary>
 internal static class FocusRingProbe
 {
     public static void Run(VerificationVexApp app, MainWindow window, string output)
@@ -51,11 +44,11 @@ internal static class FocusRingProbe
             }
             var midX = box.X + box.Width / 2;
             var midY = box.Y + box.Height / 2;
-            // 环带占 2px：外环在 [-(offset), -(offset-2)]、内环在 [offset, offset+2]，取带中心采样，别踩抗锯齿外沿。
+            
             var margin = Rings().Single().Margin.Left;
             var band = inset ? margin + 1 : -margin - 1;
             var sign = inset ? 1 : -1;
-            // 小数坐标会把中心点分摊到相邻像素；沿描边法线取样，保留原来的颜色容差。
+            
             var hits = new[]
             {
                 (X: box.X + sign * band, Y: midY, Horizontal: true),
@@ -71,7 +64,7 @@ internal static class FocusRingProbe
                 (int)Math.Min(raster.Width, box.Right + 14), (int)Math.Min(raster.Height, box.Bottom + 14));
             using var crop = new SKBitmap();
             raster.ExtractSubset(crop, area);
-            // 小目标最近邻放大 6 倍肉眼数环带；整面编辑器只存 1 倍，避免几十兆的放大图。
+            
             var scale = crop.Width * crop.Height > 20000 ? 1 : 6;
             using var zoomed = new SKBitmap(new SKImageInfo(crop.Width * scale, crop.Height * scale));
             for (var y = 0; y < crop.Height; y++)
@@ -100,7 +93,7 @@ internal static class FocusRingProbe
             $"Keyboard focus paints the prototype 2px accent ring 3px outside the box: margin={ring?.Margin}, width={ring?.Bounds.Width:0.#} vs {focused!.Bounds.Width + 10:0.#}");
         window.CaptureRenderedFrame()?.Save(Path.Combine(output, "focus-ring.png"));
         PixelCheck("focus-ring-crop", focused!);
-        // 鼠标点焦点不画环（原型 :focus-visible 语义）：点图标栏的大纲钮。
+        
         var rail = window.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Classes.Contains("rail-item") && b != focused);
         var railPoint = rail.TranslatePoint(new Point(rail.Bounds.Width / 2, rail.Bounds.Height / 2), window)!.Value;
         window.MouseDown(railPoint, MouseButton.Left); window.MouseUp(railPoint, MouseButton.Left); Render();
@@ -111,11 +104,11 @@ internal static class FocusRingProbe
         Check(keyboardAgain.Classes.Contains(":focus-visible") && Rings().Any(),
             "Tabbing again brings the ring back: " + keyboardAgain.GetType().Name);
         PixelCheck("focus-ring-chrome", keyboardAgain);
-        // search-shell 输入自带柔光，不叠外环：聚焦侧栏搜索框时只有 3px 柔光那一圈。
+        
         var search = window.GetVisualDescendants().OfType<TextBox>().First(t => t.IsEffectivelyVisible && t.GetVisualAncestors().OfType<Grid>().Any(g => g.Classes.Contains("search-shell")));
         search.Focus(); Render();
         Check(!Rings().Any(), "Search-shell inputs keep their single glow without a second adorner ring");
-        // 快速打开也是搜索输入：并入 search-shell 后只有柔光那一圈，不叠外环。
+        
         var vm = (MainWindowViewModel)window.DataContext!;
         CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.QuickOpen));
         var quickDeadline = DateTime.UtcNow.AddSeconds(10);
@@ -134,7 +127,7 @@ internal static class FocusRingProbe
             "Quick-open input shares the search-shell recipe with a single glow and no adorner ring");
         window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Render();
         Thread.Sleep(200); Render();
-        // 偏好/MCP 里的普通输入（原型 prototype.css:51 input offset 3）：MCP 浮层里有实打实的 pref-field。
+        
         var mcpTask = app.Resolve<Vex.Modules.Shell.Services.IShellOverlayService>().ShowMcpSettingsAsync(app.Resolve<McpSettingsViewModel>());
         var mcpDeadline = DateTime.UtcNow.AddSeconds(10);
         McpSettingsOverlayView? mcp = null;
@@ -152,7 +145,7 @@ internal static class FocusRingProbe
         PixelCheck("focus-ring-input", prefField);
         ((McpSettingsViewModel)mcp.DataContext!).Cancel();
         for (var i = 0; i < 50 && window.GetVisualDescendants().OfType<McpSettingsOverlayView>().Any(); i++) { Render(); Thread.Sleep(20); }
-        // 源码编辑区（原型 .source-scroll textarea:focus-visible 的 outline-offset:-2）：环在盒内。
+        
         vm.Workbench.ShowSource(); Render();
         var editor = window.GetVisualDescendants().OfType<AvaloniaEdit.TextEditor>().First(t => t.IsEffectivelyVisible).TextArea;
         editor.Focus(NavigationMethod.Tab); Render();

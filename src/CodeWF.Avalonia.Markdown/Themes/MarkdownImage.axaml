@@ -3,15 +3,15 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:md="https://codewf.com"
     xmlns:mdimg="https://codewf.com">
-    <!-- CodeWF.Avalonia.Markdown 完整包的附加外观：图片能力控件（MarkdownImage / 预览窗）。
-         基础包只依赖 Lite 与 Lite.Themes，能力外观集中在这里，避免让 Lite.Themes 反向依赖能力包。 -->
+    
+
     <Styles.Resources>
         <ResourceDictionary>
             <ControlTheme x:Key="{x:Type mdimg:MarkdownImage}" TargetType="mdimg:MarkdownImage">
                 <Setter Property="Template">
                     <ControlTemplate TargetType="{x:Type mdimg:MarkdownImage}">
-                        <!-- 源码输入区默认收起：仅编辑态 MarkdownViewer（IsDiagramEditingEnabled）里点击独立成段图片时展开，
-                             与 MermaidDiagramView 的「上方源码框」交互一致；展开样式（前景/背景/边框/字体）由代码按 Viewer 属性绑定。 -->
+                        
+
                         <StackPanel>
                             <TextBox Name="PART_SourceInput"
                                      IsVisible="False"

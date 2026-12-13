@@ -64,8 +64,7 @@ public sealed class DocumentFileNode : INotifyPropertyChanged
         internal set { if (_isInvalidated == value) return; _isInvalidated = value; Notify(nameof(IsInvalidated)); }
     }
 
-    /// <summary>Git 状态角标（Shell 层经 WorkspaceGitStatusTree.Apply 批量写入；None 不渲染）。</summary>
-    public WorkspaceGitStatus GitStatus
+        public WorkspaceGitStatus GitStatus
     {
         get => _gitStatus;
         internal set { if (_gitStatus == value) return; _gitStatus = value; Notify(nameof(GitStatus)); }
@@ -73,8 +72,7 @@ public sealed class DocumentFileNode : INotifyPropertyChanged
 
     public string ModifiedText => DocumentFile?.ModifiedText ?? string.Empty;
 
-    /// <summary>列表行尾的目录标签（相对工作区根的子目录，原型 .file-folder-tag）；根目录文件为空。</summary>
-    public string FolderTag { get; internal set; } = string.Empty;
+        public string FolderTag { get; internal set; } = string.Empty;
 
     public string Preview => _preview ?? DocumentFile?.Preview ?? string.Empty;
 

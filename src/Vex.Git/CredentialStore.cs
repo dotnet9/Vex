@@ -5,21 +5,17 @@ using System.Text.Json;
 
 namespace Vex.Git;
 
-/// <summary>凭据存取抽象：Windows 凭据管理器 / macOS·Linux 加密文件。
-/// PAT 之外提供通用键值（key 形如 platform/name）。</summary>
 public interface ICredentialStore
 {
     string? GetPat(string host);
     void SavePat(string host, string pat);
     void DeletePat(string host);
 
-    /// <summary>通用凭据（key 形如 platform/name）。</summary>
-    string? Get(string key);
+        string? Get(string key);
     void Save(string key, string value);
     void Delete(string key);
 }
 
-/// <summary>按平台选择实现：Windows 用系统凭据管理器；其余平台回退到本机加密文件（DPAPI / 明文兜底）。</summary>
 public static class CredentialStoreFactory
 {
     public static ICredentialStore Create()
@@ -32,7 +28,6 @@ public static class CredentialStoreFactory
     }
 }
 
-/// <summary>Windows 凭据管理器（advapi32 CredRead/CredWrite，Generic 凭据；PAT 目标 vex/pat/&lt;host&gt;，通用键 vex/secret/&lt;key&gt;）。</summary>
 public sealed class WindowsCredentialStore : ICredentialStore
 {
     public string? GetPat(string host) => ReadCredential("vex/pat/" + host);
@@ -64,9 +59,9 @@ public sealed class WindowsCredentialStore : ICredentialStore
     {
         CredDelete(target, 1, 0);
         var blob = Encoding.UTF8.GetBytes(value);
-        // 持久化策略降级重试：LocalMachine 在 Entra/AAD 域加入机器上会被
-        // 策略拒绝（CredWrite 返回 false），Enterprise 为合规降级路径——两档都失败才抛错并带错误码。
-        foreach (var persist in new[] { 2, 3 }) // 2=LOCAL_MACHINE, 3=ENTERPRISE
+        
+        
+        foreach (var persist in new[] { 2, 3 }) 
         {
             var cred = new CREDENTIAL
             {
@@ -92,10 +87,10 @@ public sealed class WindowsCredentialStore : ICredentialStore
             $"写入 Windows 凭据管理器失败（Win32 错误码 {error}；域策略机器请确认允许凭据 Enterprise 持久化）。");
     }
 
-    // CREDENTIAL 为含 string 的非 blittable 类：必须按值传（存根产出 CREDENTIAL*）。
-    // 此前写 `ref` 在现代 .NET 下按二级指针封送，CredWrite 读到的 Flags/Type/BlobSize/
-    // Persist 全是堆指针字节 → ERROR_INVALID_PARAMETER(87)。
-    // CredWrite 对结构体只读，无需 ref 回写语义。
+    
+    
+    
+    
     [DllImport("advapi32.dll", EntryPoint = "CredWriteW", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern bool CredWrite(CREDENTIAL credential, int flags);
 
@@ -126,7 +121,6 @@ public sealed class WindowsCredentialStore : ICredentialStore
     private static extern void CredFree(IntPtr buffer);
 }
 
-/// <summary>非 Windows 的兜底：文件存于用户目录，DPAPI（CurrentUser）加密；DPAPI 不可用时降级 Base64 并留提示。</summary>
 public sealed class ProtectedFileCredentialStore : ICredentialStore
 {
     private static string StorePath()
@@ -166,7 +160,7 @@ public sealed class ProtectedFileCredentialStore : ICredentialStore
         {
             var raw = File.ReadAllBytes(path);
             var plain = Protect(raw, decrypt: true);
-            // AOT 源生成上下文：NativeAOT 下反射序列化被禁用（PAT 凭据读写崩溃路径）。
+            
             return JsonSerializer.Deserialize(plain, CredentialJsonContext.Default.DictionaryStringString) ?? [];
         }
         catch (Exception ex)
@@ -191,12 +185,11 @@ public sealed class ProtectedFileCredentialStore : ICredentialStore
                 ? ProtectedData.Unprotect(data, null, DataProtectionScope.CurrentUser)
                 : ProtectedData.Protect(data, null, DataProtectionScope.CurrentUser);
         }
-        // 非 Windows 兜底：Base64（文件权限即隐私边界）；Secret Service 集成留待后续。
+        
         return decrypt ? Convert.FromBase64String(Encoding.UTF8.GetString(data)) : Encoding.UTF8.GetBytes(Convert.ToBase64String(data));
     }
 }
 
-/// <summary>凭据键值存储的 AOT 源生成上下文（NativeAOT 下反射序列化被禁用）。</summary>
 [System.Text.Json.Serialization.JsonSourceGenerationOptions(WriteIndented = false)]
 [System.Text.Json.Serialization.JsonSerializable(typeof(Dictionary<string, string>))]
 internal sealed partial class CredentialJsonContext : System.Text.Json.Serialization.JsonSerializerContext;

@@ -9,13 +9,6 @@ using CodeWF.Avalonia.Markdown.Shared.Rendering;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 自绘可选中文本段：段落/标题等文本块的轻量渲染（一个 Control + 一个
-/// <see cref="IncrementalTextLayout"/>，无控件子树）——块单位成本比
-/// SelectableTextBlock 控件树低一个数量级。
-/// 支持：行内样式（粗/斜/删除线/==高亮==/行内代码/链接）、跨块选区接管
-/// （<see cref="IMarkdownTextSelectionVisual"/>）、链接命中与点击打开。
-/// </summary>
 public sealed class MarkdownTextSegmentView : Control, IMarkdownTextSelectionVisual, IMarkdownSearchHighlightVisual
 {
 	public static readonly StyledProperty<MarkdownSegmentContent?> ContentProperty =
@@ -60,8 +53,7 @@ public sealed class MarkdownTextSegmentView : Control, IMarkdownTextSelectionVis
 		AvaloniaProperty.Register<MarkdownTextSegmentView, IBrush?>(nameof(HighlightBackground),
 			new SolidColorBrush(Color.FromArgb(100, 255, 213, 79)));
 
-	/// <summary>链接被点击（打开之前触发；宿主可置 Cancel 阻止）。</summary>
-	public event EventHandler<MarkdownLinkClickEventArgs>? LinkActivated;
+		public event EventHandler<MarkdownLinkClickEventArgs>? LinkActivated;
 
 	private MarkdownSegmentContent? _content;
 	private IReadOnlyList<MarkdownLinkSpan> _links = [];
@@ -161,8 +153,7 @@ public sealed class MarkdownTextSegmentView : Control, IMarkdownTextSelectionVis
 		return new Rect(hit.TopLeft, hit.Size);
 	}
 
-	/// <summary>命中处的链接（本地坐标）；不在链接上返回 null。</summary>
-	public MarkdownLinkSpan? HitTestLink(Point localPoint)
+		public MarkdownLinkSpan? HitTestLink(Point localPoint)
 	{
 		if (_layout is null || _links.Count == 0)
 		{

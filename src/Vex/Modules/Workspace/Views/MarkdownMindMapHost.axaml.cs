@@ -31,7 +31,7 @@ public partial class MarkdownMindMapHost : UserControl
     private MarkdownMindMapNode? _pendingDeleteNode;
     private (bool Paragraphs, bool Lists, bool Code, bool Tables)? _savedVisibility;
     private Vex.Core.Services.EditorPreferences? _pinPreferences;
-    // 样式弹层：打开前捕获视口，压住画布时平移让出，关闭精确还原；风格卡选完 650ms 自动收起。
+    
     private Flyout? _styleFlyout;
     private ContentControl? _styleFlyoutHost;
     private MarkdownMindMapView.ViewportState _preStyleFlyoutViewport;
@@ -43,13 +43,13 @@ public partial class MarkdownMindMapHost : UserControl
     public MarkdownMindMapHost()
     {
         InitializeComponent();
-        // 取消钉住时工具条悬浮于导图之上；声明顺序在后会盖住内容，这里用 ZIndex 提升。
+        
         MapEditingToolbar.ZIndex = 1;
         InspectorView.ChapterCommandRequested += ExecuteChapter;
         InspectorView.CanvasFocusRequested += () => Map.Focus();
         DataContextChanged += OnMapPinContextChanged;
         DataContextChanged += OnStyleBadgeContextChanged;
-        // 原型 .map-controls 的还原钮写的是 map-fit：适应画布，而不是回到 100%。
+        
         BuildMapStyleFlyout();
     }
 
@@ -86,15 +86,13 @@ public partial class MarkdownMindMapHost : UserControl
         if (e.PropertyName is nameof(ShellWorkbenchViewModel.MindMapLayout) or nameof(ShellWorkbenchViewModel.MindMapStyle)) SyncStyleBadge();
     }
 
-    /// <summary>触发钮回显「结构 · 风格」组合（原型 setTrigger 徽标），收起后不必重开弹层也知道选了什么。</summary>
-    private void SyncStyleBadge()
+        private void SyncStyleBadge()
     {
         if (_badgeWorkbench is null || _styleBadge is null) return;
         _styleBadge.Text = _badgeWorkbench.MindMapLayoutLabel + " · " + _badgeWorkbench.MindMapStyleLabel;
     }
 
-    /// <summary>弹层压住画布左上时把视口下移半个弹层高（原型 avoidOverlay 只平移不改倍率），关闭时精确还原。</summary>
-    private void ApplyStyleFlyoutAvoidance()
+        private void ApplyStyleFlyoutAvoidance()
     {
         if (_styleFlyoutHost is null) return;
         var presenter = _styleFlyoutHost.GetVisualAncestors().OfType<FlyoutPresenter>().FirstOrDefault();
@@ -119,15 +117,13 @@ public partial class MarkdownMindMapHost : UserControl
         Map.RestoreViewport(_preStyleFlyoutViewport);
     }
 
-    /// <summary>风格卡是流程终点：选完稍候自动收起让出画布看上色效果；结构卡保留（还要顺势选风格）。</summary>
-    private void ScheduleStyleFlyoutCollapse()
+        private void ScheduleStyleFlyoutCollapse()
     {
         _styleFlyoutCollapseTimer?.Dispose();
         _styleFlyoutCollapseTimer = DispatcherTimer.RunOnce(() => _styleFlyout?.Hide(), TimeSpan.FromMilliseconds(650));
     }
 
-    /// <summary>钉住 = 工具条占位行；取消钉住 = 悬浮在导图顶端，静默至悬停或聚焦。</summary>
-    private void ApplyMapPin()
+        private void ApplyMapPin()
     {
         var pinned = _pinPreferences?.PinMapToolbar ?? true;
         Grid.SetRow(MapEditingToolbar, pinned ? 0 : 1);
@@ -136,10 +132,9 @@ public partial class MarkdownMindMapHost : UserControl
     }
 
 
-    /// <summary>「导图样式」入口：六种布局 + 六种样式的单选弹层（对应原型导图样式按钮）。</summary>
-    private void BuildMapStyleFlyout()
+        private void BuildMapStyleFlyout()
     {
-        // 触发钮文字回显「结构 · 风格」组合（SyncStyleBadge），提示保持「导图样式」入口语义。
+        
         var title = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
         var icon = new Avalonia.Controls.Shapes.Path
         {
@@ -163,16 +158,16 @@ public partial class MarkdownMindMapHost : UserControl
                 },
             },
         };
-        // 32px 入口在原型固定36px工具行内居中，不把整行撑高。
+        
         MapEditingToolbar.Padding = new Thickness(10, 1.5);
-        // 入口按钮只在构建时走一遍，切语言不会重建它，所以提示绑资源键（同 TabControlRegionAdapter 的页签）。
+        
         if (new CodeWF.Avalonia.Lang.MarkupExtensions.I18nBinding(VexL.WBMapStyleButton).ProvideValue(null!) is Avalonia.Data.BindingBase mapStyleBinding)
         {
             button.Bind(ToolTip.TipProperty, mapStyleBinding);
         }
         _styleBadge = title;
-        // 原型 .map-appearance-popover：528−30 内距与边框 = 498 内容宽，标题（mb 8）→ ①结构 步骤标签（mb 9）
-        // → 3 列卡片网格（gap 10、padding 2）→ ②风格 步骤标签（mt 14）→ 网格，两排同屏。
+        
+        
         var panel = new StackPanel { Spacing = 0, Width = 498 };
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 0, 0, 8) };
         var headerTitle = new TextBlock { FontWeight = Avalonia.Media.FontWeight.SemiBold, FontSize = 13, LineHeight = 20.8, VerticalAlignment = VerticalAlignment.Center };
@@ -180,7 +175,7 @@ public partial class MarkdownMindMapHost : UserControl
         header.Children.Add(headerTitle); Grid.SetColumn(closeButton, 1); header.Children.Add(closeButton);
         panel.Children.Add(header);
 
-        // 原型 .map-appearance-scroll：两排卡片共用一个滚动容器，弹层受高时内部滚动而不是截断卡片。
+        
         var layoutCards = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*"), ColumnSpacing = 10, RowSpacing = 10, Margin = new Thickness(2) };
         var styleCards = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*"), ColumnSpacing = 10, RowSpacing = 10, Margin = new Thickness(2) };
         var body = new StackPanel { Spacing = 0 };
@@ -190,16 +185,16 @@ public partial class MarkdownMindMapHost : UserControl
         var flyoutHost = new ContentControl();
         var flyout = new Flyout { Content = flyoutHost, Placement = PlacementMode.BottomEdgeAlignedRight, HorizontalOffset = 32, VerticalOffset = -12 };
         _styleFlyout = flyout; _styleFlyoutHost = flyoutHost;
-        // 触发钮插入工具栏（对照源码旁，原型顺序），随工具条悬浮显示。
+        
         MapToolsRight.Children.Insert(MapToolsRight.Children.IndexOf(MapSourceButton) + 1, button);
         closeButton.Click += (_, _) => flyout.Hide();
-        // 原型 avoidOverlay：弹层压住画布左上时把导图平移让出，关闭精确还原（捕获/还原视口）。
+        
         flyout.Opened += (_, _) => Dispatcher.UIThread.Post(ApplyStyleFlyoutAvoidance, DispatcherPriority.Loaded);
         flyout.Closed += OnStyleFlyoutClosed;
 
         StackPanel? styleStep = null;
         IDisposable? nudgeTimer = null;
-        // 原型 nudgeNextStep()：选完结构把「② 风格」点亮 900ms，视线跟着走，不必人再去找第二排。
+        
         void NudgeStyle()
         {
             if (styleStep is null) return;
@@ -208,7 +203,7 @@ public partial class MarkdownMindMapHost : UserControl
             nudgeTimer = DispatcherTimer.RunOnce(() => styleStep.Classes.Remove("map-step-nudge"), TimeSpan.FromMilliseconds(900));
         }
 
-        Action refresh = null!; // 卡片点击要重建两排线稿，先把变量声明提到闭包之外。
+        Action refresh = null!; 
         refresh = () =>
         {
             if (DataContext is not MainWindowViewModel shell) return;
@@ -217,7 +212,7 @@ public partial class MarkdownMindMapHost : UserControl
             headerTitle.Text = T(VexL.WBMapStyleButton);
             layoutCards.Children.Clear(); styleCards.Children.Clear();
             layoutCards.RowDefinitions.Clear(); styleCards.RowDefinitions.Clear();
-            // 步骤标签随每次打开重建，语言切换后文案跟着换（与 headerTitle 同一口径）。
+            
             body.Children.Clear();
             body.Children.Add(BuildStepLabel("1", T(VexL.MapStepLayout), string.Empty));
             body.Children.Add(layoutCards);
@@ -225,14 +220,14 @@ public partial class MarkdownMindMapHost : UserControl
             styleStep.Margin = new Thickness(0, 14, 0, 9);
             body.Children.Add(styleStep);
             body.Children.Add(styleCards);
-            // 原型 .map-choice 是无状态按钮，选中靠 aria-pressed；这里同构：按下态由 map-choice-on 类回放。
+            
             var cards = new List<(Button Card, Func<bool> IsSelected)>();
             void AddCard(Grid host, string label, string key, string shape, string style, string? purpose, Func<bool> selected, Action apply)
             {
-                // 两排同树后 outline 这个键在布局和风格里各有一张卡，名字必须带排前缀才不撞车。
+                
                 var card = new Button { Classes = { "map-choice" }, Content = BuildStyleCard(label, shape, style, purpose), Name = (host == layoutCards ? "MapChoiceLayout_" : "MapChoiceStyle_") + key };
                 Avalonia.Automation.AutomationProperties.SetName(card, purpose is null ? label : label + "：" + purpose);
-                card.Click += (_, _) => { var layout = host == layoutCards; apply(); refresh(); if (layout) NudgeStyle(); else ScheduleStyleFlyoutCollapse(); }; // 原型 panel.onclick：改完即 render()，两排线稿同时换形/换色；风格是流程终点，选完稍候收起。
+                card.Click += (_, _) => { var layout = host == layoutCards; apply(); refresh(); if (layout) NudgeStyle(); else ScheduleStyleFlyoutCollapse(); }; 
                 Grid.SetColumn(card, host.Children.Count % 3);
                 if (host.Children.Count % 3 == 0) host.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
                 Grid.SetRow(card, host.RowDefinitions.Count - 1);
@@ -286,14 +281,14 @@ public partial class MarkdownMindMapHost : UserControl
         DetachedFromVisualTree += (_, _) => { EventBus.Default.Unsubscribe(this); if (_workbench is not null) _workbench.PropertyChanged -= WorkbenchChanged; _workbench = null; };
         SizeChanged += (_, _) =>
         {
-            // 原型 flex 的 margin-left:auto：宽时右组贴右，窄时归零让整行横滚（滚动条隐藏）。
-            // DesiredSize 含当前 margin，先减掉再算基准，避免自我反馈。
+            
+            
             var rowBase = MapToolsRow.DesiredSize.Width - MapToolsRight.Margin.Left;
             MapToolsRight.Margin = new Thickness(Math.Max(0, MapToolsScroll.Bounds.Width - rowBase), 0, 0, 0);
             SettingsTarget.MaxHeight = Math.Max(100, Bounds.Height - 74);
             var wide = TopLevel.GetTopLevel(this)?.ClientSize.Width > 1100;
             SettingsTarget.Margin = new Thickness(12, 13, wide ? 120 : 12, 18);
-            // 原型 position()：弹层最大高 = 触发钮下沿到宿主底部的可用空间（180 兜底），两排卡片靠内部滚动消化。
+            
             scroll.MaxHeight = Math.Max(180, Bounds.Height - 96);
         };
         Map.Bind(CodeWF.Avalonia.MindView.Controls.MarkdownMindMapView.AccentColorProperty, this.GetResourceObservable("StudioAccentColor").Select(r => r is Color color ? color : Colors.MediumPurple));
@@ -308,8 +303,7 @@ public partial class MarkdownMindMapHost : UserControl
         };
     }
 
-    /// <summary>可读适配跟随编辑行（原型 fit(true) 同口径）：光标移动只更新对焦目标，下次首视/适配生效。</summary>
-    [EventHandler]
+        [EventHandler]
     public void ApplyMarkdownTextChanged(MarkdownTextChangedCommand command)
     {
         if (!Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
@@ -319,10 +313,7 @@ public partial class MarkdownMindMapHost : UserControl
         }
         Map.UpdateFocusLine(command.CaretLine);
     }
-    /// <summary>原型 .map-viewport 的点阵底纹（editing.css:184）：accent 18% 的圆点，22px 网格重复一次。</summary>
-    /// <remarks>DrawingBrush 在 Native AOT 下会让 libSkiaSharp 崩溃（启动即 0xC0000005），
-    /// 故把贴片按 CSS 的停止点（实心 .65px → 透明 .9px）烘焙成位图，交给 ImageBrush 平铺。</remarks>
-    private static readonly ConcurrentDictionary<Color, IImageBrushSource> DotTiles = new();
+        private static readonly ConcurrentDictionary<Color, IImageBrushSource> DotTiles = new();
 
     private static IBrush MapDotGridBrush(object? resource) => new ImageBrush
     {
@@ -351,7 +342,7 @@ public partial class MarkdownMindMapHost : UserControl
                 }
                 var alpha = coverage / 16 * .18f;
                 var offset = (y * size + x) * 4;
-                // Bgra8888 预乘：通道值需先乘自身 alpha。
+                
                 buffer[offset] = (byte)(accent.B * alpha);
                 buffer[offset + 1] = (byte)(accent.G * alpha);
                 buffer[offset + 2] = (byte)(accent.R * alpha);
@@ -365,7 +356,7 @@ public partial class MarkdownMindMapHost : UserControl
         }
         return tile;
     }
-    // 节点详情按原型保持悬浮在导图右上角（.node-inspector）；仅删除确认遮罩需要提升到窗口层。
+    
     public Control DetachConfirmation()
     {
         if (ChapterDeleteLayer.Parent is Panel host) host.Children.Remove(ChapterDeleteLayer);
@@ -382,8 +373,7 @@ public partial class MarkdownMindMapHost : UserControl
         RefreshHeadingsOnly();
     }
 
-    /// <summary>缩放的真值在视图模型（主窗体走偏好、演示走临时态），画布只是它的另一张脸。</summary>
-    private double ActiveMapScale() => _workbench is { } state
+        private double ActiveMapScale() => _workbench is { } state
         ? state.PresentationMap ? state.PresentationMapScale : state.MapZoomPercent / 100
         : 1;
 
@@ -481,11 +471,9 @@ public partial class MarkdownMindMapHost : UserControl
         static IEnumerable<MarkdownMindMapNode> Flatten(MarkdownMindMapNode n) { yield return n; foreach (var c in n.Children) foreach (var d in Flatten(c)) yield return d; }
     }
     public void ZoomPresentation(bool increase) { if (increase) Map.ZoomIn(); else Map.ZoomOut(); }
-    /// <summary>演示缩放坞的导图文档位：还原=适应画布，语义同 .map-controls 的 map-fit。</summary>
-    public void FitMap() => Map.Fit();
+        public void FitMap() => Map.Fit();
 
-    /// <summary>评审修订（原型 C3）：缩放坞「回到中心」= 保持缩放把根节点带回视口中心偏左（CenterOnRoot）。</summary>
-    public void CenterMap() => Map.CenterOnRoot();
+        public void CenterMap() => Map.CenterOnRoot();
     private void ExpandClick(object? sender, RoutedEventArgs e) => Map.ExpandAll();
     private void CollapseClick(object? sender, RoutedEventArgs e)
     {
@@ -494,12 +482,9 @@ public partial class MarkdownMindMapHost : UserControl
         static bool HasCollapsed(MarkdownMindMapNode? node) => node is not null && (node.IsCollapsed || node.Children.Any(HasCollapsed));
     }
 
-    /// <summary>按当前主题取画刷（弹层每次开启重建，换肤后重开即生效）。</summary>
-    private IBrush? ThemeBrush(string key) => this.TryFindResource(key, ActualThemeVariant, out var value) ? value as IBrush : null;
+        private IBrush? ThemeBrush(string key) => this.TryFindResource(key, ActualThemeVariant, out var value) ? value as IBrush : null;
 
-    /// <summary>原型 map-appearance.js miniature() 的真几何：同一棵 7 节点树（root→2→4，节点 52×22）
-    /// 跑原型自己的布局引擎算出的坐标，画布宽高已含 viewBox 的 12px 留白，节点序号 0 恒为根。</summary>
-    private static readonly Dictionary<string, (double W, double H, Rect[] Nodes, string[] Links)> MapGlyphs = new()
+        private static readonly Dictionary<string, (double W, double H, Rect[] Nodes, string[] Links)> MapGlyphs = new()
     {
         ["right"] = (404, 280,
             new[] { new Rect(40, 117, 52, 22), new Rect(164, 71, 52, 22), new Rect(164, 163, 52, 22), new Rect(288, 48, 52, 22), new Rect(288, 94, 52, 22), new Rect(288, 140, 52, 22), new Rect(288, 186, 52, 22) },
@@ -521,12 +506,7 @@ public partial class MarkdownMindMapHost : UserControl
             new[] { "M168,283 H536", "M168,283 L104,172", "M396,283 L332,394", "M104,150 C104,110 66,110 66,70", "M104,150 C104,110 142,110 142,70", "M332,416 C332,456 294,456 294,496", "M332,416 C332,456 370,456 370,496" }),
     };
 
-    /// <summary>原型 .map-choice：88 高等比缩略线稿 + 13px 标签。线稿同时表达两件事——
-    /// 布局页按当前风格上色、风格页按当前布局排形（原型 miniature(getLayout(), style)）。
-    /// 派生色按 CSS 同款算：清雅=强调色描边根实心、缤纷=分支色轮换 + 14% 铺底 + 实色连线、
-    /// 线框=根只留 3px 描边、胶囊=rx12 + 12% 强调色铺底、脉络=子节点只剩底边、黑白=整体转前景色。</summary>
-    /// <summary>原型 .map-step-label：①/② 圆徽 + 段名 + 灰色提示，两排同屏时充当分组引导。</summary>
-    private static StackPanel BuildStepLabel(string badge, string title, string hint)
+        private static StackPanel BuildStepLabel(string badge, string title, string hint)
     {
         var label = new StackPanel
         {
@@ -537,7 +517,7 @@ public partial class MarkdownMindMapHost : UserControl
         };
         label.Children.Add(new Border { Classes = { "map-step-badge" }, Child = new TextBlock { Classes = { "map-step-badge-text" }, Text = badge, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
         label.Children.Add(new TextBlock { Classes = { "map-step-text" }, Text = title, VerticalAlignment = VerticalAlignment.Center });
-        // 集合初始化器里塞 null 会在 Add 时抛 ArgumentNullException：两处调用都传空提示，弹层一开就崩。
+        
         if (hint.Length > 0) label.Children.Add(new TextBlock { Classes = { "map-step-hint" }, Text = hint, VerticalAlignment = VerticalAlignment.Center });
         return label;
     }
@@ -609,7 +589,7 @@ public partial class MarkdownMindMapHost : UserControl
         }
         var mini = new Border { Classes = { "map-choice-mini" }, Child = new Viewbox { Child = canvas, Stretch = Stretch.Uniform } };
         var name = new TextBlock { Classes = { "map-choice-label" }, Text = label };
-        // 原型标题覆盖在缩略图上，不参与高度累加。
+        
         return new Grid { Children = { mini, name } };
     }
 

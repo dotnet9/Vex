@@ -7,9 +7,6 @@ using Vex.Modules.Shell.ViewModels;
 
 namespace Vex.Modules.Shell.Views;
 
-/// <summary>非模态更新窗（原型 layer-update）：与更新会话共用同一个 ViewModel，纯代码构建（同 HelpDocumentWindow），
-/// 系统标题栏自带最小化/关闭。关窗只是收起——下载中的关闭被拦截为隐藏（进度转标题栏药丸），
-/// 会话与已校验的安装包都保留。</summary>
 public sealed class ShellUpdateWindow : Window
 {
     private readonly ShellUpdateViewModel _model;
@@ -39,14 +36,12 @@ public sealed class ShellUpdateWindow : Window
         localizer.CultureChanged += OnCultureChanged;
     }
 
-    /// <summary>Owner 的 setter 是受保护的：由浮层服务在 Show 前传入主窗，供居中与层级跟随。</summary>
-    internal void AttachOwner(Window? owner)
+        internal void AttachOwner(Window? owner)
     {
         if (owner is not null && !ReferenceEquals(owner, this)) Owner = owner;
     }
 
-    /// <summary>下载中关窗不终止下载（原型同款）：拦截为隐藏并 toast，进度改由标题栏药丸展示。</summary>
-    private void OnWindowClosing(object? sender, WindowClosingEventArgs args)
+        private void OnWindowClosing(object? sender, WindowClosingEventArgs args)
     {
         if (!_model.IsDownloading) return;
         args.Cancel = true;
@@ -57,9 +52,7 @@ public sealed class ShellUpdateWindow : Window
 
     private void OnModelRequestClose(object? sender, object? args) => Close();
 
-    /// <summary>窗口可见性同步给会话：最小化/隐藏等同「不在现场」，下载完成的 toast 才会发；
-    /// 最小化下载中按原型提示一次「进度转标题栏药丸」。</summary>
-    private void OnWindowPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs args)
+        private void OnWindowPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs args)
     {
         if (args.Property != WindowStateProperty) return;
         _model.IsWindowPresented = IsVisible && WindowState != WindowState.Minimized;

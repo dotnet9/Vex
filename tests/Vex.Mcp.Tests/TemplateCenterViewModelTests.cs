@@ -10,10 +10,6 @@ using Xunit;
 
 namespace Vex.Mcp.Tests;
 
-/// <summary>
-/// 模板中心 ViewModel 全交互集成测试：真实 TemplateCatalog + 临时双根目录，
-/// 覆盖新建、应用、另存、覆盖、内置保护、编辑、删除、持久化与边界。
-/// </summary>
 public sealed class TemplateCenterViewModelTests : IDisposable
 {
     private readonly string _builtinRoot;
@@ -58,14 +54,14 @@ public sealed class TemplateCenterViewModelTests : IDisposable
     public void Picker_initial_state_loads_builtins_selects_first_and_renders_preview()
     {
         var vm = CreateVm();
-        Assert.Equal(3, vm.Items.Count); // 随包根 3 套
+        Assert.Equal(3, vm.Items.Count); 
         Assert.NotNull(vm.SelectedItem);
         Assert.Equal(vm.Items[0].Body, vm.PreviewMarkdown);
-        Assert.True(vm.CanApply); // fake 初始为编辑视图且已选中首项
+        Assert.True(vm.CanApply); 
 
-        // 分组聚合：all + 软件研发 + 运维 + 我的模板
+        
         Assert.Equal(["all", "软件研发", "运维", "我的模板"], vm.Groups.Select(g => g.Key));
-        // Tag 聚合含随包元数据
+        
         Assert.Contains("需求", vm.TagFilters);
         Assert.Contains("PRD", vm.TagFilters);
     }
@@ -119,7 +115,7 @@ public sealed class TemplateCenterViewModelTests : IDisposable
         Assert.Null(vm.SelectedItem);
         Assert.Equal(string.Empty, vm.PreviewMarkdown);
 
-        vm.SelectedGroupIndex = 0; // 全部
+        vm.SelectedGroupIndex = 0; 
         vm.SelectedTagIndex = vm.TagFilters.IndexOf("PRD");
         Assert.All(vm.Items, item => Assert.Contains("PRD", item.Tags));
 
@@ -148,7 +144,7 @@ public sealed class TemplateCenterViewModelTests : IDisposable
         var vm = CreateVm();
         vm.OpenSaveForm();
         vm.SaveName = "部署手册";
-        vm.SaveTags = "部署, 手册, 部署"; // 重复去重
+        vm.SaveTags = "部署, 手册, 部署"; 
         vm.SaveCurrentAsync();
         Assert.Equal(TemplateViewMode.Picker, vm.Mode);
         var path = Path.Combine(_userRoot, "部署手册.md");
@@ -165,18 +161,18 @@ public sealed class TemplateCenterViewModelTests : IDisposable
         var vm = CreateVm();
         vm.OpenSaveForm();
         vm.SaveName = "部署手册";
-        Assert.True(string.IsNullOrEmpty(vm.SaveHint)); // 首次保存无提示
+        Assert.True(string.IsNullOrEmpty(vm.SaveHint)); 
         vm.SaveCurrentAsync();
         Assert.Equal(TemplateViewMode.Picker, vm.Mode);
 
-        // 再次另存同名 → 覆盖提示
+        
         vm.OpenSaveForm();
         vm.SaveName = "部署手册";
         Assert.Contains("覆盖", vm.SaveHint);
         var countBefore = CatalogMeta().Count;
         vm.SaveCurrentAsync();
         Assert.Equal(TemplateViewMode.Picker, vm.Mode);
-        Assert.Equal(countBefore, CatalogMeta().Count); // 条数不变 = 覆盖
+        Assert.Equal(countBefore, CatalogMeta().Count); 
         Assert.Contains(_toasts.Messages, m => m.Contains("覆盖"));
     }
 
@@ -205,7 +201,7 @@ public sealed class TemplateCenterViewModelTests : IDisposable
     [Fact]
     public void Edit_flow_prefills_updates_and_blocks_clashes()
     {
-        // 准备一个用户模板
+        
         var vm = CreateVm();
         vm.OpenSaveForm();
         vm.SaveName = "部署手册";
@@ -219,7 +215,7 @@ public sealed class TemplateCenterViewModelTests : IDisposable
         Assert.Equal("部署", vm.EditTags);
         Assert.Equal(item.Body, vm.EditContent);
 
-        // 改名 + 改 Tag 保存
+        
         vm.EditName = "部署手册 V2";
         vm.EditTags = "部署, v2";
         vm.SaveEditAsync();
@@ -228,14 +224,14 @@ public sealed class TemplateCenterViewModelTests : IDisposable
         Assert.False(File.Exists(Path.Combine(_userRoot, "部署手册.md")));
         Assert.True(File.Exists(Path.Combine(_userRoot, "部署手册 V2.md")));
 
-        // 改名撞内置
+        
         vm.OpenEditForm(vm.Items.First(i => i.Name == "部署手册 V2"));
         vm.EditName = "需求文档";
         vm.EditGroup = "软件研发";
         vm.SaveEditAsync();
         Assert.Contains("不可覆盖", vm.ErrorText);
 
-        // 改名撞同分组下其他用户模板
+        
         _catalogSeedUser("软件研发", "部署手册");
         vm.EditGroup = "软件研发";
         vm.SaveEditAsync();
@@ -259,7 +255,7 @@ public sealed class TemplateCenterViewModelTests : IDisposable
         await vm.DeleteAsync(item);
         Assert.False(File.Exists(Path.Combine(_userRoot, "临时模板.md")));
         Assert.Contains(_toasts.Messages, m => m.Contains("已删除"));
-        Assert.Equal(2, _deleteConfirmations.Count); // 拒绝 + 确认各一次
+        Assert.Equal(2, _deleteConfirmations.Count); 
     }
 
     [Fact]
@@ -295,7 +291,7 @@ public sealed class TemplateCenterViewModelTests : IDisposable
         vm.SaveName = "持久化模板";
         vm.SaveTags = "持久";
         vm.SaveCurrentAsync();
-        // 新 Catalog 实例（模拟应用重启）仍能读到
+        
         var fresh = CreateVm();
         Assert.Contains(fresh.Items, i => i.Name == "持久化模板" && i.Tags.Contains("持久"));
     }
@@ -309,7 +305,7 @@ public sealed class TemplateCenterViewModelTests : IDisposable
         Assert.Contains("另存为模板", vm.Title);
     }
 
-    /* ---------- 基建 ---------- */
+    
 
     private static int IndexOfKey(System.Collections.ObjectModel.ObservableCollection<TemplateCenterViewModel.TemplateGroupOption> groups, string key)
     {
@@ -353,7 +349,7 @@ public sealed class TemplateCenterViewModelTests : IDisposable
 
     private sealed class FakeLocalizer : IAppLocalizer
     {
-        // 内置测试关心的中文文案（与 zh-CN.json 同源子集），使文案断言可读。
+        
         private static readonly Dictionary<string, string> Zh = new()
         {
             ["Vex.VexL.TemplateCenterTitle"] = "模板中心",

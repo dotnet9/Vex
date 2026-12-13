@@ -6,10 +6,6 @@ using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>事件建模（eventmodeling / event-modeling）：tf/rf 语句按时间帧号成列，
-/// 列内按 UI → Command → Event → Processor → ReadModel 的惯用纵向次序排布；
-/// data 块渲染为盒下数据卡，[[Ref]] 引用同名数据；rmo ->> N 画回读虚线；
-/// resetframe 列以「reset」标旗 + 加大列距分隔。</summary>
 internal static class EventModelingDiagram
 {
     private enum BoxKind { Ui, Cmd, Evt, Pcr, Rmo }
@@ -35,7 +31,7 @@ internal static class EventModelingDiagram
             .Select(g => g.ToList())
             .ToList();
 
-        // 数据源合并：显式 data 块优先，其次语句内联 fields。
+        
         var dataFor = new Dictionary<Statement, List<(string Key, string Value)>>();
         foreach (var statement in model.Statements)
         {
@@ -43,7 +39,7 @@ internal static class EventModelingDiagram
             else if (statement.Fields.Count > 0) dataFor[statement] = statement.Fields;
         }
 
-        // 列位置：reset 列前加大间距并插标旗。
+        
         var columnX = new List<float>();
         var resetFlags = new List<bool>();
         var x = margin;
@@ -55,11 +51,11 @@ internal static class EventModelingDiagram
             resetFlags.Add(isReset);
             x += boxWidth + columnGap;
         }
-        // 高度按实际占用收口：固定五槽会把空槽位也留白（样例通常只用到 UI/CMD/EVT 三槽）。
+        
         var width = x - columnGap + margin;
         var maxBottom = 40 + slotTops;
 
-        // 列顶帧号标签 + reset 标旗。
+        
         for (var c = 0; c < columns.Count; c++)
         {
             svg.Text(columnX[c] + boxWidth / 2, 26, $"#{columns[c][0].Number:D2}", ExtraPalette.TextSec, 12, 600);
@@ -79,7 +75,7 @@ internal static class EventModelingDiagram
                 var slot = slotTops + Array.IndexOf(SlotOrder, statement.Kind) * slotStep;
                 var color = palette.DataTypes[(int)statement.Kind % palette.DataTypes.Length];
 
-                // 盒体：类型色淡底 + 类型色描边（与其他家族的 tint 视觉权重一致）。
+                
                 svg.Rect(columnX[c], slot, boxWidth, boxHeader, color, "none", 0, rx: 6, opacity: 0.16);
                 svg.Rect(columnX[c], slot, boxWidth, boxHeader, "none", color, 1.25, rx: 6);
                 svg.Text(columnX[c] + 10, slot + 20, KindLabel(statement.Kind), color, 11, 600, anchor: "start");
@@ -104,7 +100,7 @@ internal static class EventModelingDiagram
             }
         }
 
-        // 帧间顺序箭头：取相邻列各自最低盒的中线，水平连。
+        
         for (var c = 0; c + 1 < columns.Count; c++)
         {
             var fromY = MidY(columns[c]);
@@ -119,7 +115,7 @@ internal static class EventModelingDiagram
             DrawArrow(svg, endX, toY, angle, ExtraPalette.LineStrong);
         }
 
-        // rmo 回读：虚线从 rmo 盒顶出，走到目标列盒左侧。
+        
         foreach (var statement in model.Statements.Where(s => s.Reads is { }))
         {
             var targetNumbers = statement.Reads!;

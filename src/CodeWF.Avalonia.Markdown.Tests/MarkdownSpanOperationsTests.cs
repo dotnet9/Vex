@@ -50,7 +50,7 @@ public class MarkdownSpanOperationsTests
     [Fact]
     public void Wrap_ignores_earlier_spans_in_window()
     {
-        // 200 字符窗口内更早的 span 不得干扰：只有紧贴选区的开标签参与合并。
+        
         var earlier = "<span style=\"color:#0064FA\">一</span>" + new string('前', 40);
         var text = earlier + "选中";
         var (updated, _, _) = MarkdownSpanOperations.Wrap(text, text.Length - 2, text.Length, "color", "#D52515");
@@ -64,7 +64,7 @@ public class MarkdownSpanOperationsTests
         var text = "前<span style=\"color:#D52515\">中</span>后<span style=\"font-size:18px\">尾</span>";
         var (updated, start, end) = MarkdownSpanOperations.Clear(text, 0, text.Length);
         Assert.Equal("前中后尾", updated);
-        Assert.Equal(0, start); // 原起点在首个标签之前，位置不动
+        Assert.Equal(0, start); 
         Assert.Equal(end, updated.Length);
     }
 

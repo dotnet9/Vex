@@ -3,9 +3,9 @@ using CodeWF.Toolkit.Core.UpdateChecking;
 public sealed class VerificationUpdates : IUpdateService
 {
     private readonly TaskCompletionSource<UpdateDownloadResult> _download = new();
-    // 与真实发布正文同形：`## V版本（日期）` 分节 + `- 表情[标签]-正文` 四类标签，另有一条没有标签的散行。
-    // 夹具要是这份格式，解析回归才有人守着；换成「Update notes」这类散文本就什么都测不到。
-    // 可变是为了让验证脚本中途换正文（例如跨多版升级要逐节列表头），不必为一次断言再做一个服务桩。
+    
+    
+    
     public string Notes { get; set; } = """
         ## V9.0.0（2026-10-28）
 
@@ -18,8 +18,8 @@ public sealed class VerificationUpdates : IUpdateService
     public int Checks { get; private set; }
     public int Downloads { get; private set; }
     public IProgress<UpdateDownloadProgress>? DownloadProgress { get; private set; }
-    // 检查结果里的假新版：默认 v9.0.0 与 Notes 首节对应；visual parity 场景设为 99.0.0
-    // 对齐原型 preview 环境自动合成的示例版本（about-update.js:191），toast/药丸文本才逐字符一致。
+    
+    
     public Version CheckVersion { get; set; } = new(9, 0);
     public string CheckVersionText { get; set; } = "v9.0.0";
     public UpdateServiceOptions Options { get; } = new() { Repository = "Vex" };

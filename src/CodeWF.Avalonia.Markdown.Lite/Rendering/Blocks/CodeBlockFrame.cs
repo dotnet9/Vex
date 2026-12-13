@@ -18,23 +18,14 @@ using Path = global::Avalonia.Controls.Shapes.Path;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 代码块在流式追加时只增长尾部的更新入口：实现者保留自身控件实例，
-/// 由 Viewer 在 append-only 快照里原地刷新而不重建整块。
-/// </summary>
 internal interface IStreamingCodeBlock
 {
     bool TryUpdateStreaming(CodeBlock codeBlock, IMarkdownRenderContext context);
 }
 
-/// <summary>
-/// 代码块外框：左侧标题（语言 · 路径#行段），右侧工具条（折叠/换行/复制/下载）。
-/// 折叠与换行按块键保存到 Viewer，流式追加时只替换代码正文，滚动位置与块内选区保留。
-/// </summary>
 internal sealed class CodeBlockFrame : Border, IStreamingCodeBlock
 {
-    /// <summary>行数达到该阈值的代码块才显示折叠按钮（短代码折叠无收益）。</summary>
-    internal const int FoldableLineThreshold = 8;
+        internal const int FoldableLineThreshold = 8;
 
     protected override Type StyleKeyOverride => typeof(Border);
 
@@ -75,7 +66,7 @@ internal sealed class CodeBlockFrame : Border, IStreamingCodeBlock
         _titleLanguage = _fence.ToTitle();
         _lineCount = CountLines(codeBlock);
         _isOpen = codeBlock.IsOpen;
-        // 流式输出中（围栏未闭合）不允许折叠：用户正看着的代码不该被收起。
+        
         _folded = !_isOpen && context.IsCodeBlockFolded(blockKey);
         _wrap = context.IsCodeBlockWrapped(blockKey);
 
@@ -197,7 +188,7 @@ internal sealed class CodeBlockFrame : Border, IStreamingCodeBlock
         _title.Text = _titleLanguage;
         _expandButton.Content = ExpandAllText(_lineCount);
         EnsureFoldButton();
-        // 闭合那一刻补上折叠：流式期间不提供折叠，但状态可能已被 API 设置过。
+        
         if (wasOpen && !_isOpen)
         {
             SetFolded(context.IsCodeBlockFolded(_blockKey), persist: false);
@@ -205,7 +196,7 @@ internal sealed class CodeBlockFrame : Border, IStreamingCodeBlock
         UpdateLocalizedChrome();
 
         var selection = CaptureSelection();
-        // 分块正文（长代码）可原地增长：只重建尾部变化的块，前面的排版结果不重算。
+        
         if (_body is IMarkdownCodeBodyUpdate updatable && updatable.TryUpdate(_code))
         {
             ApplyWrapState();
@@ -238,7 +229,7 @@ internal sealed class CodeBlockFrame : Border, IStreamingCodeBlock
             return CreatePlainBody(code);
         }
 
-        // 正文滚动由外框统一持有：保留同一个 ScrollViewer 才能在流式追加时守住横向偏移。
+        
         return view is ScrollViewer { Content: Control inner } ? inner : view;
     }
 
@@ -360,17 +351,17 @@ internal sealed class CodeBlockFrame : Border, IStreamingCodeBlock
 
     private void UpdateLocalizedChrome()
     {
-        // 多代码块场景下读屏器需要可区分的按钮名称："语言 操作"。
+        
         AutomationProperties.SetName(_copyButton,
             $"{_titleLanguage} {MarkdownLocalization.GetResource(MarkdownL.Copy)}");
         AutomationProperties.SetName(_wrapButton,
             $"{_titleLanguage} {MarkdownLocalization.GetResource(_wrap ? MarkdownL.CodeUnwrapLines : MarkdownL.CodeWrapLines)}");
         AutomationProperties.SetName(_downloadButton,
             $"{_titleLanguage} {MarkdownLocalization.GetResource(MarkdownL.CodeDownload)}");
-        // 工具条是图标钮，操作文案只在 ToolTip 上；语言切换时框架可能按块身份原样复用，
-        // 这里统一重写，悬停提示才与读屏名字保持同文化。
-        // 统一文本提示走 ToolTipHelper（TextBlock + ToolTipForeground 令牌），裸字符串提示
-        // 吃不到宿主主题前景，真机表现为深色底看不清字。
+        
+        
+        
+        
         ToolTipHelper.SetTip(_copyButton, MarkdownLocalization.GetResource(MarkdownL.Copy));
         ToolTipHelper.SetTip(_wrapButton,
             MarkdownLocalization.GetResource(_wrap ? MarkdownL.CodeUnwrapLines : MarkdownL.CodeWrapLines));
@@ -467,7 +458,7 @@ internal sealed class CodeBlockFrame : Border, IStreamingCodeBlock
 
     private (int Start, int End) CaptureSelection()
     {
-        // 分块正文按「整篇代码偏移」记录选区：块间换行计 1 个字符，追加后偏移不变。
+        
         var offset = 0;
         foreach (var text in EnumerateCodeTextBlocks())
         {

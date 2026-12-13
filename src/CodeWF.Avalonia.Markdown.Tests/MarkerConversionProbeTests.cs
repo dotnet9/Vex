@@ -10,7 +10,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>隔离实验：逐字符输入 "> " / "[] " 的块首标记转换在 UI 链路是否触发。</summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
 {
@@ -33,7 +32,7 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
     {
         foreach (var ch in text)
         {
-            // 每字符重新解析聚焦框：拆块/合并会重建块视图，旧引用即游离控件。
+            
             var box = view.GetVisualDescendants().OfType<TextBox>()
                 .FirstOrDefault(candidate => candidate.IsEffectivelyVisible && candidate.IsFocused)
                 ?? view.GetVisualDescendants().OfType<TextBox>()
@@ -86,7 +85,7 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
             {
                 Type(view, "> ");
                 Dispatcher.UIThread.RunJobs();
-                // 转换成功：空引用序列化为 "> "（引用标记）。
+                
                 Assert.Equal("> ", view.Text);
                 Type(view, "引用第一层");
                 Dispatcher.UIThread.RunJobs();
@@ -111,7 +110,7 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
                 Dispatcher.UIThread.RunJobs();
                 view.SetText("全新文档");
                 Dispatcher.UIThread.RunJobs();
-                // SetText 强制退出编辑态：旧编辑内容不得泄漏进新文档。
+                
                 Assert.Equal("全新文档", view.Text);
             }
             finally
@@ -129,7 +128,7 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
             var (view, window, box) = Setup("采样率与触发阈值按实测配置。\n\n以上配置均可按通道覆盖。");
             try
             {
-                // 末段光标落尾 → 回车拆出新空段（焦点随指令到新块）。
+                
                 box.CaretIndex = box.Text?.Length ?? 0;
                 Enter(view);
                 Dispatcher.UIThread.RunJobs();
@@ -157,7 +156,7 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
             {
                 Type(view, "[] ");
                 Dispatcher.UIThread.RunJobs();
-                // core 修复后：[] + 空格转换任务项，序列化为 "- [ ] " 形态。
+                
                 Console.WriteLine("TASK-TEXT=[" + view.Text + "]");
                 Assert.Contains("- [ ]", view.Text);
             }
@@ -168,8 +167,7 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
         });
     }
 
-    /// <summary>代码块语言框的不变式：编辑态下语言框显示的内容必须等于模型语言（框在 BeginEdit 才有值）。</summary>
-    private static void AssertCodeLanguageBoxesMatchModel(MarkdownLiveEditorView view)
+        private static void AssertCodeLanguageBoxesMatchModel(MarkdownLiveEditorView view)
     {
         foreach (var blockView in view.GetVisualDescendants()
                      .Where(candidate => candidate.GetType().Name == "MarkdownBlockView"))
@@ -196,7 +194,7 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
             var (view, window, box) = Setup("- [ ] 回归采样通道\n\n- [ ] 校验触发阈值与回落");
             try
             {
-                // 对照用户实拍场景：块 0 保持渲染面，块 1 进入编辑态。
+                
                 view.FocusBlock(1);
                 static bool AnyPreviewText(MarkdownLiveEditorView host) => host.GetVisualDescendants()
                     .OfType<Control>()
@@ -212,9 +210,9 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
 
-                // 点进段落不能「变样式」：编辑面的字体族、字号必须与同一视图里的渲染面一致。
-                // 行高不在此比——渲染面走自然行高（NaN），编辑面是显式值，逐像素一致由应用层
-                // paragraph-style 探针按排版结果比对。
+                
+                
+                
                 var preview = view.GetVisualDescendants().OfType<Control>()
                     .First(candidate => candidate is SelectableTextBlock
                         || candidate.GetType().Name == "MarkdownTextSegmentView");
@@ -243,7 +241,7 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
             var (view, window, box) = Setup();
             try
             {
-                // 文章围栏补全演示的原样键入流：```csharp + 回车 → 代码块 → 敲两行代码。
+                
                 Type(view, "```csharp");
                 Dispatcher.UIThread.RunJobs();
                 Enter(view);
@@ -256,7 +254,7 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
                 Dispatcher.UIThread.RunJobs();
                 AssertCodeLanguageBoxesMatchModel(view);
 
-                // 语言名不得污染围栏：序列化结果是干净的 ```csharp 围栏加两行代码。
+                
                 Assert.DoesNotContain("csharp```", view.Text);
                 Assert.Contains("```csharp\nvar sample = ReadChannel(0);\nvar trigger = CheckThreshold(sample);", view.Text);
             }
@@ -275,7 +273,7 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
             var (view, window, box) = Setup();
             try
             {
-                // 重新解析路径：序列化形态载入 → 点进代码块 → 语言框必须仍是纯语言名。
+                
                 view.SetText("```csharp\nvar sample = ReadChannel(0);\nvar trigger = CheckThreshold(sample);\n```");
                 Dispatcher.UIThread.RunJobs();
                 AssertCodeLanguageBoxesMatchModel(view);

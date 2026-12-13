@@ -2,9 +2,6 @@ using System.Text;
 
 namespace CodeWF.Avalonia.Markdown.Shared.Rendering;
 
-/// <summary>
-/// Loads image bytes for lightweight renderers with bounded local and remote reads.
-/// </summary>
 internal static class MarkdownImageByteLoader
 {
 	public const long DefaultMaxImageBytes = 32L * 1024 * 1024;

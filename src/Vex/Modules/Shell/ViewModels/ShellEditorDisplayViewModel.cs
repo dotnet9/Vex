@@ -6,7 +6,7 @@ using Vex.Modules.Shell.Services;
 
 namespace Vex.Modules.Shell.ViewModels;
 
-// 管理编辑器显示偏好，Workspace 视图只绑定这些状态，不直接保存用户显示选择。
+
 public sealed class ShellEditorDisplayViewModel : ReactiveObject
 {
     private readonly IEditorDisplayState _editorDisplayState;
@@ -33,8 +33,8 @@ public sealed class ShellEditorDisplayViewModel : ReactiveObject
         PublishDisplayState();
     }
 
-    // 原型 --vex-writing-size（theme.js:38）：源码编辑区字号随正文档 13/15/17；
-    // --vex-content-zoom 只缩放渲染正文，源码编辑区不随内容缩放变化。
+    
+    
     public double EditorFontSize => _appearanceState.TypographySize switch
     {
         MarkdownTypographySizes.Compact => 13,

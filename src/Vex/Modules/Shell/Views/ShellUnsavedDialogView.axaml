@@ -6,10 +6,10 @@
     xmlns:l="clr-namespace:Vex"
     xmlns:vm="using:Vex.Modules.Shell.ViewModels"
     x:DataType="vm:ShellUnsavedDialogViewModel">
-    <!-- 严格按系统保存框参考图：标题「保存」、两行内容「是否保存更改？/如果不保存，您的更改将会丢失。」、
-         三按钮「保存(主)+丢弃 靠左、取消靠右」。退出流与切换流文案唯一差异是丢弃按钮（丢弃 / 放弃更改），
-         由代码后置按 Flow 切换两组按钮的可见性。尺寸全部取原型实测值：480 宽卡片、外衬 24/22、
-         标题→正文 10、正文→按钮 20、按钮 12px 字号胶囊（左右 16、上下 5 内衬）；两流字号/圆角/按钮高度差异由 ApplyFlow 切换。 -->
+    
+
+
+
     <Border x:Name="DialogCard" Classes="dialog-card" Width="480" MaxWidth="560" Padding="24,22">
         <StackPanel Spacing="0">
             <TextBlock

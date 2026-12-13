@@ -50,18 +50,17 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
 
     public ObservableCollection<DocumentFileNode> DocumentFileNodes { get; } = [];
 
-    // 侧栏过滤（对应原型「侧栏内搜索」）：TreeView 绑定过滤后的列表，主列表保留用于选中恢复
+    
     public ObservableCollection<DocumentFileNode> FilteredDocumentFileNodes { get; } = [];
     public ObservableCollection<DocumentFileNode> FlatDocumentFileNodes { get; } = [];
     public bool IsListView => _isListView;
     public bool IsTreeView => !_isListView;
     public bool CanCollapseAll => IsTreeView && Enumerate(FilteredDocumentFileNodes).Any(node => node.IsFolder && node.IsExpanded);
     public bool HasPathCommandTarget => (_contextDocumentFileNode ?? SelectedDocumentFileNode) is { IsPlaceholder: false };
-    // 复制路径只对文件项开放（目录项保持「打开文件位置」即可覆盖），与右键目标联动。
+    
     public bool HasFilePathCommandTarget => (_contextDocumentFileNode ?? SelectedDocumentFileNode) is { IsPlaceholder: false, IsDocument: true };
     public void NewDocument() => CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.NewDocument));
-    /// <summary>把右键/选中的文件另存为用户模板：带文件路径打开模板中心的另存面板。</summary>
-    public void SaveSelectedFileAsTemplate()
+        public void SaveSelectedFileAsTemplate()
     {
         if ((_contextDocumentFileNode ?? SelectedDocumentFileNode) is not { IsPlaceholder: false, IsDocument: true } node)
         {
@@ -81,7 +80,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
     }
     public string SortKey => _sortKey;
 
-    // 五键排序的勾选态（原型 .files-sort-item[aria-checked=true]）：MenuFlyout 的 Radio 勾选按此刷新。
+    
     public bool IsSortKeyGroup => _sortKey == "group";
     public bool IsSortKeyNaturalDesc => _sortKey == "natural-desc";
     public bool IsSortKeyNameAsc => _sortKey == "name-asc";
@@ -105,7 +104,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
 
     public void CollapseAll()
     {
-        // 操作源节点；搜索生成的临时展开副本不应覆盖真实折叠偏好。
+        
         _batchExpansionChange = true;
         try
         {
@@ -162,8 +161,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
 
     public bool HasDocumentFiles => IsListView ? FlatDocumentFileNodes.Count > 0 : FilteredDocumentFileNodes.Count > 0;
 
-    /// <summary>列表视图文件超过阈值时改用树形视图的提示态（原型同款）。</summary>
-    public bool IsListOverflow => IsListView && FlatDocumentFileNodes.Count > 200;
+        public bool IsListOverflow => IsListView && FlatDocumentFileNodes.Count > 200;
 
     public bool IsDocumentFilesEmpty => !HasDocumentFiles && !IsIndexLoading && !HasIndexError;
 
@@ -190,7 +188,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
 
     public bool HasSelectedDocumentFile => SelectedDocumentFileNode?.DocumentFile is not null;
 
-    // 隐藏的 ListBox 不能把 TreeView 选中的文件夹反向清空。
+    
     public DocumentFileNode? SelectedListDocumentFileNode
     {
         get => SelectedDocumentFileNode is { IsDocument: true } node ? node : null;
@@ -199,21 +197,17 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
 
     public bool HasDocumentFileCommandTarget => GetDocumentFileCommandTarget() is not null;
 
-    /// <summary>请求打开一个 Markdown 文件夹，由 Shell 协调层处理未保存确认和文件读取。</summary>
-    public void OpenFolderAsync() => CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.OpenFolder));
+        public void OpenFolderAsync() => CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.OpenFolder));
 
-    /// <summary>FR-15 多文件夹工作区：向当前工作区追加一个文件夹（由 Shell 处理文件夹选择与挂载）。</summary>
-    public void AddFolderToWorkspaceAsync() => CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.AddFolderToWorkspace));
+        public void AddFolderToWorkspaceAsync() => CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.AddFolderToWorkspace));
 
-    /// <summary>FR-15：移除当前选中文件所属的附加根（由 Shell 解析归属并摘除；不删除磁盘文件）。</summary>
-    public void RemoveWorkspaceFolderFromSelectionAsync()
+        public void RemoveWorkspaceFolderFromSelectionAsync()
     {
         var path = SelectedDocumentFileNode?.Path;
         CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.RemoveWorkspaceFolder, path));
     }
 
-    /// <summary>FR-15：挂载了多个根时，附加根才可移除（主根常驻）。</summary>
-    public bool HasRemovableWorkspaceFolder => _workspaceFiles is not null && _workspaceFiles.RootPaths.Count > 1;
+        public bool HasRemovableWorkspaceFolder => _workspaceFiles is not null && _workspaceFiles.RootPaths.Count > 1;
 
     public void OpenSelectedFile()
     {
@@ -249,8 +243,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
         CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.OpenPathLocation, node.Path));
     }
 
-    /// <summary>复制路径：把右键/选中文件项的完整绝对路径写入剪贴板，完成走 Toast 轻提示。</summary>
-    public async Task CopySelectedFilePathAsync()
+        public async Task CopySelectedFilePathAsync()
     {
         if ((_contextDocumentFileNode ?? SelectedDocumentFileNode) is not { IsPlaceholder: false, IsDocument: true } node)
         {
@@ -258,7 +251,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
         }
 
         ClearContextDocumentFile();
-        // 剪贴板写入沿用 McpSettingsViewModel 的主窗口剪贴板取法，不另起一套。
+        
         if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow.Clipboard: { } clipboard })
         {
             return;
@@ -297,7 +290,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
             ApplyWorkspaceDocumentFilesChanged(command);
             return;
         }
-        // 文件列表只接收 Shell 发布的快照，不直接调用主 ViewModel 的文件打开流程。
+        
         var sameWorkspace = _workspacePath is not null && command.WorkspaceRootPath is not null
             && PathsEqual(_workspacePath, command.WorkspaceRootPath);
         var expandedPaths = sameWorkspace
@@ -318,7 +311,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
         foreach (var node in Enumerate(DocumentFileNodes).Where(node => node.IsFolder))
         {
             var pathKey = OutlineExpansionState.PathKey(node.Path);
-            // 新目录默认折叠；同一工作区刷新只恢复用户本次手动展开的目录。
+            
             node.IsExpanded = sameWorkspace
                 ? expandedPaths.Contains(pathKey)
                 : ReferenceEquals(node, DocumentFileNodes.FirstOrDefault());
@@ -348,7 +341,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
             SelectDocumentFileSilently(retainedFolder ?? FindDocumentFileNode(DocumentFileNodes, command.SelectedFile));
         }
         NotifyDocumentFilesChanged();
-        // 树整体重建（换工作区或快照刷新）：节点实例全新，触发 Git 徽章重算补状态。
+        
         _gitStatus?.RequestRefresh();
     }
 
@@ -360,7 +353,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
             Avalonia.Threading.Dispatcher.UIThread.Post(() => ApplyDocumentFileSelectionChanged(command));
             return;
         }
-        // 未保存确认被取消时静默恢复旧选择，避免再次触发打开文件请求。
+        
         _currentDocumentFile = command.SelectedFile;
         if (_workspaceFiles is not null)
         {
@@ -404,7 +397,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
         OnPropertyChanged(nameof(CanCollapseAll));
     }
 
-    // 按名称 / 摘要过滤文档；文件夹保留仍有命中的子树。命中文档节点复用主列表实例，保证选中绑定不受影响。
+    
     private void RebuildFilteredNodes()
     {
         if (_workspaceFiles is not null)
@@ -525,7 +518,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
     private static IReadOnlyList<DocumentFileNode> BuildChildren(MutableDocumentFolderNode folder)
     {
         var nodes = new List<DocumentFileNode>();
-        // 文件树子项按资源管理器式自然序：数字段按数值（1、2、…、10），文件夹在前。
+        
         foreach (var childFolder in folder.Folders.Values
                      .OrderBy(childFolder => childFolder.Name, Core.Services.NaturalStringComparer.Ascending))
         {
@@ -599,8 +592,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
         return path.StartsWith(normalizedDirectory, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
     }
 
-    /// <summary>列表行目录标签：文件相对工作区根的子目录（正斜杠，原型 treePath 口径）；根目录文件返回空。</summary>
-    private string FolderTagFor(string? filePath)
+        private string FolderTagFor(string? filePath)
     {
         if (_workspacePath is not { Length: > 0 } root || string.IsNullOrEmpty(filePath)) return string.Empty;
         var relative = ResolveRelativeDirectory(root, SafeDirectoryName(filePath));

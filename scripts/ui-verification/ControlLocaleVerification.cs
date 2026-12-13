@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using CodeWF.Toolkit.Lang;
 
-/// <summary>通过同一个实际编辑菜单检查全局切语、主题资源和宿主覆盖。</summary>
 internal static class ControlLocaleVerification
 {
     public static void Run(Window owner, string[] cultures, Action<string>? selectCulture = null)

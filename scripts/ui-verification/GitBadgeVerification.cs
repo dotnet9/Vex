@@ -10,13 +10,7 @@ using Vex.Modules.Shell.Views;
 
 internal static class GitBadgeVerification
 {
-    /// <summary>
-    /// 文件树 Git 前导状态槽 UI 验证（design/Git-Badges.html REV2 的落地端到端）：
-    /// 受管干净=灰锁 / 修改=红勾 / 新增=绿加号（树内）/ 重命名=红勾（VS 经典）/
-    /// 未跟踪=空槽 / 干净文件夹无字形 / 差量清零 / 深浅两档换色 / 树与列表双模板一致。
-    /// 服务采集半边（受管干净=索引命中）由 Vex.Mcp.Tests 集成测试覆盖。
-    /// </summary>
-    public static void Run(VerificationVexApp app, Window window, string output)
+        public static void Run(VerificationVexApp app, Window window, string output)
     {
         void Check(bool value, string message)
         {
@@ -61,10 +55,10 @@ internal static class GitBadgeVerification
                 .FirstOrDefault(path => path.Classes.Contains("git-lead"));
         }
 
-        // ===== 基线：全 None（未管控/无状态）不渲染任何前导字形 =====
+        
         Check(VisibleLeads(tree).Count == 0, "Tree renders no leading glyphs when every node is None");
 
-        // ===== 状态应用：变更字形 + 挂锁 + 未跟踪空槽 + 文件夹只聚合变更 =====
+        
         var statuses = new Dictionary<string, WorkspaceGitStatus>(StringComparer.OrdinalIgnoreCase)
         {
             [readme.Path] = WorkspaceGitStatus.Modified,
@@ -86,13 +80,13 @@ internal static class GitBadgeVerification
             "Untracked row keeps an empty leading slot (not under git control)");
         Check(VisibleLeads(tree).Count == 5, "Exactly five leading glyphs render (four rows plus root folder)");
 
-        // 聚合：根文件夹取最强变更（修改>重命名），docs 取重命名；挂锁与未跟踪不参与。
+        
         var fileCheck = readmeLead!;
         var renamedCheck = ruleLead!;
         var lockGlyph = keepLead!;
         Check(ReferenceEquals(rootFolderLead!.Fill, fileCheck.Fill), "Root folder aggregates the strongest change (modified)");
         Check(ReferenceEquals(docsFolderLead!.Fill, renamedCheck.Fill), "Docs folder aggregates its renamed child");
-        // 修改与重命名同走红勾（VS 经典口径）；锁与勾字形互异。
+        
         Check(ReferenceEquals(fileCheck.Data, renamedCheck.Data), "Modified and renamed share the red check glyph in the tree");
         Check(!ReferenceEquals(fileCheck.Data, lockGlyph.Data), "Lock glyph differs from the check glyph");
         Check(fileCheck.Data is Geometry && lockGlyph.Data is Geometry && fileCheck.Fill is IBrush && lockGlyph.Fill is IBrush,
@@ -100,7 +94,7 @@ internal static class GitBadgeVerification
         Check(Math.Abs(fileCheck.Bounds.Width - 11) < .01 && Math.Abs(fileCheck.Bounds.Height - 11) < .01,
             "Leading glyphs render at the compact 11 px slot size");
 
-        // ===== 差量清零：应用空字典后全部消失（含挂锁） =====
+        
         WorkspaceGitStatusTree.Apply(files.DocumentFileNodes,
             new Dictionary<string, WorkspaceGitStatus>(StringComparer.OrdinalIgnoreCase));
         Render();
@@ -109,7 +103,7 @@ internal static class GitBadgeVerification
         Render();
         Check(VisibleLeads(tree).Count == 5, "Leading glyphs reappear when statuses are applied again");
 
-        // ===== 深浅两档：同状态不同刷 =====
+        
         var main = (MainWindowViewModel)window.DataContext!;
         var lightFill = fileCheck.Fill;
         main.Appearance.SelectThemeByKey("dark"); Render();
@@ -118,7 +112,7 @@ internal static class GitBadgeVerification
             "Leading glyph fill follows the active theme (light and dark check brushes differ)");
         main.Appearance.SelectThemeByKey("light"); Render();
 
-        // ===== 列表模式：同一套前导槽语义 =====
+        
         files.ToggleListView(); Render();
         var list = filesView.FindControl<ListBox>("FileList")!;
         var listReadmeLead = LeadOf(list, "README.md");

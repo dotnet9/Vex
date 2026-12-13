@@ -10,24 +10,15 @@ using Vex.Modules.Templates.Services;
 
 namespace Vex.Modules.Templates.ViewModels;
 
-/// <summary>模板中心弹层的显示面板。</summary>
 public enum TemplateViewMode
 {
-    /// <summary>模板选择（分组/Tag/搜索/预览/使用）。</summary>
-    Picker,
+        Picker,
 
-    /// <summary>另存当前文档为模板。</summary>
-    SaveForm,
+        SaveForm,
 
-    /// <summary>修改用户模板（名称/分组/Tag/内容）。</summary>
-    EditForm,
+        EditForm,
 }
 
-/// <summary>
-/// 模板中心：纯 Markdown 模板（无元数据），分组对应模板目录子文件夹，Tag 存 tags.json；
-/// 唯一标识 = 分组 + 名称，同名覆盖仅限我的模板，系统自带模板（软件研发/运维）不可修改与覆盖。
-/// 单弹层三面板（Picker/SaveForm/EditForm），与原型 layer-templates / layer-template-save / layer-template-edit 对齐。
-/// </summary>
 public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
 {
     private readonly TemplateCatalog _catalog;
@@ -78,8 +69,7 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         else RefreshAll();
     }
 
-    /// <summary>准备另存面板字段：sourceFilePath 非空以该文件为正文（文件列表入口），否则取当前文档。</summary>
-    private void PrepareSaveForm(string? sourceFilePath = null)
+        private void PrepareSaveForm(string? sourceFilePath = null)
     {
         string name;
         if (sourceFilePath is { Length: > 0 } path && File.Exists(path))
@@ -127,11 +117,9 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         _ => _localizer.Get(VexL.TemplateCenterTitle),
     };
 
-    /// <summary>分组选项：Key 为目录语义键（all/dev/ops/my 或用户子文件夹名），DisplayName 为本地化显示。</summary>
-    public sealed record TemplateGroupOption(string Key, string DisplayName);
+        public sealed record TemplateGroupOption(string Key, string DisplayName);
 
-    /// <summary>分组选项：all 固定第一，dev/ops 固定，用户自定义子文件夹动态，my 固定最后。</summary>
-    public ObservableCollection<TemplateGroupOption> Groups { get; } = [new("all", string.Empty)];
+        public ObservableCollection<TemplateGroupOption> Groups { get; } = [new("all", string.Empty)];
 
     public string SelectedGroup
     {
@@ -168,8 +156,7 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
 
     public ObservableCollection<TemplateItem> Items { get; } = [];
 
-    /// <summary>分组横排 ListBox 的选中索引（绑定层用；-1 = 未选中）。</summary>
-    public int SelectedGroupIndex
+        public int SelectedGroupIndex
     {
         get
         {
@@ -189,8 +176,7 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         }
     }
 
-    /// <summary>Tag 横排 ListBox 的选中索引；-1 = 不按 Tag 过滤。</summary>
-    public int SelectedTagIndex
+        public int SelectedTagIndex
     {
         get => _selectedTag is null ? -1 : TagFilters.IndexOf(_selectedTag);
         set => SelectedTag = value >= 0 && value < TagFilters.Count ? TagFilters[value] : null;
@@ -217,21 +203,17 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         set => this.RaiseAndSetIfChanged(ref _previewMarkdown, value);
     }
 
-    /// <summary>预览头部：模板名（固定不随内容滚动）。</summary>
-    public string PreviewName { get => _previewName; set => this.RaiseAndSetIfChanged(ref _previewName, value); }
+        public string PreviewName { get => _previewName; set => this.RaiseAndSetIfChanged(ref _previewName, value); }
 
-    /// <summary>预览头部：描述（固定不随内容滚动）。</summary>
-    public string PreviewDescription { get => _previewDescription; set => this.RaiseAndSetIfChanged(ref _previewDescription, value); }
+        public string PreviewDescription { get => _previewDescription; set => this.RaiseAndSetIfChanged(ref _previewDescription, value); }
 
-    /// <summary>预览头部：标签（固定不随内容滚动）。</summary>
-    public System.Collections.ObjectModel.ObservableCollection<string> PreviewTags
+        public System.Collections.ObjectModel.ObservableCollection<string> PreviewTags
     {
         get => _previewTags;
         private set => this.RaiseAndSetIfChanged(ref _previewTags, value);
     }
 
-    /// <summary>当前文档处于编辑视图才可应用模板（原型同款守卫）。</summary>
-    public bool CanApply => _target.IsEditing && SelectedItem is not null;
+        public bool CanApply => _target.IsEditing && SelectedItem is not null;
 
     public bool HasSelection => SelectedItem is not null;
 
@@ -239,8 +221,7 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
 
     public ObservableCollection<string> SaveGroupOptions { get; } = [];
 
-    /// <summary>另存分组下拉选中索引（绑定层用）。</summary>
-    public int SaveGroupIndex
+        public int SaveGroupIndex
     {
         get => SaveGroupOptions.IndexOf(_saveGroup);
         set
@@ -275,8 +256,7 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
 
     public ObservableCollection<string> EditGroupOptions { get; } = [];
 
-    /// <summary>编辑分组下拉选中索引（绑定层用）。</summary>
-    public int EditGroupIndex
+        public int EditGroupIndex
     {
         get => EditGroupOptions.IndexOf(_editGroup);
         set
@@ -302,8 +282,7 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
 
     public string GroupDisplay(string group) => group == "all" ? _localizer.Get(VexL.TemplateGroupAll) : group;
 
-    /// <summary>分组显示名 → 选项键（另存/编辑弹层的分组下拉）。</summary>
-    public string? GroupKeyOf(string display)
+        public string? GroupKeyOf(string display)
     {
         foreach (var option in SaveGroupOptions)
         {
@@ -312,8 +291,7 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         return null;
     }
 
-    /// <summary>刷新分组与另存/编辑下拉；Picker 态同时刷新 Tag 与列表。</summary>
-    public void RefreshAll()
+        public void RefreshAll()
     {
         var all = _catalog.LoadAll();
         Groups.Clear();
@@ -388,11 +366,9 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         }
     }
 
-    /// <summary>进入另存面板：预填当前文档名（去扩展名），正文为空则提示并留在选择面板。</summary>
-    public void OpenSaveForm() => OpenSaveForm(null);
+        public void OpenSaveForm() => OpenSaveForm(null);
 
-    /// <summary>另存当前文档为模板（正文取当前文档）。</summary>
-    public void OpenSaveForm(string? sourceFilePath)
+        public void OpenSaveForm(string? sourceFilePath)
     {
         if (sourceFilePath is not { Length: > 0 })
         {
@@ -407,8 +383,7 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         this.RaisePropertyChanged(nameof(Title));
     }
 
-    /// <summary>同名冲突提示（内置同名阻断，用户同名提示覆盖）；返回保存按钮是否可用。</summary>
-    private bool RefreshSaveHint()
+        private bool RefreshSaveHint()
     {
         var name = SaveName.Trim();
         var group = SaveGroup;
@@ -426,8 +401,7 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         return true;
     }
 
-    /// <summary>另存为模板：唯一标识 = 分组 + 名称；同名覆盖我的模板，内置同名阻断。</summary>
-    public async Task SaveCurrentAsync()
+        public async Task SaveCurrentAsync()
     {
         var name = SaveName.Trim();
         ErrorText = string.Empty;
@@ -451,8 +425,7 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         await Task.CompletedTask;
     }
 
-    /// <summary>进入修改面板：仅用户模板可改。</summary>
-    public void OpenEditForm(TemplateItem item)
+        public void OpenEditForm(TemplateItem item)
     {
         if (!item.IsCustom()) return;
         _editing = item;
@@ -466,8 +439,7 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         this.RaisePropertyChanged(nameof(Title));
     }
 
-    /// <summary>保存修改：改名/换分组撞内置阻断，撞其他用户模板提示先删除。</summary>
-    public async Task SaveEditAsync()
+        public async Task SaveEditAsync()
     {
         if (_editing is not { } item) return;
         var name = EditName.Trim();
@@ -492,7 +464,7 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         var identityChanged = item.Group != EditGroup || item.Name != name;
         if (identityChanged)
         {
-            // 分组或名称变化：写新文件，删除旧文件，Tag 迁移。
+            
             _catalog.SaveUserTemplate( EditGroup, name, ParseTags(EditTags), EditContent);
             _catalog.DeleteUserTemplate( item.Group, item.Name);
         }
@@ -508,8 +480,7 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         await Task.CompletedTask;
     }
 
-    /// <summary>删除用户模板：统一删除确认浮层，确认后删文件与 Tag 记录。</summary>
-    public async Task DeleteAsync(TemplateItem item)
+        public async Task DeleteAsync(TemplateItem item)
     {
         if (!item.IsCustom()) return;
         var path = _catalog.GetUserTemplatePath( item.Group, item.Name);
@@ -520,22 +491,19 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         _toasts.Publish(_localizer.Format(VexL.TemplateDeletedToast, item.Name));
     }
 
-    /// <summary>删除当前编辑的用户模板（编辑面板的删除按钮）。</summary>
-    public async Task DeleteEditingAsync()
+        public async Task DeleteEditingAsync()
     {
         if (_editing is { } item) await DeleteAsync(item);
     }
 
-    /// <summary>以模板内容新建文档（未保存确认流 + 默认文件名 = 模板名.md）。</summary>
-    public async Task UseNewDocumentAsync()
+        public async Task UseNewDocumentAsync()
     {
         if (SelectedItem is not { } item) return;
         await _target.NewDocumentFromTemplateAsync(item.Name + ".md", item.Body);
         Close();
     }
 
-    /// <summary>应用到当前文档：整体替换正文（撤销经自动保存快照与编辑器撤销栈）；非编辑视图阻断并提示。</summary>
-    public void ApplyToCurrentDocument()
+        public void ApplyToCurrentDocument()
     {
         if (SelectedItem is not { } item) return;
         if (!_target.IsEditing)
@@ -548,8 +516,7 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         _toasts.Publish(_localizer.Format(VexL.TemplateAppliedToast, item.Name));
     }
 
-    /// <summary>取消表单回选择面板（Picker 无操作直接关弹层）。</summary>
-    public void Cancel()
+        public void Cancel()
     {
         if (Mode == TemplateViewMode.Picker) { Close(); return; }
         Mode = TemplateViewMode.Picker;
@@ -564,7 +531,6 @@ public sealed class TemplateCenterViewModel : ReactiveObject, IDialogContext
         .ToArray();
 }
 
-/// <summary>用户模板判定扩展（内置模板不可编辑/删除）。</summary>
 public static class TemplateItemExtensions
 {
     public static bool IsCustom(this TemplateItem item) => !item.IsBuiltin;

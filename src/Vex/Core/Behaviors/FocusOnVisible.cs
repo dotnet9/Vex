@@ -106,7 +106,7 @@ public static class FocusOnVisible
                     return;
                 }
 
-                // 显示完成后再聚焦，避免可见性切换过程中焦点被布局刷新吞掉。
+                
                 target.Focus();
                 if (GetSelectAll(_host) && target is TextBox textBox)
                 {

@@ -6,7 +6,6 @@ using global::Avalonia.Media;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Controls;
 
-/// <summary>Shared selection-style state for source/live editors and host toolbars; color edits commit only on Apply.</summary>
 public sealed class MarkdownSpanStylePickerViewModel : INotifyPropertyChanged
 {
     private readonly Action<string, string> _apply;
@@ -69,8 +68,7 @@ public sealed class MarkdownSpanStylePickerViewModel : INotifyPropertyChanged
         }
     }
 
-    /// <summary>Refresh immediately before opening; opening/canceling never writes the document.</summary>
-    public void Prepare()
+        public void Prepare()
     {
         if (!IsSize)
         {
@@ -83,7 +81,7 @@ public sealed class MarkdownSpanStylePickerViewModel : INotifyPropertyChanged
 
     private void Commit(string value)
     {
-        // Confirming the current color must not toggle it off through ExecuteSpan.
+        
         if (!string.Equals(_query(Property), value, StringComparison.OrdinalIgnoreCase)) _apply(Property, value);
         CloseRequested?.Invoke(this, EventArgs.Empty);
     }

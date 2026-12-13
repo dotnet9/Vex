@@ -8,9 +8,6 @@ using Markdig.Syntax;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 列表渲染器：有序/无序列表、任务列表勾选框与标记列宽计算。
-/// </summary>
 internal sealed class ListRenderer : IMarkdownBlockRenderer
 {
     public Control? TryRender(Block block, string? sourceMarkdown, IMarkdownRenderContext context)
@@ -98,7 +95,7 @@ internal sealed class ListRenderer : IMarkdownBlockRenderer
             context.AttachTaskMarkerInteraction(checkBox, item.Span.Start);
         }
 
-        // A task checkbox replaces the list bullet, as in GFM task lists.
+        
         var marker = new Border
         {
             Child = checkBox,

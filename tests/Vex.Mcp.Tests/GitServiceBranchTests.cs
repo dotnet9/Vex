@@ -6,10 +6,6 @@ using Xunit;
 
 namespace Vex.Mcp.Tests;
 
-/// <summary>
-/// GitService 分支管理扩展（GitHub Desktop 分支下拉的落地端）：
-/// 本地分支清单/切换/新建/重命名/删除/合并/指定提交打 tag，全部真实临时仓库驱动。
-/// </summary>
 public sealed class GitServiceBranchTests : IDisposable
 {
     private readonly string _root;
@@ -48,7 +44,7 @@ public sealed class GitServiceBranchTests : IDisposable
         _service.CreateBranch("feature/a");
         Assert.Equal("feature/a", _service.LocalBranches().Single(b => b.IsCurrent).Name);
 
-        // 未提交变更跨检出保留（GHD 口径）
+        
         File.WriteAllText(Abs("dirty.txt"), "wip\n");
         _service.CheckoutBranch("main");
         Assert.True(File.Exists(Abs("dirty.txt")));
@@ -145,7 +141,7 @@ public sealed class GitServiceBranchTests : IDisposable
             try { Directory.Delete(_root, recursive: true); }
             catch
             {
-                // 原生句柄延迟释放：临时目录留给系统清理。
+                
             }
         }
     }

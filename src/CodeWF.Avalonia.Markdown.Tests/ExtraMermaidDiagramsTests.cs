@@ -9,7 +9,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>Vex 侧补齐的 9 个 Mermaid 家族：头部识别、渲染输出、管线接入与失败回落。</summary>
 public sealed class ExtraMermaidDiagramsTests
 {
     private static MermaidRenderOptions Options() => new()
@@ -286,7 +285,7 @@ public sealed class ExtraMermaidDiagramsTests
     [Fact]
     public void Pipeline_MalformedExtraDiagramFallsBackToNull()
     {
-        // ishikawa 无内容行 → 解析失败 → 管线回落 null（错误面板显示源码）。
+        
         var svg = MermaidBlockRenderer.PrepareMermaidSvg("ishikawa-beta", Options());
         Assert.Null(svg);
     }

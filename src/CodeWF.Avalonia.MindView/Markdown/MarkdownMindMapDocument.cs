@@ -9,7 +9,6 @@ namespace CodeWF.Avalonia.MindView.Markdown;
 
 public enum MarkdownMindMapNodeKind { Document, Heading, Paragraph, Quote, Alert, ListItem, Code, Table }
 
-/// <summary>摘要和完整正文分开保存；源码范围含起点、不含终点。</summary>
 public sealed class MarkdownMindMapNode
 {
     public required string Id { get; init; }
@@ -34,7 +33,6 @@ public sealed record MarkdownMindMapOptions
     public bool ShowTables { get; init; }
 }
 
-/// <summary>从 Markdown AST 构造文档树，不会将代码围栏内的 # 当作标题。</summary>
 public static class MarkdownMindMapDocument
 {
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().UseAlertBlocks().UseYamlFrontMatter().Build();
@@ -63,7 +61,7 @@ public static class MarkdownMindMapDocument
             }
             else AddBlock(block, headings.Peek().Node);
         }
-        // 单个开头 H1 直接作为中心主题；多 H1 或开头正文保留文件名根节点。
+        
         var firstContent = document.FirstOrDefault(b => b is not Markdig.Extensions.Yaml.YamlFrontMatterBlock);
         return firstContent is HeadingBlock { Level: 1 }
             && document.OfType<HeadingBlock>().Count(h => h.Level == 1) == 1 && root.Children.Count == 1
@@ -96,7 +94,7 @@ public static class MarkdownMindMapDocument
                     {
                         var content = item.FirstOrDefault(b => b is ParagraphBlock);
                         var raw = content is null ? string.Empty : Source(content);
-                        // 单独重解析段落会丢失任务列表上下文，把 [x] 当成普通文字。
+                        
                         if (content is ParagraphBlock { Inline.FirstChild: Markdig.Extensions.TaskLists.TaskList }) raw = raw[3..].TrimStart();
                         var full = Markdig.Markdown.ToPlainText(raw, Pipeline).Trim();
                         var node = Create(item, MarkdownMindMapNodeKind.ListItem, text: full);
@@ -218,8 +216,7 @@ public static class MarkdownMindMapDocument
         }
     }
 
-    /// <summary>按用户可见字素计数，emoji、组合附加符不截断；省略号不占额度。</summary>
-    public static string Summarize(string text, int length)
+        public static string Summarize(string text, int length)
     {
         var starts = StringInfo.ParseCombiningCharacters(text);
         length = Math.Clamp(length, 1, 120);

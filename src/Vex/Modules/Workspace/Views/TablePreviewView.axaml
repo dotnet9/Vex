@@ -19,8 +19,8 @@
       </Border>
       <Border Grid.Row="1" Padding="24,20">
         <Grid>
-          <!-- 常规规模表格：可选格网——跨行/列拖选，Ctrl+C 按行 Tab、跨行换行复制（网页语义）。
-               超大表（>SelectableRowLimit）回落 DataGrid 虚拟化。 -->
+          
+
           <ScrollViewer x:Name="SelectableTableHost" IsVisible="False" FontSize="12"
                         HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                         Background="{DynamicResource VexEditorBackgroundBrush}">

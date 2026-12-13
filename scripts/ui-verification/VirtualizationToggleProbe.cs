@@ -7,12 +7,6 @@ using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
 using Vex.Modules.Workspace.Views;
 
-/// <summary>
-/// 大文档恒开虚拟化首帧诊断（拖拽顺手门禁）：真实样本文档，阅读视图恒开虚拟化。
-/// 记录首帧 extent 爬升曲线（估高失真度——失真越大拖动时缩略条映射漂移越重），
-/// 并打印估高委托状态与首帧条目高度样本。断言：首帧与稳定总高在同一可用倍数内，
-/// 全程单帧不得触碰 5 秒挂起线（同文档同步整建曾把 UI 冻结到被 Windows 判定挂起）。
-/// </summary>
 internal static class VirtualizationToggleProbe
 {
     private const long HangWindowMs = 5000;
@@ -47,7 +41,7 @@ internal static class VirtualizationToggleProbe
         var panel = viewer.GetVisualDescendants().OfType<CodeWF.Avalonia.Markdown.Controls.WindowedStackPanel>().Single();
         var scroll = preview.FindControl<ScrollViewer>("PreviewScrollViewer")!;
 
-        // 首帧估高成色：extent 曲线 + 条目高度样本（未量测条目读到的就是估高）。
+        
         var extents = new List<double>();
         double last = -1; var stable = 0;
         for (var frame = 0; frame < 900 && stable < 40; frame++)

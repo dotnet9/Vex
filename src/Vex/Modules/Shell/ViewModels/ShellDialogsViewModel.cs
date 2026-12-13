@@ -6,7 +6,7 @@ using Vex.Modules.Shell.Views;
 
 namespace Vex.Modules.Shell.ViewModels;
 
-// 集中管理 Shell 浮层交互：错误提示与重命名走 Ursa 浮层体系，删除确认走窗内浮层。
+
 public sealed class ShellDialogsViewModel : ReactiveObject
 {
     private readonly IShellStatusPublisher _statusPublisher;
@@ -40,13 +40,10 @@ public sealed class ShellDialogsViewModel : ReactiveObject
         return confirmed;
     }
 
-    /// <summary>
-    /// 以 Ursa 自定义对话框收集新文件名；取消或关闭返回 null。
-    /// </summary>
-    public async Task<string?> RenameFileAsync(string path)
+        public async Task<string?> RenameFileAsync(string path)
     {
         var viewModel = new ShellRenameDialogViewModel(_localizer, path, global::System.IO.Path.GetFileName(path));
-        // 视图标题栏自带 vex-dismiss，关掉宿主 chrome 的关闭钮，避免双 ✕。
+        
         var options = new OverlayDialogOptions { IsCloseButtonVisible = false };
         var newName = await OverlayDialog.ShowCustomAsync<string?>(
             new ShellRenameDialogView(),
@@ -76,7 +73,7 @@ public sealed class ShellDialogsViewModel : ReactiveObject
         _ = ShowErrorDialogAsync(title, message, detail);
     }
 
-    // 错误对话框本身已经是兜底 UI，展示失败时不能再向上抛，避免打断宿主流程。
+    
     private async Task ShowErrorDialogAsync(string title, string message, string detail)
     {
         try
@@ -90,7 +87,7 @@ public sealed class ShellDialogsViewModel : ReactiveObject
         catch (Exception ex)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[ShellDialogsViewModel] {ex}", ex);
-            // 对话框宿主不可用时静默放弃，状态栏提示仍已发出。
+            
         }
     }
 

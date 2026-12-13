@@ -29,7 +29,7 @@ public sealed class AutoSaveDraftService : IAutoSaveDraftService, IDisposable
         var candidates = new List<string>();
         try
         {
-            // 每个进程独立保存，打开文件或新建窗口不会覆盖尚未查看的恢复数据。
+            
             foreach (var path in Directory.EnumerateFiles(StorageDirectory, key + ".*.json").OrderByDescending(File.GetLastWriteTimeUtc))
             {
                 if (path == GetDraftPath(document) || !IsAbandonedSession(path)) continue;
@@ -69,7 +69,7 @@ public sealed class AutoSaveDraftService : IAutoSaveDraftService, IDisposable
             var path = GetDraftPath(document);
             if (_pendingDraft?.Path == path) { _pendingDraft = null; _timer?.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan); }
             try { File.Delete(path); }
-            catch (DirectoryNotFoundException) { } // 首次运行尚无草稿目录，清理已满足要求。
+            catch (DirectoryNotFoundException) { } 
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { SetError(exception.Message); }
         }
     }
@@ -110,7 +110,7 @@ public sealed class AutoSaveDraftService : IAutoSaveDraftService, IDisposable
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                // 保留待写快照供重试；失败不能伪装成已落盘。
+                
                 SetError(exception.Message);
                 return false;
             }
@@ -125,7 +125,7 @@ public sealed class AutoSaveDraftService : IAutoSaveDraftService, IDisposable
             if (_disposed) return false;
             try
             {
-                // 正常退出同时结束尚未查看的恢复提示；归档保留内容，避免误删历史备份。
+                
                 foreach (var key in _restoredPaths.Keys.ToArray()) ArchiveRecovery(key);
                 if (Directory.Exists(StorageDirectory))
                     foreach (var path in Directory.EnumerateFiles(StorageDirectory, "*." + _session + ".json*")) File.Delete(path);
@@ -162,13 +162,13 @@ public sealed class AutoSaveDraftService : IAutoSaveDraftService, IDisposable
         if (!Guid.TryParseExact(session, "N", out _)) return false;
         try
         {
-            // 只有带新会话标记的记录能证明异常退出；旧格式备份保留在磁盘，不再自动提示。
+            
             if (!File.Exists(SessionPath(session))) return false;
             using var marker = new FileStream(SessionPath(session), FileMode.Open, FileAccess.Read, FileShare.None);
             using var reader = new StreamReader(marker);
             return reader.ReadToEnd() == "active";
         }
-        catch (IOException) { return false; } // 活跃窗口持有独占锁，不能当作崩溃恢复。
+        catch (IOException) { return false; } 
     }
 
     private string SessionPath(string session) => Path.Combine(StorageDirectory, session + ".session");

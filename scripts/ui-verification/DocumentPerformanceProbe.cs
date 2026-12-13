@@ -11,7 +11,6 @@ using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
 using Vex.Modules.Workspace.Views;
 
-/// <summary>真实长文档的绘制、八布局切换和逐屏图表呈现；首帧不等同于整篇就绪。</summary>
 internal static class DocumentPerformanceProbe
 {
     public static void Run(MainWindow window, MainWindowViewModel vm, string output, string path)

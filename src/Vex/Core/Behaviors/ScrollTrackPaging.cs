@@ -8,10 +8,6 @@ using Avalonia.VisualTree;
 
 namespace Vex.Core.Behaviors;
 
-/// <summary>
-/// 原型浏览器行为：点滑块以外的轨道朝该方向翻一页。Avalonia 12 的 Track 只把翻页钮按期望尺寸居中摆放，
-/// 铺不满轨道区域，故在 ScrollBar 层接指针按压自己翻页；落在滑块上的按压不拦截，拖拽仍归 Thumb。
-/// </summary>
 public static class ScrollTrackPaging
 {
     public static readonly AttachedProperty<bool> IsEnabledProperty =

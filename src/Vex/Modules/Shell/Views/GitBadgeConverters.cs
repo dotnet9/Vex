@@ -8,12 +8,6 @@ using Vex.Core.Services;
 
 namespace Vex.Modules.Shell.Views;
 
-/// <summary>
-/// Git 徽章三件套转换（设计原型 design/Git-Badges.html 的落地端）：
-/// 字形 = octicon StreamGeometry（WorkbenchStyles 六个 WBGit*Icon 资源），
-/// 颜色 = AppPalette 五支 VexGit*Brush（深浅两档，GitHub Desktop 权威配色），
-/// 提示词 = IAppLocalizer 四语。None 一律映射 null，Data/IsVisible/Fill 共用。
-/// </summary>
 public static class GitBadgeConverters
 {
     public static readonly IValueConverter NotNone = new NotNoneConverter();
@@ -32,7 +26,7 @@ public static class GitBadgeConverters
             catch (Exception ex)
             {
                 CodeWF.Toolkit.Logging.Logger.Warn($"[GitBadgeConverters] {ex}", ex);
-                // 设计器/headless 无服务容器：提示词回落键名。
+                
                 return null;
             }
         }
@@ -40,7 +34,7 @@ public static class GitBadgeConverters
 
     private static string? GeometryKey(WorkspaceGitStatus status, bool lead) => (status, lead) switch
     {
-        // 树内前导槽语言（REV2）：受管干净=锁；修改/重命名=红勾；新增=加号；未跟踪=空槽。
+        
         (WorkspaceGitStatus.TrackedClean, _) => "WBGitLockIcon",
         (WorkspaceGitStatus.Modified or WorkspaceGitStatus.Renamed, true) => "WBGitCheckIcon",
         (WorkspaceGitStatus.New, true) => "WBGitPlusIcon",
@@ -72,7 +66,7 @@ public static class GitBadgeConverters
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is not WorkspaceGitStatus status || status == WorkspaceGitStatus.None) return false;
-            // 树内前导槽：未跟踪=空槽，整个字形元素隐藏（面板无此参数，未跟踪行照常显示）。
+            
             return !(status == WorkspaceGitStatus.Untracked && parameter as string == "lead");
         }
 

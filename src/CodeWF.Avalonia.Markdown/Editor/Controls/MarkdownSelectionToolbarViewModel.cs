@@ -3,7 +3,6 @@ using CodeWF.Avalonia.Markdown.Editor.Services;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Controls;
 
-/// <summary>选区浮动工具条视图模型：命令与行内样式面板；文案走 XAML 的 I18n 标记扩展（随语言切换自动重取）。</summary>
 internal sealed class MarkdownSelectionToolbarViewModel
 {
     internal MarkdownSelectionToolbarViewModel(Action<MarkdownEditorAction> format, Action<string, string> apply,

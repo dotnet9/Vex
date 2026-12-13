@@ -29,8 +29,8 @@ internal static class ReadingPointerVerification
         }
         Render();
 
-        // 阅读视口交互优先于已排队的编辑器光标跟随：长文档中先排入一个指向文首的
-        // 跟随请求，再在当前可见段落点击/拖选；请求不得在指针手势之后把阅读页拉走。
+        
+        
         var longReadingDocument = string.Join("\n\n", Enumerable.Range(1, 90)
             .Select(index => $"第 {index} 段阅读内容，用于验证点击与文本选择不会触发程序化滚动。"));
         var previewView = window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownPreviewView>("PreviewGuideTarget")!;
@@ -65,7 +65,7 @@ internal static class ReadingPointerVerification
         var clickPoint = clickTarget!.TranslatePoint(
             new Point(Math.Min(24, clickTarget.Bounds.Width / 2), Math.Min(10, clickTarget.Bounds.Height / 2)), window)!.Value;
         var offsetBeforeGesture = readingScroll.Offset.Y;
-        // 两次值变化排入最后一次「回文首」跟随；紧接着的鼠标按下应作废该后台请求。
+        
         previewVm.PreviewSourceLine = 2;
         previewVm.PreviewSourceLine = 1;
         window.MouseMove(clickPoint, RawInputModifiers.None);
@@ -92,8 +92,8 @@ internal static class ReadingPointerVerification
         }
         Check(Math.Abs(readingScroll.Offset.Y - offsetBeforeGesture) < .5,
             "Reading selection remains anchored after deferred layout and pointer work settles");
-        // 阅读视图按产品约定不提供右键菜单：避免误触整篇复制覆盖剪贴板。
-        // 正文段落使用自绘 MarkdownTextSegmentView，不应再按 SelectableTextBlock 查找。
+        
+        
         const string menuMarkdown = "Vex - Reading menu verification paragraph.";
         vm.Markdown = menuMarkdown;
         documentDeadline = DateTime.UtcNow.AddSeconds(12);
@@ -142,8 +142,8 @@ internal static class ReadingPointerVerification
 
         window.SetRenderScaling(1);
         vm.Appearance.SelectLanguageByCulture("zh-CN");
-        // 前面的阅读菜单测试切换成了独立纯文本夹具；图表交互必须重新装回原始 Mermaid 文档，
-        // 否则后面的图表探针会在无图文档里等待一个永远不会出现的 Image。
+        
+        
         vm.Markdown = diagramMarkdown;
         documentDeadline = DateTime.UtcNow.AddSeconds(12);
         while (viewer.CurrentModel.Source != diagramMarkdown && DateTime.UtcNow < documentDeadline)
@@ -152,8 +152,8 @@ internal static class ReadingPointerVerification
             Thread.Sleep(5);
         }
         Check(viewer.CurrentModel.Source == diagramMarkdown, "Restoring the diagram fixture realizes the original Mermaid document");
-        // 阅读页签已收敛为纯浏览（点图不出源码框）：图表编辑回归整体迁到源码+预览对照布局，
-        // 预览仍是同一个 PreviewGuideTarget 实例，只是该形态下编辑包装保持启用。
+        
+        
         vm.Workbench.SelectLayout("source-render"); Render();
         var deadline = DateTime.UtcNow.AddSeconds(12);
         Image? image;
@@ -338,7 +338,7 @@ internal static class ReadingPointerVerification
             window.CaptureRenderedFrame()?.Save(Path.Combine(output, $"diagram-source-tail-{theme}.png"));
             tailEditor.SelectAll(); window.KeyTextInput("flowchart LR\n LAST --> EDITED"); Render();
             var before = scrollHost.Offset.Y;
-            // 点 viewer 外、窗体内的已处理工具条区域，不能依赖 viewer 的冒泡事件。
+            
             var toolbar = window.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible
                 && !b.GetVisualAncestors().Contains(viewer) && b.Name == "EditorModeButton");
             var outside = toolbar.TranslatePoint(new Point(toolbar.Bounds.Width / 2, toolbar.Bounds.Height / 2), window)!.Value;

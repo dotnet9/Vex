@@ -64,9 +64,9 @@ public partial class MarkdownLiveEditorView
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || e.Source is not Visual visual) return;
         if (MarkdownBlockView.IsInteractiveChild(visual)) return;
         var view = (visual as MarkdownBlockView) ?? visual.GetVisualAncestors().OfType<MarkdownBlockView>().FirstOrDefault();
-        if (view is null || !_models.Contains(view.Model)) return; // 表格单元格保留自身的输入逻辑。
+        if (view is null || !_models.Contains(view.Model)) return; 
         var textBox = (visual as TextBox) ?? visual.GetVisualAncestors().OfType<TextBox>().FirstOrDefault();
-        if (textBox is not null && textBox != view.EditingInput) return; // 代码类型输入框。
+        if (textBox is not null && textBox != view.EditingInput) return; 
         var point = (_models.IndexOf(view.Model), view.GetPointerTextOffset(e));
         var extend = e.KeyModifiers.HasFlag(KeyModifiers.Shift) && _hasSelectionAnchor;
         if (!extend) ClearDocumentSelection();
@@ -94,7 +94,7 @@ public partial class MarkdownLiveEditorView
     private void OnDocumentPointerMoved(object? sender, PointerEventArgs e)
     {
         if (_documentPointer != e.Pointer || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
-        // 只检查已物化的块，不为选择而构造整篇长文档。
+        
         var y = e.GetPosition(_blockHost).Y;
         var view = RealizedTextBlocks.OrderBy(block =>
         {
@@ -130,7 +130,7 @@ public partial class MarkdownLiveEditorView
                 index < start.Block || index > end.Block ? 0 : index == end.Block ? end.Offset : view.CurrentText.Length);
         }
         RaiseSelectionChanged();
-        // 跨块选区直接弹条；同块选区看编辑输入框的实时选择（拖选/双击取词），空选收条。
+        
         var sameBlock = start.Block == end.Block;
         var hasText = !sameBlock || (start.Block >= 0 && start.Block < _blockViews.Count
             && FindActiveEditor(_blockViews[start.Block]) is { } box && box.SelectionStart != box.SelectionEnd);
@@ -295,7 +295,7 @@ public partial class MarkdownLiveEditorView
         ClearDocumentSelection();
         _selectionAnchor = (0, 0); _selectionEnd = (_models.Count - 1, _models[^1].Kind == MarkdownBlockKind.Raw ? _models[^1].Raw.Length : _models[^1].Text.Length);
         _hasSelectionAnchor = true; UpdateDocumentSelection();
-        // 全选包括围栏、列表前缀与文档末尾的换行。
+        
         _documentSelection = (0, Text.Length);
     }
 
@@ -341,9 +341,9 @@ public partial class MarkdownLiveEditorView
         if (_documentSelection is not { } range) return;
         var before = CaptureSnapshot();
         var text = Text.Remove(range.Start, range.Length).Insert(range.Start, replacement);
-        // 跨块替换必须可撤销：压整篇快照条目（与击键路径同一撤销栈）。此前只设旧字段
-        // _lastSnapshot——撤销栈 CanUndo 只认 _undo.Count，跨块替换一直不可撤销
-        // （2026-12-02 复活指针回归探针时实锤：替换后服务层/键盘 Undo 双双空转）。
+        
+        
+        
         _undo.Add(new SnapshotEntry(before));
         TrimUndo();
         _redo.Clear();

@@ -3,9 +3,6 @@ using CodeWF.Toolkit.Lang;
 
 namespace CodeWF.Avalonia.MindView;
 
-/// <summary>
-/// Central registry for file-format metadata used by import/export, pickers, and previews.
-/// </summary>
 public static class MindMapFileFormatRegistry
 {
     private static readonly MindMapFileFormatDescriptor[] Descriptors =

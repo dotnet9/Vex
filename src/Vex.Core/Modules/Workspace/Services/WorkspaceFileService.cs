@@ -4,7 +4,6 @@ using static Vex.Modules.Workspace.Services.WorkspaceFileMonitor;
 
 namespace Vex.Modules.Workspace.Services;
 
-/// <summary>工作区会话与缓存的唯一所有者；磁盘工作与界面集合更新彼此独立。</summary>
 public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactory) : IWorkspaceFileService
 {
     private readonly object _gate = new();
@@ -50,7 +49,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
             previous = _session;
             session = new Session(root, ++_generation);
             _session = session;
-            // 监控先于首个快照挂接；回调通过会话身份拒绝旧通知。
+            
             try
             {
                 session.Monitor = new WorkspaceFileMonitor(root,
@@ -82,8 +81,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
         Release(previous);
     }
 
-    /// <summary>FR-15 多文件夹工作区：向当前工作区追加一个根（不替换、不嵌套），监控与索引随后就位。</summary>
-    public void AddRoot(string rootPath)
+        public void AddRoot(string rootPath)
     {
         var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(rootPath));
         if (!Directory.Exists(root)) throw new DirectoryNotFoundException(root);
@@ -113,8 +111,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
         Publish(session, [root], [], true, null);
     }
 
-    /// <summary>FR-15：移除一个附加根（只从工作区摘除，不删除磁盘内容）；主根不可移除。</summary>
-    public void RemoveRoot(string rootPath)
+        public void RemoveRoot(string rootPath)
     {
         var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(rootPath));
         Session session;
@@ -143,8 +140,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
         Publish(session, [], [root], true, null);
     }
 
-    /// <summary>使已加载缓存失效，由界面仅重新读取展开的目录。</summary>
-    public void Refresh()
+        public void Refresh()
     {
         lock (_gate) RequireSession().Monitor!.ReportError();
     }
@@ -197,7 +193,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
                     foreach (var entry in WorkspaceFileEnumeration.EnumerateDirectory(path))
                     {
                         session.Token.ThrowIfCancellationRequested();
-                        // 单个不可读文件（权限/占用）跳过，不让整目录加载失败。
+                        
                         try
                         {
                             result.Add(new WorkspaceDirectoryEntry(entry.Path, Path.GetFileName(entry.Path), entry.IsDirectory,
@@ -215,7 +211,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
                     EnsureCurrent(session);
                     if (!session.Directories.TryGetValue(path, out var current) || !ReferenceEquals(cache, current))
                         throw new OperationCanceledException("目录已移除。", session.Token);
-                    // 同一目录始终只有一个读取循环；读取期间失效时串行核验最新修订。
+                    
                     if (cache.Revision != revision) continue;
                     foreach (var entry in entries.Where(entry => entry.IsDirectory)) session.KnownDirectories.Add(entry.Path);
                     cache.Snapshot = new WorkspaceDirectorySnapshot(session.Root, session.Generation, path, revision, entries);
@@ -383,8 +379,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
         }
     }
 
-    /// <summary>监控溢出和可控验证共用恢复入口，不预先建立尚未请求的索引。</summary>
-    public void RequestRecovery(Exception? error = null)
+        public void RequestRecovery(Exception? error = null)
     {
         WorkspaceFileMonitor[] monitors;
         lock (_gate) monitors = [.. RequireSession().Monitors];
@@ -450,7 +445,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
             }
             directories = affected.ToArray();
             changedPaths = changes.Select(change => change.Path).Distinct(WorkspaceFileEnumeration.PathComparer).ToArray();
-            // 已建立的索引随事件修复；普通树首次打开不会进入此分支。
+            
             if ((session.Index is not null || session.IndexTask is not null) && session.IndexTask is null)
             {
                 StartIndex(session);
@@ -487,7 +482,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
                     var entries = snapshot.Entries.Select(entry => !entry.IsDirectory
                         && WorkspaceFileEnumeration.PathComparer.Equals(entry.Path, path)
                         ? entry with { DocumentFile = file } : entry).ToArray();
-                    // 不在后台触发已有绑定模型的 PropertyChanged，界面根据 ChangedPaths 更新自身节点。
+                    
                     cache.Snapshot = snapshot with { Entries = entries };
                 }
             }
@@ -512,7 +507,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
     {
         var completion = new TaskCompletionSource<IReadOnlyList<DocumentFile>>(TaskCreationOptions.RunContinuationsAsynchronously);
         session.IndexTask = completion.Task;
-        // 后台修复可能没有等待者，观察故障；显式请求者仍得到原始异常。
+        
         _ = completion.Task.ContinueWith(task => _ = task.Exception, CancellationToken.None,
             TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
         _ = Task.Run(() => CompleteIndexAsync(session, completion));
@@ -626,8 +621,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
         return path;
     }
 
-    /// <summary>路径所属的工作区根（FR-15 多根）；不在任何根内时返回 null。</summary>
-    private static string? RootOf(Session session, string path)
+        private static string? RootOf(Session session, string path)
         => session.Roots.FirstOrDefault(root => IsWithin(root, path));
 
     private static bool IsWithin(string parent, string path)
@@ -698,10 +692,8 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
                 if (value is not null) Monitors.Add(value);
             }
         }
-        /// <summary>全部根的监控（首根 + 附加根，FR-15）。</summary>
-        public List<WorkspaceFileMonitor> Monitors { get; } = new();
-        /// <summary>FR-15 多文件夹工作区：附加根（首根 Root 之外，按添加顺序）。</summary>
-        public List<string> ExtraRoots { get; } = new();
+                public List<WorkspaceFileMonitor> Monitors { get; } = new();
+                public List<string> ExtraRoots { get; } = new();
         public List<WorkspaceFileMonitor> ExtraMonitors { get; } = new();
         public IReadOnlyList<string> Roots => ExtraRoots.Count == 0
             ? [Root]

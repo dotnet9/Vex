@@ -9,10 +9,7 @@ internal static class UrlHelper
 		return MarkdownUrlPolicy.IsAllowedExternalUri(url);
 	}
 
-    /// <summary>
-    /// 使用系统默认方式打开链接，控件层只负责触发，不内置浏览器。
-    /// </summary>
-    public static void Open(string url)
+        public static void Open(string url)
     {
 		MarkdownUrlPolicy.Open(url);
     }

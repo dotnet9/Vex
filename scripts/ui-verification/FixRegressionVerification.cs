@@ -10,12 +10,6 @@ using Vex.Core.Models;
 using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
 
-/// <summary>
-/// 三处修复的回归探针（2026-11-17）：
-/// 1. 图鉴缩略图：Flyout 打开后 24 张 Image 应有源（原从按钮视觉树找 Flyout 内容恒为空）。
-/// 2. tooltip I18n 绑定：工具带按钮 ToolTip 应解析为文案而非键名原文（库程序集 json 未入全局池）。
-/// 3. 即时编辑回车：段落块内发 Enter 应拆块换行。
-/// </summary>
 internal static class FixRegressionVerification
 {
     public static void Run(VerificationVexApp app, MainWindow window, string output)
@@ -39,7 +33,7 @@ internal static class FixRegressionVerification
         }
         var vm = (MainWindowViewModel)window.DataContext!;
         window.Width = 1440; window.Height = 948; Render();
-        // ---- 2. tooltip I18n 绑定：读工具带按钮的附加属性文案 ----
+        
         var ruleButton = window.GetVisualDescendants().OfType<Button>()
             .FirstOrDefault(b => b.Name == "FormatHorizontalRule");
         Check(ruleButton is not null, "Toolbar horizontal-rule button found");
@@ -48,7 +42,7 @@ internal static class FixRegressionVerification
         Check(tipText is { } tip && tip.Length > 0 && !tip.Contains("MarkdownL.") && !tip.Contains("VexL."),
             "Tooltip resolves to localized text, not raw key");
 
-        // ---- 1. 图鉴缩略图：打开 Flyout 等填充；TabControl 只驻留选中组，按可见组验收 ----
+        
         var galleryButton = window.GetVisualDescendants().OfType<Button>()
             .FirstOrDefault(b => b.Name == "FormatMermaidGallery");
         Check(galleryButton is not null, "Gallery button found");
@@ -69,7 +63,7 @@ internal static class FixRegressionVerification
             Thread.Sleep(250);
         }
         Console.WriteLine($"gallery thumbs: {filled}/{total} filled");
-        // 分组 tab（经典 TabControl）：4 个 TabItem，默认组 0 可见 4 卡。
+        
         var tabs = flyout.Content is Visual tabRoot
             ? tabRoot.GetVisualDescendants().OfType<TabItem>().ToList()
             : [];
@@ -78,8 +72,8 @@ internal static class FixRegressionVerification
         var cards0 = VisibleCards(flyout.Content as Visual);
         Console.WriteLine($"gallery tabs: {tabs.Count}, visible cards (group0): {cards0}");
         Shot("gallery-group0");
-        // 切到组 2 应见 9 卡（treeview 属结构与关系组，原型 mermaid-catalog 分组真值）。
-        // SVG 光栅化非首帧完成：等新组可见卡片全部有源再截图（真机为亚秒级，感知不到）。
+        
+        
         void WaitVisibleThumbs()
         {
             var waitDeadline = DateTime.UtcNow.AddSeconds(10);
@@ -104,7 +98,7 @@ internal static class FixRegressionVerification
             .FirstOrDefault(b => b.Classes.Contains("dg-thumb"));
         Console.WriteLine($"thumb size: {bigThumb?.Bounds.Width}x{bigThumb?.Bounds.Height}");
         Shot("gallery-thumbs");
-        // 组 1 也截一张（计划与演进：甘特/时间线/Git/看板）。
+        
         tabs[1].IsSelected = true;
         WaitVisibleThumbs();
         Shot("gallery-group1");
@@ -116,7 +110,7 @@ internal static class FixRegressionVerification
         flyout.Hide();
         Render();
 
-        // ---- 3. 即时编辑回车：真实点击块进入编辑态，再回车应拆块换行 ----
+        
         var probeDoc = System.IO.Path.Combine(output, "instant-enter-probe.md");
         System.IO.File.WriteAllText(probeDoc, "# 探针标题\n\n第一段内容，光标在末尾回车应拆块。\n");
         Pump(vm.OpenStartupDocumentAsync([probeDoc]));
@@ -132,7 +126,7 @@ internal static class FixRegressionVerification
         var paragraph = blocks.OrderByDescending(b => b.Bounds.Width * b.Bounds.Height).Last();
         var center = paragraph.TranslatePoint(new Point(paragraph.Bounds.Width / 2, paragraph.Bounds.Height / 2), window)
             ?? throw new InvalidOperationException("Block center unmapped");
-        // 真实点击进入编辑态（OnPointerPressed → BeginEdit），再打字确认 caret 激活。
+        
         window.MouseMove(center, RawInputModifiers.None); Render();
         window.MouseDown(center, MouseButton.Left); Render();
         window.MouseUp(center, MouseButton.Left); Render();
@@ -141,11 +135,11 @@ internal static class FixRegressionVerification
         Console.WriteLine("editor state: visible=" + editor?.IsVisible + " focused=" + editor?.IsFocused + " text=" + (editor?.Text ?? "null"));
         Check(editor is { IsVisible: true }, "Click enters block editing");
         window.KeyPress(Key.End, RawInputModifiers.None, PhysicalKey.End, null); Render();
-        // headless 焦点链路不可靠：直接对块编辑器派发 KeyDown（tunnel handler 挂在它自己上必收）。
+        
         editor!.CaretIndex = (editor.Text ?? string.Empty).Length;
         var textBefore = editor.Text ?? string.Empty;
         Console.WriteLine("editor text: " + textBefore);
-        // Typora 语义：末尾连续回车，每敲一次拆出一个新（空）段落块，块数递增。
+        
         var counts = new List<int> { blocks.Count };
         for (var attempt = 0; attempt < 3; attempt++)
         {
@@ -160,9 +154,9 @@ internal static class FixRegressionVerification
         }
         Shot("instant-enter");
         Check(counts[^1] > counts[0], "Consecutive enters append empty paragraphs: " + string.Join(" -> ", counts));
-        // ---- 2.4 真实鼠标焦点语义（window.Mouse* 走真 hit test 管线）：文字命中落光标、
-        // 块间点击不翻态、跨块往返内容零丢失——纯文本块编辑态常驻的行为钉。
-        // 坐标必须落在字形上（块左缘+40px）：块内左对齐文字右侧是空白，点那里会穿透走最近块回退。 ----
+        
+        
+        
         var textBlocks = live!.GetVisualDescendants()
             .Where(control => control.GetType().Name == "MarkdownBlockView").OfType<Control>().ToList();
         var withText = textBlocks.Where(b => b.GetVisualDescendants().OfType<TextBox>()
@@ -195,7 +189,7 @@ internal static class FixRegressionVerification
         Check(EditorOf(firstText).IsFocused, "Click back reuses persistent editing state");
         Check(nextEditor.IsVisible, "Second block also stays in edit form");
         Check(vm.Workbench.LiveEditor!.Text == textSnapshot, "No content loss across focus round-trip");
-        // ---- 2.5 行内图片单表面（阶段3）：含图段落进入行内编辑，图片以叠绘呈现 ----
+        
         var imagePath = System.IO.Path.Combine(output, "inline-probe.png");
         using (var bitmap = new Avalonia.Media.Imaging.RenderTargetBitmap(new Avalonia.PixelSize(96, 48)))
         {
@@ -222,20 +216,20 @@ internal static class FixRegressionVerification
             .GetField("_inlineEditing", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?
             .GetValue(imgBlock);
         Check(inlineFlag as bool? == true, "Image paragraph enters inline single-surface editing (not source overlay)");
-        // P1.5 同引擎排版（2026-12-02）：行内图片由 IncrementalTextPresenter 内嵌绘制
-        // （ResolvedImage+占位矩形），旧 MarkdownInlinePresenter 叠绘字段已不存在。
+        
+        
         var incrementalPresenter = imgBlock.GetVisualDescendants()
             .FirstOrDefault(p => p.GetType().Name == "IncrementalTextPresenter");
         var imageResolved = incrementalPresenter?.GetType().GetProperty("ResolvedImage")?.GetValue(incrementalPresenter);
         Check(imageResolved is not null, "Inline image embedded by same-engine presenter");
         Shot("inline-image");
-        // caret 进图片区间：显源码态截图（muya 行为对照）。
+        
         var imgEditor = imgBlock.GetVisualDescendants()
             .OfType<TextBox>().First(box => (box.Text ?? "").Contains("![", StringComparison.Ordinal));
         imgEditor.CaretIndex = 8;
         Render(); Thread.Sleep(200); Render();
         Shot("inline-image-revealed");
-        // ---- 2.6 行内数学单表面：$...$ 段落进入行内编辑，公式以 CSharpMath 矢量叠绘 ----
+        
         vm.Markdown = "质能方程 $E=mc^2$ 是物理学基石";
         Render(); Thread.Sleep(400); Render();
         var mathBlock = live!.GetVisualDescendants()
@@ -250,13 +244,13 @@ internal static class FixRegressionVerification
         window.MouseDown(mathGlyph, MouseButton.Left); Render();
         window.MouseUp(mathGlyph, MouseButton.Left); Render();
         Thread.Sleep(200); Render();
-        // P1.5 同引擎排版：行内数学公式在编辑态随源码文本显示（$..$ 语法可见），
-        // 旧叠绘字段已随 MarkdownInlinePresenter 退场——断言改为语法文本可见即可。
+        
+        
         var mathEditorVisible = mBlock.GetVisualDescendants().OfType<TextBox>()
             .Any(box => box.IsEffectivelyVisible && (box.Text ?? "").Contains('$'));
         Check(mathEditorVisible, "Inline math stays editable with visible $ syntax (same-engine presenter)");
         Shot("inline-math");
-        // ---- 2.7 Quote 分组区间级重建：引用内回车续行仍在同组（一个 MdQuote 宿主条目） ----
+        
         vm.Markdown = "> 第一行引用\n> 第二行引用\n\n后续段落";
         Render(); Thread.Sleep(400); Render();
         var quoteLine = live!.GetVisualDescendants()
@@ -292,7 +286,7 @@ internal static class FixRegressionVerification
             "Typing continues inside the quote, with a source-relative caret");
         instantEditor.SetText("> "); Render();
         Check(MdQuoteCount() == 1 && instantEditor.Text == "> ", "Empty quote round-trips through SetText");
-        // ---- 2.7b 块首标记转换族（muya/Typora 输入转换）：# 空格→标题、- 空格→无序、2. →有序带编号 ----
+        
         instantEditor.SetText(string.Empty); Render();
         instantEditor.FocusBlock(0); Render();
         window.KeyTextInput("#"); Render();
@@ -319,8 +313,8 @@ internal static class FixRegressionVerification
         window.KeyTextInput("第二步"); Render();
         Check(vm.Markdown.Contains("2. 第二步"),
             "Ordered marker carries the typed number");
-        // ---- 2.7c 聚焦形态（Typora 对齐）：点击已渲染块 = 效果上编辑——
-        // 渲染标记（圆点/序号）保持可见，不隐藏不切换源码形态。 ----
+        
+        
         vm.Markdown = "- 第一项\n- 第二项"; Render();
         var listBlocks = live!.GetVisualDescendants()
             .Where(c => c.GetType().Name == "MarkdownBlockView").OfType<Control>().ToList();
@@ -341,14 +335,14 @@ internal static class FixRegressionVerification
         window.MouseDown(listPoint, MouseButton.Left); Render();
         window.MouseUp(listPoint, MouseButton.Left); Render();
         Thread.Sleep(200); Render();
-        // 点击聚焦后渲染标记保持可见（Typora：效果上编辑），第二项亦然。
+        
         Check(markerByBlock[listBlock].IsVisible,
             "Focused list item keeps its rendered marker (effect-mode editing)");
         var otherMarker = markerByBlock.First(kv => !ReferenceEquals(kv.Key, listBlock)).Value;
         Check(otherMarker.IsVisible, "Unfocused list item also keeps its rendered marker");
 
-        // ---- 2.8 真实键盘回车（window.KeyPress 走焦点路由管线，非 RaiseEvent 直发）：
-        // 空白文档打开后不点击直接回车，应拆块——真机反馈场景的行为钉。 ----
+        
+        
         vm.Markdown = string.Empty;
         Render(); Thread.Sleep(300); Render();
         var realKeyLive = window.Workspace.GetVisualDescendants()
@@ -361,8 +355,8 @@ internal static class FixRegressionVerification
         Check(RealBlocks() == 2, "Real keyboard Enter on untouched blank document splits into two paragraphs");
         vm.Markdown = string.Empty; Render();
 
-        // ---- 2.9 真机时序：文档在 source 布局打开、切即时后直接真实回车——
-        // 切布局瞬间同步 Focus 在真机上静默失败（可见性传播未完成），挂起聚焦应兜底。 ----
+        
+        
         vm.Workbench.SelectLayout("source"); Render();
         vm.Markdown = string.Empty; Render();
         vm.Workbench.SelectLayout("instant"); Render();
@@ -372,9 +366,9 @@ internal static class FixRegressionVerification
         Check(RealBlocks() == 2, "Real keyboard Enter after layout switch (source->instant) splits into two paragraphs");
         vm.Markdown = string.Empty; Render();
 
-        // ---- 2.10 中文输入法形态回车（真机缺陷钉）：IME 激活时按键以 Key.ImeProcessed
-        // 到达（真机日志实测），OnEditorKeyDown 用 PhysicalKey 归一化——ImeProcessed+PhysicalKey.Enter
-        // 必须等效 Enter 拆块，否则回车静默失效。 ----
+        
+        
+        
         var imeEditor = realKeyLive!.GetVisualDescendants().OfType<TextBox>()
             .FirstOrDefault(box => box.IsEffectivelyVisible);
         Check(imeEditor is not null, "IME probe finds the caret editor");
@@ -391,8 +385,8 @@ internal static class FixRegressionVerification
             .Count(c => c.GetType().Name == "MarkdownBlockView");
         Check(imeAfter == 2, "ImeProcessed Enter (PhysicalKey=Enter) splits a paragraph like a plain Enter");
 
-        // ---- 2.11 文件重命名后就地刷新（用户反馈：改名后列表滞留旧名）----
-        // 树模式此前只更新选中项不重建节点；修复后重命名命令（RenamedFrom）驱动节点就地替换。
+        
+        
         var filesHost = window.Workspace.GetVisualDescendants()
             .FirstOrDefault(view => view.DataContext is Vex.Modules.Shell.ViewModels.ShellFilesViewModel);
         Check(filesHost is not null, "Files view host found");

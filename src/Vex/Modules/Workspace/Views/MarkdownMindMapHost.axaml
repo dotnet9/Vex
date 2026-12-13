@@ -2,15 +2,15 @@
              xmlns:views="using:Vex.Modules.Workspace.Views" xmlns:vm="using:Vex.Modules.Shell.ViewModels" xmlns:mind="https://codewf.com" xmlns:codewf="https://codewf.com" xmlns:vex="clr-namespace:Vex.Controls"
              x:DataType="vm:MainWindowViewModel" x:Class="Vex.Modules.Workspace.Views.MarkdownMindMapHost">
   <UserControl.Styles>
-    <!-- 原型 .view-panel .map-toolbar .toolbar-button：10.5 号字、4/7 内距、26 高基准，字重随浏览器默认（常规）；
-         库里的 Button 主题自带 SemiBold，这里按原型收回常规字重。 -->
+    
+
     <Style Selector="Button.map-tool, ToggleButton.map-tool"><Setter Property="FontSize" Value="10.5"/><Setter Property="FontWeight" Value="Normal"/><Setter Property="Padding" Value="{DynamicResource VexUiMapToolPadding}"/><Setter Property="MinHeight" Value="{DynamicResource VexUiSmallButtonHeight}"/></Style>
   </UserControl.Styles>
   <Grid RowDefinitions="Auto,*">
     <Border x:Name="MapEditingToolbar" Classes="map-topbar" IsVisible="{Binding !Workbench.IsPresenting}" MinHeight="{DynamicResource VexUiHeaderHeight}" Padding="{DynamicResource VexUiMapHeaderPadding}" Background="{DynamicResource VexShellBackgroundBrush}" BorderBrush="{DynamicResource VexPanelBorderBrush}" BorderThickness="0,0,0,1">
-      <!-- 原型 .view-panel .map-toolbar（workspace-chrome.css:494）：单行 36px 横滚、滚动条隐藏，
-           不再换行成两档高度，与邻 pane 工具行对齐。右组靠 margin-left:auto 等效贴右（SizeChanged 里算），
-           窄窗溢出时整行横滚而不是把按钮挤到第二行。标题行原型已退役（css:497-498），不再保留。 -->
+      
+
+
       <ScrollViewer
           x:Name="MapToolsScroll"
           HorizontalScrollBarVisibility="Hidden"
@@ -23,7 +23,7 @@
           <ToggleButton x:Name="HeadingsOnlyButton" Classes="wb-quiet map-tool" Content="{i18n:I18n Vex.VexL.WSHeadingsOnly}" Click="HeadingsOnlyClick"/>
         </StackPanel>
         <StackPanel x:Name="MapToolsRight" Orientation="Horizontal" Spacing="2">
-          <!-- 原型：⚙图标 + 当前显示模式标签（仅标题 / 摘要 N 字）。 -->
+          
           <ToggleButton x:Name="SummarySettingsButton" Classes="wb-quiet map-tool" IsChecked="{Binding Workbench.ShowMapSettings, Mode=OneWay}" Command="{Binding Workbench.ToggleMapSettings}">
             <StackPanel Orientation="Horizontal" Spacing="5">
               <Path Classes="wb-icon" Width="11" Height="11" Data="{StaticResource WBGearIcon}" VerticalAlignment="Center" />
@@ -43,8 +43,8 @@
       </ScrollViewer>
     </Border>
     <Grid Grid.Row="1">
-      <!-- 原型 .map-viewport（editing.css:184 覆盖 workbench.css:140）：底色用 bg 令牌，之上叠 accent 18% 的 22px 点阵。
-           画布本身改为透明以透出这两层。 -->
+      
+
       <Border Background="{DynamicResource VexShellBackgroundBrush}"/>
       <Border x:Name="MapDotGrid" IsHitTestVisible="False"/>
       <mind:MarkdownMindMapView x:Name="Map" IsChapterEditingEnabled="True" PreserveViewportOnRootChange="True" Root="{Binding Workbench.Root}" EnableMotion="{Binding Layout.EnableMotion}"
@@ -53,8 +53,8 @@
           CanvasBrush="Transparent" CardBrush="{DynamicResource VexPanelBackgroundBrush}" TextBrush="{DynamicResource VexValueBrush}"
           PanelBrush="{DynamicResource VexChromeBrush}" MutedTextBrush="{DynamicResource VexMutedBrush}"
           LineBrush="{DynamicResource VexPanelBorderBrush}"/>
-      <!-- 原型 .map-legend（editing.css:196 + workspace-chrome.css:353）：13/16 定位的胶囊卡，
-           1px 描边、8px 圆角、面板底、极淡投影，整块 .75 透明度压住画布不抢正文视线；虚线小块标内容摘要。 -->
+      
+
       <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="16,13" Padding="10,7"
           CornerRadius="{DynamicResource VexDensityCornerRadiusMd}" BorderThickness="1"
           Background="{DynamicResource VexPanelBackgroundBrush}" BorderBrush="{DynamicResource VexPanelBorderBrush}"
@@ -76,7 +76,7 @@
           </StackPanel>
         </StackPanel>
       </Border>
-      <!-- 原型 .settings-popover（editing.css:200 + 浮层一档）：320 宽、14 内距。 -->
+      
       <Border x:Name="SettingsTarget" Width="320" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="18,12,18,18" Classes="wb-popover" Padding="{DynamicResource VexUiPanelPadding}" IsVisible="{Binding Workbench.ShowMapSettings}">
         <ScrollViewer HorizontalScrollBarVisibility="Disabled"><views:MindMapDisplaySettingsView /></ScrollViewer>
       </Border>
@@ -85,8 +85,8 @@
       </Border>
       <Canvas x:Name="RenameLayer" IsVisible="False"><TextBox x:Name="InlineChapterTitle" MinHeight="28" Padding="8,3" KeyDown="InlineTitleKeyDown" LostFocus="InlineTitleLostFocus"/></Canvas>
       <Border x:Name="ChapterDeleteLayer" IsVisible="False" Background="{DynamicResource VexScrimBrush}">
-        <!-- 原型 .chapter-delete-dialog>section（workspace.css:46）：420 宽、上限 100%-32、内距 24。
-             用 Stretch+Margin+MaxWidth 复现「定宽但不超过视口减 32」，定宽写法在窄窗会直接溢出。 -->
+        
+
         <Border Classes="wb-popover" MaxWidth="420" Padding="24" Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
           <StackPanel Spacing="14">
             <TextBlock Text="{i18n:I18n Vex.VexL.WSDeleteChapter}" FontWeight="SemiBold" FontSize="17"/>

@@ -3,9 +3,6 @@ using System.Text;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>自建家族共享的 SVG 字符串构建器。只产 Mermaider 同款词汇的 SVG：
-/// 结构色用 CSS 变量引用（交 InlineCssVariables 内联），数据色用渲染期烘焙的字面量。
-/// 文本一律预先换行/省略（Svg.Skia 不做排版），坐标以 InvariantCulture 输出。</summary>
 internal sealed class ExtraSvgBuilder
 {
     public enum ArrowKind { None, Open, Cross }
@@ -46,15 +43,13 @@ internal sealed class ExtraSvgBuilder
         _body.Append("<line ").Append(attributes).Append(" stroke-linecap=\"round\"/>");
     }
 
-    /// <summary>单行文本（需要多行请先 ExtraText.Wrap 再逐行调用）。</summary>
-    public void Text(double x, double y, string text, string fill,
+        public void Text(double x, double y, string text, string fill,
         float size = 14, int weight = 400, string anchor = "middle")
         => _body.Append($"<text x=\"{F(x)}\" y=\"{F(y)}\" font-family=\"{FontFamily}\" font-size=\"{F(size)}\"")
             .Append(weight >= 600 ? $" font-weight=\"600\"" : string.Empty)
             .Append($" text-anchor=\"{anchor}\" fill=\"{fill}\" xml:space=\"preserve\">{E(text)}</text>");
 
-    /// <summary>带底色小胶囊的边标签（Mermaider 边标签同观感）：bg 传 null 则只画文字。</summary>
-    public void EdgeLabel(double cx, double cy, string text, string fill, string? bg,
+        public void EdgeLabel(double cx, double cy, string text, string fill, string? bg,
         float size = 12, int weight = 400)
     {
         if (bg is not null)
@@ -66,8 +61,7 @@ internal sealed class ExtraSvgBuilder
         Text(cx, cy + size * 0.35, text, fill, size, weight);
     }
 
-    /// <summary>线段 + 端部箭头（终点处）。Cross 是 --x 的叉头，Open 是实心三角，None 无端部。</summary>
-    public void Edge(double x1, double y1, double x2, double y2, string stroke,
+        public void Edge(double x1, double y1, double x2, double y2, string stroke,
         double strokeWidth = 1.5, string? dash = null, ArrowKind arrow = ArrowKind.Open)
     {
         Line(x1, y1, x2, y2, stroke, strokeWidth, dash);
@@ -92,8 +86,7 @@ internal sealed class ExtraSvgBuilder
         }
     }
 
-    /// <summary>收口：viewBox 与宽高一致（缩放交给宿主 Image 的 DownOnly + MaxWidth 钳制）。</summary>
-    public string Build(double width, double height)
+        public string Build(double width, double height)
     {
         var header = new StringBuilder()
             .Append("<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"")

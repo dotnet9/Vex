@@ -2,9 +2,6 @@ using System.Text;
 
 namespace CodeWF.Avalonia.Markdown.Shared.Rendering;
 
-/// <summary>
-/// 文档文本统计：CJK 按字计数、拉丁按词计数，并统计段落数、标题数与阅读时长。
-/// </summary>
 public sealed record MarkdownTextStatistics(
 	int Words,
 	int Characters,
@@ -16,14 +13,9 @@ public sealed record MarkdownTextStatistics(
 	public static MarkdownTextStatistics Empty { get; } = new(0, 0, 0, 0, 0, 0);
 }
 
-/// <summary>
-/// 基于已解析文档模型的文本统计，正文口径与渲染路径一致
-/// （代码块/表格/公式走同一纯文本提取）。
-/// </summary>
 public static class MarkdownTextStatisticsCalculator
 {
-	/// <summary>阅读速度：每分钟 220 个计数单位（CJK 字或拉丁词）。</summary>
-	public const double WordsPerMinute = 220d;
+		public const double WordsPerMinute = 220d;
 
 	public static MarkdownTextStatistics Calculate(MarkdownDocumentModel? model)
 	{

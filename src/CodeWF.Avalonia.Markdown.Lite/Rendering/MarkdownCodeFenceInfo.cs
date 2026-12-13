@@ -2,17 +2,9 @@ using Markdig.Syntax;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 代码围栏信息串解析结果：<c>```cs src/App.cs#L10-20</c> 拆出语言、路径与行段。
-/// 只用于标题展示与下载文件名，未知部分原样忽略。
-/// </summary>
 internal sealed record MarkdownCodeFenceInfo(string? Language, string? Path, int? StartLine, int? EndLine)
 {
-    /// <summary>
-    /// Markdig 把围栏信息拆成 <see cref="FencedCodeBlock.Info" />（首词）与
-    /// <see cref="FencedCodeBlock.Arguments" />（其余），标题需要两者拼回整串。
-    /// </summary>
-    public static MarkdownCodeFenceInfo From(CodeBlock codeBlock)
+        public static MarkdownCodeFenceInfo From(CodeBlock codeBlock)
     {
         if (codeBlock is not FencedCodeBlock fenced)
         {
@@ -68,8 +60,7 @@ internal sealed record MarkdownCodeFenceInfo(string? Language, string? Path, int
         return new MarkdownCodeFenceInfo(language, path, start, end);
     }
 
-    /// <summary>标题文本：语言，信息串带路径时追加 “ · 路径#L起-止”。</summary>
-    public string ToTitle(string? fallbackLanguage = null)
+        public string ToTitle(string? fallbackLanguage = null)
     {
         var title = string.IsNullOrWhiteSpace(Language) ? fallbackLanguage ?? "text" : Language;
         if (Path is { } path)

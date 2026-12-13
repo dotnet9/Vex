@@ -7,7 +7,6 @@ using static Vex.Modules.Shell.Views.DesignSelectionControls;
 
 namespace Vex.Modules.Shell.Views;
 
-/// <summary>自定义排版编辑浮层（对应原型 #typography-dialog）。</summary>
 public sealed class ShellTypographyEditView : UserControl
 {
     public ShellTypographyEditView(ShellTypographyEditModel model)
@@ -26,8 +25,8 @@ public sealed class ShellTypographyEditView : UserControl
         colors.Children.Add(ColorField(VexL.WBTypographyColorDecoDark, model.DecoDark, value => model.DecoDark = value));
         stack.Children.Add(colors);
 
-        // 下拉展示四语标签，选中项回写内部键（原样 ItemsSource=Keys 会把 sans/1.7 直接暴露给用户）。
-        // 原型 .td-row 是 flex-wrap + label 在上的三件选择器，宽度按内容走，一排装得下三件。
+        
+        
         var fontOptions = new[] { ("sans", Text(VexL.WBTypographyFontSans)), ("serif", Text(VexL.WBTypographyFontSerif)), ("mono", Text(VexL.WBTypographyFontMono)) };
         var leadingOptions = new[] { (1.7d, Text(VexL.WBTypographyLeadingCompact)), (1.9d, Text(VexL.WBTypographyLeadingNormal)), (2.1d, Text(VexL.WBTypographyLeadingRelaxed)) };
         var h2Options = new[] { ("leftBar", Text(VexL.WBTypographyH2LeftBar)), ("underline", Text(VexL.WBTypographyH2Underline)), ("tint", Text(VexL.WBTypographyH2Tint)), ("none", Text(VexL.WBTypographyH2None)) };
@@ -53,12 +52,11 @@ public sealed class ShellTypographyEditView : UserControl
         stack.Children.Add(actions);
 
         Content = new ScrollViewer { Content = stack, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
-        // 原型 .typography-dialog-card 是 min(430px,100%)；三件选择器按内容排在一排才装得下。
+        
         Width = 430;
     }
 
-    /// <summary>带小标签的下拉（原型 .td-row label：文字在上、控件在下，标签取说明色）。</summary>
-    private static StackPanel Selector(string label, string[] items, int selected, Action<int> write)
+        private static StackPanel Selector(string label, string[] items, int selected, Action<int> write)
     {
         var box = new ComboBox { MinWidth = 104, Height = 32, FontSize = 13, ItemsSource = items, SelectedIndex = selected, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
         box.SelectionChanged += (_, _) => { if (box.SelectedIndex >= 0) write(box.SelectedIndex); };

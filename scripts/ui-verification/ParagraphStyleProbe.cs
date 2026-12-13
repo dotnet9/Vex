@@ -9,11 +9,6 @@ using Avalonia.VisualTree;
 using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
 
-/// <summary>
-/// 普通段落点击样式保真探针（2026-12-02 用户反馈「点击不要变样式」）：
-/// 点击前后采样段视图（渲染）与编辑框（编辑）的字号/字族/字重/行高/前景，
-/// 逐项对比——差异项即「变样式」的实锤来源。只诊断不拦截，输出供修复对齐。
-/// </summary>
 internal static class ParagraphStyleProbe
 {
     public static void Run(VerificationVexApp app, MainWindow window, string output)
@@ -65,7 +60,7 @@ internal static class ParagraphStyleProbe
         var segment = paragraphBlock.GetVisualDescendants()
             .First(c => c.GetType().Name == "MarkdownTextSegmentView");
         Console.WriteLine("BEFORE " + Dump(segment, "segment"));
-        // 字号来源链：viewer.ParagraphFontSize（宿主设置）vs options.FontSize vs 编辑框构造 _runFontSize
+        
         var viewer = paragraphBlock.GetVisualAncestors().OfType<CodeWF.Avalonia.Markdown.Controls.MarkdownViewer>().FirstOrDefault();
         Console.WriteLine($"  viewer.ParagraphFontSize={viewer?.GetValue(CodeWF.Avalonia.Markdown.Controls.MarkdownViewer.ParagraphFontSizeProperty)} viewer.FontSize={viewer?.FontSize}");
         var runFontSize = paragraphBlock.GetType().GetField("_runFontSize", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(paragraphBlock);
@@ -106,7 +101,7 @@ internal static class ParagraphStyleProbe
                 $"Click preserves rendered line height ({expectedLineHeight:0.0}px)");
         }
         Console.WriteLine($"GEOMETRY segment bounds={segment.Bounds.Width:0.0}x{segment.Bounds.Height:0.0} editorBounds={editor.Bounds.Width:0.0}x{editor.Bounds.Height:0.0} editorWidth={editor.Width:0.0}");
-        // 两个引擎的第一行断点宽度对比（找换行差异的来源）
+        
         var segLayout = segment.GetType().GetField("_layout", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(segment);
         if (segLayout is not null)
         {
@@ -145,7 +140,7 @@ internal static class ParagraphStyleProbe
         var segText = segTextProp?.GetType().GetProperty("Text")?.GetValue(segTextProp)?.ToString()
                       ?? segTextProp?.ToString();
         Console.WriteLine($"  segTextLen={segText?.Length ?? -1} editorTextLen={editor.Text?.Length ?? -1} equal={segText == editor.Text}");
-        // 裁决实验：TextFormatter 直接排同文本（与 IncrementalTextLayout 内部同路径），969 宽
+        
         if (segText is not null)
         {
             var tf2 = new Typeface("Microsoft YaHei UI");
@@ -160,7 +155,7 @@ internal static class ParagraphStyleProbe
             if (tl2 is null) { Console.WriteLine("  formatter969 line2 = null (one line)"); }
 
         }
-        // IncrementalTextLayout 直接排同文本（段视图完全同路径裁决）
+        
         try
         {
             var inc = new CodeWF.Avalonia.Markdown.Rendering.IncrementalTextLayout();
@@ -171,7 +166,7 @@ internal static class ParagraphStyleProbe
             Console.WriteLine($"  incLayout lines={inc.TextLines.Count} widths={string.Join(",", inc.TextLines.Take(3).Select(l => l.Width.ToString("0.0")))} height={inc.Height:0.0}");
         }
         catch (Exception ex) { Console.WriteLine("  incLayout fail: " + ex.Message); }
-        // 官方 TextLayout 独立排一次同文本（969 宽），看官方引擎自己断几行
+        
         if (segText is not null)
         {
             var tf = new Typeface("Microsoft YaHei UI");
@@ -194,7 +189,7 @@ internal static class ParagraphStyleProbe
         foreach (var anc in segment.GetVisualAncestors().OfType<Control>().Take(5))
             Console.WriteLine($"  anc {anc.GetType().Name} w={anc.Bounds.Width:0.0} margin={anc.Margin}");
         Console.WriteLine($"AFTER  editor lineHeightSet={editor.LineHeight:0.0} boundsH={editor.Bounds.Height:0.0}");
-        // 编辑后段视图可能仍存在（隐身态），一并采样对照
+        
         var segmentAfter = paragraphBlock.GetVisualDescendants()
             .OfType<Control>().FirstOrDefault(c => c.GetType().Name == "MarkdownTextSegmentView");
         if (segmentAfter is not null) Console.WriteLine("AFTER  " + Dump(segmentAfter, "segment"));
@@ -203,7 +198,6 @@ internal static class ParagraphStyleProbe
     }
 }
 
-/// <summary>裁决实验用单 run 文本源。</summary>
 internal sealed class ProbeTextSource(string text, Avalonia.Media.TextFormatting.GenericTextRunProperties props)
     : Avalonia.Media.TextFormatting.ITextSource
 {

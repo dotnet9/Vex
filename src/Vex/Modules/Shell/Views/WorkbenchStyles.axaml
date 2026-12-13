@@ -1,17 +1,17 @@
 ﻿<Styles xmlns:theme="using:Vex.Core.Theme" xmlns:behaviors="using:Vex.Core.Behaviors" xmlns:shell="using:Vex.Modules.Shell.Views" xmlns:ctl="clr-namespace:CodeWF.Avalonia.Controls.Controls;assembly=CodeWF.Avalonia.Controls" xmlns:motion="using:CodeWF.Avalonia.Controls.Animations" xmlns:anim="using:Avalonia.Animation.Easings" xmlns:u="https://irihi.tech/ursa" xmlns:i18n="https://codewf.com" xmlns:l="clr-namespace:Vex" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- ===== 块状工作区（原型 workspace-chrome.css）：灰画布 + 圆角描边白块，外缘 10px、块间 4px ===== -->
-  <!-- 原型组合布局的面板齐平拼贴（.view-panel radius 0 无描边、.view-split gap:1px bg=border）：
-       块本体只保留面板底色，缝隙与描边一律由 1px 分栏线承担。 -->
+  
+  
+
   <Style Selector="Border.workspace-block">
     <Setter Property="Background" Value="{DynamicResource VexChromeBrush}" />
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="ClipToBounds" Value="True" />
   </Style>
-  <!-- 侧栏/大纲搜索框（原型 .sidebar-search + .input 焦点配方）：pill 外形、常驻 control-border，
-       悬停叠 accent 35% 混边、聚焦换 accent 实边并外扩 3px accent 18% 柔光，内层输入不再叠第二圈。
-       三层 Border 同格叠放：柔光环 → 主框 → 悬停描边，由 Grid 的伪类统一驱动。
-       环与混边常显但透明度 0（IsVisible 会跳过布局，淡入淡出就没了起点），
-       圆角吃 pill 令牌、过渡吃 fast 档时长，直角档与关闭动效档因此自动跟随。 -->
+  
+
+
+
+
   <Style Selector="Grid.search-shell Border.search-frame">
     <Setter Property="CornerRadius" Value="{DynamicResource VexDensityCornerRadiusPill}" />
     <Setter Property="BorderThickness" Value="1" />
@@ -59,14 +59,14 @@
   <Style Selector="Grid.search-shell:focus-within Border.search-glow">
     <Setter Property="Opacity" Value="1" />
   </Style>
-  <!-- 聚焦时收掉悬停混边，让 accent 实边独占（原型 :focus 覆盖 :hover）。 -->
+  
   <Style Selector="Grid.search-shell:focus-within Border.search-hover">
     <Setter Property="Opacity" Value="0" />
   </Style>
-  <!-- 面板头（原型 .panel-head / .panel-title，workspace-chrome.css:472-474）：标题落在搜索框之上，
-       12/14/9 内距、600 字重；字号吃 fs-caption 令牌（紧凑档 11），与搜索输入同档。
-       内距而不是外距：原型这一行本身通栏（实测 .panel-head 与 .sidebar 同宽 226、高 40.2 = 12+19.2+9），
-       行高用 MinHeight 兜住，标题靠 VerticalAlignment 落在余量正中。 -->
+  
+
+
+
   <Style Selector="Border.panel-head">
     <Setter Property="Height" Value="36" />
     <Setter Property="Padding" Value="12,0" />
@@ -105,11 +105,11 @@
     <Setter Property="Foreground" Value="{DynamicResource VexValueBrush}" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
-  <!-- 原型 .nav-rail / .rail-item（workspace-chrome.css:466-472）：窗口级图标栏取代块角折叠钮。
-       铬面全高贴左缘，44×48 图标+短标签，active 只用一枚浅色圆角块托住，不画下划线也不加描边。 -->
+  
+
   <Style Selector="Border.nav-rail">
     <Setter Property="Width" Value="56" />
-    <!-- 原型 .nav-rail（workspace-chrome.css:466）padding:10px 0：上下留白写在栏上，内部逐项 gap 4。 -->
+    
     <Setter Property="Padding" Value="0,10,0,0" />
     <Setter Property="Background" Value="{DynamicResource VexChromeBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource VexHairlineBrush}" />
@@ -126,7 +126,7 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}" />
     <Setter Property="FontSize" Value="11" />
-    <!-- 保持原型的常规字重；中文标签使用完整行盒，避免照搬 CSS 的 11px 行高裁字。 -->
+    
     <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -171,14 +171,14 @@
   <Style Selector="ToggleButton.rail-item:checked Path">
     <Setter Property="Stroke" Value="{DynamicResource VexAccentBrush}" />
   </Style>
-  <!-- 原型分栏把手本体透明不占视（.sidebar-splitter w=1 background:transparent，
-       ::before 扩命中）；发丝线画在左右两块的外缘，把手只负责拖动。 -->
+  
+
   <Style Selector="GridSplitter.workspace-gap">
     <Setter Property="Background" Value="Transparent" />
   </Style>
-  <!-- 命中只向右扩 5px（把手本身 1px，靠扩展才好抓）：两条竖缝的左邻分别是文件栏与正文的
-       竖向滚动条（都贴列右缘），向左扩会以 ZIndex=9 盖住滑块右半——按下滑块被分割条截走
-       （垂直拖不动列宽，毫无反馈），落在该条带上的滚轮也绕开阅读视图。 -->
+  
+
+
   <Style Selector="GridSplitter.gap-horizontal">
     <Setter Property="Margin" Value="0,0,-5,0" />
     <Setter Property="Cursor" Value="SizeWestEast" />
@@ -187,8 +187,8 @@
     <Setter Property="Margin" Value="0,-5" />
     <Setter Property="Cursor" Value="SizeNorthSouth" />
   </Style>
-  <!-- 原型 .sidebar 画 1px 右边、.structure-sidebar 画 1px 左边（色都是 vex-hairline）：
-       左右两栏各在自己外缘画一根发丝线，分屏把手那一列反倒不画线（两块纸面直接相邻）。 -->
+  
+
   <Style Selector="Border.sidebar-edge">
     <Setter Property="BorderBrush" Value="{DynamicResource VexHairlineBrush}" />
     <Setter Property="BorderThickness" Value="0,0,1,0" />
@@ -203,10 +203,10 @@
     <Setter Property="motion:EntranceMotion.Duration" Value="{DynamicResource MotionDurationFast}"/>
     <Setter Property="motion:EntranceMotion.Easing"><anim:SplineEasing X1=".2" Y1=".8" X2=".2" Y2="1"/></Setter>
   </Style>
-  <!-- 原型表面契约 L2（surface.css:27 + workspace-chrome.css:557，实测 .appearance-choices /
-      .typography-popover / .settings-popover / .menu 全部同一配方）：浅色纯白、深色 surface，
-      1px 发丝描边、8px 浮层圆角。弹层不跟随纸面——纸面随配色偏米黄，浮层要的是干净的 UI 面。
-      投影由弹层模板绘制，透明外圈为模糊边界留足空间。 -->
+  
+
+
+
   <Style Selector="FlyoutPresenter">
     <Setter Property="Background" Value="{DynamicResource VexPopBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource VexPanelBorderBrush}" />
@@ -216,7 +216,7 @@
   <Style Selector="FlyoutPresenter.design-title-picker, FlyoutPresenter.design-language-picker, FlyoutPresenter.map-appearance-popover">
     <Setter Property="Template">
       <ControlTemplate>
-        <!-- 最大模糊 32、纵偏移 12：留白不是内容内距，Popup 窗口也要容纳完整投影。 -->
+        
         <Border Name="LayoutRoot" Margin="32,20,32,44" VerticalAlignment="Top"
                 Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
@@ -240,7 +240,7 @@
     <Setter Property="motion:EntranceMotion.OffsetY" Value="9"/>
     <Setter Property="motion:EntranceMotion.InitialScale" Value=".99"/>
   </Style>
-  <!-- Ursa 会裁切内容圆角；投影必须由外层绘制，不能落在内部 dialog-card 上。 -->
+  
   <Style Selector="u|CustomDialogControl">
     <Setter Property="ClipToBounds" Value="False"/>
   </Style>
@@ -275,10 +275,10 @@
     <StreamGeometry x:Key="WBSidebarIcon">M3 3H21V21H3Z M9 3V21</StreamGeometry>
     <StreamGeometry x:Key="WBEditIcon">M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7 M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z</StreamGeometry>
     <StreamGeometry x:Key="WBReadIcon">M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12</StreamGeometry>
-    <!-- 原型 #i-map：结构节点连线图（三块 + 折线），标签行导图页签用。 -->
+    
     <StreamGeometry x:Key="WBMapIcon">M3.5 8H6.5A1.5 1.5 0 0 1 8 9.5V14.5A1.5 1.5 0 0 1 6.5 16H3.5A1.5 1.5 0 0 1 2 14.5V9.5A1.5 1.5 0 0 1 3.5 8Z M17.5 2H20.5A1.5 1.5 0 0 1 22 3.5V6.5A1.5 1.5 0 0 1 20.5 8H17.5A1.5 1.5 0 0 1 16 6.5V3.5A1.5 1.5 0 0 1 17.5 2Z M17.5 16H20.5A1.5 1.5 0 0 1 22 17.5V20.5A1.5 1.5 0 0 1 20.5 22H17.5A1.5 1.5 0 0 1 16 20.5V17.5A1.5 1.5 0 0 1 17.5 16Z M8 12H12V5H16 M12 12V19H16</StreamGeometry>
     <StreamGeometry x:Key="WBSearchIcon">M19 11A8 8 0 1 1 3 11A8 8 0 1 1 19 11 M21 21L16.65 16.65</StreamGeometry>
-    <!-- 图标栏（原型 i-folder / i-list）：与文件树同一套 feather 描线。 -->
+    
     <StreamGeometry x:Key="WBFolderIcon">M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z</StreamGeometry>
     <StreamGeometry x:Key="WBListIcon">M8 6H21 M8 12H21 M8 18H21 M3 6H3.01 M3 12H3.01 M3 18H3.01</StreamGeometry>
     <StreamGeometry x:Key="WBSaveIcon">M3 3H17L21 7V21H3Z M7 3V9H16V3 M7 21V14H17V21</StreamGeometry>
@@ -286,7 +286,7 @@
     <StreamGeometry x:Key="WBColumnsIcon">M3 3H21V21H3Z M12 3V21</StreamGeometry>
     <StreamGeometry x:Key="WBCloseIcon">M6 6L18 18 M18 6L6 18</StreamGeometry>
     <StreamGeometry x:Key="WBGearIcon">M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12 M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z</StreamGeometry>
-    <!-- Git 面板图标（原型 #i-git-branch / #i-rail-collapse / #i-rail-expand / #i-download / #i-export）：feather 描线。 -->
+    
     <StreamGeometry x:Key="WBGitBranchIcon">M6 3V15 M18 9A3 3 0 1 0 18 3A3 3 0 0 0 18 9 M6 21A3 3 0 1 0 6 15A3 3 0 0 0 6 21 M18 9A9 9 0 0 1 9 18</StreamGeometry>
     <StreamGeometry x:Key="WBRailCollapseIcon">M5 4H19A2 2 0 0 1 21 6V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18V6A2 2 0 0 1 5 4Z M14.5 4V20 M11 9L8 12L11 15</StreamGeometry>
     <StreamGeometry x:Key="WBRailExpandIcon">M5 4H19A2 2 0 0 1 21 6V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18V6A2 2 0 0 1 5 4Z M14.5 4V20 M8 9L11 12L8 15</StreamGeometry>
@@ -295,8 +295,8 @@
     <StreamGeometry x:Key="WBCheckCircleIcon">M22 11.08V12A10 10 0 1 1 15.54 5.54 M22 4L12 14.01L9 11.01</StreamGeometry>
     <StreamGeometry x:Key="WBSortClockIcon">M12 21A9 9 0 1 0 3 12A9 9 0 0 0 12 21 M12 7V12L15 14</StreamGeometry>
     <StreamGeometry x:Key="WBCheckIcon">M18 6L7 17L2 12 M22 9L14 17</StreamGeometry>
-    <!-- Git 徽章六态（design/Git-Badges.html）：octicon 16 逐字 path（primer/octicons，MIT，© GitHub），
-         F1 前缀 = nonzero 填充（SVG 默认），方框内点/加号不被偶奇规则挖洞。 -->
+    
+
     <StreamGeometry x:Key="WBGitAddedIcon">F1 M2.75 1h10.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 13.25 15H2.75A1.75 1.75 0 0 1 1 13.25V2.75C1 1.784 1.784 1 2.75 1Zm10.5 1.5H2.75a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25ZM8 4a.75.75 0 0 1 .75.75v2.5h2.5a.75.75 0 0 1 0 1.5h-2.5v2.5a.75.75 0 0 1-1.5 0v-2.5h-2.5a.75.75 0 0 1 0-1.5h2.5v-2.5A.75.75 0 0 1 8 4Z</StreamGeometry>
     <StreamGeometry x:Key="WBGitModifiedIcon">F1 M13.25 1c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 13.25 15H2.75A1.75 1.75 0 0 1 1 13.25V2.75C1 1.784 1.784 1 2.75 1ZM2.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25ZM8 10a2 2 0 1 1-.001-3.999A2 2 0 0 1 8 10Z</StreamGeometry>
     <StreamGeometry x:Key="WBGitRemovedIcon">F1 M13.25 1c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 13.25 15H2.75A1.75 1.75 0 0 1 1 13.25V2.75C1 1.784 1.784 1 2.75 1ZM2.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25Zm8.5 6.25h-6.5a.75.75 0 0 1 0-1.5h6.5a.75.75 0 0 1 0 1.5Z</StreamGeometry>
@@ -306,8 +306,8 @@
     <StreamGeometry x:Key="WBGitLockIcon">F1 M4 4a4 4 0 0 1 8 0v2h.25c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 12.25 15h-8.5A1.75 1.75 0 0 1 2 13.25v-5.5C2 6.784 2.784 6 3.75 6H4Zm8.25 3.5h-8.5a.25.25 0 0 0-.25.25v5.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25ZM10.5 6V4a2.5 2.5 0 1 0-5 0v2Z</StreamGeometry>
     <StreamGeometry x:Key="WBGitPlusIcon">F1 M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z</StreamGeometry>
   </Styles.Resources>
-  <!-- 原型 .exit-dialog-actions .btn（非 primary）：面板底 + 1px #E2E2E4 细边 + 前景文字；
-       Semi 主题模板 ContentPresenter 会覆盖按钮本地值，必须走 /template/ 选择器。 -->
+  
+
   <Style Selector="Button.dialog-secondary /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource VexPanelBackgroundBrush}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource VexPanelBorderBrush}"/>
@@ -323,29 +323,29 @@
     <Setter Property="BorderBrush" Value="{DynamicResource VexAccentBrush}"/>
     <Setter Property="Foreground" Value="{DynamicResource VexValueBrush}"/>
   </Style>
-  <!-- 原型 .appearance-choices（workspace-chrome.css:267，面/描边/圆角由同文件 557 的浮层一档接管）：
-       430 宽的内容面板，内边距 14（同文件 566 的浮层内边距一档覆盖掉 267 的 16）。 -->
+  
+
   <Style Selector="FlyoutPresenter.design-title-picker"><Setter Property="Padding" Value="14"/></Style>
-  <!-- 分段控件的通用画法（轨道底色、指示块浮起、三态透明、选中字色字重）在库的
-      Themes/Styles/SegmentedPanel.axaml；这里只补 Vex 自己那半：圆角与字号跟密度/圆角档走
-      （直角档 999×0 归零，胶囊要跟着塌），深色轨道反差小再叠 1px 淡描边。
-      指示块圆角只能设在面板上——它由面板写进 Border 的本地值，样式命中 Border 会被本地值压掉。 -->
+  
+
+
+
   <Style Selector="ctl|SegmentedPanel">
     <Setter Property="CornerRadius" Value="{DynamicResource VexDensityCornerRadiusPill}"/>
   </Style>
   <Style Selector="Border.segmented-track">
     <Setter Property="CornerRadius" Value="{DynamicResource VexDensityCornerRadiusPill}"/>
-    <!-- 原型 .vex-segmented 的 seg-inset 是 pad-sm 的一半（4/6/8 → 2/3/4），库里的 3 只是标准档默认值。 -->
+    
     <Setter Property="Padding" Value="{DynamicResource VexSegmentedInset}"/>
   </Style>
   <Style Selector="ctl|SegmentedPanel > Border.segmented-thumb">
     <Setter Property="BorderBrush" Value="{DynamicResource VexSegmentedThumbBorderBrush}"/>
     <Setter Property="BorderThickness" Value="1"/>
-    <!-- 原型 segmented.css:8 + prototype.css:25：浅色用 1px 4px 墨投影浮起，深色把投影换成 1px 淡环。
-         投影是字符串常量换不了色，由 ElevationResources 按明暗变体回放成资源，这里只负责取。 -->
+    
+
     <Setter Property="BoxShadow" Value="{DynamicResource VexSegmentedThumbShadow}"/>
-    <!-- 原型的时长挂在 vex-motion 乘算上（prototype.css:5,8）：「界面动效」精简档 ×0.35、关闭档 ×0，
-         库里写死的 260/140 只等于标准档，这里按动效令牌重放一遍同一组过渡。 -->
+    
+
     <Setter Property="Transitions">
       <Transitions>
         <DoubleTransition Property="Width" Duration="{DynamicResource MotionDurationSlow}">
@@ -362,8 +362,8 @@
     <Setter Property="FontSize" Value="{DynamicResource VexDensityFontSizeCaption}"/>
     <Setter Property="CornerRadius" Value="{DynamicResource VexDensityCornerRadiusPill}"/>
   </Style>
-  <!-- 原型 .density-options.vex-segmented（外观菜单 22×密度、排版面板 24×密度，内距 2×密度/10）：
-       界面密度与渲染密度两行都是标准分段控件，底色、指示块、选中字色一律走库的共享配方。 -->
+  
+
   <Style Selector="Button.density-pill">
     <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC"/>
     <Setter Property="MinHeight" Value="0"/>
@@ -376,12 +376,12 @@
   <Style Selector="Button.render-density-pill">
     <Setter Property="Height" Value="{DynamicResource VexSegmentedHeightRenderDensity}"/>
   </Style>
-  <!-- 原型按钮沿用 Segoe UI，文章预览与分节标题才继承中文优先的界面字体。 -->
+  
   <Style Selector="FlyoutPresenter.design-title-picker, FlyoutPresenter.map-appearance-popover, shell|TypographyCardPreview">
     <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI, PingFang SC, Noto Sans CJK SC, sans-serif"/>
   </Style>
-  <!-- 原型 .map-step-label（appearance.css:26-31）：①/② 圆徽 + 13/600 段名 + 11px 灰字提示，段名与徽标间距 7。
-       .nudge 只染段名，是「选完结构把视线引到第二排」的一次性提示，900ms 后由宿主撤类回落。 -->
+  
+
   <Style Selector="Border.map-step-badge">
     <Setter Property="Width" Value="17"/><Setter Property="Height" Value="17"/>
     <Setter Property="CornerRadius" Value="9"/><Setter Property="Background" Value="{DynamicResource VexAccentSoftBrush}"/>
@@ -401,12 +401,12 @@
   <Style Selector="TextBlock.map-step-hint">
     <Setter Property="FontSize" Value="11"/><Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}"/>
   </Style>
-  <!-- 原型 .map-appearance-popover（appearance.css:23 定宽，面与内距由浮层一档接管）：实测内距 14、圆角 8。 -->
+  
   <Style Selector="FlyoutPresenter.map-appearance-popover">
     <Setter Property="Padding" Value="14"/>
     <Setter Property="MaxHeight" Value="Infinity"/>
   </Style>
-  <!-- 原型卡片：88px 缩略图 + 9px 内距 + 1px 边框 = 108px；标题覆盖其上。 -->
+  
   <Style Selector="Button.map-choice">
     <Setter Property="MinHeight" Value="0"/><Setter Property="Padding" Value="9"/>
     <Setter Property="CornerRadius" Value="{DynamicResource VexDensityCornerRadiusMd}"/>
@@ -433,7 +433,7 @@
   <Style Selector="Button.map-choice:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BorderBrush" Value="{DynamicResource VexAccentBrush}"/>
   </Style>
-  <!-- 选中环不参与布局，切换卡片不会挤动缩略图。 -->
+  
   <Style Selector="Button.map-choice-on">
     <Setter Property="BorderBrush" Value="{DynamicResource VexAccentBrush}"/>
     <Setter Property="Background" Value="{DynamicResource VexAccentSoftBrush}"/>
@@ -441,18 +441,18 @@
   <Style Selector="Button.map-choice-on /template/ Border#SelectionRing">
     <Setter Property="IsVisible" Value="True"/>
   </Style>
-  <!-- 原型 .map-miniature：宽 100%、高 88 的等比缩略线稿。 -->
+  
   <Style Selector="Border.map-choice-mini">
     <Setter Property="Height" Value="88"/><Setter Property="ClipToBounds" Value="False"/>
   </Style>
-  <!-- 原型名称：13px / 500 / 20 行高，卡片顶端 8px、居中覆盖。 -->
+  
   <Style Selector="TextBlock.map-choice-label">
     <Setter Property="FontSize" Value="13"/>
     <Setter Property="FontWeight" Value="Medium"/><Setter Property="LineHeight" Value="20"/>
     <Setter Property="Margin" Value="0,-2,0,0"/>
     <Setter Property="VerticalAlignment" Value="Top"/><Setter Property="TextAlignment" Value="Center"/>
   </Style>
-  <!-- 原型实测（.appearance-choices .studio-palettes button）：1px 描边 + radius-sm + paper 底，没有投影。 -->
+  
   <Style Selector="Button.palette-card">
     <Setter Property="FontFamily" Value="Segoe UI, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC"/>
     <Setter Property="Padding" Value="7"/><Setter Property="CornerRadius" Value="{DynamicResource VexDensityCornerRadiusSm}"/>
@@ -460,7 +460,7 @@
     <Setter Property="BorderBrush" Value="{DynamicResource VexPanelBorderBrush}"/>
     <Setter Property="Background" Value="{DynamicResource VexDocumentPaperBrush}"/>
   </Style>
-  <!-- 原型 :hover 换 hover 底 + accent 描边；选中态 accent 描边再加外扩 1px 强调色环（环由代码画，色随配色）。 -->
+  
   <Style Selector="Button.palette-card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource VexHoverBrush}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource VexAccentBrush}"/>
@@ -468,8 +468,8 @@
   <Style Selector="Button.palette-card-on">
     <Setter Property="BorderBrush" Value="{DynamicResource VexAccentBrush}"/>
   </Style>
-  <!-- 排版卡实测（#typography-panel .typography-card）：1px 描边、radius-md、surface 底、box-shadow:none；
-       悬停只把描边换成强调色，底色不动；选中态是 accent 描边 + inset 1px 强调色环。 -->
+  
+
   <Style Selector="Button.typography-card">
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="BorderBrush" Value="{DynamicResource VexPanelBorderBrush}"/>
@@ -484,7 +484,7 @@
     <Setter Property="Padding" Value="0"/><Setter Property="CornerRadius" Value="{DynamicResource VexDensityCornerRadiusSm}"/><Setter Property="BorderThickness" Value="0"/>
     <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}"/>
   </Style>
-  <!-- 原型 .palette-add:hover 把虚线框一起换成强调色；虚线是内容里的 Rectangle，样式能穿透到它。 -->
+  
   <Style Selector="Button.palette-add-card:pointerover Rectangle.palette-add-dash">
     <Setter Property="Stroke" Value="{DynamicResource VexAccentBrush}"/>
   </Style>
@@ -494,7 +494,7 @@
   <Style Selector="Button.palette-add-card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource VexAccentSoftBrush}"/><Setter Property="Foreground" Value="{DynamicResource VexAccentBrush}"/>
   </Style>
-  <!-- 原型 .studio-language 行：透明底、hover 灰底，选中着色由代码按主题画刷回放。 -->
+  
   <Style Selector="Button.language-item">
     <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
     <Setter Property="MinHeight" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -502,26 +502,26 @@
   <Style Selector="Button.language-item:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource VexHoverBrush}"/>
   </Style>
-  <!-- 原型 aria-checked 行：accent-soft 底色，文字/徽标强调色由代码回放。 -->
+  
   <Style Selector="Button.language-item-on /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource VexAccentSoftBrush}"/>
   </Style>
-  <!-- 原型 #vex-appearance-menu[open]>summary：弹出层打开时外观按钮呈选中态。 -->
+  
   <Style Selector="Button.title-picker-open /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource VexAccentSoftBrush}"/><Setter Property="Foreground" Value="{DynamicResource VexAccentBrush}"/>
   </Style>
-  <!-- 原型 .studio-language>div（workspace-chrome.css:418）：菜单一档内边距 6，面/描边/圆角同浮层公共配方。 -->
+  
   <Style Selector="FlyoutPresenter.design-language-picker"><Setter Property="Padding" Value="6"/></Style>
-  <!-- 状态栏的视图切换在原型里就是一枚 .workspace-viewswitch.vex-segmented（workspace.js:84），
-       轨道底色、内缩、滑动指示块、选中字色字重全部由上面的共享配方给，宿主自己的基准高与图标口径
-       在 ShellDocumentToolsView.axaml；这里不再重复画一份遗留胶囊样式。 -->
-  <!-- 原型 .vex-deck header：与正常标题条同高（令牌 app-titlebar-height 33px），面板底色 + 1px 底边描线。 -->
+  
+
+
+  
   <Style Selector="Border.deck-header">
     <Setter Property="Height" Value="33"/><Setter Property="MinHeight" Value="33"/>
     <Setter Property="Background" Value="{DynamicResource VexPanelBackgroundBrush}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource VexPanelBorderBrush}"/><Setter Property="BorderThickness" Value="0,0,0,1"/>
   </Style>
-  <!-- 原型 .vex-deck header button：高 25、内距 2/8，悬停转轨道色与主题色。 -->
+  
   <Style Selector="Button.deck-exit">
     <Setter Property="MinHeight" Value="0"/><Setter Property="MinWidth" Value="0"/><Setter Property="Height" Value="25"/>
     <Setter Property="Padding" Value="2,8"/><Setter Property="FontSize" Value="13"/>
@@ -532,7 +532,7 @@
   <Style Selector="Button.deck-exit:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource VexHoverBrush}"/><Setter Property="Foreground" Value="{DynamicResource VexAccentBrush}"/>
   </Style>
-  <!-- 关闭钮的 12px 描线叉：静音色，悬停转主题色（与折叠钮同一套描线口径）。 -->
+  
   <Style Selector="Button.deck-exit Path">
     <Setter Property="Width" Value="12"/><Setter Property="Height" Value="12"/>
     <Setter Property="Stretch" Value="None"/>
@@ -541,19 +541,19 @@
     <Setter Property="StrokeLineCap" Value="Round"/><Setter Property="StrokeJoin" Value="Round"/>
   </Style>
   <Style Selector="Button.deck-exit:pointerover Path"><Setter Property="Stroke" Value="{DynamicResource VexAccentBrush}"/></Style>
-  <!-- 原型 .deck-modes：接全站 .vex-segmented 分段胶囊（轨道底色、圆角、内缩、滑动指示块都由共享配方给），
-       宿主只补悬浮层自己的 1px 描边与浮空投影，外加 26×密度的基准几何。 -->
+  
+
   <Style Selector="Border.deck-modes">
     <Setter Property="BorderBrush" Value="{DynamicResource VexPanelBorderBrush}"/><Setter Property="BorderThickness" Value="1"/>
     <Setter Property="BoxShadow" Value="{DynamicResource VexPopShadow}"/>
   </Style>
-  <!-- 原型 .deck-modes>button：与状态栏同一档 26×密度高、3×密度/14 内距、12px 静音文字。 -->
+  
   <Style Selector="Button.deck-segment">
     <Setter Property="MinHeight" Value="0"/><Setter Property="MinWidth" Value="0"/>
     <Setter Property="Height" Value="{DynamicResource VexSegmentedHeightView}"/>
     <Setter Property="Padding" Value="{DynamicResource VexSegmentedPaddingView}"/>
   </Style>
-  <!-- 原型 .deck-outline-toggle：24px 圆钮、块面底 + 混合描边 + 轻投影；收起态雪佛龙 scaleX(-1) 指向左侧。 -->
+  
   <Style Selector="Button.deck-outline-toggle">
     <Setter Property="Width" Value="24"/><Setter Property="Height" Value="24"/>
     <Setter Property="MinWidth" Value="0"/><Setter Property="MinHeight" Value="0"/><Setter Property="Padding" Value="0"/>
@@ -578,7 +578,7 @@
     <Setter Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="1"/></Setter.Value></Setter>
   </Style>
   <Style Selector="Button.deck-outline-toggle:pointerover Path"><Setter Property="Stroke" Value="{DynamicResource VexAccentBrush}"/></Style>
-  <!-- 原型 .vex-deck nav button：44px 行高、整列宽、单行省略；当前页 accent-soft 底 + 主题色。 -->
+  
   <Style Selector="Button.deck-nav-row">
     <Setter Property="MinHeight" Value="0"/><Setter Property="MinWidth" Value="0"/><Setter Property="Height" Value="44"/>
     <Setter Property="Padding" Value="12,0"/><Setter Property="CornerRadius" Value="0"/>
@@ -627,14 +627,14 @@
     <Setter Property="Height" Value="7"/>
     <Setter Property="StrokeThickness" Value="1.05"/>
   </Style>
-  <!-- 原型 .vex-pref-segmented（prototype.css:214 起）：偏好行右侧 196 等宽分段，轨道/指示块走共享配方，
-       这里只补段高（control-h-sm）、内距（4×密度/6）与正文减 1 号字。 -->
+  
+
   <Style Selector="Button.pref-segment">
     <Setter Property="MinHeight" Value="{DynamicResource VexDensityControlHeightSm}"/>
     <Setter Property="Padding" Value="{DynamicResource VexSegmentedPaddingPref}"/>
     <Setter Property="FontSize" Value="{DynamicResource VexDensityFontSizeBodySm}"/>
   </Style>
-  <!-- 原型 .vex-pref-row input[type=checkbox]：34x20 轨道、14 圆钮、选中 accent -->
+  
   <Style Selector="ToggleButton.pref-switch">    <Setter Property="Width" Value="34"/><Setter Property="Height" Value="20"/><Setter Property="Padding" Value="0"/>
     <Setter Property="Template">
       <ControlTemplate>
@@ -664,9 +664,9 @@
     <Setter Property="CornerRadius" Value="5"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
     <Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}"/>
   </Style>
-  <!-- 原型 .toolbar-button.typography-trigger（workbench.css:135 + appearance.css:18）：12px 常规字、6/10 内距、
-       1px 透明描边、6 圆角、7 列距，窗格标题行内基准高 28（appearance.css:97）；
-       排版弹层的落点由它推导（弹层顶 = 该按钮底边 + 8），所以高度口径必须与原型一致。 -->
+  
+
+
   <Style Selector="Button.typography-trigger">
     <Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="Normal"/>
     <Setter Property="MinHeight" Value="28"/><Setter Property="Padding" Value="10,6"/>
@@ -674,8 +674,8 @@
     <Setter Property="BorderBrush" Value="Transparent"/><Setter Property="BorderThickness" Value="1"/>
     <Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}"/>
   </Style>
-  <!-- 迁进标签行时换档：workspace-chrome.css:531 写 height:26，但 appearance.css:18 的 min-height:32 更大，
-       实测高 32，且 align-self:center 在 36 的行里上下各留 2。 -->
+  
+
   <Style Selector="Grid#TabRowGrid Button.typography-trigger">
     <Setter Property="MinHeight" Value="32"/><Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
@@ -685,7 +685,7 @@
     <Setter Property="BorderThickness" Value="1,0,0,0"/>
     <Setter Property="BorderBrush" Value="{DynamicResource VexPanelBorderBrush}"/>
   </Style>
-  <!-- 对应原型标题栏 .studio-title-controls button：30×28、4px 圆角、透明底。 -->
+  
   <Style Selector="Button.tb-icon">
     <Setter Property="Width" Value="30"/><Setter Property="Height" Value="28"/><Setter Property="MinHeight" Value="0"/><Setter Property="MinWidth" Value="0"/>
     <Setter Property="Padding" Value="0"/><Setter Property="CornerRadius" Value="4"/>
@@ -695,8 +695,8 @@
   <Style Selector="Button.tb-icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource VexHoverBrush}"/>
   </Style>
-  <!-- 原型标题栏两枚纯图标钮（#vex-appearance-menu>summary 与 .studio-language summary）：
-       描线随状态走 muted→fg→accent，实心半圆（glyph-fill）只换填充不描边；打开态底色由 title-picker-open 给。 -->
+  
+
   <Style Selector="Button.tb-glyph">
     <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
     <Setter Property="MinWidth" Value="0"/><Setter Property="MinHeight" Value="0"/>
@@ -727,13 +727,13 @@
   <Style Selector="Button.tb-glyph.title-picker-open Path.glyph-fill">
     <Setter Property="Fill" Value="{DynamicResource VexAccentBrush}"/>
   </Style>
-  <!-- 原型 .toolbar-button:hover 取前景色字 + 悬浮灰底（workbench.css:132，与 workspace-chrome.css:176 同值），
-       :active 再落到按压底（:177）；描线 .wb-icon 自己带了 muted，得跟着前景一起翻。 -->
+  
+
   <Style Selector="Button.wb-quiet:pointerover, ToggleButton.wb-quiet:pointerover"><Setter Property="Background" Value="{DynamicResource VexHoverBrush}"/><Setter Property="Foreground" Value="{DynamicResource VexValueBrush}"/></Style>
   <Style Selector="Button.wb-quiet:pressed, ToggleButton.wb-quiet:pressed"><Setter Property="Background" Value="{DynamicResource VexPressedBrush}"/></Style>
   <Style Selector="Button.wb-quiet:pointerover Path.wb-icon, ToggleButton.wb-quiet:pointerover Path.wb-icon"><Setter Property="Stroke" Value="{DynamicResource VexValueBrush}"/></Style>
   <Style Selector="ToggleButton.wb-quiet:checked"><Setter Property="Background" Value="{DynamicResource VexAccentSoftBrush}"/><Setter Property="Foreground" Value="{DynamicResource VexAccentBrush}"/></Style>
-  <!-- Semi 在模板层设置交互颜色，这里同步轻量切换按钮的实际呈现状态。 -->
+  
   <Style Selector="ToggleButton.wb-quiet:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource VexHoverBrush}"/><Setter Property="Foreground" Value="{DynamicResource VexValueBrush}"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
@@ -753,8 +753,8 @@
   </Style>
   <Style Selector="ToggleButton.wb-view:checked"><Setter Property="Foreground" Value="{DynamicResource VexAccentBrush}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Background" Value="Transparent"/></Style>
   <Style Selector="ToggleButton.wb-view:checked Path.wb-icon"><Setter Property="Stroke" Value="{DynamicResource VexAccentBrush}"/></Style>
-  <!-- 分段段签（原型 .vex-segmented>button）：底色任何状态都透明（segmented.css:11 连 :active 也压成透明），
-       但 :hover 的字要从 muted 翻成前景色（segmented.css:12）。 -->
+  
+
   <Style Selector="ToggleButton.wb-view:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.wb-view:pressed /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource VexValueBrush}"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
@@ -764,16 +764,16 @@
     <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource VexAccentBrush}"/>
     <Setter Property="BorderBrush" Value="Transparent"/>
   </Style>
-  <!-- 浮层一档（原型 L2 实测：#fff 面 / 1px 发丝 / 8 圆角 / shadow-pop 双层）。
-       内距不写在这里——原型按浮层类型分三档（菜单 6、面板 14、对话框 20~24），由各宿主自己给。 -->
+  
+
   <Style Selector="Border.wb-popover">
     <Setter Property="Background" Value="{DynamicResource VexPopBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource VexPanelBorderBrush}"/>
     <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="{DynamicResource VexDensityCornerRadiusMd}"/>
     <Setter Property="BoxShadow" Value="{DynamicResource VexPopShadow}"/>
   </Style>
   <Style Selector="TextBlock.wb-muted"><Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}"/><Setter Property="FontSize" Value="11.5"/></Style>
-  <!-- 原型 .workspace-tabs>button（workspace-chrome.css:521-525）：14px 图标 + 12px 静音文字、
-       撑满标签行高；活动项转正文色并画 2px 底部短线（left/right 8、圆角 1）。 -->
+  
+
   <Style Selector="ToggleButton.tab-item">
     <Setter Property="Theme" Value="{StaticResource TabItemToggleTheme}" />
     <Setter Property="MinHeight" Value="0"/>
@@ -782,8 +782,8 @@
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="FontSize" Value="12"/>
     <Setter Property="FontWeight" Value="Normal"/>
-    <!-- 原型 .workspace-tabs>button 实测圆角 8（全局按钮规则），但这一档静止与悬停都不画底面，
-         激活态只压 2px 下划线，半径仅进量表口径，不产生可见形状。 -->
+    
+
     <Setter Property="CornerRadius" Value="8"/>
     <Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}"/>
   </Style>
@@ -807,9 +807,9 @@
     <Setter Property="Height" Value="24"/>
     <Setter Property="Stretch" Value="None"/>
   </Style>
-  <!-- 原型 .workspace-viewswitch-more（workspace-chrome.css:526）：静止态透明底 + ink-2 文字，
-       悬停换 vex-hover 托底 + fg 正文色，展开态（[aria-pressed=true]）才是 accent-soft 底 + 强调色字。
-       26 高、0 8 内距、vex-r-ctl 圆角、无边框。 -->
+  
+
+
   <Style Selector="Button.editor-mode">
     <Setter Property="MinHeight" Value="0"/>
     <Setter Property="Height" Value="26"/>
@@ -830,8 +830,8 @@
     <Setter Property="Background" Value="{DynamicResource VexAccentSoftBrush}"/>
     <Setter Property="Foreground" Value="{DynamicResource VexAccentBrush}"/>
   </Style>
-  <!-- 原型 .layout-preset（workspace-chrome.css:335 + workspace.css:25）：10 内距、6 圆角、
-       1px 透明描边的透明底卡片；悬停与选中同妆（accent 描边 + accent-soft 托底），选中另在右上角点一枚 10px ✓。 -->
+  
+
   <Style Selector="Button.layout-preset">
     <Setter Property="MinHeight" Value="0"/>
     <Setter Property="Padding" Value="10"/>
@@ -862,7 +862,7 @@
     <Setter Property="Foreground" Value="{DynamicResource VexValueBrush}"/><Setter Property="CornerRadius" Value="5"/>
   </Style>
   <Style Selector="Button.wb-format PathIcon"><Setter Property="Width" Value="14"/><Setter Property="Height" Value="14"/></Style>
-  <!-- Ursa ToolBarPanel.MeasureOverride 不计 Spacing；用参与测量的外距，窄窗才会正确移入溢出菜单。 -->
+  
   <Style Selector="u|ToolBar.wb-formatbar Button.wb-format, u|ToolBar.wb-formatbar u|ToolBarSeparator">
     <Setter Property="Margin" Value="0,0,4,0"/>
   </Style>
@@ -871,9 +871,9 @@
     <Setter Property="Fill" Value="{DynamicResource VexPanelBorderBrush}"/>
   </Style>
   <Style Selector="Path.format-stroke"><Setter Property="Stroke" Value="{DynamicResource VexValueBrush}"/><Setter Property="StrokeThickness" Value="1.7"/><Setter Property="StrokeLineCap" Value="Round"/><Setter Property="StrokeJoin" Value="Round"/></Style>
-  <!-- 图鉴 i-map 图形的空心方块（原型 icon 三个 rect 同款描边）。 -->
+  
   <Style Selector="Rectangle.format-stroke-box"><Setter Property="Stroke" Value="{DynamicResource VexValueBrush}"/><Setter Property="StrokeThickness" Value="1.7"/><Setter Property="Fill" Value="Transparent"/></Style>
-  <!-- 行内样式三键（对齐原型 span-tool）：A 字符号 + 下拉箭头，颜色随主题语义令牌走。 -->
+  
   <Style Selector="Button.wb-format.span-tool"><Setter Property="Padding" Value="0"/></Style>
   <Style Selector="Button.wb-format TextBlock.span-glyph"><Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="LineHeight" Value="13"/></Style>
   <Style Selector="Button.wb-format TextBlock.span-glyph.fg"><Setter Property="Foreground" Value="{DynamicResource VexAccentBrush}"/><Setter Property="TextDecorations" Value="Underline"/></Style>
@@ -882,7 +882,7 @@
   <Style Selector="Flyout Button.span-size"><Setter Property="Width" Value="46"/><Setter Property="Height" Value="30"/><Setter Property="MinHeight" Value="30"/><Setter Property="Padding" Value="0"/><Setter Property="CornerRadius" Value="5"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="FontSize" Value="12"/></Style>
   <Style Selector="Border.presentation-tools"><Setter Property="Opacity" Value="0.75"/><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="{DynamicResource MotionDurationFast}"/></Transitions></Setter></Style>
   <Style Selector="Border.presentation-tools:pointerover, Border.presentation-tools:focus-within"><Setter Property="Opacity" Value="1"/></Style>
-  <!-- 对应原型 #edit-options：静默 1%，悬停或聚焦后立即显现，离开 2 秒后淡出。 -->
+  
   <Style Selector="Border.edit-options">
     <Setter Property="Opacity" Value="0.01"/>
     <Setter Property="Transitions">
@@ -904,7 +904,7 @@
     </Setter>
   </Style>
 
-  <!-- ===== 悬浮工具条「钉住」（对应原型 data-pin-*）：钉住=占位常驻；取消钉住=悬浮静默、悬停/聚焦显现。 ===== -->
+  
   <Style Selector="Border.edit-options.pinned">
     <Setter Property="Opacity" Value="1"/>
     <Setter Property="Transitions">
@@ -924,7 +924,7 @@
     </Setter>
   </Style>
 
-  <!-- 图钉双态：钉住=竖直实心图钉；取消钉住=45° 空心并整体淡化。 -->
+  
   <Style Selector="ToggleButton.toolbar-pin">
     <Setter Property="MinWidth" Value="0"/>
     <Setter Property="MinHeight" Value="0"/>
@@ -973,9 +973,9 @@
     <Setter Property="IsVisible" Value="False"/>
   </Style>
 
-  <!-- 原型偏好滑块是浏览器 range+accent-color 观感：已选段实心强调色。
-       Semi Slider 模板的填充段取 Foreground、未选段取 Background，直接覆这两个画刷即可，
-       不能用 Style 覆 Template（ControlTheme 优先级更高，覆不动）。 -->
+  
+
+
   <Style Selector="Slider.pref-range">
     <Setter Property="Foreground" Value="{DynamicResource VexAccentBrush}"/>
     <Setter Property="Background" Value="{DynamicResource VexPanelBorderBrush}"/>
@@ -984,7 +984,7 @@
     <Setter Property="Background" Value="{DynamicResource VexAccentBrush}"/>
     <Setter Property="BorderThickness" Value="0"/>
   </Style>
-  <!-- 原型缩放条使用浏览器 range 的实心 15px 拖动块；沿用 Semi 的标准 Slider 交互。 -->
+  
   <Style Selector="Slider.zoom-range /template/ Thumb#thumb">
     <Setter Property="Background" Value="{DynamicResource VexAccentBrush}"/>
     <Setter Property="BorderThickness" Value="0"/>
@@ -996,7 +996,7 @@
     <Setter Property="BorderBrush" Value="{DynamicResource VexControlBorderBrush}"/>
   </Style>
 
-  <!-- 偏好表单行（原型 .vex-pref-row）：53 最小高（32 控件 + 上下 10 + 1 分隔线，box-sizing 含边框）、上下 10 内边距、底部一条分隔线，左标签右控件。 -->
+  
   <Style Selector="Border.pref-row">
     <Setter Property="MinHeight" Value="53"/>
     <Setter Property="Padding" Value="0,10"/>
@@ -1009,8 +1009,8 @@
     <Setter Property="TextWrapping" Value="Wrap"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
-  <!-- 原型 .vex-pref-row small：12/1.6 muted，与主标签隔 4 像素，最宽 340。
-       必须显式靠左：Stretch 的子项被 MaxWidth 拦住后 Avalonia 按居中摆，注释会比主标签缩进约 40 像素。 -->
+  
+
   <Style Selector="TextBlock.pref-note">
     <Setter Property="FontSize" Value="12"/>
     <Setter Property="LineHeight" Value="19.2"/>
@@ -1020,8 +1020,8 @@
     <Setter Property="HorizontalAlignment" Value="Left"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
   </Style>
-  <!-- 原型 .vex-pref-row input / select：180x34、描边 control-border、内边距 5 9（Avalonia 两值 Thickness 是「横,纵」，写法与 CSS 相反）。
-       圆角是原型 radius-xs 令牌那一档（同「…」按钮、图标钮一族，随「界面圆角」三档缩放），胶囊只留给分段控件与开关。 -->
+  
+
   <Style Selector="TextBox.pref-field">
     <Setter Property="Width" Value="180"/>
     <Setter Property="Height" Value="32"/>
@@ -1045,11 +1045,11 @@
     <Setter Property="VerticalContentAlignment" Value="Center"/>
     <Setter Property="HorizontalContentAlignment" Value="Left"/>
   </Style>
-  <!-- 评审修订（原型 C4）：随父开关禁用的子选项降透明，禁用态一眼可辨。 -->
+  
   <Style Selector="ComboBox.pref-field[IsEnabled=False]">
     <Setter Property="Opacity" Value="0.5"/>
   </Style>
-  <!-- 目录行（原型 .vex-pref-folder）：控件吃满剩余宽度并靠右，路径再长也不被 180 截断。 -->
+  
   <Style Selector="TextBox.pref-field-fill">
     <Setter Property="MinWidth" Value="240"/>
     <Setter Property="Height" Value="32"/>
@@ -1074,8 +1074,8 @@
     <Setter Property="HorizontalAlignment" Value="Center"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
-  <!-- 校验条（原型 .vex-field-error：12 号字继承 .vex-settings 的 1.5 行高 = 18，上下 8）与状态行（原型 .vex-mcp-status：7 点 + 13 字，隔 8）。
-       危险/成功色逐配色取 danger/success（库里生成成 SemiColorDanger/Success 画刷），不是两套固定红绿。 -->
+  
+
   <Style Selector="TextBlock.pref-error">
     <Setter Property="FontSize" Value="12"/>
     <Setter Property="LineHeight" Value="18"/>
@@ -1096,8 +1096,8 @@
     <Setter Property="VerticalAlignment" Value="Center"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
   </Style>
-  <!-- 状态点（原型 .vex-mcp-status i：7 像素圆点）。运行态换 success 并叠 CSS 里那条字面量光环
-       （0 0 0 3px #2c967416，不跟配色）；形状用 Border 承载，Ellipse 没有 BoxShadow 可画光环。 -->
+  
+
   <Style Selector="Border.mcp-dot">
     <Setter Property="Width" Value="7"/>
     <Setter Property="Height" Value="7"/>
@@ -1109,7 +1109,7 @@
     <Setter Property="Background" Value="{DynamicResource SemiColorSuccess}"/>
     <Setter Property="BoxShadow" Value="0 0 0 3 #162C9674"/>
   </Style>
-  <!-- 启动中（原型 [data-state=starting] i：vex-pulse 1s 无限循环，50% 处 .3 不透明度；原型这条不乘 vex-motion）。 -->
+  
   <Style Selector="Border.mcp-dot.starting">
     <Style.Animations>
       <Animation Duration="0:0:1" IterationCount="Infinite">
@@ -1122,7 +1122,7 @@
   <Style Selector="StackPanel.mcp-status.error TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource SemiColorDanger}"/>
   </Style>
-  <!-- 令牌框内联按钮（原型 .vex-token-actions：28x28，压在输入框右端）。 -->
+  
   <Style Selector="Button.mcp-icon">
     <Setter Property="Width" Value="28"/>
     <Setter Property="Height" Value="28"/>
@@ -1155,8 +1155,8 @@
   <Style Selector="Button.mcp-icon.on Path">
     <Setter Property="Stroke" Value="{DynamicResource VexAccentBrush}"/>
   </Style>
-  <!-- 客户端配置块（原型 pre.vex-code：16 内边距、上下 14、12/1.8 等宽、可换行、4 像素圆角）。
-       底色是 code-bg（每套色板都等于 panel），用 bg 会和外层内容底同色、代码块失去块面层次。 -->
+  
+
   <Style Selector="Border.mcp-code">
     <Setter Property="Margin" Value="0,14"/>
     <Setter Property="Padding" Value="0"/>
@@ -1171,7 +1171,7 @@
     <Setter Property="LineHeight" Value="21"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
   </Style>
-  <!-- 高亮配置块也走同一套代码框：外层负责唯一的描边，内部头部 30px、正文 12/16px。 -->
+  
   <Style Selector="Border.mcp-code Border.MdCodeBlock">
     <Setter Property="Padding" Value="0"/>
     <Setter Property="Margin" Value="0"/>
@@ -1190,12 +1190,12 @@
   <Style Selector="SelectableTextBlock.mcp-plain-code">
     <Setter Property="Padding" Value="16,12"/>
   </Style>
-  <!-- 动作按钮（原型 .vex-mcp-actions：32 高、CSS padding 5px 16px、1px border 描边 + bg 底 + inherit 文字，
-       圆角回到 .vex-button 基线的 radius-xs 档，与相邻字段同口径，不吃工作台区的 999 胶囊覆盖）。
-       原型 .vex-button.primary 不带 font-weight（只有 .btn.primary 才 600），库里的 Button.primary 是 SemiBold，这里按这一族收回常规。 -->
+  
+
+
   <Style Selector="Button.mcp-pill">
     <Setter Property="MinHeight" Value="32"/>
-    <!-- Avalonia 两值 Thickness 是「横,纵」，所以 CSS 的 5px 16px 写成 16,5。 -->
+    
     <Setter Property="Padding" Value="16,5"/>
     <Setter Property="CornerRadius" Value="{DynamicResource VexDensityCornerRadiusXs}"/>
     <Setter Property="BorderThickness" Value="1"/>
@@ -1204,24 +1204,24 @@
     <Setter Property="Foreground" Value="{DynamicResource VexValueBrush}"/>
     <Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
-  <!-- 原型 .vex-button.primary：accent 实心底 + accent 描边 + on-accent 字（prototype.css:309）。
-       必须在此（双类最高特异性）补全整套外观：文档序上 Button.primary（1312，只钉白字+光环模板）
-       与 Button.mcp-pill（1184，浅底黑字）互相覆盖，此前结果是白字浅底——「测试连接」不可读。
-       悬停/按压态由 Themes/Controls/Shell.axaml 的 .primary:pointerover/:pressed（StudioPrimaryHover/
-       Pressed 实心）在模板 ContentPresenter 上接管。 -->
+  
+
+
+
+
   <Style Selector="Button.mcp-pill.primary">
     <Setter Property="FontWeight" Value="Normal"/>
     <Setter Property="Background" Value="{DynamicResource VexAccentBrush}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource VexAccentBrush}"/>
     <Setter Property="Foreground" Value="{DynamicResource StudioOnPrimary}"/>
   </Style>
-  <!-- 动作行（原型 .vex-mcp-actions：上间距 18、项间 8；两枚按钮在 620 宽里排得下，Avalonia StackPanel 没有 flex-wrap 也不需要用）。 -->
+  
   <Style Selector="StackPanel.mcp-actions">
     <Setter Property="Orientation" Value="Horizontal"/>
     <Setter Property="Spacing" Value="8"/>
     <Setter Property="Margin" Value="0,18,0,0"/>
   </Style>
-  <!-- 请求回显卡（原型 .vex-mcp-request：左侧 2 像素主色竖条 + 主色淡底、CSS padding 10px 16px、13/1.5 正文）。 -->
+  
   <Style Selector="Border.mcp-request">
     <Setter Property="Margin" Value="0,18"/>
     <Setter Property="Padding" Value="16,10"/>
@@ -1234,8 +1234,8 @@
     <Setter Property="LineHeight" Value="20.8"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
   </Style>
-  <!-- 审计表空态（原型 table.vex-audit 的 td：12 号字 18 行高、11x6 单元格、一条底边线）。
-       表格本身由 CodeWF.Avalonia.DataGrid 承载，同一套尺寸写在 McpAuditOverlayView 的 DataGrid.Styles 里。 -->
+  
+
   <Style Selector="Border.audit-row TextBlock">
     <Setter Property="FontSize" Value="12"/>
     <Setter Property="LineHeight" Value="18"/>
@@ -1247,8 +1247,8 @@
     <Setter Property="BorderBrush" Value="{DynamicResource VexPanelBorderBrush}"/>
     <Setter Property="BorderThickness" Value="0,0,0,1"/>
   </Style>
-  <!-- MCP 分段页签（原型 .vex-segmented.vex-mcp-tabs）：轨道、指示块、选中字色都走共享配方，
-       宿主只补 button{padding:4*密度 10}；二级页签与一级同语言，只把字号收到正文减 1、下方留 14。 -->
+  
+
   <Style Selector="Button.mcp-tab">
     <Setter Property="MinWidth" Value="0"/>
     <Setter Property="MinHeight" Value="{DynamicResource VexDensityControlHeightSm}"/>
@@ -1260,24 +1260,24 @@
   <Style Selector="Border.mcp-subtabs">
     <Setter Property="Margin" Value="0,0,0,14"/>
   </Style>
-  <!-- 原型 .proto-toast-wrap：条目贴窗口底部、状态栏与浮动坞之上（bottom:64px），左右各留 16px
-       （max-width:calc(100% - 32px)）、整列居中、条目之间 8px。Ursa 的 WindowToastManager 没有位置/间距
-       API，只能取它模板的 PART_Items 面板。 -->
+  
+
+
   <Style Selector="u|WindowToastManager /template/ ReversibleStackPanel#PART_Items">
     <Setter Property="Spacing" Value="8"/>
     <Setter Property="VerticalAlignment" Value="Bottom"/>
     <Setter Property="Margin" Value="16,0,16,64"/>
   </Style>
-  <!-- 原型 .proto-toast：white-space:normal、text-align:center。ToastCard 模板里的文本块把这两个值
-       写成了模板绑定，样式打不进，只能按继承属性从卡片这一层下发。 -->
+  
+
   <Style Selector="u|ToastCard">
     <Setter Property="TextBlock.TextAlignment" Value="Center"/>
     <Setter Property="TextBlock.TextWrapping" Value="Wrap"/>
   </Style>
-  <!-- ===== 键盘焦点外环（原型 design-system.css:3/16 的 2px offset 2、prototype.css:51 输入的 offset 3）：
-       用 FocusAdorner 画在控件盒外，只在 :focus-visible 时出现，鼠标点焦点不画。
-       环必须用 FocusRingBorder：AdornerLayer 默认把 adorner 裁到被饰盒内，负 margin 的环会只剩左上角。
-       search-shell 内层输入标 shell-input，自带 3px 柔光不再叠第二圈；其余 TextBox 一律 offset 3 外环。 ===== -->
+  
+
+
+
   <Style Selector="Button, ToggleButton, TabItem, MenuItem">
     <Setter Property="FocusAdorner">
       <Template>
@@ -1299,13 +1299,13 @@
       </Template>
     </Setter>
   </Style>
-  <!-- 源码编辑区的内环（原型 .source-scroll textarea:focus-visible 的 outline-offset:-2）挂在
-       MarkdownEditorView 代码里：Avalonia 编译器解析不了跨程序集的类型选择器。 -->
-  <!-- ===== 悬停与按压反馈（原型 workspace-chrome.css:176/177 灰底 + :408 强调前景、prototype.css:439 整枚下沉 1px）：
-       实测悬停这半是「灰底 + 强调描线」两件事：0,3,0 的灰底规则压住了 accent-soft 底色，但同条规则的
-       color 没人竞争，描线照样取强调色；按压换按压底（每套色板都由强调色叠出来，不是加深灰）。
-       底色归 Semi 画在模板 ContentPresenter 上，必须走 /template/；前景给按钮自己，Path 的 Stroke 可继承跟着走。 ===== -->
-  <!-- 开关（pref-switch）原型是 input[role=switch]，不在 button:active 那条规则里，别跟着沉。 -->
+  
+
+  
+
+
+
+  
   <Style Selector="Button:pressed, ToggleButton:pressed:not(.pref-switch)">
     <Setter Property="RenderTransform"><TranslateTransform Y="1"/></Setter>
   </Style>
@@ -1324,14 +1324,14 @@
   <Style Selector="Button.wb-format:pointerover Rectangle.format-stroke-box">
     <Setter Property="Stroke" Value="{DynamicResource VexAccentBrush}"/>
   </Style>
-  <!-- ===== 带光晕的按钮模板（原型 .btn.primary 两档投影 prototype.css:430/433）=====
-       实测挂在模板 ContentPresenter 上的 BoxShadow 一像素都不落：同一个 presenter 搬到按钮外面立刻画得出投影，
-       说明按钮的模板槽位把出界的部分裁死了（放开 ClipToBounds 也没用）。所以这族换成本模板——
-       外圈 PART_Halo 专门承光，内层仍叫 PART_ContentPresenter：底色/描边/内距照旧由按钮喂进去，
-       Semi 与各状态样式按同名命中，交互不变；两档色值随配色由 ElevationResources 回放。 -->
+  
+
+
+
+
   <Style Selector="Button.primary">
     <Setter Property="ClipToBounds" Value="False"/>
-    <!-- 自定义模板覆盖 Semi 后其模板内前景 setter 丢失：显式钉 on-accent 白字（黑字真机反馈）。 -->
+    
     <Setter Property="Foreground" Value="{DynamicResource StudioOnPrimary}"/>
     <Setter Property="Template">
       <ControlTemplate TargetType="Button">
@@ -1364,8 +1364,8 @@
       </MultiBinding>
     </Setter>
   </Style>
-  <!-- ===== 对话框字段（原型 theme.css / dialogs.css）：.input 一族与侧栏搜索共用 search-shell 焦点配方，
-       .mono 换等宽族；.dlg-path 是代码底的路径块（theme.css:599），此前类名挂了却没有任何样式。 ===== -->
+  
+
   <Style Selector="TextBox.mono">
     <Setter Property="FontFamily" Value="Cascadia Code, Cascadia Mono, SFMono-Regular, Consolas, JetBrains Mono, Microsoft YaHei UI, monospace"/>
   </Style>
@@ -1384,15 +1384,15 @@
     <Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}"/>
     <Setter Property="TextWrapping" Value="Wrap"/>
   </Style>
-  <!-- ===== 滚动条（原型 workspace-chrome.css:22-35）：9px 轨道全透明、滑块 2px 内缩成 5px 可见条、
-       pill 圆角、muted 28% 常驻 / 48% 悬停。库 Chrome 的 16px 轨道是旧配方，这里按部件整组接管：
-       自带 Track/Thumb 模板，不再依赖 Semi 模板的部件名与半透令牌；点轨道翻页由 ScrollTrackPaging 接管。 ===== -->
+  
+
+
   <Style Selector="ScrollBar">
     <Setter Property="AllowAutoHide" Value="False"/>
     <Setter Property="behaviors:ScrollTrackPaging.IsEnabled" Value="True"/>
   </Style>
-  <!-- Track.Value 必须是 TemplateBinding（与 Semi 模板一致）：普通 TwoWay Binding 回写走 SetValue(LocalValue)，
-       会压住 ScrollBar 内置的 Template 级 Offset 绑定——拖一次滑块后滚轮仍能滚内容，滑块却不再跟随。 -->
+  
+
   <Style Selector="ScrollBar:vertical">
     <Setter Property="Width" Value="9"/>
     <Setter Property="Template">
@@ -1425,8 +1425,8 @@
       </ControlTemplate>
     </Setter>
   </Style>
-  <!-- 滑块外框占满 9px 轨道（命中区不缩水），内层再缩 2px 画出 5px 可见条，等效原型
-       border:2px solid transparent + background-clip:padding-box。 -->
+  
+
   <Style Selector="Thumb.vex-scroll-thumb">
     <Setter Property="Background" Value="{DynamicResource VexScrollThumbBrush}"/>
     <Setter Property="Template">
@@ -1440,8 +1440,8 @@
   <Style Selector="Thumb.vex-scroll-thumb:pointerover, Thumb.vex-scroll-thumb:pressed">
     <Setter Property="Background" Value="{DynamicResource VexScrollThumbHoverBrush}"/>
   </Style>
-  <!-- 工具带分隔符对齐原型 .format-divider（1px 线 + 5px 边距 ≈ 11px 占宽）：Ursa 分隔符默认槽 32px，
-       5 个分隔累积 +100px 横向漂移（1117 布局锚点实测），收敛后键位与原型逐键对齐。 -->
+  
+
   <Style Selector="Border.band-divider">
     <Setter Property="Width" Value="1" />
     <Setter Property="Height" Value="18" />
@@ -1449,13 +1449,13 @@
     <Setter Property="HorizontalAlignment" Value="Center" />
     <Setter Property="Background" Value="{DynamicResource VexPaneHeadBorderBrush}" />
   </Style>
-  <!-- Mermaid 图鉴网格（原型 dg-grid/dg-card）与命令面板（F1）样式：accent 只在悬停/选中态。 -->
+  
   <Style Selector="WrapPanel.dg-grid">
     <Setter Property="Orientation" Value="Horizontal"/>
   </Style>
   <Style Selector="Button.dg-card">
-    <!-- 卡片对齐原型 .dg-card 计算真值：底 bg 令牌、描边 border 令牌、圆角 6、内距 10；
-         宽 310 = (660−14×2−10 间距)/2，两张一行（310+10+310=630 ≤ 660−28）。 -->
+    
+
     <Setter Property="Width" Value="310"/>
     <Setter Property="Margin" Value="0,0,10,10"/>
     <Setter Property="Padding" Value="10"/>
@@ -1464,14 +1464,14 @@
     <Setter Property="Background" Value="{DynamicResource VexShellBackgroundBrush}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="BorderBrush" Value="{DynamicResource VexPanelBorderBrush}"/>
-    <!-- 内容撑满卡宽：Semi 默认 Center 会把无内在宽的 SVG 缩略图塌成内容宽（实测 24px）。 -->
+    
     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
   </Style>
-  <!-- 图鉴弹层 TabControl（原型 .dg-picker 计算真值，经典 TabControl）：
-       tab 行顶距 12、左右 14、间距 4、底 1px 分隔线；内容区固定 375 高（两行大卡），
-       整层 660 宽、总高 424（=12 顶距+37 tab 行+375 内容），切组不变高度。
-       模板结构照抄 Semi BaseTabControl（部件名 PART_ItemsPresenter /
-       PART_SelectedContentHost 必须保留，TabControl 靠它们接线）。 -->
+  
+
+
+
+
   <Style Selector="TabControl.dg-gallery-tabs">
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="BorderThickness" Value="0"/>
@@ -1504,9 +1504,9 @@
       </ControlTemplate>
     </Setter>
   </Style>
-  <!-- tab 度量：13px、左右内距 14、行高 37、顶部圆角 6。底部 2px 下划线、选中 accent 色+600 字重、
-       hover 深字由 Semi TabItem（Top placement）自带；这里压掉未选态 hover/按下的管脚描边——
-       原型 hover 只深字不变框；选中态补 bg 令牌底（比弹层面深一档）。 -->
+  
+
+
   <Style Selector="TabControl.dg-gallery-tabs TabItem">
     <Setter Property="Margin" Value="0,0,4,0"/>
     <Setter Property="Padding" Value="14,7"/>
@@ -1523,24 +1523,24 @@
   <Style Selector="TabControl.dg-gallery-tabs TabItem:not(:selected):pressed /template/ Border#PART_RootBorder">
     <Setter Property="BorderBrush" Value="Transparent"/>
   </Style>
-  <!-- 缩略图底：hover 令牌浅块承托透明底 SVG，圆角 5（原型 .dg-thumb 计算真值，高 120 在 XAML）。 -->
+  
   <Style Selector="Border.dg-thumb">
     <Setter Property="Background" Value="{DynamicResource VexHoverBrush}"/>
     <Setter Property="BorderThickness" Value="0"/>
     <Setter Property="CornerRadius" Value="5"/>
   </Style>
-  <!-- 卡片 hover 只描边不变底不变字色（原型 .dg-picker .dg-card:hover 仅 border-color）。 -->
+  
   <Style Selector="Button.dg-card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="BorderBrush" Value="{DynamicResource VexAccentBrush}"/>
   </Style>
-  <!-- 图鉴弹层外壳：贴按钮 Transient Flyout，Prototype .dg-picker = surface 底、1px 边、
-       圆角 10（radius-lg）、0 16 42 投影、无内距无标题（内容自带边距）。 -->
+  
+
   <Style Selector="FlyoutPresenter.dg-gallery-flyout">
     <Setter Property="Background" Value="{DynamicResource VexPopBrush}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource VexPanelBorderBrush}"/>
     <Setter Property="CornerRadius" Value="10"/>
     <Setter Property="Padding" Value="0"/>
-    <!-- Semi 默认 FlyoutMaxWidth=600 会把 660 弹层压扁成单列卡片，按 660+两侧 32 投影留白放开。 -->
+    
     <Setter Property="MaxWidth" Value="726"/>
     <Setter Property="Template">
       <ControlTemplate>

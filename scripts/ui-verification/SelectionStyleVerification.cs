@@ -76,7 +76,7 @@ internal static class SelectionStyleVerification
                 Check(spanButtons.All(overflow.Children.Contains), "Narrow toolbar parks all three style commands: " + label);
                 Click(more);
                 Check(popup.IsOpen, "Overflow is open before widening: " + label);
-                // 拉宽同一窗口并收回侧栏；较长的本地化标签用 1440 确保主栏确实放得下。
+                
                 window.Width = culture == "zh-CN" ? 1280 : 1440;
                 vm.Layout.SidebarWidth = 226;
                 Render();
@@ -101,7 +101,7 @@ internal static class SelectionStyleVerification
                 for (var i = 0; i < 6; i++) window.KeyPress(Key.Right, RawInputModifiers.Shift, PhysicalKey.ArrowRight, null);
                 window.KeyRelease(Key.Right, RawInputModifiers.Shift, PhysicalKey.ArrowRight, null); Render();
                 Check((layout == "source" ? source.SelectedText : live.SelectedText) == "Target", "Real keyboard selects target: " + label);
-                Escape(); // Dismiss the selection bar before exercising the separate host toolbar.
+                Escape(); 
                 Check((layout == "source" ? source.SelectedText : live.SelectedText) == "Target", "Escape preserves selection while dismissing its bar: " + label);
             }
             MarkdownSpanStylePicker Open(string name)

@@ -9,13 +9,8 @@ using Markdig.Syntax.Inlines;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>渲染文本中的链接区间（纯文本偏移 → URL，附区间显示文字）。</summary>
 public sealed record MarkdownLinkSpan(int Start, int End, string Url, string? Text = null);
 
-/// <summary>
-/// 链接区间提取与指针交互：提取内联树中的链接纯文本区间，
-/// 挂接手型光标与点击打开行为，并支持命中查询。
-/// </summary>
 internal static class MarkdownLinkInteraction
 {
     public static IReadOnlyList<MarkdownLinkSpan> ExtractLinkSpans(ContainerInline? container, bool stripTaskPrefix = false)
@@ -116,11 +111,7 @@ internal static class MarkdownLinkInteraction
         return offset;
     }
 
-    /// <summary>
-    /// 为自绘文本段挂接链接交互：LinkActivated → 防钓鱼确认 → 打开。
-    /// 段自身负责手型光标与命中，这里只负责打开语义（与 SelectableTextBlock 版本同口径）。
-    /// </summary>
-    public static void AttachLinkInteraction(
+        public static void AttachLinkInteraction(
         MarkdownTextSegmentView segment,
         IReadOnlyList<MarkdownLinkSpan> links,
         IMarkdownRenderContext context)
@@ -132,9 +123,9 @@ internal static class MarkdownLinkInteraction
 
         segment.LinkActivated += (_, args) =>
         {
-            // 只上报宿主（防钓鱼确认/遥测），打开由段控件自身的 OnPointerReleased 负责
-            // （raise 后检查 args.Cancel 再开）。此前这里也开一次，与段控件的打开叠加成
-            // 一次点击两个浏览器 Tab。
+            
+            
+            
             context.RaiseLinkClicked(args);
         };
     }
@@ -167,7 +158,7 @@ internal static class MarkdownLinkInteraction
                 return;
             }
 
-            // 防钓鱼：链接文字与实际目标不符时打上确认标记，宿主决定是否先弹确认框。
+            
             var linkText = TryGetLinkSpan(textBlock, url)?.Text;
             var args = new MarkdownLinkClickEventArgs
             {
@@ -185,8 +176,7 @@ internal static class MarkdownLinkInteraction
         };
     }
 
-    /// <summary>按 URL 反查链接区间。</summary>
-    private static MarkdownLinkSpan? TryGetLinkSpan(SelectableTextBlock textBlock, string? url)
+        private static MarkdownLinkSpan? TryGetLinkSpan(SelectableTextBlock textBlock, string? url)
     {
         if (string.IsNullOrEmpty(url) || textBlock.Tag is not IReadOnlyList<MarkdownLinkSpan> links)
         {

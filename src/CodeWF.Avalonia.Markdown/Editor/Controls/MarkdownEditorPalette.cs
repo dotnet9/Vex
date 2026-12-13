@@ -3,13 +3,6 @@ using global::Avalonia.Styling;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Controls;
 
-/// <summary>
-/// <see cref="MarkdownEditorView"/> 的内置调色板：宿主不提供同名资源键时使用。
-/// <para>
-/// 键名与宿主可覆盖的资源键一致，宿主只要在应用资源里注册同名资源（含 ThemeDictionaries）
-/// 就能整包换肤；本类只作为兜底，保证控件单独放进任何应用都显示正常。
-/// </para>
-/// </summary>
 public static class MarkdownEditorPalette
 {
     public const string BackgroundKey = "CodeWFMarkdownEditorBackgroundBrush";
@@ -60,8 +53,7 @@ public static class MarkdownEditorPalette
         [MarkerKey] = Color.Parse("#AAB4C3"),
     };
 
-    /// <summary>按主题变体解析内置调色板颜色；未知键返回 null。</summary>
-    public static IBrush? Resolve(string? key, ThemeVariant? themeVariant)
+        public static IBrush? Resolve(string? key, ThemeVariant? themeVariant)
     {
         if (string.IsNullOrEmpty(key))
         {

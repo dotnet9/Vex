@@ -104,7 +104,7 @@ public sealed class MarkdownExportService : IMarkdownExportService
                 _localizer.Get(VexL.DocumentDefaultHeading),
                 _localizer.Get(VexL.DocumentDefaultFileName),
                 PageSize: _preferences.PdfSize, MarginMillimeters: _preferences.PdfMargin,
-                // 所见即所得：文档开着水印（WatermarkPreview），导出即包含。
+                
                 WatermarkText: _preferences.WatermarkPreview ? _preferences.WatermarkText : null,
                 WatermarkOpacity: _preferences.WatermarkOpacity / 100,
                 SyntaxOptions: _preferences.SyntaxOptions));
@@ -175,8 +175,8 @@ public sealed class MarkdownExportService : IMarkdownExportService
 
         if (MarkdownSocialCopyProfiles.TryResolve(target, out var profile))
         {
-            // 库层选项的组装收口在这一个实现：接口用 Vex.Core 自有记录，不依赖 UI 库。
-            // mermaid/公式转图只对公众号目标有意义；知乎/掘金直接复制时保持默认关。
+            
+            
             var libraryOptions = new MarkdownSocialCopyOptions
             {
                 SyntaxOptions = _preferences.SyntaxOptions,
@@ -266,8 +266,8 @@ public sealed class MarkdownExportService : IMarkdownExportService
         var printScript = mode == HtmlDocumentMode.PrintPreview ? PrintPreviewScript : string.Empty;
         var startFragment = includeFragmentMarkers ? "              <!--StartFragment-->" : string.Empty;
         var endFragment = includeFragmentMarkers ? "              <!--EndFragment-->" : string.Empty;
-        // 排版必须走 Resolver：用户自定义排版只注册在 Resolver，用 Catalog 取会退化成无装饰的默认版式，
-        // 导出的 HTML 与预览不一致。尺寸档语义与库的 NormalizeTypographySize 对齐：非正常且非宽松即紧凑。
+        
+        
         var typography = ArticleTypographyResolver.Find(_preferences.HtmlStyle ? _appearanceState.TypographyTheme : "Simple");
         var isCompactTypography = !string.Equals(_appearanceState.TypographySize, MarkdownTypographySizes.Normal, StringComparison.OrdinalIgnoreCase)
             && !string.Equals(_appearanceState.TypographySize, MarkdownTypographySizes.Relaxed, StringComparison.OrdinalIgnoreCase);
@@ -422,7 +422,7 @@ public sealed class MarkdownExportService : IMarkdownExportService
 
     private string ResolvePrintTitle(DocumentSnapshot document)
     {
-        // 首标题改走库端提取（含退化扫描），遗留的 MarkdownHeadingScanner 已删除。
+        
         return CodeWF.Avalonia.Markdown.Shared.Rendering.MarkdownOutlineExtractor
                    .ExtractFromText(document.Markdown, _preferences.SyntaxOptions.CreatePipeline())
                    .FirstOrDefault()?.Title

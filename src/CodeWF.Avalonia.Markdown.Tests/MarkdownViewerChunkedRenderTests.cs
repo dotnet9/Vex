@@ -9,12 +9,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 换文档分帧建块回归：首屏同步只建前 ChunkedBuildSyncBlocks 块（切换不再一次性重建
-/// 整篇控件树——顿挫感的来源），其余按 Background 优先级分帧续建且保序补齐；
-/// 同文档重渲染（主题/字号/缩放）保持同步整建；滚动插队推进游标不重复不乱序；
-/// 首帧建块开销有界（性能语义：切文档首帧成本显著低于整篇同步建）。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownViewerChunkedRenderTests(AvaloniaPlatformFixture platform)
 {
@@ -69,7 +63,7 @@ public sealed class MarkdownViewerChunkedRenderTests(AvaloniaPlatformFixture pla
 			Dispatcher.UIThread.RunJobs(); window.UpdateLayout();
 
 			viewer.Markdown = BuildDocument();
-			// 只推进 Render 优先级一拍：同步首屏（40 块）已建，Background 续建帧尚未跑。
+			
 			Dispatcher.UIThread.RunJobs(DispatcherPriority.Render);
 			window.UpdateLayout();
 			Assert.Equal(SyncBlocks, BuiltCount(viewer));
@@ -83,7 +77,7 @@ public sealed class MarkdownViewerChunkedRenderTests(AvaloniaPlatformFixture pla
 			Assert.False(activeAfter);
 			Assert.Equal(ParagraphCount, nextAfter);
 
-			// 保序：首块与末块的纯文本对应首尾段落。
+			
 			Assert.Contains("Paragraph 0", PlainTextAt(viewer, 0));
 			Assert.Contains($"Paragraph {ParagraphCount - 1}", PlainTextAt(viewer, ParagraphCount - 1));
 		}
@@ -107,7 +101,7 @@ public sealed class MarkdownViewerChunkedRenderTests(AvaloniaPlatformFixture pla
 			Pump(window);
 			Assert.Equal(ParagraphCount, BuiltCount(viewer));
 
-			// 同文档重渲染（如主题/字号变化触发的整建）：同步全量，无分帧。
+			
 			viewer.Rerender();
 			Dispatcher.UIThread.RunJobs(DispatcherPriority.Render);
 			window.UpdateLayout();
@@ -136,7 +130,7 @@ public sealed class MarkdownViewerChunkedRenderTests(AvaloniaPlatformFixture pla
 			window.UpdateLayout();
 			Assert.Equal(SyncBlocks, BuiltCount(viewer));
 
-			// 滚动插队：直接推进一个同步切片（与滚动事件处理器同款语义，游标即互斥）。
+			
 			typeof(MarkdownViewer).GetMethod("BuildNextChunk",
 				System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
 				.Invoke(viewer, [ChunkState(viewer).Generation, ChunkSize]);
@@ -157,8 +151,8 @@ public sealed class MarkdownViewerChunkedRenderTests(AvaloniaPlatformFixture pla
 	[Fact]
 	public void HugeDocument_FirstSyncBuildIsBounded_RegardlessOfSize() => platform.Run(() =>
 	{
-		// 性能语义（确定性断言，不含计时噪声）：分帧路径的首帧同步工作量有界——
-		// 无论文档多大，第一帧只建 ChunkedBuildSyncBlocks 块，切换不再有 O(整篇) 的同步停顿。
+		
+		
 var document = string.Join(Environment.NewLine + Environment.NewLine,
 			Enumerable.Range(0, 1500)
 			.Select(i => $"Paragraph {i} with enough body text to occupy layout space."));
@@ -174,7 +168,7 @@ var document = string.Join(Environment.NewLine + Environment.NewLine,
 			window.UpdateLayout();
 			Assert.Equal(SyncBlocks, BuiltCount(viewer));
 
-			// 分帧续建补齐全量，且保序。
+			
 			Pump(window, 400);
 			Assert.Equal(1500, BuiltCount(viewer));
 			Assert.Contains("Paragraph 0", PlainTextAt(viewer, 0));

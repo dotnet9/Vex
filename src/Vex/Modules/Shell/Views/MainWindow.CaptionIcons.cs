@@ -10,8 +10,7 @@ public partial class MainWindow
 {
     private CaptionPath? _maximizeRestoreIcon;
 
-    /// <summary>只替换图标内容，保留窗口模板中的按钮、系统角色及事件。</summary>
-    private void InstallCaptionIcons(INameScope nameScope)
+        private void InstallCaptionIcons(INameScope nameScope)
     {
         InstallCaptionIcon(nameScope, "PART_MinimizeButton", "minus");
         _maximizeRestoreIcon = InstallCaptionIcon(nameScope, "PART_MaximizeRestoreButton", "square");
@@ -55,7 +54,7 @@ public partial class MainWindow
     {
         if (_maximizeRestoreIcon is not null)
         {
-            // 原型 svg 视口 24，图标按 Lucide 原生边界呈现，不再归一化到固定尺寸。
+            
             _maximizeRestoreIcon.Data = Geometry.Parse(MenuIconGeometry.Data[WindowState == WindowState.Maximized ? "window-restore" : "square"]);
         }
     }

@@ -6,8 +6,8 @@
     xmlns:i18n="https://codewf.com"
     xmlns:l="clr-namespace:Vex"
     xmlns:mcp="using:Vex.Modules.Mcp.Models">
-    <!-- 原型 table.vex-audit：时间/操作/结果三列、12 号字 18 行高、单元格 11x6、每行一条底边线、表头 muted 500。
-         表格交给 CodeWF.Avalonia.DataGrid（三态排序与列宽归控件），宿主只用 DataGrid.Styles 把它的 Semi 外观压回原型。 -->
+    
+
     <Border Classes="dialog-card" Width="620" MaxHeight="640">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
             <Grid x:Name="HeaderRow" ColumnDefinitions="*,Auto">
@@ -39,11 +39,11 @@
                     IsReadOnly="True"
                     SelectionMode="Single">
                     <DataGrid.Resources>
-                        <!-- 主题给每行另外加了 1px 底边，和 GridLinesVisibility 的横线叠成 42；原型一行只有 41。 -->
+                        
                         <Thickness x:Key="DataGridRowBorderThickness">0</Thickness>
                     </DataGrid.Resources>
                     <DataGrid.Styles>
-                        <!-- 表头写死 41 = 原型 th 的 11+18+11 再加 1px 分隔线；下面空态整行的顶边跟着这个数。 -->
+                        
                         <Style Selector="DataGridColumnHeader">
                             <Setter Property="Height" Value="41" />
                             <Setter Property="Padding" Value="6,0" />
@@ -52,14 +52,14 @@
                             <Setter Property="FontWeight" Value="Medium" />
                             <Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}" />
                             <Setter Property="HorizontalContentAlignment" Value="Left" />
-                            <!-- 原型 th 之间只有底边线，列标题右侧那根竖分隔是主题多出来的。 -->
+                            
                             <Setter Property="AreSeparatorsVisible" Value="False" />
                         </Style>
                         <Style Selector="DataGridCell">
                             <Setter Property="Padding" Value="6,11" />
                             <Setter Property="VerticalContentAlignment" Value="Center" />
                         </Style>
-                        <!-- 列生成的 TextBlock 自带 16x0 主题边距，改由单元格 padding 统一供给，行高才是原型的 18。 -->
+                        
                         <Style Selector="TextBlock">
                             <Setter Property="Margin" Value="0" />
                             <Setter Property="FontSize" Value="12" />
@@ -104,7 +104,7 @@
                         </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
-                <!-- 原型空态是 thead 下的一整行（td colspan=3），DataGrid 没有占位行，就把这行贴在表头高度下面。 -->
+                
                 <Border
                     x:Name="EmptyRow"
                     Classes="audit-row"

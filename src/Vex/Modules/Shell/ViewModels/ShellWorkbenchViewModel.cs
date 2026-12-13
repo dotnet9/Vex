@@ -10,7 +10,6 @@ using Vex.Core.Models;
 
 namespace Vex.Modules.Shell.ViewModels;
 
-/// <summary>文档始终保存在 Workspace 状态中，三个视图只改变呈现和交互方式。</summary>
 public sealed partial class ShellWorkbenchViewModel : ReactiveObject
 {
     private readonly IWorkspaceDocumentState _document;
@@ -61,13 +60,13 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         preferences.PreferencesChanged += (_, _) => ApplyLiveAppearance();
         _document = document; _settings = settings; _appearance = appearance; _layout = layout; _display = display;
         _localizer = localizer; _toastPublisher = toastPublisher;
-        // 排版主题/尺寸档变化要即时重放到实时编辑器，而不是只在挂载时应用一次。
+        
         appearance.Changed += (_, _) => ApplyLiveAppearance();
         display.Changed += (_, _) => { if (_live is { } live) live.EnableAutoPair = display.EnableAutoPair; };
         _view = settings.Current.WorkbenchView is WorkbenchLayoutKeys.Read or WorkbenchLayoutKeys.ViewMindMap ? settings.Current.WorkbenchView : WorkbenchLayoutKeys.ViewEdit;
-        // 2026-12-02 缺省反转迁移：旧缺省把未显式选择过的用户写成 instant（含持久化布局）；
-        // 未认领（InstantEditOptIn≠true）的即时一律视为未配置回落源码。用户此后在界面切到
-        // 即时布局会落盘 optIn 标记，此后永久尊重。
+        
+        
+        
         var unclaimedInstant = settings.Current.InstantEditOptIn != true;
         var savedWorkspaceLayout = settings.Current.WorkspaceLayout;
         _edit = WorkbenchLayoutKeys.ResolveEditMode(
@@ -81,14 +80,14 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         _summaryLength = Math.Clamp(settings.Current.MindMapSummaryLength ?? 30, 1, 120);
         _mindMapLayout = settings.Current.MindMapLayout is { } savedLayout && MindMapLayoutKeys.Contains(savedLayout) ? savedLayout : "right";
         _mindMapStyle = settings.Current.MindMapStyle is { } savedStyle && MindMapStyleKeys.Contains(savedStyle) ? savedStyle : "quiet";
-        // 原型默认（workbench.js §settings）：段落与列表摘要默认开，富块（代码/表格）默认关。
+        
         _showParagraphs = settings.Current.MindMapShowParagraphs ?? true;
         _showCode = settings.Current.MindMapShowCode ?? false;
         _showTables = settings.Current.MindMapShowTables ?? false;
         _showLists = settings.Current.MindMapShowLists ?? true;
         History.Reset(document.Markdown);
         _presentationZoom = Preferences.PresentationScale;
-        // 右栏显隐由布局模型掌握，这里只转发一个开关：右下角悬浮件据此在 12 与 31 之间让位。
+        
         layout.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ShellWindowLayoutViewModel.ShowOutlineSidebar))
@@ -96,7 +95,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
                 this.RaisePropertyChanged(nameof(ShowOutlineSidebar));
                 this.RaisePropertyChanged(nameof(MapDockMargin));
             }
-            // 大纲列宽按窗宽 25% 现算，窗口拖动时整套演示悬浮件要跟着重排。
+            
             if (e.PropertyName == nameof(ShellWindowLayoutViewModel.WorkspaceWidth))
             {
                 this.RaisePropertyChanged(nameof(DeckNavWidth));
@@ -108,14 +107,14 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         };
         document.DocumentChanged += (_, _) =>
         {
-            // 即时编辑拥有自己的撤销栈；宿主只保留进入即时模式前的基线，退出时合并为一条。
+            
             if (_livePublishing || _live is not null && IsInstantEditing) History.InvalidateRedo();
             else History.Observe(document.Markdown);
             if (_detachedLiveState?.Current.Text != document.Markdown) _detachedLiveState = null;
             SynchronizeLive(); QueueMap();
             if (IsPresenting)
             {
-                // 演示期间外部打开文件或更新正文，退出时不能重放旧文档的编辑快照。
+                
                 if (_presentationSnapshot is { } snapshot) _presentationSnapshot = (snapshot.View, snapshot.Edit, snapshot.WindowState, null);
                 BuildPresentation(); NotifyPresentation();
             }
@@ -125,8 +124,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         ApplyLayout(); QueueMap();
     }
 
-    /// <summary>工作区绑定会同步修改编辑器，语言通知必须在 UI 线程发布。</summary>
-    private void OnCultureChanged(object? sender, EventArgs args)
+        private void OnCultureChanged(object? sender, EventArgs args)
     {
         if (!Dispatcher.UIThread.CheckAccess())
         {
@@ -144,13 +142,11 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
     public bool IsMindMap => _view == WorkbenchLayoutKeys.ViewMindMap;
     public string WorkspaceLayout => _workspaceLayout;
 
-    /// <summary>即时编辑与源码共用编辑标签，组合布局由布局入口标示。</summary>
-    public bool IsEditSegmentActive => _workspaceLayout is WorkbenchLayoutKeys.Source or WorkbenchLayoutKeys.Instant;
+        public bool IsEditSegmentActive => _workspaceLayout is WorkbenchLayoutKeys.Source or WorkbenchLayoutKeys.Instant;
     public bool IsReadSegmentActive => _workspaceLayout == WorkbenchLayoutKeys.Read;
     public bool IsMapSegmentActive => _workspaceLayout == WorkbenchLayoutKeys.Map;
 
-    /// <summary>「更多」段：组合布局时显示当前布局名并高亮，否则回落为「更多」。</summary>
-    public bool IsMoreSegmentActive => !IsEditSegmentActive && !IsReadSegmentActive && !IsMapSegmentActive;
+        public bool IsMoreSegmentActive => !IsEditSegmentActive && !IsReadSegmentActive && !IsMapSegmentActive;
     public string MoreSegmentLabel => string.Format(WorkbenchText.Get("LayoutCurrentFormat"), LayoutOption.Name);
     public void ShowEditorView() => SelectLayout(_edit);
     public string LayoutName => LayoutOption.Name;
@@ -173,8 +169,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
     public bool CanIncreasePresentationText => PresentationZoom < 2.5;
     public bool CanDecreasePresentationText => PresentationZoom > 1;
 
-    /// <summary>原型 .map-controls：主窗体导图缩放坞读数（1–200 百分比），随偏好持久化。</summary>
-    public double MapZoomPercent
+        public double MapZoomPercent
     {
         get => Preferences.MapZoom;
         set
@@ -186,8 +181,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         }
     }
 
-    /// <summary>原型 [data-deck="scale"] 在导图档换成 0.15–3 倍率；演示内不持久化，翻页会重新聚焦。</summary>
-    public double PresentationMapScale
+        public double PresentationMapScale
     {
         get => _presentationMapScale;
         set
@@ -200,21 +194,16 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         }
     }
 
-    /// <summary>画布量程随场景切换：原型主窗体走到 1%，演示导图走到 300%。</summary>
-    public double MapZoomFloor => IsPresenting ? .15 : .01;
+        public double MapZoomFloor => IsPresenting ? .15 : .01;
     public double MapZoomCeiling => IsPresenting ? 3 : 2;
 
-    /// <summary>原型 .app-window:has(.structure-sidebar.collapsed) .map-controls{right:31px}。</summary>
-    public Avalonia.Thickness MapDockMargin => new(0, 0, ShowOutlineSidebar ? 12 : 31, 0);
+        public Avalonia.Thickness MapDockMargin => new(0, 0, ShowOutlineSidebar ? 12 : 31, 0);
 
-    /// <summary>原型 .app-window:has(.structure-sidebar.collapsed)：右栏收起后折叠钮贴到窗边，右下角悬浮件要给它让位。</summary>
-    public bool ShowOutlineSidebar => _layout.ShowOutlineSidebar;
+        public bool ShowOutlineSidebar => _layout.ShowOutlineSidebar;
 
-    /// <summary>演示字号拖动条的双向绑定：取值经 SetPresentationZoom 收敛到 0.1 步长。</summary>
-    public double PresentationZoomValue { get => PresentationZoom; set => SetPresentationZoom(value); }
+        public double PresentationZoomValue { get => PresentationZoom; set => SetPresentationZoom(value); }
     public string PresentationZoomText => $"{Math.Round(PresentationZoom * 100)}%";
-    /// <summary>临时进入全屏阅读；编辑状态、布局及偏好保留原值。</summary>
-    public void StartPresentation()
+        public void StartPresentation()
     {
         if (IsPresenting) return;
         _presentationSnapshot = (_view, _edit, _layout.CurrentWindowState, IsInstantEditing ? _live?.CaptureState() : null);
@@ -222,7 +211,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         _isPresenting = true;
         _presentationMap = _view == WorkbenchLayoutKeys.ViewMindMap;
         BuildPresentation();
-        // 原型 deck 在宽屏默认展开大纲（outline = !narrow），本实现只按桌面档处理。
+        
         _presentationOutline = true;
         _view = WorkbenchLayoutKeys.Read;
         ShowTypography = false; ShowMapSettings = false; ShowLayouts = false; CloseInspector();
@@ -230,7 +219,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         _presentationInitialZoom = _presentationZoom;
         _presentationMapScale = 1;
         _layout.CurrentWindowState = Avalonia.Controls.WindowState.FullScreen;
-        // 先暂停副窗口，再通知布局变化，避免布局整理把原副窗口直接关闭。
+        
         NotifyPresentation(true); NotifyModes();
     }
     public void StopPresentation()
@@ -256,7 +245,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         var zoom = Math.Round(Math.Clamp(value, 1, 2.5), 1);
         if (Math.Abs(_presentationZoom - zoom) < .001) return;
         _presentationZoom = zoom;
-        // 演示字号跨会话保留（原型每次进入重置 1.5，这里按需求持久化）。
+        
         Preferences.PresentationScale = zoom;
         NotifyPresentation();
     }
@@ -269,7 +258,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
     private static string L(string key) => CodeWF.Toolkit.Lang.I18nManager.Instance.GetResource(key) ?? string.Empty;
     public string EditingHint => L(IsInstantEditing ? VexL.WBInstantDescription : IsReading ? VexL.WBReadDescription : VexL.WBSourceDescription);
     public string InstantHint => L(VexL.WBInstantHint);
-    // 原型：段落/列表/富块全关时，设置按钮显示「仅标题」，否则显示摘要长度。
+    
     public string MapSummaryLabel => !ShowParagraphs && !ShowLists && !ShowRichBlocks
         ? L(VexL.WSHeadingsOnly)
         : string.Format(L(VexL.WBSummaryFormat), SummaryLength);
@@ -281,7 +270,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
     private static IEnumerable<MarkdownMindMapNode> Flatten(MarkdownMindMapNode? node)
     { if (node is null) yield break; yield return node; foreach (var c in node.Children) foreach (var n in Flatten(c)) yield return n; }
     public void CloseInspector() => SelectedNode = null;
-    // 原型 reset-settings（workbench.js:1048）：回到段落/列表开、富块关的默认。
+    
     public void ResetMapSettings()
     { SummaryLength = 30; ShowParagraphs = true; ShowLists = true; ShowCode = false; ShowTables = false; }
 
@@ -305,8 +294,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
     public static readonly string[] MindMapLayoutKeys = ["right", "balanced", "radial", "down", "outline", "fishbone"];
     public static readonly string[] MindMapStyleKeys = ["quiet", "colorful", "outline", "capsule", "underline", "mono"];
 
-    /// <summary>导图布局（right/balanced/radial/down/outline/fishbone），随设置持久化。</summary>
-    public string MindMapLayout
+        public string MindMapLayout
     {
         get => _mindMapLayout;
         set
@@ -319,8 +307,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         }
     }
 
-    /// <summary>导图样式（quiet/colorful/frame/capsule/vein/mono），随设置持久化。</summary>
-    public string MindMapStyle
+        public string MindMapStyle
     {
         get => _mindMapStyle;
         set
@@ -349,8 +336,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         "colorful" => VexL.StyleColorful, "outline" => VexL.StyleFrame, "capsule" => VexL.StyleCapsule,
         "underline" => VexL.StyleVein, "mono" => VexL.StyleMono, _ => VexL.StyleQuiet,
     });
-    /// <summary>风格卡的一行说明（原型 .map-choice-purpose）：名称只说形状说不清差别，靠这行补。</summary>
-    public static string MindMapStyleKeyPurpose(string key) => L(key switch
+        public static string MindMapStyleKeyPurpose(string key) => L(key switch
     {
         "colorful" => VexL.StyleColorfulPurpose, "outline" => VexL.StyleFramePurpose, "capsule" => VexL.StyleCapsulePurpose,
         "underline" => VexL.StyleVeinPurpose, "mono" => VexL.StyleMonoPurpose, _ => VexL.StyleQuietPurpose,
@@ -358,11 +344,9 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
     public bool ShowMapSettings { get => _showMapSettings; set { this.RaiseAndSetIfChanged(ref _showMapSettings, value); if (value) CloseInspector(); } }
     public bool ShowTypography { get => _showTypography; set => this.RaiseAndSetIfChanged(ref _showTypography, value); }
 
-    /// <summary>标题栏「外观」弹出层的开合状态，由 ShellAppearanceMenuView 回写；引导门控据此判定展开完成。</summary>
-    public bool IsAppearanceMenuOpen { get => _isAppearanceMenuOpen; set => this.RaiseAndSetIfChanged(ref _isAppearanceMenuOpen, value); }
+        public bool IsAppearanceMenuOpen { get => _isAppearanceMenuOpen; set => this.RaiseAndSetIfChanged(ref _isAppearanceMenuOpen, value); }
 
-    /// <summary>引导「继续」代点：请求打开外观弹出层，实际显示由视图完成。</summary>
-    public event EventHandler? AppearanceMenuRequested;
+        public event EventHandler? AppearanceMenuRequested;
     public void RequestAppearanceMenu() => AppearanceMenuRequested?.Invoke(this, EventArgs.Empty);
     private bool _isAppearanceMenuOpen;
     public int SummaryLength { get => _summaryLength; set { var length = Math.Clamp(value, 1, 120); if (_summaryLength == length) return; this.RaiseAndSetIfChanged(ref _summaryLength, length); UpdateMapOptions(); } }
@@ -400,7 +384,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         _showMapSource = option.Map && option.Editor == WorkbenchLayoutKeys.Source;
         if (IsInstantEditing) SynchronizeLive();
         NotifyModes();
-        // 显式选过即时布局的用户落盘认领标记：缺省反转后只有认领过的 instant 在下次启动被尊重。
+        
         _settings.Update(s => s with
         {
             WorkspaceLayout = id,
@@ -412,11 +396,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         MakeRoomForThreeViewsOnNarrowWindow(id);
     }
 
-    /// <summary>
-    /// 评审修订（原型 C2）：阅读模式做减法——进入阅读自动收起文件导航，回到编辑/导图恢复原状。
-    /// 只记录「本次阅读由我们收起」的标记：阅读中用户手动展开过（或此前本来就收着），都不再代管。
-    /// </summary>
-    private bool _readCollapsedNav;
+        private bool _readCollapsedNav;
 
     private void AutoCollapseNavForReading(string view)
     {
@@ -435,19 +415,14 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         }
     }
 
-    /// <summary>
-    /// 原型 workspace.js 的 setLayout：进三视图时若窗口窄于 1250 且文件导航还开着，就替用户收起它并提示一声。
-    /// 只在切进 three 的这一刻判定，不盯窗口尺寸——拖窗到 1250 以下不该把用户正在用的导航吃掉。
-    /// </summary>
-    private void MakeRoomForThreeViewsOnNarrowWindow(string id)
+        private void MakeRoomForThreeViewsOnNarrowWindow(string id)
     {
         if (id != WorkbenchLayoutKeys.Three || _layout.WorkspaceWidth >= NarrowThreeViewWindowWidth || !_layout.IsSidebarVisible) return;
         _layout.CollapseSidebarForLayout();
         _toastPublisher.Publish(_localizer.Get(VexL.ToastFileNavCollapsed));
     }
 
-    /// <summary>原型 workspace.js 里三视图让位给内容区的窗口宽度下限。</summary>
-    private const double NarrowThreeViewWindowWidth = 1250;
+        private const double NarrowThreeViewWindowWidth = 1250;
     public void ToggleMapSettings() => ShowMapSettings = !ShowMapSettings;
     public void OpenMapSettings() { ShowMindMap(); ShowMapSettings = true; }
     public void ToggleTypography() => ShowTypography = !ShowTypography;
@@ -498,7 +473,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         var documentPath = _document.FilePath;
         var title = _document.FilePath is { } path ? Path.GetFileNameWithoutExtension(path) : L(VexL.UntitledDocument);
         var options = new MarkdownMindMapOptions { SummaryLength = SummaryLength, ShowParagraphs = ShowParagraphs, ShowCode = ShowCode, ShowTables = ShowTables, ShowLists = ShowLists };
-        // 合并连续输入；AST 在后台构造，结果过期后不进入当前文档。
+        
         await Task.Delay(140);
         if (version != _mapVersion) return;
         var root = await Task.Run(() => MarkdownMindMapDocument.Parse(markdown, title, options));
@@ -530,8 +505,7 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         SelectedNode = _pendingChapterStart is { } start ? Flatten(root).FirstOrDefault(node => node.Kind == MarkdownMindMapNodeKind.Heading && node.SourceStart == start) : selected;
         _pendingChapterStart = null;
     }
-    /// <summary>即时编辑器挂接通知：宿主模块可在此对编辑器补装能力（如剪贴板图片落盘委托）。</summary>
-    public event Action<MarkdownLiveEditorView>? LiveEditorAttached;
+        public event Action<MarkdownLiveEditorView>? LiveEditorAttached;
 
     public void AttachLiveEditor(MarkdownLiveEditorView editor)
     {
@@ -581,10 +555,10 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
         try
         {
             if (sameText) _live.ImageBasePath = _document.FilePath;
-            // 空文档必须走整篇重置：空白文档的「光标就位、直接可输」契约挂在 SetText
-            // （_pendingBlankFocus → FocusBlock），对齐式改写刻意不抢焦点（预览勾选回写
-            // 语义），清空后 active=-1、焦点优雅丢失，直接回车无响应（fix-regression 2.8 钉）。
-            // 任务勾选回写的文档永远非空，对齐路径不受影响。
+            
+            
+            
+            
             else if (_document.Markdown.Length > 0 && _liveDocumentPath == _document.FilePath)
                 _live.ApplyExternalEdit(_document.Markdown, 0, _live.Text.Length);
             else
@@ -597,8 +571,8 @@ public sealed partial class ShellWorkbenchViewModel : ReactiveObject
     {
         if (_live is null) return;
         _live.SyntaxOptions = Preferences.SyntaxOptions;
-        // 即时视图没有可整篇施加布局缩放的包裹层，库内实时编辑器的行高、标题、块距都按字号派生，
-        // 所以这里乘进字号等价于原型的 zoom；阅读窗格相反，行高是绝对值，必须走布局缩放。
+        
+        
         _live.CodeFontSize = Preferences.CodeFontSize * Preferences.ContentZoomFactor;
         _live.CodeWrap = Preferences.CodeWrap;
         _live.EditorFontSize = Preferences.ResolveBodyFontSize(_appearance.TypographyTheme) * Preferences.ContentZoomFactor;

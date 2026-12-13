@@ -11,9 +11,6 @@ using System.Runtime.CompilerServices;
 
 namespace CodeWF.Avalonia.Markdown.Themes;
 
-/// <summary>
-/// Markdown 控件的默认样式入口，并负责把指定排版主题资源合并到目标资源字典。
-/// </summary>
 public class MarkdownThemes : Styles
 {
     private static readonly string[] TypographyResourceKeys =
@@ -63,10 +60,7 @@ public class MarkdownThemes : Styles
         ApplyDefaultTypographyResources();
     }
 
-    /// <summary>
-    /// 全局默认排版主题。默认 Basic；单个 MarkdownViewer 可通过同名属性覆盖。
-    /// </summary>
-    public virtual string? TypographyTheme
+        public virtual string? TypographyTheme
     {
         get => _typographyTheme;
         set
@@ -76,10 +70,7 @@ public class MarkdownThemes : Styles
         }
     }
 
-    /// <summary>
-    /// 排版尺寸。默认 Normal；设置为 Small 时会在当前排版主题上叠加紧凑字号、行高和间距资源。
-    /// </summary>
-    public virtual string? TypographySize
+        public virtual string? TypographySize
     {
         get => _typographySize;
         set
@@ -89,10 +80,7 @@ public class MarkdownThemes : Styles
         }
     }
 
-    /// <summary>
-    /// 覆盖应用级 Markdown 排版资源，适合全局主题切换。
-    /// </summary>
-    public static void OverrideTypographyResources(Application application, string? typographyTheme)
+        public static void OverrideTypographyResources(Application application, string? typographyTheme)
     {
         OverrideTypographyResources(application, typographyTheme, MarkdownTypographySizes.Normal);
     }
@@ -105,10 +93,7 @@ public class MarkdownThemes : Styles
         RefreshMarkdownViewerTypographyResources(application);
     }
 
-    /// <summary>
-    /// 覆盖指定控件或窗口的 Markdown 排版资源，适合局部预览区切换主题。
-    /// </summary>
-    public static void OverrideTypographyResources(StyledElement element, string? typographyTheme)
+        public static void OverrideTypographyResources(StyledElement element, string? typographyTheme)
     {
         OverrideTypographyResources(element, typographyTheme, MarkdownTypographySizes.Normal);
     }
@@ -397,7 +382,7 @@ public class MarkdownThemes : Styles
 
     private static string NormalizeTypographySize(string? typographySize)
     {
-        // 三档尺寸（规则 §11）：紧凑 13 / 正常 15 / 宽松 17。
+        
         return NormalizeTypographySize(typographySize, out _);
     }
 
@@ -451,8 +436,8 @@ public class MarkdownThemes : Styles
             }
         }
 
-        // Apply the registered factory once, then scale its layout values. Recreating the
-        // catalog entry here discarded host overrides and replaced each article's body size.
+        
+        
         if (ArticleTypographyResolver.Find(typographyTheme) is { } article)
         {
             var scale = normalizedSize switch
@@ -466,7 +451,7 @@ public class MarkdownThemes : Styles
             sizedResources["CodeWFMarkdownListItemMargin"] = new Thickness(0, 1.5 * scale, 0, 1.5 * scale);
             sizedResources["CodeWFMarkdownListFirstParagraphMargin"] = new Thickness(0);
             sizedResources["CodeWFMarkdownTableCellMinHeight"] = 24.75 * scale;
-            // 单元格字号/行高不再单独缩小：渲染层直接绑定正文 ParagraphFontSize/LineHeight（与段落同源）。
+            
             foreach (var entry in typographyResources)
             {
                 sizedResources[entry.Key] = entry.Value switch

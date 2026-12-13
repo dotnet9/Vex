@@ -1,5 +1,5 @@
 ﻿<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- 独立控件主题保留浅深默认资源；Vex 应用在自身资源中映射共享 Studio 配色。 -->
+    
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
             <SolidColorBrush x:Key="VexShellBackgroundBrush" Color="#FFFDFDFD" />
@@ -29,7 +29,7 @@
             <SolidColorBrush x:Key="VexDisabledBrush" Color="#98A2B3" />
             <SolidColorBrush x:Key="VexHoverBrush" Color="#F2F4F7" />
             <SolidColorBrush x:Key="VexPressedBrush" Color="#E8F1FF" />
-            <!-- 原型 .vex-segmented：轨道用 4% 前景混表面，指示块用 55% 白混表面。 -->
+            
             <SolidColorBrush x:Key="VexSegmentedTrackBrush" Color="#F2F4F7" />
             <SolidColorBrush x:Key="VexSegmentedThumbBrush" Color="#FDFDFE" />
             <SolidColorBrush x:Key="VexSegmentedThumbBorderBrush" Color="#00000000" />
@@ -41,7 +41,7 @@
             <SolidColorBrush x:Key="VexQuoteBrush" Color="#667085" />
             <SolidColorBrush x:Key="VexQuoteBackgroundBrush" Color="#0F1677FF" />
             <SolidColorBrush x:Key="VexMarkerBrush" Color="#98A2B3" />
-            <!-- Git 徽章五色（design/Git-Badges.html：desktop/desktop _variables.scss 权威浅色值）。 -->
+            
             <SolidColorBrush x:Key="VexGitNewBrush" Color="#1A7F37" />
             <SolidColorBrush x:Key="VexGitModifiedBrush" Color="#674500" />
             <SolidColorBrush x:Key="VexGitRenamedBrush" Color="#0969DA" />
@@ -78,7 +78,7 @@
             <SolidColorBrush x:Key="VexDisabledBrush" Color="#7D8999" />
             <SolidColorBrush x:Key="VexHoverBrush" Color="#263244" />
             <SolidColorBrush x:Key="VexPressedBrush" Color="#1D3A5F" />
-            <!-- 原型深色档：轨道 = 前景 4.5% 叠面板，指示块回到面板色，靠 1px 淡描边而不是投影。 -->
+            
             <SolidColorBrush x:Key="VexSegmentedTrackBrush" Color="#263244" />
             <SolidColorBrush x:Key="VexSegmentedThumbBrush" Color="#151B26" />
             <SolidColorBrush x:Key="VexSegmentedThumbBorderBrush" Color="#12FFFFFF" />
@@ -90,7 +90,7 @@
             <SolidColorBrush x:Key="VexQuoteBrush" Color="#AAB4C3" />
             <SolidColorBrush x:Key="VexQuoteBackgroundBrush" Color="#0F60A5FA" />
             <SolidColorBrush x:Key="VexMarkerBrush" Color="#7D8999" />
-            <!-- Git 徽章五色深色档（Primer dark 近似，实现基准=desktop/desktop 深色主题）。 -->
+            
             <SolidColorBrush x:Key="VexGitNewBrush" Color="#3FB950" />
             <SolidColorBrush x:Key="VexGitModifiedBrush" Color="#D29922" />
             <SolidColorBrush x:Key="VexGitRenamedBrush" Color="#539BF5" />

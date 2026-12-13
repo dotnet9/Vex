@@ -107,8 +107,8 @@ public sealed class ShellDocumentUtilityActions : IShellDocumentUtilityActions
 
     public async Task CopyHtmlAsync(DocumentSnapshot document, string markdown, string? target, WechatCopyOptions? options = null)
     {
-        // 公众号目标缺省启用完整转换计划（外链转文末引用 + mermaid/公式转 PNG），
-        // 清单标题随界面语言；知乎/掘金直通复制不转换。
+        
+        
         if (options is null && string.Equals(target?.Trim(), "wechat", StringComparison.OrdinalIgnoreCase))
         {
             options = new WechatCopyOptions(FootnoteSectionTitle: _text.WechatFootnoteSectionTitle);
@@ -131,10 +131,7 @@ public sealed class ShellDocumentUtilityActions : IShellDocumentUtilityActions
         _text.PublishPrintPreviewResult(path is null);
     }
 
-    /// <summary>
-    /// 按图片偏好准备资源路径；同名内容不同的图片使用新文件名，不覆盖已有素材。
-    /// </summary>
-    public string? CopyImageToAssets(string? documentPath, string imagePath)
+        public string? CopyImageToAssets(string? documentPath, string imagePath)
     {
         if (string.IsNullOrWhiteSpace(imagePath) || !File.Exists(imagePath))
         {
@@ -165,11 +162,7 @@ public sealed class ShellDocumentUtilityActions : IShellDocumentUtilityActions
         return string.Join('/', relative.Replace('\\', '/').Split('/').Select(Uri.EscapeDataString));
     }
 
-    /// <summary>
-    /// 剪贴板位图（截图等）落盘：无源文件可复制，始终写入图片偏好目录，
-    /// 文件名 paste-时间戳 防碰撞；返回 Markdown 路径口径与 CopyImageToAssets 一致。
-    /// </summary>
-    public string? CopyImageBytesToAssets(string? documentPath, byte[] bytes, string extension)
+        public string? CopyImageBytesToAssets(string? documentPath, byte[] bytes, string extension)
     {
         if (bytes.Length == 0 || string.IsNullOrWhiteSpace(documentPath) || string.IsNullOrWhiteSpace(extension))
         {

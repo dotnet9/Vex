@@ -3,7 +3,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>HTML→Markdown 带损失清单转换的契约：丢弃元素/未识别标签入清单且不打断转换。</summary>
 public sealed class MarkdownHtmlConverterTests
 {
     [Fact]
@@ -53,7 +52,7 @@ public sealed class MarkdownHtmlConverterTests
             "<div><img alt=\"cover\"><p>after</p></div>",
             out var issues);
 
-        // 缺 src 的图片不产出 markdown（现状语义不变），但损失清单记为图片类。
+        
         Assert.DoesNotContain("![", markdown);
         var dropped = Assert.Single(issues);
         Assert.Equal("dropped-image", dropped.Code);

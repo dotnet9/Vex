@@ -101,8 +101,7 @@ public partial class MindMapEditor
         return MindMapLayoutMetrics.EstimateNodeSize(node, GetNodeLevel(node), metrics.Placeholder);
     }
 
-    /// <summary>样式层：在主题度量之上叠加六种风格变体（清雅为默认，直接透传）。</summary>
-    private NodeMetrics GetNodeMetrics(MindMapNode node)
+        private NodeMetrics GetNodeMetrics(MindMapNode node)
     {
         var metrics = BuildNodeMetrics(node);
         if (StyleKind == MindMapStyleKind.Quiet) return metrics;

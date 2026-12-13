@@ -602,7 +602,7 @@ public static class MarkdownDocxExporter
             yield break;
         }
 
-        // 行内 <span style>：开/闭标签以兄弟节点出现，栈式携带样式给后续兄弟（嵌套容器透传同一栈）。
+        
         var spanStack = outerStack ?? new Stack<MarkdownSpanStyle>();
         var current = inline.FirstChild;
         while (current is not null)
@@ -616,8 +616,7 @@ public static class MarkdownDocxExporter
         }
     }
 
-    /// <summary>把 span 样式映射进运行属性：颜色 → w:color，背景 → w:shd，字号(px) → w:sz 半磅。</summary>
-    private static IEnumerable<XElement> WithSpanProps(
+        private static IEnumerable<XElement> WithSpanProps(
         IEnumerable<XElement> runs,
         MarkdownSpanStyle span,
         MarkdownExportStyle style)
@@ -631,7 +630,7 @@ public static class MarkdownDocxExporter
                 run.AddFirst(properties);
             }
 
-            // 作者色可读性回退：与背景（或正文底色）对比不足时不覆盖正文色。
+            
             var spanBackground = MarkdownSpanStyle.TryGetColor(span.Background);
             var bodyColor = global::Avalonia.Media.Color.TryParse(style.BodyColor, out var parsedBody) ? parsedBody : default(global::Avalonia.Media.Color?);
             if (MarkdownSpanStyle.EnsureReadable(MarkdownSpanStyle.TryGetColor(span.Foreground), spanBackground, bodyColor ?? default) is { } foreground
@@ -662,8 +661,7 @@ public static class MarkdownDocxExporter
         }
     }
 
-    /// <summary>处理 span 开/闭标签；其余标签按原文输出（与旧行为一致）。</summary>
-    private static void ApplySpanTag(MarkdigInline inline, Stack<MarkdownSpanStyle> spanStack)
+        private static void ApplySpanTag(MarkdigInline inline, Stack<MarkdownSpanStyle> spanStack)
     {
         if (inline is not HtmlInline html || string.IsNullOrWhiteSpace(html.Tag))
         {

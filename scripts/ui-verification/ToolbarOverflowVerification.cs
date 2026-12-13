@@ -79,7 +79,7 @@ internal static class ToolbarOverflowVerification
             window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
             window.KeyRelease(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null); Render();
             Check(ReferenceEquals(window.FocusManager?.GetFocusedElement(), focusable[1]), "Tab moves to the next overflow command");
-            // 收紧视口以覆盖受限桌面工作区的滚动路径，而不是只检查内容恰好装得下的情况。
+            
             var maxHeight = scroll.MaxHeight;
             scroll.MaxHeight = 100; Render();
             if (scroll.Extent.Height > scroll.Viewport.Height + .5)

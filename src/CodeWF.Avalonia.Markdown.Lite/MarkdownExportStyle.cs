@@ -37,12 +37,7 @@ public sealed record MarkdownExportStyle(
 
     public string QuoteBackgroundColor { get; init; } = PageBackgroundColor;
 
-    /// <summary>
-    /// 逐级标题前景色（H1..H6）。排版主题的带色标题（强调色/装饰色）在阅读视图
-    /// 与 HTML 导出里都有，剪贴板复制此前只取正文色导致主题观感丢失（全部退化
-    /// 成正文灰）——空表时各回退到 <see cref="HeadingColor"/>。
-    /// </summary>
-    public IReadOnlyList<string> HeadingColors { get; init; } = [];
+        public IReadOnlyList<string> HeadingColors { get; init; } = [];
 
     public static MarkdownExportStyle Resolve(string? typographyTheme, string? typographySize)
     {
@@ -81,10 +76,7 @@ public sealed record MarkdownExportStyle(
         };
     }
 
-    /// <summary>
-    /// Creates an export style from Markdown typography resources.
-    /// </summary>
-    public static MarkdownExportStyle FromResources(
+        public static MarkdownExportStyle FromResources(
         IResourceNode resources,
         ThemeVariant? themeVariant = null,
         MarkdownExportStyle? fallback = null)
@@ -127,8 +119,8 @@ public sealed record MarkdownExportStyle(
             targetTheme,
             resolvedFallback.BorderColor);
 
-        // 逐级标题前景：排版主题经 CodeWFMarkdownHeading{n}Foreground 下发（带色标题写
-        // 主题强调色/装饰色，普通标题写前景色），缺失时以强调色兜底——比正文灰更贴近主题观感。
+        
+        
         var headingColors = Enumerable.Range(1, 6)
             .Select(level => GetColorResource(
                 resources,
@@ -250,9 +242,9 @@ public sealed record MarkdownExportStyle(
             return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
         }
 
-        // 富文本编辑器（公众号等）不解析 8 位 #AARRGGBB：带透明度的主题色按白底
-        // 合成成不透明 6 位——半透明底色在浅色正文上叠出来仍是原观感，直接透传
-        // 则会被剥掉、落到编辑器默认底色。
+        
+        
+        
         var alpha = color.A / 255d;
         byte OverWhite(byte channel) => (byte)Math.Round(channel * alpha + 255 * (1 - alpha));
         return $"#{OverWhite(color.R):X2}{OverWhite(color.G):X2}{OverWhite(color.B):X2}";

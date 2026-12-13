@@ -9,11 +9,6 @@ using Xunit;
 
 namespace Vex.Mcp.Tests;
 
-/// <summary>
-/// Git 面板 ViewModel 集成测试：真实 GitService + 临时仓库，覆盖仓库探测与初始化、
-/// 变更勾选与提交（Summary 必填）、双 Diff（Unified/Split/隐藏空白）、页签与占位、远程归一。
-/// 推送拉取不联网：ResolvePatAsync 语义通过凭据替身验证。
-/// </summary>
 public sealed class ShellGitViewModelTests : IDisposable
 {
     private readonly string _root;
@@ -48,7 +43,7 @@ public sealed class ShellGitViewModelTests : IDisposable
         var vm = new ShellGitViewModel(_localizer, _toasts, preferences, _credentials)
         {
             WorkspaceFolderProvider = () => _root,
-            // 无调度器夹具：集合派发直执行（替代 Dispatcher 排队 + RunJobs 泵的线程亲和坑）。
+            
             UiDispatch = action => { action(); return Task.CompletedTask; },
         };
         return vm;
@@ -88,7 +83,7 @@ public sealed class ShellGitViewModelTests : IDisposable
         Assert.Single(vm.History);
         Assert.False(vm.HasRemote);
         Assert.Equal("未配置远程，仅本地管理", vm.PushHint);
-        // 未跟踪默认不勾选，修改默认勾选。
+        
         Assert.False(vm.Changes.Single(c => c.Kind == GitChangeKind.Untracked).Checked);
         Assert.True(vm.Changes.Single(c => c.Kind == GitChangeKind.Modified).Checked);
         Assert.Equal(1, vm.CheckedCount);
@@ -106,7 +101,7 @@ public sealed class ShellGitViewModelTests : IDisposable
         await vm.CommitAsync();
         Assert.Equal(2, vm.History.Count);
         Assert.Equal("docs: 更新架构", vm.History[0].Subject);
-        // 提交后修改文件清场，未跟踪仍在（未勾选未被提交）。
+        
         Assert.Single(vm.Changes);
         Assert.Equal(GitChangeKind.Untracked, vm.Changes[0].Kind);
         Assert.Empty(vm.Summary);
@@ -140,12 +135,12 @@ public sealed class ShellGitViewModelTests : IDisposable
         Assert.Contains(vm.UnifiedRows, r => r.IsAdded && r.Text == "四视图共享状态。");
         Assert.True(vm.DiffAdded > 0);
         Assert.StartsWith("@@", vm.DiffHeaderText);
-        // 切 Split：配对行左右单元格按 -/+ 配对。
+        
         vm.DiffMode = GitDiffViewMode.Split;
         Assert.True(vm.IsSplit);
         Assert.NotEmpty(vm.SplitRows);
         Assert.Contains(vm.SplitRows, p => p.Left.IsDeleted && p.Right.IsAdded);
-        // 隐藏空白变更：全空白新增行被过滤。
+        
         vm.DiffMode = GitDiffViewMode.Unified;
         vm.HideWhitespace = true;
         var before = vm.UnifiedRows.Count;
@@ -159,14 +154,14 @@ public sealed class ShellGitViewModelTests : IDisposable
         vm.SelectedChange = vm.Changes.Single(c => c.Kind == GitChangeKind.Untracked);
         Assert.True(vm.HasDiffText);
         Assert.All(vm.UnifiedRows, r => Assert.True(r.IsAdded));
-        // 二进制：占位说明行。
+        
         File.WriteAllBytes(Path.Combine(_root, "pic.png"), [0x89, 0x50]);
         await vm.RefreshAsync();
         vm.SelectedChange = vm.Changes.Single(c => c.Path == "pic.png");
-        // png 现已进入图片对比态（V2.3.0.0）：文本 diff 为空；解码回调按宿主路由（无头宿主后台内联，不等待）
+        
         Assert.True(vm.IsImageDiff);
         Assert.Empty(vm.UnifiedRows);
-        // 非图片二进制：占位说明行。
+        
         File.WriteAllBytes(Path.Combine(_root, "blob.dat"), [0x00, 0x01]);
         await vm.RefreshAsync();
         vm.SelectedChange = vm.Changes.Single(c => c.Path == "blob.dat");
@@ -189,7 +184,7 @@ public sealed class ShellGitViewModelTests : IDisposable
         Assert.Equal("init: 初始化", vm.CommitSubject);
         Assert.Contains("测试者", vm.CommitMeta);
         Assert.True(vm.HasCommitFileSelection);
-        // 初始提交：整文件新增。
+        
         Assert.All(vm.UnifiedRows, r => Assert.True(r.IsAdded));
         Assert.Equal("1 个文件变更", vm.CommitFileCountText);
     }
@@ -246,7 +241,7 @@ public sealed class ShellGitViewModelTests : IDisposable
         await vm.LoadMoreHistoryAsync();
         Assert.Equal(ShellGitViewModel.HistoryPageSize + 4, vm.History.Count);
         Assert.False(vm.HasMoreHistory);
-        // 再续拉：无更多时静默。
+        
         await vm.LoadMoreHistoryAsync();
         Assert.Equal(ShellGitViewModel.HistoryPageSize + 4, vm.History.Count);
     }
@@ -260,13 +255,13 @@ public sealed class ShellGitViewModelTests : IDisposable
         var modified = vm.Changes.Single(c => c.Kind == GitChangeKind.Modified);
         vm.OpenChangeInExplorerCommand.Execute(modified);
         Assert.Equal(Path.Combine(_root, "笔记", "架构.md"), Assert.Single(revealed));
-        // 磁盘上已不存在的变更：不启动定位、提示而非静默（替身模拟 FileHelper 的 FileNotFoundException）。
+        
         var before = _toasts.Messages.Count;
         vm.RevealInExplorer = _ => throw new FileNotFoundException();
         vm.OpenChangeInExplorerCommand.Execute(new GitChangeItem("笔记/已删除.md", GitChangeKind.Deleted, "删除"));
         Assert.True(_toasts.Messages.Count > before);
         Assert.Contains("已不在磁盘", _toasts.Messages[^1]);
-        // null 参数静默。
+        
         vm.OpenChangeInExplorerCommand.Execute(null);
         await Task.CompletedTask;
     }
@@ -300,7 +295,7 @@ public sealed class ShellGitViewModelTests : IDisposable
         Assert.Contains(_toasts.Messages, m => m.StartsWith("自动提交完成"));
         Assert.Empty(vm.Changes);
         Assert.Equal(2, vm.History.Count);
-        // 无变更再触发：静默跳过（不追加 toast）。
+        
         var before = _toasts.Messages.Count;
         await vm.AutoCommitTickAsync();
         Assert.Equal(before, _toasts.Messages.Count);

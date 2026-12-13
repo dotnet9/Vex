@@ -11,7 +11,7 @@
         <Setter Property="Foreground" Value="{DynamicResource CaptionButtonForeground}" />
     </Style>
 
-    <!-- 原型 .titlebar-toggle（Git 原型稿新增）：标题栏侧栏/大纲折叠钮，30×26 描线图标钮。 -->
+    
     <Style Selector="ToggleButton.titlebar-toggle">
         <Setter Property="Width" Value="30" />
         <Setter Property="Height" Value="26" />

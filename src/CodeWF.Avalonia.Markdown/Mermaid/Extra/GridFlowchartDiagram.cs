@@ -7,10 +7,6 @@ using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>网格布局 flowchart（config.layout=grid + 节点 @{row,column}）：
-/// grid 不是独立图型而是布局指令；本渲染器接管 flowchart/graph 声明了 layout:grid 的情形，
-/// 节点按行列定格（取每列最宽/每行最高为格尺寸，格心对齐），连线按相对方位出边并挂标签。
-/// 支持方/圆角/体育场/圆圈/菱形节点形与实线/虚线/加粗三种边；state/class 等声明 grid 时仍走 Mermaider。</summary>
 internal static class GridFlowchartDiagram
 {
     private enum Shape { Rect, Round, Stadium, Circle, Diamond }
@@ -24,12 +20,10 @@ internal static class GridFlowchartDiagram
     private static readonly Regex FrontMatter = new(
         @"\A---\s*\r?\n(?<body>.*?)\r?\n---\s*(\r?\n|$)", RegexOptions.Compiled | RegexOptions.Singleline);
 
-    /// <summary>箭头 + 可选尾部标签（A -->|text| B）。</summary>
-    private static readonly Regex Arrow = new(
+        private static readonly Regex Arrow = new(
         @"(?<arrow>-\.->|==>|-->|--)\s*(?:\|\s*(?<label>[^|]*?)\s*\|\s*)?", RegexOptions.Compiled);
 
-    /// <summary>节点 token：id + 可选形状（体育场/圆/圆角/菱/方）+ 可选内联 @{row,column}。</summary>
-    private static readonly Regex NodeToken = new(
+        private static readonly Regex NodeToken = new(
         @"^(?<id>[\w.\-]+)\s*(?:
             \(\[\s*(?<stadium>[^\]]*?)\s*\]\) |
             \(\(\s*(?<circle>[^\)]*?)\s*\)\) |
@@ -114,8 +108,7 @@ internal static class GridFlowchartDiagram
         return svg.Build(width, height);
     }
 
-    /// <summary>盒边出射点：以方向 (dx,dy) 与半宽半高求与盒周的交点。</summary>
-    private static (double X, double Y) BorderPoint(double dx, double dy, double w, double h)
+        private static (double X, double Y) BorderPoint(double dx, double dy, double w, double h)
     {
         if (dx == 0 && dy == 0) return (0, 0);
         var scaleX = Math.Abs(dx) < 1e-9 ? double.MaxValue : (w / 2) / Math.Abs(dx);
@@ -169,7 +162,7 @@ internal static class GridFlowchartDiagram
             var config = frontMatter.Groups["body"].Value;
             columnGap = Num(config, @"columnGap:\s*([\d.]+)");
             rowGap = Num(config, @"rowGap:\s*([\d.]+)");
-            // placements 区：从 placements: 到下一个低缩进键之间的行。
+            
             var placementZone = Regex.Match(config, @"placements:\s*\r?\n(?<lines>(?:[ \t]+[^\r\n]*\r?\n?)*)");
             var placementLines = placementZone.Success ? placementZone.Groups["lines"].Value.Split('\n') : Array.Empty<string>();
             foreach (var line in placementLines)
@@ -194,7 +187,7 @@ internal static class GridFlowchartDiagram
                 || line.StartsWith("subgraph ") || line.StartsWith("end") || line.StartsWith("direction ")
                 || line.StartsWith("flowchart") || line.StartsWith("graph")) continue;
 
-            // 按箭头切段：箭头 i 连接段 i 与段 i+1，标签/线型挂在箭头上。
+            
             var matches = Arrow.Matches(line);
             var parts = new List<string>();
             var arrows = new List<(string? Label, string Style)>();
@@ -241,7 +234,7 @@ internal static class GridFlowchartDiagram
             }
         }
 
-        // 落格：内联 @{row,column} > config placements > 其余按行优先找第一个空格。
+        
         var effective = new Dictionary<string, (int Row, int Column)>(inlinePlacements, StringComparer.Ordinal);
         foreach (var (name, placement) in placements) effective.TryAdd(name, placement);
         var occupied = effective.Values.ToHashSet();

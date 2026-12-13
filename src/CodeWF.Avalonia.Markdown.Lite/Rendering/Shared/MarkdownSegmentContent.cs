@@ -8,7 +8,6 @@ using Markdig.Syntax.Inlines;
 
 namespace CodeWF.Avalonia.Markdown.Shared.Rendering;
 
-/// <summary>自绘文本段的行内样式（可叠加；渲染端按组合求字体/装饰/底色）。</summary>
 public readonly record struct MarkdownSegmentStyle(
 	bool Bold,
 	bool Italic,
@@ -19,22 +18,11 @@ public readonly record struct MarkdownSegmentStyle(
 
 public readonly record struct MarkdownSegmentStyleSpan(int Start, int Length, MarkdownSegmentStyle Style);
 
-/// <summary>
-/// 自绘文本段的内容：纯文本 + 样式区间 + 链接区间（偏移一致，命中/复制共用）。
-/// 由 <see cref="MarkdownSegmentContentBuilder"/> 从 Markdig 内联树构建。
-/// </summary>
 public sealed record MarkdownSegmentContent(
 	string Text,
 	IReadOnlyList<MarkdownSegmentStyleSpan> Styles,
 	IReadOnlyList<MarkdownLinkSpan> Links);
 
-/// <summary>
-/// Markdig 内联树 → 自绘文本段内容。
-/// 纯文本构建规则与 <see cref="MarkdownLinkInteraction.ExtractLinkSpans"/> 同源（链接偏移一致的前提）。
-/// v1 支持内联：字面量、强调（粗/斜/删除线/==高亮==）、行内代码、链接、硬换行、
-/// 任务列表前缀剥离、普通容器；v1 不支持 → TryBuild 返回 false，所在块回退既有
-/// SelectableTextBlock 路径：内联图片、行内公式、脚注引用、上下标、非 br 内联 HTML。
-/// </summary>
 internal static class MarkdownSegmentContentBuilder
 {
 	private static readonly Regex LineBreakTagPattern =
@@ -70,8 +58,7 @@ internal static class MarkdownSegmentContentBuilder
 		return true;
 	}
 
-	/// <summary>遍历内联树；文本经 Emit 记录样式区间并推进偏移，返回推进后的偏移。</summary>
-	private static int Walk(
+		private static int Walk(
 		ContainerInline? container,
 		int offset,
 		ref bool stripTaskPrefix,
@@ -151,7 +138,7 @@ internal static class MarkdownSegmentContentBuilder
 					stripTaskPrefix = false;
 					if (emphasis.DelimiterChar is '^' or '~' && emphasis.DelimiterCount == 1)
 					{
-						// 上下标：自绘段 v1 不做基线偏移，回退旧路径。
+						
 						unsupported = true;
 						break;
 					}
@@ -205,8 +192,7 @@ internal static class MarkdownSegmentContentBuilder
 		return offset;
 	}
 
-	/// <summary>记录样式区间并追加纯文本。空文本跳过（不产生零长样式）。</summary>
-	private static void Emit(
+		private static void Emit(
 		StringBuilder plain,
 		List<MarkdownSegmentStyleSpan> styles,
 		string text,
@@ -225,7 +211,7 @@ internal static class MarkdownSegmentContentBuilder
 			return;
 		}
 
-		// 相邻同款式区间合并，控制 run 数量。
+		
 		if (styles.Count > 0 && styles[^1] is { } last
 			&& last.Start + last.Length == start
 			&& last.Style.Equals(style))

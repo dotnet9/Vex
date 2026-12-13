@@ -8,14 +8,13 @@ using Vex.Modules.Shell.ViewModels;
 
 namespace Vex.Modules.Shell.Views;
 
-/// <summary>原型 .workspace-layout-menu：4 列 8 张布局预设卡，点一张即切换并收起。</summary>
 public sealed class WorkspaceLayoutGallery : Border
 {
     protected override Type StyleKeyOverride => typeof(Border);
     private ShellWorkbenchViewModel? _workbench;
     public WorkspaceLayoutGallery()
     {
-        // 原型 .workspace-layout-menu：568 宽、14 内距；面/描边/圆角/投影都吃 wb-popover 的浮层一档。
+        
         Classes.Add("wb-popover"); Width = 568;
         this.Bind(PaddingProperty, this.GetResourceObservable("VexUiPanelPadding"));
         AttachedToVisualTree += (_, _) => { if (TopLevel.GetTopLevel(this) is { } window) { window.SizeChanged += WindowResized; Fit(window); } };
@@ -25,8 +24,8 @@ public sealed class WorkspaceLayoutGallery : Border
         DetachedFromVisualTree += (_, _) => { CodeWF.Toolkit.Lang.I18nManager.Instance.CultureChanged -= CultureChanged; if (_workbench is not null) _workbench.PropertyChanged -= Changed; };
     }
     private void WindowResized(object? sender, SizeChangedEventArgs e) { if (sender is TopLevel window) Fit(window); }
-    // 原型 .workspace-layout-menu{width:568px;max-width:calc(100vw - 24px);height:fit-content}：
-    // 8 张卡两行装得下，同文件 153 把 max-height 归 none、overflow 归 visible，不再滚动；底距交给宿主 XAML。
+    
+    
     private void Fit(TopLevel window) => Width = Math.Min(568, window.ClientSize.Width - 24);
     private void CultureChanged(object? sender, EventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(Build);
     private void Attach()
@@ -41,8 +40,8 @@ public sealed class WorkspaceLayoutGallery : Border
     private void Build()
     {
         if (_workbench is null) return;
-        // 原型 .workspace-layout-menu 里只有 .layout-preset-grid 这一个子级（workspace.js:103）：
-        // 4 列 8 张预设卡，无标题、无说明段、无页脚，选中态由卡片自身的 accent 描边 + 右上角 ✓ 表达。
+        
+        
         var options = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*,*"), RowDefinitions = new RowDefinitions("Auto,Auto"), ColumnSpacing = 8, RowSpacing = 8 };
         options.Bind(Grid.ColumnSpacingProperty, this.GetResourceObservable("VexUiGap8"));
         options.Bind(Grid.RowSpacingProperty, this.GetResourceObservable("VexUiGap8"));
@@ -55,13 +54,13 @@ public sealed class WorkspaceLayoutGallery : Border
             var body = new StackPanel { Spacing = 3 };
             body.Children.Add(Miniature(option.Diagram));
             body.Children.Add(new TextBlock { Text = option.Name, FontSize = 12, LineHeight = 16, FontWeight = FontWeight.Normal, TextWrapping = TextWrapping.Wrap, MinHeight = 16 });
-            // 原型 .preset-check{position:absolute;top:3px;right:5px}：负外边距把 ✓ 从 10 内距里拔回描边内侧。
+            
             var check = new TextBlock { Text = "✓", FontSize = 10, LineHeight = 10, IsVisible = selected, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, -7, -5, 0) };
             check.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("VexAccentBrush"));
             var face = new Grid();
             face.Children.Add(body); face.Children.Add(check);
             button.Content = face; button.Tag = option.Id;
-            // 原型 preset.onclick = setLayout + closeMenus(true)：选一张即收，不留连续比较的展开态。
+            
             button.Click += (_, _) => { _workbench.SelectLayout(option.Id); _workbench.ShowLayouts = false; };
             Grid.SetColumn(button, index % 4); Grid.SetRow(button, index / 4); options.Children.Add(button);
         }

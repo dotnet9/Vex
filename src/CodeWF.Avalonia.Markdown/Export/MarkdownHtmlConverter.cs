@@ -3,20 +3,14 @@ using System.Text;
 
 namespace CodeWF.Avalonia.Markdown;
 
-/// <summary>
-/// Converts HTML copied from browsers or rich editors into Markdown text.
-/// </summary>
 public static class MarkdownHtmlConverter
 {
-	/// <summary>HTML→Markdown 转换损失项：dropped-element=被丢弃的元素（svg/script 等），
-	/// unknown-element=未识别标签（退化为子内容）。供粘贴级联的损失提示使用。</summary>
-	public sealed record MarkdownHtmlConversionIssue(string Code, string Detail);
+		public sealed record MarkdownHtmlConversionIssue(string Code, string Detail);
 
-	/// <summary>带损失清单的转换结果；Markdown 为 null 表示无法转换。</summary>
-	public sealed record MarkdownHtmlPasteResult(string? Markdown, IReadOnlyList<MarkdownHtmlConversionIssue> Issues);
+		public sealed record MarkdownHtmlPasteResult(string? Markdown, IReadOnlyList<MarkdownHtmlConversionIssue> Issues);
 
-	// 损失收集通道：转换器是深递归静态方法族，穿参改动面大；调用方一次性设置线程槽，
-	// 旧调用路径（值为 null）零成本不受影响。
+	
+	
 	private static readonly ThreadLocal<List<MarkdownHtmlConversionIssue>?> CurrentIssues = new();
 
 	private static void RecordIssue(string code, string detail)
@@ -226,16 +220,12 @@ public static class MarkdownHtmlConverter
 		"ul"
 	};
 
-	/// <summary>
-	/// Converts an HTML fragment or document into Markdown.
-	/// </summary>
-	public static string Html2Markdown(string htmlContent)
+		public static string Html2Markdown(string htmlContent)
 	{
 		return Html2Markdown(htmlContent, out _);
 	}
 
-	/// <summary>带损失清单的转换：issue 记录被丢弃元素与未识别标签，不打断转换。</summary>
-	public static string Html2Markdown(string htmlContent, out IReadOnlyList<MarkdownHtmlConversionIssue> issues)
+		public static string Html2Markdown(string htmlContent, out IReadOnlyList<MarkdownHtmlConversionIssue> issues)
 	{
 		ArgumentNullException.ThrowIfNull(htmlContent);
 
@@ -268,7 +258,7 @@ public static class MarkdownHtmlConverter
 			return NormalizePlainText(isClipboardHtml ? WebUtility.HtmlDecode(fragment) : htmlContent);
 		}
 
-		// Editors often copy code as layout-only HTML; keep those fragments as text so indentation survives.
+		
 		var plainText = NormalizePlainText(ExtractPlainText(root));
 		if (plainText.Length > 0 && !HasElement(root, RichMarkdownElements) && LooksLikePlainCode(plainText))
 		{

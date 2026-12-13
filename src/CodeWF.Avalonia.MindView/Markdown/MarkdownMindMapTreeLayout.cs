@@ -2,7 +2,6 @@ using global::Avalonia;
 
 namespace CodeWF.Avalonia.MindView.Markdown;
 
-/// <summary>按同层轮廓压紧子树；节点尺寸由视图测量，布局不修改文档模型。</summary>
 internal static class MarkdownMindMapTreeLayout
 {
     private const double Gap = 24;

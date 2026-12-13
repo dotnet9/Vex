@@ -1,6 +1,5 @@
 namespace Vex.Core.Models;
 
-/// <summary>工作区布局与编辑模式键的全仓唯一事实源：视图/布局/编辑模式的字面量一律引用此处常量。</summary>
 public static class WorkbenchLayoutKeys
 {
     public const string Instant = "instant";
@@ -12,18 +11,13 @@ public static class WorkbenchLayoutKeys
     public const string InstantMap = "instant-map";
     public const string Three = "three";
 
-    /// <summary>编辑席位的形态键（WorkbenchView）：编辑=源码/即时，阅读与脑图无编辑席位。</summary>
-    public const string ViewEdit = "edit";
+        public const string ViewEdit = "edit";
     public const string ViewMindMap = "mindmap";
 
-    /// <summary>编辑席位形态的缺省决策：只有显式配置过「即时」才进即时编辑；
-    /// 未配置/旧值/未知值一律源码（2026-12-02 拍板：即时编辑定位为体验性功能，
-    /// 块切换重叠与行内图片等缺陷未清，默认入口收敛到源码）。</summary>
-    public static string ResolveEditMode(string? savedMode) =>
+        public static string ResolveEditMode(string? savedMode) =>
         savedMode == Instant ? Instant : Source;
 }
 
-/// <summary>固定视图组合。源码和即时编辑共用一个编辑器席位。</summary>
 public sealed record WorkbenchLayoutOption(string Id, string Label, string Hint, string Diagram, string? Editor, bool Render, bool Map)
 {
     public static readonly IReadOnlyList<WorkbenchLayoutOption> All =

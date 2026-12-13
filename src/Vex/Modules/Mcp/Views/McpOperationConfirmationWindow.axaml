@@ -24,7 +24,7 @@
         Background="{DynamicResource VexPanelBackgroundBrush}"
         Padding="24">
         <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="12">
-            <!-- 窗口标题栏已经写了 Title，正文不再重复一遍；这里按原型 .vex-mcp-request 的 strong 正文承担引导句。 -->
+            
             <StackPanel Orientation="Horizontal" Spacing="10">
                 <Border Classes="dlg-ico info">
                     <Path Classes="stroke-ico" Data="M4 17l6-6-6-6 M12 19h8" />

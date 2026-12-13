@@ -12,7 +12,7 @@ public partial class TemplateCenterOverlayView : UserControl
     protected override void OnLoaded(Avalonia.Interactivity.RoutedEventArgs e)
     {
         base.OnLoaded(e);
-        // 分组 / Tag 单行溢出时，鼠标滚轮直接横向滚动（对齐原型交互）。
+        
         AttachWheelToHorizontal(GroupsList);
         AttachWheelToHorizontal(TagsList);
     }

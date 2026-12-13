@@ -12,16 +12,6 @@ using SkiaSharp;
 using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
 
-/// <summary>
-/// 一次性探针：悬停与按压态对照原型。
-/// workspace-chrome.css:176/408 实测悬停是两件事——0,3,0 的灰底规则压住 accent-soft，
-/// 但同条规则的 color 无人竞争，所以底取 --hover、描线取强调色；:177 按压换 --pressed；
-/// prototype.css:439 所有按钮 :active 整枚下沉 1px。底色由 Semi 画在模板 ContentPresenter 上，
-/// 因此结构断言只看模板 presenter，颜色与位移一律回到位图上数像素。
-/// .btn.primary 的两档投影（prototype.css:430/433）另有一坑：挂在模板 presenter 上的 BoxShadow
-/// 一像素都不落（同一个 presenter 搬到按钮外面就能画出来，实测被模板槽位裁死），所以这一族换成
-/// 模板里一圈专门的 Border 承光，断言只认位图上的光晕宽度与色偏。
-/// </summary>
 internal static class ButtonStateProbe
 {
     public static void Run(VerificationVexApp app, MainWindow window, string output)
@@ -65,7 +55,7 @@ internal static class ButtonStateProbe
             var origin = target.TranslatePoint(default, window)!.Value;
             return new Rect(origin, target.Bounds.Size);
         }
-        // 盒内像素统计：强调色描线像素个数与它们的最高行，用来同时证明「前景翻色」与「整枚下沉 1px」。
+        
         (int AccentPixels, int TopRow, int BottomRow) AccentRows(SKBitmap raster, Rect box, int tolerance = 26)
         {
             var count = 0;
@@ -98,7 +88,7 @@ internal static class ButtonStateProbe
 
         var vm = (MainWindowViewModel)window.DataContext!;
 
-        // ===== 图标钮一族（原型 .icon-button / .format-button）：灰底 + 强调描线 + 按压底 + 1px 下沉 =====
+        
         var filesTool = window.GetVisualDescendants().OfType<Button>()
             .Single(b => b.IsEffectivelyVisible && b.Name == "FilesSortButton");
         var filesBox = Box(filesTool);
@@ -130,8 +120,8 @@ internal static class ButtonStateProbe
         using var pressRaster = Raster();
         using (var encodedPress = pressRaster.Encode(SKEncodedImageFormat.Png, 100))
             File.WriteAllBytes(Path.Combine(output, "button-state-icon-pressed.png"), encodedPress.ToArray());
-        // The pressed transform moves the rendered glyph one pixel below the logical button bounds;
-        // sample the translated paint box so the raster check observes the complete icon.
+        
+        
         var pressAccent = AccentRows(pressRaster, new Rect(filesBox.X, filesBox.Y + 1, filesBox.Width, filesBox.Height));
         Check(filesTool.Classes.Contains(":pressed") && Same(PresenterColor(filesTool), pressed),
             $"Press swaps the plate to the accent-derived pressed tint: #{PresenterColor(filesTool)} (want #{pressed})");
@@ -143,7 +133,7 @@ internal static class ButtonStateProbe
         window.MouseUp(new Point(6, 6), MouseButton.Left);
         MoveAway();
 
-        // ===== 文字工具钮（原型 .toolbar-button）：悬停前景从 muted 翻成正文色，按压实心下沉 =====
+        
         var quiet = window.GetVisualDescendants().OfType<Button>()
             .First(b => b.IsEffectivelyVisible && b.Classes.Contains("wb-quiet"));
         var quietBox = Box(quiet);
@@ -160,7 +150,7 @@ internal static class ButtonStateProbe
         window.MouseUp(quietCenter, MouseButton.Left);
         MoveAway();
 
-        // ===== 选中态不能被按压规则改写（原型 .toolbar-button.on 是 accent-soft，按下也不该变灰）=====
+        
         var checkedToggle = window.GetVisualDescendants().OfType<ToggleButton>()
             .FirstOrDefault(t => t.IsEffectivelyVisible && t.IsChecked == true && t.Classes.Contains("wb-quiet"));
         if (checkedToggle is not null)
@@ -177,7 +167,7 @@ internal static class ButtonStateProbe
             MoveAway();
         }
 
-        // ===== 主按钮族的位移同样到位（原型 button:active 全局规则）=====
+        
         var overlayTask = app.Resolve<Vex.Modules.Shell.Services.IShellOverlayService>()
             .ShowMcpSettingsAsync(app.Resolve<McpSettingsViewModel>());
         var deadline = DateTime.UtcNow.AddSeconds(10);
@@ -191,29 +181,29 @@ internal static class ButtonStateProbe
         var primary = mcp!.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible && b.Classes.Contains("primary"));
         var primaryBox = Box(primary);
         var primaryCenter = new Point(primaryBox.X + primaryBox.Width / 2, primaryBox.Y + primaryBox.Height / 2);
-        // 原型 prototype.css:430/433 的两档投影是强调色自身叠出来的光晕：常态 0 2 5 只落到贴边，
-        // 悬停 0 4 12 才够得着底边下方 9px。用「离强调色多近」来量，光晕处比远处的空白底更靠近强调色。
+        
+        
         int Closeness(SKBitmap raster, double x, double y)
         {
             var c = raster.GetPixel((int)Math.Round(x), (int)Math.Round(y));
             return 765 - (Math.Abs(c.Red - accent.R) + Math.Abs(c.Green - accent.G) + Math.Abs(c.Blue - accent.B));
         }
         MoveAway();
-        // 光晕由模板里那圈 Border 承载（挂在 ContentPresenter 上的投影一像素都不落，实测被模板槽位裁死）；
-        // 圆角要跟按钮走，否则无底角对话框里的 36px 胶囊会拖出一圈方角脏光。
+        
+        
         var halo = primary.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "PART_Halo");
         Check(halo is not null && halo.CornerRadius == primary.CornerRadius,
             $"Halo rides a dedicated Border that hugs the plate radius: {halo?.CornerRadius} vs {primary.CornerRadius}");
         Check(halo!.BoxShadow.Equals(BoxShadows.Parse($"0 2 5 0 #26{accent.R:X2}{accent.G:X2}{accent.B:X2}")),
             "Idle halo uses the prototype offsets, blur and 15% accent color");
-        // Compare the same painted location with its shadow removed, avoiding assumptions about card color.
+        
         halo.BoxShadow = default;
         using var noShadowRaster = Raster();
         var noShadowNear = Closeness(noShadowRaster, primaryBox.X + primaryBox.Width / 2, primaryBox.Bottom + 2);
         halo.ClearValue(Border.BoxShadowProperty);
         using var restRaster = Raster();
         var restControl = Closeness(restRaster, primaryBox.X - 24, primaryBox.Bottom + 2);
-        // 光晕能伸到几像素：逐行数列底边下方，一行里离强调色更近的像素不足 10 个就断开。
+        
         int HaloReach(SKBitmap raster)
         {
             var reach = 0;

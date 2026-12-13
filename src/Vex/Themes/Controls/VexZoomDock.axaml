@@ -10,9 +10,9 @@
         </Panel>
     </Design.PreviewWith>
 
-    <!-- 原型 .vex-zoomdock（design/assets/prototype/prototype.css）的唯一原生配方：
-         坞内只有拖动条与还原钮，百分比是拖动时才浮出的气泡（气泡位置由 VexZoomDock 代码按拖动块实测算）；
-         高度/内缩/间距/条宽/钮高/图标/分隔线全部来自「界面密度」派生令牌，圆角走胶囊档。 -->
+    
+
+
     <ControlTheme x:Key="{x:Type vex:VexZoomDock}" TargetType="vex:VexZoomDock">
         <Setter Property="Height" Value="{DynamicResource VexZoomDockHeight}" />
         <Setter Property="Padding" Value="{DynamicResource VexZoomDockPadding}" />
@@ -23,8 +23,8 @@
         <Setter Property="ClipToBounds" Value="False" />
         <Setter Property="Template">
             <ControlTemplate TargetType="vex:VexZoomDock">
-                <!-- 坞面、条长、还原钮高都改由下面的主题样式给：模板属性是局部值，样式盖不住，
-                     原型 .statusbar-zoom 那档脱壳配方（无边框无投影、条 72、钮 18）就没法覆盖浮空档。 -->
+                
+
                 <Border
                     Classes="zoomdock-face"
                     Background="{TemplateBinding Background}"
@@ -33,7 +33,7 @@
                     CornerRadius="{TemplateBinding CornerRadius}"
                     Padding="{TemplateBinding Padding}">
                     <StackPanel Orientation="Horizontal" Spacing="{DynamicResource VexZoomDockGap}" VerticalAlignment="Center">
-                        <!-- 原型 .zoom-tools 是气泡的定位父级：Canvas 与拖动条同框，气泡只跟着拖动块走。 -->
+                        
                         <Panel>
                             <Slider
                                 Name="PART_Slider"
@@ -77,8 +77,8 @@
                                 </Border>
                             </Canvas>
                         </Panel>
-                        <!-- 原型 .zoom-reset 的那根左分隔线是绝对定位的伪元素（left:calc(gap*-1+1px)），不占布局位，
-                             钮只带 3px 左距；实现同样把线叠在钮左沿之外，条与钮之间才是 gap 6 + 3。 -->
+                        
+
                         <Panel>
                             <Border
                                 Classes="zoomdock-divider"
@@ -104,7 +104,7 @@
                                     </Canvas>
                                 </Viewbox>
                             </Button>
-                            <!-- 评审修订（原型 C3）：可选「回到中心」钮（导图坞用），正文坞不设 CenterLabel 即隐藏。 -->
+                            
                             <Button
                                 Name="PART_Center"
                                 Classes="vex-zoom-reset"
@@ -124,7 +124,7 @@
                 </Border>
             </ControlTemplate>
         </Setter>
-        <!-- 原型 .zoom-reset：静默底、悬停铺 accent-soft 并转强调色；图标走 currentColor，即坞继承到的正文色。 -->
+        
         <Style Selector="^ /template/ Button.vex-zoom-reset">
             <Setter Property="MinWidth" Value="0" />
             <Setter Property="MinHeight" Value="0" />
@@ -135,18 +135,18 @@
             <Setter Property="CornerRadius" Value="{DynamicResource VexDensityCornerRadiusPill}" />
             <Setter Property="Foreground" Value="{DynamicResource VexValueBrush}" />
         </Style>
-        <!-- 原型 .vex-zoomdock 浮空档的 shadow-pop；底栏那档（.statusbar-zoom .vex-zoomdock）在 Shell.axaml 里关掉。 -->
+        
         <Style Selector="^ /template/ Border.zoomdock-face">
             <Setter Property="BoxShadow" Value="0 10 30 0 #22000000" />
         </Style>
-        <!-- 原型 .zoom-range 的条长 = 控件中档高 × 1.875：按密度档折算，令牌随「界面密度」重算。 -->
+        
         <Style Selector="^ /template/ Slider#PART_Slider">
             <Setter Property="Width" Value="{DynamicResource VexZoomDockSliderWidth}" />
         </Style>
         <Style Selector="^ /template/ Button.vex-zoom-reset Path">
             <Setter Property="Stroke" Value="{DynamicResource VexValueBrush}" />
         </Style>
-        <!-- ControlTheme 内不允许连跨两层 /template/：悬停色直接设在钮上，由按钮模板的 TemplateBinding 落到内容层。 -->
+        
         <Style Selector="^ /template/ Button.vex-zoom-reset:pointerover">
             <Setter Property="Background" Value="{DynamicResource VexAccentSoftBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource VexAccentBrush}" />

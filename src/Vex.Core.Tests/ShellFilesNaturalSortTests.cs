@@ -5,7 +5,6 @@ using Xunit;
 
 namespace Vex.Core.Tests;
 
-/// <summary>资源管理器式自然比较器契约：数字段按数值、前导零等价、非数字段忽略大小写。</summary>
 public sealed class NaturalStringComparerTests
 {
     private static readonly NaturalStringComparer Comparer = NaturalStringComparer.Ascending;
@@ -22,14 +21,14 @@ public sealed class NaturalStringComparerTests
     {
         Assert.True(Comparer.Compare("a2b.md", "a10b.md") < 0);
         Assert.True(Comparer.Compare("file12.md", "file9.md") > 0);
-        // 前导零按数值等价；并列走序数定序（'0'<'1'），保证排序确定且稳定。
+        
         Assert.True(Comparer.Compare("step01.md", "step1.md") < 0);
     }
 
     [Fact]
     public void NonDigitSegmentsAreCaseInsensitiveWithOrdinalTiebreak()
     {
-        // 逐字符忽略大小写比对；仅大小写不同的整串走序数定序（确定性排序）。
+        
         Assert.True(Comparer.Compare("Readme.md", "readme.md") < 0);
         Assert.True(Comparer.Compare("apple.md", "Banana.md") < 0);
     }
@@ -55,10 +54,6 @@ public sealed class NaturalStringComparerTests
     }
 }
 
-/// <summary>
-/// 文件分组树构建契约：子项按自然序排列（1、2、…、10 而非字典序把 10 插进 1 与 2 之间）、
-/// 文件夹前置于文件、无工作区根时按路径自然序平铺。
-/// </summary>
 public sealed class ShellFilesNaturalSortTests
 {
     private static DocumentFile File(string path) =>
@@ -68,7 +63,7 @@ public sealed class ShellFilesNaturalSortTests
     [Fact]
     public void GroupedTreeChildrenSortNaturally()
     {
-        // 截图同款场景：0-9 开头的文档 + 10- 开头的文档 + 字母开头的文档。
+        
         var files = new[]
         {
             File(@"D:\元素\10-Constant常数验收步骤.md"),
@@ -106,7 +101,7 @@ public sealed class ShellFilesNaturalSortTests
         var tree = ShellFilesViewModel.BuildDocumentFileNodes(files, @"D:\proj");
         var names = tree[0].Children.Select(node => node.Name).ToArray();
 
-        // 文件夹（assets2、assets10 自然序）在前，文件随后。
+        
         Assert.Equal(["assets2", "assets10", "zeta.md"], names);
     }
 

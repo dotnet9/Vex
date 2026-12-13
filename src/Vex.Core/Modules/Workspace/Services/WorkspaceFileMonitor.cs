@@ -4,7 +4,6 @@ using Vex.Core.Services;
 
 namespace Vex.Modules.Workspace.Services;
 
-/// <summary>将一个递归监控器的事件合并为有最长等待边界的工作区变更批次。</summary>
 public sealed class WorkspaceFileMonitor : IDisposable
 {
     public const int MergeDelayMilliseconds = 500;
@@ -33,10 +32,10 @@ public sealed class WorkspaceFileMonitor : IDisposable
         _timer = new Timer(Flush);
         if (!RuntimeFeature.IsDynamicCodeSupported)
         {
-            // NativeAOT 发布：本应用曾在 FSW 事件管线随机无栈 fail-fast（写文件/事件分派时
-            // 触发，0xC0000409、转储无托管栈；根因未定位——官方限制清单无此条，社区无同类
-            // 确认报告）。防御性禁用事件监控，改用周期性 recovery 刷新兜底——每 10 秒触发
-            // 一次全量缓存失效+重新枚举，文件树自动更新。非 AOT（调试）保持事件监控。
+            
+            
+            
+            
             _rescanTimer = new Timer(RescanTick, null, RescanIntervalMs, RescanIntervalMs);
             return;
         }
@@ -54,8 +53,7 @@ public sealed class WorkspaceFileMonitor : IDisposable
         _availabilityTimer = new Timer(CheckRootAvailability, null, 1000, 1000);
     }
 
-    /// <summary>用于真实事件与可控验证的统一入口。</summary>
-    public void ReportChange(string path, string? oldPath = null, bool? isDirectory = null,
+        public void ReportChange(string path, string? oldPath = null, bool? isDirectory = null,
         WatcherChangeTypes changeType = WatcherChangeTypes.Created)
     {
         QueuePath(path, isDirectory, changeType);
@@ -68,16 +66,13 @@ public sealed class WorkspaceFileMonitor : IDisposable
     private const int RescanIntervalMs = 10_000;
     private string? _lastFingerprint;
 
-    /// <summary>AOT 兜底：周期性目录指纹检查——指纹不变时跳过（稳态零开销），
-    /// 指纹变化时触发 recovery 刷新（全量缓存失效+重新枚举），补齐
-    /// FileSystemWatcher 被禁用后的目录变更感知。</summary>
-    private void RescanTick(object? state)
+        private void RescanTick(object? state)
     {
         lock (_gate)
         {
             if (_disposed || _rootUnavailable) return;
         }
-        // 枚举在锁外执行（IO 操作不阻塞事件管线）
+        
         var fingerprint = ComputeFingerprint();
         if (fingerprint == _lastFingerprint) return;
         _lastFingerprint = fingerprint;
@@ -89,8 +84,7 @@ public sealed class WorkspaceFileMonitor : IDisposable
         }
     }
 
-    /// <summary>轻量目录指纹：文件数 + 最新 LastWriteTime。O(枚举) 但无缓存失效、无 UI 重建。</summary>
-    private string? ComputeFingerprint()
+        private string? ComputeFingerprint()
     {
         try
         {
@@ -114,8 +108,7 @@ public sealed class WorkspaceFileMonitor : IDisposable
         }
     }
 
-    /// <summary>注入监控异常与系统 Error 走相同的恢复入口。</summary>
-    public void ReportError(Exception? error = null)
+        public void ReportError(Exception? error = null)
     {
         lock (_gate)
         {
@@ -160,9 +153,7 @@ public sealed class WorkspaceFileMonitor : IDisposable
         Directory.Exists(e.FullPath) || _isKnownDirectory(e.OldFullPath), WatcherChangeTypes.Renamed));
     private void OnError(object sender, ErrorEventArgs e) => GuardCrash(() => ReportError(e.GetException()));
 
-    /// <summary>AOT 诊断：监控事件线程的无栈 NRE 直接 fail-fast（事件查看器无托管栈），
-    /// 这里兜住打印完整栈到 stderr 与 Vex crash 目录后再走原失败路径。</summary>
-    private void GuardCrash(Action action)
+        private void GuardCrash(Action action)
     {
         try { action(); }
         catch (Exception ex)
@@ -229,7 +220,7 @@ public sealed class WorkspaceFileMonitor : IDisposable
             return;
         }
 
-        // 链接不会进入目录树或索引，链接内部事件也不能使它们间接进入缓存。
+        
         if (changeType != WatcherChangeTypes.Deleted && HasReparsePoint(path)) return;
         var structural = changeType != WatcherChangeTypes.Changed;
         lock (_gate)
@@ -256,7 +247,7 @@ public sealed class WorkspaceFileMonitor : IDisposable
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // 原子替换中的短暂缺失交给后续快照校验。
+                
             }
         }
         return false;

@@ -5,13 +5,9 @@ using System.Collections.Generic;
 
 namespace Vex;
 
-/// <summary>《更新日志》正文标签词的识别表：词形与界面文案都是 I18n 资源键，这里不出现任何语言的字面量。
-/// 一组键 = UpdateTagSource 前缀加后缀（正文方括号里的词形）与 UpdateTag 前缀加同一后缀（胶囊显示的文案）。</summary>
 public static class VexReleaseTag
 {
-    /// <summary>正文标签词不在词表里（自定义发布说明）时返回 null，该行按无标签条目渲染。</summary>
-    /// <param name="resolve">资源键 → 当前界面语言的文案；词形比较用它现取，切语言不必重新生成。</param>
-    public static string? KeyOf(string source, Func<string, string> resolve)
+        public static string? KeyOf(string source, Func<string, string> resolve)
     {
         foreach (var pair in Pairs)
         {

@@ -443,10 +443,7 @@ public partial class MindMapEditor : UserControl
         set => SetValue(StyleKindProperty, value);
     }
 
-    /// <summary>
-    /// 按当前树结构重新计算节点坐标。未提供 Controller 时，控件的内置结构操作会自动调用它。
-    /// </summary>
-    public void ArrangeNodes()
+        public void ArrangeNodes()
     {
         if (Roots is null || Roots.Count == 0)
         {
@@ -462,10 +459,7 @@ public partial class MindMapEditor : UserControl
         UpdateConnectors();
     }
 
-    /// <summary>
-    /// 添加子主题。宿主提供 Controller 时委托给宿主，否则使用控件内置树操作。
-    /// </summary>
-    public MindMapNode AddChild(MindMapNode? parent = null, string title = "")
+        public MindMapNode AddChild(MindMapNode? parent = null, string title = "")
     {
         if (ControllerContext is { } controller)
         {
@@ -480,10 +474,7 @@ public partial class MindMapEditor : UserControl
         return child;
     }
 
-    /// <summary>
-    /// 添加同级主题；根节点会转为添加子主题，避免产生多个中心主题。
-    /// </summary>
-    public MindMapNode AddSibling(MindMapNode? node = null, string title = "")
+        public MindMapNode AddSibling(MindMapNode? node = null, string title = "")
     {
         if (ControllerContext is { } controller)
         {

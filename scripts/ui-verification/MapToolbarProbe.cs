@@ -9,10 +9,6 @@ using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
 using Vex.Modules.Workspace.Views;
 
-/// <summary>
-/// 一次性探针：导图工具行对照原型 workspace-chrome.css:494 —— 单行 36px、溢出横滚且滚动条隐藏，
-/// 不再换行成两档高度；宽时右组贴右（flex margin-left:auto 等效），窄时整行可滚到最后一个按钮。
-/// </summary>
 internal static class MapToolbarProbe
 {
     public static void Run(VerificationVexApp app, MainWindow window, string output)
@@ -34,14 +30,14 @@ internal static class MapToolbarProbe
         var pin = host.FindControl<Control>("PinMap")!;
         var tools = bar.GetVisualDescendants().OfType<Control>()
             .Where(c => c.IsEffectivelyVisible && (c.Classes.Contains("map-tool") || c.Classes.Contains("toolbar-pin"))).ToArray();
-        // 行高原型合同：按钮 padding 6/10 自适应（workspace-chrome.css:426），实测约 41px；36 是早期快照，36–44 防两行/超高。
+        
         Check(bar.Bounds.Height >= 36 && bar.Bounds.Height <= 44 && tools.Length >= 6,
             $"Map toolbar is the prototype single adaptive row with every tool on it: height={bar.Bounds.Height:0.#}, tools={tools.Length}");
         Check(scroll.GetVisualDescendants().OfType<ScrollBar>().All(b => !b.IsEffectivelyVisible),
             "The overflow scrollbar stays hidden like the prototype scrollbar-width:none");
         void CheckSingleRow(string label)
         {
-            // 原型 align-items:center：按钮高度不一（钉钮更矮），单行的判据是中心共线而不是顶边对齐。
+            
             var tops = tools.Select(t =>
             {
                 var origin = t.TranslatePoint(default, bar)!.Value;
@@ -60,7 +56,7 @@ internal static class MapToolbarProbe
         {
             window.Width = width; vm.Workbench.SelectLayout(layout); Render();
             CheckSingleRow(width + "px/" + layout);
-            // 桌面最小宽 800；640 会被窗口约束回 800。用真实分栏验证溢出，而非要求能容纳的整行也溢出。
+            
             var row = host.FindControl<StackPanel>("MapToolsRow")!;
             var required = row.DesiredSize.Width - right.Margin.Left;
             var overflows = required > scroll.Viewport.Width + 1;

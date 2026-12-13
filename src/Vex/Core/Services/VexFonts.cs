@@ -12,6 +12,6 @@ public static class VexFonts
             FontFamily = new FontFamily(OperatingSystem.IsWindows() ? "Microsoft YaHei UI" : OperatingSystem.IsMacOS() ? "PingFang SC" : "Noto Sans CJK SC, Noto Sans SC")
         }]
     };
-    // 使用系统已有字体，不随安装包分发或向系统安装字体。
+    
     public static FontFamily Code { get; } = new("Cascadia Code, Cascadia Mono, Consolas, JetBrains Mono, Microsoft YaHei UI, monospace");
 }

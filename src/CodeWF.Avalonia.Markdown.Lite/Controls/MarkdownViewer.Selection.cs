@@ -21,11 +21,11 @@ public partial class MarkdownViewer
         }
 
         var documentPoint = e.GetPosition(_documentHost);
-        // Ctrl+C 的复制处理挂在本控件的 Tunnel KeyDown 上，要求键盘焦点在本控件子树内。
-        // 块内原生选择（SelectableTextBlock）不取焦点，宿主焦点也未必落在阅读区——
-        // 点击落进阅读区时把焦点收进来，之后 Ctrl+C（选区 → 块内原生 → 整篇兜底）才有路由可走。
-        // 不能就地 Focus：Avalonia 原生点击焦点逻辑会在 bubble 阶段清除「点击非可聚焦区」
-        // 的焦点（与即时编辑视图同一坑），延后到输入处理完成后再落焦点。
+        
+        
+        
+        
+        
         if (!IsKeyboardFocusWithin)
         {
             global::Avalonia.Threading.Dispatcher.UIThread.Post(() => Focus());
@@ -34,8 +34,8 @@ public partial class MarkdownViewer
         if (_selectionController.Begin(documentPoint, extending))
         {
             _pointerSelectionState = new MarkdownPointerSelectionState(e.GetPosition(this));
-            // 表格内的可选文本块不交原生选择（跨格拖选由控制器接管，原生单格选择会截断跨格）；
-            // 链接命中检测仍用 FindSelectableTextBlock，不受此排除影响。
+            
+            
             _nativeSelectionTextBlock = FindSelectableTextBlock(e.Source as Visual) is { } native
                 && native.FindAncestorOfType<MarkdownTableGrid>() is null ? native : null;
             _isPointerSelecting = extending;
@@ -119,19 +119,19 @@ public partial class MarkdownViewer
 
     private void RefreshSelectionBlocks(bool preserveSelection = false)
     {
-        // 子块展开选区（网页语义）：容器块（表格/列表/引用/嵌套内容）子树里的段视图
-        // 按视觉树序（即文档序）展开为子块——跨项/跨格拖选命中到具体段，中间块随
-        // 锚点-活跃点区间整段纳入；无段视图的块（图表/图片等）回退整块注册。
-        // 此前容器块整体注册一个块，区间投影只落到第一个段视图——列表跨项漏选、
-        // 表格框选失效、列表内代码块命中错行同根同源。
+        
+        
+        
+        
+        
         var blocks = new List<MarkdownSelectionBlock>();
         foreach (var block in _renderedBlocks)
         {
-            // 虚拟化宿主（块数 ≥ VirtualizationThreshold 的真实长文档）把每块包进
-            // DeferredMarkdownBlock 惰性装饰器，block.Control 不再是 MarkdownTableBlock 本体——
-            // 直接 is 判定永远落空，表格全部走段视图兜底：单元格 padding 命不中、行列语义丢失
-            // （真机长文档表格框选失效同根）。识别须下钻装饰器找本体；装饰器未物化（离屏）
-            // 时无子树，自然落回整块兜底（未物化块本就不参与命中）。
+            
+            
+            
+            
+            
             var tableControl = block.Control as MarkdownTableBlock
                 ?? block.Control.GetVisualDescendants().OfType<MarkdownTableBlock>().FirstOrDefault();
             if (block.Kind == MarkdownBlockKind.Table && tableControl is not null)
@@ -160,8 +160,8 @@ public partial class MarkdownViewer
                     continue;
                 }
 
-                // 单元格枚举失效（结构改版等）时不再跳过整表——落到下方段视图展开兜底，
-                // 否则表格区域没有任何可选块（表现为框选完全无效）。
+                
+                
             }
 
             var visuals = block.Control.GetVisualDescendants()
@@ -195,8 +195,7 @@ public partial class MarkdownViewer
         UpdateSelectionState();
     }
 
-    /// <summary>表格块内的单元格 Border，按（行,列）文档顺序枚举。</summary>
-    private static IEnumerable<Border> EnumerateTableCells(MarkdownTableBlock tableBlock)
+        private static IEnumerable<Border> EnumerateTableCells(MarkdownTableBlock tableBlock)
     {
         var grid = tableBlock.GetVisualDescendants().OfType<MarkdownTableGrid>().FirstOrDefault();
         if (grid is null)
@@ -213,8 +212,7 @@ public partial class MarkdownViewer
         }
     }
 
-    /// <summary>单元格纯文本：段控件与可选文本块按视觉序拼接，块级子内容换行分隔。</summary>
-    private static string ExtractCellPlainText(Border cell)
+        private static string ExtractCellPlainText(Border cell)
     {
         var pieces = new List<string>();
         foreach (var descendant in cell.GetVisualDescendants())
@@ -242,26 +240,15 @@ public partial class MarkdownViewer
         return string.Join("\n", pieces);
     }
 
-    /// <summary>选区刷新去重位：物化切换风暴里一次只排一拍。</summary>
-    private bool _isSelectionRefreshQueued;
+        private bool _isSelectionRefreshQueued;
 
-    /// <summary>上次选区重建的时间戳（节流：巨文档全量投影不宜逐帧）。</summary>
-    private long _lastSelectionRefreshTick;
+        private long _lastSelectionRefreshTick;
 
-    /// <summary>节流宽限定时器：跳过的通知在滚动停歇后仍能收敛一拍。</summary>
-    private IDisposable? _selectionRefreshDeferral;
+        private IDisposable? _selectionRefreshDeferral;
 
-    /// <summary>巨文档（虚拟化）全量选区投影的最小间隔。</summary>
-    private const int SelectionRefreshMinIntervalMs = 32;
+        private const int SelectionRefreshMinIntervalMs = 32;
 
-    /// <summary>
-    /// 虚拟化宿主的物化集合变了（滚动进出窗口 / 显式物化）：离屏解体时惰性块销毁子树、
-    /// 再物化时重建，注册表里的旧控件实例全部失联（命中测试跳过失联块 → 点击/拖选失效）。
-    /// 排一拍后台刷新：先强制补布局（确认再物化块内容已重建）再全量重建注册表，
-    /// 选区锚点/活跃点按块键保留。合并 + 节流：滚动中物化切换每帧发生，全量投影
-    /// O(块数)，巨文档降频到 ~30fps，停歇后由宽限定时器收敛最后一拍。
-    /// </summary>
-    private void QueueSelectionBlocksRefresh()
+        private void QueueSelectionBlocksRefresh()
     {
         if (_documentHost is null || _virtualizingHost is not { IsVirtualizing: true })
         {
@@ -301,7 +288,7 @@ public partial class MarkdownViewer
             return;
         }
 
-        // 布局不在挂起状态时此调用即刻返回；再物化块的惰性内容在本次布局里重建。
+        
         _documentHost.UpdateLayout();
         _lastSelectionRefreshTick = Environment.TickCount64;
         RefreshSelectionBlocks(preserveSelection: true);

@@ -19,14 +19,10 @@ using MarkdigInline = Markdig.Syntax.Inlines.Inline;
 
 namespace CodeWF.Avalonia.Markdown;
 
-/// <summary>
-/// Renders Markdown as inline-styled HTML that can be pasted into social editors
-/// such as WeChat Official Account, Zhihu, and Juejin.
-/// </summary>
 public static class MarkdownSocialCopyRenderer
 {
-	// YAML front matter 扩展必须启用：不识别则元数据按普通段落泄漏进复制内容
-	// （识别出 YamlFrontMatterBlock 后由渲染分支显式跳过）。
+	
+	
 	private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
 		.UseAdvancedExtensions()
 		.UseYamlFrontMatter()
@@ -199,16 +195,16 @@ public static class MarkdownSocialCopyRenderer
 			ParagraphBlock paragraph => RenderSocialParagraph(paragraph, style, profile, options, footnotes),
 			ListBlock list => RenderSocialList(list, style, profile, options, footnotes),
 			QuoteBlock quote => RenderSocialQuote(quote, style, profile, options, footnotes),
-			// front matter 元数据不带进公众号正文（YamlFrontMatterBlock 继承
-			// CodeBlock，须在代码块分支之前显式跳过，否则 YAML 会以代码块形态泄漏）。
+			
+			
 			YamlFrontMatterBlock => string.Empty,
-			// mermaid / 数学块在公众号环境都不渲染：转图分支置于 CodeBlock 之前
-			// （MathBlock 继承 CodeBlock，必须先截获）；渲染失败回落源码展示。
+			
+			
 			FencedCodeBlock fenced when options.MermaidToImage && IsMermaidFence(fenced)
 				=> RenderMermaidCopy(fenced, style, options),
 			MathBlock math when options.MathToImage
 				=> RenderMathCopy(math.Lines.ToString(), displayStyle: true, style, options),
-			// 围栏代码带语言走高亮；缩进代码与（转图关闭时的）数学块降级路径无语言。
+			
 			FencedCodeBlock fenced when !(options.MermaidToImage && IsMermaidFence(fenced))
 				=> RenderSocialCodeBlock(fenced, fenced.Info?.Trim(), style),
 			CodeBlock codeBlock => RenderSocialCodeBlock(codeBlock, null, style),
@@ -232,8 +228,8 @@ public static class MarkdownSocialCopyRenderer
 		var content = RenderSocialInlines(heading.Inline, style, profile, options, footnotes);
 		var toolName = WebUtility.HtmlEncode(ResolveToolName(options));
 		var level = Math.Clamp(heading.Level, 1, 6);
-		// 排版主题的逐级标题前景（CodeWFMarkdownHeading{n}Foreground）：带色标题
-		// 在阅读视图与 HTML 导出都有，剪贴板复制同样携带。
+		
+		
 		var headingColor = ResolveHeadingColor(style, level);
 		if (level == 2)
 		{
@@ -313,9 +309,9 @@ public static class MarkdownSocialCopyRenderer
 		MarkdownSocialFootnotes? footnotes)
 	{
 		var body = RenderSocialBlocks(quote, style, profile, options, footnotes);
-		// 公众号编辑器把 <blockquote> 整体替换成自带的引用组件——内联样式被丢弃，
-		// 底色落到编辑器默认的青绿块。改用 section 携带样式；background 必须用
-		// background-color 长写，公众号剥掉 background 简写。
+		
+		
+		
 		return $$"""
 			<section style="margin: 14px 0; padding: 8px 14px; border-left: 4px solid {{style.QuoteBorderColor}}; background-color: {{style.QuoteBackgroundColor}}; color: {{style.MutedColor}};">{{body}}</section>
 			""";
@@ -326,8 +322,8 @@ public static class MarkdownSocialCopyRenderer
 
 	private static string RenderSocialCodeText(string code, string? language, MarkdownExportStyle style)
 	{
-		// 公众号剥掉 class 与样式表，语法着色只能内联到每个令牌的 span 上；
-		// 底色用 background-color 长写（background 简写被剥，代码块会落到编辑器默认底色）。
+		
+		
 		var highlighted = MarkdownCodeHighlighter.Highlight(code, language, style.CodeBackgroundColor);
 		return $$"""
 			<pre style="margin: 14px 0; padding: 14px; border-radius: 6px; background-color: {{style.CodeBackgroundColor}}; color: {{style.CodeForegroundColor}}; overflow: auto; font-size: {{FormatCssNumber(style.CodeFontSize)}}px; line-height: 1.55;"><code style="font-family: {{FormatCssFontFamily(style.MonoFontFamily)}}; background-color: transparent; color: inherit; padding: 0;">{{highlighted}}</code></pre>
@@ -349,9 +345,9 @@ public static class MarkdownSocialCopyRenderer
 			foreach (var cell in row.OfType<TableCell>())
 			{
 				var tag = row.IsHeader ? "th" : "td";
-				// 表头底色必须 background-color 长写（background 简写被公众号剥掉，
-				// 表头此前退化成白底）；阅读视图的表格只有横向行线，全网格竖线在
-				// 公众号正文里比正文还重——单元格只保留下边框，表头底线加粗。
+				
+				
+				
 				var cellStyle = row.IsHeader
 					? $"background-color: {style.TableHeaderBackgroundColor}; font-weight: bold; border-bottom: 2px solid {style.BorderColor}; padding: 8px 10px; text-align: left;"
 					: $"border-bottom: 1px solid {style.BorderColor}; padding: 8px 10px; text-align: left;";
@@ -405,8 +401,8 @@ public static class MarkdownSocialCopyRenderer
 			EmphasisInline emphasis => RenderSocialEmphasis(emphasis, style, profile, options, footnotes),
 			LinkInline { IsImage: true } image => RenderSocialImage(image, style, profile, options, footnotes),
 			LinkInline link => RenderSocialLink(link, style, profile, options, footnotes),
-			// 行内公式恒定截获（此前落 _ 分支输出类型名——MathInline 不继承 CodeInline 的预存在缺陷）：
-			// 转图开启走 data URI，关闭回落行内代码样式的 LaTeX 源码。
+			
+			
 			MathInline inlineMath when options.MathToImage => RenderInlineMathCopy(inlineMath, style, options),
 			MathInline inlineMath => RenderInlineMathSource(inlineMath, style),
 			TaskList taskList => taskList.Checked ? "[x] " : "[ ] ",
@@ -445,8 +441,8 @@ public static class MarkdownSocialCopyRenderer
 		}
 
 		var url = WebUtility.HtmlEncode(safeUrl);
-		// 微信公众号正文外链不可点击：http/https 链接转「锚点 [n] + 文末清单」，
-		// 保留链接文字的强调样式；锚点与相对路径不受影响。
+		
+		
 		if (footnotes is not null
 		    && Uri.TryCreate(safeUrl, UriKind.Absolute, out var uri)
 		    && uri.Scheme is "http" or "https")
@@ -495,7 +491,7 @@ public static class MarkdownSocialCopyRenderer
 		var image = MarkdownCopyImageConverter.TryRenderMath(trimmed, displayStyle, style.BodyFontSize, ResolveStyleColor(style.BodyColor));
 		if (image is null)
 		{
-			// 回落源码展示：与 MathBlock → CodeBlock 继承路径的降级形态一致。
+			
 			return RenderSocialCodeText(trimmed, null, style);
 		}
 
@@ -506,7 +502,7 @@ public static class MarkdownSocialCopyRenderer
 	{
 		var latex = inlineMath.Content.ToString().Trim();
 		var image = MarkdownCopyImageConverter.TryRenderMath(latex, displayStyle: false, style.BodyFontSize, ResolveStyleColor(style.BodyColor));
-		// 渲染失败回落行内代码样式的 LaTeX 源码。
+		
 		return image is null
 			? RenderInlineMathSource(inlineMath, style)
 			: RenderCopyImage(image, style, blockLevel: false);
@@ -522,8 +518,7 @@ public static class MarkdownSocialCopyRenderer
 			WebUtility.HtmlEncode(latex), "</code>");
 	}
 
-	/// <summary>转图 img：块级居中展示（显式逻辑宽防 2x 光栅被按像素放大），行内随基线对齐。</summary>
-	private static string RenderCopyImage(MarkdownCopyImage image, MarkdownExportStyle style, bool blockLevel)
+		private static string RenderCopyImage(MarkdownCopyImage image, MarkdownExportStyle style, bool blockLevel)
 	{
 		var uri = $"data:image/png;base64,{Convert.ToBase64String(image.PngBytes)}";
 		if (blockLevel)
@@ -579,16 +574,14 @@ public static class MarkdownSocialCopyRenderer
 		return builder.ToString().Trim();
 	}
 
-	/// <summary>文末引用清单：文末「参考资料」区块与正文中锚点 [n] 的唯一数据源。</summary>
-	internal sealed class MarkdownSocialFootnotes
+		internal sealed class MarkdownSocialFootnotes
 	{
 		private readonly List<(string Label, string Url)> _items = [];
 		private readonly Dictionary<string, int> _indexByUrl = new(StringComparer.Ordinal);
 
 		public int Count => _items.Count;
 
-		/// <summary>登记外链并返回 1 起始的序号；同一 URL 复用首个序号（首个链接文字为准）。</summary>
-		public int Add(string label, string url)
+				public int Add(string label, string url)
 		{
 			if (_indexByUrl.TryGetValue(url, out var index))
 			{

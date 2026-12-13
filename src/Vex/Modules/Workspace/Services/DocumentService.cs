@@ -28,7 +28,7 @@ public sealed class DocumentService : IDocumentService
 
     public DocumentSnapshot CreateNew()
     {
-        // 空文档：不生成默认标题/正文模板，启动与新建窗口都是纯空白。
+        
         return new DocumentSnapshot(null, _localizer.Get(VexL.DocumentDefaultFileName), string.Empty, ResolveEncoding(_preferences.DefaultEncoding), true);
     }
 
@@ -51,8 +51,7 @@ public sealed class DocumentService : IDocumentService
         return !string.IsNullOrWhiteSpace(path) ? await OpenPathAsync(path) : null;
     }
 
-    /// <summary>导入 HTML/PDF/Word：拾取源文件、转换为 Markdown、选择保存位置后落盘并返回快照。</summary>
-    public async Task<DocumentSnapshot?> ImportAsync(string format)
+        public async Task<DocumentSnapshot?> ImportAsync(string format)
     {
         var owner = GetMainWindow();
         if (owner is null)
@@ -181,7 +180,7 @@ public sealed class DocumentService : IDocumentService
         return WorkspaceFileEnumeration.IsSupportedDocumentPath(path);
     }
 
-    // 逐路径写入锁：同一文档的保存/另存串行，避免并发保存交叉写坏内容。
+    
     private static readonly StringComparer WritePathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
     private static readonly Dictionary<string, SemaphoreSlim> WriteLocks = new(WritePathComparer);
     private static readonly object WriteLocksGate = new();
@@ -235,12 +234,12 @@ public sealed class DocumentService : IDocumentService
     {
         if (document.FilePath is not { } path || !File.Exists(path)) return false;
 
-        // 自动保存与手动保存、另存为及导入共用逐路径锁，避免并发写入交叉覆盖。
+        
         var semaphore = WriteLock(path);
         await semaphore.WaitAsync();
         try
         {
-            // 校验持独占读句柄；替换前仍有极小外部写入竞窗，由文件监视流程负责发现。
+            
             string onDisk;
             await using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None, 4096, useAsync: true))
             using (var reader = new StreamReader(stream, document.Encoding, detectEncodingFromByteOrderMarks: true))
@@ -255,14 +254,10 @@ public sealed class DocumentService : IDocumentService
         }
     }
 
-    /// <summary>
-    /// 原子写：先写同目录隐藏临时文件（同卷保证 Move 为元数据操作），再替换目标。
-    /// 断电/崩溃最坏情况留下 .vex-tmp 残片，原文件不会变成半截内容。
-    /// </summary>
-    private static async Task WriteAtomicallyAsync(string path, string markdown, Encoding encoding, bool overwrite = true)
+        private static async Task WriteAtomicallyAsync(string path, string markdown, Encoding encoding, bool overwrite = true)
     {
         var directory = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
-        // 唯一临时文件名避免不同写入者互相截断或清理对方的临时文件。
+        
         var tempPath = Path.Combine(directory, $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.vex-tmp");
         try
         {

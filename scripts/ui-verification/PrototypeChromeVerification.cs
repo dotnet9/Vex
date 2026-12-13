@@ -15,7 +15,7 @@ using Vex.Modules.Shell.Views;
 
 internal static class PrototypeChromeVerification
 {
-    // 断言失败时只说「正文变了」不够用：把第一处不同的偏移量查出来，才能一眼看出是按键漏进了编辑器还是别的路径。
+    
     private static string FirstDifference(string before, string after)
     {
         var index = 0;
@@ -32,8 +32,8 @@ internal static class PrototypeChromeVerification
         void Check(bool value, string message) { if (!value) throw new InvalidOperationException(message); Console.WriteLine("PASS " + message); }
         Check(!vm.Layout.IsOutlineVisible, "Auxiliary panel starts closed for a new workspace");
         app.Resolve<IWorkspaceDocumentState>().UpdateDocument("# 在文字之间，理清思路\n\n一篇文章，从一个想法开始。这里保留完整的原文。\n\n## 写作，让想法有迹可循\n\n先记下观察，再整理线索。\n\n> 好的工具，让注意力回到内容本身。\n\n| API | 说明 |\n| --- | --- |\n| Read | 读取文档 |", null);
-        // 种文档是直接喂 IWorkspaceDocumentState 的，而 vm.Markdown 只跟编辑器事件；不补这一拍，
-        // 基准里留着开场的 577 字演示文档，后面任何「正文没变」的断言比的都是那份陈旧镜像。
+        
+        
         CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new MarkdownTextChangedCommand(
             documentState.Markdown, 1, 1, documentState.Markdown.Count(c => c == '\n') + 1));
         Dispatcher.UIThread.RunJobs();
@@ -54,8 +54,8 @@ internal static class PrototypeChromeVerification
                 Check(vm.Workbench.LayoutName == layout.Name && vm.Markdown == original, "Current layout and document stay synchronized: " + size.Width + "/" + layout.Id);
             }
             vm.Workbench.SelectLayout("instant"); Render();
-            // 这一圈在 800/1024 进 three 时会按原型自动收起文件导航（workspace.js 的让位规则）。
-            // 后面的浮层几何全都按展开态量，不抬回来就会被这次收起一起带偏，所以此处显式复原并等动画走完。
+            
+            
             vm.Layout.IsSidebarVisible = true; LayoutSettle.Run(); Render();
             var statusChrome = window.Workspace.FindControl<ShellDocumentToolsView>("DocumentTools")!;
             var statusRow = statusChrome.GetVisualDescendants().OfType<StackPanel>().First(b => b.Classes.Contains("document-tools"));
@@ -79,8 +79,8 @@ internal static class PrototypeChromeVerification
                 && statusChrome.Bounds.Width < documentColumn.Bounds.Width
                 && wordCount.Bounds.Height == 20 && wordCount.Parent is Border { IsHitTestVisible: false },
                 $"Document tools float 12px from the right and 8px from the bottom at {size.Width}: box={statusChrome.Bounds} bottom={statusBottom} right={statusRight}");
-            // 原型 .workspace-tabs>button：64×35（36 行高减 1px 下缘）、0 10 内距、12px 字 + 14px 图标，
-            // 选中态 = 正文色 + 底部 2px 下划线（左右各缩 8）；组合布局（即时编辑）三枚都不选中。
+            
+            
             Check(new[] { sourceSegment, readSegment, mapSegment }.All(t => Math.Abs(t.Bounds.Height - 35) < 1
                     && t.Padding == new Thickness(10, 0) && t.FontSize == 12 && t.Classes.Contains("tab-item")),
                 $"View tabs are 35px with 10px side padding and 12px labels at {size.Width}: {string.Join(" ", new[] { sourceSegment, readSegment, mapSegment }.Select(t => $"{t.Name}={t.Bounds.Width:0.#}x{t.Bounds.Height:0.#}"))}");
@@ -101,7 +101,7 @@ internal static class PrototypeChromeVerification
                 && readSegment.IsChecked != true && mapSegment.IsChecked != true
                 && sourceUnderline.IsVisible && Math.Abs(sourceUnderline.Bounds.Height - 2) < 1,
                 "Source tab selects the pure source view and wears the 2px underline");
-            // professional.css：选中面与正文墨色，强调色只画下划线。
+            
             var underlineColor = (sourceUnderline.Background as SolidColorBrush)?.Color;
             var tabColor = (sourceSegment.Foreground as SolidColorBrush)?.Color;
             Color? Token(string key) => Application.Current!.TryGetResource(key, window.ActualThemeVariant, out var brush)
@@ -124,14 +124,14 @@ internal static class PrototypeChromeVerification
                 $"Formatting toolbar stays inside the document at {size.Width}: origin={origin?.ToString() ?? "null"} toolbar={formatting.Bounds} host={formats.Bounds}");
             if (size.Width == 1440)
             {
-                // 工具带收敛为四组 22 键（历史 2 / 行内 5 / 段落 5 / 插入 7 / span 3）：断言只锁性质——
-                // 28px 等宽键 + 分隔符偏移呈 32px 跳变节奏（原型 4px 网格），不再钉死逐键坐标。
+                
+                
                 var keys = formatting.GetLogicalChildren().OfType<Button>().Where(b => b.Classes.Contains("wb-format")).ToArray();
                 var separators = formatting.GetLogicalChildren().OfType<Avalonia.Controls.Separator>().Concat(
                     formatting.GetLogicalChildren().OfType<Control>().Where(c => c.Classes.Contains("wb-formatbar-sep"))).ToList();
                 var gaps = keys.Zip(keys.Skip(1), (left, right) =>
                     right.TranslatePoint(default, formatting)!.Value.X - left.TranslatePoint(default, formatting)!.Value.X).ToArray();
-                // 4px 网格性质：32（相邻键）/47（跨分隔符）两种节奏，22 键 21 间隔。
+                
                 Check(keys.Length == 22 && keys.All(key => key.Bounds.Size == new Size(28, 28))
                         && gaps.All(gap => Math.Abs(gap - 32) < .01 || Math.Abs(gap - 43) < .01 || Math.Abs(gap - 54) < .01 || Math.Abs(gap - 120) < .01),
                     "All twenty-two formatting keys keep the key grid (32 key / 43 sep / 54 combo+sep / 120 combo span): count=" + keys.Length
@@ -140,9 +140,9 @@ internal static class PrototypeChromeVerification
                         .Where(text => text.Classes.Contains("span-glyph")).All(text => text.LineHeight == 13 && text.Bounds.Height >= 13),
                     "Inline-style glyphs use a full 13px line box instead of clipping to one pixel");
             }
-            // 原型 .nav-rail（workspace-chrome.css）：块角折叠钮退役，换成窗口级 56px 图标栏（铬面+右侧发丝线），
-            // 文件/大纲两枚 44×48 开关的选中态跟随侧栏可见性，设置钮沉底。
-            // Git 原型稿：rail 只剩 文件/Git 双模式 + 设置钮（大纲/搜索折叠钮移到标题栏）。
+            
+            
+            
             var rail = window.Workspace.Navigation.FindControl<Border>("NavRail")!;
             var railFiles = window.Workspace.Navigation.FindControl<ToggleButton>("RailFilesToggle")!;
             var railGit = window.Workspace.Navigation.FindControl<ToggleButton>("RailGitToggle")!;
@@ -167,12 +167,12 @@ internal static class PrototypeChromeVerification
                     && frame.Bounds.Size == new Size(18, 18),
                     "Rail icon retains its SVG viewbox and 18px footprint: " + entry.Name);
             }
-            // 标题栏折叠钮（原型 .titlebar-toggle）：30x26 命中区、16px 描线、展开/收起双态图标。
+            
             foreach (var entry in new ToggleButton[] { titleSidebarToggle, titleOutlineToggle })
             {
                 var icons = entry.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().ToArray();
-                // 双态图标一显一隐：隐藏态 Viewbox Bounds 归零，Path 测量值保留 16px。
-                // 双态图标一显一隐：隐藏枚测量可为 0，断双枚存在 + 可见枚 16px + 可见 Viewbox 16px。
+                
+                
                 Check(icons.Length == 2 && icons.All(icon => icon.Stretch == Stretch.None)
                     && icons.Any(icon => icon.Bounds.Size == new Size(16, 16))
                     && entry.GetVisualDescendants().OfType<Viewbox>().Where(f => f.IsVisible).All(frame => frame.Bounds.Size == new Size(16, 16)),
@@ -183,7 +183,7 @@ internal static class PrototypeChromeVerification
                 "Selected rail icon and label share the accent ink");
             Check(railSettings.Command is not null && railGit.Command is not null,
                 "Rail settings and git entries route to commands");
-            // 列宽逐帧插值：动画没走完就量几何，读到的是起点。
+            
             void Settle() { LayoutSettle.Run(); Render(); }
             vm.Layout.IsOutlineVisible = true; Settle();
             CheckRail();
@@ -203,8 +203,8 @@ internal static class PrototypeChromeVerification
                 "Sidebar headings follow the docked tab row");
             var outlineSurface = window.Workspace.FindControl<Border>("OutlineGuideTarget")!;
             var outlineOrigin = outlineSurface.TranslatePoint(default, window)!.Value;
-            // 大纲只有坞设形态（11-20 拍板）：宽度=大纲列宽，且整块落在窗内、右侧保留布局列。
-            // 窄窗（11-20 移除悬浮形态后无让位空间）自动收起：列归零、整块不出窗，用户宽度保留。
+            
+            
             if (vm.Layout.IsOutlineAutoCollapsed)
             {
                 Check(outlineOrigin.X >= 0 && outlineOrigin.X + outlineSurface.Bounds.Width <= window.ClientSize.Width
@@ -221,8 +221,8 @@ internal static class PrototypeChromeVerification
                     $"clientW={window.ClientSize.Width}, outlineW={vm.Layout.OutlineWidth}, " +
                     $"columnW={vm.Layout.OutlineColumnWidth.Value:0.0}, animators={Vex.Core.Motion.WidthAnimator.RunningCount})");
             }
-            // 大纲侧搜索框已随「大纲 UI 下沉库 MarkdownOutlinePanel」退役（面板内筛选框由库
-            // MarkdownOutlinePanelTests 覆盖），这里只核对文件侧栏的搜索壳与图标坐标。
+            
+            
             {
                 var pane = filesPane;
                 var search = pane.GetVisualDescendants().OfType<Grid>().Single(g => g.Classes.Contains("search-shell"));
@@ -246,13 +246,13 @@ internal static class PrototypeChromeVerification
                         "Sidebar icons preserve the prototype's 24px SVG coordinates: " + pane.GetType().Name + "/" + expectedSize);
                 }
             }
-            // Git 原型稿：侧栏折叠钮移到标题栏——关闭侧栏后焦点回标题栏钮，重开也走它。
+            
             filesPane.FindControl<Button>("CloseFilesButton")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent)); Settle();
             Check(!vm.Layout.IsSidebarVisible && titleSidebarToggle.IsFocused, "Closing files restores focus to the titlebar toggle");
             titleSidebarToggle.Command!.Execute(null); Settle();
             Check(vm.Layout.ShowSidebar, "Titlebar toggle reopens the files sidebar");
-            // 大纲关闭钮走 Command 绑定：RaiseEvent(ClickEvent) 只路由事件、不经 Button.OnClick，命令不会执行——
-            // 直接执行命令（与 railOutline.Command 同链路）。
+            
+            
             var outlineClose = outlinePane.FindControl<Button>("CloseOutlineButton")!;
             Check(outlineClose.Command is not null && outlineClose.Command.CanExecute(null),
                 "Outline close button carries an executable toggle command");
@@ -273,8 +273,8 @@ internal static class PrototypeChromeVerification
             window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null); Render();
             Check(!vm.Workbench.ShowLayouts && layoutButton.IsFocused, "Escape closes layout panel and returns focus");
         }
-        // 原生文件栏底部条（原型 .files-footer）：目录钮 flex 占满 + 排序/视图两枚 26×26 按钮靠右，
-        // gap 2、内距 6×10、顶缘发丝线，整条 39px 沉在栏底；切换钮选中态跟随 IsTreeView。
+        
+        
         window.Width = 1440; window.Height = 1000; Render();
         var filesView = window.GetVisualDescendants().OfType<ShellFilesView>().Single();
         var filesVm = (ShellFilesViewModel)filesView.DataContext!;
@@ -311,16 +311,16 @@ internal static class PrototypeChromeVerification
         var viewColumn = window.Workspace.FindControl<Grid>("DocumentColumn")!;
         var tabRowBand = window.Workspace.FindControl<Border>("WorkspaceTabRow")!;
         var stripOrigin = findStrip.TranslatePoint(default, viewColumn)!.Value;
-        // 原型 .find-strip（workspace-chrome.css:476/499）是 .workspace-main 的首个子级：铬面、圆角 0、外边距 0，
-        // 描边只剩 1px 下缘发丝，与正文列同宽并从列顶 0 起排；紧贴其下的才是 36px 的 .workspace-tabrow。
+        
+        
         Check(findStrip.Classes.Contains("workspace-block") && findStrip.CornerRadius.TopLeft == 0
             && findStrip.BorderThickness == new Thickness(0, 0, 0, 1)
             && Math.Abs(findStrip.Bounds.Width - viewColumn.Bounds.Width) < 1
             && Math.Abs(stripOrigin.X) < 1 && Math.Abs(stripOrigin.Y) < 1,
             $"Find strip is the flush chrome band on top of the document column: origin={stripOrigin} size={findStrip.Bounds.Size} column={viewColumn.Bounds.Width:0.#} radius={findStrip.CornerRadius.TopLeft} border={findStrip.BorderThickness}");
-        // 原型整条 45 = 内距 7×2 + 条内最高的输入框 29.6 + 下缘发丝 1；输入框 29.6 = 11 号字行盒 17.6 + 内距 5×2 + 描边 1×2。
-        // 动作钮走 .btn.sm（28 高、内距 2 12、12 号字），关闭钮走 .icon-button（30×30、1px 透明描边、16 号图标）。
-        // 三个开关是原型条上没有的实现侧补充，度量借原型自己的 .opt-toggle（theme.css:542：28 高、min-width 30）。
+        
+        
+        
         var findInputs = findStrip.GetVisualDescendants().OfType<TextBox>().Where(t => t.IsEffectivelyVisible).ToArray();
         var findShells = findStrip.GetVisualDescendants().OfType<Grid>().Where(g => g.Classes.Contains("search-shell") && g.IsEffectivelyVisible).ToArray();
         var findActions = findStrip.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("find-action") && b.IsVisible).ToArray();
@@ -335,21 +335,21 @@ internal static class PrototypeChromeVerification
             $"Find strip keeps the prototype's 45px band: strip={findStrip.Bounds.Height:0.#}, shells={string.Join(",", findShells.Select(s => $"{s.Bounds.Width:0.#}x{s.Bounds.Height:0.#}"))}, inputs={string.Join(",", findInputs.Select(t => t.Bounds.Height.ToString("0.#")))}, actions={string.Join(",", findActions.Select(b => b.Bounds.Height.ToString("0.#")))}, close={findClose.Bounds.Size}");
         Check(Math.Abs(tabRowBand.TranslatePoint(default, viewColumn)!.Value.Y - (stripOrigin.Y + findStrip.Bounds.Height)) < 1,
             $"The tab row follows the find band with no gap: strip bottom={(stripOrigin.Y + findStrip.Bounds.Height):0.#}, row top={tabRowBand.TranslatePoint(default, viewColumn)!.Value.Y:0.#}");
-        // 新键只改了 Language.cs 而没落进 I18n/*.json（或产物里留着旧副本）时，按钮会直接把资源键印在脸上。
+        
         var stripText = findStrip.GetVisualDescendants().OfType<Control>().Where(c => c.IsVisible)
             .Select(c => (c as ContentControl)?.Content?.ToString() ?? (c as TextBlock)?.Text ?? string.Empty)
             .Where(text => text.Length > 0).ToArray();
         Check(!stripText.Any(text => text.Contains("Vex.VexL.", StringComparison.Ordinal)),
             "Every visible find-strip caption is localized: " + string.Join("/", stripText));
-        // 原型 .find-strip 的动作顺序是「上一个 → 下一个 → 全部替换」，关闭钮收在最右；实现侧补的三个开关收在关闭钮之前。
+        
         var prevButton = findStrip.FindControl<Button>("FindPrevButton")!;
         var nextButton = findStrip.FindControl<Button>("FindNextButton")!;
         Check(prevButton.IsVisible && nextButton.IsVisible && prevButton.Bounds.Right <= nextButton.Bounds.Left
             && findActions.All(a => a.Bounds.Right <= findClose.Bounds.Right),
             $"Find strip keeps the prototype's order with three option toggles and the close button last: prev={prevButton.Bounds.X:0.#}, next={nextButton.Bounds.X:0.#}, toggles={findToggles.Length}");
-        // 原型 .find-strip 在 ≤850px 时 flex-wrap，同时 .input{min-width:0} 让输入框先收缩。
-        // 实现侧的展开高度由 ContentExpansionAnimator 的固定 ExpandedSize 决定，换不了行，
-        // 所以窄窗只能靠收缩把整条留在条内——查找态和替换态都不许有控件被挤出 12px 内距之外。
+        
+        
+        
         var wideSize = (window.Width, window.Height);
         window.Width = 800; window.Height = 480; Render();
         void CheckNarrowStripFits(string mode)
@@ -370,21 +370,21 @@ internal static class PrototypeChromeVerification
         vm.FindBar.CloseFindPanel(); Render();
         Check(Math.Abs(tabRowBand.TranslatePoint(default, viewColumn)!.Value.Y - stripOrigin.Y) < 1,
             "Closing the find bar returns the tab row to the column top");
-        // 原型 workbench.js 的 find-input：Enter 下一个、Shift+Enter 上一个。既断言按键发出的动作，
-        // 也断言真实编辑器的徽章随步进移动——向后一步必须落回向前一步刚离开的那处命中。
+        
+        
         var historyBeforeFind = vm.Workbench.History.Capture();
-        // 取正文基准要用 documentState，不能用 vm.Markdown：验证是直接喂 IWorkspaceDocumentState 种文档的，
-        // vm.Markdown 只是编辑器的滞后镜像，第一次真实编辑器事件（查找步进就会触发）才把它追平。
-        // 漏进正文的按键仍会被抓到——编辑器把新文本发回 VM，VM 随即 PublishWorkspaceDocumentState。
+        
+        
+        
         var contentBeforeFind = documentState.Markdown;
         EditorSearchCommand? sent = null;
         CodeWF.Toolkit.EventBus.EventBus.Default.Subscribe<EditorSearchCommand>(command => sent = command);
         vm.FindBar.ShowFindPanel(); Render();
         vm.FindBar.SearchText = "想法";
-        Thread.Sleep(260); Render(); // 先让 180ms 计数防抖落定，之后徽章只由方向步进改变。
+        Thread.Sleep(260); Render(); 
         var findInput = findStrip.GetVisualDescendants().OfType<TextBox>().First(t => t.Name == "FindTextBox");
         findInput.Focus();
-        // 原型 .input:focus 的 accent 边 + 3px 柔光同样落在查找框上（与侧栏搜索共用 search-shell 配方），字号 11。
+        
         var findShell = findInput.GetVisualAncestors().OfType<Grid>().First(g => g.Classes.Contains("search-shell"));
         var findGlow = findShell.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("search-glow"));
         var findFrame = findShell.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("search-frame"));
@@ -413,7 +413,7 @@ internal static class PrototypeChromeVerification
         Check(sent?.Action == EditorSearchAction.FindPrev, "Shift+Enter publishes a backward find");
         Check(vm.FindBar.CurrentMatch == firstMatch,
             $"Stepping back returns to the match the forward step left: expected {firstMatch}, got {vm.FindBar.CurrentMatch}");
-        // Enter 必须留在查找框里：焦点一旦跑进正文，下一次回车就是在文档里插换行。
+        
         Check(findInput.IsFocused, "Enter keeps the caret in the find box instead of the editor");
         sent = null;
         var prevPoint = prevButton.TranslatePoint(new Point(prevButton.Bounds.Width / 2, prevButton.Bounds.Height / 2), window)!.Value;
@@ -422,7 +422,7 @@ internal static class PrototypeChromeVerification
             $"The previous-match button drives the same backward find: {vm.FindBar.CurrentMatch}");
         vm.FindBar.IsRegex = true; vm.FindBar.IsWholeWord = true; Render();
         Check(findToggles.Count(t => t.IsChecked == true) == 2, "The three option toggles bind both ways to the search flags");
-        // 定位只移动选区：正文、脏标记与撤销栈都不许动，Enter 也必须留在查找框里（焦点跑进正文会插入换行）。
+        
         var historyAfterFind = vm.Workbench.History.Capture();
         Check(documentState.Markdown == contentBeforeFind
             && historyAfterFind.Undo.SequenceEqual(historyBeforeFind.Undo)
@@ -434,7 +434,7 @@ internal static class PrototypeChromeVerification
             + $"current {historyBeforeFind.Current.Length}->{historyAfterFind.Current.Length}");
         vm.FindBar.IsRegex = false; vm.FindBar.IsWholeWord = false; vm.FindBar.SearchText = string.Empty;
         vm.FindBar.CloseFindPanel(); Render();
-        // 工具条钉住：默认钉住为占位行；取消钉住回到悬浮静默，并随偏好写入配置。
+        
         var pins = vm.Workbench.Preferences;
         var editorOptions = window.Workspace.FindControl<ShellEditorOptionsView>("EditorOptions")!;
         var editOptionsBorder = editorOptions.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("edit-options"));
@@ -461,7 +461,7 @@ internal static class PrototypeChromeVerification
         pins.PinReadingToolbar = true; pins.PinMapToolbar = true; Render();
         Check(Grid.GetRow(readingHeader) == 0 && !readingHeader.Classes.Contains("floating") && Grid.GetRow(mapBar) == 0 && !mapBar.Classes.Contains("floating"),
             "Re-pinning docks both toolbars back into the layout");
-        // 演示缩放坞：一条拖动条两用（正文 1.0–2.5），还原钮回到进入演示时的字号（原型 deck footer 的 fit 语义）。
+        
         vm.Workbench.StartPresentation(); Render();
         var deckDock = window.PresentationControls.FindControl<Vex.Controls.VexZoomDock>("PresentationDeckDock")!;
         Check(Math.Abs(deckDock.Minimum - 1) < .001 && Math.Abs(deckDock.Maximum - 2.5) < .001 && Math.Abs(deckDock.Step - .1) < .001,
@@ -503,7 +503,7 @@ internal static class PrototypeChromeVerification
         Check(!vm.Workbench.IsPresenting, "Escape still exits presentation while the slider has focus");
         Check(app.Resolve<IAppSettingsStore>().Current.PresentationScale == initialZoom, "Presentation zoom persists the restored initial scale");
         vm.Workbench.SelectLayout("instant"); Render();
-        // 自定义配色：注册→进目录并选中→持久化；删除后回退默认配色。
+        
         var customKey = vm.Appearance.RegisterCustomPalette("", "陶土暖纸", "验证用配色",
             "#FFFFFF", "#F5F1EA", "#26201A", "#B4642D", "#12100E", "#1C1917", "#E8E1D8", "#D8973C");
         Check(customKey.StartsWith("user:") && vm.Appearance.PaletteOptions.Count == 10 && vm.Appearance.SelectedPalette!.Key == customKey,
@@ -511,7 +511,7 @@ internal static class PrototypeChromeVerification
         Check((app.Resolve<IAppSettingsStore>().Current.CustomPalettes ?? "").Contains(customKey), "Custom palette persists to settings");
         Check(vm.Appearance.RemoveCustomPalette(customKey) && vm.Appearance.PaletteOptions.Count == 9 && vm.Appearance.SelectedPalette!.Key == "indigo",
             "Removing the custom palette falls back to the default palette");
-        // 导图布局与样式：六种布局切换不改变节点数；样式与布局随设置持久化。
+        
         var mapHost = window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownMindMapHost>("MindMapGuideTarget")!;
         var map = mapHost.FindControl<CodeWF.Avalonia.MindView.Controls.MarkdownMindMapView>("Map")!;
         vm.Workbench.SelectLayout("map"); Render();
@@ -530,7 +530,7 @@ internal static class PrototypeChromeVerification
         Check(app.Resolve<IAppSettingsStore>().Current.MindMapLayout == "fishbone" && app.Resolve<IAppSettingsStore>().Current.MindMapStyle == "mono",
             "Map layout and style persist to settings");
         vm.Workbench.MindMapLayout = "right"; vm.Workbench.MindMapStyle = "quiet"; Render();
-        // 表格工具：阅读视图的渲染表格可提取并还原 Markdown / CSV。
+        
         vm.Workbench.SelectLayout("read"); Render();
         var preview = window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownPreviewView>("PreviewGuideTarget")!;
         var previewScroll = preview.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
@@ -544,7 +544,7 @@ internal static class PrototypeChromeVerification
         Check(Vex.Modules.Workspace.Views.TableTools.ToMarkdown(extracted).StartsWith("| API | 说明 |"), "Table tools rebuild markdown");
         Check(Vex.Modules.Workspace.Views.TableTools.ToCsv(extracted).Contains("Read,读取文档"), "Table tools build csv");
         previewScroll!.Offset = default; Render();
-        // 原型 makeHandle()：视图分栏把手即 4px 间隙，支持拖拽与方向键，按「预设 : 轴向」持久化。
+        
         var surface = window.Workspace.FindControl<Grid>("ViewSurface")!;
         var columnSplit = surface.GetVisualChildren().OfType<GridSplitter>().Single(split => split.ResizeDirection == GridResizeDirection.Columns);
         var rowSplit = surface.GetVisualChildren().OfType<GridSplitter>().Single(split => split.ResizeDirection == GridResizeDirection.Rows);
@@ -556,7 +556,7 @@ internal static class PrototypeChromeVerification
         vm.Workbench.SelectLayout("source-render"); Render();
         Check(!surface.UseLayoutRounding && surface.ColumnDefinitions[1].ActualWidth == 0
             && Math.Abs(surface.ColumnDefinitions[0].ActualWidth - surface.Bounds.Width * vm.Layout.SplitRatio("source-render:h")) < .01
-            && columnSplit.Bounds.Width >= 6, // 发丝缝设计：1px 本体 + 5px 右扩命中（451ad4a6），Bounds 6px
+            && columnSplit.Bounds.Width >= 6, 
             $"Split panes retain fractional widths without a visible gap and keep a full resize hit area " +
             $"(surfaceW={surface.Bounds.Width:0.0}, col0={surface.ColumnDefinitions[0].ActualWidth:0.0}, " +
             $"expected0={surface.Bounds.Width * vm.Layout.SplitRatio("source-render:h"):0.0}, " +
@@ -606,12 +606,12 @@ internal static class PrototypeChromeVerification
             $"Vertical split is a separate ratio from the horizontal one: v={vm.Layout.SplitRatio("three:v")} h={vm.Layout.SplitRatio("source-render:h")} blocks={topBlock:0}x{mapBlock:0}");
         vm.Workbench.SelectLayout("instant"); Render();
         Check(!columnSplit.IsVisible && !rowSplit.IsVisible, "A single view hides both split handles");
-        // 自定义排版：注册→目录出现并可选中→持久化；删除回退简约。
+        
         var typeKey = vm.Appearance.RegisterCustomTypography("", "暖纸手记", "#B4642D", "#D8973C", "#8A5A2B", "#C89A6B", "serif", 2.1, "tint");
         Check(typeKey.StartsWith("user:") && vm.Appearance.TypographyOptions.Count == 14, "Custom typography joins the catalog");
         vm.Appearance.SelectedTypography = vm.Appearance.TypographyOptions.First(option => option.Key == typeKey); Render();
         Check((app.Resolve<IAppSettingsStore>().Current.CustomTypographies ?? "").Contains(typeKey), "Custom typography persists to settings");
-        // 原型 #typography-dialog 的第三件选择器：装饰档位要落进 H2 的渲染资源，并且能按档名原样读回（编辑浮层靠它回填）。
+        
         var customType = CodeWF.Avalonia.Markdown.Themes.ArticleTypographyResolver.Find(typeKey)!;
         Check(vm.Appearance.HeadingDecoration(typeKey) == "tint"
                 && customType.Headings[1].Tint > 0 && customType.Headings[1].Radius == 4 && customType.Headings[1].Border == "0,0,0,0",
@@ -623,7 +623,7 @@ internal static class PrototypeChromeVerification
             "Re-registering the same key edits that typography instead of adding a second one");
         Check(vm.Appearance.RemoveCustomTypography(typeKey) && vm.Appearance.TypographyOptions.Count == 13 && vm.Appearance.SelectedTypography!.Key == "Simple",
             "Removing the custom typography falls back to Simple");
-        // 导入：HTML 走共享转换器；docx 解包 OOXML 读取标题与段落。
+        
         var htmlMarkdown = Vex.Modules.Workspace.Services.MarkdownImportService.ConvertHtml("<h1>导入标题</h1><p>导入段落文本</p>");
         Check(htmlMarkdown.Contains("# 导入标题") && htmlMarkdown.Contains("导入段落文本"), "HTML import converts headings and paragraphs");
         var docxBuffer = new MemoryStream();
@@ -660,15 +660,15 @@ internal static class PrototypeChromeVerification
                 var item = window.FindControl<ShellTitleMenuView>("TitleMenuView")!.FindControl<MenuItem>(name)!;
                 item.IsSubMenuOpen = true; Render();
                 var popup = item.GetVisualDescendants().OfType<Popup>().FirstOrDefault();
-                // 原生菜单重做（V1.22.0.0）后各菜单宽度由内容自适应（File 314 / Insert 183 / Help 各异），不再共用定宽；
-                // 性质断言防空白塌陷与失控变宽，区间须容纳四语言菜单宽度差（zh 314 / ja 412）。
+                
+                
                 Check(popup?.Child is { Bounds.Width: > 100 and < 500 }, "Title menu popup has content-driven width: " + culture.CultureName + "/" + name + " got=" + (popup?.Child as Control)?.Bounds);
                 item.IsSubMenuOpen = false; Render();
             }
         }
         Check(vm.Markdown == original && vm.Workbench.History.Capture().Undo.SequenceEqual(history.Undo), "Layout and language changes preserve text and undo history");
-        // 演示退出：正文可能在退出那一刻仍不可见（回到即时视图），全文必须当场回落，
-        // 否则残留的演示章节会在下一次显露时直接渲染出来——阅读块只剩首个标题。
+        
+        
         var previewViewModel = (Vex.Modules.Workspace.ViewModels.MarkdownPreviewViewModel)preview.DataContext!;
         int RenderedBlocks(string className) => preview.GetVisualDescendants().OfType<Border>().Count(b => b.Classes.Contains(className));
         vm.Workbench.SelectLayout("instant"); Render();
@@ -688,11 +688,7 @@ internal static class PrototypeChromeVerification
         NarrowWindowThreeViewCollapse(app, window, vm, Render, Check);
     }
 
-    /// <summary>
-    /// 原型 workspace.js 的 setLayout：进三视图时窗口窄于 1250 就替用户收起文件导航并发一条提示。
-    /// 这里同时钉住两件容易写坏的事——自动收起不许进偏好，宽窗不许动用户的导航。
-    /// </summary>
-    private static void NarrowWindowThreeViewCollapse(VerificationVexApp app, MainWindow window, MainWindowViewModel vm,
+        private static void NarrowWindowThreeViewCollapse(VerificationVexApp app, MainWindow window, MainWindowViewModel vm,
         Action Render, Action<bool, string> Check)
     {
         var localizer = app.Resolve<Vex.Core.Services.IAppLocalizer>();
@@ -710,7 +706,7 @@ internal static class PrototypeChromeVerification
                 || c.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text?.Contains(toastText) == true));
         Check(!vm.Layout.IsSidebarVisible, "Entering the three-view layout below 1250px collapses the file navigation (prototype workspace.js)");
         Check(toastHost is not null, "The collapse tells the user how to get the navigation back");
-        // 让位提示 2.5 秒后进入收起态，卡片缩成 0 尺寸；量几何得重新发一条现挂的 toast（同一文案、同一通道）。
+        
         app.Resolve<Vex.Modules.Shell.Services.IShellToastPublisher>().Publish(toastText);
         Render();
         Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
@@ -744,7 +740,7 @@ internal static class PrototypeChromeVerification
         Check(settings.Current.IsSidebarVisible == true,
             "The automatic collapse is a layout concession, not a preference: the saved sidebar choice stays untouched");
         window.Width = 1440; Render();
-        // 原型只会在窄窗让位时收起，从不替用户展开：先把上一次收起的导航手动打开，再看宽窗会不会动它。
+        
         vm.Layout.IsSidebarVisible = true; LayoutSettle.Run(); Render();
         vm.Workbench.SelectLayout("instant"); vm.Workbench.SelectLayout("three"); Render();
         Check(vm.Layout.IsSidebarVisible, "A window wide enough for the three views keeps the file navigation open");

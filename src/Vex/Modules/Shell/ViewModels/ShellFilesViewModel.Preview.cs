@@ -18,8 +18,7 @@ public sealed partial class ShellFilesViewModel
         _previewValues.Remove(path);
     }
 
-    /// <summary>仅实际打开提示或列表项进入可见区域时请求摘要。</summary>
-    public Task RequestPreviewAsync(DocumentFileNode node)
+        public Task RequestPreviewAsync(DocumentFileNode node)
     {
         if (_workspaceFiles is null || !node.IsDocument || _disposed) return Task.CompletedTask;
         if (_previewValues.TryGetValue(node.Path, out var cached))
@@ -35,7 +34,7 @@ public sealed partial class ShellFilesViewModel
 
     private async Task LoadPreviewAsync(string path, long generation, long revision, CancellationToken token)
     {
-        // 保证调用者先登记任务，防止服务缓存同步完成时留存已完成任务。
+        
         await Task.Yield();
         try
         {
@@ -52,7 +51,7 @@ public sealed partial class ShellFilesViewModel
         catch (OperationCanceledException) { }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            // 摘要失败不阻断文件打开，下次显示时允许重试。
+            
             System.Diagnostics.Debug.WriteLine($"File preview failed: {path}: {error.Message}");
         }
         finally

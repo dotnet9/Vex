@@ -13,16 +13,9 @@ using Vex.Modules.Shell.Views;
 using Vex.Modules.Workspace.ViewModels;
 using Vex.Modules.Workspace.Views;
 
-/// <summary>
-/// 大文档阅读视图「滚动条拖拽」探针（快拖卡死门禁）：真实样本文档，虚拟化开/关各一轮，
-/// 按住 Thumb 以远超 2 视口高的大步拖到底再拖回顶，逐步墙钟计时并记录物化规模。
-/// 钉死两条不变量：拖动全程物化集合保持窗口化（快拖骨架残骸曾把 Measure 的虚拟化
-/// 判定算成 false，任何一步都可能触发全量物化卡死）；单步耗时不得超过冻结天花板。
-/// </summary>
 internal static class ScrollDragProbe
 {
-    /// <summary>单步天花板：正常窗口物化为毫秒级，整篇物化（约 1600 块 Deferred 全建）是秒级到分钟级。</summary>
-    private const long FreezeStepCeilingMs = 5000;
+        private const long FreezeStepCeilingMs = 5000;
 
     private const int StepsPerDirection = 10;
 
@@ -58,8 +51,8 @@ internal static class ScrollDragProbe
         window.Height = screen is null ? 900 : screen.WorkingArea.Height / screen.Scaling;
         window.WindowState = WindowState.Maximized;
 
-        // 先开文档、先切阅读布局，再找预览面板：干净配置（CI）下新用户默认进即时编辑，
-        // PreviewGuideTarget 只在阅读布局里——此前先找控件，CI 上必 NRE（4 秒退出）。
+        
+        
         Frame();
         Check(vm.OpenPathAsync(path) is { } openTask && WaitReady(() => openTask.IsCompleted, "open"), "Sample document opens");
         vm.Workbench.SelectLayout("read"); Frame(); Frame();
@@ -93,7 +86,7 @@ internal static class ScrollDragProbe
                 $"round virtualized={virtualized} first viewport"),
                 $"First viewport fully covered before dragging (virtualized={virtualized})");
 
-            // 头部块画像：定位振荡诊断里反复出现的低序号块是什么类型。
+            
             for (var i = 20; i <= 28 && i < viewer.CurrentModel.Blocks.Count; i++)
             {
                 var model = viewer.CurrentModel.Blocks[i];
@@ -142,7 +135,7 @@ internal static class ScrollDragProbe
             var trackBottom = bar.TranslatePoint(new Point(bar.Bounds.Width / 2, bar.Bounds.Height - 2), window)!.Value;
 
             window.MouseDown(from, MouseButton.Left); Frame();
-            // 拖到底：每步都是远超 2 视口高的大跳（45 万 px 文档一步约 4.5 万 px）。
+            
             for (var step = 1; step <= StepsPerDirection; step++)
             {
                 DragStep(from + (trackBottom - from) * (step / (double)StepsPerDirection));
@@ -163,7 +156,7 @@ internal static class ScrollDragProbe
                     $"Fast dragging keeps the realized set windowed: {realized[^1]}/{panel.ItemCount}");
             }
 
-            // 拖回顶：反向同样 10 大步（回滚方向的高度振荡原样复现）。
+            
             var bottom = thumb.TranslatePoint(new Point(thumb.Bounds.Width / 2, thumb.Bounds.Height / 2), window)!.Value;
             for (var step = 1; step <= StepsPerDirection; step++)
             {
@@ -200,11 +193,7 @@ internal static class ScrollDragProbe
         Console.WriteLine("PASS scroll drag probe complete");
     }
 
-    /// <summary>
-    /// 估高画像：虚拟化关的一轮结束时全部块都已实测，逐块落一份「类型 / 源码长度 / 实测高」，
-    /// 表格另带行列与单元格字符数。按类型估高的常数靠这份画像校准，不靠拍脑袋。
-    /// </summary>
-    private static void WriteBlockHeightProfile(CodeWF.Avalonia.Markdown.Controls.MarkdownViewer viewer, string output)
+        private static void WriteBlockHeightProfile(CodeWF.Avalonia.Markdown.Controls.MarkdownViewer viewer, string output)
     {
         var panel = viewer.GetVisualDescendants().OfType<CodeWF.Avalonia.Markdown.Controls.WindowedStackPanel>().Single();
         var lines = new List<string> { "index,kind,heavy,sourceChars,measured,estimate,rows,columns,cellChars,longestCell,detail" };
@@ -214,13 +203,13 @@ internal static class ScrollDragProbe
         for (var i = 0; i < model.Blocks.Count && i < panel.ItemCount; i++)
         {
             var block = model.Blocks[i];
-            // 估高列直接问估高委托：这一轮全部块都已实测，估与测逐块并排，偏差一目了然。
+            
             var estimate = panel.EstimateHeightResolver?.Invoke(i, width) ?? double.NaN;
             var rows = 0;
             var columns = 0;
             var cellChars = 0;
             var longestCell = 0;
-            // 细分特征：标题级别 / 代码行数 / 列表项数 / 引用内块数；目录记全文标题数。
+            
             var detail = block.SyntaxBlock switch
             {
                 Markdig.Syntax.HeadingBlock heading => heading.Level,
@@ -260,8 +249,7 @@ internal static class ScrollDragProbe
             $"Typography={viewer.TypographyTheme}/{viewer.TypographySize}");
     }
 
-    /// <summary>与视口相交的每个条目都已物化且延迟块内容就绪（同库测试 AssertGaps 口径）。</summary>
-    private static bool ViewportCovered(CodeWF.Avalonia.Markdown.Controls.WindowedStackPanel panel, ScrollViewer scroll)
+        private static bool ViewportCovered(CodeWF.Avalonia.Markdown.Controls.WindowedStackPanel panel, ScrollViewer scroll)
     {
         if (scroll.Viewport.Height <= 0 || panel.ItemCount == 0) return false;
         var viewportTop = scroll.Offset.Y;

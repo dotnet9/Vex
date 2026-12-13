@@ -4,7 +4,6 @@ using Vex.Modules.Shell.ViewModels;
 
 namespace Vex.Modules.Shell.Views;
 
-/// <summary>Owns the desktop workspace composition, sidebar resizing and navigation state.</summary>
 public partial class ShellWorkspaceView : UserControl
 {
     private MainWindowViewModel? _shell;

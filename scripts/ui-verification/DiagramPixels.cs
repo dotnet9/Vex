@@ -6,14 +6,9 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using SkiaSharp;
 
-/// <summary>
-/// 按像素读图：渲染器把没解析出来的颜色当纯黑这类缺陷，边框和「图已加载」断言都看不出来，
-/// 只能统计真正画在位图上的颜色。
-/// </summary>
 internal static class DiagramPixels
 {
-    /// <summary>按分数坐标取色（0~1 相对控件包围盒），返回 #RRGGBB；透明处返回 null，表示该点没有落墨。</summary>
-    public static string?[] Probe(Control control, params (double X, double Y)[] points)
+        public static string?[] Probe(Control control, params (double X, double Y)[] points)
     {
         using var bitmap = Raster(control);
         var colours = new string?[points.Length];
@@ -27,8 +22,7 @@ internal static class DiagramPixels
         return colours;
     }
 
-    /// <summary>纯黑像素占落墨像素的比例：没展开的 var()/color-mix() 被 Skia 当黑色时这个值会逼近整块填色面积。</summary>
-    public static double PureBlackShare(Control control)
+        public static double PureBlackShare(Control control)
     {
         using var bitmap = Raster(control);
         var painted = 0;

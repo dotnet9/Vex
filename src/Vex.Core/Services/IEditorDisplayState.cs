@@ -8,8 +8,7 @@ public interface IEditorDisplayState
 
     bool ShowLineNumbers { get; }
 
-    /// <summary>自动配对开关（默认开启）。</summary>
-    bool EnableAutoPair { get; }
+        bool EnableAutoPair { get; }
 
     void Update(double editorFontSize, bool showLineNumbers, bool enableAutoPair);
 }

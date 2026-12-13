@@ -2,7 +2,7 @@ using Vex.Core.Services;
 using CodeWF.Toolkit.Files.Helpers;
 using System.Xml.Linq;
 
-// 使用隔离配置验证真实存储，不读取用户设置。
+
 var directory = Path.Combine(args.FirstOrDefault() ?? "E:/github/temp_files/vex-prototype/settings", Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(directory);
 var path = Path.Combine(directory, "verification.config");
@@ -18,7 +18,7 @@ try
     if (second.Current.ThemeKey != "system" || second.Current.PaletteKey != "aurora")
         throw new InvalidOperationException("Theme mode and palette did not survive a new settings store.");
 
-    // 来自另一实例的部分更新必须保留磁盘上的配色。
+    
     second.Update(settings => settings with { ThemeKey = "dark" });
     first.Update(settings => settings with { ShowLineNumbers = true });
     var restored = new AppSettingsStore().Current;

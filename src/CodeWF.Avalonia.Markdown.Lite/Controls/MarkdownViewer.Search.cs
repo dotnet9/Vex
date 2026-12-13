@@ -9,7 +9,6 @@ using CodeWF.Avalonia.Markdown.Shared.Rendering;
 
 namespace CodeWF.Avalonia.Markdown.Controls;
 
-/// <summary>查找按块模型计数；高亮只应用于已物化文本，不改变文档与行内格式。</summary>
 public partial class MarkdownViewer
 {
     public static readonly StyledProperty<IBrush?> SearchHighlightBrushProperty = AvaloniaProperty.Register<MarkdownViewer, IBrush?>(
@@ -33,8 +32,7 @@ public partial class MarkdownViewer
     public int MatchCount => _searchMatches.Count;
     public int CurrentMatchIndex => _searchCurrentIndex;
 
-    /// <summary>全文明文查找，包含离屏块与代码正文；空白查询清除结果。</summary>
-    public int Find(string searchText, bool caseSensitive = false, bool wholeWord = false)
+        public int Find(string searchText, bool caseSensitive = false, bool wholeWord = false)
     {
         if (string.IsNullOrWhiteSpace(searchText)) { ClearSearch(); return 0; }
         _searchText = searchText; _searchCaseSensitive = caseSensitive; _searchWholeWord = wholeWord;
@@ -86,7 +84,7 @@ public partial class MarkdownViewer
     private void PaintRealizedSearch()
     {
         if (_searchText is null) return;
-        // 回收的文本不再被搜索状态引用；长文档滚动不会累积已释放的控件。
+        
         foreach (var text in _searchPainted.Where(text => TopLevel.GetTopLevel(text) is null).ToArray()) RestoreSearchInlines(text);
         foreach (var formula in _searchFormulaControls.Where(formula => TopLevel.GetTopLevel(formula) is null).ToArray()) RestoreFormulaSearch(formula);
         for (var i = 0; i < _renderedBlocks.Count; i++)
@@ -95,7 +93,7 @@ public partial class MarkdownViewer
             var root = _renderedBlocks[i].Control;
             var plainText = _renderedModel.Blocks[i].PlainText;
 
-            // 自绘文本段：高亮区间整表下发（段纯文本与查找偏移同源，段内自行夹取），不走 Run 拆分投影。
+            
             IMarkdownSearchHighlightVisual? searchVisual = root as IMarkdownSearchHighlightVisual;
             searchVisual ??= root.GetVisualDescendants().OfType<IMarkdownSearchHighlightVisual>().FirstOrDefault();
             if (searchVisual is not null)
@@ -232,7 +230,7 @@ public partial class MarkdownViewer
         RestoreFormulaSearch(owner);
         if (owner is null)
         {
-            // 自绘文本段的高亮区间整表替换式下发：全局清除时同步清空。
+            
             foreach (var block in _renderedBlocks)
             {
                 if (block.Control is IMarkdownSearchHighlightVisual selfHighlight) selfHighlight.ApplySearchHighlights([]);

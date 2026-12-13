@@ -3,7 +3,6 @@ using ReactiveUI;
 
 namespace Vex.Modules.Git.ViewModels;
 
-/// <summary>删除分支确认弹层（GitHub Desktop delete-branch-dialog 口径）：确认返回 true。</summary>
 public sealed class GitBranchDeleteConfirmViewModel : ReactiveObject, IDialogContext
 {
     private readonly Func<string, string> _localize;
@@ -18,8 +17,7 @@ public sealed class GitBranchDeleteConfirmViewModel : ReactiveObject, IDialogCon
 
     public string BranchName { get; }
 
-    /// <summary>确认文案：删除分支 {0}？</summary>
-    public string Message => string.Format(_localize(Vex.VexL.GitBranchDeleteConfirmFormat), BranchName);
+        public string Message => string.Format(_localize(Vex.VexL.GitBranchDeleteConfirmFormat), BranchName);
 
     public void Confirm() => RequestClose?.Invoke(this, true);
 

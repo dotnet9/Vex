@@ -14,7 +14,7 @@ public sealed partial class ShellWindowLayoutViewModel
         var settings = _settingsStore.Current;
         var width = Usable(settings.WindowWidth) ? settings.WindowWidth!.Value : 1280;
         var height = Usable(settings.WindowHeight) ? settings.WindowHeight!.Value : 820;
-        // 旧版把最大化尺寸保存成普通尺寸；仅迁移没有状态标记且两个方向都占满工作区的配置。
+        
         if (settings.IsWindowMaximized is null && Usable(settings.WindowWidth) && Usable(settings.WindowHeight)
             && width >= workArea.Width - 16 && height >= workArea.Height - 16)
         {
@@ -26,11 +26,7 @@ public sealed partial class ShellWindowLayoutViewModel
         return _normalWindowSize;
     }
 
-    /// <summary>
-    /// 恢复上次正常态位置（设备像素）：找回点所在的屏幕并把左上角夹进其工作区
-    /// （跨屏/换分辨率后不至于开在不可见处）。无可恢复位置返回 false（沿用 CenterScreen）。
-    /// </summary>
-    public bool RestoreWindowPosition(Window window)
+        public bool RestoreWindowPosition(Window window)
     {
         var settings = _settingsStore.Current;
         if (!Usable(settings.WindowX) || !Usable(settings.WindowY)) return false;
@@ -38,7 +34,7 @@ public sealed partial class ShellWindowLayoutViewModel
         var screen = window.Screens.ScreenFromPoint(saved) ?? window.Screens.Primary ?? window.Screens.All.FirstOrDefault();
         if (screen is null) return false;
         var work = screen.WorkingArea;
-        // 标题栏保持可达：左上角最多探入到距右/下边界一段余量。
+        
         var x = Math.Clamp(saved.X, work.X + 8, Math.Max(work.X + 8, work.Right - 160));
         var y = Math.Clamp(saved.Y, work.Y, Math.Max(work.Y, work.Bottom - 40));
         window.WindowStartupLocation = WindowStartupLocation.Manual;
@@ -53,8 +49,7 @@ public sealed partial class ShellWindowLayoutViewModel
             _normalWindowSize = size;
     }
 
-    /// <summary>正常态下跟踪窗口位置（最大化/最小化/演示态的位移不记录）。</summary>
-    public void TrackNormalWindowPosition(PixelPoint position)
+        public void TrackNormalWindowPosition(PixelPoint position)
     {
         if (CurrentWindowState == WindowState.Normal) _normalWindowPosition = position;
     }

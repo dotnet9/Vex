@@ -10,10 +10,6 @@ using Vex.Modules.Workspace.Services;
 
 namespace Vex.Modules.Workspace.ViewModels;
 
-/// <summary>
-/// 源码编辑器 ViewModel：只维护显示状态（字号、行号、自动配对、焦点模式）
-/// 并把 Shell 消息转发给库编辑器视图，编辑能力本身由 CodeWF.Avalonia.Markdown.Editor 提供。
-/// </summary>
 public sealed class MarkdownEditorViewModel : ReactiveObject
 {
     private readonly IEditorDisplayState _editorDisplayState;
@@ -60,10 +56,10 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         _showLineNumbers = editorDisplayState.ShowLineNumbers;
         _enableAutoPair = editorDisplayState.EnableAutoPair;
         _editorDisplayState.Changed += OnEditorDisplayChanged;
-        // 文档载入/保存走本地事件：库控件必须先拿到新文档正文，否则首次焦点同步会把
-        // 上一篇的文本回抛给 Shell，被误判为「已修改」并弹出保存确认。
+        
+        
         _workspaceDocumentState.DocumentChanged += OnDocumentChanged;
-        // 即时编辑器挂接即装剪贴板图片落盘委托：截图/文件复制粘贴进正文（与拖入图片同一资源管线）。
+        
         workbench.LiveEditorAttached += WireClipboardImageSaver;
         if (workbench.LiveEditor is { } attached) WireClipboardImageSaver(attached);
         EventBus.Default.Subscribe(this);
@@ -89,8 +85,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         }
     }
 
-    /// <summary>自动配对开关（Shell 显示偏好下发）。</summary>
-    public bool EnableAutoPair
+        public bool EnableAutoPair
     {
         get => _enableAutoPair;
         private set
@@ -112,7 +107,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
             if (_editor is { } editor)
             {
                 editor.EditorFontSize = value;
-                // 原型源码行高 = 写字号 × 1.75（workbench.css:94），行号列同源。
+                
                 editor.EditorLineHeight = value * 1.75;
             }
         }
@@ -131,8 +126,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         }
     }
 
-    /// <summary>原型源码视图当前行有色条垫底 + 行号列强调点亮（workbench.css:98-99），保持开启。</summary>
-    public bool HighlightCurrentLine => true;
+        public bool HighlightCurrentLine => true;
 
     public void AttachEditor(MarkdownEditorView editor)
     {
@@ -145,7 +139,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         editor.HighlightCurrentLine = HighlightCurrentLine;
         ApplyPreferences();
 
-        // 挂载即对齐当前文档：切换文件时视图是同一实例，只能靠这里补上新正文。
+        
         SyncTextFromDocument();
         PublishTextChanged();
     }
@@ -167,8 +161,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         }
     }
 
-    /// <summary>库控件正文变化（用户输入/动作）→ 回抛给 Shell；文档载入期间的同步不回抛。</summary>
-    public void PublishTextChanged()
+        public void PublishTextChanged()
     {
         if (_syncingFromDocument || !_workbench.IsSourceEditing || _editor is not { } editor)
         {
@@ -183,10 +176,9 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
             caret.LineCount));
     }
 
-    /// <summary>插入点变化（光标移动）也走同一条消息通道，状态栏行列号不依赖文本变化。</summary>
-    public void PublishSelectionChanged(int line, int column, int lineCount)
+        public void PublishSelectionChanged(int line, int column, int lineCount)
     {
-        // SetText 也会移动插入点；载入中不能把中间文本回抛成用户编辑。
+        
         if (_syncingFromDocument || !_workbench.IsSourceEditing || _editor is not { } editor)
         {
             return;
@@ -214,9 +206,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         else if (_workbench.IsSourceEditing) _editor?.InsertText(text);
     }
 
-    /// <summary>外部改写（预览勾选任务回写）转发给库控件，保持编辑器与文档状态一致；
-    /// 即时编辑此前被静默丢弃（勾选回写只在源码布局生效），现同样转发。</summary>
-    public void ApplyExternalEdit(string markdown, int start, int length)
+        public void ApplyExternalEdit(string markdown, int start, int length)
     {
         if (_workbench.IsSourceEditing) _editor?.ApplyExternalEdit(markdown, start, length);
         else if (_workbench.IsInstantEditing) _workbench.LiveEditor?.ApplyExternalEdit(markdown, start, length);
@@ -237,8 +227,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         finally { _syncingFromDocument = false; }
     }
 
-    /// <summary>执行库编辑器动作（Shell 菜单、快捷键与 MCP 都汇到这里）。</summary>
-    public void Execute(EditorActionKind action)
+        public void Execute(EditorActionKind action)
     {
         if (action == EditorActionKind.Table) { _ = InsertTableAsync(); return; }
         if (action == EditorActionKind.Image) { _ = InsertImageAsync(); return; }
@@ -277,11 +266,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         }
     }
 
-    /// <summary>
-    /// 给当前选区套行内样式（color / background-color / font-size，值如 "#c92a2a"、"18px"）。
-    /// 同款样式再套一次即解包（库内 MarkdownSpanOperations 语义）。
-    /// </summary>
-    public void ApplySpanStyle(string property, string value)
+        public void ApplySpanStyle(string property, string value)
     {
         if (_workbench.IsInstantEditing && _workbench.LiveEditor is { } live)
         {
@@ -371,7 +356,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         try
         {
             var size = await _overlays.ShowInsertTableAsync();
-            // 弹窗期间若文档被外部更新，不能把旧插入点写入新文档。
+            
             if (_workspaceDocumentState.FilePath != path || _workspaceDocumentState.Markdown != text) return;
             if (size is null)
             {
@@ -396,8 +381,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         finally { _tableDialogOpen = false; }
     }
 
-    /// <summary>格式按钮执行后把焦点还给编辑器，保留当前块或源码选区。</summary>
-    private static async Task ExecuteAndRefocusAsync(MarkdownLiveEditorView editor, MarkdownEditorAction action)
+        private static async Task ExecuteAndRefocusAsync(MarkdownLiveEditorView editor, MarkdownEditorAction action)
     {
         await editor.ExecuteAsync(action);
         editor.FocusEditor();
@@ -408,7 +392,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         editor.FocusEditor();
     }
 
-    // 右键菜单绑定：菜单点击后统一走消息总线，与工具栏/标题菜单保持同一条动作通道。
+    
     public void Undo() => PublishEditorAction(EditorActionKind.Undo);
 
     public void Redo() => PublishEditorAction(EditorActionKind.Redo);
@@ -423,10 +407,9 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
 
     public void InsertAction(EditorActionKind action) => PublishEditorAction(action);
 
-    // —— 元素菜单：表格结构、段落转换与块操作（文档文本级，源码与即时共用一条通道）。 ——
+    
 
-    /// <summary>当前编辑文本与光标偏移；不在编辑态或拿不到选区时返回 null。</summary>
-    private (string Text, int Caret)? EditingCaret(int? caret = null)
+        private (string Text, int Caret)? EditingCaret(int? caret = null)
     {
         if (!_workbench.IsEditing) return null;
         var resolved = caret ?? (_workbench.IsInstantEditing ? _workbench.LiveEditor?.Selection : _editor?.Selection)?.Start;
@@ -448,8 +431,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         _workbench.History.BreakGroup();
     }
 
-    /// <summary>光标（或命中块）处于表格内时才可用的表格结构操作。</summary>
-    public bool HasTableAt(int? caret = null) => EditingCaret(caret) is { } editing
+        public bool HasTableAt(int? caret = null) => EditingCaret(caret) is { } editing
         && MarkdownElementOperations.FindTableAt(editing.Text, editing.Caret) is not null;
 
     public void TableAction(MarkdownTableAction action) => TableAction(action, null);
@@ -461,15 +443,14 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         if (MarkdownElementOperations.ParseTable(hit.Raw) is not { } parsed) return;
         if (MarkdownElementOperations.ChangeTable(parsed, action, hit.Row, hit.Column) is not { } changed) return;
         ReplaceSpan(editing.Text, hit.Start, hit.Length, changed.Raw);
-        // 源码模式把光标带回操作后的单元格，支持连续的行/列操作。
+        
         if (_editor is { } editor)
         {
             editor.Editor.Select(hit.Start + MarkdownElementOperations.CellOffset(changed.Raw, changed.Row, changed.Column), 0);
         }
     }
 
-    /// <summary>格式化光标所在表格：重排分隔行对齐标记并按内容宽度补齐各列。</summary>
-    public void FormatTable() => FormatTable(null);
+        public void FormatTable() => FormatTable(null);
 
     public void FormatTable(int? caret)
     {
@@ -510,8 +491,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
 
     public void ToggleTask() => ToggleTask(null);
 
-    /// <summary>切换光标所在列表项的任务状态；非任务列表项先升级为任务。</summary>
-    public void ToggleTask(int? caret)
+        public void ToggleTask(int? caret)
     {
         if (EditingCaret(caret) is not { } editing) return;
         var lineStart = editing.Text.LastIndexOf('\n', Math.Max(0, editing.Caret - 1)) + 1;
@@ -529,8 +509,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
 
     public void DeleteBlock() => DeleteBlock(null);
 
-    /// <summary>删除光标所在块，并吞掉块后（或块前）的一个换行避免留下连续空行。</summary>
-    public void DeleteBlock(int? caret)
+        public void DeleteBlock(int? caret)
     {
         if (EditingCaret(caret) is not { } editing) return;
         var (start, length) = MarkdownElementOperations.FindBlockAt(editing.Text, editing.Caret);
@@ -555,8 +534,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         _status.PublishResource(VexL.StatusBlockCopied);
     }
 
-    /// <summary>粘贴剪贴板纯文本，丢弃来源富文本格式。</summary>
-    public async void PasteAsPlainTextAsync()
+        public async void PasteAsPlainTextAsync()
     {
         if (EditingCaret() is not { } editing) return;
         var selection = _workbench.IsInstantEditing ? _workbench.LiveEditor?.Selection : _editor?.Selection;
@@ -577,8 +555,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
 
     private void OnDocumentChanged(object? sender, MarkdownDocumentChangedCommand command) => SyncTextFromDocument();
 
-    /// <summary>把当前文档正文写入编辑控件；期间抑制回抛，避免把「载入」当成用户编辑。</summary>
-    private void SyncTextFromDocument()
+        private void SyncTextFromDocument()
     {
         if (_editor is not { } editor)
         {
@@ -614,8 +591,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
     [EventHandler]
     public void ApplyTaskWriteBack(MarkdownTaskWriteBackCommand command) => ApplyExternalEdit(command.Markdown, command.Start, command.Length);
 
-    /// <summary>即时渲染块的元素菜单：块行号换算成文档偏移后走统一的文本操作；SourceLine 非正时用编辑器当前光标。</summary>
-    [EventHandler]
+        [EventHandler]
     public void ApplyElementCommand(MarkdownElementCommand command)
     {
         var text = _workspaceDocumentState.Markdown;
@@ -673,7 +649,7 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         editor.SearchResultProduced += OnResult;
         try { editor.Search(command.ToEditorSearchCommand()); }
         finally { editor.SearchResultProduced -= OnResult; }
-        // 全文只在源码坐标中搜索一次，再让当前可见视图按同一源码行定位。
+        
         if (found && command.Action is EditorSearchAction.FindNext or EditorSearchAction.FindPrev)
         {
             var line = editor.Editor.Document.GetLineByOffset(editor.Selection.Start).LineNumber;

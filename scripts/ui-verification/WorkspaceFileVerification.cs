@@ -6,7 +6,6 @@ using Vex.Core.Services;
 using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Workspace.Services;
 
-/// <summary>验证目录缓存、索引、摘要和监控恢复，磁盘数据全部位于独立输出目录。</summary>
 internal static class WorkspaceFileVerification
 {
     public static void Run(VerificationVexApp app, Window window, string output)
@@ -21,7 +20,7 @@ internal static class WorkspaceFileVerification
         var root = Path.Combine(output, "workspace-contract-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
 
-        // 首层结构固定，改变后代规模，以读取次数而非机器相关耗时作为门槛。
+        
         foreach (var count in new[] { 1_000, 10_000 })
         {
             var folder = Path.Combine(root, "scale-" + count);
@@ -105,7 +104,7 @@ internal static class WorkspaceFileVerification
             treeRoot.IsExpanded = true;
             Until(() => treeRoot.Children.Any(node => node.Name == "later.txt"));
 
-            // 真正的磁盘写入风暴；等待最终目录内容，避免假定系统报告事件的确切个数。
+            
             var eventsBeforeStorm = Volatile.Read(ref eventCount);
             for (var index = 0; index < 80; index++)
                 File.WriteAllText(Path.Combine(deep, $"burst-{index:D3}.md"), "# Burst\n");
@@ -243,8 +242,7 @@ internal static class WorkspaceFileVerification
         }
     }
 
-    /// <summary>故意不响应取消，以验证 UI 自身仍拒绝已过期的快照。</summary>
-    private sealed class DelayedWorkspaceFiles : IWorkspaceFileService
+        private sealed class DelayedWorkspaceFiles : IWorkspaceFileService
     {
         private readonly Dictionary<(string Path, long Generation), TaskCompletionSource<WorkspaceDirectorySnapshot>> _pending = [];
         private readonly List<string> _additionalRoots = [];

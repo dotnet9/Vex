@@ -6,11 +6,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// TextRunCache 增量重排（Avalonia 12.1.6+）等价性面：经缓存增量重建的版面
-/// 必须与全量失效重建完全一致（高度、行数、逐字符命中位置），任何差异都是
-/// 缓存失效策略漏了某个影响 shaping 的输入。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownPresenterShapedCacheTests(AvaloniaPlatformFixture platform)
 {
@@ -101,12 +96,12 @@ public sealed class MarkdownPresenterShapedCacheTests(AvaloniaPlatformFixture pl
             presenter.Text = edited;
             var incremental = CaptureMetrics(presenter, create!);
 
-            // 全量失效重建（正确性基准）
+            
             InvalidateCache(presenter);
             var fresh = CaptureMetrics(presenter, create);
 
             AssertSame(incremental, fresh, $"{stage}: 增量缓存重建 vs 全量重建");
-            // 基线（编辑前）仅用于确认初始版面已建立，不与编辑后比较（文本不同，度量必然不同）。
+            
         });
     }
 }

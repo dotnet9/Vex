@@ -11,14 +11,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 流式内核等价性验收（规格 docs/流式规则.md §3.5）：
-/// 任意分片驱动逐 token 追加，每步快照断言——
-/// I1 边界单调、I4 冻结块 ≡ 前缀独立解析（kind + 源码 span + 内容哈希）、
-/// 冻结块对象跨快照共享；另断言"任意续写不推翻冻结前缀"的未来安全性
-/// （§3.1 的语义：边界之后无论到达什么文本，边界之前的解析结果都不变）。
-/// Complete 后整篇重解析必须与直接整篇解析完全一致（B3 终局收敛）。
-/// </summary>
 public class MarkdownStreamingEquivalenceTests
 {
     private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
@@ -84,19 +76,18 @@ public class MarkdownStreamingEquivalenceTests
             $"{context}:内容哈希不一致（source=\"{expected.SourceText[..Math.Min(40, expected.SourceText.Length)]}…\"）");
     }
 
-    /// <summary>每步快照的全部不变量。checkContinuation=false 用于"意义取决于后文"的结构（front matter）。</summary>
-    private static void AssertSnapshotInvariants(
+        private static void AssertSnapshotInvariants(
         MarkdownStreamingSnapshot? previous, MarkdownStreamingSnapshot current, bool checkContinuation = true)
     {
         Assert.InRange(current.FrozenOffset, 0, current.Source.Length);
 
         if (previous is { Version: > 0 })
         {
-            // I1：冻结边界单调前进，永不回退。
+            
             Assert.True(current.FrozenOffset >= previous.FrozenOffset,
                 $"I4 边界回退:{previous.FrozenOffset} -> {current.FrozenOffset}");
 
-            // 冻结块实例跨快照共享（对象级复用，视觉树据此免重建）。
+            
             for (var i = 0; i < previous.FrozenBlocks.Count; i++)
             {
                 Assert.Same(previous.FrozenBlocks[i], current.FrozenBlocks[i]);
@@ -110,7 +101,7 @@ public class MarkdownStreamingEquivalenceTests
 
         var prefix = current.Source[..current.FrozenOffset];
 
-        // I4：冻结块 ≡ 前缀独立整篇解析。
+        
         var prefixBlocks = MarkdownParser.Parse(prefix, Pipeline).Blocks;
         Assert.Equal(prefixBlocks.Count, current.FrozenBlocks.Count);
         for (var i = 0; i < prefixBlocks.Count; i++)
@@ -123,7 +114,7 @@ public class MarkdownStreamingEquivalenceTests
             return;
         }
 
-        // 未来安全性：任意续写不改变冻结前缀的解析结果（把最后一个未完成行再延长）。
+        
         var continuedBlocks = MarkdownParser.Parse(current.Source + "x", Pipeline).Blocks;
         Assert.True(continuedBlocks.Count >= current.FrozenBlocks.Count,
             $"续写后块数 {continuedBlocks.Count} 少于冻结块数 {current.FrozenBlocks.Count}");
@@ -148,7 +139,7 @@ public class MarkdownStreamingEquivalenceTests
         var final = driver.CompleteAndWait();
         Assert.True(final.IsComplete);
 
-        // B3：终局整篇重解析 ≡ 直接整篇解析。
+        
         var expected = MarkdownParser.Parse(text, Pipeline).Blocks;
         Assert.Equal(expected.Count, final.Model.Blocks.Count);
         for (var i = 0; i < expected.Count; i++)
@@ -275,9 +266,9 @@ public class MarkdownStreamingEquivalenceTests
     [Fact]
     public void FrontMatterDocument_EverySnapshotSatisfiesInvariants()
     {
-        // F5：front matter 整块悬置到闭合 `---` 行，冻结块 = FrontMatter 块——
-        // 前缀独立解析与整篇解析同形，续写安全性照常成立
-        // （此前逐行规则把 `---\ntitle\n---` 误冻结成分隔线 + setext 标题，违反 I4，由本用例回归）。
+        
+        
+        
         StreamAndAssert("---\ntitle: 流式样本\n---\n\n正文段落一。\n\n## 标题\n\n正文段落二。\n", 3);
     }
 
@@ -299,7 +290,7 @@ public class MarkdownStreamingEquivalenceTests
         StreamAndAssert(builder.ToString(), 7);
     }
 
-    // §4 尾部容错：半截语法按目标形态呈现（通过文档级流式验证，补全不写回源码）。
+    
 
     private static MarkdownStreamingSnapshot StreamTo(string text, int chunkSize)
     {
@@ -379,16 +370,16 @@ public class MarkdownStreamingEquivalenceTests
         var snapshot = StreamTo("前言段落。\n\n```csharp\nvar x = 1;\nConsole.Write", 4);
         var tail = snapshot.Model.Blocks[^1];
         Assert.Equal(MarkdownBlockKind.Code, tail.Kind);
-        // 快速路径代码块吃到源末尾（内容仍在生长）。
+        
         Assert.Equal(snapshot.Source.Length, tail.SourceSpan.End);
-        // 补全不写回源码：源文本仍是没有闭合围栏的半截。
+        
         Assert.False(snapshot.Source.EndsWith("```", StringComparison.Ordinal));
     }
 
     [Fact]
     public void OpenFence_FastPath_MatchesRemendedRegularPath()
     {
-        // §4.4 Q3：快速路径产物与"补全后走 Markdig"的常规路径逐字段一致。
+        
         var source = "前言段落。\n\n```csharp\nvar x = 1;\nConsole.Write";
         var snapshot = StreamTo(source, 4);
         var fastPath = snapshot.Model.Blocks[^1];
@@ -405,7 +396,7 @@ public class MarkdownStreamingEquivalenceTests
         Assert.Equal((fastPath.SyntaxBlock as FencedCodeBlock)?.Info, (regular.SyntaxBlock as FencedCodeBlock)?.Info);
     }
 
-    // §4.1 处理器优先级表：直接钉补全行为与偏移映射。
+    
 
     [Theory]
     [InlineData("参见 [文本](https://example.com", "参见 [文本](https://example.com)")]
@@ -431,14 +422,14 @@ public class MarkdownStreamingEquivalenceTests
     [Fact]
     public void Remend_SingleDollar_LeftAlone()
     {
-        // "价格 $5" 不做数学化（§4.1 P40：误报成本高于收益）。
+        
         Assert.Equal("价格 $5", MarkdownTailRemender.Apply("价格 $5").RemendedText);
     }
 
     [Fact]
     public void Remend_SetextAmbiguity_BrokenByZeroWidthSpace()
     {
-        // 段落后的半个 "-" 会被解析器当成 setext 下划线，补零宽空格打破。
+        
         Assert.Equal("段落\n-\u200B", MarkdownTailRemender.Apply("段落\n-").RemendedText);
     }
 
@@ -452,7 +443,7 @@ public class MarkdownStreamingEquivalenceTests
     [Fact]
     public void Remend_OffsetMap_MapsTempOffsetsBackToOriginal()
     {
-        // "**bo" 补成 "**bo**"：临时偏移 6（临时文本末尾）映射回原始偏移 4。
+        
         var result = MarkdownTailRemender.Apply("**bo");
         Assert.Equal("**bo**", result.RemendedText);
         Assert.Equal(4, result.OffsetMap.MapTempToOriginal(6));

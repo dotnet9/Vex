@@ -5,9 +5,7 @@ public sealed record AppSettings
     public string? WorkbenchView { get; init; }
     public string? WorkspaceLayout { get; init; }
     public string? EditMode { get; init; }
-    /// <summary>用户在界面上显式选过「即时」编辑形态。2026-12-02 编辑缺省反转为源码后，
-    /// 该标记用于区分存量盘上被旧缺省写入的 instant 与用户真实偏好：未认领的 instant 视为未配置。</summary>
-    public bool? InstantEditOptIn { get; init; }
+        public bool? InstantEditOptIn { get; init; }
     public int? MindMapSummaryLength { get; init; }
     public bool? MindMapShowParagraphs { get; init; }
     public bool? MindMapShowCode { get; init; }
@@ -15,38 +13,30 @@ public sealed record AppSettings
     public bool? MindMapShowLists { get; init; }
     public string? ThemeKey { get; init; }
 
-    /// <summary>配色独立于浅色、深色与跟随系统模式。</summary>
-    public string? PaletteKey { get; init; }
+        public string? PaletteKey { get; init; }
 
     public string? TypographyKey { get; init; }
 
-    /// <summary>界面密度三档（compact/normal/relaxed），对应原型 data-density。</summary>
-    public string? UiDensity { get; init; }
+        public string? UiDensity { get; init; }
 
-    /// <summary>Markdown 渲染密度三档（基准正文 13/15/17），对应原型 data-mdsize。</summary>
-    public string? MdSize { get; init; }
+        public string? MdSize { get; init; }
 
     public bool? IsCompactLayout { get; init; }
 
     public string? CultureName { get; init; }
 
-    /// <summary>是否由用户明确选择过界面语言；用于识别旧版本按系统 UI 语言自动写入的 ja-JP。</summary>
-    public bool? HasExplicitLanguageSelection { get; init; }
+        public bool? HasExplicitLanguageSelection { get; init; }
 
     public bool? IsSidebarVisible { get; init; }
 
-    /// <summary>侧栏宽度（可拖分隔条调整并记忆）。</summary>
-    public double? SidebarWidth { get; init; }
+        public double? SidebarWidth { get; init; }
 
     public bool? IsOutlineVisible { get; init; }
     public double? OutlineWidth { get; init; }
 
-    /// <summary>大纲条目前的层级章节序号（1.1、1.1.1）。默认不显示——大纲与正文标题原文一致，
-    /// 文章自带序号时不重复；未手写序号的文章可在设置里打开。</summary>
-    public bool? ShowOutlineNumbers { get; init; }
+        public bool? ShowOutlineNumbers { get; init; }
 
-    /// <summary>视图分屏比例，按「预设/轴向」记档（原型 vex-design-split-ratio）。</summary>
-    public string? ViewSplitRatios { get; init; }
+        public string? ViewSplitRatios { get; init; }
     public bool? FileListView { get; init; }
     public double? FileListFontSize { get; init; }
     public string FileSortKey { get; init; } = "group";
@@ -64,25 +54,21 @@ public sealed record AppSettings
 
     public bool? ShowLineNumbers { get; init; }
 
-    /// <summary>自动配对输入（成对符号插入 / 选区包裹 / 空配对退格删除）。</summary>
-    public bool? EnableAutoPair { get; init; }
+        public bool? EnableAutoPair { get; init; }
 
     public bool? HasSeenOnboardingGuide { get; init; }
 
     public string? LastWorkspaceFolderPath { get; init; }
 
-    /// <summary>FR-15 多文件夹工作区：附加根路径（首根之外）。</summary>
-    public IReadOnlyList<string>? WorkspaceExtraFolders { get; init; }
+        public IReadOnlyList<string>? WorkspaceExtraFolders { get; init; }
 
     public double? WindowWidth { get; init; }
 
     public double? WindowHeight { get; init; }
 
-    /// <summary>上次正常态窗口左上角（设备像素）；null 时启动居中。</summary>
-    public double? WindowX { get; init; }
+        public double? WindowX { get; init; }
 
-    /// <summary>上次正常态窗口左上角（设备像素）；null 时启动居中。</summary>
-    public double? WindowY { get; init; }
+        public double? WindowY { get; init; }
 
     public bool? IsWindowMaximized { get; init; }
 
@@ -100,19 +86,15 @@ public sealed record AppSettings
 
     public bool? McpRequireConfirmation { get; init; }
 
-    /// <summary>界面动效三档（full/reduced/off），对应原型 data-motion；off 即所有过渡立即到位。</summary>
-    public string? MotionMode { get; init; }
+        public string? MotionMode { get; init; }
 
-    /// <summary>界面圆角三档（standard/compact/square），对应原型 data-radius；只缩放控件圆角，不影响尺寸。</summary>
-    public string? RadiusMode { get; init; }
+        public string? RadiusMode { get; init; }
 
-    /// <summary>专注模式：隐藏侧栏与状态栏。</summary>
-    public bool? IsFocusMode { get; init; }
+        public bool? IsFocusMode { get; init; }
 
-    /// <summary>打字机模式：光标行垂直居中。</summary>
-    public bool? IsTypewriterMode { get; init; }
+        public bool? IsTypewriterMode { get; init; }
 
-    // 统一偏好设置；空值沿用升级前默认行为。
+    
     public bool? RestoreWorkspace { get; init; }
     public bool? AutoSave { get; init; }
     public int? AutoSaveDelay { get; init; }
@@ -144,10 +126,8 @@ public sealed record AppSettings
     public string? MindMapStyle { get; init; }
     public string? CustomTypographies { get; init; }
     public double? ContentZoom { get; init; }
-    /// <summary>主窗体导图缩放坞的百分比读数（原型 .map-controls，1–200）。</summary>
-    public double? MapZoom { get; init; }
-    /// <summary>演示正文缩放坞的字号倍率（原型 [data-deck="scale"]，1–2.5）。</summary>
-    public double? PresentationScale { get; init; }
+        public double? MapZoom { get; init; }
+        public double? PresentationScale { get; init; }
     public string? ExportFormat { get; init; }
     public string? ExportFolder { get; init; }
     public bool? ExportOpen { get; init; }
@@ -160,19 +140,13 @@ public sealed record AppSettings
     public int? WatermarkWeight { get; init; }
     public string? PdfSize { get; init; }
     public double? PdfMargin { get; init; }
-    /// <summary>用户模板目录；空值用默认 %LocalAppData%/Vex/Templates。</summary>
-    public string? TemplatesPath { get; init; }
-    /// <summary>Git 提交身份（用户名），提交时补配仓库级 user.name。</summary>
-    public string? GitUserName { get; init; }
-    /// <summary>Git 提交身份（邮箱）。</summary>
-    public string? GitUserEmail { get; init; }
+        public string? TemplatesPath { get; init; }
+        public string? GitUserName { get; init; }
+        public string? GitUserEmail { get; init; }
 
-    /// <summary>Git 定时自动提交开关（默认关，原型偏好 Git 页）。</summary>
-    public bool? GitAutoCommit { get; init; }
+        public bool? GitAutoCommit { get; init; }
 
-    /// <summary>Git 自动提交间隔（分钟，5~120，默认 30）。</summary>
-    public int? GitAutoCommitInterval { get; init; }
+        public int? GitAutoCommitInterval { get; init; }
 
-    /// <summary>Git 自动提交信息模板，{date} 占位当前时间。</summary>
-    public string? GitAutoCommitMessage { get; init; }
+        public string? GitAutoCommitMessage { get; init; }
 }

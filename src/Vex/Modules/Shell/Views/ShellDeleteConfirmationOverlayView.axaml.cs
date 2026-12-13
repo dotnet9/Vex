@@ -29,10 +29,6 @@ public partial class ShellDeleteConfirmationOverlayView : UserControl
     }
 }
 
-/// <summary>
-/// 删除确认浮层状态：<see cref="Complete"/> 的结果即浮层返回值，
-/// 取消/关闭（Ursa 走 <see cref="Irihi.Avalonia.Shared.Contracts.IDialogContext.Close"/>）视为未确认。
-/// </summary>
 public sealed class ShellDeleteConfirmationModel : Irihi.Avalonia.Shared.Contracts.IDialogContext
 {
     public ShellDeleteConfirmationModel(string confirmationText, string warningText, string deletePath)

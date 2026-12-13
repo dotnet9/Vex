@@ -6,10 +6,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 即时编辑器图片拖放插入契约（拖放事件接线属薄壳，窗口链路留手测）：
-/// 落盘成功插入 markdown、落盘失败不插入、未接 saver 插原始路径。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownLiveImageDropTests(AvaloniaPlatformFixture platform)
 {

@@ -4,9 +4,6 @@ using Vex.Core.Messaging;
 
 namespace Vex.Modules.Workspace.Services;
 
-/// <summary>
-/// Shell 的消息枚举 ↔ 库编辑器动作的映射（下沉后 Vex 只保留这一层适配）。
-/// </summary>
 public static class EditorActionMapper
 {
     public static MarkdownEditorAction ToEditorAction(this EditorActionKind action) => action switch

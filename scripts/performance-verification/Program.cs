@@ -21,7 +21,7 @@ using Vex.Modules.Workspace.ViewModels;
 
 var output = Path.GetFullPath(args.FirstOrDefault() ?? Path.Combine(Path.GetTempPath(), "VexPerformance"));
 Directory.CreateDirectory(output);
-// 只读写独立配置和文档，不使用用户的设置、草稿、最近记录或网络资源。
+
 AppContext.SetData("APP_CONFIG_FILE", Path.Combine(output, "performance.config"));
 File.WriteAllText((string)AppContext.GetData("APP_CONFIG_FILE")!, """
     <configuration><appSettings>
@@ -139,8 +139,8 @@ void VerifyPreviewSynchronization()
     var text = "# Synchronized preview\n\n- [ ] Task item\n";
     var hiddenBefore = preview.Markdown;
     vm.Markdown = text; Pump();
-    // 隐藏的正文列刻意不重建文档树（MarkdownPreviewViewModel.SynchronizeVisibleDocument 写死这条契约）：
-    // 只要求它保持上一份、不抢跑解析，真正显露时再同步到最新文本。
+    
+    
     Check(hiddenBefore != text && preview.Markdown == hiddenBefore, "Hidden preview keeps the previous model instead of reparsing");
     Check(live.Text == text, "Instant editor displays the latest document");
 
@@ -158,8 +158,8 @@ void VerifyPreviewSynchronization()
     vm.Markdown = text + "\nUpdated while source preview is hidden.\n"; Pump();
     Check(preview.Markdown == hiddenSourceBefore && preview.Markdown != vm.Markdown, "Hidden source preview defers the newest text until shown");
     vm.Workbench.ShowSource(); Pump();
-    // ShowSource 会不会带出正文列取决于当前分栏状态（source 与 source-render 两种布局）：
-    // 契约只有一条——正文列显露的那一拍才同步最新文本，藏着就保持上一份。
+    
+    
     Check(vm.Workbench.IsPreviewVisible
         ? preview.Markdown == vm.Markdown
         : preview.Markdown == hiddenSourceBefore,
@@ -224,7 +224,7 @@ internal sealed record PerformanceReport(string Runtime, string OperatingSystem,
 [JsonSerializable(typeof(PerformanceReport))]
 internal partial class PerformanceJsonContext : JsonSerializerContext;
 
-// 在验证宿主内统计真实布局回调，不向产品控件增加诊断状态。
+
 internal sealed class LayoutProbe : Decorator
 {
     public double MeasureMilliseconds { get; private set; }
@@ -254,7 +254,7 @@ public sealed class PerformanceApp : Vex.App
         base.RegisterTypes(registry);
         registry.RegisterInstance<IAutoSaveDraftService>(new PerformanceDrafts());
         registry.RegisterInstance<IRecentDocumentStore>(new PerformanceRecent());
-        // 显式工厂保留验证器自身的构造调用，避免 NativeAOT 仅保留反射元数据。
+        
         registry.Register<IShellExternalPathResolver>(provider => new PerformancePathResolver(provider.Resolve<IDocumentService>()));
     }
     protected override AvaloniaObject CreateShell()
@@ -284,7 +284,7 @@ internal sealed class PerformanceRecent : IRecentDocumentStore
 public sealed class PerformancePathResolver(IDocumentService documents) : IShellExternalPathResolver
 {
     private readonly ShellExternalPathResolver _paths = new(documents);
-    // 输出目录是验证器参数，不应被真实主窗口再次作为启动工作区打开。
+    
     public ShellExternalPathResult ResolveStartupArgument(IEnumerable<string> arguments) => ShellExternalPathResult.None;
     public ShellExternalPathResult ResolveDroppedPath(string? path) => _paths.ResolveDroppedPath(path);
     public ShellExternalPathResult ResolveRecentPath(string? path) => _paths.ResolveRecentPath(path);

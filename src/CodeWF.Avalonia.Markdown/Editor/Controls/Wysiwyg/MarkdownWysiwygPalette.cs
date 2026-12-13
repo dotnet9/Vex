@@ -2,19 +2,13 @@ using global::Avalonia.Media;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg;
 
-/// <summary>
-/// 所见即所得视图的字体常量。颜色不在这里：由 <see cref="MarkdownLiveEditorView"/> 按宿主
-/// 令牌（<c>CodeWFMarkdownEditor*Brush</c>）解析成 <see cref="MarkdownBlockViewOptions"/> 注入块视图。
-/// </summary>
 public static class MarkdownWysiwygPalette
 {
     public static FontFamily CodeFontFamily { get; } = new("Cascadia Mono, Consolas, Microsoft YaHei UI");
 
-    /// <summary>选区浮动条字号档位（对齐原型）。</summary>
-    public static readonly double[] SpanSizes = [12, 14, 16, 18, 22, 28];
+        public static readonly double[] SpanSizes = [12, 14, 16, 18, 22, 28];
 
-    /// <summary>Semi 色板 9 色相（浅色模式）：文字色用中深档、背景色用浅档。</summary>
-    public static readonly (string Hue, string[] Hexes)[] SpanSemiHues =
+        public static readonly (string Hue, string[] Hexes)[] SpanSemiHues =
     [
         ("红", ["FEF2ED", "FEDDD2", "FDB7A5", "FB9078", "FA664C", "F93920", "D52515", "B2140C", "8E0805", "6A0103"]),
         ("橙", ["FFF8EA", "FEEECC", "FED998", "FDC165", "FDA633", "FC8800", "D26700", "A84A00", "7E3100", "541D00"]),
@@ -27,12 +21,10 @@ public static class MarkdownWysiwygPalette
         ("灰", ["F9F9F9", "E6E8EA", "C6CACD", "A7ABB0", "888D92", "6B7075", "555B61", "41464C", "2E3238", "1C1F23"]),
     ];
 
-    /// <summary>文字色档位（中深→深，纸面可读）。</summary>
-    public static (string Name, string Hex)[] SpanForegroundShades { get; } =
+        public static (string Name, string Hex)[] SpanForegroundShades { get; } =
         [.. SpanSemiHues.SelectMany(hue => new[] { 4, 5, 6, 7 }.Select(shade => (hue.Hue + shade, "#" + hue.Hexes[shade])))];
 
-    /// <summary>背景色档位（极浅→浅，不抢字）。</summary>
-    public static (string Name, string Hex)[] SpanBackgroundShades { get; } =
+        public static (string Name, string Hex)[] SpanBackgroundShades { get; } =
         [.. SpanSemiHues.SelectMany(hue => new[] { 0, 1, 2, 3 }.Select(shade => (hue.Hue + shade, "#" + hue.Hexes[shade])))];
 
     public static Color ParseHex(string hex)

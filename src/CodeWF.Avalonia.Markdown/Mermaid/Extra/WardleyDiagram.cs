@@ -7,10 +7,6 @@ using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>Wardley 地图（wardley / wardley-beta）：坐标系 [visibility, evolution]，
-/// 横轴演化四阶段（Genesis/Custom Built/Product/Commodity，可被 evolution 指令改名），
-/// 纵轴可见度（上高下低）。anchor/component 落点画圆点，evolve 画演化虚线拖尾，
-/// 关联线支持 ->、+>、+<>、+'label'>；note 画注释卡；build/buy 等标注缀在标签下。</summary>
 internal static class WardleyDiagram
 {
     private sealed record Component(string Name, double Visibility, double Evolution, bool IsAnchor,
@@ -30,7 +26,7 @@ internal static class WardleyDiagram
         double X(double evolution) => marginL + evolution * plotW;
         double Y(double visibility) => marginT + (1 - visibility) * plotH;
 
-        // 地图底座：标题 + 外框 + 四阶段纵向虚线带 + 顶部阶段名 + 纵轴 Visible/Invisible。
+        
         if (model.Title is not null)
             svg.Text(width / 2, 22, ExtraText.Ellipsize(model.Title, (float)(width - 80), 15, 600), ExtraPalette.Text, 15, 600);
         svg.Rect(marginL, marginT, plotW, plotH, ExtraPalette.BgToken, ExtraPalette.Line, 1, rx: 0);
@@ -44,7 +40,7 @@ internal static class WardleyDiagram
 
         var byName = model.Components.ToDictionary(c => c.Name, c => c, StringComparer.Ordinal);
 
-        // 关联线先画（压在点下层）。
+        
         foreach (var link in model.Links)
         {
             if (!byName.TryGetValue(link.From, out var a) || !byName.TryGetValue(link.To, out var b)) continue;
@@ -59,7 +55,7 @@ internal static class WardleyDiagram
             }
         }
 
-        // 演化拖尾：原位 → 演化位的虚线 + 空心落点。
+        
         foreach (var evolve in model.Evolutions)
         {
             if (!byName.TryGetValue(evolve.Name, out var c)) continue;
@@ -70,7 +66,7 @@ internal static class WardleyDiagram
             svg.Ellipse(to.Item1, to.Item2, 5, 5, ExtraPalette.BgToken, ExtraPalette.LineStrong, 1.2);
         }
 
-        // 注释卡。
+        
         foreach (var note in model.Notes)
         {
             var lines = ExtraText.Wrap(note.Text, 210, 12);
@@ -83,7 +79,7 @@ internal static class WardleyDiagram
                 svg.Text(x + 10, y + 20 + i * 17, lines[i], ExtraPalette.TextSec, 12, anchor: "start");
         }
 
-        // 组件/锚点：圆点 + 标签（offset 支持），锚点用更大实心点。
+        
         foreach (var c in model.Components)
         {
             var x = X(c.Evolution);
@@ -154,7 +150,7 @@ internal static class WardleyDiagram
             var evolution = Regex.Match(line, @"^evolution\s+(.+)$", RegexOptions.IgnoreCase);
             if (evolution.Success)
             {
-                // 自定义阶段名：Genesis / Concept -> ...（@0.2 宽度标注剥掉，仅取展示名前半）。
+                
                 var names = evolution.Groups[1].Value
                     .Split("->", StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
                     .Select(s => s.Split('@')[0].Split('/')[0].Trim())
@@ -204,7 +200,7 @@ internal static class WardleyDiagram
                 continue;
             }
 
-            // 关联线：A -> B / A +> B / A +<> B / A +'label'> B / A -> "label" -> B 链式拆分。
+            
             foreach (var (from, to, label, kind) in SplitLinks(line))
             {
                 links.Add(new Link(from, to, label, kind.StartsWith('+'), kind));
@@ -222,8 +218,7 @@ internal static class WardleyDiagram
         components.Add(new Component(name, Math.Clamp(v, 0, 1), Math.Clamp(e, 0, 1), isAnchor, annotation, labelOffset));
     }
 
-    /// <summary>链式关联拆分：按箭头记号切块，产出相邻对的箭头类型与标签。</summary>
-    private static IEnumerable<(string From, string To, string? Label, string Kind)> SplitLinks(string line)
+        private static IEnumerable<(string From, string To, string? Label, string Kind)> SplitLinks(string line)
     {
         var pattern = new Regex(@"\s*(?<arrow>\+<>|\+'[^']*'>|->|\+>)\s*");
         var matches = pattern.Matches(line);

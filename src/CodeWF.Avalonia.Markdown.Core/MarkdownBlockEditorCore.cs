@@ -2,12 +2,6 @@
 
 namespace CodeWF.Avalonia.Markdown.Core;
 
-/// <summary>
-/// 块编辑核心：对块列表的键盘级操作（回车拆块/退格合并/空文档首块），
-/// 全部为纯模型操作并返回焦点指令，零 UI 依赖——UI 层只负责渲染状态与执行焦点。
-/// Enter 语义对齐 Mark Text muya（MIT）：当前块留光标前文本、光标后文本拆入新段落，
-/// 空段落可连续存在（末尾连敲即持续加空行），有序列表编号自动递增。
-/// </summary>
 public sealed class MarkdownBlockEditorCore
 {
     private readonly List<MarkdownBlockModel> _models;
@@ -18,32 +12,22 @@ public sealed class MarkdownBlockEditorCore
 
     public int Count => _models.Count;
 
-    /// <summary>编辑结果：Changed 表示块列表有结构变化（UI 需重建块视图）；Focus 为焦点块下标。</summary>
-    public sealed record BlockEditResult(bool Changed, int FocusIndex, int Caret);
+        public sealed record BlockEditResult(bool Changed, int FocusIndex, int Caret);
 
-    /// <summary>
-    /// 空文档保证一个空段落块（Typora 行为：空白文档可点击落光标）。
-    /// 已有块时不做任何事。返回是否插入了首块。
-    /// </summary>
-    public bool EnsureFirstBlock()
+        public bool EnsureFirstBlock()
     {
         if (_models.Count > 0) return false;
         _models.Add(new MarkdownBlockModel { Kind = MarkdownBlockKind.Paragraph });
         return true;
     }
 
-    /// <summary>
-    /// 回车：在 <paramref name="caret"/> 处把块拆为两段（光标后文本进新块），返回焦点指令。
-    /// 标题块拆出的新块为段落；空列表项回车降级为普通段落；有序列表编号自动递增。
-    /// 代码块/原始块不参与拆分（返回未变更）。
-    /// </summary>
-    public BlockEditResult Enter(int index, int caret)
+        public BlockEditResult Enter(int index, int caret)
     {
         if (index < 0 || index >= _models.Count)
             return new BlockEditResult(false, Math.Clamp(index, 0, Math.Max(0, _models.Count - 1)), caret);
 
         var model = _models[index];
-        // 代码块/原始块回车=块内换行（由 UI 层的编辑器原生处理），不拆块。
+        
         if (model.Kind is MarkdownBlockKind.Code or MarkdownBlockKind.Raw)
             return new BlockEditResult(false, index, caret);
         caret = Math.Clamp(caret, 0, model.Text.Length);
@@ -56,14 +40,14 @@ public sealed class MarkdownBlockEditorCore
             IsTask = model.IsTask,
             IsOrdered = model.IsOrdered,
             OrderedNumber = model.OrderedNumber + (model.IsOrdered ? 1 : 0),
-            // 引用续行必须继承 Source：同组引用共享 Source 才能合并为同一引用块（组渲染与序列化都依赖它）。
+            
             Source = model.Kind is MarkdownBlockKind.ListItem or MarkdownBlockKind.Quote ? model.Source : null
         };
         model.Text = model.Text[..caret];
         var focusIndex = index + 1;
         if (model.Kind == MarkdownBlockKind.ListItem && model.Text.Length == 0)
         {
-            // 空列表项回车：降级为普通段落（焦点留在当前块）。
+            
             model.Kind = MarkdownBlockKind.Paragraph;
             model.IsTask = model.IsOrdered = false;
             focusIndex = index;
@@ -85,10 +69,7 @@ public sealed class MarkdownBlockEditorCore
         return new BlockEditResult(true, focusIndex, 0);
     }
 
-    /// <summary>
-    /// Delete（光标在块末）：与下一相邻块合并，光标落在合并点。不可合并返回 null。
-    /// </summary>
-    public BlockEditResult? MergeForward(int index)
+        public BlockEditResult? MergeForward(int index)
     {
         if (index < 0 || index >= _models.Count - 1) return null;
         var current = _models[index];
@@ -101,18 +82,14 @@ public sealed class MarkdownBlockEditorCore
         return new BlockEditResult(true, index, caret);
     }
 
-    /// <summary>
-    /// 退格（光标在块首或块内首位置）：标题/列表/引用降级为段落，或与相邻块合并。
-    /// 返回焦点指令；无法合并时返回 null（UI 保留默认退格行为）。
-    /// </summary>
-    public BlockEditResult? Backspace(int index)
+        public BlockEditResult? Backspace(int index)
     {
         if (index < 0 || index >= _models.Count) return null;
         var current = _models[index];
         if (current.Kind is MarkdownBlockKind.Code or MarkdownBlockKind.Raw) return null;
         if (current.Kind is MarkdownBlockKind.Heading or MarkdownBlockKind.ListItem or MarkdownBlockKind.Quote)
         {
-            // 块首退格：降级为普通段落（保留文本）。
+            
             current.Kind = MarkdownBlockKind.Paragraph;
             current.HeadingLevel = current.QuoteDepth = current.IndentLevel = 0;
             current.IsTask = current.IsOrdered = false;
@@ -131,14 +108,7 @@ public sealed class MarkdownBlockEditorCore
         return new BlockEditResult(true, adjacent, caret);
     }
 
-    /// <summary>
-    /// 块转换（段落/标题/列表/引用互转，语义对齐 muya ConvertBlock）：
-    /// 只允许文本类块参与；转有序列表从 1 起编号，转引用至少一层。
-    /// 转到非本类时清掉其独占标记（标题级/序号/任务/缩进/引用层/勾选态）——
-    /// 不变式：块只携带其 Kind 实际消费的标记，再转换不会复活旧形态。
-    /// 返回是否发生转换。
-    /// </summary>
-    public bool ConvertBlock(int index, MarkdownBlockKind kind, int headingLevel = 0,
+        public bool ConvertBlock(int index, MarkdownBlockKind kind, int headingLevel = 0,
         bool isTask = false, bool isOrdered = false)
     {
         if (index < 0 || index >= _models.Count) return false;
@@ -159,14 +129,7 @@ public sealed class MarkdownBlockEditorCore
         return true;
     }
 
-    /// <summary>
-    /// 已提交的输入在块首补全块标记时，把标记移入块结构，保留正文和光标
-    /// （muya/Typora 的 markdown 输入转换）：#~###### → 标题、-/*/＋ → 无序列表、
-    /// N. / N) → 有序列表（编号取输入值）、> → 引用（引用块内再输 &gt; 为嵌套加深）。
-    /// 触发条件：输入含空格使前缀完整成立，且光标紧跟标记之后（用户正在块首打字）。
-    /// 标记不成立（裸 #、a > 、4+ 空格缩进=代码块形态）返回 null 交给默认输入。
-    /// </summary>
-    public BlockEditResult? EnterBlockMarker(int index, string text, int start, int end, string input)
+        public BlockEditResult? EnterBlockMarker(int index, string text, int start, int end, string input)
     {
         if (index < 0 || index >= _models.Count || input.Length == 0 || !input.Contains(' ')
             || input.AsSpan().ContainsAny('\r', '\n')) return null;
@@ -177,7 +140,7 @@ public sealed class MarkdownBlockEditorCore
         var edited = text.Remove(start, end - start).Insert(start, input);
         var marker = 0;
         while (marker < 3 && marker < edited.Length && edited[marker] == ' ') marker++;
-        // 4+ 空格缩进是代码块形态，永不转换。
+        
         if (marker == 3 && marker < edited.Length && edited[marker] == ' ') return null;
         var caret = start + input.Length;
         if (caret <= marker || caret > edited.Length) return null;
@@ -193,7 +156,7 @@ public sealed class MarkdownBlockEditorCore
         }
         else if (model.Kind == MarkdownBlockKind.Quote)
         {
-            // 引用块内只有 > 参与转换（嵌套加深），其余标记原样保留。
+            
             return null;
         }
         else if (rest.Length > 1 && rest[0] == '#' && (markerLength = rest.TakeWhile(c => c == '#').Count()) is >= 1 and <= 6
@@ -215,7 +178,7 @@ public sealed class MarkdownBlockEditorCore
         }
         else return null;
 
-        // 光标必须落在标记之后（正在块首打字），文档中部的巧合命中不转换。
+        
         if (caret < marker + markerLength) return null;
         var body = marker + markerLength;
         while (body < edited.Length && edited[body] is ' ' or '\t') body++;
@@ -255,8 +218,7 @@ public sealed class MarkdownBlockEditorCore
             Math.Min(Math.Max(0, caret - body), model.Text.Length));
     }
 
-    /// <summary>有序标记 N. / N) + 空格（N 最多 9 位），返回编号与标记长度（含分隔与空格）。</summary>
-    private static bool TryParseOrderedMarker(string rest, out int number, out int markerLength)
+        private static bool TryParseOrderedMarker(string rest, out int number, out int markerLength)
     {
         number = 0; markerLength = 0;
         var digits = 0;
@@ -268,11 +230,10 @@ public sealed class MarkdownBlockEditorCore
         return true;
     }
 
-    /// <summary>任务标记 [] / [ ] / [x] / [X] + 空格，返回勾选态与标记长度（含空格）。</summary>
-    private static bool TryParseTaskMarker(string rest, out bool checked_, out int markerLength)
+        private static bool TryParseTaskMarker(string rest, out bool checked_, out int markerLength)
     {
         checked_ = false; markerLength = 0;
-        // 形态一：[] + 空格；形态二：[ ]/[x]/[X] + 空格。
+        
         if (rest.Length >= 3 && rest[0] == '[' && rest[1] == ']' && rest[2] == ' ')
         {
             markerLength = 3;
@@ -290,12 +251,7 @@ public sealed class MarkdownBlockEditorCore
         return false;
     }
 
-    /// <summary>
-    /// 围栏代码块补全（Typora 行为）：已提交的 ``` 或 ```lang 输入 + 回车 →
-    /// 段落转围栏代码块（Language 取 lang，Text 空，光标 0，直接进入源码编辑）。
-    /// 仅纯段落参与；引用内与既有代码块不转换。返回焦点指令，无法转换返回 null。
-    /// </summary>
-    public BlockEditResult? EnterFenceMarker(int index, string text, int start, int end, string input)
+        public BlockEditResult? EnterFenceMarker(int index, string text, int start, int end, string input)
     {
         if (index < 0 || index >= _models.Count) return null;
         var model = _models[index];
@@ -309,8 +265,8 @@ public sealed class MarkdownBlockEditorCore
             return null;
 
         var language = edited[(marker + 3)..].Trim();
-        // CommonMark：info string 含反引号本就不是合法围栏开护栏——不转换（回落拆段），
-        // 堵住上游任何污染（如配对残留的反引号）把脏语言写进模型。
+        
+        
         if (language.Contains(' ') || language.Contains('`')) return null;
         model.Kind = MarkdownBlockKind.Code;
         model.IsFenced = true;
@@ -322,11 +278,7 @@ public sealed class MarkdownBlockEditorCore
         return new BlockEditResult(true, index, 0);
     }
 
-    /// <summary>
-    /// 列表项缩进/降级（Tab/Shift+Tab）：仅对列表项生效，层级不小于 0。
-    /// 返回是否生效。
-    /// </summary>
-    public bool IndentListItem(int index, int delta)
+        public bool IndentListItem(int index, int delta)
     {
         if (index < 0 || index >= _models.Count) return false;
         var model = _models[index];

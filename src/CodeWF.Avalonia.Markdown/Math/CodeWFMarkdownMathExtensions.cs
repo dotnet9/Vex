@@ -7,10 +7,6 @@ using CSharpMath.Atom;
 
 namespace CodeWF.Avalonia.Markdown.MathRendering;
 
-/// <summary>
-/// 数学渲染能力接入扩展：注册后 $..$ / $$..$$ 公式使用 CSharpMath 排版；
-/// 不注册时由 Core 降级为原文渲染。
-/// </summary>
 public static class CodeWFMarkdownMathExtensions
 {
     public static void UseMath() =>

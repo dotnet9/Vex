@@ -13,8 +13,8 @@
     x:DataType="vm:MarkdownEditorViewModel"
     mc:Ignorable="d">
     <Grid RowDefinitions="Auto,*">
-        <!-- 原型 .view-panel[data-document=editor] .view-heading 一律隐藏（workspace-chrome.css:383），
-             单窗格排版入口走 #edit-options；窗格头配方退役。 -->
+        
+
         <Border x:Name="SourceHeader" Classes="pane-head" IsVisible="False">
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -31,8 +31,8 @@
             </Grid>
         </Border>
 
-        <!-- 编辑器控件来自 CodeWF.Avalonia.Markdown（库内维护），Vex 只负责右键菜单与消息桥接。
-             右键菜单转发 Shell 编辑动作，实际文本变更由库控件执行后经消息通道回抛。 -->
+        
+
         <editor:MarkdownEditorView x:Name="MarkdownEditor" Grid.Row="1"
             HighlightCurrentLine="True"
             EditorPadding="24,22,24,60"

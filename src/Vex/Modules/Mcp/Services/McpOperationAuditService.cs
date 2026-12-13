@@ -67,7 +67,7 @@ public sealed class McpOperationAuditService : IMcpOperationAuditService
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            // 审计落盘失败不影响主流程，内存记录仍然可用。
+            
         }
     }
 }

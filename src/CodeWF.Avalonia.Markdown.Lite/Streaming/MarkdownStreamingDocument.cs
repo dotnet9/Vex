@@ -10,13 +10,6 @@ using FencedCodeBlockParser = Markdig.Parsers.FencedCodeBlockParser;
 
 namespace CodeWF.Avalonia.Markdown.Streaming;
 
-/// <summary>
-/// 流式快照：某一时刻源码缓冲的完整块模型。
-///
-/// <see cref="FrozenBlocks"/> 中的块实例跨快照共享（冻结后只增不改），
-/// <see cref="Model"/> 是冻结块 + 尾部块组装出的完整文档模型，可直接交给
-/// 渲染层的块级 diff 复用。
-/// </summary>
 public sealed record MarkdownStreamingSnapshot(
 	int Generation,
 	long Version,
@@ -33,14 +26,6 @@ public sealed record MarkdownStreamingSnapshot(
 		new(0, 0, string.Empty, 0, false, [], MarkdownDocumentModel.Empty, TimeSpan.Zero);
 }
 
-/// <summary>
-/// 流式文档：以只追加的源码缓冲为唯一真相，把连续到达的文本切片
-/// 增量变成块模型（架构见 docs/流式规则.md §2）。
-///
-/// <see cref="Append"/> 可在任意线程调用；解析在单个后台工作者上串行执行，
-/// 进行中再来的文本只置脏标记、中间版本直接跳过；解析异常吞掉并保留
-/// 上一份快照（界面不崩、停更），异常经 <see cref="Failed"/> 上抛。
-/// </summary>
 public sealed class MarkdownStreamingDocument : IDisposable
 {
 	private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
@@ -58,7 +43,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 	private bool _completed;
 	private bool _disposed;
 
-	// 冻结区状态：只增不改，跨快照共享；Reset 替换整个状态，避免污染在途解析。
+	
 	private StreamState _state = new();
 
 	private MarkdownStreamingSnapshot _latest = MarkdownStreamingSnapshot.Empty;
@@ -77,17 +62,13 @@ public sealed class MarkdownStreamingDocument : IDisposable
 		_synchronizationContext = SynchronizationContext.Current;
 	}
 
-	/// <summary>快照就绪（在创建文档的同步上下文上回调）。</summary>
-	public event EventHandler<MarkdownStreamingSnapshot>? SnapshotReady;
+		public event EventHandler<MarkdownStreamingSnapshot>? SnapshotReady;
 
-	/// <summary>解析失败；保留上一份快照，下一次文本到达会重新尝试。</summary>
-	public event EventHandler<Exception>? Failed;
+		public event EventHandler<Exception>? Failed;
 
-	/// <summary>流结束（<see cref="Complete"/> 之后的最终整篇解析已发布）。</summary>
-	public event EventHandler? Completed;
+		public event EventHandler? Completed;
 
-	/// <summary>最新快照（尚未产出时为 <see cref="MarkdownStreamingSnapshot.Empty"/>）。</summary>
-	public MarkdownStreamingSnapshot Latest
+		public MarkdownStreamingSnapshot Latest
 	{
 		get
 		{
@@ -98,8 +79,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 		}
 	}
 
-	/// <summary>追加文本切片（任意线程）。</summary>
-	public void Append(string text)
+		public void Append(string text)
 	{
 		ArgumentNullException.ThrowIfNull(text);
 		lock (_gate)
@@ -123,11 +103,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 		EnsureWorker();
 	}
 
-	/// <summary>
-	/// 结束流：整篇重解析一次并开新代，收敛跨片段的全局依赖
-	/// （链接引用定义、脚注编号）。之后再调用 <see cref="Append"/> 会抛出异常。
-	/// </summary>
-	public void Complete()
+		public void Complete()
 	{
 		lock (_gate)
 		{
@@ -140,10 +116,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 		EnsureWorker();
 	}
 
-	/// <summary>
-	/// 重置为整串文本并开新代（语义等同现有 <c>Markdown</c> 属性的整串赋值）。
-	/// </summary>
-	public void Reset(string? text = null)
+		public void Reset(string? text = null)
 	{
 		lock (_gate)
 		{
@@ -216,7 +189,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 			catch (Exception exception)
 			{
 			    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownStreamingDocument] {exception}", exception);
-				// 解析失败保留上一份快照（规格 B2），旧代失败不再打扰宿主。
+				
 				if (IsCurrent(generation, version))
 				{
 					Post(() =>
@@ -243,7 +216,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 			});
 			if (complete)
 			{
-				// Complete 之后 Append 会抛出，本事件每次 Complete 周期只发一次。
+				
 				Post(() =>
 				{
 					if (IsCurrent(generation, version)) Completed?.Invoke(this, EventArgs.Empty);
@@ -263,7 +236,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 
 		if (complete)
 		{
-			// 终局：整篇重解析（规格 B3），跨片段的全局依赖就此收敛。
+			
 			var finalModel = Parse(source);
 			var duration = Stopwatch.GetElapsedTime(start);
 			return new MarkdownStreamingSnapshot(
@@ -273,7 +246,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 		state.Segmenter.Scan(source, sourceComplete: false);
 		var boundary = state.Segmenter.FrozenBoundary;
 
-		// 冻结新定型的前缀：一次解析、块偏移映射回原始源码，实例从此跨快照共享。
+		
 		if (boundary > state.FrozenEnd)
 		{
 			var segmentText = source[state.FrozenEnd..boundary];
@@ -304,8 +277,8 @@ public sealed class MarkdownStreamingDocument : IDisposable
 			state.FrozenEnd = boundary;
 		}
 
-		// 尾部：开放围栏快速路径（规格 §4.4），未命中时容错补全后解析，
-		// 块偏移经映射回到原始源码坐标。
+		
+		
 		var tailText = source[boundary..];
 		var tailBlocks = new List<MarkdownDocumentBlock>();
 		var tailPlain = new StringBuilder();
@@ -369,12 +342,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 
 	private MarkdownDocumentModel Parse(string text) => _parse(text);
 
-	/// <summary>
-	/// 开放围栏快速路径（规格 §4.4）：尾部以完整的围栏开启行开始且未闭合时，
-	/// 跳过补全与 Markdig，按围栏规则直接构造代码块。返回 null 表示未命中，
-	/// 调用方走常规补全解析路径。
-	/// </summary>
-	private MarkdownDocumentBlock? TryBuildOpenFenceTailBlock(
+		private MarkdownDocumentBlock? TryBuildOpenFenceTailBlock(
 		string source,
 		int boundary,
 		string tailText,
@@ -388,27 +356,27 @@ public sealed class MarkdownStreamingDocument : IDisposable
 
 		var (fenceChar, fenceLength) = segmenter.OpenFence;
 
-		// 末行（可能未完成）已构成闭合围栏时未命中（Q2）：补全后解析才能得到完整块。
+		
 		var lastLineStart = tailText.LastIndexOf('\n') + 1;
 		if (IsFenceCloseLine(tailText[lastLineStart..], fenceChar, fenceLength))
 		{
 			return null;
 		}
 
-		// 开围栏行 = 尾部首行（切分器在围栏行首冻结）；未完成的开围栏行不会进入围栏态。
+		
 		var openLineEnd = tailText.IndexOf('\n');
 		var openLine = tailText[..openLineEnd];
 		var content = tailText[(openLineEnd + 1)..];
 
-		// 行切片：与补全形态（content + 追加的"\n" + 闭合围栏）的行序列逐项一致——
-		// 追加的换行参与分行（终结末行，或在内容已换行结尾/为空时产生空行），
-		// 切片文本不含换行符，NewLine 标记 '\n'（末行无标记，ToString 由此插换行）。
+		
+		
+		
 		var indent = openLine.Length - openLine.TrimStart(' ').Length;
 		var remendedTail = tailText + "\n" + new string(fenceChar, Math.Max(3, fenceLength));
 		var fenced = new FencedCodeBlock(new FencedCodeBlockParser())
 		{
 			Info = ExtractFenceInfo(openLine, fenceLength),
-			// 未闭合标记：渲染层据此在流式输出期间禁用折叠（用户正在看的内容不该被收起）。
+			
 			IsOpen = true
 		};
 		fenced.Span = new SourceSpan(indent, remendedTail.Length - 1);
@@ -447,8 +415,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 		fenced.AppendLine(ref slice, 0, 0, 0, trackTrivia: false);
 	}
 
-	/// <summary>围栏闭合行判定（与切分器/补全器同规则：≤3 空格缩进、同字符不短于开围栏、行尾无其他内容）。</summary>
-	private static bool IsFenceCloseLine(string line, char fenceChar, int fenceLength)
+		private static bool IsFenceCloseLine(string line, char fenceChar, int fenceLength)
 	{
 		var trimmed = line.TrimStart(' ');
 		if (line.Length - trimmed.Length > 3)
@@ -465,8 +432,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 		return run >= fenceLength && trimmed[run..].Trim().Length == 0;
 	}
 
-	/// <summary>开围栏行 info string：围栏字符后取首个空白分隔词；无内容时为空串（Markdig 同义）。</summary>
-	private static string ExtractFenceInfo(string openLine, int fenceLength)
+		private static string ExtractFenceInfo(string openLine, int fenceLength)
 	{
 		var rest = openLine.TrimStart(' ');
 		if (rest.Length <= fenceLength)
@@ -521,7 +487,7 @@ public sealed class MarkdownStreamingDocument : IDisposable
 	{
 		if (_synchronizationContext is { } context)
 		{
-			// 回调抛异常不能打断后台工作者。
+			
 			context.Post(static state =>
 			{
 				try

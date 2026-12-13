@@ -4,9 +4,6 @@ using CodeWF.Avalonia.Markdown.Themes;
 
 namespace CodeWF.Avalonia.Markdown.Themes;
 
-/// <summary>
-/// Registry for built-in and application-defined Markdown typography themes.
-/// </summary>
 public static class MarkdownTypographyThemeRegistry
 {
     private static readonly object SyncRoot = new();

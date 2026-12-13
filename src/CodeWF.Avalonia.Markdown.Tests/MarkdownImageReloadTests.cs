@@ -6,11 +6,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// 外部改写被引用图片后的精确重载钉。缓存键带文件大小+写入时间，重算键必然穿透缓存；
-/// 这里钉的是触发面：只有「当前引用着该文件」的在树实例才重载（虚拟化离树实例不跑，
-/// 未引用实例与远程/数据 URI 不命中）。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownImageReloadTests(AvaloniaPlatformFixture platform)
 {
@@ -63,7 +58,7 @@ public sealed class MarkdownImageReloadTests(AvaloniaPlatformFixture platform)
                     Assert.Equal(otherVersion, otherFile.CurrentLoadVersion);
                     Assert.Equal(remoteVersion, remote.CurrentLoadVersion);
 
-                    // 未引用路径：谁都不该动。
+                    
                     MarkdownImage.ReloadReferencing([Path.Combine(directory, "missing.png")]);
                     Pump(window);
                     Assert.Equal(otherVersion, otherFile.CurrentLoadVersion);

@@ -2,7 +2,6 @@ using global::Avalonia.Media;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>代码块工具条的 16×16 线条图标（几何取自 StreamMark，MIT）。</summary>
 internal static class MarkdownCodeIcons
 {
     public static Geometry Copy { get; } = Geometry.Parse(

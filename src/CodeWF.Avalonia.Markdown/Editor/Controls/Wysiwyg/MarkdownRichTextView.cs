@@ -8,10 +8,6 @@ using CodeWF.Avalonia.Markdown.Shared.Rendering;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Controls.Wysiwyg;
 
-/// <summary>
-/// 富文本显示单元：按 <see cref="MarkdownTextRun"/> 渲染粗体/斜体/删除线/行内代码/链接，
-/// 并提供“点击处 → 纯文本偏移”的命中测试，供所见即所得视图点入时定位光标。
-/// </summary>
 internal sealed class MarkdownRichTextView : TextBlock
 {
     private IReadOnlyList<MarkdownTextRun> _runs = [];
@@ -24,8 +20,7 @@ internal sealed class MarkdownRichTextView : TextBlock
         VerticalAlignment = VerticalAlignment.Top;
     }
 
-    /// <summary>注入块视图配色（由 <see cref="MarkdownBlockView"/> 传入）。</summary>
-    public void BindPalette(MarkdownBlockViewOptions options) => _options = options;
+        public void BindPalette(MarkdownBlockViewOptions options) => _options = options;
 
     public double RunFontSize
     {
@@ -38,15 +33,13 @@ internal sealed class MarkdownRichTextView : TextBlock
         }
     }
 
-    /// <summary>设置富文本内容。</summary>
-    public void SetRuns(IReadOnlyList<MarkdownTextRun> runs)
+        public void SetRuns(IReadOnlyList<MarkdownTextRun> runs)
     {
         _runs = runs;
         ApplyRuns();
     }
 
-    /// <summary>把控件坐标映射为纯文本偏移（用于点入编辑时定位光标）。</summary>
-    public int GetTextOffset(Point point)
+        public int GetTextOffset(Point point)
     {
         var plain = MarkdownTextRunParser.ToPlainText(_runs);
         if (plain.Length == 0 || TextLayout is not { } layout)
@@ -72,7 +65,7 @@ internal sealed class MarkdownRichTextView : TextBlock
                 FontSize = run.FontSize ?? _fontSize,
             };
 
-            // 样式优先级：行内代码 > <span style>（对比度不足回退主题） > 链接 > 默认。
+            
             var spanBackgroundColor = MarkdownSpanStyle.TryGetColor(run.Background);
             if (run.Code)
             {

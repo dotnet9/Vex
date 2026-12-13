@@ -1,6 +1,6 @@
 // Mermaid 渲染手法移植自 MarkView.Avalonia.Mermaid（MIT, Copyright (c) Nicolas Musset）：
-// Mermaider 输出的 SVG 使用 CSS 自定义属性（var(--_xxx)），而 SkiaSharp 不实现 CSS
-// 级联会静默忽略 var()，因此渲染后需按 Mermaider 的 color-mix 公式把变量内联为具体色值。
+
+
 
 using System.Text;
 using System.Text.RegularExpressions;
@@ -28,16 +28,11 @@ using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid;
 
-/// <summary>
-/// ```mermaid 围栏代码块渲染器：Mermaider（纯 .NET，无 JavaScript）解析渲染为 SVG，
-/// 后台线程出图并内联 CSS 变量，跟随明暗主题重渲，失败回落显示源码。
-/// </summary>
 public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
 {
     private static readonly Regex ThemeChangeProperty = new("^ActualThemeVariant$", RegexOptions.Compiled);
 
-    /// <summary>缓存图表上限：按「源码 + 主题配色」缓存，块被虚拟化回收后重建时不再重新解析渲染。</summary>
-    private const int MaxCachedDiagrams = 48;
+        private const int MaxCachedDiagrams = 48;
 
     private static readonly Dictionary<string, SvgSource> DiagramCache = new(StringComparer.Ordinal);
     private static readonly LinkedList<string> DiagramCacheOrder = new();
@@ -55,9 +50,9 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
         }
 
         var diagram = (Border)CreateMermaidBlock(ExtractSource(fenced), context);
-        // 交互包裹条件：编辑态（MermaidEditing.IsEnabled）走 MermaidDiagramView 的源码编辑；
-        // 纯阅读（IsDiagramEditingEnabled=false）也包一层——点击弹出放大查看对话框。
-        // 即时编辑块内预览（IsMediaZoomEnabled=false）不包：预览保持纯渲染，点击交给块编辑流程。
+        
+        
+        
         if (context is MarkdownViewer viewer && sourceMarkdown is not null && viewer.IsMediaZoomEnabled
             && (MermaidEditing.GetIsEnabled(viewer) || !viewer.IsDiagramEditingEnabled))
         {
@@ -80,9 +75,9 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
             HorizontalAlignment = HorizontalAlignment.Center
         };
 
-        // 原型 .diagram-preview：图嵌在带边框的预览卡里，四周 22 留白、最低 120。
-        // 宿主把语言徽标悬浮在卡片右上角，全靠这条留白带站位——没有它，
-        // 放大后图表被压扁，徽标就直接压在节点上。
+        
+        
+        
         var preview = new Border
         {
             Child = image,
@@ -108,7 +103,7 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
             previous?.Cancel(); previous?.Dispose();
         }
 
-        // 主题切换时 SVG 里的颜色是烘焙进文本的，必须重渲。
+        
         void OnThemeChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
             if (!ThemeChangeProperty.IsMatch(e.Property.Name))
@@ -119,8 +114,8 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
             _ = ApplyThemeAsync();
         }
 
-        // ScrollViewer 会给子项传递无穷可用宽度：钳制 MaxWidth 到视口宽度并随尺寸变化更新。
-        // 订阅属于整个图表块；虚拟化会反复挂载，不能在每次挂载时追加匿名清理回调。
+        
+        
         border.AttachedToVisualTree += (_, _) =>
         {
             if (attached) return;
@@ -140,14 +135,14 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
         };
         void UpdateWidth()
         {
-            // 只钳上限：image 是 DownOnly，窄图仍按自身尺寸居中，宽图则能用满整个视口。
-            // 这里曾写死 800，宿主阅读宽大于 800 时（如 1100 栏宽）C4/时序图会被无故压小一档。
+            
+            
             if (sizeHost?.Viewport.Width is > 0 and var width) image.MaxWidth = width;
         }
         void OnSizeChanged(object? sender, SizeChangedEventArgs e) => UpdateWidth();
 
-        // Mermaid 解析渲染与 SkiaSharp SVG 加载都是 CPU 密集操作，放后台线程；
-        // CTS 用于主题快速切换时取消在途渲染。
+        
+        
         async Task ApplyThemeAsync()
         {
             if (!attached) return;
@@ -235,14 +230,7 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
         }
     }
 
-    /// <summary>
-    /// SVG 字符串管线：Vex 侧家族（Mermaider 未覆盖的 9 类）→ Mermaider 渲染 →
-    /// 象限图统一化 → CSS 变量内联 → sankey 标签适配。
-    /// 视觉加载（SvgSource）与剪贴板光栅化（SKSvg，公众号复制转图）共用这一段字符串处理；
-    /// 象限图统一化必须先于 CSS 变量内联：内联会把 var(--_group-fill) 等目标串改写为具体色值，
-    /// 统一化的精确匹配将全部落空（12.1.6.1 回归根因）。
-    /// </summary>
-    internal static string? PrepareMermaidSvg(
+        internal static string? PrepareMermaidSvg(
         string source,
         MermaidRenderOptions options,
         Func<string, MermaidRenderOptions, string>? renderSvg = null)
@@ -266,12 +254,7 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
         }
     }
 
-    /// <summary>
-    /// 取图表 SVG：按「源码 + 主题配色」缓存，块被虚拟化回收后重新物化时
-    /// 直接复用已解析的 SVG，不再跑一遍布局与 CSS 变量内联。失败不进入缓存，
-    /// 用户可在错误面板主动重试，块重新物化时也会再次尝试。
-    /// </summary>
-    private static SvgSource? ResolveSvgSource(
+        private static SvgSource? ResolveSvgSource(
         string cacheKey,
         string source,
         MermaidRenderOptions options,
@@ -330,8 +313,7 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
         }
     }
 
-    /// <summary>桑基图画布未计入左右外置标签，扩展 SVG 视口后再等比缩放。</summary>
-    internal static string FitSankeyLabels(string svg)
+        internal static string FitSankeyLabels(string svg)
     {
         var document = XDocument.Parse(svg);
         var root = document.Root!;
@@ -345,7 +327,7 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
             if (!double.TryParse(text.Attribute("x")?.Value, CultureInfo.InvariantCulture, out var x)) continue;
             var size = float.TryParse(text.Attribute("font-size")?.Value, CultureInfo.InvariantCulture, out var parsedSize) ? parsedSize : 14;
             using var font = new SKFont(typeface, size);
-            // 非拉丁文字留足全角字宽，避免缺字回退字体的量测差异再次裁掉文字。
+            
             var fallbackWidth = text.Value.EnumerateRunes().Sum(rune => Rune.GetUnicodeCategory(rune) is
                 UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark ? 0 : rune.IsAscii ? size * .75 : size);
             var width = Math.Max(font.MeasureText(text.Value), fallbackWidth);
@@ -360,16 +342,10 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
         return document.ToString(SaveOptions.DisableFormatting);
     }
 
-    /// <summary>缓存 Key 含主题配色：同一份图表在明暗主题下是两张不同的图。</summary>
-    internal static string CreateCacheKey(string source, MermaidRenderOptions options) =>
+        internal static string CreateCacheKey(string source, MermaidRenderOptions options) =>
         $"{options.Bg}|{options.Fg}|{options.Accent}|{options.Line}|{options.Border}|{options.Surface}|{options.Muted}|{options.Default}|{string.Join(',', options.DataPalette ?? [])}|{options.FontSize}|{options.NodeSpacing}|{options.LayerSpacing}|{options.RoundedEdges}|{options.Style}|{options.Gradient}|{options.Tint}|{source}";
 
-    /// <summary>
-    /// 按当前主题变体构造渲染选项；颜色来自 CodeWFMarkdownMermaid* 画刷资源
-    /// （排版主题可覆盖），字面量仅作资源缺失时的兜底。
-    /// forceTheme：剪贴板转图（公众号复制）等脱离应用主题的场景固定浅色。
-    /// </summary>
-    internal static MermaidRenderOptions GetRenderOptions(string? source = null, global::Avalonia.Styling.ThemeVariant? forceTheme = null)
+        internal static MermaidRenderOptions GetRenderOptions(string? source = null, global::Avalonia.Styling.ThemeVariant? forceTheme = null)
     {
         var app = Application.Current;
         var theme = forceTheme ?? app?.ActualThemeVariant ?? ThemeVariant.Light;
@@ -386,16 +362,16 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
             Muted = ResolveOptionalHex(app, theme, "CodeWFMarkdownMermaidMuted"),
             Default = ResolveOptionalHex(app, theme, "CodeWFMarkdownMermaidDefault"),
             DataPalette = ResolveDataPalette(app, theme, source),
-            // 渲染密度联动（规则 §11）：宿主可经 CodeWFMarkdownMermaidFontSize / NodeSpacing /
-            // LayerSpacing / RoundedEdges 资源把正文字号档传导给图表（缺省用 Mermaider 内置值）。
+            
+            
             FontSize = ResolveOptionalDouble(app, theme, "CodeWFMarkdownMermaidFontSize") is { } fontSize
                 ? fontSize.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "px" : null,
             NodeSpacing = ResolveOptionalDouble(app, theme, "CodeWFMarkdownMermaidNodeSpacing"),
             LayerSpacing = ResolveOptionalDouble(app, theme, "CodeWFMarkdownMermaidLayerSpacing"),
             RoundedEdges = ResolveOptionalBool(app, theme, "CodeWFMarkdownMermaidRoundedEdges") ?? true,
             Transparent = true,
-            // 象限图渲染后经 NormalizeQuadrantCells 统一为四格同色（原型口径：浅 accent 底、清晰描边、直角）；
-            // 全局 Quiet 不再对 quadrantChart 特判 Tonal，数据调色板也不再喂给它（filled 集合已剔除）。
+            
+            
             Style = DiagramStyle.Quiet
         };
     }
@@ -433,8 +409,7 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
         return fallback;
     }
 
-    /// <summary>可选数值资源（渲染密度联动）；缺失或类型不符返回 null，交由 Mermaider 内置值。</summary>
-    private static double? ResolveOptionalDouble(Application? app, ThemeVariant theme, string resourceKey)
+        private static double? ResolveOptionalDouble(Application? app, ThemeVariant theme, string resourceKey)
     {
         if (app?.TryGetResource(resourceKey, theme, out var resource) == true)
         {
@@ -450,15 +425,7 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
 
     private readonly record struct Rgb(byte R, byte G, byte B);
 
-    /// <summary>
-    /// 把 Mermaider 的 CSS 自定义属性引用展开为字面量色值。表中的公式镜像自 Mermaider 样式块里的
-    /// color-mix 定义；命中表值即用它，不看 Mermaider 自带的回退，保证同一主题升级前后色值不变。
-    /// <summary>
-    ///     象限图四格统一化（原型口径）：Quiet 会给一格强调填充而其余为 group-fill（趋近底色，
-    ///     观感近乎无填充），这里以「强调格」的浅 accent 底与 accent 描边为准，把其余三格统一为
-    ///     同款 accent tint，并把圆角改直角——原型象限图为四格同色浅 primary 底、清晰 1px 描边、直角矩形。
-    /// </summary>
-    private static string NormalizeQuadrantCells(string svg)
+        private static string NormalizeQuadrantCells(string svg)
     {
         var accentTintFill = "fill=\"color-mix(in srgb, var(--accent, var(--fg)) 6%, var(--bg))\"";
         var groupFill = "fill=\"var(--_group-fill)\"";
@@ -471,7 +438,7 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
             .Replace("stroke-width=\"1.25\"", "stroke-width=\"1\"");
         if (!ReferenceEquals(normalized, svg))
         {
-            // 仅象限单元矩形参与：rx="10" 只出现在格子上（点为圆形、标题无框），直接移除。
+            
             normalized = normalized.Replace(rounded, string.Empty);
         }
         return normalized;
@@ -516,8 +483,8 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
             ["--_accent-text"] = Hex(Mix(acc, 65, bg))
         };
 
-        // 象限图四格这类写法是 color-mix(in srgb, var(--accent, #FAFAFA) 8%, #18181B)：
-        // 回退语法里的 var() 不先展开，任何按字面量匹配 color-mix 的做法都会漏掉它，Skia 随后画成黑色。
+        
+        
         return CssColorResolver.Flatten(svg, tokens);
 
         static Rgb Parse(string hex)
@@ -529,7 +496,7 @@ public sealed class MermaidBlockRenderer : IMarkdownBlockRenderer
                 Convert.ToByte(hex[4..6], 16));
         }
 
-        // color-mix(in srgb, a N%, b) —— sRGB 空间线性插值
+        
         static Rgb Mix(Rgb a, double aPercent, Rgb b)
         {
             double bPercent = 100 - aPercent;

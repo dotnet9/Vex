@@ -8,7 +8,6 @@ using CodeWF.Avalonia.Markdown.Themes;
 
 namespace Vex.Modules.Shell.Views;
 
-/// <summary>文章目录的三行预览；使用原始排版定义，不继承桌面正文装饰和渲染密度。</summary>
 internal sealed class TypographyCardPreview : UserControl
 {
     private readonly ArticleTypography _article;
@@ -47,7 +46,7 @@ internal sealed class TypographyCardPreview : UserControl
         };
         title.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable(heading.Foreground.Contains("--fg)", StringComparison.Ordinal)
             ? "VexValueBrush" : "CodeWFMarkdownHeading2Foreground"));
-        // 卡片的 --mono 未定义时由 CSS 继承文章字体，不能强行切到系统等宽字体。
+        
         var padding = Thickness.Parse(heading.Padding);
         var titleFrame = new Border
         {

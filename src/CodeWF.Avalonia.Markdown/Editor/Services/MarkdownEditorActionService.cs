@@ -8,15 +8,6 @@ using AvaloniaEdit;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Services;
 
-/// <summary>
-/// 默认动作实现：撤销/重做/剪贴板、加粗斜体等包裹、标题与列表前缀、代码围栏、表格、公式、
-/// 智能换行与缩进。
-/// <para>
-/// 粘贴时可选择接入 <see cref="IMarkdownHtmlPasteConverter"/>（宿主引用
-/// <c>CodeWF.Avalonia.Markdown.Export</c> 后把 <c>MarkdownHtmlClipboard.Html2Markdown</c> 接进来），
-/// 从而支持「粘贴网页内容自动转 Markdown」；未接入时走普通文本粘贴。
-/// </para>
-/// </summary>
 public sealed class MarkdownEditorActionService : IMarkdownEditorActionService
 {
     private readonly IMarkdownEditorTemplateService _templates;
@@ -24,8 +15,7 @@ public sealed class MarkdownEditorActionService : IMarkdownEditorActionService
     private readonly MarkdownEditorOptions _options;
     private IMarkdownHtmlPasteConverter? _htmlPaste;
 
-    /// <summary>运行时注入/替换 HTML 粘贴转换器（宿主在 DI 解析后接线）。</summary>
-    internal void SetHtmlPasteConverter(IMarkdownHtmlPasteConverter? converter) => _htmlPaste = converter;
+        internal void SetHtmlPasteConverter(IMarkdownHtmlPasteConverter? converter) => _htmlPaste = converter;
 
     public MarkdownEditorActionService(
         IMarkdownEditorTemplateService templates,

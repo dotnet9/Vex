@@ -1,8 +1,5 @@
 namespace CodeWF.Avalonia.Markdown;
 
-/// <summary>
-/// Describes a Markdown document that can be exported by CodeWF.Avalonia.Markdown.
-/// </summary>
 public sealed record MarkdownExportDocument
 {
 	public MarkdownExportDocument(string? markdown, string? filePath = null, string? fileName = null)

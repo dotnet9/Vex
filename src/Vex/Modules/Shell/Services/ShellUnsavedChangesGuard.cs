@@ -35,8 +35,8 @@ public sealed class ShellUnsavedChangesGuard : IShellUnsavedChangesGuard
             return;
         }
 
-        // 这里只负责决策分发，不直接执行文件操作；保存与后续动作由调用方闭包描述。
-        // 对话框严格按系统保存框参考图：标题「保存」+ 两行内容 + 三按钮（保存·主 / 丢弃 靠左，取消 靠右）。
+        
+        
         var decision = await ShowUnsavedDialogAsync(flow);
         switch (decision)
         {

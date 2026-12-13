@@ -6,14 +6,14 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
-// ToolTip 真实渲染探针：以真实 ToolTip 控件（默认主题模板 + 字符串内容）在自有 Popup 中
-// 打开并整幅截图，明暗两变体各两张（短文案 / 长文案）——核对默认 ToolTip 的真实观感
-// （配色 / 圆角 / 内边距 / 320px 折行是否生效）。
+
+
+
 internal static class ToolTipProbeVerification
 {
     public static void Run(Window window, string output)
     {
-        // 排版采样：与原型 probe-typography 同位对照（字号/字重/高度/内距）。
+        
         void Sample(string label, Avalonia.Visual root, params string[] names)
         {
             foreach (var name in names)
@@ -59,7 +59,7 @@ internal static class ToolTipProbeVerification
                 var resolvedBg = Application.Current!.TryGetResource("ToolTipBackground", window.ActualThemeVariant, out var bgResource)
                     ? bgResource : null;
                 Console.WriteLine($"TOOLTIP-COLORS {theme} sample={i}: tokenFg={resolvedFg} tokenBg={resolvedBg}");
-                // 弹层内真实解析值：ToolTip 自身与内容 TextBlock 的实际前景（含 DynamicResource 求值结果）。
+                
                 foreach (var tooltip in window.GetVisualDescendants().OfType<ToolTip>())
                 {
                     var tipFg = tooltip.Foreground as Avalonia.Media.ISolidColorBrush;

@@ -8,10 +8,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>
-/// AOT 门禁 reading-follow 失败的 JIT 复现探针：50 章文档（RuntimeVerification 同款构造），
-/// 逐章校验 TryGetSourceLineBounds 的行→块映射（单调递增 + 比例合理），钉死映射错位。
-/// </summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownViewerLineMapTests(AvaloniaPlatformFixture platform)
 {
@@ -32,7 +28,7 @@ public sealed class MarkdownViewerLineMapTests(AvaloniaPlatformFixture platform)
                 window.UpdateLayout();
             }
 
-            // 每章标题行：i-1 章 × 18 行（标题 1 + 空行 1 + 8 段 × (段 1 + 空行 1)）+ 1。
+            
             var dump = new System.Text.StringBuilder();
             var previousTop = -1.0;
             var monotonic = true;
@@ -72,8 +68,7 @@ public sealed class MarkdownViewerLineMapTests(AvaloniaPlatformFixture platform)
         }
     });
 
-    /// <summary>诊断转储落仓内 gitignored artifacts——不绑机器私有盘符（旧实现写死 E:\，无该盘的机器必失败）。</summary>
-    private static string ProbeDumpPath(string fileName,
+        private static string ProbeDumpPath(string fileName,
         [System.Runtime.CompilerServices.CallerFilePath] string testFile = "")
     {
         var artifacts = System.IO.Path.GetFullPath(

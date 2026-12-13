@@ -8,12 +8,6 @@ using Markdig.Syntax;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// GitHub Alerts（GFM，FR-07）：[!NOTE]/[!TIP]/[!IMPORTANT]/[!WARNING]/[!CAUTION]
-/// 渲染为「左边框 + 软底 + 类别标签 + 内容」的提示卡。颜色经资源键
-/// CodeWFMarkdownCallout{Kind}BorderBrush / BackgroundBrush 随主题与配色解析，
-/// 缺省回退到状态色全局默认（规则附录 A 状态色）。
-/// </summary>
 internal sealed class AlertRenderer : IMarkdownBlockRenderer
 {
     private static readonly (string Kind, string Label, string Border, string Fill)[] Kinds =

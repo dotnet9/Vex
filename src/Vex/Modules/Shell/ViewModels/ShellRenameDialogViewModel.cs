@@ -4,10 +4,6 @@ using Vex.Core.Services;
 
 namespace Vex.Modules.Shell.ViewModels;
 
-/// <summary>
-/// 重命名自定义对话框（Ursa OverlayDialog）的 UI 状态。
-/// RequestClose 的参数即重命名结果：确认时为新文件名，取消/关闭为 null。
-/// </summary>
 public sealed class ShellRenameDialogViewModel : ReactiveObject, Irihi.Avalonia.Shared.Contracts.IDialogContext
 {
     private readonly IAppLocalizer _localizer;

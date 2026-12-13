@@ -18,7 +18,7 @@ public partial class ShellFilesView : UserControl
     {
         if (TopLevel.GetTopLevel(this) is not MainWindow window || window.DataContext is not MainWindowViewModel shell) return;
         shell.Layout.ToggleSidebar();
-        // Git 原型稿：侧栏折叠钮移到标题栏，关闭面板后焦点交还它。
+        
         window.FindControl<Avalonia.Controls.Primitives.ToggleButton>("TitlebarSidebarToggle")?.Focus();
     }
 
@@ -26,9 +26,9 @@ public partial class ShellFilesView : UserControl
     {
         InitializeComponent();
 
-        // 原 ViewModelLocator 反射装配改为构造自取容器单例。
+        
         DataContext = App.Services.GetRequiredService<ShellFilesViewModel>();
-        // 隧道路由先于 TreeView 默认处理，文件夹行只响应一次左键操作。
+        
         AddHandler(PointerPressedEvent, ToggleFolderOnPointerPressed, RoutingStrategies.Tunnel);
         FileTree.SelectionChanged += RevealSelectedItem;
         AddHandler(ToolTip.ToolTipOpeningEvent, OnFileToolTipOpening);
@@ -117,7 +117,7 @@ public partial class ShellFilesView : UserControl
 
     private void OnFileRowDoubleTapped(object? sender, TappedEventArgs e)
     {
-        // 两次单击已各切换一次，阻止 TreeViewItem 的双击默认行为再切换。
+        
         if ((sender as Control)?.DataContext is DocumentFileNode { IsFolder: true }) e.Handled = true;
     }
 

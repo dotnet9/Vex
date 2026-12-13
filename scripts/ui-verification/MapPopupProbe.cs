@@ -10,7 +10,6 @@ using Avalonia.VisualTree;
 using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
 
-/// <summary>临时探针：打开导图样式弹层截图，供与 design 原型逐项目视对照（结构与风格两排同屏）。</summary>
 internal static class MapPopupProbe
 {
     public static void Run(VerificationVexApp app, MainWindow window, string output)
@@ -66,8 +65,8 @@ internal static class MapPopupProbe
         Check(!content.GetVisualDescendants().OfType<SegmentedPanel>().Any(), "分段页签已删除，两排不再互相隐藏");
         var choices = content.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("map-choice")).ToArray();
         Check(choices.Length == 12 && choices.All(b => b.IsVisible), $"两组共 12 张卡（实得 {choices.Length}）");
-        // 卡高原型 padding 9px 时代实测 108；密度令牌 VexUiCardPadding(10) 后 110——1px 视觉无感，令牌优先。
-        // 断言保留本意：全部卡片等高（选中环不挤布局）且边框 1px。
+        
+        
         var heights = choices.Select(b => b.Bounds.Height).ToArray();
         Check(heights.Max() - heights.Min() < .1 && choices.All(b => b.BorderThickness == new Thickness(1)),
             $"卡片等高且选中环不改变边框布局（实得 {string.Join(",", heights.Select(h => h.ToString("0.#")))}）");
@@ -77,8 +76,8 @@ internal static class MapPopupProbe
         Check(choices.All(b => b.TranslatePoint(new Point(0, b.Bounds.Height), initialFrame)!.Value.Y <= initialFrame.Bounds.Height - 15 + .5)
             && initialScroll.Extent.Height <= initialScroll.Viewport.Height + .5,
             "标准桌面高度下最后一排卡片完整位于滚动视口内");
-        // 原型 map-appearance.js:54-55 的卡片只有 miniature + <strong>名称</strong>：用途行早已退役，
-        // 说明职能留在无障碍名字里（AddCard 把 purpose 拼进 AutomationProperties.Name）。
+        
+        
         var styleChoices = choices.Where(b => b.Name!.StartsWith("MapChoiceStyle_", StringComparison.Ordinal)).ToArray();
         Check(styleChoices.Length == 6
             && styleChoices.All(b => b.GetVisualDescendants().OfType<TextBlock>().Count() == 1)
@@ -89,14 +88,14 @@ internal static class MapPopupProbe
         Check(colorfulNodes.Select(n => n.Fill?.ToString()).Distinct().Count() == 6
             && colorfulNodes.All(n => n.StrokeThickness == 1.5), "缤纷预览沿用真实导图色表，六个子节点各自实色填充");
         var before = ShellWorkbenchViewModel.MindMapStyleKeys.Select(key => Miniature(content, "MapChoiceStyle_" + key)).ToArray();
-        // 改选「中心放射」：风格排的线稿要跟着换形（双向联动），并把「② 风格」点亮引路。
+        
         content.GetVisualDescendants().OfType<Button>().First(b => b.Name == "MapChoiceLayout_radial")
             .RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         Render();
         var after = ShellWorkbenchViewModel.MindMapStyleKeys.Select(key => Miniature(content, "MapChoiceStyle_" + key)).ToArray();
         var radial = Miniature(content, "MapChoiceLayout_radial");
         Check(after.All(size => size == radial) && !after.SequenceEqual(before), "风格线稿随所选结构整体重绘");
-        // 点卡片会重建两排步骤标签，旧实例已不在树上，只能重新按位置取。
+        
         var litSteps = content.GetVisualDescendants().OfType<StackPanel>().Where(p => p.Classes.Contains("map-step-label"))
             .Select(p => (p, p.TranslatePoint(default, presenter)!.Value.Y)).ToArray();
         Check(litSteps.Length == 2 && litSteps.Single(s => s.p.Classes.Contains("map-step-nudge")).Y == litSteps.Max(s => s.Y),

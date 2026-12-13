@@ -25,7 +25,7 @@ internal static class OutlineNavigationVerification
         var viewer = preview.FindControl<MarkdownViewer>("PreviewMarkdownViewer")!;
         var scroll = preview.FindControl<ScrollViewer>("PreviewScrollViewer")!;
         var outlineView = window.GetVisualDescendants().OfType<ShellOutlineView>().Single();
-        // 大纲 UI 已下沉到库 MarkdownOutlinePanel（行模型 OutlineRow），旧 ListBox「OutlineList」由模板内部提供。
+        
         var outlinePanel = outlineView.FindControl<MarkdownOutlinePanel>("OutlinePanel")!;
         var list = outlinePanel.GetVisualDescendants().OfType<ListBox>().First();
         var outline = (ShellOutlineViewModel)outlineView.DataContext!;
@@ -37,7 +37,7 @@ internal static class OutlineNavigationVerification
         Wait(() => scroll.Offset.Y > 5000, "Click reaches an offscreen heading");
         Wait(() => Landed(target.Line), "Offscreen heading settles at the reading inset");
         Check(ReferenceEquals(outline.CurrentOutlineItem, target), "Duplicate heading identity uses its source line");
-        // 不泵采样队列：维持同一选中行，重现原来的重复点击失效。
+        
         scroll.Offset = default;
         Click(target);
         Wait(() => Landed(target.Line), "Clicking the already selected row navigates again");

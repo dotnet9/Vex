@@ -21,7 +21,7 @@ public class MarkdownSpanRoundTripTests
         const string markdown = "带<span style=\"color:#D52515\">颜色</span>的段落。";
         var blocks = MarkdownBlockParser.Parse(markdown);
         var paragraph = blocks.Single(block => block.Kind == MarkdownBlockKind.Paragraph);
-        // 段落 Text 是源文切片（含标签原文）——编辑其他部分时本块按 canonical 重写不丢标签。
+        
         Assert.Equal(markdown, paragraph.Text);
         Assert.Contains("<span style=\"color:#D52515\">颜色</span>", MarkdownBlockParser.Write(blocks));
     }

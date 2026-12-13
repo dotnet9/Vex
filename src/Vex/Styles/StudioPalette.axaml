@@ -9,8 +9,8 @@
             </MultiBinding>
         </SolidColorBrush.Color>
     </SolidColorBrush>
-    <!-- 原型药丸下载进度的左段混色：color-mix(in srgb, accent 74%, fg)，与右段 accent 拼出推进读数。
-         on-accent/悬停直接用 Studio 引擎已按对比度派生的 StudioOnPrimary / StudioPrimaryHover，不另设同义键。 -->
+    
+
     <SolidColorBrush x:Key="VexAccentProgressBrush">
         <SolidColorBrush.Color>
             <MultiBinding Converter="{x:Static theme:AccentPaletteResources.AccentProgress}">
@@ -19,36 +19,36 @@
             </MultiBinding>
         </SolidColorBrush.Color>
     </SolidColorBrush>
-    <!-- 与 StudioTheme 共用动态颜色令牌，不复制 Semi 的整套主题字典。 -->
-    <!-- 评审修订（原型 C1）：更新药丸幽灵化的三档画刷——12%/18%/32% 强调色透明度叠铬面，
-         随色板与明暗实时跟随（透明度方案免去逐色板混色推导）。 -->
+    
+    
+
     <SolidColorBrush x:Key="VexAccentGhostBrush" Color="{DynamicResource StudioAccentColor}" Opacity="0.12" />
     <SolidColorBrush x:Key="VexAccentGhostHoverBrush" Color="{DynamicResource StudioAccentColor}" Opacity="0.18" />
     <SolidColorBrush x:Key="VexAccentGhostBorderBrush" Color="{DynamicResource StudioAccentColor}" Opacity="0.32" />
     <SolidColorBrush x:Key="VexShellBackgroundBrush" Color="{DynamicResource StudioBackgroundColor}" />
     <SolidColorBrush x:Key="VexPanelBackgroundBrush" Color="{DynamicResource StudioPaperColor}" />
-    <!-- 面契约 L1 铬面（原型 vex-chrome = panel）：标题栏/图标栏/侧栏/查找条/状态栏共用。 -->
+    
     <SolidColorBrush x:Key="VexChromeBrush" Color="{DynamicResource StudioSurfaceColor}" />
-    <!-- 面契约发丝线（原型 vex-hairline = line = border）：铬面与纸面之间只画这一根。 -->
+    
     <SolidColorBrush x:Key="VexHairlineBrush" Color="{DynamicResource StudioBorderColor}" />
-    <!-- 对话框铬色：偏好设置等浮层的标题栏与分类栏底（原型 panel 令牌；比配置区画布底深一档）。 -->
+    
     <SolidColorBrush x:Key="VexDialogChromeBrush" Color="{DynamicResource StudioSurfaceColor}" />
     <SolidColorBrush x:Key="VexPanelBorderBrush" Color="{DynamicResource StudioBorderColor}" />
-    <!-- 原型表单控件描边走 control-border（比行分隔线 border 深一档），只有输入类控件用它。 -->
+    
     <SolidColorBrush x:Key="VexControlBorderBrush" Color="{DynamicResource StudioControlBorderColor}" />
-    <!-- 原型 fieldBorder 令牌（规则 v7）：输入类控件描边，对所在面板 ≥3:1（Hallmark 40 字段边缘判定）。 -->
+    
     <SolidColorBrush x:Key="VexFieldBorderBrush" Color="{DynamicResource StudioFieldBorderColor}" />
-    <!-- 原型 accentInk 令牌（规则 v7）：accent 落在正文/代码文字上时的文字级强调色，≥4.5:1。 -->
+    
     <SolidColorBrush x:Key="VexAccentInkBrush" Color="{DynamicResource StudioAccentInkColor}" />
-    <!-- 原型 code-bg 每套色板都等于 panel（StudioSurfaceColor 即派生后的 panel），代码块靠它比 bg 内容底多一档灰。 -->
+    
     <SolidColorBrush x:Key="VexCodeBackgroundBrush" Color="{DynamicResource StudioSurfaceColor}" />
-    <!-- 原型 .view-heading/#edit-options 底边：探针实测为全强度 border（rgb=边框令牌原值）。 -->
+    
     <SolidColorBrush x:Key="VexPaneHeadBorderBrush" Color="{DynamicResource StudioBorderColor}" />
-    <!-- 原型 .app-window>.titlebar 底边：完整 hairline 颜色，保持 1px 清晰分隔。 -->
+    
     <SolidColorBrush x:Key="VexTitleDividerBrush" Color="{DynamicResource StudioBorderColor}" />
-    <!-- 原型 .app-window 画布底 = 块面（paper），明暗各按规则叠一层色把块顶出来，见下方明暗字典。 -->
+    
     <SolidColorBrush x:Key="VexWorkspaceCanvasBrush" Color="{DynamicResource StudioPaperColor}" />
-    <!-- 原型 .workspace 画布（块与块之间的底）：浅色 = 纸面掺 5% 墨，深色 = 纸面掺 30% 面板色。 -->
+    
     <SolidColorBrush x:Key="VexEditorCurrentLineBorderBrush" Color="{DynamicResource StudioBorderColor}" />
     <SolidColorBrush x:Key="VexStatusBarBorderBrush" Color="{DynamicResource StudioBorderColor}" />
     <SolidColorBrush x:Key="VexStatusBadgeBorderBrush" Color="{DynamicResource StudioBorderColor}" />
@@ -56,12 +56,12 @@
     <SolidColorBrush x:Key="VexSplitterBrush" Color="{DynamicResource StudioRaisedColor}" />
     <SolidColorBrush x:Key="VexEditorCurrentLineBackgroundBrush" Color="{DynamicResource StudioRaisedColor}" />
     <SolidColorBrush x:Key="VexHoverBrush" Color="{DynamicResource StudioRaisedColor}" />
-    <!-- 原型 .vex-segmented（design/assets/prototype/segmented.css）：轨道=专用派生色（前景 4% 叠表面，随色板/明暗由 sync_native_design 生成），
-         指示块=专用派生色（亮=白 55% 叠表面；暗=面板色）；深色轨道与纸面反差小，改由 1px 淡描边抬起指示块（浅色透明，见下方明暗字典）。 -->
+    
+
     <SolidColorBrush x:Key="VexSegmentedTrackBrush" Color="{DynamicResource StudioSegmentedTrackColor}" />
     <SolidColorBrush x:Key="VexSegmentedThumbBrush" Color="{DynamicResource StudioSegmentedThumbColor}" />
     <SolidColorBrush x:Key="VexPressedBrush" Color="{DynamicResource StudioPressedColor}" />
-    <!-- 大纲面板（库 MarkdownOutlinePanel）视觉契约键：随 Studio 调色板运行时换肤。 -->
+    
     <SolidColorBrush x:Key="OutlinePanelHoverBrush" Color="{DynamicResource StudioPressedColor}" />
     <SolidColorBrush x:Key="OutlinePanelCurrentBrush" Color="{DynamicResource StudioSelectedColor}" />
     <SolidColorBrush x:Key="OutlinePanelAccentBrush" Color="{DynamicResource StudioAccentColor}" />
@@ -69,14 +69,14 @@
     <SolidColorBrush x:Key="OutlinePanelValueBrush" Color="{DynamicResource StudioTextColor}" />
     <SolidColorBrush x:Key="OutlinePanelSearchBackgroundBrush" Color="{DynamicResource StudioSurfaceColor}" />
     <SolidColorBrush x:Key="OutlinePanelSearchBorderBrush" Color="{DynamicResource StudioControlBorderColor}" />
-    <!-- 原型文档选区两档：.reading-scroll/.source-scroll 等正文滚动区把 selection 覆写为
-         document-selection（surface.css:112→54：vex-selected→selected），即 accent@12%/18% 叠 paper，
-         与 StudioPressedColor 同源（indigo 浅 #e7e5f7 / 深 #2e313e，探针实测两者同值）；
-         铬面裸 selection（accent@24%/30%）Vex 无对应消费面，不设键。 -->
+    
+
+
+
     <SolidColorBrush x:Key="VexDocumentSelectionBrush" Color="{DynamicResource StudioPressedColor}" />
-    <!-- Semi 选区资源接管（覆盖 Semi 明暗字典里的默认蓝）：SelectableTextBlock 全局选区走文档档，
-         高亮代码块由库直接绑这两个键（12.2.31 起），Vex 内两处同源；前景按原型取 fg 正文色。
-         Semi 的 TextBox 选区用独立键（TextBoxSelectionBackground），不受此覆盖影响。 -->
+    
+
+
     <StaticResource x:Key="TextBlockSelectionBackground" ResourceKey="VexDocumentSelectionBrush" />
     <StaticResource x:Key="TextBlockSelectionForeground" ResourceKey="VexEditorForegroundBrush" />
     <SolidColorBrush x:Key="VexAccentSoftBrush" Color="{DynamicResource StudioSelectedColor}" />
@@ -89,10 +89,10 @@
     <SolidColorBrush x:Key="VexAccentBrush" Color="{DynamicResource StudioAccentColor}" />
     <SolidColorBrush x:Key="VexLinkBrush" Color="{DynamicResource StudioAccentColor}" />
     <SolidColorBrush x:Key="VexImageBrush" Color="{DynamicResource StudioAccentColor}" />
-    <!-- 代码关键字/行内代码文字走文字级强调色（规则 v7 accentInk），不再用 accent 本色（原型 ch-kw 同步）。 -->
+    
     <SolidColorBrush x:Key="VexCodeFgBrush" Color="{DynamicResource StudioAccentInkColor}" />
-    <!-- GitHub Alerts（FR-07）与 Front matter（FR-16）：类别色随状态令牌走（NOTE=info、TIP=success、
-         IMPORTANT=accent、WARNING=warning、CAUTION=danger）；软底用画刷透明度，标签/描边用实色。 -->
+    
+
     <SolidColorBrush x:Key="CodeWFMarkdownCalloutNoteBorderBrush">
         <SolidColorBrush.Color>
             <MultiBinding Converter="{x:Static theme:DocumentPaletteResources.ResourceColor}">
@@ -151,34 +151,34 @@
             </MultiBinding>
         </SolidColorBrush.Color>
     </SolidColorBrush>
-    <!-- Front matter 元数据卡：中性色（原型 fg 4% 软底 + muted 描边/标签）。 -->
+    
     <SolidColorBrush x:Key="CodeWFMarkdownFrontMatterBorderBrush" Color="{DynamicResource StudioMutedColor}" />
     <SolidColorBrush x:Key="CodeWFMarkdownFrontMatterBackgroundBrush" Color="{DynamicResource StudioTextColor}" Opacity="0.04" />
     <SolidColorBrush x:Key="CodeWFMarkdownFrontMatterForegroundBrush" Color="{DynamicResource StudioTextColor}" />
-    <!-- 评审修订（原型 C10）：引用块底色在深色下与正文差过小（6% accent），提到 13% 增强引用边界；
-         深色由 ThemeDictionaries 覆盖，此处保持浅色 6%。 -->
+    
+
     <SolidColorBrush x:Key="VexQuoteBackgroundBrush" Color="{DynamicResource StudioAccentColor}" Opacity="0.06" />
-    <!-- 搜索框焦点柔光（原型 .input:focus / .sidebar-search:focus-within 的 box-shadow 0 0 0 3px accent 18%）：
-         3px 外扩环用描边画，色取强调令牌 18% 透明，随九套配色与明暗走。 -->
+    
+
     <SolidColorBrush x:Key="VexFocusRingBrush" Color="{DynamicResource StudioFocusRingColor}" Opacity="0.18" />
-    <!-- 搜索框悬停描边（原型 color-mix(accent 35%, border)）：强调 35% 透明叠在常驻 control-border 上，
-         alpha 合成后恰好等于该混色，无需另派生不透明令牌。 -->
+    
+
     <SolidColorBrush x:Key="VexSearchHoverBrush" Color="{DynamicResource StudioAccentColor}" Opacity="0.35" />
-    <!-- 滚动条滑块（原型 workspace-chrome.css:27-34 的 color-mix(muted 28%/48%, transparent)）：
-         轨道全透明，滑块靠 2px 内缩把 9px 轨道收成 5px 可见条，悬停/拖拽加浓到 48%。 -->
+    
+
     <SolidColorBrush x:Key="VexScrollThumbBrush" Color="{DynamicResource StudioMutedColor}" Opacity="0.28" />
     <SolidColorBrush x:Key="VexScrollThumbHoverBrush" Color="{DynamicResource StudioMutedColor}" Opacity="0.48" />
     <LinearGradientBrush x:Key="VexTitleGradBrush" StartPoint="0%,0%" EndPoint="100%,100%">
         <GradientStop Color="{DynamicResource StudioGradientStartColor}" Offset="0" />
         <GradientStop Color="{DynamicResource StudioSecondaryColor}" Offset="1" />
     </LinearGradientBrush>
-    <!-- 品牌标识色：原型 design/assets/vex-logo.svg 里写死的 #24766B 与白色笔画，
-         标识不随 9 套配色变色，所以也不许在页面里各抄一份色值。 -->
+    
+
     <SolidColorBrush x:Key="VexBrandBrush" Color="#24766B" />
     <SolidColorBrush x:Key="VexBrandMarkBrush" Color="#FFFFFF" />
-    <!-- 原型提示浮层纯反转（palette-rules.js：tooltip-bg=ink、tooltip-fg=paper），覆盖 Semi 的
-         ToolTipForeground/ToolTipBackground 两键（Semi 暗色给浅灰底黑字，与原型相反档）；
-         Studio* 颜色随明暗与九配色走， brushes 在此处不分变体、靠 DynamicResource 二跳换色。 -->
+    
+
+
     <SolidColorBrush x:Key="ToolTipBackground" Color="{DynamicResource StudioTextColor}" />
     <SolidColorBrush x:Key="ToolTipForeground" Color="{DynamicResource StudioPaperColor}" />
     <ResourceDictionary.ThemeDictionaries>
@@ -192,26 +192,26 @@
             <SolidColorBrush x:Key="CodeWFMarkdownMermaidLine" Color="#777382" />
             <SolidColorBrush x:Key="CodeWFMarkdownMermaidBorder" Color="#B8A7DF" />
             <SolidColorBrush x:Key="CodeWFMarkdownMermaidSurface" Color="#EEEAFD" />
-            <!-- 两条色板在 Vex 里同值：原型饼图／象限的 1 号位取 diagram series 0 令牌（#8b7cf6），
-                 此前抄的是 diagram-rendering.js 里的生成期字面量 #7466e0，那个值在原型中会被换成令牌再上色。 -->
+            
+
             <x:String x:Key="CodeWFMarkdownMermaidDataPalette">#8B7CF6,#D9AD53,#70A98B,#C583B5,#62A5C2,#D58585,#7E9ECB,#A9B568</x:String>
             <x:String x:Key="CodeWFMarkdownMermaidFillPalette">#8B7CF6,#D9AD53,#70A98B,#C583B5,#62A5C2,#D58585,#7E9ECB,#A9B568</x:String>
-            <!-- 对话框与引导遮罩（对齐原型 vex-scrim 令牌 = color-mix(fg 26%/46%, transparent)，prototype.css:28-29）：
-                 不是纯黑而是前景墨色 26% 透明，色相随色板走（indigo 合成 194,195,199 与原型截图实测一致），
-                 暗色是浅墨 46%。此前写死 #0B1729 28% 色相接近但换色板即漂移。 -->
+            
+
+
             <SolidColorBrush x:Key="VexScrimBrush" Color="{DynamicResource StudioTextColor}" Opacity="0.26" />
-            <!-- 原生导图缤纷档分支色 = 图表 series 同源（CodeWF.Avalonia.MindView 的 DefaultPalette 注入点，
-                 分号分隔；MindView 12.2.25 起缤纷档读这张表，解决缤纷偏素）。 -->
+            
+
             <x:String x:Key="CodeWFMindViewDefaultPalette">#8B7CF6;#D9AD53;#70A98B;#C583B5;#62A5C2;#D58585;#7E9ECB;#A9B568</x:String>
-            <!-- 原型块内不另铺底色：正文纸面即块面（editor-bg 与 surface 同值），随配色一起走。 -->
+            
             <SolidColorBrush x:Key="VexDocumentPaperBrush" Color="{DynamicResource StudioPaperColor}" />
-            <!-- 浅色分段指示块靠投影浮起，不需要描边。 -->
+            
             <SolidColorBrush x:Key="VexSegmentedThumbBorderBrush" Color="#00000000" />
-            <!-- 原型画布底 = 纸面掺 5% 墨（color-mix fg 5% paper），把画布压暗一档与白块拉开。 -->
+            
             <SolidColorBrush x:Key="VexCanvasInkTintBrush" Color="{DynamicResource StudioTextColor}" Opacity="0.05" />
-            <!-- 原型表面契约 L2（surface.css:17 + workspace-chrome.css:13）：浮层专用的一面。
-                 弹层不跟随纸面底色——纸面会随配色偏米黄，浮层要的是干净的 UI 面，所以浅色恒为纯白；
-                 深色沿用 surface（原生即 StudioPaperColor），靠描边与投影和纸面分离。 -->
+            
+
+
             <SolidColorBrush x:Key="VexPopBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="VexEditorBackgroundBrush" Color="{DynamicResource StudioPaperColor}" />
             <SolidColorBrush x:Key="VexPreviewBackgroundBrush" Color="{DynamicResource StudioPaperColor}" />
@@ -226,7 +226,7 @@
             <SolidColorBrush x:Key="VexWarningSoftBrush" Color="#FDEBD7" />
             <SolidColorBrush x:Key="VexMarkBackgroundBrush" Color="#FFF3BF" />
             <SolidColorBrush x:Key="VexOnMarkBrush" Color="#664A03" />
-            <!-- 原型的 info 令牌是固定蓝（不随配色走），更新日志的「优化」胶囊用它；淡底沿用本族的「实色 10% 透明」画法。 -->
+            
             <SolidColorBrush x:Key="VexInfoBrush" Color="#4338CA" />
             <SolidColorBrush x:Key="VexInfoSoftBrush" Color="#1A4338CA" />
         </ResourceDictionary>
@@ -245,10 +245,10 @@
             <x:String x:Key="CodeWFMindViewDefaultPalette">#B6A6FF;#E8C778;#93CFAC;#DFA2D0;#8AC8E0;#E8AAA3;#A7BFE7;#C4CE8E</x:String>
             <SolidColorBrush x:Key="VexScrimBrush" Color="{DynamicResource StudioTextColor}" Opacity="0.46" />
             <SolidColorBrush x:Key="VexDocumentPaperBrush" Color="{DynamicResource StudioPaperColor}" />
-            <!-- 原型深色 .vex-segmented-thumb：投影换成 fg 7% 的 1px 描边环。 -->
+            
             <SolidColorBrush x:Key="VexSegmentedThumbBorderBrush" Color="{DynamicResource StudioBorderColor}" Opacity="0.85" />
-            <!-- 原型深色画布要比块亮一档（bg = mix paper, panel 30%）；Studio 的 surface 反而更深，
-                 所以取最浅的中性上浮色按 40% 叠在纸面上，随配色自适应地抬起画布。 -->
+            
+
             <SolidColorBrush x:Key="VexCanvasInkTintBrush" Color="{DynamicResource StudioRaisedColor}" Opacity="0.4" />
             <SolidColorBrush x:Key="VexPopBrush" Color="{DynamicResource StudioPaperColor}" />
             <SolidColorBrush x:Key="VexEditorBackgroundBrush" Color="{DynamicResource StudioPaperColor}" />
@@ -264,10 +264,10 @@
             <SolidColorBrush x:Key="VexWarningSoftBrush" Color="#3D2F1E" />
             <SolidColorBrush x:Key="VexMarkBackgroundBrush" Color="#4A3B1C" />
             <SolidColorBrush x:Key="VexOnMarkBrush" Color="#FFE59A" />
-            <!-- 暗色档同样取原型的固定 info（#A5B4FC），淡底用同族 10% 实色。 -->
+            
             <SolidColorBrush x:Key="VexInfoBrush" Color="#A5B4FC" />
             <SolidColorBrush x:Key="VexInfoSoftBrush" Color="#1AA5B4FC" />
-            <!-- 评审修订（原型 C10）：深色下引用块底色提到 13%（浅色 6% 不变），引用块与正文拉开边界。 -->
+            
             <SolidColorBrush x:Key="VexQuoteBackgroundBrush" Color="{DynamicResource StudioAccentColor}" Opacity="0.13" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>

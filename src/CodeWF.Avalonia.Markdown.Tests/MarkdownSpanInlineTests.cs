@@ -27,18 +27,18 @@ public class MarkdownSpanInlineTests
         Assert.Equal("#0064FA", runs[0].Foreground);
         Assert.Null(runs[0].FontSize);
         Assert.Equal("内", runs[1].Text);
-        Assert.Equal("#0064FA", runs[1].Foreground); // 继承外层
-        Assert.Equal(20, runs[1].FontSize);          // 内层覆盖
+        Assert.Equal("#0064FA", runs[1].Foreground); 
+        Assert.Equal(20, runs[1].FontSize);          
     }
 
     [Fact]
     public void Parse_maps_text_offsets_skipping_hidden_tags()
     {
         const string markdown = "<span style=\"color:#D52515\">红字</span>后文";
-        // 可见偏移 2（"红字"之后）→ 源码偏移应落在 "</span>" 起点前（红字内容结束处）。
+        
         var sourceOffset = MarkdownTextRunParser.GetSourceOffset(markdown, 2);
         Assert.Equal(markdown.IndexOf("</span>", StringComparison.Ordinal), sourceOffset);
-        // 反向：源码偏移在开标签内部 → 可见偏移 0。
+        
         Assert.Equal(0, MarkdownTextRunParser.GetTextOffset(markdown, 3));
     }
 

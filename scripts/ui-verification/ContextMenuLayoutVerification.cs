@@ -31,7 +31,7 @@ internal static class ContextMenuLayoutVerification
             window.KeyRelease(key, RawInputModifiers.None, physical, null);
             Render();
         }
-        // 无头机器帧率差异会让子菜单/选中态晚一拍落地：按键后泵帧至状态到位（上限 20 帧）。
+        
         void PressUntil(Func<bool> state, Key key, PhysicalKey physical, int maxAttempts = 20)
         {
             for (var attempt = 0; attempt < maxAttempts && !state(); attempt++)
@@ -99,7 +99,7 @@ internal static class ContextMenuLayoutVerification
             foreach (var branch in menu.Items.OfType<MenuItem>().Where(item => item.Items.Count > 0))
             {
                 window.MouseMove(new Point(2, window.ClientSize.Height - 2));
-                // 原生菜单的 PointerExited 会延迟关闭子菜单；先完成鼠标阶段，再独立验证键盘。
+                
                 var hoverDeadline = DateTime.UtcNow + Avalonia.Controls.Platform.DefaultMenuInteractionHandler.MenuShowDelay;
                 do { Render(); Thread.Sleep(10); } while (DateTime.UtcNow <= hoverDeadline);
                 Check(menu.Focus(), "Root menu accepts focus before keyboard navigation");

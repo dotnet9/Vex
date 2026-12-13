@@ -12,9 +12,6 @@ using Markdig.Syntax.Inlines;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 特殊块渲染器（管线首位）：单图段落、TOC 块/[TOC] 文本、多图幻灯片。
-/// </summary>
 internal sealed class SpecialBlockRenderer : IMarkdownBlockRenderer
 {
     public Control? TryRender(Block block, string? sourceMarkdown, IMarkdownRenderContext context)
@@ -63,17 +60,12 @@ internal sealed class SpecialBlockRenderer : IMarkdownBlockRenderer
         }
 
         imageControl.HorizontalAlignment = HorizontalAlignment.Left;
-        // 单图段落记录图片语法区间（行内图片/幻灯片不记录），图片能力包据此提供图上方源码编辑。
+        
         MarkdownImageEdit.SetSourceSpan(imageControl, ResolveImageSyntaxSpan(paragraph, sourceMarkdown, context.CurrentBlockOrigin));
         return imageControl;
     }
 
-    /// <summary>
-    /// 在单图段落的源码切片里定位 <c>![alt](url)</c> 语法区间。块 Span 恒精确，
-    /// 行内 Span 需 precise 管线才可靠，因此按切片正则定位而非 <see cref="LinkInline"/> 的 Span。
-    /// 定位失败（引用式/转义等非常规写法）返回 null，交互回退为点击放大。
-    /// </summary>
-    private static MarkdownImageEditSpan? ResolveImageSyntaxSpan(ParagraphBlock paragraph, string? sourceMarkdown, int origin)
+        private static MarkdownImageEditSpan? ResolveImageSyntaxSpan(ParagraphBlock paragraph, string? sourceMarkdown, int origin)
     {
         if (sourceMarkdown is null
             || paragraph.Span.Start < 0
@@ -83,7 +75,7 @@ internal sealed class SpecialBlockRenderer : IMarkdownBlockRenderer
         }
 
         var sliceStart = Math.Min(paragraph.Span.Start + origin, sourceMarkdown.Length);
-        // 块 Span 的 End 为末字符位置（含），与 MarkdownSpecialBlocks.GetSourceText 口径一致。
+        
         var sliceEnd = Math.Min(paragraph.Span.End + 1 + origin, sourceMarkdown.Length);
         if (sliceEnd <= sliceStart)
         {
@@ -106,10 +98,7 @@ internal sealed class SpecialBlockRenderer : IMarkdownBlockRenderer
     private static readonly Regex ImageSyntax = new(@"!\[[^\]]*\]\([^)]*\)", RegexOptions.Compiled);
     private static readonly Regex RefImageSyntax = new(@"!\[[^\]]*\]\[[^\]]*\]", RegexOptions.Compiled);
 
-    /// <summary>
-    /// 无图片能力时的降级渲染：替代文本。
-    /// </summary>
-    private static Control CreateImageFallback(string altText, IMarkdownRenderContext context)
+        private static Control CreateImageFallback(string altText, IMarkdownRenderContext context)
     {
         var text = string.IsNullOrWhiteSpace(altText) ? "[image]" : $"[image] {altText}";
         return context.CreateFallbackText(text, MarkdownStyleKeys.Image);
@@ -134,12 +123,12 @@ internal sealed class SpecialBlockRenderer : IMarkdownBlockRenderer
     private static Control CreateToc(IMarkdownRenderContext context)
     {
 
-        // 真层级（按级别缩进边距，不再用空格占位）+ 可点击跳转（点击 → 宿主滚动定位标题行）。
+        
         var panel = new StackPanel { Orientation = Orientation.Vertical, Spacing = 2 };
         context.AddMarkdownClass(panel, MarkdownStyleKeys.List);
 
         var document = Markdig.Markdown.Parse(context.MarkdownText ?? string.Empty, MarkdownViewer.Pipeline);
-        // 序号与大纲面板同源（MarkdownOutlineNumbering 统一计算），偏好关闭时 Number 为空串。
+        
         var numbered = MarkdownOutlineNumbering.WithNumbers(
             document.OfType<HeadingBlock>().Where(h => h.Level is >= 1 and <= 3)
                 .Select(h => new MarkdownOutlineItem(h.Level, string.Empty, h.Line, h.Span.Start))
@@ -153,12 +142,12 @@ internal sealed class SpecialBlockRenderer : IMarkdownBlockRenderer
             item.Text = numberPrefix + MarkdownPlainTextExtractor.ExtractPlainText(heading.Inline);
             item.TextWrapping = TextWrapping.Wrap;
             item.Cursor = new global::Avalonia.Input.Cursor(global::Avalonia.Input.StandardCursorType.Hand);
-            // 层级缩进 = 每级 2 字符（Typora 同款），封顶 4 级——深级不再歪斜扩散。
+            
             item.Margin = new Thickness(Math.Min(heading.Level - 1, 4) * 28, 0, 0, 0);
-            // TOC 条目 = 链接语义（Typora 同款）：accent 前景 + 手型光标，默认无下划线；
-            // 悬浮时下划线出现——「这是一个链接」由悬浮反馈表达，不靠常显装饰。
-            // 前景优先取宿主的 TocForegroundBrush（应用级链接色 VexAccentBrush，
-            // 不随排版主题品牌色漂移）；未设置时回落 AccentBrush。
+            
+            
+            
+            
             if (context.TocForegroundBrush is { } tocForeground)
             {
                 item.SetValue(SelectableTextBlock.ForegroundProperty, tocForeground);

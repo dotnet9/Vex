@@ -2,7 +2,7 @@
     xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:helpers="using:CodeWF.Avalonia.Controls.Helpers" xmlns:i18n="https://codewf.com" xmlns:l="clr-namespace:Vex"
     xmlns:vm="using:Vex.Modules.Git.ViewModels" x:DataType="vm:GitRemoteDialogViewModel">
-    <!-- 原型 layer-git-remote：mini 窗 + mono 输入框 + 错误行 + 说明文案。 -->
+    
     <Border Classes="dialog-card" Width="520" Padding="0" CornerRadius="8" ClipToBounds="True">
         <StackPanel>
             <Border Padding="16,0,0,0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource VexPanelBorderBrush}" Background="{DynamicResource VexShellBackgroundBrush}">

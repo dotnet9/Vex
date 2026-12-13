@@ -28,7 +28,7 @@ internal static class PrototypeAppearanceVerification
             if (!condition) throw new InvalidOperationException(text);
             Console.WriteLine("PASS " + text);
         }
-        // 画廊的尺寸重算挂在 SizeChanged 之后的调度队列里（等 ClientSize 落定），末轮 jobs 改完高度还要再排一次版。
+        
         void Render() { Dispatcher.UIThread.RunJobs(); window.UpdateLayout(); Dispatcher.UIThread.RunJobs(); window.UpdateLayout(); }
         if (OperatingSystem.IsWindows()) Check(chineseTypeface.FontFamily.Name == "Microsoft YaHei UI", "Chinese body text uses the system sans-serif fallback");
         Check(vm.Appearance.PaletteOptions.Count == 9 && vm.Appearance.TypographyOptions.Count == 13, "Native catalog matches 9 palettes and 13 typography styles");
@@ -58,8 +58,8 @@ internal static class PrototypeAppearanceVerification
         var bookPurpose = cards.Single(card => card.Name == "Typography_InkBlack").GetVisualDescendants().OfType<TextBlock>()
             .Single(text => text.Classes.Contains("typography-preview-purpose"));
         Check(bookPurpose.Margin.Left == 24, "Book preview keeps its two-em purpose indent");
-        // 原型 #typography-panel 第一层只有密度行与网格：标题、关闭钮和「渲染密度」四个字都是实现自己加的，实测不存在；
-        // 密度作用域在原型里写进轨道的 aria-label，所以原生也只能有可访问名，不能有可见文字。
+        
+        
         string I18nText(string key) => CodeWF.Toolkit.Lang.I18nManager.Instance.GetResource(key) ?? string.Empty;
         Check(gallery.GetVisualDescendants().OfType<TextBlock>().All(t => t.Text != I18nText(VexL.WBTypographyTitle) && t.Text != I18nText(VexL.RenderDensityTitle)),
             "Panel shows no invented title or density-label text");
@@ -73,11 +73,11 @@ internal static class PrototypeAppearanceVerification
         var addStrip = gallery.GetVisualDescendants().OfType<Button>().First(b => b.Name == "AddCustomTypography");
         var sourceDisplay = app.Resolve<IEditorDisplayState>();
         double[]? normalCardHeights = null;
-        // 卡片四列，按每行内容高度伸展；13px 预览不随正文密度变化，新增条44px整行。
+        
         foreach (var density in new[] { "compact", "normal", "relaxed" })
         {
             vm.Appearance.MarkdownDensity = density; Render();
-            // 原型 --vex-writing-size（theme.js:38）：源码编辑区与正文同档 13/15/17。
+            
             var writingSize = density switch { "compact" => 13d, "relaxed" => 17d, _ => 15d };
             Check(Math.Abs(sourceDisplay.EditorFontSize - writingSize) < 0.01,
                 $"Source editor font follows the writing-size tier at {density}: {sourceDisplay.EditorFontSize}");
@@ -91,12 +91,12 @@ internal static class PrototypeAppearanceVerification
                 && heights.All(height => height is > 100 and < 180),
                 $"Card rows size to their preview and stay independent of document density at {density}");
             Check(cards.Average(card => card.Bounds.Width) is > 150 and < 175, $"Narrow cards keep the prototype's ~161px width at {density}: " + cards[0].Bounds.Width.ToString("0.#"));
-            // 卡片及新增条超过598px网格后只滚动网格，整块弹层不滚。
+            
             Check(scroll.Extent.Height > scroll.Viewport.Height + 1, $"Card grid scrolls like the prototype at {density}: extent={scroll.Extent.Height:0.#}, viewport={scroll.Viewport.Height:0.#}");
             var stripBottom = addStrip.TranslatePoint(new Point(0, addStrip.Bounds.Height), scroll)!.Value.Y;
             Check(addStrip.Bounds.Width > cards[0].Bounds.Width * 3 && stripBottom <= scroll.Extent.Height + 1,
                 $"Add strip spans the grid inside the scrollable area at {density}: {addStrip.Bounds.Width:0.#}x{addStrip.Bounds.Height:0.#}, bottom={stripBottom:0.#}, extent={scroll.Extent.Height:0.#}");
-            // 原型 line-clamp：标题与说明各 1 行、引用 2 行，引用整行落在卡片内（不截断就会被挤出卡片）。
+            
             bool InQuote(TextBlock t) => t.Classes.Contains("typography-preview-quote");
             Check(cards.All(card =>
             {
@@ -119,12 +119,12 @@ internal static class PrototypeAppearanceVerification
             window.CaptureRenderedFrame()?.Save(Path.Combine(output, "typography-" + size.Width + "x" + size.Height + ".png"));
         }
         window.Width = startWidth; window.Height = startHeight; Render();
-        // 选卡会挂 650ms 自动收起（原型 scheduleCollapse），放在几何测量之后点，
-        // 免得定时器在密度/尺寸循环中途把弹层藏掉——隐藏控件跳过布局，Bounds 会停在旧值。
+        
+        
         var book = cards.First(b => b.Name == "Typography_InkBlack");
         book.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Check(vm.Appearance.SelectedTypography?.Key == "InkBlack" && vm.Workbench.ShowTypography, "Click applies typography and keeps comparison panel open");
-        // CI 首轮排版可能超过 650ms：即时状态在排版前检查，再单独等待自动收起。
+        
         using (var collapseWait = new CancellationTokenSource(TimeSpan.FromSeconds(1)))
         {
             Dispatcher.UIThread.MainLoop(collapseWait.Token);
@@ -132,13 +132,13 @@ internal static class PrototypeAppearanceVerification
         Check(!vm.Workbench.ShowTypography && vm.Appearance.SelectedTypography?.Key == "InkBlack",
             "Typography panel collapses after applying without losing the selected style");
         vm.Workbench.ShowTypography = true; Render();
-        // 原型 .typography-card-tools 是 ✎ 编辑 + × 删除：只给删除的话用户建完就改不了。
-        // 注册走 Appearance 目录变化，弹层按原型的 renderGrid 语义整块重建，卡片当场出现工具钮。
+        
+        
         var toolKey = vm.Appearance.RegisterCustomTypography("", "工具测试", "#B4642D", "#D8973C", "#8A5A2B", "#C89A6B", "sans", 1.9, "tint");
         Render();
         string Localized(string key) => CodeWF.Toolkit.Lang.I18nManager.Instance.GetResource(key) ?? string.Empty;
         var toolCard = gallery.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "Typography_" + toolKey);
-        // 提示统一走 ToolTipHelper：附加属性的值即文案（Tip 内容是 TextBlock）。
+        
         var toolTips = (toolCard?.GetVisualDescendants().OfType<Button>() ?? Enumerable.Empty<Button>())
             .Select(b => b.GetValue(CodeWF.Avalonia.Controls.Helpers.ToolTipHelper.TextProperty))
             .Where(t => t is not null).ToArray();
@@ -154,7 +154,7 @@ internal static class PrototypeAppearanceVerification
             Check(gallery.GetVisualDescendants().OfType<TextBlock>().All(t => t.Text?.StartsWith("Vex.VexL.") != true), "Typography labels resolve in " + language.CultureName);
         }
         vm.Appearance.SelectLanguageByCulture("zh-CN");
-        // 语言切换重建了隐藏面板，先显示一轮让 Button 模板创建全部预览，避免空集合误通过。
+        
         vm.Workbench.ShowTypography = true; Render(); vm.Workbench.ShowTypography = false;
         var combinations = 0;
         var appearanceMenu = window.FindControl<ShellAppearanceMenuView>("AppearanceMenu")!;
@@ -243,16 +243,12 @@ internal static class PrototypeAppearanceVerification
         Console.WriteLine("PASS Native comparison interaction and size checks complete");
     }
 
-    /// <summary>
-    /// 自定义配色/排版浮层的四语与回写断言。原型 theme.js / typography.js 里这两个对话框只有中文，
-    /// 应用侧的标签全部走 i18n；下拉必须展示译文而不是 sans/1.7 这类内部键，且选择要回写内部值。
-    /// </summary>
-    private static void VerifyCustomizationDialogs(VerificationVexApp app, Action<bool, string> Check, Action Render)
+        private static void VerifyCustomizationDialogs(VerificationVexApp app, Action<bool, string> Check, Action Render)
     {
         static string L(string key) => CodeWF.Toolkit.Lang.I18nManager.Instance.GetResource(key) ?? string.Empty;
         var localizer = app.Resolve<IAppLocalizer>();
 
-        // 配色浮层（中文）：分组/色标标签解析、非法色报错、空名回落本地化默认名。
+        
         localizer.SetCulture("zh-CN"); Render();
         var paletteModel = new ShellPaletteEditModel(null);
         var paletteWindow = new Window { Content = new ShellPaletteEditView(paletteModel), Width = 380, Height = 620 };
@@ -280,7 +276,7 @@ internal static class PrototypeAppearanceVerification
             "Palette dialog offers the prototype's cancel and save-and-apply pair");
         paletteWindow.Close(); Render();
 
-        // 排版浮层（切到英文后构造）：证明标签随语言变化，而不是硬编码中文。
+        
         localizer.SetCulture("en-US"); Render();
         var typographyModel = new ShellTypographyEditModel("user:seed", "seed");
         var typographyWindow = new Window { Content = new ShellTypographyEditView(typographyModel), Width = 380, Height = 620 };
@@ -295,14 +291,14 @@ internal static class PrototypeAppearanceVerification
         Check(typographyModel.Font == "mono", "Font selection writes the internal key back");
         combos[1].SelectedIndex = 0; Render();
         Check(Math.Abs(typographyModel.Leading - 1.7) < 0.001, "Leading selection writes the numeric line height back");
-        // 第三件是原型 typography.js 的 H2 装饰 select：四档按顺序对应 leftBar / underline / tint / none。
+        
         Check(combos[2].ItemsSource is string[] decorations && decorations.SequenceEqual(["Left bar", "Underline", "Tint", "None"])
             && combos[2].SelectedIndex == 0, "H2 decoration selector shows localized tiers, defaulting to the prototype tier: " + string.Join("/", combos[2].ItemsSource?.Cast<string>() ?? []));
         combos[2].SelectedIndex = 1; Render();
         Check(typographyModel.HeadingDecoration == "underline", "H2 decoration selection writes the internal tier back");
         Check(typographyModel.Title == L(VexL.WBTypographyEdit), "Editing an existing typography uses the localized title");
         var typoBoxes = typographyWindow.GetVisualDescendants().OfType<TextBox>().ToArray();
-        // 按内容识别输入框：ComboBox 模板里也有 PART TextBox，用计数会把模板部件一起算进来。
+        
         Check(typoBoxes.Any(t => t.Text == "seed"), "Typography dialog pre-fills the name field");
         var colorInputs = typoBoxes.Where(t => t.Text?.StartsWith('#') == true).ToArray();
         Check(colorInputs.Length == 4, "Typography dialog edits the four accent and decoration colors");

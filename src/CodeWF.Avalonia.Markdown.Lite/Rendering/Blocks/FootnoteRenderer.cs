@@ -8,9 +8,6 @@ using Markdig.Syntax;
 
 namespace CodeWF.Avalonia.Markdown.Rendering;
 
-/// <summary>
-/// 脚注渲染器：分组容器（分割线 + 按序脚注）与单条脚注（序号标记 + 内容）。
-/// </summary>
 internal sealed class FootnoteRenderer : IMarkdownBlockRenderer
 {
     public Control? TryRender(Block block, string? sourceMarkdown, IMarkdownRenderContext context)

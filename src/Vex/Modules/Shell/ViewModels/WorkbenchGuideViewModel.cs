@@ -6,16 +6,13 @@ using Vex.Core.Models;
 
 namespace Vex.Modules.Shell.ViewModels;
 
-/// <summary>六幕引导编排：幕次流转、打字机、门控与卡片文案状态。视图只负责聚光、定位与控件锚点（<see cref="IStage"/>）。</summary>
 public sealed class WorkbenchGuideViewModel : ReactiveObject
 {
-    /// <summary>视图侧舞台：锚点解析、滚动、菜单开合等控件操作由视图实现。</summary>
-    public interface IStage
+        public interface IStage
     {
         void SetSpotlight(string[] anchors);
         void ScrollAnchor(string anchor, bool top);
-        /// <summary>等待预览中的 Mermaid 图表真正出图（超时 5 秒降级放行，不卡死引导）。</summary>
-        void WaitForDiagrams(Action done);
+                void WaitForDiagrams(Action done);
         void FitMap(double scale);
         void SelectOutlineItem(string title);
         void OpenFileMenu();
@@ -23,8 +20,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
         void CloseMenus();
     }
 
-    /// <summary>聚光锚点语义键，由视图解析为实际控件。</summary>
-    public static class Anchor
+        public static class Anchor
     {
         public const string Instant = WorkbenchLayoutKeys.Instant;
         public const string Editor = "editor";
@@ -62,8 +58,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
     private Action? _pendingContinue;
     private GuideGate? _gate;
     private int _runToken;
-    /// <summary>引导会话代号：每轮开始/结束递增，视图侧的轮询定时器据此作废。</summary>
-    public int RunToken => _runToken;
+        public int RunToken => _runToken;
     private readonly List<DispatcherTimer> _timers = [];
 
     public GuidePhase Phase => _phase;
@@ -189,8 +184,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
         }
     }
 
-    /// <summary>第 1 幕 · 即时与源码。</summary>
-    private void RunAct1()
+        private void RunAct1()
     {
         TypeText(Stage0Title, 28, () =>
             Pause(T("GuideAct1Step1"), [Anchor.Instant], () =>
@@ -204,8 +198,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
                                             TypeText(Stage1WithEnding, 24, FinishAct))))))))));
     }
 
-    /// <summary>第 2 幕 · 大纲与导图。</summary>
-    private void RunAct2()
+        private void RunAct2()
     {
         EnterGate(T("GuideGateOutline"), [Anchor.OutlineToggle], null, string.Empty,
             () => _shell!.Layout.ShowOutlineSidebar, () => _shell!.Layout.ShowOutline(), () =>
@@ -226,16 +219,14 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
                     })));
     }
 
-    /// <summary>第 3 幕 · 正文排版。</summary>
-    private void RunAct3()
+        private void RunAct3()
     {
         EnterGate(T("GuideGateTypography"), [Anchor.TypographyButton], null, string.Empty,
             () => _shell!.Workbench.ShowTypography, () => _shell!.Workbench.ShowTypography = true, () =>
                 Later(300, () => CycleTypography(0, RunAppearanceStep)));
     }
 
-    /// <summary>第 3 幕收尾：真实展开「外观」弹出层，提示密度与配色入口后收起。</summary>
-    private void RunAppearanceStep()
+        private void RunAppearanceStep()
     {
         EnterGate(T("GuideGateAppearance"), [Anchor.AppearanceButton], null, string.Empty,
             () => _shell!.Workbench.IsAppearanceMenuOpen, () => _shell!.Workbench.RequestAppearanceMenu(), () =>
@@ -264,15 +255,14 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
         Later(1200, () => CycleTypography(index + 1, done));
     }
 
-    /// <summary>第 4 幕 · Mermaid 图表。</summary>
-    private void RunAct4()
+        private void RunAct4()
     {
         Pause(T("GuideAct4Step1"), [Anchor.Editor], () =>
             TypeText(Stage1WithEnding + "\n## 成都慢游路线\n\n", 8, () =>
             {
                 PublishText(Stage2);
                 _shell!.Workbench.SelectLayout(WorkbenchLayoutKeys.SourceRender);
-                // 等图表真正出图再继续，避免高亮落在还没渲染的空白预览上。
+                
                 _stage.WaitForDiagrams(() =>
                 {
                     _stage.ScrollAnchor(Anchor.Preview, top: false);
@@ -286,8 +276,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
             }));
     }
 
-    /// <summary>第 5 幕 · 演示模式：开演用卡片确认，行进中只用轻提示不打断（对应原型第 5 幕）。</summary>
-    private void RunAct5()
+        private void RunAct5()
     {
         Pause(T("GuideAct5Step1"), [Anchor.Preview], () =>
         {
@@ -314,8 +303,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
         });
     }
 
-    /// <summary>第 6 幕 · 保存与分享。</summary>
-    private void RunAct6()
+        private void RunAct6()
     {
         Pause(T("GuideAct6Step1"), [Anchor.MenuItemFile], () =>
         {
@@ -330,7 +318,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
                             _stage.CloseMenus();
                             Later(200, () =>
                             {
-                                // 「工具」并入文件后，发布平台复制条目就在文件菜单里，引导第三段重新展开它。
+                                
                                 _stage.OpenFileMenu();
                                 Pause(T("GuideAct6Step3"), [Anchor.MenuItemFile, Anchor.MenuStrip], () =>
                                 {
@@ -343,8 +331,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
         });
     }
 
-    /// <summary>暂停段：卡片消息 +【继续】。</summary>
-    private void Pause(string message, string[] anchors, Action next)
+        private void Pause(string message, string[] anchors, Action next)
     {
         CancelTimers();
         _paused = true; _pendingContinue = next; LeaveGate();
@@ -359,8 +346,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
         next();
     }
 
-    /// <summary>门：高亮目标等待；用户点到目标（谓词成立）或「继续」代点后进入下一段。</summary>
-    private void EnterGate(string message, string[] targets, string? scope, string expected, Func<bool> predicate, Action proxy, Action done)
+        private void EnterGate(string message, string[] targets, string? scope, string expected, Func<bool> predicate, Action proxy, Action done)
     {
         CancelTimers();
         _paused = false; _pendingContinue = null;
@@ -402,8 +388,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
         gate.Poll.Stop();
     }
 
-    /// <summary>门控纠正：视图判定点击落在两级门范围内但不是目标时调用。</summary>
-    public void RejectPointer()
+        public void RejectPointer()
     {
         if (_gate is not { } gate) return;
         CardMessage = string.Format(T("GuideGateWrongFormat"), gate.Expected);
@@ -411,8 +396,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
         NextEnabled = true;
     }
 
-    /// <summary>两级布局门：先亮布局按钮开画廊，再亮目标卡片；点错卡片给纠正提示。</summary>
-    private void LayoutGate(string layoutId, string messageKey, Action done)
+        private void LayoutGate(string layoutId, string messageKey, Action done)
     {
         var expected = WorkbenchLayoutOption.All.FirstOrDefault(option => option.Id == layoutId)?.Name ?? layoutId;
         EnterGate(T("GuideGateLayout"), [Anchor.LayoutButton], null, string.Empty,
@@ -423,8 +407,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
                             Later(260, () => { _shell!.Workbench.ShowLayouts = false; done(); }))));
     }
 
-    /// <summary>轻提示：不打断的气泡。</summary>
-    private void Cue(string message, string[] anchors)
+        private void Cue(string message, string[] anchors)
     {
         _paused = false; _pendingContinue = null;
         Spotlight(anchors);
@@ -498,8 +481,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
         _shell = null; _stage = null!;
     }
 
-    /// <summary>收起演示期间打开的图层；演示模式仍开启时先退出。</summary>
-    private void CloseLayers()
+        private void CloseLayers()
     {
         if (_shell is null) return;
         _shell.Workbench.ShowTypography = false; _shell.Workbench.ShowMapSettings = false; _shell.Workbench.ShowLayouts = false;
@@ -548,8 +530,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
         _timers.Clear();
     }
 
-    /// <summary>打字机：从现有文本的公共前缀续打，逐字应用。</summary>
-    private void TypeText(string target, int speed, Action done)
+        private void TypeText(string target, int speed, Action done)
     {
         var current = _shell!.Markdown;
         var prefix = CommonPrefix(current, target);
@@ -567,8 +548,7 @@ public sealed class WorkbenchGuideViewModel : ReactiveObject
         Later(speed, Step);
     }
 
-    /// <summary>改写过渡：保留公共前后缀，把中段逐字变化。</summary>
-    private void TransitionText(string from, string to, int speed, Action done)
+        private void TransitionText(string from, string to, int speed, Action done)
     {
         EnsureText(from);
         var prefix = CommonPrefix(from, to);

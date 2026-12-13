@@ -87,7 +87,7 @@ public static class MindMapLayoutMetrics
         if (!string.IsNullOrWhiteSpace(node.Note))
         {
             var noteText = node.Note.Trim();
-            // 备注参与布局估算，按显式换行逐段计算，避免多行备注压到后续兄弟节点。
+            
             var noteWidth = Math.Max(minContentWidth, EstimateMaxLineWidth(noteText, NoteFontSize));
             var noteLines = EstimateWrappedLineCount(noteText, NoteFontSize, maxContentWidth);
             var noteHeight = Math.Clamp(

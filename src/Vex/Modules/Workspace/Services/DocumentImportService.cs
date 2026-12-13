@@ -4,10 +4,6 @@ using System.Text.RegularExpressions;
 
 namespace Vex.Modules.Workspace.Services;
 
-/// <summary>
-/// HTML / PDF / Word 导入：把源文件转换为 Markdown 文本。
-/// HTML 走 ReverseMarkdown；PDF 走 PdfPig 按页抽文本；Word 解 docx 包并映射标题样式。
-/// </summary>
 public static class DocumentImportService
 {
     public static string FromHtml(string html)

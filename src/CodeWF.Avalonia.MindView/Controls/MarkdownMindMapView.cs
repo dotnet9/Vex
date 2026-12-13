@@ -12,11 +12,9 @@ using CodeWF.Avalonia.MindView.I18n;
 
 namespace CodeWF.Avalonia.MindView.Controls;
 
-/// <summary>只读文档导图。节点选择、折叠、平移与缩放不会修改 Markdown。</summary>
 public sealed partial class MarkdownMindMapView : UserControl
 {
-    /// <summary>宿主处理章节编辑意图；控件本身不写入 Markdown。</summary>
-    public bool IsChapterEditingEnabled { get; set; }
+        public bool IsChapterEditingEnabled { get; set; }
     public bool PreserveViewportOnRootChange { get; set; }
     public sealed record ChapterAction(MarkdownMindMapNode Node, string Action);
     public sealed record ChapterMove(MarkdownMindMapNode Node, MarkdownMindMapNode Target, string Position);
@@ -38,11 +36,9 @@ public sealed partial class MarkdownMindMapView : UserControl
         AvaloniaProperty.Register<MarkdownMindMapView, MindMapLayoutKind>(nameof(LayoutKind), MindMapLayoutKind.Right);
     public static readonly StyledProperty<MindMapStyleKind> StyleKindProperty =
         AvaloniaProperty.Register<MarkdownMindMapView, MindMapStyleKind>(nameof(StyleKind), MindMapStyleKind.Quiet);
-    /// <summary>缩放下限。宿主给了拖动条（原型 .map-controls 下探到 1%）就放开这里，控件不再自己钉死档位。</summary>
-    public static readonly StyledProperty<double> MinZoomProperty =
+        public static readonly StyledProperty<double> MinZoomProperty =
         AvaloniaProperty.Register<MarkdownMindMapView, double>(nameof(MinZoom), .15);
-    /// <summary>缩放上限，与 <see cref="MinZoomProperty"/> 同族。</summary>
-    public static readonly StyledProperty<double> MaxZoomProperty =
+        public static readonly StyledProperty<double> MaxZoomProperty =
         AvaloniaProperty.Register<MarkdownMindMapView, double>(nameof(MaxZoom), 2.5);
     public static readonly StyledProperty<IBrush?> CanvasBrushProperty = AvaloniaProperty.Register<MarkdownMindMapView, IBrush?>(nameof(CanvasBrush));
     public static readonly StyledProperty<IBrush?> CardBrushProperty = AvaloniaProperty.Register<MarkdownMindMapView, IBrush?>(nameof(CardBrush));
@@ -81,16 +77,13 @@ public sealed partial class MarkdownMindMapView : UserControl
     private ViewportState? _pendingViewport;
     private Rect _realizedRegion;
     private bool _draggingChapter;
-    /// <summary>实际创建的节点卡片数；完整的章节几何仍保留用于定位与移动。</summary>
-    public int RealizedNodeCount => _cards.Count;
+        public int RealizedNodeCount => _cards.Count;
 
     public MarkdownMindMapNode? Root { get => GetValue(RootProperty); set => SetValue(RootProperty, value); }
     public Color AccentColor { get => GetValue(AccentColorProperty); set => SetValue(AccentColorProperty, value); }
     public bool EnableMotion { get => GetValue(EnableMotionProperty); set => SetValue(EnableMotionProperty, value); }
-    /// <summary>导图布局（右树/平衡/放射/向下/目录/鱼骨），只改几何不改结构。</summary>
-    public MindMapLayoutKind LayoutKind { get => GetValue(LayoutKindProperty); set => SetValue(LayoutKindProperty, value); }
-    /// <summary>导图样式（清雅/缤纷/线框/胶囊/脉络/黑白），只改节点视觉。</summary>
-    public MindMapStyleKind StyleKind { get => GetValue(StyleKindProperty); set => SetValue(StyleKindProperty, value); }
+        public MindMapLayoutKind LayoutKind { get => GetValue(LayoutKindProperty); set => SetValue(LayoutKindProperty, value); }
+        public MindMapStyleKind StyleKind { get => GetValue(StyleKindProperty); set => SetValue(StyleKindProperty, value); }
     public double MinZoom { get => GetValue(MinZoomProperty); set => SetValue(MinZoomProperty, value); }
     public double MaxZoom { get => GetValue(MaxZoomProperty); set => SetValue(MaxZoomProperty, value); }
     public double Zoom => _scale.ScaleX;
@@ -101,16 +94,14 @@ public sealed partial class MarkdownMindMapView : UserControl
     public event EventHandler? VisibleNodesChanged;
     public int VisibleNodeCount => _bounds.Count;
     public void ClearSelection() { _selected = null; Rebuild(); }
-    /// <summary>同步宿主选区，不改变视口、不再次发送用户选择事件。</summary>
-    public void SelectNode(string? id)
+        public void SelectNode(string? id)
     {
         var selected = id is null ? null : Flatten(Root).FirstOrDefault(node => node.Id == id);
         if (ReferenceEquals(_selected, selected)) return;
         _selected = selected; Rebuild();
     }
 
-    /// <summary>展开祖先、选择并居中节点。用于文档大纲导航。</summary>
-    public bool RevealNode(string id)
+        public bool RevealNode(string id)
     {
         var node = Flatten(Root).FirstOrDefault(n => n.Id == id);
         if (node is null) return false;
@@ -285,12 +276,7 @@ public sealed partial class MarkdownMindMapView : UserControl
         Rebuild(false);
         ZoomChanged?.Invoke(this, EventArgs.Empty);
     }
-    /// <summary>
-    /// 适配视口。minimum ≥ .75 时走「可读适配」：根节点钉在左侧、垂直居中；
-    /// focusLine（宿主当前编辑行）给定时垂直对焦最后一个不晚于该行的标题节点——与 Vex 原型可读 fit 同口径。
-    /// minimum 省略或低于 .75 时保留「适应画布」全貌行为（下限取 MinZoom）。
-    /// </summary>
-    public void Fit(double? minimum = null, int? focusLine = null)
+        public void Fit(double? minimum = null, int? focusLine = null)
     {
         if (_width <= 0 || Bounds.Width <= 0 || Bounds.Height <= 0) return;
         var floor = minimum ?? MinZoom;
@@ -300,7 +286,7 @@ public sealed partial class MarkdownMindMapView : UserControl
         _translate.Y = (Bounds.Height - _height * scale) / 2;
         if (floor >= .75 && focusLine is not null && Root is { } root && _bounds.TryGetValue(root, out var rootRect))
         {
-            // 可读口径：根节点钉左（所有布局，与原型一致），垂直对焦编辑行所在章节或根节点。
+            
             _translate.X = 32 - rootRect.X * scale;
             var focusRect = FindFocusRect(root, focusLine, scale);
             if (focusRect is { } target)
@@ -321,8 +307,7 @@ public sealed partial class MarkdownMindMapView : UserControl
         ZoomChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>深度优先找最后一个 SourceLine ≤ focusLine 的可见节点矩形；没有匹配时回退根节点。</summary>
-    private Rect? FindFocusRect(MarkdownMindMapNode node, int? focusLine, double scale)
+        private Rect? FindFocusRect(MarkdownMindMapNode node, int? focusLine, double scale)
     {
         if (focusLine is not { } line) return null;
         MarkdownMindMapNode? best = null;
@@ -338,11 +323,7 @@ public sealed partial class MarkdownMindMapView : UserControl
         foreach (var child in node.Children) CollectFocusCandidate(child, line, ref best);
     }
 
-    /// <summary>
-    /// 回到中心（Vex 原型 C3 评审新增，宿主缩放坞「回到中心」按钮消费）：平移画布后容易迷失，
-    /// 保持当前缩放不动，把根节点带回视口中心偏左的位置（与 Fit 的右布局锚点同款口径）。
-    /// </summary>
-    public void CenterOnRoot()
+        public void CenterOnRoot()
     {
         if (_width <= 0 || Bounds.Width <= 0 || Bounds.Height <= 0) return;
         if (Root is not { } root || !_bounds.TryGetValue(root, out var rootRect)) return;
@@ -352,67 +333,51 @@ public sealed partial class MarkdownMindMapView : UserControl
         Rebuild(false);
         ZoomChanged?.Invoke(this, EventArgs.Empty);
     }
-    /// <summary>
-    ///     统一文本提示（与 Controls 的 ToolTipHelper.CreateTextTip 同语义的本地实现）：
-    ///     长文案生成前按宽度启发式确定性预折行（插入 '\n'），TextBlock 的 Wrap 只作兜底——
-    ///     规避 ToolTip 弹窗首测 re-wrap 竞态（同一长文案有时单行硬裁、有时只显示盘符、有时正常折行）。
-    ///     再把 TextBlock.Width 钉成本地值（各行估宽最大值 + 余量，clamp 到 maxWidth）：
-    ///     弹窗宽度不再依赖宿主主题（Semi/Ursa 覆盖原生 ToolTip 样式）的测量时机，首测即终态。
-    ///     高度是同一竞态的另一半：弹窗首测高度曾被记成单行，两行文本的第二行被窗口裁掉——
-    ///     故 TextBlock.Height 按预折行行数 × 保守行高 + 余量钉死（行高 17px/行 + 4px，宁可略高不裁字），
-    ///     ToolTip.Height = 内容高 + 垂直 Padding 余量（垂直 14 + 6）；两处都是本地值，首测即终态。
-    ///     前景走 ToolTipForeground 主题令牌；空文本返回 null。
-    ///     MindView 不引用 Controls（避免连带 Semi 依赖），故此处本地实现，改两处时需同步。
-    /// </summary>
-    private static object? CreateTextTip(string? text, double maxWidth = 320)
+        private static object? CreateTextTip(string? text, double maxWidth = 320)
     {
         if (string.IsNullOrWhiteSpace(text)) return null;
         var wrapped = WrapText(text, maxWidth);
-        // Height 本地值钉死：行数取自预折行结果，行高用保守常量——弹窗首测高度曾被记成单行，
-        // 第二行被窗口裁掉；宁可略高不裁字，首测即终态。
+        
+        
         var height = wrapped.Split('\n').Length * TipLineHeight + TipHeightMargin;
         return new ToolTip
         {
             MaxWidth = maxWidth,
-            // ToolTip.Height 本地值 = 内容高 + 垂直 Padding 余量（Chrome.axaml ToolTip Padding=10,7 → 垂直 14 + 6 余量）。
+            
             Height = height + TipVerticalMargin,
             Content = new TextBlock
             {
-                // 确定性预折行：不依赖弹窗首测/重排时机；Wrap 只兜估宽偏小的行（如全大写 ASCII）。
+                
                 Text = wrapped,
                 TextWrapping = TextWrapping.Wrap,
-                // Width 本地值钉死内容宽度：取各行估宽最大值 + 余量并 clamp，首测即终态。
+                
                 Width = MeasureTipWidth(wrapped, maxWidth),
-                // Height 本地值钉死内容高度：行数 × 保守行高 + 余量，与 Width 同一竞态的另一半，首测即终态。
+                
                 Height = height,
-                // 本地 MaxWidth 写在 TextBlock 上：宿主主题模板不传导 ToolTip.MaxWidth 时依旧折行不裁切。
+                
                 MaxWidth = maxWidth,
                 [!TextBlock.ForegroundProperty] = new DynamicResourceExtension("ToolTipForeground")
             }
         };
     }
 
-    /// <summary>宽度启发式口径与 Controls.ToolTipHelper 一致：CJK/全角 1.0em、ASCII 0.6em，em 取提示实际字号。</summary>
-    private const double TipFontSize = 12;
+        private const double TipFontSize = 12;
     private const double AsciiWidthInEm = 0.6;
     private const double LineWidthMargin = 40;
     private const double TipWidthMargin = 16;
 
-    /// <summary>高度口径与 Controls.ToolTipHelper 一致：保守行高 17px/行（FontSize 12）+ 4px 余量，ToolTip 再加垂直 20。</summary>
-    private const double TipLineHeight = 17;
+        private const double TipLineHeight = 17;
     private const double TipHeightMargin = 4;
     private const double TipVerticalMargin = 20;
 
-    /// <summary>钉死提示宽度：预折行结果各行估宽最大值 + 余量，clamp 到 maxWidth（口径与 Controls.ToolTipHelper 一致）。</summary>
-    private static double MeasureTipWidth(string wrappedText, double maxWidth)
+        private static double MeasureTipWidth(string wrappedText, double maxWidth)
     {
         var widest = 0d;
         foreach (var line in wrappedText.Split('\n')) widest = Math.Max(widest, MeasureTextWidth(line));
         return Math.Min(widest + TipWidthMargin, maxWidth);
     }
 
-    /// <summary>确定性预折行：行宽预算 = maxWidth - 安全余量；不超预算原样返回；已含换行保留硬断行；只插 '\n' 不丢字符。</summary>
-    private static string WrapText(string text, double maxWidth)
+        private static string WrapText(string text, double maxWidth)
     {
         if (string.IsNullOrEmpty(text)) return text;
 
@@ -457,7 +422,7 @@ public sealed partial class MarkdownMindMapView : UserControl
 
             if (!hasContent && tokenWidth > budget)
             {
-                // 单个不可断超长 token（如无分隔符的长 ASCII 路径段）按字符强断，至少放一个字符保证推进。
+                
                 while (index < end)
                 {
                     var width = GetCharWidth(line[index]);
@@ -508,22 +473,21 @@ public sealed partial class MarkdownMindMapView : UserControl
             : TipFontSize;
 
     private static bool IsWideChar(char character) =>
-        character is >= '\u1100' and <= '\u115F'      // Hangul Jamo
-            or >= '\u2E80' and <= '\u303E'            // CJK 部首、康熙部首、CJK 符号
-            or >= '\u3041' and <= '\u33FF'            // 假名、注音、CJK 用符号
-            or >= '\u3400' and <= '\u4DBF'            // CJK 扩展 A
-            or >= '\u4E00' and <= '\u9FFF'            // CJK 统一表意
-            or >= '\uA000' and <= '\uA4CF'            // 彝文
-            or >= '\uAC00' and <= '\uD7A3'            // Hangul 音节
-            or >= '\uF900' and <= '\uFAFF'            // CJK 兼容表意
-            or >= '\uFE30' and <= '\uFE4F'            // CJK 兼容形式
-            or >= '\uFF00' and <= '\uFF60'            // 全角 ASCII、半角片假名
-            or >= '\uFFE0' and <= '\uFFE6';           // 全角符号
+        character is >= '\u1100' and <= '\u115F'      
+            or >= '\u2E80' and <= '\u303E'            
+            or >= '\u3041' and <= '\u33FF'            
+            or >= '\u3400' and <= '\u4DBF'            
+            or >= '\u4E00' and <= '\u9FFF'            
+            or >= '\uA000' and <= '\uA4CF'            
+            or >= '\uAC00' and <= '\uD7A3'            
+            or >= '\uF900' and <= '\uFAFF'            
+            or >= '\uFE30' and <= '\uFE4F'            
+            or >= '\uFF00' and <= '\uFF60'            
+            or >= '\uFFE0' and <= '\uFFE6';           
 
     public void EnsureViewport() { if (!_hasViewport && IsEffectivelyVisible) Fit(); }
 
-    /// <summary>宿主在编辑行变化后调用：更新可读适配的垂直对焦目标（不改当前视野，下次适配生效）。</summary>
-    public void UpdateFocusLine(int? line) => _fitFocusLine = line;
+        public void UpdateFocusLine(int? line) => _fitFocusLine = line;
 
     private void Rebuild(bool geometry = true)
     {
@@ -704,8 +668,8 @@ public sealed partial class MarkdownMindMapView : UserControl
                 var centers = new List<double>();
                 for (var i = 0; i < node.Children.Count; i++)
                 {
-                    // 根层分支取色：缤纷档优先吃宿主覆写的 DefaultPalette 色表（与编辑器 NextColor、
-                    // 图表 series 同源，解决缤纷偏素）；其余档与未覆写宿主维持强调色家族五档不变。
+                    
+                    
                     var childColor = root
                         ? StyleKind == MindMapStyleKind.Colorful ? BranchPalette()[i % BranchPalette().Length] : LegacyRootChildColor(i, dark)
                         : branch;
@@ -721,15 +685,13 @@ public sealed partial class MarkdownMindMapView : UserControl
         }
     }
 
-    /// <summary>缤纷档根层色表：读宿主覆写的 <see cref="MindViewStyleKeys.DefaultPaletteResource"/>
-    /// （分号分隔的十六进制色串），缺失或不可解析时回退强调色家族五档，保持既有观感。</summary>
-    private Color[] BranchPalette()
+        private Color[] BranchPalette()
     {
         var paletteText = MindViewThemeResources.GetString(this, MindViewStyleKeys.DefaultPaletteResource, string.Empty);
         var colors = new List<Color>();
         foreach (var value in paletteText.Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            try { colors.Add(Color.Parse(value)); } catch { /* 单个坏值跳过，不影响其余颜色。 */ }
+            try { colors.Add(Color.Parse(value)); } catch {  }
         }
         return colors.Count > 0 ? [.. colors] : [LegacyRootChildColor(0, false), LegacyRootChildColor(1, false), LegacyRootChildColor(2, false), LegacyRootChildColor(3, false), LegacyRootChildColor(4, false)];
     }

@@ -6,7 +6,6 @@ using Vex.Core.Models;
 
 namespace Vex.Core.Services;
 
-/// <summary>应用偏好下发为各视图的独立选项，不改写 Markdown 内容。</summary>
 public sealed class EditorPreferences(IAppSettingsStore settings) : ReactiveObject
 {
     public event EventHandler? PreferencesChanged;
@@ -30,8 +29,7 @@ public sealed class EditorPreferences(IAppSettingsStore settings) : ReactiveObje
     }
     public double FileTreeHeadingFontSize => FileListFontSize - .5;
     public int IndentSize { get => settings.Current.IndentSize ?? 2; set => Set(s => s with { IndentSize = Math.Clamp(value, 2, 8) }); }
-    /// <summary>[TOC]/大纲条目前的层级章节序号显隐（与大纲面板 ShowNumbers 同源）。</summary>
-    public bool ShowOutlineNumbers { get => settings.Current.ShowOutlineNumbers ?? false; set => Set(s => s with { ShowOutlineNumbers = value }); }
+        public bool ShowOutlineNumbers { get => settings.Current.ShowOutlineNumbers ?? false; set => Set(s => s with { ShowOutlineNumbers = value }); }
     public bool CodeWrap { get => settings.Current.CodeWrap ?? false; set => Set(s => s with { CodeWrap = value }); }
     public string BodyFont { get => settings.Current.BodyFont ?? "system"; set => Set(s => s with { BodyFont = value ?? "" }); }
     public bool SyntaxMath { get => settings.Current.SyntaxMath ?? true; set => Set(s => s with { SyntaxMath = value }); }
@@ -49,10 +47,8 @@ public sealed class EditorPreferences(IAppSettingsStore settings) : ReactiveObje
     public bool PinReadingToolbar { get => settings.Current.PinReadingToolbar ?? true; set => Set(s => s with { PinReadingToolbar = value }); }
     public bool PinMapToolbar { get => settings.Current.PinMapToolbar ?? true; set => Set(s => s with { PinMapToolbar = value }); }
     public double ContentZoom { get => settings.Current.ContentZoom ?? 100; set => Set(s => s with { ContentZoom = Math.Clamp(value, 50, 200) }); }
-    /// <summary>主窗体导图缩放坞读数（原型 .map-controls 的 1–200 百分比）。</summary>
-    public double MapZoom { get => settings.Current.MapZoom ?? 100; set => Set(s => s with { MapZoom = Math.Clamp(value, 1, 200) }); }
-    /// <summary>演示正文缩放坞读数（原型 [data-deck="scale"] 的 1–2.5 倍率），退出演示不回落。</summary>
-    public double PresentationScale { get => settings.Current.PresentationScale ?? 1.5; set => Set(s => s with { PresentationScale = Math.Clamp(value, 1, 2.5) }); }
+        public double MapZoom { get => settings.Current.MapZoom ?? 100; set => Set(s => s with { MapZoom = Math.Clamp(value, 1, 200) }); }
+        public double PresentationScale { get => settings.Current.PresentationScale ?? 1.5; set => Set(s => s with { PresentationScale = Math.Clamp(value, 1, 2.5) }); }
     public string ExportFormat { get => settings.Current.ExportFormat ?? "HTML"; set => Set(s => s with { ExportFormat = value ?? "" }); }
     public string ExportFolder { get => settings.Current.ExportFolder ?? ""; set => Set(s => s with { ExportFolder = value ?? "" }); }
     public bool ExportOpen { get => settings.Current.ExportOpen ?? true; set => Set(s => s with { ExportOpen = value }); }
@@ -66,16 +62,11 @@ public sealed class EditorPreferences(IAppSettingsStore settings) : ReactiveObje
     public string PdfSize { get => settings.Current.PdfSize ?? "A4"; set => Set(s => s with { PdfSize = value is "A5" or "Letter" ? value : "A4" }); }
     public double PdfMargin { get => settings.Current.PdfMargin ?? 20; set => Set(s => s with { PdfMargin = Math.Clamp(value, 10, 30) }); }
 
-    /// <summary>Git 定时自动提交（原型偏好 Git 页，默认关）。</summary>
-    public bool GitAutoCommit { get => settings.Current.GitAutoCommit ?? false; set => Set(s => s with { GitAutoCommit = value }); }
-    /// <summary>Git 自动提交间隔（分钟，5~120，默认 30）。</summary>
-    public int GitAutoCommitInterval { get => settings.Current.GitAutoCommitInterval ?? 30; set => Set(s => s with { GitAutoCommitInterval = Math.Clamp(value, 5, 120) }); }
-    /// <summary>Git 自动提交信息模板，{date} 占位当前时间（上限 40 字符，原型 maxlength）。</summary>
-    public string GitAutoCommitMessage { get => settings.Current.GitAutoCommitMessage ?? "auto: {date}"; set => Set(s => s with { GitAutoCommitMessage = string.Concat((value ?? "").EnumerateRunes().Take(40).Select(r => r.ToString())) }); }
-    /// <summary>Git 提交身份（仓库级补配来源；空值不参与自动补配）。</summary>
-    public string GitUserName { get => settings.Current.GitUserName ?? ""; set => Set(s => s with { GitUserName = value }); }
-    /// <summary>Git 提交邮箱。</summary>
-    public string GitUserEmail { get => settings.Current.GitUserEmail ?? ""; set => Set(s => s with { GitUserEmail = value }); }
+        public bool GitAutoCommit { get => settings.Current.GitAutoCommit ?? false; set => Set(s => s with { GitAutoCommit = value }); }
+        public int GitAutoCommitInterval { get => settings.Current.GitAutoCommitInterval ?? 30; set => Set(s => s with { GitAutoCommitInterval = Math.Clamp(value, 5, 120) }); }
+        public string GitAutoCommitMessage { get => settings.Current.GitAutoCommitMessage ?? "auto: {date}"; set => Set(s => s with { GitAutoCommitMessage = string.Concat((value ?? "").EnumerateRunes().Take(40).Select(r => r.ToString())) }); }
+        public string GitUserName { get => settings.Current.GitUserName ?? ""; set => Set(s => s with { GitUserName = value }); }
+        public string GitUserEmail { get => settings.Current.GitUserEmail ?? ""; set => Set(s => s with { GitUserEmail = value }); }
 
     public MarkdownSyntaxOptions SyntaxOptions => new(SyntaxMath, SyntaxSubscript, SyntaxHighlight,
         SyntaxAutoLinks, SyntaxSoftBreaks, SyntaxDiagrams, SyntaxChemistry);
@@ -85,11 +76,7 @@ public sealed class EditorPreferences(IAppSettingsStore settings) : ReactiveObje
         "mono" => VexFonts.Code,
         _ => new FontFamily("Microsoft YaHei UI, Segoe UI, PingFang SC, Noto Sans CJK SC, sans-serif")
     };
-    /// <summary>
-    /// 原型 <c>--vex-content-zoom</c>：正文整篇均匀布局缩放的比例。字号、行高、块距、
-    /// 表格与代码宽度同比放大，因此不能乘进字号——只放大字号会让行高与边距留在原尺寸。
-    /// </summary>
-    public double ContentZoomFactor => ContentZoom / 100;
+        public double ContentZoomFactor => ContentZoom / 100;
     public double ResolveBodyFontSize(string? typography) =>
         (CodeWF.Avalonia.Markdown.Themes.ArticleTypographyResolver.Find(typography)?.BodySize ?? 15)
         * (settings.Current.BodyFontSize ?? 15) / 15;

@@ -6,10 +6,6 @@ using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
-/// <summary>ZenUML 时序图（zenuml）：参与者声明（@Actor/@Database 注记、as 别名）、
-/// 异步箭头消息（A->B: 文案）、同步方法调用（A.method() { 嵌套 }，画激活条）、
-/// new 创建（参与者列中段落位）、@return 虚线回执、fragment 框（if(cond)/else、
-/// opt、while、par）。注释 // 与 **粗体** 记号容忍剥离。</summary>
 internal static class ZenUmlDiagram
 {
     internal enum ParticipantKind { Normal, Actor, Database, Boundary }
@@ -37,7 +33,7 @@ internal static class ZenUmlDiagram
         var titleBand = title is null ? 0 : 36;
         const float rowStep = 42;
 
-        // 列宽与中心：按参与者名宽度。
+        
         var widths = participants.Select(p => Math.Max(112, ExtraText.Measure(p.Name, 13, 600) + 28)).ToList();
         var centers = new List<double>();
         var offset = (double)margin;
@@ -50,7 +46,7 @@ internal static class ZenUmlDiagram
             .ToDictionary(kv => kv.Id, kv => kv.i, StringComparer.Ordinal);
         double X(string id) => columnByIndex.TryGetValue(id, out var i) ? centers[i] : centers.LastOrDefault();
 
-        // 语句层先行绘制，返回内容高度；随后补绘标题/头部/生命线（同 builder 顺序即文档序）。
+        
         var usedHeight = RenderStatements(statements, headerH + titleBand + 26, 0);
         if (title is not null) svg.Text(offset / 2, 24, title, ExtraPalette.Text, 15, 600);
         for (var i = 0; i < participants.Count; i++)
@@ -106,7 +102,7 @@ internal static class ZenUmlDiagram
                         var x = X(call.Participant);
                         var barOffset = activationOffsets.TryGetValue(call.Participant, out var known) ? known : 0;
                         activationOffsets[call.Participant] = barOffset + 1;
-                        // 他人块内的方法调用 = 调用者→被调者的同步箭头（ZenUML 语义），自调用只有文字。
+                        
                         if (caller is not null && caller != call.Participant)
                         {
                             var fromX = X(caller);
@@ -136,7 +132,7 @@ internal static class ZenUmlDiagram
                             elseBottom = RenderStatements(elseChildren, inner + 32, depth, caller);
                         }
                         var frameHeight = Math.Max(elseBottom, inner) - frameTop + 10;
-                        // 描边框后画：不遮挡子内容；fill=none 走 Rect 的 none 描边。
+                        
                         svg.Rect(left - 12, frameTop, right - left + 24, frameHeight, "none", ExtraPalette.GroupStroke, 1.25, rx: 6);
                         svg.Rect(left - 12, frameTop, 44 + 12, 22, ExtraPalette.GroupHdr, ExtraPalette.GroupStroke, 1, rx: 6);
                         svg.Text(left - 4, frameTop + 16, fragment.Kind, ExtraPalette.TextSec, 11, 600, anchor: "start");
@@ -176,12 +172,12 @@ internal static class ZenUmlDiagram
     private static (string? Title, List<Participant> Participants, List<Statement> Statements) Parse(string source)
     {
         string? title = null;
-        var pendingReturn = false; // @return 独立行标志：作用于紧随其后的一条消息
+        var pendingReturn = false; 
         var participants = new List<Participant>();
         var byId = new Dictionary<string, int>(StringComparer.Ordinal);
         var statements = new List<Statement>();
 
-        // 双轨栈：语句列表栈 + 所属 fragment 栈（`} else {` 需要切到 if 片段的 ElseChildren）。
+        
         var listStack = new List<List<Statement>> { statements };
         var ownerStack = new List<Fragment?> { null };
 
@@ -223,7 +219,7 @@ internal static class ZenUmlDiagram
                 continue;
             }
 
-            // @return/@reply 可独立成行修饰紧随的消息（标志跨行保持），也可内联在同一行行首。
+            
             if (line.StartsWith("@return", StringComparison.Ordinal) || line.StartsWith("@reply", StringComparison.Ordinal))
             {
                 pendingReturn = true;
@@ -246,7 +242,7 @@ internal static class ZenUmlDiagram
                 var owner = ownerStack[^1];
                 if (owner is { } fragment && fragment.ElseChildren is { } elseList)
                 {
-                    listStack[^1] = elseList; // 后续语句进 else 分支
+                    listStack[^1] = elseList; 
                 }
                 continue;
             }
@@ -304,7 +300,7 @@ internal static class ZenUmlDiagram
                 continue;
             }
 
-            // 参与者声明行：Id / Id as Name / @Actor Id。
+            
             var decl = Regex.Match(line, @"^(?<anno>@\w+\s+)?(?<id>[\w.\-]+)(?:\s+as\s+(?<name>.+))?$");
             if (decl.Success && !line.Contains('(') && !line.Contains("->"))
             {

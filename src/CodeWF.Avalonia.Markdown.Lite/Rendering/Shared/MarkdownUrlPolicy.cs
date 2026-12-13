@@ -2,9 +2,6 @@ using System.Diagnostics;
 
 namespace CodeWF.Avalonia.Markdown.Shared.Rendering;
 
-/// <summary>
-/// Applies the common external-link policy used by the Full and Lite viewers.
-/// </summary>
 internal static class MarkdownUrlPolicy
 {
 	public static bool IsAllowedExternalUri(string? url)
@@ -13,16 +10,9 @@ internal static class MarkdownUrlPolicy
 			&& uri.Scheme is "http" or "https" or "mailto";
 	}
 
-	/// <summary>测试注入点：设置后 Open 走该委托，不启动真实进程。</summary>
-	internal static Action<string>? OpenOverride;
+		internal static Action<string>? OpenOverride;
 
-	/// <summary>
-	/// 链接文字是否疑似伪装：文字本身像 URL（scheme:// 或 www. 开头），
-	/// 但其主机与实际目标主机不一致——典型钓鱼形态
-	/// <c>[https://github.com](https://evil.example)</c>。
-	/// 普通文字链接、同主机不同路径均不触发。
-	/// </summary>
-	public static bool IsMisleadingLinkText(string? linkText, string? url)
+		public static bool IsMisleadingLinkText(string? linkText, string? url)
 	{
 		if (string.IsNullOrWhiteSpace(linkText) || string.IsNullOrWhiteSpace(url))
 		{
@@ -67,7 +57,7 @@ internal static class MarkdownUrlPolicy
 		catch (Exception ex)
 		{
 		    CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownUrlPolicy] {ex}", ex);
-			// Link activation must not interrupt Markdown rendering.
+			
 		}
 	}
 }

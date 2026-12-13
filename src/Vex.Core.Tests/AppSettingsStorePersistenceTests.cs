@@ -5,11 +5,6 @@ using Xunit;
 
 namespace Vex.Core.Tests;
 
-/// <summary>
-/// 设置持久化迁移语义：配置存于用户数据目录（%LOCALAPPDATA%/Vex/settings.json），
-/// 原子写、固定文化小数点、损坏文件回落全默认值。测试经 ConfigFilePathOverride
-/// 重定向到临时目录，不碰真实用户配置；不做旧 Vex.dll.config 迁移（产品决定）。
-/// </summary>
 public sealed class AppSettingsStorePersistenceTests
 {
     private sealed class Redirected : IDisposable
@@ -44,11 +39,11 @@ public sealed class AppSettingsStorePersistenceTests
 
         Assert.True(File.Exists(redirect.FilePath));
         var payload = File.ReadAllText(redirect.FilePath);
-        // 已退役的虚拟化偏好键不再写回（旧配置文件中的该键读取时被静默忽略）。
+        
         Assert.DoesNotContain("\"ReadingVirtualization\"", payload);
         Assert.DoesNotContain("271,5", payload, StringComparison.Ordinal);
 
-        // 新实例从用户目录文件恢复（默认路径未动：真实用户配置不受测试影响）。
+        
         var reopened = new AppSettingsStore();
         Assert.Equal(271.5, reopened.Current.SidebarWidth);
         Assert.Equal(130, reopened.Current.ContentZoom);

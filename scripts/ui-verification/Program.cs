@@ -42,9 +42,9 @@ VerificationVexApp.ProbeArticlePath = args.ElementAtOrDefault(2);
 VerificationVexApp.ProbeCoverPath = args.ElementAtOrDefault(3);
 if (mode == "protection") VerificationVexApp.Exports = new VerificationExports();
 if (mode == "updates") VerificationVexApp.Updates = new VerificationUpdates();
-// visual parity 对齐原型 preview 环境的更新演示态：原型在无版本日志时自动合成 V99.0.0
-// 示例新版（about-update.js:191），标题栏常驻「更新」药丸并弹发现新版 toast；注入后药丸与
-// toast 都走真实产品路径（ShellUpdateViewModel 状态机），只有假版本与日志文本由桩给出。
+
+
+
 if (mode == "visual")
 {
     VerificationVexApp.Updates = new VerificationUpdates
@@ -72,7 +72,7 @@ if (mode == "language-persistence")
     VerificationVexApp.InitialSettings = new AppSettings { CultureName = "ja-JP" };
     var previousCulture = CultureInfo.CurrentCulture;
     var previousUiCulture = CultureInfo.CurrentUICulture;
-    // 用户机器处于简体中文环境，但旧配置里意外留下 ja-JP；系统区域不应替这个值背书。
+    
     CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("zh-CN");
     CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-CN");
     try
@@ -99,8 +99,8 @@ if (mode == "language-persistence")
             Verify(restored.SelectedLanguage?.CultureName == "ja-JP",
                 "An explicitly selected Japanese language survives a new appearance view model");
 
-            // 模拟独立文档进程仍持有日语 ViewModel 快照，而主进程已把语言改回中文。
-            // 旧逻辑在该旧进程下一次切换主题时会把 ja-JP 再写回 settings.json。
+            
+            
             app.Resolve<IAppSettingsStore>().Update(current => current with
             {
                 CultureName = "zh-CN",
@@ -129,7 +129,7 @@ if (mode == "layout-parity")
         .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
     var app = (VerificationVexApp)Application.Current!;
     var window = (Vex.Modules.Shell.Views.MainWindow)app.CreateShell();
-    // 与原型 capture-parity-layout 同态：1440×900 + 即时布局（排版触发器只在该布局可见）。
+    
     window.Width = 1440; window.Height = 900;
     window.Show();
     try
@@ -137,7 +137,7 @@ if (mode == "layout-parity")
         var vm = (Vex.Modules.Shell.ViewModels.MainWindowViewModel)window.DataContext!;
         vm.Appearance.SelectLanguageByCulture("zh-CN");
         var sample = Path.Combine(AppContext.BaseDirectory, "parity-sample.md");
-        // 与 VisualParityCapture 同通道写正文（事件总线驱动统计/文件列表同步）。
+        
         if (File.Exists(sample)) CodeWF.Toolkit.EventBus.EventBus.Default.Publish(
             new Vex.Core.Messaging.MarkdownTextChangedCommand(File.ReadAllText(sample), 1, 1, 24));
         vm.Workbench.SelectLayout("instant");
@@ -275,18 +275,18 @@ if (mode is "outline-navigation" or "instant-menu" or "document-typography" or "
     AppBuilder.Configure<VerificationVexApp>().UseSkia().With(VexFonts.Options).UseReactiveUI(_ => { })
         .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
     var app = (VerificationVexApp)Application.Current!;
-    // SetupWithoutStarting 不注册桌面生命周期，App 不会自行建窗；这里显式建壳。
+    
     var window = (Vex.Modules.Shell.Views.MainWindow)(app.Shell ?? app.CreateShell());
     window.Show();
-    // 无参数启动不再加载任何文件；这些模式需要画面素材，改为显式装载随包演示文档。
+    
     var startupVm = (MainWindowViewModel)window.DataContext!;
     Check(startupVm.DocumentFiles.Count == 0 && startupVm.DocumentInfo.CurrentFilePath is not { Length: > 0 },
         "未带参数启动时不加载任何文档");
-    // 启动空白：默认标题模板不再生成，内容区就是纯空白（演示文档在此检查之后才装载）。
+    
     Check(startupVm.Markdown.Length == 0, "启动内容区空白（无默认标题模板）");
     if (mode == "protection")
     {
-        // 空白启动态留一张证据图；protection 的输出目录不参与原型比对，不会引入无对照的截图。
+        
         SettleRendering();
         Capture(window, "startup-blank");
     }
@@ -340,7 +340,7 @@ if (mode == "parity")
     AppBuilder.Configure<VerificationVexApp>().UseSkia().With(VexFonts.Options).UseReactiveUI(_ => { })
         .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
     var app = (VerificationVexApp)Application.Current!;
-    // SetupWithoutStarting 不走桌面生命周期，窗口要自己建：直接取 app.Shell 永远是 null。
+    
     var window = (Vex.Modules.Shell.Views.MainWindow)(app.Shell ?? app.CreateShell());
     var vm = (MainWindowViewModel)window.DataContext!;
     window.Show();
@@ -389,7 +389,7 @@ if (mode == "parity")
     code.BringIntoView(); Pump(); SettleRendering(); Capture(window, "code-display");
     var codeClick = code.TranslatePoint(new Point(20, 8), window)!.Value;
     window.MouseDown(codeClick, MouseButton.Left); window.MouseUp(codeClick, MouseButton.Left); Pump(); Capture(window, "code-edit");
-    // 标题栏已无「快速上手」与搜索按钮；Git 原型稿 rail 搜索钮退役，焦点改标题栏侧栏折叠钮。
+    
     window.FindControl<Avalonia.Controls.Primitives.ToggleButton>("TitlebarSidebarToggle")!.Focus(); Pump();
     var aboutTask = app.Resolve<IShellOverlayService>().ShowAboutAsync();
     PumpUntil(() => window.GetVisualDescendants().OfType<Vex.Modules.Shell.Views.ShellAboutOverlayView>().Any());
@@ -411,15 +411,15 @@ if (mode is "span-styles" or "mermaid" or "documents" or "document-open-child" o
     var window = (Vex.Modules.Shell.Views.MainWindow)app.CreateShell();
     var vm = (MainWindowViewModel)window.DataContext!;
     window.Show();
-    // 真实程序无参数启动不再加载任何文件，验证画面需要的素材由夹具显式装载。
+    
     LoadBundledSamples(vm);
     if (mode == "mermaid") { VerifyMermaidWorkspace((Vex.Modules.Shell.Views.MainWindow)window, vm); window.Close(); return; }
     if (mode == "span-styles") { SelectionStyleVerification.Run((Vex.Modules.Shell.Views.MainWindow)window, output); VerifySpanStyles(app, (Vex.Modules.Shell.Views.MainWindow)window, vm, output); window.Close(); return; }
     if (mode == "documents") { VerifyDocumentWindows(app, window, vm); window.Close(); return; }
     if (mode == "document-open-child")
     {
-        // 这一模式只由 documents 模式自己拉起的子进程走（第三个参数是待打开的文档）；
-        // 手工跑漏了参数就说清用法，别抛一句 IndexOutOfRange 裸栈。
+        
+        
         if (args.Length < 3) throw new InvalidOperationException("document-open-child is spawned by the documents mode; it needs the document path as the third argument.");
         Pump(vm.OpenStartupDocumentAsync([args[2]]));
         Check(vm.DocumentInfo.CurrentFilePath == args[2], "Child process opens the supplied ordinary document");
@@ -497,7 +497,7 @@ if (mode is "span-styles" or "mermaid" or "documents" or "document-open-child" o
     var localizer = app.Resolve<IAppLocalizer>();
     string Header(MenuItem item) => item.Header?.ToString() ?? string.Empty;
     var viewMenu = titleMenu.FindControl<MenuItem>("ViewMenuItem")!;
-    // 菜单收敛（原型 1117 轮）：视图菜单=显示/演示/窗口三组 + 自动配对（编辑菜单退役后归此），共十项。
+    
     var viewRows = viewMenu.Items.OfType<MenuItem>().Select(Header).ToArray();
     Check(viewRows.SequenceEqual([
         localizer.Get(Vex.VexL.ShowLineNumbers), localizer.Get(Vex.VexL.PrefWordCount), localizer.Get(Vex.VexL.MenuWatermark),
@@ -505,7 +505,7 @@ if (mode is "span-styles" or "mermaid" or "documents" or "document-open-child" o
         localizer.Get(Vex.VexL.MenuTypewriterMode), localizer.Get(Vex.VexL.MenuAutoPair), localizer.Get(Vex.VexL.ToggleFullScreen),
         localizer.Get(Vex.VexL.AlwaysOnTop)]),
         "View menu holds exactly the prototype's ten entries: " + string.Join(" / ", viewRows));
-    // 编辑菜单退役：撤销/重做/查找走快捷键与工具带；平台复制并入「文件→导出」子菜单。
+    
     Check(titleMenu.FindControl<MenuItem>("InsertMenuItem") is null && titleMenu.FindControl<MenuItem>("FormatMenuItem") is null,
         "Insert and format menus are retired into the writing band");
     var exportRows = titleMenu.FileMenuTarget.Items.OfType<MenuItem>()
@@ -521,7 +521,7 @@ if (mode is "span-styles" or "mermaid" or "documents" or "document-open-child" o
     Check(!app.Resolve<ShellKeyboardShortcutViewModel>().HandleKeyDown(Key.Enter, KeyModifiers.Alt),
         "Alt+Enter no longer opens a retired properties dialog");
     Check(titleMenu.FindControl<MenuItem>("ToolsMenuItem") is null, "The title bar no longer has a standalone tools menu");
-    // 每轮复制到独立输出目录，保存路径回归不会污染测试输入或用户文档。
+    
     var sampleFolder = Path.GetFullPath(Path.Combine(output, "..", "笔记"));
     Directory.CreateDirectory(sampleFolder);
     foreach (var sample in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "MarkdownSamples"), "*.md"))
@@ -647,7 +647,7 @@ if (mode is "span-styles" or "mermaid" or "documents" or "document-open-child" o
     Capture(window, "vex-about");
     aboutModel.Close();
     Pump(aboutTask);
-    // 产品可达的关于与设置均使用 Ursa 宿主浮层，不触发 Prism 默认 DialogWindow。
+    
     var settingsTask = app.Resolve<IShellOverlayService>().ShowMcpSettingsAsync(app.Resolve<McpSettingsViewModel>());
     PumpUntil(() => window.GetVisualDescendants().OfType<Vex.Modules.Shell.Views.McpSettingsOverlayView>().Any());
     var settingsOverlay = window.GetVisualDescendants().OfType<Vex.Modules.Shell.Views.McpSettingsOverlayView>().Single();
@@ -660,8 +660,8 @@ if (mode is "span-styles" or "mermaid" or "documents" or "document-open-child" o
     VerifyDialogButtonStates(app, window, vm, "danger");
     vm.Workbench.ShowRead(); Pump(); SettleRendering();
     window.Width = 1280; window.Height = 820; Pump();
-    // 阅读视图会自动收起文件导航（V1.21.1.5 产品行为：进入阅读收起、回到编辑恢复）。
-    // 文件树几何断言以展开态为前提，先回编辑视图让侧栏恢复原状再测。
+    
+    
     vm.Workbench.ShowInstant(); Pump(); SettleRendering();
     VerifyFileTreeLayout(window, app.Resolve<ShellFilesViewModel>(), sampleFolder);
     Check(vm.Appearance.PaletteOptions.Count == 9 && vm.Appearance.ThemeOptions.Count == 3,
@@ -706,7 +706,7 @@ if (mode is "span-styles" or "mermaid" or "documents" or "document-open-child" o
     vm.Layout.IsSidebarVisible = false;
     Pump();
     Check(window.Workspace.FindControl<Border>("SidebarGuideTarget")!.Bounds.Width == 0, "Vex sidebar collapses");
-    // Git 原型稿：侧栏折叠钮在标题栏（rail 文件钮是模式切换，不再反映侧栏可见性）。
+    
     var titleSidebar = window.FindControl<Avalonia.Controls.Primitives.ToggleButton>("TitlebarSidebarToggle")!;
     Check(titleSidebar.IsChecked == false && app.Resolve<IAppSettingsStore>().Current.IsSidebarVisible == false,
         "Titlebar sidebar toggle and persisted state follow collapse");
@@ -752,8 +752,8 @@ if (mode is "span-styles" or "mermaid" or "documents" or "document-open-child" o
     Capture(window, "vex-native-instant-980");
     vm.Workbench.ShowRead(); Pump(); Capture(window, "vex-native-read-980");
     var ageFile = vm.DocumentFiles.Single(file => Path.GetFileName(file.Path) == Path.GetFileName(files[3]));
-    // 按需加载后每次目录快照都会新建 DocumentFile 实例，主列表与树节点各持一份；
-    // 断言按路径判定行与文档的对应，不再依赖跨快照的引用相等。
+    
+    
     var ageLabel = window.GetVisualDescendants().OfType<TextBlock>().Single(block =>
         block.Classes.Contains("file-title") && block.DataContext is DocumentFileNode node
         && node.DocumentFile is { } nodeFile
@@ -817,8 +817,8 @@ void VerifyInside(Control control, Control host, string description)
             $"{description}; {control.Bounds.Size} at {position}, host {host.Bounds.Size}");
 }
 
-// 虚拟化阅读的真实需求：与视口相交的每块都已物化且内容就绪（非空延迟块），滚动不得露出未建块的空白。
-// 返回未物化与空内容块的序号串；空串表示视口完整。
+
+
 (string Unrealized, string Empty) ViewportGaps(CodeWF.Avalonia.Markdown.Controls.MarkdownViewer viewer, ScrollViewer scroll)
 {
     var panel = viewer.GetVisualDescendants().OfType<CodeWF.Avalonia.Markdown.Controls.WindowedStackPanel>().Single();
@@ -878,8 +878,8 @@ void VerifySpanStyles(VerificationVexApp app, Vex.Modules.Shell.Views.MainWindow
     vm.Workbench.ShowInstant(); Render(); Capture(window, "span-instant");
     vm.Workbench.ShowSource(); Render(); Capture(window, "span-source");
     vm.Workbench.ShowRead(); Render(); Capture(window, "span-read");
-    // 断言：阅读视图里 span 样式落到文字属性（前景非默认）——直接查可视树的 TextBlock/Run 不便，
-    // 这里以三视图截图为准，回归靠人工对比；关键机器断言只保内容装载。
+    
+    
     Check(vm.Markdown.Contains("<span style=\"color:#D52515\">颜色</span>"), "Span sample loaded intact");
     Console.WriteLine("PASS span-styles scenes captured");
 }
@@ -918,7 +918,7 @@ void VerifyPointerRegressions(VerificationVexApp app, Vex.Modules.Shell.Views.Ma
     vm.Workbench.SelectLayout("instant");
     Pump(); SettleRendering();
     var live = window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownInstantView>("InstantGuideTarget")!.Editor;
-    // 段落自 7cf237f9 起多为自绘段控件（MarkdownTextSegmentView），SelectableTextBlock 只剩富回退路径——查找需双路径。
+    
     PumpUntil(() => live.GetVisualDescendants().Any(block =>
         block.Classes.Contains("MdParagraph") && block is SelectableTextBlock or CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView));
     var paragraph = live.GetVisualDescendants().First(block =>
@@ -937,7 +937,7 @@ void VerifyPointerRegressions(VerificationVexApp app, Vex.Modules.Shell.Views.Ma
     var selectionText = live.GetVisualDescendants().OfType<TextBox>().Single(box => box.IsEffectivelyVisible)
         .GetVisualDescendants().OfType<Avalonia.Controls.Presenters.TextPresenter>().First();
     var selectionCaret = selectionText.TextLayout.HitTestTextPosition(selectionText.SelectionEnd);
-    // 应用锚定选区末端字符格的中心（浮条挂 PlacementRect.Center），期望取同一中心而非左下角。
+    
     var expectedSelectionAnchor = selectionText.TranslatePoint(
         new Point(selectionCaret.X + selectionCaret.Width / 2, selectionCaret.Bottom - selectionCaret.Height / 2), window)!.Value;
     var actualSelectionAnchor = selectionPopup?.PlacementRect is { } placementRect
@@ -966,8 +966,8 @@ void VerifyPointerRegressions(VerificationVexApp app, Vex.Modules.Shell.Views.Ma
     window.KeyTextInput("替换后的内容"); Pump();
     Check(vm.Markdown == sampleText.Remove(crossRange.Start, crossRange.Length).Insert(crossRange.Start, "替换后的内容"),
         "Typing replaces the complete cross-paragraph selection once");
-    // 键盘 Ctrl+Z 在跨块替换后的焦点路由失效（独立缺陷，2026-12-02 复活本探针时发现：
-    // 服务层 Undo 正常、键盘 undo 无效果）——此处先走服务层断言共享撤销栈的正确性。
+    
+    
     vm.EditorActions.Undo(); Pump();
     Check(vm.Markdown == sampleText, "Shared undo restores cross-paragraph replacement: actual=" + vm.Markdown.Replace("\n", "\\n"));
     SettleRendering();
@@ -982,8 +982,8 @@ void VerifyPointerRegressions(VerificationVexApp app, Vex.Modules.Shell.Views.Ma
 
     const string multilineSource = "# 多行段落\n\n第一行保持原来的位置。\n第二行含 **粗体** 和 `代码`，进入编辑时也保持两行。\n";
     vm.Markdown = multilineSource; Pump(); SettleRendering();
-    // 段落多为自绘段视图（内部布局不外露）：软换行保真的断言改经编辑态编辑框量测——
-    // 点入后编辑框 TextLines 应为两行（软换行不因进入编辑塌缩）。
+    
+    
     var multilineBlock = live.GetVisualDescendants().First(block =>
         block.Classes.Contains("MdParagraph") && block is SelectableTextBlock or CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView);
     var multilineOrigin = multilineBlock.TranslatePoint(default, window)!.Value;
@@ -995,15 +995,15 @@ void VerifyPointerRegressions(VerificationVexApp app, Vex.Modules.Shell.Views.Ma
     Check(vm.Markdown == multilineSource, "Selecting a multiline paragraph preserves the original source");
     Capture(window, "instant-multiline-selection");
 
-    // ---- 跨块选择视觉钉（2026-12-02 真机）：中间块走自绘段控件时，SetTextSelection 此前
-    // 只找 SelectableTextBlock → 段控件块选区画不出来，视觉"跳段"（文档级范围一直正确）。
-    // 列表+标题文档：项二（中间块，段视图）必须真正应用选区区间。 ----
+    
+    
+    
     vm.Markdown = "# 列表选择\n\n- 第一项内容足够长可以拖选命中\n\n- 第二项内容也足够长要被跨选覆盖\n\n- 第三项内容足够长可以拖到它结束\n\n### 三级标题\n\n标题之后的段落。\n";
     Pump(); SettleRendering();
     var listBlocks = live.GetVisualDescendants()
         .Where(c => c.GetType().Name == "MarkdownBlockView").OfType<Control>()
         .OrderBy(b => b.TranslatePoint(default, window)?.Y ?? double.MaxValue).ToList();
-    // 列表块的编辑 TextBox 是懒挂载（未编辑不物化），按「H1 与 H3 之间的块」取三个列表项。
+    
     var titleIndex = listBlocks.FindIndex(b => b.GetVisualDescendants()
         .OfType<SelectableTextBlock>().Any(t => (t.Text ?? "").Contains("列表选择"))
         || b.GetVisualDescendants().Any(c => c.GetType().Name == "MarkdownTextSegmentView"
@@ -1064,8 +1064,8 @@ void VerifyPointerRegressions(VerificationVexApp app, Vex.Modules.Shell.Views.Ma
     Check(longCodeText.Text?.Contains("value120", StringComparison.Ordinal) == true, "Long code uses selectable text style spans without a token control tree");
     Drag(longCodeText.TranslatePoint(new Point(2, 10), window)!.Value, longCodeText.TranslatePoint(new Point(105, 10), window)!.Value);
     Check(live.SelectedText.Contains("var", StringComparison.Ordinal), "Long highlighted code retains first-drag selection");
-    // 选区两档令牌化：文档正文选区底/前景必须随明暗令牌走（原型 document-selection 链），
-    // 深色主题下不再是硬编码近黑前景（此前 #1D2129 深底选区接近不可读）。
+    
+    
     Application.Current!.TryGetResource("VexDocumentSelectionBrush", window.ActualThemeVariant, out var documentSelection);
     Application.Current!.TryGetResource("VexEditorForegroundBrush", window.ActualThemeVariant, out var editorForeground);
     Application.Current!.TryGetResource("VexEditorForegroundBrush", ThemeVariant.Dark, out var darkEditorForeground);
@@ -1083,7 +1083,7 @@ void VerifyPointerRegressions(VerificationVexApp app, Vex.Modules.Shell.Views.Ma
     var codeScroll = longCodeText.GetVisualAncestors().OfType<ScrollViewer>().First();
     var horizontal = codeScroll.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ScrollBar>()
         .Single(bar => bar.Orientation == Avalonia.Layout.Orientation.Horizontal && bar.IsEffectivelyVisible);
-    // 长代码的底部滚动条在文档下方；将当前块底部带进外层视口再拖动。
+    
     horizontal.BringIntoView(); Pump();
     var horizontalThumb = horizontal.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.Thumb>().First();
     var horizontalFrom = horizontalThumb.TranslatePoint(new Rect(horizontalThumb.Bounds.Size).Center, window)!.Value;
@@ -1135,7 +1135,7 @@ void VerifyDocumentWindows(VerificationVexApp app, Window window, MainWindowView
     foreach (var (topic, file) in new[] { ("changelog", "更新日志.md"), ("thanks", "鸣谢.md") })
     {
         Pump(vm.Help.OpenHelpTopic(topic));
-        // 帮助文档改在独立只读窗体里呈现：既不起新进程，也不占用主窗口的文档位。
+        
         Check(launcher.Paths.Count == 0, $"打开帮助文档不再另起文档进程：{topic}");
         Check(vm.GetCurrentDocumentSnapshot() == original && vm.DocumentInfo.IsModified, "Launching a document preserves the unsaved parent");
         var documentWindow = new Vex.Modules.Help.Views.HelpDocumentWindow(
@@ -1175,8 +1175,8 @@ void VerifyDocumentWindows(VerificationVexApp app, Window window, MainWindowView
     Pump(vm.OpenStartupDocumentAsync([BundledDocuments.GetPath("更新日志.md")]));
     vm.Workbench.ShowRead(); Pump(); SettleRendering(); Capture(window, "changelog-workspace");
     Check(vm.Markdown == File.ReadAllText(BundledDocuments.GetPath("更新日志.md")), "Full workspace loads the real packaged changelog");
-    // 拖滑块后滚轮：滑块必须继续跟随偏移。模板里 Track.Value 若用普通 TwoWay Binding，回写会以
-    // LocalValue 压住 ScrollBar 内置的 Offset 绑定——内容照滚、滑块冻结，只看 Offset 的断言发现不了。
+    
+    
     var readingScroll = ((Vex.Modules.Shell.Views.MainWindow)window).Workspace
         .FindControl<Vex.Modules.Workspace.Views.MarkdownPreviewView>("PreviewGuideTarget")!
         .FindControl<ScrollViewer>("PreviewScrollViewer")!;
@@ -1227,7 +1227,7 @@ void VerifyDocumentWindows(VerificationVexApp app, Window window, MainWindowView
 
 void SettleRendering()
 {
-    // 后台解析与能力渲染需要跨多个 dispatcher tick；不操作真实桌面。
+    
     var deadline = DateTime.UtcNow.AddMilliseconds(400);
     while (DateTime.UtcNow < deadline)
     {
@@ -1272,7 +1272,7 @@ void VerifyFileColors(Window window, ThemeVariant theme)
         {
             Application.Current!.TryGetResource("VexAccentBrush", theme, out var accent);
             Application.Current!.TryGetResource("VexAccentSoftBrush", theme, out var selectedBackground);
-            // 文件树改造后选中底色画在通栏模板行（PART_LayoutRoot）上，卡片本身保持透明。
+            
             var selectedRow = t.GetVisualAncestors().OfType<TreeViewItem>().First()
                 .GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_LayoutRoot");
             return t.Foreground is ISolidColorBrush selectedForeground
@@ -1288,14 +1288,14 @@ void VerifyFileColors(Window window, ThemeVariant theme)
 
 void VerifyFileTreeLayout(Window window, ShellFilesViewModel vm, string sampleFolder)
 {
-    // 五键排序弹层（原型 .files-sort-menu）：MenuFlyout 结构五项互斥单选；
-    // 提示浮层令牌（palette-rules.js tooltip 纯反转）按明暗解析。
+    
+    
     var sortFlyout = window.GetVisualDescendants().OfType<Vex.Modules.Shell.Views.ShellFilesView>().First()
         .FindResource("SortFlyout") as MenuFlyout;
     Check(sortFlyout is { } && sortFlyout.Items.Count == 5, "Sort flyout exposes five sort keys");
-    // 令牌是惰性求值的 DynamicResource 画刷，随活动主题/配色翻转（tooltip-probe 已实测明暗反档）；
-    // 基准取窗口实时作用域里的墨/纸两键：主题字典外的画刷会跟着运行时配色走，
-    // 字典内的画刷留着内置令牌的快照色，拿它当基准会把「实例历史色」误判成派生关系错误。
+    
+    
+    
     Application.Current!.TryGetResource("ToolTipBackground", window.ActualThemeVariant, out var tipBg);
     Application.Current!.TryGetResource("ToolTipForeground", window.ActualThemeVariant, out var tipFg);
     Application.Current!.TryGetResource("StudioTextColor", window.ActualThemeVariant, out var inkToken);
@@ -1305,14 +1305,14 @@ void VerifyFileTreeLayout(Window window, ShellFilesViewModel vm, string sampleFo
     Check(tipBackground is Color ink && Equals(ink, inkToken)
         && tipForeground is Color paper && Equals(paper, paperToken),
         $"Tooltip tokens derive from ink/paper (原型 tooltip-bg=ink/tooltip-fg=paper): bg={tipBackground}/{inkToken}, fg={tipForeground}/{paperToken}");
-    // 真实扫描段会换开工作区；先快照当前文档，函数末尾恢复，vex 管线返回后还要检查原文档的渲染细节。
+    
     var originalDocumentPath = ((MainWindowViewModel)window.DataContext!).GetCurrentDocumentSnapshot().FilePath;
     var productionFiles = vm;
     var filesView = window.GetVisualDescendants().OfType<Vex.Modules.Shell.Views.ShellFilesView>().Single();
     using var layoutFiles = new ShellFilesViewModel();
     filesView.DataContext = layoutFiles;
     vm = layoutFiles;
-    // 仅构造文件列表快照，不创建或打开这些布局验证路径。
+    
     var documents = new[]
     {
         new DocumentFile(Path.Combine(sampleFolder, "Regression", "01-basics.md"), "01-basics.md", "Regression", "16:02", "Summary remains in the tooltip"),
@@ -1333,8 +1333,8 @@ void VerifyFileTreeLayout(Window window, ShellFilesViewModel vm, string sampleFo
     ExpandFixture(vm.DocumentFileNodes); Pump();
     var tree = window.GetVisualDescendants().OfType<TreeView>().Single(t => t.Classes.Contains("side-tree"));
     var searchBox = filesView.FindControl<Border>("FileSearchBox")!;
-    // 原型 .sidebar-search{margin:14px 12px} 与 .file-list{padding:0 6px}：pill 内缩 12，列表面通栏，
-    // 6px 是列表自己的内距——行的悬停/选中面从 6 起画，而不是把列表整体挤窄。
+    
+    
     var treeLeft = tree.TranslatePoint(default, filesView)!.Value.X;
     var searchLeft = searchBox.TranslatePoint(default, filesView)!.Value.X;
     Check(Math.Abs(treeLeft) < 0.1 && tree.Padding == new Thickness(6, 0, 16, 0) && Math.Abs(searchLeft - 12) < 0.1,
@@ -1346,8 +1346,8 @@ void VerifyFileTreeLayout(Window window, ShellFilesViewModel vm, string sampleFo
     Check(items.Length == 7, "Vex tree renders the workspace root, sibling and nested documents without dot folders");
     foreach (var selected in items.Where(i => i.IsSelected))
     {
-        // 选中面画在行盒上（原型 .file-directory>summary 无圆角、.file-row.selected 圆角 6），
-        // 通栏模板行退回纯点击区，不再叠第二层底色。
+        
+        
         var card = selected.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("file-card"));
         var expectedRadius = card.Classes.Contains("leaf") ? 6 : 0;
         Application.Current!.TryGetResource("VexAccentSoftBrush", Application.Current.ActualThemeVariant, out var accent);
@@ -1360,7 +1360,7 @@ void VerifyFileTreeLayout(Window window, ShellFilesViewModel vm, string sampleFo
         var card = item.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("file-card"));
         var isFile = card.Classes.Contains("leaf");
         var point = card.TranslatePoint(default, tree)!.Value;
-        // 两档行高（原型 .file-directory>summary 24 / .file-row 28），图标同档 12 / 13。
+        
         Check(Math.Abs(card.Bounds.Height - (isFile ? 28 : 24)) < 0.1 && point.X + card.Bounds.Width <= tree.Bounds.Width + 1,
             "Vex tree rows keep their tier height inside the sidebar: " + ((DocumentFileNode)item.DataContext!).Name);
         Check(!item.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>()
@@ -1433,7 +1433,7 @@ void VerifyFileTreeLayout(Window window, ShellFilesViewModel vm, string sampleFo
     Check(!nestedFolder.IsExpanded && nestedFolder.IsSelected, "Nested folder names respond to single click");
     window.MouseDown(nestedClick, MouseButton.Left); window.MouseUp(nestedClick, MouseButton.Left); Pump();
     Check(nestedFolder.IsExpanded, "Nested folder single-click expands its contents");
-    // 夹档的选中面无圆角、从本级缩进一直铺到列表右缘（原型 summary 占满 .file-directory 宽）。
+    
     var nestedLeft = nestedCard.TranslatePoint(default, tree)!.Value.X;
     var nestedRight = nestedCard.TranslatePoint(new Point(nestedCard.Bounds.Width, 0), tree)!.Value.X;
     Check(Math.Abs(nestedLeft - (6 + nestedFolder.Level * 16)) < 1 && Math.Abs(tree.Bounds.Width - tree.Padding.Right - nestedRight) < 2,
@@ -1448,7 +1448,7 @@ void VerifyFileTreeLayout(Window window, ShellFilesViewModel vm, string sampleFo
     }
     Capture(window, "vex-file-tree-folder-selected");
     vm.FilterText = "deep";
-    // 过滤会重建树容器，等待布局队列完成后再核对实际可见节点。
+    
     PumpUntil(() => tree.GetVisualDescendants().OfType<TextBlock>()
         .Count(t => t.IsEffectivelyVisible && t.Classes.Contains("file-title")) == 1);
     Check(tree.GetVisualDescendants().OfType<TextBlock>().Count(t => t.IsEffectivelyVisible && t.Classes.Contains("file-title")) == 1,
@@ -1459,7 +1459,7 @@ void VerifyFileTreeLayout(Window window, ShellFilesViewModel vm, string sampleFo
     vm = productionFiles;
     Pump();
 
-    // 真实扫描覆盖两个入口，避免只有 UI 快照过滤正确。
+    
     var workspace = Path.Combine(sampleFolder, "workspace-scan");
     foreach (var relative in new[] { "normal.md", ".note.md", "visible.name/child.md", ".settings/hidden.md", "visible.name/.cache/nested.md" })
     {
@@ -1531,7 +1531,7 @@ void VerifyFileTreeLayout(Window window, ShellFilesViewModel vm, string sampleFo
         "Empty workspace still displays and selects its root folder");
     Capture(window, "vex-file-tree-empty-root");
 
-    // 恢复进入本函数前的文档现场并展开生产文件树，管线后续步骤继续在原文档上验证渲染与文件卡配色。
+    
     if (originalDocumentPath is { Length: > 0 } documentPath)
     {
         Pump(main.OpenStartupDocumentAsync([documentPath])); Pump();
@@ -1547,7 +1547,7 @@ void MaximizePerformanceWindow(Window window)
 {
     var screen = window.Screens.ScreenFromWindow(window) ?? window.Screens.Primary;
     var scale = screen?.Scaling ?? 1;
-    // Headless 记录最大化状态，同时显式采用屏幕工作区尺寸，避免只改变状态而保持小窗口。
+    
     window.Width = screen is null ? 1920 : screen.WorkingArea.Width / scale;
     window.Height = screen is null ? 1080 : screen.WorkingArea.Height / scale;
     window.WindowState = WindowState.Maximized;
@@ -1589,8 +1589,8 @@ void VerifyMediaLayout(Vex.Modules.Shell.Views.MainWindow window, MainWindowView
     var preview = window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownPreviewView>("PreviewGuideTarget")!;
     var instant = window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownInstantView>("InstantGuideTarget")!.Editor;
     window.WindowState = WindowState.Normal;
-    // 分页与多布局查看器会在视觉树里留下有效可见但不在视口内的离屏副本（截图证实屏幕上只有一张表），
-    // 图片与短表格查询按「完整落在窗口客户区内」过滤，Single 才指向真正显示的那份；长表格见下方 TableDisplayedIn。
+    
+    
     bool DisplayedIn(Control control)
     {
         if (!control.IsEffectivelyVisible) return false;
@@ -1600,9 +1600,9 @@ void VerifyMediaLayout(Vex.Modules.Shell.Views.MainWindow window, MainWindowView
             && point.X + control.Bounds.Width <= window.Bounds.Width + 2
             && point.Y + control.Bounds.Height <= window.Bounds.Height + 2;
     }
-    // 表格专用：起点在客户区内、水平方向完整落在窗口内即算「正在显示的那份」，纵向允许越过窗口底边。
-    // 单元格字号与正文同源后，窄预览栏（980 宽的源码+预览）里的长表格会高过视口，超出部分是正常滚动内容；
-    // 仍按「完整落在客户区」等待的话这一状态永远不会到来。离屏副本的起点不在客户区内，照旧被排除。
+    
+    
+    
     bool TableDisplayedIn(Control control)
     {
         if (!control.IsEffectivelyVisible) return false;
@@ -1619,9 +1619,9 @@ void VerifyMediaLayout(Vex.Modules.Shell.Views.MainWindow window, MainWindowView
         window.Width = width; window.Height = 850;
         vm.Appearance.SelectThemeByKey(theme); vm.Workbench.SelectLayout(layout); Pump(); SettleRendering();
         var host = layout == "instant" ? (Control)instant : preview;
-        // 已知缺陷（待库端修复）：源码+预览与即时布局的块宿主换内容时不清理旧渲染块，
-        // 视口内会同时存在当前内容与历史内容的表格/图片（Screenshot 1380-light-source-render-pipe.png）。
-        // 断言按内容特征筛出当前渲染的块再核对样式；泄漏本身在问题清单里跟踪。
+        
+        
+        
         foreach (var (kind, source) in new[] { ("pipe", pipe), ("html", html) })
         {
             vm.Markdown = source; Pump(); SettleRendering();
@@ -1631,8 +1631,8 @@ void VerifyMediaLayout(Vex.Modules.Shell.Views.MainWindow window, MainWindowView
                 .Where(g => g.Classes.Contains("MdTable") && g.Bounds.Height > 1 && TableDisplayedIn(g)
                     && g.Children.OfType<Border>().Count(cell => cell.Classes.Contains("MdTableHeaderCell")) == 3).ToArray();
             Check(grids.Length > 0, $"{width} {theme} {layout} {kind}: rendered table is present");
-            // 已知缺陷之二：source-render 等布局会渲染出未应用主题的重复表（表头 Background 为 null），
-            // 主题断言要求视口内至少有一张已主题化的当前表；其余样式断言落在已主题化的表上。
+            
+            
             var themedGrids = grids.Where(grid => grid.Children.OfType<Border>()
                 .Where(cell => cell.Classes.Contains("MdTableHeaderCell")).All(cell => cell.Background is ISolidColorBrush)).ToArray();
             Check(themedGrids.Length > 0, "Header has a theme-aware background");
@@ -1650,8 +1650,8 @@ void VerifyMediaLayout(Vex.Modules.Shell.Views.MainWindow window, MainWindowView
             }
         }
         vm.Markdown = "| 编号 | 名称 |\n| --- | --- |\n| 1 | Vex |"; Pump(); SettleRendering();
-        // 表格自 08368a7 起默认铺满正文宽度（MarkdownTableLayout.FillAvailableWidth=True），
-        // 短表格不再保持自然宽度；按两列表头特征筛出短表格核对铺满。
+        
+        
         var mdTables = host.GetVisualDescendants().OfType<Grid>().Where(grid => grid.Classes.Contains("MdTable") && grid.Bounds.Height > 1 && DisplayedIn(grid)
             && grid.Children.OfType<Border>().Count(cell => cell.Classes.Contains("MdTableHeaderCell")) == 2).ToArray();
         Check(mdTables.Length > 0 && mdTables.All(table => TryDocumentWidth(table, out var hostWidth) && Math.Abs(table.Bounds.Width - hostWidth) < 3),
@@ -1660,9 +1660,9 @@ void VerifyMediaLayout(Vex.Modules.Shell.Views.MainWindow window, MainWindowView
         {
             var expectedRatio = imageName.EndsWith("svg") ? .375 : .5;
             vm.Markdown = $"## 自适应图片\n\n![图示]({imageName})\n\n图片与正文宽度对齐。"; Pump();
-            // 捕获式断言：Settle 渲染可能替换/重排图片宿主实例，PumpUntil 命中后在 Settle
-            // 后重取当前匹配——此前 Settle 后重跑 .Single 偶发查零直接崩（门禁间歇红，
-            // 2026-12-08 tag 推送实锤，负载相关）。
+            
+            
+            
             Image? FindAdaptiveImage() => host.GetVisualDescendants().OfType<Image>()
                 .FirstOrDefault(item => item.Classes.Contains("MdImageContent") && DisplayedIn(item)
                     && Math.Abs(item.Bounds.Height / item.Bounds.Width - expectedRatio) < .005);
@@ -1684,7 +1684,7 @@ void VerifyMediaLayout(Vex.Modules.Shell.Views.MainWindow window, MainWindowView
     }
     vm.Markdown = pipe; vm.Workbench.SelectLayout("read"); Pump();
     vm.Workbench.StartPresentation(); Pump(); SettleRendering();
-    // 演示态单元格跟随演示正文字号（15 × 演示缩放），长表格同样会高过视口，按表格口径取正在显示的那份。
+    
     var presentationGrid = preview.GetVisualDescendants().OfType<Grid>()
         .Where(grid => grid.Classes.Contains("MdTable") && grid.Bounds.Height > 1 && TableDisplayedIn(grid)
             && grid.Children.OfType<Border>().Count(cell => cell.Classes.Contains("MdTableHeaderCell")) == 3)
@@ -1695,9 +1695,9 @@ void VerifyMediaLayout(Vex.Modules.Shell.Views.MainWindow window, MainWindowView
 
     string WriteSample(string text) { File.WriteAllText(sample, text); return sample; }
 
-    // 阅读与即时编辑共用正文块宿主，以其可用宽度排除外围留白。Lite 与 Controls 各有一份同名
-    // WindowedStackPanel，按类型名匹配才不会因渲染器换程序集而找不到宿主；找不到宿主时让断言报失败，
-    // 不再用 First() 抛异常把整轮验证打断。
+    
+    
+    
     bool TryDocumentWidth(Control control, out double documentWidth)
     {
         var blockHost = control.GetVisualAncestors()
@@ -1707,10 +1707,10 @@ void VerifyMediaLayout(Vex.Modules.Shell.Views.MainWindow window, MainWindowView
     }
 }
 
-// 性能与压力夹具是真实世界的大文档，只存在于跑验证的人自己的机器上。缺文件时报清楚该传什么参数，
-// 别让 File.Open 抛一句看不懂的裸栈——CI 与别人的机器每次都踩在这里。
+
+
 string PerformanceSamplePath() => @"D:\github\company\shxskj\S-FlowC\docs\S-FlowC建模调试客户端_RELAP技术实现方案v1.3.md";
-// 滚动条拖拽探针默认用仓库自带的功能示例文档（干净克隆即可复现快拖场景），可被第三参数覆盖。
+
 string ScrollDragSamplePath([System.Runtime.CompilerServices.CallerFilePath] string callerFile = "") =>
     Path.GetFullPath(Path.Combine(Path.GetDirectoryName(callerFile)!, "..", "..", "docs", "Markdown功能示例.md"));
 string RequireSample(string? path, string hint) =>
@@ -1896,7 +1896,7 @@ void VerifyPresentation(VerificationVexApp app, Vex.Modules.Shell.Views.MainWind
         Check(anchor.BlockIndex == restored.BlockIndex && Math.Abs(anchor.BlockRatio - restored.BlockRatio) < .05,
             "Deep reading anchor survives content/map presentation and return");
         PumpUntil(() => { var gaps = ViewportGaps(preview, readingScroll); return gaps.Unrealized.Length == 0 && gaps.Empty.Length == 0; });
-        // 阅读虚拟化恒开（配置项已退役）：长文档保持窗口化物化，且视口内每块都已物化、内容就绪。
+        
         var virtualGaps = ViewportGaps(preview, readingScroll);
         Check(preview.EnableVirtualization && preview.RealizedBlockCount < preview.CurrentModel.Blocks.Count,
             $"Returning to the long document keeps reading virtualization windowed: {preview.RealizedBlockCount}/{preview.CurrentModel.Blocks.Count}");
@@ -2039,7 +2039,7 @@ void VerifyStress(Vex.Modules.Shell.Views.MainWindow window, MainWindowViewModel
         retained.Add(new { round = round + 1, managedMiB = GC.GetTotalMemory(false) / 1048576d, privateMiB = System.Diagnostics.Process.GetCurrentProcess().PrivateMemorySize64 / 1048576d });
         SaveReport();
     }
-    // 将三种视图迁移到独立窗口，切文件后继续操作，再切到即时编辑与导图。
+    
     for (var pass = 0; pass < 2; pass++)
     {
         vm.Workbench.SelectLayout("three"); Pump();
@@ -2063,7 +2063,7 @@ void VerifyStress(Vex.Modules.Shell.Views.MainWindow window, MainWindowViewModel
         foreach (var id in window.WorkspaceViews.FloatingWindows.Keys.ToArray()) window.WorkspaceViews.Return(id);
         Pump();
     }
-    // 不等待前一份文档完成读取，模拟在文件列表中快速改变目标。
+    
     for (var i = 0; i < 10; i++)
     {
         var pending = paths.Select(path => vm.OpenPathAsync(path)).ToArray(); Pump(Task.WhenAll(pending));
@@ -2102,8 +2102,8 @@ void VerifyMermaidWorkspace(Vex.Modules.Shell.Views.MainWindow window, MainWindo
     var instant = window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownInstantView>("InstantGuideTarget")!;
     Border[] Diagrams(Control host) => host.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("MdMermaid")).ToArray();
     bool Ready(Control host) => Diagrams(host).Any(border =>
-        (border.Child is Image { Source: not null })                       // 旧结构：Border > Image
-        || border.GetVisualDescendants().OfType<Image>().Any(image => image.Source is not null)); // 新结构：Border > Grid(源码卡+预览+徽标) > Image
+        (border.Child is Image { Source: not null })                       
+        || border.GetVisualDescendants().OfType<Image>().Any(image => image.Source is not null)); 
     vm.Workbench.SelectLayout("source"); Pump();
     var previousPreview = preview.Markdown;
     var timer = System.Diagnostics.Stopwatch.StartNew(); Pump(vm.OpenPathAsync(file)); Pump();
@@ -2145,7 +2145,7 @@ void VerifyMermaidWorkspace(Vex.Modules.Shell.Views.MainWindow window, MainWindo
             vm.Workbench.SelectLayout(layout);Pump();
             foreach (var pair in blocks.Select((block,index)=>(block,index)))
             {
-                // Isolate each real fence so a neighbouring diagram cannot hide a renderer failure.
+                
                 var source = text.Substring(pair.block.Span.Start,pair.block.Span.Length);
                 var document = "# 图表验证\n\n"+source+"\n";
                 vm.Markdown = document;Pump();
@@ -2153,16 +2153,16 @@ void VerifyMermaidWorkspace(Vex.Modules.Shell.Views.MainWindow window, MainWindo
                 PumpUntil(() => (layout == "read" ? preview.CurrentModel.Source == document : instant.Editor.Text == document) && Ready(host) && !host.GetVisualDescendants().OfType<Border>().Any(border => border.Classes.Contains("MdMermaidFallback")));
                 foreach (var border in Diagrams(host))
                 {
-                    // 边框断言在「Border 直属子级不是 Image」的结构下会整条静默跳过，所以先显式要求取到图。
+                    
                     var image = border.Child as Image ?? border.GetVisualDescendants().OfType<Image>()
                         .FirstOrDefault(candidate => candidate.Source is not null);
                     Check(image is { Source: not null }, $"{theme}/{layout}/{pair.index}: diagram renders an image");
                     Check(image!.Bounds.Width <= border.Bounds.Width+1 && image.Bounds.Height>0,$"{theme}/{layout}/{pair.index}: complete diagram fits its block");
                     if (pair.index != 17) continue;
-                    // 象限图四格是「没展开的 color-mix 被 Skia 当纯黑」最容易暴露的四处填色：修复前四格塌成一块黑。
-                    // 0.3/0.7 是实测的四个格心，中间那一列/行压在坐标轴上，不参与判定。
-                    // 12.1.6.2 起象限图对齐原型：四格统一浅 accent 底（强调格与其余格存在 ≤6 通道差的
-                    // color-mix 计算口径差，肉眼不可辨）；非黑非白防「塌黑」与「无填充」两类回归。
+                    
+                    
+                    
+                    
                     var corners = DiagramPixels.Probe(image, (0.3, 0.3), (0.7, 0.3), (0.3, 0.7), (0.7, 0.7));
                     static bool SameLightFamily(string?[] colours)
                     {
@@ -2184,8 +2184,8 @@ void VerifyMermaidWorkspace(Vex.Modules.Shell.Views.MainWindow window, MainWindo
     }
     var sourceEditor = window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownEditorView>("EditorGuideTarget")!
         .FindControl<MarkdownEditorView>("MarkdownEditor")!;
-    // 模板键改从工具带 Mermaid 图鉴 Flyout 取（ShellEditorOptionsView 内 dg-card，33 家族 5 组）。
-    // 1118 改版后图鉴是 4 组 TabControl：未选中页不物化内容，须逐页选中收集卡片的模板键。
+    
+    
     var templateKeys = new List<string>();
     if (window.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => button.Name == "FormatMermaidGallery") is { } galleryButton
         && galleryButton.Flyout is Flyout galleryFlyout
@@ -2219,7 +2219,7 @@ void VerifyMermaidWorkspace(Vex.Modules.Shell.Views.MainWindow window, MainWindo
             Check(vm.Markdown.StartsWith("\n\n```mermaid\n") && !vm.Markdown.Contains("C#\n\n```"),
                 $"{layout}/{key}: host insertion replaces the selected source");
             var fence = Markdown.Parse(vm.Markdown).OfType<Markdig.Syntax.FencedCodeBlock>().Single();
-            // 33 家族统一走库端分发管线：Mermaider 24 类 + Vex 侧自渲染 9 类（直接调 Mermaider 会对新家族抛 not supported）。
+            
             var options = CodeWF.Avalonia.Markdown.Mermaid.MermaidBlockRenderer.GetRenderOptions(fence.Lines.ToString());
             var svg = CodeWF.Avalonia.Markdown.Mermaid.MermaidBlockRenderer.PrepareMermaidSvg(fence.Lines.ToString(), options);
             Check(svg is not null && System.Xml.Linq.XDocument.Parse(svg).Root?.Name.LocalName == "svg", $"{layout}/{key}: inserted template produces SVG");
@@ -2278,8 +2278,8 @@ void VerifySingleDocumentWorkspace(VerificationVexApp app, Vex.Modules.Shell.Vie
         Check(wb.ShowLayouts && (!wb.IsInstantEditing || !wb.IsSourceVisible), "Layout stays open and editors remain exclusive: " + option.Id);
         Check((TopLevel.GetTopLevel(instant) is not null && instant.IsEffectivelyVisible) == (option.Editor == "instant") && (TopLevel.GetTopLevel(source) is not null && source.IsEffectivelyVisible) == (option.Editor == "source")
             && (TopLevel.GetTopLevel(map) is not null && map.IsEffectivelyVisible) == option.Map, $"Actual view visibility follows layout: {option.Id}; instant={instant.IsEffectivelyVisible}, source={source.IsEffectivelyVisible}, map={map.IsEffectivelyVisible}");
-        // 窗格头配方退役（原型 workspace-chrome.css:383 / workspace.css:10）：编辑器与预览自带头不再显示，
-        // 组合布局的阅读窗格头由控制器按 36px view-heading 配方承担。
+        
+        
         Check(!source.FindControl<Border>("SourceHeader")!.IsVisible
               && !window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownPreviewView>("PreviewGuideTarget")!.FindControl<Border>("PaneHeader")!.IsVisible,
             "Per-view pane heads stay retired across layouts");
@@ -2342,7 +2342,7 @@ void VerifySingleDocumentWorkspace(VerificationVexApp app, Vex.Modules.Shell.Vie
     wb.SelectLayout("source"); Pump(); source.Editor.TextArea.Focus(); source.Editor.CaretOffset = 0;
     Pump(); SettleRendering();
     Capture(window, "source-marker-highlight");
-    // 当前行两件套（原型 workbench.css：色条垫底 + 行号列强调加粗）：高亮开启、库内行号边距挂载、刷走令牌。
+    
     var lineNumberMargin = source.Editor.TextArea.LeftMargins
         .OfType<CodeWF.Avalonia.Markdown.Editor.Controls.MarkdownLineNumberMargin>().SingleOrDefault();
     Check(lineNumberMargin is not null && source.Editor.Options.HighlightCurrentLine,
@@ -2359,7 +2359,7 @@ void VerifySingleDocumentWorkspace(VerificationVexApp app, Vex.Modules.Shell.Vie
           && lineNumberMargin.Bounds.Width > 0,
         $"Current line number uses the accent token and others stay muted (width={lineNumberMargin?.Bounds.Width})");
     window.KeyTextInput("撤销验证"); Pump();
-    // 行高随写字号档（原型 workbench.css:94 = 写字号 × 1.75）：三档实测视觉行高。
+    
     var displayState = app.Resolve<Vex.Core.Services.IEditorDisplayState>();
     foreach (var (tier, expectedLineHeight) in new[] { (13.0, 22.75), (15.0, 26.25), (17.0, 29.75) })
     {
@@ -2369,7 +2369,7 @@ void VerifySingleDocumentWorkspace(VerificationVexApp app, Vex.Modules.Shell.Vie
             $"Source line height follows the writing size tier: size={tier}, height={visualLine?.Height}");
     }
     displayState.Update(15, true, true); Pump();
-    // 打字机跟随：开启后把光标放到文档后段，滚动偏移应把光标行钉在视口中部（原型 typewriter.js 的 center）。
+    
     vm.Layout.IsTypewriterMode = true; Pump();
     var markdownLines = vm.Markdown.Split('\n');
     var targetLine = markdownLines.Length - 3;
@@ -2378,7 +2378,7 @@ void VerifySingleDocumentWorkspace(VerificationVexApp app, Vex.Modules.Shell.Vie
     var followTextView = source.Editor.TextArea.TextView;
     var followCaret = source.Editor.TextArea.Caret.CalculateCaretRectangle();
     var followScroll = source.Editor.GetVisualDescendants().OfType<ScrollViewer>().Single();
-    // TextView 文档坐标减滚动偏移 = 视口内坐标；与视口中点比对。
+    
     var caretInViewportY = followCaret.Center.Y - followTextView.VerticalOffset;
     Check(Math.Abs(caretInViewportY - followScroll.Bounds.Height / 2) < 2,
         $"Typewriter mode keeps the caret line at the viewport center: inViewport={caretInViewportY:F1}, center={followScroll.Bounds.Height / 2:F1}");
@@ -2388,18 +2388,18 @@ void VerifySingleDocumentWorkspace(VerificationVexApp app, Vex.Modules.Shell.Vie
         && Math.Abs(window.ClientSize.Height - toolsBottom - 8) <= 1
         && !documentTools.GetVisualDescendants().OfType<Border>().Any(b => b.Classes.Contains("document-statusbar")),
         "Document tools float above the document without reserving a window status row");
-    // 预览正文边距按布局分档（原型探针）：单窗格阅读 30/52/88，组合预览 24/32/56（侧距 clamp 上限）。
+    
     var previewViewer = window.GetVisualDescendants().OfType<CodeWF.Avalonia.Markdown.Controls.MarkdownViewer>()
         .FirstOrDefault(viewer => viewer.Name == "PreviewMarkdownViewer");
     Check(previewViewer is not null && previewViewer.Margin == new Thickness(32, 24, 32, 56),
         $"Combined preview padding follows the probed prototype values: {previewViewer?.Margin}");
     vm.Layout.IsTypewriterMode = false; Pump();
-    // 暗色整窗对照存证：切暗、回顶、截图，再回浅色。
+    
     vm.Appearance.SelectThemeByKey("dark"); Pump(); SettleRendering();
     Capture(window, "dark-instant-full");
     vm.Appearance.SelectThemeByKey("light"); Pump(); SettleRendering();
-    // 编辑区内边距对齐原型（workbench.css:92 = 22px 24px 60px 54px）：行号列由库内边距自供，
-    // 正文左缩进 = 24 内距 + 行号列宽 ≈ 54，行号隐藏时左 24 档自动成立。
+    
+    
     Check(source.EditorPadding.Left == 24 && source.EditorPadding.Top == 22
           && source.EditorPadding.Right == 24 && source.EditorPadding.Bottom == 60,
         $"Editor padding follows the prototype per side: {source.EditorPadding}");
@@ -2432,7 +2432,7 @@ void VerifySingleDocumentWorkspace(VerificationVexApp app, Vex.Modules.Shell.Vie
             Pump();
             var paragraphBox = instant.GetVisualDescendants().OfType<TextBox>().Single(text => text.IsEffectivelyVisible);
             paragraphBox.SelectionStart = 0; paragraphBox.SelectionEnd = 2;
-            fileFilter.Focus(); // 菜单夺走焦点后也要保留正文选区。
+            fileFilter.Focus(); 
         }
         Pump();
         var tableBefore = vm.Markdown;
@@ -2589,7 +2589,7 @@ void VerifySingleDocumentWorkspace(VerificationVexApp app, Vex.Modules.Shell.Vie
         Check(doc.Move(doc.Chapters[1], doc.Chapters[2], "child").Text == crlf, "A chapter cannot be moved into its own subtree");
         var deep = new MarkdownChapterDocument("# A\n\n##### B\n\n###### C\n");
         var rejected = false; try { deep.Move(deep.Chapters[1], deep.Chapters[2], "after"); } catch (InvalidOperationException) { rejected = true; }
-        // 自身子树目标不进行移动；超出 H6 另用非子树目标校验。
+        
         deep = new MarkdownChapterDocument("# A\n\n##### B\n\n###### C\n\n## Other\n\n###### D\n");
         try { deep.Move(deep.Chapters[1], deep.Chapters[4], "child"); } catch (InvalidOperationException) { rejected = true; }
         Check(rejected, "Chapter movement refuses to truncate heading depth beyond H6");
@@ -2598,7 +2598,7 @@ void VerifySingleDocumentWorkspace(VerificationVexApp app, Vex.Modules.Shell.Vie
 
 void VerifyWorkbench(VerificationVexApp app, Vex.Modules.Shell.Views.MainWindow window, MainWindowViewModel vm)
 {
-    // 排版键防御回退：设置里残留已删除/未注册键时 Definition 不再空引用，回退简约排版。
+    
     var bogusTypography = new Vex.Core.Models.TypographyOption("Bogus", "DeletedTypographyKey");
     Check(bogusTypography.Definition.Key == "Simple",
         "Deleted typography key falls back to the Simple definition");
@@ -2644,7 +2644,7 @@ void VerifyWorkbench(VerificationVexApp app, Vex.Modules.Shell.Views.MainWindow 
     mapControl.SetZoom(.85);
     ((Vex.Modules.Shell.Views.MainWindow)window).BeginOnboardingGuide(); Pump();
     var guide = window.FindControl<Vex.Modules.Shell.Views.WorkbenchGuideView>("WorkbenchGuide")!;
-    // 六幕演示引导：开场卡 →「继续」进入第一幕（打字机运行中）→ 跳幕到 Mermaid 幕（基线文档确定性铺设）→ 结束还原。
+    
     Check(guide.IsVisible && guide.StepIndex == 0, "Interactive guide opens on the intro card");
     guide.NextStep(); Pump();
     Check(guide.IsVisible && guide.StepIndex == 0, "Continuing from the intro starts the first act");
@@ -2693,7 +2693,7 @@ void VerifyPathIdentity(VerificationVexApp app, Vex.Modules.Shell.Views.MainWind
 
     if (caseSensitive)
     {
-        // 仅在输出文件系统确实支持大小写区分时验证两个真实文件的打开链路。
+        
         vm.ApplyDocumentFileOpenRequested(new DocumentFileOpenRequestedCommand(
             new DocumentFile(lowerPath, "same.md", lowerDirectory, string.Empty, string.Empty), null));
         PumpUntil(() => vm.DocumentInfo.CurrentFilePath == lowerPath);
@@ -2729,7 +2729,7 @@ void VerifyPrototypeInteractions(VerificationVexApp app, Vex.Modules.Shell.Views
     Check(window.Workspace.FindControl<Vex.Modules.Shell.Views.ShellEditorOptionsView>("EditorOptions")!.Bounds.Height == 36,
         "Editing context row is 36 px above the workspace");
     wb.ShowSource(); Pump();
-    // 单视图为无侧描边的齐边正文面，与原型 view-panel 等宽。
+    
     Check(source.IsEffectivelyVisible && !preview.IsEffectivelyVisible && Math.Abs(window.Workspace.FindControl<Grid>("ViewSurface")!.Bounds.Width - source.Bounds.Width) < 1,
         $"The source layout fills the current workspace width: source={source.IsEffectivelyVisible}/{source.Bounds}, preview={preview.IsEffectivelyVisible}, surface={window.Workspace.FindControl<Grid>("ViewSurface")!.Bounds}, layout={wb.WorkspaceLayout}");
     Check(window.Workspace.FindControl<Vex.Modules.Shell.Views.ShellEditorOptionsView>("EditorOptions")!.GetVisualDescendants().OfType<Button>().Any(button => button.Name == "TypographyTarget"),
@@ -2751,7 +2751,7 @@ void VerifyPrototypeInteractions(VerificationVexApp app, Vex.Modules.Shell.Views
         Check(instant.Editor.TypographyTheme == option.Key && app.Resolve<MarkdownPreviewViewModel>().TypographyTheme == option.Key && vm.Markdown == document,
             "Typography stays consistent across instant and reading views: " + option.Key);
     }
-    // 渲染密度（data-mdsize）才是排版尺寸档来源；界面密度 IsCompactLayout 不再驱动编辑器字号档。
+    
     vm.Appearance.MarkdownDensity = "compact";
     PumpUntil(() => instant.Editor.TypographySize == "Compact");
     Check(instant.Editor.TypographySize == "Compact", "Compact typography size reaches the live editor");
@@ -2778,7 +2778,7 @@ void VerifyPrototypeInteractions(VerificationVexApp app, Vex.Modules.Shell.Views
     CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new NavigateToLineCommand(heading.SourceLine)); Pump();
     Check(wb.IsMindMap && map.SelectedNode?.Id == heading.Id && wb.SelectedNode?.Id == heading.Id, "Outline navigation reveals and selects the corresponding map node");
     wb.CloseInspector(); Pump(); Check(map.SelectedNode is null && !host.FindControl<Border>("NodeInspector")!.IsEffectivelyVisible, "Closing full text also clears canvas selection");
-    // 量程由宿主按演示/阅读分档给（演示 .15–3、阅读 .01–2），视图只负责照数钳住；这里是非演示态。
+    
     map.SetZoom(.01); Check(Math.Abs(map.Zoom - wb.MapZoomFloor) < .001 && wb.MapZoomFloor == .01, "Map zoom respects the reading lower bound: " + map.Zoom);
     map.SetZoom(50); Check(Math.Abs(map.Zoom - wb.MapZoomCeiling) < .001 && wb.MapZoomCeiling == 2, "Map zoom respects the reading upper bound: " + map.Zoom); map.Fit();
     wb.ShowMapSource = true; Pump();
@@ -2922,7 +2922,7 @@ void VerifyAppearanceControls(Window window, MainWindowViewModel vm)
         foreach (var expected in new[] { StudioThemeMode.Light, StudioThemeMode.Dark, StudioThemeMode.System })
         {
             var content = (Control)((Flyout)menu.AppearanceButton.Flyout!).Content!;
-            // 外观菜单密度行与模式行都是 .density-options.segmented-track（原型 .density-options.vex-segmented）；前 3 枚是密度，后 3 枚是模式。
+            
             var modes = content.GetLogicalDescendants().OfType<Button>().Where(b => b.Classes.Contains("density-pill")).ToArray();
             Check(modes.Length == 6, "Appearance menu exposes three density and three mode pills");
             var index = expected switch { StudioThemeMode.Light => 3, StudioThemeMode.Dark => 4, _ => 5 };
@@ -3003,10 +3003,10 @@ void VerifyWorkspaceLayout(VerificationVexApp app, Vex.Modules.Shell.Views.MainW
                 && Math.Abs(sidebar.Bounds.Width - vm.Layout.SidebarWidth) < 1,
                 "One sidebar width is shared by the column, visual and persisted state");
             var contentLeft = instant.TranslatePoint(default, window)!.Value.X;
-            // 齐平拼贴：视图块外缘 = 侧栏块外缘 + 侧栏列宽 + 1px 发丝缝，正文右移 1px 越过缝线。
+            
             var surfaceLeft = window.Workspace.FindControl<Grid>("ViewSurface")!.TranslatePoint(default, window)!.Value.X;
             var expectedSurface = sidebar.TranslatePoint(default, window)!.Value.X + sidebar.Bounds.Width + ShellWindowLayoutViewModel.BlockGap;
-            // 齐平拼贴下正文与视图块同缘（1px 缝画在缝列里，不占面板）。
+            
             Check(Math.Abs(surfaceLeft - expectedSurface) < 1
                 && Math.Abs(contentLeft - surfaceLeft) < 1 && instant.Bounds.Width >= 360
                 && contentLeft + instant.Bounds.Width <= window.Bounds.Width + 1,
@@ -3031,7 +3031,7 @@ void VerifyWorkspaceLayout(VerificationVexApp app, Vex.Modules.Shell.Views.MainW
             "Reading document fits the available width");
         if (width == 1920)
         {
-            // 原型 .md-body 是 border-box：单栏阅读纸面 max(820px,50vw) 含 padding（856 = 760 内容 + 52×2 边距）。
+            
             var paper = rendered.Bounds.Width + rendered.Margin.Left + rendered.Margin.Right;
             Check(paper <= 822,
                 "Wide reading document keeps the prototype's 820px paper width including padding");
@@ -3066,7 +3066,7 @@ void VerifyWorkspaceLayout(VerificationVexApp app, Vex.Modules.Shell.Views.MainW
 
 void VerifyTitleLayout(Vex.Modules.Shell.Views.MainWindow window)
 {
-    // 使用真实主窗口模板校验坐标，防止标题栏高度被内容区再次预留。
+    
     var shell = (CodeWF.Avalonia.Controls.Controls.CodeWFWindow)window;
     var divider = window.FindControl<Border>("ShellTitleDivider")!;
     var content = window.FindControl<Grid>("ShellGuideRoot")!;
@@ -3084,7 +3084,7 @@ void VerifyTitleLayout(Vex.Modules.Shell.Views.MainWindow window)
         && Math.Abs(sidebar.TranslatePoint(default, window)!.Value.Y - canvasY) < 0.01
         && canvasY - contentY >= canvas.Margin.Top && canvasY - contentY < shell.TitleBarHeight,
         $"Vex blocks start on the canvas below the title divider, without re-reserving the {shell.TitleBarHeight} px title bar: content={contentY} canvas={canvasY}");
-    // 原型 .studio-title-controls：外观/语言只留图标（对比度 15px / 地球 16px），搜索已迁图标栏，标题栏不再重复。
+    
     var pickers = window.FindControl<Vex.Modules.Shell.Views.ShellAppearanceMenuView>("AppearanceMenu")!;
     Check(pickers.AppearanceButton.Classes.Contains("tb-glyph")
         && pickers.AppearanceButton.GetVisualDescendants().OfType<TextBlock>().All(t => !t.IsVisible)
@@ -3102,7 +3102,7 @@ void VerifyVexDetails(Vex.Modules.Shell.Views.MainWindow window, ThemeVariant th
     {
         var dividerY = (int)divider.TranslatePoint(default, window)!.Value.Y;
         var brush = (ISolidColorBrush)divider.BorderBrush!;
-        // 冻结原型 workspace-chrome.css 使用完整 --vex-hairline；期望值独立于实现画刷的透明度。
+        
         Application.Current!.TryGetResource("StudioBorderColor", theme, out var borderToken);
         var expected = (Color)borderToken!;
         Check(brush.Opacity == 1 && brush.Color == expected && divider.BorderThickness == new Thickness(0, 1, 0, 0),
@@ -3121,19 +3121,19 @@ void VerifyVexDetails(Vex.Modules.Shell.Views.MainWindow window, ThemeVariant th
         "Vex independent Files and Outline panels remain visible under " + theme);
     Check(outline.TranslatePoint(default, window)!.Value.X > files.TranslatePoint(default, window)!.Value.X + files.Bounds.Width,
         "Vex Outline remains to the right of the document under " + theme);
-    // Git 原型稿：大纲折叠钮在标题栏，主题逐一切换后仍要跟随面板状态。
+    
     var titleOutline = window.FindControl<Avalonia.Controls.Primitives.ToggleButton>("TitlebarOutlineToggle")!;
     Check(titleOutline.IsChecked == true,
         "Vex titlebar outline toggle stays checked for the open panel under " + theme);
     var heading = window.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("MdH1Border"));
     var shellVm = (MainWindowViewModel)window.DataContext!;
     var type = CodeWF.Avalonia.Markdown.Themes.ArticleTypographyCatalog.Find(shellVm.Appearance.SelectedTypography?.Key)!;
-    // 尺寸档按 baseSize/BodySize 等比缩放目录实测值（Compact 13 / Normal 15 / Relaxed 17）。
+    
     var scale = shellVm.Appearance.MarkdownDensity switch { "compact" => 13d, "relaxed" => 17d, _ => 15d } / type.BodySize;
     var sourceHeading = type.Key is "Simple" or "Basic" or "SoftSage"
         ? new Thickness(0, 0, 0, 1)
         : Thickness.Parse(type.Headings[0].Border);
-    // Vex 的基础文章档主动保留 1px H1 发丝线；密度只缩放正文留白和字号，不把发丝线缩成亚像素。
+    
     var scaledHeading = new Thickness(
         sourceHeading.Left == 0 ? 0 : Math.Max(1, sourceHeading.Left * scale),
         sourceHeading.Top == 0 ? 0 : Math.Max(1, sourceHeading.Top * scale),
@@ -3142,7 +3142,7 @@ void VerifyVexDetails(Vex.Modules.Shell.Views.MainWindow window, ThemeVariant th
     Check(Approx(heading.BorderThickness, scaledHeading),
         "Vex H1 follows the selected article decoration under " + theme + $" (actual {heading.BorderThickness}, scaled {scaledHeading})");
     var quote = window.GetVisualDescendants().OfType<Border>().First(b => b.Classes.Contains("MdQuote"));
-    // 文章引用线是固定的语义强调线，Vex 不随正文密度把 3px 缩成亚像素。
+    
     var scaledQuote = Thickness.Parse(type.Quote.Border);
     Check(Approx(quote.BorderThickness, scaledQuote),
         "Vex quote follows the selected article border under " + theme + $" (actual {quote.BorderThickness}, scaled {scaledQuote})");
@@ -3232,7 +3232,7 @@ void VerifyEditingTools(VerificationVexApp app, Vex.Modules.Shell.Views.MainWind
             $"(presenting={wb.IsPresenting} instant={wb.IsInstantEditing} window={vm.Layout.CurrentWindowState} " +
             $"before={Describe(originalState.Current)} after={Describe(restoredState.Current)})");
         var persisted = app.Resolve<IAppSettingsStore>().Current;
-        // 演示字号按需求跨会话保留，其它布局与排版偏好必须一位不动。
+        
         Check(persisted with { PresentationScale = originalSettings.PresentationScale } == originalSettings
             && persisted.PresentationScale == wb.PresentationZoom,
             "Presentation persists only its own zoom, leaving layout and typography untouched");
@@ -3249,7 +3249,7 @@ void VerifyEditingTools(VerificationVexApp app, Vex.Modules.Shell.Views.MainWind
             Console.WriteLine($"    item: {tall.GetType().Name}#{tall.Name} h={tall.Bounds.Height:F1} heightProp={(tall is ComboBox cb ? cb.Height.ToString() : "-")} minHeight={(tall as ComboBox)?.MinHeight} w={tall.Bounds.Width:F1} margin={tall.Margin} cls=[{string.Join(",", tall.Classes)}]");
         Check(toolbar.Bounds.Height <= 30 && origin.X >= 0 && origin.X + toolbar.Bounds.Width <= options.Bounds.Width,
             "Formatting remains one compact row inside the available editor width: " + width);
-        // 原型格式条当前包含基础格式键与 span 工具；宽屏一行放得下就没有溢出按钮，窄屏才由 Ursa 自动折叠。
+        
         var more = toolbar.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>()
             .SingleOrDefault(button => button.Name == "button");
         var visibleFormats = toolbar.GetVisualDescendants().OfType<Button>()
@@ -3262,7 +3262,7 @@ void VerifyEditingTools(VerificationVexApp app, Vex.Modules.Shell.Views.MainWind
         else Check(visibleFormats == 22 && more is not { IsEffectivelyVisible: true }, "Wide document keeps all twenty-two format keys in one row");
         Capture(window, "editing-tools-" + width);
     }
-    // 即时布局同宽复测：1280 一行放下是布局契约，不随编辑视图切换而破。
+    
     foreach (var width in new[] { 1280 })
     {
         window.Width = width; vm.Layout.SidebarWidth = 226; wb.SelectLayout("instant"); Pump(); SettleRendering();
@@ -3279,7 +3279,7 @@ void VerifyEditingTools(VerificationVexApp app, Vex.Modules.Shell.Views.MainWind
     foreach (var culture in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP" })
     {
         app.Resolve<IAppLocalizer>().SetCulture(culture); wb.ShowSource(); Pump();
-        // 提示统一走 ToolTipHelper：Tip 内容是绑定 ToolTipForeground 的 TextBlock，读它的 Text。
+        
         var boldTip = options.FindControl<Button>("FormatBold")!;
         var boldTipText = (boldTip.GetValue(CodeWF.Avalonia.Controls.Helpers.ToolTipHelper.TextProperty) as string);
         Check(boldTipText == CodeWF.Toolkit.Lang.I18nManager.Instance.GetResource(Vex.VexL.Bold), "Formatting tooltip follows language: " + culture);
@@ -3312,7 +3312,7 @@ void VerifyDialogButtonStates(VerificationVexApp app, Window window, MainWindowV
     }
     var button = dialog.GetVisualDescendants().OfType<Button>().Single(control => control.Classes.Contains(kind));
     var originalCommand = button.Command;
-    // 只检查实际按钮样式；指针释放在按钮外，避免执行文档操作。
+    
     button.Command = null;
     var originalPalette = vm.Appearance.SelectedPalette;
     var originalTheme = vm.Appearance.SelectedTheme;
@@ -3396,9 +3396,9 @@ double Contrast(Color first, Color second)
 void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm)
 {
     window.Width = 980; window.Height = 640; Pump();
-    // 先单独钉解析器：真实发布正文是 CRLF、表情前缀在《更新日志》里换过好几轮，这两点一旦回归，
-    // 界面上只表现为「胶囊和分节都没了」，看不出根因，所以在进 UI 之前把契约钉死。
-    // 正文里的标签词形也是资源（VexL.UpdateTagSource*），夹具照资源取词，测试代码里同样不写中文字面量。
+    
+    
+    
     var resourceText = app.Resolve<IAppLocalizer>().Get;
     string SourceTag(string key) => resourceText(key);
     var parsed = UpdateReleaseNotesParser.Parse(
@@ -3419,7 +3419,7 @@ void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm
     var menuItem = menu.FindControl<MenuItem>("CheckUpdatesMenuItem")!;
     Check(menuItem.CommandParameter?.ToString() == "update", "Help menu routes to the shared update action");
     var menuTask = vm.Help.OpenHelpTopic("update");
-    // 更新界面从窗内浮层改为非模态小窗：窗体与内容由浮层服务持有，经 UpdateWindow 访问器核对端到端接线。
+    
     Vex.Modules.Shell.Views.ShellUpdateWindow UpdateWindow() => overlay.UpdateWindow
         ?? throw new InvalidOperationException("The update window did not open");
     Vex.Modules.Shell.Views.ShellUpdateWindowView UpdateView() => (Vex.Modules.Shell.Views.ShellUpdateWindowView)UpdateWindow().Content!;
@@ -3441,8 +3441,8 @@ void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm
     var updateNotes = view.FindControl<Border>("UpdateNotes")!;
     var updateAction = view.FindControl<Button>("UpdateAction")!;
     Check(updateNotes.TranslatePoint(new Point(0, updateNotes.Bounds.Height), updateAction) is { } notesBottom && notesBottom.Y <= 0, "Release notes sit above the action row");
-    // 更新日志按原型类型化：分节表头（单版本不显示）+ 每条一枚语义胶囊，正文里不残留表情与方括号。
-    // Avalonia 的隐藏模板件仍在视觉树里，所以判的是 IsVisible，不是「找不到」。
+    
+    
     var versionHeaders = view.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("update-version")).ToArray();
     Check(versionHeaders.Length == 1 && versionHeaders.All(header => !header.IsVisible), "A single release repeats no version header");
     var noteChips = view.GetVisualDescendants().OfType<Border>()
@@ -3458,7 +3458,7 @@ void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm
         .Select(line => line.Text ?? string.Empty).ToArray();
     Check(noteLines.Length == 5 && noteLines.All(text => !text.Contains('[')),
         $"Note bodies drop the emoji and bracket markup: {noteLines.Length} lines [{string.Join(" | ", noteLines)}]");
-    // 「没有标签的那一行」从夹具本身推出来，夹具改了措辞不必回来改断言。
+    
     var plainLine = service.Notes.Split('\n').Select(line => line.Trim())
         .Where(line => line.StartsWith("- ") && !line.Contains('[')).Select(line => line[2..]).Single();
     Check(noteLines.Contains(plainLine), "An untagged line still renders as a plain entry");
@@ -3470,15 +3470,15 @@ void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm
             (byte)Math.Round(front.B * alpha + back.B * (1 - alpha)));
     }
     Color Solid(Color baseColor, IBrush? brush) => brush is ISolidColorBrush solid ? Over(solid.Color, baseColor) : baseColor;
-    // 胶囊底色是带透明度的语义软色，落在「更新卡片 → 日志区 → 胶囊」三层叠加后的实际像素上才算得准。
-    // 主题与语言切换会重建条目并换掉 DynamicResource，所以每次都得重取底色重算，不能只量浅色一遍。
+    
+    
     void VerifyChipContrast(Border[] chips, string suffix)
     {
-        // 从当前挂树的窗体现取底色：窗体关过重开后，早前抓的控件已脱离视觉树，
-        // DynamicResource 取不到值（返回 null），叠色就会拿白底当基准，把深色判成浅色。
+        
+        
         var notes = view.FindControl<Border>("UpdateNotes")!;
         Check(notes.Background is ISolidColorBrush, $"Update notes keeps a solid background: {suffix}");
-        // 窗体化后不再有 dialog-card：底色链改为「更新窗背景 → 日志区 → 胶囊」，窗口背景随主题字典实时换。
+        
         Check(win.Background is ISolidColorBrush, $"Update window keeps a solid background: {suffix}");
         var cardBack = Solid(Colors.White, win.Background);
         cardBack = Solid(cardBack, notes.Background);
@@ -3512,7 +3512,7 @@ void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm
         VerifyInside(progress, view, "Download progress fits inside the dialog: " + scenario);
         VerifyInside(view, win, "Downloading update stays inside its own window: " + scenario);
         VerifyInside(view.FindControl<Button>("UpdateCancel")!, win, "Download cancellation stays reachable: " + scenario);
-        // 窗体本体不滚动：视图里唯一的 ScrollViewer 是日志区（窗口按内容取高，日志在自身高度内滚动）。
+        
         var notesScroll = view.GetVisualDescendants().OfType<ScrollViewer>().Single();
         Check(ReferenceEquals(notesScroll, view.FindControl<Border>("UpdateNotes")!.Child),
             "The update window scrolls only its release notes: " + scenario);
@@ -3524,8 +3524,8 @@ void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm
         Check(icon.Background is ISolidColorBrush brand && brand.Color == ((ISolidColorBrush)view.FindResource("VexBrandBrush")!).Color,
             "Update logo uses the shared brand color: " + scenario);
     }
-    // 标题栏药丸的进度分栏按量到的宽度钉住：左段（混色）宽 ÷ 分栏总宽 ≈ 百分比。
-    // 星号分栏的右段曾写死 1 份，左段占比成了 pct/(pct+1)——21% 被画成约 95%，只有 0% 附近才看着对。
+    
+    
     void VerifyPillFill(int percentage, string scenario)
     {
         var track = pill.FindControl<Button>("PillButton")!.GetVisualDescendants().OfType<Grid>()
@@ -3559,7 +3559,7 @@ void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm
     }
     vm.Appearance.SelectedLanguage = downloadCulture; vm.Appearance.SelectedTheme = downloadTheme;
     vm.Appearance.SelectedPalette = downloadPalette; Pump();
-    // 非模态小窗不再随主窗口取形：直接收窄更新窗本身，验证布局在更紧的窗体里也成立。
+    
     win.Width = 480; Pump();
     VerifyDownloadLayout("narrow window");
     Capture(win, "updates-downloading-minimum");
@@ -3585,12 +3585,12 @@ void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm
     Check(view.FindControl<Border>("UpdateNotes")!.IsVisible, "Downloaded update keeps the release notes in place");
     Capture(win, "updates-downloaded");
     Pump(model.AdvanceAsync());
-    // 浮层改非模态小窗后，「关于」链路在拉起更新窗时就完成了；存活契约改由「更新窗仍开着」表达。
+    
     Check(model.State == UpdateState.Failed && model.HasDownload && overlay.UpdateWindow is { IsVisible: true },
         "Failed installation keeps Vex and the update view open");
     foreach (var culture in new[] { "zh-CN", "en-US", "zh-Hant", "ja-JP" })
     {
-        // 期望文案直接取当前语言的资源，测试里不再抄一遍四语翻译；比的是「四枚胶囊各按自己的资源键显示」。
+        
         string[] ExpectedTags() =>
         [
             resourceText(Vex.VexL.UpdateTagNew), resourceText(Vex.VexL.UpdateTagOpt),
@@ -3602,7 +3602,7 @@ void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm
             var expectedTags = ExpectedTags();
             var scroll = view.GetVisualDescendants().OfType<ScrollViewer>().Single(); scroll.ScrollToEnd(); Pump();
             VerifyInside(scroll, win, "Update viewport fits: " + culture + "/" + theme);
-            // 操作按钮已钉在对话框底部（日志区独立滚动），可达性相对对话框本体断言。
+            
             VerifyInside(view.FindControl<Button>("UpdateAction")!, view, "Install button stays inside the dialog: " + culture + "/" + theme);
             Check(!model.StatusText.StartsWith("Vex.VexL."), "Update text is localized: " + culture);
             var localizedChips = VisibleTagChips();
@@ -3622,8 +3622,8 @@ void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm
     view.FindControl<Button>("UpdateDismiss")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
     PumpUntil(() => overlay.UpdateWindow is null);
     Pump(reopen);
-    // 跨多版升级才逐节列表头（单版本时标题已经报过版本号，表头是重复信息）。
-    // 换正文重开一次，表头必须显出来，且版本号与日期各归各的分节。
+    
+    
     service.Notes = """
         ## V9.0.0（2026-10-28）
 
@@ -3642,7 +3642,7 @@ void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm
     var headerText = headers.Select(header => string.Join(' ', header.GetVisualDescendants().OfType<TextBlock>()
         .Select(label => label.Text ?? string.Empty))).ToArray();
     Check(headers.Length == 2, "A release spanning several versions lists one header per section");
-    // 表头日期后跟着本地化的「发布」限定词（原型 .update-date 同形），所以按当前界面语言现算期望串，不写死中文。
+    
     var notesLocalizer = app.Resolve<IAppLocalizer>();
     Check(headerText.SequenceEqual(new[] { "V9.0.0", "V8.9.0" }
         .Zip(new[] { "2026-10-28", "2026-10-11" }, (version, date) =>
@@ -3667,7 +3667,7 @@ public sealed class VerificationVexApp : Vex.App
     public T Resolve<T>() where T : notnull => Services.GetRequiredService<T>();
 
 
-    // 在容器构建前换入测试替身：后注册者获胜，覆盖 App 的正式实现。
+    
     protected override void OnConfigureServices(IServiceCollection services)
     {
         if (ProbeFileTree) services.AddSingleton<IDocumentFileFactory, ProbeDocumentFileFactory>();
@@ -3682,7 +3682,7 @@ public sealed class VerificationVexApp : Vex.App
         services.AddSingleton<IDocumentWindowLauncher>(new VerificationDocumentWindows());
     }
 
-    // SetupWithoutStarting 不走桌面生命周期，窗口由各验证模式显式创建。
+    
     public Vex.Modules.Shell.Views.MainWindow CreateShell()
     {
         Instance = this;
@@ -3748,8 +3748,8 @@ public sealed class MemoryRecentFolders : IRecentFolderStore
     public void Save(IEnumerable<RecentDocument> documents) { }
 }
 
-// 真审计服务会往 LocalApplicationData/Vex/mcp-audit.jsonl 追加记录，验证跑不该污染用户目录，
-// 也不该把假调用留在诊断日志里；顺序仍按真实实现的时间先后返回，由视图自己反转成最近优先。
+
+
 public sealed class MemoryAudit : IMcpOperationAuditService
 {
     private readonly List<McpOperationRecord> _records = [];

@@ -11,8 +11,8 @@
     regions:RegionTab.HeaderKey="{x:Static l:VexL.SidebarOutline}"
     regions:RegionTab.IconData="M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01">
 
-    <!-- 大纲 UI 已下沉到库的 MarkdownOutlinePanel（行模板/筛选/空态/键盘折叠/当前章滚动都在控件内），
-         这里只留面板头与宿主接线；密度经 OutlinePanel* 资源键随 ApplyUiDensity 换档。 -->
+    
+
     <Grid RowDefinitions="Auto,*">
         <Border Classes="panel-head" Grid.Row="0">
             <Grid ColumnDefinitions="*,Auto">

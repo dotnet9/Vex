@@ -6,39 +6,24 @@ using CodeWF.Avalonia.Markdown.Shared.Rendering;
 
 namespace CodeWF.Avalonia.Markdown;
 
-/// <summary>
-/// HTML 导出选项。默认输出自包含(内联样式、本地图片内嵌为 data URI)的
-/// 单文件文档，可直接用于分享、打印预览或二次处理。
-/// </summary>
 public sealed record MarkdownHtmlDocumentOptions
 {
     public MarkdownSyntaxOptions? SyntaxOptions { get; init; }
-	/// <summary>文档语言（html lang 属性）；为空时使用当前 UI 区域。</summary>
-	public string? Language { get; init; }
+		public string? Language { get; init; }
 
-	/// <summary>文档标题；为空时取文件名（去掉扩展名）。</summary>
-	public string? Title { get; init; }
+		public string? Title { get; init; }
 
-	/// <summary>是否输出 CF_HTML 片段标记（剪贴板场景需要）。</summary>
-	public bool IncludeFragmentMarkers { get; init; }
+		public bool IncludeFragmentMarkers { get; init; }
 
-	/// <summary>是否包裹完整 HTML 文档；false 时只输出正文片段。</summary>
-	public bool IncludeDocumentWrapper { get; init; } = true;
+		public bool IncludeDocumentWrapper { get; init; } = true;
 
-	/// <summary>是否输出响应式 viewport 元信息（仅完整文档模式可用）。</summary>
-	public bool IncludeViewportMeta { get; init; } = true;
+		public bool IncludeViewportMeta { get; init; } = true;
 
-	/// <summary>是否追加打印友好样式（分页避让、保留背景色）。</summary>
-	public bool IsPrintFriendly { get; init; }
+		public bool IsPrintFriendly { get; init; }
 
-	/// <summary>本地图片是否内嵌为 data URI；false 时保留原始相对路径。</summary>
-	public bool EmbedLocalImages { get; init; } = true;
+		public bool EmbedLocalImages { get; init; } = true;
 }
 
-/// <summary>
-/// HTML 导出：与社交平台复制共用同一 <see cref="MarkdownExportStyle"/> 与图片加载链路，
-/// 宿主无需再自备 HTML 模板。
-/// </summary>
 public static class MarkdownHtmlExporter
 {
 	public static void Export(
@@ -110,11 +95,7 @@ public static class MarkdownHtmlExporter
 			resolvedOptions with { IncludeDocumentWrapper = false, IncludeFragmentMarkers = false });
 	}
 
-	/// <summary>
-	/// 生成剪贴板/打印预览可直接使用的 HTML 内容（含纯文本回退）。
-	/// 内容由社交复制链路产出：自带内联样式，本地图片按需内嵌为 data URI。
-	/// </summary>
-	public static MarkdownHtmlCopyContent CreateContent(
+		public static MarkdownHtmlCopyContent CreateContent(
 		MarkdownExportDocument document,
 		MarkdownHtmlDocumentOptions? options = null,
 		MarkdownExportStyle? style = null,

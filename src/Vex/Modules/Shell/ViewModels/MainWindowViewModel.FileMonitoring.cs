@@ -14,9 +14,9 @@ public sealed partial class MainWindowViewModel
     private DateTime? _firstFileEventUtc;
     private bool _fileWatcherNeedsRestart;
 
-    // 单文件外部变化轮询：AOT 下是唯一感知路径（FSW 事件监控禁用，见 StartCurrentFileWatcher）；
-    // JIT 上兜 FSW 静默死亡的底——溢出后停止抛事件有官方确认案例（dotnet/runtime#81226）。
-    // 只做戳比较，无变化零动作；间隔与工作区指纹轮询同频。
+    
+    
+    
     private const int CurrentFilePollIntervalMs = 10_000;
     private Timer? _currentFilePollTimer;
     private (bool Exists, long Length, DateTimeOffset WriteTime) _lastPolledFileStamp;
@@ -50,7 +50,7 @@ public sealed partial class MainWindowViewModel
                 ScheduleCurrentFileCheck();
             }
 
-            // 同目录图片：单文件打开（无工作区根）时没有工作区事件流，同目录外部改图在这里感知。
+            
             var imageStamp = ComputeDirectoryImageStamp(Path.GetDirectoryName(path));
             if (imageStamp != _lastPolledImageStamp)
             {
@@ -65,7 +65,7 @@ public sealed partial class MainWindowViewModel
         catch (Exception ex)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[MainWindowViewModel.FileMonitoring] {ex}", ex);
-            // 轮询永不打断文档操作；下一轮再试。
+            
         }
     }
 
@@ -84,7 +84,7 @@ public sealed partial class MainWindowViewModel
                 var info = new FileInfo(file);
                 if (!info.Exists) continue;
                 count++;
-                // 不能只看文件数和目录最新时间：较旧时间戳图片被替换时，旧指纹会完全不变。
+                
                 hash.Add(Path.GetFileName(file), comparer);
                 hash.Add(info.Length);
                 hash.Add(info.LastWriteTimeUtc.Ticks);
@@ -142,8 +142,8 @@ public sealed partial class MainWindowViewModel
 
     private void HandleWatchedFileChanged(object sender, FileSystemEventArgs args)
     {
-        // FSW 回调跑在线程池上，处理器抛未捕获异常会终止整个进程（#41737 设计行为，JIT/AOT 同罪）：
-        // 与工作区监视器的 GuardCrash 同一口径，处理器自身必须兜底。
+        
+        
         try
         {
             if (!ReferenceEquals(sender, _currentFileWatcher) || _watchedFilePath is not { } path) return;
@@ -153,8 +153,8 @@ public sealed partial class MainWindowViewModel
             }
             else if (IsReferencedImageFilePath(args.FullPath))
             {
-                // 监视器盯的是文档所在目录：被引用图片同目录改写时走到这里（单文件打开、无工作区根的场景，
-                // 工作区事件流覆盖不到）。FSW 线程触发，派发 UI 线程做精确重载。
+                
+                
                 Dispatcher.UIThread.Post(() =>
                     CodeWF.Avalonia.Markdown.Controls.MarkdownImage.ReloadReferencing([args.FullPath]));
             }
@@ -167,8 +167,8 @@ public sealed partial class MainWindowViewModel
 
     private void HandleCurrentFileWatcherError(object sender, ErrorEventArgs args)
     {
-        // 同 HandleWatchedFileChanged：线程池回调必须自兜底，且这里正是「长跑静默死亡」的
-        // 唯一信号口（#81226/#137415）——标记重启后由下一次戳检查或戳轮询接管。
+        
+        
         try
         {
             if (!ReferenceEquals(sender, _currentFileWatcher)) return;
@@ -208,8 +208,7 @@ public sealed partial class MainWindowViewModel
         await ReloadWatchedFileAsync();
     }
 
-    /// <summary>候选读取不修改共享正文；只提交同一文档、同一次读取的稳定结果。</summary>
-    private Task ReloadWatchedFileAsync()
+        private Task ReloadWatchedFileAsync()
     {
         if (_activeFileReadEpoch == _fileWatchEpoch && _activeFileReadTask is { IsCompleted: false }) return _activeFileReadTask;
         return _activeFileReadTask = ReadCurrentFileCandidateAsync();
@@ -260,8 +259,8 @@ public sealed partial class MainWindowViewModel
                     }
                     else if (_settingsStore.Current.AutoSave == true)
                     {
-                        // 自动保存开启时磁盘为唯一真值：外部修改静默自动载入（2026-10-27 拍板），
-                        // 未落盘键入随载入丢弃，载入前内容经统一内容通道进撤销栈可找回。
+                        
+                        
                         if (Protection.External is not null) ++_externalCandidateRevision;
                         ApplyExternalVersionSilently(incoming);
                     }

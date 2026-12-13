@@ -14,17 +14,10 @@ using Vex.Modules.Shell.ViewModels;
 using Vex.Modules.Shell.Views;
 using Vex.Modules.Workspace.Views;
 
-// ImageSharp 的根命名空间与 Avalonia 同有 Point/Color/Rectangle，类型一律全限定，只引入子命名空间。
+
 
 namespace UiVerification;
 
-/// <summary>
-/// 博文动图：长文档阅读视图的滚动条快拖，局部录制——只裁「正文列 + 滚动条」，不录整窗。
-/// 每帧右下角叠一枚读数角标：「已物化 / 总块数」取自面板的 RealizedItemCount 与 ItemCount，
-/// 滚动位置取自滚动宿主偏移；角标由录制器挂进窗格，不是产品界面。
-/// 帧驱动同 ScrollDragProbe（真实样本文档、按住 Thumb 大步拖到底再拖回顶），
-/// 逐帧 ForceRenderTimerTick 捕获后裁剪编码。输出：{output}/record-scroll/*.gif。
-/// </summary>
 internal static class ScrollDragGifRecorder
 {
     private const int StepsPerDirection = 12;
@@ -56,7 +49,7 @@ internal static class ScrollDragGifRecorder
 
         if (!File.Exists(path)) throw new FileNotFoundException("Pass a large Markdown document as the third argument.", path);
 
-        // 固定窗幅（不跟随屏幕），裁剪区域与成片尺寸才可复现。
+        
         window.Width = 1280;
         window.Height = 860;
         vm.Appearance.SelectThemeByKey("light");
@@ -78,7 +71,7 @@ internal static class ScrollDragGifRecorder
         Check(panel.IsVirtualizing && panel.RealizedItemCount < panel.ItemCount,
             $"Reading pane is virtualizing on the sample: {panel.RealizedItemCount}/{panel.ItemCount}");
 
-        // 读数角标：挂在窗格根 Grid 的第二行（与滚动视图同格），右对齐贴底，不参与布局也不接指针。
+        
         var badgeText = new TextBlock
         {
             Foreground = Brushes.White,
@@ -113,7 +106,7 @@ internal static class ScrollDragGifRecorder
             badgeText.Text = $"已物化 {panel.RealizedItemCount} / {panel.ItemCount} 块 · 位置 {percent:F0}%";
         }
 
-        // 裁剪区：正文列（左右各留 16px）到滚动条右缘、纵向取滚动视图——「关键局部」。
+        
         var scrollOrigin = scroll.TranslatePoint(default, window)!.Value;
         var viewerOrigin = viewer.TranslatePoint(default, window)!.Value;
         var crop = new PixelRect(
@@ -140,7 +133,7 @@ internal static class ScrollDragGifRecorder
             bitmap.Save(png);
             png.Position = 0;
             using var image = SixLabors.ImageSharp.Image.Load<Rgba32>(png);
-            // 捕获位图与窗口逻辑尺寸的缩放比：裁剪区按比例换算到像素。
+            
             var scaleX = (double)bitmap.PixelSize.Width / window.Bounds.Width;
             var scaleY = (double)bitmap.PixelSize.Height / window.Bounds.Height;
             var pixelLeft = (int)Math.Floor(crop.X * scaleX);
@@ -172,8 +165,8 @@ internal static class ScrollDragGifRecorder
         scroll.Offset = default; Frame();
         Idle(3);
 
-        // 录前存一份逐块高度（未量测块读到的就是首帧估高），录后对比已量测块：extent 在拖动中
-        // 变化的来源（哪几块的估高偏得最远）直接打印出来，不靠猜。
+        
+        
         var firstPassHeights = Enumerable.Range(0, panel.ItemCount).Select(panel.GetItemHeight).ToArray();
         var extentTrail = new List<double>();
         var offsetTrail = new List<double>();
@@ -189,7 +182,7 @@ internal static class ScrollDragGifRecorder
         var trackTop = bar.TranslatePoint(new Point(bar.Bounds.Width / 2, 2), window)!.Value;
         var trackBottom = bar.TranslatePoint(new Point(bar.Bounds.Width / 2, bar.Bounds.Height - 2), window)!.Value;
 
-        // 拖到底：每步都是数倍视口高的大跳。
+        
         var from = ThumbCenter();
         window.MouseDown(from, MouseButton.Left); Frame();
         var lastPoint = from;
@@ -201,8 +194,8 @@ internal static class ScrollDragGifRecorder
         window.MouseUp(lastPoint, MouseButton.Left); Frame();
         trackTop = bar.TranslatePoint(new Point(bar.Bounds.Width / 2, 2), window)!.Value;
 
-        // 拖回顶：下探时 extent 已经变了，拖动起点不再可信——重新按住滑块，
-        // 每步按「目标偏移 → 滑块位移」现算鼠标落点（偏移差 ÷ 可滚动总长 × 轨道长）。
+        
+        
         window.MouseDown(ThumbCenter(), MouseButton.Left); Frame();
         for (var step = 1; step <= StepsPerDirection; step++)
         {
@@ -213,8 +206,8 @@ internal static class ScrollDragGifRecorder
             DragStep(ThumbCenter() + new Vector(0, move));
         }
 
-        // 收尾：把滑块一路推到轨道顶端再松手。逐步拖动按滑块位移折算偏移，滑块尺寸的亚像素取整
-        // 会让最后一步落在离顶几十到上千像素的地方；真实用户拖回顶部同样是「拖过头」、由滚动视图夹到 0。
+        
+        
         DragStep(trackTop + new Vector(0, -thumb.Bounds.Height));
         window.MouseUp(ThumbCenter(), MouseButton.Left);
         Idle(3);
@@ -242,8 +235,7 @@ internal static class ScrollDragGifRecorder
         Check(scroll.Offset.Y <= 1, $"Drag back lands on the document top (offset={scroll.Offset.Y:F0})");
     }
 
-    /// <summary>与视口相交的每个条目都已物化且延迟块内容就绪（同 ScrollDragProbe 口径）。</summary>
-    private static bool ViewportCovered(CodeWF.Avalonia.Markdown.Controls.WindowedStackPanel panel, ScrollViewer scroll)
+        private static bool ViewportCovered(CodeWF.Avalonia.Markdown.Controls.WindowedStackPanel panel, ScrollViewer scroll)
     {
         if (scroll.Viewport.Height <= 0 || panel.ItemCount == 0) return false;
         var viewportTop = scroll.Offset.Y;

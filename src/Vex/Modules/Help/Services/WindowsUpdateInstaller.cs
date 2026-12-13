@@ -4,7 +4,6 @@ using Vex.Core.Services;
 
 namespace Vex.Modules.Help.Services;
 
-/// <summary>Inno 的引导进程可能先退出，必须等待真正的安装窗口确认，不能只检查 Process.Start。</summary>
 public sealed class WindowsUpdateInstaller
 {
     private readonly IAppLocalizer _localizer;
@@ -34,7 +33,7 @@ public sealed class WindowsUpdateInstaller
             WorkingDirectory = Path.GetDirectoryName(Path.GetFullPath(filePath))!
         };
         start.ArgumentList.Add("/VEXUPDATEREADY=" + eventName);
-        // 同目录日志便于在安装向导未能显示时定位；Arguments 由运行库引用，支持中文和空格路径。
+        
         start.ArgumentList.Add("/LOG=" + Path.GetFullPath(filePath) + ".install.log");
         try
         {

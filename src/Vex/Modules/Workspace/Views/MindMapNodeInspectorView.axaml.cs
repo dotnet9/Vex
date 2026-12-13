@@ -5,7 +5,6 @@ using Vex.Modules.Shell.ViewModels;
 
 namespace Vex.Modules.Workspace.Views;
 
-/// <summary>Owns the selected chapter draft, commit boundary and inspector focus.</summary>
 public partial class MindMapNodeInspectorView : UserControl
 {
     private bool _refreshing;

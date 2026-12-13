@@ -10,9 +10,6 @@ using Xunit;
 
 namespace CodeWF.Avalonia.Markdown.Tests;
 
-/// <summary>阅读模式容器块子块展开选区（2026-12-11 回归钉）：有序列表跨项拖选
-/// 中间项必须整段纳入（此前容器整体注册一个块、区间投影只落第一个段视图——
-/// 列表跨项漏选/表格框选失效/列表内代码块命中错行同根同源）。</summary>
 [Collection("AvaloniaPlatform")]
 public sealed class MarkdownListSelectionTests(AvaloniaPlatformFixture platform)
 {
@@ -69,8 +66,8 @@ public sealed class MarkdownListSelectionTests(AvaloniaPlatformFixture platform)
                     control.TranslatePoint(new Point(0, 0), host)!.Value
                     + new Vector(0, control.Bounds.Height / 2);
 
-                // 核心回归点：中间项（Beta/Gamma）整段纳入、换行拼接（不用表格 Tab）。
-                // 末端块的字符级精度受 caret 点击语义影响（点击字中=选到字后），不在断言范围。
+                
+                
                 Assert.True(controller.Begin(Center(alpha)));
                 Assert.True(controller.Extend(Center(delta)));
                 var forward = controller.SelectedText;
@@ -79,7 +76,7 @@ public sealed class MarkdownListSelectionTests(AvaloniaPlatformFixture platform)
                 Assert.Contains("Gamma 第三项", forward);
                 Assert.DoesNotContain('\t', forward);
 
-                // 反向：项 4 → 项 1 同结果。
+                
                 Assert.True(controller.Begin(Center(delta)));
                 Assert.True(controller.Extend(Center(alpha)));
                 var backward = controller.SelectedText;
@@ -123,7 +120,7 @@ public sealed class MarkdownListSelectionTests(AvaloniaPlatformFixture platform)
                     .ToList();
                 var core = segments.First(control => ((IMarkdownTextSelectionVisual)control).PlainText.Contains("Core 层全单测"));
 
-                // 代码块行（Core 段落下方）纵向命中：起点不应落在上一段落子块（此前选中上一行文字）。
+                
                 var codeLinePoint = core.TranslatePoint(new Point(0, 0), host)!.Value
                     + new Vector(12, core.Bounds.Height + 18);
                 Assert.True(controller.Begin(codeLinePoint));

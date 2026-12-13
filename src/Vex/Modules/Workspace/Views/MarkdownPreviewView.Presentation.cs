@@ -31,7 +31,7 @@ public partial class MarkdownPreviewView
         if (article is null) return;
         var factor = profile.BodyFontSize / article.BodySize;
         var resources = article.CreateResources();
-        // deck 使用文章原始排版；professional.css 的阅读标题装饰只属于普通工作台。
+        
         foreach (var entry in resources.ToArray())
         {
             resources[entry.Key] = entry.Value switch

@@ -9,11 +9,7 @@ using Vex.Modules.Shell.Views;
 
 internal static class GitRealRepoVerification
 {
-    /// <summary>
-    /// 真实仓库回归（发布版崩溃复现场景）：用 Vex 仓库本身（含 tag、真实历史与大量变更）走
-    /// Git 面板全量点击——逐条历史提交、每条的文件列表、右键菜单数据链路，任何 NRE 直接崩进程复现。
-    /// </summary>
-    public static void Run(VerificationVexApp app, MainWindow window, string output, string repoPath)
+        public static void Run(VerificationVexApp app, MainWindow window, string output, string repoPath)
     {
         try
         {
@@ -46,7 +42,7 @@ internal static class GitRealRepoVerification
         window.Width = 1440; window.Height = 948;
         if (Environment.GetEnvironmentVariable("GIT_IDLE_ONLY") == "1")
         {
-            // 二分开关：只打开文件夹长空闲（不进 Git 面板）——崩 = 工作区监控链，不崩 = Git 面板后台链。
+            
             Pump(vm.OpenStartupDocumentAsync([repoPath]));
             Console.WriteLine("IDLE opened folder, idling 20s...");
             var idleDeadline = DateTime.UtcNow.AddSeconds(20);
@@ -71,14 +67,14 @@ internal static class GitRealRepoVerification
         Check(git.HasRepo && vm.IsGitMode, "Real repository opens in git mode: " + git.BranchName);
         Console.Error.WriteLine("changes=" + git.Changes.Count + " history=" + git.History.Count + " remote=" + git.RemoteChipText);
 
-        // 变更列表逐项选中 + 右键菜单数据链路（含未跟踪）。
+        
         foreach (var change in git.Changes.ToArray())
         {
             git.SelectedChange = change; Render();
             Check(git.HasDiffText || change.Kind == GitChangeKind.Deleted, "Change diff loads: " + change.Path);
         }
 
-        // 历史逐条点击（用户崩溃点）：详情头/文件列表/文件 diff 全链路。
+        
         var total = git.History.Count;
         for (var i = 0; i < total; i++)
         {
@@ -91,7 +87,7 @@ internal static class GitRealRepoVerification
         }
         Check(total > 0, "All " + total + " commits clicked without crash");
 
-        // 右键定位命令（替身，不开资源管理器）。
+        
         var revealed = new List<string>();
         git.RevealInExplorer = path => revealed.Add(path);
         git.OpenChangeInExplorerCommand.Execute(git.Changes.FirstOrDefault());

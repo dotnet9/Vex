@@ -1,6 +1,5 @@
 namespace CodeWF.Avalonia.Markdown.Editor.Services;
 
-/// <summary>使用库内嵌资源提供编辑器文案，自动跟随全局语言与宿主同键覆盖。</summary>
 public sealed class MarkdownEditorLocalizer : IMarkdownEditorLocalizer
 {
     public string Get(MarkdownEditorText text)
