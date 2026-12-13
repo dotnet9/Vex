@@ -85,6 +85,13 @@ internal static class ReadingPointerVerification
         Check(viewer.HasSelection, "Dragging across a reading paragraph creates a real text selection");
         Check(Math.Abs(readingScroll.Offset.Y - offsetBeforeGesture) < .5,
             "Selecting reading text does not move the reading viewport");
+        for (var settle = 0; settle < 5; settle++)
+        {
+            Render();
+            Thread.Sleep(10);
+        }
+        Check(Math.Abs(readingScroll.Offset.Y - offsetBeforeGesture) < .5,
+            "Reading selection remains anchored after deferred layout and pointer work settles");
         // 阅读视图按产品约定不提供右键菜单：避免误触整篇复制覆盖剪贴板。
         // 正文段落使用自绘 MarkdownTextSegmentView，不应再按 SelectableTextBlock 查找。
         const string menuMarkdown = "Vex - Reading menu verification paragraph.";
