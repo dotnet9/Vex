@@ -46,7 +46,9 @@ jobs:
       - name: 清理前端脚本、样式、网页与安装脚本注释
         shell: pwsh
         run: |
-          npm --prefix scripts/comment-cleaner install --no-save --no-audit --no-fund
+          $cleanerDirectory = (Resolve-Path 'scripts/comment-cleaner').Path
+          if (-not (Test-Path -LiteralPath (Join-Path $cleanerDirectory 'package.json'))) { throw 'Comment cleaner package manifest is missing' }
+          npm.cmd install --prefix="$cleanerDirectory" --no-save --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { throw 'Comment cleaner npm dependencies failed' }
           node scripts/comment-cleaner/clean_web.js . "$env:RUNNER_TEMP/comment-cleanup"
           if ($LASTEXITCODE -ne 0) { throw 'Web source comment cleanup failed' }
