@@ -140,7 +140,10 @@ jobs:
           $defaultOutput = Join-Path $output 'default'
           $maintenanceOutput = Join-Path $output 'maintenance'
           $currentOutput = Join-Path $output 'current-version'
-          New-Item -ItemType Directory -Path $defaultOutput,$maintenanceOutput,$currentOutput -Force | Out-Null
+          $unknownOutput = Join-Path $output 'unknown-location'
+          $multipleOutput = Join-Path $output 'multiple-installations'
+          $migrationOutput = Join-Path $output 'migration'
+          New-Item -ItemType Directory -Path $defaultOutput,$maintenanceOutput,$currentOutput,$unknownOutput,$multipleOutput,$migrationOutput -Force | Out-Null
           & $compiler /Qp "/O$defaultOutput" scripts/installer/tests/Vex.Fixture.iss
           if ($LASTEXITCODE -ne 0) { throw 'Default Inno fixture build failed' }
           ./scripts/installer/tests/verify_vex_fixture.ps1 -Installer "$defaultOutput/Vex.Installer.Fixture.exe" -Output "$defaultOutput/verification" -Cancel
@@ -152,6 +155,19 @@ jobs:
           & $compiler /Qp "/O$currentOutput" /DVexFixtureMaintenance=1 /DVexFixtureCurrentVersion=1 scripts/installer/tests/Vex.Fixture.iss
           if ($LASTEXITCODE -ne 0) { throw 'Current-version Inno fixture build failed' }
           ./scripts/installer/tests/verify_vex_fixture.ps1 -Installer "$currentOutput/Vex.Installer.Fixture.exe" -Output "$currentOutput/verification" -Maintenance -CurrentVersion -Cancel
+          if ($LASTEXITCODE -ne 0) { throw 'Current-version Inno window handoff failed' }
+          & $compiler /Qp "/O$unknownOutput" /DVexFixtureMaintenance=1 /DVexFixtureUnknownLocation=1 scripts/installer/tests/Vex.Fixture.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Unknown-location Inno fixture build failed' }
+          ./scripts/installer/tests/verify_vex_fixture.ps1 -Installer "$unknownOutput/Vex.Installer.Fixture.exe" -Output "$unknownOutput/verification" -Maintenance -UnknownLocation -Cancel
+          if ($LASTEXITCODE -ne 0) { throw 'Unknown-location Inno window handoff failed' }
+          & $compiler /Qp "/O$multipleOutput" /DVexFixtureMaintenance=1 /DVexFixtureMultiple=1 scripts/installer/tests/Vex.Fixture.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Multiple-installation Inno fixture build failed' }
+          ./scripts/installer/tests/verify_vex_fixture.ps1 -Installer "$multipleOutput/Vex.Installer.Fixture.exe" -Output "$multipleOutput/verification" -Maintenance -Multiple -Cancel
+          if ($LASTEXITCODE -ne 0) { throw 'Multiple-installation Inno window handoff failed' }
+          & $compiler /Qp "/O$migrationOutput" /DVexFixtureMaintenance=1 /DVexFixtureMigration=1 scripts/installer/tests/Vex.Fixture.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Migration Inno fixture build failed' }
+          ./scripts/installer/tests/verify_vex_fixture.ps1 -Installer "$migrationOutput/Vex.Installer.Fixture.exe" -Output "$migrationOutput/verification" -Maintenance -Migration -Cancel
+          if ($LASTEXITCODE -ne 0) { throw 'Migration Inno window handoff failed' }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -159,6 +175,7 @@ jobs:
           path: |
             artifacts/update-checks
             artifacts/language-persistence
+            $RUNNER_TEMP/vex-update-fixture
             artifacts/media-layout/*.png
             artifacts/ui-density
             artifacts/ui-density-performance

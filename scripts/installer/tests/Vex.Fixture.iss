@@ -1,4 +1,3 @@
-; 安装界面夹具：只复制 LICENSE，不注册、不建快捷方式、不启动应用。
 #define AppVersion "1.0.0"
 #define CodeWFSetupFixture
 #define VexLicensePath "..\..\..\LICENSE"
@@ -29,7 +28,6 @@ Name: "markdownassociation"; Description: "{cm:VAssociation}"
 procedure VFixtureLaunchVisual(PageID: Integer);
 begin
   if PageID<>wpFinished then exit;
-  { 只添加无执行项的视觉选项；夹具没有 [Run] 声明，绝不启动应用。 }
   WizardForm.RunList.AddCheckBox(CustomMessage('VOpen'),'',0,False,True,False,False,nil);
   VLayout;
 end;
@@ -46,16 +44,13 @@ end;
 <event('InitializeWizard')>
 procedure VFixtureExistingInstallation;
 begin
-  { 安装注册仅为内存样例，CodeWFSetupFixture 已在编译期移除真实注册探测与卸载启动。 }
   CWMRegistrationCount:=1;
   CWMRepairPath:=ExpandConstant('{tmp}\维刻 maintenance with spaces');
   ForceDirectories(CWMRepairPath);
-  { 卸载器文件故意不创建：夹具只验证维护入口的呈现，卸载启动已在编译期移除。 }
   CWMRegistrations[0].ScopeName:=CustomMessage('CWMCurrentUser');
   CWMRegistrations[0].AppPath:=CWMRepairPath;
   VFixtureVersions[0]:='0.9.0';
   #ifdef VexFixtureCurrentVersion
-    { 已安装版本与安装包一致：维护页必须回到「修复安装」，不能谎报升级。 }
     VFixtureVersions[0]:='{#AppVersion}';
   #endif
   CWMRegistrations[0].Uninstaller:=AddBackslash(CWMRepairPath)+'unins000.exe';
