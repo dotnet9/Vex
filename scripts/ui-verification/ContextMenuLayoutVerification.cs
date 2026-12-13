@@ -169,12 +169,30 @@ internal static class ContextMenuLayoutVerification
         vm.Markdown = "# Heading menu\n\nParagraph menu\n\n```csharp\nConsole.WriteLine(1);\n```\n\n| Header |\n| --- |\n| Cell menu |\n";
         Render();
         var viewer = window.Workspace.FindControl<Control>("PreviewGuideTarget")!.FindControl<MarkdownViewer>("PreviewMarkdownViewer")!;
+        var readingScroll = viewer.GetVisualAncestors().OfType<ScrollViewer>().First();
         foreach (var prefix in new[] { "Heading menu", "Paragraph menu", "Console.WriteLine", "Cell menu" })
         {
-            var text = viewer.FindMarkdownTextControl(text =>
-                text.StartsWith(prefix, StringComparison.Ordinal));
-            text.BringIntoView(); Render();
-            Open(text, text.TranslatePoint(new Point(12, text.Bounds.Height / 2), window)!.Value, "reading/" + prefix);
+            var segment = viewer.GetVisualDescendants()
+                .OfType<CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView>()
+                .FirstOrDefault(item => item.PlainText.StartsWith(prefix, StringComparison.Ordinal));
+            Check(segment is not null, "Reading text is rendered by the self-drawn segment: " + prefix);
+            segment!.BringIntoView();
+            Render();
+            var point = segment.TranslatePoint(new Point(12, segment.Bounds.Height / 2), window)!.Value;
+            var offsetBefore = readingScroll.Offset.Y;
+            window.MouseMove(point);
+            window.MouseDown(point, MouseButton.Right);
+            window.MouseUp(point, MouseButton.Right);
+            for (var settle = 0; settle < 3; settle++)
+            {
+                Render();
+                Thread.Sleep(10);
+            }
+            Check(viewer.ContextMenu is null && segment.ContextMenu is null
+                  && !viewer.GetVisualDescendants().OfType<ContextMenu>().Any(menu => menu.IsOpen),
+                "Reading right-click does not open a context menu: " + prefix);
+            Check(Math.Abs(readingScroll.Offset.Y - offsetBefore) < .5,
+                "Reading right-click preserves the viewport: " + prefix);
         }
         vm.Markdown = original; Render();
     }

@@ -133,7 +133,8 @@ internal static class ReadingPointerVerification
                 Render();
                 Thread.Sleep(10);
             }
-            Check(viewer.ContextMenu is null && segment.ContextMenu is null,
+            Check(viewer.ContextMenu is null && segment.ContextMenu is null
+                  && !viewer.GetVisualDescendants().OfType<ContextMenu>().Any(menu => menu.IsOpen),
                 $"Right-click leaves reading view menu-free: {scaling}/{theme}/{culture}");
             Check(Math.Abs(readingScroll.Offset.Y - offsetBeforeRightClick) < .5,
                 $"Right-click does not shift the reading viewport: {scaling}/{theme}/{culture}");
