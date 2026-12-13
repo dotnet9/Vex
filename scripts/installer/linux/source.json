@@ -1,6 +1,6 @@
 {
   "source": "CodeWF.Avalonia/scripts/installer/linux/Write-LinuxPackageMetadata.ps1",
-  "sha256": "6cb6db081a93f2d64ceb09b2480549c138a5a594a6eda8f2cfb9ddaf9e3d0d39",
+  "sha256": "d870199e1f374504b68f1b9307c6abaf8f318ad066393c0d0f1990f574fa36af",
   "brandColor": "#24766B",
   "distribution": "Vex prototype override of shared script; no cross-repository dependency",
   "hashEncoding": "UTF-8 without BOM, LF line endings"
