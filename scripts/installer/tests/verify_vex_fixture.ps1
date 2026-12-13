@@ -189,7 +189,9 @@ try {
             Start-Sleep -Milliseconds 60
             $memoInitialText=[CodeWFSetupFixtureDesktop]::Text($logMemo)
         }
-        Check ($memoInitialText.Contains($expectedVersionText)) '右侧日志栏包含最新版本正文'
+        Write-Host ("VEX FIXTURE memo-expected=[" + $expectedVersionText + "] actual-length=" + $memoInitialText.Length +
+            " actual-prefix=[" + $memoInitialText.Substring(0,[Math]::Min(48,$memoInitialText.Length)) + "]")
+        Check ($memoInitialText -like "*$expectedVersionText*") '右侧日志栏包含最新版本正文'
         $changelogLog=Get-Content -LiteralPath (Join-Path $Output 'setup.log') -Raw
         $changelogMatch=[regex]::Matches($changelogLog,'VEX FIXTURE changelog releases=(\d+) earlier=(\d) meta=([^\r\n]+)')
         $changelog=$changelogMatch[$changelogMatch.Count-1]
