@@ -1030,8 +1030,11 @@ void VerifyPointerRegressions(VerificationVexApp app, Vex.Modules.Shell.Views.Ma
     {
         var item2Segment = (CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView)item2Segments[0];
         var item2Bounds = item2Segment.GetTextBounds(1);
-        Check(item2Bounds is { Width: > 0, Height: > 0 },
-            "Self-drawn paragraph exposes its actual text bounds for selection anchoring");
+        Check(item2Bounds is { Width: > 0, Height: > 0 } bounds
+              && bounds.Left >= -1 && bounds.Top >= -1
+              && bounds.Right <= item2Segment.Bounds.Width + 1
+              && bounds.Bottom <= item2Segment.Bounds.Height + 1,
+            "Self-drawn paragraph exposes text bounds inside its own layout for selection anchoring");
         var applied = item2Segments.Select(segment =>
         {
             var from = segment.GetType().GetField("_selectionFrom", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(segment);

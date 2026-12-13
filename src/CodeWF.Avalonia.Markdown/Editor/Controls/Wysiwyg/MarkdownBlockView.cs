@@ -774,8 +774,8 @@ internal sealed class MarkdownBlockView : UserControl
                 && segment.GetTextBounds(_isCode || Model.Kind == MarkdownBlockKind.Raw
                     ? offset : MarkdownTextRunParser.GetTextOffset(ModelText, offset)) is { } segmentBounds)
             {
-                var origin = segment.TranslatePoint(segmentBounds.TopLeft, this);
-                return origin is { } point ? new Rect(point, segmentBounds.Size) : null;
+                var segmentOrigin = segment.TranslatePoint(segmentBounds.TopLeft, this);
+                return segmentOrigin is { } point ? new Rect(point, segmentBounds.Size) : null;
             }
             else return null;
         }
