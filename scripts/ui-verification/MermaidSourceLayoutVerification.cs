@@ -117,7 +117,7 @@ internal static class MermaidSourceLayoutVerification
             while (DateTime.UtcNow < deadline);
             if (!vm.Markdown.Contains("%% Source edit verification") || editor.IsEffectivelyVisible)
             {
-                Console.WriteLine($"OUTSIDE CLICK sourceSaved={vm.Markdown.Contains("%% Source edit verification")}, editorVisible={editor.IsEffectivelyVisible}, paragraph={paragraph.TranslatePoint(default, window)}, paragraphSize={paragraph.Bounds.Size}, scroll={scroll.Offset}");
+                Console.WriteLine($"OUTSIDE CLICK sourceSaved={vm.Markdown.Contains("%% Source edit verification")}, editorVisible={editor.IsEffectivelyVisible}, paragraph={paragraph!.TranslatePoint(default, window)}, paragraphSize={paragraph.Bounds.Size}, scroll={scroll.Offset}");
                 window.CaptureRenderedFrame()?.Save(Path.Combine(output, "diagram-outside-click-failure.png"));
             }
             Check(vm.Markdown.Replace("\r\n", "\n").Contains(source.Replace("\r\n", "\n") + "\n%% Source edit verification")

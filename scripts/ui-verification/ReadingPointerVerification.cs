@@ -123,7 +123,7 @@ internal static class ReadingPointerVerification
             Check(!viewer.IsDefaultContextMenuEnabled && viewer.ContextMenu is null && segment!.ContextMenu is null,
                 $"Reading view has no default right-click menu: {scaling}/{theme}/{culture}");
 
-            var point = segment.TranslatePoint(new Point(30, 10), window)!.Value;
+            var point = segment!.TranslatePoint(new Point(30, 10), window)!.Value;
             var offsetBeforeRightClick = readingScroll.Offset.Y;
             window.MouseMove(point);
             window.MouseDown(point, MouseButton.Right);
