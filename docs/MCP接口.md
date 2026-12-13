@@ -33,11 +33,17 @@ Vex 内置本机 MCP 服务，让支持该连接方式的 AI 客户端读取、�
 
 资源包括 vex://current-document 与 vex://file/<完整路径>，读取同样受访问范围约束。不要把此资源 URI 当作系统文件浏览的无限授权。工具结果同时检查 JSON-RPC error 和工具层错误；用户拒绝、文档变化、路径越界或文件失败都不能显示为成功。
 
-## 29 个工具
+## 34 个工具
 
 工具名使用下划线，旧点分命名由服务端兼容归一化。无参数工具使用空对象。参数名、枚举和约束以 [McpToolDispatcher.cs](../src/Vex/Modules/Mcp/Services/McpToolDispatcher.cs) 的静态 schema 为准。
 
 | 工具 | 参数要点 / 用途 |
+| --- | --- |
+| vex_git_status | 当前文档所在 Git 仓库的工作区状态（文件列表与变更类别） |
+| vex_git_commit | summary 必填、description 可选；提交当前工作区变更 |
+| vex_git_push | 推送当前分支到其远程 |
+| vex_git_tag | name 必填、push 可选布尔；创建标签并可选推送 |
+| vex_git_pull | 拉取并合并当前分支的远程更新 |
 | --- | --- |
 | vex_get_current_document | 当前文档内容与身份 |
 | vex_get_document_outline | 标题大纲 |
