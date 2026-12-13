@@ -58,8 +58,6 @@ jobs:
           }
           node scripts/comment-cleaner/clean_web.js . "$env:RUNNER_TEMP/comment-cleanup"
           if ($LASTEXITCODE -ne 0) { throw 'Web source comment cleanup failed' }
-          node scripts/comment-cleaner/clean_iss.js . "$env:RUNNER_TEMP/comment-cleanup"
-          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup comment cleanup failed' }
           node scripts/comment-cleaner/clean_shell.js . "$env:RUNNER_TEMP/comment-cleanup"
           if ($LASTEXITCODE -ne 0) { throw 'Shell and batch comment cleanup failed' }
       - name: 清理 C# 与 XAML 源码注释
