@@ -61,7 +61,7 @@ foreach (var path in files)
     File.Copy(path, destination, true);
     changed.Add(relative);
 }
-Console.WriteLine($"C#, XAML and XML files scanned: {files.Length}; files changed: {changed.Count}; comment blocks removed: {removed}.");
+Console.WriteLine($"C#, XAML, XML and T4 files scanned: {files.Length}; files changed: {changed.Count}; comment blocks removed: {removed}.");
 Console.WriteLine($"Changed source artifact: {artifactRoot}");
 
 static bool IsRequiredNotice(string text)
@@ -107,7 +107,7 @@ static string StripT4Comments(string source, HashSet<SyntaxKind> commentKinds, o
     {
         for (var index = start; index < end; index++)
         {
-            if (characters[index] is not ('\\r' or '\\n')) characters[index] = ' ';
+            if (characters[index] is not ('\r' or '\n')) characters[index] = ' ';
         }
     }
     return new string(characters);
