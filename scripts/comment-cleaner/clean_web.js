@@ -57,14 +57,18 @@ for (const file of files) {
     const ranges = [];
     if ([".js", ".cjs", ".mjs", ".ts", ".tsx", ".jsx"].includes(extension)) {
         const isTypeScript = extension === ".ts" || extension === ".tsx";
+        const isTsx = extension === ".tsx";
+        const plugins = isTsx
+            ? [["typescript", { isTSX: true }], "jsx", "decorators-legacy", "topLevelAwait", "importAttributes"]
+            : isTypeScript
+                ? ["typescript", "decorators-legacy", "topLevelAwait", "importAttributes"]
+                : ["jsx", "decorators-legacy", "topLevelAwait", "importAttributes"];
         const ast = parseJavaScript(source, {
             sourceType: "unambiguous",
             errorRecovery: true,
             allowAwaitOutsideFunction: true,
             allowReturnOutsideFunction: true,
-            plugins: isTypeScript
-                ? ["typescript", "jsx", "decorators-legacy", "topLevelAwait", "importAttributes"]
-                : ["jsx", "decorators-legacy", "topLevelAwait", "importAttributes"]
+            plugins
         });
         for (const comment of ast.comments ?? []) {
             const value = source.slice(comment.start, comment.end);
@@ -76,9 +80,11 @@ for (const file of files) {
             const start = comment.source?.start?.offset;
             const end = comment.source?.end?.offset;
             if (start != null && end != null && !shouldPreserve(comment.text ?? "")) {
-                const rawStart = Math.max(0, start - 2);
-                const rawEnd = Math.min(source.length, end + 2);
-                ranges.push([rawStart, rawEnd]);
+                const raw = source.slice(start, end);
+                if (!raw.startsWith("/*") || !raw.endsWith("*/")) {
+                    throw new Error(`PostCSS comment offsets are not delimiter-aligned: ${file}`);
+                }
+                ranges.push([start, end]);
             }
         });
     } else {
