@@ -84,9 +84,9 @@ internal static class ReadingPointerVerification
         Check(viewer.HasSelection, "Dragging across a reading paragraph creates a real text selection");
         Check(Math.Abs(readingScroll.Offset.Y - offsetBeforeGesture) < .5,
             "Selecting reading text does not move the reading viewport");
-        // 菜单验证使用独立纯文本短文档，避免复用刚完成拖选的旧图表文档时，
-        // MarkdownViewer 的选区/延迟块生命周期影响控件重建。
-        const string menuMarkdown = "# Reading menu verification\n\nVex - Reading menu verification paragraph.";
+        // 阅读视图按产品约定不提供右键菜单：避免误触整篇复制覆盖剪贴板。
+        // 正文段落使用自绘 MarkdownTextSegmentView，不应再按 SelectableTextBlock 查找。
+        const string menuMarkdown = "Vex - Reading menu verification paragraph.";
         vm.Markdown = menuMarkdown;
         documentDeadline = DateTime.UtcNow.AddSeconds(12);
         while (viewer.CurrentModel.Source != menuMarkdown && DateTime.UtcNow < documentDeadline)
@@ -97,17 +97,6 @@ internal static class ReadingPointerVerification
         readingScroll = viewer.GetVisualAncestors().OfType<ScrollViewer>().First();
         readingScroll.Offset = default;
         Render();
-        SelectableTextBlock? menuText = null;
-        var menuTextDeadline = DateTime.UtcNow.AddSeconds(8);
-        while (menuText is null && DateTime.UtcNow < menuTextDeadline)
-        {
-            Render();
-            menuText = viewer.GetVisualDescendants().OfType<SelectableTextBlock>()
-                .FirstOrDefault(t => (t.Inlines?.Text ?? t.Text ?? "").StartsWith("Reading menu verification", StringComparison.Ordinal));
-            if (menuText is null) Thread.Sleep(10);
-        }
-        Check(menuText is not null,
-            $"Short menu fixture realizes its paragraph after reset: source={viewer.CurrentModel.Source == menuMarkdown}, blocks={viewer.GetVisualDescendants().OfType<SelectableTextBlock>().Count()}, offset={readingScroll.Offset.Y:0.#}, extent={readingScroll.Extent.Height:0.#}");
 
         if (menus)
         foreach (var scaling in new[] { 1d, 1.25, 1.5, 2 })
@@ -115,39 +104,26 @@ internal static class ReadingPointerVerification
         foreach (var culture in new[] { "zh-CN", "en-US", "ja-JP", "zh-Hant" })
         {
             window.SetRenderScaling(scaling);
-            vm.Appearance.SelectThemeByKey(theme); vm.Appearance.SelectLanguageByCulture(culture); Render();
-            SelectableTextBlock? text = null;
-            var textDeadline = DateTime.UtcNow.AddSeconds(8);
-            while (text is null && DateTime.UtcNow < textDeadline)
-            {
-                Render();
-                text = viewer.GetVisualDescendants().OfType<SelectableTextBlock>()
-                    .FirstOrDefault(t => (t.Inlines?.Text ?? t.Text ?? "").StartsWith("Reading menu verification", StringComparison.Ordinal));
-                if (text is null) Thread.Sleep(10);
-            }
-            Check(text is not null, $"Reading menu paragraph remains realized after {scaling}/{theme}/{culture}");
-            var menu = text!.ContextMenu!;
-            var point = text.TranslatePoint(new Point(30, 10), window)!.Value;
+            vm.Appearance.SelectThemeByKey(theme);
+            vm.Appearance.SelectLanguageByCulture(culture);
+            Render();
+
+            var segment = viewer.GetVisualDescendants()
+                .OfType<CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView>()
+                .FirstOrDefault(item => item.PlainText.Contains("Reading menu verification", StringComparison.Ordinal));
+            Check(segment is not null, $"Reading paragraph remains realized after {scaling}/{theme}/{culture}");
+            Check(!viewer.IsDefaultContextMenuEnabled && viewer.ContextMenu is null && segment!.ContextMenu is null,
+                $"Reading view has no default right-click menu: {scaling}/{theme}/{culture}");
+
+            var point = segment.TranslatePoint(new Point(30, 10), window)!.Value;
             window.MouseMove(point);
-            window.MouseDown(point, MouseButton.Right); window.MouseUp(point, MouseButton.Right);
-            for (var i = 0; i < 8; i++) Render();
-            Check(menu.IsOpen, "Reading text opens its menu through the actual right pointer button");
-            var scroll = menu.GetVisualDescendants().OfType<ScrollViewer>().First();
-            var rows = menu.Items.OfType<MenuItem>().ToArray();
-            foreach (var label in menu.GetVisualDescendants().OfType<TextBlock>().Where(t => !string.IsNullOrEmpty(t.Text)))
-                Check(Math.Abs(label.LineHeight - 22.4) < .01, "Reading menu resets inherited document line height");
-            Console.WriteLine($"READING MENU {scaling}/{theme}/{culture} bounds={menu.Bounds}, viewport={scroll.Viewport}, extent={scroll.Extent}");
-            if (scaling == 1) window.CaptureRenderedFrame()?.Save(Path.Combine(output, $"reading-menu-{theme}-{culture}.png"));
-            Check(rows.Length == 2 && scroll.Extent.Height <= scroll.Viewport.Height + .5,
-                "Two reading actions fit without scrolling: " + theme + "/" + culture);
-            foreach (var row in rows)
-            {
-                var origin = row.TranslatePoint(default, scroll)!.Value;
-                Check(origin.Y >= 0 && origin.Y + row.Bounds.Height <= scroll.Bounds.Height + .5,
-                    "Reading menu row is fully visible: " + row.Header);
-            }
-            menu.Close(); Render();
+            window.MouseDown(point, MouseButton.Right);
+            window.MouseUp(point, MouseButton.Right);
+            Render();
+            Check(viewer.ContextMenu is null && segment.ContextMenu is null,
+                $"Right-click leaves reading view menu-free: {scaling}/{theme}/{culture}");
         }
+
         window.SetRenderScaling(1);
         vm.Appearance.SelectLanguageByCulture("zh-CN");
         // 阅读页签已收敛为纯浏览（点图不出源码框）：图表编辑回归整体迁到源码+预览对照布局，
