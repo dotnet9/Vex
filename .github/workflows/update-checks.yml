@@ -136,7 +136,7 @@ jobs:
         shell: pwsh
         run: |
           $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
-          $output = Join-Path 'artifacts/update-checks' 'inno-fixtures'
+          $output = Join-Path (Join-Path $PWD 'artifacts/update-checks') 'inno-fixtures'
           $defaultOutput = Join-Path $output 'default'
           $maintenanceOutput = Join-Path $output 'maintenance'
           $currentOutput = Join-Path $output 'current-version'

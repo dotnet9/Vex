@@ -182,8 +182,11 @@ try {
         $logMemo=Wait-For { @(Controls | Where-Object {
             [CodeWFSetupFixtureDesktop]::Class($_) -eq 'TRichEditViewer'
         }) | Select-Object -First 1 } '右侧日志栏渲染随包的更新日志'
-        $memoInitialText=[CodeWFSetupFixtureDesktop]::Text($logMemo)
-        Check ($memoInitialText.Contains($newestSection.Groups[1].Value)) '右侧日志栏包含最新版本正文'
+        $expectedVersionText=$newestSection.Groups[1].Value
+        $memoInitialText=Wait-For {
+            [CodeWFSetupFixtureDesktop]::Text($logMemo).Contains($expectedVersionText)
+        } '右侧日志栏填充最新版本正文'
+        Check $memoInitialText '右侧日志栏包含最新版本正文'
         $changelogLog=Get-Content -LiteralPath (Join-Path $Output 'setup.log') -Raw
         $changelogMatch=[regex]::Matches($changelogLog,'VEX FIXTURE changelog releases=(\d+) earlier=(\d) meta=([^\r\n]+)')
         $changelog=$changelogMatch[$changelogMatch.Count-1]
