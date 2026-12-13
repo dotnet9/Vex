@@ -29,6 +29,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - name: 清理 C# 源码注释
+        shell: pwsh
+        run: |
+          dotnet run --project scripts/comment-cleaner/CommentCleaner.csproj -- . "$env:RUNNER_TEMP/comment-cleanup"
       - name: 从固定源码重建开发候选库
         shell: pwsh
         run: ./scripts/restore_library_candidate.ps1 -OutputRoot '${{ runner.temp }}/vex-library-candidate'
@@ -175,6 +179,7 @@ jobs:
           path: |
             artifacts/update-checks
             artifacts/language-persistence
+            ${{ runner.temp }}/comment-cleanup
             artifacts/media-layout/*.png
             artifacts/ui-density
             artifacts/ui-density-performance
