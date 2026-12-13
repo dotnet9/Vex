@@ -5,7 +5,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media;
-using System.Diagnostics.CodeAnalysis;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Vex.Core.Messaging;
@@ -30,7 +29,7 @@ internal static class PrototypeChromeVerification
         var vm = (MainWindowViewModel)window.DataContext!;
         var documentState = app.Resolve<IWorkspaceDocumentState>();
         void Render() { Dispatcher.UIThread.RunJobs(); window.UpdateLayout(); Dispatcher.UIThread.RunJobs(); }
-        void Check([DoesNotReturnIf(false)] bool value, string message) { if (!value) throw new InvalidOperationException(message); Console.WriteLine("PASS " + message); }
+        void Check(bool value, string message) { if (!value) throw new InvalidOperationException(message); Console.WriteLine("PASS " + message); }
         Check(!vm.Layout.IsOutlineVisible, "Auxiliary panel starts closed for a new workspace");
         app.Resolve<IWorkspaceDocumentState>().UpdateDocument("# 在文字之间，理清思路\n\n一篇文章，从一个想法开始。这里保留完整的原文。\n\n## 写作，让想法有迹可循\n\n先记下观察，再整理线索。\n\n> 好的工具，让注意力回到内容本身。\n\n| API | 说明 |\n| --- | --- |\n| Read | 读取文档 |", null);
         // 种文档是直接喂 IWorkspaceDocumentState 的，而 vm.Markdown 只跟编辑器事件；不补这一拍，
@@ -718,12 +717,14 @@ internal static class PrototypeChromeVerification
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         var toastCard = window.GetVisualDescendants().OfType<Ursa.Controls.ToastCard>().LastOrDefault();
-        Check(toastCard is not null, "The published toast materializes as a visible card");
-        var itemsPanel = toastCard!.GetVisualAncestors().OfType<Avalonia.Controls.ReversibleStackPanel>().FirstOrDefault();
+        if (toastCard is null) throw new InvalidOperationException("The published toast did not materialize as a visible card.");
+        Check(true, "The published toast materializes as a visible card");
+        var itemsPanel = toastCard.GetVisualAncestors().OfType<Avalonia.Controls.ReversibleStackPanel>().FirstOrDefault();
         var toastHostControl = toastCard.GetVisualAncestors().OfType<Ursa.Controls.WindowToastManager>().FirstOrDefault();
-        Check(toastHostControl is not null && itemsPanel is not null,
-            "The toast is hosted by the window's own toast layer");
-        var panelOrigin = itemsPanel!.TranslatePoint(default, window) ?? default;
+        if (toastHostControl is null || itemsPanel is null)
+            throw new InvalidOperationException("The toast is not hosted by the window's own toast layer.");
+        Check(true, "The toast is hosted by the window's own toast layer");
+        var panelOrigin = itemsPanel.TranslatePoint(default, window) ?? default;
         var panelGapBelow = window.Bounds.Height - (panelOrigin.Y + itemsPanel.Bounds.Height);
         var panelGapRight = window.Bounds.Width - (panelOrigin.X + itemsPanel.Bounds.Width);
         Check(itemsPanel.Bounds.Height > 0,

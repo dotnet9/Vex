@@ -152,6 +152,8 @@ internal static class ScrollDragProbe
             var downwardOffsets = offsets.Take(StepsPerDirection).ToArray();
             Check(downwardOffsets.Zip(downwardOffsets.Skip(1), (previous, next) => next + 1 >= previous).All(value => value),
                 $"Thumb movement advances monotonically toward the document tail (virtualized={virtualized})");
+            Check(double.IsFinite(scroll.Offset.Y) && scroll.Offset.Y >= -1 && scroll.Offset.Y <= maximumOffset + 1,
+                $"Tail offset remains finite and inside the scroll extent (virtualized={virtualized})");
             Check(scroll.Offset.Y >= maximumOffset * .9,
                 $"Dragging the thumb reaches the document tail (offset={scroll.Offset.Y:0}, max={maximumOffset:0}, virtualized={virtualized})");
             Check(panel.IsVirtualizing == virtualized, $"Virtualization state holds mid-drag (virtualized={virtualized})");
@@ -172,6 +174,8 @@ internal static class ScrollDragProbe
             var upwardOffsets = offsets.Skip(StepsPerDirection).ToArray();
             Check(upwardOffsets.Zip(upwardOffsets.Skip(1), (previous, next) => next <= previous + 1).All(value => value),
                 $"Thumb movement retreats monotonically toward the document start (virtualized={virtualized})");
+            Check(double.IsFinite(scroll.Offset.Y) && scroll.Offset.Y >= -1 && scroll.Offset.Y <= maximumOffset + 1,
+                $"Return offset remains finite and inside the scroll extent (virtualized={virtualized})");
             Check(scroll.Offset.Y <= Math.Max(24, scroll.Viewport.Height * .05),
                 $"Dragging the thumb back reaches the document start (offset={scroll.Offset.Y:0}, virtualized={virtualized})");
             Check(WaitReady(() => ViewportCovered(panel, scroll), $"round virtualized={virtualized} final"),
