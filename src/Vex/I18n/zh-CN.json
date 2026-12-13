@@ -634,7 +634,7 @@
       "DocumentStateModified": "已修改",
       "DocumentStateSaved": "已保存",
       "UnsavedDocument": "未保存文档",
-      "DocumentDefaultFileName": "Untitled.md",
+      "DocumentDefaultFileName": "未命名.md",
       "DocumentDefaultHeading": "未命名",
       "DocumentDefaultBody": "维刻 Vex · 写下想法，看见脉络。",
       "WordCountFormat": "{0} 词",

@@ -634,7 +634,7 @@
       "DocumentStateModified": "変更あり",
       "DocumentStateSaved": "保存済み",
       "UnsavedDocument": "未保存の文書",
-      "DocumentDefaultFileName": "Untitled.md",
+      "DocumentDefaultFileName": "無題.md",
       "DocumentDefaultHeading": "無題",
       "DocumentDefaultBody": "Vex · 想いを書き、つながりを見つける。",
       "WordCountFormat": "{0} 語",
