@@ -22,7 +22,7 @@ foreach ($extension in $supportedExtensions) {
     }
 }
 
-# 只删除本应用的候选值和独立键，不删除扩展名本身及其他程序的关联。
+                                  
 foreach ($extension in @(".md", ".markdown", ".mdown")) {
     $candidatePath = "HKCU:\Software\Classes\$extension\OpenWithProgids"
     if ((Test-Path -LiteralPath $candidatePath) -and $PSCmdlet.ShouldProcess($extension, "Remove Vex opening candidate")) {

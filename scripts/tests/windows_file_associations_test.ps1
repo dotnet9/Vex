@@ -25,7 +25,7 @@ function Read-RegistryTree([string] $Path) {
 }
 
 function Get-AssociationSnapshot {
-    # 只读 Vex 自身候选及三种扩展名的现有选择，不创建或修改任何注册项。
+                                         
     $snapshot = [ordered]@{}
     foreach ($path in @('Software\Classes\Vex.Markdown', 'Software\Classes\Applications\Vex.exe')) {
         $snapshot[$path] = Read-RegistryTree $path
@@ -40,7 +40,7 @@ function Get-AssociationSnapshot {
 
 $before = Get-AssociationSnapshot
 $sourceHash = (Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash.ToLowerInvariant()
-# 正式原生自检在隔离配置下调用实际 Windows 启动集成入口，不创建窗口。
+                                        
 $verificationProcess = Start-Process -FilePath $executable -ArgumentList @('--verify-runtime', ('"' + $output + '"')) -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $output 'runtime.stdout.log') -RedirectStandardError (Join-Path $output 'runtime.stderr.log')
 try {
     if (-not $verificationProcess.WaitForExit(30000)) {

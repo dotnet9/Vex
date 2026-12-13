@@ -43,7 +43,7 @@ $propsPath = Join-Path $repositoryRoot 'build/Versions.props'
 $propsText = [IO.File]::ReadAllText($propsPath)
 $propsText = [regex]::Replace($propsText, '(<CodeWFAvaloniaVersion>)[^<]+(</CodeWFAvaloniaVersion>)',
     { param($match) $match.Groups[1].Value + $PackageVersion + $match.Groups[2].Value })
-# 未提交源码只能在本机验证，不能给 CI 留下与实际包内容不符的源码提交。
+                                      
 $libraryRevision = if (!(git -C $LibraryRoot status --porcelain)) { git -C $LibraryRoot rev-parse HEAD } else { '' }
 $propsText = [regex]::Replace($propsText, '(<CodeWFAvaloniaSourceRevision>)[^<]*(</CodeWFAvaloniaSourceRevision>)',
     { param($match) $match.Groups[1].Value + $libraryRevision + $match.Groups[2].Value })
@@ -58,9 +58,9 @@ $escapedPackageRoot = [Security.SecurityElement]::Escape($PackageRoot)
 <add key="nuget.org" value="https://api.nuget.org/v3/index.json" protocolVersion="3" />
 </packageSources></configuration>
 "@)
-# 全局缓存按「包 id + 版本」命中即复用，不回头校验内容。同版本曾打过一次包（尤其 -PackageVersion
-# 只改包版本、不改库 Directory.Build.props 的 Version，程序集仍是旧版本号），还原就会链到上一轮的
-# 二进制，验证器据此得出的通过/失败都是过时的。刚产出的包才是本轮事实源，先把同名缓存条目清掉。
+                                                            
+                                                                 
+                                                 
 $globalPackages = ((& dotnet nuget locals global-packages --list) |
     Where-Object { $_ -match 'global-packages:' } |
     ForEach-Object { ($_ -replace '^.*global-packages:\s*', '').Trim() })

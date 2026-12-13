@@ -25,7 +25,7 @@ def foreground(hwnd):
     fg = u.GetForegroundWindow()
     if fg == hwnd:
         return True
-    # AttachThreadInput 绕前台锁
+    
     fg_thread = u.GetWindowThreadProcessId(fg, None)
     my_thread = u.GetWindowThreadProcessId(hwnd, None)
     u.AttachThreadInput(fg_thread, my_thread, True)
@@ -43,7 +43,7 @@ def print_shot(path, hwnd):
     mem = g.CreateCompatibleDC(hdc)
     bmp = g.CreateCompatibleBitmap(hdc, w, h)
     g.SelectObject(mem, bmp)
-    ok = u.PrintWindow(hwnd, mem, 2)  # PW_RENDERFULLCONTENT
+    ok = u.PrintWindow(hwnd, mem, 2)  
     class BMPINFOHEADER(ctypes.Structure):
         _fields_ = [("biSize", ctypes.c_uint32), ("biWidth", ctypes.c_int32), ("biHeight", ctypes.c_int32),
                     ("biPlanes", ctypes.c_uint16), ("biBitCount", ctypes.c_uint16), ("biCompression", ctypes.c_uint32),

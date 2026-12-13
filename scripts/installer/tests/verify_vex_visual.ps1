@@ -29,7 +29,7 @@ foreach($language in @('chinesesimplified','english')) {
         & (Join-Path $PSScriptRoot 'verify_vex_fixture.ps1') -Installer $fixtures.maintenance -Language $language -Theme $theme -Maintenance -Output (Join-Path $Output "$lang-$theme-maintenance")
     }
 }
-# 已安装版本与安装包一致时必须回到「修复安装」，两种语言各跑一遍浅色列。
+                                     
 foreach($language in @('chinesesimplified','english')) {
     $lang=if($language -eq 'english'){'en'}else{'zh'}
     & (Join-Path $PSScriptRoot 'verify_vex_fixture.ps1') -Installer $fixtures.current -Language $language -Theme light -Maintenance -CurrentVersion -Output (Join-Path $Output "$lang-light-maintenance-current")

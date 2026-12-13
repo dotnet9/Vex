@@ -38,7 +38,7 @@ for ch in '```csharp':
     msg_char(ch)
 time.sleep(0.3)
 print_shot(out + r'\60-fence-typed.png', hwnd)
-msg_key(0x0D)  # 回车 → 围栏补全
+msg_key(0x0D)  
 time.sleep(0.6)
 print_shot(out + r'\61-fence-enter.png', hwnd)
 for ch in 'var x = 1;':

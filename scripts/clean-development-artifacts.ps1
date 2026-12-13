@@ -1,8 +1,8 @@
-﻿#Requires -Version 7.0
-<#
-清理本仓库可重建的项目输出。支持 -WhatIf，不修改源码、设计文件或共享 NuGet 包目录。
-发布产物默认保留，需要清理时显式传入 -IncludePublishArtifacts。
-#>
+﻿                      
+  
+                                                 
+                                            
+  
 [CmdletBinding(SupportsShouldProcess)]
 param([switch]$IncludePublishArtifacts)
 
@@ -11,7 +11,7 @@ $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $repositoryPrefix = $repositoryRoot.TrimEnd('\') + '\'
 $targets = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
 
-# 只枚举受版本控制的工程，避免进入输出目录、链接目录或其他仓库。
+                                 
 $projects = & git -C $repositoryRoot ls-files -- '*.csproj'
 if ($LASTEXITCODE -ne 0) { throw 'Could not enumerate tracked projects.' }
 foreach ($project in $projects) {

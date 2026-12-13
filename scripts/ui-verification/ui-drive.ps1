@@ -30,8 +30,8 @@ function Shot($path) {
 function Click($x, $y) {
   [Win32]::SetCursorPos($r.Left + $x, $r.Top + $y) | Out-Null
   Start-Sleep -Milliseconds 200
-  [Win32]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)  # down
-  [Win32]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)  # up
+  [Win32]::mouse_event(0x0002, 0, 0, 0, [UIntPtr]::Zero)        
+  [Win32]::mouse_event(0x0004, 0, 0, 0, [UIntPtr]::Zero)      
 }
 switch ($Action) {
   "shot" { Shot $Arg1 }

@@ -15,7 +15,7 @@ for path in paths:
         frames.append(frame.copy())
 if len({frame.tobytes() for frame in frames}) < 2:
     raise ValueError("Capture contains no visible interaction")
-# 全段取色，保证明暗模式和不同配色不会被第一帧的调色板抹掉。
+
 swatches = Image.new("RGB", (180, 120 * len(frames)))
 for index, frame in enumerate(frames):
     sample = frame.copy()

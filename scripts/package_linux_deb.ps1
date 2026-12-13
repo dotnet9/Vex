@@ -48,7 +48,7 @@ New-Item -ItemType Directory -Path $appPath, $binPath, $desktopPath, $iconPath, 
 
 try {
     Copy-Item -LiteralPath (Join-Path $repositoryRoot "logo.png") -Destination (Join-Path $iconPath "vex.png")
-    # 调试符号不进入安装器，保留宿主语言资源和运行依赖。
+                               
     Get-ChildItem -LiteralPath $sourcePath -Recurse -File -Force | ForEach-Object {
         $relative = [IO.Path]::GetRelativePath($sourcePath, $_.FullName)
         if ($_.Extension -in '.pdb', '.dbg' -or $relative -match '(^|[\\/])[^\\/]+\.dSYM([\\/]|$)') { return }
@@ -105,7 +105,7 @@ try {
     if (Test-Path -LiteralPath $packagePath) {
         Remove-Item -LiteralPath $packagePath -Force
     }
-    # 补齐独立安装包的图标、品牌和软件管理器元数据。
+                             
     & (Join-Path $scriptRoot 'installer/linux/Write-LinuxPackageMetadata.ps1') -StagingDirectory $stageRoot -RepositoryRoot $repositoryRoot -Version $cleanVersion
     & dpkg-deb --build --root-owner-group $stageRoot $packagePath
     if ($LASTEXITCODE -ne 0) {

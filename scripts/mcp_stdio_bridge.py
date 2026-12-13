@@ -52,7 +52,7 @@ def post(payload):
 
     text = data.decode("utf-8")
     if "text/event-stream" in content_type:
-        # Streamable HTTP 以 SSE 帧回包：event: message / data: {...}
+        
         messages = []
         for line in text.splitlines():
             if line.startswith("data:"):
@@ -102,7 +102,7 @@ def safe_call(payload):
     if not isinstance(payload, dict):
         return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "invalid request"}}
     if "id" not in payload or payload.get("method", "").startswith("notifications/"):
-        post_quiet(payload)  # 通知也要转发给 Vex（如 notifications/initialized）
+        post_quiet(payload)  
         return None
     try:
         return post(payload)
@@ -110,7 +110,7 @@ def safe_call(payload):
         detail = exc.read().decode("utf-8", errors="replace")
         return {"jsonrpc": "2.0", "id": payload.get("id"), "error": {
             "code": -32000, "message": f"HTTP {exc.code}: {detail}"}}
-    except Exception as exc:  # 连接失败等
+    except Exception as exc:  
         return {"jsonrpc": "2.0", "id": payload.get("id"), "error": {
             "code": -32001, "message": f"bridge error: {exc}"}}
 

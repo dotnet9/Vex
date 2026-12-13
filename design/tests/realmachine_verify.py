@@ -9,8 +9,8 @@ out = r'E:\github\Apps\Vex\artifacts\realmachine'
 
 wins = find_vex(); hwnd, title = wins[0]
 print('title:', title)
-SWP = 0x0001 | 0x0040  # SWP_NOSIZE | SWP_SHOWWINDOW
-u.SetWindowPos(hwnd, -1, 0, 0, 0, 0, SWP)  # HWND_TOPMOST
+SWP = 0x0001 | 0x0040  
+u.SetWindowPos(hwnd, -1, 0, 0, 0, 0, SWP)  
 time.sleep(0.4)
 
 rr = wt.RECT()
@@ -23,12 +23,12 @@ print('clicked')
 time.sleep(0.5)
 print_shot(out + r'\22-after-click.png', hwnd)
 
-key(0x0D)  # Enter
+key(0x0D)  
 time.sleep(0.6)
 print_shot(out + r'\23-after-enter.png', hwnd)
 
-key(0x41, 3)  # 'AAA'
+key(0x41, 3)  
 time.sleep(0.5)
 print_shot(out + r'\24-after-type.png', hwnd)
-u.SetWindowPos(hwnd, -2, 0, 0, 0, 0, SWP)  # HWND_NOTOPMOST
+u.SetWindowPos(hwnd, -2, 0, 0, 0, 0, SWP)  
 print('done')

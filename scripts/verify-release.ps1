@@ -1,7 +1,7 @@
-﻿# 本地发布门禁（v* tag 推送前由 .githooks/pre-push 强制执行）：
-# 与 update-checks.yml / release.yml 的 CI 场景同源，失败即阻止推送。
-# 用法：pwsh scripts/verify-release.ps1 [-SkipAot]
-# 说明：真实 Inno 夹具仅在机器存在 ISCC.exe 时执行（CI 同款条件）。
+﻿                                              
+                                                      
+                                               
+                                            
 param(
     [switch]$SkipAot
 )
@@ -26,7 +26,7 @@ Step '候选库重建' { ./scripts/restore_library_candidate.ps1 -OutputRoot (Jo
 Step '更新状态与启动失败边界' { dotnet run --project scripts/update-verification -c Release }
 
 Step '构建 UiVerification' { dotnet build scripts/ui-verification/UiVerification.csproj -c Release }
-# 工件根随 Directory.Build.props 口径：CI 在仓内 artifacts\，本地（CI 未设）在仓外 ..\..\temp_files\vex-build\。
+                                                                                           
 $artifacts = if ($env:CI -eq 'true') { Join-Path $root 'artifacts' }
              else { Join-Path (Split-Path -Parent (Split-Path -Parent $root)) 'temp_files/vex-build' }
 $uvDll = Join-Path $artifacts 'bin/UiVerification/release/UiVerification.dll'
@@ -53,7 +53,7 @@ if (-not $SkipAot) {
     $version = '0.0.0'
     if ((Get-Content Directory.Build.props -Raw) -match '<Version>([^<]+)</Version>') { $version = $Matches[1] }
     Step 'AOT 发布 win-x64' { pwsh scripts/publish.ps1 -RuntimeIdentifier win-x64 -Version $version }
-    # publish.ps1 的输出契约固定在仓内 artifacts/publish/<rid>/（PublishProfile 指定），不随 ArtifactsPath 走。
+                                                                                            
     $exe = Join-Path $root 'artifacts/publish/win-x64/Vex/Vex.exe'
     Step 'AOT 验证：ui' { & $exe --verify-ui (Join-Path $out 'aot-ui') }
     Step 'AOT 验证：layout' { & $exe --verify-layout (Join-Path $out 'aot-layout') }

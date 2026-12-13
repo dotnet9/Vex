@@ -38,7 +38,7 @@ def render(theme):
     draw.line([(38, 360), (197, 519), (45, 671)], fill=(73, 41, 132))
     draw.line([(301, 0), (301, 605)], fill=line)
     image.save(ROOT / f"frame-{theme}.bmp")
-    # 核心动画从同一张背景裁切，避免边缘出现色块。
+    
     reactor = image.crop((40, 104, 260, 284)).resize((660, 540), Image.Resampling.LANCZOS).convert("RGBA")
     halo = Image.new("RGBA", reactor.size)
     ImageDraw.Draw(halo).ellipse((135, 66, 525, 456), fill=(153, 102, 255, 70))

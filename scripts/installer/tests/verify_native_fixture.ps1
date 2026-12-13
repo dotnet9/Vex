@@ -128,7 +128,7 @@ try {
     $command = [Text.StringBuilder]::new('"' + $installerPath + '" /SP- /LANG=' + $Language + ' /DIR="' + $installDirectory + '" /LOG="' + (Join-Path $Output 'setup.log') + '"')
     if (-not [CodeWFSetupFixtureDesktop]::CreateProcess($installerPath, $command, [IntPtr]::Zero, [IntPtr]::Zero, $false, 0, [IntPtr]::Zero, (Split-Path -Parent $installerPath), [ref] $startup, [ref] $processInfo)) { throw '无法启动隔离安装夹具。' }
     $ownedHandles.Add([uint32] $processInfo.processId, $processInfo.process)
-    # 不切换当前桌面，仅轮询专属桌面上的可见向导，允许并发编译时慢启动。
+                                       
     $window = Wait-Fixture {
         @([CodeWFSetupFixtureDesktop]::Windows($desktop) | Where-Object {
             [CodeWFSetupFixtureDesktop]::Class($_) -eq 'TWizardForm' -and [CodeWFSetupFixtureDesktop]::IsWindowVisible($_)
@@ -293,7 +293,7 @@ try {
     $readyMemo = @(Get-FixtureControls | Where-Object { [CodeWFSetupFixtureDesktop]::Class($_) -match 'Memo|RichEdit' }) | Select-Object -First 1
     Assert-FixtureArea $readyMemo .5 .2 '安装摘要实际可见且没有被父页面裁切'
     Assert-Fixture ([CodeWFSetupFixtureDesktop]::Text($readyMemo) -match 'desktop|桌面') '真实选项切换同步到安装摘要'
-    # 安装点击异步投递，观察真实进度；仅夹具消息泵延时，生产流程不增加等待。
+                                         
     if (-not [CodeWFSetupFixtureDesktop]::PostMessage($installButton, 245, [IntPtr]::Zero, [IntPtr]::Zero)) { throw '无法启动夹具安装。' }
     $progressControl = Wait-Fixture { @(Get-FixtureControls | Where-Object { [CodeWFSetupFixtureDesktop]::Class($_) -match 'Progress' }) | Select-Object -First 1 } '真实安装进度条'
     $progressMinimum = [CodeWFSetupFixtureDesktop]::Send($progressControl, 1031, 1)
@@ -328,9 +328,9 @@ catch {
     throw
 }
 finally {
-    # 启动超时或中途失败时，也只补充登记本次夹具的实际后代。
+                                 
     try { Register-FixtureProcessTree } catch { Write-Warning '未能补充夹具进程树，仍关闭已经持有的本次进程句柄。' }
-    # 仅操作本次创建进程树已持有的句柄，不枚举终止桌面上的输入法或系统窗口。
+                                         
     foreach ($entry in $ownedHandles.GetEnumerator()) {
         [void] [CodeWFSetupFixtureDesktop]::TerminateProcess($entry.Value, 0)
         [void] [CodeWFSetupFixtureDesktop]::CloseHandle($entry.Value)

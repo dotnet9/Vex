@@ -20,13 +20,13 @@ def msg_key_mod(vk, mods=0, times=1):
         if mods: u.keybd_event(mods, 0, 2, 0)
         time.sleep(0.12)
 
-# Ctrl+A 全选 + Ctrl+C 复制（焦点在第二块编辑器）
-msg_key_mod(0x41, 0x02)  # Ctrl+A
-msg_key_mod(0x43, 0x02)  # Ctrl+C
+
+msg_key_mod(0x41, 0x02)  
+msg_key_mod(0x43, 0x02)  
 time.sleep(0.4)
 k = ctypes.windll.kernel32
 if u.OpenClipboard(hwnd):
-    h = u.GetClipboardData(13)  # CF_UNICODETEXT
+    h = u.GetClipboardData(13)  
     if h:
         p = k.GlobalLock(h)
         text = ctypes.c_wchar_p(p).value if p else '<null>'
@@ -36,7 +36,7 @@ if u.OpenClipboard(hwnd):
         print('CLIPBOARD: <empty>')
     u.CloseClipboard()
 
-# 连拍三张看光标闪烁（间隔 300ms）
+
 for i in range(3):
     print_shot(out + rf'\4{i}-caret-blink.png', hwnd)
     time.sleep(0.35)

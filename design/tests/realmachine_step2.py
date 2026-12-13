@@ -7,14 +7,14 @@ wins = find_vex()
 hwnd, title = wins[0]
 foreground(hwnd)
 r = rect(hwnd)
-# 编辑区空白（工具带下方一大片空）——窗口内相对 (580, 200) 处
+
 x = r.left + 580
 y = r.top + 200
 click(x, y)
 print('clicked', x, y)
 shot(r'E:\github\Apps\Vex\artifacts\realmachine\02-after-click.png', hwnd)
 print('saved 02-after-click')
-key(0x0D)  # VK_RETURN
+key(0x0D)  
 print('pressed Enter')
 time.sleep(0.5)
 shot(r'E:\github\Apps\Vex\artifacts\realmachine\03-after-enter.png', hwnd)

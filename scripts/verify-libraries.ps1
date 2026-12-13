@@ -1,4 +1,4 @@
-# 本地库包门禁（lib-v* tag 推送前由 .githooks/pre-push 强制执行）。
+                                                  
 param()
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot

@@ -19,7 +19,7 @@ $WorkRoot = [IO.Path]::GetFullPath($WorkRoot)
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $repositoryRoot 'artifacts/release' }
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 
-# 先检查打包工具，避免完成耗时 AOT 编译后才发现无法生成安装包。
+                                   
 if (-not $InnoSetupCompiler) {
     $command = Get-Command ISCC.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($command) { $InnoSetupCompiler = $command.Source }
@@ -47,11 +47,11 @@ if (-not $InnoSetupCompiler -or -not (Test-Path -LiteralPath $InnoSetupCompiler 
 $InnoSetupCompiler = (Resolve-Path -LiteralPath $InnoSetupCompiler).Path
 if (-not (Get-Command dotnet -CommandType Application -ErrorAction SilentlyContinue)) { throw '需要 global.json 指定的 .NET SDK。' }
 
-# 每次使用独立构建目录，手工改代码后重做不会混入上次发布遗留的文件。
+                                   
 $runRoot = Join-Path $WorkRoot ('builds/' + [guid]::NewGuid().ToString('N'))
 $publishRoot = Join-Path $repositoryRoot 'artifacts/publish/win-x64/Vex'
 $artifactsRoot = Join-Path $runRoot 'artifacts'
-# 只清理固定发布目录，确保手工重新制作时不会混入旧版本载荷。
+                               
 if (Test-Path -LiteralPath $publishRoot) {
     $resolvedPublishRoot = (Resolve-Path -LiteralPath $publishRoot).Path
     $expectedPublishRoot = [IO.Path]::GetFullPath((Join-Path $repositoryRoot 'artifacts/publish/win-x64/Vex'))
@@ -73,7 +73,7 @@ try {
     $executable = Join-Path $publishRoot 'Vex.exe'
     if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) { throw '发布目录缺少 Vex.exe。' }
 
-    # 正式载荷自检使用隔离配置，不安装产品，也不修改用户现有设置。
+                                    
     $verificationRoot = Join-Path $runRoot 'runtime-verification'
     $start = [Diagnostics.ProcessStartInfo]::new($executable)
     $start.UseShellExecute = $false

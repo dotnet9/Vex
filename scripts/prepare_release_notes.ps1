@@ -6,18 +6,18 @@ param(
     [switch] $FetchTag
 )
 $ErrorActionPreference = 'Stop'
-# 附注标签的中文说明经 git 输出；Windows 按控制台代码页解码会整段乱码，与 bump-version.ps1 同款防护。
+                                                                   
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $releaseVersion = $Version.TrimStart('v')
 $tagName = "v$releaseVersion"
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
 $outputFile = [IO.Path]::GetFullPath($OutputPath)
-# 发布说明唯一数据源是 docs/更新日志.md 的「## V版本（日期）」小节；
-# 附注标签说明是发布时的就地覆盖（重指标签会丢说明，兜底小节必须常在）。
+                                          
+                                     
 $body = ''
 $tagRef = "refs/tags/$tagName"
 if ($FetchTag) {
-        # checkout 可能把本地标签引用指向提交；另取远端标签对象，不改写标签。
+                                                
         $tagRef = "refs/vex-release-tags/$tagName"
         git -C $root fetch --quiet origin "refs/tags/${tagName}:$tagRef"
         if ($LASTEXITCODE -ne 0) { throw "无法读取远端标签：$tagName" }

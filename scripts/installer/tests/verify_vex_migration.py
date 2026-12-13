@@ -47,7 +47,7 @@ Name: "chinesesimplified"; MessagesFile: "{root.parent / 'Languages/ChineseSimpl
     if compiled.returncode:
         raise RuntimeError(compiled.stdout + compiled.stderr)
     processed = (output / 'preprocessed.iss').read_text(encoding='utf-8-sig')
-    # Test code cannot enumerate the real registry, start processes or create installed-app entries.
+    
     for pattern in (r'\bReg\w+\s*\(', r'\bShellExec\s*\(', r'\bExec\s*\(', r'\bexternal\s+\'',
                     r'(?im)^\[(Files|Registry|Icons|Run|UninstallRun|UninstallDelete)\]'):
         if re.search(pattern, processed, re.I):

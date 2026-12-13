@@ -15,7 +15,7 @@ $expected = @{
     'osx-x64' = "Vex-$releaseVersion-osx-x64.dmg"
     'osx-arm64' = "Vex-$releaseVersion-osx-arm64.dmg"
 }
-# 各平台绿色版压缩包（免安装）：与安装包同源同校验。
+                           
 $archives = @{
     'win-x64' = "Vex-v$releaseVersion-win-x64.zip"
     'linux-x64' = "Vex-v$releaseVersion-linux-x64.tar.gz"

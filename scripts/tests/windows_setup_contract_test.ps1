@@ -36,7 +36,7 @@ foreach ($name in @('CodeWF.Setup.iss', 'CodeWF.Setup.Messages.iss', 'CodeWF.Set
     if (-not (Test-Path -LiteralPath $path -PathType Leaf) -or (Get-Item -LiteralPath $path).Length -eq 0) { throw "视觉引擎资源缺失或为空：$name" }
 }
 $manifest = Get-Content -LiteralPath (Join-Path $installerPath 'source-sha256.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-# 固定生产快照的完整集合，防止删项、重复项或改变哈希模式后绕过来源校验。
+                                     
 $expectedFiles = [ordered]@{
     '.gitattributes' = 'normalized-lf'
     'README.md' = 'normalized-lf'
@@ -86,7 +86,7 @@ if (-not $InnoSetupCompiler -or -not (Test-Path -LiteralPath $InnoSetupCompiler 
 $temporaryRoot = if ($env:CODEWF_TEST_TMP) { $env:CODEWF_TEST_TMP } else { [IO.Path]::GetTempPath() }
 $temporaryRoot = [IO.Path]::GetFullPath($temporaryRoot).TrimEnd([IO.Path]::DirectorySeparatorChar)
 $fixture = Join-Path $temporaryRoot ('codewf-setup-contract-' + [guid]::NewGuid().ToString('N'))
-# 仅复制安装所需文件，防止相邻仓库或原工作区意外满足缺失引用。
+                                
 $isolated = Join-Path $fixture '独立仓库 with spaces'
 $isolatedScripts = Join-Path $isolated 'scripts'
 $payload = Join-Path $fixture '受控载荷 with spaces'
@@ -98,10 +98,10 @@ Copy-Item -LiteralPath $languagePath -Destination $isolatedScripts -Recurse
 Copy-Item -LiteralPath $license -Destination $isolated
 Copy-Item -LiteralPath (Join-Path $repositoryRoot 'logo.ico') -Destination $isolated
 New-Item -ItemType Directory -Path (Join-Path $isolated 'docs') -Force | Out-Null
-# 维护页的更新日志栏读这份随包文档，缺了它编译期就会因 Source 不存在而失败。
+                                           
 Copy-Item -LiteralPath (Join-Path $repositoryRoot 'docs\更新日志.md') -Destination (Join-Path $isolated 'docs')
 if ($content -notmatch 'Filename: "\{app\}\\([^"\\]+)"') { throw '安装入口未声明目标程序。' }
-# 编译夹具不执行；载荷仅验证安装源码的解析与资源封装。
+                            
 [IO.File]::WriteAllText((Join-Path $payload $Matches[1]), 'MZ controlled compile fixture only')
 & $InnoSetupCompiler '/Q' (Join-Path $isolatedScripts $definition.Name) '/DAppVersion=9.9.9' "/DSourceDir=$payload" "/DOutputDir=$output"
 if ($LASTEXITCODE -ne 0) { throw "独立安装器编译失败：$LASTEXITCODE" }

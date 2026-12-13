@@ -29,18 +29,18 @@ def msg_key(vk, times=1):
         u.PostMessageW(hwnd, WM_KEYUP, vk, (0xC0000000 | (scan << 16)) | 1)
         time.sleep(0.12)
 
-# 恢复草稿横幅先关掉？直接点编辑区。客户区坐标：窗口客户区左上起。
+
 msg_click(580, 220)
 print('clicked via message')
 time.sleep(0.5)
 print_shot(out + r'\30-after-click.png', hwnd)
 
-msg_key(0x0D)  # Enter
+msg_key(0x0D)  
 print('enter via message')
 time.sleep(0.6)
 print_shot(out + r'\31-after-enter.png', hwnd)
 
-msg_key(0x41, 3)  # AAA
+msg_key(0x41, 3)  
 time.sleep(0.5)
 print_shot(out + r'\32-after-type.png', hwnd)
 print('done')

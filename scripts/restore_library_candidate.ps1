@@ -22,7 +22,7 @@ if ($versions.Count -ne 1) { throw 'Library candidates must share one version.' 
 $revision = [string]$properties.CodeWFAvaloniaSourceRevision
 if ($revision -notmatch '^[0-9a-f]{40}$') { throw 'Candidate library requires an exact source commit.' }
 
-# 在全新目录重建，不能借用开发机缓存或浮动 main。
+                            
 $root = (New-Item -ItemType Directory -Path $OutputRoot).FullName
 $source = Join-Path $root 'source'
 $feed = (New-Item -ItemType Directory -Path (Join-Path $root 'feed')).FullName

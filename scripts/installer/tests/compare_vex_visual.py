@@ -43,13 +43,13 @@ def main():
                 expected, actual = expected.crop((0, 0, width, height)), actual.crop((0, 0, width, height))
                 mask = Image.new('L', expected.size, 255)
                 draw = ImageDraw.Draw(mask)
-                # Region-clipped desktop corners are not window content. Native
-                # edge visibility is checked independently on all four sides.
+                
+                
                 for box in ((0, 0, 16, 16), (width-17, 0, width, 16),
                             (0, height-17, 16, height), (width-27, height-27, width, height)):
                     draw.rectangle(box, fill=0)
                 if page == 'custom':
-                    # The real temporary installation path is machine-specific.
+                    
                     draw.rectangle((234, 148, 520, 168), fill=0)
                 if page == 'maintenance':
                     draw.rectangle((222, 151, 598, 178), fill=0)

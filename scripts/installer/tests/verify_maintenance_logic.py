@@ -22,7 +22,7 @@ def require(condition, message):
 
 
 def definition(name, value):
-    # 所有生成路径只经过 ISPP 字符串，不交给 shell 解释。
+    
     require('"' not in value and "\n" not in value and "\r" not in value,
             f"预处理参数包含非法字符：{name}")
     return f'#define {name} "{value}"\n'
@@ -37,7 +37,7 @@ def compile_fixture(compiler, installer_root, output, name, app_id,
     report = output / f"{name}.txt"
     preprocessed = output / f"{name}-preprocessed.iss"
     executable = output / f"{name}.exe"
-    # 重用输出目录时移除本夹具的旧收据，禁止旧成功结果掩盖本轮失败。
+    
     for stale in (report, preprocessed, executable):
         stale.unlink(missing_ok=True)
 
@@ -45,7 +45,7 @@ def compile_fixture(compiler, installer_root, output, name, app_id,
     if execute or integrated:
         source += "#define CodeWFSetupFixture\n"
     source += definition("ExpectedAppId", expected_app_id)
-    # 报告路径进入 Pascal 单引号字面量，目录中的单引号必须双写。
+    
     source += definition("TestReport", report.as_posix().replace("'", "''"))
     source += definition("CodeWFSetupAssetPath", installer_root.as_posix())
     source += f"""[Setup]
@@ -84,7 +84,7 @@ Name: "chinesesimplified"; MessagesFile: "{(installer_root.parent / 'Languages/C
                "executableSha256": digest(executable), "preprocessedSha256": digest(preprocessed)}
 
     if execute:
-        # 在执行之前检查实际预处理结果；不以源文件中存在 guard 代替证明。
+        
         for pattern in (r"\bReg\w+\s*\(", r"\bShellExec\s*\(", r"\bExec\s*\(", r"\bexternal\s+'"):
             require(not re.search(pattern, processed, re.IGNORECASE),
                     f"{name} 的预处理结果仍含系统注册、进程或外部调用：{pattern}")
@@ -110,7 +110,7 @@ Name: "chinesesimplified"; MessagesFile: "{(installer_root.parent / 'Languages/C
                         "reportSha256": digest(report),
                         "preprocessorProof": "No registry, ShellExec, Exec or external calls; no installation sections; InitializeSetup returns False before Wizard creation."})
     elif not integrated:
-        # 反向证明生产分支仍保留原生读取及启动路径，只编译、绝不执行。
+        
         require(all(token in processed for token in ("RegKeyExists(", "RegQueryStringValue(", "ShellExec(")),
                 "生产分支未包含预期的注册及卸载启动代码。")
         require("TestInitialize" not in processed, "生产分支不应包含测试入口。")
@@ -134,7 +134,7 @@ def main():
     output = args.output.resolve() if args.output else Path(tempfile.mkdtemp(
         prefix="codewf-maintenance-logic-", dir=os.environ.get("CODEWF_TEST_TMP")))
     output.mkdir(parents=True, exist_ok=True)
-    # 只覆盖本测试自己的收据，不清空输出目录。
+    
     (output / "receipt.json").unlink(missing_ok=True)
     source_files = [installer_root / name for name in
                     ("CodeWF.Setup.Maintenance.iss", "CodeWF.Setup.iss", "CodeWF.Setup.Progress.iss", "CodeWF.Setup.Messages.iss")]

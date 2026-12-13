@@ -1,6 +1,6 @@
-﻿# 本地分支推送门禁（.githooks/pre-push 强制执行）：构建 + 三套 xunit，
-# 与 CI 更新流程回归的编译/测试面同源。tag 推送另走 verify-release.ps1 全量门禁。
-# 用法：pwsh scripts/verify-branch.ps1
+﻿                                                  
+                                                        
+                                   
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root

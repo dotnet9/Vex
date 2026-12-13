@@ -18,7 +18,7 @@ img.save(out + r'\50-desktop-capture.png')
 print('desktop shot saved')
 u.SetWindowPos(hwnd, -2, 0, 0, 0, 0, SWP)
 
-# 草稿内容（自动保存已触发）
+
 for pat in [os.path.expandvars(r'%LOCALAPPDATA%/Vex/**/*draft*'),
             os.path.expandvars(r'%LOCALAPPDATA%/Vex/**/*untitled*'),
             os.path.expandvars(r'%LOCALAPPDATA%/Vex/**/*recovery*')]:
