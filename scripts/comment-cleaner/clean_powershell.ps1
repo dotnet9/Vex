@@ -6,7 +6,7 @@ param(
 $rootPath = [System.IO.Path]::GetFullPath($Root)
 $artifactPath = [System.IO.Path]::GetFullPath($ArtifactRoot)
 $excluded = @(".git", "bin", "obj", "artifacts", "node_modules", ".vs", ".idea")
-$preserved = @("SPDX-License-Identifier", "Copyright", "Licensed under", "All rights reserved", "SIG # Begin signature block", "SIG # End signature block")
+$preserved = @("SPDX-License-Identifier", "Copyright", "Licensed under", "All rights reserved", "SIG # Begin signature block", "SIG # End signature block", "#requires")
 $files = Get-ChildItem -LiteralPath $rootPath -Recurse -File | Where-Object {
     $_.Extension -in @(".ps1", ".psm1", ".psd1") -and
     -not (($_.FullName.Substring($rootPath.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar) -split '[\\/]') |
@@ -24,6 +24,7 @@ foreach ($file in $files) {
     $comments = @($tokens | Where-Object {
         if ($_.Kind -ne [System.Management.Automation.Language.TokenKind]::Comment) { return $false }
         $commentText = $_.Text
+        if ($commentText -match '^#\s*!') { return $false }
         foreach ($notice in $preserved) {
             if ($commentText.IndexOf($notice, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { return $false }
         }

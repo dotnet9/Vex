@@ -86,12 +86,20 @@ static string StripXmlComments(string source, out int removed)
         {
             var end = source.IndexOf("-->", index + 4, StringComparison.Ordinal);
             if (end < 0) throw new InvalidDataException("Unclosed XML comment.");
-            for (var cursor = index; cursor < end + 3; cursor++)
+            var comment = source.Substring(index, end + 3 - index);
+            if (IsRequiredNotice(comment))
             {
-                if (source[cursor] is '\r' or '\n') result.Append(source[cursor]);
+                result.Append(comment);
+            }
+            else
+            {
+                for (var cursor = index; cursor < end + 3; cursor++)
+                {
+                    if (source[cursor] is '\r' or '\n') result.Append(source[cursor]);
+                }
+                removed++;
             }
             index = end + 3;
-            removed++;
             continue;
         }
         result.Append(source[index]);
