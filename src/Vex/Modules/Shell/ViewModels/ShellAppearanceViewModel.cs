@@ -482,7 +482,10 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             RadiusMode = RadiusMode,
             MdSize = MarkdownDensity,
             IsCompactLayout = IsCompactLayout,
-            CultureName = SelectedLanguage?.CultureName,
+            // 语言是独立的用户偏好，只能由明确的语言选择动作写入。
+            // 外观 ViewModel 可能存在于独立文档进程中；其 SelectedLanguage 是启动时快照，
+            // 若随主题/密度等无关设置一起写盘，会把另一个进程刚选的新语言覆盖回旧值。
+            CultureName = markLanguageSelectionExplicit ? SelectedLanguage?.CultureName : settings.CultureName,
             HasExplicitLanguageSelection = markLanguageSelectionExplicit ? true : settings.HasExplicitLanguageSelection
         });
     }
@@ -508,9 +511,8 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             : LanguageOptions.FirstOrDefault(item => item.CultureName.Equals(cultureName, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>启动语言判定：保留用户语言偏好，但修复旧版本按 Windows 首选 UI 语言自动写入的日语。
-    /// 旧版曾在 ja 排在 zh 前时把 ja-JP 当成默认值写盘；用户未明确选择过语言的存量配置
-    /// 不能继续把这个自动探测结果当作用户偏好。新版本用户主动选择日语后会写入明确选择标记。</summary>
+    /// <summary>启动语言判定：保留用户明确选择的语言，但修复旧版本启动/安装链路中
+    /// 未经用户选择便写入的 ja-JP。只有语言菜单的显式选择动作才会写入确认标记。</summary>
     private string GetInitialCulture(string? savedCultureName, bool? hasExplicitLanguageSelection)
     {
         if (string.Equals(savedCultureName, "ja-JP", StringComparison.OrdinalIgnoreCase)

@@ -72,8 +72,9 @@ if (mode == "language-persistence")
     VerificationVexApp.InitialSettings = new AppSettings { CultureName = "ja-JP" };
     var previousCulture = CultureInfo.CurrentCulture;
     var previousUiCulture = CultureInfo.CurrentUICulture;
-    CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ja-JP");
-    CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ja-JP");
+    // 用户机器处于简体中文环境，但旧配置里意外留下 ja-JP；系统区域不应替这个值背书。
+    CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("zh-CN");
+    CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-CN");
     try
     {
         AppBuilder.Configure<VerificationVexApp>().UseSkia().With(VexFonts.Options).UseReactiveUI(_ => { })
@@ -86,7 +87,7 @@ if (mode == "language-persistence")
             var vm = (MainWindowViewModel)window.DataContext!;
             var settings = app.Resolve<IAppSettingsStore>().Current;
             Verify(vm.Appearance.SelectedLanguage?.CultureName == "zh-CN",
-                "Legacy automatically detected ja-JP is migrated to Chinese even on a Japanese Windows UI culture");
+                "An unintended legacy ja-JP value is migrated to Chinese on a Chinese system locale");
             Verify(settings.CultureName == "zh-CN" && settings.HasExplicitLanguageSelection is null,
                 "Startup migration persists the safe default without pretending the user selected a language");
             vm.Appearance.SelectLanguageByCulture("ja-JP");
@@ -97,6 +98,21 @@ if (mode == "language-persistence")
                 app.Resolve<IThemeService>(), app.Resolve<IShellStatusPublisher>());
             Verify(restored.SelectedLanguage?.CultureName == "ja-JP",
                 "An explicitly selected Japanese language survives a new appearance view model");
+
+            // 模拟独立文档进程仍持有日语 ViewModel 快照，而主进程已把语言改回中文。
+            // 旧逻辑在该旧进程下一次切换主题时会把 ja-JP 再写回 settings.json。
+            app.Resolve<IAppSettingsStore>().Update(current => current with
+            {
+                CultureName = "zh-CN",
+                HasExplicitLanguageSelection = true
+            });
+            Verify(restored.SelectedLanguage?.CultureName == "ja-JP",
+                "A secondary process can retain an old language snapshot before its next UI update");
+            restored.SelectThemeByKey("dark");
+            Verify(app.Resolve<IAppSettingsStore>().Current.CultureName == "zh-CN",
+                "An unrelated appearance update cannot overwrite a newer language choice from another process");
+            Verify(app.Resolve<IAppSettingsStore>().Current.HasExplicitLanguageSelection == true,
+                "An unrelated appearance update preserves the explicit language-selection marker");
         }
         finally { window.Close(); }
     }
