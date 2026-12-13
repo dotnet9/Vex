@@ -80,6 +80,9 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             : (settings.IsCompactLayout == true ? "compact" : "normal");
         ApplyDiagramDensity(_markdownDensity);
         _selectedLanguage = FindLanguage(GetInitialCulture(settings.CultureName, settings.HasExplicitLanguageSelection));
+        var migrateLegacyLanguage = settings.HasExplicitLanguageSelection != true
+            && !string.IsNullOrWhiteSpace(settings.CultureName)
+            && !string.Equals(settings.CultureName, _selectedLanguage?.CultureName, StringComparison.OrdinalIgnoreCase);
         if (_selectedTheme is not null)
         {
             _themeService.ApplyTheme(_selectedTheme, _selectedPalette);
@@ -92,7 +95,8 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
 
         PublishTypographyState();
         _isInitializing = false;
-        PersistAppearanceSettings();
+        // 仅在启动时将旧版本未经确认写入的语言值正规化；普通外观保存不能触碰语言键。
+        PersistAppearanceSettings(migrateLegacyLanguage: migrateLegacyLanguage);
         _localizer.CultureChanged += OnCultureChanged;
     }
 
@@ -466,7 +470,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
         _editorAppearanceState.UpdateTypography(CurrentTypographyTheme, CurrentTypographySize);
     }
 
-    private void PersistAppearanceSettings(bool markLanguageSelectionExplicit = false)
+    private void PersistAppearanceSettings(bool markLanguageSelectionExplicit = false, bool migrateLegacyLanguage = false)
     {
         if (_isInitializing)
         {
@@ -485,7 +489,9 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             // 语言是独立的用户偏好，只能由明确的语言选择动作写入。
             // 外观 ViewModel 可能存在于独立文档进程中；其 SelectedLanguage 是启动时快照，
             // 若随主题/密度等无关设置一起写盘，会把另一个进程刚选的新语言覆盖回旧值。
-            CultureName = markLanguageSelectionExplicit ? SelectedLanguage?.CultureName : settings.CultureName,
+            CultureName = markLanguageSelectionExplicit || migrateLegacyLanguage
+                ? SelectedLanguage?.CultureName
+                : settings.CultureName,
             HasExplicitLanguageSelection = markLanguageSelectionExplicit ? true : settings.HasExplicitLanguageSelection
         });
     }
