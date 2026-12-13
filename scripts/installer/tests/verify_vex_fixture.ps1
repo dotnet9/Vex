@@ -55,7 +55,6 @@ function Bounds([IntPtr]$Control) {
     [void][CodeWFSetupFixtureDesktop]::GetWindowRect($Control,[ref]$bounds)
     $bounds
 }
-# 取样点贴按钮左上角内侧：既避开居中文字，也落在 8px 圆角之内。
 function FillOf([Drawing.Bitmap]$Shot,[IntPtr]$Control) {
     $controlBounds=Bounds $Control; $windowBounds=Bounds $window
     $Shot.GetPixel($controlBounds.left-$windowBounds.left+9,$controlBounds.top-$windowBounds.top+4).ToArgb()
@@ -110,7 +109,6 @@ try {
             Check ($shot.GetPixel($point[0],$point[1]).ToArgb() -ne $surface) '窗口四边均有独立于背景的可见描边'
         }
     } finally { $shot.Dispose() }
-    # 抗锯齿检查只针对真正填色的主按钮：维护页按版本关系是「升级」或「修复安装」。
     $primary=if ($Maintenance) { Button '^Upgrade$|^升级$|^Repair installation$|^修复安装$' } else { Button '^Install now$|^立即安装$' }
     if ($primary -and [CodeWFSetupFixtureDesktop]::IsWindowEnabled($primary)) {
         $primaryArea=Bounds $primary
@@ -159,7 +157,6 @@ try {
         elseif ($canUpgrade) { '^Upgrade$|^升级$' }
         else { '^Repair installation$|^修复安装$' }
         Check ($null -ne (Button $nextPattern)) "维护页主按钮按版本关系给出动作：$nextPattern"
-        # 标签控件没有可读文本，标题按既有约定通过夹具日志核对。
         $headingLine=@($versionLog -split "`r?`n" | Where-Object { $_ -match 'VEX FIXTURE heading=' })[0]
         Check ($headingLine -match 'VEX FIXTURE heading=(安装包 1\.0\.0|Setup package 1\.0\.0$)') '维护页标题陈述安装包版本，不再写成祈使句'
         Capture '02-maintenance'
@@ -170,8 +167,6 @@ try {
                 Check ((FillOf $shot (Button $nextPattern)) -ne $background) '整页唯一强调色落在右下角执行按钮上'
             } finally { $shot.Dispose() }
         }
-        # 更新日志栏：胶囊点击后窗口加宽一栏，读随包日志，更早版本默认折叠。
-        # 随包日志就是仓库这份文档，断言从它自己取最新版本，升级版本号时不用再来改测试。
         $changelogSource=Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\..\..\docs\更新日志.md') -Raw
         $changelogSections=[regex]::Matches($changelogSource,'(?m)^## (V\d+(?:\.\d+)+)（(\d{4}-\d{2}-\d{2})）\s*$')
         Check ($changelogSections.Count -ge 2) '随包日志至少有两个小节，折叠与展开都有东西可看'
@@ -184,8 +179,11 @@ try {
         $pill=Wait-For { Button '^View changelog$|^查看更新日志$' } '安装包行的查看更新日志胶囊'
         Click $pill
         [void](Wait-For { $area=Bounds $window; (($area.right-$area.left) -eq 960) } '日志栏展开后窗口加宽到 960')
-        $logMemo=Wait-For { @(Controls | Where-Object { ([CodeWFSetupFixtureDesktop]::Class($_) -eq 'TRichEditViewer') -and
-            ([CodeWFSetupFixtureDesktop]::Text($_) -match $newestVersion) }) | Select-Object -First 1 } '右侧日志栏渲染随包的更新日志'
+        $logMemo=Wait-For { @(Controls | Where-Object {
+            [CodeWFSetupFixtureDesktop]::Class($_) -eq 'TRichEditViewer'
+        }) | Select-Object -First 1 } '右侧日志栏渲染随包的更新日志'
+        $memoInitialText=[CodeWFSetupFixtureDesktop]::Text($logMemo)
+        Check ($memoInitialText.Contains($newestSection.Groups[1].Value)) '右侧日志栏包含最新版本正文'
         $changelogLog=Get-Content -LiteralPath (Join-Path $Output 'setup.log') -Raw
         $changelogMatch=[regex]::Matches($changelogLog,'VEX FIXTURE changelog releases=(\d+) earlier=(\d) meta=([^\r\n]+)')
         $changelog=$changelogMatch[$changelogMatch.Count-1]
@@ -195,9 +193,7 @@ try {
         elseif ($CurrentVersion) { '^(安装包|Package) 1\.0\.0 · (1\.0\.0 之后|since 1\.0\.0)$' }
         else { '^(安装包|Package) 1\.0\.0 · (0\.9\.0 之后|since 0\.9\.0)$' }
         Check ($changelog.Groups[3].Value -match $metaPattern) "日志栏说明本安装包与本机版本的来源：$metaPattern"
-        # 随包日志是中文文档，两语渲染同一份正文；逐字核对切分结果，防止 Pos 的宽字符偏移把字吃掉。
         $memoText=[CodeWFSetupFixtureDesktop]::Text($logMemo)
-        # 诊断：把夹具读到的纯文本与期望正文都落进步日志，切分断言失败时可直接比对。
         Write-Host ("VEX FIXTURE ps-memotext=" + ($memoText -replace "`r|`n", ' '))
         Write-Host ("VEX FIXTURE ps-expected=" + ($firstBullet.Groups[1].Value + '] ' + $firstBullet.Groups[2].Value))
         Check ($memoText -match "$newestVersion $($newestSection.Groups[2].Value)(\s|$)") '小节标题的发布日期干净收尾，不残留全角括号'
@@ -229,7 +225,6 @@ try {
         $area=[CodeWFSetupFixtureDesktop]::VisibleBounds($memo,$window)
         Check (($area.bottom-$area.top) -gt 60 -and ($area.right-$area.left) -gt 350) '紧凑维护窗口内路径区域完整可见'
         Capture '03-maintenance-details'
-        # 单选切到卸载时，执行按钮只改文案与配色，不整页重绘。
         if (-not $UnknownLocation -and -not $Migration -and -not $Multiple) {
             [void][CodeWFSetupFixtureDesktop]::Send($list,390,1)
             [void][CodeWFSetupFixtureDesktop]::Send($list,256,32)
