@@ -40,6 +40,15 @@
   let cacheSerial = 0, draining = false;
                                                                            
   async function render(id, source) {
+    if (window.VexExtraDiagrams && /^\s*wardley-beta\b/.test(source)) {
+      return VexExtraDiagrams.renderWardley(source, id);
+    }
+    if (window.VexExtraDiagrams && /^\s*cynefin-beta\b/i.test(source)) {
+      return VexExtraDiagrams.renderCynefin(source, id);
+    }
+    if (window.VexExtraDiagrams && /^\s*eventmodeling\b/.test(source)) {
+      return VexExtraDiagrams.renderEventModeling(source, id);
+    }
     let entry = cache.get(source);
     if (!entry) {
       initialize();
@@ -57,7 +66,7 @@
   }
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (entry.isIntersecting) ready.add(entry.target); else ready.delete(entry.target);
+      ready.add(entry.target);
     }
     drain();
   }, {rootMargin:'160px 0px'});
@@ -66,7 +75,6 @@
   }
   function schedule(host, callback) {
     prune(); jobs.set(host,callback); observer.observe(host);
-                                                                                     
     if (ready.has(host)) drain();
   }
   async function drain() {
@@ -74,7 +82,6 @@
     draining = true;
     try {
       while (ready.size) {
-                                                                             
         await new Promise(resolve => setTimeout(resolve,0));
         prune();
         const hosts = [...ready].filter(host => jobs.has(host) && host.getClientRects().length);
@@ -82,7 +89,7 @@
         const host = hosts[0];
         if (!host) break;
         const callback = jobs.get(host); jobs.delete(host); ready.delete(host); observer.unobserve(host);
-        await callback();
+        await Promise.race([callback(), new Promise(resolve => setTimeout(resolve, 15000))]);
       }
     } finally { draining = false; }
   }

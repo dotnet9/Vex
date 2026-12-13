@@ -72,7 +72,7 @@ fs.mkdirSync(out,{recursive:true});
                                                             
   await page.keyboard.press('Escape');await page.keyboard.press('F1');
   await page.fill('.cp-input','mermaid');await page.waitForTimeout(250);
-  assert.equal(await page.locator('.cp-item').count(),25);
+  assert.equal(await page.locator('.cp-item').count(),34);
   await page.keyboard.press('End');
   const lastRow=await page.evaluate(()=>{const items=[...document.querySelectorAll('.cp-item')];return items[items.length-1].innerText.replace(/\s+/g,' ');});
   assert((await page.locator('.cp-item.active').innerText()).replace(/\s+/g,' ')===lastRow,'End jumps to the last row: '+await page.locator('.cp-item.active').innerText());

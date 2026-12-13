@@ -43,7 +43,7 @@ const out=path.resolve(process.env.VEX_CAPTURE_DIR || path.join(__dirname,'../..
                                                     
  const hosts=page.locator('#markdown-preview .md-diagram');
  for(let index=0;index<await hosts.count();index++)await hosts.nth(index).scrollIntoViewIfNeeded();
- await page.waitForFunction(()=>{const nodes=[...document.querySelectorAll('#markdown-preview .md-diagram')];return nodes.length===24&&nodes.every(node=>node.dataset.rendered==='true');},null,{timeout:120000});
+ await page.waitForFunction(()=>{const nodes=[...document.querySelectorAll('#markdown-preview .md-diagram')];return nodes.length===33&&nodes.every(node=>node.dataset.rendered==='true');},null,{timeout:120000});
  const diagram=await page.evaluate(()=>[...document.querySelectorAll('#markdown-preview .md-diagram')].map(el=>{const svg=el.querySelector('svg'),box=svg.viewBox.baseVal,rect=svg.getBoundingClientRect();return {label:el.dataset.label,width:rect.width,height:rect.height,viewBox:box.width,viewBoxHeight:box.height,overflow:getComputedStyle(el).overflowX};}));
                                                 
  for(const d of diagram)assert(d.width>0&&d.width<=d.viewBox+1&&Math.abs(d.height/d.width-d.viewBoxHeight/d.viewBox)<0.01,JSON.stringify(d));
