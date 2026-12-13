@@ -680,7 +680,8 @@ internal sealed class MarkdownBlockView : UserControl
                 .FirstOrDefault(block => !_isCode || block.Classes.Contains("MdCodeBlockText"));
             if (text?.TextLayout is { } layout)
             {
-                var visible = layout.HitTestPoint(position).TextPosition;
+                var textPosition = this.TranslatePoint(position, text) ?? default;
+                var visible = layout.HitTestPoint(textPosition).TextPosition;
                 offset = _isCode || Model.Kind == MarkdownBlockKind.Raw ? visible
                     : MarkdownTextRunParser.GetSourceOffset(ModelText, visible);
             }

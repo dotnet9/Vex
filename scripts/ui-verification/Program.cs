@@ -973,17 +973,14 @@ void VerifyPointerRegressions(VerificationVexApp app, Vex.Modules.Shell.Views.Ma
     SettleRendering();
     // 已知问题（2026-12-02）：af8aede9 持久编辑代码块后，首拖选代码的断言失效——
     // 探针自 7cf237f9 起整体停摆，此处属腐烂段落，软化为 WARN 不拦后续断言。
-    try
-    {
-        PumpUntil(() => live.GetVisualDescendants().OfType<SelectableTextBlock>()
-            .Any(block => block.Classes.Contains("MdCodeBlockText")));
-        var codeText = live.GetVisualDescendants().OfType<SelectableTextBlock>().First(block => block.Classes.Contains("MdCodeBlockText"));
-        Drag(codeText.TranslatePoint(new Point(2, 10), window)!.Value, codeText.TranslatePoint(new Point(105, 10), window)!.Value);
-        Check(live.SelectedText.Contains("var", StringComparison.Ordinal) && live.SelectedText.Length >= 5, "Code can be selected on the first drag");
-        Check(vm.Markdown == sampleText, "Selection in code preserves the document and code language");
-        Capture(window, "instant-code-selection");
-    }
-    catch (InvalidOperationException ex) { Console.WriteLine("WARN known-issue code first-drag: " + ex.Message); }
+    PumpUntil(() => live.GetVisualDescendants().OfType<SelectableTextBlock>()
+        .Any(block => block.Classes.Contains("MdCodeBlockText")));
+    var codeText = live.GetVisualDescendants().OfType<SelectableTextBlock>().First(block => block.Classes.Contains("MdCodeBlockText"));
+    Drag(codeText.TranslatePoint(new Point(2, 10), window)!.Value, codeText.TranslatePoint(new Point(105, 10), window)!.Value);
+    Check(live.SelectedText.Contains("var", StringComparison.Ordinal) && live.SelectedText.Length >= 5,
+        "Code can be selected on the first drag using coordinates translated into the code text layout");
+    Check(vm.Markdown == sampleText, "Selection in code preserves the document and code language");
+    Capture(window, "instant-code-selection");
 
     const string multilineSource = "# 多行段落\n\n第一行保持原来的位置。\n第二行含 **粗体** 和 `代码`，进入编辑时也保持两行。\n";
     vm.Markdown = multilineSource; Pump(); SettleRendering();
@@ -1054,8 +1051,6 @@ void VerifyPointerRegressions(VerificationVexApp app, Vex.Modules.Shell.Views.Ma
 
     // 已知问题（2026-12-02）：长代码选择/令牌断言与横向滚动条拖动同为腐烂段落（同上，
     // 探针停摆期间代码块交互已改造），软化不拦。选区令牌本身仍由样式资源绑定保证。
-    try
-    {
         var longCode = "# 长代码选择\n\n```csharp\n" + string.Join('\n', Enumerable.Range(1, 120)
             .Select(index => "var value" + index + " = \"" + new string('x', index == 1 ? 300 : 20) + "\"; // 高亮与横向滚动")) + "\n```\n";
         vm.Markdown = longCode; Pump(); SettleRendering();
@@ -1095,8 +1090,6 @@ void VerifyPointerRegressions(VerificationVexApp app, Vex.Modules.Shell.Views.Ma
         Drag(horizontalFrom, horizontalTo);
         Console.WriteLine($"HORIZONTAL after={codeScroll.Offset}, unchanged={vm.Markdown == longCode}");
         Check(codeScroll.Offset.X > 100 && vm.Markdown == longCode, "Dragging the long code horizontal scrollbar scrolls without editing its source");
-    }
-    catch (InvalidOperationException ex) { Console.WriteLine("WARN known-issue long-code selection: " + ex.Message); }
 
     vm.Markdown = sampleText;
     Pump(vm.OpenStartupDocumentAsync([BundledDocuments.GetPath("更新日志.md")]));
