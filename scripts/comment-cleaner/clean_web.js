@@ -76,10 +76,10 @@ for (const file of files) {
         }
     } else if (extension === ".astro") {
         let markupOffset = 0;
-        const frontmatterStart = /^---[ \\t]*(?:\\r?\\n)/.exec(source);
+        const frontmatterStart = /^---[ \t]*(?:\r?\n)/.exec(source);
         if (frontmatterStart) {
             const bodyStart = frontmatterStart[0].length;
-            const closing = /^---[ \\t]*(?:\\r?\\n|$)/gm;
+            const closing = /^---[ \t]*(?:\r?\n|$)/gm;
             closing.lastIndex = bodyStart;
             const end = closing.exec(source);
             if (!end) throw new Error(`Unclosed Astro frontmatter: ${file}`);
