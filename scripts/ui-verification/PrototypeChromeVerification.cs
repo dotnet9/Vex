@@ -717,30 +717,28 @@ internal static class PrototypeChromeVerification
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
         var toastCard = window.GetVisualDescendants().OfType<Ursa.Controls.ToastCard>().LastOrDefault();
-        if (toastCard is not null)
-        {
-            var itemsPanel = toastCard.GetVisualAncestors().OfType<Avalonia.Controls.ReversibleStackPanel>().FirstOrDefault();
-            var toastHostControl = toastCard.GetVisualAncestors().OfType<Ursa.Controls.WindowToastManager>().FirstOrDefault();
-            var panelOrigin = itemsPanel?.TranslatePoint(default, window) ?? default;
-            var panelGapBelow = window.Bounds.Height - (panelOrigin.Y + (itemsPanel?.Bounds.Height ?? 0));
-            var panelGapRight = window.Bounds.Width - (panelOrigin.X + (itemsPanel?.Bounds.Width ?? 0));
-            Check(toastHostControl is not null && itemsPanel is not null,
-                "The toast is hosted by the window's own toast layer");
-            Check(itemsPanel!.Bounds.Height > 0,
-                "The toast band keeps its own row height inside the layer (headless never lays out the card body itself)");
-            Check(panelGapBelow >= 58 && panelGapBelow <= 70,
-                "The toast sits above the status bar and the floating dock (prototype .proto-toast-wrap: bottom 64px)");
-            Check(Math.Abs(panelOrigin.X - panelGapRight) <= 2 && panelOrigin.X >= 15
-                  && toastCard.Bounds.Width <= window.Bounds.Width - 32 + 1,
-                "The toast column is centred and keeps the prototype's 16px side insets (.proto-toast-wrap: max-width calc(100% - 32px))");
-            Check(itemsPanel.Orientation == Avalonia.Layout.Orientation.Vertical && itemsPanel.Spacing == 8,
-                "Toasts stack top-down with the prototype's 8px gap (.proto-toast-wrap: flex column, gap 8px)");
-            var textHosts = toastCard.GetSelfAndVisualDescendants().OfType<TextBlock>()
-                .Where(t => t.Text?.Contains(toastText) == true).ToList();
-            Check(textHosts.Count > 0 && textHosts.All(t => t.TextWrapping == Avalonia.Media.TextWrapping.Wrap
-                                                       && t.TextAlignment == Avalonia.Media.TextAlignment.Center),
-                "A long toast wraps onto more lines and stays centred (prototype .proto-toast: white-space normal, text-align center)");
-        }
+        Check(toastCard is not null, "The published toast materializes as a visible card");
+        var itemsPanel = toastCard!.GetVisualAncestors().OfType<Avalonia.Controls.ReversibleStackPanel>().FirstOrDefault();
+        var toastHostControl = toastCard.GetVisualAncestors().OfType<Ursa.Controls.WindowToastManager>().FirstOrDefault();
+        Check(toastHostControl is not null && itemsPanel is not null,
+            "The toast is hosted by the window's own toast layer");
+        var panelOrigin = itemsPanel!.TranslatePoint(default, window) ?? default;
+        var panelGapBelow = window.Bounds.Height - (panelOrigin.Y + itemsPanel.Bounds.Height);
+        var panelGapRight = window.Bounds.Width - (panelOrigin.X + itemsPanel.Bounds.Width);
+        Check(itemsPanel.Bounds.Height > 0,
+            "The toast band keeps its own row height inside the layer (headless never lays out the card body itself)");
+        Check(panelGapBelow >= 58 && panelGapBelow <= 70,
+            "The toast sits above the status bar and the floating dock (prototype .proto-toast-wrap: bottom 64px)");
+        Check(Math.Abs(panelOrigin.X - panelGapRight) <= 2 && panelOrigin.X >= 15
+              && toastCard.Bounds.Width <= window.Bounds.Width - 32 + 1,
+            "The toast column is centred and keeps the prototype's 16px side insets (.proto-toast-wrap: max-width calc(100% - 32px))");
+        Check(itemsPanel.Orientation == Avalonia.Layout.Orientation.Vertical && itemsPanel.Spacing == 8,
+            "Toasts stack top-down with the prototype's 8px gap (.proto-toast-wrap: flex column, gap 8px)");
+        var textHosts = toastCard.GetSelfAndVisualDescendants().OfType<TextBlock>()
+            .Where(t => t.Text?.Contains(toastText) == true).ToList();
+        Check(textHosts.Count > 0 && textHosts.All(t => t.TextWrapping == Avalonia.Media.TextWrapping.Wrap
+                                                   && t.TextAlignment == Avalonia.Media.TextAlignment.Center),
+            "A long toast wraps onto more lines and stays centred (prototype .proto-toast: white-space normal, text-align center)");
         Check(settings.Current.IsSidebarVisible == true,
             "The automatic collapse is a layout concession, not a preference: the saved sidebar choice stays untouched");
         window.Width = 1440; Render();
