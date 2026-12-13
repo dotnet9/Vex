@@ -35,6 +35,11 @@ jobs:
       - name: 更新状态与启动失败边界
         shell: pwsh
         run: dotnet run --project scripts/update-verification -c Release
+      - name: 核心设置持久化单元测试
+        shell: pwsh
+        run: |
+          dotnet test src/Vex.Core.Tests/Vex.Core.Tests.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { throw 'Core unit tests failed' }
       - name: 统一更新浮层与四语布局
         shell: pwsh
         run: |

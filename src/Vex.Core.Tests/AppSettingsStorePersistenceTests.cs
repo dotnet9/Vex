@@ -68,7 +68,7 @@ public sealed class AppSettingsStorePersistenceTests
 
         var reopened = new AppSettingsStore();
         Assert.Equal("ja-JP", reopened.Current.CultureName);
-        Assert.True(reopened.Current.HasExplicitLanguageSelection);
+        Assert.Equal(true, reopened.Current.HasExplicitLanguageSelection);
     }
 
     [Fact]
