@@ -98,6 +98,7 @@ for (const file of files) {
     const source = fs.readFileSync(file, "utf8");
     const extension = path.extname(file).toLowerCase();
     const ranges = [];
+    try {
     if ([".js", ".cjs", ".mjs", ".ts", ".tsx", ".jsx"].includes(extension)) {
         const isTypeScript = extension === ".ts" || extension === ".tsx";
         const isTsx = extension === ".tsx";
@@ -147,6 +148,9 @@ for (const file of files) {
     } else {
         const document = parseHtml(source, { sourceCodeLocationInfo: true });
         collectHtmlComments(document, ranges, 0, source);
+    }
+    } catch (error) {
+        throw new Error(`Comment cleanup failed for ${file}: ${error.message}`);
     }
     if (ranges.length === 0) continue;
     const cleaned = applyRanges(source, ranges);
