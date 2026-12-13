@@ -1,0 +1,10 @@
+{
+  "name": "vex-comment-cleaner",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@babel/parser": "7.28.5",
+    "parse5": "7.3.0",
+    "postcss": "8.5.6"
+  }
+}

@@ -1,0 +1,100 @@
+import fs from "node:fs";
+import path from "node:path";
+import { parse as parseJavaScript } from "@babel/parser";
+import postcss from "postcss";
+import { parse as parseHtml } from "parse5";
+
+const root = path.resolve(process.argv[2] ?? ".");
+const artifactRoot = path.resolve(process.argv[3] ?? path.join(process.env.TEMP ?? ".", "vex-comment-cleanup"));
+const excluded = new Set([".git", "bin", "obj", "artifacts", "node_modules", ".vs", ".idea"]);
+const extensions = new Set([".js", ".cjs", ".mjs", ".ts", ".tsx", ".jsx", ".css", ".html"]);
+const preserved = [
+    "SPDX-License-Identifier", "Copyright", "Licensed under", "All rights reserved",
+    "@__PURE__", "#__PURE__", "sourceMappingURL", "eslint", "ts-ignore", "ts-expect-error",
+    "ts-nocheck", "ts-check", "prettier-ignore", "webpack", "vite-ignore", "istanbul",
+    "c8 ignore", "coverage", "global", "region", "endregion", "jsx", "flow"
+];
+const files = [];
+function walk(directory) {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+        if (entry.isDirectory()) {
+            if (!excluded.has(entry.name.toLowerCase())) walk(path.join(directory, entry.name));
+        } else if (extensions.has(path.extname(entry.name).toLowerCase())) {
+            files.push(path.join(directory, entry.name));
+        }
+    }
+}
+walk(root);
+files.sort();
+let changed = 0;
+let removed = 0;
+function shouldPreserve(value) {
+    if (value.startsWith("/*!")) return true;
+    const lower = value.toLowerCase();
+    return preserved.some(marker => lower.includes(marker.toLowerCase()));
+}
+function applyRanges(source, ranges) {
+    const chars = source.split("");
+    for (const [start, end] of ranges.sort((a, b) => b[0] - a[0])) {
+        for (let index = start; index < end; index++) {
+            if (chars[index] !== "\r" && chars[index] !== "\n") chars[index] = " ";
+        }
+    }
+    return chars.join("");
+}
+function collectHtmlComments(node, ranges) {
+    if (!node || typeof node !== "object") return;
+    if (node.nodeName === "#comment" && node.sourceCodeLocation) {
+        const value = node.data ?? "";
+        if (!shouldPreserve(value)) ranges.push([node.sourceCodeLocation.startOffset, node.sourceCodeLocation.endOffset]);
+    }
+    for (const child of node.childNodes ?? []) collectHtmlComments(child, ranges);
+    if (node.content) collectHtmlComments(node.content, ranges);
+}
+for (const file of files) {
+    const source = fs.readFileSync(file, "utf8");
+    const extension = path.extname(file).toLowerCase();
+    const ranges = [];
+    if ([".js", ".cjs", ".mjs", ".ts", ".tsx", ".jsx"].includes(extension)) {
+        const isTypeScript = extension === ".ts" || extension === ".tsx";
+        const ast = parseJavaScript(source, {
+            sourceType: "unambiguous",
+            errorRecovery: true,
+            allowAwaitOutsideFunction: true,
+            allowReturnOutsideFunction: true,
+            plugins: isTypeScript
+                ? ["typescript", "jsx", "decorators-legacy", "topLevelAwait", "importAttributes"]
+                : ["jsx", "decorators-legacy", "topLevelAwait", "importAttributes"]
+        });
+        for (const comment of ast.comments ?? []) {
+            const value = source.slice(comment.start, comment.end);
+            if (!shouldPreserve(value)) ranges.push([comment.start, comment.end]);
+        }
+    } else if (extension === ".css") {
+        const rootNode = postcss.parse(source, { from: file });
+        rootNode.walkComments(comment => {
+            const start = comment.source?.start?.offset;
+            const end = comment.source?.end?.offset;
+            if (start != null && end != null && !shouldPreserve(comment.text ?? "")) {
+                const rawStart = Math.max(0, start - 2);
+                const rawEnd = Math.min(source.length, end + 2);
+                ranges.push([rawStart, rawEnd]);
+            }
+        });
+    } else {
+        const document = parseHtml(source, { sourceCodeLocationInfo: true });
+        collectHtmlComments(document, ranges);
+    }
+    if (ranges.length === 0) continue;
+    const cleaned = applyRanges(source, ranges);
+    if (cleaned === source) continue;
+    fs.writeFileSync(file, cleaned, "utf8");
+    const relative = path.relative(root, file);
+    const destination = path.join(artifactRoot, relative);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(file, destination);
+    changed++;
+    removed += ranges.length;
+}
+console.log(`JavaScript, TypeScript, CSS and HTML files scanned: ${files.length}; files changed: ${changed}; comment ranges removed: ${removed}.`);
+console.log(`Changed source artifact: ${artifactRoot}`);
