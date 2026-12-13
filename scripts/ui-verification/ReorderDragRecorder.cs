@@ -128,9 +128,13 @@ internal static class ReorderDragRecorder
         Check(codePos >= 0 && codePos < listPos && listPos < quotePos && quotePos < paraPos,
             "落位后顺序：代码 → 列表 → 引用 → 段落（引用跳过两块）");
         var modelText = (vm.Markdown ?? string.Empty).Replace("\r\n", "\n");
-        Check(modelText.IndexOf("```csharp", StringComparison.Ordinal) < modelText.IndexOf("引用：传感器在线", StringComparison.Ordinal)
-              && modelText.IndexOf("采样通道二", StringComparison.Ordinal) < modelText.IndexOf("引用：传感器在线", StringComparison.Ordinal),
-            "拖拽排序同步提交到文档模型，而不只改变视图文本");
+        var modelCodePos = modelText.IndexOf("```csharp", StringComparison.Ordinal);
+        var modelListPos = modelText.IndexOf("采样通道二", StringComparison.Ordinal);
+        var modelQuotePos = modelText.IndexOf("引用：传感器在线", StringComparison.Ordinal);
+        Check(modelCodePos >= 0 && modelListPos > modelCodePos && modelQuotePos > modelListPos
+              && modelText.IndexOf("以上配置", StringComparison.Ordinal) > modelQuotePos
+              && modelText == reordered,
+            "拖拽排序同步提交到文档模型，视图与源码顺序完全一致");
         Capture("5-dropped");
 
         // 5) Ctrl+Z：撤销栈弹出落位前快照，整篇还原（与载入时的规范化文本逐字节一致）。

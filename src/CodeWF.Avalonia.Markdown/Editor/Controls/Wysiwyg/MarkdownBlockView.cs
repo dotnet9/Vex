@@ -770,7 +770,8 @@ internal sealed class MarkdownBlockView : UserControl
                     : MarkdownTextRunParser.GetTextOffset(ModelText, offset);
             }
             else if (_preview?.GetVisualDescendants()
-                .OfType<global::CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView>().FirstOrDefault() is { } segment
+                .OfType<global::CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView>()
+                .FirstOrDefault(candidate => !_isCode || candidate.Classes.Contains("MdCodeBlockText")) is { } segment
                 && segment.GetTextBounds(_isCode || Model.Kind == MarkdownBlockKind.Raw
                     ? offset : MarkdownTextRunParser.GetTextOffset(ModelText, offset)) is { } segmentBounds)
             {
