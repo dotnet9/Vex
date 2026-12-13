@@ -79,12 +79,14 @@ for (const file of files) {
         rootNode.walkComments(comment => {
             const start = comment.source?.start?.offset;
             const end = comment.source?.end?.offset;
-            if (start != null && end != null && !shouldPreserve(comment.text ?? "")) {
-                const raw = source.slice(start, end);
-                if (!raw.startsWith("/*") || !raw.endsWith("*/")) {
-                    throw new Error(`PostCSS comment offsets are not delimiter-aligned: ${file}`);
+            const commentText = comment.toString();
+            if (start != null && end != null && !shouldPreserve(commentText)) {
+                const exact = source.slice(start, end) === commentText ? start
+                    : source.indexOf(commentText, Math.max(0, start - 4));
+                if (exact < 0 || exact > start + 4) {
+                    throw new Error(`Unable to locate the exact PostCSS comment range: ${file}`);
                 }
-                ranges.push([start, end]);
+                ranges.push([exact, exact + commentText.length]);
             }
         });
     } else {
