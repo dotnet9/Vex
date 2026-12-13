@@ -127,6 +127,10 @@ internal static class ReorderDragRecorder
         var paraPos = PosOf("以上配置");
         Check(codePos >= 0 && codePos < listPos && listPos < quotePos && quotePos < paraPos,
             "落位后顺序：代码 → 列表 → 引用 → 段落（引用跳过两块）");
+        var modelText = (vm.Markdown ?? string.Empty).Replace("\r\n", "\n");
+        Check(modelText.IndexOf("```csharp", StringComparison.Ordinal) < modelText.IndexOf("引用：传感器在线", StringComparison.Ordinal)
+              && modelText.IndexOf("采样通道二", StringComparison.Ordinal) < modelText.IndexOf("引用：传感器在线", StringComparison.Ordinal),
+            "拖拽排序同步提交到文档模型，而不只改变视图文本");
         Capture("5-dropped");
 
         // 5) Ctrl+Z：撤销栈弹出落位前快照，整篇还原（与载入时的规范化文本逐字节一致）。
@@ -139,7 +143,8 @@ internal static class ReorderDragRecorder
         });
         Frame(); Frame();
         var restored = (editor.Text ?? string.Empty).Replace("\r\n", "\n");
-        Check(restored == baseline, "Ctrl+Z 后文本与载入时的规范化文本逐字节一致");
+        Check(restored == baseline && (vm.Markdown ?? string.Empty).Replace("\r\n", "\n") == baseline,
+            "Ctrl+Z 后视图与文档模型都逐字节恢复载入时文本");
         Capture("6-undone");
 
         // 动图：六状态连播（每帧 3 次，约 1.8 秒）。

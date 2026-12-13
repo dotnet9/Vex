@@ -124,12 +124,19 @@ internal static class ReadingPointerVerification
                 $"Reading view has no default right-click menu: {scaling}/{theme}/{culture}");
 
             var point = segment.TranslatePoint(new Point(30, 10), window)!.Value;
+            var offsetBeforeRightClick = readingScroll.Offset.Y;
             window.MouseMove(point);
             window.MouseDown(point, MouseButton.Right);
             window.MouseUp(point, MouseButton.Right);
-            Render();
+            for (var settle = 0; settle < 3; settle++)
+            {
+                Render();
+                Thread.Sleep(10);
+            }
             Check(viewer.ContextMenu is null && segment.ContextMenu is null,
                 $"Right-click leaves reading view menu-free: {scaling}/{theme}/{culture}");
+            Check(Math.Abs(readingScroll.Offset.Y - offsetBeforeRightClick) < .5,
+                $"Right-click does not shift the reading viewport: {scaling}/{theme}/{culture}");
         }
 
         window.SetRenderScaling(1);
