@@ -141,8 +141,11 @@ for (const file of files) {
             }
             markupOffset = end.index + end[0].length;
         }
-        const document = parseHtml(source.slice(markupOffset), { sourceCodeLocationInfo: true });
-        collectHtmlComments(document, ranges, markupOffset, source.slice(markupOffset));
+        const markup = source.slice(markupOffset);
+        const parseableMarkup = markup.replace(/<script\\b[^>]*\\/>/gi,
+            tag => tag.replace(/[^\\r\\n]/g, " "));
+        const document = parseHtml(parseableMarkup, { sourceCodeLocationInfo: true });
+        collectHtmlComments(document, ranges, markupOffset, markup);
     } else if (extension === ".css") {
         collectCssComments(source, ranges);
     } else {
