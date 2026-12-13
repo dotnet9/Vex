@@ -41,7 +41,7 @@ function applyRanges(source, ranges) {
     }
     return chars.join("");
 }
-function collectCssComments(source, ranges) {
+function collectCssComments(source, ranges, baseOffset = 0) {
     let quote = null;
     let escaped = false;
     for (let index = 0; index < source.length; index++) {
@@ -60,20 +60,39 @@ function collectCssComments(source, ranges) {
             const end = source.indexOf("*/", index + 2);
             if (end < 0) throw new Error(`Unclosed CSS comment: ${source.slice(index, index + 48)}`);
             const value = source.slice(index, end + 2);
-            if (!shouldPreserve(value)) ranges.push([index, end + 2]);
+            if (!shouldPreserve(value)) ranges.push([baseOffset + index, baseOffset + end + 2]);
             index = end + 1;
         }
     }
 }
 
-function collectHtmlComments(node, ranges, baseOffset = 0) {
+function collectHtmlComments(node, ranges, baseOffset = 0, markupSource = "") {
     if (!node || typeof node !== "object") return;
     if (node.nodeName === "#comment" && node.sourceCodeLocation) {
         const value = node.data ?? "";
         if (!shouldPreserve(value)) ranges.push([baseOffset + node.sourceCodeLocation.startOffset, baseOffset + node.sourceCodeLocation.endOffset]);
     }
-    for (const child of node.childNodes ?? []) collectHtmlComments(child, ranges, baseOffset);
-    if (node.content) collectHtmlComments(node.content, ranges, baseOffset);
+    const location = node.sourceCodeLocation;
+    if (node.tagName === "script" && location?.startTag?.endOffset != null && location?.endTag?.startOffset != null) {
+        const start = location.startTag.endOffset;
+        const script = markupSource.slice(start, location.endTag.startOffset);
+        const ast = parseJavaScript(script, {
+            sourceType: "unambiguous",
+            errorRecovery: true,
+            allowAwaitOutsideFunction: true,
+            allowReturnOutsideFunction: true,
+            plugins: ["jsx", "decorators-legacy", "topLevelAwait", "importAttributes"]
+        });
+        for (const comment of ast.comments ?? []) {
+            const value = script.slice(comment.start, comment.end);
+            if (!shouldPreserve(value)) ranges.push([baseOffset + start + comment.start, baseOffset + start + comment.end]);
+        }
+    } else if (node.tagName === "style" && location?.startTag?.endOffset != null && location?.endTag?.startOffset != null) {
+        const start = location.startTag.endOffset;
+        collectCssComments(markupSource.slice(start, location.endTag.startOffset), ranges, baseOffset + start);
+    }
+    for (const child of node.childNodes ?? []) collectHtmlComments(child, ranges, baseOffset, markupSource);
+    if (node.content) collectHtmlComments(node.content, ranges, baseOffset, markupSource);
 }
 for (const file of files) {
     const source = fs.readFileSync(file, "utf8");
@@ -122,12 +141,12 @@ for (const file of files) {
             markupOffset = end.index + end[0].length;
         }
         const document = parseHtml(source.slice(markupOffset), { sourceCodeLocationInfo: true });
-        collectHtmlComments(document, ranges, markupOffset);
+        collectHtmlComments(document, ranges, markupOffset, source.slice(markupOffset));
     } else if (extension === ".css") {
         collectCssComments(source, ranges);
     } else {
         const document = parseHtml(source, { sourceCodeLocationInfo: true });
-        collectHtmlComments(document, ranges);
+        collectHtmlComments(document, ranges, 0, source);
     }
     if (ranges.length === 0) continue;
     const cleaned = applyRanges(source, ranges);
