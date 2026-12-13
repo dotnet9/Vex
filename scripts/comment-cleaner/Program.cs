@@ -8,7 +8,7 @@ var excluded = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 {
     ".git", "bin", "obj", "artifacts", "node_modules", ".vs", ".idea"
 };
-var files = new[] { "*.cs", "*.axaml", "*.xaml", "*.xml", "*.tt" }
+var files = new[] { "*.cs", "*.axaml", "*.xaml", "*.xml", "*.csproj", "*.props", "*.targets", "*.config", "*.pubxml", "*.resx", "*.tt" }
     .SelectMany(pattern => Directory.EnumerateFiles(root, pattern, SearchOption.AllDirectories))
     .Where(path => !Path.GetRelativePath(root, path).Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
         .Any(excluded.Contains))
