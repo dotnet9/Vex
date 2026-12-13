@@ -30,7 +30,6 @@ internal static class ReadingPointerVerification
 
         // 阅读视口交互优先于已排队的编辑器光标跟随：长文档中先排入一个指向文首的
         // 跟随请求，再在当前可见段落点击/拖选；请求不得在指针手势之后把阅读页拉走。
-        var originalMarkdown = vm.Markdown;
         var longReadingDocument = string.Join("\n\n", Enumerable.Range(1, 90)
             .Select(index => $"第 {index} 段阅读内容，用于验证点击与文本选择不会触发程序化滚动。"));
         var previewView = window.Workspace.FindControl<Vex.Modules.Workspace.Views.MarkdownPreviewView>("PreviewGuideTarget")!;
@@ -85,13 +84,17 @@ internal static class ReadingPointerVerification
         Check(viewer.HasSelection, "Dragging across a reading paragraph creates a real text selection");
         Check(Math.Abs(readingScroll.Offset.Y - offsetBeforeGesture) < .5,
             "Selecting reading text does not move the reading viewport");
-        vm.Markdown = originalMarkdown;
+        // 菜单验证使用独立纯文本短文档，避免复用刚完成拖选的旧图表文档时，
+        // MarkdownViewer 的选区/延迟块生命周期影响控件重建。
+        const string menuMarkdown = "Vex - Reading menu verification paragraph.";
+        vm.Markdown = menuMarkdown;
         documentDeadline = DateTime.UtcNow.AddSeconds(12);
-        while (viewer.CurrentModel.Source != originalMarkdown && DateTime.UtcNow < documentDeadline)
+        while (viewer.CurrentModel.Source != menuMarkdown && DateTime.UtcNow < documentDeadline)
         {
             Render();
             Thread.Sleep(5);
         }
+        readingScroll = viewer.GetVisualAncestors().OfType<ScrollViewer>().First();
         readingScroll.Offset = default;
         Render();
         SelectableTextBlock? menuText = null;
@@ -100,10 +103,11 @@ internal static class ReadingPointerVerification
         {
             Render();
             menuText = viewer.GetVisualDescendants().OfType<SelectableTextBlock>()
-                .FirstOrDefault(t => (t.Inlines?.Text ?? t.Text ?? "").StartsWith("Vex -"));
+                .FirstOrDefault(t => (t.Inlines?.Text ?? t.Text ?? "").Contains("Reading menu verification", StringComparison.Ordinal));
             if (menuText is null) Thread.Sleep(10);
         }
-        Check(menuText is not null, "Restoring the short reading fixture resets its scroll offset and realizes its paragraph");
+        Check(menuText is not null,
+            $"Short menu fixture realizes its paragraph after reset: source={viewer.CurrentModel.Source == menuMarkdown}, blocks={viewer.GetVisualDescendants().OfType<SelectableTextBlock>().Count()}, offset={readingScroll.Offset.Y:0.#}, extent={readingScroll.Extent.Height:0.#}");
 
         if (menus)
         foreach (var scaling in new[] { 1d, 1.25, 1.5, 2 })
@@ -112,8 +116,17 @@ internal static class ReadingPointerVerification
         {
             window.SetRenderScaling(scaling);
             vm.Appearance.SelectThemeByKey(theme); vm.Appearance.SelectLanguageByCulture(culture); Render();
-            var text = menuText!;
-            var menu = text.ContextMenu!;
+            SelectableTextBlock? text = null;
+            var textDeadline = DateTime.UtcNow.AddSeconds(8);
+            while (text is null && DateTime.UtcNow < textDeadline)
+            {
+                Render();
+                text = viewer.GetVisualDescendants().OfType<SelectableTextBlock>()
+                    .FirstOrDefault(t => (t.Inlines?.Text ?? t.Text ?? "").Contains("Reading menu verification", StringComparison.Ordinal));
+                if (text is null) Thread.Sleep(10);
+            }
+            Check(text is not null, $"Reading menu paragraph remains realized after {scaling}/{theme}/{culture}");
+            var menu = text!.ContextMenu!;
             var point = text.TranslatePoint(new Point(30, 10), window)!.Value;
             window.MouseMove(point);
             window.MouseDown(point, MouseButton.Right); window.MouseUp(point, MouseButton.Right);
