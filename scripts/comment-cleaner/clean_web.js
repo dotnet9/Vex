@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parse as parseJavaScript } from "@babel/parser";
-import postcss from "postcss";
 import { parse as parseHtml } from "parse5";
 
 const root = path.resolve(process.argv[2] ?? ".");
@@ -42,6 +41,31 @@ function applyRanges(source, ranges) {
     }
     return chars.join("");
 }
+function collectCssComments(source, ranges) {
+    let quote = null;
+    let escaped = false;
+    for (let index = 0; index < source.length; index++) {
+        const current = source[index];
+        if (quote !== null) {
+            if (escaped) escaped = false;
+            else if (current === "\\\\") escaped = true;
+            else if (current === quote) quote = null;
+            continue;
+        }
+        if (current === "'" || current === '"') {
+            quote = current;
+            continue;
+        }
+        if (source.startsWith("/*", index)) {
+            const end = source.indexOf("*/", index + 2);
+            if (end < 0) throw new Error(`Unclosed CSS comment: ${source.slice(index, index + 48)}`);
+            const value = source.slice(index, end + 2);
+            if (!shouldPreserve(value)) ranges.push([index, end + 2]);
+            index = end + 1;
+        }
+    }
+}
+
 function collectHtmlComments(node, ranges, baseOffset = 0) {
     if (!node || typeof node !== "object") return;
     if (node.nodeName === "#comment" && node.sourceCodeLocation) {
@@ -100,20 +124,7 @@ for (const file of files) {
         const document = parseHtml(source.slice(markupOffset), { sourceCodeLocationInfo: true });
         collectHtmlComments(document, ranges, markupOffset);
     } else if (extension === ".css") {
-        const rootNode = postcss.parse(source, { from: file });
-        rootNode.walkComments(comment => {
-            const start = comment.source?.start?.offset;
-            const end = comment.source?.end?.offset;
-            const commentText = comment.toString();
-            if (start != null && end != null && !shouldPreserve(commentText)) {
-                const exact = source.slice(start, end) === commentText ? start
-                    : source.indexOf(commentText, Math.max(0, start - 4));
-                if (exact < 0 || exact > start + 4) {
-                    throw new Error(`Unable to locate the exact PostCSS comment range: ${file}`);
-                }
-                ranges.push([exact, exact + commentText.length]);
-            }
-        });
+        collectCssComments(source, ranges);
     } else {
         const document = parseHtml(source, { sourceCodeLocationInfo: true });
         collectHtmlComments(document, ranges);
