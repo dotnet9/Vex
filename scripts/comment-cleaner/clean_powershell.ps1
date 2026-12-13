@@ -22,10 +22,6 @@ foreach ($file in $files) {
     $parseErrors = $null
     [System.Management.Automation.Language.Parser]::ParseInput($source, [ref]$tokens, [ref]$parseErrors) | Out-Null
     $comments = @($tokens | Where-Object {
-        $_.Kind -eq [System.Management.Automation.Language.TokenKind]::Comment -and
-        -not ($preserved | Where-Object { $_.Length -gt 0 -and $_.ToLowerInvariant() -in $_.ToString().ToLowerInvariant() })
-    })
-    $comments = @($tokens | Where-Object {
         if ($_.Kind -ne [System.Management.Automation.Language.TokenKind]::Comment) { return $false }
         $commentText = $_.Text
         foreach ($notice in $preserved) {
@@ -34,15 +30,17 @@ foreach ($file in $files) {
         return $true
     })
     if ($comments.Count -eq 0) { continue }
-    $builder = [System.Text.StringBuilder]::new($source)
-    foreach ($comment in ($comments | Sort-Object { $_.Extent.StartOffset } -Descending)) {
+    $characters = $source.ToCharArray()
+    foreach ($comment in $comments) {
         $start = $comment.Extent.StartOffset
-        $length = $comment.Extent.EndOffset - $start
-        for ($index = $start; $index -lt $start + $length; $index++) {
-            if ($source[$index] -notin @("`r", "`n")) { [void]$builder.Remove($index, 1); $index--; $length-- }
+        $end = $comment.Extent.EndOffset
+        for ($index = $start; $index -lt $end; $index++) {
+            if ($characters[$index] -ne "`r" -and $characters[$index] -ne "`n") {
+                $characters[$index] = ' '
+            }
         }
     }
-    $cleaned = $builder.ToString()
+    $cleaned = -join $characters
     if ($cleaned -ceq $source) { continue }
     [System.IO.File]::WriteAllText($file.FullName, $cleaned, [System.Text.UTF8Encoding]::new($hasBom))
     $relative = $file.FullName.Substring($rootPath.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar)
