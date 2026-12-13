@@ -74,9 +74,9 @@ jobs:
           git add -u
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) {
-            Write-Host 'No C# or XAML comments to remove.'
+            Write-Host 'No removable source comments found.'
           } elseif ($LASTEXITCODE -eq 1) {
-            git commit -m "移除 C# 与 XAML 源码注释"
+            git commit -m "批量清理源码注释并保留许可声明"
             if ($LASTEXITCODE -ne 0) { throw 'Comment cleanup commit failed' }
             git push origin HEAD:main
             if ($LASTEXITCODE -ne 0) { throw 'Comment cleanup push to main failed' }

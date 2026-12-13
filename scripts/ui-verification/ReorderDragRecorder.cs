@@ -83,6 +83,23 @@ internal static class ReorderDragRecorder
         var gripCenter = Center(grip);
         window.MouseDown(gripCenter, MouseButton.Left);
         Frame();
+        Check(IndicatorCount(editor) == 1, "拖拽开始后创建唯一插入指示线");
+        grip.Focus();
+        grip.RaiseEvent(new KeyEventArgs
+        {
+            RoutedEvent = InputElement.KeyDownEvent,
+            Source = grip,
+            Key = Key.Escape,
+        });
+        Frame();
+        Check(IndicatorCount(editor) == 0
+              && (editor.Text ?? string.Empty).Replace("\r\n", "\n") == baseline
+              && (vm.Markdown ?? string.Empty).Replace("\r\n", "\n") == baseline,
+            "Escape 取消拖拽并清理指示线，文档顺序保持不变");
+        window.MouseUp(gripCenter, MouseButton.Left);
+        Frame();
+        window.MouseDown(gripCenter, MouseButton.Left);
+        Frame();
         var indicator = FindIndicator(editor);
         Check(indicator is not null && indicator.IsEffectivelyVisible && Math.Abs(indicator.Bounds.Height - 2) < .5,
             "按下后两像素插入指示线实际显示在覆盖层");
