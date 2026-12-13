@@ -191,8 +191,13 @@ internal static class ReadingPointerVerification
         Click(badge);
         editor.SelectAll(); window.KeyTextInput("flowchart LR\n A[Start] --> C[Updated]"); Render();
         Check(editor.Text!.Contains("C[Updated]"), "Direct source editor accepts keyboard text input");
-        var afterText = viewer.GetVisualDescendants().OfType<SelectableTextBlock>()
-            .Single(t => (t.Inlines?.Text ?? t.Text) == "After diagram.");
+        var afterText = viewer.GetVisualDescendants().OfType<Control>()
+            .Single(control => control switch
+            {
+                SelectableTextBlock selectable => (selectable.Inlines?.Text ?? selectable.Text) == "After diagram.",
+                CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView segment => segment.PlainText == "After diagram.",
+                _ => false
+            });
         Click(afterText);
         var commitDeadline = DateTime.UtcNow.AddSeconds(10);
         while (viewer.CurrentModel.Source != vm.Markdown && DateTime.UtcNow < commitDeadline) { Render(); Thread.Sleep(10); }
