@@ -1633,6 +1633,24 @@ public partial class MarkdownLiveEditorView : UserControl
         Canvas.SetLeft(indicator, 0);
         indicator.Width = _container.Bounds.Width > 0 ? _container.Bounds.Width : double.NaN;
         var dragTarget = fromIndex;
+        var dragActive = true;
+
+        void FinishDrag(bool commit)
+        {
+            if (!dragActive) return;
+            dragActive = false;
+            grip.PointerMoved -= OnDragMove;
+            grip.PointerReleased -= OnDragRelease;
+            grip.PointerCaptureLost -= OnDragCaptureLost;
+            pointer.Capture(null);
+            _reorderIndicatorHost.Children.Remove(indicator);
+            if (commit && dragTarget != fromIndex && dragTarget != fromIndex + 1)
+            {
+                MoveBlockTo(fromIndex, dragTarget);
+            }
+        }
+
+        void OnDragCaptureLost(object? o, PointerCaptureLostEventArgs e) => FinishDrag(false);
 
         void PositionIndicator(int insertBefore)
         {
@@ -1658,20 +1676,11 @@ public partial class MarkdownLiveEditorView : UserControl
             PositionIndicator(insertBefore);
         }
 
-        void OnDragRelease(object? o, PointerReleasedEventArgs e)
-        {
-            grip.PointerMoved -= OnDragMove;
-            grip.PointerReleased -= OnDragRelease;
-            pointer.Capture(null);
-            _reorderIndicatorHost.Children.Remove(indicator);
-            if (dragTarget != fromIndex && dragTarget != fromIndex + 1)
-            {
-                MoveBlockTo(fromIndex, dragTarget);
-            }
-        }
+        void OnDragRelease(object? o, PointerReleasedEventArgs e) => FinishDrag(true);
 
         grip.PointerMoved += OnDragMove;
         grip.PointerReleased += OnDragRelease;
+        grip.PointerCaptureLost += OnDragCaptureLost;
         PositionIndicator(fromIndex);
     }
 
