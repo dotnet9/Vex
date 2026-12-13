@@ -1,4 +1,4 @@
-// 开发期生成跨平台品牌图标；正式打包直接读取仓库内的离线资源。
+                                 
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const sharp = require('sharp');

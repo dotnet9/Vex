@@ -1,5 +1,5 @@
 #!/bin/bash
-# docs-shots 崩溃 bisect 探针：EXIT 0=good（60 帧+无崩溃）；1=bad（崩溃）；125=skip（构建失败）
+                                                                        
 cd /e/github/Apps/Vex || exit 125
 dotnet build scripts/ui-verification -c Release --nologo -v q 2>&1 | grep -qE "error CS|MSB30" && exit 125
 rm -rf artifacts/docs-shots

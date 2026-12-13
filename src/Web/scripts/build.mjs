@@ -1,9 +1,9 @@
-/**
- * 构建编排：同步内容 → 拉取指标 → astro build → pagefind 索引。
- *
- *   npm run build            全流程（本地模式同步）
- *   node scripts/build.mjs --no-sync   跳过同步（CI 已用 --ci 同步过）
- */
+   
+                                                
+  
+                                         
+                                                            
+   
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';

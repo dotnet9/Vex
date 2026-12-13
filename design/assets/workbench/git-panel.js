@@ -1,8 +1,8 @@
-/* Git 管理界面（原型）：GitHub Desktop 式全客户区左右布局。
- * rail 切换 文件/Git 两个模式：Git 模式整体替换编辑工作区；文件模式的侧栏折叠按钮在标题栏。
- * 状态机：无仓库 → 初始化 → 变更/提交（Changes/History 双 tab + 文件级 diff）→ 添加远程（推送/拉取）。
- * Diff 显示双模式：Unified 单栏 / Split 左右对照（右上齿轮弹层切换，含隐藏空白变更），带行号与增删统计。
- * 正式实现走 Vex.Git（LibGit2Sharp 嵌入式，迁移自 Vox.Git）；此处全部为演示状态，localStorage 持久化。 */
+                                         
+                                                       
+                                                                        
+                                                                 
+                                                                             
 (function () {
   'use strict';
   var esc = function (value) { return String(value).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -10,9 +10,9 @@
   var pane = document.getElementById('git-workspace');
   if (!pane) return;
 
-  /* ---------- 演示状态 ---------- */
+                                  
   var STORE_KEY = 'vex-design-git-state';
-  var DEFAULT_BRANCH = 'main';   // 原型固定默认分支（桌面版取 origin/HEAD）
+  var DEFAULT_BRANCH = 'main';                                
   var defaults = {
     repo: false, repoKey: 'vex-notes', openRepos: ['vex-notes', 'CodeWF'], repoData: {},
     branch: 'main', branches: seedBranches('main', '昨天 20:37'), recentBranches: [], remote: null, lastSync: null,
@@ -26,7 +26,7 @@
     if (!Array.isArray(state.recentBranches)) state.recentBranches = [];
   } catch (_) {}
   function persist() { try { VexStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {} }
-  /* 会话态：tab、选中项与 Diff 显示偏好不持久化 */
+                                  
   var tab = 'changes', selectedChange = null, selectedCommit = null, selectedCommitFile = null;
   var diffMode = 'unified', hideWhitespace = false, diffOptionsOpen = false;
   var imageDiffMode = 'split', imageDiffPosition = 50;
@@ -34,7 +34,7 @@
   var query = new URLSearchParams(location.search);
   if (!state.repo && (query.get('scenario') === 'git' || query.get('git') === '1')) initRepo(true);
 
-  /* ---------- 模拟数据 ---------- */
+                                  
   function seedChanges() {
     return [
       { path: '笔记/架构设计.md', status: 'M', checked: true,
@@ -62,7 +62,7 @@
     ];
   }
   function seedBranches(defaultBranchName, defaultUpdated) {
-    // 演示数据：默认分支 + 若干本地分支，用于呈现 GHD 的三组列表（默认 / 最近 / 其他）。
+                                                       
     return [
       { name: defaultBranchName || DEFAULT_BRANCH, updated: defaultUpdated || '昨天 20:37', ahead: 0, behind: 0 },
       { name: 'draft/流式渲染', updated: '昨天 21:04', ahead: 0, behind: 0 },
@@ -71,7 +71,7 @@
     ];
   }
   function normalizeBranches(list) {
-    // 兼容旧存档（字符串数组 / 缺字段）；保证默认分支与当前分支都在列表里。
+                                           
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (item) {
       var name = typeof item === 'string' ? item : item && item.name;
@@ -92,7 +92,7 @@
     if (!silent) VexProto.toast(t('已在当前文件夹初始化本地仓库'));
   }
 
-  /* ---------- 工具 ---------- */
+                                
   function now() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function checkedChanges() { return state.changes.filter(function (c) { return c.checked; }); }
   function isSsh(url) { return /^git@|^ssh:\/\//i.test(url || ''); }
@@ -109,7 +109,7 @@
     return { add: add, del: del };
   }
 
-  /* ---------- Diff 渲染（Unified / Split 双模式 + 隐藏空白变更 + 行号） ---------- */
+                                                                        
   function effectiveDiff(diff) {
     return hideWhitespace
       ? diff.filter(function (r) { return r[0] === ' ' || String(r[1]).trim(); })
@@ -154,7 +154,7 @@
     });
     return html;
   }
-  /* Unified 行序列 → Split 左右配对：−块与其后的 + 块按行配对，余者单侧留空。 */
+                                                       
   function splitPairs(diff) {
     var pairs = [], i = 0;
     while (i < diff.length) {
@@ -188,7 +188,7 @@
     });
     return html;
   }
-  /* 文件头快捷栏：状态点 + 路径 + 增删统计 + 齿轮（Diff Options）+ 文件状态标志（与列表一致） */
+                                                                
   function fileHead(file) {
     var stats = diffStats(effectiveDiff(file.diff));
     return '<div class="git-file-head">' + statusDot(file.status)
@@ -210,7 +210,7 @@
       + '</div>';
   }
 
-  /* ---------- 渲染 ---------- */
+                                
   function render() {
     renderPanelBranch();
     if (!state.repo) { renderEmpty(); return; }
@@ -267,7 +267,7 @@
       html += '</div>';
     }
     html += '</div>';
-    /* 右区：Changes = 文件头快捷栏+diff；History = 详情头 + [文件列表 | diff] 两栏 */
+                                                                   
     html += '<div class="git-right">';
     if (tab === 'changes') {
       var file = selectedChange != null ? state.changes.find(function (c) { return c.path === selectedChange; }) : null;
@@ -315,7 +315,7 @@
     if (window.VexL) VexL.sync(pane);
   }
 
-  /* ---------- 自动提交（偏好开关，默认关；界面不显示状态） ---------- */
+                                                    
   function autoOn() { return !!(window.VexPreferences && VexPreferences.values.gitAutoCommit) && state.repo; }
   var autoTimer = null;
   function syncAutoTimer() {
@@ -334,7 +334,7 @@
     }, 1000);
   }
 
-  /* ---------- 模拟动作 ---------- */
+                                  
   function commitAll(files, message, isAuto) {
     var committed = files || checkedChanges();
     if (!committed.length) return;
@@ -355,10 +355,10 @@
   }
   function randomHash() { return Math.random().toString(16).slice(2, 9); }
 
-  /* ---------- 同步按钮（GitHub Desktop 式）：随状态换动作，永不禁用；副文案=上次拉取时间 ---------- */
+                                                                           
   function syncButtonHtml(state) {
     if (!state.remote) {
-      // 无远程：发布仓库（打开远程地址配置），语义对齐 GHD 的 Publish repository。
+                                                          
       return '<button class="git-sync primary" data-git="remote-dialog">' + icon('export')
         + '<span class="git-sync-main">' + esc(t('发布仓库…')) + '</span>'
         + '<small class="git-sync-sub">' + esc(t('未配置远程，仅本地管理')) + '</small></button>';
@@ -399,7 +399,7 @@
     VexProto.toast(t('已合入远程的 1 个提交'));
   }
 
-  /* ---------- 事件（pane 元素只绑一次） ---------- */
+                                             
   pane.addEventListener('input', function (event) {
     if (event.target.matches('[data-git-image-position]')) {
       imageDiffPosition = Number(event.target.value) || 0;
@@ -424,7 +424,7 @@
       }
       return;
     }
-    if (event.target.closest('.git-popover')) return; /* 弹层内点击不重渲染 */
+    if (event.target.closest('.git-popover')) return;                
     var tabBtn = event.target.closest('[data-git-tab]');
     if (tabBtn) { tab = tabBtn.dataset.gitTab; diffOptionsOpen = false; render(); return; }
     var imageMode = event.target.closest('[data-git-image-mode]');
@@ -452,7 +452,7 @@
     }
     if (diffOptionsOpen) { diffOptionsOpen = false; render(); }
   });
-  /* 点击面板外关闭 Diff Options 弹层 */
+                               
   document.addEventListener('pointerdown', function (event) {
     if (!diffOptionsOpen || pane.hidden) return;
     if (event.target.closest('.git-popover') || event.target.closest('[data-git="diff-options"]')) return;
@@ -497,7 +497,7 @@
     }
   });
 
-  /* ---------- 标题栏「Git」菜单（仅 Git 模式显示；条目对照 GHD Repository/Branch 菜单） ---------- */
+                                                                                  
   var gitAppMenu = document.createElement('div');
   gitAppMenu.className = 'file-context-menu tb-branch-menu'; gitAppMenu.hidden = true; gitAppMenu.setAttribute('role', 'menu');
   document.body.appendChild(gitAppMenu);
@@ -522,7 +522,7 @@
   }
   function closeGitAppMenu() { gitAppMenu.hidden = true; }
   function ensureGitMenuButton() {
-    // MENUS 渲染出的 Git 按钮（label='Git'）挂上 id；没有（旧缓存）才补建。
+                                                      
     var nav = document.querySelector('.tb-menu');
     if (!nav) return;
     var btn = document.getElementById('tb-git-menu');
@@ -572,7 +572,7 @@
     if (event.key === 'Escape' && !gitAppMenu.hidden) { event.preventDefault(); closeGitAppMenu(); }
   });
 
-  /* ---------- 添加远程弹层 ---------- */
+                                    
   function openRemoteDialog() {
     var input = document.getElementById('git-remote-url');
     input.value = state.remote || '';
@@ -594,17 +594,17 @@
   document.getElementById('git-remote-ok').addEventListener('click', saveRemote);
   document.getElementById('git-remote-url').addEventListener('input', function () { document.getElementById('git-remote-error').classList.add('is-hidden'); });
 
-  /* ---------- 分支下拉（标题栏常驻；工作区是仓库时，文件/Git 两种模式都显示）----------
-   * 逐项对照 desktop/desktop（development 分支源码）：
-   *   toolbar/branch-dropdown.tsx               按钮本体：分支图标 + 分支名，tooltip=分支名
-   *   branches/branch-list.tsx                   筛选框 →「New branch」按钮 → 分组列表
-   *   branches/group-branches.ts                 分组：默认分支 → 最近分支（去默认）→ 其他分支
-   *   branches/branch-list-item.tsx              行：✓（当前分支）或分支图标 + 名称 + 最后提交时间
-   *   branches/no-branches.tsx                   空态：找不到分支，给「Create new branch」
-   *   branches/branches-container.tsx            底部：选择要合并到 当前分支 的分支
-   *   branches/branch-list-item-context-menu.tsx 行右键：重命名… / 复制分支名 / 删除…
-   *   create-branch-dialog.tsx / merge-choose-branch-dialog.tsx / delete-branch-dialog.tsx 弹层
-   * Vex 保留项（GHD 无对应，发布流程依赖）：「打 tag… / 推送 tag」一行。 */
+                                                            
+                                            
+                                                                            
+                                                                            
+                                                                           
+                                                                              
+                                                                               
+                                                                    
+                                                                        
+                                                                                              
+                                                    
   var OCTICON = {
     check: 'M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z',
     branch: 'M9.5 3.25a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.493 2.493 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25Zm-6 0a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Zm8.25-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z',
@@ -679,7 +679,7 @@
   var branchPop = document.createElement('div');
   branchPop.className = 'tb-branch-pop'; branchPop.hidden = true; branchPop.setAttribute('role', 'dialog');
   document.body.appendChild(branchPop);
-  var branchMenu = document.createElement('div');   // 行右键菜单（与文件右键菜单同款样式）
+  var branchMenu = document.createElement('div');                        
   branchMenu.className = 'file-context-menu tb-branch-menu'; branchMenu.hidden = true; branchMenu.setAttribute('role', 'menu');
   document.body.appendChild(branchMenu);
   var branchFilterText = '', branchKbIndex = 0;
@@ -695,7 +695,7 @@
     return group === 'default' ? t('默认分支') : group === 'recent' ? t('最近分支') : t('其他分支');
   }
   function groupedBranches() {
-    // 照 GHD group-branches：默认分支组只有默认分支；最近分支组去掉默认；其余全部归「其他」。
+                                                            
     var recentNames = {}, groups = [];
     (state.recentBranches || []).forEach(function (name) { recentNames[name] = true; });
     var def = findBranch(DEFAULT_BRANCH);
@@ -777,7 +777,7 @@
     renderPanelBranch();
   }
 
-  /* ---------- 分支操作（原型模拟；语义照 GHD：创建后切换过去、检出目标进最近分支） ---------- */
+                                                                  
   function validBranchName(name) {
     return /^[A-Za-z0-9_][A-Za-z0-9_\/.-]*$/.test(name) && name.indexOf('..') < 0 && name.indexOf('//') < 0
       && name.indexOf('@{') < 0 && !/[\/.]$/.test(name) && !/\.lock$/.test(name);
@@ -810,7 +810,7 @@
   }
   function deleteBranch(name) {
     if (!findBranch(name)) return;
-    // 当前检出的分支不能直接删：先切回默认分支（git 同样拒绝删除已检出分支）。
+                                             
     if (name === state.branch) switchBranch(DEFAULT_BRANCH, true);
     state.branches = state.branches.filter(function (b) { return b.name !== name; });
     state.recentBranches = (state.recentBranches || []).filter(function (n) { return n !== name; });
@@ -818,7 +818,7 @@
     VexProto.toast(t('已删除分支') + ' ' + name);
   }
 
-  /* ---------- 弹层：新建/重命名（create-branch-dialog）、合并（merge-choose-branch-dialog）、删除确认（delete-branch-dialog） ---------- */
+                                                                                                                       
   function openBranchDialog(mode, initialName, target) {
     branchDialogMode = mode; renameTarget = target || null;
     var renaming = mode === 'rename';
@@ -891,7 +891,7 @@
     deleteTarget = null;
   });
 
-  /* ---------- 事件 ---------- */
+                                
   pane.addEventListener('click', function (event) {
     var chip = event.target.closest('[data-git="branch"]');
     if (chip) { if (branchPop.hidden) openBranchPop(chip); else closeBranchPop(); }
@@ -906,10 +906,10 @@
   branchPop.addEventListener('keydown', function (event) {
     if (event.target.id !== 'tb-branch-filter') return;
     var rows = visibleBranchRows();
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {       // 方向键在可见行间移动
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {                    
       event.preventDefault();
       if (rows.length) { branchKbIndex = (branchKbIndex + (event.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length; renderBranchList(); }
-    } else if (event.key === 'Enter') {                              // 有结果=切换；无结果=按筛选文字新建（GHD 同）
+    } else if (event.key === 'Enter') {                                                          
       event.preventDefault();
       if (rows.length) { switchBranch(rows[branchKbIndex].branch.name); closeBranchPop(); }
       else if (branchFilterText.trim()) { closeBranchPop(); openBranchDialog('create', branchFilterText.trim()); }
@@ -927,7 +927,7 @@
     var row = event.target.closest('[data-branch-row]');
     if (row) { switchBranch(row.dataset.branchRow); closeBranchPop(); }
   });
-  branchPop.addEventListener('contextmenu', function (event) {       // 行右键：重命名… / 复制分支名 / 删除…
+  branchPop.addEventListener('contextmenu', function (event) {                                
     var row = event.target.closest('[data-branch-row]');
     if (!row) return;
     event.preventDefault();
@@ -946,7 +946,7 @@
     var name = branchMenu.dataset.branch, kind = act.dataset.branchAct;
     closeBranchMenu();
     if (kind === 'rename') { closeBranchPop(); openBranchDialog('rename', name, name); }
-    else if (kind === 'copy') { try { navigator.clipboard.writeText(name); } catch (e) { /* 非安全上下文忽略 */ } VexProto.toast(t('已复制分支名') + '：' + name); }
+    else if (kind === 'copy') { try { navigator.clipboard.writeText(name); } catch (e) {                } VexProto.toast(t('已复制分支名') + '：' + name); }
     else if (kind === 'delete') {
       deleteTarget = name;
       document.getElementById('git-branch-delete-msg').innerHTML = esc(t('删除分支')) + ' <b>' + esc(name) + '</b>' + esc(t('？'));
@@ -967,7 +967,7 @@
     else if (!repoPop.hidden) { event.preventDefault(); closeRepoPop(); }
   });
   var branchPopSize = '';
-  // 窗口尺寸真变了才收起（刷新后/截图时的伪 resize 事件不收）。
+                                       
   window.addEventListener('resize', function () {
     if (!branchPop.hidden && branchPopSize !== innerWidth + 'x' + innerHeight) closeBranchPop();
     if (!repoPop.hidden) closeRepoPop();
@@ -994,7 +994,7 @@
     document.getElementById('git-tag-error').classList.add('is-hidden');
   });
 
-  /* ---------- 右键菜单「打开所在目录」（与文件列表右键菜单同一套样式；先选中右键行再弹出） ---------- */
+                                                                    
   var gitContextMenu = document.createElement('div');
   gitContextMenu.className = 'file-context-menu'; gitContextMenu.hidden = true; gitContextMenu.setAttribute('role', 'menu');
   document.body.appendChild(gitContextMenu);
@@ -1005,7 +1005,7 @@
     if (!changeRow && !commitFileRow) return;
     event.preventDefault(); event.stopPropagation();
 
-    // 历史提交右键：tag 操作（GHD commit-list 右键「Create Tag…」同位）。
+                                                        
     var commitRow = event.target.closest('[data-git-commit]');
     if (commitRow) {
       if (selectedCommit !== commitRow.dataset.gitCommit) { selectedCommit = commitRow.dataset.gitCommit; render(); }
@@ -1045,13 +1045,13 @@
     if (tagAct) { closeGitContextMenu(); openTagDialog(tagAct.dataset.gitTagAct === 'push'); return; }
     var action = event.target.closest('[data-git-context="reveal"]'); if (!action) return;
     closeGitContextMenu();
-    /* 演示态：桌面端经 Toolkit FileHelper 打开资源管理器并选中（跨平台）。 */
+                                                      
     VexProto.toastKey('ToastFileLocation', action.dataset.gitRevealPath);
   });
   document.addEventListener('pointerdown', function (event) { if (!gitContextMenu.contains(event.target)) closeGitContextMenu(); });
   document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && !gitContextMenu.hidden) { event.preventDefault(); closeGitContextMenu(); } });
 
-  /* ---------- 文件 / Git 模式切换 ---------- */
+                                           
   function setMode(mode) {
     var git = mode === 'git';
     document.body.classList.toggle('git-mode', git);
@@ -1063,7 +1063,7 @@
     if (git) render();
   }
 
-  /* ---------- 动作接入 ---------- */
+                                  
   var previousHandle = window.VexProto && VexProto.handleAction;
   var GIT_MENU_ACTIONS = {
     'git-pull': function () { pull(); },
@@ -1080,10 +1080,10 @@
     if (GIT_MENU_ACTIONS[action]) { GIT_MENU_ACTIONS[action](); return true; }
     if (action === 'mode-files') { setMode('files'); return true; }
     if (action === 'mode-git') { setMode('git'); return true; }
-    /* Git 模式下正文操作先回到文件模式（快速打开、查找都发生在编辑工作区）。 */
+                                               
     if ((action === 'pane-files' || action === 'find') && document.body.classList.contains('git-mode')) setMode('files');
     var result = previousHandle.call(this, action, item);
-    /* 标题栏折叠按钮：跟随 workbench 状态同步图标（图标箭头 = 点击后的动作方向）与按压态。 */
+                                                           
     if (action === 'toggle-sidebar') {
       var sidebar = document.querySelector('.sidebar');
       var open = sidebar && !sidebar.classList.contains('closed');
@@ -1107,7 +1107,7 @@
     return result;
   };
 
-  /* 启动时同步两个折叠按钮图标（侧栏/大纲默认展开 → 收起态图标） */
+                                        
   (function () {
     var sidebar = document.querySelector('.sidebar');
     var open = sidebar && !sidebar.classList.contains('closed');
@@ -1127,7 +1127,7 @@
     }
   })();
 
-  /* ---------- 大纲折叠钮移位：外观/语言面板右侧、窗口按钮左侧（DOMContentLoaded 时 panel 已建） ---------- */
+                                                                                   
   function moveOutlineButton() {
     var captionBtns = document.getElementById('caption-btns');
     var outlineBtn = document.getElementById('outline-toggle');
@@ -1139,12 +1139,12 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', moveOutlineButton);
   else moveOutlineButton();
 
-  /* ---------- 偏好联动（自动提交默认关） ---------- */
+                                           
   window.addEventListener('vex-preference-changed', function (event) {
     if (event.detail && /^gitAutoCommit/.test(event.detail.key)) { state.nextAutoAt = 0; persist(); syncAutoTimer(); }
   });
   window.addEventListener('vex-language-changed', function () { ensureGitMenuButton(); renderPanelBranch(); if (!pane.hidden) render(); });
-  ensureGitMenuButton();   // 标题栏 Git 菜单（仅 Git 模式显示，CSS 控制）
+  ensureGitMenuButton();                                   
   renderPanelBranch();
   window.VexGitPanel = { setMode: setMode, showPane: function () { setMode('git'); }, get state() { return state; } };
 })();

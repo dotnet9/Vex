@@ -1,4 +1,4 @@
-/* Keeps diagram source, preview and asynchronous render ownership in one block. */
+                                                                                   
 (() => {
   'use strict';
   const sessions = new Set();

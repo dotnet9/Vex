@@ -1,4 +1,4 @@
-{ 仅安全夹具延长真实进度的观察时间，生产安装器不包含此文件。 }
+                                 
 type
   TCWFixtureMessage = record
     Window, Message, WParam, LParam, Time: LongWord;
@@ -42,7 +42,7 @@ begin
     CWFixtureStartObserved := True;
     VProgressChanged(0,100);
     CWFixtureObserveFrame;
-    { 稀疏进度回调仍应生成连续帧；仅夹具调用，不改变真实安装引擎进度。 }
+                                        
     VProgressChanged(70,100);
     CWFixtureObserveFrame;
     VProgressChanged(Current,Maximum);

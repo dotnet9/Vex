@@ -25,7 +25,7 @@ const prev = idx > 0 ? pages[idx - 1] : null;
 const next = idx >= 0 && idx < pages.length - 1 ? pages[idx + 1] : null;
 const repoEdit = `${SITE.repo}/edit/HEAD/${page.sourcePath.split('/').map(encodeURIComponent).join('/')}`;
 
-// 预计阅读时间：CJK 字符按字数、拉丁词按词数，每分钟约 400 单位
+                                      
 const plain = page.html.replace(/<[^>]+>/g, ' ');
 const cjk = (plain.match(/[一-鿿]/g) ?? []).length;
 const latin = (plain.match(/[A-Za-z0-9_]+/g) ?? []).length;
@@ -104,11 +104,11 @@ const readingMinutes = Math.max(1, Math.ceil((cjk + latin * 2) / 400));
 </Base>
 
 <script>
-  // 移动端侧边栏
+           
   document.getElementById('menuBtn')?.addEventListener('click', () => {
     document.getElementById('docSidebar')?.classList.toggle('open');
   });
-  // TOC 点击高亮 + 滚动高亮（取视口上方最近的标题）
+                                
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
   links.forEach((a) =>
     a.addEventListener('click', () => {

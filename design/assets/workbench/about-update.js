@@ -1,17 +1,17 @@
-/* 原型使用离线状态演示；“检查更新”从帮助菜单打开：检查中 → 发现新版 → 下载进度 → 下载完成。
-   版本、日期与更新日志全部解析自内置《更新日志》文档（与更新日志.md 同源）。 */
+                                                     
+                                             
 (function () {
   const $ = id => document.getElementById(id);
-  /* 演示场景可用 URL 参数 ?update= 覆盖（available/current/missing/check-failed/download-failed/checksum-failed/install-failed）。
-     默认仍为 available 以展示更新流程；评审走查可加 ?update=current 静默启动。 */
+                                                                                                                      
+                                                           
   const SCENARIOS = ['available','current','missing','check-failed','download-failed','checksum-failed','install-failed'];
   const queryScenario = new URLSearchParams(location.search).get('update');
   let state = 'idle', scenario = SCENARIOS.includes(queryScenario) ? queryScenario : 'available', retry = 'checking', timer, progressTimer, generation = 0;
-  let lastRatio = null; // 供标题栏药丸同步下载进度
+  let lastRatio = null;                
   const failures = new Set();
-  const newer = [];               // 检查到的新版本（倒序，含类型化条目）
+  const newer = [];                                    
   const download = { total: 89.7, done: 0 };
-  const DOWNLOAD_TICKS = 28;      // 演示用：约 3.4 秒走完进度
+  const DOWNLOAD_TICKS = 28;                        
   let tick = 0;
 
   const failureMessages = () => ({
@@ -23,8 +23,8 @@
   const TAGS = { '新增':'tag-new', '优化':'tag-opt', '修复':'tag-fix', '删除':'tag-remove' };
 
   function VexEsc(text) { return text.replace(/[&<>"]/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[ch])); }
-  /* 壳层文案四语言：更新日志正文本身是内容、保持来源原样；标题/按钮/标签等界面词在此翻译。
-   * 语言切换后再打开对话框时按当前文化取值；语言切换前的已开浮窗由 localization 的全量翻译兜底。 */
+                                                 
+                                                             
   function T(zh, ht, en, ja) {
     if (!window.VexL || VexL.culture === 'zh-CN') return zh;
     return { 'zh-Hant': ht, 'en-US': en, 'ja-JP': ja }[VexL.culture] || en;
@@ -38,7 +38,7 @@
   function releaseIndex() {
     const text = (window.VexDocuments && VexDocuments.changelog && VexDocuments.changelog.text) || '';
     const sections = [];
-    // 带 /m 的 $ 会匹配到空行的行尾，正文被截成空串；改成显式前置换行 + 串尾判断。
+                                                  
     const pattern = /\n## V(\d+(?:\.\d+)+)（([^）\n]+)）\n([\s\S]*?)(?=\n## V\d+(?:\.\d+)+（|$)/g;
     let match;
     while ((match = pattern.exec('\n' + text))) sections.push({ version: match[1], date: match[2].trim(), body: match[3].trim() });
@@ -54,9 +54,9 @@
     const found = releaseIndex().find(item => item.version === version);
     return found ? found.date : '';
   }
-  // 把一版更新日志解析为类型化条目：✨[新增] → 新增，⚡[优化] → 优化，🐛[修复] → 修复，❌[删除] → 删除。
-  // 表情符号只是视觉前缀，标签词才是依据，所以前缀按「非 [ 的任何字符」匹配：《更新日志》换表情不必改这里，
-  // 旧记录里的 😄/🔨 前缀也照样能解析。没有 [标签] 的行原样显示，不硬凑一个胶囊。
+                                                                  
+                                                          
+                                                 
   function typedEntries(body) {
     return body.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
       const m = /^- (?:[^\[]*)\[(新增|优化|修复|删除)\]-(.*)$/.exec(line);
@@ -158,14 +158,14 @@
         setProgress(null);
         break;
     }
-    /* 更新日志常驻展开（不再有折叠开关），有新版就显示在按钮上方。 */
+                                        
     $('update-changes').hidden = newer.length === 0;
     pillSync();
   }
 
   function closeLayer() { $('layer-update').hidden = true; }
 
-  // 更新交接后继续在当前标签页演示对应平台的安装流程。
+                              
   function showInstallerHandoff() {
     const query = new URLSearchParams(location.search);
     const installers = { windows:'Vex-Installer-Windows.html', macos:'Vex-Installer-macOS.html', linux:'Vex-Installer-Linux.html' };
@@ -179,8 +179,8 @@
     render();
   }
 
-  // 收集比当前版本新的版本（倒序）。演示环境当前版本往往就是日志里最新的一版：
-  // 合成一条示例新版，展示跨版本升级时“列出之间所有版本”的完整形态。
+                                          
+                                      
   function collectNewer() {
     const current = currentVersion();
     newer.length = 0;
@@ -257,7 +257,7 @@
     }
   }
 
-  /* 关闭 / 最小化 / 恢复：下载中隐藏窗体不再终止下载，进度转标题栏药丸。 */
+                                             
   $('layer-update').querySelector('[data-close]').addEventListener('click', () => {
     if (state === 'downloading') { if (window.VexProto) VexProto.toast('下载继续进行 · 进度见标题栏「更新」按钮'); return; }
     generation++; clearTimeout(timer); clearInterval(progressTimer);
@@ -270,13 +270,13 @@
     if ($('layer-update').hidden) {
       if (state !== 'downloading') { generation++; clearTimeout(timer); clearInterval(progressTimer); }
     } else if (state === 'downloading' || state === 'downloaded' || state === 'installing') {
-      render(); // 后台下载 / 最小化后恢复现场，不重新检查
+      render();                         
     } else {
       newer.length = 0; check();
     }
   }).observe($('layer-update'), {attributes:true,attributeFilter:['hidden']});
   window.addEventListener('vex-language-changed', render);
-  /* ---------- 标题栏药丸 + 日志气泡（与浮窗同源；下载可后台/最小化） ---------- */
+                                                           
   const pillWrap = $('upd-pill-wrap'), pill = $('upd-pill'), pop = $('upd-pop');
   const PILL_GROUP = { '新增':'g-new', '优化':'g-opt', '修复':'g-fix', '删除':'g-rm' };
   function pillSync() {
@@ -291,7 +291,7 @@
       if (state === 'downloaded' || state === 'installing') { txt = T('重启以更新', '重啟以更新', 'Restart to update', '再起動して更新'); ready = true; }
       else if (state === 'available' || state === 'failed' || state === 'canceled') { txt = T('更新', '更新', 'Update', '更新'); }
       else if (state === 'checking') { show = newer.length > 0; }
-      else show = false; // idle / current / manual / installed
+      else show = false;                                       
     }
     pillWrap.hidden = !show;
     if (!show) return;
@@ -309,7 +309,7 @@
     if (!top) return;
     $('upd-pop-ver').textContent = T('V' + top.version + ' 更新日志', 'V' + top.version + ' 更新日誌', 'V' + top.version + ' release notes', 'V' + top.version + ' 更新ログ');
     $('upd-pop-date').textContent = top.date;
-    // [系统要求]/[注意] 行升为引用块，其余按类型化标签分组（色点与 update-tag 同源）
+                                                       
     const quote = [], groups = {};
     newer.forEach(v => typedEntries(v.body).forEach(entry => {
       const m = /^\[(系统要求|注意)\](.*)$/.exec(entry.text);
@@ -327,7 +327,7 @@
   pill.addEventListener('click', e => {
     e.stopPropagation();
     if (state === 'downloading' || state === 'downloaded' || state === 'installing') {
-      pop.hidden = true; $('layer-update').hidden = false; return; // 恢复浮窗现场（不重新检查）
+      pop.hidden = true; $('layer-update').hidden = false; return;                 
     }
     if (pop.hidden) renderPop();
     pop.hidden = !pop.hidden;
@@ -336,15 +336,15 @@
   document.addEventListener('click', () => { pop.hidden = true; });
   $('upd-pop-go').addEventListener('click', () => {
     pop.hidden = true;
-    $('layer-update').hidden = false; // 观察者按当前态分派：后台态恢复现场，否则重新检查
-    operation('downloading');         // 日志已在气泡看过，直接进入下载
+    $('layer-update').hidden = false;                            
+    operation('downloading');                           
   });
   $('upd-pop-log').addEventListener('click', () => {
     pop.hidden = true;
     if (window.VexDocumentWindow) VexDocumentWindow.open({ builtin: 'changelog' });
     else if (window.VexProto) VexProto.toast('打开《更新日志》文档');
   });
-  /* 启动自动检查（演示）：1.4 秒后发现新版 → 只亮药丸不开浮窗，不打断写作 */
+                                              
   setTimeout(() => {
     if (scenario === 'current' || scenario === 'missing') return;
     collectNewer();
@@ -354,7 +354,7 @@
     render();
     if (window.VexProto) VexProto.toast('发现新版本 V' + newer[0].version + ' · 点击标题栏「更新」查看日志');
   }, 1400);
-  // 自动化验证可选择失败场景；演示开关不进入产品界面。
+                              
   window.VexUpdate = { setScenario(value) {
     if (!SCENARIOS.includes(value)) return;
     generation++; clearTimeout(timer); clearInterval(progressTimer);

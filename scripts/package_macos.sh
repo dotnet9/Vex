@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# 从已有发布产物打包 Vex macOS .app 与 dmg。
-# 发布由工作流（dotnet publish，仓库自带 PublishProfile）完成，本脚本只做 bundle / 签名 / dmg。
-# 用法：./package_macos.sh osx-x64|osx-arm64|all
+                                 
+                                                                       
+                                             
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# 仓内自包含的品牌化 Finder 镜像助手。
+                        
 source "$ROOT_DIR/scripts/installer/macos/create-branded-dmg.sh"
 APP_NAME="${APP_NAME:-Vex}"
 EXECUTABLE_NAME="${EXECUTABLE_NAME:-Vex}"

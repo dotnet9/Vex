@@ -1,4 +1,4 @@
-/* The browser simulates an independent app launch with a full workspace tab. */
+                                                                                
 (function () {
   'use strict';
   function read() {

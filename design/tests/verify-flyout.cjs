@@ -1,4 +1,4 @@
-// 图鉴浮层视觉验证：贴按钮、无遮罩无标题、tab 切换过滤、缩略图渲染
+                                     
 const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch();
@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
   });
   console.log('stats:', JSON.stringify(stats));
   await page.screenshot({ path: 'artifacts/flyout-final.png' });
-  // 切组 2 验证过滤
+              
   await page.evaluate(() => document.querySelectorAll('.dg-tabs .dg-tab')[2].click());
   await page.waitForTimeout(3000);
   const after = await page.evaluate(() => [...document.querySelectorAll('.dg-card')].filter(c => !c.hidden).length);

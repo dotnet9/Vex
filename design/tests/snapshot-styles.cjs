@@ -1,7 +1,7 @@
-/* 计算样式快照：整理前后逐元素对比，证明零视觉回归。
- * 用法：node design/scripts/preview.cjs（或复用已跑的 4317）
- *   NODE_PATH="E:/github/Libs/CodeWF.Avalonia/design/tests/node_modules" node design/tests/snapshot-styles.cjs <输出json路径> [场景URL参数]
- */
+                            
+                                                  
+                                                                                                                                    
+   
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');

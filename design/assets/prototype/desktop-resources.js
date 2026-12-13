@@ -1,7 +1,7 @@
-/* Desktop resource snapshot. Shared semantic keys; each style supplies values.
- * Source: CodeWF.Avalonia 12.1.4.33. See docs/原型与资源.md.
- * This file is self-contained and works with file:// previews.
- */
+                                                                               
+                                                        
+                                                               
+   
 window.VexDesktopResources = {
   "source": "CodeWF.Avalonia 12.1.4.33",
   "palettes": [
@@ -2346,8 +2346,8 @@ window.VexDesktopResources = {
 
 (function () {
   const resource = window.VexDesktopResources;
-  /* 配色已不再从本快照注入：界面配色统一由 palette-rules 生成器产出（palettes.js/palettes.css）。
-   * 本快照仅继续提供正文排版目录（typographies）。 */
+                                                                       
+                                     
   const decorations={Foundation:'underline',Clear:'plain',OrangeHeart:'bar',InkNight:'double',ColorfulPurple:'tint',TenderGreen:'plain',Verdant:'bar',RedScarlet:'underline',BlueGlow:'tint',TechAzure:'bar',LanQing:'underline',Yamabuki:'tint',FrontendPeak:'badge',GeekBlack:'mono',RosePurple:'double',CuteGreen:'pill',FullStackBlue:'bar',WeChatPaper:'center'};
   for(const t of resource.typographies){
     const m=t.metrics,size=Number(m.CodeWFMarkdownParagraphFontSize)||16,leading=(Number(m.CodeWFMarkdownParagraphLineHeight)||28)/size;
@@ -2364,6 +2364,6 @@ window.VexDesktopResources = {
   VexTypes.forEach(t=>{if(!t.note)t.note=t.en;});
   const originalRules=window.VexTypeRules;
   window.VexTypeRules=function(key,compact){const t=VexTypes.find(t=>t.key===key)||VexTypes[0];return originalRules(key,compact)+'BODY{--type-accent-light:'+t.light+';--type-accent-dark:'+t.dark+';--typography-accent:light-dark(var(--type-accent-light),var(--type-accent-dark));--type-on-accent:light-dark(#fff,#17211c)}';};
-  // Exports use light paper regardless of the workspace mode.
+                                                              
   window.VexTypeExport=function(key,compact){const t=VexTypes.find(t=>t.key===key)||VexTypes[0];return VexTypeRules(key,compact).replaceAll('BODY','body')+'.md-table-scroll{max-width:100%;overflow-x:auto}table{table-layout:auto;width:max-content;max-width:100%}th,td{width:auto;overflow-wrap:anywhere}body{color-scheme:light;--document-bg:#fff;--fg:#30343b;--muted:#606770;--border:#dde1e5;--typography-accent:'+t.light+';--type-on-accent:#fff}';};
 })();

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Finder 负责拖放、复制和权限交互；这里只写入镜像背景与图标布局。
+                                     
 
 CODEWF_DMG_ASSET_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# CI 机器上 Spotlight / DiskArbitration 会短暂占用新建镜像，create/attach/convert/verify 偶发 Resource busy。
+                                                                                             
 codewf_hdiutil_retry() {
   local attempt=1 delay=2
   while true; do
@@ -42,7 +42,7 @@ codewf_create_branded_dmg() (
   brand_dmg_is_detached() {
     local state
     hdiutil info -plist >"$local_work/info.plist" || return 2
-    # 系统 Foundation 只读取所需字段；info 的 image-alias 可能是 NSData，不能整体转 JSON。
+                                                                     
     state="$(osascript -l JavaScript -e '
       function attachmentState(images, imagePath, device) {
         if (!Array.isArray(images)) throw new Error("Invalid hdiutil images array");
@@ -98,7 +98,7 @@ codewf_create_branded_dmg() (
   detach_brand_dmg() {
     local attempt=1 delay=1 state
     [[ -n "$local_device" && "$local_attachment_unknown" == 0 ]] || return 1
-    # Finder/Spotlight 可能短暂持有镜像；仅正常卸载，最多五次，退避共十五秒。
+                                                  
     while [[ "$attempt" -le 5 ]]; do
       if hdiutil detach "$local_device" >/dev/null; then
         local_mounted=0
@@ -124,7 +124,7 @@ codewf_create_branded_dmg() (
     return 1
   }
   cleanup_brand_dmg() {
-    # 仅回收本次 mktemp 路径；布局失败也要先卸载，避免删除挂载中的内容。
+                                           
     if [[ "$local_mounted" == 1 ]]; then
       if ! detach_brand_dmg; then
         echo "Could not detach temporary DMG; retained at $local_work (device: $local_device, mount: $local_mount)" >&2
@@ -136,7 +136,7 @@ codewf_create_branded_dmg() (
   trap cleanup_brand_dmg EXIT
   mkdir -p "$local_stage/.background" "$local_mount" || exit 1
   cp "$CODEWF_DMG_ASSET_ROOT/background-$local_language.png" "$local_stage/.background/codewf.png" || exit 1
-  # 先创建可写 HFS+，让 Finder 写入 .DS_Store，再转换为只读压缩镜像。
+                                                
   codewf_hdiutil_retry hdiutil create -volname "$local_volume" -srcfolder "$local_stage" -fs HFS+ -format UDRW -ov "$local_rw" >/dev/null || exit 1
   codewf_hdiutil_retry hdiutil attach -plist -readwrite -noverify -noautoopen -mountpoint "$local_mount" "$local_rw" >"$local_work/attach.plist" || exit 1
   local_mounted=1

@@ -1,6 +1,6 @@
-/* 布局锚点 parity 比对：native 与 prototype 的 layout-anchors.json 逐锚点 ±2px/边。
-   达标口径：总锚点匹配率 ≥98%（锚点几何是结构 parity 的可达度量；像素分作为监控报表并行保留）。
-   用法: node layout-score.cjs <nativeDir> <protoDir> */
+                                                                      
+                                                        
+                                                      
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
@@ -24,9 +24,9 @@ for (const scene of Object.keys(proto)) {
     const dy = Math.abs(nativeRect.y - protoRect.y);
     const dw = Math.abs(nativeRect.w - protoRect.w);
     const dh = Math.abs(nativeRect.h - protoRect.h);
-    // 形态豁免：段落结构控件两端形态不同（原型 select / 原生按钮+Flyout），只比位置；
-    // 题名居中需 CodeWFWindow 库支持（暂左对齐），只比纵向；
-    // 右对齐触发器按右缘比较（宽度随文案差异可接受）。
+                                                       
+                                         
+                               
     const posOnly = name === 'band-heading' || name === 'document-title';
     const rightEdge = name === 'typography-trigger';
     const okX = posOnly ? true

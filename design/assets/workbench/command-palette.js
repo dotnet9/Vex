@@ -1,13 +1,13 @@
-﻿/* 命令面板（F1）+ Mermaid 图鉴选择器 + 界面微状态（视图徽标 / MCP 服务徽标）。
-   菜单收敛后的全命令检索入口：所有退役菜单命令（编辑/插入/段落/格式/工具）在此保留。
-   依赖：VexProto.handleAction（workbench.js，须在本文件之前加载）、VexMermaid.items（mermaid-catalog.js）。 */
+﻿                                                    
+                                              
+                                                                                            
 (function () {
   'use strict';
   var VexProto = window.VexProto;
-  /* 本地化取值：zh-CN 原文直出，其余语言查 label 表（与 localization.js 同源）。 */
+                                                             
   var L = function (text) { return window.VexL && VexL.label ? VexL.label(text) : text; };
 
-  /* ---------- 命令表：group 为分类徽标，label 为检索主词 ---------- */
+                                                         
   var COMMANDS = [];
   function C(group, label, action, gesture, extra) {
     COMMANDS.push(Object.assign({ group: group, label: label, action: action, gesture: gesture || '' }, extra || {}));
@@ -52,7 +52,7 @@
     if (typeof VexProto.handleAction === 'function') VexProto.handleAction(item.action, item);
   }
 
-  /* ---------- 命令面板浮层 ---------- */
+                                    
   var backdrop = null, listEl = null, input = null, matches = [], cursor = 0;
   function buildPalette() {
     backdrop = document.createElement('div');
@@ -150,7 +150,7 @@
     if (event.key === 'Escape' && backdrop && !backdrop.hidden && document.activeElement !== input) close();
   }, true);
 
-  /* ---------- Mermaid 图鉴：贴按钮浮层（布局选择器同款，无遮罩无标题） ---------- */
+                                                              
   var picker = null, thumbSerial = 0, galleryAnchor = null;
   function buildPicker() {
     picker = document.createElement('section');
@@ -158,7 +158,7 @@
     picker.hidden = true;
     picker.setAttribute('role', 'dialog');
     picker.setAttribute('aria-label', 'Mermaid 图鉴');
-    /* 分组 tab（TabControl 头部）：选组即切下方卡片，默认第一组。 */
+                                               
     var tabs = document.createElement('div');
     tabs.className = 'dg-tabs';
     var groups = [];
@@ -188,8 +188,8 @@
         if (typeof VexProto.handleAction === 'function') VexProto.handleAction('insert-mermaid-' + item.key, { label: item.label, action: 'insert-mermaid-' + item.key });
       });
       grid.appendChild(card);
-      // 缩略图：真实渲染各类型的迷你图。render 要纯 mermaid 源码（item.source），
-      // render(id, source) 返回已完成 id 前缀隔离的 svg 字符串，唯一 id 由这里的 serial 保证。
+                                                           
+                                                                        
       var thumbHost = card.querySelector('.dg-thumb');
       if (window.VexDiagramRendering && item.source) {
         var serial = ++thumbSerial;
@@ -202,7 +202,7 @@
     });
     picker.appendChild(tabs); picker.appendChild(grid);
     document.body.appendChild(picker);
-    /* 外部点击关闭（浮层轻量，无遮罩）。 */
+                           
     document.addEventListener('pointerdown', function (event) {
       if (picker && !picker.hidden && !picker.contains(event.target)) closePicker();
     }, true);
@@ -210,7 +210,7 @@
   }
   function openPicker() {
     if (!picker) buildPicker();
-    /* 定位：贴图鉴按钮下方弹出（布局选择器同款贴按钮浮层）。 */
+                                     
     var anchorBtn = document.querySelector('[data-action="insert-mermaid-picker"]');
     if (anchorBtn) {
       var rect = anchorBtn.getBoundingClientRect();
@@ -225,7 +225,7 @@
   }
   function closePicker() { if (picker) picker.hidden = true; }
 
-  /* ---------- 动作拦截：命令面板 / 图鉴入口（workbench.js 之后加载，handleAction 已就绪） ---------- */
+                                                                                  
   var previousHandle = window.VexProto && VexProto.handleAction;
   if (previousHandle) {
     VexProto.handleAction = function (action, item) {
@@ -235,7 +235,7 @@
     };
   }
 
-  /* ---------- 视图徽标：字数旁常驻当前视图（数据源 = workspace[data-view] + 源码面板可见性） ---------- */
+                                                                                  
   function initViewChip() {
     var tools = document.querySelector('.document-tools');
     var workspace = document.querySelector('.workspace');
@@ -257,7 +257,7 @@
     if (sourcePane) new MutationObserver(refresh).observe(sourcePane, { attributes: true, attributeFilter: ['hidden'] });
   }
 
-  /* ---------- MCP 服务徽标：设置图标上的运行态小点 ---------- */
+                                                  
   function initMcpBadge() {
     var settings = document.querySelector('.rail-item[data-action="preferences"]');
     if (!settings) return;
@@ -272,7 +272,7 @@
   }
 
   function boot() { initViewChip(); initMcpBadge(); initBandHeading(); }
-  /* 写作工具带的段落结构下拉：档位值即动作名（insert-paragraph / insert-headingN）。 */
+                                                                 
   function initBandHeading() {
     var select = document.getElementById('band-heading');
     if (!select) return;

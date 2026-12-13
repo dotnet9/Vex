@@ -1,5 +1,5 @@
-﻿/* Document rules are generated from typography-catalog.js for every surface. */
-/* 正文字号三档（Markdown 尺寸档，规则 §11）：只提供基准 BodySize，与界面密度独立、不联动。 */
+﻿                                                                                
+                                                             
 :root{--writing-size:15px}
 :root[data-mdsize="compact"]{--writing-size:13px}
 :root[data-mdsize="relaxed"]{--writing-size:17px}
@@ -11,8 +11,8 @@
 .typography-compact input{accent-color:var(--accent)}
 .type-swatch{display:block;position:relative;overflow:hidden;pointer-events:none}
 
-/* Compare every style before applying it. Only the card grid scrolls. */
-/* 高度随内容收缩（max-height 由 position() 按可用空间再收口），卡片不足一屏时底部不再留白。 */
+                                                                         
+                                                              
 #typography-panel{width:min(720px,calc(100% - 24px));max-height:680px;padding:14px;overflow:hidden;display:flex;flex-direction:column;gap:0}
 #typography-panel .popover-title{display:flex;align-items:center;justify-content:space-between;flex:none;padding:0;margin:0;font-size:15px}
 #typography-title{font-weight:600}
@@ -21,12 +21,12 @@
 #typography-close .ico{width:16px;height:16px}
 #typography-panel .typography-note{flex:none;font-size:12px;line-height:1.6;margin:4px 0 12px;color:var(--muted)}
 #typography-panel .typography-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;flex:1;min-height:0;max-height:none;align-content:start;align-items:stretch;gap:8px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 4px 2px 2px}
-/* 卡片首块不再预留顶部外边距：角标浮在名称行右上角，不再单独占一行空白。 */
+                                         
 #typography-panel .type-document>:first-child{margin-top:0}
-/* 卡片直接渲染该排版的真实效果（## 名称 / 说明 / 引用），角标浮在右上角标注"推荐"与"✓ 当前"。 */
+                                                           
 #typography-panel .typography-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-height:0;height:auto;padding:0;border:1px solid var(--border);border-radius:var(--vex-radius-md);background:var(--surface);color:var(--fg);text-align:left;box-shadow:none;transform:none;overflow:hidden}
 #typography-panel .typography-card .palette-badge{z-index:2}
-/* 自定义排版卡（div 容器 + 应用按钮 + 编辑/删除工具）与"+"新增块。 */
+                                             
 #typography-panel .typography-card-apply{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
 #typography-panel [data-custom-card]{position:relative}
 #typography-panel [data-custom-card].current{border-color:var(--accent)}
@@ -39,7 +39,7 @@
 #typography-panel .typography-add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 #typography-panel .typography-add span{font-size:18px;line-height:1}
 #typography-panel .typography-add small{font-size:12px}
-/* 新增/编辑排版对话框（独立于弹出层）。 */
+                         
 #typography-dialog{position:fixed;inset:0;z-index:420;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:24px}
 #typography-dialog[hidden]{display:none}
 .typography-dialog-card{width:min(430px,100%);display:flex;flex-direction:column;gap:12px;padding:20px;background:var(--paper);border:1px solid var(--border);border-radius:var(--vex-radius-lg);box-shadow:var(--shadow-window);font-size:12px;color:var(--fg)}
@@ -50,13 +50,13 @@
 .td-row input[type="color"]{width:52px;height:28px;padding:0;border:1px solid var(--control-border);border-radius:var(--vex-radius-xs);background:none;cursor:pointer}
 .td-row select{min-height:28px;padding:4px 8px;border:1px solid var(--control-border);border-radius:var(--vex-radius-pill);background:transparent;color:var(--fg);cursor:pointer}
 .td-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
-/* 排版弹层顶部：渲染密度行（控件样式与外观菜单一致，作用于 Markdown 渲染）。 */
+                                                
 #typography-panel .typography-density{display:flex;align-items:center;gap:10px;flex:none;padding:2px 2px 10px;border-bottom:1px solid var(--border,var(--line))}
-/* 渲染密度三档：等宽等高，与外观菜单的分段按钮同一风格。 */
+                                 
 #typography-panel .typography-density .density-options{flex:1;max-width:320px}
 #typography-panel .typography-density .density-options button{flex:1;min-height:calc(24px * var(--seg-scale));padding:calc(2px * var(--seg-scale)) 10px;font-size:var(--fs-caption,12px)}
 #typography-panel .typography-grid [hidden]{display:none}
-/* 自定义排版编辑器（规则 §8/§13 编写层）：与内置卡同网格，行式表单。 */
+                                           
 .typography-editor{display:flex;flex-direction:column;gap:8px;min-height:0;padding:10px;border:1px solid var(--border);border-radius:var(--vex-radius-md);background:var(--surface);color:var(--fg);text-align:left;font-size:11px}
 .typography-editor strong{font-size:12px}
 .typography-editor small{color:var(--muted);line-height:1.5}
@@ -69,10 +69,10 @@
 #typography-panel .typography-card:hover{border-color:var(--accent);background:var(--surface)}
 #typography-panel .typography-card[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--surface)}
 #typography-panel .typography-card:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-/* 卡片预览：以主题真实排版渲染，去独立标题行；名称作为预览的 h2。 */
+                                       
 #typography-panel .type-swatch{display:block;flex:1 1 auto;width:100%;height:auto;min-height:0;padding:0;margin:0;border:0;border-top:1px solid var(--border);border-radius:0;background:var(--paper);overflow:hidden;pointer-events:none}
 #typography-panel .type-swatch .type-document{display:block;box-sizing:border-box;width:100%;height:auto;min-height:100%;padding:8px 11px;transform:none;--type-size:13px;color:var(--fg)}
-/* 4 列窄卡：标题与说明各占一行（说明降为标签字号），引用两行截断，保证三行卡片与新增条完整可见。 */
+                                                      
 #typography-panel .type-document>:is(h2,p,blockquote){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #typography-panel .type-document h2{-webkit-line-clamp:1;margin-bottom:5px}
 #typography-panel .type-document p{-webkit-line-clamp:1;margin:0 0 7px;font-size:12px;line-height:1.5;color:var(--muted)}

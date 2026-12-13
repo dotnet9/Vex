@@ -1,6 +1,6 @@
-/* 布局锚点 parity（原型侧）：与 native layout-parity 模式共用锚点表，
-   输出每场景的元素几何（相对 app-window 左上角，1440x900），供 layout-score 比对。
-   用法: node design/tests/capture-parity-layout.cjs <输出目录>  （需 preview 服务） */
+                                                   
+                                                            
+                                                                            
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
@@ -8,7 +8,7 @@ const base = process.env.VEX_PREVIEW_URL || 'http://127.0.0.1:4317/design/';
 const output = path.resolve(process.argv[2] || path.join(__dirname, '../../artifacts/prototype-layout-parity'));
 fs.mkdirSync(output, { recursive: true });
 
-/* 锚点表：scene -> [ [锚点名, 原型选择器], ... ]（与 native 端 LAYOUT_ANCHORS 一一对应）。 */
+                                                                         
 const SCENES = {
   'instant': [
     ['menu-file', '.tb-menuitem:nth-child(1)'],

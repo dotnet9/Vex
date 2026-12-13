@@ -1,6 +1,6 @@
-; Vex 专用安装外观；不读取软件原型、应用源码或其他仓库。
+                               
 
-; 安装、注册、覆盖、取消及回滚继续交给 Inno Setup。
+                                
 
 #ifndef VexLicensePath
 
@@ -18,9 +18,9 @@
 
 Source: "{#VexLicensePath}"; DestName: "Vex-License.txt"; Flags: dontcopy
 
-; 维护页右侧的更新日志栏读这份随包文档，与安装包内嵌版本永远同源。
+                                  
 
-; （正文现已由 ISPP 在编译期内嵌，此随包副本保留作存证与对照。）
+                                    
 
 Source: "{#VexChangelogPath}"; DestName: "Vex-Changelog.txt"; Flags: dontcopy
 
@@ -246,7 +246,7 @@ english.VUninstalling=Uninstalling Vex…
 
 chinesesimplified.VUninstalling=正在卸载 Vex…
 
-; 复用已验证的精确 AppId 探测和卸载启动逻辑，不加载旧的视觉引擎。
+                                     
 
 #include "CodeWF.Setup.Maintenance.iss"
 
@@ -658,11 +658,11 @@ begin
 
 end;
 
-{ 手写空白裁剪：此运行时的 Trim 会把字符串经 1252 最佳适配往返（CI 探针
+                                            
 
-  trimord5=63 实证），任何含非 ASCII 的字符串（更新日志正文、用户输入的中文安装路径）
+                                                     
 
-  一过 Trim 即损坏；仅用字符比较与 Copy 实现，语义为裁剪空格与制表换行。 }
+                                             
 
 function VTrimText(const S: String): String;
 
@@ -708,7 +708,7 @@ begin
 
 end;
 
-{ 逐段取版本号数字，跳过 . - _ + 等分隔符；串尾之后恒为 0，便于 1.7 与 1.7.0 比较。 }
+                                                        
 
 function VVersionPart(const Source: String; var Position: Integer): Integer;
 
@@ -732,7 +732,7 @@ begin
 
 end;
 
-{ 只有读得到数字版本且确实落后于本安装包时才算升级；版本未知或更新时保持修复入口。 }
+                                            
 
 function VIsOlder(const Left, Right: String): Boolean;
 
@@ -742,7 +742,7 @@ begin
 
   Result:=False;
 
-  { Inno 的 or 不保证短路，空串取 [1] 会越界，因此先行退出。 }
+                                         
 
   if Left='' then exit;
 
@@ -768,7 +768,7 @@ begin
 
 end;
 
-{ 本机安装日期取卸载注册写入的 InstallDate；读不到就不编造日期。 }
+                                         
 
 function VPad2(Value: Integer): String;
 
@@ -810,9 +810,9 @@ begin
 
 end;
 
-{ Inno 的 Pos 把非 ASCII 字符按两个单元计数，而 Copy/Length 按一个字符计，
+                                                     
 
-  所以搜中文或全角符号会给出越界下标；逐字符比较才与 Copy 同一套坐标。 }
+                                         
 
 function VCharPos(const S: String; const Need: String): Integer;
 
@@ -828,7 +828,7 @@ begin
 
 end;
 
-{ 随包的 docs/更新日志.md 按「## V版本（日期）」切成小节：标题行的发布日期与右侧日志栏同源。 }
+                                                        
 
 procedure VAddRelease(const Header: String);
 
@@ -862,49 +862,49 @@ begin
 
 end;
 
-{ 随包更新日志的文本在编译期内嵌为本文件里的纯字面量函数（由 docs/更新日志.md 生成：
+                                                
 
-  ' 双写为 ''，每个非 ASCII 字符出独立 #N 转义、ASCII 连续段出字面量，行间裸 #10，分块尾部补
+                                                            
 
-  分块尾部也补转义；段落保持纯 ASCII）。之所以内嵌：运行时所有 UTF-8 解码路径在 CI 的 Inno 6.7.1 上已全数
+                                                                    
 
-  判死（UTF8Decode 返回值再赋 String 按 1252 盲宽化、LoadStringsFromFile 实测吐 1252 最佳适配
+                                                                         
 
-  指纹、外部 String 参数编组 1252 往返、Chr 截断字节域），唯有 #NNNN 转义实证支持宽码点；且
+                                                           
 
-  单条语句的转义 token 一多编译产物即退问号（6.7.1 脚本编译器的长转义链缺陷），故拆成多条
+                                                    
 
-  中等长度赋值。改完 docs/更新日志.md 后按同规则重生成此段；漂移会被 windows-installer-contract
+                                                                   
 
-  的更新日志逐字断言当场抓住（夹具期望值取自 md 原文）。 }
+                                 
 
-{ 随包更新日志的文本在编译期内嵌为本文件里的纯字面量函数（由 docs/更新日志.md 生成：
+                                                
 
-  ' 双写为 ''，每个非 ASCII 字符出独立井号数字转义、ASCII 连续段出字面量，行间裸转义，分块
+                                                       
 
-  尾部也补转义；段落保持纯 ASCII）。所有 token 之间必须显式用加号连接：相邻字面量会被编译期
+                                                     
 
-  常量折叠，而非 ASCII 内容一经折叠即整体退成问号（6.7.1 编译器缺陷，单转义加号表达式实证
+                                                    
 
-  无恙）；运行时各 UTF-8 解码路径亦全数判死（UTF8Decode 盲宽化、LoadStringsFromFile 吐 1252
+                                                                    
 
-  指纹、外部 String 参数 1252 往返、Chr 截断字节域）。改完 docs/更新日志.md 后按同规则重生成
+                                                             
 
-  此段；漂移会被 windows-installer-contract 的更新日志逐字断言当场抓住（夹具期望值取自 md 原文）。 }
+                                                                    
 
-{ 随包更新日志的文本在编译期内嵌为本文件里的纯字面量函数（由 docs/更新日志.md 生成：
+                                                
 
-  ' 双写为 ''，每个非 ASCII 字符出独立井号数字转义、ASCII 连续段出字面量，行间裸转义，段尾
+                                                       
 
-  也补转义；段落保持纯 ASCII）。所有 token 之间必须显式用加号连接：相邻字面量会被编译期常量
+                                                     
 
-  折叠，而非 ASCII 内容一经折叠即整体退成问号（6.7.1 编译器缺陷，单转义加号表达式实证无恙）；
+                                                      
 
-  运行时各 UTF-8 解码路径亦全数判死（UTF8Decode 盲宽化、LoadStringsFromFile 吐 1252 指纹、
+                                                                    
 
-  外部 String 参数 1252 往返、Chr 截断字节域）。改完 docs/更新日志.md 后按同规则重生成此段；
+                                                             
 
-  漂移会被 windows-installer-contract 的更新日志逐字断言当场抓住（夹具期望值取自 md 原文）。 }
+                                                                 
 
 function VChangelogEmbedded: String;
 
@@ -1340,11 +1340,11 @@ begin
 
 end;
 
-{ 「- ✨[新增]-正文」渲染成带色标签加正文；跨版本升级时更早的小节默认收起。 }
+                                           
 
-{ 淡色生成：主色 25% 混入底色 75%，与原型 color-mix(in srgb,var(--x) 25%,var(--surface)) 同义，
+                                                                             
 
-  供 RTF highlight 的标签胶囊底色使用（更新日志栏）。 }
+                                     
 
 function VTagHighlight(Color: Integer): String;
 
@@ -1394,7 +1394,7 @@ begin
 
     Rest:=VTrimText(Copy(Text,Close+1,Length(Text)));
 
-    { 源文档写作「✨[新增]-正文」，标签后的连字符只是分隔符，留着会和标签连读成正文开头。 }
+                                                   
 
     if Copy(Rest,1,1)='-' then Rest:=VTrimText(Copy(Rest,2,Length(Rest)));
 
@@ -1404,7 +1404,7 @@ begin
 
     if Tag='修复' then Color:=4;
 
-    { 控制字后的第一个空格会被 RTF 当分隔符吃掉，标签与正文之间要留两个才剩一个。 }
+                                                
 
     Result:=Result+'\cf'+IntToStr(Color)+VTagHighlight(Color)+'\fs16 ['+VRTFText(Tag)+']\fs18\highlight0\cf2  '+VRTFText(Rest);
 
@@ -1520,7 +1520,7 @@ begin
 
   if VIsMaintenance and VChangelogOpen and not VLicenseOpen then begin
 
-    { 右侧日志栏是一整块浅底，与正文列之间只留一条分隔线。 }
+                                  
 
     Canvas.Brush.Color:=VSoft; Canvas.Pen.Color:=VSoft;
 
@@ -1556,7 +1556,7 @@ begin
 
   VRound(Canvas.Handle,0,0,VBack.Bitmap.Width,VBack.Bitmap.Height,8,VLine,True);
 
-  { 布局完成后统一请求下一帧，避免同步重画背景覆盖尚未失效的自绘按钮。 }
+                                       
 
   VInvalidate(WizardForm.Handle,0,False);
 
@@ -1602,7 +1602,7 @@ begin
 
   if Pixel>0 then VRound(VProgressFrame.Canvas.Handle,0,0,Pixel,VProgressFrame.Height,3,VAccent,False);
 
-  { 在离屏位图完成整帧后只提交一次，避免清空、画轨道、画进度分别暴露到屏幕。 }
+                                          
 
   VProgressBar.Bitmap.Assign(VProgressFrame);
 
@@ -1666,7 +1666,7 @@ begin
 
   if not Home and not Finished and not Installing and not Maintenance then Height:=560;
 
-  { 更新日志栏在正文列右侧展开：正文列恒为 640，窗口按整栏宽度加长。 }
+                                        
 
   Width:=640;
 
@@ -1714,7 +1714,7 @@ begin
 
   InstalledPath:=CWMRepairPath;
 
-  { 所选注册项要用独立变量：I 随后会被内层页面的遍历复用。 }
+                                  
 
   Selected:=VSelectedRegistration;
 
@@ -1782,7 +1782,7 @@ begin
 
   end;
 
-  { 展开详情后完整路径交给只读可复制的文本框，卡片再列一遍就是重复，而且它会被 MinimizePathName 截断。 }
+                                                                
   VInstalled.Visible:=Main and Maintenance; VLocation.Visible:=Main and Maintenance and not VDetailsOpen;
 
   VBounds(VInstalled,209,29,402,18); VBounds(VLocation,222,130,376,48);
@@ -1809,7 +1809,7 @@ begin
 
   VLocation.Hint:=CWMDisplayPath(InstalledPath); VLocation.ShowHint:=True;
 
-  { 第二行右侧：安装包发布日期 + 查看更新日志胶囊，胶囊贴正文列右缘。 }
+                                        
 
   PackageDate:=VPackageReleaseDate;
 
@@ -1885,9 +1885,9 @@ begin
 
       ' meta='+VLogMeta.Caption);
 
-    { 诊断：最新一节正文的原始解析文本落 setup.log，与 PowerShell 从文档提取的期望正文比对，
+                                                            
 
-      解析切分错位与 RichEdit 渲染错位由此各负其责（渲染侧文本由夹具经 WM_GETTEXT 读取上报）。 }
+                                                               
 
     if VShownCount>0 then begin
 
@@ -1901,7 +1901,7 @@ begin
 
     end;
 
-    { 探针：日志栏 RichEdit 的窗口类与已加载的 RichEdit DLL，用于定位 \u 转义失效的层级。 }
+                                                               
 
     SetLength(VFixClass,64);
 
@@ -1975,7 +1975,7 @@ begin
 
   WizardForm.BackButton.Visible:=False;
 
-  { Inno 的关闭查询依赖 CancelButton.Visible；安装前保留状态但移到窗口外。 }
+                                                      
 
   WizardForm.CancelButton.Visible:=not Finished; WizardForm.CancelButton.TabStop:=Main and Installing;
 
@@ -1989,7 +1989,7 @@ begin
 
   ButtonY:=Height-58;
 
-  { 整页唯一的强调色落在右下角的执行按钮上；「为当前用户安装」「升级并迁移」文案更长，给到 134。 }
+                                                      
 
   NextWidth:=104;
 
@@ -2069,7 +2069,7 @@ begin
 
   VPaintBackground;
 
-  { 仅在页面布局完成时提交所有子控件；进度更新不进入此路径。 }
+                                  
 
   VRedraw(WizardForm.Handle,0,0,$0181);
 
@@ -2085,7 +2085,7 @@ begin
 
 end;
 
-{ 胶囊切换右侧日志栏；收起时连同「更早版本」的展开状态一起复位。 }
+                                   
 
 procedure VToggleChangelog(Sender: TObject);
 
@@ -2153,7 +2153,7 @@ begin
 
   VLicenseMemo.Font.Color:=VText;
 
-  { RTF 导入会恢复默认文字颜色；明确给整段许可应用当前主题。 }
+                                    
 
   for I:=0 to 22 do Format[I]:=0;
 
@@ -2213,7 +2213,7 @@ begin
 
 end;
 
-{ 强调色只给真正执行操作的按钮：选择「卸载」时它退回文字按钮，避免用主色诱导移除。 }
+                                            
 
 function VIsPrimaryButton(I: Integer): Boolean;
 
@@ -2239,7 +2239,7 @@ begin
 
       Color:=VSurface; Foreground:=VMuted;
 
-      { 「查看更新日志」胶囊平时是浅强调底，展开后与主按钮同样强调；「更早版本」始终是文字按钮。 }
+                                                      
 
       if I=5 then begin
 
@@ -2281,7 +2281,7 @@ begin
 
       Radius:=8; if I=5 then Radius:=Bounds.Bottom div 2;
 
-      { 「查看更早版本」是栏内文字按钮：保留刚拷贝来的栏底色，只画字。 }
+                                         
 
       if I=8 then begin end
 
@@ -2347,7 +2347,7 @@ begin
 
       VSelectObject(DC,PreviousFont);
 
-      { 保留键盘焦点提示，使用当前主题的强调色圆角线。 }
+                                 
 
       if ((State and $10)<>0) and ((State and $200)=0) then begin
 
@@ -2471,7 +2471,7 @@ begin
 
 end;
 
-{ 富文本控件只在获得焦点时才响应滚轮；许可浮层与更新日志栏共用这套按悬停滚动的处理。 }
+                                             
 
 function VMemoWindowProc(Window, Message, WParam, LParam: LongWord): Longint;
 
@@ -2571,7 +2571,7 @@ begin
 
   #ifdef CodeWFSetupFixture
 
-    { 只在无注册测试夹具内覆盖主题，验收无需改系统设置。 }
+                                 
 
     if ExpandConstant('{param:VEXTHEME|}')='dark' then Light:=0;
 
@@ -2629,7 +2629,7 @@ begin
 
   VLicenseMemo.Color:=VSoft; VLicenseMemo.Font.Color:=VText;
 
-  { 更新日志栏与折叠背景同色，深色下也要让原生滚动条跟随，否则白边会破坏描边。 }
+                                           
 
   VReleasedLabel.Font.Color:=VMuted; VLogMeta.Font.Color:=VMuted;
 
@@ -2653,7 +2653,7 @@ begin
 
   VApplyLicenseColor;
 
-  { RTF 里的调色板是渲染时取色的，换肤必须重渲染一次才能拿到新色。 }
+                                       
 
   VLogRenderedFor:='';
 
@@ -2957,7 +2957,7 @@ var Tasks: String;
 
 begin
 
-  { Inno 在进入任务页前加载上次安装的选择，必须在此之后同步折叠区。 }
+                                        
 
   if VInitialized and (PageID=wpSelectTasks) then begin
 
@@ -3115,7 +3115,7 @@ begin
 
   if UninstallSilent then exit;
 
-  { 卸载保持原生窗口与系统确认，不引入独立的动画或应用运行依赖。 }
+                                    
 
   UninstallProgressForm.Caption:=CustomMessage('VUninstalling');
 

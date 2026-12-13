@@ -1,5 +1,5 @@
 [Code]
-{ Vex 安装界面的抗锯齿圆角绘制，使用 Windows 自带 GDI+。 }
+                                        
 type
   TVDrawingStartup = record
     Version, DebugCallback: LongWord;

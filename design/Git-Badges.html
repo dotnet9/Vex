@@ -9,11 +9,11 @@
   body {
     font-family: var(--font);
     background: #0B1220;
-    --c-lock: #7D8999;   /* 受管·未变化：灰锁 */
-    --c-check: #F85149;  /* 修改/重命名：红勾（VS 经典） */
-    --c-add: #3FB950;    /* 已暂存新增：绿加号 */
-    --c-conf: #BD561D;   /* 冲突：橙警（面板） */
-    --c-del: #F85149;    /* 删除（面板） */
+    --c-lock: #7D8999;                  
+    --c-check: #F85149;                        
+    --c-add: #3FB950;                   
+    --c-conf: #BD561D;                  
+    --c-del: #F85149;                
     color: #E5E7EB;
     padding: 36px 44px 60px;
   }
@@ -44,7 +44,7 @@
   .panel .panel-title  { color: #AAB4C3; border-color: #2B3443; background: #111827; }
   .panel.light .panel-title { color: #667085; border-color: #E4E7EC; background: #FDFDFD; }
 
-  /* ---- 文件树行：chevron + 前导状态槽 + 文件图标 + 名称（标识与图标分开，VS 经典） ---- */
+                                                                 
   .tree { padding: 6px 0 10px; font-size: 13px; }
   .row { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; position: relative; }
   .dark-hover:hover  { background: #263244; }
@@ -63,7 +63,7 @@
   .meta { margin-left: auto; font-size: 11px; color: #7D8999; }
   .light .meta { color: #98A2B3; }
 
-  /* ---- 语义表 ---- */
+                     
   table.map { border-collapse: collapse; font-size: 12.5px; min-width: 780px; }
   table.map th, table.map td { border: 1px solid #2B3443; padding: 7px 12px; text-align: left; }
   table.map th { background: #111827; color: #AAB4C3; font-weight: 600; font-size: 11px; letter-spacing: 1px; }
@@ -74,7 +74,7 @@
   .apply.panel-only { border-color: #7D5433; color: #E8B36B; }
   .apply.none { border-color: #475467; color: #AAB4C3; }
 
-  /* ---- Git 面板行 ---- */
+                         
   .gitlist { padding: 8px 0 12px; font-size: 12.5px; }
   .gitrow { display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 14px; }
   .dark-hover.gitrow:hover { background: #263244; }
@@ -92,7 +92,7 @@
   .dot-old { width: 6px; height: 6px; border-radius: 50%; background: #FBBF24; }
   .note { font-size: 12px; color: #8FA6B4; line-height: 1.9; margin-top: 10px; max-width: 1000px; }
 
-  /* ---- GitHub Desktop 口径按钮 ---- */
+                                     
   .ghd-btn {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 7px 16px; border-radius: 8px; flex: none;
@@ -120,7 +120,7 @@
 <h1>Git 状态标识 · 前导状态槽（VS 经典语言）</h1>
 <div class="sub">标识与文件图标<b>分开</b>：每行在图标前有一个独立的状态槽——受管未变化挂灰锁，变更按对应字形呈现，不在 git 管控内则状态槽为空。图标字形（octicon 逐字）与 Git 面板语言沿用上一版，本版只改树内呈现语义与位置。</div>
 
-<!-- ============ 01 语义总表 ============ -->
+                                          
 <h2><span class="tag">01</span>前导状态槽语义（VS 经典口径）</h2>
 <table class="map">
   <tr><th>状态</th><th>前导字形</th><th>颜色</th><th>octicon 来源</th><th>适用面</th></tr>
@@ -167,10 +167,10 @@
   重命名在树内走红勾（VS 经典把重命名按变更呈现）；蓝箭头 diff-renamed 保留在 Git 面板。
 </div>
 
-<!-- ============ 02 文件树实装 ============ -->
+                                           
 <h2><span class="tag">02</span>文件树实装（前导状态槽 · 深 / 浅）</h2>
 <div class="cols">
-  <!-- DARK -->
+               
   <div class="panel">
     <div class="panel-title">深色 · Vex 侧栏</div>
     <div class="tree">
@@ -232,7 +232,7 @@
     </div>
   </div>
 
-  <!-- LIGHT -->
+                
   <div class="panel light">
     <div class="panel-title">浅色 · Vex 侧栏</div>
     <div class="tree">
@@ -295,7 +295,7 @@
   </div>
 </div>
 
-<!-- ============ 02.5 三条铁律 ============ -->
+                                            
 <h2><span class="tag">02.5</span>三条铁律（用户口径逐条落位）</h2>
 <div class="law">
   <div class="lawcard">
@@ -312,7 +312,7 @@
   </div>
 </div>
 
-<!-- ============ 03 Git 面板 ============ -->
+                                            
 <h2><span class="tag">03</span>Git 面板（上一版已拍板，此处仅存档对照）</h2>
 <div class="cols">
   <div class="panel" style="min-width:380px">
@@ -337,7 +337,7 @@
 
 <div class="divider"></div>
 
-<!-- ============ 04 顶栏推送语义 ============ -->
+                                            
 <h2><span class="tag">04</span>顶栏推送语义（GitHub Desktop 对照 · 用户报障：提交后推送按钮点不了）</h2>
 <div class="note" style="margin-top:0">
   <b>Vex 现状缺陷（根因已定位，实现修复另批）：</b>提交成功后推送按钮保持禁用，副文案却显示「1 个本地提交待推送」——自相矛盾。根因：<span class="mono">CanPush = HasRemote 加 Ahead&gt;0 加 非 busy</span>，提交的 busy 置位/复位<b>只通知了 CanCommit 没通知 CanPush</b>；而 Ahead=1 时快照触发的唯一一次 CanPush 通知恰好落在 busy 仍为 true 的窗口里，之后无人再触发 → 按钮卡死。

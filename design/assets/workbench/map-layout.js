@@ -1,4 +1,4 @@
-/* Shared prototype geometry. D3 owns tree packing; layouts never alter document order. */
+                                                                                          
 (() => {
   'use strict';
   const items = [
@@ -46,7 +46,7 @@
     } else if(mode === 'radial') {
       d3.tree().size([Math.PI*2,Math.max(1,tree.height)*step]).separation((a,b) => (a.parent===b.parent?1:1.4)/Math.max(1,a.depth))(tree);
       all.forEach(node => place(node,Math.cos(node.x-Math.PI/2)*node.y,Math.sin(node.x-Math.PI/2)*node.y,'radial'));
-      // Uniform expansion preserves angles while keeping variable-sized text boxes apart.
+                                                                                          
       let expansion = 1;
       for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++) {
         const a=nodes[i],b=nodes[j],dx=Math.abs(a.cx-b.cx),dy=Math.abs(a.cy-b.cy);

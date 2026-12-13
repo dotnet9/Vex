@@ -1,4 +1,4 @@
-/* findbar 三个开关（正则/大小写/整词）：存在、可切换、aria-pressed 回放。 */
+                                                     
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 (async () => {
@@ -8,7 +8,7 @@ const {chromium} = require('playwright');
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('http://127.0.0.1:4317/design/Vex.html?preview=1&device=desktop');
   await page.waitForFunction(() => window.VexAuxiliary && window.VexChapters);
-  // 查找条入口：Ctrl+F（菜单收敛后旧 .find-launch 键已退役）。
+                                            
   await page.keyboard.press('Control+f');
   await page.waitForTimeout(250);
   if (await page.evaluate(() => document.querySelector('#findbar').hidden)) { await page.keyboard.press('Control+f'); await page.waitForTimeout(250); }

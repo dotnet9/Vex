@@ -4,7 +4,7 @@
  const device='desktop';
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const version=window.VexProject.version;
- /* 维护页要区分“升级到新版本”和“修复当前版本”：?installed=1.9.0 表示本机已装版本，缺省视为与安装包相同；?installedOn 是这台机器上装好它的日期。 */
+                                                                                              
  const installedVersion=params.get('installed')??version;
  const knownInstalled=installedVersion!=='';
  const installedOn=params.get('installedOn')||'2026-10-20';
@@ -12,17 +12,17 @@
  const segments=s=>String(s).split(/[.\-_+]/).map(Number).filter(Number.isFinite);
  const compareVersions=(a,b)=>{const x=segments(a),y=segments(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d;}return 0;};
  const canUpgrade=knownInstalled&&compareVersions(installedVersion,version)<0;
- /* 右下角那颗按钮就是「执行所选操作」：卸载单选给「卸载」，其余按版本关系给「升级」或「修复安装」。 */
+                                                       
  const maintenanceLabel=()=>maintenanceChoice==='remove'?'卸载':canUpgrade?'升级':'修复安装';
  const theme=params.get('theme')||'light';document.documentElement.dataset.theme=theme;document.body.classList.toggle('dark',theme==='dark');
  let state=['installed','done','installing'].includes(params.get('scenario'))?params.get('scenario'):'ready',progress=state==='installing'?Math.max(0,Math.min(100,params.has('progress')?Number(params.get('progress'))||0:46)):0,timer=null,operation='install',fail=params.get('scenario')==='error',directory='C:\\Users\\你\\AppData\\Local\\Programs\\Vex',custom=false,shortcut=true,association=true,maintenanceDetails=false,maintenanceChoice='repair',changelogOpen=false,changelogOlder=false;
  const img='<img src="assets/vex-logo.svg" alt="维刻 Vex">',btn=(label,act,primary=false,other='')=>`<button class="btn ${primary?'primary':'quiet'}" data-action="${act}" ${other}>${label}</button>`;
  const chevron=open=>`<svg class="install-chevron${open?' open':''}" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
- /* 安装包自带的那份更新日志就是右侧一栏的内容：只列比本机版本新的小节，版本相同时给本版本自己。 */
+                                                     
  const CHANGELOG_TAGS={'新增':'new','优化':'opt','修复':'fix','删除':'remove'};
  function changelogReleases(){
    const text=(window.VexDocuments&&window.VexDocuments.changelog?window.VexDocuments.changelog.text:'')||'';
-   /* 不用 /m 的 $：它会匹配空行行尾，正文会被截成空串。改成显式的前置换行 + 串尾判断。 */
+                                                      
    const all=[...('\n'+text).matchAll(/\n## V(\d+(?:\.\d+)+)（([^）\n]+)）\n([\s\S]*?)(?=\n## V\d+(?:\.\d+)+（|$)/g)]
      .map(entry=>({version:entry[1],date:entry[2].trim(),body:entry[3].trim()}));
    const newer=all.filter(item=>!knownInstalled||compareVersions(item.version,installedVersion)>0);
@@ -30,7 +30,7 @@
  }
  function changelogPanel(){
    const releases=changelogReleases();
-   /* 跨版本升级会列出中间所有版本：默认只展开最近一版，其余收进一颗按钮，免得整栏都在滚动。 */
+                                                    
    const shown=changelogOlder?releases:releases.slice(0,1);
    const more=shown.length<releases.length?`<button class="changelog-more" data-action="changelog-more" aria-expanded="false">查看更早 ${releases.length-shown.length} 个版本${chevron(false)}</button>`:changelogOlder&&releases.length>1?`<button class="changelog-more" data-action="changelog-more" aria-expanded="true">收起更早版本${chevron(true)}</button>`:'';
    const body=shown.length?shown.map(item=>`<section class="changelog-release"><header><strong>V${esc(item.version)}</strong><span>${esc(item.date)}</span></header><ul>${item.body.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{
@@ -47,7 +47,7 @@
  function dialog(title,text,buttons,fields=''){modalHost.hidden=false;modalHost.innerHTML=`<section class="system-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">${img}<h2 id="dialog-title">${title}</h2><p>${text}</p>${fields}<div class="dialog-actions">${buttons.map((b,i)=>`<button class="btn ${b.primary?'primary':''} ${b.danger?'danger':''}" data-dialog-button="${i}">${b.label}</button>`).join('')}</div></section>`;modalHost.querySelectorAll('[data-dialog-button]').forEach(el=>el.onclick=()=>buttons[Number(el.dataset.dialogButton)].run());setTimeout(()=>modalHost.querySelector('input,button')?.focus(),0);}
  const closeDialog=()=>{modalHost.hidden=true;modalHost.innerHTML='';};
  function stop(){clearInterval(timer);timer=null;}
- /* 卸载确认只有一处实现：维护行的快捷卸载与右下角跟随单选的按钮走同一段流程。 */
+                                            
  function confirmRemove(){dialog('移除维刻？','将移除应用程序。独立保存在文件夹中的文档将保留。',[{label:'取消',run:closeDialog},{label:'确认移除',danger:true,run:()=>start('remove')}]);}
  function start(op='install'){
    closeDialog();operation=op;state='installing';progress=0;render();stop();
@@ -68,7 +68,7 @@
  }
  function cancel(){if(state==='installing')dialog('取消这次操作？','当前进度将停止，你可以稍后重新开始。',[{label:'继续',primary:true,run:closeDialog},{label:'取消操作',run:()=>{stop();closeDialog();state='cancelled';render();}}]);else if(state==='ready'||state==='installed')dialog('退出安装？','你可以随时重新打开这个安装包。',[{label:'留下',run:closeDialog},{label:'退出',primary:true,run:()=>{closeDialog();state='cancelled';render();}}]);else{stop();state='cancelled';render();}}
  function openApp(){openDocument();}
- /* 更新日志入口在安装包里也打开程序内视图：与帮助菜单看到的是同一份内置《更新日志》。 */
+                                                
  function openDocument(name){const url=new URL('Vex.html',location.href);url.searchParams.set('platform',platform);url.searchParams.set('device',device);url.searchParams.set('theme',theme);if(name)url.searchParams.set('document',name);location.href=url.href;}
  function errorBody(){return `<div class="error-symbol">!</div><h2>还差一点，就准备好了</h2><p class="description">应用文件未能完整复制。请检查可用空间与目标位置后重试。</p><div class="information-card">示例错误：目标位置暂时不可写<br>错误代码：VEX-DEMO-102</div><div class="install-actions">${btn('取消','cancel')}${btn('重新尝试','retry',true)}</div>`;}
  function windows() {
@@ -125,7 +125,7 @@
  else if(platform==='macos'&&params.get('scenario')==='installed')dialog('已存在「维刻 Vex」','「应用程序」中已有相同名称的应用。是否替换为此版本？',[{label:'保留现有版本',run:closeDialog},{label:'替换',primary:true,run:()=>start()}]);
  else start();}
  document.addEventListener('click',event=>{const el=event.target.closest('[data-action]');if(!el)return;event.preventDefault();switch(el.dataset.action){case 'install':install();break;case 'retry':start(operation);break;case 'cancel':cancel();break;case 'open':openApp();break;case 'release':window.open('https://github.com/dotnet9/Vex/releases','_blank','noopener');break;case 'finish':location.href='Vex.html?preview=1';break;case 'restart':state='ready';operation='install';render();break;case 'details':maintenanceDetails=!maintenanceDetails;render();break;case 'execute':if(maintenanceChoice==='remove')confirmRemove();else start('repair');break;case 'changelog':changelogOpen=!changelogOpen;render();break;case 'changelog-more':changelogOlder=!changelogOlder;render();break;case 'browse':custom=true;if(document.getElementById('install-directory'))directory=document.getElementById('install-directory').value;dialog('选择安装位置','填写目标文件夹，预览自定义安装位置。',[{label:'取消',run:closeDialog},{label:'选择文件夹',primary:true,run:()=>{directory=document.getElementById('browse-path').value;closeDialog();render();}}],`<label for="browse-path">文件夹</label><input class="field" id="browse-path" value="${esc(directory)}" style="margin-bottom:22px">`);break;case 'license':dialog('MIT 开源许可','允许使用、复制、修改、合并、发布、分发、再许可及销售本软件的副本，需保留版权及许可声明。软件按原样提供，不作担保。',[{label:'知道了',primary:true,run:closeDialog}]);break;case 'mac-source':toast('将应用图标拖到右侧「应用程序」，或点击右侧文件夹');break;case 'eject':if(state==='installing'){cancel();return;}state='cancelled';render();toast('磁盘映像已推出（流程预览）');break;}});
- /* 单选只改右下角的动作文案，不整页重绘：重绘会把键盘焦点从单选按钮上甩掉。 */
+                                           
  document.addEventListener('change',event=>{const picked=event.target.closest('input[name="maintenance-choice"]');if(!picked)return;maintenanceChoice=picked.value;const execute=host.querySelector('[data-action=execute]');if(execute){execute.textContent=maintenanceLabel();execute.className='btn '+(maintenanceChoice==='remove'?'quiet':'primary');}});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modalHost.hidden)closeDialog();if(event.key==='Tab'&&!modalHost.hidden){const els=[...modalHost.querySelectorAll('input,button')],first=els[0],last=els.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
  render();

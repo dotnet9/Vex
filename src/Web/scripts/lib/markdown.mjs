@@ -12,9 +12,9 @@ const stripInline = (s) =>
     .replace(/[*_`~]/g, '')
     .trim();
 
-// 源文档归一化：剥 UTF-8 BOM；首行 --- 视为 front matter 候选，整块移除到闭合行——
-// marked v18 没有 front matter 概念，不剥的话 YAML 会被渲染成 hr 加 setext 标题，
-// 还会劫持 title/excerpt/TOC；候选块里没有任何 key: 行时（正文以分隔线开头）保持原样不吞内容。
+                                                          
+                                                                
+                                                             
 const normalizeSource = (md) => {
   const text = String(md).replace(/^\uFEFF/, '');
   const lines = text.split('\n');
@@ -32,13 +32,13 @@ const normalizeSource = (md) => {
   return lines.slice(close + 1).join('\n');
 };
 
-/**
- * 渲染 Markdown 为 HTML，附带产物：
- * - 移除正文首个 h1（由页面模板负责展示标题）
- * - 收集 h2/h3 生成 TOC（与标题 id 一致，均由 GithubSlugger 生成）
- * - 代码块服务端高亮（highlight.js）
- * 适配 marked v18 的 token 式 renderer API。
- */
+   
+                           
+                           
+                                                   
+                           
+                                        
+   
 export function renderMarkdown(md) {
   md = normalizeSource(md);
   const slugger = new GithubSlugger();
@@ -88,8 +88,8 @@ export function renderMarkdown(md) {
   if (!title && toc._title) title = toc._title;
 
   let html = marked.parse(md);
-  // 去掉正文中的第一个 h1（title 已交给页面模板展示），避免标题重复；
-  // 源文档常在 h1 之前放置 Logo 与徽章等原始 HTML 块，因此不要求 h1 位于最前
+                                          
+                                                   
   html = html.replace(/[ \t]*<h1[^>]*>[\s\S]*?<\/h1>\s*/i, '');
 
   return { html, toc, title: title || '文档', excerpt };

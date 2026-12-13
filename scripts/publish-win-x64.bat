@@ -1,7 +1,7 @@
 @echo off
-rem Publish win-x64 NativeAOT to artifacts\publish\win-x64\Vex\ (no installer).
-rem Double-click to run; extra args are forwarded, e.g.:
-rem   publish-win-x64.bat -Version 2.0.0.0
+                                                                               
+                                                        
+                                          
 setlocal
 set "SCRIPT_DIR=%~dp0"
 

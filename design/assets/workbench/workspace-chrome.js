@@ -1,4 +1,4 @@
-/* 文档大纲：停靠与覆盖显示共用一套开关和焦点恢复。 */
+                              
 (function () {
   'use strict';
   var W = window.VexWorkbench, $ = function (id) { return document.getElementById(id); };
@@ -47,7 +47,7 @@
   sync();
 })();
 
-/* 阅读视图右下角缩放坞：与演示正文同一枚 .vex-zoomdock，量程对齐原生 ContentZoom（50–200，还原 100）。 */
+                                                                          
 (function () {
   'use strict';
   var pane = document.getElementById('reading-pane');
@@ -65,7 +65,7 @@
   reset.title = tip;
   reset.setAttribute('aria-label', tip);
   window.addEventListener('vex-preference-changed', function (event) { if (event.detail.key === 'zoom') sync(); });
-  /* 正文与导图共用右下角缩放槽，随布局切换，字数始终留在最右侧。 */
+                                      
   var slot = document.createElement('div'); slot.className = 'document-zoom';
   var tools = document.querySelector('.document-tools');
   tools.insertBefore(slot, document.getElementById('sb-wordcount'));

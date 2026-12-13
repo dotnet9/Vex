@@ -1,6 +1,6 @@
-/* Vex 工作台原型：功能与主题令牌分离，不依赖 Avalonia 的当前布局。 */
+                                             
 html, body { height: 100%; }
-/* The surrounding preview canvas stays neutral when the app theme changes. */
+                                                                              
 body { padding: 24px; display: grid; place-items: center; overflow: hidden; background: #EAECEA; }
 [hidden] { display: none !important; }
 button, input, textarea { font: inherit; }
@@ -50,8 +50,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .folder-root > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .folder-root .icon-button { width: 26px; height:28px; margin-left: auto; color: var(--muted); }
 .file-list { padding: 0 5px; }
-/* 文件树改造（PR #14）：24px 紧凑行、12px 图标与文字；选中底色画通栏，去掉左侧强调条与圆角。 */
-/* 文件行观感统一在 writing-chrome.css（与原生 side-tree 同口径）。 */
+                                                           
+                                                     
 .file-context-menu { position: fixed; z-index: 180; min-width: 168px; padding: 5px; background: var(--panel); color: var(--fg); border: 1px solid var(--border); border-radius: var(--vex-radius-md); box-shadow: 0 12px 28px #0003; }
 .file-context-menu button { display: block; width: 100%; padding: 8px 12px; border: 0; border-radius: var(--vex-radius-xs); background: transparent; color: inherit; text-align: left; font-size: 12px; }
 .file-context-menu button:hover, .file-context-menu button:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
@@ -61,7 +61,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .outline-item:hover, .outline-item.on { color: var(--accent); background: var(--accent-soft); }
 .outline-item small { margin-right: 8px; opacity: .55; font-size: 9px; }
 .content-area { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
-/* 右侧“文档结构”栏：左侧只放文件，结构大纲常驻右侧、可收起。 */
+                                    
 .structure-sidebar { width: 240px; flex: none; background: var(--panel); border-left: 1px solid var(--border); overflow: hidden; transition: opacity var(--vex-duration); }
 .structure-sidebar.collapsed { width: 0; opacity: 0; border-left-width: 0; pointer-events: none; }
 .structure-inner { width: 240px; height: 100%; display: flex; flex-direction: column; }
@@ -72,12 +72,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .structure-search { margin: 0 12px 8px; }
 .structure-list { padding: 2px 8px 14px; gap: 1px; }
 .structure-item { display: flex; align-items: center; gap: 7px; border: 0; background: transparent; text-align: left; padding: 6px 6px; border-radius: var(--vex-radius-sm); cursor: pointer; font-size:12px; color: var(--fg); width: 100%; }
-/* 行首装饰角标条已按 2026-11-09 拍板移除（原型与原生端同步）。 */
+                                          
 .structure-item:hover { background: var(--selected); }
 .structure-item[data-level="1"] { gap: 8px; }
-/* 章节序号默认不显示（大纲与正文标题原文一致，偏好「编辑器→大纲显示章节序号」可开）。
-   隐藏态 display:none 让标题只让一个 gap，与原生端隐藏态单列布局完全一致；
-   开启后序号列宽随内容，与标题只隔一个字距（gap 7/8，2026-11-09 拍板，不再 30 定宽）。 */
+                                             
+                                                
+                                                           
 .structure-num { display: none; }
 html[data-outline-numbers="true"] .structure-num { display: inline; flex: 0 0 auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size:11px; }
 .structure-item[data-level="1"] .structure-num { color: var(--fg); font-weight:600; }
@@ -91,19 +91,19 @@ html[data-outline-numbers="true"] .structure-num { display: inline; flex: 0 0 au
 .pane-head .ph-right { margin-left: auto; font-size: 11px; display: flex; align-items: center; gap: 5px; }
 .source-scroll { position: relative; flex: 1; overflow: auto; }
 .source-scroll textarea,.source-scroll .source-highlight { width: max-content; min-width: 100%; min-height: 100%; border: none; outline: none; resize: none; padding: 22px 24px 60px 54px; color: var(--editor-fg); background: transparent; font: var(--vex-writing-size,var(--writing-size,16px))/1.75 "Cascadia Code", Consolas, "Microsoft YaHei UI", monospace; tab-size: 2; white-space: pre; overflow: hidden; }
-/* textarea 提到镜像层之上：高亮层是 absolute（后绘制压制 static 输入框），caret 属于输入框，
-   被压层时聚焦后光标不可见（用户实测）；输入框背景透明不遮镜像层的彩色文字。 */
+                                                                
+                                           
 .source-scroll textarea { position: relative; z-index: 1; }
-/* 长行口径（评审定版）：源码默认横向滚动（与原生 WordWrap=false 一致）；偏好「代码自动换行」开启后整区软换行。 */
+                                                                    
 html[data-code-wrap="true"] .source-scroll textarea,html[data-code-wrap="true"] .source-scroll .source-highlight { width: 100%; white-space: pre-wrap; }
-/* 行号行高与正文同源计算（字号档 × 1.75），任意渲染密度下都与内容逐行对齐。 */
+                                              
 .line-numbers { position: absolute; top: 22px; left: 0; width: 40px; text-align: right; font-family: Consolas, monospace; font-size: 12px; line-height: calc(var(--vex-writing-size,var(--writing-size,15px)) * 1.75); color: var(--md-marker); user-select: none; pointer-events: none; }
 .source-scroll.no-lines textarea { padding-left: 24px; }
 .source-scroll.no-lines .line-numbers { display: none; }
-/* 当前行高亮：色条垫在所有内容之下（容器首个子节点），行号同步点亮当前行。 */
+                                          
 .source-currentline { position: absolute; top: 0; left: 0; width: 100%; background: var(--currentline-bg); pointer-events: none; }
 .line-numbers div.current { color: var(--accent); font-weight: 600; }
-/* 源码高亮镜像层：与输入框同字号、同行高、同内边距，只上色不改字形度量，保证逐字符对齐。 */
+                                                 
 .source-scroll .source-highlight { position: absolute; top: 0; left: 0; margin: 0; pointer-events: none; user-select: none; }
 .source-scroll.no-lines .source-highlight { padding-left: 24px; }
 .source-scroll.typewriter-on .source-highlight { padding-top: var(--typewriter-space) !important; padding-bottom: var(--typewriter-space) !important; }
@@ -164,7 +164,7 @@ html[data-code-wrap="true"] .source-scroll textarea,html[data-code-wrap="true"] 
 .content .map-node-text { color: var(--muted); font-weight: 400; font-size: 12px; line-height: 20px; }
 .map-collapse { position: absolute; right: -10px; top: 50%; transform: translateY(-50%); width: 19px; height: 19px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); display: grid; place-items: center; border-radius: 50%; font: 11px/1 Consolas, monospace; }
 .map-collapse:hover { color: var(--accent); border-color: var(--accent); }
-/* 导图缩放控件的几何与配色统一走 .vex-zoomdock（prototype.css），此处不再另立配方。 */
+                                                            
 .map-legend { position: absolute; top: 18px; left: 20px; display: flex; gap: 15px; color: var(--muted); font-size: 11px; pointer-events: none; }
 .map-legend span { display: flex; align-items: center; gap: 5px; }
 .map-legend i { width: 7px; height: 7px; border: 1px solid var(--accent); border-radius: var(--vex-radius-2xs); }
@@ -198,7 +198,7 @@ html[data-code-wrap="true"] .source-scroll textarea,html[data-code-wrap="true"] 
 .save-status .ico { width: 12px; height: 12px; color: var(--success); }
 .status-right { display: flex; align-items: center; gap: 16px; margin-left: auto; color: var(--muted); font-size:11px; }
 .status-view { color: var(--accent); }
-/* 查找条：白底与灰色标题栏分层；输入框用灰色填充，聚焦时回到白底加强调描边。 */
+                                           
 .find-strip { display: flex; padding: 10px 20px; gap: 8px; border-bottom: 1px solid var(--border); align-items: center; background: var(--bg); animation: pop-in var(--vex-exit) var(--vex-ease); }
 .find-strip .input { width: 190px; font-size: 11px; min-height: 28px; }
 .find-strip .input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--focus-ring, var(--accent-soft)); }
@@ -225,7 +225,7 @@ html[data-code-wrap="true"] .source-scroll textarea,html[data-code-wrap="true"] 
 @media(max-width:1100px){.titlebar{gap:6px;padding-left:10px}.tb-menuitem{padding:3px 5px;font-size:11px}.titlebar .caption-btn{width:34px}.brand{font-size:13px}.brand img{width:20px;height:20px}.studio-title-controls{gap:3px}}
 
 
-/* Right outline resizer: paired with the existing document-navigation splitter. */
+                                                                                   
 .structure-splitter {
   position: relative;
   z-index: 3;
@@ -280,9 +280,9 @@ html[data-code-wrap="true"] .source-scroll textarea,html[data-code-wrap="true"] 
 .ico-13 { width: 13px; height: 13px; }
 
 
-/* ---- Soft Sage writing comfort, focus mode, lightbox, code copy ---- */
+                                                                          
 
-/* Soft Sage · writing comfort and interaction refinements */
+                                                             
 .app-window .md-body{max-width:800px;margin-inline:auto;padding-inline:clamp(22px,5vw,64px)}
 .reading-scroll{scroll-behavior:smooth}
 .source-scroll textarea{line-height:1.82;caret-color:transparent}
@@ -307,11 +307,11 @@ html[data-code-wrap="true"] .source-scroll textarea,html[data-code-wrap="true"] 
 }
 @media(prefers-reduced-motion:reduce){.sage-lightbox,}
 
-/* 源码模式当前行高亮：光标所在行的淡底（--currentline-bg），随滚动/编辑实时跟随。 */
+                                                      
 
-/* 源码自绘光标：Chromium textarea 光标贴行盒顶部（无半行距），与有半行距的文字错位——
-   隐藏原生 caret，在镜像层按等宽度量画一根与文字基线对齐的闪烁竖线（accent 色）。 */
+                                                      
+                                                    
 .source-scroll .source-caret { position: absolute; width: 2px; border-radius: 1px; background: var(--accent); pointer-events: none; animation: vex-caret-blink 1.06s steps(1) infinite; }
-/* z-index 必须高于 textarea(z1)：自绘光标插在容器首位（DOM 先绘制），无 z-index 会被提层的输入框完全盖住——上一轮"光标又没了"的根因。 */
+                                                                                          
 .source-scroll .source-caret { z-index: 2; }
 @keyframes vex-caret-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }

@@ -1,12 +1,12 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-/* 支持 --check：不落盘，重新生成并与仓内现有文件比对，漂移即退出码 1（供 CI 门禁）。 */
+                                                      
 const checkOnly=process.argv.includes('--check');
 const root=path.resolve(__dirname,'..'),context={document:{createElement:()=>({}),head:{append(){}}}};context.window=context;vm.createContext(context);
 for(const file of ['prototype/palettes.js','prototype/typography-catalog.js','prototype/desktop-resources.js','prototype/design-system.js'])vm.runInContext(fs.readFileSync(path.join(root,'design/assets',file),'utf8'),context);
 const paletteNames=Object.fromEntries(context.VexPalettes.map(p=>[p.key,p.key[0].toUpperCase()+p.key.slice(1)]));
-/* 英/日的「用途」行原型里没有对应字段（原型只写中文 note），这里按 key 逐条对照中文补齐。
- * 必须按 key 取：目录顺序会变（新增 SoftSage 就插到了首位），按数组下标对齐会整列错位且看不出来。
- * 缺条目直接抛错——宁可门禁红，也不要静默发出 undefined 标签。 */
+                                                    
+                                                          
+                                          
 const palettePurpose={
  graphite:{en:'Neutral · Value contrast',ja:'無彩色・明度の対比'},
  indigo:{en:'Classic blue · Everyday default',ja:'定番の青・日常の既定'},
@@ -84,7 +84,7 @@ for(const culture of Object.keys(extra)){
    ,WBSaveAndApply: {'zh-CN':'保存并应用','zh-Hant':'儲存並套用','en-US':'Save and apply','ja-JP':'保存して適用'}[culture]
    ,CustomDefaultName: {'zh-CN':'自定义','zh-Hant':'自訂','en-US':'Custom','ja-JP':'カスタム'}[culture]
    ,CustomColorInvalid: {'zh-CN':'存在无效颜色，请使用 #RRGGBB 格式。','zh-Hant':'存在無效顏色，請使用 #RRGGBB 格式。','en-US':'Invalid color. Use the #RRGGBB format.','ja-JP':'無効な色があります。#RRGGBB 形式で入力してください。'}[culture]
-   /* 自定义配色浮层（原型 theme.js #palette-dialog）。原型侧此对话框只有中文，四语由应用补齐。 */
+                                                                  
    ,WBPaletteAdd: {'zh-CN':'新增配色','zh-Hant':'新增配色','en-US':'New palette','ja-JP':'配色を追加'}[culture]
    ,WBPaletteEdit: {'zh-CN':'编辑配色','zh-Hant':'編輯配色','en-US':'Edit palette','ja-JP':'配色を編集'}[culture]
    ,WBPaletteNameHint: {'zh-CN':'名称','zh-Hant':'名稱','en-US':'Name','ja-JP':'名称'}[culture]
@@ -96,7 +96,7 @@ for(const culture of Object.keys(extra)){
    ,WBPaletteColorInk: {'zh-CN':'墨色','zh-Hant':'墨色','en-US':'Ink','ja-JP':'墨色'}[culture]
    ,WBPaletteColorAccent: {'zh-CN':'强调','zh-Hant':'強調','en-US':'Accent','ja-JP':'アクセント'}[culture]
    ,WBPaletteReport: {'zh-CN':'4 色 × 双明暗编写（规则 §7），其余语义键自动派生。','zh-Hant':'4 色 × 雙明暗編寫（規則 §7），其餘語義鍵自動派生。','en-US':'Edit 4 colors × light/dark (rule §7); the rest derive automatically.','ja-JP':'4 色 × ライト/ダークを入力（規則 §7）。残りのキーは自動導出。'}[culture]
-   /* 自定义排版浮层（原型 typography.js #typography-dialog）。 */
+                                                      
    ,WBTypographyAdd: {'zh-CN':'新增排版','zh-Hant':'新增排版','en-US':'New typography','ja-JP':'組版を追加'}[culture]
    ,WBTypographyEdit: {'zh-CN':'编辑排版','zh-Hant':'編輯排版','en-US':'Edit typography','ja-JP':'組版を編集'}[culture]
    ,WBTypographyNameHint: {'zh-CN':'名称','zh-Hant':'名稱','en-US':'Name','ja-JP':'名称'}[culture]
@@ -118,16 +118,16 @@ for(const culture of Object.keys(extra)){
    ,WBTypographyH2Tint: {'zh-CN':'色块','zh-Hant':'色塊','en-US':'Tint','ja-JP':'配色ブロック'}[culture]
    ,WBTypographyH2None: {'zh-CN':'无','zh-Hant':'無','en-US':'None','ja-JP':'なし'}[culture]
    ,WBTypographyReport: {'zh-CN':'以内置「简约」为模板派生，仅覆盖名称、颜色、字体、行距与 H2 装饰。','zh-Hant':'以內置「簡約」為模板派生，僅覆蓋名稱、顏色、字體、行距與 H2 裝飾。','en-US':'Derived from the built-in Simple style; only name, colors, font, leading and H2 decoration are overridden.','ja-JP':'内蔵の「シンプル」を基に、名称・色・フォント・行送り・H2 装飾だけ上書きします。'}[culture]
-   /* 窄窗进三视图自动收起文件导航的提示（原型 workspace.js 的 toastKey('ToastFileNavCollapsed')，四语取自 vex-data.js）。 */
+                                                                                                 
    ,ToastFileNavCollapsed: {'zh-CN':'已收起文件导航，为三视图留出空间。点击底栏“文件”可展开。','zh-Hant':'已收起檔案導覽，為三視圖留出空間。點擊底欄「文件」可展開。','en-US':'File navigation collapsed to make room for the three views — click “Files” on the status bar to expand.','ja-JP':'ファイルナビゲーションを折りたたみました。ステータスバーの「ファイル」で展開できます。'}[culture]
-   /* 查找条动作钮（原型 Vex.html .find-strip 的「上一个」，实现侧此前只有「下一个」）。 */
+                                                             
    ,FindBarPrev: {'zh-CN':'上一个','zh-Hant':'上一個','en-US':'Previous','ja-JP':'前へ'}[culture]
-   /* 查找条命中徽标（原型 workbench.js updateFind 写进 #find-count 的两条文案）。 */
+                                                                  
    ,MapSummaryCharacters: {'zh-CN':'字','zh-Hant':'字','en-US':'chars','ja-JP':'文字'}[culture]
    ,LayoutCurrentFormat: {'zh-CN':'布局：{0}','zh-Hant':'版面：{0}','en-US':'Layout: {0}','ja-JP':'レイアウト：{0}'}[culture]
    ,FindCountMatches: {'zh-CN':'{0} 处匹配','zh-Hant':'{0} 處匹配','en-US':'{0} matches','ja-JP':'{0} 件一致'}[culture]
    ,FindCountNone: {'zh-CN':'当前正文无匹配','zh-Hant':'目前正文無匹配','en-US':'No matches in this text','ja-JP':'この本文に一致なし'}[culture]
-   /* 图表块就地编辑（原型 diagram-editor.js 无这三个提示，属实现侧增强，仍需四语）。 */
+                                                          
    ,DiagramEditButton: {'zh-CN':'编辑','zh-Hant':'編輯','en-US':'Edit','ja-JP':'編集'}[culture]
    ,DiagramEditHint: {'zh-CN':'Esc 或点击块外完成编辑','zh-Hant':'Esc 或點擊塊外完成編輯','en-US':'Press Esc or click outside the block to finish editing','ja-JP':'Esc またはブロック外クリックで編集を終了'}[culture]
    ,DiagramPreviewNote: {'zh-CN':'预览由渲染器出图；语法有误时保留源码显示。','zh-Hant':'預覽由渲染器出圖；語法有誤時保留原始碼顯示。','en-US':'The preview is drawn by the renderer; invalid syntax keeps the source visible.','ja-JP':'プレビューはレンダラーが描画します。構文エラーではソース表示を保持します。'}[culture]
@@ -136,7 +136,7 @@ for(const culture of Object.keys(extra)){
  });
  context.VexPalettes.forEach(p=>{const name=paletteNames[p.key],purpose=purposeOf(palettePurpose,'配色',p.key);strings['Palette'+name]=culture==='zh-CN'?p.label:culture==='zh-Hant'?traditional(p.label):p.en;strings['PalettePurpose'+name]=culture==='zh-CN'?p.note:culture==='zh-Hant'?traditional(p.note):culture==='ja-JP'?purpose.ja:purpose.en;});
  context.VexTypes.forEach(t=>{const purpose=purposeOf(typographyPurpose,'排版',t.key);strings['Typography'+t.key]=culture==='zh-CN'?t.label:culture==='zh-Hant'?traditional(t.label):t.en;strings['TypographyPurpose'+t.key]=culture==='zh-CN'?t.note:culture==='zh-Hant'?traditional(t.note):culture==='ja-JP'?purpose.ja:purpose.en;});
- /* 目录里已删的旧主题键随快照一起清除，只保留生成器与原型认得的配色与排版标签。 */
+                                             
  const allowed=new Set(['Typography']);
  context.VexPalettes.forEach(p=>{allowed.add('Palette'+paletteNames[p.key]);allowed.add('PalettePurpose'+paletteNames[p.key]);});
  context.VexTypes.forEach(t=>{allowed.add('Typography'+t.key);allowed.add('TypographyPurpose'+t.key);});
@@ -144,10 +144,10 @@ for(const culture of Object.keys(extra)){
  generated.push({file, text: JSON.stringify(data,null,2)+'\n'});
  if(culture==='zh-CN') zhCnData=data;
 }
-/* Language.cs 由计算后的 zh-CN 数据生成（--check 模式不落盘，不能重读磁盘旧值）。 */
+                                                           
 generated.push({file: path.join(root,'src/Vex/I18n/Language.cs'), text: '// <auto-generated> Generated from I18n/zh-CN.json. </auto-generated>\nnamespace Vex;\npublic static class VexL\n{\n'+Object.keys((zhCnData??data).Vex.VexL).map(key=>'    public static readonly string '+key+' = "Vex.VexL.'+key+'";').join('\n')+'\n}\n'});
-/* ReleaseTags.cs：《更新日志》正文的标签词表。词形（UpdateTagSource*）与胶囊文案（UpdateTag*）都是 JSON 资源键，
-   产品代码里不再出现任何语言的字面量——加一类标签只改四份 JSON 的一对键，生成器跟着多一行。与 I18n/ReleaseTags.tt 逐字同式。 */
+                                                                                 
+                                                                                 
 const zhCnStrings=(zhCnData??data).Vex.VexL;
 const tagSuffixes=Object.keys(zhCnStrings).map(key=>/^UpdateTag(?!Source)([A-Z]\w*)$/.exec(key)?.[1]).filter(Boolean);
 generated.push({file: path.join(root,'src/Vex/I18n/ReleaseTags.cs'), text: [

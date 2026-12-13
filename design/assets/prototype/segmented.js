@@ -1,5 +1,5 @@
-/* 分段控件行为：为 .vex-segmented 注入指示块，选中项滑动定位，方向键在段间漫游。
- * role=tablist 方向键即切换（与 WAI-ARIA 手动/自动激活约定一致），role=group 只移动焦点，交给回车激活。 */
+                                                  
+                                                                          
 (function () {
   'use strict';
   var frame = 0;

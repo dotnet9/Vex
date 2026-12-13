@@ -1,5 +1,5 @@
-/* Shared source-preserving code editing for the desktop and touch prototypes.
-   代码块框架参考 StreamMark：头部左上角语言标签、右上角工具键，正文带轻量语法高亮。 */
+                                                                              
+                                                    
 (() => {
   'use strict';
   function parse(raw) {
@@ -28,7 +28,7 @@
     };
   }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  /* 轻量高亮：注释/字符串/数字/关键字/类型五类，覆盖演示常用语言；其余语言原样输出。 */
+                                                  
   const LANG_KINDS = lang => {
     const name = String(lang || '').toLowerCase();
     if (/^(js|jsx|javascript|ts|tsx|typescript)$/.test(name)) return 'js';
@@ -46,7 +46,7 @@
   function highlight(code, language) {
     const kind = LANG_KINDS(language);
     if (!kind) return esc(code);
-    /* 注释：Python 用 #，其余用 // 与块注释（Python 的 // 是整除符，不算注释）。 */
+                                                           
     const comment = kind === 'py' ? '#[^\\n]*' : '\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/';
     const pattern = new RegExp(
       '(' + comment + ')'
@@ -70,7 +70,7 @@
     }
     return html + esc(code.slice(cursor));
   }
-  /* 头部框架：左侧语言标签（保留输入框以支持即时改语言），右侧下载/换行/复制三键。 */
+                                                
   function header(language) {
     const row = document.createElement('div');
     row.className = 'md-code-header'; row.contentEditable = 'false';
@@ -111,7 +111,7 @@
         pre.style.whiteSpace = on ? 'pre-wrap' : '';
       }),
       button('复制代码', '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>', async pre => {
-        try { await navigator.clipboard.writeText(pre.textContent); } catch (_) { /* 剪贴板被拒时静默 */ }
+        try { await navigator.clipboard.writeText(pre.textContent); } catch (_) {                }
       }),
     );
     row.append(tools);

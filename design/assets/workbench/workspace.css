@@ -1,10 +1,10 @@
-﻿/* 固定视图组合：没有文档标签、面板停靠、拖动或工具窗口。 */
+﻿                                 
 .workspace-layout-button{height:32px;display:flex;align-items:center;gap:7px;padding:0 10px;border:1px solid var(--border);border-radius:var(--vex-radius-sm);background:var(--panel);color:var(--fg);font-size:12px;flex:none}
 .workspace-layout-button:hover,.workspace-layout-button[aria-expanded=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .layout-chevron{font-size:11px;color:var(--muted);margin-left:3px}.view-switch[data-active=custom]::before{opacity:0}
 .view-surface,.view-split{display:flex;flex:1;min-width:0;min-height:0;overflow:hidden;width:100%;height:100%}
 .view-split{gap:1px;background:var(--border)}
-/* vertical 分隔 = 上下两行（与把手 clientY 调高、菜单缩略图 .mini-vertical 同语义）；缺这条三视图会渲染成三联横排。 */
+                                                                                 
 .view-split.view-vertical{flex-direction:column}
 .view-panel{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;overflow:hidden;background:var(--bg);position:relative;isolation:isolate}
 .view-heading{display:flex;align-items:center;justify-content:space-between;height:32px;min-height:32px;padding:0 12px 0 18px;border-bottom:1px solid var(--border);background:var(--panel)}
@@ -24,7 +24,7 @@
 .layout-preset-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.layout-preset{position:relative;min-width:0;display:flex;flex-direction:column;text-align:left;gap:5px;padding:11px 9px 10px;background:var(--bg);border:1px solid var(--border);border-radius:var(--vex-radius-sm);color:var(--fg)}.layout-preset:hover{border-color:var(--accent);background:var(--accent-soft)}.layout-preset[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.layout-preset .layout-name{font-size:12px;line-height:16px;font-weight:400}
 .layout-miniature{display:flex;width:100%;height:47px;padding:5px;border:1px solid var(--border);background:var(--panel);border-radius:var(--vex-radius-xs);margin-bottom:3px}.mini-split{display:flex;flex:1;min-width:0;gap:3px}.mini-vertical{flex-direction:column}.mini-horizontal{flex-direction:row}.mini-pane{display:block;flex:1;min-width:0;min-height:0;border-radius:var(--vex-radius-2xs);position:relative;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border))}.mini-render{background:var(--code-bg)}.mini-map::after{content:'';position:absolute;width:30%;height:35%;border:1px solid var(--accent);border-radius:var(--vex-radius-2xs);left:35%;top:30%}.preset-check{display:none;position:absolute;top:3px;right:5px;color:var(--accent);font-size:10px}.layout-preset[aria-pressed=true] .preset-check{display:block}
 .workspace-layout-footer{display:flex;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid var(--border);margin-top:14px}.workspace-layout-footer button{display:flex;align-items:center;gap:6px;padding:3px 0;background:transparent;border:0;color:var(--accent);font-size:11px}.workspace-layout-footer button:last-child{color:var(--muted)}.workspace-layout-footer .ico{width:12px;height:12px}
-/* 章节编辑：输入标题、编排层级、携带整节正文移动。 */
+                              
 .chapter-toolbar{display:flex;gap:2px;align-items:center;margin-right:auto}
 .chapter-toolbar button{height:28px;padding:3px 7px;font-size:11px;display:flex;align-items:center;gap:4px;border:0;border-radius:var(--vex-radius-xs);background:transparent;color:var(--muted);white-space:nowrap}
 .chapter-toolbar button:hover{color:var(--accent);background:var(--accent-soft)}.chapter-toolbar .ico{width:12px;height:12px}

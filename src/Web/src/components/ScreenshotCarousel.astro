@@ -1,8 +1,8 @@
 ---
-/**
- * 界面演示轮播：主图 + 缩略图，自动播放（悬停/聚焦暂停），支持键盘与点击切换。
- * 动图与静态图混排——有 GIF 的场景会自己动起来。
- */
+   
+                                           
+                             
+   
 interface Shot {
   src: string;
   caption: string;
@@ -121,7 +121,7 @@ const { shots } = Astro.props;
       else if (k === 'ArrowRight') show(index + 1);
     });
 
-    // 触摸滑动
+           
     let x0 = 0;
     root.addEventListener(
       'touchstart',
@@ -141,7 +141,7 @@ const { shots } = Astro.props;
       { passive: true },
     );
 
-    // 视口外暂停，避免后台空转
+                   
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(
         (entries) => (entries[0].isIntersecting ? start() : stop()),

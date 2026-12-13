@@ -1,4 +1,4 @@
-/* Keep shared surfaces inside the adaptive device, without disabling the surface itself. */
+                                                                                            
 (() => {
   'use strict';
   const scope = () => document.getElementById('app') || document.body;

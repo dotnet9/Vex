@@ -4,7 +4,7 @@ html,body{min-height:100%;height:100%}body{overflow:auto}h1,h2{text-wrap:balance
 
 .mac-chrome>span{text-align:center}
 
-/* Linux：软件包页与所有操作状态共用完整窗口高度，按钮固定在内容底部。 */
+                                          
 .linux-window{display:flex;flex-direction:column;height:min(570px,calc(100dvh - 80px));min-height:460px}
 .linux-window .installer-chrome{flex-shrink:0}
 .linux-layout{flex:1;min-height:0;align-items:stretch}
@@ -27,7 +27,7 @@ html,body{min-height:100%;height:100%}body{overflow:auto}h1,h2{text-wrap:balance
 .system-dialog h2 { font-size:22px; }
 .system-dialog p { font-size:14px; line-height:1.8; }
 .system-dialog .btn { font-size:14px; min-height:38px; }
-/* 软件自己的品牌页面共用可读字号；移动系统权限页仍按系统流程呈现。 */
+                                      
 .mac-content h1 { font-size:28px; line-height:1.6; }
 .mac-content>p,.mac-drag-area button { font-size:14px; line-height:1.8; }
 .mac-note { font-size:12px!important; }
@@ -46,7 +46,7 @@ html,body{min-height:100%;height:100%}body{overflow:auto}h1,h2{text-wrap:balance
 .progress-track span { transition:none; }
 @media(prefers-reduced-motion:reduce) { .progress-wrap { transition:none; } }
 
-/* 卸载演示页签（Vex-Installer-Windows.html?scenario=uninstall）：确认 / 进行 / 完成三屏，复用安装窗口与主题 token。 */
+                                                                                           
 .uninstall-demo-tabs { position:fixed; top:8px; right:12px; z-index:40; display:flex; align-items:center; gap:2px; padding:3px; background:var(--surface); border:1px solid var(--line); border-radius:var(--vex-radius-md); box-shadow:var(--shadow); }
 .uninstall-demo-tabs a, .uninstall-demo-tabs button { font-size:11px; line-height:1; padding:7px 12px; border-radius:var(--vex-radius-sm); color:var(--muted); text-decoration:none; border:0; background:transparent; }
 .uninstall-demo-tabs a:hover { color:var(--accent); background:var(--panel); text-decoration:none; }

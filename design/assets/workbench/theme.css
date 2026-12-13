@@ -1,14 +1,14 @@
 @import url("../prototype/fonts.css");
-/* ============================================================
-   Vex 界面原型 · 主题令牌与组件库
-   布局参考 Vex；配色令牌全部由 ../palettes.css 生成器产出
-   （scripts/palette-rules.cjs ← CodeWF.Avalonia 配色与排版令牌规则.md），
-   本文件只保留与配色无关的模式级常量（阴影）与组件样式。
-   ============================================================ */
+                                                               
+                      
+                                         
+                                                              
+                              
+                                                                  
 
-/* ---------- 模式级常量（非配色） ---------- */
+                                      
 :root {
-  /* 对话框统一宽度刻度：消息/确认类用 --dialog-w，内容密集型用 --dialog-w-lg */
+                                                         
   --dialog-w: 480px;
   --dialog-w-lg: 620px;
 }
@@ -33,12 +33,12 @@
 
 
 
-/* ---------- 基础 ---------- */
+                              
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body { height: 100%; overflow-x: clip; }
 h1, h2 { text-wrap: balance; }
-/* 派生令牌：文字级强调色（≥4.5:1）与字段描边（≥3:1），随各套配色自动适配（Hallmark 40）。 */
+                                                            
 :root { --accent-ink: color-mix(in srgb, var(--accent) 40%, var(--fg)); --field-border: color-mix(in srgb, var(--fg) 55%, var(--surface)); }
 
 body {
@@ -60,7 +60,7 @@ a:hover { text-decoration: underline; }
 
 ::selection { background: var(--selection); }
 
-/* ---------- 原型页眉 ---------- */
+                                
 .proto-head {
   max-width: 1160px;
   margin: 0 auto;
@@ -99,7 +99,7 @@ a:hover { text-decoration: underline; }
 }
 .proto-desc b { color: var(--value); font-weight: 600; }
 
-/* ---------- 舞台与窗口框 ---------- */
+                                  
 .stage {
   max-width: 1160px;
   margin: 0 auto;
@@ -115,7 +115,7 @@ a:hover { text-decoration: underline; }
   transition: background var(--vex-duration) var(--vex-ease), border-color var(--vex-duration) var(--vex-ease);
 }
 
-/* ---------- 标题栏 ---------- */
+                               
 .titlebar {
   height: 40px;
   display: flex;
@@ -174,7 +174,7 @@ a:hover { text-decoration: underline; }
 .caption-btn.close:hover { background: var(--danger); color: var(--on-accent); }
 .caption-btn svg { width: 10px; height: 10px; }
 
-/* ---------- 菜单浮层 ---------- */
+                                
 .flyout {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -209,7 +209,7 @@ a:hover { text-decoration: underline; }
 .menu-item.disabled { color: var(--fg-disabled); pointer-events: none; }
 .menu-sep { height: 1px; background: var(--border); margin: 5px 8px; }
 
-/* ---------- 按钮 ---------- */
+                              
 .btn {
   appearance: none;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -246,7 +246,7 @@ a:hover { text-decoration: underline; }
 .btn.sm { min-height:28px; padding: 3px 10px; font-size: 12px; border-radius: var(--vex-radius-sm); }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-/* ---------- 输入框 ---------- */
+                               
 .input {
   font: inherit;
   font-size:12px;
@@ -267,7 +267,7 @@ a:hover { text-decoration: underline; }
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-/* ---------- 复选框 / 单选 ---------- */
+                                    
 .check {
   display: inline-flex; align-items: center; gap: 8px;
   font-size:12px;
@@ -318,7 +318,7 @@ a:hover { text-decoration: underline; }
 }
 .radio:hover .dot { border-color: var(--accent); }
 
-/* 开关 */
+        
 .switch {
   position: relative;
   width: 36px; height: 20px;
@@ -342,7 +342,7 @@ a:hover { text-decoration: underline; }
 .switch.on { background: var(--accent); }
 .switch.on::after { transform: translateX(16px); }
 
-/* ---------- 分段控件 ---------- */
+                                
 .seg {
   display: inline-flex;
   background: var(--code-bg);
@@ -368,7 +368,7 @@ a:hover { text-decoration: underline; }
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
 }
 
-/* ---------- 状态徽章 ---------- */
+                                
 .badge {
   display: inline-flex; align-items: center; gap: 5px;
   font-size:11px;
@@ -395,7 +395,7 @@ a:hover { text-decoration: underline; }
   display: inline-block;
 }
 
-/* ---------- 侧栏 ---------- */
+                              
 .sidebar {
   background: var(--bg);
   border-right: 1px solid var(--border);
@@ -503,7 +503,7 @@ a:hover { text-decoration: underline; }
   font-size: 12px;
 }
 
-/* ---------- 状态栏 ---------- */
+                               
 .statusbar {
   background: var(--statusbar-bg);
   border-top: 1px solid var(--border);
@@ -524,7 +524,7 @@ a:hover { text-decoration: underline; }
 .sb-status .sb-ico { width: 13px; height: 13px; color: var(--success); flex: none; }
 .sb-badges { display: flex; align-items: center; gap: 6px; flex: none; }
 
-/* ---------- 查找替换栏 ---------- */
+                                 
 .findbar {
   background: var(--panel);
   border-bottom: 1px solid var(--border);
@@ -563,7 +563,7 @@ a:hover { text-decoration: underline; }
   color: var(--accent);
 }
 
-/* ---------- 覆盖层与对话框 ---------- */
+                                   
 .overlay {
   position: absolute;
   inset: 0;
@@ -615,11 +615,11 @@ a:hover { text-decoration: underline; }
   justify-content: flex-end;
   gap: 8px;
 }
-/* 参考系统保存框：主/破坏性动作靠左成组，取消靠右。 */
+                               
 .dlg-actions.split { justify-content: space-between; }
 .dlg-actions.split > span { display: flex; gap: 8px; }
 
-/* ---------- 独立小窗口（统计/属性等） ---------- */
+                                         
 .mini-window {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -643,7 +643,7 @@ a:hover { text-decoration: underline; }
 }
 .mini-titlebar .caption-btns { position: absolute; right: 0; top: 0; bottom: 0; }
 
-/* ---------- 表单行（MCP 设置等） ---------- */
+                                        
 .form-row {
   display: grid;
   grid-template-columns: 130px 1fr;
@@ -663,7 +663,7 @@ a:hover { text-decoration: underline; }
 }
 .field-card h3 { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
 
-/* ---------- 编辑器模拟 ---------- */
+                                 
 .editor {
   background: var(--editor-bg);
   color: var(--editor-fg);
@@ -709,7 +709,7 @@ a:hover { text-decoration: underline; }
 }
 @keyframes blink { 50% { opacity: 0; } }
 
-/* ---------- 预览排版 ---------- */
+                                
 .md-body {
   font-size: 13px;
   line-height: 1.8;
@@ -784,11 +784,11 @@ a:hover { text-decoration: underline; }
   background: color-mix(in srgb, var(--badge-bg) 60%, transparent);
 }
 
-/* ---------- 分隔条 ---------- */
+                               
 .splitter-v { width: 5px; background: var(--splitter); cursor: col-resize; flex: none; transition: background var(--vex-fast) var(--vex-ease); }
 .splitter-v:hover { background: var(--accent-soft); }
 
-/* ---------- 工具条（编辑器顶部动作条，设计升级点） ---------- */
+                                               
 .toolbar {
   display: flex; align-items: center; gap: 2px;
   padding: 5px 10px;
@@ -808,7 +808,7 @@ a:hover { text-decoration: underline; }
 .tb-btn svg { width: 15px; height: 15px; }
 .tb-sep { width: 1px; height: 16px; background: var(--border); margin: 0 5px; flex: none; }
 
-/* ---------- 图标辅助 ---------- */
+                                
 svg.ico, svg.mi-ico, svg.file-ico, svg.sb-ico, svg.sym,
 .tb-btn svg, .dlg-ico svg, .caption-btn svg, .tree-row .tr-title svg {
   fill: none;
@@ -818,15 +818,15 @@ svg.ico, svg.mi-ico, svg.file-ico, svg.sb-ico, svg.sym,
   stroke-linejoin: round;
 }
 
-/* ============================================================
-   原型交互层（v2）
-   - 页面导航器（悬浮按钮 + 分组面板，所有页面可用）
-   - 操作反馈 toast
-   - 动态菜单（标题菜单/主窗口菜单栏共用）与二级子菜单
-   - 对话框「重新演示」芯片、禁用表单态
-   ============================================================ */
+                                                               
+            
+                              
+               
+                              
+                      
+                                                                  
 
-/* ---------- 页面导航器 ---------- */
+                                 
 .nav-fab {
   position: fixed;
   right: 74px; bottom: 22px;
@@ -879,8 +879,8 @@ svg.ico, svg.mi-ico, svg.file-ico, svg.sb-ico, svg.sym,
 .nav-item.on::after { content: "●"; margin-left: auto; font-size: 8px; }
 .nav-item svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; opacity: .75; }
 
-/* ---------- Toast 反馈 ---------- */
-/* 评审修订：toast 从底部居中的深色块改为右下角主题化通知（避让右下缩放坞，见 workspace-chrome 的 64px 抬升） */
+                                    
+                                                                          
 .proto-toast-wrap {
   position: fixed;
   right: 16px; bottom: 30px;
@@ -901,7 +901,7 @@ svg.ico, svg.mi-ico, svg.file-ico, svg.sb-ico, svg.sym,
   transform: translateY(8px);
   transition: opacity var(--vex-duration) var(--vex-ease), transform var(--vex-duration) var(--vex-ease);
   max-width: min(440px, 70vw);
-  pointer-events: auto; /* 容器不挡内容，单条自身可点（关闭钮） */
+  pointer-events: auto;                         
 }
 .proto-toast.show { opacity: 1; transform: translateY(0); }
 .proto-toast-text { flex: 1 1 auto; min-width: 0; }
@@ -912,7 +912,7 @@ svg.ico, svg.mi-ico, svg.file-ico, svg.sb-ico, svg.sym,
 }
 .proto-toast-close:hover { opacity: 1; }
 
-/* ---------- 动态菜单（标题菜单栏下拉） ---------- */
+                                         
 .menu-flyout {
   position: absolute;
   z-index: 60;
@@ -932,7 +932,7 @@ svg.ico, svg.mi-ico, svg.file-ico, svg.sb-ico, svg.sym,
 .tb-menuitem { cursor: pointer; user-select: none; }
 .tb-menu { position: relative; }
 
-/* ---------- 对话框「重新演示」与动效 ---------- */
+                                        
 .reopen-chip {
   position: absolute;
   left: 50%; top: 14px;
@@ -954,12 +954,12 @@ svg.ico, svg.mi-ico, svg.file-ico, svg.sb-ico, svg.sym,
 .host .overlay.hidden { opacity: 0; pointer-events: none; }
 .host.faded .ghost { opacity: 1; }
 
-/* ---------- 禁用表单态（MCP 设置开关关闭等） ---------- */
+                                              
 .form-disabled { opacity: .45; pointer-events: none; user-select: none; }
 .status-off { color: var(--fg-disabled); }
 .status-off::before { background: var(--fg-disabled); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg-disabled) 15%, transparent); }
 
-/* ---------- 菜单阶段提示（menu-flyout 交互说明） ---------- */
+                                                    
 .stage-tip {
   position: absolute;
   right: 14px; bottom: 12px;

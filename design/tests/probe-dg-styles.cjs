@@ -1,5 +1,5 @@
-// 图鉴弹层计算样式真值探针：输出 .dg-picker 各部件 getComputedStyle 与关键 CSS 变量，
-// 作为 Vex 侧样式对齐的数值基准（98% parity 的对照源）。
+                                                              
+                                      
 const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch();
@@ -44,7 +44,7 @@ const { chromium } = require('playwright');
   });
   console.log(JSON.stringify(truth, null, 1));
   await page.screenshot({ path: 'artifacts/dg-proto-ref.png' });
-  // 切到组 2（结构与关系，9 张）再截一张
+                         
   await page.evaluate(() => document.querySelectorAll('.dg-tabs .dg-tab')[2].click());
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'artifacts/dg-proto-ref-g2.png' });

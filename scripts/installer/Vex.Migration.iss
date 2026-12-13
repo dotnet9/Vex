@@ -1,5 +1,5 @@
 [CustomMessages]
-; Vex 统一为当前用户安装。跨范围升级只通过精确注册的卸载器完成。
+                                   
 english.VMigrate=Upgrade and migrate
 chinesesimplified.VMigrate=升级并迁移
 english.VMigrationIntro=An older all-users installation will be removed before installing for this user.
@@ -165,7 +165,7 @@ begin
   if not VConfirmMigration(Locations) then begin
     Result:=CustomMessage('VMigrationBlocked'); exit;
   end;
-  // 设置备份位于用户数据目录，不交给旧卸载器，也不登记进新安装的卸载日志。
+                                        
   BackupRoot:=ExpandConstant('{localappdata}\Vex\MigrationBackup');
   #ifdef VexMigrationTest
     BackupRoot:=VTestBackupRoot;
@@ -174,7 +174,7 @@ begin
   for I:=0 to Count-1 do
     if not VBackupMigrationSettings(Entries[I].AppPath,I) then begin Result:=CustomMessage('VMigrationBackupFailed'); exit; end;
   for I:=0 to Count-1 do begin
-    // 同一路径可能在两个注册视图出现；第一次卸载已移除两份注册时不重复运行。
+                                          
     if not VReadMigrationRegistration(Entries[I],Current) then begin
       AlreadyRemoved:=False;
       for J:=0 to I-1 do
@@ -191,7 +191,7 @@ begin
     end;
   end;
   if VMachineRegistrations(Entries)<>0 then begin Result:=CustomMessage('VMigrationBlocked'); exit; end;
-  // 卸载完成即恢复设置；即使随后取消复制，下次运行安装器仍可复用，避免只剩备份。
+                                           
   try
     VRestoreSettingsTo(Target);
   except
@@ -209,7 +209,7 @@ procedure VRestoreSettingsTo(const Target: String);
 var Name,Source: String; I,J: Integer;
 begin
   if VMigrationBackup='' then exit;
-  // 已有用户级配置优先，避免旧版覆盖用户当前偏好。两个旧配置名保持原样。
+                                       
   if FileExists(AddBackslash(Target)+'Vex.exe.config') or FileExists(AddBackslash(Target)+'Vex.dll.config') then exit;
   if not ForceDirectories(Target) then RaiseException(CustomMessage('VMigrationBackupFailed'));
   for I:=0 to 1 do

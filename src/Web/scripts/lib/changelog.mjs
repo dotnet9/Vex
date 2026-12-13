@@ -23,11 +23,11 @@ const firstDigest = (text) => {
   return '';
 };
 
-/**
- * 解析更新日志 Markdown 为条目数组。
- * 按 h1/h2 标题分节；从标题中提取版本号与日期；正文渲染为 HTML。
- * 若整个文件没有任何带版本的标题，则视为单条目（标题用文件名语义）。
- */
+   
+                         
+                                        
+                                    
+   
 export function parseChangelog(md) {
   const lines = md.split(/\r?\n/);
   const sections = [];
@@ -45,7 +45,7 @@ export function parseChangelog(md) {
   for (const s of sections) {
     const vMatch = s.heading.match(VERSION_RE);
     const dMatch = s.heading.match(DATE_RE);
-    if (sections.length > 1 && !vMatch && !dMatch) continue; // 忽略「更新日志」这类无信息标题
+    if (sections.length > 1 && !vMatch && !dMatch) continue;                   
     const body = s.body.join('\n');
     const { html } = renderMarkdown(body);
     entries.push({

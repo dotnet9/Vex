@@ -38,8 +38,8 @@ for (const generated of ['assets/prototype/palettes.css','assets/prototype/palet
   const header = fs.readFileSync(path.join(root, generated), 'utf8').split('\n', 1)[0];
   assert.match(header, new RegExp(`ruleVersion ${sandbox.window.VexPaletteRulesData.ruleVersion}`), `${generated} matches the generated ruleVersion`);
 }
-/* 生成令牌对比度门禁（规则 §2 v7）：正文性文字（源码高亮 md-code-fg / 文字级强调 accent-ink）
- * 落在 code-bg / editor-bg / surface / paper 上必须 ≥4.5:1，九套配色 × 明暗全覆盖。 */
+                                                                
+                                                                       
 {
   const parse = value => {
     let m = /^#([0-9a-f]{6})$/i.exec(value.trim());
@@ -105,7 +105,7 @@ assert.equal(new Set(versions).size, versions.length, 'Each version has one chan
 for (const line of changelog.split('\n').filter(line => line.startsWith('- '))) {
   assert.match(line, /^- [^[\]]+\[[^\[\]]+\]-\S.+$/, 'User-facing change category');
 }
-/* Toast 文案 i18n 审计：字面量中文直接调用禁止；toastKey 的键必须在四语表中存在。 */
+                                                        
 {
   const workbench = ['workbench.js','interact.js','workspace.js','chapter-editor.js','workflows.js'];
   const literal = /VexProto\.toast\(\s*['"`][^'"`]*[一-鿿]/;

@@ -1,4 +1,4 @@
-/* Read-only Markdown presentation shared by desktop, tablet and phone prototypes. */
+                                                                                     
 (function () {
   'use strict';
   function buildDeck(text, title) {
@@ -42,8 +42,8 @@
     var priorFullscreen = document.fullscreenElement, requestedFullscreen = false;
     root.className = 'vex-deck'; root.tabIndex = -1; root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
-    /* 大纲与主界面一致放右侧，折叠手柄浮在大纲左下角；底栏与导图视图统一为右侧悬浮（缩放拖动条 + 还原）。
-     * 阅读/导图切换不再占标题栏，改成正常窗体底部状态栏那种正中悬浮胶囊。 */
+                                                          
+                                            
     root.innerHTML = '<header><strong></strong><button type="button" data-deck="exit">×</button></header>' +
       '<div class="deck-stage"><div class="deck-scroll"><article class="md-body markdown-body"></article></div><div class="deck-map"><div class="deck-map-scene"></div></div><nav id="deck-outline-nav"></nav></div>' +
       '<button type="button" class="deck-outline-toggle" data-deck="outline" aria-controls="deck-outline-nav"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>' +
@@ -51,7 +51,7 @@
       '<footer class="vex-zoomdock"><div><span class="zoom-tools"><input type="range" class="zoom-range" data-deck="scale" min="1" max="2.5" step="0.1" value="' + scale + '" aria-label="演示字号"><span class="zoom-value" aria-hidden="true"></span></span><button type="button" class="zoom-reset" data-deck="fit"><svg aria-hidden="true"><use href="#i-fit"/></svg></button></div></footer><progress max="1"></progress>';
     VexZoomDock.attach(root);
     var nav = root.querySelector('nav'), body = root.querySelector('article'), scroll = root.querySelector('.deck-scroll');
-    /* 水印开启即全场景显示（含演示），见 watermark.js。 */
+                                         
     if (window.VexWatermark && VexWatermark.active) body.classList.toggle('vex-watermarked', VexWatermark.active());
     var map = root.querySelector('.deck-map'), scene = root.querySelector('.deck-map-scene');
     var mapWidth = geometry.width, mapHeight = geometry.height;
@@ -64,7 +64,7 @@
     function transformMap() {
       scene.style.transform = 'translate(' + mapX + 'px,' + mapY + 'px) scale(' + mapScale + ')';
       root.classList.toggle('deck-map-overview', mapNodes.length > 300 && mapScale < .2);
-      /* 滚轮/平移改的倍率要回写拖动条：坞里只剩拖动条这一个读数，不能让它停在旧值。 */
+                                                  
       if (mapMode) root.querySelector('[data-deck="scale"]').value = mapScale;
       VexZoomDock.update(root, Math.round((mapMode ? mapScale : scale) * 100) + '%');
     }
@@ -84,7 +84,7 @@
       root.querySelector('[data-deck="map"]').textContent = l.mindMap;
       root.querySelector('[data-deck="markdown"]').setAttribute('aria-pressed', String(!mapMode));
       root.querySelector('[data-deck="map"]').setAttribute('aria-pressed', String(mapMode));
-      /* 还原：导图态=适应画布，正文态=回到进入演示时的字号；两种视图同一枚图标、同一个位置。 */
+                                                       
       var fitTip = mapMode ? '适应画布' : '还原字号';
       var fit = root.querySelector('[data-deck="fit"]');
       fit.title = fitTip; fit.setAttribute('aria-label', fitTip);
@@ -95,9 +95,9 @@
       scroll.inert = narrow && outline;
       map.inert = narrow && outline;
       root.style.setProperty('--deck-scale', scale);
-      /* 内联字号：压过 md-body 的全局字号规则，保证字号拖动条真实缩放讲稿。 */
+                                                  
       body.style.fontSize = 'calc(15px * ' + scale + ')';
-      /* 拖动条随模式切换量程：页面 1–2.5，导图 0.15–3。量程定了再写百分比，气泡按量程算块心。 */
+                                                             
       var slider = root.querySelector('[data-deck="scale"]');
       slider.min = mapMode ? '0.15' : '1'; slider.max = mapMode ? '3' : '2.5'; slider.step = mapMode ? '0.05' : '0.1';
       slider.value = mapMode ? mapScale : scale;
@@ -142,7 +142,7 @@
       var handled = true;
       switch (event.key) {
         case 'Escape': case 'F6': close(); break;
-        /* 演示内 D / O / M 切正文·大纲·导图，+ / - 调字号（与 docs/快速开始.md 一致）。 */
+                                                                   
         case 'd': case 'D': case 'o': case 'O': case 'm': case 'M': {
           var key = event.key.toLowerCase();
           if (key === 'o') outline = !outline; else mapMode = key === 'm';
@@ -163,7 +163,7 @@
         default: handled = false;
       }
       if (handled) event.preventDefault();
-      // Keep writing shortcuts out of the hidden editor; preserve copy and scrolling.
+                                                                                      
       event.stopImmediatePropagation();
     }
     root.addEventListener('click', function (event) {

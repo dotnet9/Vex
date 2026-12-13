@@ -1,4 +1,4 @@
-/* 章节操作只改相应 Markdown 区间；整节移动携带正文与全部子章节。 */
+                                          
 (function () {
   'use strict';
   var W = window.VexWorkbench, MM = window.VexMindMap;
@@ -222,7 +222,7 @@
   window.addEventListener('vex-map-rendered', attachNodes);
   $('map-viewport').addEventListener('keydown', function (event) {
     if (event.isComposing || event.target !== $('map-viewport') || event.ctrlKey || event.metaKey || event.altKey) return;
-    /* F 适应画布不依赖选中节点；Shift+Enter 折叠/展开当前章节分支，其余编辑键仍走下方命令表。 */
+                                                             
     if (event.key === 'f' || event.key === 'F') { event.preventDefault(); event.stopPropagation(); W.fit(); return; }
     var node = selected(); if (!node || node.kind !== 'heading') return;
     if (event.key === 'Enter' && event.shiftKey) {

@@ -1,7 +1,7 @@
-﻿/* 命令面板（F1）+ Mermaid 图鉴选择器 + 视图徽标 / MCP 徽标 + 写作工具带补样。
-   全部令牌走 design-system 既有变量；accent 只出现在可交互与选中态（配色范围规则 §1）。 */
+﻿                                                     
+                                                             
 
-/* ---------- 命令面板 ---------- */
+                                
 .cp-backdrop { position: fixed; inset: 0; z-index: 2400; display: flex; align-items: flex-start; justify-content: center; padding: 96px 24px 24px; background: var(--scrim, color-mix(in srgb, var(--fg) 26%, transparent)); }
 .cp-panel { width: min(560px, 100%); max-height: min(520px, calc(100vh - 160px)); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--vex-radius-lg, 12px); box-shadow: 0 16px 42px rgba(0, 0, 0, .18); overflow: hidden; }
 .cp-input { flex: none; border: 0; outline: none; padding: 14px 16px; font-size: 14px; color: var(--fg); background: transparent; border-bottom: 1px solid var(--border); }
@@ -16,7 +16,7 @@
 .cp-empty { padding: 18px 10px; text-align: center; color: var(--muted); font-size: 12px; }
 .cp-foot { flex: none; display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
 
-/* ---------- Mermaid 图鉴选择器 ---------- */
+                                         
 .dg-backdrop { align-items: center; padding: 24px; }
 .dg-picker { position: fixed; z-index: 999; width: min(660px, calc(100vw - 24px)); background: var(--surface); border: 1px solid var(--border); border-radius: var(--vex-radius-lg, 12px); box-shadow: 0 16px 42px rgba(0, 0, 0, .18); overflow: hidden; }
 .dg-picker .dg-tabs { display: flex; gap: 4px; padding: 12px 14px 0; border-bottom: 1px solid var(--border); }
@@ -47,31 +47,31 @@
 .dg-card .dg-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 @media (max-width: 900px) { .dg-grid { grid-template-columns: minmax(0, 1fr); } }
 
-/* ---------- 写作工具带补样：标题档位下拉 ---------- */
+                                          
 .band-heading { height: 26px; padding: 0 6px; border: 1px solid var(--control-border, var(--border)); border-radius: var(--vex-radius-xs, 6px); background: transparent; color: var(--fg); font-size: 12px; cursor: pointer; }
 .band-heading:hover { border-color: var(--accent); }
 .band-heading:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-/* ---------- 视图徽标（字数左侧） ---------- */
+                                      
 .document-tools .sb-layout { padding: 3px 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); font-size: 11px; color: var(--muted); }
 
-/* ---------- MCP 服务徽标（导航栏设置图标右上角） ---------- */
+                                                
 .rail-item { position: relative; }
 .rail-item .mcp-badge { position: absolute; top: 7px; right: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--success, #15803D); box-shadow: 0 0 0 3px color-mix(in srgb, var(--success, #15803D) 16%, transparent); }
 
-/* ---------- 演示 / 专注模式的 HUD 化：浮件收窄、字数与徽标弱化 ---------- */
+                                                         
 .presentation-mode .document-tools, .focus-mode .document-tools { opacity: .45; transition: opacity var(--vex-fast, .15s); }
 .presentation-mode .document-tools:hover, .focus-mode .document-tools:hover { opacity: 1; }
 .presentation-mode .sb-layout, .focus-mode .sb-layout { display: none; }
 
-/* ---------- 大纲微标注：每节字数与阅读时长 ---------- */
+                                           
 .structure-item .structure-meta { margin-left: auto; flex: none; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .structure-item:hover .structure-meta, .structure-item.on .structure-meta { color: var(--accent); opacity: .85; }
 
-/* ---------- 窄侧栏降级：目录标签让位文件名（容器查询，随拖宽自动恢复） ---------- */
+                                                         
 .sidebar { container-type: inline-size; }
 @container (max-width: 320px) { .file-folder-tag { display: none; } }
 
-/* 图鉴卡缩略图：真实迷你渲染，骨架底防白板。 */
+                           
 .dg-card .dg-thumb { display: flex; align-items: center; justify-content: center; width: 100%; height: 120px; border-radius: 5px; background: var(--hover, var(--panel)); overflow: hidden; }
 .dg-card .dg-thumb svg { max-width: 100%; max-height: 116px; width: auto; height: auto; }

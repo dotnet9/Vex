@@ -1,8 +1,8 @@
 @echo off
-rem Build the win-x64 AOT installer and portable zip (with SHA-256) into artifacts\release\.
-rem Includes the NativeAOT publish and Inno Setup 6 packaging; takes a few minutes.
-rem Double-click to run; extra args are forwarded, e.g.:
-rem   publish-win-x64-installer.bat -InnoSetupCompiler "D:\Tools\Inno Setup 6\ISCC.exe" -WorkRoot "E:\temp_files\vex-windows"
+                                                                                            
+                                                                                   
+                                                        
+                                                                                                                             
 setlocal
 set "SCRIPT_DIR=%~dp0"
 

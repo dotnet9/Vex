@@ -300,7 +300,7 @@
   let culture = VexStorage.getItem('vex-prototype-language') || 'zh-CN';
   const normalize = text => text.replace(/[\s.…（）()·]/g, '');
   const byText = new Map(Object.entries(VEX_DATA.languages['zh-CN']).filter(([,value]) => typeof value === 'string').map(([key,value]) => [normalize(value),key]));
-  /* 动态文案模板：键为匹配 zh 文案的正则，值为按文化返回的模板函数（捕获组按序注入 $1..）。 */
+                                                        
   const templates = [
     [/^摘要 (\d+) 字$/, ['摘要 $1 字','摘要 $1 字','Summary: $1 chars','要約 $1 字']],
     [/^Vex最新([\d.]+)版本来了！$/, ['Vex最新$1版本来了！','Vex最新$1版本來了！','Vex $1 is here!','Vex $1 が登場！']],
@@ -310,7 +310,7 @@
     [/^当前视图：(.+)，点击更换$/, ['当前视图：$1，点击更换','目前檢視：$1，點擊更換','Current view: $1 — click to change','現在のビュー: $1（クリックで変更）']],
     [/^字数 ([\d,]+)$/, ['字数 $1','字數 $1','Words $1','文字数 $1']]
   ];
-  /* 布局名由 workspace.js presets 动态拼装，走同一张表。 */
+                                             
   const LAYOUT_WORDS = {
     '即时编辑': ['即時編輯', 'Instant editing', '即時編集'], '源码编辑': ['源碼編輯', 'Source editing', 'ソース編集'],
     '阅读': ['閱讀', 'Reading', '閲読'], '思维导图': ['思維導圖', 'Mind map', 'マインドマップ'],
@@ -331,11 +331,11 @@
     if (!hit) return text;
     const value = hit[cultures.indexOf(culture)];
     return value !== undefined && text.endsWith("…") && !/[….]$/.test(value) ? value + "…" : value || text; }
-  /* 扫描：把动态构建、未经 data-l10n 标注的界面文案按文本匹配登记（extra/byText/模板），
-   * 含 title / aria-label / placeholder 属性与「图标+文字」混合按钮的纯文本子节点。
-   * 根集合之外的容器可由各构建脚本调用 VexL.sync(容器) 局部登记+翻译。 */
-  /* 全量扫描：登记命中字典/模板的界面文案（精确匹配才会被翻译，样例正文不会误翻）。
-   * SKIP 排除纯内容区（正文渲染、导图节点、文件名列表、更新日志正文、水印示例等）。 */
+                                                           
+                                                              
+                                                
+                                             
+                                                  
   const SCAN_ROOTS = 'body';
   const SCAN_SKIP = '.md-body,.map-stage,.vex-watermark-sample,#about-copyright,.lang-chip,#update-list,.upd-pop-body,.upd-quote,.structure-sidebar li,.file-item,.file-root-name,.chapter-rename';
   const CJK_RE = /[\u3400-\u9fff]/;

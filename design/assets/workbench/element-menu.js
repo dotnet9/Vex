@@ -1,4 +1,4 @@
-/* Contextual controls share Markdown and history with the existing editors. */
+                                                                               
 (() => {
   'use strict';
   const ops = window.VexDocumentOps, esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11,7 +11,7 @@
   ];
   let current;
   function tableItems() {
-    /* Typora 式平铺：插入 → 行 → 列 → 移动 → 对齐 → 删除行/列 → 复制/格式化 → 删除表格 */
+                                                                 
     const items=tableCommands.filter(([label])=>label).map(([label,action])=>({label,action:'element-table-'+action,disabled:()=>!current?.canTable(action),danger:action==='delete'}));
     const pick=actions=>actions.map(action=>items.find(item=>item.action==='element-table-'+action));
     return [{label:'插入表格…',action:'element-insert-table',disabled:()=>!current?.editable()},{sep:true},
@@ -67,7 +67,7 @@
         const locate = (node,offset) => { const path=[]; while(node!==item.wrapper){if(!node?.parentNode)return null;path.unshift([...node.parentNode.childNodes].indexOf(node));node=node.parentNode;} let copy=clone;for(const n of path)copy=copy.childNodes[n];return {node:copy,offset}; };
         if (item.wrapper === first.wrapper) targets.push({...locate(range.startContainer,range.startOffset),marker:markers[0]});
         if (item.wrapper === last.wrapper) targets.push({...locate(range.endContainer,range.endOffset),marker:markers[1]});
-        // End first keeps the start offset valid when both endpoints share a text node.
+                                                                                        
         for (const point of targets.reverse()) {if(!point.node)return null;const at=document.createRange();at.setStart(point.node,point.offset);at.collapse(true);at.insertNode(document.createTextNode(point.marker));}
         const raw=serialized(clone,item.block);spans.push({start:item.block.start,end:item.block.end,raw});
       }
@@ -244,8 +244,8 @@
       if(action==='delete-selection'){if(context.start!==context.end)insert('',context);return;}
       if(action==='delete-block'){replaceBlock('');return;}
       if(action.startsWith('wrap-')){const marker={bold:'**',italic:'*',code:'`'}[action.slice(5)];if(context.start===context.end)return;const result=ops.wrap(context.working,context.start,context.end,marker);apply(result.text,result.end,context);return;}
-      /* 行内样式（选区浮动条入口）：span-属性:值（同款再点解包）；span-set-属性:值（选色器专用，只设值不解包）；
-         span-clear 剥掉选区内的 span 标签。源码模式回填选区，便于连加上一门样式。 */
+                                                                     
+                                                         
       if(action.startsWith('span-')){if(context.start===context.end)return;const spec=action.slice(5),at=spec.indexOf(':');let prop=at<0?'':spec.slice(0,at);const value=at<0?'':spec.slice(at+1);
         const setOnly=prop.startsWith('set-');if(setOnly)prop=prop.slice(4);
         if(prop!=='clear'&&!['color','background-color','font-size'].includes(prop))return;
@@ -289,7 +289,7 @@
     document.addEventListener('keydown',event=>{if(menuLayer||dialogLayer)return;if((event.key==='ContextMenu'||event.shiftKey&&event.key==='F10')&&(rootFor(document.activeElement)||document.activeElement===source)){event.preventDefault();open(document.activeElement,document.activeElement);}},true);
     (options.entries||[]).forEach(entry=>{const button=document.createElement('button');button.className='vex-element-entry';button.type='button';button.title='当前元素操作';button.setAttribute('aria-label','当前元素操作');button.dataset.elementOpen='';button.innerHTML=icon('more');entry.append(button);button.onclick=event=>{event.stopPropagation();open(null,button);};});
     window.addEventListener('resize',()=>{closeMenu();closeDialog();});
-    /* 视图、文档或导图源码栏一变，菜单锚定的元素已不在：收起菜单与对话框且不抢回焦点，避免残留。 */
+                                                       
     ['vex-view-changed','vex-document-loaded','vex-source-toggled'].forEach(name=>window.addEventListener(name,()=>{closeMenu(false);closeDialog();}));
     const api={editable,canTable,tableItems,openCurrent:(anchor,tableOnly=false)=>open(null,anchor,tableOnly),handleAction(action,anchor){if(!action.startsWith('element-'))return false;if(!snapshot)save(null);if(action==='element-table')open(null,anchor,true);else run(action.slice(8));return true;},capture:save};
     current=api;return api;

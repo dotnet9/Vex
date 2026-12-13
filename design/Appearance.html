@@ -19,7 +19,7 @@ function filter(){
  document.querySelectorAll('[data-review-types]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.reviewTypes===state.types)));
 }
 function apply(){filter();root.dataset.theme=state.mode;root.dataset.palette=state.palette;root.dataset.typography=state.type;root.dataset.density=state.density;root.dataset.mdsize=state.mdsize;root.dataset.compact='false';const t=VexTypes.find(t=>t.key===state.type),p=VexPalettes.find(p=>p.key===state.palette);root.style.setProperty('--typography-accent',t[state.mode==='dark'?'dark':'light']);document.querySelectorAll('[data-palette],[data-type],[data-mode],[data-density],[data-mdsize]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',String(b.dataset.palette===state.palette||b.dataset.type===state.type||b.dataset.mode===state.mode||b.dataset.density===state.density||b.dataset.mdsize===state.mdsize));});document.getElementById('selection').textContent=`当前：${p.label} · ${state.mode==='dark'?'深色':'浅色'} / ${t.label}`;document.getElementById('open-desktop').href=`Vex.html?device=desktop&theme=${state.mode}&palette=${state.palette}&typography=${state.type}`;updateResourceKeys();}
-/* 自定义配色：编写层 4 色 + 状态色全局默认 → 规则派生（与生成器共用 assets/prototype/palette-rules.js）。 */
+                                                                               
 const CUSTOM='user-custom';const customBase={light:null,dark:null};
 const builtinBase=mode=>VexPaletteRulesData.palettes[VexPaletteRulesData.default][mode];
 function seedInputs(){const source=customBase[state.mode]||builtinBase(state.mode);document.querySelectorAll('#custom-base input').forEach(input=>{input.value=source[input.dataset.base];});}
@@ -52,7 +52,7 @@ function resetCustom(){
  state.palette=VexPaletteRulesData.default;seedInputs();apply();
  document.getElementById('custom-report').textContent='';
 }
-/* 资源 Key 面板：展示当前配色在当前明暗态下的全部派生键（§3 派生结果），并给出 §7 编写层 JSON。 */
+                                                             
 function currentBase(mode){
  if(state.palette===CUSTOM&&customBase[mode])return customBase[mode];
  const p=VexPaletteRulesData.palettes[state.palette]||VexPaletteRulesData.palettes[VexPaletteRulesData.default];

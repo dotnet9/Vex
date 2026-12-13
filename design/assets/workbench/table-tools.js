@@ -1,6 +1,6 @@
-/* 阅读视图表格工具（ZCode 式）：复制 Markdown / 下载 CSV / 预览表格。
- * 通过 MutationObserver 增强渲染管线产出的 .md-table-scroll，不侵入渲染代码；
- * 排版卡迷你预览（.type-swatch）与预览浮层内不再叠加工具栏。 */
+                                                 
+                                                          
+                                         
 (function () {
   'use strict';
   var counter = 0;

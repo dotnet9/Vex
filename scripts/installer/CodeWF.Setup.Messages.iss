@@ -1,4 +1,4 @@
-; 安装器自有文案；业务名、版本、目录与原生许可内容由各仓库提供。
+                                 
 [CustomMessages]
 english.CWInstall=Setup
 chinesesimplified.CWInstall=安装
@@ -54,5 +54,5 @@ english.CWFinished=Everything is ready.
 chinesesimplified.CWFinished=一切准备就绪。
 english.CWBrand=WINDOWS X64  /  .NET
 chinesesimplified.CWBrand=WINDOWS X64  /  .NET
-english.CWBrandWebsite=Visit CodeWF: https://codewf.com
-chinesesimplified.CWBrandWebsite=访问码坊 CodeWF：https://codewf.com
+english.CWBrandWebsite=Visit CodeWF: https:            
+chinesesimplified.CWBrandWebsite=访问码坊 CodeWF：https:            

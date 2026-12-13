@@ -1,4 +1,4 @@
-/* 单文档关闭守卫：切换文档必经保存确认，同一时刻至多一篇未保存（desktop/tablet/phone 共用）。 */
+                                                              
 (function () {
   'use strict';
   function esc(text) {return String(text).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

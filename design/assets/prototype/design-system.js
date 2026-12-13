@@ -1,6 +1,6 @@
-/* Prototype design contract: shared roles, distinct values, accessible surfaces.
- * 配色令牌已改为生成器产出（scripts/palette-rules.cjs ← 规则文档附录 A），
- * 本文件只负责正文排版的对比度校正与目录精选，不再运行时派生界面配色。 */
+                                                                                 
+                                                      
+                                        
 (function () {
   'use strict';
   const rgb = hex => hex.replace('#','').match(/../g).map(x=>parseInt(x,16));
@@ -8,7 +8,7 @@
   const mix = (a,b,weight) => hex(rgb(a).map((v,i)=>v*(1-weight)+rgb(b)[i]*weight));
   const luminance = color => rgb(color).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
   const contrast = (a,b) => (Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
-  // Move only as far as necessary along the original hue's path to a light/dark endpoint.
+                                                                                          
   function readable(color, backgrounds, minimum=4.65) {
     if(backgrounds.every(bg=>contrast(color,bg)>=minimum))return color;
     const endpoint = luminance(backgrounds[0])>.4?'#111820':'#FFFFFF';
@@ -16,7 +16,7 @@
     return endpoint;
   }
   const onSolid = color => contrast('#FFFFFF',color)>=contrast('#17211C',color)?'#FFFFFF':'#17211C';
-  /* 排版文字的可达背景集合：取自生成配色数据的基础面（paper/panel/bg 及近似 hover）。 */
+                                                           
   const surfaces={light:[],dark:[]};
   for(const p of VexPalettes){
     for(const mode of ['light','dark']){
@@ -26,7 +26,7 @@
       surfaces[mode].push(bg,paper,panel,mix(panel,decoration,.07),mix(panel,decoration,.12));
     }
   }
-  /* 规则 §9 定稿的 13 套：原型目录只暴露这份名单，快照中的其余键不再进入选择器。 */
+                                                  
   const recommendedTypes = ['SoftSage','Simple','Basic','InkBlack','TechnologyBlue','GeekBlack','WeChatFormat'];
   const typeNotes = {
     Basic:'工作文档 · 清晰层级',Simple:'日常写作 · 简洁留白',InkBlack:'长文阅读 · 书卷宋体',GeekBlack:'代码手册 · 等宽标题',SoftSage:'温润写作 · 鼠尾草绿',
@@ -37,7 +37,7 @@
   const keptTypes = ['SoftSage','Basic','Simple','InkBlack','GeekBlack','OrangeHeart','RedScarlet','ColorfulPurple','Yamabuki','TechnologyBlue','LanQing','TenderGreen','WeChatFormat'];
   const originalRules=window.VexTypeRules;
   const typeTokens={};
-  /* 用户自定义排版（数组，键 user-<id>）：用各自编写层双明暗值注册令牌，对比度校正照跑。 */
+                                                       
   let customTypes=[];
   try{
     const raw=JSON.parse(VexStorage.getItem('vex-custom-typographics')||'[]');
@@ -48,7 +48,7 @@
     t.note=typeNotes[t.key]||t.note||t.label;if(t.key.indexOf('user-')!==0)t.recommended=recommendedTypes.includes(t.key);typeTokens[t.key]={};
     for(const mode of ['light','dark']){
       const decoration=t[mode],backgrounds=surfaces[mode];
-      // Include tinted titles and quotes, not just bare paper.
+                                                               
       const text=readable(decoration,[...backgrounds,...backgrounds.map(bg=>mix(bg,decoration,.12))]);
       typeTokens[t.key][mode]={text,decoration,solid:decoration,on:onSolid(decoration)};
     }

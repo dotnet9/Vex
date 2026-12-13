@@ -1,4 +1,4 @@
-/* Use the same document rules for miniature previews and exported pages. */
+                                                                            
 (function () {
   'use strict';
   var style = document.createElement('style');
@@ -13,7 +13,7 @@
       VexTypeRules(item.key, true).replaceAll('BODY', ':root[data-compact="true"] ' + scope);
   }).join('\n');
   document.head.appendChild(style);
-  /* 卡片直接以该排版的真实样式渲染：## 排版名称 / 排版说明 / 引用（窄卡去掉 ### 行，避免卡片过高）。 */
+                                                               
   window.VexTypeCardPreview = function (key, item) {
     var label = item ? item.label : '';
     var note = item ? (item.note || item.description || '') : '';

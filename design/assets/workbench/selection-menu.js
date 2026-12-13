@@ -1,10 +1,10 @@
-/* 选区浮动条 + 行内样式面板：在即时编辑与源码选区上方弹出（参考 Notion 式 bubble toolbar），
-   动作全部复用元素菜单的捕获/映射/回写机制（capture + handleAction），不另起文本管线。
-   颜色面板取 Semi Design 色板（Semi.Avalonia ColorPicker 的 SemiColorLightPalette，MIT）：
-   文字颜色用深色档（4-7），背景颜色用浅色档（0-3）。 */
+                                                             
+                                                         
+                                                                               
+                                  
 (() => {
   'use strict';
-  /* 9 个常用色相 × 10 档明暗，取自 Semi 色板（浅色模式）。 */
+                                          
   const SEMI_HUES = [
     ['红', ['FEF2ED', 'FEDDD2', 'FDB7A5', 'FB9078', 'FA664C', 'F93920', 'D52515', 'B2140C', '8E0805', '6A0103']],
     ['橙', ['FFF8EA', 'FEEECC', 'FED998', 'FDC165', 'FDA633', 'FC8800', 'D26700', 'A84A00', '7E3100', '541D00']],
@@ -16,8 +16,8 @@
     ['紫', ['F3EDF9', 'E2D1F4', 'C4A7E9', 'A67FDD', '885BD2', '6A3AC7', '572FB3', '46259E', '361C8A', '281475']],
     ['灰', ['F9F9F9', 'E6E8EA', 'C6CACD', 'A7ABB0', '888D92', '6B7075', '555B61', '41464C', '2E3238', '1C1F23']],
   ];
-  const FG_SHADES = [4, 5, 6, 7];   /* 中深→深：文字色保证纸面可读 */
-  const BG_SHADES = [0, 1, 2, 3];   /* 极浅→浅：背景色垫底不抢字 */
+  const FG_SHADES = [4, 5, 6, 7];                       
+  const BG_SHADES = [0, 1, 2, 3];                      
   const SIZES = [12, 14, 16, 18, 22, 28];
   const BUTTONS = [
     { icon: 'bold', title: '加粗', action: 'wrap-bold' },
@@ -32,7 +32,7 @@
   const svg = name => `<svg class="vex-selection-icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const symbol = item => item.icon ? svg(item.icon) : `<span class="vex-selection-glyph${item.strike ? ' strike' : ''}">${item.label}</span>`;
 
-  /* HSV ↔ Hex：Semi ColorPicker 式选色器用（明度/饱和度方块 + 色相条）。 */
+                                                         
   function hsvToHex(h, s, v) {
     const f = n => { const k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))); };
     return '#' + [f(5), f(3), f(1)].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -56,7 +56,7 @@
     let layer = null, bar = null, panel = null, panelOwner = null, panelLayer = null, lastPoint = null, raf = 0;
 
     const app = () => document.querySelector('.app-window');
-    /* 可用选区：即时编辑块内的 DOM 选区，或源码输入框的非空选区。 */
+                                          
     function context() {
       const selection = getSelection();
       if (selection.rangeCount && !selection.isCollapsed) {
@@ -77,7 +77,7 @@
       closePanel();
       if (ok) hide();
     }
-    /* 供浮动条与快捷工具条共用：对当前选区执行一个元素菜单动作。 */
+                                       
     function apply(action) {
       const current = context();
       if (!current) { options.toast?.('先选中要调整的文字'); return false; }
@@ -98,7 +98,7 @@
       panel.style.left = Math.round(left) + 'px';
       panel.style.top = Math.round(top) + 'px';
     }
-    /* 颜色面板打开时的选区快照：滑条/方块交互会清掉浏览器选区，应用前恢复。 */
+                                             
     let panelSelection = null;
     function captureSelection() {
       const current = context();
@@ -119,7 +119,7 @@
         source.setSelectionRange(panelSelection.start, panelSelection.end);
       }
     }
-    /* 从选区所在 span 读当前属性值，作为选色器初始值。 */
+                                     
     function currentSpanValue(prop) {
       const current = context();
       if (!current) return null;
@@ -180,12 +180,12 @@
       clear.textContent = '清除全部样式'; clear.title = '剥掉选区的行内样式标签';
       clear.onclick = () => run('span-clear');
       wrap.append(clear);
-      /* 拦掉面板上的 mousedown 默认行为保住文本选区；滑条/输入框除外（需要焦点与拖拽）。 */
+                                                          
       wrap.addEventListener('mousedown', event => { if (!event.target.closest('input')) event.preventDefault(); });
       return wrap;
     }
 
-    /* Semi ColorPicker 式选色器：明度/饱和度方块 + 色相条 + Hex 输入 + Semi 色板快捷块。 */
+                                                                     
     function buildColorPicker(kind) {
       const prop = kind === 'fg' ? 'color' : 'background-color';
       const actionPrefix = kind === 'fg' ? 'span-set-color:' : 'span-set-background-color:';
@@ -291,8 +291,8 @@
     function sync() {
       const current = context();
       if (!current) { hide(); return; }
-      /* 面板打开期间不动条与面板：焦点/选区的细微变化（如按钮取焦引发 selectionchange）
-         会让 show() 里的 closePanel 误关刚打开的选色器。 */
+                                                         
+                                              
       if (panel) return;
       show(current);
     }
@@ -327,11 +327,11 @@
       clear.innerHTML = svg('x');
       clear.onclick = () => run('span-clear');
       bar.append(clear);
-      /* mousedown 不放走默认行为：点击按钮时保住文本选区，连续叠加样式不用重新选。 */
+                                                      
       bar.addEventListener('mousedown', event => event.preventDefault());
       return bar;
     }
-    /* 快捷工具条入口：字号 / 文字颜色 / 背景颜色 三个带面板的按钮，动作与浮动条共用。 */
+                                                     
     function attachToolbar(toolbar) {
       [['span-size-button', 'size'], ['span-fg-button', 'fg'], ['span-bg-button', 'bg']].forEach(([id, kind]) => {
         const button = toolbar?.querySelector('#' + id);
@@ -346,7 +346,7 @@
     document.addEventListener('pointerdown', event => {
       const target = event.target;
       if (target.closest?.('.vex-selection-layer') || target.closest?.('.vex-span-panel')) return;
-      if (panelOwner?.contains?.(target)) return; /* 面板锚点按钮的按下交给它的 click 做开关 */
+      if (panelOwner?.contains?.(target)) return;                              
       if (panel) closePanel();
       hide();
     }, true);

@@ -1,4 +1,4 @@
-/* One set of document rules drives reading, thumbnails and HTML export. */
+                                                                           
 (function () {
   'use strict';
   var serif = '"Noto Serif SC","Songti SC",SimSun,serif';

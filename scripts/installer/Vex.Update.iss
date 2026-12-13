@@ -1,6 +1,6 @@
 [Code]
-{ Signal readiness only after the installer window is shown.
-  The Inno bootstrap process alone cannot confirm readiness. }
+                                                            
+                                                              
 function VOpenUpdateEvent(Access: LongWord; Inherit: Boolean; Name: String): LongWord;
   external 'OpenEventW@kernel32.dll stdcall';
 function VSetUpdateEvent(Handle: LongWord): Boolean;

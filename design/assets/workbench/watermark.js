@@ -1,4 +1,4 @@
-/* Watermarks never become editable document content or Markdown source. */
+                                                                           
 (() => {
   'use strict';
   const ns = 'http://www.w3.org/2000/svg';
@@ -11,7 +11,7 @@
       weight:Number(input.watermarkWeight) || 400,
       color:String(input.watermarkColor || '#24766B')};
   }
-  /* 深色态前景自动提亮（向白混 45%），保证用户自选前景色在两种明暗下都可读。 */
+                                              
   function lighten(hex) {
     const n = hex.replace('#','').match(/../g)?.map(x => parseInt(x,16)) ?? [36,118,107];
     return '#' + n.map(v => Math.round(v + (255 - v) * .45).toString(16).padStart(2,'0')).join('');
@@ -36,7 +36,7 @@
     const style = document.documentElement.style;
     const base = settings().color, light = base, dark = lighten(base);
     style.setProperty('--vex-watermark-light',image(values,light)); style.setProperty('--vex-watermark-dark',image(values,dark));
-    /* 开启即全场景显示：阅读 / 即时 / 演示（.vex-deck article）+ 导出。 */
+                                                       
     const enabled = !!values.watermarkPreview && !!settings().text && !new URLSearchParams(location.search).has('document');
     activeNow = enabled;
     document.querySelectorAll('#instant-content, #markdown-preview, #reading-content, .vex-deck article').forEach(el => el.classList.toggle('vex-watermarked',enabled));

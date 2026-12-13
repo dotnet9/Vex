@@ -1,4 +1,4 @@
-; 只构造内存中的维护选项，不访问真实产品注册或启动任何卸载器。
+                                
 #define AppVersion "1.0.0"
 #define CodeWFSetupFixture
 #define CodeWFSetupAssetPath ".."

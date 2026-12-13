@@ -1,4 +1,4 @@
-// Converts the pinned Lucide SVG subset to native Avalonia paths; run explicitly after source changes.
+                                                                                                       
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
@@ -16,14 +16,14 @@ const names = [
   'square', 'window-restore', 'x',
 ];
 
-// Each SVG path starts at its own origin; concatenation must not inherit the previous path's endpoint.
+                                                                                                       
 function independentPath(data) {
   const number = '[-+]?(?:\\d*\\.\\d+|\\d+\\.?\\d*)(?:[eE][-+]?\\d+)?';
   const initialMove = new RegExp(`^\\s*m\\s*(${number})[\\s,]*(${number})([\\s\\S]*)$`).exec(data);
   if (!initialMove) return data;
   const [, x, y, remaining] = initialMove;
   const tail = remaining.replace(/^[\s,]+/, '');
-  // Additional coordinates after a relative moveto are relative lineto commands.
+                                                                                 
   return `M${x} ${y}${tail ? (/^[a-z]/i.test(tail) ? ` ${tail}` : `l${tail}`) : ''}`;
 }
 

@@ -1,4 +1,4 @@
-// 图鉴 TabControl 视觉验证：tab 行连体面板+选中 accent 条+卡片 24 张
+                                                   
 const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch();

@@ -1,6 +1,6 @@
-﻿/* 外观集中在折叠面板中，保留三态、九套内置配色、界面密度三档和语言入口。 */
+﻿                                         
 (function () {
-  /* 推荐配色置顶（角标标识），其余按原顺序跟随。 */
+                              
   var palettes=[].concat(VexPalettes.filter(function(p){return p.recommended;}),VexPalettes.filter(function(p){return !p.recommended;})).map(function(p){return [p.key,p.label,Array.isArray(p.swatch)?p.swatch:[p.light]];});
   var modes=[['light','ThemeLight','☀'],['dark','ThemeDark','☾'],['system','ThemeSystem','◐']];
   var densities=[['compact','DensityCompact'],['normal','DensityNormal'],['relaxed','DensityRelaxed']];
@@ -21,8 +21,8 @@
     var root=document.documentElement;
     var nextTheme=state.mode==='system'?(system.matches?'dark':'light'):state.mode;
     var changed=root.dataset.theme!==nextTheme||root.dataset.palette!==state.palette;
-    // Prevent every themed control from animating independently during a palette swap.
-    // One frame applies the tokens together; ordinary hover/focus transitions remain enabled.
+                                                                                       
+                                                                                              
     if(changed && root.dataset.theme){
       root.classList.add('theme-switching');
       if(themeFrame)cancelAnimationFrame(themeFrame);
@@ -32,8 +32,8 @@
     root.dataset.palette=state.palette;
     root.dataset.density=state.density;
     root.dataset.mdsize=state.mdsize;
-    /* 正文字号档（§11）：提供基准 BodySize，预览与源码编辑区同档（--vex-writing-size）；
-       正文另给一枚比例因子，让各排版主题自己的字号按档等比缩放，而不是被档值抹平。 */
+                                                               
+                                                
     root.style.setProperty('--vex-writing-size',{compact:'13px',normal:'15px',relaxed:'17px'}[state.mdsize]||'15px');
     root.style.setProperty('--vex-writing-scale',{compact:'0.87',normal:'1',relaxed:'1.13'}[state.mdsize]||'1');
     if(changed && root.dataset.theme){
@@ -57,7 +57,7 @@
         button.classList.toggle('on',active);button.setAttribute('aria-pressed',String(active));
       }
     });
-    // Language controls do not need to be walked on every palette/mode switch.
+                                                                               
     if(syncLanguage){
       document.querySelectorAll('#vex-language-menu [data-language]').forEach(button=>{
         var active=button.dataset.language===window.VexL?.culture;
@@ -67,7 +67,7 @@
       if(language){language.title=word('MenuLanguage');language.setAttribute('aria-label',language.title);}
     }
   }
-  /* 自定义配色（规则 §7 编写层 4 色）：持久化于 VexStorage，启动时恢复派生结果并注册进配色目录。 */
+                                                               
   var CUSTOM='user-custom',customStore='vex-custom-palette';
   function customFull(base,mode){return Object.assign({},base,VexPaletteRulesData.statusDefaults[mode]);}
   function customVars(base,mode){return VexPaletteRules.deriveVars(customFull(base,mode),mode,VexPaletteRulesData.derivation[mode]);}
@@ -98,7 +98,7 @@
     style.textContent=customCss(saved.light,'light')+'\n'+customCss(saved.dark,'dark');
   }
   function readCustom(){try{return JSON.parse(VexStorage.getItem(customStore)||'null');}catch(_){return null;}}
-  /* 界面配色网格渲染：自定义卡带 ✎/× 工具；无自定义时末尾显示"+"新增块。（IIFE 顶层，启动恢复时也可调用） */
+                                                                 
   function renderPaletteGrid(){
     var grid=document.querySelector('#vex-appearance-menu .studio-palettes');
     if(!grid)return;
@@ -121,10 +121,10 @@
     state:state,
     setMode(value){state.mode=value;apply(false);},
     setPalette(value){state.palette=VexPaletteKey(value);apply(false);},
-    /* 两个独立档位：界面密度只作用于界面控件；渲染密度（setMdSize）只作用于 Markdown 渲染。 */
+                                                              
     setDensity(value){if(densities.some(item=>item[0]===value)){state.density=value;apply(false);if(window.VexPreferences&&VexPreferences.values.uiDensity!==value)VexPreferences.set('uiDensity',value);}},
     setMdSize(value){if(mdsizes.some(item=>item[0]===value)){state.mdsize=value;apply(false);if(window.VexPreferences&&VexPreferences.values.mdSize!==value)VexPreferences.set('mdSize',value);}},
-    /* 供偏好面板复用的自定义配色 API（增加/修改 = upsert，清除 = 删除）。 */
+                                                    
     applyCustomPalette(saved){if(!saved||!saved.light||!saved.dark)return false;VexStorage.setItem(customStore,JSON.stringify(saved));registerCustom(saved);VexTheme.setPalette(CUSTOM);return true;},
     clearCustomPalette(){VexStorage.removeItem(customStore);var style=document.getElementById('custom-palette-style');if(style)style.remove();var index=VexPalettes.findIndex(function(p){return p.key===CUSTOM;});if(index>=0){VexPalettes.splice(index,1);palettes=palettes.filter(function(item){return item[0]!==CUSTOM;});}renderPaletteGrid();if(state.palette===CUSTOM)VexTheme.setPalette(VexPaletteRulesData.default);},
     readCustomPalette:readCustom
@@ -139,11 +139,11 @@
     windowPanel.querySelector('button').onclick=()=>{document.querySelector('.app-window').hidden=false;windowPanel.hidden=true;document.querySelector('#caption-btns button').focus();};
     document.getElementById('caption-btns').addEventListener('click',event=>{var button=event.target.closest('[data-action]');if(!button)return;event.stopImmediatePropagation();var app=document.querySelector('.app-window'),action=button.dataset.action;if((action==='close'||action==='exit-app')&&window.VexProto){VexProto.handleAction('exit-app');return;}if(action==='maximize'){app.classList.toggle('expanded');return;}var words=({'zh-CN':['窗口已最小化','窗口已关闭','还原窗口','重新打开'],'zh-Hant':['視窗已最小化','視窗已關閉','還原視窗','重新開啟'],'en-US':['Window minimized','Window closed','Restore window','Reopen'],'ja-JP':['ウィンドウを最小化しました','ウィンドウを閉じました','ウィンドウを復元','もう一度開く']})[VexL.culture];app.hidden=true;windowPanel.dataset.state=action;windowPanel.querySelector('p').textContent=words[action==='close'?1:0];windowPanel.querySelector('button').textContent=words[action==='close'?3:2];windowPanel.hidden=false;windowPanel.querySelector('button').focus();},true);
     var panel=document.createElement('div');panel.id='vex-theme-panel';panel.className='studio-title-controls';
-    /* 语言菜单名片化：语言缩写徽标 + 自称，选中项徽标反色。 */
+                                      
     var langChips={'zh-CN':'中','zh-Hant':'繁','en-US':'EN','ja-JP':'日'};
     panel.innerHTML='<details id="vex-appearance-menu"><summary title="外观：主题与配色" aria-label="外观" data-l10n-name="外观"><svg class="ico" aria-hidden="true"><use href="#i-contrast"/></svg></summary><div class="appearance-choices"><strong data-l10n="AppearanceDensityTitle">界面密度</strong><div class="density-options vex-segmented" role="group" aria-label="Density">'+densities.map(function(item){return '<button type="button" data-density="'+item[0]+'" data-l10n="'+item[1]+'" data-resource="'+item[1]+'">'+word(item[1])+'</button>';}).join('')+'</div><strong data-l10n="AppearanceModeTitle">明暗模式</strong><div class="density-options vex-segmented" role="group" aria-label="Theme mode">'+modes.map(function(item){return '<button type="button" data-mode="'+item[0]+'" data-l10n="'+item[1]+'" data-resource="'+item[1]+'">'+word(item[1])+'</button>';}).join('')+'</div><strong data-l10n="AppearancePaletteTitle">界面配色</strong><div class="studio-palettes" role="group" aria-label="Palette"></div></div></details><details id="vex-language-menu" class="studio-language"><summary title="语言 / Language" aria-label="语言" data-l10n-name="语言"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg></summary><div role="menu">'+Object.entries(VEX_DATA.languages).map(([code])=>'<button type="button" role="menuitemradio" data-language="'+code+'"><i class="lang-chip" aria-hidden="true">'+(langChips[code]||code.slice(0,2))+'</i><span>'+({"zh-CN":"简体中文","zh-Hant":"繁體中文","en-US":"English","ja-JP":"日本語"}[code]||code)+'</span></button>').join('')+'</div></details>';
     document.getElementById('caption-btns').before(panel);
-    /* 界面配色网格渲染见 IIFE 顶层 renderPaletteGrid()。 */
+                                                
     window.VexThemeRenderPaletteGrid=renderPaletteGrid;
     panel.addEventListener('click',event=>{
       var button=event.target.closest('button');if(!button)return;
@@ -156,7 +156,7 @@
       if(button.dataset.mdsize)VexTheme.setMdSize(button.dataset.mdsize);
       if(button.dataset.language){VexL.set(button.dataset.language);document.getElementById('vex-language-menu').open=false;}
     });
-    /* 新增/编辑配色对话框（双明暗 8 色，规则 §7）：独立于弹出层，保存即派生校验并应用。 */
+                                                      
     var paletteDialog=document.createElement('section');paletteDialog.id='palette-dialog';paletteDialog.hidden=true;
     paletteDialog.innerHTML='<div class="palette-dialog-card" role="dialog" aria-modal="true" aria-labelledby="palette-dialog-title"><strong id="palette-dialog-title">新增配色</strong>'
       +'<label class="pd-field">名称<input type="text" data-pf="name" maxlength="12" placeholder="如：暖纸"></label>'
@@ -193,8 +193,8 @@
     };
     renderPaletteGrid();
     document.addEventListener('click',event=>{if(!event.target.closest('#vex-language-menu'))document.getElementById('vex-language-menu').open=false;if(!event.target.closest('#vex-appearance-menu')&&!event.target.closest('#palette-dialog'))document.getElementById('vex-appearance-menu').open=false;});
-    /* 设计准则（原型与资源 §2）：外观与语言面板支持方向键、Home/End 移动焦点（组内循环），
-       Enter/Space 确认为按钮原生行为；Esc 关闭回触发控件已由上方两个 Escape 处理。 */
+                                                       
+                                                            
     panel.addEventListener('keydown',function(event){
       if(event.isComposing)return;
       var group=event.target.closest('#vex-appearance-menu .density-options,#vex-appearance-menu .studio-palettes,#vex-language-menu [role="menu"]');

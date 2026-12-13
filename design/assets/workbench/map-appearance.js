@@ -1,14 +1,14 @@
-﻿/* Structure and visual treatment are independent of Markdown typography. */
+﻿                                                                            
 (function () {
   'use strict';
-  // 每张卡带一行说明（Vox 改版口径）：六项里缤纷/黑白换的是颜色，线框/胶囊/脉络换的是节点形态，
-  // 光看名称猜不到效果，故第二排叫「风格」而非「配色」。
+                                                      
+                               
   var styles = [
     {key:'quiet',label:'清雅',desc:'单色 · 跟随强调色'}, {key:'colorful',label:'缤纷',desc:'分支各一色'},
     {key:'outline',label:'线框',desc:'根节点只勾轮廓'}, {key:'capsule',label:'胶囊',desc:'圆角胶囊底'},
     {key:'underline',label:'脉络',desc:'子节点留底线'}, {key:'mono',label:'黑白',desc:'打印 · 截图'}
   ];
-  /* 迷你线稿取色随档：colorful 用图表 series 八色（与真实导图、Mermaid 图同源），其余档强调色家族。 */
+                                                                    
   var accentColors = ['var(--accent)','var(--branch-secondary, var(--accent))','var(--branch-tertiary, var(--accent))','var(--muted)'];
   function paletteOf(style) {
     var diagram = window.VexDiagramRendering;
@@ -30,19 +30,19 @@
     try { var stored = isolated ? null : localStorage.getItem('vex-prototype-map-style'); if (styles.some(function (item) {return item.key===stored;})) style=stored; } catch (_) {}
     var panel = document.createElement('section'); panel.id='map-appearance-panel'; panel.className='map-appearance-popover'; panel.hidden=true;
     panel.setAttribute('role','dialog');panel.setAttribute('aria-label','导图样式');
-    // 页签已删：结构与风格上下平铺，靠 ①② 步骤标签分组——选完结构顺手往下看风格，不必先点开页签。
+                                                       
     panel.innerHTML='<div class="map-appearance-heading"><strong>导图样式</strong><button type="button" class="icon-button" data-map-close aria-label="关闭导图样式" title="关闭">×</button></div><div class="map-appearance-scroll"><div class="map-step-label"><i>1</i>结构</div><div class="map-choice-grid" id="map-structure-choices" role="group" aria-label="导图结构"></div><div class="map-step-label" data-map-next-step><i>2</i>风格</div><div class="map-choice-grid" id="map-style-choices" role="group" aria-label="导图风格"></div></div>';
     adapter.parent.appendChild(panel);
     function apply() {
       if (adapter.scene.dataset.mapStyle !== style) {
         adapter.scene.dataset.mapStyle = style;
-        /* 换档要让真实导图重放分支色变量：workbench 监听该事件重跑 renderMap。 */
+                                                          
         adapter.scene.dispatchEvent(new Event('vex-map-style'));
       }
       document.querySelectorAll('[data-map-style-label]').forEach(function (label) {label.textContent=styles.find(function (item) {return item.key===style;}).label;});
       panel.querySelectorAll('[data-map-layout]').forEach(function (button) {button.setAttribute('aria-pressed',String(button.dataset.mapLayout===adapter.getLayout()));});
       panel.querySelectorAll('[data-map-style-choice]').forEach(function (button) {button.setAttribute('aria-pressed',String(button.dataset.mapStyleChoice===style));});
-      /* 触发钮徽标回显当前组合，收起后不必重开弹层也知道选了什么。 */
+                                         
       if (trigger) {
         var layoutKey = adapter.getLayout();
         var layoutItem = (window.VexMapLayout ? VexMapLayout.items : []).find(function (item) {return item.key === layoutKey;});
@@ -50,7 +50,7 @@
         if (span) { var pick = function (text) { return window.VexL ? VexL.t(text) : text; };
           span.textContent = pick(layoutItem ? layoutItem.label : layoutKey) + ' · ' + pick(styles.find(function (item) {return item.key === style;}).label); }
       }
-      /* 语言切换后重跑 apply：重写组合标签并重扫描弹层文案。 */
+                                         
       if (!apply._l10nHooked) { apply._l10nHooked = true; window.addEventListener('vex-language-changed', function () { apply(); }); }
       if (window.VexL) { VexL.sync(panel); if (trigger) VexL.sync(trigger); }
     }
@@ -62,7 +62,7 @@
       apply();
       if (window.VexL) VexL.sync(panel);
     }
-    // 步骤联想：选完结构把「② 配色」点亮 900ms，视线跟着走，不用人再去找第二排。
+                                                
     function nudgeNextStep() {
       var label = panel.querySelector('[data-map-next-step]'); if (!label) return;
       label.classList.add('nudge'); clearTimeout(nudgeTimer);
@@ -91,7 +91,7 @@
     function toggle(button) {
       if(!panel.hidden){close();return;}
       adapter.beforeOpen?.();trigger=button;render();panel.hidden=false;trigger.setAttribute('aria-expanded','true');position();
-      /* 弹层压住画布左上时把导图焦点平移到弹层下方；关闭由 close() 还原视口。 */
+                                                   
       adapter.avoid?.(panel.getBoundingClientRect());
     }
     function setTrigger(button) { trigger = button; apply(); }

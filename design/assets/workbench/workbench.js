@@ -1,7 +1,7 @@
 ﻿(function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); }, MM = window.VexMindMap;
-  // 默认提供演示文档，评审参数覆盖首次使用与真实文档的边界场景。
+                                   
   var docs = VexSamples.map(function (doc) { return Object.assign({}, doc); });
   var builtin = window.VexDocuments?.[new URLSearchParams(location.search).get('document')];
   var launched = VexDocumentWindow.read();
@@ -25,8 +25,8 @@
       ]; workspaceFolder = '写作项目';
     }
   }
-  /* 多文件夹工作区（原型）：文档经 doc.root 归属各根；添加/移除只作用于工作区，
-     不触碰磁盘文件；演示根数据内置于 ROOT_POOLS（原生走系统文件夹选择对话框）。 */
+                                                
+                                                   
   var ROOT_POOLS = {
     '演示文档': docs.map(function (doc) { return Object.assign({}, doc); }),
     '写作项目': [
@@ -57,8 +57,8 @@
     docs.forEach(function (doc) { if (doc.root && seen.indexOf(doc.root) < 0) seen.push(doc.root); });
     workspaceRoots = seen.map(function (key) { return { key: key, folded: false, sort: null }; });
   })();
-  /* 会话恢复快照（v1）：跨刷新记住根列表（移除集合）、折叠与组内排序；
-     仅默认多根演示持久化，场景页与内置文档保持各自的预设形态。 */
+                                       
+                                     
   var rootsSession = { version: 1, folded: {}, sort: {}, removed: [] };
   try {
     var savedRoots = JSON.parse(VexStorage.getItem('vex-design-workspace-v1') || 'null');
@@ -94,18 +94,18 @@
     list: function () { return workspaceRoots.map(function (root) { return { key: root.key, name: root.key }; }); },
     current: function () { return (docs[state && state.doc] || {}).root || (workspaceRoots[0] || {}).key || ''; }
   };
-  /* 演示时间戳：列表/树形排序菜单的修改/创建时间数据源（相对现在错开，覆盖分钟级到月级文案）。 */
+                                                      
   var now = Date.now();
   docs.forEach(function (doc, index) {
     var stamp = now - (index + 1) * 36e5 * 9;
     doc.mtime = stamp; doc.ctime = stamp - 864e5 * (2 + index % 5);
   });
   var storedFileListMode = VexStorage.getItem('vex-design-file-list-mode'), fileListMode = bundledDocument || storedFileListMode === 'list' ? 'list' : 'tree', fileDescending = false;
-  /* 排序键：group=按文件夹分组（默认）、natural-desc=自然排序降序、name-asc=文件名升序、modified=修改时间升序、created=创建时间升序。 */
+                                                                                               
   var sortKey = VexStorage.getItem('vex-design-file-sort') || 'group';
-  /* 侧栏搜索范围（FR-17）：name=文件名（默认）/ fulltext=正文与文件名。 */
+                                                    
   var searchScope = VexStorage.getItem('vex-design-search-scope') === 'fulltext' ? 'fulltext' : 'name';
-  var alphaSort = 'default'; /* default | asc | desc，ASCII 序；default 跟随分类（树形） */
+  var alphaSort = 'default';                                                    
   var outlineFolded = false;
   function naturalCompare(a, b) {
     var re = /\d+|\D+/g, ax = String(a).match(re) || [], bx = String(b).match(re) || [];
@@ -133,7 +133,7 @@
   ];
 
   function syncFilesToolbar() {
-    // 底部条驱动：目录名、⋮ 的排序菜单勾选态、切换图标随当前视图切换。
+                                        
     var folderName = document.getElementById('files-folder-name');
     if (folderName) folderName.textContent = workspaceFolder;
     var sortLabel = document.querySelector('.files-sort-menu [data-sort-key="' + sortKey + '"]');
@@ -148,7 +148,7 @@
     }
   }
 
-  /* 底部条：目录名/⋮ 弹五键排序菜单，切换钮切树形/列表。 */
+                                    
   var sortMenu = document.createElement('section');
   sortMenu.className = 'files-sort-menu'; sortMenu.id = 'files-sort-menu'; sortMenu.hidden = true;
   sortMenu.setAttribute('role', 'menu'); sortMenu.setAttribute('aria-label', '排序方式');
@@ -184,7 +184,7 @@
     renderFiles();
     syncFilesToolbar();
   }
-  /* 根操作菜单：组内排序、重试监听、从工作区移除（移除不触碰磁盘）。 */
+                                        
   var rootMenu = document.createElement('section');
   rootMenu.className = 'files-sort-menu files-root-menu'; rootMenu.id = 'files-root-menu'; rootMenu.hidden = true;
   rootMenu.setAttribute('role', 'menu'); rootMenu.setAttribute('aria-label', '文件夹操作');
@@ -229,7 +229,7 @@
     persistRootsSession();
     renderFiles();
   });
-  /* 添加文件夹：从内置演示根中追加（原生走系统文件夹选择对话框）。 */
+                                       
   var addMenu = document.createElement('section');
   addMenu.className = 'files-sort-menu files-add-menu'; addMenu.id = 'files-add-menu'; addMenu.hidden = true;
   addMenu.setAttribute('role', 'menu'); addMenu.setAttribute('aria-label', '添加文件夹');
@@ -279,7 +279,7 @@
       workspaceRoots = workspaceRoots.filter(function (root) { return root.key !== key; });
       persistRootsSession();
       if (!docs.length) {
-        /* 最后一个根被移除：当前草稿保留在窗口里，列表进入空工作区形态。 */
+                                             
         docs = [{ name: '未命名文档.md', text: input.value, isNew: true, root: '' }];
         workspaceFolder = '未打开文件夹';
         state.emptyWorkspace = false;
@@ -294,7 +294,7 @@
     if (holdsCurrent) confirmSwitch(proceed);
     else proceed();
   }
-  /* 全文搜索结果：按根分组，文件行 + 命中行摘要（≤3 行），点击打开文档。 */
+                                             
   function renderFulltextResults(container, query) {
     var q = query.toLowerCase();
     var re = new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
@@ -415,7 +415,7 @@
   var requestedEdit = new URLSearchParams(location.search).get('edit');
   if (['instant', 'source'].includes(requestedEdit)) editMode = requestedEdit;
   var state = { view: 'edit', editMode: editMode, autoPair: true, focus: false, typewriter: false, motion: true, topmost: false, language: 'zh-CN', undo: [], redo: [], sidebar: true, source: false, doc: 0, selected: null, collapsed: new Set(), scale: 1, presentation: false, presentationScale: 1.5, x: 0, y: 0, dirty: false, parsed: null, nodes: [], pending: null, followViews: true, editingLine: 1, emptyWorkspace: !!docs[0].placeholder, failNextSave: scenario === 'save-error', failNextExport: scenario === 'export-error' };
-  // 原型只持久化隔离的演示宽度，不接触宿主应用设置。
+                             
   var sidebar = document.querySelector('.sidebar'), splitter = $('sidebar-splitter'), workspace = document.querySelector('.workspace'), sidebarWidth = 226;
   try { var storedWidth = Number(VexStorage.getItem('vex-design-sidebar-width')); if (storedWidth >= 200 && storedWidth <= 560) sidebarWidth = storedWidth; } catch (_) {}
   function resizeSidebar(width, persist) {
@@ -452,7 +452,7 @@
   });
 
 
-  // Right-side outline splitter: independent width, keyboard accessible, persisted in prototype storage.
+                                                                                                         
   var structureSidebar = $('structure-sidebar'), structureSplitter = $('structure-splitter');
   var structureWidth = 312, structureInner = structureSidebar.querySelector('.structure-inner');
   var structurePreferred = VexStorage.getItem('vex-design-structure') === '1';
@@ -533,12 +533,12 @@
   }).observe(workspace);
 
   var canvas = $('map-viewport'), scene = $('map-scene'), input = $('markdown-input'), mapElements = new Map();
-  /* 导图缩放坞的标记已在 HTML 里，这里只接上「拖动时才浮出百分比气泡」的显隐。 */
+                                                
   var zoomDock = document.querySelector('.map-controls');
   VexZoomDock.attach(zoomDock);
   var labels = { heading: '标题', paragraph: '段落', quote: '引用', alert: '提示块', list: '列表项', code: '代码块', table: '表格' };
-  /* 非 colorful 档沿用强调色家族（清雅的「单色」语义不动）；colorful 档换图表 series 八色，
-   * 与阅读视图里的 Mermaid 图同源同族（diagram-rendering 暴露），解决导图配色偏素。 */
+                                                              
+                                                             
   var accentBranchColors = ['var(--accent)', 'var(--branch-secondary)', 'var(--branch-tertiary)', 'var(--accent)', 'var(--muted)'];
   function branchPalette(style) {
     var series = window.VexDiagramRendering;
@@ -563,7 +563,7 @@
     if (state.undo[state.undo.length - 1] !== text) state.undo.push(text);
     if (state.undo.length > 100) state.undo.shift(); state.redo = [];
   }
-  // 撤销/重做保留光标位置，替换整篇正文后不跳到文末。
+                              
   function restoreHistory(from, to) {
     var caret = input.selectionStart;
     to.push(input.value); input.value = from.pop();
@@ -580,7 +580,7 @@
     document.querySelectorAll('.win-layer').forEach(function (layer) { layer.hidden = true; });
     if (wasOpen && layerFocusOrigin && layerFocusOrigin.isConnected) { var origin = layerFocusOrigin; layerFocusOrigin = null; requestAnimationFrame(function () { origin.focus({ preventScroll: true }); }); }
   }
-  // 弹层、菜单、设置页或元素菜单开着时，编辑类快捷键交给弹层自身，不越层操作正文。
+                                            
   function overlayOpen() { return !!document.querySelector('.win-layer:not([hidden]), .menu-flyout:not([hidden]), .vex-settings-host:not([hidden]), .vex-element-layer'); }
   function openLayer(name) {
     var target = $('layer-' + name);
@@ -595,7 +595,7 @@
     });
   }
   var pendingSwitch = null, switchOrigin = null;
-  /* 评审修订：重命名可作用于非当前文档（右键文件列表触发），记录目标索引；null 表示当前文档。 */
+                                                       
   var renameTargetIndex = null;
   function restoreSwitchOrigin() { if(!switchOrigin)return;var origin=switchOrigin;switchOrigin=null;requestAnimationFrame(function(){if(origin.focus?.isConnected)origin.focus.focus({preventScroll:true});input.setSelectionRange(origin.start,origin.end);origin.scrolls.forEach(function(item){item.el.scrollTop=item.top;});}); }
   function confirmSwitch(callback) {
@@ -621,7 +621,7 @@
 
     var queryValue = $('file-filter').value;
     if (searchScope === 'fulltext' && queryValue.trim()) {
-      /* 全文搜索（FR-17）：跨根搜索正文与文件名，结果按根分组并给出命中行摘要。 */
+                                                  
       renderFulltextResults($('file-list'), queryValue.trim());
       syncFilesToolbar();
       return;
@@ -653,7 +653,7 @@
         renderFiles(); syncFilesToolbar();
       }});
     if (!workspaceRoots.length) {
-      /* 空工作区：没有挂载任何文件夹根，给出唯一的下一步动作。 */
+                                       
       $('file-list').innerHTML = '<div class="workspace-empty"><p class="empty-state">未打开任何文件夹。添加一个文件夹，从这里开始写作。</p><button type="button" class="btn primary" id="files-empty-add">添加文件夹</button></div>';
       var emptyAdd = $('files-empty-add');
       if (emptyAdd) emptyAdd.onclick = function (event) { event.stopPropagation(); openAddMenu(emptyAdd); };
@@ -690,7 +690,7 @@
   function closeFileContextMenu() { fileContextMenu.hidden = true; fileContextTarget = null; }
   function showFileContextMenu(target, event) {
     fileContextTarget = target;
-    /* 评审修订：文件右键补「重命名」（原对话框不可达），只读文档不提供。 */
+                                           
     fileContextMenu.innerHTML = (target.kind === 'file'
         ? '<button type="button" role="menuitem" data-file-context="rename">重命名</button>'
         : '')
@@ -746,7 +746,7 @@
   function inline(text) {
     return VexRendering.inline(text);
   }
-  /* GitHub Alerts（GFM）五类：类别 → 样式类与中文标签（FR-07）。 */
+                                                  
   var CALLOUT_META = {
     note: { cls: 'info', label: '备注' },
     tip: { cls: 'success', label: '提示' },
@@ -757,8 +757,8 @@
   };
   function renderPreview() {
     var html = '', blocks = state.parsed.blocks;
-    /* Front matter（FR-16）：解析器把它归为首个 frontmatter 块，这里渲染为置顶元数据卡；
-       导出 HTML/PDF 同样以头部信息呈现，自媒体复制时剥离（social-copy）。 */
+                                                               
+                                                      
     if (blocks.length && blocks[0].kind === 'frontmatter') {
       var fmRows = blocks[0].text.split('\n').map(function (l) {
         var m = /^([A-Za-z][\w-]*)\s*:\s*(.*)$/.exec(l);
@@ -788,7 +788,7 @@
     var lastEndLine = 0;
     for (var blockIndex = 0; blockIndex < blocks.length;) {
       var block = blocks[blockIndex];
-      // 空行规则（与 Typora 相符）：第一个空行不产生额外间距，每多一个空行补一行正文高度。
+                                                      
       if (blockIndex > 0) {
         var prev = blocks[blockIndex - 1];
         var blanks = block.line - (prev.line - 1 + prev.raw.split('\n').length) - 1;
@@ -830,7 +830,7 @@
       blockIndex++;
     }
     $('markdown-preview').innerHTML = html || '<p class="empty-state">输入 Markdown，开始写作。</p>';
-    /* 阅读预览的代码块补 StreamMark 式头部（语言标签 + 下载/换行/复制三键）。 */
+                                                      
     $('markdown-preview').querySelectorAll('.md-code-block:not(:has(.md-code-header))').forEach(function (section) {
       var language = section.querySelector('pre')?.dataset.language || '';
       section.prepend(VexCodeFence.header(language));
@@ -867,7 +867,7 @@
       return current.line + (next ? Math.max(0, Math.min(1, (top - current.top) / Math.max(1, next.top - current.top))) * (next.line - current.line) : 0);
     });
   }
-  // Ignore only the exact scroll positions we wrote. User input never waits for a timer.
+                                                                                         
   var peerScrollPositions = new WeakMap(), lastMapChapter = null;
   function articleAnchors(scroller, article) {
     var origin = scroller.getBoundingClientRect().top - scroller.scrollTop, previous = 0;
@@ -938,7 +938,7 @@
     var instantScroll = document.querySelector('.instant-scroll');
     var readingScroll = document.querySelector('.reading-scroll');
     var sourceScroll = document.querySelector('.source-scroll');
-    // Read both article geometries before writing scroll offsets.
+                                                                  
     var instantTop = sourceScroller !== instantScroll ? articleTopAtLine(instantScroll, $('instant-content'), line) : undefined;
     var readingTop = sourceScroller !== readingScroll ? articleTopAtLine(readingScroll, $('markdown-preview'), line) : undefined;
     var inputStyle = getComputedStyle(input), lineHeight = parseFloat(inputStyle.lineHeight) || 23;
@@ -1013,7 +1013,7 @@
     var query = $('outline-filter').value.trim().toLowerCase();
     var maxLevel = outlineFolded ? 2 : 6;
     var headings = state.nodes.filter(function (node) { return node.kind === 'heading' && node.level > 0 && node.level <= maxLevel && node.text.toLowerCase().includes(query); });
-    /* 大纲微标注：每节字数与阅读时长（400 字/分钟，不足一分钟只标字数）。 */
+                                              
     var sectionStarts = [], sectionOffset = 0;
     input.value.split('\n').forEach(function (lineText) { sectionStarts.push(sectionOffset); sectionOffset += lineText.length + 1; });
     function sectionChars(node, index, list) {
@@ -1062,7 +1062,7 @@
     state.nodes = MM.flatten(state.parsed.root);
     state.collapsed = new Set(state.nodes.filter(function (node) { return collapsedKeys.has(node.key); }).map(function (node) { return node.id; }));
     state.lastText = input.value; state.lastDoc = state.doc;
-    // 源码变化后关闭旧节点详情，防止重新编号后显示到其他段落。
+                                   
     state.selected = null; lastMapChapter = null; $('node-inspector').hidden = true;
     $('line-numbers').innerHTML = state.parsed.lines.map(function (_, index) { return '<div>' + (index + 1) + '</div>'; }).join('');
     input.style.height = typewriter.sourceHeight() + 'px';
@@ -1085,7 +1085,7 @@
     clearTimeout(state.pending); state.pending = setTimeout(refresh, 180);
     scheduleAutoSave();
   });
-  /* 偏好的自动保存开关真正落地的消费点：停止输入 saveDelay 秒后，把正文记为已存（模拟落盘）。 */
+                                                          
   function scheduleAutoSave() {
     if (!window.VexPreferences || !VexPreferences.values.autoSave || input.readOnly) return;
     clearTimeout(state.autoSaveTimer);
@@ -1097,7 +1097,7 @@
     }, (Number(VexPreferences.values.saveDelay) || 2) * 1000);
   }
   input.addEventListener('beforeinput', function () { remember(input.value); });
-  // 源码视图上色：镜像层跟随输入框刷新，异常时退回纯文本。
+                                
   VexSourceHighlight.attach($('source-highlight'), input);
   function updateCursor() {
     if (state.typewriter) typewriter.request();
@@ -1160,7 +1160,7 @@
     document.querySelector('.workspace').classList.toggle('source-only', view === 'edit' && state.editMode === 'source');
     document.querySelectorAll('.content-area > section').forEach(function (pane) { pane.classList.remove('pane-enter'); void pane.offsetWidth; if (!pane.hidden) pane.classList.add('pane-enter'); });
     $('map-settings').hidden = true; $('map-settings-button').setAttribute('aria-expanded', 'false');
-    /* 评审修订：阅读模式做减法——进入阅读自动收起文件导航（回到编辑/导图恢复原状），阅读中手动展开不受影响。 */
+                                                              
     if (view === 'read') {
       if (state.sidebar) { state.readCollapsedNav = true; if (VexProto.handleAction) VexProto.handleAction('toggle-sidebar'); }
     } else if (state.readCollapsedNav) {
@@ -1175,7 +1175,7 @@
     try { VexStorage.setItem('vex-design-edit-method', mode); } catch (_) {}
     setView('edit');
   }
-  // 右侧“文档结构”栏：记忆展开状态，收起时箭头翻转。
+                              
   syncStructureVisibility();
   function visibleChildren(node) {
     return node.children.filter(function (child) {
@@ -1214,7 +1214,7 @@
       if (mapStyle === 'colorful' && series) element.style.setProperty('--branch-ink', series.onSeries[node.branch % series.onSeries.length]);
       element.style.setProperty('--delay', Math.min(index * 14, 180) + 'ms');
       var kind = node.isRoot ? '文档' : node.kind === 'heading' ? 'H' + node.level : node.label || labels[node.kind];
-      /* 评审修订：角标含义不明——按钮 aria-label 带节点类型前缀，角标悬停给出“标题层级/内容类型”说明；title 保留全文。 */
+                                                                              
       var kindHint = node.isRoot ? '文档根节点' : node.kind === 'heading' ? '标题层级 ' + kind : (labels[node.kind] || kind) + '内容摘要';
       element.innerHTML = '<button class="map-node-button" title="' + VexEsc(node.text || kind) + '" aria-label="' + VexEsc(kindHint + '：' + (node.text || kind)) + '"><span class="map-node-text">' + VexEsc(nodeText(node)) + '</span><span class="map-node-type" title="' + VexEsc(kindHint) + '">' + VexEsc(kind) + '</span></button>';
       element.querySelector('button').setAttribute('aria-pressed', String(state.selected === node.id));
@@ -1241,7 +1241,7 @@
     scene.style.transform = 'translate(' + state.x + 'px,' + state.y + 'px) scale(' + state.scale + ')';
     var percent = Math.round(state.scale * 100) + '%';
     $('map-zoom-range').value = Math.round(state.scale * 100);
-    /* 先回写拖动条再亮气泡：气泡按拖动条当前值算块心位置。 */
+                                    
     VexZoomDock.update(zoomDock, percent);
   }
   function fit(readable) {
@@ -1262,7 +1262,7 @@
     lastCanvasSize = { width: canvas.clientWidth, height: canvas.clientHeight };
     transform(true);
   }
-  /* 评审修订：平移画布后容易迷失——保持当前缩放，把根节点带回视口中心偏左的位置。 */
+                                               
   function centerRoot() {
     if ($('map-pane').hidden || !state.bounds || !canvas.clientWidth) return;
     var root = (state.nodes || []).find(function (node) { return node.isRoot; });
@@ -1271,8 +1271,8 @@
     state.y = canvas.clientHeight / 2 - (root.y + (root.height || 40) / 2) * state.scale;
     transform(true);
   }
-  /* 样式弹层避让：弹层悬在画布左上时，把内容焦点（根节点）平移到弹层下方剩余区域的中心，
-   * 关闭或弹层消失时还原入弹前的视口。只动平移不动缩放，动画走 transform(true) 的既有缓动。 */
+                                               
+                                                            
   var avoidSaved = null;
   function avoidOverlay(rect) {
     if (!rect) {
@@ -1288,8 +1288,8 @@
     var focusY = root ? root.y + root.height / 2 : state.bounds.height / 2;
     var visibleTop = occludedBottom + 16;
     var desiredCenterY = visibleTop + Math.max(0, canvas.clientHeight - visibleTop) / 2;
-    // 避让只把根节点**下移**到弹层之下（被遮挡时），已可见则不动——
-    // 根节点本就在弹层下方时强行居中会把内容大幅上拉（y 反向变化），违背"避让"语义。
+                                        
+                                                
     var dy = Math.max(0, desiredCenterY - (state.y + focusY * state.scale));
     if (Math.abs(dy) < 2) return;
     if (!avoidSaved) avoidSaved = { x: state.x, y: state.y };
@@ -1303,7 +1303,7 @@
     state.x = anchor.x - (anchor.x - state.x) * state.scale / previous; state.y = anchor.y - (anchor.y - state.y) * state.scale / previous;
     transform(!anchor.pointer);
   }
-  /* 拖动条与旧步进按钮同义：把目标百分比换算成倍率，锚点仍取画布中心，夹取与平移交给 zoom()。 */
+                                                        
   $('map-zoom-range').addEventListener('input', function () { zoom(Number(this.value) / 100 / state.scale); });
   var drag = null;
   canvas.addEventListener('pointerdown', function (event) {
@@ -1388,7 +1388,7 @@
   }
   $('map-layout').innerHTML = VexMapLayout.items.map(function (item) { return '<option value="' + item.key + '">' + item.label + '</option>'; }).join('');
   $('map-layout').onchange = function () { settings.layout = this.value; syncSettings(); };
-  /* 弹层换风格后重放 --branch-color / --branch-ink：CSS 即时换形，节点上的分支色变量要跟档重赋。 */
+                                                                       
   scene.addEventListener('vex-map-style', function () { renderMap(); });
   $('summary-length').addEventListener('input', function () {
     var value = Number(this.value); if (!Number.isInteger(value) || value < 1 || value > 120) { this.setCustomValidity('请输入 1–120 之间的整数'); return; }
@@ -1413,7 +1413,7 @@
       docs[state.doc].saveError = true; updateMeta(); window.dispatchEvent(new CustomEvent('vex-workflow-result',{detail:{kind:'save',ok:false}})); VexProto.toastKey('ToastCopyDownloadFailed'); return false;
     }
   }
-  /* 另存为（评审修订：window.prompt 换自绘弹层，与重命名同一套校验规范）；取消不产生成功提示。 */
+                                                            
   function saveAs() {
     instant.finish();
     refreshNow();
@@ -1471,8 +1471,8 @@
     input.dispatchEvent(new Event('input'));
   }
   function contentCount() { return VexWriting.metrics(input.value).count; }
-  /* 查找开关（对应实现 ShellFindBarView 的三枚 .opt-toggle）：正则 / 区分大小写 / 整词。
-     计数、跳转与替换统一走 findMatches()，避免只有计数认开关。 */
+                                                                 
+                                            
   var findFlags = { regex: false, case: false, word: false };
   var findError = '';
   function findPattern(term) {
@@ -1493,8 +1493,8 @@
     }
     return found;
   }
-  /* 开关态回写到钮自身：.on 是原型 .opt-toggle 的激活态，aria-pressed 供读屏与自动化取用。
-     点击分发只把动作名传给 handleAction（不带元素），所以按 data-find-option 找回钮。 */
+                                                               
+                                                                
   function toggleFindFlag(key) {
     findFlags[key] = !findFlags[key];
     var button = document.querySelector('[data-find-option="' + key + '"]');
@@ -1571,7 +1571,7 @@
   [1,2,3,4,5,6].forEach(function (level) { snippets['heading' + level] = '\n' + '#'.repeat(level) + ' 新章节\n\n'; });
   document.getElementById('format-toolbar').addEventListener('mousedown', function (event) { if (event.target.closest('.format-button')) event.preventDefault(); });
   function runAction(action, item) {
-    // 动作注册表：一个动作对应一个处理函数；动作体在 click 与快捷键派发时实时求值。未收录的动作返回 false。
+                                                                
     var actionHandlers = {
       "toggle-source": function (action, item) {
         setEditMode(state.editMode === 'source' ? 'instant' : 'source');
@@ -1703,7 +1703,7 @@
       },
       "replace-all": function (action, item) {
         var pattern = findPattern($('find-input').value);
-        // 替换文本按字面量插入，不能让 $& 之类的替换模式生效。
+                                       
         if (pattern) { var text = $('replace-input').value; VexWorkbench.applyText(input.value.replace(pattern, function () { return text; })); updateFind(); }
       },
       "find-regex": function () { toggleFindFlag('regex'); },
@@ -1827,7 +1827,7 @@
         document.querySelector('#layer-delete .dlg-msg').textContent = '原型仅移除工作区中的文档，原文件不会改动。' + (state.dirty ? '当前文档有未保存的修改，移除后这些修改将被丢弃。' : '');
         document.querySelector('#layer-delete .dlg-path').textContent = docs[state.doc].name;
       }
-      /* 评审修订：重命名入口补齐——菜单打开时预填当前文档名（右键其他文件时由上下文菜单改写目标）。 */
+                                                          
       if (action === 'dlg-rename') {
         renameTargetIndex = state.doc;
         if ($('rename-input')) { $('rename-input').value = docs[state.doc].name; syncRenameState(); }
@@ -1840,7 +1840,7 @@
     return runAction(action, item);
   };
   VexProto.isSidebarVisible = function () { return state.sidebar; };
-  // 原型的布局与章节操作共用此文档接口；正文仍只有一份。
+                               
   window.VexWorkbench = {
     get state() { return state; }, get settings() { return settings; },
     get text() { return input.value; }, get documents() { return docs; },
@@ -1858,7 +1858,7 @@
       if (state.editMode === 'instant') instant.focusAt(line); else highlightSource(node, true);
     },
     loadExternalVersion: function(text) { instant.finish();remember(input.value);docs[state.doc].text=text;delete docs[state.doc].pendingText;delete docs[state.doc].saveError;input.value=text;input.dispatchEvent(new Event('input'));refreshNow(); },
-    /* 自动保存开启时的外部修改静默载入：不进提醒条与对比层，直接替换正文并 toast 告知；载入前内容进撤销栈。 */
+                                                                
     applyExternalVersion: function(text) {
       instant.finish();clearTimeout(state.autoSaveTimer);
       var hadEdits = input.value !== docs[state.doc].text;
@@ -1906,12 +1906,12 @@
       if (changedDocument) requestAnimationFrame(function () { fit(true); });
     }
   };
-  // 引导演练使用临时文档；结束时还原进入前的内容、视图和显示偏好。
+                                    
   VexProto.beginGuideSession = function () {
     instant.finish(); refreshNow(); closeLayers(); VexProto.closeMenu();
     var snapshot = {
-      // Keep the complete in-memory workspace so the guide's temporary
-      // document and any in-memory changes are fully restored on exit.
+                                                                       
+                                                                       
       documents: docs.map(function (doc) { return Object.assign({}, doc); }),
       workspaceFolder: workspaceFolder,
       doc: state.doc, text: input.value, dirty: state.dirty, view: state.view, editMode: state.editMode,
@@ -2025,7 +2025,7 @@
       };
     });
   });
-  /* 重命名对话框：输入即校验非法字符并联动主按钮，Enter 提交、Esc 走全局弹层关闭。 */
+                                                    
   if ($('rename-input') && $('rename-ok')) {
     var renameInvalid = function (value) { return /[\\/:*?"<>|]/.test(value); };
     var syncRenameState = function () {
@@ -2054,7 +2054,7 @@
     });
     syncRenameState();
   }
-  /* 另存为弹层：与重命名同一套校验规范，Enter 提交。 */
+                                   
   if ($('saveas-input') && $('saveas-ok')) {
     var saveAsInvalid = function (value) { return /[\\/:*?"<>|]/.test(value); };
     var syncSaveAsState = function () {
@@ -2069,7 +2069,7 @@
     });
     $('saveas-ok').addEventListener('click', performSaveAs);
   }
-  // 保留错误对话框的可点击演示（layer-mcp 已并入偏好设置，其演示处理器随之移除）。
+                                                 
   if ($('err-toggle')) $('err-toggle').onclick = function () { $('err-detail').style.display = $('err-detail').style.display === 'none' ? '' : 'none'; };
   document.addEventListener('keydown', function (event) {
     if (event.key === 'F6' && !event.isComposing) { event.preventDefault(); startPresentation(); return; }
@@ -2082,7 +2082,7 @@
       if (!$('map-settings').hidden) { event.preventDefault(); $('map-settings').hidden = true; $('map-settings-button').setAttribute('aria-expanded', 'false'); return; }
       if (!$('findbar').hidden) { event.preventDefault(); $('findbar').hidden = true; if (window.VexWorkbench) VexWorkbench.returnToEditing(); }
     }
-    /* 评审修订：补齐格式类快捷键（Typora 惯例）——链接/行内代码/删除线/高亮/上下标；替换仍为 Ctrl+H。 */
+                                                                   
     if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.isComposing) {
       var fmtKey = event.key.toLowerCase();
       var fmtShortcut = event.shiftKey
@@ -2093,7 +2093,7 @@
     if ((event.ctrlKey || event.metaKey) && ['s', 'f', 'h', 'o', 'n', 'w', 'p', 'b', 'i'].includes(event.key.toLowerCase())) {
       event.preventDefault(); VexProto.handleAction(event.key.toLowerCase() === 'p' ? (event.shiftKey ? 'print' : 'quick-open') : event.key.toLowerCase() === 'n' && event.shiftKey ? 'new-window' : event.key.toLowerCase() === 's' && event.shiftKey ? 'save-as' : { s: 'save', f: 'find', h: 'replace', o: 'open', n: 'new', w: 'close', b: 'insert-bold', i: 'insert-italic' }[event.key.toLowerCase()]);
     }
-    /* 菜单里写出的编辑快捷键要真的能用：正文编辑区内交给浏览器原生，正文之外由应用动作兜底。 */
+                                                     
     if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.isComposing && !overlayOpen() && !window.VexPresentation?.active) {
       var editKey = event.key.toLowerCase();
       var inDocument = event.target === input || $('instant-content').contains(event.target);
@@ -2113,7 +2113,7 @@
   var exitGuard = VexExitDialog.create({
     parent:document.querySelector('.window-body'),
     beforeOpen:function(){instant.finish();refreshNow();closeLayers();VexProto.closeMenu();VexTypography.close();window.VexWorkspace?.closeAppearance();},
-    /* 单文档定位：切换文档必经保存确认，退出时只有当前文档可能未保存。 */
+                                          
     documents:function(){return state.dirty?[{index:state.doc,name:docs[state.doc].name,path:docs[state.doc].path,text:input.value,savedText:docs[state.doc].text}]:[];},
     edit:function(doc){docs[state.doc].pendingText=input.value;if(doc.index!==state.doc)loadDoc(doc.index);if(window.VexWorkspace)VexWorkspace.setLayout('instant');else setView('edit');},
     save:function(changed){if(state.failNextSave){state.failNextSave=false;throw new Error('Download could not start');}changed.forEach(function(doc){download(doc.text,doc.name);docs[doc.index].text=doc.text;delete docs[doc.index].pendingText;});state.dirty=false;VexStorage.removeItem('vex-design-exit-drafts');refreshNow();},
@@ -2174,9 +2174,9 @@
     focus:function (line,sourceActive) { if(sourceActive)input.focus({preventScroll:true}); else document.querySelector('#instant-content [data-line="' + line + '"]')?.closest('.instant-block')?.focus({preventScroll:true}); },
     editSource:function (line) { VexWorkspace.locateEditor(line); }
   });
-  /* 选区浮动条：即时编辑与源码选中文本时弹出（字号/前景色/背景色复用元素菜单的 wrap/apply 管线）。 */
+                                                              
   var selectionMenu = VexSelectionMenu.mount({ source: input, menu: elementMenu, toast: VexProto.toast });
-  /* 快捷工具条的字号/文字颜色/背景颜色三键：与选区浮动条共用动作与面板。 */
+                                           
   selectionMenu.attachToolbar($('format-toolbar'));
   var launchIntent = new URLSearchParams(location.search).get('intent');
   if (launchIntent === 'open-file' || launchIntent === 'open-folder') {

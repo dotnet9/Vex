@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- 应用域层：文档模型与 Markdown 服务、文件服务、消息总线与动作、设置存储、本地化。
-       边界规则：不 using Avalonia 控件/窗口/样式（XAML 标记扩展与 UI 相关类型留在 Vex 主工程）。 -->
+  
+
   <PropertyGroup>
     <TargetFrameworks>$(RepositoryTargetFramework);$(RepositoryWindowsTargetFramework)</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>

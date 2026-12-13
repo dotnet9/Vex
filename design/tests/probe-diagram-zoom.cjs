@@ -1,6 +1,6 @@
-/* 临时探针：阅读视图里 mermaid 图表块（含右上角徽标）在各档内容缩放下的真实几何。
- * 需要本地静态服务：python -m http.server 4317 --bind 127.0.0.1
- * node design/tests/probe-diagram-zoom.cjs */
+                                               
+                                                       
+                                              
 const {chromium} = require('playwright');
 const base = process.env.VEX_PREVIEW_URL || 'http://127.0.0.1:4317/design/';
 

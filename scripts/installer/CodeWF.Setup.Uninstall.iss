@@ -8,7 +8,7 @@
 #endif
 
 [CustomMessages]
-; 原生卸载窗口的独立文案，不替换确认、错误或完成对话框。
+                             
 english.CWUUninstalling=Uninstalling
 chinesesimplified.CWUUninstalling=正在卸载
 english.CWUDescription=The native uninstaller is removing installed files. Please wait.
@@ -33,7 +33,7 @@ english.CWUBrandWebsite=Visit CodeWF: https://codewf.com
 chinesesimplified.CWUBrandWebsite=访问码坊 CodeWF：https://codewf.com
 
 [Files]
-; 独立卸载器不能解包安装包的 dontcopy 资源；精确登记这些自有资源并由原生日志清理。
+                                               
 #if !Defined(CodeWFSetupFixture) || Defined(CodeWFSetupUninstallFixture)
 Source: "{#CodeWFSetupAssetPath}\frame-dark.bmp"; DestDir: "{app}\.codewf-installer"; Flags: ignoreversion
 Source: "{#CodeWFSetupAssetPath}\frame-light.bmp"; DestDir: "{app}\.codewf-installer"; Flags: ignoreversion
@@ -173,7 +173,7 @@ begin
     end;
     Result := True;
   except
-    // 缺失或损坏资源只回退原生窗口，不阻断卸载。
+                            
     Log('CodeWF uninstall: branding resources unavailable; native window retained.');
     CWUFreeBitmaps;
   end;
@@ -254,7 +254,7 @@ end;
 function CWUSystemDark: Boolean;
 var Light: Cardinal;
 begin
-  // 只读 Windows 应用外观，不保存或更改系统偏好；缺项沿用浅色系统默认。
+                                           
   Result := False;
   if RegQueryDWordValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize',
     'AppsUseLightTheme', Light) then Result := Light = 0;
@@ -309,7 +309,7 @@ procedure CWUReadProgress;
 var Current, Minimum, Maximum, Progress: Integer; Caption: String; CloseChanged: Boolean;
 begin
   if not CWUInitialized or not CWUIsWindow(CWUGaugeHandle) then exit;
-  // 仅查询原生进度条；不模拟时间进度，不改 Position/Min/Max 或取消处理。
+                                                
   Minimum := CWUSendMessage(CWUGaugeHandle, $0407, 1, 0);
   Maximum := CWUSendMessage(CWUGaugeHandle, $0407, 0, 0);
   Current := CWUSendMessage(CWUGaugeHandle, $0408, 0, 0);
@@ -319,7 +319,7 @@ begin
   if Progress > 100 then Progress := 100;
   CloseChanged := CWUCloseButton.Enabled <> UninstallProgressForm.CancelButton.Enabled;
   CWUCloseButton.Enabled := UninstallProgressForm.CancelButton.Enabled;
-  // Inno 显示进度窗时可能更新按钮样式，真实进度消息后恢复其原生 owner-draw 外观。
+                                                    
   CWUOwnerDraw(UninstallProgressForm.CancelButton); CWUOwnerDraw(CWUThemeButton);
   CWUOwnerDraw(CWUMinimizeButton); CWUOwnerDraw(CWUCloseButton);
   if CloseChanged then CWUInvalidateRect(CWUCloseButton.Handle, 0, False);
@@ -333,7 +333,7 @@ end;
 function CWUBrandWindowProc(Window, Message, WParam, LParam: LongWord): Longint;
 var Bounds: TCWURect; Paint: TCWUPaint; FrameDC: LongWord;
 begin
-  { 捕获、打印和正常重绘使用相同的离屏完整帧。 }
+                           
   if (Message = $000F) or (Message = $0317) or (Message = $0318) then begin
     if (CWUReactorFrame.Width = 0) or (CWUReactorFrame.Height = 0) then CWUDrawCore;
     if Message = $000F then FrameDC := CWUBeginPaint(Window,Paint) else FrameDC := WParam;
@@ -365,7 +365,7 @@ begin
   end;
   if Previous <> 0 then Result := CWUCallWindowProc(Previous, Window, Message, WParam, LParam)
   else Result := CWUDefaultWindowProc(Window, Message, WParam, LParam);
-  // 先转发原生范围/位置更新，再查询结果；保留原始消息返回值与辅助功能。
+                                       
   if (Message = $0401) or (Message = $0402) or (Message = $0403) or
     (Message = $0405) or (Message = $0406) then CWUReadProgress;
   if Message = $0082 then begin CWUGaugeHandle := 0; CWUGaugeProc := 0; end;
@@ -489,7 +489,7 @@ begin
   CWUCloseButton.Caption := '×'; CWUCloseButton.Hint := CustomMessage('CWUClose'); CWUCloseButton.ShowHint := True;
   CWUCloseButton.Enabled := UninstallProgressForm.CancelButton.Enabled;
   CWUCloseButton.OnClick := @CWUCloseClick; CWUBounds(CWUCloseButton, 1048, 23, 30, 28);
-  // BorderStyle/字体可能重建 HWND，完成布局后再保存并挂钩最终句柄。
+                                             
   CWUFormHandle := UninstallProgressForm.Handle;
   CWUGaugeHandle := UninstallProgressForm.ProgressBar.Handle;
   CWUSetWindowTheme(CWUGaugeHandle,' ',' ');
@@ -510,7 +510,7 @@ end;
 procedure CWUDeinitializeUninstall;
 begin
   CWUInitialized := False;
-  // 仅恢复自己仍存活的精确 HWND；先撤回调，再释放可能被回调使用的 GDI 资源。
+                                              
   if (CWUGaugeProc <> 0) and CWUIsWindow(CWUGaugeHandle) then CWUSetWindowLong(CWUGaugeHandle, -4, CWUGaugeProc);
   if (CWUPageProc <> 0) and CWUIsWindow(CWUPageHandle) then CWUSetWindowLong(CWUPageHandle, -4, CWUPageProc);
   if (CWUFormProc <> 0) and CWUIsWindow(CWUFormHandle) then CWUSetWindowLong(CWUFormHandle, -4, CWUFormProc);

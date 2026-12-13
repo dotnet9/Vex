@@ -1,4 +1,4 @@
-/* Shared bounded placement for desktop and adaptive tour bubbles. */
+                                                                     
 (() => {
   'use strict';
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));

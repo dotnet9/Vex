@@ -6,11 +6,11 @@ const { chromium } = require('playwright');
 const BASE = process.env.VEX_PREVIEW_URL || 'http://127.0.0.1:4317/design/';
 const CJK = /[\u3400-\u9fff]/;
 const ALLOW_TEXT = new Set(['简体中文', '繁體中文', '日本語', 'English', '中', '繁', '日']);
-/* 内容性区域（样例文档、文件名、导图节点、水印示例、更新日志正文等）不算壳层文案。 */
+                                              
 const CONTENT_ROOTS = '.proto-toast,[class*=toast],.instant-scroll,.reading-scroll,.source-scroll,.md-body,.map-stage,#map-viewport,.structure-sidebar,.sidebar-inner,.node-inspector,.vex-watermark-sample,#about-copyright,.lang-chip,#update-list .update-entries span:not(.update-tag),.upd-quote,#upd-pop-body,.document-title,.titlebar-document,.chapter-rename,#upd-pill-wrap .upd-pop,#about-title,.slogan';
 
 function probe() {
-  /* 常量内联（本函数序列化到浏览器执行，闭包变量不随身）。 */
+                                   
   const ALLOW_TEXT = new Set(['简体中文', '繁體中文', '日本語', 'English', '中', '繁', '日']);
   const CONTENT_ROOTS = '.proto-toast,[class*=toast],.instant-scroll,.reading-scroll,.source-scroll,.md-body,.map-stage,#map-viewport,.structure-sidebar,.sidebar-inner,.node-inspector,.vex-watermark-sample,#about-copyright,.lang-chip,#update-list .update-entries span:not(.update-tag),.upd-quote,#upd-pop-body,.document-title,.titlebar-document,.chapter-rename,#upd-pill-wrap .upd-pop,#about-title,.slogan';
   const CJK = /[\u3400-\u9fff]/;
@@ -69,7 +69,7 @@ function probe() {
   }
   const findBtn = page.locator('[data-action="find"]').first();
   if (await findBtn.isVisible()) { await findBtn.click(); await page.waitForTimeout(350); await collect('findbar'); await page.keyboard.press('Escape'); }
-  /* 同页复用：导航到 three 布局（章节/导图工具条 + 导图样式弹层）。 */
+                                             
   const page2 = page;
   watch('three', page2);
   await page2.goto(BASE + 'Vex.html?preview=1&device=desktop&layout=three', { waitUntil: 'load' });

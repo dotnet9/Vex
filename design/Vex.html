@@ -103,7 +103,7 @@
     <div class="brand" data-l10n-tip="维刻 Vex · 写下想法，看见脉络。" title="维刻 Vex · 写下想法，看见脉络。"><img src="assets/vex-logo.svg?v=20261117l" alt="">Vex</div>
     <button class="caption-btn titlebar-toggle" id="sidebar-toggle" data-action="toggle-sidebar" data-l10n-name="收起文件导航" title="收起文件导航" aria-label="收起文件导航" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-rail-collapse"/></svg></button>
     <nav class="tb-menu" data-l10n-label="应用菜单" aria-label="应用菜单"><button class="tb-menuitem" type="button" aria-haspopup="true" aria-expanded="false">文件(F)</button><button class="tb-menuitem" type="button" aria-haspopup="true" aria-expanded="false">视图(V)</button><button class="tb-menuitem" type="button" aria-haspopup="true" aria-expanded="false">帮助(H)</button></nav>
-    <!-- 更新药丸：发现新版常驻标题栏；下载中显进度、就绪后提示重启；气泡与 layer-update 共用 about-update.js 数据源 -->
+                                                                                  
     <div class="upd-pill-wrap" id="upd-pill-wrap" hidden>
       <button class="upd-pill" id="upd-pill" type="button" title="发现新版本，点击查看更新日志">更新</button>
       <div class="upd-pop" id="upd-pop" hidden role="dialog" aria-label="更新日志">
@@ -117,7 +117,7 @@
     </div>
     <div class="document-label titlebar-document"><div class="document-title"><span id="document-name">主题设计笔记.md</span><i class="doc-dot" id="dirty-dot" hidden></i></div></div>
 
-    <!-- 大纲折叠按钮：位于外观/语言按钮右侧、窗口按钮左侧。 -->
+                                       
     <button class="caption-btn titlebar-toggle" id="outline-toggle" data-action="toggle-structure" data-l10n-name="收起文档大纲" title="收起文档大纲" aria-label="收起文档大纲" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-rail-expand"/></svg></button>
     <div class="caption-btns" id="caption-btns">
       <button class="caption-btn" data-action="minimize" data-l10n-name="最小化" title="最小化"><svg class="ico" aria-hidden="true"><use href="#i-min"/></svg></button>
@@ -127,7 +127,7 @@
   </header>
   <div class="window-body">
     <main class="workspace" data-view="edit">
-      <!-- 图标栏：窗口级导航。文件/大纲两枚沿用原 id，workbench.js 的状态同步不用改。 -->
+                                                             
       <nav class="nav-rail" data-l10n-label="主导航" aria-label="主导航">
         <button class="rail-item on" id="mode-files" data-action="mode-files" data-l10n-name="文件" title="文件" aria-label="文件" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><span>文件</span></button>
         <button class="rail-item" id="mode-git" data-action="mode-git" data-l10n-name="Git 仓库" title="Git 仓库" aria-label="Git 仓库" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-git-branch"/></svg><span>Git</span></button>
@@ -146,7 +146,7 @@
           </div>
         </div>
 
-        <!-- Git 仓库面板：工作区版本管理（原型为模拟状态），由 git-panel.js 渲染内容。 -->
+                                                               
 
       </div></aside>
       <div class="sidebar-splitter" id="sidebar-splitter" role="separator" data-l10n-label="调整文档导航宽度" aria-label="调整文档导航宽度" aria-orientation="vertical" aria-valuemin="200" aria-valuemax="560" aria-valuenow="226" tabindex="0"></div>
@@ -245,15 +245,15 @@
         </div>
       </div></aside>
       </main>
-      <!-- Git 管理界面：Git 模式下整体替换编辑工作区（GitHub Desktop 式左右布局），由 git-panel.js 渲染。 -->
+                                                                                 
       <section class="git-workspace" id="git-workspace" hidden aria-label="Git 仓库"></section>
-      <!-- 字数与缩放悬浮于右下角，不占用工作区高度。 -->
+                                    
       <div class="document-tools">
         <span class="document-word-count" id="sb-wordcount">字数 0</span>
       </div>
-    <!-- ========== 窗体内浮层 ========== -->
+                                        
 
-    <!-- 未保存更改 -->
+                  
     <div class="overlay win-layer" id="layer-unsaved" hidden>
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="unsaved-title">
         <div class="dialog-content">
@@ -270,7 +270,7 @@
       </div>
     </div>
 
-    <!-- 重命名文件 -->
+                  
     <div class="overlay win-layer" id="layer-rename" hidden>
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rename-title">
         <div class="mini-titlebar"><span id="rename-title">重命名文件</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
@@ -292,7 +292,7 @@
       </div>
     </div>
 
-    <!-- 另存为（评审修订：替代 window.prompt 的自绘弹层，与重命名同一套规范） -->
+                                                       
     <div class="overlay win-layer" id="layer-saveas" hidden>
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="saveas-title">
         <div class="mini-titlebar"><span id="saveas-title">另存为</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
@@ -314,7 +314,7 @@
       </div>
     </div>
 
-    <!-- 错误提示 -->
+                 
     <div class="overlay win-layer" id="layer-error" hidden>
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="error-title">
         <div class="mini-titlebar"><span id="error-title">导出 PDF 失败</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
@@ -335,7 +335,7 @@
       </div>
     </div>
 
-    <!-- 删除确认 -->
+                 
     <div class="overlay win-layer" id="layer-delete" hidden>
       <div class="mini-window" role="dialog" aria-modal="true" aria-labelledby="delete-title" data-l10n-label="删除确认">
         <div class="mini-titlebar">
@@ -359,7 +359,7 @@
       </div>
     </div>
 
-    <!-- 关于 Vex -->
+                   
     <div class="overlay win-layer" id="layer-update" hidden>
       <div class="mini-window wide dlg-scroll" role="dialog" aria-modal="true" aria-labelledby="update-title">
         <div class="mini-titlebar"><span id="update-title" data-proto-label="检查更新">检查更新</span><span class="caption-btns"><button class="caption-btn" id="update-minimize" data-l10n-name="最小化" title="最小化 · 下载继续，进度转标题栏「更新」按钮"><svg class="ico" aria-hidden="true"><use href="#i-min"/></svg></button><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
@@ -395,7 +395,7 @@
       </div>
     </div>
 
-    <!-- 模板中心：左窄（分组/Tag/列表）右宽（排版预览）；「新建文档」以模板新建，「应用到当前文档」替换当前内容（可撤销）。 -->
+                                                                         
     <div class="overlay win-layer" id="layer-templates" hidden>
       <div class="mini-window wide template-window" role="dialog" aria-modal="true" aria-labelledby="templates-title">
         <div class="mini-titlebar"><span id="templates-title">模板中心</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
@@ -421,7 +421,7 @@
       </div>
     </div>
 
-    <!-- 另存为模板：无预览；唯一标识 = 分组 + 模板名，同名覆盖我的模板，系统自带模板不可覆盖。 -->
+                                                           
     <div class="overlay win-layer" id="layer-template-save" hidden>
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="template-save-title">
         <div class="mini-titlebar"><span id="template-save-title">另存为模板</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
@@ -448,7 +448,7 @@
       </div>
     </div>
 
-    <!-- 修改模板：仅「我的模板」可改；唯一标识 = 分组 + 模板名，改名撞名时阻断提示。 -->
+                                                      
     <div class="overlay win-layer" id="layer-template-edit" hidden>
       <div class="dialog template-edit-window" role="dialog" aria-modal="true" aria-labelledby="template-edit-title">
         <div class="mini-titlebar"><span id="template-edit-title">修改模板</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
@@ -478,7 +478,7 @@
       </div>
     </div>
 
-    <!-- 添加远程仓库：HTTPS 用令牌免 Git 推送；SSH 需系统 Git，提示改址。 -->
+                                                       
     <div class="overlay win-layer" id="layer-git-remote" hidden>
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="git-remote-title">
         <div class="mini-titlebar"><span id="git-remote-title">添加远程仓库</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
@@ -497,7 +497,7 @@
       </div>
     </div>
 
-    <!-- Git：新建/重命名分支（对照 GitHub Desktop create-branch-dialog：名称 + 基于哪个分支；创建后切换过去） -->
+                                                                                     
     <div class="overlay win-layer" id="layer-git-branch" hidden>
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="git-branch-title">
         <div class="mini-titlebar"><span id="git-branch-title">新建分支</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
@@ -516,7 +516,7 @@
         </div>
       </div>
     </div>
-    <!-- Git：合并分支（对照 GitHub Desktop merge-choose-branch-dialog：选择分支，标题「合并到 当前分支」） -->
+                                                                                     
     <div class="overlay win-layer" id="layer-git-merge" hidden>
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="git-merge-title">
         <div class="mini-titlebar"><span id="git-merge-title">合并分支</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
@@ -531,7 +531,7 @@
         </div>
       </div>
     </div>
-    <!-- Git：删除分支确认（对照 GitHub Desktop delete-branch-dialog） -->
+                                                               
     <div class="overlay win-layer" id="layer-git-branch-delete" hidden>
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="git-branch-delete-title">
         <div class="mini-titlebar"><span id="git-branch-delete-title">删除分支</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
@@ -559,7 +559,7 @@
       </div>
     </div>
 
-    <!-- MCP 设置弹层已并入「偏好设置 → MCP」页（dlg-mcp 由 preferences 接管），旧独立弹层移除。 -->
+                                                                        
 
   </div>
 </div>

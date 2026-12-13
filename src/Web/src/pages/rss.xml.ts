@@ -2,7 +2,7 @@ import rss from '@astrojs/rss';
 import { loadChangelog } from '../lib/content';
 import { SITE } from '../config/site';
 
-/** 站内 RSS：维刻 Vex 的版本更新条目 */
+                            
 export function GET(context) {
   const cl = loadChangelog();
   const site = context.site ?? SITE.url;

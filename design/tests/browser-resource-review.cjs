@@ -1,4 +1,4 @@
-/* Optional visual checks. Requires Playwright and the local preview server. */
+                                                                               
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const path=require('node:path');
@@ -40,18 +40,18 @@ const out=path.resolve(process.env.VEX_CAPTURE_DIR || path.join(__dirname,'../..
  }
  await open('layout=read');
  await page.evaluate(()=>{VexWorkspace.setLayout('read');VexWorkbench.applyText('# 图表图鉴\n\n'+VexMermaid.items.map(x=>'## '+x.label+'\n'+VexMermaid.snippet(x.key)).join('\n'));});
- // 图表按 IntersectionObserver 懒渲染：逐张滚入视口，直到 24 张全部完成。
+                                                    
  const hosts=page.locator('#markdown-preview .md-diagram');
  for(let index=0;index<await hosts.count();index++)await hosts.nth(index).scrollIntoViewIfNeeded();
  await page.waitForFunction(()=>{const nodes=[...document.querySelectorAll('#markdown-preview .md-diagram')];return nodes.length===24&&nodes.every(node=>node.dataset.rendered==='true');},null,{timeout:120000});
  const diagram=await page.evaluate(()=>[...document.querySelectorAll('#markdown-preview .md-diagram')].map(el=>{const svg=el.querySelector('svg'),box=svg.viewBox.baseVal,rect=svg.getBoundingClientRect();return {label:el.dataset.label,width:rect.width,height:rect.height,viewBox:box.width,viewBoxHeight:box.height,overflow:getComputedStyle(el).overflowX};}));
- // 图表按原生尺寸绘制，正文更窄时等比缩放（max-width:100%），不得裁切或变形。
+                                                
  for(const d of diagram)assert(d.width>0&&d.width<=d.viewBox+1&&Math.abs(d.height/d.width-d.viewBoxHeight/d.viewBox)<0.01,JSON.stringify(d));
  for(const mode of ['light','dark']){
   await page.evaluate(m=>VexTheme.setMode(m),mode);
   for(const label of ['甘特图','C4 架构图','XY 坐标图']){
    const node=page.locator('#markdown-preview .md-diagram').filter({has:page.locator('svg[aria-label="'+label+'"]')});
-   // Capture the whole diagram at its native size, then restore reading width.
+                                                                               
    await node.evaluate(el=>{el.style.width='1250px';el.style.maxWidth='none'});
    await node.screenshot({path:out+'/'+label+'-'+mode+'.png'});
    await node.evaluate(el=>{el.style.width='';el.style.maxWidth=''});

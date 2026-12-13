@@ -1,13 +1,13 @@
-/* 模板中心（原型）：模板 = 纯 Markdown 文件（无 YAML 元数据），分组对应模板目录的子文件夹。
- * 唯一标识 = 分组 + 模板名：另存同名覆盖「我的模板」，系统自带模板（软件研发/运维）不可修改与覆盖。
- * 内置 12 套模板按 GB/T 8567-2006（软件研发）与 GB/T 28827.1-2022（运维）章节骨架生成；
- * 「我的模板」存 localStorage 模拟用户模板目录。正式实现由 Vex.Core 提供（迁移自 Vox）。 */
+                                                         
+                                                       
+                                                                
+                                                               
 (function () {
   'use strict';
   var esc = function (value) { return String(value).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var t = function (text) { return window.VexL ? VexL.t(text) : text; };
 
-  /* ---------- 内置模板（章节骨架；正式版整文迁自 Vox.Core/Templates） ---------- */
+                                                                   
   function doc(title, standard, sections) {
     var body = '# ' + title + '\n\n> 依据 ' + standard + ' 章节结构生成，正文可整段改写或删除。\n';
     sections.forEach(function (section) {
@@ -117,7 +117,7 @@
       ]) }
   ];
 
-  /* ---------- 我的模板（localStorage 模拟用户模板目录；子文件夹即分组） ---------- */
+                                                                 
   var STORE_KEY = 'vex-design-user-templates';
   var userTemplates = [];
   try { userTemplates = JSON.parse(VexStorage.getItem(STORE_KEY) || '[]') || []; } catch (_) { userTemplates = []; }
@@ -131,7 +131,7 @@
 
   var groupLabel = function (group) { return group === 'dev' ? '软件研发' : group === 'ops' ? '运维' : group === 'my' ? '我的模板' : group; };
   var STANDARD_BADGE = { 'dev': 'GB/T 8567', 'ops': 'GB/T 28827' };
-  /* 分组选项：固定两组 + 动态出现过的自定义分组 + 我的模板。 */
+                                       
   function groupOptions() {
     var seen = {}, options = [['dev', '软件研发'], ['ops', '运维']];
     userTemplates.forEach(function (item) { if (item.group !== 'dev' && item.group !== 'ops' && item.group !== 'my' && !seen[item.group]) { seen[item.group] = true; options.push([item.group, item.group]); } });
@@ -144,7 +144,7 @@
     }).join('');
   }
 
-  /* ---------- 选择器渲染 ---------- */
+                                   
   var listEl, groupsEl, filterEl, tagsEl, metaEl, previewEl, useBtn, applyBtn;
   var selectedGroup = 'all', selectedId = null, query = '', activeTag = null;
 
@@ -233,7 +233,7 @@
     closeLayer();
     VexProto.toast(t('已按模板「') + item.name + t('」新建文档'));
   }
-  /* 应用到当前文档：整体替换正文，applyText 进撤销栈，Ctrl+Z 可找回原内容。 */
+                                                    
   function apply() {
     var item = byId(selectedId); if (!item) return;
     var W = window.VexWorkbench;
@@ -245,7 +245,7 @@
     VexProto.toast(t('已应用模板「') + item.name + t('」，Ctrl+Z 可撤销'));
   }
 
-  /* ---------- 另存当前文档为模板（无预览；同名覆盖我的模板） ---------- */
+                                                     
   function openSaveDialog() {
     var W = window.VexWorkbench;
     var doc = W && W.documents && W.documents[W.state.doc];
@@ -296,7 +296,7 @@
     VexProto.toast((existing ? t('已覆盖模板（演示）') : t('已保存为模板（演示）')) + '：' + name);
   }
 
-  /* ---------- 修改 / 删除我的模板 ---------- */
+                                         
   var editingId = null;
   function openEditDialog(id) {
     var item = byId(id);
@@ -329,7 +329,7 @@
     refresh();
     VexProto.toast(t('模板已更新') + '：' + name);
   }
-  /* 两击确认删除：第一次变红要求确认，4 秒后自动复位。 */
+                                  
   var deleteArmed = null;
   function requestDelete(button, id) {
     if (deleteArmed === id) {
@@ -353,7 +353,7 @@
     }, 4000);
   }
 
-  /* ---------- 事件 ---------- */
+                                
   function bind() {
     listEl = document.getElementById('template-list');
     groupsEl = document.getElementById('template-groups');
@@ -394,7 +394,7 @@
       if (next) { next.focus(); select(next.dataset.id); }
     });
     filterEl.addEventListener('input', function () { query = filterEl.value.trim(); renderTags(); renderList(); listEl.scrollTop = 0; });
-    /* 分组与 Tag 单行溢出时，鼠标滚轮直接横向滚动；到边缘放行给页面滚动。 */
+                                              
     var wheelToHorizontal = function (el) {
       el.addEventListener('wheel', function (event) {
         if (!event.deltaY) return;
@@ -418,7 +418,7 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
 
-  /* ---------- 动作接入：菜单「从模板新建 / 另存为模板」 ---------- */
+                                                    
   var previousHandle = window.VexProto && VexProto.handleAction;
   VexProto.handleAction = function (action, item) {
     if (action === 'new-from-template') { open(); return true; }

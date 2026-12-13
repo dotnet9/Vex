@@ -1,4 +1,4 @@
-// Presentation-mode copy, mirrored from src/Vex/I18n/*.json (StatusViewRead / StatusViewMap wording).
+                                                                                                      
 window.VexPresentationLabels = {
   "zh-CN": {
     "presentationOutline": "演示大纲",

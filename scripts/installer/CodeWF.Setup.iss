@@ -1,5 +1,5 @@
-; .NET 紫异形安装器。保留 Inno 原生页面、安装引擎、键盘与辅助功能。
-; 每个仓库提交完整快照，安装构建不读取其他仓库或下载外部皮肤。
+                                        
+                                
 #define CodeWFSetupVisualEngine
 #ifndef CodeWFSetupProductName
   #define CodeWFSetupProductName SetupSetting("AppName")
@@ -179,7 +179,7 @@ var I, X, Y, Radius, CenterX, CenterY, OrbitIndex, CoreSize: Integer; Angle, Pha
     Canvas: TCanvas; LabelText: String;
 begin
   if not CWInitialized then exit;
-  { 在离屏位图完成整帧，按钮只提交最终图像，避免逐笔更新可见位图导致擦除闪烁。 }
+                                           
   if CWReactorFrame.Width <> CWSize(220) then CWReactorFrame.Width := CWSize(220);
   if CWReactorFrame.Height <> CWSize(180) then CWReactorFrame.Height := CWSize(180);
   Canvas := CWReactorFrame.Canvas;
@@ -234,7 +234,7 @@ procedure CWBrandClick(Sender: TObject);
 var ErrorCode: Integer;
 begin
 #ifdef CodeWFSetupFixture
-  { 专用夹具只记录目标，不打开浏览器。 }
+                       
   Log('CodeWF brand link: https://codewf.com');
 #else
   if not ShellExec('open','https://codewf.com','','',SW_SHOWNORMAL,ewNoWait,ErrorCode) then
@@ -264,12 +264,12 @@ end;
 function CWButtonWindowProc(Window, Message, WParam, LParam: LongWord): Longint;
 var I: Integer; Bounds: TCWRect; Paint: TCWPaint; FrameDC: LongWord;
 begin
-  { 对话框焦点管理会重设默认按钮样式；保留自绘低位，同时继续转发原生键盘和点击消息。 }
+                                              
   if (CWBrandButton <> nil) and (Window = CWBrandButton.Handle) and (Message = $0014) then begin Result := 1; exit; end;
-  { 原生离屏捕获也需要完整帧，避免按钮默认打印过程偶尔只输出父背景。 }
+                                      
   if (CWBrandButton <> nil) and (Window = CWBrandButton.Handle) and
      ((Message = $000F) or (Message = $0317) or (Message = $0318)) then begin
-    { 首帧尚未生成时补齐内容；正常重绘复用离屏帧，不递归触发重绘。 }
+                                      
     if (CWReactorFrame.Width = 0) or (CWReactorFrame.Height = 0) then CWDrawCore;
     if Message = $000F then FrameDC := CWBeginPaint(Window,Paint) else FrameDC := WParam;
     CWBitBlt(FrameDC,0,0,CWReactorFrame.Width,CWReactorFrame.Height,CWReactorFrame.Canvas.Handle,0,0,$00CC0020);
@@ -338,7 +338,7 @@ end;
 function CWSystemDark: Boolean;
 var Light: Cardinal;
 begin
-  { 只读取 Windows 外观，不修改用户个性化设置。无法读取时使用默认深色。 }
+                                            
   Result := True;
   if RegQueryDWordValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize',
     'AppsUseLightTheme', Light) then Result := Light = 0;
@@ -388,7 +388,7 @@ end;
 procedure CWLayoutPage;
 var I: Integer;
 begin
-  { 先设置父页面，再设置子页面，避免 Anchors 在父级变化时二次缩小内容。 }
+                                            
   WizardForm.OuterNotebook.Anchors := [akLeft,akTop];
   WizardForm.InnerNotebook.Anchors := [akLeft,akTop];
   CWBounds(WizardForm.OuterNotebook,337,208,761,370);
@@ -425,7 +425,7 @@ begin
   end;
   if Message = $0084 then begin
     CWGetWindowRect(Window, Bounds);
-    { 屏幕坐标是有符号短整数，兼容位于主屏左侧或上方的显示器。 }
+                                    
     X := LParam and $FFFF; if X >= $8000 then X := X - $10000;
     Y := (LParam shr 16) and $FFFF; if Y >= $8000 then Y := Y - $10000;
     X := X - Bounds.Left; Y := Y - Bounds.Top;

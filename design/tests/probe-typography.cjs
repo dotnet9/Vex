@@ -1,5 +1,5 @@
-/* 临时探针：打开原型排版弹层，输出关键元素的计算样式与几何，供原生实现对齐。
- * node design/tests/probe-typography.cjs */
+                                        
+                                            
 const {chromium} = require('playwright');
 const base = process.env.VEX_PREVIEW_URL || 'http://127.0.0.1:4317/design/';
 
@@ -13,12 +13,12 @@ const base = process.env.VEX_PREVIEW_URL || 'http://127.0.0.1:4317/design/';
   await page.waitForTimeout(500);
   const report = await page.evaluate(() => {
     const out = {};
-    /* null 安全：预览结构随版本演进，个别子元素缺失时输出 null 字段而非炸整份报告。 */
+                                                      
     const rect = el => { if (!el) return null; const r = el.getBoundingClientRect(); const w = document.querySelector('.app-window').getBoundingClientRect(); return {x:+(r.x-w.x).toFixed(2),y:+(r.y-w.y).toFixed(2),w:+r.width.toFixed(2),h:+r.height.toFixed(2)}; };
     const style = (el, props) => { if (!el) return null; const cs = getComputedStyle(el); const o = {}; for (const p of props) o[p] = cs.getPropertyValue(p); return o; };
     const panel = document.querySelector('#typography-panel');
     out.panel = {rect:rect(panel), style:style(panel,['background-color','padding','border-radius','width','height','box-shadow','border-color'])};
-    // 排版弹层现结构无 .popover-title（密度行即头部）；标题走 aria-label。
+                                                      
     const title = panel.querySelector('.typography-density');
     out.title = {rect:rect(title), style:style(title,['font-size','padding','margin','color'])};
     const density = panel.querySelector('.typography-density');

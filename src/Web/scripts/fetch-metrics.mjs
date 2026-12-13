@@ -1,8 +1,8 @@
-/**
- * 构建时拉取实时指标：仓库 star 数、最新 Release（版本号 / 日期 / 下载入口）。
- * 任何失败都不阻塞构建（保留旧值），支持 GITHUB_TOKEN / GH_TOKEN 提高限额。
- * 产物：src/generated/metrics.json
- */
+   
+                                                   
+                                                    
+                                
+   
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

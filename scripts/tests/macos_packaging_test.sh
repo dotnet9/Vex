@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 使用受控命令验证打包失败传播与符号排除，不依赖本机 macOS 工具。
+                                     
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/package_macos.sh"
 
@@ -38,7 +38,7 @@ hdiutil() {
     *) return 2 ;;
   esac
 }
-# 挂载解析由受控替身提供；状态异常由品牌层专项回归覆盖。
+                             
 plutil() {
   [[ "$1" == -extract && "$2" == system-entities && "$3" == json && "$4" == -o && "$5" == - && -s "$6" ]] || return 31
   printf '[{"dev-entry":"/dev/disk41s1"},{"dev-entry":"/dev/disk41"}]'

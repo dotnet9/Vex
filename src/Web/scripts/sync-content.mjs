@@ -1,15 +1,15 @@
-/**
- * 内容同步（维刻 Vex 官网）：站点已与本仓同库（web/），直接读取上级仓库根的
- * 文档 / 更新日志 / logo / 设计原型，渲染为站点数据。不再有跨仓克隆与通知。
- *
- * 产物（均为 gitignore，构建时生成）：
- *   public/logos/vex.*                    项目 logo
- *   public/assets/vex/**                  文档引用的图片等静态资源
- *   public/design/**                      可交互设计原型（design/ 目录）
- *   src/generated/docs/vex.json           渲染好的文档页（html/toc/标题/分组/来源路径）
- *   src/generated/changelog/vex.json      解析好的更新日志条目
- *   src/generated/sync.json               同步元信息（文档数、最后提交时间、告警）
- */
+   
+                                            
+                                              
+  
+                          
+                                                  
+                                                       
+                                                              
+                                                                       
+                                                     
+                                                               
+   
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -21,9 +21,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/content.json'), 'utf8'));
 const SRC = CONTENT.source;
 const MD_RE = /\.(md|markdown)$/i;
-/** 只同步文档真正会显示的资源类型；性能 JSON 归档不进站（正文链接改写为 GitHub） */
+                                                    
 const ASSET_RE = /\.(png|jpe?g|gif|webp|svg|avif|ico|bmp|zip)$/i;
-/** 无扩展名的仓库根文件：GitHub 链接用 blob 而不是 tree */
+                                          
 const ROOT_FILES = new Set(['LICENSE', 'NOTICE', 'CHANGELOG', 'README', 'CONTRIBUTING', 'SECURITY', 'AUTHORS']);
 
 const warnings = [];
@@ -56,12 +56,12 @@ function sourceRoot() {
   return path.resolve(ROOT, SRC.repoPath);
 }
 
-/**
- * 文档分组：按 `groupRules` 的目录深度判断，而不是逐个文件名——
- * 源仓库会重命名/移动文档（英文名改中文名、新增子目录），按深度分组不会因此漏页。
- *   use：仓库根与 docs/ 顶层的用户向文档（depth 0）
- *   dev：docs/ 子目录里的组件包、MCP、脚本与验收记录（depth ≥ 1）
- */
+   
+                                         
+                                           
+                                     
+                                              
+   
 function groupOf(ns) {
   const rules = CONTENT.docs.groupRules;
   const depth = ns.split('/').length - 1;
@@ -71,13 +71,13 @@ function groupOf(ns) {
   return null;
 }
 
-/** 侧栏顺序：content.json 的 order 优先，未列出的按名称排在后面 */
+                                               
 function orderIndex(ns) {
   const i = CONTENT.docs.order.indexOf(ns);
   return i < 0 ? Number.MAX_SAFE_INTEGER : i;
 }
 
-/** 仓库路径 → 站内命名空间（去掉文档根目录前缀） */
+                               
 function toSiteNs(repoPath) {
   const clean = repoPath.replace(/^\.\//, '');
   const root = SRC.docRoots[0];
@@ -86,14 +86,14 @@ function toSiteNs(repoPath) {
   return clean;
 }
 
-/** 站内命名空间 → 文档 URL（README 为索引页） */
+                                   
 const docUrl = (ns, anchor = '') => {
   const noExt = ns.replace(MD_RE, '');
   const isIndex = noExt === CONTENT.docs.overview.replace(MD_RE, '') || /^(readme|index)$/i.test(noExt);
   const tail = isIndex ? '' : noExt.split('/').map(encodeURIComponent).join('/') + '/';
   return `/docs/${tail}${anchor ? `#${anchor}` : ''}`;
 };
-/** 越界引用 → GitHub 仓库链接（目录用 tree，文件用 blob） */
+                                            
 function repoUrl(repoRelative) {
   const clean = repoRelative.replace(/^(\.\.?\/)+/, '').replace(/\/+$/, '');
   if (!clean) return `${SRC.repo}/tree/HEAD/${SRC.docRoots[0]}`;
@@ -102,13 +102,13 @@ function repoUrl(repoRelative) {
   return `${SRC.repo}/${isFile ? 'blob' : 'tree'}/HEAD/${clean.split('/').map(encodeURIComponent).join('/')}`;
 }
 
-/** 重写 Markdown 中的相对链接：站内文档 / 站内资源 / GitHub 兜底 */
+                                                 
 function makeRewriter(sets, repoDir) {
   const rewrite = (href) => {
     if (/^(https?:|mailto:|#|data:|\/\/)/i.test(href)) return href;
     const [target, anchor = ''] = href.split('#');
     if (!target) return href;
-    // 仓库内相对路径（`../` 逃出文档根时按根内路径兜底，与源仓库的引用习惯一致）
+                                               
     const repoRelative = path.posix
       .normalize(path.posix.join(repoDir, target.replace(/\\/g, '/')))
       .replace(/^(\.\.?\/)+/, '');
@@ -120,7 +120,7 @@ function makeRewriter(sets, repoDir) {
     if (sets.asset.has(siteNs)) {
       return `/assets/${SRC.slug}/${siteNs.split('/').map(encodeURIComponent).join('/')}`;
     }
-    // 同目录简写（`readme.md` 这类不带路径的引用）按文件名兜底
+                                         
     if (!siteNs.includes('/')) {
       const base = siteNs.toLowerCase();
       const mdHit = sets.mdByBase.get(base);
@@ -134,13 +134,13 @@ function makeRewriter(sets, repoDir) {
   };
   return (text) =>
     text
-      // [text](href "title")
+                             
       .replace(/(\]\()([^)\s]+)((?:\s+"[^"]*")?\))/g, (m, pre, href, post) => pre + rewrite(href) + post)
-      // <img src="..."> 与 <a href="...">（源文档里的原始 HTML 区块）
+                                                          
       .replace(/(<(?:img|a)\b[^>]*?(?:src|href)=)(["'])([^"']+)\2/gi, (m, pre, q, href) => pre + q + rewrite(href) + q);
 }
 
-/** 设计原型：复制 HTML/资源，修正共享字体路径，并加一条返回官网的入口 */
+                                           
 function copyDesign(srcRoot) {
   const from = path.join(srcRoot, 'design');
   const to = path.join(ROOT, 'public', 'design');
@@ -155,7 +155,7 @@ function copyDesign(srcRoot) {
     if (skip.has(e.name)) continue;
     fs.cpSync(path.join(from, e.name), path.join(to, e.name), { recursive: true });
   }
-  // 原型共享应用内代码字体，源路径指向仓库内的 apps/vex/assets/fonts/
+                                                 
   const fontDir = path.join(srcRoot, 'apps/vex/assets/fonts');
   const fontCss = path.join(to, 'assets/fonts.css');
   if (fs.existsSync(fontCss) && fs.existsSync(fontDir)) {
@@ -192,7 +192,7 @@ function main() {
     return;
   }
 
-  // 1. 收集 Markdown 与资源（命名空间 = 站内路径）
+                                    
   const mdFiles = [];
   const assetFiles = [];
   const excludes = (CONTENT.docs.exclude ?? []).map((p) => p.replace(/\/$/, ''));
@@ -220,7 +220,7 @@ function main() {
     pushEntry(abs);
   }
 
-  // 2. 资源复制 → public/assets/vex/
+                                 
   const assetSet = new Set(assetFiles.map((a) => a.ns));
   const assetByBase = new Map(assetFiles.map((a) => [a.ns.split('/').pop().toLowerCase(), a.ns]));
   const assetDest = path.join(ROOT, 'public', 'assets', SRC.slug);
@@ -231,7 +231,7 @@ function main() {
     fs.copyFileSync(a.abs, dest);
   }
 
-  // 3. Markdown 渲染、链接重写、分组
+                           
   const mdSet = new Set(mdFiles.map((m) => m.ns));
   const mdByBase = new Map(mdFiles.map((m) => [m.ns.split('/').pop().toLowerCase(), m.ns]));
   const lastDate = gitLastDate(srcRoot);
@@ -262,7 +262,7 @@ function main() {
     JSON.stringify({ pages, updatedAt: lastDate }, null, 1),
   );
 
-  // 4. 更新日志（去掉文件首行标题，避免与页面标题重复）
+                                
   const clAbs = path.join(srcRoot, SRC.changelog);
   let changelog = { source: null, updatedAt: null, entries: [] };
   if (fs.existsSync(clAbs)) {
@@ -277,7 +277,7 @@ function main() {
     JSON.stringify(changelog, null, 1),
   );
 
-  // 5. logo
+            
   fs.mkdirSync(path.join(ROOT, 'public/logos'), { recursive: true });
   let logo = null;
   for (const name of SRC.logo) {
@@ -290,7 +290,7 @@ function main() {
   }
   if (!logo) warn('未找到 logo.svg / logo.png / logo.ico');
 
-  // 6. 设计原型
+            
   const design = copyDesign(srcRoot);
 
   fs.writeFileSync(

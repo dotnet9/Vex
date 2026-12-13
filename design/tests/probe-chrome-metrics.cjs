@@ -1,14 +1,14 @@
-/* 原型侧铬面量表：与 scripts/ui-verification 的 chrome-metrics 模式逐行同格式（位置、尺寸、内距、
- * 外距、圆角、描边、底色、字号、字重、子元素间距），两边输出可直接 diff 出差距。
- * 视口 1440×900、坐标折算到 .app-window 左上角（实现侧折算到窗口左上角，两者只差原型那 1px 窗框）。
- * 用法：node design/scripts/preview.cjs 起服务后
- *   NODE_PATH=design/tests/node_modules node design/tests/probe-chrome-metrics.cjs
- */
+                                                                       
+                                             
+                                                                 
+                                          
+                                                                                   
+   
 const { chromium } = require('playwright');
 
 const base = process.env.VEX_PREVIEW_URL || 'http://127.0.0.1:4317/design/';
 
-// 与实现侧 ChromeMetricsProbe 同序同名：左列是表里的标签，右列是原型选择器。
+                                                  
 const ROWS = [
   ['.titlebar', '.titlebar'],
   ['.brand', '.brand'],
@@ -41,7 +41,7 @@ const ROWS = [
   ['.format-button', '#edit-options .format-button'],
   ['.document-tools', '.document-tools'],
   ['.document-word-count', '.document-word-count'],
-  // 原型缩放坞已改为右下角悬浮；与原生量表共用浮动工具的行名。
+                                  
   ['.document-zoom', '.document-zoom .vex-zoomdock:not([hidden])'],
   ['.document-zoom .zoom-range', '.document-zoom .vex-zoomdock:not([hidden]) .zoom-range'],
   ['.document-zoom .zoom-reset', '.document-zoom .vex-zoomdock:not([hidden]) .zoom-reset'],

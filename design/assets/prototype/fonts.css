@@ -1,4 +1,4 @@
-/* Share the application's small code font; UI and Chinese use system fonts. */
+                                                                               
 @font-face {
   font-family: "Cascadia Code";
   src: url("../fonts/CascadiaCode-Regular.ttf") format("truetype");

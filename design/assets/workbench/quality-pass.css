@@ -1,11 +1,11 @@
-/* Vex 原型品质收敛：仅使用既有主题令牌，不另造配色体系。 */
+                                   
 :root {
   --vex-quality-focus: 0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent);
   --vex-quality-hover: color-mix(in srgb,var(--accent) 6%,var(--panel));
   --vex-quality-line: color-mix(in srgb,var(--border) 78%,transparent);
 }
 
-/* 全局控件：统一反馈节奏，保留各组件既有尺寸与语义。 */
+                               
 .app-window button,
 .app-window a,
 .app-window input,
@@ -28,7 +28,7 @@
   border-color:color-mix(in srgb,var(--accent) 42%,var(--field-border,var(--border)));
 }
 
-/* 顶栏与导航：把品牌、当前文档和导航状态分出层级。 */
+                              
 .app-window > .titlebar {
   border-bottom-color:var(--vex-quality-line);
 }
@@ -55,7 +55,7 @@
   z-index:1;
 }
 
-/* 写作区：编辑与阅读内容拥有稳定、舒适的行距。 */
+                            
 .app-window :is(.source-pane,.reading-pane,.instant-scroll) {
   min-width:0;
 }
@@ -85,7 +85,7 @@
   transform:translateY(1px);
 }
 
-/* 弹窗与浮层：统一边界、层次和内容滚动行为。 */
+                           
 .app-window .win-layer .mini-window,
 .app-window .win-layer .dialog {
   border-color:var(--vex-quality-line);
@@ -109,7 +109,7 @@
   background:var(--vex-quality-hover);
 }
 
-/* Git 面板：文件选择是主入口，右侧差异区域保持清晰安静。 */
+                                   
 .git-workspace .git-row {
   transition:background-color 110ms ease;
 }
@@ -132,7 +132,7 @@
   border-top-color:var(--vex-quality-line);
 }
 
-/* 脑图与辅助面板：弱化卡片感，突出内容关系。 */
+                           
 #map-viewport {
   overscroll-behavior:contain;
 }
@@ -148,7 +148,7 @@
   border-bottom-color:var(--vex-quality-line);
 }
 
-/* 小屏与低动态偏好。 */
+               
 @media (max-width:900px) {
   .app-window .win-layer .dialog-content {
     padding:18px;
@@ -183,9 +183,9 @@
   }
 }
 
-/* P1：主工作区、阅读、脑图与 Git 的细节收敛。 */
+                               
 
-/* 三栏工作区：分隔条可发现但不抢眼，活动面板边界明确。 */
+                                
 .sidebar-splitter,
 .structure-splitter {
   background:transparent;
@@ -218,7 +218,7 @@
   transition:background-color 120ms ease,color 120ms ease;
 }
 
-/* 阅读与即时预览：长文更容易扫读，代码/表格仍允许横向查看。 */
+                                   
 .view-panel .reading-scroll .md-body,
 .view-panel .instant-scroll .md-body {
   width:min(100%,900px);
@@ -248,7 +248,7 @@
   line-height:1.75;
 }
 
-/* 格式工具栏：图标按钮对齐、分组边界克制。 */
+                          
 #format-toolbar {
   align-items:center;
 }
@@ -267,7 +267,7 @@
   height:17px;
 }
 
-/* 脑图：节点层级靠尺寸与边框表达，不堆叠投影。 */
+                            
 #map-scene .map-node {
   min-width:0;
   overflow-wrap:anywhere;
@@ -289,7 +289,7 @@
   border-color:var(--vex-hairline,var(--border));
 }
 
-/* Git：状态、路径与差异统计形成稳定的阅读顺序。 */
+                              
 .git-workspace .git-topbar {
   border-bottom-color:var(--vex-quality-line);
 }
@@ -326,7 +326,7 @@
   border-color:color-mix(in srgb,var(--accent) 34%,var(--border));
 }
 
-/* 设置、模板等宽弹窗：内容滚动，操作区始终可见。 */
+                             
 .template-window,
 .dialog.template-edit-window {
   min-height:0;
@@ -344,9 +344,9 @@
   overscroll-behavior:contain;
 }
 
-/* P2：窄窗口、短窗口与空状态的最后一轮适配。 */
+                            
 
-/* 空状态不依赖大面积装饰，标题、说明与操作保持清晰的阅读顺序。 */
+                                    
 .workspace-welcome,
 .blank-document-note,
 .map-empty-hint,
@@ -380,7 +380,7 @@
   max-width:min(440px,calc(100vw - 24px));
 }
 
-/* 中等窗口：让内容优先，逐步收起低频装饰信息。 */
+                            
 @media (max-width:1100px) {
   .app-window > .titlebar {
     gap:5px;
@@ -400,7 +400,7 @@
   }
 }
 
-/* 小窗口：三栏不硬挤；侧栏可滚动，差异内容保持可读。 */
+                               
 @media (max-width:760px) {
   .app-window > .titlebar {
     gap:3px;
@@ -464,7 +464,7 @@
   }
 }
 
-/* 极短窗口：对话框与侧栏内部滚动，不让底部操作被挤出视口。 */
+                                  
 @media (max-height:620px) {
   .app-window .win-layer .mini-window,
   .app-window .win-layer .dialog,
@@ -482,7 +482,7 @@
   }
 }
 
-/* 对比模式、选择态和错误态始终有非颜色提示。 */
+                           
 .git-workspace .git-row.selected,
 .git-workspace .git-tab.on,
 .git-workspace .git-image-toolbar button[aria-pressed="true"] {
@@ -506,14 +506,14 @@
   }
 }
 
-/* P0：写作主路径精修——工作区留白、工具栏秩序与长文阅读节奏。
-   仅复用既有主题令牌，不改变三栏结构、面板行为或任何交互入口。 */
+                                  
+                                    
 :root {
   --vex-reading-measure: 780px;
   --vex-writing-gutter: clamp(20px, 3.2vw, 48px);
 }
 
-/* 写作工具带：维持单行高度与原有按钮顺序，让高频动作更容易辨认。 */
+                                     
 #edit-options {
   min-width: 0;
   gap: 8px;
@@ -561,7 +561,7 @@
   background: var(--accent-soft);
 }
 
-/* 即时编辑与阅读共用舒适行宽；不限制代码块、表格等需要横向浏览的内容。 */
+                                        
 .view-panel .reading-scroll .md-body,
 .view-panel .instant-scroll .md-body {
   box-sizing: border-box;
@@ -621,7 +621,7 @@
   height: auto;
 }
 
-/* 源码区与正文区边界更清楚，行号与源码仍沿用同一既有行高。 */
+                                  
 .view-panel .source-pane {
   min-width: 0;
   background: var(--editor-bg);
@@ -645,7 +645,7 @@
   border-bottom-color: var(--vex-quality-line);
 }
 
-/* 窄窗口优先保留可编辑区域；阅读留白随列宽收缩，不挤压三栏结构。 */
+                                     
 @media (max-width: 1100px) {
   :root { --vex-writing-gutter: clamp(16px, 2.6vw, 28px); }
   #edit-options { gap: 5px; }
@@ -665,8 +665,8 @@
 
 
 
-/* P1：文件导航、布局选择与菜单焦点的最后一轮收敛。
-   不改变文件树结构、模式切换行为或弹层交互，仅补齐状态辨识与键盘反馈。 */
+                            
+                                        
 .sidebar #files-pane > .file-list {
   scroll-padding-block: 8px;
   overscroll-behavior: contain;
@@ -716,7 +716,7 @@
   text-align: center;
 }
 
-/* 布局预设：悬停、键盘焦点与当前方案使用同一组轻量状态。 */
+                                 
 .workspace-layout-menu .layout-preset {
   min-width: 0;
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
@@ -739,7 +739,7 @@
   border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
 }
 
-/* 菜单项选中态不只依赖背景色；弹层内容区避免滚动链传递到工作区。 */
+                                     
 .app-window :is(.menu-flyout, .submenu, .flyout, .files-sort-menu, .file-context-menu) {
   overscroll-behavior: contain;
 }
@@ -761,7 +761,7 @@
 }
 
 
-/* P2：窄窗口下把双栏管理界面改为可顺序浏览，避免差异列被压成窄条。 */
+                                       
 @media (max-width:620px) {
   .git-workspace .git-topbar {
     overflow-x:auto;
@@ -847,7 +847,7 @@
   }
 }
 
-/* 短视口：长表单在内容区滚动，底部确认操作始终留在可见区域。 */
+                                   
 @media (max-height:620px) {
   .app-window .win-layer .dialog:not(.template-edit-window) {
     display:flex;

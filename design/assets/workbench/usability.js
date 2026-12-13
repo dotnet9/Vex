@@ -1,4 +1,4 @@
-/* 用户评审：明确状态、辅助面板与多视图控制。只操作原型内存。 */
+                                   
 (function () {
   'use strict';
   var W = window.VexWorkbench, $ = function (id) { return document.getElementById(id); };
@@ -25,7 +25,7 @@
   document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && !details.hidden) { event.preventDefault(); closeSaveDetails(true); } }, true);
   window.addEventListener('vex-save-state-changed', updateSaveDetails);
 
-  /* 视图联动保持默认开启；状态栏不再展示"自由浏览 / 各栏独立浏览 / 回到编辑位置"三个入口（降低理解负担）。 */
+                                                               
   var followToggle = $('view-follow-toggle');
   if (followToggle) {
     function updateFollow() {

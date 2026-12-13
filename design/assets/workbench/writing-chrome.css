@@ -5,11 +5,11 @@
 .side-pane>.file-list,.side-pane>.outline-list{min-height:0;flex:1;overflow:auto}
 .sidebar-search{flex-shrink:0}
 .sidebar-search input{min-width:0}
-/* 与正文查找输入框（.input）同一焦点配方：外框强调色 + 3px 柔光，内层输入不再叠第二圈描边。 */
+                                                         
 .sidebar-search:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
 .sidebar-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
 .sidebar-search input:focus-visible{outline:none}
-/* 底部条：目录名占满剩余宽度，排序/视图两枚按钮靠右（对齐原生 ShellFilesView 底栏意图）。 */
+                                                          
 .files-footer{display:flex;flex:none;align-items:center;gap:2px;height:40px;padding:6px 10px;border-top:1px solid var(--vex-hairline)}
 .files-folder{flex:1;min-width:0;display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:0;border-radius:var(--vex-radius-xs);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;text-align:left}
 .files-folder:hover{background:var(--hover);color:var(--fg)}
@@ -24,8 +24,8 @@
 .files-sort-item .ico{width:14px;height:14px;flex:none;color:var(--muted)}
 .files-sort-item[aria-checked="true"] .ico{color:var(--accent)}
 .files-sort-item .sort-check{margin-left:auto;font-size:11px}
-/* 文件树/列表行：与原生 side-tree 同口径 —— 24px 行高、12px 字、12px 描边图标、16px 缩进、
-   直角通栏 hover/选中底。密度档只作用于界面控件，不拉伸文件行（原生即固定值）。 */
+                                                                 
+                                                
 .file-list{padding:0 6px}
 .file-row{width:100%;height:28px;min-height:28px;display:flex;align-items:center;gap:7px;margin:0 0 1px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--fg);font-size:12.5px;line-height:28px;text-align:left}
 .file-row .ico{width:13px;height:13px;flex:none;color:var(--muted);stroke-width:1.4}
@@ -56,8 +56,8 @@
 .device-phone .file-navigation-footer button{min-width:40px;height:44px}
 .device-phone .file-navigation-menu{bottom:54px}
 
-/* 纸面就是调色板的 --paper：不再另立一套硬写文档色（旧 --document-* 硬值会把九套配色在正文里抹平），
- * 选区与悬停也交还调色板令牌；别名定义归 surface.css。 */
+                                                               
+                                      
 .typography-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .typography-popover{width:min(440px,calc(100% - 16px))}
 .typography-popover .typography-grid{grid-template-columns:repeat(3,minmax(0,1fr))}

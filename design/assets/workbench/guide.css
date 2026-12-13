@@ -1,4 +1,4 @@
-/* 引导卡片留在应用窗口内；练习正文保持原有排版。 */
+                             
 .guide-launch { display:inline-flex; align-items:center; gap:7px; padding:5px 8px; border:0; border-radius:var(--vex-radius-xs); color:var(--accent); background:transparent; font-size:11px; white-space:nowrap; }
 .guide-launch:hover { background:var(--accent-soft); }
 .guide-launch i { width:5px; height:5px; border-radius:50%; background:currentColor; }
@@ -34,7 +34,7 @@
 .tour-more { color:var(--muted); font-size:11px; line-height:1.75; margin-top:6px; }
 .tour-more summary { cursor:pointer; color:var(--accent); }
 .tour-more p { margin:6px 0 0; }
-/* 成都慢游演示：动作期间保持短提示，成果阶段再展开说明。卡片走浮层一档契约（面/描边/圆角/投影）。 */
+                                                       
 .story-tour .story-card { box-sizing:border-box; position:relative; overflow:hidden; width:376px; padding:20px; border-radius:var(--vex-r-pop); border:1px solid var(--vex-hairline); background:var(--vex-pop); box-shadow:var(--vex-pop-shadow); }
 .story-tour .story-card[data-mode="intro"],
 .story-tour .story-card[data-mode="result"] { width:408px; max-width:calc(100vw - 32px); }
@@ -61,7 +61,7 @@
 .story-tour[data-mode="intro"] .tour-scrim { fill:var(--scrim-mid); }
 .story-tour[data-mode="result"] .tour-scrim,
 .story-tour[data-mode="final"] .tour-scrim { fill:var(--scrim-soft); }
-/* 演练期间把布局选择压缩为小面板，正文仍可用于比较；面板开关不移动引导卡片。 */
+                                           
 .app-window[data-guide-step="4"] .workspace-layout-menu { width:420px; padding:14px; }
 .app-window[data-guide-step="4"] .workspace-layout-menu>p { margin-bottom:10px; }
 .app-window[data-guide-step="4"] .layout-preset { padding:7px; gap:3px; }
@@ -73,7 +73,7 @@
 @media (max-width:760px) { .story-tour .story-card, .story-tour .story-card[data-mode="intro"], .story-tour .story-card[data-mode="result"] { width:calc(100% - 32px); } .story-actions { flex-wrap:wrap; } .story-actions .action-count { position:static; transform:none; margin-left:auto; flex:0 0 auto; } }
 @media (prefers-reduced-motion:reduce) { .tour-layer * { animation:none!important; transition:none!important; } }
 
-/* ===== 引导卡：点状进度 + 胶囊按钮 ===== */
+                                 
 .story-tour .story-card { overflow:hidden; }
 .story-dots { display:inline-flex; align-items:center; gap:5px; margin-right:auto; }
 .story-dot { width:7px; height:7px; border-radius:var(--vex-radius-pill); background:var(--border); transition:background var(--vex-duration) var(--vex-ease); }

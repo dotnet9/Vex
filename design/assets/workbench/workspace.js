@@ -1,4 +1,4 @@
-﻿/* Vex 工作区的单窗口变体：固定视图组合，所有面板共用当前文档。 */
+﻿                                      
 (function () {
   'use strict';
   var W = window.VexWorkbench, $ = function (id) { return document.getElementById(id); };
@@ -29,7 +29,7 @@
     panel.append(head, body); panels[id] = panel; area.appendChild(panel);
   }
   makePanel('editor', ['source-pane', 'instant-pane']); makePanel('render', ['reading-pane']); makePanel('map', ['map-pane']);
-  /* 悬浮工具条钉住开关：每条独立持久化（源码/阅读/导图），默认全部钉住为普通工具行。 */
+                                                 
   var pinKeys = { editor: 'pinEditor', render: 'pinReading', map: 'pinMap' };
   function barPinned(id) { return VexPreferences.values[pinKeys[id]] !== false; }
   function applyToolbarPin() {
@@ -60,10 +60,10 @@
   var surface = document.createElement('div'); surface.className = 'view-surface'; surface.id = 'view-surface'; area.appendChild(surface);
   var typeButton=$('edit-options').querySelector('[data-action="typography"]');
   typeButton.setAttribute('aria-haspopup','dialog');typeButton.setAttribute('aria-controls','typography-panel');typeButton.title=VexL.t('正文排版');
-  /* 排版入口与格式工具栏同处一条悬浮条（右对齐），标题行隐藏。 */
+                                     
   $('edit-options').appendChild(typeButton);
   panels.editor.insertBefore($('edit-options'),panels.editor.querySelector('.view-body'));
-  /* Keep every formatting command available when the desktop window narrows. */
+                                                                                
   var formatToolbar = $('format-toolbar');
   var formatItems = Array.from(formatToolbar.querySelectorAll('.format-button')).map(function (button) {
     var marker = document.createComment('format position'); button.before(marker); return { button: button, marker: marker };
@@ -101,9 +101,9 @@
   var mapButton=document.createElement('button');mapButton.className='map-appearance-trigger';mapButton.dataset.action='map-appearance';mapButton.hidden=true;
   mapButton.setAttribute('aria-haspopup','dialog');mapButton.setAttribute('aria-expanded','false');mapButton.setAttribute('aria-controls','map-appearance-panel');mapButton.title='导图样式';
   mapButton.innerHTML=icon('map')+'<span>导图样式</span>'+icon('chevron-down');
-  /* 导图样式并入快捷工具栏右侧（对照源码旁），随工具栏悬浮显示。 */
+                                      
   panels.map.querySelector('.map-toolbar').appendChild(mapButton);
-  /* 三个悬浮工具条各加一枚"钉"：独立持久化；默认全部钉住为普通工具行。 */
+                                          
   var pinBars = [
     ['editor', $('edit-options')],
     ['render', panels.render.querySelector('.view-heading')],
@@ -112,8 +112,8 @@
   pinBars.forEach(function (entry) { entry.push(buildPinButton(entry[1], entry[0])); });
   applyToolbarPin();
   var mapAppearance=VexMapAppearance.create({parent:document.querySelector('.window-body'),scene:$('map-scene'),getLayout:function(){return $('map-layout').value;},setLayout:function(key){$('map-layout').value=key;$('map-layout').dispatchEvent(new Event('change'));},isTemporary:function(){return guideActive;},beforeOpen:function(){VexTypography.close();closeMenus();$('map-settings').hidden=true;},avoid:function(rect){window.VexMapView&&VexMapView.avoid(rect);}});
-  mapAppearance.setTrigger(mapButton); /* 触发钮徽标回显「结构 · 风格」，不必开弹层也知道当前组合。 */
-  /* 内容面顶端标签行：编辑 / 阅读 / 导图直选，右端选择布局。 */
+  mapAppearance.setTrigger(mapButton);                                     
+                                       
   var tabrow = document.createElement('div'); tabrow.className = 'workspace-tabrow';
   area.insertBefore(tabrow, surface);
   var viewSwitch = document.createElement('div'); viewSwitch.className = 'workspace-viewswitch workspace-tabs'; viewSwitch.setAttribute('role', 'group'); viewSwitch.setAttribute('aria-label', window.VexL ? VexL.t('视图切换') : '视图切换');
@@ -158,7 +158,7 @@
     split.append(first, makeHandle(split, vertical, current + ':' + path, first, second), second);
     return split;
   }
-  /* 分屏比例：按「视图预设 + 路径」持久化，把手悬浮/聚焦时显出握柄，支持方向键。 */
+                                                
   function makeHandle(split, vertical, key, first, second) {
     var handle = document.createElement('div');
     handle.className = 'split-handle'; handle.tabIndex = 0;
@@ -210,7 +210,7 @@
     typeButton.hidden=!displayed.includes('editor')||source;
     $('edit-options').appendChild(typeButton);
     readingTypeButton.hidden=!displayed.includes('render');
-    /* 单阅读视图没有自己的工具行：排版入口并进标签行右端，空标题行整行收起，全窗只留一条上下文行。 */
+                                                        
     var singleRender = displayed.length === 1 && displayed[0] === 'render';
     var renderHead = panels.render.querySelector('.view-heading');
     renderHead.hidden = singleRender;
@@ -221,12 +221,12 @@
     W.state.source = displayed.includes('editor') && source; $('map-source-toggle').setAttribute('aria-pressed', String(W.state.source)); $('map-source-toggle').classList.toggle('on', W.state.source);
     document.querySelector('.workspace').classList.toggle('source-only', source && displayed.length === 1); area.dataset.paneCount = displayed.length;
     var preset = presets.find(function (item) { return item.id === current; });
-    /* 即时编辑与源码共用「编辑」标签，组合视图激活右侧布局按钮。 */
+                                       
     var segment = ({ instant: 'instant', source: 'instant', read: 'read', map: 'map' })[current] || 'more';
     viewSwitch.querySelectorAll('[data-view-link]').forEach(function (button) {
       button.setAttribute('aria-pressed', String(button.dataset.viewLink === segment));
     });
-    /* 非三段直选时"更多"段显示当前布局名并高亮（与原生底栏 MoreSegmentLabel 一致）。 */
+                                                           
     layoutButton.setAttribute('aria-pressed', String(segment === 'more'));
     var pick = function (text) { return window.VexL ? VexL.t(text) : text; };
     var moreLabel = pick('布局：') + pick(preset.title);
@@ -235,7 +235,7 @@
       layoutButton.firstChild.textContent = moreLabel;
     }
     layoutButton.setAttribute('aria-label', pick('当前视图：' + preset.title + '，点击更换'));
-    /* 状态栏已移除联动入口（usability.js 注明），这里只在旧布局仍提供该容器时同步可见性。 */
+                                                          
     if ($('view-follow-controls')) $('view-follow-controls').hidden = displayed.length < 2;
     document.body.classList.toggle('workspace-multiple', displayed.length > 1);
     if (W.syncStructure) W.syncStructure();
@@ -243,7 +243,7 @@
     panels[displayed.includes('editor') ? 'editor' : displayed[0]].classList.add('active-view');
     layoutMenu.querySelectorAll('[data-layout]').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.layout === current)); });
     document.dispatchEvent(new CustomEvent('vex-layout-rendered'));
-    // Newly opened panes inherit the current chapter position instead of starting at the top.
+                                                                                              
     requestAnimationFrame(function () {
       if (preservedScroller) preservedScroller.scrollTop = preservedTop;
       if (W.syncViewsToLine) W.syncViewsToLine(undefined, preservedScroller);

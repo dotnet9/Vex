@@ -1,12 +1,12 @@
-/* One Mermaid configuration for reading and editable previews. Measure text
- * with the same local font stack that is used to paint the finished SVG. */
+                                                                            
+                                                                            
 (() => {
   'use strict';
   const font = '"Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif';
   const tokens = {'#d1e2f3':'--diagram-node','#253647':'--diagram-text','#456789':'--diagram-accent','#e2d3c4':'--diagram-secondary','#f3e4d5':'--diagram-paper','#647586':'--diagram-line','#b4c5d6':'--diagram-border'};
   const series = ['#7466e0','#d9ad53','#70a98b','#c583b5','#62a5c2','#d58585','#7e9ecb','#a9b568'];
   const soft = ['#eeeafd','#fff4d6','#e5f2e5','#f5e4f1','#e0f0f7','#fae6e3','#e7eef9','#eff2d9'];
-  // 实色底上的可读前景：紫/青/蓝/红取白，黄/绿/粉/橄榄取深（对齐参考图的 mindmap/timeline）。
+                                                             
   const onSeries = ['#ffffff','#253647','#253647','#253647','#ffffff','#ffffff','#ffffff','#253647'];
   const palette = {};
   ['#4e79a7','#f28e2c','#e15759','#76b7b2','#59a14f','#edc949','#af7aa1','#ff9da7','#9c755f','#bab0ab'].forEach((color,index) => { tokens[color]='--diagram-series-'+(index%series.length); });
@@ -38,7 +38,7 @@
   }
   const cache = new Map(), jobs = new Map(), ready = new Set();
   let cacheSerial = 0, draining = false;
-  // Reading and editing share layouts, but every mounted SVG owns its IDs.
+                                                                           
   async function render(id, source) {
     let entry = cache.get(source);
     if (!entry) {
@@ -66,7 +66,7 @@
   }
   function schedule(host, callback) {
     prune(); jobs.set(host,callback); observer.observe(host);
-    // Replacing an already observed job (for example editing) needs no new IO event.
+                                                                                     
     if (ready.has(host)) drain();
   }
   async function drain() {
@@ -74,7 +74,7 @@
     draining = true;
     try {
       while (ready.size) {
-        // Give input, navigation and paint a turn between CPU-heavy layouts.
+                                                                             
         await new Promise(resolve => setTimeout(resolve,0));
         prune();
         const hosts = [...ready].filter(host => jobs.has(host) && host.getClientRects().length);
@@ -90,7 +90,7 @@
     const svg=host.querySelector('svg');
     if (!svg) return;
     svg.setAttribute('role','img');svg.setAttribute('aria-label',label || VexMermaid.label(source));
-    // 阅读视图：把 SVG 包进预览容器，加"mermaid"徽标（右上角）与可切换的源码块（点图表看源码）。
+                                                           
     if (!host.classList.contains('diagram-preview') && !host.querySelector('.diagram-preview')) {
       const preview=document.createElement('div');preview.className='diagram-preview';
       svg.replaceWith(preview);preview.append(svg);
@@ -119,11 +119,11 @@
       });
     }
     if (/^\s*mindmap/m.test(source)) {
-      // 参考样式：mindmap 分支线为 4px 粗彩线（section 色由 cScale 提供）。
+                                                         
       for (const edge of svg.querySelectorAll('[class*="section-edge"], .edge path')) edge.style.strokeWidth = '4';
     }
     if (/^\s*sankey/m.test(source)) {
-      // Multiplication turns translucent ribbons almost black on dark paper.
+                                                                             
       for (const element of svg.querySelectorAll('[style*="mix-blend-mode"]')) element.style.mixBlendMode='normal';
     }
     if (/^\s*packet/m.test(source)) {
@@ -131,8 +131,8 @@
       for (const text of svg.querySelectorAll('text')) text.style.fill='var(--diagram-text)';
     }
     if (/^\s*gantt\b/m.test(source)) for (const text of svg.querySelectorAll('.tick text')) text.style.fontSize='13px';
-    // C4's hard-coded textLength compresses the stereotype glyphs. Keep their
-    // original centre, but let the chosen font use its natural letter widths.
+                                                                              
+                                                                              
     if (/^\s*C4/m.test(source)) {
       for (const text of svg.querySelectorAll('text[textLength]')) {
         text.setAttribute('x',Number(text.getAttribute('x'))+Number(text.getAttribute('textLength'))/2);
@@ -153,6 +153,6 @@
     host.tabIndex=0;
     host.setAttribute('aria-label',label || VexMermaid.label(source));
   }
-  /* series/soft/onSeries 同时供原生导图 colorful 档取色：与图表同源，导图才和 Mermaid 一个色族。 */
+                                                                          
   window.VexDiagramRendering={render,mount,schedule,series,soft,onSeries};
 })();

@@ -1,5 +1,5 @@
-﻿/* == merged from polish.css == */
-/* Vex design polish: coherent theme surfaces, quiet depth, and readable Markdown samples. */
+﻿                                  
+                                                                                             
 :root {
   --menu-bg: var(--vex-pop);
   --menu-shadow: var(--vex-pop-shadow);
@@ -9,7 +9,7 @@
   --branch-secondary: color-mix(in srgb, var(--accent) 60%, var(--success));
   --branch-tertiary: color-mix(in srgb, var(--accent) 55%, var(--warning));
 }
-/* 弹层（菜单/浮层/对话框）不跟随纸面底色：纸面会随配色偏米黄，弹层要的是干净的 UI 面。 */
+                                                   
 :root[data-theme="light"] { --vex-pop:#ffffff; }
 :root[data-theme="dark"] { --menu-bg:var(--surface,var(--panel)); }
 ::selection { background: var(--selection); color: var(--fg); }
@@ -86,7 +86,7 @@ body > .submenu.flyout {
   position: fixed;
   backdrop-filter: none;
 }
-/* Command menus measure their contents; the appearance and language panels keep their own geometry. */
+                                                                                                       
 .app-window .titlebar .appearance-choices {
   width: 430px;
   min-width: 0;
@@ -247,10 +247,10 @@ input, textarea, select {
   .typography-card { transition: none; }
 }
 
-/* == merged from usability.css == */
-/* 用户评审：把状态放在固定区域，正文与导图不被浮动按钮遮挡。 */
+                                     
+                                   
 .app-window{min-height:0;max-height:100%}
-/* 评审修订：toast 右下角（64px 抬升避让字数/缩放坞），左对齐不再居中压正文 */
+                                                
 .proto-toast-wrap{bottom:64px}.proto-toast{max-width:min(420px,calc(100vw - 32px));white-space:normal;text-align:left}
 .document-label{min-width:100px;overflow:hidden}.document-title{min-width:0}.document-title #document-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #document-save-status{border:0;background:transparent;color:var(--muted);font-size:11px;text-align:left;padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -258,8 +258,8 @@ input, textarea, select {
 .save-details{position:absolute;z-index:95;left:16px;top:62px;width:366px;max-width:calc(100% - 32px);max-height:calc(100% - 78px);overflow:auto;padding:18px;background:var(--panel);border:1px solid var(--border);border-radius:var(--vex-radius-lg);box-shadow:var(--shadow-pop);font-size:12px}
 .usability-panel-heading{display:flex;align-items:center;justify-content:space-between}.save-details dl{margin:14px 0}.save-details dt{color:var(--muted);font-size:11px;margin-top:12px}.save-details dd{margin:3px 0 0;line-height:1.6;overflow-wrap:anywhere}.save-details p{color:var(--muted);line-height:1.7;font-size:11px}
 .workspace-layout-button{max-width:210px}.workspace-layout-button #current-layout-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* 评审复核：曾尝试阅读视图隐藏「布局」下拉，但破坏「选择视图后焦点返回触发钮」的键盘契约
-   （browser-workspace-chrome 断言），且布局菜单含返回编辑的预设；保留可见，阅读减法由自动收起文件导航承担。 */
+                                              
+                                                                       
 .view-panel.active-view>.view-heading .view-caption{color:var(--vex-on)}
 #view-follow-controls{display:flex;align-items:center;gap:8px;font-size:11px;min-width:0}#view-follow-controls button{font:inherit;border:0;border-radius:var(--vex-radius-xs);background:transparent;color:var(--accent);padding:4px 6px;white-space:nowrap;cursor:pointer}#view-follow-toggle[aria-pressed=true]{background:var(--accent-soft)}#view-follow-driver{color:var(--muted);white-space:nowrap}
 .file-navigation-footer>button:has(>span){display:flex;align-items:center;gap:4px;width:auto;padding:0 6px}.file-navigation-footer .folder-trigger{min-width:0;flex:1}.file-navigation-footer .folder-trigger span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -279,7 +279,7 @@ input, textarea, select {
 @media(max-width:1100px){#view-follow-driver{display:none}.workspace-layout-button{max-width:160px}.appearance-choices .studio-palettes{display:grid}}
 @media(max-width:850px){.document-label{min-width:80px}.workspace-layout-button{max-width:135px}.save-button{min-width:64px}.save-button span{display:inline}#view-follow-controls{gap:2px}.find-strip{flex-wrap:wrap}.find-strip .input{flex:1;max-width:100%}}
 
-/* The appearance popup exposes every mode directly, with native radio keys. */
+                                                                               
 .appearance-choices .studio-modes{display:block;border:0;background:transparent;margin:0 0 16px;padding:0;min-width:0}
 .appearance-choices .studio-modes legend{font-size:12px;font-weight:600;margin-bottom:10px;padding:0}
 .theme-mode-options{display:flex;flex-wrap:wrap;gap:6px}
@@ -288,17 +288,17 @@ input, textarea, select {
 .theme-mode-options label:has(input:checked){color:var(--accent);background:var(--accent-soft)}
 .theme-mode-options input{accent-color:var(--accent);width:14px;height:14px;margin:0;cursor:pointer}
 .theme-mode-options input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-/* Density tiers (assets/prototype/density.css, generated) expose one row of toggles in the appearance popup. */
+                                                                                                                
 .density-options{gap:6px;margin-top:9px}
 .density-options button{flex:1;height:calc(22px * var(--seg-scale));min-height:calc(22px * var(--seg-scale));padding:calc(2px * var(--seg-scale)) 10px;border-radius:var(--vex-radius-pill);font-size:var(--fs-caption,12px)}
 .appearance-choices .density-options{margin:6px 0 2px}
-/* 自定义配色编辑（规则 §7 编写层 4 色）与对比度报告。 */
+                                   
 .appearance-custom{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 0}
 .appearance-custom label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--muted);text-align:center}
 .appearance-custom input{width:100%;height:24px;padding:0;border:1px solid var(--control-border);border-radius:var(--vex-radius-xs);background:none;cursor:pointer}
 .custom-palette-actions{margin-top:6px}
 .custom-palette-report{margin:6px 0 0;font-size:11px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
-/* 自定义配色卡（工具钮）与"+"新增块；新增/编辑对话框（双明暗 8 色）。 */
+                                           
 .appearance-choices .palette-wrap{position:relative;display:flex;flex-direction:column}
 html.js .appearance-choices .palette-card-tools{position:absolute;top:5px;right:5px;display:flex;gap:3px;opacity:0;transition:opacity var(--vex-fast);z-index:1}
 .appearance-choices .palette-wrap:hover .palette-card-tools,.appearance-choices .palette-wrap:focus-within .palette-card-tools{opacity:1}
@@ -321,8 +321,8 @@ html.js .appearance-choices .palette-card-tools{position:absolute;top:5px;right:
 .pd-report{margin:0;font-size:11px;line-height:1.6;color:var(--muted)}
 .pd-actions{display:flex;justify-content:flex-end;gap:8px}
 
-/* == merged from workspace-chrome.css == */
-/* 克制的工作区层级；编辑内容与辅助信息各有固定位置。 */
+                                            
+                               
 .app-window{border-radius:var(--vex-radius-lg);box-shadow:0 8px 32px color-mix(in srgb,var(--fg) 7%,transparent)}
 .app-window>.titlebar{border-top:0;border-bottom-color:color-mix(in srgb,var(--border) 65%,transparent)}
 .titlebar{position:relative}
@@ -372,47 +372,47 @@ html.js .appearance-choices .palette-card-tools{position:absolute;top:5px;right:
 @media(max-width:1100px){.document-label{min-width:0}.workspace-layout-button{max-width:220px}.content-area[data-pane-count="1"] .view-panel .reading-scroll .md-body{padding:24px 36px 70px}#view-follow-driver{display:none}}
 @media(max-width:850px){.workspace-layout-button{max-width:200px;font-size:12px;padding:0 7px}.document-title{font-size:13px}#document-save-status{font-size:12px}#view-follow-controls{gap:2px}.content-area[data-pane-count="1"] .view-panel .instant-scroll .md-body{padding:28px}.view-panel .map-toolbar{padding:4px 6px}}
 @media(max-width:900px){.titlebar-document{display:none}.document-label{display:flex}.work-actions .icon-button{display:inline-flex}.workspace-layout-button{max-width:158px}.save-button{min-width:30px;padding:6px}.save-button span{display:none}.content-area[data-pane-count="1"] .view-panel .reading-scroll .md-body{padding:20px 24px 60px}}
-/* 工具行默认钉住为普通上下文行；取消钉住（data-toolbar-pin=false）才悬浮自动隐藏。
-   这里只保留悬浮态需要的定位上下文。 */
+                                                      
+                       
 .view-panel{position:relative}
-/* 编辑器：排版入口并入格式工具栏同一行，空标题行隐藏 */
+                               
 .view-panel[data-document="editor"] .view-heading{display:none}
 
-/* ===== 质感 pass（规则 §15 装饰语言基线）：边框退位 · 圆角升档 · 字重层级 · 强调活力 ===== */
-/* 搜索框：与全站输入框同一配方——透明底 + 控件灰描边 + 胶囊圆角，聚焦转强调色。 */
+                                                                  
+                                                
 .sidebar-search{width:100%;height:28px;background:transparent;border:1px solid var(--control-border);border-radius:var(--vex-radius-pill);padding:0 10px;transition:border-color var(--vex-fast),box-shadow var(--vex-fast)}
 .sidebar-search .clear-search{border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;width:18px;height:18px;border-radius:var(--vex-radius-xs);padding:0}
 .sidebar-search .clear-search:hover{color:var(--fg);background:var(--hover)}
-/* 查找计数：轻量药丸。 */
+                
 #find-count{font-size:11px;color:var(--muted);background:var(--panel);border-radius:var(--vex-radius-lg);padding:3px 9px}
 #find-error{max-width:280px;color:var(--danger);font-size:11px;white-space:normal}
 #find-input[aria-invalid="true"]{border-color:var(--danger)}
-/* 弹层内卡片不再自带投影：面与描边归契约，选中/悬停只用强调色状态。 */
+                                       
 #vex-appearance-menu .studio-palettes button.on,#vex-appearance-menu .studio-palettes button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
 #typography-panel .typography-card[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-/* 控件圆角与主按钮强调色（全界面唯一实心强调面，§15）。 */
+                                  
 .icon-button{border-radius:var(--vex-radius-sm)}
 .vex-button.primary,.btn.primary{background:var(--accent);border-color:transparent}
-/* 空状态：给一点品牌活力。 */
+                  
 
-/* 标题字重层级（§15 字重三档 400/550/650）。 */
+                                   
 .vex-settings-title h2{font-weight:600}
 
-/* ===== 年轻化：胶囊控件 · 大圆角 · 图标品牌色块 ===== */
-/* 全胶囊按钮与输入框。 */
+                                         
+                
 .btn,.vex-button{border-radius:var(--vex-radius-pill);min-height:32px;padding:5px 16px}
 .btn.sm{min-height:28px;padding:2px 12px}
-/* 图标悬停：品牌色块代替灰底。 */
+                    
 .icon-button:hover,.format-button:hover{background:var(--accent-soft);color:var(--accent)}
 
-/* ===== 空状态：强调色圆点 ===== */
-/* 空状态：单句提示给一点品牌活力；带操作按钮的文件列表空态走段落排版，按钮换行跟随。 */
+                           
+                                               
 #file-empty.empty-state,.outline-list .empty-state,#markdown-preview .empty-state{display:flex;align-items:center;justify-content:center;gap:8px}
 #file-empty.empty-state::before,.outline-list .empty-state::before,#markdown-preview .empty-state::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent)}
 #file-list .empty-state{display:block;padding:20px 16px;line-height:1.7}
 #file-list .empty-state button{display:inline-block;margin:8px 14px 0 0}
 
-/* ===== 语言菜单名片化 + 章节空状态点阵插画 ===== */
+                                     
 .studio-language > div{padding:6px}
 .studio-language [role="menuitemradio"]{display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 10px;border-radius:var(--vex-radius-lg);color:var(--fg)}
 .studio-language [role="menuitemradio"]:hover{background:var(--hover)}
@@ -420,27 +420,27 @@ html.js .appearance-choices .palette-card-tools{position:absolute;top:5px;right:
 .studio-language [role="menuitemradio"][aria-checked=true]::after{content:'✓';margin-left:auto;font-weight:600}
 .studio-language .lang-chip{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:var(--vex-radius-sm);background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-ink,var(--accent));font-size:11px;font-weight:600;font-style:normal}
 .studio-language [role="menuitemradio"][aria-checked=true] .lang-chip{background:var(--accent);color:var(--on-accent,#fff)}
-/* 章节空状态：点阵底 + 渐变图标块（已应用），补一层呼吸感留白。 */
+                                      
 
 
-/* ===== 悬浮工具条"钉住"：默认钉住为普通工具行；取消钉住回到悬浮自动隐藏 ===== */
+                                                   
 #edit-options,.view-panel[data-document=editor] .view-heading,.view-panel[data-document=render] .view-heading,.map-pane .map-toolbar{position:static;opacity:1;transition:none;gap:6px}
 .view-panel .view-heading{padding:0 10px}
 .map-pane .map-toolbar{padding:6px 10px}
 :root[data-toolbar-pin="false"] #edit-options,:root[data-toolbar-pin="false"] .view-panel .view-heading,:root[data-toolbar-pin="false"] .map-pane .map-toolbar{position:absolute;top:0;left:0;right:0;opacity:.01;transition:opacity var(--vex-duration) var(--vex-ease) 2s}
 :root[data-toolbar-pin="false"] #edit-options:hover,:root[data-toolbar-pin="false"] .view-panel .view-heading:hover,:root[data-toolbar-pin="false"] .map-pane .map-toolbar:hover,:root[data-toolbar-pin="false"] #edit-options:focus-within,:root[data-toolbar-pin="false"] .view-panel .view-heading:focus-within,:root[data-toolbar-pin="false"] .map-pane .map-toolbar:focus-within{opacity:1;transition-delay:0s}
-/* 图钉按钮：钉住=竖直图钉；悬浮态=倾斜淡化。 */
+                            
 .toolbar-pin{color:var(--muted)}
 .toolbar-pin[aria-pressed="false"]{opacity:.55}
 .toolbar-pin:hover{background:var(--accent-soft);color:var(--accent)}
 
-/* ===== 年轻化补丁：演示缩放生效 + 高亮环加粗 + 图钉双态图标 ===== */
-/* 演示模式 A−/A+：deck 缩放必须压过 md-body 的全局字号规则。 */
+                                               
+                                             
 .vex-deck article.md-body{font-size:calc(15px * var(--deck-scale,1.5));zoom:1}
-/* 引导高亮环：2px 品牌实线圆角框，多按钮同框时各自成框而非细线。 */
+                                       
 .tour-focus{border:2px solid var(--accent);border-radius:var(--vex-radius-md);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
 .tour-focus[data-kind="text"]{border:0;border-left:3px solid var(--accent);border-radius:0;box-shadow:none}
-/* 图钉双态：钉住=竖直实心图钉；悬浮=斜置空心图钉。 */
+                               
 .toolbar-pin .pin-off{display:none}
 .toolbar-pin .pin-on .pin-head{fill:currentColor;stroke:none}
 .toolbar-pin svg{width:14px;height:14px}
@@ -449,60 +449,60 @@ html.js .appearance-choices .palette-card-tools{position:absolute;top:5px;right:
 .toolbar-pin[aria-pressed="false"] .pin-off{display:inline}
 .toolbar-pin[aria-pressed="false"] .pin-off path{opacity:.6}
 
-/* 引导卡动作行：继续（品牌胶囊）与下一步（跳转整幕）并排。 */
+                                  
 .story-tour .tour-continue { color:var(--accent-fg,var(--on-accent,#fff)); background:var(--accent); border:1px solid var(--accent); display:inline-flex; align-items:center; }
 .story-tour .tour-continue:hover { filter:brightness(1.08); }
 
-/* ===== 表面契约落地：两面一线 ===== */
-/* 块状工作区那一轮把标题栏、侧栏、正文、状态栏刷成了同一张纸（实测四者背景完全相同），
- * 调色板为窗口家具备好的 --panel / --sidebar / --statusbar-bg 因此大面积空转。
- * 这里把角色交还 surface.css：铬归铬、纸归纸，中间只画一根发丝线，投影只留给浮层。 */
+                             
+                                             
+                                                            
+                                                    
 .app-window{background:var(--vex-sheet)}
 .app-window>.titlebar{background:var(--vex-chrome);border-bottom-color:var(--vex-hairline)}
 .workspace{position:relative;gap:0;padding:0}
-/* 图标栏：铬面、全高、贴左缘。active 只用一枚浅色圆角块托住图标＋短标签，不画下划线也不加描边。 */
+                                                        
 .nav-rail{flex:none;width:var(--vex-rail-w);display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 0;background:var(--vex-chrome);border-right:1px solid var(--vex-hairline)}
 .rail-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:44px;height:48px;padding:0;border:0;border-radius:var(--vex-r-ctl);background:transparent;color:var(--vex-ink-2);font-size:11px;line-height:1;cursor:pointer;transition:background var(--vex-fast),color var(--vex-fast)}
 .rail-item .ico{width:18px;height:18px}
 .rail-item:hover{background:var(--vex-hover);color:var(--vex-ink)}
 .rail-item.on,.rail-item[aria-pressed=true]{background:var(--vex-on-soft);color:var(--vex-on)}
 .rail-bottom{margin-top:auto;height:40px;flex:none}
-/* 面板头：左右两栏同一档口径，标题落在搜索框之上。 */
+                              
 .panel-head{flex:none;display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 12px;border-bottom:1px solid var(--vex-hairline)}
 .panel-title{font-weight:600;font-size:var(--fs-caption,12px);line-height:1.6;color:var(--vex-ink)}
 .panel-tools{flex:none;display:flex;align-items:center;height:36px;padding:0 12px;border-bottom:1px solid var(--vex-hairline)}
-/* L1 两张面：导航侧栏/查找条是铬面，文档视口是纸面。 */
+                                 
 .sidebar,.structure-sidebar,.find-strip{border-radius:0;box-shadow:none;background:var(--vex-chrome)}
 .view-panel{border-radius:0;box-shadow:none;background:var(--vex-sheet)}
 .sidebar{border:0;border-right:1px solid var(--vex-hairline)}
 .structure-sidebar{border:0;border-left:1px solid var(--vex-hairline)}
 .workspace-main{position:relative;background:var(--vex-sheet);border:0;box-shadow:none}
 .content-area,.view-surface{background:transparent}
-/* 标签行占内容面第一行，画布区改纵向排布并吃掉剩余高度（base 的 height:100% 会顶出栏外）。 */
+                                                           
 .content-area{flex-direction:column}
 .view-surface{height:auto}
-/* 区域内不再另铺底色：内容直接落在纸上；pane 上下文行属铬面，与标签行同档、同高（36px），分屏时两侧发丝线对齐。 */
+                                                                 
 .edit-options,.view-panel .view-heading,.view-panel .map-toolbar{background:var(--vex-chrome);border-bottom:1px solid var(--vex-hairline)}
 #edit-options{height:36px;min-height:36px;padding:0 10px}
 #edit-options .format-button{width:28px;height:28px;padding:0}
 .structure-inner{background:transparent}
-/* 分屏时列宽可能很窄：正文留白改按列宽百分比收，避免固定边距吃掉半列。 */
+                                        
 .view-surface[data-single=false] .reading-scroll .md-body{padding:24px clamp(14px,8%,32px) 56px}
 .view-surface[data-single=false] .instant-scroll .md-body{padding:22px clamp(14px,7%,30px) 56px}
-/* 导图工具行单行横滚（滚动条隐藏），不再换行成两档高度，与邻 pane 工具行对齐。 */
+                                               
 .view-panel .map-toolbar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;height:36px;min-height:36px;scrollbar-width:none}
 .view-panel .map-toolbar::-webkit-scrollbar{display:none}
 .view-panel .map-toolbar>*{flex:none}
-/* 导图 pane 的标题与工具行标题重复，整行退役；单阅读视图的空标题行由 JS 打 hidden。 */
+                                                       
 .view-panel[data-document=map]>.view-heading,.view-heading[hidden]{display:none}
 .find-strip{padding:7px 12px;gap:6px;margin:0;border-bottom:1px solid var(--vex-hairline)}
-/* 分栏把手压在面板的发丝线上：本体透明不占宽，命中区向两侧各扩 5px。 */
+                                         
 .sidebar-splitter,.structure-splitter{width:1px;flex:none;margin:0;background:transparent;position:relative;z-index:9;cursor:col-resize}
 .sidebar-splitter::before,.structure-splitter::before{content:'';position:absolute;top:0;bottom:0;left:-6px;right:-6px}
 .sidebar-splitter::after,.structure-splitter::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:3px;height:36px;border-radius:var(--vex-radius-pill);background:color-mix(in srgb,var(--fg) 24%,transparent);opacity:0;transition:opacity var(--vex-fast)}
 .sidebar-splitter:hover::after,.sidebar-splitter:focus-visible::after,.sidebar-resizing .sidebar-splitter::after,
 .structure-splitter:hover::after,.structure-splitter:focus-visible::after,.structure-resizing .structure-splitter::after{opacity:1}
-/* 视图分屏把手：左右分栏用竖柄，上下分栏用横柄；两块各自描边，中间只留间隙。 */
+                                           
 .view-split{gap:0;background:transparent}
 .split-handle{position:relative;z-index:7;flex:none;touch-action:none;outline:none;background:transparent}
 
@@ -514,7 +514,7 @@ html.js .appearance-choices .palette-card-tools{position:absolute;top:5px;right:
 
 .split-handle:hover::after,.split-handle:focus-visible::after,.split-resizing .split-handle::after{opacity:1}
 .split-resizing{user-select:none}
-/* 视图标签行：工作区级切换从底栏上移到内容面顶端，下划线激活态；布局选择器靠右。 */
+                                             
 .workspace-tabrow{position:relative;flex:none;display:flex;align-items:stretch;gap:2px;height:36px;padding:0 8px;background:var(--vex-chrome);border-bottom:1px solid var(--vex-hairline)}
 .workspace-tabs{display:flex;align-items:stretch;gap:2px}
 .workspace-tabs>button{position:relative;display:flex;align-items:center;gap:6px;padding:0 10px;border:0;background:transparent;color:var(--vex-ink-2);font-size:var(--fs-caption,12px);cursor:pointer}
@@ -526,14 +526,14 @@ html.js .appearance-choices .palette-card-tools{position:absolute;top:5px;right:
 .workspace-viewswitch-more:hover{background:var(--vex-hover);color:var(--vex-ink)}
 .workspace-viewswitch-more[aria-pressed=true]{color:var(--vex-on);background:var(--vex-on-soft)}
 .workspace-viewswitch-more .ico{width:12px;height:12px}
-/* 单阅读视图的排版入口并进标签行：靠右贴着布局选择器，不再单独占一行。 */
+                                        
 .workspace-tabrow .typography-trigger{align-self:center;margin-left:auto;height:26px}
 .workspace-tabrow .typography-trigger ~ .workspace-viewswitch-more{margin-left:2px}
 .workspace-tabrow .toolbar-pin{display:none}
-/* 布局菜单改从标签行右端向下开（原先从底栏向上开）。 */
+                               
 .workspace-tabrow .workspace-layout-menu{top:calc(100% + 6px);bottom:auto;left:auto;right:8px;transform:none}
 .presentation-mode .workspace-tabrow{display:none}
-/* 右下角只悬浮实际控件，空白处的点击和滚动仍交给正文。 */
+                                
 .document-tools{position:absolute;z-index:40;right:12px;bottom:8px;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);pointer-events:none}
 .document-zoom{display:flex;align-items:center;pointer-events:auto}
 .document-zoom .vex-zoomdock{position:static;height:28px;padding:0 5px;border:1px solid var(--vex-hairline);border-radius:var(--vex-r-ctl);background:var(--vex-sheet);box-shadow:none;color:var(--vex-ink-2)}
@@ -542,35 +542,35 @@ html.js .appearance-choices .palette-card-tools{position:absolute;top:5px;right:
 .document-zoom .zoom-reset::before{display:none}
 .focus-mode .document-tools,.presentation-mode .document-tools,.workspace-empty .document-tools{display:none}
 .map-viewport{position:relative}
-/* ===== 浮层一档（L2）=====
- * 菜单 / 弹层 / 对话框 / toast 共用同一张面、同一根描边、同一档圆角、同一档投影。
- * 此前 flyout 14 / popover 16 / xl 12 三档圆角与 window/pop 两档投影混用，这里一次收口。
- * 选择器不挂 .app-window：偏好/导出这类宿主由 VexOverlay.mount 落在 body 上，挂祖先就漏掉了它们。 */
+                      
+                                                  
+                                                                    
+                                                                        
 :is(.popover,.menu,.flyout,.workspace-layout-menu,.appearance-choices,.typography-popover,.map-appearance-popover,.settings-popover,.node-inspector,.vex-element-menu,.file-context-menu,.files-sort-menu,.save-details,.chapter-context-hint,.tour-card,.studio-language>div){background:var(--vex-pop);color:var(--vex-ink);border:1px solid var(--vex-hairline);border-radius:var(--vex-r-pop);box-shadow:var(--vex-pop-shadow)}
 :is(.dialog,.vex-element-dialog,.chapter-delete-dialog>section,.palette-dialog-card,.typography-dialog-card,.table-preview-card,.exit-dialog,.vex-settings,.vex-export-dialog){background:var(--vex-pop);color:var(--vex-ink);border:1px solid var(--vex-hairline);border-radius:var(--vex-r-pop);box-shadow:var(--vex-pop-shadow)}
-/* toast 是反馈不是面板：保留墨底胶囊与一档投影，只把投影接回契约。 */
+                                         
 .proto-toast{box-shadow:var(--vex-pop-shadow)}
-/* 菜单里内嵌的子菜单是流内面板，不再叠第二层投影与描边。 */
+                                 
 .menu .flyout{box-shadow:none;border:0;border-radius:0}
-/* 浮层内部同一配方：列表类 6px 内边距靠行节奏，面板类 14px，对话框 20px；
- * 节点详情这类自带 head/body/foot 分区的不再外加内边距。 */
+                                              
+                                         
 :is(.menu,.flyout,.file-context-menu,.vex-element-menu,.files-sort-menu,.popover){padding:6px}
 :is(.workspace-layout-menu,.appearance-choices,.typography-popover,.map-appearance-popover,.settings-popover,.save-details){padding:14px}
 :is(.dialog,.vex-element-dialog,.palette-dialog-card){padding:20px}
-/* 偏好/导出内部只留两张面：导航条=铬面，内容区就是弹层纸面本身，不再各刷一层灰；
- * 分隔线一律发丝线，内容区内边距走对话框 20px 配方。 */
+                                           
+                                  
 .vex-settings-title,.vex-settings-nav,.vex-export-dialog>header,.vex-export-dialog>footer{border-color:var(--vex-hairline)}
 .vex-settings-nav{background:var(--vex-chrome)}
 .vex-settings-content{background:transparent;padding:20px}
-/* 桌面窄窗口压缩缩放滑杆，字数保持单行。 */
+                         
 @media(max-width:900px){.document-zoom .zoom-range{width:48px}}
 
-/* 布局切换按钮在窄窗不换行（Hallmark 49a）。 */
+                                 
 .workspace-viewswitch-more{white-space:nowrap}
 
-/* ===== 多文件夹工作区（原型）=====
- * 组头 = 根（折叠 + 名称 + 计数 + 操作菜单）；底部条 = 添加文件夹 + 排序 + 列表/树形切换。
- * 移除只从工作区摘除、不触碰磁盘；折叠与组内排序进会话快照（vex-design-workspace-v1）。 */
+                         
+                                                          
+                                                            
 .file-root{margin:2px 0 6px}
 .file-root-head{display:flex;align-items:center;gap:6px;min-height:30px;padding:2px 10px 2px 8px;color:var(--fg)}
 .file-root-head .file-root-fold{width:22px;height:22px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:var(--vex-radius-xs)}
@@ -589,7 +589,7 @@ html.js .appearance-choices .palette-card-tools{position:absolute;top:5px;right:
 .workspace-empty{padding:30px 16px;text-align:center}
 .workspace-empty .empty-state{margin:0 0 12px}
 
-/* ===== 全文搜索（FR-17）与侧栏拖拽（FR-15）===== */
+                                        
 .panel-tools .search-scope{width:28px;height:28px;flex:none;color:var(--muted)}
 .panel-tools .search-scope:hover{color:var(--fg);background:var(--hover)}
 .panel-tools .search-scope[aria-pressed=true]{color:var(--accent);background:var(--accent-soft)}
@@ -603,8 +603,8 @@ html.js .appearance-choices .palette-card-tools{position:absolute;top:5px;right:
 .fulltext-summary{padding:6px 12px 4px;font-size:10px;color:var(--muted)}
 .file-root.drop-target>.file-root-head,.file-root.drop-target{outline:2px dashed var(--accent);outline-offset:-2px;border-radius:var(--vex-radius-sm)}
 
-/* ===== 评审修订（命中目标 ≥24px）：视觉尺寸不变，命中区经伪元素外扩 ===== */
-/* 清除搜索钮 18→24、外观配色卡工具钮 20→24、缩放坞还原钮 23→26（把手另扩到 13px，见分隔条 ::before）。 */
+                                                   
+                                                                        
 .sidebar-search .clear-search{position:relative}
 .sidebar-search .clear-search::before{content:'';position:absolute;inset:-3px}
 .appearance-choices .palette-card-tools button{position:relative}

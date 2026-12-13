@@ -1,6 +1,6 @@
-/* 临时探针：阅读视图内容缩放的真实语义，供原生 MarkdownPreviewView 对齐。
- * 需要本地静态服务：python -m http.server 4317 --bind 127.0.0.1
- * node design/tests/probe-content-zoom.cjs */
+                                                 
+                                                       
+                                              
 const {chromium} = require('playwright');
 const base = process.env.VEX_PREVIEW_URL || 'http://127.0.0.1:4317/design/';
 

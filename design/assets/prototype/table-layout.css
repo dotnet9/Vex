@@ -1,4 +1,4 @@
-/* Shared by every typography: tables fill the render area; column widths still follow content. */
+                                                                                                  
 .md-table-scroll {
   max-width: 100%;
   min-width: 0;
@@ -23,7 +23,7 @@
   overflow-wrap: anywhere;
 }
 
-/* 表格工具栏（ZCode 式）：复制 Markdown / 下载 CSV / 预览表格。JS 增强见 table-tools.js。 */
+                                                                       
 .md-table-block { margin: 1em 0; }
 .md-table-block .md-table-scroll { margin: 0; }
 .md-table-toolbar { display: flex; justify-content: flex-end; gap: 2px; margin-bottom: 4px; }

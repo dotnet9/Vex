@@ -1,4 +1,4 @@
-{ 给原生进度条绘制紫色分段外观，保留真实 HWND、进度数值与辅助功能。 }
+                                       
 type
   TCWPaint = record
     DC: LongWord;
@@ -40,7 +40,7 @@ begin
       Brush := CWCreateSolidBrush(Color); CWFillRect(FrameDC,Segment,Brush); CWDeleteObject(Brush);
     end;
   end;
-  { 一次提交完整进度帧，避免先清空再逐段绘制造成闪烁。 }
+                               
   CWBitBlt(DC,0,0,Width,Height,FrameDC,0,0,$00CC0020);
 end;
 

@@ -56,7 +56,7 @@
   window.VexWorkflows={simulateExternal(text){
     W.finish();
     const doc=W.documents[W.state.doc];
-    /* 偏好开启自动保存时，外部修改静默载入正文并 toast 告知，不再出提醒条与对比层。 */
+                                                    
     if(window.VexPreferences&&VexPreferences.values.autoSave){W.applyExternalVersion(text);return;}
     doc.externalText=text;update();
   },showDrafts(items){drafts=items;update();},compare};

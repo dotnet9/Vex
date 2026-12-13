@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# macOS 命令均由夹具替身实现；不挂载镜像，不访问 Finder 或应用数据。
+                                          
 set -euo pipefail
 asset_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fixture="$(mktemp -d "${TMPDIR:-/tmp}/codewf-brand-test-XXXXXX")"
@@ -145,24 +145,24 @@ for phase in create attach layout missing-layout convert verify; do
   fi
   [[ ! -e "$TEST_MOUNT" && ! -e "$TEST_DEVICE" ]] || { echo "Temporary attachment retained after $phase" >&2; exit 1; }
 done
-# 每次卸载失败都确认设备仍连接，再有限退避。
+                       
 reset_fixture
 DETACH_FAILURES=2 bash "$asset_root/create-branded-dmg.sh" "$fixture/stage" 'Test App' "$fixture/transient.dmg" >"$fixture/transient.log" 2>&1
 [[ ! -e "$TEST_DEVICE" && -s "$fixture/transient.dmg" ]]
 [[ "$(paste -sd, "$TEST_TRACE")" == 'create,attach,layout,detach,info,state,sleep:1,detach,info,state,sleep:2,detach,convert,verify' ]]
-# 卷已卸载但整盘设备仍连接；继续按整盘设备分离。
+                         
 for mode in normal device-only image-only; do
   reset_fixture
   DETACH_MODE=partial INFO_MODE="$mode" bash "$asset_root/create-branded-dmg.sh" "$fixture/stage" 'Test App' "$fixture/partial-$mode.dmg" >"$fixture/partial-$mode.log" 2>&1
   [[ ! -e "$TEST_DEVICE" && -s "$fixture/partial-$mode.dmg" && "$(cat "$TEST_DETACH_COUNT")" == 2 ]]
   [[ "$(paste -sd, "$TEST_TRACE")" == 'create,attach,layout,detach,info,state,sleep:1,detach,convert,verify' ]]
 done
-# 命令返回失败，但 info 成功证明本镜像和设备均已消失。
+                               
 reset_fixture
 DETACH_MODE=gone bash "$asset_root/create-branded-dmg.sh" "$fixture/stage" 'Test App' "$fixture/already-detached.dmg" >"$fixture/already-detached.log" 2>&1
 [[ ! -e "$TEST_DEVICE" && -s "$fixture/already-detached.dmg" && "$(cat "$TEST_DETACH_COUNT")" == 1 ]]
 [[ "$(paste -sd, "$TEST_TRACE")" == 'create,attach,layout,detach,info,state,convert,verify' ]]
-# 查询/解析失败不能解释成“已分离”，EXIT 也必须保留证据。
+                                 
 for mode in failure malformed-plist malformed-json malformed-schema malformed-entity; do
   reset_fixture
   if DETACH_MODE=partial INFO_MODE="$mode" bash "$asset_root/create-branded-dmg.sh" "$fixture/stage" 'Test App' "$fixture/unknown-$mode.dmg" >"$fixture/unknown-$mode.log" 2>&1; then exit 1; fi
@@ -170,14 +170,14 @@ for mode in failure malformed-plist malformed-json malformed-schema malformed-en
   [[ -s "$(cat "$TEST_IMAGE")" ]] && grep -q 'retained at' "$fixture/unknown-$mode.log"
   ! grep -q '^convert$' "$TEST_TRACE"
 done
-# attach plist 无法解析或返回非整盘设备也保留临时目录。
+                                   
 for mode in invalid malformed; do
   reset_fixture
   if ATTACH_MODE="$mode" bash "$asset_root/create-branded-dmg.sh" "$fixture/stage" 'Test App' "$fixture/attach-$mode.dmg" >"$fixture/attach-$mode.log" 2>&1; then exit 1; fi
   [[ -e "$TEST_DEVICE" && -s "$(cat "$TEST_IMAGE")" && ! -e "$fixture/attach-$mode.dmg" ]]
   ! grep -q '^convert$' "$TEST_TRACE"
 done
-# 布局失败的 EXIT 清理可恢复，但不能吞掉原始失败。
+                             
 reset_fixture
 if FAIL_PHASE=layout DETACH_FAILURES=2 bash "$asset_root/create-branded-dmg.sh" "$fixture/stage" 'Test App' "$fixture/cleanup-recovery.dmg" >"$fixture/cleanup-recovery.log" 2>&1; then exit 1; fi
 [[ ! -e "$TEST_DEVICE" && ! -e "$fixture/cleanup-recovery.dmg" ]]
@@ -186,7 +186,7 @@ reset_fixture
 if DETACH_FAILURES=5 bash "$asset_root/create-branded-dmg.sh" "$fixture/stage" 'Test App' "$fixture/cleanup-after-exhaustion.dmg" >"$fixture/cleanup-after-exhaustion.log" 2>&1; then exit 1; fi
 [[ ! -e "$TEST_DEVICE" && ! -e "$fixture/cleanup-after-exhaustion.dmg" && "$(cat "$TEST_DETACH_COUNT")" == 6 ]]
 ! grep -q '^convert$' "$TEST_TRACE"
-# 永久占用保留镜像与挂载内容，不强卸载、不转换、不删除。
+                             
 reset_fixture
 if FAIL_PHASE=detach bash "$asset_root/create-branded-dmg.sh" "$fixture/stage" 'Test App' "$fixture/failure-detach.dmg" >"$fixture/detach.log" 2>&1; then exit 1; fi
 [[ -e "$TEST_DEVICE" && -e "$TEST_MOUNT" ]] && grep -q 'retained at' "$fixture/detach.log"

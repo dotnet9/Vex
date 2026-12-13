@@ -1,16 +1,16 @@
-/*
- * Vex quiet-workbench pass.
- *
- * Component refinements only: workspace controls, writing hierarchy and the
- * map/typography surfaces. Color tokens come from the generated palettes.css
- * (the single source of truth) — do not hand-write palette values here.
- */
+  
+                            
+  
+                                                                            
+                                                                             
+                                                                        
+   
 
 body {
   background: var(--stage, #e4e8e5);
 }
 
-/* Keep the signature illustration quiet behind the file list. */
+                                                                 
 .workspace::before {
   width: 230px;
   height: 300px;
@@ -134,8 +134,8 @@ body {
   color: var(--fg);
 }
 
-/* The document is the calm, bright surface. Headings carry hierarchy by
-   type and one restrained rule instead of becoming full-width cards. */
+                                                                        
+                                                                        
 :root:is([data-typography="Simple"], [data-typography="Basic"], [data-typography="SoftSage"]) .app-window .md-body h1 {
   text-align: left;
   border-bottom: 1px solid var(--border);
@@ -195,8 +195,8 @@ body {
   margin-left: -1.55em;
 }
 
-/* Typography choices remain a real feature, but the panel reads like a
-   chooser rather than a wall of tiny cards. */
+                                                                       
+                                               
 .typography-popover {
   width: min(660px, calc(100% - 24px));
   padding: 16px;
@@ -247,14 +247,14 @@ body {
   text-align: left;
 }
 
-/* A resting working surface should not look like a stack of floating cards. */
+                                                                               
 .map-node:not(.root),
 .map-legend {
   box-shadow: none;
 }
 
-/* Outline roots sit on the canvas, so their text needs the canvas ink, not
-   the foreground reserved for a filled accent background. */
+                                                                           
+                                                             
 :root[data-palette] #map-scene[data-map-style="outline"] .map-node.root {
   background: var(--panel);
   color: var(--fg);
@@ -265,7 +265,7 @@ body {
   color: var(--fg);
 }
 
-/* Tinted branch cards use normal ink; solid-fill contrast ink becomes unreadable. */
+                                                                                     
 :root[data-palette] #map-scene[data-map-style="colorful"] .map-node,
 :root[data-palette] #map-scene[data-map-style="colorful"] .map-node :is(.map-node-button, .map-node-text, .map-node-type) {
   color: var(--fg);
@@ -315,7 +315,7 @@ body {
 
 .palette-preview b { font-size: 13px; line-height: 1; }
 .palette-preview em { width: 20px; height: 4px; border-radius: 2px; background: var(--preview-accent); }
-/* 迷你文档样张：Aa 之后两行正文（墨色弱化）+ 右侧 accent 标记，预览即文章缩影。 */
+                                                   
 .palette-preview .pv-lines { display: flex; flex: 1; flex-direction: column; gap: 3px; }
 .palette-preview .pv-lines em { width: 100%; height: 4px; background: color-mix(in srgb, var(--preview-ink) 38%, transparent); }
 .palette-preview .pv-line-2 { width: 64%; }

@@ -1,7 +1,7 @@
-/* 沿用现有对话框样式，主工作台由 workbench.css 定义。 */
+                                       
 .about-updated .mini-titlebar{display:flex;align-items:center;justify-content:space-between}
 .about-updated .mini-titlebar .caption-btn{margin-left:auto;flex:none}
-/* 对话框内容 */
+           
   .about-hero { display: flex; align-items: center; gap: 14px; padding: 28px 32px 0; }
   .about-logo { width: 48px; height: 48px; border-radius: var(--vex-radius-xl); background: var(--title-grad); color: var(--on-accent); font-size: 26px; font-weight:700; display: inline-flex; align-items: center; justify-content: center; flex: none; }
   .about-identity { min-width: 0; }
@@ -67,7 +67,7 @@
   }
   .rn-error { margin-top: 10px; font-size: 12px; color: var(--danger); }
 
-/* 内联样式归位：原先写在 Vex.html 的 style="" 上的表达。 */
+                                           
   .hidden-sprite { display: none; }
   .dlg-scroll { max-height: 85vh; overflow: auto; }
   .dlg-pad { padding: 22px; }

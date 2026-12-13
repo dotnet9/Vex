@@ -1,4 +1,4 @@
-// 开发期从原型 SVG 生成 Inno 可读取的位图；安装包只嵌入离线 BMP。
+                                          
 const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require('sharp');

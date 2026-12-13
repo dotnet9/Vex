@@ -1,4 +1,4 @@
-/* 本地 KaTeX / mhchem / Mermaid：离线演示及源码修改后的重新渲染。 */
+                                                  
 (function () {
   'use strict';
   function VexEsc(value) { return String(value).replace(/[&<>"']/g, function (char) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]; }); }
@@ -17,8 +17,8 @@
       return '<code class="md-render-error" data-markdown="' + VexEsc(raw) + '">' + VexEsc(source) + '</code>';
     }
   }
-  /* 行内 <span style>：只放行 color / background-color / font-size，其余属性丢弃（白名单外不渲染）。
-     开/闭标签分别占位、闭标签弹最近的栈——嵌套 span 按真实层级输出，多余的闭标签忽略、未闭合的开标签在结尾补齐。 */
+                                                                              
+                                                                  
   function spanStyle(raw) {
     var out = [];
     String(raw || '').split(';').forEach(function (decl) {
@@ -33,13 +33,13 @@
     var tokens = [];
     var stack = [];
     var source = String(value).replace(/<span\s+style="([^"]*)"\s*>|<\/span\s*>/gi, function (raw, style) {
-      if (style === undefined) { /* 闭标签：弹最近一个未闭合的开标签 */
+      if (style === undefined) {                       
         if (!stack.length) return '';
         stack.pop();
         tokens.push('</span>');
       } else {
         var css = spanStyle(style);
-        if (!css) return ''; /* 白名单外：标签整个丢弃，内容照常排版 */
+        if (!css) return '';                         
         stack.push(true);
         tokens.push('<span class="md-styled" style="' + VexEsc(css) + '">');
       }
@@ -61,7 +61,7 @@
     if (window.VexPreferences?.values.highlight !== false) html = html.replace(/==([^=]+)==/g,'<mark>$1</mark>');
     if (window.VexPreferences?.values.subscript !== false) html = html.replace(/\^([^\s^]+)\^/g,'<sup>$1</sup>').replace(/(?<!~)~([^\s~]+)~(?!~)/g,'<sub>$1</sub>');
     var restored = html.replace(/\u0001(\d+)\u0002/g, function (_, index) { return tokens[index]; });
-    /* 未闭合的 span 一路包到段落末尾：补齐闭合标签，保持结构合法。 */
+                                           
     return stack.length ? restored + '</span>'.repeat(stack.length) : restored;
   }
   var serial = 0;

@@ -1,9 +1,9 @@
-﻿/* Shared document typography; compact spacing is independent. */
+﻿                                                                 
 (function () {
   'use strict';
   var items = VexTypes;
   var state = { key: 'SoftSage', compact: false };
-  /* 用户自定义排版（规则 §8/§13）：支持多个，存储为数组；卡上编辑/删除，"+"块新增，均走对话框。 */
+                                                           
   var customStore = 'vex-custom-typographics';
   var customs = [];
   function readCustoms() {
@@ -42,22 +42,22 @@
     }).join('\n');
   }
 
-  var state = state; /* 占位保持下方 saved 恢复逻辑可读 */
+  var state = state;                          
   try {
     var saved = JSON.parse(VexStorage.getItem('vex-design-typography') || '{}');
     if (typeof saved.compact === 'boolean') state.compact = saved.compact;
-    if (typeof saved.key === 'string') state.key = saved.key; /* 合法性在 sync 后校验 */
+    if (typeof saved.key === 'string') state.key = saved.key;                    
   } catch (_) {}
   var requested = new URLSearchParams(location.search).get('typography');
   if (requested) state.key = requested;
   readCustoms(); syncCustomThemes();
-  /* 恢复的 key 不存在（内置或自定义已删）则回退默认。 */
+                                   
   if (!items.some(function (item) { return item.key === state.key; })) state.key = items[0].key;
 
   var panel = document.createElement('section'); panel.id = 'typography-panel'; panel.className = 'typography-popover'; panel.hidden = true;
   panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '正文排版');
   function cardHtml(item) {
-    /* 卡片直接渲染该排版的真实效果（名称/说明/示例引用），角标标注"推荐"与"✓ 当前"。 */
+                                                     
     var badge = '<span class="palette-badge" data-card-badge hidden></span>';
     if (item.custom) {
       return '<div class="typography-card" data-custom-card="' + item.key + '"><button type="button" class="typography-card-apply" data-typography-key="' + item.key + '" aria-label="' + item.label + '，应用此正文排版">' + badge + VexTypeCardPreview(item.key, item) + '</button><span class="typography-card-tools"><button type="button" data-edit-type="' + item.key + '" title="编辑此排版" aria-label="编辑' + item.label + '">✎</button><button type="button" data-delete-type="' + item.key + '" title="删除此排版" aria-label="删除' + item.label + '">×</button></span></div>';
@@ -72,7 +72,7 @@
   renderGrid();
   document.querySelector('.window-body').appendChild(panel);
 
-  /* 新增/编辑对话框（独立于弹出层）。 */
+                         
   var dialog = document.createElement('section'); dialog.id = 'typography-dialog'; dialog.hidden = true;
   dialog.innerHTML = '<div class="typography-dialog-card" role="dialog" aria-modal="true" aria-labelledby="typography-dialog-title"><strong id="typography-dialog-title">新增排版</strong>'
     + '<label class="td-row">名称<input type="text" data-tf="name" maxlength="12" placeholder="如：暖纸"></label>'
@@ -118,12 +118,12 @@
     var theme = items.find(function (item) { return item.key === state.key; }), root = document.documentElement;
     if (!theme) { state.key = items[0].key; theme = items[0]; }
     root.dataset.typography = theme.key; root.dataset.typographyVariant = theme.variant; root.dataset.compact = String(state.compact);
-    /* 自定义主题用编写层的双明暗强调色；内置主题走界面 accent（design-system.js 会以 typeTokens 覆写）。 */
+                                                                             
     root.style.setProperty('--typography-accent', theme.custom ? 'light-dark(' + theme.custom.light + ',' + theme.custom.dark + ')' : 'var(--accent)');
     document.querySelectorAll('[data-typography-label]').forEach(function (label) { label.textContent = theme.label; });
     panel.querySelectorAll('[data-typography-key]').forEach(function (button) {
       button.setAttribute('aria-pressed', String(button.dataset.typographyKey === state.key));
-      /* 角标：当前方案显示"✓ 当前"，推荐方案显示"推荐"，其余隐藏。 */
+                                            
       var badge = button.querySelector('[data-card-badge]');
       if (badge) {
         var item = items.find(function (candidate) { return candidate.key === button.dataset.typographyKey; });
@@ -135,20 +135,20 @@
     panel.querySelectorAll('[data-custom-card]').forEach(function (card) {
       card.classList.toggle('current', card.dataset.customCard === state.key);
     });
-    /* 渲染密度行：作用于 Markdown 渲染（正文字号档，§11），与外观菜单的界面密度独立。 */
+                                                        
     var currentMdSize = window.VexTheme ? VexTheme.state.mdsize : 'normal';
     panel.querySelectorAll('[data-tp-mdsize]').forEach(function (button) {
       button.setAttribute('aria-pressed', String(button.dataset.tpMdsize === currentMdSize));
     });
     try { VexStorage.setItem('vex-design-typography', JSON.stringify(state)); } catch (_) {}
-    /* 偏好启动回放会重放 typography（workbench configure→apply），这里同步写入避免覆盖（与自定义配色同模式）。 */
+                                                                                
     if (window.VexPreferences && VexPreferences.values.typography !== state.key) VexPreferences.set('typography', state.key);
   }
   panel.querySelector('.typography-density').onclick = function (event) {
     var size = event.target.closest('[data-tp-mdsize]');
     if (size) { cancelCollapse(); if (window.VexTheme) VexTheme.setMdSize(size.dataset.tpMdsize); apply(); }
   };
-  /* 排版卡是流程终点：应用后稍候自动收起，让出正文看排版效果；编辑/删除/新增与密度微调不收。 */
+                                                     
   var collapseTimer = null;
   function scheduleCollapse() { clearTimeout(collapseTimer); collapseTimer = setTimeout(function () { if (!panel.hidden && dialog.hidden) close(); }, 650); }
   function cancelCollapse() { clearTimeout(collapseTimer); }

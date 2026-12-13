@@ -9,20 +9,20 @@
   var resultTargets = [], resultKind = 'control', resultPreferred = 'bottom';
   var layer = document.createElement('div');
   layer.id = 'vex-guide'; layer.className = 'tour-layer story-tour'; layer.hidden = true;
-  /* 评审修订：引导期间 Tab 被圈焦（见下方键盘处理），aria-modal 如实声明为 true。 */
+                                                         
   layer.innerHTML = '<svg class="tour-mask" aria-hidden="true"><defs><mask id="tour-cutouts" maskUnits="userSpaceOnUse"><rect width="100%" height="100%" fill="white"></rect><g class="tour-cutouts" fill="black"></g></mask></defs><rect class="tour-scrim" width="100%" height="100%" mask="url(#tour-cutouts)"></rect></svg><div class="tour-rings"></div><div class="tour-cursor" aria-hidden="true">↗</div><div class="tour-light-tip" role="status" aria-live="polite" aria-hidden="true" hidden></div><section class="tour-card story-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-description"></section>';
   document.body.appendChild(layer);
   var card = $('.story-card'), cutouts = $('.tour-cutouts'), rings = $('.tour-rings'), cursor = $('.tour-cursor'), lightTip = $('.tour-light-tip');
   var app = function () { return $('.app-window'); };
   var guideSeenKey = 'vex-design-guide-seen';
 
-  // 引导文案统一进 VEX_DATA（Guide* 键，四语言），zh 兜底，保证离线可跑。
+                                                 
   function g(key, zh) {
     try {
       var culture = window.VexL && window.VexL.culture ? window.VexL.culture : 'zh-CN';
       var value = window.VEX_DATA.languages[culture]['Guide' + key];
       if (typeof value === 'string' && value) return value;
-    } catch (error) { /* 字典缺失时退回中文 */ }
+    } catch (error) {                 }
     return zh;
   }
   function actTitle(act) { return g(act.titleKey, act.titleFallback); }
@@ -35,7 +35,7 @@
   var stage2 = stage1WithEnding + route;
   var routeEdited = stage1WithEnding + route.replace('B[宽窄巷子]', 'B[宽窄巷子 · 喝茶漫步]');
 
-  /* 六幕：写作过程程序演示，关键入口由用户亲手点（门）。 */
+                                  
   var acts = [
     {
       titleKey: 'Title1', titleFallback: '即时与源码',
@@ -110,7 +110,7 @@
           later(300, function () {
             cycleTypography(['Simple', 'InkBlack', 'GeekBlack', 'WeChatFormat'], function () {
               VexTypography.close();
-              /* 外观必须真的展开一次：只高亮折起的摘要，用户看不到里面的控件。 */
+                                                   
               waitForClick(['#vex-appearance-menu > summary'], g('GateAppearance', '点标题栏的「外观」，展开配色与界面密度'), function () {
                 later(320, function () {
                   pauseForContinue(g('Act3Appearance', '这里调整界面密度、配色。'), ['#vex-appearance-menu .appearance-choices'], 'control', function () {
@@ -132,12 +132,12 @@
         ensureText(stage1WithEnding); setLayout('source');
         pauseForContinue(g('Act4Step1', '接下来的图表，完全用文字写成。'), ['#markdown-input'], 'text', function () {
           typeText(stage1WithEnding + '\n## 成都慢游路线\n\n', 8, function () {
-            // 不完整的围栏不进演示：图表只在 Markdown 块完整后出现，与桌面端一致。
+                                                      
             withAutomation(function () { VexWorkbench.applyText(stage2, { history: false }); });
             setLayout('source-render');
             $('.source-scroll').scrollTop = $('.source-scroll').scrollHeight;
             $('.reading-scroll').scrollTop = $('.reading-scroll').scrollHeight;
-            /* Mermaid 异步出图：等 SVG 真正落到预览里再停顿讲解，避免只看到源码。 */
+                                                          
             var tries = 0;
             (function waitDiagram() {
               if (!open || !running) return;
@@ -163,7 +163,7 @@
         ensureText(routeEdited); setLayout('read');
         pauseForContinue(g('Act5Step1', '这篇游记，也可以直接拿来讲。'), ['#markdown-preview'], 'area', function () {
           withAutomation(function () { VexProto.handleAction('presentation'); });
-          /* 同一目标的连续讲解合并为一次停顿，中间步骤用轻提示自动推进（不再连弹卡片）。 */
+                                                      
           cue(g('Act5Step2', '沿着章节，一段一段展开。'), ['.vex-deck'], 'area');
           later(1800, function () {
             click('.vex-deck [data-deck="next"]');
@@ -186,7 +186,7 @@
       prepare: function () { ensureText(routeEdited); setLayout('read'); focusTargets = ['.tb-menuitem[data-menu^="文件"]']; focusPreferred = 'bottom'; },
       run: function (done) {
         ensureText(routeEdited); setLayout('read');
-        /* 菜单里需要高亮的几个按钮一起高亮（加粗高亮环已可读）。 */
+                                         
         pauseForContinue(g('Act6Step1', '想继续写，可以保存这份 Markdown。'), ['.tb-menuitem[data-menu^="文件"]'], 'control', function () {
           openMenu('文件(F)');
           cue(g('Act6Menu', '保存、导出与发布平台，都在这个菜单里。'), ['.menu-flyout'], 'control');
@@ -212,7 +212,7 @@
   function chooseLayout(id) { if ($('#workspace-layout-menu').hidden) click('#workspace-layout'); click('#workspace-layout-menu [data-layout="' + id + '"]'); }
   function closeMenu() { if (window.VexProto) VexProto.closeMenu(); }
   function openMenu(menu) { var key = menu.replace(/\(.*/, ''); click('.tb-menuitem[data-menu^="' + key + '"]'); }
-  /* 按展开状态设置，避免开启动画期间重复点击开关把大纲收回。 */
+                                    
   function ensureOutline() {
     withAutomation(function () { VexWorkbench.showStructure(true); });
   }
@@ -259,7 +259,7 @@
     var key = keys[index], selector = '#typography-panel [data-typography-key="' + key + '"]', button = $(selector);
     if (!button) { cycleTypography(keys, done, index + 1); return; }
     click(selector);
-    /* 卡片已无独立标题行：名称从 aria-label 前缀读取（"名称，应用此正文排版"）。 */
+                                                      
     var label = (button.getAttribute('aria-label') || '').split('，')[0];
     cue('排版：' + label, [selector], 'control');
     later(1200, function () { cycleTypography(keys, done, index + 1); });
@@ -271,7 +271,7 @@
     pendingContinue = next;
     cue(message, targets, kind, { showCard: true });
   }
-  /* 门：等待用户亲手点目标；「继续」= 程序代点；两级门内点错项给纠正提示。 */
+                                            
   function waitForClick(allowed, message, options, done) {
     if (typeof options === 'function') { done = options; options = {}; }
     if (!open || !running) return;
@@ -298,11 +298,11 @@
     var expected = '';
     var node = document.querySelector(gate.allowed[0]);
     if (node) {
-      /* 布局卡片的 textContent 含说明与勾选符号，纠正文案只取按钮主标题。 */
+                                                   
       var label = node.querySelector('strong');
       expected = (label ? label.textContent : node.getAttribute('aria-label') || node.textContent || '').trim();
     }
-    /* 「继续」按钮由 cue() 依据 gate 状态直接渲染，无需额外更新按钮。 */
+                                                
     cue(g('GateWrongFormat', '这次选「{0}」').replace('{0}', expected), gate.allowed, gate.kind, { showCard: true });
   }
   function gateAllows(target) {
@@ -338,7 +338,7 @@
   function storyCount(count) {
     return '<span class="story-count action-count" aria-label="第 ' + count.replace('/', ' / ') + ' 步">' + count + '</span>';
   }
-  /* 点状进度：每幕一颗，当前幕加长高亮（参考评审稿）。 */
+                                 
   function storyDots() {
     var out = '';
     for (var i = 0; i < acts.length; i++) {
@@ -362,7 +362,7 @@
     }
     cursor.hidden = true;
     pointer.hidden = true;
-    /* 动作行：点状进度居左；上一步 / 继续（暂停或门）/ 下一步居右，均无箭头、随时可跳幕。 */
+                                                      
     var resume = paused ? '<button class="tour-continue tour-next" data-tour="continue">继续</button>'
       : gate ? '<button class="tour-continue tour-next" data-tour="proxy">继续</button>' : '';
     card.innerHTML = storyMeta(actTitle(acts[stepIndex])) + '<p class="tour-feedback story-live" aria-live="polite">' + VexEsc(message) + '</p><div class="story-actions"><span class="story-dots">' + storyDots() + '</span><span class="story-flex"></span>'
@@ -461,12 +461,12 @@
     if (options.automatic && window.VexStorage && VexStorage.getItem(guideSeenKey) === '1') return;
     if (window.VexStorage) VexStorage.setItem(guideSeenKey, '1');
     open = true; previousFocus = document.activeElement; layer.hidden = false; renderIntro(); schedule();
-    /* 引导期间钉住三条悬浮工具条：排版/导图样式等高亮目标不会是空的。 */
+                                          
     ['pinEditor', 'pinReading', 'pinMap'].forEach(function (key) { VexPreferences.set(key, true); });
   }
 
-  // Overlay geometry intentionally follows the real controls. The same mask
-  // is used for menus, editors, the map and result cards, so the pointer never
+                                                                            
+                                                                               
   // drifts when the workbench reflows.
   var pointer = document.createElement('div'); pointer.className = 'vex-tour-pointer'; pointer.setAttribute('aria-hidden', 'true'); layer.appendChild(pointer);
   function rects() {
@@ -534,7 +534,7 @@
       if (!open || automating || card.contains(event.target)) return;
       if (gate) {
         if (gateAllows(event.target)) {
-          // 放行目标点击，让应用自身处理；点击完成后进入下一段。
+                                       
           if (eventName === 'click') later(0, completeGate);
           return;
         }
@@ -554,6 +554,6 @@
   window.addEventListener('resize', layout);
   new MutationObserver(layout).observe(app(), { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'style', 'class', 'data-active'] });
   window.VexGuide = { start: start, close: close, allows: function (target) { return !open || automating || card.contains(target); }, get active() { return open; } };
-  // 写作不被自动弹窗打断；只有评审场景自动打开，平时由常驻入口重看。
+                                     
   if (new URLSearchParams(location.search).get('scenario') === 'guide') setTimeout(function () { start({ automatic: true }); }, 300);
 })();

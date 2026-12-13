@@ -9,17 +9,17 @@
     <AvaloniaVersion>12.2.1</AvaloniaVersion>
     <AvaloniaEditVersion>12.0.0</AvaloniaEditVersion>
     <AvaloniaControlsDataGridVersion>12.1.2</AvaloniaControlsDataGridVersion>
-    <!-- Svg.Skia 5.2.0 起最低要求 SkiaSharp 4.148.0；4.x 的 libSkiaSharp 以 LOAD_LIBRARY_SEARCH_DEFAULT_DIRS 加载 dwrite，
-         未打 KB2533623 的 Win7 上字体管理器建不出来（启动 NRE）。5.1.1 随 Avalonia 解析出 SkiaSharp 3.119.4（普通 LoadLibraryW）；
-         Svg.Controls.Skia.Avalonia 须同步停在最后一个 5.1.1 基线版 12.0.0.13。 -->
+    
+
+
     <SvgSkiaVersion>5.1.1</SvgSkiaVersion>
     <UrsaAvaloniaVersion>2.3.2</UrsaAvaloniaVersion>
     <PdfPigVersion>0.1.17-alpha-202612060029-d6339</PdfPigVersion>
     <ReverseMarkdownVersion>6.4.1</ReverseMarkdownVersion>
     <ReactiveUIAvaloniaVersion>12.1.9</ReactiveUIAvaloniaVersion>
-    <!-- Semi 12.2.0-beta2 对齐 Avalonia 12.2.1；引入传递依赖 Irihi.Avalonia.Shared 0.5.0（自动随解析流入）。 -->
+    
     <SemiAvaloniaVersion>12.2.0-beta2</SemiAvaloniaVersion>
-    <!-- Semi 的 AvaloniaEdit 主题随 AvaloniaEdit 的版本线走（须与 AvaloniaEditVersion 相同）；闭源免费包（铱泓 EULA）。 -->
+    
     <SemiAvaloniaEditVersion>12.0.0</SemiAvaloniaEditVersion>
     <DotNetLibrariesVersion>11.0.1</DotNetLibrariesVersion>
     <LibGit2SharpVersion>0.32.0</LibGit2SharpVersion>

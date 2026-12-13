@@ -31,7 +31,7 @@
       var caret = selection.getRangeAt(0).cloneRange(); caret.collapse(false);
       var rect = caret.getBoundingClientRect();
       if (rect.height) return rect;
-      // Empty lines have no range box; use their own line, never the whole paragraph.
+                                                                                      
       var node = selection.focusNode, offset = selection.focusOffset;
       if (node.nodeType === Node.TEXT_NODE && node.length) {
         caret.setStart(node, offset ? offset - 1 : 0);

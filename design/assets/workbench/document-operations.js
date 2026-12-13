@@ -1,4 +1,4 @@
-/* Source-preserving operations used by the prototype's contextual controls. */
+                                                                               
 (() => {
   'use strict';
   function cells(line) {
@@ -62,7 +62,7 @@
     }
     return { text: text.slice(0, start) + marker + text.slice(start, end) + marker + text.slice(end), start: start + marker.length, end: end + marker.length };
   }
-  /* <span style> 行内样式（字号/前景色/背景色）：选区被同款 span 包住时改写或解包，否则新包一层。 */
+                                                                 
   const SPAN_OPEN = /<span\s+style="([^"]*)"\s*>/;
   function parseSpanStyle(raw) {
     const style = {};
@@ -78,7 +78,7 @@
   }
   function wrapSpan(text, start, end, prop, value, toggle = true) {
     if (start === end) return { text, start, end };
-    /* 只看紧贴选区左侧的开标签：取窗口里最近一个 '<span'，否则更早的 span 会干扰合并判定。 */
+                                                           
     const window = text.slice(Math.max(0, start - 200), start);
     const at = window.lastIndexOf('<span');
     const open = at >= 0 ? SPAN_OPEN.exec(window.slice(at)) : null;
@@ -90,7 +90,7 @@
         const openTag = '<span style="' + serializeSpanStyle(style) + '">';
         return { text: text.slice(0, absolute) + openTag + inner + '</span>' + text.slice(end + 7), start: absolute + openTag.length, end: absolute + openTag.length + inner.length };
       }
-      if (!toggle) return { text, start, end }; /* 选色器设同值：无操作，保住选区 */
+      if (!toggle) return { text, start, end };                      
       delete style[prop];
       if (!Object.keys(style).length) return { text: text.slice(0, absolute) + inner + text.slice(end + 7), start: absolute, end: absolute + inner.length };
       const openTag = '<span style="' + serializeSpanStyle(style) + '">';

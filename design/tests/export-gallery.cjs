@@ -1,6 +1,6 @@
-// 图鉴缩略图导出（一次性工具）：mermaid.render 直接出 SVG（htmlLabels:false 走原生 <text>，
-// SvgImage 可渲染；默认主题输出 #hex 字面量）→ <style> class 颜色规则内联到元素 → 删 style 块。
-// 产物 src/Vex/Assets/MermaidGallery/*.svg，由 Vex 端后台线程预解析+缓存（弹出即现）。
+                                                                     
+                                                                      
+                                                                  
 const { chromium } = require('playwright');
 const OUT = 'E:/github/Apps/Vex/src/Vex/Assets/MermaidGallery';
 
@@ -10,7 +10,7 @@ const OUT = 'E:/github/Apps/Vex/src/Vex/Assets/MermaidGallery';
   await page.goto('http://127.0.0.1:4319/design/Vex.html?preview=1', { waitUntil: 'networkidle' });
   await page.waitForTimeout(2000);
 
-  // 独立 mermaid 初始化：默认主题（#ECECFF 节点），htmlLabels:false 走原生 text（SvgImage 兼容）。
+                                                                            
   await page.evaluate(() => {
     mermaid.initialize({
       startOnLoad: false,
@@ -30,9 +30,9 @@ const OUT = 'E:/github/Apps/Vex/src/Vex/Assets/MermaidGallery';
       const host = document.createElement('div');
       host.style.display = 'none';
       host.innerHTML = raw;
-      document.body.appendChild(host); // style.sheet 需要元素在文档里才生成
+      document.body.appendChild(host);                           
       const styleEl = host.querySelector('style');
-      // <style> 里 class 颜色规则（fill/stroke/color）展开为元素 style 属性。
+                                                               
       if (styleEl && styleEl.sheet) {
         for (const rule of styleEl.sheet.cssRules) {
           if (!rule.selectorText || !rule.style || !rule.selectorText.includes('.') || rule.selectorText.includes('@')) continue;
@@ -52,7 +52,7 @@ const OUT = 'E:/github/Apps/Vex/src/Vex/Assets/MermaidGallery';
           }
         }
       }
-      // foreignObject（HTML label，SvgImage 不渲染）→ <text>：位置取 foreignObject 中心，颜色取父链文字色。
+                                                                                      
       host.querySelectorAll('foreignObject').forEach(fo => {
         const label = (fo.querySelector('div')?.textContent || '').trim();
         const width = parseFloat(fo.getAttribute('width') || '0');
@@ -69,7 +69,7 @@ const OUT = 'E:/github/Apps/Vex/src/Vex/Assets/MermaidGallery';
         text.textContent = label;
         fo.replaceWith(text);
       });
-      // 删 style 块（颜色已内联；字体/阴影 SvgImage 不解析）。
+                                             
       styleEl?.remove();
       let result = host.innerHTML;
       if (!/<svg[^>]*xmlns=/.test(result)) result = result.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');

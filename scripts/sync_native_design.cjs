@@ -1,11 +1,11 @@
-// Sync the approved design contract into native library resources. No browser or third-party dependencies.
-// 支持 --check：不落盘，重新生成并与库内现有文件比对，漂移即退出码 1（供 CI 门禁）。
+                                                                                                           
+                                                   
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
-/* 库路径解析顺序：--library <path> > 位置参数 > 环境变量 CODEWF_AVALONIA_ROOT。
- * 不再内置盘符默认值（历史默认指向不存在的 D: 盘）；缺失或不存在时按用法退出。 */
+                                                               
+                                              
 const argv = process.argv.slice(2);
 const typographyOnly = argv.includes('--typography-only');
 const checkOnly = argv.includes('--check');
@@ -33,14 +33,14 @@ for (const name of ['prototype/palettes.js','generated/palette-rules-data.js','p
   vm.runInContext(fs.readFileSync(path.join(root,'design/assets',name),'utf8'),context);
 const palettes = context.VexPalettes;
 const types = context.VexTypes;
-/* 配色派生统一走共享模块（与生成器/浏览器编辑同源），不再解析 palettes.css 文本。 */
+                                                     
 const derive = (key, mode) => context.VexPaletteRules.deriveVars(
   Object.assign({}, context.VexPaletteRulesData.palettes[key][mode], context.VexPaletteRulesData.statusDefaults[mode]),
   mode, context.VexPaletteRulesData.derivation[mode]);
 const q = value => JSON.stringify(value);
-/* 生成结果统一收集，最后按模式落地（写入）或比对（--check）。 */
+                                       
 const outputs = [];
-/* 模板带 BOM，库侧 axaml 一律无 BOM：不剥掉就会每次都报「首行不同」的假漂移。 */
+                                                   
 const write = (file,text) => outputs.push({file: path.resolve(file), text: text.replace(/^﻿/,'').replace(/\r\n/g,'\n')});
 if (!typographyOnly) {
 const names = {graphite:'Graphite',indigo:'Indigo',teal:'Teal',pine:'Pine',sky:'Sky',amber:'Amber',crimson:'Crimson',violet:'Violet',terracotta:'Terracotta'};
@@ -48,17 +48,17 @@ const tokens = path.join(library,'src/Controls/CodeWF.Avalonia.Controls/Themes/S
 const template = fs.readFileSync(path.join(__dirname,'native-design/StudioPalette.template.axaml'),'utf8');
 for (const p of palettes) for (const mode of ['light','dark']) {
   const dark=mode==='dark', t=derive(p.key,mode);
-  /* WCAG 对比度：与库侧 StudioPaletteEngine.Luminance/Contrast 同式（线性化阈值 0.04045、权重 .2126/.7152/.0722），
-   * 两边任一处改公式，StudioTokenParityTests 的逐键比色就会红。 */
+                                                                                                
+                                                 
   const channel=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);};
   const lum=h=>{const p=h.replace('#','');return [0,2,4].map(j=>channel(parseInt(p.substr(j,2),16))).reduce((s,v,i)=>s+v*[0.2126,0.7152,0.0722][i],0);};
   const vs=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);};
-  /* 一组底色共用的文字色：白与黑取「最差那枚对比更高者」，与引擎 OnColors 同样用 >= 让平局归白。 */
+                                                             
   const onColors=(...hexes)=>{const worst=ink=>Math.min(...hexes.map(h=>vs(ink,h)));return worst('#FFFFFF')>=worst('#000000')?'#FFFFFF':'#000000';};
-  /* 画布三键必须取 deriveVars 里的 §5.1 去色温值（原型 palettes.css 烧的就是它），不能取 p.darkPaper/p.darkPanel
-   * 这类编写层原始值：那样九套暗色各带各的色温，大面积画布整体不像原型，而 --check 全绿也发现不了，
-   * 因为漂移就烧在取数行里。派生表里 --paper/--surface 同值（都= 去温后的 paper），--panel = 去温后的 surface。
-   * 分段控件两键与浮起面同样直接取派生表：它们原本是这里自算的三个 mix，与库引擎各写一遍。 */
+                                                                                       
+                                                         
+                                                                                 
+                                                     
   const paper=t.paper, surface=t.panel, fgColor=t.fg;
   const colors={StudioBackgroundColor:t.bg,StudioSurfaceColor:surface,
     StudioPaperColor:paper,StudioRaisedColor:t.hover,StudioBorderColor:t.border,
@@ -67,39 +67,39 @@ for (const p of palettes) for (const mode of ['light','dark']) {
     StudioSecondaryColor:t['accent-decoration'],StudioPrimaryColor:t.primary,StudioGradientStartColor:t.primary,
     StudioGradientEndColor:t['gradient-end'],StudioTextGradientEndColor:t['gradient-end']};
   let text=template.replace(/<Color x:Key="([^"]+)">[^<]+<\/Color>/g,(all,key)=>`<Color x:Key="${key}">${colors[key]||'#24766B'}</Color>`);
-  /* 状态软底与实色全部直接取原型派生表的键，不在这里重抄 §3 公式：palette-rules.js 的模块头写明
-   * 「公式与常数的唯一事实源是规则附录 A，禁止在任何一侧另抄」。曾因本处自有一套 mix 收敛，
-   * 与库侧引擎各说各话——同一控件在内置配色与用户配色下两种深浅，而 StudioTokenParityTests 看不见。
-   * 键位：-soft/-hover-bg 是 hover 档、-pressed-bg 深一档；状态字色 *-hover-fg/-pressed-fg 由 §3
-   * 的状态色族不动点解出，保证文字对自家两档软底同时 ≥4.5（曾因缺映射导致暗色徽章浅底配浅字 1.0:1）。 */
+                                                             
+                                                    
+                                                                 
+                                                                                  
+                                                              
   const brushes={StudioOnPrimary:t['on-primary'],StudioPrimaryHover:t['primary-hover'],StudioPrimaryPressed:t['primary-pressed'],
     SemiColorSuccess:t['status-success'],SemiColorWarning:t['status-warning'],SemiColorDanger:t['status-error'],
     SemiColorDangerActive:t['danger-pressed-fg'],
     SemiColorDangerLight:t['status-error-bg'],SemiColorDangerLightActive:t['danger-pressed-bg'],
     SemiColorSuccessLight:t['success-soft'],SemiColorWarningLight:t['warning-soft'],
     StatusCardTopTextForeground:t['fg'],
-  /* 徽章左侧胶囊有两张脸：默认/Debug 落在强调色上（--on-primary），Info/Warn/Error/Fatal 落在状态实色上。
-   * 一个前景键喂不满两套底色——鼠尾草的 accent 要黑字（白字仅 3.56:1），浅底 success 要白字（黑字 4.17:1）。 */
+                                                                            
+                                                                            
   StatusBadgeStatusTextForeground:onColors(t['status-success'],t['status-warning'],t['status-error']),
     PgSelectedText:t['on-primary'],StatusBadgeLeftTextForeground:t['on-primary']};
   text=text.replace(/<SolidColorBrush x:Key="([^"]+)">[^<]+<\/SolidColorBrush>/g,(all,key)=>brushes[key]?`<SolidColorBrush x:Key="${key}">${brushes[key]}</SolidColorBrush>`:all);
-  /* 操作面渐变的第二停点走装饰副色（--gradient-end），已在 colors 里按键派发，
-   * 这里不再整段改写模板中的 GradientStop——那会把它压回 primary，库里的「独立渐变」设计随之消失。 */
+                                                     
+                                                                  
   const extra={StudioHover:t.hover,StudioPressed:t.pressed,StudioSelected:t['accent-soft'],StudioControlBorder:t['control-border'],StudioAccentInk:t['accent-ink'],StudioFieldBorder:t['field-border'],StudioFocusRing:t['focus-ring'],StudioDisabled:t['fg-disabled']};
   const extraText=Object.entries(extra).map(([key,value])=>`    <Color x:Key="${key}Color">${value}</Color>\n    <SolidColorBrush x:Key="${key}" Color="{StaticResource ${key}Color}"/>`).join('\n');
   text=text.replace('    <!-- 颜色令牌',`    <Color x:Key="StudioPaperColor">${colors.StudioPaperColor}</Color>\n${extraText}\n    <!-- 颜色令牌`);
   write(path.join(tokens,names[p.key]+(dark?'Dark':'Light')+'.axaml'),text);
 }
 let index='<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:themes="using:CodeWF.Avalonia.Controls.Themes">\n<ResourceDictionary.ThemeDictionaries>\n';
-/* Default/Light/Dark 指向 indigo（库默认配色），与库生成器 generate-studio-cs.cjs 的 _index 约定一致；
- * 本脚本不产出 Default*.axaml，指向不存在的文件会让库编译失败（AVLN2000）。 */
+                                                                                  
+                                                      
 index+='<ResourceInclude x:Key="Default" Source="IndigoLight.axaml"/>\n<ResourceInclude x:Key="Light" Source="IndigoLight.axaml"/>\n<ResourceInclude x:Key="Dark" Source="IndigoDark.axaml"/>\n';
 for(const p of palettes) for(const mode of ['Light','Dark']) if(names[p.key]!=='Default') index+=`<ResourceInclude x:Key="{x:Static themes:StudioTheme.${names[p.key]+mode}}" Source="${names[p.key]+mode}.axaml"/>\n`;
 index+='</ResourceDictionary.ThemeDictionaries>\n';
 for(const p of palettes) index+=`<SolidColorBrush x:Key="StudioSwatch${names[p.key]}">${p.light}</SolidColorBrush>\n`;
 write(path.join(tokens,'_index.axaml'),index+'</ResourceDictionary>\n');
-/* 库侧配色目录（StudioPalettes.g.cs）由库自身 scripts/generate/generate-studio-cs.cjs
- * 从规则附录 A 生成，这里不再二次写出，避免两处生成器互相覆盖。 */
+                                                                          
+                                      
 }
 
 function declarations(css,selector) {
@@ -138,8 +138,8 @@ for(const t of types){const body=declarations(context.VexTypeRules(t.key,false),
   catalog+=`        new(${q(t.key)}, ${q(t.label)}, ${q(t.en)}, ${q(t.note)}, ${t.recommended}, ${size}, ${leading}, ${q(context.VexDesign.typeTokens[t.key].light.text)}, ${q(context.VexDesign.typeTokens[t.key].dark.text)}, ${q(t.light)}, ${q(t.dark)}, ${q(body['font-family']?.includes('Serif')?'serif':body['font-family']?.includes('mono')?'mono':'system')}, [${[1,2,3,4,5,6].map(l=>heading(t,l,size)).join(', ')}], ${q(context.VexTypeExport(t.key,false))}, ${q(context.VexTypeExport(t.key,true))}, ${quote(t,size)}, ${q(paragraph['text-align']==='justify'?'Justify':'Left')}) { ParagraphIndent = ${px(paragraph['text-indent']||'0',size)} },\n`;
 }
 catalog+='    ];\n    public static ArticleTypography? Find(string? key) => All.FirstOrDefault(item => item.Key == key);\n}\n';
-/* 排版目录 g.cs 自五工程迁移（V2.0.0.0）起住在 Vex 仓 src/CodeWF.Avalonia.Markdown.Lite/Themes/，
- * 不再随库根走——迁移后这里若仍拼 library 路径，--check 会对不存在的文件报漂移。 */
+                                                                                 
+                                                      
 write(path.join(root,'src/CodeWF.Avalonia.Markdown.Lite/Themes/ArticleTypographyCatalog.g.cs'),catalog);
 if (checkOnly) {
   const drifted = [];
@@ -157,8 +157,8 @@ if (checkOnly) {
 } else {
   for (const {file,text} of outputs) {
     fs.mkdirSync(path.dirname(file),{recursive:true});
-    /* 跟随目标文件现有换行风格：库内 axaml/cs 是 CRLF，统一写 LF 会让 18 个令牌文件
-     * 每次同步都产生纯换行漂移（同 Vex.Setup.iss 病灶）。新文件默认 LF。 */
+                                                         
+                                                    
     const existing = fs.existsSync(file) ? fs.readFileSync(file,'utf8') : '';
     fs.writeFileSync(file, existing.includes('\r\n') ? text.replace(/\n/g,'\r\n') : text);
   }

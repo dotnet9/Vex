@@ -1,15 +1,15 @@
-/* ============================================================
-   Vex 界面原型 · 交互层（单页版）
-   主窗体为 Vex.html，采用单窗口固定视图组合；菜单与状态栏的界面
-   在窗体内以浮层呼出：
-   - VexProto.toast(msg)          操作反馈（对应 App 状态栏提示）
-   - VexProto.applyTheme(key)     程序化切主题
-   - VexProto.attachMenuBar(el)   标题菜单栏（数据取自 ShellTitleMenuView.axaml）
-   - VexProto.handleAction        页面注入：处理菜单呼出动作（act 名）
-   ============================================================ */
+                                                               
+                      
+                                      
+             
+                                                    
+                                        
+                                                                      
+                                                      
+                                                                  
 (function () {
-  /* 键盘模态跟踪（评审修订）：首次 Tab 进入键盘导航时给 html 标记 data-kbd，pointerdown 清除；
-     配合全局 :focus-visible 规则为不触发启发式的引擎兜底焦点环（见 prototype.css）。 */
+                                                                  
+                                                               
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Tab' && !event.defaultPrevented) document.documentElement.setAttribute('data-kbd', '');
   });
@@ -22,7 +22,7 @@
   };
   window.VexProto = VexProto;
 
-  /* ---------- Toast（右下角、主题化、可关闭） ---------- */
+                                                
   var toastWrap = null;
   VexProto.toast = function (msg) {
     if (!toastWrap) {
@@ -56,8 +56,8 @@
     requestAnimationFrame(function () { t.classList.add('show'); });
     setTimeout(dismiss, 1900);
   };
-  /* 键直查版 toast：文案取自 VEX_DATA.languages（verify.cjs 审计键存在性），
-   * 值可含 {0} 占位符，多余实参按序填充。 */
+                                                           
+                             
   VexProto.toastKey = function (key) {
     var args = Array.prototype.slice.call(arguments, 1);
     var value = window.VexL && window.VexL.get ? window.VexL.get(key) : key;
@@ -66,7 +66,7 @@
     VexProto.toast(typeof value === 'string' ? value : key);
   };
 
-  /* ---------- 标题菜单（ShellTitleMenuView.axaml 的原型化） ---------- */
+                                                                 
   var THEME_ITEMS = [
     { label:'跟随系统', action:'theme', arg:'system', check:true }, { label:'浅色', action:'theme', arg:'light', check:true }, { label:'深色', action:'theme', arg:'dark', check:true }, { sep:true }
   ].concat(VexPalettes.map(function(p){return {label:p.label,action:'palette',arg:p.key,check:true};}));
@@ -149,16 +149,16 @@
       { label: '检查更新', act: 'dlg-update' }, { label: '关于 Vex', act: 'dlg-about' }
     ]}
   ];
-  /* 菜单收敛（评审决定）：编辑/插入/段落/格式/工具 五个菜单退役——
-     插入与格式全部下沉到常驻写作工具带（Vex.html #format-toolbar），撤销重做/查找走快捷键与工具带，
-     平台复制并入「文件→导出」子菜单，自动配对归入「视图」；全部命令保留命令面板（F1）检索。
-     偏好设置/MCP 设置 只保留图标栏设置入口，菜单不再重复。 */
+                                       
+                                                                 
+                                                  
+                                      
   if (new URLSearchParams(location.search).get('platform') === 'macos') MENUS.unshift({key:'app',label:'Vex',items:[{label:'关于 Vex',act:'dlg-about'},{label:'偏好设置…',gesture:'⌘,',action:'preferences'},{sep:true},{label:'退出 Vex',gesture:'⌘Q',action:'exit-app'}]});
   VexProto.menuData = MENUS;
   var menuNav = document.querySelector('.tb-menu');
   menuNav.innerHTML = MENUS.map(function (menu) { return '<button class="tb-menuitem" type="button" aria-haspopup="true" aria-expanded="false">' + menu.label + '</button>'; }).join('');
 
-  /* 把一个 .tb-menu 导航容器变成可交互菜单 */
+                                
   var openMenuKey = null;
   var menuHost = null;
   var menuTrigger = null;
@@ -184,7 +184,7 @@
   VexProto.closeMenu = closeOpenMenu;
 
   function fitMenu(menu, availableHeight) {
-    // Keep every command reachable even when compact groups exceed the window.
+                                                                               
     menu.style.maxHeight = ''; menu.style.overflowY = '';
     menu.classList.remove('menu-compact');
     if (menu.offsetHeight > availableHeight) menu.classList.add('menu-compact');

@@ -15,7 +15,7 @@ const docHref = docUrl('');
 const installerUrl = (file: string) => metrics.release?.assets?.find((asset) => asset.name === file.replace('{version}', version))?.url ?? downloadUrl;
 const designOk = hasDesign();
 
-/** 主视觉轮播：优先展示当前版本的真实控件截图。 */
+                             
 const shots = [
   { media: media('views-instant'), tag: '写作工作区', caption: '文件列表、即时编辑与文档大纲，共用一份 Markdown' },
   { media: media('views-switch'), tag: '四视图切换', caption: '本地验收录制：即时、源码对照、阅读、导图实际切换' },
@@ -29,10 +29,10 @@ const shots = [
   (s): s is { media: { src: string; animated: boolean }; tag: string; caption: string } => !!s.media,
 );
 
-/**
- * 四种视图：点标签即切换下方大图。
- * 每项由媒体映射选取当前截图，没有时再使用已有媒体。
- */
+   
+                   
+                            
+   
 const views = [
   { key: 'edit', name: '即时编辑', one: '点正文直接写，离开后回到排版', icon: 'edit' as const, media: media('views-instant') ?? media('workspace') },
   { key: 'code', name: '源码', one: '完整 Markdown，随时精修', icon: 'code' as const, media: media('views-source') ?? media('source-preview') },
@@ -40,7 +40,7 @@ const views = [
   { key: 'mindmap', name: '思维导图', one: '从标题长出文章结构', icon: 'mindmap' as const, media: media('views-mindmap') ?? media('mindmap-dark') },
 ];
 
-/** 左右交替的产品区块：大图（优先动图）+ 一行标题 + 一行说明 + 要点 */
+                                           
 const blocks = [
   {
     key: 'mindmap',
@@ -82,7 +82,7 @@ const blocks = [
   },
 ];
 
-/** 小功能卡片：标题 + 一行 */
+                    
 const cards = [
   { icon: 'folder', title: '文件夹工作流', one: '打开目录即列出文档，外部变更自动检测' },
   { icon: 'search', title: '查找与替换', one: '留在正文区，不遮挡文件栏' },
@@ -109,7 +109,7 @@ const platformIcon = (platform: string) => platform === 'Linux' ? ('linux' as co
   active="home"
 >
   <div class="wrap" data-pagefind-body>
-    <!-- Hero：一句话 + 主 CTA + 当前界面图 -->
+                                     
     <section class="hero hero-compact" data-pagefind-meta="title:维刻 Vex 官网">
       <img src="/logos/vex.svg" alt="维刻 Vex" width="72" height="72" style="margin:0 auto 14px" />
       <h1><span class="grad">写下想法，看见脉络</span></h1>
@@ -126,7 +126,7 @@ const platformIcon = (platform: string) => platform === 'Linux' ? ('linux' as co
       <p class="hero-note">Windows · macOS · Linux · 开源免费 · MIT License</p>
     </section>
 
-    <!-- 主视觉：界面演示轮播 -->
+                       
     {
       shots.length > 0 && (
         <section class="section" id="shots" style="padding-top: 20px">
@@ -139,7 +139,7 @@ const platformIcon = (platform: string) => platform === 'Linux' ? ('linux' as co
       )
     }
 
-    <!-- 四种视图：点标签切换大图 / 动图 -->
+                              
     <section class="section" id="views">
       <div class="sec-head center">
         <h2>一份 Markdown，四种看法</h2>
@@ -148,7 +148,7 @@ const platformIcon = (platform: string) => platform === 'Linux' ? ('linux' as co
       <MediaSwitch items={views} id="viewSwitch" />
     </section>
 
-    <!-- 产品区块：左右交替，大图为主 -->
+                           
     {
       blocks.map((b, i) => (
         <section class:list={['section', 'feature-row', { flip: i % 2 === 1 }]} id={b.key}>
@@ -199,7 +199,7 @@ const platformIcon = (platform: string) => platform === 'Linux' ? ('linux' as co
       ))
     }
 
-    <!-- 小功能卡片：标题 + 一行 -->
+                          
     <section class="section" id="more">
       <div class="sec-head center">
         <h2>还有这些顺手的地方</h2>
@@ -219,7 +219,7 @@ const platformIcon = (platform: string) => platform === 'Linux' ? ('linux' as co
       </div>
     </section>
 
-    <!-- 本地优先 -->
+                 
     <section class="section" id="files">
       <div class="sec-head center">
         <h2>文件属于你</h2>
@@ -240,7 +240,7 @@ const platformIcon = (platform: string) => platform === 'Linux' ? ('linux' as co
       </div>
     </section>
 
-    <!-- 下载 -->
+               
     <section class="section" id="download">
       <div class="sec-head center">
         <h2>下载</h2>
@@ -276,7 +276,7 @@ const platformIcon = (platform: string) => platform === 'Linux' ? ('linux' as co
       </p>
     </section>
 
-    <!-- 文档入口 -->
+                 
     <section class="section" id="docs">
       <div class="eco-row">
         <a class="card eco" href={docHref}>
@@ -298,7 +298,7 @@ const platformIcon = (platform: string) => platform === 'Linux' ? ('linux' as co
       </div>
     </section>
 
-    <!-- 开源 -->
+               
     <section class="section" id="opensource">
       <div class="card oss-card">
         <div class="oss-left">
@@ -330,7 +330,7 @@ const platformIcon = (platform: string) => platform === 'Linux' ? ('linux' as co
 </Base>
 
 <script>
-  // 四种视图：点击切换说明
+                
   (function () {
     const wrap = document.getElementById('viewSwitch');
     if (!wrap) return;

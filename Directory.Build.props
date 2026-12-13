@@ -1,9 +1,9 @@
 <Project>
   <Import Project="build/ProjectDefaults.props" />
   <PropertyGroup>
-    <!-- 自研库（libs/CodeWF.Avalonia、libs/CodeWF.Toolkit）以 git submodule 源引用，Vex 不消费其 NuGet 包；
-         NuGet 发布只作为"库升级/打包/发布"检查点管道（scripts/prepare_local_libraries.ps1 等，供 Vox 与外部消费者）。
-         指针策略为手动 bump：git -C libs/<库名> fetch && 检出目标 commit 后在 Vex 提交指针，库 main 故障不拖累 Vex 构建。 -->
+    
+
+
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
     <DebugType>portable</DebugType>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
@@ -16,10 +16,10 @@
     <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts\packages\</PackageOutputPath>
     <Version>2.4.1.0</Version>
     <LibrariesVersion>12.2.0.6</LibrariesVersion>
-    <!-- 本文件放两个版本节点：Version = 应用本体（release.yml 版本一致性校验读取）；
-         LibrariesVersion = 迁入库共享版本线（Markdown / Markdown.Lite / Markdown.Core /
-         MindView，publish-nuget.yml 的 tag 校验读本节点），四库 csproj 以
-         $(LibrariesVersion) 覆写，发版只改这里一处。 -->
+    
+
+
+
     <Authors>Vex Contributors</Authors>
     <Company>CodeWF</Company>
     <Title>Vex - 维刻</Title>
@@ -30,13 +30,13 @@
     <PackageProjectUrl>https://vex.codewf.com/</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
-    <!-- 库包元数据：包内 README 按各工程目录独立维护，图标共享仓库根资源。 -->
+    
     <PackageIcon>logo.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Copyright>Copyright © 2026 Vex(维刻) - CodeWF(码坊) https://codewf.com</Copyright>
     <ImplicitUsings>enable</ImplicitUsings>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <!-- 参考 WalletWasabi：传递依赖漏洞全量审计（level=low 起报，只警告不阻断构建）。 -->
+    
     <NuGetAudit>true</NuGetAudit>
     <NuGetAuditMode>all</NuGetAuditMode>
     <NuGetAuditLevel>low</NuGetAuditLevel>
@@ -48,8 +48,8 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(MSBuildProjectName)' != 'Vex.Generators'">
-    <!-- Banned API 门禁（参考 WalletWasabi）：命中 BannedSymbols.txt 即编译错误，写明替代方案。
-         源生成器工程（Vex.Generators）排除：它自身依赖 Roslyn 包且退出了 CPM，注入会报 NU1015。 -->
+    
+
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
   </ItemGroup>

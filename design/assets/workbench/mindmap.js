@@ -1,4 +1,4 @@
-/* 原型解析器：保留段落边界与源码行号。正式接入应使用 Markdown AST。 */
+                                             
 (function () {
   'use strict';
   var segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh', { granularity: 'grapheme' }) : null;
@@ -29,8 +29,8 @@
     for (var i = 0; i < lines.length;) {
       var start = i, line = lines[i], match;
       if (!line.trim()) { i++; continue; }
-      /* Front matter（FR-16）：顶部的 --- 元数据块整体归为一个 frontmatter 块，
-         不再让收尾的 --- 被误判为 setext 标题下划线。 */
+                                                              
+                                         
       if (i === 0 && /^\s*---\s*$/.test(line)) {
         var fmEnd = -1, metaLines = [];
         for (var n = 1; n < lines.length; n++) {

@@ -9,9 +9,9 @@ interface Props {
   title: string;
   description?: string;
   active?: '' | 'home' | 'docs' | 'changelog';
-  /** 文档页：正文结束后的自定义内容（评论区等） */
+                              
   simpleFooter?: boolean;
-  /** 搜索索引是否存在（构建产物判断，缺省时不弹出无效搜索） */
+                                    
   search?: boolean;
 }
 
@@ -44,7 +44,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL('/logos/vex.svg', Astro.site)} />
     <script is:inline>
-      // 主题初始化：优先用户选择，其次跟随系统（阻塞式防闪烁）
+                                    
       (function () {
         try {
           var t = localStorage.getItem('vex-theme');
@@ -66,7 +66,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <SearchModal />
 
     <script>
-      // 汉堡按钮仅在文档页（存在侧栏）时可用
+                           
       if (!document.getElementById('docSidebar')) {
         document.getElementById('menuBtn')?.style.setProperty('display', 'none');
       }

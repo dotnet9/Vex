@@ -1,4 +1,4 @@
-/* A detached light page keeps copied articles independent of the app theme. */
+                                                                               
 (function () {
   'use strict';
   var platforms=[{key:'wechat',label:'微信公众号'},{key:'zhihu',label:'知乎'},{key:'juejin',label:'稀土掘金'}];

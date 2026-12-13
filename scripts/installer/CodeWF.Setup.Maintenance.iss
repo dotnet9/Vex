@@ -2,7 +2,7 @@
 #define CodeWFSetupMaintenanceIncluded
 
 [CustomMessages]
-; 已有安装的原生维护入口；只读本产品注册，不接管安装或卸载引擎。
+                                 
 english.CWMMaintenance=Maintain existing installation
 chinesesimplified.CWMMaintenance=维护已有安装
 english.CWMMaintenanceDescription=Choose what to do with the registered installation.
@@ -60,7 +60,7 @@ var
 
 function CWMUninstallKey: String;
 begin
-  // 仅还原 Inno 的 {{ 转义一次；保留真实 AppId 的右花括号，不猜测或模糊匹配 GUID。
+                                                       
   Result := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\' +
     ExpandConstant('{#SetupSetting("AppId")}') + '_is1';
 end;
@@ -85,7 +85,7 @@ begin
   except
     Result := '';
   end;
-  // 根目录不是可接受的本产品安装目录。
+                      
   if Length(Result) <= 3 then Result := '';
 end;
 
@@ -97,7 +97,7 @@ begin
   Candidate := Trim(Command);
   if Candidate = '' then exit;
   if Copy(Candidate, 1, 1) = '"' then begin
-    // 标准 Inno UninstallString 只有带引号的可执行路径，不接受尾参或 shell 命令。
+                                                           
     if (Length(Candidate) < 3) or (Copy(Candidate, Length(Candidate), 1) <> '"') then exit;
     Candidate := Copy(Candidate, 2, Length(Candidate) - 2);
   end;
@@ -124,7 +124,7 @@ begin
   Entry.AppPath := '';
   Entry.UninstallCommand := '';
   Entry.Uninstaller := '';
-  // 所有开发夹具在编译时移除真实注册探测，不能由命令行重新启用。
+                                   
   #ifndef CodeWFSetupFixture
     try
       Key := CWMUninstallKey;
@@ -135,7 +135,7 @@ begin
       RegQueryStringValue(RootKey, Key, 'Inno Setup: App Path', InnoPath);
       Entry.AppPath := CWMNormalizePath(InnoPath);
       if Entry.AppPath = '' then Entry.AppPath := CWMNormalizePath(Location);
-      // 非空位置异常或两个位置不一致时只允许修复，不启动卸载器。
+                                     
       if (InnoPath <> '') and (CWMNormalizePath(InnoPath) = '') then exit;
       if (Location <> '') and ((CWMNormalizePath(Location) = '') or
         (CompareText(CWMNormalizePath(Location), Entry.AppPath) <> 0)) then exit;
@@ -151,7 +151,7 @@ var Entry: TCWMRegistration; I: Integer;
 begin
   if CWMRegistrationCount >= 4 then exit;
   if not CWMReadRegistration(RootKey, ScopeName, Entry) then exit;
-  // 32/64 位视图可能指向同一卸载器；同一作用域不重复展示。
+                                   
   for I := 0 to CWMRegistrationCount - 1 do
     if (Entry.ScopeName = CWMRegistrations[I].ScopeName) and
       (Entry.AppPath <> '') and (CompareText(Entry.AppPath, CWMRegistrations[I].AppPath) = 0) and
@@ -216,7 +216,7 @@ begin
     CWMPage.Add(FmtMessage(CustomMessage('CWMUninstallOption'), [CWMRegistrations[I].ScopeName, ExtractFileName(CWMRegistrations[I].AppPath)]));
   CWMPage.SelectedValueIndex := 0;
   CWMPage.CheckListBox.OnClickCheck := @CWMSelectionChanged;
-  { 完整路径单独展示并可复制，避免长路径挤出操作名称和作用域。 }
+                                   
   CWMLocationLabel := TNewStaticText.Create(WizardForm);
   CWMLocationLabel.Parent := CWMPage.Surface;
   CWMLocationLabel.Caption := CustomMessage('CWMSelectedLocation');
@@ -240,7 +240,7 @@ function CWMStartUninstaller(const Executable: String; var ResultCode: Integer):
 begin
   Result := False;
   ResultCode := 5;
-  // 夹具绝无外部卸载启动路径；生产只把已验证文件名交给系统，不传静默或任意参数。
+                                           
   #ifndef CodeWFSetupFixture
     Result := ShellExec('open', Executable, '', ExtractFileDir(Executable),
       SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode);
@@ -309,7 +309,7 @@ end;
 procedure CWMMaintenancePageChanged(PageID: Integer);
 begin
   if (CWMPage <> nil) and (PageID = CWMPage.ID) then begin
-    { 自定义页面使用扩展后的实际内容宽度，长安装路径由原生列表处理。 }
+                                       
     CWMPage.SubCaptionLabel.Width := CWMPage.SurfaceWidth;
     CWMPage.SubCaptionLabel.Height := ScaleY(54);
     CWMPage.CheckListBox.SetBounds(0, ScaleY(66), CWMPage.SurfaceWidth, ScaleY(100));
@@ -333,7 +333,7 @@ begin
     (CWMPage.SelectedValueIndex > CWMRegistrationCount) then begin Result := False; exit; end;
   if CWMPage.SelectedValueIndex = 0 then begin
     if CWMRepairPath <> '' then WizardForm.DirEdit.Text := CWMRepairPath;
-    // 后续仍由原生安装流程复制/注册/执行，不新增第二份 Run 或 Registry 项。
+                                                  
   end else begin
     Result := False;
     CWMUninstallSelected(CWMPage.SelectedValueIndex - 1);
@@ -350,7 +350,7 @@ end;
 <event('PrepareToInstall')>
 function CWMMaintenancePrepare(var NeedsRestart: Boolean): String;
 begin
-  // 即使其他事件代码尝试跳页，成功卸载后也不能进入安装阶段。
+                                 
   if CWMUninstalled or CWMBusy then Result := CustomMessage('CWMInstallBlocked')
   else Result := '';
 end;

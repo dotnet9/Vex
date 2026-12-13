@@ -29,7 +29,7 @@
   <ItemGroup>
     <AssemblyMetadata Include="Website" Value="$(PackageProjectUrl)" />
     <AvaloniaResource Include="Assets\**" Exclude="Assets\FileIcons\**" />
-    <!-- 随包模板：目录驱动（子文件夹=分组，templates.json=元数据），安装目录内为只读根。 -->
+    
     <Content Include="Templates\**\*.md" Link="Templates\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="Templates\templates.json" Link="Templates\templates.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
@@ -43,7 +43,7 @@
     <Content Include="..\..\docs\快速开始.md" Link="docs\快速开始.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\docs\鸣谢.md" Link="docs\鸣谢.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\docs\演示文档\**\*" Link="docs\演示文档\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <!-- 快速开始里的功能截图按相对路径引用；随包文档要在应用内离线看图，图片必须一起进包。 -->
+    
     <Content Include="..\..\docs\图片\**\*.png;..\..\docs\图片\**\*.gif" Link="docs\图片\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\scripts\register_vex_context_menu.ps1" Link="register_vex_context_menu.ps1" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\scripts\unregister_vex_context_menu.ps1" Link="unregister_vex_context_menu.ps1" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
@@ -73,8 +73,8 @@
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Markdown/MindView：源码工程随本仓迭代（Controls/ 目录，高频改动区，git 历史可见）；
-         Controls/Lang/DataGrid/Toolkit：成熟稳定走 nuget 包（升级=改版本号一行）。 -->
+    
+
     <ProjectReference Include="..\CodeWF.Avalonia.Markdown\CodeWF.Avalonia.Markdown.csproj" />
     <ProjectReference Include="..\CodeWF.Avalonia.MindView\CodeWF.Avalonia.MindView.csproj" />
     <PackageReference Include="CodeWF.Avalonia.Controls" />

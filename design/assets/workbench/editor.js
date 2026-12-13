@@ -1,4 +1,4 @@
-/* Prototype-only Markdown renderer and editable blocks. No external dependencies. */
+                                                                                     
 (() => {
   'use strict';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -65,7 +65,7 @@
       const block = { type, start: offsets[start], end: end < lines.length ? offsets[end] - 1 : text.length, line: start + 1, endLine: end, raw: lines.slice(start, end).join('\n'), html, ...extra };
       blocks.push(block); if (type === 'heading') headings.push(block);
     };
-    /* GitHub Alerts（GFM）：五类提示块的类别 → 样式类与中文标签。 */
+                                                 
     const CALLOUTS = {
       note: { cls: 'info', label: '备注' },
       tip: { cls: 'success', label: '提示' },
@@ -80,7 +80,7 @@
       if (i === 0 && line.trim() === '---') {
         const end = lines.findIndex((l, n) => n > 0 && /^(---|\.\.\.)\s*$/.test(l));
         if (end > 0) {
-          /* Front matter（FR-16）：即时视图渲染为只读元数据卡，原文经 data-markdown 原样回写。 */
+                                                                         
           const meta = lines.slice(1, end);
           const raw = lines.slice(start, end + 1).join('\n') + '\n\n';
           const rows = meta.map(l => {

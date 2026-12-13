@@ -1,4 +1,4 @@
-/* 在原有排版 DOM 中编辑：聚焦只出现光标，不替换输入框、不改变块尺寸。 */
+                                          
 (function () {
   'use strict';
   window.createVexInstantEditor = function (options) {
@@ -123,7 +123,7 @@
           element.contentEditable = 'false';
           var pre = element.querySelector('pre'); pre.contentEditable = 'plaintext-only'; pre.tabIndex = 0;
           pre.setAttribute('role', 'textbox'); pre.setAttribute('aria-label', '代码正文'); pre.setAttribute('aria-multiline', 'true');
-          /* 头部放进带底色的代码容器（.md-code-block），挂到外层块上会浮在框外（MCP 配置同理）。 */
+                                                                   
           var codeBox = element.querySelector('.md-code-block') || element;
           codeBox.querySelectorAll('.md-code-header').forEach(function (existing) { existing.remove(); });
           codeBox.prepend(VexCodeFence.header(block.language || ''));
