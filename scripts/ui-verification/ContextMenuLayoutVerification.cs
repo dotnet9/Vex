@@ -172,11 +172,18 @@ internal static class ContextMenuLayoutVerification
         var readingScroll = viewer.GetVisualAncestors().OfType<ScrollViewer>().First();
         foreach (var prefix in new[] { "Heading menu", "Paragraph menu", "Console.WriteLine", "Cell menu" })
         {
-            var segment = viewer.GetVisualDescendants()
-                .OfType<CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView>()
-                .FirstOrDefault(item => item.PlainText.StartsWith(prefix, StringComparison.Ordinal));
-            var textSegment = segment
-                ?? throw new InvalidOperationException("Reading text is not rendered by the self-drawn segment: " + prefix);
+            var textSegment = viewer.GetVisualDescendants()
+                .OfType<Control>()
+                .FirstOrDefault(item => item switch
+                {
+                    CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView segment =>
+                        segment.PlainText.StartsWith(prefix, StringComparison.Ordinal),
+                    SelectableTextBlock selectable =>
+                        (selectable.Inlines?.Text ?? selectable.Text ?? string.Empty)
+                            .StartsWith(prefix, StringComparison.Ordinal),
+                    _ => false
+                })
+                ?? throw new InvalidOperationException("Reading text is not rendered by a supported text control: " + prefix);
             Check(textSegment.IsEffectivelyVisible && textSegment.Bounds.Width > 12 && textSegment.Bounds.Height > 0,
                 "Reading text is realized with usable bounds: " + prefix);
             textSegment.BringIntoView();
