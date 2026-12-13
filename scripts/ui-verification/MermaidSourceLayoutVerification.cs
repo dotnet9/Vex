@@ -19,12 +19,14 @@ internal static class MermaidSourceLayoutVerification
             .OfType<Markdig.Syntax.FencedCodeBlock>()
             .Where(block => block.Info == "mermaid").Select(block => block.Lines.ToString().Replace("\r\n", "\n").TrimEnd('\n')).ToArray();
         Check(sources.Length == 33, "All 33 bundled Mermaid types are covered by source layout regression");
-        window.Width = 1400; window.Height = 1000;
+        window.Width = 1400; window.Height = 1400;
         void Render() { Dispatcher.UIThread.RunJobs(); window.UpdateLayout(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); }
         void Click(Control control)
         {
             control.BringIntoView(); Render();
             var point = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+            Check(point.X >= 0 && point.Y >= 0 && point.X < window.ClientSize.Width && point.Y < window.ClientSize.Height,
+                "Mermaid interaction target is inside the visible client area");
             window.MouseMove(point); Render();
             point = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
             window.MouseDown(point, MouseButton.Left); window.MouseUp(point, MouseButton.Left); Render();
@@ -113,8 +115,12 @@ internal static class MermaidSourceLayoutVerification
                 $"The paragraph after the diagram is rebuilt before the outside-click commit: {layout}/{theme}/{kind}");
             Click(paragraph!);
             deadline = DateTime.UtcNow.AddSeconds(10);
-            do { Render(); if (vm.Markdown.Contains("%% Source edit verification")) break; Thread.Sleep(10); }
-            while (DateTime.UtcNow < deadline);
+            do
+            {
+                Render();
+                if (vm.Markdown.Contains("%% Source edit verification") && !editor.IsEffectivelyVisible) break;
+                Thread.Sleep(10);
+            } while (DateTime.UtcNow < deadline);
             if (!vm.Markdown.Contains("%% Source edit verification") || editor.IsEffectivelyVisible)
             {
                 Console.WriteLine($"OUTSIDE CLICK sourceSaved={vm.Markdown.Contains("%% Source edit verification")}, editorVisible={editor.IsEffectivelyVisible}, paragraph={paragraph!.TranslatePoint(default, window)}, paragraphSize={paragraph.Bounds.Size}, scroll={scroll.Offset}");
