@@ -48,7 +48,7 @@ function collectCssComments(source, ranges) {
         const current = source[index];
         if (quote !== null) {
             if (escaped) escaped = false;
-            else if (current === "\\\\") escaped = true;
+            else if (current === "\\") escaped = true;
             else if (current === quote) quote = null;
             continue;
         }
