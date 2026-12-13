@@ -670,7 +670,10 @@ internal sealed class MarkdownBlockView : UserControl
     internal int GetPositionTextOffset(Point position)
     {
         if (_editing && _editor.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault() is { } presenter)
-            return Math.Clamp(presenter.TextLayout.HitTestPoint(position).TextPosition, 0, ModelText.Length);
+        {
+            var presenterPosition = this.TranslatePoint(position, presenter) ?? default;
+            return Math.Clamp(presenter.TextLayout.HitTestPoint(presenterPosition).TextPosition, 0, ModelText.Length);
+        }
         var offset = _preview is null
             ? MarkdownTextRunParser.GetSourceOffset(ModelText, _richText.GetTextOffset(position))
             : ModelText.Length;
@@ -757,13 +760,24 @@ internal sealed class MarkdownBlockView : UserControl
         {
             var previewText = _preview?.GetVisualDescendants().OfType<SelectableTextBlock>()
                 .FirstOrDefault(block => !_isCode || block.Classes.Contains("MdCodeBlockText"));
-            if (previewText is null) return null;
-            text = previewText;
-            layout = previewText.TextLayout;
-            textLength = previewText.Text?.Length ?? 0;
-            visibleOffset = _isCode || Model.Kind == MarkdownBlockKind.Raw
-                ? offset
-                : MarkdownTextRunParser.GetTextOffset(ModelText, offset);
+            if (previewText is not null)
+            {
+                text = previewText;
+                layout = previewText.TextLayout;
+                textLength = previewText.Text?.Length ?? 0;
+                visibleOffset = _isCode || Model.Kind == MarkdownBlockKind.Raw
+                    ? offset
+                    : MarkdownTextRunParser.GetTextOffset(ModelText, offset);
+            }
+            else if (_preview?.GetVisualDescendants()
+                .OfType<global::CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView>().FirstOrDefault() is { } segment
+                && segment.GetTextBounds(_isCode || Model.Kind == MarkdownBlockKind.Raw
+                    ? offset : MarkdownTextRunParser.GetTextOffset(ModelText, offset)) is { } segmentBounds)
+            {
+                var origin = segment.TranslatePoint(segmentBounds.TopLeft, this);
+                return origin is { } point ? new Rect(point, segmentBounds.Size) : null;
+            }
+            else return null;
         }
 
         var position = layout.HitTestTextPosition(Math.Clamp(visibleOffset, 0, textLength));

@@ -154,6 +154,13 @@ public sealed class MarkdownTextSegmentView : Control, IMarkdownTextSelectionVis
 
 	public string PlainText => _content?.Text ?? string.Empty;
 
+	public Rect? GetTextBounds(int offset)
+	{
+		if (_layout is null || _content is null) return null;
+		var hit = _layout.HitTestTextPosition(Math.Clamp(offset, 0, _content.Text.Length));
+		return new Rect(hit.TopLeft, hit.Size);
+	}
+
 	/// <summary>命中处的链接（本地坐标）；不在链接上返回 null。</summary>
 	public MarkdownLinkSpan? HitTestLink(Point localPoint)
 	{
