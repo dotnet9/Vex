@@ -7,7 +7,7 @@ import { parse as parseHtml } from "parse5";
 const root = path.resolve(process.argv[2] ?? ".");
 const artifactRoot = path.resolve(process.argv[3] ?? path.join(process.env.TEMP ?? ".", "vex-comment-cleanup"));
 const excluded = new Set([".git", "bin", "obj", "artifacts", "node_modules", ".vs", ".idea"]);
-const extensions = new Set([".js", ".cjs", ".mjs", ".ts", ".tsx", ".jsx", ".css", ".html"]);
+const extensions = new Set([".js", ".cjs", ".mjs", ".ts", ".tsx", ".jsx", ".css", ".html", ".astro"]);
 const preserved = [
     "SPDX-License-Identifier", "Copyright", "Licensed under", "All rights reserved",
     "@__PURE__", "#__PURE__", "sourceMappingURL", "eslint", "ts-ignore", "ts-expect-error",
@@ -42,14 +42,14 @@ function applyRanges(source, ranges) {
     }
     return chars.join("");
 }
-function collectHtmlComments(node, ranges) {
+function collectHtmlComments(node, ranges, baseOffset = 0) {
     if (!node || typeof node !== "object") return;
     if (node.nodeName === "#comment" && node.sourceCodeLocation) {
         const value = node.data ?? "";
-        if (!shouldPreserve(value)) ranges.push([node.sourceCodeLocation.startOffset, node.sourceCodeLocation.endOffset]);
+        if (!shouldPreserve(value)) ranges.push([baseOffset + node.sourceCodeLocation.startOffset, baseOffset + node.sourceCodeLocation.endOffset]);
     }
-    for (const child of node.childNodes ?? []) collectHtmlComments(child, ranges);
-    if (node.content) collectHtmlComments(node.content, ranges);
+    for (const child of node.childNodes ?? []) collectHtmlComments(child, ranges, baseOffset);
+    if (node.content) collectHtmlComments(node.content, ranges, baseOffset);
 }
 for (const file of files) {
     const source = fs.readFileSync(file, "utf8");
@@ -74,6 +74,31 @@ for (const file of files) {
             const value = source.slice(comment.start, comment.end);
             if (!shouldPreserve(value)) ranges.push([comment.start, comment.end]);
         }
+    } else if (extension === ".astro") {
+        let markupOffset = 0;
+        const frontmatterStart = /^---[ \\t]*(?:\\r?\\n)/.exec(source);
+        if (frontmatterStart) {
+            const bodyStart = frontmatterStart[0].length;
+            const closing = /^---[ \\t]*(?:\\r?\\n|$)/gm;
+            closing.lastIndex = bodyStart;
+            const end = closing.exec(source);
+            if (!end) throw new Error(`Unclosed Astro frontmatter: ${file}`);
+            const frontmatter = source.slice(bodyStart, end.index);
+            const ast = parseJavaScript(frontmatter, {
+                sourceType: "unambiguous",
+                errorRecovery: true,
+                allowAwaitOutsideFunction: true,
+                allowReturnOutsideFunction: true,
+                plugins: ["typescript", "jsx", "decorators-legacy", "topLevelAwait", "importAttributes"]
+            });
+            for (const comment of ast.comments ?? []) {
+                const value = frontmatter.slice(comment.start, comment.end);
+                if (!shouldPreserve(value)) ranges.push([bodyStart + comment.start, bodyStart + comment.end]);
+            }
+            markupOffset = end.index + end[0].length;
+        }
+        const document = parseHtml(source.slice(markupOffset), { sourceCodeLocationInfo: true });
+        collectHtmlComments(document, ranges, markupOffset);
     } else if (extension === ".css") {
         const rootNode = postcss.parse(source, { from: file });
         rootNode.walkComments(comment => {
