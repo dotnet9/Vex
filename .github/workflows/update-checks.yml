@@ -137,10 +137,21 @@ jobs:
         run: |
           $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
           $output = Join-Path $env:RUNNER_TEMP 'vex-update-fixture'
-          New-Item -ItemType Directory -Path $output -Force | Out-Null
-          & $compiler /Qp "/O$output" scripts/installer/tests/Vex.Fixture.iss
-          if ($LASTEXITCODE -ne 0) { throw 'Inno fixture build failed' }
-          ./scripts/installer/tests/verify_vex_fixture.ps1 -Installer "$output/Vex.Installer.Fixture.exe" -Output "$output/verification" -Cancel
+          $defaultOutput = Join-Path $output 'default'
+          $maintenanceOutput = Join-Path $output 'maintenance'
+          $currentOutput = Join-Path $output 'current-version'
+          New-Item -ItemType Directory -Path $defaultOutput,$maintenanceOutput,$currentOutput -Force | Out-Null
+          & $compiler /Qp "/O$defaultOutput" scripts/installer/tests/Vex.Fixture.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Default Inno fixture build failed' }
+          ./scripts/installer/tests/verify_vex_fixture.ps1 -Installer "$defaultOutput/Vex.Installer.Fixture.exe" -Output "$defaultOutput/verification" -Cancel
+          if ($LASTEXITCODE -ne 0) { throw 'Default Inno window handoff failed' }
+          & $compiler /Qp "/O$maintenanceOutput" /DVexFixtureMaintenance=1 scripts/installer/tests/Vex.Fixture.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Maintenance Inno fixture build failed' }
+          ./scripts/installer/tests/verify_vex_fixture.ps1 -Installer "$maintenanceOutput/Vex.Installer.Fixture.exe" -Output "$maintenanceOutput/verification" -Maintenance -Cancel
+          if ($LASTEXITCODE -ne 0) { throw 'Maintenance Inno window handoff failed' }
+          & $compiler /Qp "/O$currentOutput" /DVexFixtureMaintenance=1 /DVexFixtureCurrentVersion=1 scripts/installer/tests/Vex.Fixture.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Current-version Inno fixture build failed' }
+          ./scripts/installer/tests/verify_vex_fixture.ps1 -Installer "$currentOutput/Vex.Installer.Fixture.exe" -Output "$currentOutput/verification" -Maintenance -CurrentVersion -Cancel
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -160,4 +171,4 @@ jobs:
             artifacts/record-reorder/*.png
             artifacts/record-reorder/*.gif
             artifacts/prototype-chrome
-            ${{ runner.temp }}/vex-update-fixture/verification
+            ${{ runner.temp }}/vex-update-fixture
