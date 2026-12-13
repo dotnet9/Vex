@@ -192,9 +192,10 @@ public sealed class MarkerConversionProbeTests(AvaloniaPlatformFixture platform)
         platform.Run(() =>
         {
             var (view, window, box) = Setup("- [ ] 回归采样通道\n\n- [ ] 校验触发阈值与回落");
+            view.EditorFontSize = 12;
             try
             {
-                
+
                 view.FocusBlock(1);
                 static bool AnyPreviewText(MarkdownLiveEditorView host) => host.GetVisualDescendants()
                     .OfType<Control>()

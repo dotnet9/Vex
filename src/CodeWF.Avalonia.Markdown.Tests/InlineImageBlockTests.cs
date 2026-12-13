@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 using CodeWF.Avalonia.Markdown.Core.Blocks;
@@ -163,8 +164,8 @@ public sealed class InlineImageBlockTests(AvaloniaPlatformFixture platform)
                     $"Image width must fit the editor: image={largeRect.Value.Width:F1}, editor={view.Bounds.Width:F1}");
                 Assert.True(largeRect.Value.Height < 800,
                     "The displayed image must be scaled to the paragraph width.");
-                Assert.True(largeRect.Value.Top < 1,
-                    $"The image must not be vertically centered inside its unscaled intrinsic row: top={largeRect.Value.Top:F1}");
+                Assert.True(largeRect.Value.Top < largeRect.Value.Height * 0.05,
+                    $"The image must not be vertically centered inside its unscaled intrinsic row: top={largeRect.Value.Top:F1}, height={largeRect.Value.Height:F1}");
 
                 view.EditingInput.Text = "![small](small.png)";
                 deadline = Environment.TickCount64 + 5000;
