@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   updates:
@@ -33,6 +33,18 @@ jobs:
         shell: pwsh
         run: |
           dotnet run --project scripts/comment-cleaner/CommentCleaner.csproj -- . "$env:RUNNER_TEMP/comment-cleanup"
+      - name: 集中提交源码注释清理
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u -- '*.cs' '*.axaml' '*.xaml' '*.xml'
+          if (git diff --cached --quiet) {
+            Write-Host 'No C# or XAML comments to remove.'
+          } else {
+            git commit -m "移除 C# 与 XAML 源码注释"
+            git push origin HEAD:main
+          }
       - name: 从固定源码重建开发候选库
         shell: pwsh
         run: ./scripts/restore_library_candidate.ps1 -OutputRoot '${{ runner.temp }}/vex-library-candidate'
