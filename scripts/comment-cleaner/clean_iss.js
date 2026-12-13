@@ -77,7 +77,10 @@ function codeCommentRanges(source, start, end, ranges) {
                 else if (source[finish] === "}") { depth--; finish++; }
                 else finish++;
             }
-            if (depth !== 0) throw new Error("Unclosed Pascal brace block.");
+            if (depth !== 0) {
+                index++;
+                continue;
+            }
             const value = source.slice(index, finish);
             if (!value.startsWith("{#") && !value.startsWith("{$") && !keep(value)) {
                 ranges.push([index, finish]);
