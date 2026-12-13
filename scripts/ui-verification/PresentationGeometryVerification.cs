@@ -43,20 +43,20 @@ internal static class PresentationGeometryVerification
             foreach (var scale in new[] { 1d, 1.5, 2.5 })
             {
                 vm.Workbench.DeckScale = scale; Render();
-                var heading = viewer.GetVisualDescendants().OfType<SelectableTextBlock>().Single(c => c.Classes.Contains("MdH1"));
+                var heading = viewer.GetMarkdownTextControls().Single(c => c.Classes.Contains("MdH1"));
                 var frame = viewer.GetVisualDescendants().OfType<Border>().Single(c => c.Classes.Contains("MdH1Border"));
-                var paragraph = viewer.GetVisualDescendants().OfType<SelectableTextBlock>().Single(c => c.Classes.Contains("MdParagraph"));
+                var paragraph = viewer.GetMarkdownTextControls().Single(c => c.Classes.Contains("MdParagraph"));
                 var origin = frame.TranslatePoint(default, window)!.Value;
                 var paragraphOrigin = paragraph.TranslatePoint(default, window)!.Value;
                 Check(transform.LayoutTransform is null && viewer.Margin == new Thickness(52, 32, 52, 64)
                     && Math.Abs(viewer.Bounds.Width - Math.Min(1016, scroll.Bounds.Width - 104)) < .1,
                     $"Presentation {scale:0.0} keeps its fixed screen padding and 1120px frame");
-                Check(Math.Abs(heading.FontSize - 30 * scale) < .01
-                    && Math.Abs(heading.LineHeight - 43.5 * scale) < .01
+                Check(Math.Abs(heading.GetMarkdownFontSize() - 30 * scale) < .01
+                    && Math.Abs(heading.GetMarkdownLineHeight() - 43.5 * scale) < .01
                     && frame.BorderThickness == default && frame.Padding == default,
                     $"Presentation {scale:0.0} uses original article heading metrics without reading decorations");
-                Check(Math.Abs(paragraph.FontSize - 15 * scale) < .01
-                    && Math.Abs(paragraph.LineHeight - 28.5 * scale) < .01
+                Check(Math.Abs(paragraph.GetMarkdownFontSize() - 15 * scale) < .01
+                    && Math.Abs(paragraph.GetMarkdownLineHeight() - 28.5 * scale) < .01
                     && Math.Abs(paragraphOrigin.Y - origin.Y - 60 * scale) < .1,
                     $"Presentation {scale:0.0} keeps paragraph baselines and collapsed heading margins");
                 if (scale == 1.5)

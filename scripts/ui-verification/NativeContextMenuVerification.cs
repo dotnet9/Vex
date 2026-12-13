@@ -42,8 +42,8 @@ internal static class NativeContextMenuVerification
                     await Task.Delay(100);
                     foreach (var prefix in new[] { "Heading menu", "Paragraph menu", "Console.WriteLine", "Cell menu" })
                     {
-                        var text = viewer.GetVisualDescendants().OfType<SelectableTextBlock>()
-                            .First(t => (t.Inlines?.Text ?? t.Text ?? "").StartsWith(prefix, StringComparison.Ordinal));
+                        var text = viewer.FindMarkdownTextControl(text =>
+                            text.StartsWith(prefix, StringComparison.Ordinal));
                         text.BringIntoView();
                         await Task.Delay(30);
                         var menu = text.ContextMenu!;

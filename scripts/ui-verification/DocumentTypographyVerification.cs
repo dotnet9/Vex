@@ -47,11 +47,11 @@ internal static class DocumentTypographyVerification
                 {
                     vm.Appearance.SelectTypographyByKey(article.Key); Render();
                     var host = window.Workspace.FindControl<Control>(layout == "read" ? "PreviewGuideTarget" : "InstantGuideTarget")!;
-                    var text = host.GetVisualDescendants().OfType<SelectableTextBlock>().ToArray();
+                    var text = host.GetMarkdownTextControls().ToArray();
                     var context = $"{layout}/{palette.Key}/{mode}/{article.Key}";
                     var body = text.First(t => t.Classes.Contains("MdParagraph")
                         && !t.GetVisualAncestors().OfType<Border>().Any(b => b.Classes.Contains("MdQuote")));
-                    Equal(body.Foreground, foreground, "body", context);
+                    Equal(body.GetMarkdownForeground(), foreground, "body", context);
                     var colors = (ResourceDictionary)article.CreateResources().ThemeDictionaries[variant];
                     for (var level = 1; level <= 2; level++)
                     {
@@ -61,10 +61,10 @@ internal static class DocumentTypographyVerification
                         var expected = heading.Tint != 1 && heading.Foreground.Contains("--fg)", StringComparison.Ordinal)
                             || level == 2 && article.Key is "Simple" or "Basic" or "SoftSage"
                             ? foreground : ColorOf((IBrush)colors[$"CodeWFMarkdownHeading{level}Foreground"]!);
-                        Equal(element.Foreground, expected, "H" + level, context);
+                        Equal(element.GetMarkdownForeground(), expected, "H" + level, context);
                     }
                     var quote = text.Single(t => t.GetVisualAncestors().OfType<Border>().Any(b => b.Classes.Contains("MdQuote")));
-                    Equal(quote.Foreground, article.Quote.Foreground.Contains("--muted)", StringComparison.Ordinal)
+                    Equal(quote.GetMarkdownForeground(), article.Quote.Foreground.Contains("--muted)", StringComparison.Ordinal)
                         ? (Color)muted! : ColorOf((IBrush)colors["CodeWFMarkdownQuoteForeground"]!), "quote", context);
                     if (palette.Key == "indigo" && article.Key == "Simple")
                         window.CaptureRenderedFrame()?.Save(Path.Combine(output, $"document-ink-{layout}-{mode}.png"));
