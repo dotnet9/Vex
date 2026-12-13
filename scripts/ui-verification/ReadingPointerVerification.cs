@@ -86,7 +86,7 @@ internal static class ReadingPointerVerification
             "Selecting reading text does not move the reading viewport");
         // 菜单验证使用独立纯文本短文档，避免复用刚完成拖选的旧图表文档时，
         // MarkdownViewer 的选区/延迟块生命周期影响控件重建。
-        const string menuMarkdown = "Vex - Reading menu verification paragraph.";
+        const string menuMarkdown = "# Reading menu verification\n\nVex - Reading menu verification paragraph.";
         vm.Markdown = menuMarkdown;
         documentDeadline = DateTime.UtcNow.AddSeconds(12);
         while (viewer.CurrentModel.Source != menuMarkdown && DateTime.UtcNow < documentDeadline)
@@ -103,7 +103,7 @@ internal static class ReadingPointerVerification
         {
             Render();
             menuText = viewer.GetVisualDescendants().OfType<SelectableTextBlock>()
-                .FirstOrDefault(t => (t.Inlines?.Text ?? t.Text ?? "").Contains("Reading menu verification", StringComparison.Ordinal));
+                .FirstOrDefault(t => (t.Inlines?.Text ?? t.Text ?? "").StartsWith("Reading menu verification", StringComparison.Ordinal));
             if (menuText is null) Thread.Sleep(10);
         }
         Check(menuText is not null,
@@ -122,7 +122,7 @@ internal static class ReadingPointerVerification
             {
                 Render();
                 text = viewer.GetVisualDescendants().OfType<SelectableTextBlock>()
-                    .FirstOrDefault(t => (t.Inlines?.Text ?? t.Text ?? "").Contains("Reading menu verification", StringComparison.Ordinal));
+                    .FirstOrDefault(t => (t.Inlines?.Text ?? t.Text ?? "").StartsWith("Reading menu verification", StringComparison.Ordinal));
                 if (text is null) Thread.Sleep(10);
             }
             Check(text is not null, $"Reading menu paragraph remains realized after {scaling}/{theme}/{culture}");
