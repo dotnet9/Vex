@@ -30,6 +30,9 @@ public sealed record AppSettings
 
     public string? CultureName { get; init; }
 
+    /// <summary>是否由用户明确选择过界面语言；用于识别旧版本按系统 UI 语言自动写入的 ja-JP。</summary>
+    public bool? HasExplicitLanguageSelection { get; init; }
+
     public bool? IsSidebarVisible { get; init; }
 
     /// <summary>侧栏宽度（可拖分隔条调整并记忆）。</summary>

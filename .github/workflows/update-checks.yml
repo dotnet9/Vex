@@ -40,6 +40,8 @@ jobs:
         run: |
           dotnet build scripts/ui-verification/UiVerification.csproj -c Release
           if ($LASTEXITCODE -ne 0) { throw 'UI verifier build failed' }
+          dotnet artifacts/bin/UiVerification/release/UiVerification.dll language-persistence artifacts/language-persistence
+          if ($LASTEXITCODE -ne 0) { throw 'Language persistence verification failed' }
           dotnet artifacts/bin/UiVerification/release/UiVerification.dll updates artifacts/update-checks
           if ($LASTEXITCODE -ne 0) { throw 'Update UI verification failed' }
       - name: 正文图片与表格自适应排版
@@ -140,6 +142,7 @@ jobs:
           name: update-checks
           path: |
             artifacts/update-checks
+            artifacts/language-persistence
             artifacts/media-layout/*.png
             artifacts/ui-density
             artifacts/ui-density-performance

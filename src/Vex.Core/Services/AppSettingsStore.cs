@@ -22,6 +22,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private const string MdSize = nameof(AppSettings.MdSize);
     private const string IsCompactLayout = nameof(AppSettings.IsCompactLayout);
     private const string CultureName = nameof(AppSettings.CultureName);
+    private const string HasExplicitLanguageSelection = nameof(AppSettings.HasExplicitLanguageSelection);
     private const string IsSidebarVisible = nameof(AppSettings.IsSidebarVisible);
     private const string SidebarWidth = nameof(AppSettings.SidebarWidth);
     private const string IsPreviewVisible = nameof(AppSettings.IsPreviewVisible);
@@ -240,6 +241,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
             MdSize = Choice(configuration, MdSize, "normal", "compact", "normal", "relaxed"),
             IsCompactLayout = Get<bool?>(configuration, IsCompactLayout),
             CultureName = Get<string>(configuration, CultureName),
+            HasExplicitLanguageSelection = Get<bool?>(configuration, HasExplicitLanguageSelection),
             IsSidebarVisible = Get<bool?>(configuration, IsSidebarVisible),
             SidebarWidth = Get<double?>(configuration, SidebarWidth),
             IsPreviewVisible = Get<bool?>(configuration, IsPreviewVisible),
@@ -348,6 +350,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
                 [MdSize] = settings.MdSize,
                 [IsCompactLayout] = settings.IsCompactLayout,
                 [CultureName] = settings.CultureName,
+                [HasExplicitLanguageSelection] = settings.HasExplicitLanguageSelection,
                 [IsSidebarVisible] = settings.IsSidebarVisible,
                 [SidebarWidth] = settings.SidebarWidth,
                 [IsPreviewVisible] = settings.IsPreviewVisible,

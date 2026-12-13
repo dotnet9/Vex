@@ -60,7 +60,52 @@ if (mode == "visual")
 }
 Console.WriteLine("Markdown library " + typeof(CodeWF.Avalonia.Markdown.Controls.MarkdownViewer).Assembly.GetName().Version);
 var output = Path.GetFullPath(args.ElementAtOrDefault(1) ?? "artifacts/ui-verification");
+void Verify(bool condition, string message)
+{
+    if (!condition) throw new InvalidOperationException(message);
+    Console.WriteLine("PASS " + message);
+}
 Directory.CreateDirectory(output);
+if (mode == "language-persistence")
+{
+    VerificationVexApp.InitialSettings = new AppSettings { CultureName = "ja-JP" };
+    var previousCulture = CultureInfo.CurrentCulture;
+    var previousUiCulture = CultureInfo.CurrentUICulture;
+    CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ja-JP");
+    CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ja-JP");
+    try
+    {
+        AppBuilder.Configure<VerificationVexApp>().UseSkia().With(VexFonts.Options).UseReactiveUI(_ => { })
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+        var app = (VerificationVexApp)Application.Current!;
+        var window = app.CreateShell();
+        window.Show();
+        try
+        {
+            var vm = (MainWindowViewModel)window.DataContext!;
+            var settings = app.Resolve<IAppSettingsStore>().Current;
+            Verify(vm.Appearance.SelectedLanguage?.CultureName == "zh-CN",
+                "Legacy automatically detected ja-JP is migrated to Chinese even on a Japanese Windows UI culture");
+            Verify(settings.CultureName == "zh-CN" && settings.HasExplicitLanguageSelection is null,
+                "Startup migration persists the safe default without pretending the user selected a language");
+            vm.Appearance.SelectLanguageByCulture("ja-JP");
+            Verify(app.Resolve<IAppSettingsStore>().Current.HasExplicitLanguageSelection == true,
+                "An explicit Japanese selection is recorded separately from legacy automatic detection");
+            var restored = new ShellAppearanceViewModel(
+                app.Resolve<IAppLocalizer>(), app.Resolve<IEditorAppearanceState>(), app.Resolve<IAppSettingsStore>(),
+                app.Resolve<IThemeService>(), app.Resolve<IShellStatusPublisher>());
+            Verify(restored.SelectedLanguage?.CultureName == "ja-JP",
+                "An explicitly selected Japanese language survives a new appearance view model");
+        }
+        finally { window.Close(); }
+    }
+    finally
+    {
+        CultureInfo.CurrentCulture = previousCulture;
+        CultureInfo.CurrentUICulture = previousUiCulture;
+    }
+    return;
+}
 if (mode == "layout-parity")
 {
     AppBuilder.Configure<VerificationVexApp>().UseSkia().With(VexFonts.Options).UseReactiveUI(_ => { })
@@ -3597,6 +3642,7 @@ void VerifyUpdates(VerificationVexApp app, Window window, MainWindowViewModel vm
 
 public sealed class VerificationVexApp : Vex.App
 {
+    public static AppSettings? InitialSettings { get; set; }
     public static bool ProbeFileTree { get; set; }
     public static bool ControlDocumentReads { get; set; }
     public static bool UseRealSettings { get; set; }
@@ -3643,7 +3689,8 @@ public sealed class VerificationDocumentWindows : IDocumentWindowLauncher
 public sealed class MemorySettings : IAppSettingsStore
 {
     public int UpdateCount { get; private set; }
-    public AppSettings Current { get; private set; } = new()
+    public AppSettings Current { get; private set; }
+    public MemorySettings() => Current = VerificationVexApp.InitialSettings ?? new AppSettings
     {
         ThemeKey = "light", HasSeenOnboardingGuide = true, MotionMode = "off",
         IsMcpServerEnabled = false, IsSidebarVisible = true

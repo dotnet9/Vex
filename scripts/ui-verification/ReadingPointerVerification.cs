@@ -92,7 +92,18 @@ internal static class ReadingPointerVerification
             Render();
             Thread.Sleep(5);
         }
+        readingScroll.Offset = default;
         Render();
+        SelectableTextBlock? menuText = null;
+        var menuTextDeadline = DateTime.UtcNow.AddSeconds(8);
+        while (menuText is null && DateTime.UtcNow < menuTextDeadline)
+        {
+            Render();
+            menuText = viewer.GetVisualDescendants().OfType<SelectableTextBlock>()
+                .FirstOrDefault(t => (t.Inlines?.Text ?? t.Text ?? "").StartsWith("Vex -"));
+            if (menuText is null) Thread.Sleep(10);
+        }
+        Check(menuText is not null, "Restoring the short reading fixture resets its scroll offset and realizes its paragraph");
 
         if (menus)
         foreach (var scaling in new[] { 1d, 1.25, 1.5, 2 })
@@ -101,8 +112,7 @@ internal static class ReadingPointerVerification
         {
             window.SetRenderScaling(scaling);
             vm.Appearance.SelectThemeByKey(theme); vm.Appearance.SelectLanguageByCulture(culture); Render();
-            var text = viewer.GetVisualDescendants().OfType<SelectableTextBlock>()
-                .First(t => (t.Inlines?.Text ?? t.Text ?? "").StartsWith("Vex -"));
+            var text = menuText!;
             var menu = text.ContextMenu!;
             var point = text.TranslatePoint(new Point(30, 10), window)!.Value;
             window.MouseMove(point);

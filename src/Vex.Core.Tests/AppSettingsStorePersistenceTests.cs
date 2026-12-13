@@ -56,6 +56,34 @@ public sealed class AppSettingsStorePersistenceTests
     }
 
     [Fact]
+    public void ExplicitLanguageSelectionMarker_RoundTripsAcrossSettingsStores()
+    {
+        using var redirect = new Redirected();
+        var store = new AppSettingsStore();
+        store.Update(settings => settings with
+        {
+            CultureName = "ja-JP",
+            HasExplicitLanguageSelection = true
+        });
+
+        var reopened = new AppSettingsStore();
+        Assert.Equal("ja-JP", reopened.Current.CultureName);
+        Assert.True(reopened.Current.HasExplicitLanguageSelection);
+    }
+
+    [Fact]
+    public void LegacyLanguageSetting_DoesNotClaimExplicitUserSelection()
+    {
+        using var redirect = new Redirected();
+        Directory.CreateDirectory(redirect.Directory);
+        File.WriteAllText(redirect.FilePath, """{"CultureName":"ja-JP"}""");
+
+        var settings = new AppSettingsStore().Current;
+        Assert.Equal("ja-JP", settings.CultureName);
+        Assert.Null(settings.HasExplicitLanguageSelection);
+    }
+
+    [Fact]
     public void CorruptedFile_FallsBackToDefaults_InsteadOfThrowing()
     {
         using var redirect = new Redirected();

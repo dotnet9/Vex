@@ -79,7 +79,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             ? settings.MdSize
             : (settings.IsCompactLayout == true ? "compact" : "normal");
         ApplyDiagramDensity(_markdownDensity);
-        _selectedLanguage = FindLanguage(GetInitialCulture(settings.CultureName));
+        _selectedLanguage = FindLanguage(GetInitialCulture(settings.CultureName, settings.HasExplicitLanguageSelection));
         if (_selectedTheme is not null)
         {
             _themeService.ApplyTheme(_selectedTheme, _selectedPalette);
@@ -384,7 +384,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             if (SetProperty(ref _selectedLanguage, value) && value is not null)
             {
                 _localizer.SetCulture(value.CultureName);
-                PersistAppearanceSettings();
+                PersistAppearanceSettings(markLanguageSelectionExplicit: true);
                 _statusPublisher.PublishResourceFormat(VexL.StatusLanguageSwitched, value.DisplayName);
             }
         }
@@ -466,7 +466,7 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
         _editorAppearanceState.UpdateTypography(CurrentTypographyTheme, CurrentTypographySize);
     }
 
-    private void PersistAppearanceSettings()
+    private void PersistAppearanceSettings(bool markLanguageSelectionExplicit = false)
     {
         if (_isInitializing)
         {
@@ -482,7 +482,8 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             RadiusMode = RadiusMode,
             MdSize = MarkdownDensity,
             IsCompactLayout = IsCompactLayout,
-            CultureName = SelectedLanguage?.CultureName
+            CultureName = SelectedLanguage?.CultureName,
+            HasExplicitLanguageSelection = markLanguageSelectionExplicit ? true : settings.HasExplicitLanguageSelection
         });
     }
 
@@ -507,11 +508,17 @@ public sealed partial class ShellAppearanceViewModel : ReactiveObject
             : LanguageOptions.FirstOrDefault(item => item.CultureName.Equals(cultureName, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>启动语言判定：配置了就用配置的；没配置过一律默认中文简体。
-    /// 不探测系统语言——Windows「首选 UI 语言列表」顺序会残留（装过语言包后
-    /// ja 排在 zh 前），中文系统曾被默认成日语（真机案例）。</summary>
-    private string GetInitialCulture(string? savedCultureName)
+    /// <summary>启动语言判定：保留用户语言偏好，但修复旧版本按 Windows 首选 UI 语言自动写入的日语。
+    /// 旧版曾在 ja 排在 zh 前时把 ja-JP 当成默认值写盘；用户未明确选择过语言的存量配置
+    /// 不能继续把这个自动探测结果当作用户偏好。新版本用户主动选择日语后会写入明确选择标记。</summary>
+    private string GetInitialCulture(string? savedCultureName, bool? hasExplicitLanguageSelection)
     {
+        if (string.Equals(savedCultureName, "ja-JP", StringComparison.OrdinalIgnoreCase)
+            && hasExplicitLanguageSelection != true)
+        {
+            return "zh-CN";
+        }
+
         if (FindLanguage(savedCultureName) is { } savedLanguage)
         {
             return savedLanguage.CultureName;
