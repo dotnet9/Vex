@@ -99,8 +99,7 @@ internal static class MermaidSourceLayoutVerification
                 && editor.LineHeight == 24, $"Source keeps the established code card style: {layout}/{theme}/{kind}");
             if (kind == "journey") window.CaptureRenderedFrame()?.Save(Path.Combine(output, $"journey-source-{layout}-{theme}.png"));
             editor.SelectAll(); window.KeyTextInput(source + "\n%% Source edit verification"); Render();
-            var paragraph = root.GetVisualDescendants().OfType<SelectableTextBlock>()
-                .First(text => (text.Inlines?.Text ?? text.Text) == "After diagram.");
+            var paragraph = root.FindMarkdownTextControl(text => text == "After diagram.");
             Click(paragraph);
             deadline = DateTime.UtcNow.AddSeconds(10);
             do { Render(); if (vm.Markdown.Contains("%% Source edit verification")) break; Thread.Sleep(10); }

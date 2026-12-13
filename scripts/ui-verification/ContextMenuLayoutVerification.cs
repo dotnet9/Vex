@@ -171,8 +171,8 @@ internal static class ContextMenuLayoutVerification
         var viewer = window.Workspace.FindControl<Control>("PreviewGuideTarget")!.FindControl<MarkdownViewer>("PreviewMarkdownViewer")!;
         foreach (var prefix in new[] { "Heading menu", "Paragraph menu", "Console.WriteLine", "Cell menu" })
         {
-            var text = viewer.GetVisualDescendants().OfType<SelectableTextBlock>()
-                .First(t => (t.Inlines?.Text ?? t.Text ?? "").StartsWith(prefix, StringComparison.Ordinal));
+            var text = viewer.FindMarkdownTextControl(text =>
+                text.StartsWith(prefix, StringComparison.Ordinal));
             text.BringIntoView(); Render();
             Open(text, text.TranslatePoint(new Point(12, text.Bounds.Height / 2), window)!.Value, "reading/" + prefix);
         }

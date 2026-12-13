@@ -35,8 +35,8 @@ internal static class InstantMenuVerification
                 "AXAML menu updates localized labels without rebuilding controls: " + language.CultureName);
         }
         vm.Appearance.SelectLanguageByCulture("zh-CN"); Render();
-        var text = view.Editor.GetVisualDescendants().OfType<SelectableTextBlock>()
-            .First(block => (block.Inlines?.Text ?? block.Text ?? "").Contains("Target paragraph.", StringComparison.Ordinal));
+        var text = view.Editor.FindMarkdownTextControl(text =>
+            text.Contains("Target paragraph.", StringComparison.Ordinal));
         var point = text.TranslatePoint(new Point(12, text.Bounds.Height / 2), window)!.Value;
         window.MouseMove(point); window.MouseDown(point, MouseButton.Right); window.MouseUp(point, MouseButton.Right); Render();
         Check(menu.IsOpen && view.Editor.ContextSourceLine == 5 && view.MenuActions.SourceLine == 5,
