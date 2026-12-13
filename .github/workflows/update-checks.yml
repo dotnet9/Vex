@@ -29,6 +29,16 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: 清理 Python 与 PowerShell 源码注释
+        shell: pwsh
+        run: |
+          python scripts/comment-cleaner/clean_python.py . "$env:RUNNER_TEMP/comment-cleanup"
+          if ($LASTEXITCODE -ne 0) { throw 'Python comment cleanup failed' }
+          pwsh -NoProfile -File scripts/comment-cleaner/clean_powershell.ps1 -Root . -ArtifactRoot "$env:RUNNER_TEMP/comment-cleanup"
+          if ($LASTEXITCODE -ne 0) { throw 'PowerShell comment cleanup failed' }
       - name: 清理 C# 与 XAML 源码注释
         shell: pwsh
         run: |
