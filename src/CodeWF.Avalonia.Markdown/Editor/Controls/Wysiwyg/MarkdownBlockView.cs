@@ -442,6 +442,7 @@ internal sealed class MarkdownBlockView : UserControl
         _inlineEditing = !IsSourceOverlay && (_isCode || Model.Kind != MarkdownBlockKind.Raw);
         if (IsSourceOverlay)
         {
+            _editor.IsVisible = true;
             _editingLayer.Children.Remove(_editor);
             SetDisplay(_preview!);
             _diagramOwner = TopLevel.GetTopLevel(this);
@@ -498,6 +499,7 @@ internal sealed class MarkdownBlockView : UserControl
             TextCommitted?.Invoke(this, text, previous);
         }
         UpdateRichText();
+        if (IsSourceOverlay) _editor.IsVisible = false;
     }
 
         public bool IsPureText =>

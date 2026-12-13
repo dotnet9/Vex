@@ -121,13 +121,19 @@ internal static class MermaidSourceLayoutVerification
                 if (vm.Markdown.Contains("%% Source edit verification") && !editor.IsEffectivelyVisible) break;
                 Thread.Sleep(10);
             } while (DateTime.UtcNow < deadline);
-            if (!vm.Markdown.Contains("%% Source edit verification") || editor.IsEffectivelyVisible)
+            var sourceCardHidden = !root.GetVisualDescendants().OfType<TextBox>()
+                .Any(input => input.Classes.Contains("MdMermaidSourceInput") && input.IsEffectivelyVisible);
+            if (!vm.Markdown.Contains("%% Source edit verification") || !sourceCardHidden)
             {
-                Console.WriteLine($"OUTSIDE CLICK sourceSaved={vm.Markdown.Contains("%% Source edit verification")}, editorVisible={editor.IsEffectivelyVisible}, paragraph={paragraph!.TranslatePoint(default, window)}, paragraphSize={paragraph.Bounds.Size}, scroll={scroll.Offset}");
+                var remainingEditors = root.GetVisualDescendants().OfType<TextBox>()
+                    .Where(input => input.Classes.Contains("MdMermaidSourceInput"))
+                    .Select(input => $"visible={input.IsEffectivelyVisible}, ownVisible={input.IsVisible}, parent={input.Parent?.GetType().Name}")
+                    .ToArray();
+                Console.WriteLine($"OUTSIDE CLICK sourceSaved={vm.Markdown.Contains("%% Source edit verification")}, sourceCardHidden={sourceCardHidden}, editors=[{string.Join("; ", remainingEditors)}], paragraph={paragraph!.TranslatePoint(default, window)}, paragraphSize={paragraph.Bounds.Size}, scroll={scroll.Offset}");
                 window.CaptureRenderedFrame()?.Save(Path.Combine(output, "diagram-outside-click-failure.png"));
             }
             Check(vm.Markdown.Replace("\r\n", "\n").Contains(source.Replace("\r\n", "\n") + "\n%% Source edit verification")
-                && !root.GetVisualDescendants().OfType<TextBox>().Any(input => input.Classes.Contains("MdMermaidSourceInput") && input.IsEffectivelyVisible),
+                && sourceCardHidden,
                 $"Outside click commits source and hides its card: {layout}/{theme}/{kind}");
         }
     }
