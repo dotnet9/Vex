@@ -8,6 +8,7 @@ on:
       - 'scripts/update-verification/**'
       - 'scripts/ui-verification/**'
       - 'scripts/installer/**'
+      - 'scripts/comment-cleaner/**'
       - 'Directory.*.props'
       - 'build/**'
       - 'global.json'
