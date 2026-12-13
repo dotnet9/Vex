@@ -39,11 +39,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -u -- '*.cs' '*.axaml' '*.xaml' '*.xml'
-          if (git diff --cached --quiet) {
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
             Write-Host 'No C# or XAML comments to remove.'
-          } else {
+          } elseif ($LASTEXITCODE -eq 1) {
             git commit -m "移除 C# 与 XAML 源码注释"
+            if ($LASTEXITCODE -ne 0) { throw 'Comment cleanup commit failed' }
             git push origin HEAD:main
+            if ($LASTEXITCODE -ne 0) { throw 'Comment cleanup push to main failed' }
+          } else {
+            throw 'Unable to inspect staged comment cleanup changes'
           }
       - name: 从固定源码重建开发候选库
         shell: pwsh
