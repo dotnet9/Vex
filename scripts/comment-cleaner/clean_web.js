@@ -81,7 +81,7 @@ function collectHtmlComments(node, ranges, baseOffset = 0, markupSource = "") {
             errorRecovery: true,
             allowAwaitOutsideFunction: true,
             allowReturnOutsideFunction: true,
-            plugins: ["jsx", "decorators-legacy", "topLevelAwait", "importAttributes"]
+            plugins: ["typescript", "jsx", "decorators-legacy", "topLevelAwait", "importAttributes"]
         });
         for (const comment of ast.comments ?? []) {
             const value = script.slice(comment.start, comment.end);
