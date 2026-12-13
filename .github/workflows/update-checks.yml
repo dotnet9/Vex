@@ -158,5 +158,6 @@ jobs:
             artifacts/scroll-drag/*.txt
             artifacts/scroll-drag/*.csv
             artifacts/record-reorder/*.png
+            artifacts/record-reorder/*.gif
             artifacts/prototype-chrome
             ${{ runner.temp }}/vex-update-fixture/verification

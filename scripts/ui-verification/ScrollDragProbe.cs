@@ -109,6 +109,7 @@ internal static class ScrollDragProbe
             var steps = new List<double>();
             var realized = new List<int>();
             var extents = new List<double>();
+            var offsets = new List<double>();
             long maxStepMs = 0;
             var watch = new Stopwatch();
 
@@ -131,6 +132,7 @@ internal static class ScrollDragProbe
                 maxStepMs = Math.Max(maxStepMs, total);
                 realized.Add(panel.RealizedItemCount);
                 extents.Add(scroll.Extent.Height);
+                offsets.Add(scroll.Offset.Y);
                 Console.WriteLine($"SCROLLDRAG step move={moveMs} jobs={jobsMs} layout={layoutMs} render={renderMs} " +
                     $"comp={panel.AnchorCompensationCount} realized={panel.RealizedItemCount}");
             }
@@ -146,6 +148,9 @@ internal static class ScrollDragProbe
                 DragStep(from + (trackBottom - from) * (step / (double)StepsPerDirection));
             }
 
+            var maximumOffset = Math.Max(0, scroll.Extent.Height - scroll.Viewport.Height);
+            Check(scroll.Offset.Y >= maximumOffset * .9,
+                $"Dragging the thumb reaches the document tail (offset={scroll.Offset.Y:0}, max={maximumOffset:0}, virtualized={virtualized})");
             Check(panel.IsVirtualizing == virtualized, $"Virtualization state holds mid-drag (virtualized={virtualized})");
             if (virtualized)
             {
@@ -161,6 +166,8 @@ internal static class ScrollDragProbe
             }
 
             window.MouseUp(trackTop, MouseButton.Left); Frame();
+            Check(scroll.Offset.Y <= Math.Max(24, scroll.Viewport.Height * .05),
+                $"Dragging the thumb back reaches the document start (offset={scroll.Offset.Y:0}, virtualized={virtualized})");
             Check(WaitReady(() => ViewportCovered(panel, scroll), $"round virtualized={virtualized} final"),
                 $"Viewport fully covered after fast drag (virtualized={virtualized})");
             Check(maxStepMs <= FreezeStepCeilingMs,
@@ -173,6 +180,7 @@ internal static class ScrollDragProbe
             report.Add($"[virtualized={virtualized}] max={maxStepMs}ms p95={p95:F0}ms realized={string.Join(',', realized)}");
             report.Add($"    stepsMs={string.Join(',', steps.Select(ms => ms.ToString("F1")))}");
             report.Add($"    extents={string.Join(',', extents.Select(v => v.ToString("F0")))}");
+            report.Add($"    offsets={string.Join(',', offsets.Select(v => v.ToString("F0")))}");
             rounds.Add(new { virtualized, steps, realized, extents });
         }
 
