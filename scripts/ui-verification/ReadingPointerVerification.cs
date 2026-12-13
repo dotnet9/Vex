@@ -17,7 +17,8 @@ internal static class ReadingPointerVerification
         var vm = (MainWindowViewModel)window.DataContext!;
         window.Width = 1280; window.Height = 820;
         vm.Workbench.SelectLayout("read");
-        vm.Markdown = "# Pointer verification\n\nVex - 写下想法，看见脉络。\n\n```mermaid\nflowchart LR\n A[Start] --> B[End]\n```\n\nAfter diagram.\n";
+        const string diagramMarkdown = "# Pointer verification\n\nVex - 写下想法，看见脉络。\n\n```mermaid\nflowchart LR\n A[Start] --> B[End]\n```\n\nAfter diagram.\n";
+        vm.Markdown = diagramMarkdown;
         var viewer = window.Workspace.FindControl<Control>("PreviewGuideTarget")!
             .FindControl<MarkdownViewer>("PreviewMarkdownViewer")!;
         void Render() { Dispatcher.UIThread.RunJobs(); window.UpdateLayout(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); }
@@ -126,6 +127,16 @@ internal static class ReadingPointerVerification
 
         window.SetRenderScaling(1);
         vm.Appearance.SelectLanguageByCulture("zh-CN");
+        // 前面的阅读菜单测试切换成了独立纯文本夹具；图表交互必须重新装回原始 Mermaid 文档，
+        // 否则后面的图表探针会在无图文档里等待一个永远不会出现的 Image。
+        vm.Markdown = diagramMarkdown;
+        documentDeadline = DateTime.UtcNow.AddSeconds(12);
+        while (viewer.CurrentModel.Source != diagramMarkdown && DateTime.UtcNow < documentDeadline)
+        {
+            Render();
+            Thread.Sleep(5);
+        }
+        Check(viewer.CurrentModel.Source == diagramMarkdown, "Restoring the diagram fixture realizes the original Mermaid document");
         // 阅读页签已收敛为纯浏览（点图不出源码框）：图表编辑回归整体迁到源码+预览对照布局，
         // 预览仍是同一个 PreviewGuideTarget 实例，只是该形态下编辑包装保持启用。
         vm.Workbench.SelectLayout("source-render"); Render();
