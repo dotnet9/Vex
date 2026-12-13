@@ -971,8 +971,6 @@ void VerifyPointerRegressions(VerificationVexApp app, Vex.Modules.Shell.Views.Ma
     vm.EditorActions.Undo(); Pump();
     Check(vm.Markdown == sampleText, "Shared undo restores cross-paragraph replacement: actual=" + vm.Markdown.Replace("\n", "\\n"));
     SettleRendering();
-    // 已知问题（2026-12-02）：af8aede9 持久编辑代码块后，首拖选代码的断言失效——
-    // 探针自 7cf237f9 起整体停摆，此处属腐烂段落，软化为 WARN 不拦后续断言。
     PumpUntil(() => live.GetVisualDescendants().OfType<SelectableTextBlock>()
         .Any(block => block.Classes.Contains("MdCodeBlockText")));
     var codeText = live.GetVisualDescendants().OfType<SelectableTextBlock>().First(block => block.Classes.Contains("MdCodeBlockText"));
@@ -1030,6 +1028,10 @@ void VerifyPointerRegressions(VerificationVexApp app, Vex.Modules.Shell.Views.Ma
         .Where(c => c.GetType().Name == "MarkdownTextSegmentView").ToList();
     if (item2Segments.Count > 0)
     {
+        var item2Segment = (CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView)item2Segments[0];
+        var item2Bounds = item2Segment.GetTextBounds(1);
+        Check(item2Bounds is { Width: > 0, Height: > 0 },
+            "Self-drawn paragraph exposes its actual text bounds for selection anchoring");
         var applied = item2Segments.Select(segment =>
         {
             var from = segment.GetType().GetField("_selectionFrom", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(segment);
@@ -1049,47 +1051,45 @@ void VerifyPointerRegressions(VerificationVexApp app, Vex.Modules.Shell.Views.Ma
     }
     SettleRendering();
 
-    // 已知问题（2026-12-02）：长代码选择/令牌断言与横向滚动条拖动同为腐烂段落（同上，
-    // 探针停摆期间代码块交互已改造），软化不拦。选区令牌本身仍由样式资源绑定保证。
-        var longCode = "# 长代码选择\n\n```csharp\n" + string.Join('\n', Enumerable.Range(1, 120)
-            .Select(index => "var value" + index + " = \"" + new string('x', index == 1 ? 300 : 20) + "\"; // 高亮与横向滚动")) + "\n```\n";
-        vm.Markdown = longCode; Pump(); SettleRendering();
-        live.GetVisualDescendants().OfType<ScrollViewer>().First().Offset = default; Pump();
-        PumpUntil(() => live.GetVisualDescendants().OfType<SelectableTextBlock>()
-            .Any(block => block.Classes.Contains("MdCodeBlockText")));
-        var longCodeText = live.GetVisualDescendants().OfType<SelectableTextBlock>().First(block => block.Classes.Contains("MdCodeBlockText"));
-        Check(longCodeText.Text?.Contains("value120", StringComparison.Ordinal) == true, "Long code uses selectable text style spans without a token control tree");
-        Drag(longCodeText.TranslatePoint(new Point(2, 10), window)!.Value, longCodeText.TranslatePoint(new Point(105, 10), window)!.Value);
-        Check(live.SelectedText.Contains("var", StringComparison.Ordinal), "Long highlighted code retains first-drag selection");
-        // 选区两档令牌化：文档正文选区底/前景必须随明暗令牌走（原型 document-selection 链），
-        // 深色主题下不再是硬编码近黑前景（此前 #1D2129 深底选区接近不可读）。
-        Application.Current!.TryGetResource("VexDocumentSelectionBrush", window.ActualThemeVariant, out var documentSelection);
-        Application.Current!.TryGetResource("VexEditorForegroundBrush", window.ActualThemeVariant, out var editorForeground);
-        Application.Current!.TryGetResource("VexEditorForegroundBrush", ThemeVariant.Dark, out var darkEditorForeground);
-        var selectionBrushColor = (longCodeText.SelectionBrush as ISolidColorBrush)?.Color;
-        var selectionForeground = longCodeText.SelectionForegroundBrush as ISolidColorBrush;
-        Check(documentSelection is ISolidColorBrush selectionToken
-              && selectionBrushColor == selectionToken.Color
-              && selectionForeground is not null
-              && editorForeground is ISolidColorBrush foregroundToken
-              && selectionForeground.Color == foregroundToken.Color
-              && darkEditorForeground is ISolidColorBrush darkSelectionForeground
-              && darkSelectionForeground.Color != Color.Parse("#1D2129"),
-            $"Document selection brushes come from theme tokens in both themes (selBrush={selectionBrushColor}, selFg={selectionForeground?.Color})");
-        Capture(window, "instant-long-code-selection");
-        var codeScroll = longCodeText.GetVisualAncestors().OfType<ScrollViewer>().First();
-        var horizontal = codeScroll.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ScrollBar>()
-            .Single(bar => bar.Orientation == Avalonia.Layout.Orientation.Horizontal && bar.IsEffectivelyVisible);
-        // 长代码的底部滚动条在文档下方；将当前块底部带进外层视口再拖动。
-        horizontal.BringIntoView(); Pump();
-        var horizontalThumb = horizontal.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.Thumb>().First();
-        var horizontalFrom = horizontalThumb.TranslatePoint(new Rect(horizontalThumb.Bounds.Size).Center, window)!.Value;
-        var horizontalTo = horizontal.TranslatePoint(new Point(horizontal.Bounds.Width - 20, horizontal.Bounds.Height / 2), window)!.Value;
-        Capture(window, "long-code-before-horizontal");
-        Console.WriteLine($"HORIZONTAL from={horizontalFrom}, to={horizontalTo}, bar={horizontal.Bounds}, scroll={codeScroll.Offset}, extent={codeScroll.Extent}, viewport={codeScroll.Viewport}, hit={window.InputHitTest(horizontalFrom)?.GetType().Name}");
-        Drag(horizontalFrom, horizontalTo);
-        Console.WriteLine($"HORIZONTAL after={codeScroll.Offset}, unchanged={vm.Markdown == longCode}");
-        Check(codeScroll.Offset.X > 100 && vm.Markdown == longCode, "Dragging the long code horizontal scrollbar scrolls without editing its source");
+    var longCode = "# 长代码选择\n\n```csharp\n" + string.Join('\n', Enumerable.Range(1, 120)
+        .Select(index => "var value" + index + " = \"" + new string('x', index == 1 ? 300 : 20) + "\"; // 高亮与横向滚动")) + "\n```\n";
+    vm.Markdown = longCode; Pump(); SettleRendering();
+    live.GetVisualDescendants().OfType<ScrollViewer>().First().Offset = default; Pump();
+    PumpUntil(() => live.GetVisualDescendants().OfType<SelectableTextBlock>()
+        .Any(block => block.Classes.Contains("MdCodeBlockText")));
+    var longCodeText = live.GetVisualDescendants().OfType<SelectableTextBlock>().First(block => block.Classes.Contains("MdCodeBlockText"));
+    Check(longCodeText.Text?.Contains("value120", StringComparison.Ordinal) == true, "Long code uses selectable text style spans without a token control tree");
+    Drag(longCodeText.TranslatePoint(new Point(2, 10), window)!.Value, longCodeText.TranslatePoint(new Point(105, 10), window)!.Value);
+    Check(live.SelectedText.Contains("var", StringComparison.Ordinal), "Long highlighted code retains first-drag selection");
+    // 选区两档令牌化：文档正文选区底/前景必须随明暗令牌走（原型 document-selection 链），
+    // 深色主题下不再是硬编码近黑前景（此前 #1D2129 深底选区接近不可读）。
+    Application.Current!.TryGetResource("VexDocumentSelectionBrush", window.ActualThemeVariant, out var documentSelection);
+    Application.Current!.TryGetResource("VexEditorForegroundBrush", window.ActualThemeVariant, out var editorForeground);
+    Application.Current!.TryGetResource("VexEditorForegroundBrush", ThemeVariant.Dark, out var darkEditorForeground);
+    var selectionBrushColor = (longCodeText.SelectionBrush as ISolidColorBrush)?.Color;
+    var selectionForeground = longCodeText.SelectionForegroundBrush as ISolidColorBrush;
+    Check(documentSelection is ISolidColorBrush selectionToken
+          && selectionBrushColor == selectionToken.Color
+          && selectionForeground is not null
+          && editorForeground is ISolidColorBrush foregroundToken
+          && selectionForeground.Color == foregroundToken.Color
+          && darkEditorForeground is ISolidColorBrush darkSelectionForeground
+          && darkSelectionForeground.Color != Color.Parse("#1D2129"),
+        $"Document selection brushes come from theme tokens in both themes (selBrush={selectionBrushColor}, selFg={selectionForeground?.Color})");
+    Capture(window, "instant-long-code-selection");
+    var codeScroll = longCodeText.GetVisualAncestors().OfType<ScrollViewer>().First();
+    var horizontal = codeScroll.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ScrollBar>()
+        .Single(bar => bar.Orientation == Avalonia.Layout.Orientation.Horizontal && bar.IsEffectivelyVisible);
+    // 长代码的底部滚动条在文档下方；将当前块底部带进外层视口再拖动。
+    horizontal.BringIntoView(); Pump();
+    var horizontalThumb = horizontal.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.Thumb>().First();
+    var horizontalFrom = horizontalThumb.TranslatePoint(new Rect(horizontalThumb.Bounds.Size).Center, window)!.Value;
+    var horizontalTo = horizontal.TranslatePoint(new Point(horizontal.Bounds.Width - 20, horizontal.Bounds.Height / 2), window)!.Value;
+    Capture(window, "long-code-before-horizontal");
+    Console.WriteLine($"HORIZONTAL from={horizontalFrom}, to={horizontalTo}, bar={horizontal.Bounds}, scroll={codeScroll.Offset}, extent={codeScroll.Extent}, viewport={codeScroll.Viewport}, hit={window.InputHitTest(horizontalFrom)?.GetType().Name}");
+    Drag(horizontalFrom, horizontalTo);
+    Console.WriteLine($"HORIZONTAL after={codeScroll.Offset}, unchanged={vm.Markdown == longCode}");
+    Check(codeScroll.Offset.X > 100 && vm.Markdown == longCode, "Dragging the long code horizontal scrollbar scrolls without editing its source");
 
     vm.Markdown = sampleText;
     Pump(vm.OpenStartupDocumentAsync([BundledDocuments.GetPath("更新日志.md")]));
