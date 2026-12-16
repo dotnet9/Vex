@@ -15,6 +15,7 @@ public sealed partial class WorkbenchView
 
     private readonly State<bool> _showPreview = new(true);
     private readonly State<bool> _findVisible = new(false);
+    private readonly State<bool> _paletteVisible = new(false);
     private readonly State<string> _searchQuery = new(string.Empty);
     private readonly State<System.Collections.Generic.IReadOnlyList<FileSearchResult>?> _searchResults = new(() => null);
     private System.Threading.CancellationTokenSource? _searchDebounce;
@@ -108,6 +109,15 @@ public sealed partial class WorkbenchView
     private void ToggleFind()
     {
         _findVisible.Value = !_findVisible.Value;
+    }
+
+    private void TogglePalette()
+    {
+        if (_paletteVisible.Value is false)
+        {
+            Vm.OpenPalette();
+        }
+        _paletteVisible.Value = !_paletteVisible.Value;
     }
 
     private void CycleLanguage()

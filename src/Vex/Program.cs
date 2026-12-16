@@ -75,8 +75,21 @@ public sealed class VexApplication : Application
             s.Palette = themeService.Palette;
         });
         LanguagePreferences.Apply(provider.GetRequiredService<I18nService>(), appSettings);
+
         var workbenchVm = provider.GetRequiredService<WorkbenchViewModel>();
         workbenchVm.SetLayout(savedSettings.Layout);
+        workbenchVm.RegisterCommand("file.new", "新建文档", workbenchVm.NewDocument);
+        workbenchVm.RegisterCommand("file.save", "保存", () => _ = workbenchVm.SaveAsync());
+        workbenchVm.RegisterCommand("view.theme", "切换深浅主题", themeService.Toggle);
+        workbenchVm.RegisterCommand("view.palette-cycle", "循环配色", themeService.CyclePalette);
+        workbenchVm.RegisterCommand("view.language-cycle", "循环语言", workbenchVm.CycleLanguage);
+        workbenchVm.RegisterCommand("view.layout-cycle", "循环布局", () =>
+        {
+            var index = Array.IndexOf(WorkbenchViewModel.LayoutKeys, workbenchVm.Layout);
+            workbenchVm.SetLayout(WorkbenchViewModel.LayoutKeys[(index + 1) % WorkbenchViewModel.LayoutKeys.Length]);
+        });
+        workbenchVm.RegisterCommand("view.preview-toggle", "切换预览窗格", workbenchVm.TogglePreview);
+        workbenchVm.RegisterCommand("tools.export-html", "导出 HTML", () => { });
         foreach (var rootPath in savedSettings.WorkspaceRoots)
         {
             if (Directory.Exists(rootPath))

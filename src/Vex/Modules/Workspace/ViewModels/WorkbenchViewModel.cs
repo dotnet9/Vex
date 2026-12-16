@@ -256,6 +256,57 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public bool IsPresenting { get; private set; }
 
+    public sealed record CommandEntry(string Key, string Title, Action Run);
+
+    private readonly List<CommandEntry> _commands = [];
+    private IReadOnlyList<CommandEntry> _filteredCommands = Array.Empty<CommandEntry>();
+    private string _paletteQuery = string.Empty;
+
+    public IReadOnlyList<CommandEntry> FilteredCommands => _filteredCommands;
+
+    public string PaletteQuery { get; private set; } = string.Empty;
+
+    public int PaletteVersion { get; private set; }
+
+    public void RegisterCommand(string key, string title, Action run)
+    {
+        if (_commands.Any(c => c.Key == key) is false)
+        {
+            _commands.Add(new CommandEntry(key, title, run));
+        }
+    }
+
+    public void OpenPalette()
+    {
+        _paletteQuery = string.Empty;
+        PaletteQuery = string.Empty;
+        RefreshFilteredCommands();
+        PaletteVersion++;
+        RaisePropertyChanged(nameof(PaletteVersion));
+    }
+
+    public void UpdatePaletteQuery(string query)
+    {
+        _paletteQuery = query;
+        PaletteQuery = query;
+        RefreshFilteredCommands();
+        PaletteVersion++;
+        RaisePropertyChanged(nameof(PaletteVersion));
+    }
+
+    public void RunCommand(string key)
+    {
+        var command = _commands.FirstOrDefault(c => c.Key == key);
+        command?.Run();
+    }
+
+    private void RefreshFilteredCommands()
+    {
+        _filteredCommands = string.IsNullOrWhiteSpace(_paletteQuery)
+            ? _commands
+            : _commands.Where(c => c.Title.Contains(_paletteQuery, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
     public IReadOnlyList<OutlineItem> PresentationSections { get; private set; } = Array.Empty<OutlineItem>();
 
     public int PresentationIndex { get; private set; } = -1;
@@ -346,6 +397,11 @@ public sealed class WorkbenchViewModel : ObservableObject
     public bool ShowPreview => Layout is "read" or "three" or "source-render";
 
     public bool ShowMap => Layout is "map" or "three" or "source-map" or "instant-map";
+
+    public void TogglePreview()
+    {
+        SetLayout(ShowPreview ? "instant" : "source-render");
+    }
 
     public void SetLayout(string layout)
     {

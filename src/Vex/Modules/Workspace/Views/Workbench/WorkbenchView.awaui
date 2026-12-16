@@ -52,6 +52,10 @@
         }
     </div>
     <StatusBarView Vm="@Vm" />
+    @if (_paletteVisible?.Value ?? false)
+    {
+        <CommandPalette Vm="@Vm" />
+    }
 </div>
 
 <style>
