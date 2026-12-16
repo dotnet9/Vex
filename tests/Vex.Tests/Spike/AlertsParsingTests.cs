@@ -44,7 +44,7 @@ public sealed class AlertsParsingTests
         var blocks = MarkdownParser.Parse(markdown);
         var list = blocks.OfType<ListBlock>().SingleOrDefault();
         Assert.NotNull(list);
-        Assert.Equal(2, list!.Items.Count);
+        Assert.Equal(2, list!.Items.Length);
         Assert.True(list.Items.Any(item => item.Task == true));
         Assert.True(list.Items.Any(item => item.Task == false));
     }
