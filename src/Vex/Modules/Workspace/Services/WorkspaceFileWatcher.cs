@@ -10,7 +10,7 @@ namespace Vex.Modules.Workspace.Services;
 
 public sealed class WorkspaceFileWatcher : IDisposable
 {
-    private const int DebounceMilliseconds = 400;
+    private const int DebounceMilliseconds = 600;
 
     private readonly string _rootPath;
     private readonly FileSystemWatcher _watcher;
