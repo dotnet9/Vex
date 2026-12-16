@@ -79,7 +79,8 @@ public sealed class HeadlessMountTests : IDisposable
             new AutoSaveDraftService(Path.Combine(_workspaceRoot, "Drafts")),
             new ThemeService(),
             new WorkspaceRootsService(new FileTreeService(new DocumentStore())),
-            new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")));
+            new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
+            new AttachmentService());
         vm.ThemeService.Set(theme);
 
         root.Mount(new WorkbenchView { Vm = vm });

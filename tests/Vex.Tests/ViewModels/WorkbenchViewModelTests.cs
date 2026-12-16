@@ -36,7 +36,8 @@ public sealed class WorkbenchViewModelTests : IDisposable
             new AutoSaveDraftService(Path.Combine(_root, "Drafts")),
             new ThemeService(),
             new WorkspaceRootsService(new FileTreeService(new DocumentStore())),
-            new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")));
+            new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
+            new AttachmentService());
     }
 
     [Fact]

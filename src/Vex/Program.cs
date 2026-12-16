@@ -55,6 +55,7 @@ public sealed class VexApplication : Application
         services.AddSingleton<FileTreeService>();
         services.AddSingleton<WorkspaceRootsService>();
         services.AddSingleton(new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")));
+        services.AddSingleton<AttachmentService>();
         services.AddSingleton<ThemeService>();
         services.AddSingleton(new AppSettingsService(Path.Combine(dataRoot, "settings.json")));
         services.AddSingleton(new RecentFilesService(Path.Combine(dataRoot, "recent-files.json")));

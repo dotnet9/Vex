@@ -31,6 +31,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     private readonly AutoSaveDraftService _drafts;
     private readonly WorkspaceRootsService _rootsService;
     private readonly TypographyService _typographyService;
+    private readonly AttachmentService _attachmentService;
     private readonly ThemeService _themeService;
 
     private FileNode? _treeRoot;
@@ -112,7 +113,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public WorkbenchViewModel(DocumentStore store, FileTreeService fileTree, I18nService i18n,
         RecentFilesService recentFiles, AutoSaveDraftService drafts, ThemeService themeService,
-        WorkspaceRootsService rootsService, TypographyService typographyService)
+        WorkspaceRootsService rootsService, TypographyService typographyService, AttachmentService attachmentService)
     {
         Store = store;
         _fileTree = fileTree;
@@ -122,6 +123,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         _themeService = themeService;
         _rootsService = rootsService;
         _typographyService = typographyService;
+        _attachmentService = attachmentService;
         _statusText = T(VexL.WorkbenchReady);
         _titleText = BuildTitle();
         i18n.LanguageChanged += OnLanguageChanged;
@@ -182,6 +184,25 @@ public sealed class WorkbenchViewModel : ObservableObject
             UseShellExecute = false,
         };
         System.Diagnostics.Process.Start(startInfo);
+    }
+
+    public async Task<string?> SaveImageAsync(byte[] imageBytes, string suggestedName)
+    {
+        if (Store.HasPath is false)
+        {
+            return null;
+        }
+        var relative = await _attachmentService.SaveImageAsync(Store.FilePath!, imageBytes, suggestedName);
+        return relative;
+    }
+
+    public void InsertImage(string relativePath, string altText = "图片")
+    {
+        var markdown = Store.Markdown;
+        var insert = "\n\n![" + altText + "](" + relativePath + ")\n";
+        var offset = markdown.Length;
+        Store.UpdateContent(markdown + insert);
+        EventBus.Default.Publish(new FindMatchNavigatedCommand(offset, insert.Length));
     }
 
     public void SetStatus(string text)
