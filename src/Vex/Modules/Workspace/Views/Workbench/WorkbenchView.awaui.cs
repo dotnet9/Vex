@@ -81,6 +81,37 @@ public sealed partial class WorkbenchView
         Vm.CycleLanguage();
     }
 
+    private async void ExportMarkdownAsync()
+    {
+        var storage = Root?.Host?.Window.StorageProvider;
+        if (storage is null)
+        {
+            return;
+        }
+        var title = Vm.T(VexL.WorkbenchExportMd);
+        var file = await storage.SaveFileAsync(new AwAUI.Platform.FilePickerOptions
+        {
+            Title = title,
+            SuggestedFileName = Vm.FileName is { } name ? name : "export.md",
+            DefaultExtension = "md",
+        });
+        if (file is not null)
+        {
+            await Vm.ExportMarkdownAsync(file.Path);
+        }
+    }
+
+    private async void CopyMarkdownAsync()
+    {
+        var clipboard = Root?.Host?.Window.Clipboard;
+        if (clipboard is null)
+        {
+            return;
+        }
+        await clipboard.SetTextAsync(Vm.Markdown);
+        Vm.SetStatus(Vm.T(VexL.WorkbenchCopied));
+    }
+
     private async void ExportHtmlAsync()
     {
         var storage = Root?.Host?.Window.StorageProvider;

@@ -22,6 +22,10 @@ public sealed partial class WorkbenchToolbar
 
     public Action? ExportHtmlRequested { get; set; }
 
+    public Action? ExportMdRequested { get; set; }
+
+    public Action? CopyMdRequested { get; set; }
+
     public Action? PaletteCycleRequested { get; set; }
 
     private State<bool>? _isDirty;

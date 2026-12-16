@@ -68,6 +68,17 @@ public sealed class WorkbenchViewModel : ObservableObject
         StatusText = T(VexL.WorkbenchExportedFormat, Path.GetFileName(outputPath));
     }
 
+    public async Task ExportMarkdownAsync(string outputPath)
+    {
+        await ExportService.ExportMarkdownAsync(Store.Markdown, outputPath);
+        StatusText = T(VexL.WorkbenchExportedFormat, Path.GetFileName(outputPath));
+    }
+
+    public void SetStatus(string text)
+    {
+        StatusText = text;
+    }
+
     public void NavigateToOutline(OutlineItem item)
     {
         EventBus.Default.Publish(new NavigateToLineCommand(item.Line));

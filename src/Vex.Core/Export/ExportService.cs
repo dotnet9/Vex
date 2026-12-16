@@ -14,6 +14,11 @@ public static class ExportService
         .UseAdvancedExtensions()
         .Build();
 
+    public static async Task ExportMarkdownAsync(string markdown, string outputPath)
+    {
+        await WriteAtomicallyAsync(outputPath, markdown);
+    }
+
     public static async Task ExportHtmlAsync(string markdown, string outputPath)
     {
         var result = FrontMatterService.Parse(markdown);

@@ -1300,7 +1300,10 @@
       "FindBarReplaceAll": "全部替换",
       "WorkbenchLanguage": "语言",
       "WorkbenchExportHtml": "导出 HTML",
-      "WorkbenchExportedFormat": "已导出 {0}"
+      "WorkbenchExportedFormat": "已导出 {0}",
+      "WorkbenchExportMd": "导出 MD",
+      "WorkbenchCopyMd": "复制 MD",
+      "WorkbenchCopied": "已复制到剪贴板"
     }
   }
 }
