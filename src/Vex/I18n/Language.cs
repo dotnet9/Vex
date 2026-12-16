@@ -1297,6 +1297,7 @@ namespace Vex
         public static readonly string WorkbenchUntitledTitle = "Vex.VexL.WorkbenchUntitledTitle";
         public static readonly string WorkbenchThemeDark = "Vex.VexL.WorkbenchThemeDark";
         public static readonly string WorkbenchThemeLight = "Vex.VexL.WorkbenchThemeLight";
+        public static readonly string WorkbenchPalette = "Vex.VexL.WorkbenchPalette";
     }
 
 }

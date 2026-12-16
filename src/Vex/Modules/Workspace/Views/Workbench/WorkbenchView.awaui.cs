@@ -13,12 +13,14 @@ public sealed partial class WorkbenchView
 
     private readonly State<bool> _showPreview = new(true);
     private readonly State<string> _theme = new("light");
+    private readonly State<string> _palette = new("graphite");
     private ThemeService? _themeService;
 
     protected override void OnMount()
     {
         _themeService = Vm.ThemeService;
         _theme.Value = _themeService.Theme;
+        _palette.Value = _themeService.Palette;
         _themeService.ThemeChanged += OnThemeChanged;
         Vm.PropertyChanged += OnVmPropertyChanged;
         if (HostWindow is { } window)
@@ -41,11 +43,17 @@ public sealed partial class WorkbenchView
         if (_themeService is { } theme)
         {
             _theme.Value = theme.Theme;
+            _palette.Value = theme.Palette;
             if (HostWindow is { } window)
             {
                 window.Title = Vm.TitleText;
             }
         }
+    }
+
+    private void CyclePalette()
+    {
+        _themeService?.CyclePalette();
     }
 
     private void TogglePreview()

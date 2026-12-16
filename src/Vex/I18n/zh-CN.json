@@ -1290,7 +1290,8 @@
       "WorkbenchPreviewEmpty": "开始编辑即可在此查看预览",
       "WorkbenchUntitledTitle": "未命名",
       "WorkbenchThemeDark": "深色",
-      "WorkbenchThemeLight": "浅色"
+      "WorkbenchThemeLight": "浅色",
+      "WorkbenchPalette": "配色"
     }
   }
 }

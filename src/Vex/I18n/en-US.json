@@ -1290,7 +1290,8 @@
       "WorkbenchPreviewEmpty": "Start editing to see the preview",
       "WorkbenchUntitledTitle": "Untitled",
       "WorkbenchThemeDark": "Dark",
-      "WorkbenchThemeLight": "Light"
+      "WorkbenchThemeLight": "Light",
+      "WorkbenchPalette": "Palette"
     }
   }
 }

@@ -1,11 +1,18 @@
 using System;
+using System.Linq;
 using AwAUI.Mvvm;
 
 namespace Vex.Modules.Appearance.Services;
 
 public sealed class ThemeService : ObservableObject
 {
+    public static readonly string[] PaletteKeys =
+    [
+        "graphite", "indigo", "teal", "pine", "sky", "amber", "crimson", "violet", "terracotta",
+    ];
+
     private string _theme = "light";
+    private string _palette = "graphite";
 
     public event Action? ThemeChanged;
 
@@ -19,6 +26,24 @@ public sealed class ThemeService : ObservableObject
                 ThemeChanged?.Invoke();
             }
         }
+    }
+
+    public string Palette
+    {
+        get => _palette;
+        private set
+        {
+            if (PaletteKeys.Contains(value) && SetProperty(ref _palette, value))
+            {
+                ThemeChanged?.Invoke();
+            }
+        }
+    }
+
+    public void CyclePalette()
+    {
+        var index = Array.IndexOf(PaletteKeys, _palette);
+        Palette = PaletteKeys[(index + 1) % PaletteKeys.Length];
     }
 
     public bool IsDark => Theme == "dark";

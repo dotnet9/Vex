@@ -1290,7 +1290,8 @@
       "WorkbenchPreviewEmpty": "編集を始めるとここにプレビューが表示されます",
       "WorkbenchUntitledTitle": "無題",
       "WorkbenchThemeDark": "ダーク",
-      "WorkbenchThemeLight": "ライト"
+      "WorkbenchThemeLight": "ライト",
+      "WorkbenchPalette": "カラー"
     }
   }
 }
