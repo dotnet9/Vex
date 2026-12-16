@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Vex</RootNamespace>
+    <AssemblyName>Vex</AssemblyName>
+  </PropertyGroup>
+  <PropertyGroup>
+    <AwAUIDesktopRuntime Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</AwAUIDesktopRuntime>
+    <AwAUIDesktopRuntime Condition="'$(AwAUIDesktopRuntime)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">win</AwAUIDesktopRuntime>
+    <AwAUIDesktopRuntime Condition="'$(AwAUIDesktopRuntime)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">osx</AwAUIDesktopRuntime>
+    <AwAUIDesktopRuntime Condition="'$(AwAUIDesktopRuntime)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux</AwAUIDesktopRuntime>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AwAUI" />
+    <PackageReference Include="AwAUI.Markup" />
+    <PackageReference Include="AwAUI.DevTools" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AwAUI.Desktop.Windows" Condition="$([System.String]::Copy('$(AwAUIDesktopRuntime)').StartsWith('win'))" />
+    <PackageReference Include="AwAUI.Desktop.macOS" Condition="$([System.String]::Copy('$(AwAUIDesktopRuntime)').StartsWith('osx'))" />
+    <PackageReference Include="AwAUI.Desktop.Linux" Condition="$([System.String]::Copy('$(AwAUIDesktopRuntime)').StartsWith('linux'))" />
+  </ItemGroup>
+</Project>
