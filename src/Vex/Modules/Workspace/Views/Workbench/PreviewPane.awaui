@@ -7,7 +7,7 @@
     }
     else
     {
-        <Markdown Text="@_preview.Value" Services="@Services" />
+        <Markdown Text="@_preview.Value" Services="@Services" OnReady="OnMarkdownReady" />
     }
 </div>
 
