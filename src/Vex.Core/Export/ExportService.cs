@@ -11,6 +11,15 @@ namespace Vex.Core.Export;
 
 public static class ExportService
 {
+    public static async Task ExportHtmlAsyncWithStandaloneCss(string markdown, string outputPath, string cssContent)
+    {
+        var result = FrontMatterService.Parse(markdown);
+        var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
+        var body = RenderBlocks(blocks);
+        var document = BuildHtmlDocument(result, body, cssContent);
+        await WriteAtomicallyAsync(outputPath, document);
+    }
+
     public static async Task ExportMarkdownAsync(string markdown, string outputPath)
     {
         await WriteAtomicallyAsync(outputPath, markdown);
@@ -137,7 +146,7 @@ public static class ExportService
         builder.Append("</tbody>\n</table>\n");
     }
 
-    private static string BuildHtmlDocument(FrontMatterResult frontMatter, string body)
+    private static string BuildHtmlDocument(FrontMatterResult frontMatter, string body, string? cssContent = null)
     {
         var builder = new StringBuilder();
         builder.Append("<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n");
@@ -165,6 +174,8 @@ public static class ExportService
         builder.Append("\n</body>\n</html>\n");
         return builder.ToString();
     }
+
+    public const string DefaultCss = "body{max-width:820px;margin:40px auto;padding:0 24px;font-family:sans-serif;line-height:1.7;color:#1f2328}pre{background:#f3f3f3;padding:12px;border-radius:8px;overflow:auto}code{font-family:monospace}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}blockquote{border-left:3px solid #ccc;margin:0;padding-left:14px;color:#555}";
 
     private static string Escape(string value)
     {
