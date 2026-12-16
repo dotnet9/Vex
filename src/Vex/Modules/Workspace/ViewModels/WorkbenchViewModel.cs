@@ -347,6 +347,20 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public bool IsPresenting { get; private set; }
 
+    public bool IsGuiding { get; private set; }
+
+    public int GuideStep { get; private set; } = -1;
+
+    public int GuideStepCount => GuideSteps.Length;
+
+    private string? _guideSavedMarkdown;
+    private string? _guideSavedStatus;
+
+    public static readonly string[] GuideSteps =
+    [
+        "guide.welcome", "guide.new", "guide.edit", "guide.find", "guide.export", "guide.done",
+    ];
+
     public sealed record CommandEntry(string Key, string Title, Action Run);
 
     private readonly List<CommandEntry> _commands = [];
@@ -405,6 +419,58 @@ public sealed class WorkbenchViewModel : ObservableObject
     public OutlineItem? CurrentSection => IsPresenting && PresentationIndex >= 0 && PresentationIndex < PresentationSections.Count
         ? PresentationSections[PresentationIndex]
         : null;
+
+    public void StartGuide()
+    {
+        if (IsGuiding)
+        {
+            return;
+        }
+        _guideSavedMarkdown = Store.Markdown;
+        _guideSavedStatus = StatusText;
+        IsGuiding = true;
+        GuideStep = 0;
+        var guideLines = new[]
+        {
+            "# 欢迎使用维刻",
+            "",
+            "这是一段引导用临时文档。",
+            "",
+            "按下一步继续体验各功能，退出引导将恢复你之前的正文。",
+            "",
+        };
+        Store.LoadNew(string.Join('\n', guideLines));
+        RaisePropertyChanged(nameof(IsGuiding));
+        RaisePropertyChanged(nameof(GuideStep));
+        RaisePropertyChanged(nameof(GuideStepCount));
+    }
+
+    public void NextGuideStep()
+    {
+        if (IsGuiding is false || GuideStep >= GuideSteps.Length - 1)
+        {
+            ExitGuide();
+            return;
+        }
+        GuideStep++;
+        RaisePropertyChanged(nameof(GuideStep));
+    }
+
+    public void ExitGuide()
+    {
+        if (IsGuiding is false)
+        {
+            return;
+        }
+        IsGuiding = false;
+        GuideStep = -1;
+        Store.UpdateContent(_guideSavedMarkdown ?? string.Empty);
+        StatusText = _guideSavedStatus ?? T(VexL.WorkbenchReady);
+        _guideSavedMarkdown = null;
+        _guideSavedStatus = null;
+        RaisePropertyChanged(nameof(IsGuiding));
+        RaisePropertyChanged(nameof(GuideStep));
+    }
 
     public void StartPresentation()
     {
