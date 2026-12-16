@@ -20,7 +20,7 @@
                     }
                 </div>
             }
-            <Markdown Text="@_preview.Value" Services="@Services" OnReady="OnMarkdownReady" />
+            <Markdown Text="@_preview.Value" Services="@Services" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" />
         }
     </div>
 </div>

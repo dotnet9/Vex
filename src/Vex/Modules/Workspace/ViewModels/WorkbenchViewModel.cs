@@ -154,6 +154,12 @@ public sealed class WorkbenchViewModel : ObservableObject
         StatusText = text;
     }
 
+    public void SetMarkdown(string markdown)
+    {
+        Store.UpdateContent(markdown);
+        RaisePropertyChanged(nameof(Markdown));
+    }
+
     public bool ToggleTask(int sourceOffset)
     {
         var markdown = Store.Markdown;

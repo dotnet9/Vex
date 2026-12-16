@@ -43,6 +43,15 @@ public sealed partial class PreviewPane
         _view = markdown.View;
     }
 
+    private void OnTaskToggle(StreamMark.AwAUI.TaskToggleRequestedEventArgs request)
+    {
+        var updated = request.ApplyTo(Vm.Markdown);
+        if (updated is not null)
+        {
+            Vm.SetMarkdown(updated);
+        }
+    }
+
     [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(NavigateToLineCommand command)
     {
