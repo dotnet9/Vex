@@ -7,11 +7,11 @@ namespace Vex.Tests.Services;
 public sealed class UpdateCheckTests
 {
     [Theory]
-    [InlineData("1.2.3", "1.2.4", 1)]
+    [InlineData("1.2.4", "1.2.3", 1)]
     [InlineData("1.2.4", "1.2.4", 0)]
-    [InlineData("1.2.5", "1.2.4", -1)]
-    [InlineData("2.0.0", "1.9.9", -1)]
-    [InlineData("1.10.0", "1.9.0", -1)]
+    [InlineData("1.2.4", "1.2.5", -1)]
+    [InlineData("2.0.0", "1.9.9", 1)]
+    [InlineData("1.10.0", "1.9.0", 1)]
     public void CompareVersions_OrdersSemantically(string latest, string current, int expectedSign)
     {
         var result = UpdateCheckService.CompareVersions(latest, current);
