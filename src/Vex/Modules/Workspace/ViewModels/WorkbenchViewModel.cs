@@ -141,6 +141,8 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(LanguageName));
         RefreshIdentity();
         StatusText = T(VexL.WorkbenchReady);
+        MapVersion++;
+        RaisePropertyChanged(nameof(MapVersion));
     }
 
     public async Task ExportHtmlAsync(string outputPath)
@@ -540,6 +542,271 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
     }
 
+    public int MapVersion { get; private set; }
+
+    public string MapLayout { get; private set; } = "right";
+
+    public int MapLayoutVersion { get; private set; }
+
+    public int SelectedChapterStart { get; private set; } = -1;
+
+    public int MapSelectionVersion { get; private set; }
+
+    public ChapterMapTree BuildChapterMap()
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        var fallback = FileName ?? T(VexL.WorkbenchUntitledTitle);
+        return ChapterMapTree.From(document, fallback);
+    }
+
+    public string ChapterTitle(int start)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        var chapter = document.At(start);
+        return chapter?.Title ?? string.Empty;
+    }
+
+    public int ChapterLevel(int start)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        return document.At(start)?.Level ?? 0;
+    }
+
+    public string ChapterBody(int start)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        return document.At(start) is { } chapter ? document.Body(chapter) : string.Empty;
+    }
+
+    public int ChapterLine(int start)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        return document.At(start)?.Line ?? 1;
+    }
+
+    public void SetChapterBody(int start, string body)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        if (document.At(start) is not { } chapter)
+        {
+            return;
+        }
+        Store.UpdateContent(document.SetBody(chapter, body));
+        SelectChapter(start);
+        StatusText = T(VexL.ChapterSetBodyStatus);
+        RaisePropertyChanged(nameof(StatusText));
+    }
+
+    public int ChapterDescendantCount(int start)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        if (document.At(start) is not { } chapter)
+        {
+            return 0;
+        }
+        return document.Chapters.Count(item => item.Start > start && item.Start < chapter.End);
+    }
+
+    public bool ChapterIsRoot(int start) => BuildChapterMap().Root.Start == start;
+
+    public bool ChapterCanPromote(int start)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        return document.At(start) is { } chapter
+            && chapter.Parent is { } parent
+            && (document.At(parent)?.Level ?? 0) > 0;
+    }
+
+    public bool ChapterCanDemote(int start)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        if (document.At(start) is not { } chapter)
+        {
+            return false;
+        }
+        var siblings = document.Siblings(chapter).ToArray();
+        return Array.FindIndex(siblings, item => item.Start == start) > 0;
+    }
+
+    public bool ChapterCanMove(int start, int direction)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        if (document.At(start) is not { } chapter)
+        {
+            return false;
+        }
+        var siblings = document.Siblings(chapter).ToArray();
+        var index = Array.FindIndex(siblings, item => item.Start == start);
+        var other = index + direction;
+        return other >= 0 && other < siblings.Length;
+    }
+
+    public void RenameChapter(int start, string title)
+    {
+        var normalized = title.Trim().Replace('\r', ' ').Replace('\n', ' ');
+        if (normalized.Length == 0)
+        {
+            StatusText = T(VexL.ChapterTitleRequired);
+            RaisePropertyChanged(nameof(StatusText));
+            return;
+        }
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        if (document.At(start) is not { } chapter)
+        {
+            return;
+        }
+        Store.UpdateContent(document.Rename(chapter, normalized));
+        SelectChapter(start);
+        StatusText = T(VexL.ChapterRenamed);
+        RaisePropertyChanged(nameof(StatusText));
+    }
+
+    public void AddChapter(int start, bool child)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        var chapter = document.At(start);
+        string text;
+        int newStart;
+        try
+        {
+            (text, newStart) = document.Add(chapter, child, T(VexL.WSNewChapter));
+        }
+        catch (InvalidOperationException)
+        {
+            StatusText = T(VexL.ChapterMaxLevel);
+            RaisePropertyChanged(nameof(StatusText));
+            return;
+        }
+        Store.UpdateContent(text);
+        SelectChapter(newStart);
+        StatusText = T(child ? VexL.ChapterAddedChild : VexL.ChapterAddedSibling);
+        RaisePropertyChanged(nameof(StatusText));
+    }
+
+    public void DeleteChapter(int start, bool keepContent)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        if (document.At(start) is not { } chapter)
+        {
+            return;
+        }
+        if (BuildChapterMap().Root.Start == start)
+        {
+            return;
+        }
+        var nextSelect = chapter.Parent ?? -1;
+        Store.UpdateContent(document.Delete(chapter, keepContent));
+        SelectChapter(nextSelect);
+        StatusText = T(VexL.ChapterDeleted);
+        RaisePropertyChanged(nameof(StatusText));
+    }
+
+    public void MoveChapter(int start, int targetStart, string position)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        var chapter = document.At(start);
+        var target = document.At(targetStart);
+        if (chapter is null || target is null)
+        {
+            return;
+        }
+        try
+        {
+            var (text, newStart) = document.Move(chapter, target, position);
+            Store.UpdateContent(text);
+            SelectChapter(newStart);
+            StatusText = T(VexL.ChapterMoved);
+            RaisePropertyChanged(nameof(StatusText));
+        }
+        catch (InvalidOperationException)
+        {
+            StatusText = T(VexL.ChapterMaxLevel);
+            RaisePropertyChanged(nameof(StatusText));
+        }
+    }
+
+    public void PromoteChapter(int start)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        var chapter = document.At(start);
+        if (chapter is null || chapter.Parent is not { } parentStart)
+        {
+            return;
+        }
+        var parent = document.At(parentStart);
+        if (parent is null || parent.Level == 0)
+        {
+            return;
+        }
+        MoveChapter(start, parentStart, "after");
+    }
+
+    public void DemoteChapter(int start)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        var chapter = document.At(start);
+        if (chapter is null)
+        {
+            return;
+        }
+        var siblings = document.Siblings(chapter).ToArray();
+        var index = Array.FindIndex(siblings, item => item.Start == start);
+        if (index <= 0)
+        {
+            return;
+        }
+        MoveChapter(start, siblings[index - 1].Start, "child");
+    }
+
+    public void MoveChapterSibling(int start, int direction)
+    {
+        var document = new MarkdownChapterDocument(Store.Markdown);
+        var chapter = document.At(start);
+        if (chapter is null)
+        {
+            return;
+        }
+        var siblings = document.Siblings(chapter).ToArray();
+        var index = Array.FindIndex(siblings, item => item.Start == start);
+        var other = index + direction;
+        if (other < 0 || other >= siblings.Length)
+        {
+            return;
+        }
+        MoveChapter(start, siblings[other].Start, direction < 0 ? "before" : "after");
+    }
+
+    public void CycleMapLayout()
+    {
+        var keys = ChapterMapLayoutModeCatalog.Items.Select(item => item.Key).ToArray();
+        var index = Array.IndexOf(keys, MapLayout);
+        SetMapLayout(keys[(index + 1) % keys.Length]);
+    }
+
+    public void SetMapLayout(string key)
+    {
+        if (ChapterMapLayoutModeCatalog.TryParse(key, out _) is false || MapLayout == key)
+        {
+            return;
+        }
+        MapLayout = key;
+        MapLayoutVersion++;
+        RaisePropertyChanged(nameof(MapLayout));
+        RaisePropertyChanged(nameof(MapLayoutVersion));
+    }
+
+    public void SelectChapter(int start)
+    {
+        if (SelectedChapterStart == start)
+        {
+            return;
+        }
+        SelectedChapterStart = start;
+        MapSelectionVersion++;
+        RaisePropertyChanged(nameof(SelectedChapterStart));
+        RaisePropertyChanged(nameof(MapSelectionVersion));
+    }
+
     public static readonly string[] LayoutKeys =
     [
         "instant", "source", "read", "map", "source-render", "source-map", "instant-map", "three",
@@ -820,7 +1087,17 @@ public sealed class WorkbenchViewModel : ObservableObject
         ScheduleAutoSave();
         Interlocked.Exchange(ref _draftPending, 1);
         _draftTimer?.Dispose();
-        _draftTimer = new Timer(async _ => await FlushDraftNow(), null, DraftDelayMilliseconds, Timeout.Infinite);
+        _draftTimer = new Timer(async _ =>
+        {
+            try
+            {
+                await FlushDraftNow();
+            }
+            catch (Exception exception)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[WorkbenchViewModel] 草稿写入失败 {exception}", exception);
+            }
+        }, null, DraftDelayMilliseconds, Timeout.Infinite);
     }
 
     private Timer? _draftTimer;
@@ -911,6 +1188,9 @@ public sealed class WorkbenchViewModel : ObservableObject
         FrontMatterEntries = frontMatter.Entries;
         RaisePropertyChanged(nameof(FrontMatterEntries));
         RaisePropertyChanged(nameof(PreviewMarkdown));
+        MapVersion++;
+        RaisePropertyChanged(nameof(MapVersion));
+        SelectChapter(-1);
     }
 
     private void RefreshIdentity()

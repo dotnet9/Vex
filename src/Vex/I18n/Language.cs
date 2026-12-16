@@ -1352,6 +1352,47 @@ namespace Vex
         public static readonly string SettingsTypography = "Vex.VexL.SettingsTypography";
         public static readonly string GuideExit = "Vex.VexL.GuideExit";
         public static readonly string GuideTitleFormat = "Vex.VexL.GuideTitleFormat";
+        public static readonly string MapStructureTitle = "Vex.VexL.MapStructureTitle";
+        public static readonly string MapModeRight = "Vex.VexL.MapModeRight";
+        public static readonly string MapModeBalanced = "Vex.VexL.MapModeBalanced";
+        public static readonly string MapModeRadial = "Vex.VexL.MapModeRadial";
+        public static readonly string MapModeDown = "Vex.VexL.MapModeDown";
+        public static readonly string MapModeOutline = "Vex.VexL.MapModeOutline";
+        public static readonly string MapModeFishbone = "Vex.VexL.MapModeFishbone";
+        public static readonly string MapFit = "Vex.VexL.MapFit";
+        public static readonly string MapCenter = "Vex.VexL.MapCenter";
+        public static readonly string MapLegendHeading = "Vex.VexL.MapLegendHeading";
+        public static readonly string MapViewportHint = "Vex.VexL.MapViewportHint";
+        public static readonly string ChapterTitleRequired = "Vex.VexL.ChapterTitleRequired";
+        public static readonly string ChapterRenamed = "Vex.VexL.ChapterRenamed";
+        public static readonly string ChapterAddedChild = "Vex.VexL.ChapterAddedChild";
+        public static readonly string ChapterAddedSibling = "Vex.VexL.ChapterAddedSibling";
+        public static readonly string ChapterDeleted = "Vex.VexL.ChapterDeleted";
+        public static readonly string ChapterMoved = "Vex.VexL.ChapterMoved";
+        public static readonly string ChapterMaxLevel = "Vex.VexL.ChapterMaxLevel";
+        public static readonly string ChapterTitleLabel = "Vex.VexL.ChapterTitleLabel";
+        public static readonly string ChapterBodyLabel = "Vex.VexL.ChapterBodyLabel";
+        public static readonly string ChapterBodyNote = "Vex.VexL.ChapterBodyNote";
+        public static readonly string ChapterSetBodyStatus = "Vex.VexL.ChapterSetBodyStatus";
+        public static readonly string ChapterAddSiblingBtn = "Vex.VexL.ChapterAddSiblingBtn";
+        public static readonly string ChapterAddChildBtn = "Vex.VexL.ChapterAddChildBtn";
+        public static readonly string ChapterRenameBtn = "Vex.VexL.ChapterRenameBtn";
+        public static readonly string ChapterPromoteBtn = "Vex.VexL.ChapterPromoteBtn";
+        public static readonly string ChapterDemoteBtn = "Vex.VexL.ChapterDemoteBtn";
+        public static readonly string ChapterMoveUpBtn = "Vex.VexL.ChapterMoveUpBtn";
+        public static readonly string ChapterMoveDownBtn = "Vex.VexL.ChapterMoveDownBtn";
+        public static readonly string ChapterDeleteTitle = "Vex.VexL.ChapterDeleteTitle";
+        public static readonly string ChapterDeleteKeep = "Vex.VexL.ChapterDeleteKeep";
+        public static readonly string ChapterLocateSource = "Vex.VexL.ChapterLocateSource";
+        public static readonly string ChapterCloseInspector = "Vex.VexL.ChapterCloseInspector";
+        public static readonly string ChapterLevelBadge = "Vex.VexL.ChapterLevelBadge";
+        public static readonly string ChapterLineLabel = "Vex.VexL.ChapterLineLabel";
+        public static readonly string ChapterDeleteBody = "Vex.VexL.ChapterDeleteBody";
+        public static readonly string ChapterDeleteChildren = "Vex.VexL.ChapterDeleteChildren";
+        public static readonly string ChapterDropChild = "Vex.VexL.ChapterDropChild";
+        public static readonly string ChapterDropBefore = "Vex.VexL.ChapterDropBefore";
+        public static readonly string ChapterDropAfter = "Vex.VexL.ChapterDropAfter";
+        public static readonly string ChapterDropSuffix = "Vex.VexL.ChapterDropSuffix";
     }
 
 }

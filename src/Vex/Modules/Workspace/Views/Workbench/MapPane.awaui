@@ -1,22 +1,508 @@
 <div class="map-pane">
-    <text class="map-placeholder">@T(VexL.MapPlaceholder)</text>
+    <div class="map-toolbar">
+        <div class="map-toolbar-title">
+            <text class="map-count">@MapTitle()</text>
+        </div>
+        <Button Class="toolbar-button" @onclick="CycleMapLayout">@MapLayoutLabel()</Button>
+        <span class="toolbar-divider"></span>
+    </div>
+    <div class="map-viewport" id="map-viewport" tabindex="0" aria-label="@T(VexL.MapViewportHint)"
+         @onpointerdown="OnViewportPointerDown" @onpointermove="OnViewportPointerMove"
+         @onpointerup="OnViewportPointerUp" @onpointerleave="OnViewportPointerLeave"
+         @onwheel="OnViewportWheel" @onkeydown="OnViewportKeyDown">
+        @if (Graph() is { } graph)
+        {
+            <div class="map-scene" style="@SceneStyle(graph)">
+                <Svg Class="map-links" Document="@LinksDocument(graph)" Style="@LinksStyle(graph)" />
+                @foreach (var item in graph.Items)
+                {
+                    <div class="@NodeClass(item)" data-kind="heading" data-node-start="@item.Node.Start"
+                         style="@NodeStyle(item)" @onclick="() => OnNodeClick(item)"
+                         @onpointerdown="e => OnNodePointerDown(item, e)">
+                        <div class="map-node-button">
+                            <text class="map-node-text">@item.Node.Title</text>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        @if (_dragging && DropPreview() is { } preview)
+        {
+            <div class="chapter-drop-preview">@preview</div>
+        }
+        <div class="map-legend"><span><span class="legend-key"></span>@T(VexL.MapLegendHeading)</span></div>
+        <div class="map-controls vex-zoomdock">
+            <div>
+                <span class="zoom-tools">
+                    <Slider Class="zoom-range" Minimum="20" Maximum="200" Value="@ZoomPercent()" ValueChanged="OnZoomSliderChanged" />
+                    <text class="zoom-value">@ZoomLabel()</text>
+                </span>
+                <Button Class="zoom-reset" @onclick="Fit">@T(VexL.MapFit)</Button>
+                <Button Class="zoom-reset" @onclick="Center">@T(VexL.MapCenter)</Button>
+            </div>
+        </div>
+    </div>
+    @if (InspectorVisible())
+    {
+        <div class="node-inspector">
+            <div class="inspector-head">
+                <text class="inspector-kind">@InspectorKind()</text>
+                <Button Class="inspector-close" @onclick="CloseInspector" aria-label="@T(VexL.ChapterCloseInspector)">×</Button>
+            </div>
+            <div class="inspector-body">
+                <text class="inspector-label">@T(VexL.ChapterTitleLabel)</text>
+                <div class="chapter-title-row" @onfocusout="ApplyTitleOnBlur">
+                    <span class="chapter-level">H@(ChapterLevel())</span>
+                    <TextBox Class="chapter-title-input" Id="chapter-title-input"
+                             Text="@_titleDraft.Value"
+                             TextChanged="OnTitleInput"
+                             OnSubmit="ApplyTitleOnSubmit" />
+                </div>
+                <div class="chapter-actions">
+                    <Button @onclick="AddSibling" IsEnabled="@AllowSibling()">@T(VexL.ChapterAddSiblingBtn)</Button>
+                    <Button @onclick="AddChild" IsEnabled="@AllowChild()">@T(VexL.ChapterAddChildBtn)</Button>
+                    <Button @onclick="FocusTitleInput">@T(VexL.ChapterRenameBtn)</Button>
+                    <Button @onclick="Promote" IsEnabled="@AllowPromote()">@T(VexL.ChapterPromoteBtn)</Button>
+                    <Button @onclick="Demote" IsEnabled="@AllowDemote()">@T(VexL.ChapterDemoteBtn)</Button>
+                    <Button @onclick="MoveUp" IsEnabled="@AllowMoveUp()">@T(VexL.ChapterMoveUpBtn)</Button>
+                    <Button @onclick="MoveDown" IsEnabled="@AllowMoveDown()">@T(VexL.ChapterMoveDownBtn)</Button>
+                    <Button Class="chapter-delete-button" @onclick="RequestDelete" IsEnabled="@AllowDelete()">@T(VexL.WSDeleteChapter)</Button>
+                </div>
+                <text class="inspector-label">@T(VexL.ChapterBodyLabel)</text>
+                <div @onfocusout="ApplyBodyOnBlur">
+                    <TextBox Class="chapter-body-input"
+                             Text="@_bodyDraft.Value"
+                             TextChanged="OnBodyInput"
+                             AcceptsReturn="true"
+                             Watermark="@T(VexL.ChapterBodyNote)" />
+                </div>
+                <text class="chapter-body-note">@T(VexL.ChapterBodyNote)</text>
+            </div>
+            <div class="inspector-foot">
+                <text class="inspector-line">@LineLabel()</text>
+                <Button Class="inspector-locate" @onclick="LocateSource">@T(VexL.ChapterLocateSource)</Button>
+            </div>
+        </div>
+    }
+    @if (_deleteDialogVisible.Value)
+    {
+        <div class="chapter-delete-overlay">
+            <div class="chapter-delete-dialog" role="alertdialog">
+                <text class="chapter-delete-heading">@T(VexL.ChapterDeleteTitle)</text>
+                <text class="chapter-delete-description">@DeleteDescription()</text>
+                <Button Class="chapter-delete-keep" @onclick="ToggleKeepContent">@(_keepContent.Value ? "☑ " : "☐ ")@T(VexL.ChapterDeleteKeep)</Button>
+                <div class="dlg-actions">
+                    <Button @onclick="CancelDelete">@T(VexL.Cancel)</Button>
+                    <Button Class="chapter-delete-confirm" @onclick="ConfirmDelete">@T(VexL.WSDeleteChapter)</Button>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 <style>
     .map-pane {
+        position: relative;
+        display: flex;
         flex-grow: 1;
         flex-shrink: 1;
         flex-basis: 0px;
         min-width: 0px;
-        height: calc(100vh - 68px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        height: calc(100vh - 61px);
+        flex-direction: column;
+        overflow: hidden;
         background-color: var(--bg);
     }
 
-    .map-placeholder {
-        font-size: 13px;
+    .map-toolbar {
+        min-height: 33px;
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border-bottom: 1px solid var(--line);
+        flex-shrink: 0;
+        background-color: var(--panel);
+        z-index: 2;
+    }
+
+    .map-toolbar-title {
+        font-size: 12px;
         color: var(--muted);
+        margin-right: auto;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .map-count {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .map-toolbar Button {
+        min-height: 26px;
+        padding: 1px 10px;
+        font-size: 12px;
+    }
+
+    .toolbar-divider {
+        height: 14px;
+        width: 1px;
+        background-color: var(--line);
+    }
+
+    .map-viewport {
+        position: relative;
+        flex-grow: 1;
+        flex-shrink: 1;
+        flex-basis: 0px;
+        min-height: 0px;
+        overflow: hidden;
+        background-color: var(--bg);
+    }
+
+    .map-scene {
+        position: absolute;
+        top: 0px;
+        left: 0px;
+        transform-origin: 0 0;
+    }
+
+    .map-node {
+        position: absolute;
+        display: flex;
+        align-items: stretch;
+        gap: 6px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background-color: var(--surface);
+        color: var(--fg);
+    }
+
+    .map-node[data-kind="heading"] {
+        border-left: 3px solid var(--accent);
+    }
+
+    .map-node.root {
+        background-color: var(--accent);
+        color: var(--accent-fg);
+        border-color: var(--accent);
+    }
+
+    .map-node.root .map-node-text {
+        color: var(--accent-fg);
+    }
+
+    .map-node.selected {
+        border-color: var(--accent);
+    }
+
+    .chapter-drag-before {
+        box-shadow: 0 -4px 0 0 var(--accent);
+    }
+
+    .chapter-drag-after {
+        box-shadow: 0 4px 0 0 var(--accent);
+    }
+
+    .chapter-drag-child {
+        border-color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
+    .chapter-drop-preview {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        z-index: 15;
+        padding: 9px 12px;
+        background-color: var(--panel);
+        border: 1px solid var(--accent);
+        border-radius: 4px;
+        font-size: 12px;
+        color: var(--fg);
+        pointer-events: none;
+    }
+
+    .map-node-button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-width: 0px;
+        padding: 10px 12px;
+        border: none;
+        background-color: transparent;
+        color: inherit;
+    }
+
+    .map-node-text {
+        display: block;
+        min-width: 0px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.55;
+    }
+
+    .map-legend {
+        position: absolute;
+        top: 18px;
+        left: 20px;
+        display: flex;
+        gap: 15px;
+        color: var(--muted);
+        font-size: 11px;
+        pointer-events: none;
+    }
+
+    .map-legend span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .legend-key {
+        width: 7px;
+        height: 7px;
+        border: 1px solid var(--accent);
+        border-radius: 2px;
+    }
+
+    .map-controls {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        height: 32px;
+        padding: 0 5px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background-color: var(--panel);
+    }
+
+    .map-controls > div {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .zoom-tools {
+        position: relative;
+        display: flex;
+        flex: none;
+        align-items: center;
+    }
+
+    .zoom-range {
+        width: 60px;
+    }
+
+    .zoom-value {
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .map-controls Button {
+        min-width: 0px;
+        min-height: 0px;
+        height: 23px;
+        margin-left: 3px;
+        padding: 2px 7px;
+        border: none;
+        border-radius: 999px;
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .node-inspector {
+        position: absolute;
+        z-index: 4;
+        right: 18px;
+        top: 45px;
+        width: 284px;
+        max-height: calc(100% - 60px);
+        background-color: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow-y: auto;
+    }
+
+    .inspector-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    .inspector-kind {
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    .inspector-close {
+        margin-left: auto;
+        width: 24px;
+        height: 24px;
+        min-height: 24px;
+        padding: 0;
+        border: none;
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .inspector-body {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .inspector-label {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .chapter-title-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .chapter-level {
+        font-size: 10px;
+        color: var(--accent);
+        background-color: var(--accent-soft);
+        padding: 5px 7px;
+        border-radius: 4px;
+        flex-shrink: 0;
+    }
+
+    .chapter-title-input {
+        min-width: 0px;
+        width: 100%;
+        font-size: 12px;
+    }
+
+    .chapter-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+        margin: 11px 0 15px;
+    }
+
+    .chapter-actions Button {
+        font-size: 11px;
+        padding: 5px 4px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background-color: transparent;
+        color: var(--fg);
+        min-height: 26px;
+    }
+
+    .chapter-delete-button {
+        color: var(--danger);
+    }
+
+    .chapter-body-input {
+        width: 100%;
+        min-height: 85px;
+        font-size: 12px;
+    }
+
+    .chapter-body-note {
+        font-size: 10px;
+        line-height: 1.6;
+        color: var(--muted);
+        margin: 5px 0 0;
+    }
+
+    .inspector-foot {
+        padding: 10px 14px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 10px;
+    }
+
+    .inspector-line {
+        font-size: 10px;
+        color: var(--muted);
+    }
+
+    .inspector-locate {
+        border: none;
+        background-color: transparent;
+        color: var(--accent);
+        font-size: 11px;
+        padding: 4px 0;
+        min-height: 0px;
+    }
+
+    .chapter-delete-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 350;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: color-mix(in srgb, var(--scrim-hue) var(--scrim-alpha), transparent);
+    }
+
+    .chapter-delete-dialog {
+        width: 420px;
+        max-width: calc(100% - 32px);
+        background-color: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .chapter-delete-heading {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--fg);
+    }
+
+    .chapter-delete-description {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.8;
+    }
+
+    .chapter-delete-keep {
+        border: none;
+        background-color: transparent;
+        color: var(--fg);
+        font-size: 11px;
+        text-align: left;
+        padding: 0;
+        min-height: 0px;
+    }
+
+    .dlg-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .chapter-delete-confirm {
+        color: var(--danger);
     }
 </style>

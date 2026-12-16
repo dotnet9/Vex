@@ -1,3 +1,14 @@
+using System;
+using System.ComponentModel;
+using System.Globalization;
+using System.Text;
+using AwAUI;
+using AwAUI.Svg;
+using AwAUI.UI;
+using AwAUI.Controls;
+using AwAUI.Mvvm;
+using AwAUI.Platform;
+using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
@@ -6,5 +17,574 @@ public sealed partial class MapPane
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
 
+    private const float ZoomMinimum = 0.2f;
+    private const float ZoomMaximum = 2f;
+    private const float ZoomStep = 1.12f;
+
+    private ChapterMapLayout.Graph? _graph;
+    private int _graphMapVersion = -1;
+    private int _graphLayoutVersion = -1;
+    private SvgDocument? _links;
+    private float _zoom = 1f;
+    private float _panX;
+    private float _panY;
+    private bool _panning;
+    private Point _panLast;
+    private ChapterMapLayout.Item? _pressItem;
+    private Point _pressPoint;
+    private bool _dragging;
+    private ChapterMapDrop.Decision? _drop;
+    private readonly State<string> _titleDraft = new(string.Empty);
+    private readonly State<string> _bodyDraft = new(string.Empty);
+    private readonly State<bool> _deleteDialogVisible = new(false);
+    private readonly State<bool> _keepContent = new(false);
+
+    protected override void OnMount()
+    {
+        Vm.PropertyChanged += OnVmPropertyChanged;
+        Root?.RequestAfterLayout(Fit);
+    }
+
+    protected override void OnUnmount()
+    {
+        Vm.PropertyChanged -= OnVmPropertyChanged;
+    }
+
+    private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(WorkbenchViewModel.MapVersion)
+            || e.PropertyName == nameof(WorkbenchViewModel.MapLayoutVersion)
+            || e.PropertyName == nameof(WorkbenchViewModel.MapSelectionVersion))
+        {
+            RefreshDrafts();
+            Invalidate();
+        }
+    }
+
+    private void RefreshDrafts()
+    {
+        var start = Vm.SelectedChapterStart;
+        if (start < 0)
+        {
+            return;
+        }
+        _titleDraft.Value = Vm.ChapterTitle(start);
+        _bodyDraft.Value = Vm.ChapterBody(start);
+    }
+
+    private void OnTitleInput(string value) => _titleDraft.Value = value;
+
+    private void OnBodyInput(string value) => _bodyDraft.Value = value;
+
+    private void ApplyTitleOnBlur(FocusEvent e) => ApplyTitleDraft();
+
+    private void ApplyTitleOnSubmit(SubmitEvent e) => ApplyTitleDraft();
+
+    private void ApplyBodyOnBlur(FocusEvent e) => ApplyBodyDraft();
+
+    private void ApplyTitleDraft()
+    {
+        var start = Vm.SelectedChapterStart;
+        if (start < 0 || string.Equals(_titleDraft.Value, Vm.ChapterTitle(start), StringComparison.Ordinal))
+        {
+            return;
+        }
+        Vm.RenameChapter(start, _titleDraft.Value);
+    }
+
+    private void ApplyBodyDraft()
+    {
+        var start = Vm.SelectedChapterStart;
+        if (start < 0 || string.Equals(_bodyDraft.Value, Vm.ChapterBody(start), StringComparison.Ordinal))
+        {
+            return;
+        }
+        Vm.SetChapterBody(start, _bodyDraft.Value);
+    }
+
+    private void FlushDrafts()
+    {
+        ApplyTitleDraft();
+        ApplyBodyDraft();
+    }
+
+    private bool InspectorVisible() => Vm.SelectedChapterStart >= 0 && ChapterLevel() > 0;
+
+    private int ChapterLevel() => Vm.ChapterLevel(Vm.SelectedChapterStart);
+
+    private string InspectorKind() => Vm.T(VexL.ChapterLevelBadge, ChapterLevel());
+
+    private bool AllowSibling() => !Vm.ChapterIsRoot(Vm.SelectedChapterStart);
+
+    private bool AllowChild() => ChapterLevel() < 6;
+
+    private bool AllowPromote() => Vm.ChapterCanPromote(Vm.SelectedChapterStart);
+
+    private bool AllowDemote() => Vm.ChapterCanDemote(Vm.SelectedChapterStart);
+
+    private bool AllowMoveUp() => Vm.ChapterCanMove(Vm.SelectedChapterStart, -1);
+
+    private bool AllowMoveDown() => Vm.ChapterCanMove(Vm.SelectedChapterStart, 1);
+
+    private bool AllowDelete() => !Vm.ChapterIsRoot(Vm.SelectedChapterStart);
+
+    private string LineLabel() => Vm.T(VexL.ChapterLineLabel, Vm.ChapterLine(Vm.SelectedChapterStart));
+
+    private string DeleteDescription()
+    {
+        var start = Vm.SelectedChapterStart;
+        var children = Vm.ChapterDescendantCount(start);
+        var title = Vm.ChapterTitle(start);
+        var body = Vm.T(VexL.ChapterDeleteBody);
+        return title.Length > 0
+            ? "「" + title + "」 " + body + (children > 0 ? " " + Vm.T(VexL.ChapterDeleteChildren, children) : "")
+            : body + (children > 0 ? " " + Vm.T(VexL.ChapterDeleteChildren, children) : "");
+    }
+
+    private void CloseInspector()
+    {
+        FlushDrafts();
+        Vm.SelectChapter(-1);
+    }
+
+    private void AddSibling() => Vm.AddChapter(Vm.SelectedChapterStart, child: false);
+
+    private void AddChild() => Vm.AddChapter(Vm.SelectedChapterStart, child: true);
+
+    private void Promote() => Vm.PromoteChapter(Vm.SelectedChapterStart);
+
+    private void Demote() => Vm.DemoteChapter(Vm.SelectedChapterStart);
+
+    private void MoveUp() => Vm.MoveChapterSibling(Vm.SelectedChapterStart, -1);
+
+    private void MoveDown() => Vm.MoveChapterSibling(Vm.SelectedChapterStart, 1);
+
+    private void FocusTitleInput()
+    {
+        if (Root is null)
+        {
+            return;
+        }
+        var host = FindById(Root.RootElement, "chapter-title-input");
+        var input = FindPartInput(host);
+        input?.Focus();
+    }
+
+    private static Element? FindPartInput(Element? element)
+    {
+        if (element is null)
+        {
+            return null;
+        }
+        foreach (var attribute in element.Attributes)
+        {
+            if (attribute.Key == "part" && attribute.Value == "input")
+            {
+                return element;
+            }
+        }
+        foreach (var child in element.Children)
+        {
+            var found = FindPartInput(child);
+            if (found is not null)
+            {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    private void RequestDelete()
+    {
+        FlushDrafts();
+        _keepContent.Value = false;
+        _deleteDialogVisible.Value = true;
+    }
+
+    private void ToggleKeepContent() => _keepContent.Value = !_keepContent.Value;
+
+    private void CancelDelete() => _deleteDialogVisible.Value = false;
+
+    private void ConfirmDelete()
+    {
+        var start = Vm.SelectedChapterStart;
+        _deleteDialogVisible.Value = false;
+        if (start >= 0)
+        {
+            Vm.DeleteChapter(start, _keepContent.Value);
+        }
+    }
+
+    private void LocateSource()
+    {
+        CodeWF.Toolkit.EventBus.EventBus.Default.Publish(
+            new Vex.Core.Messaging.NavigateToLineCommand(Vm.ChapterLine(Vm.SelectedChapterStart)));
+    }
+
+    private ChapterMapLayout.Graph? Graph()
+    {
+        if (_graph is null || Vm.MapVersion != _graphMapVersion || Vm.MapLayoutVersion != _graphLayoutVersion)
+        {
+            var tree = Vm.BuildChapterMap();
+            ChapterMapLayoutModeCatalog.TryParse(Vm.MapLayout, out var mode);
+            _graph = ChapterMapLayout.Layout(tree, mode, Measure);
+            _graphMapVersion = Vm.MapVersion;
+            _graphLayoutVersion = Vm.MapLayoutVersion;
+            _links = null;
+        }
+        return _graph.Items.Count > 0 ? _graph : null;
+    }
+
+    private static (float Width, float Height) Measure(ChapterMapTree.Node node)
+    {
+        var width = node.IsRoot && node.Level == 1 ? 214f : 224f;
+        var lines = Math.Max(1, (int)MathF.Ceiling(node.Title.Length / 13f));
+        var height = MathF.Max(ChapterMapLayout.DefaultHeight, 20f + lines * 22f);
+        return (width, height);
+    }
+
+    private string MapTitle()
+    {
+        var graph = Graph();
+        var chapters = graph is null ? 0 : graph.Items.Count - 1;
+        return chapters > 0
+            ? T(VexL.MapStructureTitle) + " · " + chapters.ToString(CultureInfo.InvariantCulture)
+            : T(VexL.MapStructureTitle);
+    }
+
+    private string MapLayoutLabel()
+    {
+        foreach (var (mode, key) in ChapterMapLayoutModeCatalog.Items)
+        {
+            if (mode.ToString().Equals(Vm.MapLayout, StringComparison.Ordinal)
+                || key.Equals(Vm.MapLayout, StringComparison.Ordinal))
+            {
+                return T(MapModeKey(mode));
+            }
+        }
+        return T(VexL.MapModeRight);
+    }
+
+    private void CycleMapLayout() => Vm.CycleMapLayout();
+
+    private static string MapModeKey(ChapterMapLayoutMode mode) => mode switch
+    {
+        ChapterMapLayoutMode.Balanced => VexL.MapModeBalanced,
+        ChapterMapLayoutMode.Radial => VexL.MapModeRadial,
+        ChapterMapLayoutMode.Down => VexL.MapModeDown,
+        ChapterMapLayoutMode.Outline => VexL.MapModeOutline,
+        ChapterMapLayoutMode.Fishbone => VexL.MapModeFishbone,
+        _ => VexL.MapModeRight,
+    };
+
+    private string SceneStyle(ChapterMapLayout.Graph graph)
+    {
+        return "transform:translate(" + F(_panX) + "px," + F(_panY) + "px) scale(" + F(_zoom) + ");"
+            + "transform-origin:0 0;width:" + F(graph.Width) + "px;height:" + F(graph.Height) + "px;";
+    }
+
+    private SvgDocument LinksDocument(ChapterMapLayout.Graph graph)
+    {
+        if (_links is not null)
+        {
+            return _links;
+        }
+        var builder = new StringBuilder();
+        builder.Append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").Append(F(graph.Width))
+            .Append("\" height=\"").Append(F(graph.Height))
+            .Append("\" viewBox=\"0 0 ").Append(F(graph.Width)).Append(' ').Append(F(graph.Height)).Append("\">");
+        foreach (var link in graph.Links)
+        {
+            builder.Append("<path d=\"").Append(link.Path)
+                .Append("\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/>");
+        }
+        builder.Append("</svg>");
+        _links = SvgDocument.Parse(builder.ToString());
+        return _links;
+    }
+
+    private string LinksStyle(ChapterMapLayout.Graph graph)
+    {
+        return "position:absolute;left:0;top:0;width:" + F(graph.Width) + "px;height:" + F(graph.Height)
+            + "px;color:var(--accent);opacity:0.42;pointer-events:none;";
+    }
+
+    private string NodeClass(ChapterMapLayout.Item item)
+    {
+        var isRoot = item.Parent is null;
+        var classes = isRoot ? "map-node root" : Vm.SelectedChapterStart == item.Node.Start ? "map-node selected" : "map-node";
+        if (_dragging && _drop is { Valid: true } drop && drop.Target == item)
+        {
+            classes += " chapter-drag-" + drop.Position;
+        }
+        return classes;
+    }
+
+    private string NodeStyle(ChapterMapLayout.Item item)
+    {
+        return "left:" + F(item.X) + "px;top:" + F(item.Y) + "px;width:" + F(item.Width)
+            + "px;height:" + F(item.Height) + "px;";
+    }
+
+    private void OnNodeClick(ChapterMapLayout.Item item)
+    {
+        if (Vm.SelectedChapterStart >= 0 && Vm.SelectedChapterStart != item.Node.Start)
+        {
+            FlushDrafts();
+        }
+        Vm.SelectChapter(item.Node.Start);
+    }
+
+    private void OnNodePointerDown(ChapterMapLayout.Item item, PointerEvent e)
+    {
+        if (item.Parent is null)
+        {
+            return;
+        }
+        _pressItem = item;
+        _pressPoint = e.Position;
+        e.StopPropagation();
+    }
+
+    private string? DropPreview()
+    {
+        if (_drop is not { Valid: true } drop || drop.Target is null || _pressItem is null)
+        {
+            return null;
+        }
+        var title = drop.Target.Node.Title;
+        var location = drop.Position switch
+        {
+            "before" => Vm.T(VexL.ChapterDropBefore, title),
+            "after" => Vm.T(VexL.ChapterDropAfter, title),
+            _ => Vm.T(VexL.ChapterDropChild, title),
+        };
+        var descendants = Vm.ChapterDescendantCount(_pressItem.Node.Start);
+        return location + " " + Vm.T(VexL.ChapterDropSuffix, drop.NewLevel, descendants);
+    }
+
+    private void OnViewportPointerDown(PointerEvent e)
+    {
+        if (e.Button != PointerButtons.Left)
+        {
+            return;
+        }
+        _panning = true;
+        _panLast = e.Position;
+    }
+
+    private void OnViewportPointerMove(PointerEvent e)
+    {
+        if (_pressItem is not null && !_dragging)
+        {
+            var deltaX = MathF.Abs(e.Position.X - _pressPoint.X);
+            var deltaY = MathF.Abs(e.Position.Y - _pressPoint.Y);
+            if (deltaX > 4f || deltaY > 4f)
+            {
+                _dragging = true;
+                _drop = null;
+            }
+        }
+        if (_dragging)
+        {
+            UpdateDrop(e.Position);
+            return;
+        }
+        if (!_panning)
+        {
+            return;
+        }
+        _panX += e.Position.X - _panLast.X;
+        _panY += e.Position.Y - _panLast.Y;
+        _panLast = e.Position;
+        Invalidate();
+    }
+
+    private void OnViewportPointerUp(PointerEvent e)
+    {
+        if (_dragging && _drop is { Valid: true } drop && drop.Target is not null && _pressItem is not null)
+        {
+            Vm.MoveChapter(_pressItem.Node.Start, drop.Target.Node.Start, drop.Position);
+        }
+        EndDrag();
+        _panning = false;
+    }
+
+    private void OnViewportPointerLeave(PointerEvent e)
+    {
+        _panning = false;
+    }
+
+    private void EndDrag()
+    {
+        _pressItem = null;
+        _dragging = false;
+        _drop = null;
+        Invalidate();
+    }
+
+    private void UpdateDrop(Point client)
+    {
+        var graph = _graph;
+        if (graph is null || _pressItem is null || Root is null)
+        {
+            return;
+        }
+        var viewport = FindById(Root.RootElement, "map-viewport");
+        if (viewport is null)
+        {
+            return;
+        }
+        var rect = viewport.BoundingRect;
+        var sceneX = (client.X - rect.X - _panX) / _zoom;
+        var sceneY = (client.Y - rect.Y - _panY) / _zoom;
+        _drop = ChapterMapDrop.Resolve(graph.Items, _pressItem, sceneX, sceneY);
+        Invalidate();
+    }
+
+    private void OnViewportWheel(WheelEvent e)
+    {
+        if (e.Modifiers.HasFlag(KeyModifiers.Control))
+        {
+            ZoomAt(e.DeltaY > 0 ? 1f / ZoomStep : ZoomStep, e.Position);
+        }
+        else
+        {
+            _panX -= e.DeltaX;
+            _panY -= e.DeltaY;
+            Invalidate();
+        }
+        e.PreventDefault();
+    }
+
+    private void OnViewportKeyDown(KeyEvent e)
+    {
+        switch (e.Key)
+        {
+            case "f" or "F":
+                Fit();
+                e.PreventDefault();
+                break;
+            case "ArrowLeft":
+                _panX += 40f;
+                Invalidate();
+                break;
+            case "ArrowRight":
+                _panX -= 40f;
+                Invalidate();
+                break;
+            case "ArrowUp":
+                _panY += 40f;
+                Invalidate();
+                break;
+            case "ArrowDown":
+                _panY -= 40f;
+                Invalidate();
+                break;
+            case "+" or "=":
+                ZoomAt(ZoomStep, ViewportCenter());
+                break;
+            case "-" or "_":
+                ZoomAt(1f / ZoomStep, ViewportCenter());
+                break;
+        }
+    }
+
+    private void OnZoomSliderChanged(double value)
+    {
+        var next = Math.Clamp((float)value / 100f, ZoomMinimum, ZoomMaximum);
+        var anchor = ViewportCenter();
+        ApplyZoom(next, anchor);
+    }
+
+    private void ZoomAt(float factor, Point anchor)
+    {
+        var next = Math.Clamp(_zoom * factor, ZoomMinimum, ZoomMaximum);
+        ApplyZoom(next, anchor);
+    }
+
+    private void ApplyZoom(float next, Point anchor)
+    {
+        if (Math.Abs(next - _zoom) < 0.0001f)
+        {
+            return;
+        }
+        var ratio = next / _zoom;
+        _panX = anchor.X - (anchor.X - _panX) * ratio;
+        _panY = anchor.Y - (anchor.Y - _panY) * ratio;
+        _zoom = next;
+        Invalidate();
+    }
+
+    private void Fit()
+    {
+        if (_graph is null)
+        {
+            return;
+        }
+        var (width, height) = ViewportSize();
+        var scale = Math.Clamp(MathF.Min(width / MathF.Max(1f, _graph.Width), height / MathF.Max(1f, _graph.Height)),
+            ZoomMinimum, ZoomMaximum);
+        _zoom = scale;
+        _panX = (width - _graph.Width * scale) / 2f;
+        _panY = (height - _graph.Height * scale) / 2f;
+        Invalidate();
+    }
+
+    private void Center()
+    {
+        if (_graph is null)
+        {
+            return;
+        }
+        var (width, height) = ViewportSize();
+        _panX = (width - _graph.Width * _zoom) / 2f;
+        _panY = (height - _graph.Height * _zoom) / 2f;
+        Invalidate();
+    }
+
+    private Point ViewportCenter()
+    {
+        var (width, height) = ViewportSize();
+        return new Point(width / 2f, height / 2f);
+    }
+
+    private (float Width, float Height) ViewportSize()
+    {
+        if (Root is null)
+        {
+            return (800f, 480f);
+        }
+        var viewport = FindById(Root.RootElement, "map-viewport");
+        if (viewport is null || viewport.BoundingRect.Width <= 0)
+        {
+            return (800f, 480f);
+        }
+        return (viewport.BoundingRect.Width, viewport.BoundingRect.Height);
+    }
+
+    private static Element? FindById(Element element, string id)
+    {
+        if (element.Id == id)
+        {
+            return element;
+        }
+        foreach (var child in element.Children)
+        {
+            var found = FindById(child, id);
+            if (found is not null)
+            {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    private int ZoomPercent() => (int)MathF.Round(_zoom * 100f);
+
+    private string ZoomLabel() => ZoomPercent().ToString(CultureInfo.InvariantCulture) + "%";
+
     private string T(string key) => Vm.T(key);
+
+    private static string F(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 }
