@@ -51,7 +51,7 @@ public sealed class MarkdownChapterDocument
     {
         var level = chapter is null ? 1 : child ? chapter.Level + 1 : chapter.Level;
         if (level > 6) throw new InvalidOperationException("H6");
-        var start = chapter is null ? Text.Length : child ? chapter.BodyEnd : chapter.End;
+        var start = chapter is null ? Text.Length : chapter.End;
         var prefix = start == 0 || Text[..start].EndsWith(NewLine + NewLine, StringComparison.Ordinal) ? "" : NewLine;
         if (start > 0 && Text[start - 1] != '\n') prefix += NewLine;
         var insert = prefix + new string('#', level) + " " + title + NewLine + NewLine;
@@ -78,9 +78,17 @@ public sealed class MarkdownChapterDocument
         var insertion = target is null ? Text.Length : position == "before" ? target.Start : target.End;
         if (insertion >= chapter.End) insertion -= chapter.End - chapter.Start;
         var remaining = Replace(chapter.Start, chapter.End, "");
-        var prefix = insertion > 0 && remaining[insertion - 1] != '\n' ? NewLine + NewLine : "";
+        var prefix = remaining[..insertion];
+        var suffix = remaining[insertion..];
+        if (prefix.Length > 0 && !prefix.EndsWith(NewLine + NewLine, StringComparison.Ordinal))
+            prefix += prefix.EndsWith(NewLine, StringComparison.Ordinal) ? NewLine : NewLine + NewLine;
+        if (suffix.Length > 0)
+        {
+            if (!moved.EndsWith(NewLine, StringComparison.Ordinal)) moved += NewLine;
+            if (!moved.EndsWith(NewLine + NewLine, StringComparison.Ordinal)) moved += NewLine;
+        }
         if (!moved.EndsWith(NewLine, StringComparison.Ordinal)) moved += NewLine;
-        return (remaining.Insert(insertion, prefix + moved), insertion + prefix.Length);
+        return (prefix + moved + suffix, prefix.Length);
     }
     public static string HeaderTitle(string header)
     {
