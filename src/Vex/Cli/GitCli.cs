@@ -1,0 +1,114 @@
+using System;
+using System.IO;
+using System.Linq;
+using Vex.Git;
+
+namespace Vex.Cli;
+
+public static class GitCli
+{
+    private const string PatEnvironmentVariable = "VEX_GIT_PAT";
+
+    public static int Run(string[] args)
+    {
+        try
+        {
+            Execute(args);
+            return 0;
+        }
+        catch (Exception exception)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitCli] {exception}", exception);
+            Console.Error.WriteLine("GIT-ERROR " + exception.Message);
+            return 1;
+        }
+    }
+
+    private static void Execute(string[] args)
+    {
+        var repository = args.Length > 1 ? args[1] : throw new ArgumentException("git-run 需要仓库路径。");
+        var action = args.Length > 2 ? args[2] : throw new ArgumentException("git-run 需要动作。");
+        var argument = args.Length > 3 ? args[3] : null;
+        var pathsCsv = args.Length > 4 ? args[4] : null;
+        using var git = new GitService(ResolveRepository(repository));
+        switch (action)
+        {
+            case "status":
+                RunStatus(git);
+                break;
+            case "commit":
+                RunCommit(git, argument, pathsCsv);
+                break;
+            case "push":
+                git.Push(Environment.GetEnvironmentVariable(PatEnvironmentVariable) ?? string.Empty,
+                    branch: argument);
+                Console.WriteLine("GIT-EXEC pushed");
+                break;
+            case "tag":
+                git.CreateTag(argument ?? throw new ArgumentException("tag 需要名称。"));
+                Console.WriteLine("GIT-EXEC tagged " + argument);
+                break;
+            case "push-tag":
+                git.Push(Environment.GetEnvironmentVariable(PatEnvironmentVariable) ?? string.Empty,
+                    tag: argument ?? throw new ArgumentException("push-tag 需要名称。"));
+                Console.WriteLine("GIT-EXEC pushed-tag " + argument);
+                break;
+            case "log":
+                RunLog(git, argument);
+                break;
+            default:
+                throw new ArgumentException("未知 git 动作：" + action);
+        }
+    }
+
+    private static string ResolveRepository(string path)
+    {
+        var root = GitService.FindRepositoryRoot(path);
+        if (root is not null)
+        {
+            return root;
+        }
+        if (GitService.IsRepository(path))
+        {
+            return Path.GetFullPath(path);
+        }
+        throw new ArgumentException("路径不是 Git 仓库：" + path);
+    }
+
+    private static void RunStatus(GitService git)
+    {
+        var (branch, aheadBy, behindBy) = git.BranchState();
+        Console.WriteLine("GIT-STATUS branch=" + branch
+            + " ahead=" + (aheadBy?.ToString() ?? "0")
+            + " behind=" + (behindBy?.ToString() ?? "0"));
+        foreach (var change in git.Changes())
+        {
+            Console.WriteLine("GIT-CHANGE " + change.KindLabel + " " + change.Path);
+        }
+        Console.WriteLine("GIT-STATUS PASS");
+    }
+
+    private static void RunCommit(GitService git, string? message, string? pathsCsv)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            throw new ArgumentException("commit 需要提交信息。");
+        }
+        var paths = pathsCsv is { Length: > 0 }
+            ? pathsCsv.Split(',').Select(item => item.Trim().Replace('/', Path.DirectorySeparatorChar)).ToArray()
+            : null;
+        var commit = paths is { Length: > 0 } ? git.CommitPaths(paths, message) : git.CommitAll(message)
+            ?? throw new ArgumentException("没有可提交的变更。");
+        Console.WriteLine("GIT-EXEC committed " + commit.Sha[..7]);
+    }
+
+    private static void RunLog(GitService git, string? countArgument)
+    {
+        var count = int.TryParse(countArgument, out var parsed) ? Math.Clamp(parsed, 1, 500) : 30;
+        foreach (var commit in git.History(count))
+        {
+            Console.WriteLine("GIT-COMMIT " + commit.Sha + " " + commit.Message.Split('\n')[0]);
+        }
+        Console.WriteLine("GIT-LOG PASS");
+    }
+}

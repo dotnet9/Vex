@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Vex.Core\Vex.Core.csproj" />
+    <ProjectReference Include="..\Vex.Git\Vex.Git.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AwAUI" />
