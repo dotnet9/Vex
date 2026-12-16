@@ -29,6 +29,7 @@ public sealed partial class WorkbenchView
 
     protected override void OnMount()
     {
+        RegisterShellCommands();
         _searchResults.Value = Vm.WorkspaceSearchResults;
         _themeService = Vm.ThemeService;
         _theme.Value = _themeService.Theme;
@@ -107,6 +108,17 @@ public sealed partial class WorkbenchView
     private void OpenSearchHit(string path)
     {
         _ = Vm.OpenPathAsync(path);
+    }
+
+    private void RegisterShellCommands()
+    {
+        Vm.RegisterCommand("file.export-html", "导出 HTML", ExportHtmlAsync);
+        Vm.RegisterCommand("file.export-md", "导出 Markdown", ExportMarkdownAsync);
+        Vm.RegisterCommand("file.copy-md", "复制 Markdown", CopyMarkdownAsync);
+        Vm.RegisterCommand("view.find", "查找", ToggleFind);
+        Vm.RegisterCommand("view.present", "演示", StartPresentation);
+        Vm.RegisterCommand("tools.settings", "设置", ToggleSettings);
+        Vm.RegisterCommand("help.about", "关于维刻", ToggleAbout);
     }
 
     private void ToggleFind()

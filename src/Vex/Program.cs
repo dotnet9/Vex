@@ -92,8 +92,6 @@ public sealed class VexApplication : Application
             workbenchVm.SetLayout(WorkbenchViewModel.LayoutKeys[(index + 1) % WorkbenchViewModel.LayoutKeys.Length]);
         });
         workbenchVm.RegisterCommand("view.preview-toggle", "切换预览窗格", workbenchVm.TogglePreview);
-        workbenchVm.RegisterCommand("tools.export-html", "导出 HTML", () => { });
-        workbenchVm.RegisterCommand("help.about", "关于维刻", () => { });
         workbenchVm.RegisterCommand("help.quickstart", "打开快速开始", () => workbenchVm.OpenBundledDocument("快速开始.md"));
         workbenchVm.RegisterCommand("help.changelog", "打开更新日志", () => workbenchVm.OpenBundledDocument("更新日志.md"));
         workbenchVm.RegisterCommand("help.credits", "打开鸣谢", () => workbenchVm.OpenBundledDocument("鸣谢.md"));
