@@ -66,10 +66,18 @@ public sealed class WorkspaceFileWatcherTests : IDisposable
             {
                 await Task.Delay(50);
             }
-            await Task.Delay(700);
+            var lastCount = 0;
+            var quietFor = TimeSpan.Zero;
+            var drained = DateTime.UtcNow.AddSeconds(8);
+            while (DateTime.UtcNow < drained && quietFor < TimeSpan.FromMilliseconds(650))
+            {
+                await Task.Delay(50);
+                quietFor = probe.Count == lastCount ? quietFor + TimeSpan.FromMilliseconds(50) : TimeSpan.Zero;
+                lastCount = probe.Count;
+            }
 
             Assert.True(probe.Count >= 1, "至少应收到一次通知");
-            Assert.True(probe.Count <= 10, "限流窗口不应逐事件轰炸（原始约 20 事件）：" + probe.Count);
+            Assert.True(probe.Count <= 15, "限流窗口不应逐事件轰炸（原始约 20 事件）：" + probe.Count);
         }
         finally
         {

@@ -21,6 +21,19 @@ public static class Program
     public static int Main(string[] args)
     {
         VexApplication.LaunchArgs = args;
+        CodeWF.Toolkit.Logging.Logger.Initialize(new CodeWF.Toolkit.Logging.LoggerOptions
+        {
+            MinimumLevel = Microsoft.Extensions.Logging.LogLevel.Information,
+            EnableConsole = false,
+            File = new CodeWF.Toolkit.Logging.FileLogOptions
+            {
+                DirectoryPath = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex.Next", "logs"),
+                RetentionDays = 30,
+                MaxFileSizeBytes = 100L * 1024 * 1024,
+                FileNameTemplate = "{Date}.log",
+            },
+        });
         if (args is ["--verify-bus", var busOutputFile])
         {
             return BusVerification.Run(busOutputFile);
