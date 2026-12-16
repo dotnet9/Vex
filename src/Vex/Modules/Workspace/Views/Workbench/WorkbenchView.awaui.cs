@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using AwAUI.Mvvm;
 using AwAUI.UI;
+using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.ViewModels;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
@@ -11,9 +12,14 @@ public sealed partial class WorkbenchView
     public WorkbenchViewModel Vm { get; set; } = null!;
 
     private readonly State<bool> _showPreview = new(true);
+    private readonly State<string> _theme = new("light");
+    private ThemeService? _themeService;
 
     protected override void OnMount()
     {
+        _themeService = Vm.ThemeService;
+        _theme.Value = _themeService.Theme;
+        _themeService.ThemeChanged += OnThemeChanged;
         Vm.PropertyChanged += OnVmPropertyChanged;
         if (HostWindow is { } window)
         {
@@ -23,7 +29,23 @@ public sealed partial class WorkbenchView
 
     protected override void OnUnmount()
     {
+        if (_themeService is { } theme)
+        {
+            theme.ThemeChanged -= OnThemeChanged;
+        }
         Vm.PropertyChanged -= OnVmPropertyChanged;
+    }
+
+    private void OnThemeChanged()
+    {
+        if (_themeService is { } theme)
+        {
+            _theme.Value = theme.Theme;
+            if (HostWindow is { } window)
+            {
+                window.Title = Vm.TitleText;
+            }
+        }
     }
 
     private void TogglePreview()
@@ -32,6 +54,11 @@ public sealed partial class WorkbenchView
         {
             state.Value = !state.Value;
         }
+    }
+
+    private void ToggleTheme()
+    {
+        _themeService?.Toggle();
     }
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)

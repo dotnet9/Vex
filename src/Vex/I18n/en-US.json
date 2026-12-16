@@ -1288,7 +1288,9 @@
       "WorkbenchSavedFormat": "Saved {0}",
       "WorkbenchEditorPlaceholder": "Start writing Markdown…",
       "WorkbenchPreviewEmpty": "Start editing to see the preview",
-      "WorkbenchUntitledTitle": "Untitled"
+      "WorkbenchUntitledTitle": "Untitled",
+      "WorkbenchThemeDark": "Dark",
+      "WorkbenchThemeLight": "Light"
     }
   }
 }

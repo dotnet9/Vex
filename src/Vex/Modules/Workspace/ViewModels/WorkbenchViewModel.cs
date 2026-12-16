@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using AwAUI.Mvvm;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
+using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Services;
 
@@ -19,6 +20,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     private readonly I18nService _i18n;
     private readonly RecentFilesService _recentFiles;
     private readonly AutoSaveDraftService _drafts;
+    private readonly ThemeService _themeService;
 
     private FileNode? _treeRoot;
     private string? _rootPath;
@@ -28,13 +30,14 @@ public sealed class WorkbenchViewModel : ObservableObject
     private long _draftPending;
 
     public WorkbenchViewModel(DocumentStore store, FileTreeService fileTree, I18nService i18n,
-        RecentFilesService recentFiles, AutoSaveDraftService drafts)
+        RecentFilesService recentFiles, AutoSaveDraftService drafts, ThemeService themeService)
     {
         Store = store;
         _fileTree = fileTree;
         _i18n = i18n;
         _recentFiles = recentFiles;
         _drafts = drafts;
+        _themeService = themeService;
         _statusText = T(VexL.WorkbenchReady);
         _titleText = BuildTitle();
         EventBus.Default.Subscribe(this);
@@ -43,6 +46,8 @@ public sealed class WorkbenchViewModel : ObservableObject
     public DocumentStore Store { get; }
 
     public I18nService I18n => _i18n;
+
+    public ThemeService ThemeService => _themeService;
 
     public string T(string key) => _i18n.T(key);
 

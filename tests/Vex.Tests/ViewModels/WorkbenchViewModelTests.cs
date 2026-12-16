@@ -1,6 +1,7 @@
 using System.Text;
 using CodeWF.Toolkit.EventBus;
 using Vex.Modules.Workspace.Services;
+using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.ViewModels;
 using Vex.Services;
 using Xunit;
@@ -32,7 +33,8 @@ public sealed class WorkbenchViewModelTests : IDisposable
             new FileTreeService(new DocumentStore()),
             new I18nService(),
             new RecentFilesService(Path.Combine(_root, "recent.json")),
-            new AutoSaveDraftService(Path.Combine(_root, "Drafts")));
+            new AutoSaveDraftService(Path.Combine(_root, "Drafts")),
+            new ThemeService());
     }
 
     [Fact]

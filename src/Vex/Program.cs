@@ -7,6 +7,7 @@ using AwAUI.Platform;
 using AwAUI.Themes.Fluent;
 using AwAUI.UI;
 using Microsoft.Extensions.DependencyInjection;
+using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
 using Vex.Modules.Workspace.Views.Workbench;
@@ -18,6 +19,7 @@ public static class Program
 {
     public static int Main(string[] args)
     {
+        VexApplication.LaunchArgs = args;
         if (args is ["--verify-bus", var busOutputFile])
         {
             return BusVerification.Run(busOutputFile);
@@ -41,6 +43,8 @@ public static class Program
 
 public sealed class VexApplication : Application
 {
+    internal static string[] LaunchArgs = Array.Empty<string>();
+
     public override void OnFrameworkInitializationCompleted()
     {
         var dataRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext");
@@ -48,10 +52,15 @@ public sealed class VexApplication : Application
         services.AddSingleton<I18nService>();
         services.AddSingleton<DocumentStore>();
         services.AddSingleton<FileTreeService>();
+        services.AddSingleton<ThemeService>();
         services.AddSingleton(new RecentFilesService(Path.Combine(dataRoot, "recent-files.json")));
         services.AddSingleton(new AutoSaveDraftService(Path.Combine(dataRoot, "Drafts")));
         services.AddSingleton<WorkbenchViewModel>();
         var provider = services.BuildServiceProvider();
+        if (Array.IndexOf(LaunchArgs, "--theme") is { } themeIndex && themeIndex + 1 < LaunchArgs.Length)
+        {
+            provider.GetRequiredService<ThemeService>().Set(LaunchArgs[themeIndex + 1]);
+        }
 
         switch (Lifetime)
         {

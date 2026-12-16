@@ -1288,7 +1288,9 @@
       "WorkbenchSavedFormat": "已儲存 {0}",
       "WorkbenchEditorPlaceholder": "開始撰寫 Markdown…",
       "WorkbenchPreviewEmpty": "開始編輯即可在此查看預覽",
-      "WorkbenchUntitledTitle": "未命名"
+      "WorkbenchUntitledTitle": "未命名",
+      "WorkbenchThemeDark": "深色",
+      "WorkbenchThemeLight": "淺色"
     }
   }
 }

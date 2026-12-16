@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using AwAUI.Mvvm;
 using AwAUI.Platform;
 using AwAUI.UI;
+using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.ViewModels;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
@@ -13,19 +14,24 @@ public sealed partial class WorkbenchToolbar
 
     public Action? PreviewToggleRequested { get; set; }
 
+    public Action? ThemeToggleRequested { get; set; }
+
     private State<bool>? _isDirty;
+    private State<bool>? _isDark;
 
     protected override void OnMount()
     {
         if (Vm is { } vm)
         {
             _isDirty = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.IsDirty), x => x.IsDirty);
+            _isDark = ObservableStateAdapter.ToState(vm.ThemeService, nameof(ThemeService.IsDark), x => x.IsDark);
         }
     }
 
     protected override void OnUnmount()
     {
         _isDirty = null;
+        _isDark = null;
     }
 
     private string T(string key) => Vm.T(key);
