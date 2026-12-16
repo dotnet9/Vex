@@ -143,6 +143,20 @@ public sealed class HeadlessMountTests : IDisposable
     }
 
     [Fact]
+    public void Workbench_LayoutInstant_RendersMarkdownBlocks()
+    {
+        var (root, vm) = MountWorkbench("light");
+        vm.SetMarkdown("# 标题一\n\n段落正文，带 **加粗** 与 `代码`。\n\n- 列表项甲\n- 列表项乙\n");
+        for (var i = 0; i < 10 && root.NeedsFrame; i++)
+        {
+            root.RunFrame();
+        }
+        var blocks = root.RootElement.CollectByClass("instant-block");
+        Assert.True(blocks.Count >= 4, "块数量应与文档块对应");
+        Assert.All(blocks, block => Assert.True(block.Children.Count > 0, "每个块应有渲染内容"));
+    }
+
+    [Fact]
     public void Workbench_ThemeSwitch_PropagatesToRoot()
     {
         var (root, vm) = MountWorkbench("light");

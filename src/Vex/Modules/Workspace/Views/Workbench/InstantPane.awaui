@@ -1,3 +1,5 @@
+@using AwA.Arc
+
 <div class="instant-pane-root">
     <div class="instant-blocks">
         @foreach (var block in Blocks())
@@ -15,7 +17,7 @@
             else
             {
                 <div class="@BlockClass(block)" @onclick="() => StartEdit(block)">
-                    <text class="@BlockTextClass(block)">@BlockPreview(block)</text>
+                    <Markdown Text="@block.Raw" Services="@Services" />
                 </div>
             }
         }
@@ -24,6 +26,24 @@
         <text class="instant-status">@T(VexL.InstantEditBlock)</text>
     </div>
 </div>
+
+<style>
+    .instant-block .md-body {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        font-size: 15px;
+        line-height: 1.75;
+    }
+
+    .instant-block .md-body > *:first-child {
+        margin-top: 0;
+    }
+
+    .instant-block .md-body > *:last-child {
+        margin-bottom: 0;
+    }
+
 
 <style>
     .instant-pane-root {

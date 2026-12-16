@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using AwAUI;
+using AwA.Arc;
+using StreamMark.AwAUI;
+using StreamMark.AwAUI.Extensions;
 using AwAUI.Mvvm;
 using AwAUI.UI;
 using Vex.Modules.Workspace.ViewModels;
@@ -12,6 +15,8 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 public sealed partial class InstantPane
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
+
+    private MarkdownServices Services { get; } = new();
 
     private readonly State<int> _activeIndex = new(-1);
     private readonly State<string> _draft = new(string.Empty);
