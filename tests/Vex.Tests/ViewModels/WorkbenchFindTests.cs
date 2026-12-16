@@ -124,6 +124,18 @@ public sealed class WorkbenchFindTests : IDisposable
     }
 
     [Fact]
+    public void PreviewMarkdown_StripsFrontMatter()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        var lines = new[] { "---", "title: 甲", "---", "", "正文标题", "" };
+        vm.Markdown = string.Join('\n', lines);
+
+        Assert.Equal("正文标题" + '\n', vm.PreviewMarkdown);
+        Assert.Single(vm.FrontMatterEntries);
+    }
+
+    [Fact]
     public void OutlineItems_ExtractedFromContent()
     {
         var vm = CreateViewModel();
