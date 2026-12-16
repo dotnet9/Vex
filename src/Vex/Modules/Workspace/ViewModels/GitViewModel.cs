@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using AwAUI.Mvvm;
 using Vex.Git;
 using Vex.Services;
@@ -53,7 +54,50 @@ public sealed class GitViewModel : ObservableObject
 
     public int Version { get; private set; }
 
+    public int SyncVersion { get; private set; }
+
+    public string? SyncMessage { get; private set; }
+
+    public string? LastSync { get; private set; }
+
     public int CheckedCount => Changes.Count(item => item.Checked);
+
+    public async Task SyncAsync()
+    {
+        if (_git is null)
+        {
+            return;
+        }
+        try
+        {
+            var action = (AheadBy ?? 0) > 0 ? "push" : (BehindBy ?? 0) > 0 ? "pull" : "fetch";
+            var pat = Environment.GetEnvironmentVariable("VEX_GIT_PAT") ?? string.Empty;
+            if (action == "push")
+            {
+                await Task.Run(() => _git.Push(pat));
+            }
+            else if (action == "pull")
+            {
+                await Task.Run(() => _git.PullFastForward(pat));
+            }
+            else
+            {
+                await Task.Run(() => _git.Fetch(pat));
+            }
+            LastSync = DateTime.Now.ToString("HH:mm");
+            SyncMessage = T("Vex.VexL.GitSyncDone");
+            Refresh();
+        }
+        catch (Exception exception)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
+            SyncMessage = T("Vex.VexL.GitSyncFailed") + "：" + exception.Message;
+        }
+        SyncVersion++;
+        RaisePropertyChanged(nameof(SyncVersion));
+        RaisePropertyChanged(nameof(SyncMessage));
+        RaisePropertyChanged(nameof(LastSync));
+    }
 
     public void Open(string? path)
     {

@@ -137,6 +137,7 @@ public sealed class HeadlessGitPaneTests : IDisposable
         Assert.Contains("变更", texts);
         Assert.Contains("历史", texts);
         Assert.Contains("提交 1 个文件到 main", string.Join("", texts));
+        Assert.Contains("发布仓库…", texts);
         Assert.Equal(2, root.RootElement.CollectByClass("git-row").Count);
         Assert.Contains(root.RootElement.CollectByClass("git-status"), item => item.MapHas("m"));
         Assert.Contains(root.RootElement.CollectByClass("git-status"), item => item.MapHas("u"));

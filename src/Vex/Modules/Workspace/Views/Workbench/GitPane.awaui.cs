@@ -64,6 +64,30 @@ public sealed partial class GitPane
 
     private void OnDescriptionInput(string value) => _description.Value = value;
 
+    private string SyncLabel()
+    {
+        if (Git.RemoteLabel is null)
+        {
+            return T(VexL.GitPublishRepository);
+        }
+        if ((Git.AheadBy ?? 0) > 0)
+        {
+            return T(VexL.GitPushOrigin);
+        }
+        return (Git.BehindBy ?? 0) > 0 ? T(VexL.GitPullOrigin) : T(VexL.GitFetchOrigin);
+    }
+
+    private string SyncSub()
+    {
+        if (Git.LastSync is { } last)
+        {
+            return T(VexL.GitLastPull) + " " + last;
+        }
+        return T(VexL.GitNeverPulled);
+    }
+
+    private void Sync() => _ = Git.SyncAsync();
+
     private void ShowChanges() => Git.SetTab("changes");
 
     private void ShowHistory() => Git.SetTab("history");

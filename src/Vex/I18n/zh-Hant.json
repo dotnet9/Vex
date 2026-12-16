@@ -1421,7 +1421,16 @@
       "MapStyleOutline": "線框",
       "MapStyleCapsule": "膠囊",
       "MapStyleUnderline": "脈絡",
-      "MapStyleMono": "黑白"
+      "MapStyleMono": "黑白",
+      "GitPublishRepository": "發布倉庫…",
+      "GitNoRemote": "未配置遠程，僅本地管理",
+      "GitPushOrigin": "推送 origin",
+      "GitPullOrigin": "拉取 origin",
+      "GitFetchOrigin": "獲取 origin",
+      "GitLastPull": "上次拉取",
+      "GitNeverPulled": "從未拉取",
+      "GitSyncDone": "已與 origin 同步",
+      "GitSyncFailed": "同步失敗"
     }
   }
 }

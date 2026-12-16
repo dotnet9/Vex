@@ -1421,7 +1421,16 @@
       "MapStyleOutline": "Outline",
       "MapStyleCapsule": "Capsule",
       "MapStyleUnderline": "Underline",
-      "MapStyleMono": "Mono"
+      "MapStyleMono": "Mono",
+      "GitPublishRepository": "Publish repository…",
+      "GitNoRemote": "No remote configured, local only",
+      "GitPushOrigin": "Push origin",
+      "GitPullOrigin": "Pull origin",
+      "GitFetchOrigin": "Fetch origin",
+      "GitLastPull": "Last pull",
+      "GitNeverPulled": "Never pulled",
+      "GitSyncDone": "Synced with origin",
+      "GitSyncFailed": "Sync failed"
     }
   }
 }

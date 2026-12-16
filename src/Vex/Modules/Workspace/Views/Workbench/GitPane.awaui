@@ -33,6 +33,18 @@
             {
                 <span class="git-chip">@remote</span>
             }
+            <Button Class="git-sync" @onclick="Sync">
+                <text class="git-sync-main">@SyncLabel()</text>
+                @if ((Vm.Git.AheadBy ?? 0) > 0)
+                {
+                    <span class="git-sync-badge up">&#8593;@(Vm.Git.AheadBy)</span>
+                }
+                @if ((Vm.Git.BehindBy ?? 0) > 0)
+                {
+                    <span class="git-sync-badge down">&#8595;@(Vm.Git.BehindBy)</span>
+                }
+                <text class="git-sync-sub">@SyncSub()</text>
+            </Button>
             <span class="git-top-spacer"></span>
         </div>
         <div class="git-main">
@@ -296,6 +308,48 @@
         border-radius: 14px;
         padding: 3px 9px;
         white-space: nowrap;
+    }
+
+    .git-sync {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 6px;
+        padding: 5px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background-color: var(--code-bg);
+        min-height: 30px;
+    }
+
+    .git-sync-main {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--fg);
+        white-space: nowrap;
+    }
+
+    .git-sync-sub {
+        color: var(--muted);
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .git-sync-badge {
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 999px;
+    }
+
+    .git-sync-badge.up {
+        background-color: color-mix(in srgb, var(--success) 16%, transparent);
+        color: var(--success);
+    }
+
+    .git-sync-badge.down {
+        background-color: color-mix(in srgb, var(--danger) 16%, transparent);
+        color: var(--danger);
     }
 
     .git-top-spacer {

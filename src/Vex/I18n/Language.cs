@@ -1428,6 +1428,15 @@ namespace Vex
         public static readonly string MapStyleCapsule = "Vex.VexL.MapStyleCapsule";
         public static readonly string MapStyleUnderline = "Vex.VexL.MapStyleUnderline";
         public static readonly string MapStyleMono = "Vex.VexL.MapStyleMono";
+        public static readonly string GitPublishRepository = "Vex.VexL.GitPublishRepository";
+        public static readonly string GitNoRemote = "Vex.VexL.GitNoRemote";
+        public static readonly string GitPushOrigin = "Vex.VexL.GitPushOrigin";
+        public static readonly string GitPullOrigin = "Vex.VexL.GitPullOrigin";
+        public static readonly string GitFetchOrigin = "Vex.VexL.GitFetchOrigin";
+        public static readonly string GitLastPull = "Vex.VexL.GitLastPull";
+        public static readonly string GitNeverPulled = "Vex.VexL.GitNeverPulled";
+        public static readonly string GitSyncDone = "Vex.VexL.GitSyncDone";
+        public static readonly string GitSyncFailed = "Vex.VexL.GitSyncFailed";
     }
 
 }

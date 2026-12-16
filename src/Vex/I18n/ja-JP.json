@@ -1421,7 +1421,16 @@
       "MapStyleOutline": "アウトライン",
       "MapStyleCapsule": "カプセル",
       "MapStyleUnderline": "下線",
-      "MapStyleMono": "モノクロ"
+      "MapStyleMono": "モノクロ",
+      "GitPublishRepository": "リポジトリを公開…",
+      "GitNoRemote": "リモート未設定、ローカルのみ",
+      "GitPushOrigin": "origin にプッシュ",
+      "GitPullOrigin": "origin からプル",
+      "GitFetchOrigin": "origin をフェッチ",
+      "GitLastPull": "前回のプル",
+      "GitNeverPulled": "未プル",
+      "GitSyncDone": "origin と同期しました",
+      "GitSyncFailed": "同期に失敗しました"
     }
   }
 }
