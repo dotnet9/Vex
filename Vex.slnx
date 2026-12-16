@@ -11,5 +11,10 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Vex/Vex.csproj" />
+    <Project Path="src/Vex.Core/Vex.Core.csproj" />
+    <Project Path="src/Vex.Git/Vex.Git.csproj" />
+    <Project Path="src/Vex.Generators/Vex.Generators.csproj" />
+    <Project Path="src/Vex.Markdown.Core/Vex.Markdown.Core.csproj" />
+    <Project Path="src/Vex.Markdown.Extra/Vex.Markdown.Extra.csproj" />
   </Folder>
 </Solution>

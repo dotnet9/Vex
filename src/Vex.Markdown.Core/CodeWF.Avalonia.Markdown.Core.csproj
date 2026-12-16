@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TargetFramework>net11.0</TargetFramework>
+    
+
+    <Description>Markdown 块编辑核心：块模型与编辑操作（拆块/合并/空文档首块），零 UI 依赖。Block editing core for the markdown editor: block model and editing operations with no UI dependency.</Description>
+    <PackageTags>markdown;editor;block;core;codewf</PackageTags>
+    <IsPackable>true</IsPackable>
+    
+    <Version>$(LibrariesVersion)</Version>
+  </PropertyGroup>
+
+</Project>

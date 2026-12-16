@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Markdig" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CodeWF.Toolkit.EventBus" />
+    <PackageReference Include="CodeWF.Toolkit.Files" />
+    <PackageReference Include="CodeWF.Toolkit.Lang" />
+    <PackageReference Include="CodeWF.Toolkit.Logging" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="I18n\Language.cs">
+      <DependentUpon>Language.tt</DependentUpon>
+    </Compile>
+    <None Update="I18n\Language.tt">
+      <LastGenOutput>Language.cs</LastGenOutput>
+    </None>
+    <Compile Update="I18n\ReleaseTags.cs">
+      <DependentUpon>ReleaseTags.tt</DependentUpon>
+    </Compile>
+    <None Update="I18n\ReleaseTags.tt">
+      <LastGenOutput>ReleaseTags.cs</LastGenOutput>
+    </None>
+  </ItemGroup>
+</Project>
