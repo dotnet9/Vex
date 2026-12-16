@@ -1,5 +1,5 @@
 <div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value">
-    <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" LanguageCycleRequested="CycleLanguage" ExportHtmlRequested="ExportHtmlAsync" LayoutCycleRequested="CycleLayout" ExportMdRequested="ExportMarkdownAsync" CopyMdRequested="CopyMarkdownAsync" />
+    <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" LanguageCycleRequested="CycleLanguage" ExportHtmlRequested="ExportHtmlAsync" LayoutCycleRequested="CycleLayout" ExportMdRequested="ExportMarkdownAsync" CopyMdRequested="CopyMarkdownAsync" PresentationStartRequested="StartPresentation" />
     <div class="ws-frame">
         @if (_layout?.Value is not ("read" or "map"))
         {
@@ -45,6 +45,10 @@
         @if (_layout?.Value is "map" or "three" or "source-map" or "instant-map")
         {
             <MapPane Vm="@Vm" />
+        }
+        @if (Vm.IsPresenting)
+        {
+            <PresentationBar Vm="@Vm" />
         }
     </div>
     <StatusBarView Vm="@Vm" />

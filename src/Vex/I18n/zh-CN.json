@@ -1318,7 +1318,12 @@
       "MapPlaceholder": "导图视图（MindView 迁移中）",
       "WorkspaceAddRoot": "添加文件夹",
       "WorkspaceRemoveRoot": "从工作区移除",
-      "WorkspaceRootActive": "当前"
+      "WorkspaceRootActive": "当前",
+      "PresentationStart": "演示",
+      "PresentationExit": "退出演示",
+      "PresentationPrev": "上一节",
+      "PresentationNext": "下一节",
+      "PresentationSectionOf": "{0} / {1}"
     }
   }
 }

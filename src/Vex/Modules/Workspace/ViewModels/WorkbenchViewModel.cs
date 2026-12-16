@@ -215,6 +215,84 @@ public sealed class WorkbenchViewModel : ObservableObject
     public int FindCurrent { get; private set; } = -1;
     public bool FindBarVisible { get; private set; }
 
+    public bool IsPresenting { get; private set; }
+
+    public IReadOnlyList<OutlineItem> PresentationSections { get; private set; } = Array.Empty<OutlineItem>();
+
+    public int PresentationIndex { get; private set; } = -1;
+
+    public OutlineItem? CurrentSection => IsPresenting && PresentationIndex >= 0 && PresentationIndex < PresentationSections.Count
+        ? PresentationSections[PresentationIndex]
+        : null;
+
+    public void StartPresentation()
+    {
+        if (IsPresenting)
+        {
+            return;
+        }
+        PresentationSections = OutlineItems.Where(item => item.Level <= 2).ToList();
+        if (PresentationSections.Count == 0)
+        {
+            return;
+        }
+        IsPresenting = true;
+        PresentationIndex = 0;
+        PublishPresentationSection();
+        RaisePropertyChanged(nameof(IsPresenting));
+        RaisePropertyChanged(nameof(PresentationSections));
+        RaisePropertyChanged(nameof(PresentationIndex));
+        RaisePropertyChanged(nameof(CurrentSection));
+    }
+
+    public void ExitPresentation()
+    {
+        if (IsPresenting is false)
+        {
+            return;
+        }
+        IsPresenting = false;
+        PresentationIndex = -1;
+        PresentationSections = Array.Empty<OutlineItem>();
+        EventBus.Default.Publish(new MarkdownPreviewRefreshCommand(Store.Markdown, Store.FilePath, DateTimeOffset.UtcNow.Ticks));
+        RaisePropertyChanged(nameof(IsPresenting));
+        RaisePropertyChanged(nameof(PresentationSections));
+        RaisePropertyChanged(nameof(PresentationIndex));
+        RaisePropertyChanged(nameof(CurrentSection));
+    }
+
+    public void NextSection()
+    {
+        if (IsPresenting is false || PresentationIndex >= PresentationSections.Count - 1)
+        {
+            return;
+        }
+        PresentationIndex++;
+        PublishPresentationSection();
+        RaisePropertyChanged(nameof(PresentationIndex));
+        RaisePropertyChanged(nameof(CurrentSection));
+    }
+
+    public void PreviousSection()
+    {
+        if (IsPresenting is false || PresentationIndex <= 0)
+        {
+            return;
+        }
+        PresentationIndex--;
+        PublishPresentationSection();
+        RaisePropertyChanged(nameof(PresentationIndex));
+        RaisePropertyChanged(nameof(CurrentSection));
+    }
+
+    private void PublishPresentationSection()
+    {
+        if (CurrentSection is { } section)
+        {
+            EventBus.Default.Publish(new NavigateToLineCommand(section.Line));
+        }
+    }
+
     public static readonly string[] LayoutKeys =
     [
         "instant", "source", "read", "map", "source-render", "source-map", "instant-map", "three",

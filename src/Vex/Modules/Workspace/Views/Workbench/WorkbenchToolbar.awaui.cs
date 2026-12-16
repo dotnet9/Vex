@@ -28,6 +28,8 @@ public sealed partial class WorkbenchToolbar
 
     public Action? CopyMdRequested { get; set; }
 
+    public Action? PresentationStartRequested { get; set; }
+
     public Action? PaletteCycleRequested { get; set; }
 
     private State<bool>? _isDirty;

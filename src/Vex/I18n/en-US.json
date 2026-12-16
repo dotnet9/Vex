@@ -1318,7 +1318,12 @@
       "MapPlaceholder": "Map view (MindView migrating)",
       "WorkspaceAddRoot": "Add Folder",
       "WorkspaceRemoveRoot": "Remove from Workspace",
-      "WorkspaceRootActive": "Active"
+      "WorkspaceRootActive": "Active",
+      "PresentationStart": "Present",
+      "PresentationExit": "Exit",
+      "PresentationPrev": "Prev",
+      "PresentationNext": "Next",
+      "PresentationSectionOf": "{0} / {1}"
     }
   }
 }

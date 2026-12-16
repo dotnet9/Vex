@@ -115,6 +115,11 @@ public sealed partial class WorkbenchView
         Vm.CycleLanguage();
     }
 
+    private void StartPresentation()
+    {
+        Vm.StartPresentation();
+    }
+
     private void CycleLayout()
     {
         var index = Array.IndexOf(WorkbenchViewModel.LayoutKeys, Vm.Layout);

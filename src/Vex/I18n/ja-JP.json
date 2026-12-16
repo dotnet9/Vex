@@ -1318,7 +1318,12 @@
       "MapPlaceholder": "マップビュー（MindView 移行中）",
       "WorkspaceAddRoot": "フォルダーを追加",
       "WorkspaceRemoveRoot": "ワークスペースから削除",
-      "WorkspaceRootActive": "現在"
+      "WorkspaceRootActive": "現在",
+      "PresentationStart": "プレゼン",
+      "PresentationExit": "終了",
+      "PresentationPrev": "前へ",
+      "PresentationNext": "次へ",
+      "PresentationSectionOf": "{0} / {1}"
     }
   }
 }

@@ -1325,6 +1325,11 @@ namespace Vex
         public static readonly string WorkspaceAddRoot = "Vex.VexL.WorkspaceAddRoot";
         public static readonly string WorkspaceRemoveRoot = "Vex.VexL.WorkspaceRemoveRoot";
         public static readonly string WorkspaceRootActive = "Vex.VexL.WorkspaceRootActive";
+        public static readonly string PresentationStart = "Vex.VexL.PresentationStart";
+        public static readonly string PresentationExit = "Vex.VexL.PresentationExit";
+        public static readonly string PresentationPrev = "Vex.VexL.PresentationPrev";
+        public static readonly string PresentationNext = "Vex.VexL.PresentationNext";
+        public static readonly string PresentationSectionOf = "Vex.VexL.PresentationSectionOf";
     }
 
 }

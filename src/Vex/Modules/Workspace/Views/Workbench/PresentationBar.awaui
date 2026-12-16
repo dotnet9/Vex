@@ -1,0 +1,32 @@
+<div class="presentation-bar">
+    <Button @onclick="() => Vm.PreviousSection()">@T(VexL.PresentationPrev)</Button>
+    <text class="presentation-counter">@SectionText()</text>
+    <Button @onclick="() => Vm.NextSection()">@T(VexL.PresentationNext)</Button>
+    <Button @onclick="() => Vm.ExitPresentation()">@T(VexL.PresentationExit)</Button>
+</div>
+
+
+<style>
+    .presentation-bar {
+        position: absolute;
+        bottom: 44px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background-color: var(--panel);
+        border: 1px solid var(--line);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .presentation-counter {
+        font-size: 12px;
+        color: var(--muted);
+        min-width: 64px;
+        text-align: center;
+    }
+</style>
