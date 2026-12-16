@@ -301,10 +301,18 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public async Task OpenPathAsync(string path)
     {
+        await FlushDraftNow();
         await Store.OpenAsync(path);
         _recentFiles.Record(path);
         await _drafts.SaveDraftAsync(path, Store.Markdown);
         _draftPending = 0;
+        var documentDirectory = Path.GetDirectoryName(Path.GetFullPath(path));
+        if (!string.IsNullOrEmpty(documentDirectory) && (RootPath is null || !Path.GetFullPath(path).StartsWith(Path.GetFullPath(RootPath), StringComparison.OrdinalIgnoreCase)))
+        {
+            _watcher?.Dispose();
+            _watcher = new WorkspaceFileWatcher(documentDirectory);
+            _watcher.Start();
+        }
     }
 
     public async Task SaveAsync()
