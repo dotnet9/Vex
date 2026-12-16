@@ -27,6 +27,7 @@
   <ItemGroup>
     <EmbeddedResource Include="I18n\*.json" />
     <None Include="..\..\docs-bundle\**\*.md" CopyToOutputDirectory="PreserveNewest" LinkBase="docs" />
+    <None Include="Styles\typography-themes.json" CopyToOutputDirectory="PreserveNewest" />
     <AwAUIGlobalStylesheet Include="Styles/tokens.css" />
     <AwAUIGlobalStylesheet Include="Styles/palettes.css" />
     <AwAUIGlobalStylesheet Include="Styles/density.css" />
