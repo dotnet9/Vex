@@ -3,6 +3,7 @@ using System.IO;
 using System.ComponentModel;
 using AwAUI.Mvvm;
 using AwAUI.UI;
+using AwAUI.Platform;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
@@ -110,6 +111,51 @@ public sealed partial class WorkbenchView
     private void ToggleFind()
     {
         _findVisible.Value = !_findVisible.Value;
+    }
+
+    private static readonly KeyGesture SaveGesture = KeyGesture.Parse("Ctrl+S");
+    private static readonly KeyGesture PaletteGesture = KeyGesture.Parse("Ctrl+Shift+P");
+    private static readonly KeyGesture FindGesture = KeyGesture.Parse("Ctrl+F");
+    private static readonly KeyGesture EscapeGesture = KeyGesture.Parse("Escape");
+
+    private void OnGlobalKeyDown(KeyEvent e)
+    {
+        if (e.Matches(SaveGesture))
+        {
+            if (Vm.HasPath)
+            {
+                _ = Vm.SaveAsync();
+            }
+            e.PreventDefault();
+        }
+        else if (e.Matches(PaletteGesture))
+        {
+            TogglePalette();
+            e.PreventDefault();
+        }
+        else if (e.Matches(FindGesture))
+        {
+            ToggleFind();
+            e.PreventDefault();
+        }
+        else if (e.Matches(EscapeGesture))
+        {
+            if (_paletteVisible.Value)
+            {
+                TogglePalette();
+                e.PreventDefault();
+            }
+            else if (_findVisible.Value)
+            {
+                ToggleFind();
+                e.PreventDefault();
+            }
+            else if (_settingsVisible.Value)
+            {
+                ToggleSettings();
+                e.PreventDefault();
+            }
+        }
     }
 
     private void ToggleSettings()
