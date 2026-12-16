@@ -1,6 +1,8 @@
 using System;
 using AwAUI.Mvvm;
 using AwAUI.UI;
+using CodeWF.Toolkit.EventBus;
+using Vex.Core.Messaging;
 using Vex.Modules.Workspace.ViewModels;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
@@ -13,6 +15,7 @@ public sealed partial class EditorPane
 
     protected override void OnMount()
     {
+        EventBus.Default.Subscribe(this);
         _draft = ObservableStateAdapter.For(Vm,
             nameof(WorkbenchViewModel.Markdown),
             x => x.Markdown,
@@ -26,6 +29,40 @@ public sealed partial class EditorPane
     }
 
     private string T(string key) => Vm.T(key);
+
+    public void SelectMatch(int start, int length)
+    {
+        if (Root is null)
+        {
+            return;
+        }
+        var input = FindInputElement(Root.RootElement);
+        if (input is AwAUI.UI.InputElement element)
+        {
+            element.SetSelectionRange(start, start + length);
+            element.Focus();
+        }
+    }
+
+    private static AwAUI.UI.Element? FindInputElement(AwAUI.UI.Element element)
+    {
+        foreach (var kv in element.Attributes)
+        {
+            if (kv.Key == "part" && kv.Value == "input")
+            {
+                return element;
+            }
+        }
+        foreach (var child in element.Children)
+        {
+            var found = FindInputElement(child);
+            if (found is not null)
+            {
+                return found;
+            }
+        }
+        return null;
+    }
 
     private void OnDraftInput(string value)
     {

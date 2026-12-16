@@ -1299,6 +1299,11 @@ namespace Vex
         public static readonly string WorkbenchThemeLight = "Vex.VexL.WorkbenchThemeLight";
         public static readonly string WorkbenchPalette = "Vex.VexL.WorkbenchPalette";
         public static readonly string OutlineTitle = "Vex.VexL.OutlineTitle";
+        public static readonly string WorkbenchFind = "Vex.VexL.WorkbenchFind";
+        public static readonly string FindBarPlaceholder = "Vex.VexL.FindBarPlaceholder";
+        public static readonly string FindBarReplaceToggle = "Vex.VexL.FindBarReplaceToggle";
+        public static readonly string FindBarReplaceOne = "Vex.VexL.FindBarReplaceOne";
+        public static readonly string FindBarReplaceAll = "Vex.VexL.FindBarReplaceAll";
     }
 
 }

@@ -16,6 +16,8 @@ public sealed partial class WorkbenchToolbar
 
     public Action? ThemeToggleRequested { get; set; }
 
+    public Action? FindToggleRequested { get; set; }
+
     public Action? PaletteCycleRequested { get; set; }
 
     private State<bool>? _isDirty;

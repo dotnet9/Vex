@@ -12,6 +12,7 @@ public sealed partial class WorkbenchView
     public WorkbenchViewModel Vm { get; set; } = null!;
 
     private readonly State<bool> _showPreview = new(true);
+    private readonly State<bool> _findVisible = new(false);
     private readonly State<string> _theme = new("light");
     private readonly State<string> _palette = new("graphite");
     private ThemeService? _themeService;
@@ -68,6 +69,13 @@ public sealed partial class WorkbenchView
     {
         _themeService?.Toggle();
     }
+
+    private void ToggleFind()
+    {
+        _findVisible.Value = !_findVisible.Value;
+    }
+
+
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

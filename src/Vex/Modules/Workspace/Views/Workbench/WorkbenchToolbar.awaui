@@ -4,6 +4,7 @@
     <Button @onclick="() => _ = SaveAsync()" IsEnabled="@(_isDirty?.Value ?? false)">@T(VexL.WorkbenchSave)</Button>
     <Button @onclick="() => _ = SaveAsAsync()">@T(VexL.WorkbenchSaveAs)</Button>
     <Button @onclick="() => PreviewToggleRequested?.Invoke()">@T(VexL.PreviewPaneTitle)</Button>
+    <Button @onclick="() => FindToggleRequested?.Invoke()">@T(VexL.WorkbenchFind)</Button>
     <Button @onclick="() => ThemeToggleRequested?.Invoke()">@(_isDark?.Value ?? false ? T(VexL.WorkbenchThemeLight) : T(VexL.WorkbenchThemeDark))</Button>
     <Button @onclick="() => PaletteCycleRequested?.Invoke()">@T(VexL.WorkbenchPalette)</Button>
 </div>

@@ -8,6 +8,7 @@ using AwAUI.Mvvm;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
 using Vex.Core.Outline;
+using Vex.Modules.Workspace.Services;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Services;
@@ -74,6 +75,122 @@ public sealed class WorkbenchViewModel : ObservableObject
     public int CharacterCount { get; private set; }
 
     public IReadOnlyList<OutlineItem> OutlineItems { get; private set; } = Array.Empty<OutlineItem>();
+
+    public string FindQuery { get; private set; } = string.Empty;
+    public bool FindCaseSensitive { get; private set; }
+    public bool FindWholeWord { get; private set; }
+    public bool FindUseRegex { get; private set; }
+    public IReadOnlyList<FindMatch> FindMatches { get; private set; } = Array.Empty<FindMatch>();
+    public int FindCurrent { get; private set; } = -1;
+    public bool FindBarVisible { get; private set; }
+
+    public FindMatch? CurrentMatch => FindCurrent >= 0 && FindCurrent < FindMatches.Count ? FindMatches[FindCurrent] : null;
+
+    public void ToggleFindBar()
+    {
+        FindBarVisible = !FindBarVisible;
+        RaisePropertyChanged(nameof(FindBarVisible));
+        if (!FindBarVisible)
+        {
+            ClearFind();
+        }
+    }
+
+    public void UpdateFindQuery(string query)
+    {
+        FindQuery = query;
+        RefreshMatches();
+    }
+
+    public void SetFindOption(bool? caseSensitive, bool? wholeWord, bool? useRegex)
+    {
+        FindCaseSensitive = caseSensitive ?? FindCaseSensitive;
+        FindWholeWord = wholeWord ?? FindWholeWord;
+        FindUseRegex = useRegex ?? FindUseRegex;
+        RaisePropertyChanged(nameof(FindCaseSensitive));
+        RaisePropertyChanged(nameof(FindWholeWord));
+        RaisePropertyChanged(nameof(FindUseRegex));
+        RefreshMatches();
+    }
+
+    public int FindNext(int currentPosition)
+    {
+        if (FindMatches.Count == 0)
+        {
+            return -1;
+        }
+        FindCurrent = FindReplaceService.NextIndex(FindMatches, currentPosition, backwards: false);
+        RaisePropertyChanged(nameof(FindCurrent));
+        RaisePropertyChanged(nameof(CurrentMatch));
+        return FindCurrent;
+    }
+
+    public int FindPrevious(int currentPosition)
+    {
+        if (FindMatches.Count == 0)
+        {
+            return -1;
+        }
+        FindCurrent = FindReplaceService.NextIndex(FindMatches, currentPosition, backwards: true);
+        RaisePropertyChanged(nameof(FindCurrent));
+        RaisePropertyChanged(nameof(CurrentMatch));
+        return FindCurrent;
+    }
+
+    public void ReplaceCurrent(string replacement)
+    {
+        if (CurrentMatch is not { } match)
+        {
+            return;
+        }
+        var text = Store.Markdown;
+        var replaced = text[..match.Start] + replacement + text[(match.Start + match.Length)..];
+        Store.UpdateContent(replaced);
+        RefreshMatches();
+        RaisePropertyChanged(nameof(Markdown));
+    }
+
+    public int ReplaceAllMatches(string replacement)
+    {
+        var count = FindMatches.Count;
+        if (count == 0)
+        {
+            return 0;
+        }
+        Store.UpdateContent(FindReplaceService.ReplaceAll(Store.Markdown, FindQuery, replacement, new FindOptions
+        {
+            CaseSensitive = FindCaseSensitive,
+            WholeWord = FindWholeWord,
+            UseRegex = FindUseRegex,
+        }));
+        RefreshMatches();
+        RaisePropertyChanged(nameof(Markdown));
+        return count;
+    }
+
+    private void RefreshMatches()
+    {
+        FindMatches = FindReplaceService.FindAll(Store.Markdown, FindQuery, new FindOptions
+        {
+            CaseSensitive = FindCaseSensitive,
+            WholeWord = FindWholeWord,
+            UseRegex = FindUseRegex,
+        });
+        FindCurrent = FindMatches.Count > 0 ? 0 : -1;
+        RaisePropertyChanged(nameof(FindMatches));
+        RaisePropertyChanged(nameof(FindCurrent));
+        RaisePropertyChanged(nameof(CurrentMatch));
+    }
+
+    private void ClearFind()
+    {
+        FindQuery = string.Empty;
+        FindMatches = Array.Empty<FindMatch>();
+        FindCurrent = -1;
+        RaisePropertyChanged(nameof(FindQuery));
+        RaisePropertyChanged(nameof(FindMatches));
+        RaisePropertyChanged(nameof(FindCurrent));
+    }
 
     public FileNode? TreeRoot
     {

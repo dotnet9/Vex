@@ -1128,7 +1128,7 @@
       "OutlineNoMatch": "沒有符合的標題",
       "FindBarScope": "目前內文",
       "FindBarFindPlaceholder": "尋找目前內文…",
-      "FindBarReplacePlaceholder": "取代為",
+      "FindBarReplacePlaceholder": "替換為",
       "PaletteIndigo": "靛藍",
       "PalettePurposeIndigo": "经典藍 · 日常默认",
       "PaletteTeal": "鼠尾草",
@@ -1292,7 +1292,12 @@
       "WorkbenchThemeDark": "深色",
       "WorkbenchThemeLight": "淺色",
       "WorkbenchPalette": "配色",
-      "OutlineTitle": "大綱"
+      "OutlineTitle": "大綱",
+      "WorkbenchFind": "查找",
+      "FindBarPlaceholder": "查找",
+      "FindBarReplaceToggle": "替換",
+      "FindBarReplaceOne": "替換",
+      "FindBarReplaceAll": "全部替換"
     }
   }
 }

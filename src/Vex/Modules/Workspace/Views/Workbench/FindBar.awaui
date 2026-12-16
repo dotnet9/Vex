@@ -1,0 +1,79 @@
+<div class="find-bar">
+    <div class="find-row">
+        <TextBox Class="find-input"
+                 Id="find-input"
+                 Text="@Vm.FindQuery"
+                 TextChanged="OnQueryChanged"
+                 OnSubmit="OnSubmit"
+                 Watermark="@T(VexL.FindBarPlaceholder)" />
+        <Button Class="find-option @(_caseSensitive ? "on" : null)" @onclick="() => ToggleCase()">Aa</Button>
+        <Button Class="find-option @(_wholeWord ? "on" : null)" @onclick="() => ToggleWord()">ab</Button>
+        <Button Class="find-option @(_useRegex ? "on" : null)" @onclick="() => ToggleRegex()">.*</Button>
+        <text class="find-count">@CountText()</text>
+        <Button Class="find-nav" @onclick="() => Navigate(-1)">↑</Button>
+        <Button Class="find-nav" @onclick="() => Navigate(1)">↓</Button>
+        <Button Class="find-option" @onclick="() => ReplaceVisible = !ReplaceVisible">@T(VexL.FindBarReplaceToggle)</Button>
+        <Button Class="find-option" @onclick="Close">×</Button>
+    </div>
+    @if (ReplaceVisible)
+    {
+        <div class="find-row">
+            <TextBox Class="find-input"
+                     Text="@_replacement"
+                     TextChanged="v => _replacement = v"
+                     Watermark="@T(VexL.FindBarReplacePlaceholder)" />
+            <Button Class="find-nav" @onclick="() => ReplaceOne()">@T(VexL.FindBarReplaceOne)</Button>
+            <Button Class="find-nav" @onclick="() => ReplaceEverything()">@T(VexL.FindBarReplaceAll)</Button>
+        </div>
+    }
+</div>
+
+<style>
+    .find-bar {
+        position: absolute;
+        top: 8px;
+        right: 16px;
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 8px;
+        border-radius: 8px;
+        background-color: var(--panel);
+        border: 1px solid var(--line);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    }
+
+    .find-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .find-input {
+        width: 200px;
+        min-height: 28px;
+    }
+
+    .find-option {
+        min-height: 28px;
+        padding: 2px 8px;
+    }
+
+    .find-option.on {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .find-nav {
+        min-height: 28px;
+        padding: 2px 10px;
+    }
+
+    .find-count {
+        font-size: 11px;
+        color: var(--muted);
+        min-width: 40px;
+        text-align: center;
+    }
+</style>

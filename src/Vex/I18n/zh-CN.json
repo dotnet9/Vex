@@ -1292,7 +1292,12 @@
       "WorkbenchThemeDark": "深色",
       "WorkbenchThemeLight": "浅色",
       "WorkbenchPalette": "配色",
-      "OutlineTitle": "大纲"
+      "OutlineTitle": "大纲",
+      "WorkbenchFind": "查找",
+      "FindBarPlaceholder": "查找",
+      "FindBarReplaceToggle": "替换",
+      "FindBarReplaceOne": "替换",
+      "FindBarReplaceAll": "全部替换"
     }
   }
 }

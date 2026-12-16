@@ -1127,7 +1127,7 @@
       "OutlineNoMatch": "一致する見出しはありません",
       "FindBarScope": "現在の本文",
       "FindBarFindPlaceholder": "本文を検索…",
-      "FindBarReplacePlaceholder": "置換後のテキスト",
+      "FindBarReplacePlaceholder": "置換後",
       "PaletteIndigo": "Indigo",
       "PalettePurposeIndigo": "定番の青・日常の既定",
       "PaletteTeal": "Sage",
@@ -1292,7 +1292,12 @@
       "WorkbenchThemeDark": "ダーク",
       "WorkbenchThemeLight": "ライト",
       "WorkbenchPalette": "カラー",
-      "OutlineTitle": "アウトライン"
+      "OutlineTitle": "アウトライン",
+      "WorkbenchFind": "検索",
+      "FindBarPlaceholder": "検索",
+      "FindBarReplaceToggle": "置換",
+      "FindBarReplaceOne": "置換",
+      "FindBarReplaceAll": "すべて置換"
     }
   }
 }

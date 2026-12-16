@@ -1,11 +1,15 @@
 <div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value">
-    <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" />
+    <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" />
     <div class="ws-frame">
         <div class="left-column">
             <FileTreeView Vm="@Vm" />
             <OutlinePane Vm="@Vm" />
         </div>
         <EditorPane Vm="@Vm" />
+        @if (_findVisible?.Value ?? false)
+        {
+            <FindBar Vm="@Vm" />
+        }
         @if (_showPreview.Value)
         {
             <PreviewPane Vm="@Vm" />
