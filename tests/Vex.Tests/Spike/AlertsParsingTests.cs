@@ -15,7 +15,7 @@ public sealed class AlertsParsingTests
         var blocks = MarkdownParser.Parse(markdown);
         var alert = blocks.OfType<AlertBlock>().SingleOrDefault();
         Assert.NotNull(alert);
-        Assert.Contains("提示内容", alert!.Children.SelectMany(c => c switch
+        Assert.Contains("提示内容。", alert!.Children.SelectMany(c => c switch
         {
             ParagraphBlock p => new[] { p.Content.Text },
             _ => Array.Empty<string>(),
