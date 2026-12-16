@@ -77,8 +77,8 @@ public sealed class AttachmentServiceTests : IDisposable
     [Fact]
     public async Task SaveImage_EmptyBytesThrows()
     {
-        await Assert.ThrowsAsync<ArgumentException>(() =>
-            _service.SaveImageAsync(DocumentPath, [], "图.png").AsTask());
+        await Assert.ThrowsAsync<ArgumentException>(async () =>
+            await _service.SaveImageAsync(DocumentPath, [], "图.png"));
     }
 
     [Fact]
