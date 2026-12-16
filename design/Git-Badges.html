@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Git 状态标识 · 前导状态槽（VS 经典语言）</title>
+<style>
+  :root { --font: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: #0B1220;
+    --c-lock: #7D8999;                  
+    --c-check: #F85149;                        
+    --c-add: #3FB950;                   
+    --c-conf: #BD561D;                  
+    --c-del: #F85149;                
+    color: #E5E7EB;
+    padding: 36px 44px 60px;
+  }
+  .light {
+    --c-lock: #98A2B3;
+    --c-check: #CF222E;
+    --c-add: #1A7F37;
+    --c-conf: #953800;
+    --c-del: #CF222E;
+  }
+  h1 { font-size: 22px; font-weight: 700; letter-spacing: .5px; }
+  .kicker { color: #5DD9BC; font-size: 12px; letter-spacing: 3px; font-weight: 600; margin-bottom: 6px; }
+  .sub { color: #8FA6B4; font-size: 13px; margin: 6px 0 26px; max-width: 1000px; line-height: 1.8; }
+  h2 { font-size: 15px; font-weight: 700; margin: 32px 0 12px; color: #C9D8E2; }
+  h2 .tag { font-size: 11px; font-weight: 600; color: #5DD9BC; letter-spacing: 2px; margin-right: 8px; }
+
+  .oct { width: 16px; height: 16px; display: inline-block; fill: currentColor; }
+  .g-lock  { color: var(--c-lock); }
+  .g-check { color: var(--c-check); }
+  .g-add   { color: var(--c-add); }
+  .g-conf  { color: var(--c-conf); }
+  .g-del   { color: var(--c-del); }
+
+  .cols { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  .panel { border-radius: 12px; overflow: hidden; border: 1px solid #2B3443; min-width: 360px; background: #151B26; }
+  .panel.light { background: #FFFFFF; border-color: #E4E7EC; }
+  .panel-title { font-size: 11px; letter-spacing: 2px; font-weight: 600; padding: 8px 14px; border-bottom: 1px solid; }
+  .panel .panel-title  { color: #AAB4C3; border-color: #2B3443; background: #111827; }
+  .panel.light .panel-title { color: #667085; border-color: #E4E7EC; background: #FDFDFD; }
+
+                                                                 
+  .tree { padding: 6px 0 10px; font-size: 13px; }
+  .row { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; position: relative; }
+  .dark-hover:hover  { background: #263244; }
+  .light-hover:hover { background: #F2F4F7; }
+  .row.selected { background: #1D3A5F; }
+  .light .row.selected { background: #E8F1FF; }
+  .chevron { width: 12px; display: inline-flex; justify-content: center; color: #7D8999; font-size: 9px; flex: none; }
+  .lead { width: 12px; height: 14px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+  .lead .oct { width: 11px; height: 11px; }
+  .icon { position: relative; width: 16px; height: 16px; flex: none; display: inline-block; }
+  .name { white-space: nowrap; }
+  .dark-name { color: #E5E7EB; }
+  .light-name { color: #1D2939; }
+  .dark-folder { color: #C9D5DE; font-weight: 600; }
+  .light-folder { color: #344054; font-weight: 600; }
+  .meta { margin-left: auto; font-size: 11px; color: #7D8999; }
+  .light .meta { color: #98A2B3; }
+
+                     
+  table.map { border-collapse: collapse; font-size: 12.5px; min-width: 780px; }
+  table.map th, table.map td { border: 1px solid #2B3443; padding: 7px 12px; text-align: left; }
+  table.map th { background: #111827; color: #AAB4C3; font-weight: 600; font-size: 11px; letter-spacing: 1px; }
+  table.map td { color: #C9D5DE; }
+  table.map .cell-ico { display: flex; align-items: center; gap: 8px; }
+  .mono { font-family: Consolas, "Microsoft YaHei Mono", monospace; font-size: 11.5px; color: #8FA6B4; }
+  .apply { font-size: 11px; padding: 2px 8px; border-radius: 9px; border: 1px solid #2B5A64; color: #73DCC2; white-space: nowrap; }
+  .apply.panel-only { border-color: #7D5433; color: #E8B36B; }
+  .apply.none { border-color: #475467; color: #AAB4C3; }
+
+                         
+  .gitlist { padding: 8px 0 12px; font-size: 12.5px; }
+  .gitrow { display: flex; align-items: center; gap: 9px; height: 32px; padding: 0 14px; }
+  .dark-hover.gitrow:hover { background: #263244; }
+  .gpath { color: #C9D5DE; }
+  .gdir { font-size: 11px; color: #7D8999; }
+  .gnum-add { color: #3FB950; }
+  .gnum-del { color: #F85149; }
+  .status-word { margin-left: auto; font-size: 11.5px; font-weight: 600; }
+  .box-old { width: 18px; height: 18px; border-radius: 5px; flex: none;
+    border: 1.5px solid; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; }
+  .box-old.m { border-color: #FBBF24; color: #FBBF24; }
+  .box-old.a { border-color: #4ADE80; color: #4ADE80; }
+  .box-old.d { border-color: #F87171; color: #F87171; }
+  .dot-old { width: 6px; height: 6px; border-radius: 50%; background: #FBBF24; }
+  .note { font-size: 12px; color: #8FA6B4; line-height: 1.9; margin-top: 10px; max-width: 1000px; }
+
+                                     
+  .ghd-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 16px; border-radius: 8px; flex: none;
+    font-size: 13px; font-weight: 600; min-width: 96px; justify-content: center;
+  }
+  .ghd-primary { background: #1F6FEB; color: #FFFFFF; border: 1px solid #388BFD; }
+  .ghd-primary:hover { background: #2A7DF0; }
+  .ghd-secondary { background: #21283D; color: #C9D5DE; border: 1px solid #2B3443; }
+  .ghd-badge {
+    font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 9px;
+    background: #123B2C; color: #3FB950; border: 1px solid #1F5B36;
+  }
+  .ghd-badge-down { background: #3B1D23; color: #F85149; border-color: #5B2630; }
+  .note b { color: #C9D8E2; }
+  .divider { height: 1px; background: #1F2A3A; margin: 30px 0 0; }
+  .law { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
+  .lawcard { border: 1px solid #2B3443; border-radius: 10px; background: #151B26; padding: 12px 16px; min-width: 240px; }
+  .lawcard .t { font-size: 12.5px; font-weight: 700; color: #C9D8E2; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .lawcard .d { font-size: 11.5px; color: #8FA6B4; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<div class="kicker">VEX / DESIGN PROTOTYPE · REV2</div>
+<h1>Git 状态标识 · 前导状态槽（VS 经典语言）</h1>
+<div class="sub">标识与文件图标<b>分开</b>：每行在图标前有一个独立的状态槽——受管未变化挂灰锁，变更按对应字形呈现，不在 git 管控内则状态槽为空。图标字形（octicon 逐字）与 Git 面板语言沿用上一版，本版只改树内呈现语义与位置。</div>
+
+                                          
+<h2><span class="tag">01</span>前导状态槽语义（VS 经典口径）</h2>
+<table class="map">
+  <tr><th>状态</th><th>前导字形</th><th>颜色</th><th>octicon 来源</th><th>适用面</th></tr>
+  <tr>
+    <td>受管 · 未变化</td>
+    <td class="cell-ico"><svg class="oct g-lock" viewBox="0 0 16 16"><path d="M4 4a4 4 0 0 1 8 0v2h.25c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 12.25 15h-8.5A1.75 1.75 0 0 1 2 13.25v-5.5C2 6.784 2.784 6 3.75 6H4Zm8.25 3.5h-8.5a.25.25 0 0 0-.25.25v5.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25ZM10.5 6V4a2.5 2.5 0 1 0-5 0v2Z"/></svg><span class="mono">lock</span></td>
+    <td><span class="mono">灰 · VexMutedBrush 口径</span></td>
+    <td class="mono">lock-16（逐字）</td>
+    <td><span class="apply">文件树（文件行）</span></td>
+  </tr>
+  <tr>
+    <td>修改 / 重命名</td>
+    <td class="cell-ico"><svg class="oct g-check" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg><span class="mono">check</span></td>
+    <td><span class="mono">红（VS 经典红勾）</span></td>
+    <td class="mono">check-16（逐字）</td>
+    <td><span class="apply">文件树（文件夹聚合同色）</span></td>
+  </tr>
+  <tr>
+    <td>新增（已入 git 管控，暂存待提交）</td>
+    <td class="cell-ico"><svg class="oct g-add" viewBox="0 0 16 16"><path d="M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z"/></svg><span class="mono">plus</span></td>
+    <td><span class="mono">绿</span></td>
+    <td class="mono">plus-16（逐字）</td>
+    <td><span class="apply">文件树（文件夹聚合同色）</span></td>
+  </tr>
+  <tr>
+    <td>未跟踪（不在 git 管控内）</td>
+    <td class="cell-ico"><span class="mono">（空槽）</span></td>
+    <td class="mono">—</td>
+    <td class="mono">—</td>
+    <td><span class="apply none">无前导字形</span></td>
+  </tr>
+  <tr>
+    <td>冲突 / 删除 / 冲突已解</td>
+    <td class="cell-ico"><svg class="oct g-conf" viewBox="0 0 16 16"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/></svg><span class="mono">alert / removed / check</span></td>
+    <td class="mono">橙 / 红 / 绿</td>
+    <td class="mono">alert-16 / diff-removed-16 / check-16（逐字）</td>
+    <td><span class="apply panel-only">仅 Git 面板</span></td>
+  </tr>
+</table>
+<div class="note">
+  <b>三条铁律：</b>① 受管的文件一定有前导字形——干净挂灰锁，有变更挂对应字形；
+  ② 未跟踪 = 不受管控 = 状态槽为空（连锁都不挂，与 VS 截图口径一致）；
+  ③ 文件夹不是 git 实体——只聚合并展示<b>变更</b>字形（勾/加号），干净文件夹不挂锁。
+  重命名在树内走红勾（VS 经典把重命名按变更呈现）；蓝箭头 diff-renamed 保留在 Git 面板。
+</div>
+
+                                           
+<h2><span class="tag">02</span>文件树实装（前导状态槽 · 深 / 浅）</h2>
+<div class="cols">
+               
+  <div class="panel">
+    <div class="panel-title">深色 · Vex 侧栏</div>
+    <div class="tree">
+      <div class="row dark-hover"><span class="chevron">▼</span>
+        <span class="lead"><svg class="oct g-check" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16" fill="none"><path d="M1.8 4.2a1 1 0 0 1 1-1h3.1l1.3 1.5h6a1 1 0 0 1 1 1v6.1a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1V4.2Z" stroke="#9DB0C0" stroke-width="1.1"/></svg></span>
+        <span class="name dark-folder">docs</span><span class="meta">子项有修改</span>
+      </div>
+      <div class="row indent dark-hover"><span class="chevron">·</span>
+        <span class="lead"><svg class="oct g-check" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8" width="6.8" height="1.6" rx=".5" fill="#3B82F6"/><rect x="4.6" y="10.4" width="4.6" height="1.2" rx=".5" fill="#B6CBEC"/></svg></span>
+        <span class="name dark-name">流式规则.md</span><span class="meta">已修改</span>
+      </div>
+      <div class="row indent dark-hover"><span class="chevron">·</span>
+        <span class="lead"><svg class="oct g-lock" viewBox="0 0 16 16"><path d="M4 4a4 4 0 0 1 8 0v2h.25c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 12.25 15h-8.5A1.75 1.75 0 0 1 2 13.25v-5.5C2 6.784 2.784 6 3.75 6H4Zm8.25 3.5h-8.5a.25.25 0 0 0-.25.25v5.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25ZM10.5 6V4a2.5 2.5 0 1 0-5 0v2Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8" width="6.8" height="1.6" rx=".5" fill="#3B82F6"/><rect x="4.6" y="10.4" width="4.6" height="1.2" rx=".5" fill="#B6CBEC"/></svg></span>
+        <span class="name dark-name">基准报告.md</span><span class="meta">受 git 管控</span>
+      </div>
+      <div class="row dark-hover"><span class="chevron">▼</span>
+        <span class="lead"><svg class="oct g-check" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16" fill="none"><path d="M1.8 4.2a1 1 0 0 1 1-1h3.1l1.3 1.5h6a1 1 0 0 1 1 1v6.1a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1V4.2Z" stroke="#9DB0C0" stroke-width="1.1"/></svg></span>
+        <span class="name dark-folder">src</span><span class="meta">子项有修改</span>
+      </div>
+      <div class="row indent dark-hover"><span class="chevron">·</span>
+        <span class="lead"><svg class="oct g-check" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8.2" width="6.8" height="1.4" rx=".5" fill="#A78BFA"/><rect x="4.6" y="10.6" width="4.6" height="1.2" rx=".5" fill="#C9BCF5"/></svg></span>
+        <span class="name dark-name">ShellFilesView.axaml</span><span class="meta">重命名</span>
+      </div>
+      <div class="row indent selected"><span class="chevron">·</span>
+        <span class="lead"><svg class="oct g-add" viewBox="0 0 16 16"><path d="M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8.2" width="6.8" height="1.4" rx=".5" fill="#4ADE80"/><rect x="4.6" y="10.6" width="4.6" height="1.2" rx=".5" fill="#86EFAC"/></svg></span>
+        <span class="name dark-name">GitBadgeService.cs</span><span class="meta">新增（已暂存）</span>
+      </div>
+      <div class="row indent dark-hover"><span class="chevron">·</span>
+        <span class="lead"><svg class="oct g-lock" viewBox="0 0 16 16"><path d="M4 4a4 4 0 0 1 8 0v2h.25c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 12.25 15h-8.5A1.75 1.75 0 0 1 2 13.25v-5.5C2 6.784 2.784 6 3.75 6H4Zm8.25 3.5h-8.5a.25.25 0 0 0-.25.25v5.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25ZM10.5 6V4a2.5 2.5 0 1 0-5 0v2Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8.2" width="6.8" height="1.4" rx=".5" fill="#FBBF24"/><rect x="4.6" y="10.6" width="4.6" height="1.2" rx=".5" fill="#FCD34D"/></svg></span>
+        <span class="name dark-name">palette.json</span><span class="meta">受 git 管控</span>
+      </div>
+      <div class="row dark-hover"><span class="chevron">▶</span>
+        <span class="lead"></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16" fill="none"><path d="M1.8 4.2a1 1 0 0 1 1-1h3.1l1.3 1.5h6a1 1 0 0 1 1 1v6.1a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1V4.2Z" stroke="#9DB0C0" stroke-width="1.1"/></svg></span>
+        <span class="name dark-folder">tests</span><span class="meta">全部受管且无变化</span>
+      </div>
+      <div class="row dark-hover"><span class="chevron">·</span>
+        <span class="lead"><svg class="oct g-check" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8" width="6.8" height="1.6" rx=".5" fill="#3B82F6"/><rect x="4.6" y="10.4" width="4.6" height="1.2" rx=".5" fill="#B6CBEC"/></svg></span>
+        <span class="name dark-name">README.md</span><span class="meta">已修改</span>
+      </div>
+      <div class="row dark-hover"><span class="chevron">·</span>
+        <span class="lead"><svg class="oct g-lock" viewBox="0 0 16 16"><path d="M4 4a4 4 0 0 1 8 0v2h.25c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 12.25 15h-8.5A1.75 1.75 0 0 1 2 13.25v-5.5C2 6.784 2.784 6 3.75 6H4Zm8.25 3.5h-8.5a.25.25 0 0 0-.25.25v5.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25ZM10.5 6V4a2.5 2.5 0 1 0-5 0v2Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8" width="6.8" height="1.6" rx=".5" fill="#3B82F6"/><rect x="4.6" y="10.4" width="4.6" height="1.2" rx=".5" fill="#B6CBEC"/></svg></span>
+        <span class="name dark-name">LICENSE.md</span><span class="meta">受 git 管控</span>
+      </div>
+      <div class="row dark-hover"><span class="chevron">·</span>
+        <span class="lead"></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8.2" width="6.8" height="1.4" rx=".5" fill="#9AA7B8"/><rect x="4.6" y="10.6" width="4.6" height="1.2" rx=".5" fill="#B6CBEC"/></svg></span>
+        <span class="name dark-name">22.txt</span><span class="meta">未跟踪 · 无前导字形</span>
+      </div>
+    </div>
+  </div>
+
+                
+  <div class="panel light">
+    <div class="panel-title">浅色 · Vex 侧栏</div>
+    <div class="tree">
+      <div class="row light-hover"><span class="chevron">▼</span>
+        <span class="lead"><svg class="oct g-check" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16" fill="none"><path d="M1.8 4.2a1 1 0 0 1 1-1h3.1l1.3 1.5h6a1 1 0 0 1 1 1v6.1a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1V4.2Z" stroke="#667085" stroke-width="1.1"/></svg></span>
+        <span class="name light-folder">docs</span><span class="meta">子项有修改</span>
+      </div>
+      <div class="row indent light-hover"><span class="chevron">·</span>
+        <span class="lead"><svg class="oct g-check" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8" width="6.8" height="1.6" rx=".5" fill="#3B82F6"/><rect x="4.6" y="10.4" width="4.6" height="1.2" rx=".5" fill="#B6CBEC"/></svg></span>
+        <span class="name light-name">流式规则.md</span><span class="meta">已修改</span>
+      </div>
+      <div class="row indent light-hover"><span class="chevron">·</span>
+        <span class="lead"><svg class="oct g-lock" viewBox="0 0 16 16"><path d="M4 4a4 4 0 0 1 8 0v2h.25c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 12.25 15h-8.5A1.75 1.75 0 0 1 2 13.25v-5.5C2 6.784 2.784 6 3.75 6H4Zm8.25 3.5h-8.5a.25.25 0 0 0-.25.25v5.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25ZM10.5 6V4a2.5 2.5 0 1 0-5 0v2Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8" width="6.8" height="1.6" rx=".5" fill="#3B82F6"/><rect x="4.6" y="10.4" width="4.6" height="1.2" rx=".5" fill="#B6CBEC"/></svg></span>
+        <span class="name light-name">基准报告.md</span><span class="meta">受 git 管控</span>
+      </div>
+      <div class="row light-hover"><span class="chevron">▼</span>
+        <span class="lead"><svg class="oct g-check" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16" fill="none"><path d="M1.8 4.2a1 1 0 0 1 1-1h3.1l1.3 1.5h6a1 1 0 0 1 1 1v6.1a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1V4.2Z" stroke="#667085" stroke-width="1.1"/></svg></span>
+        <span class="name light-folder">src</span><span class="meta">子项有修改</span>
+      </div>
+      <div class="row indent light-hover"><span class="chevron">·</span>
+        <span class="lead"><svg class="oct g-check" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8.2" width="6.8" height="1.4" rx=".5" fill="#A78BFA"/><rect x="4.6" y="10.6" width="4.6" height="1.2" rx=".5" fill="#C9BCF5"/></svg></span>
+        <span class="name light-name">ShellFilesView.axaml</span><span class="meta">重命名</span>
+      </div>
+      <div class="row indent selected"><span class="chevron">·</span>
+        <span class="lead"><svg class="oct g-add" viewBox="0 0 16 16"><path d="M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8.2" width="6.8" height="1.4" rx=".5" fill="#4ADE80"/><rect x="4.6" y="10.6" width="4.6" height="1.2" rx=".5" fill="#86EFAC"/></svg></span>
+        <span class="name light-name">GitBadgeService.cs</span><span class="meta">新增（已暂存）</span>
+      </div>
+      <div class="row indent light-hover"><span class="chevron">·</span>
+        <span class="lead"><svg class="oct g-lock" viewBox="0 0 16 16"><path d="M4 4a4 4 0 0 1 8 0v2h.25c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 12.25 15h-8.5A1.75 1.75 0 0 1 2 13.25v-5.5C2 6.784 2.784 6 3.75 6H4Zm8.25 3.5h-8.5a.25.25 0 0 0-.25.25v5.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25ZM10.5 6V4a2.5 2.5 0 1 0-5 0v2Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8.2" width="6.8" height="1.4" rx=".5" fill="#FBBF24"/><rect x="4.6" y="10.6" width="4.6" height="1.2" rx=".5" fill="#FCD34D"/></svg></span>
+        <span class="name light-name">palette.json</span><span class="meta">受 git 管控</span>
+      </div>
+      <div class="row light-hover"><span class="chevron">▶</span>
+        <span class="lead"></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16" fill="none"><path d="M1.8 4.2a1 1 0 0 1 1-1h3.1l1.3 1.5h6a1 1 0 0 1 1 1v6.1a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1V4.2Z" stroke="#667085" stroke-width="1.1"/></svg></span>
+        <span class="name light-folder">tests</span><span class="meta">全部受管且无变化</span>
+      </div>
+      <div class="row light-hover"><span class="chevron">·</span>
+        <span class="lead"><svg class="oct g-check" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8" width="6.8" height="1.6" rx=".5" fill="#3B82F6"/><rect x="4.6" y="10.4" width="4.6" height="1.2" rx=".5" fill="#B6CBEC"/></svg></span>
+        <span class="name light-name">README.md</span><span class="meta">已修改</span>
+      </div>
+      <div class="row light-hover"><span class="chevron">·</span>
+        <span class="lead"><svg class="oct g-lock" viewBox="0 0 16 16"><path d="M4 4a4 4 0 0 1 8 0v2h.25c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 12.25 15h-8.5A1.75 1.75 0 0 1 2 13.25v-5.5C2 6.784 2.784 6 3.75 6H4Zm8.25 3.5h-8.5a.25.25 0 0 0-.25.25v5.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25ZM10.5 6V4a2.5 2.5 0 1 0-5 0v2Z"/></svg></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8" width="6.8" height="1.6" rx=".5" fill="#3B82F6"/><rect x="4.6" y="10.4" width="4.6" height="1.2" rx=".5" fill="#B6CBEC"/></svg></span>
+        <span class="name light-name">LICENSE.md</span><span class="meta">受 git 管控</span>
+      </div>
+      <div class="row light-hover"><span class="chevron">·</span>
+        <span class="lead"></span>
+        <span class="icon"><svg class="oct" viewBox="0 0 16 16"><path d="M4 1.5h5.2L12.5 4.8V14a.9.9 0 0 1-.9.9H4a.9.9 0 0 1-.9-.9V2.4a.9.9 0 0 1 .9-.9Z" fill="none" stroke="#8AA5C8" stroke-width=".9"/><rect x="4.6" y="8.2" width="6.8" height="1.4" rx=".5" fill="#9AA7B8"/><rect x="4.6" y="10.6" width="4.6" height="1.2" rx=".5" fill="#B6CBEC"/></svg></span>
+        <span class="name light-name">22.txt</span><span class="meta">未跟踪 · 无前导字形</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+                                            
+<h2><span class="tag">02.5</span>三条铁律（用户口径逐条落位）</h2>
+<div class="law">
+  <div class="lawcard">
+    <div class="t"><svg class="oct g-lock" viewBox="0 0 16 16" style="width:13px;height:13px"><path d="M4 4a4 4 0 0 1 8 0v2h.25c.966 0 1.75.784 1.75 1.75v5.5A1.75 1.75 0 0 1 12.25 15h-8.5A1.75 1.75 0 0 1 2 13.25v-5.5C2 6.784 2.784 6 3.75 6H4Zm8.25 3.5h-8.5a.25.25 0 0 0-.25.25v5.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-5.5a.25.25 0 0 0-.25-.25ZM10.5 6V4a2.5 2.5 0 1 0-5 0v2Z"/></svg>默认是锁</div>
+    <div class="d">受 git 管控且无变化的文件：前导槽挂<b>灰锁</b>——一眼分辨"这棵树在 git 里"。锁只在文件行出现，文件夹不挂锁（夹不是 git 实体）。</div>
+  </div>
+  <div class="lawcard">
+    <div class="t"><svg class="oct g-check" viewBox="0 0 16 16" style="width:13px;height:13px"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg>已变化用对应图标</div>
+    <div class="d">修改/重命名=<b>红勾</b>，新增（已入管控）=<b>绿加号</b>，冲突=橙警（面板）。文件夹聚合后代最强变更字形，干净文件夹无字形。</div>
+  </div>
+  <div class="lawcard">
+    <div class="t" style="color:#AAB4C3">未管控就空白</div>
+    <div class="d">未跟踪文件不在 git 管控内：<b>状态槽为空</b>，什么都不放——和 VS 截图口径一致，"有没有字形"本身就是"在不在管控里"的信号。</div>
+  </div>
+</div>
+
+                                            
+<h2><span class="tag">03</span>Git 面板（上一版已拍板，此处仅存档对照）</h2>
+<div class="cols">
+  <div class="panel" style="min-width:380px">
+    <div class="panel-title">现状 · 18px 描边框 + 6px 点/字符</div>
+    <div class="gitlist">
+      <div class="gitrow dark-hover"><span class="box-old m"><span class="dot-old"></span></span><span class="gpath">docs/流式规则.md</span></div>
+      <div class="gitrow dark-hover"><span class="box-old a">+</span><span class="gpath">src/GitBadgeService.cs</span></div>
+      <div class="gitrow dark-hover"><span class="box-old d">−</span><span class="gpath">src/old.css</span></div>
+    </div>
+    <div class="note" style="padding:0 14px 12px">M 状态只有 6px 色点，四态几乎只差描边颜色。</div>
+  </div>
+  <div class="panel" style="min-width:420px">
+    <div class="panel-title">新案 · octicon 同款图标 + 状态词（已实现待验证）</div>
+    <div class="gitlist">
+      <div class="gitrow dark-hover"><svg class="oct g-check" viewBox="0 0 16 16"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"/></svg><span class="gpath">流式规则.md</span> <span class="gdir">docs/</span><span class="gnum-add">+12</span><span class="gnum-del">−3</span><span class="status-word g-check">已修改</span></div>
+      <div class="gitrow dark-hover"><svg class="oct g-add" viewBox="0 0 16 16"><path d="M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z"/></svg><span class="gpath">GitBadgeService.cs</span> <span class="gdir">src/</span><span class="gnum-add">+86</span><span class="status-word g-add">新增</span></div>
+      <div class="gitrow dark-hover"><svg class="oct g-del" viewBox="0 0 16 16"><path d="M13.25 1c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 13.25 15H2.75A1.75 1.75 0 0 1 1 13.25V2.75C1 1.784 1.784 1 2.75 1ZM2.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25Zm8.5 6.25h-6.5a.75.75 0 0 1 0-1.5h6.5a.75.75 0 0 1 0 1.5Z"/></svg><span class="gpath">old.css</span> <span class="gdir">src/</span><span class="gnum-del">−140</span><span class="status-word g-del">已删除</span></div>
+    </div>
+    <div class="note" style="padding:0 14px 12px">面板只列变更文件，无"锁/空槽"语义；实现已在批4落地。</div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+                                            
+<h2><span class="tag">04</span>顶栏推送语义（GitHub Desktop 对照 · 用户报障：提交后推送按钮点不了）</h2>
+<div class="note" style="margin-top:0">
+  <b>Vex 现状缺陷（根因已定位，实现修复另批）：</b>提交成功后推送按钮保持禁用，副文案却显示「1 个本地提交待推送」——自相矛盾。根因：<span class="mono">CanPush = HasRemote 加 Ahead&gt;0 加 非 busy</span>，提交的 busy 置位/复位<b>只通知了 CanCommit 没通知 CanPush</b>；而 Ahead=1 时快照触发的唯一一次 CanPush 通知恰好落在 busy 仍为 true 的窗口里，之后无人再触发 → 按钮卡死。
+</div>
+<div class="cols">
+  <div class="panel" style="min-width:430px">
+    <div class="panel-title">GitHub Desktop 口径 · 按钮随状态换动作，永不矛盾</div>
+    <div class="gitlist">
+      <div class="gitrow dark-hover">
+        <span class="ghd-btn ghd-primary">Push origin <span class="ghd-badge">1↑</span></span>
+        <span class="gdir">有本地提交，可点；副文案=上次拉取时间</span>
+      </div>
+      <div class="gitrow dark-hover">
+        <span class="ghd-btn ghd-secondary">Fetch origin</span>
+        <span class="gdir">已同步（0↑0↓），可点，仅刷新远端信息</span>
+      </div>
+      <div class="gitrow dark-hover">
+        <span class="ghd-btn ghd-secondary">Pull origin <span class="ghd-badge ghd-badge-down">2↓</span></span>
+        <span class="gdir">落后远端，可点</span>
+      </div>
+      <div class="gitrow dark-hover">
+        <span class="ghd-btn ghd-primary">Push origin</span>
+        <span class="gdir">首次推送前无 upstream：照常可点（不做禁用）</span>
+      </div>
+    </div>
+    <div class="note" style="padding:0 14px 12px">副文案恒为「上次拉取 X 前」；↑/↓ 计数以角标缀在按钮上；<b>按钮永远可点</b>，动作随 ahead/behind 切换。</div>
+  </div>
+  <div class="panel" style="min-width:430px">
+    <div class="panel-title">Vex 改版口径（对照现状缺陷逐条落位）</div>
+    <div class="gitlist">
+      <div class="gitrow dark-hover">
+        <span class="ghd-btn ghd-primary">推送 <span class="ghd-badge">1↑</span></span>
+        <span class="gdir">本地提交待推送（可点）</span>
+      </div>
+      <div class="gitrow dark-hover">
+        <span class="ghd-btn ghd-secondary">拉取远端</span>
+        <span class="gdir">已同步 · 上次同步 2 小时前（可点，只刷新信息）</span>
+      </div>
+      <div class="gitrow dark-hover">
+        <span class="ghd-btn ghd-secondary">拉取 <span class="ghd-badge ghd-badge-down">2↓</span></span>
+        <span class="gdir">落后远端（可点）</span>
+      </div>
+      <div class="gitrow dark-hover">
+        <span class="ghd-btn ghd-primary">推送</span>
+        <span class="gdir">首次推送前（无 upstream）可点</span>
+      </div>
+    </div>
+    <div class="note" style="padding:0 14px 12px">废弃「无 upstream 即禁用」：首推语义改为可点直达。busy 期间按钮统一禁用（操作进行中），busy 结束必须重触发 CanPush/CanPull/CanCommit 全部派生属性。</div>
+  </div>
+</div>
+<div class="note">
+  <b>样式注记：</b>主按钮（待推送）沿用面板强调色，次按钮（拉取/同步）用静音描边；↑ 绿 ↓ 红，与变更行行数统计同色。<span class="mono">LastSyncText</span> 已有（上次同步 X 前），直接挪作副文案。
+</div>
+
+<div class="note">
+  <b>实现侧改动清单（REV2 前导槽五条已全部落地）：</b>
+  ① 枚举加 <span class="mono">TrackedClean</span>（受管干净=挂锁）；② 服务端状态字典从"仅变更文件"扩成"全部受管文件"——变更查 RetrieveStatus，受管干净查 Index/HEAD 命中（逐节点 Index[path] 查询，索引常驻内存，代价可控）；③ 树/列表模板在 chevron 与文件图标之间加前导状态槽（11px），文件行必有三态（锁/变更字形/空），文件夹行空槽或变更字形；④ 聚合规则改为"忽略挂锁与未跟踪，取最强变更"；⑤ 未跟踪在树内不渲染任何字形（枚举保留 Untracked 供面板与 tooltip 使用）。
+</div>
+<div class="note">
+  <b>顶栏推送实现清单（本节验证通过后再动）：</b>
+  ① 修 busy 通知缺失：CommitAsync/PushTagAsync 的 busy 置位/复位补 Raise CanPush（两行）；② CanPush 语义改为 HasRemote 加 非 busy（去掉 Ahead&gt;0 硬门槛），按钮文案/动作随 Ahead/Behind 切换：推送（↑n）/拉取（↓n）/拉取远端（同步）；③ 无 upstream 首推可点（Push 内部已有Ahead==0 提示分支需同步调整）；④ 副文案固定为 LastSyncText；⑤ 测试：提交后 CanPush 立即为真、各状态按钮文案断言。
+</div>
+<div class="note">
+  <b>素材与来源：</b>lock-16 / plus-16 / check-16 / alert-16 / diff-* 全部逐字取自 primer/octicons 16（MIT，© GitHub）；配色沿用已实现五刷（灰锁用 VexMutedBrush 口径）。中间素材在 <span class="mono">E:\github\temp_files\vex-git-badge\</span>。
+</div>
+
+</body>
+</html>

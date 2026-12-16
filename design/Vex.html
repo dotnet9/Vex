@@ -1,0 +1,579 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="维刻 Vex 桌面原型：单窗口 Markdown 写作工作台，含即时编辑、源码、阅读与思维导图视图。">
+<link rel="icon" href="assets/vex-logo.svg?v=20261117l" type="image/svg+xml">
+<script>
+(function(){
+ document.documentElement.classList.add('js');
+ const p=new URLSearchParams(location.search);
+ const preview=p.get('preview')==='1',memory=new Map();
+ window.VexStorage={getItem(k){if(preview)return memory.get(k)||null;try{return localStorage.getItem(k);}catch{return null;}},setItem(k,v){if(preview){memory.set(k,v);return;}try{localStorage.setItem(k,v);}catch{}},removeItem(k){if(preview){memory.delete(k);return;}try{localStorage.removeItem(k);}catch{}}};
+})();
+</script>
+<title>维刻 Vex · 写下想法，看见脉络。</title>
+<link rel="stylesheet" href="assets/workbench/theme.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/dialogs.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/workbench.css?v=20261117l">
+<link rel="stylesheet" href="assets/workbench/editing.css?v=20261117l">
+<link rel="stylesheet" href="assets/workbench/guide.css?v=20261117l">
+<link rel="stylesheet" href="assets/workbench/workspace.css?v=20261117l">
+<link rel="stylesheet" href="assets/workbench/branding.css?v=20261117l">
+<link rel="stylesheet" href="assets/prototype/palettes.css?v=20261117l"><link rel="stylesheet" href="assets/prototype/density.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/surface.css?v=20261117l"><link rel="stylesheet" href="assets/prototype/typography.css?v=20261117l">
+<link rel="stylesheet" href="assets/workbench/refinement.css?v=20261117l">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css?v=20261117l">
+<link rel="stylesheet" href="assets/prototype/prototype.css?v=20261117l"><link rel="stylesheet" href="assets/prototype/segmented.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/element-menu.css?v=20261117l">
+<link rel="stylesheet" href="assets/workbench/writing-chrome.css?v=20261117l">
+<link rel="stylesheet" href="assets/workbench/appearance.css?v=20261117l">
+
+
+<link rel="stylesheet" href="assets/workbench/workspace-chrome.css?v=20261117l">
+<script src="assets/workbench/vex-escape.js?v=20261117l"></script><script src="assets/prototype/palettes.js?v=20261117l"></script><script src="assets/prototype/typography-catalog.js?v=20261117l"></script>
+<script src="assets/prototype/desktop-resources.js?v=20261117l"></script><script src="assets/prototype/design-system.js?v=20261117l"></script><script src="assets/prototype/segmented.js?v=20261117l"></script><script src="assets/prototype/zoomdock.js?v=20261117l"></script><script src="assets/prototype/typography-preview.js?v=20261117l"></script><script src="assets/workbench/social-copy.js?v=20261117l"></script>
+<script src="assets/prototype/palette-rules.js?v=20261117l"></script><script src="assets/generated/palette-rules-data.js?v=20261117l"></script><script src="assets/workbench/table-tools.js?v=20261117l"></script><script src="assets/workbench/theme.js?v=20261117l"></script>
+<script src="assets/vendor/d3-hierarchy/d3-hierarchy.min.js?v=20261117l"></script><script src="assets/workbench/map-layout.js?v=20261117l"></script><script src="assets/workbench/map-appearance.js?v=20261117l"></script><script src="assets/workbench/document-window.js?v=20261117l"></script><script src="assets/workbench/exit-dialog.js?v=20261117l"></script>
+<script src="assets/workbench/overlay.js?v=20261117l"></script><script src="assets/workbench/mermaid-catalog.js?v=20261117l"></script><script src="assets/generated/documents-data.js?v=20261117l"></script><script src="assets/workbench/watermark.js?v=20261117l"></script><script src="assets/workbench/preferences.js?v=20261117l"></script><script src="assets/workbench/tour-placement.js?v=20261117l"></script><script src="assets/workbench/diagram-editor.js?v=20261117l"></script>
+<link rel="stylesheet" href="assets/prototype/table-layout.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/diagram-layout.css?v=20261117l"><link rel="stylesheet" href="assets/prototype/design-system.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/professional.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/git-templates.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/quality-pass.css?v=20261212c"><link rel="stylesheet" href="assets/workbench/command-palette.css?v=20261117l">
+</head>
+<body data-page="index">
+<svg xmlns="http://www.w3.org/2000/svg" class="hidden-sprite" aria-hidden="true"><defs>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+  <symbol id="i-fold" viewBox="0 0 24 24"><path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-export" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <symbol id="i-bold" viewBox="0 0 24 24"><path d="M6 4h7a4 4 0 0 1 0 8H6zm0 8h8a4 4 0 0 1 0 8H6z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></symbol>
+  <symbol id="i-strike" viewBox="0 0 24 24"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" y1="12" x2="20" y2="12"/></symbol>
+  <symbol id="i-highlight" viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4l8 8Z"/></symbol>
+  <symbol id="i-math" viewBox="0 0 24 24"><path d="M18 7V4H6l6 8-6 8h12v-3"/></symbol>
+  <symbol id="i-rule" viewBox="0 0 24 24"><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="7" x2="9" y2="7"/><line x1="15" y1="17" x2="20" y2="17"/></symbol>
+  <symbol id="i-footnote" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 15h8M12 12v6"/></symbol>
+  <symbol id="i-italic" viewBox="0 0 24 24"><path d="M10 4h8M6 20h8M14 4 10 20"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M5 11h5v8H5zm9 0h5v8h-5zM5 11a5 5 0 0 1 5-5M14 11a5 5 0 0 1 5-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 16 5-5 4 4 3-3 6 6"/></symbol>
+  <symbol id="i-inline-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4M10 12h4"/></symbol>
+  <symbol id="i-code-block" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 8-4 4 4 4m6-8 4 4-4 4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 4v16M16 4v16"/></symbol>
+  <symbol id="i-heading" viewBox="0 0 24 24"><path d="M5 5v14M5 12h9M14 5v14M18 5v14M18 5h2a2 2 0 0 1 2 2v2M18 19h2a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-list-number" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 5h2v3M3 11h2l-2 3h2M3 17h2l-2 3h2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-more-v" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 0-4H12a2 2 0 0 1 0-4h3.5a5.5 5.5 0 0 0 0-11H12Z"/><circle cx="7.5" cy="9" r="1"/><circle cx="11" cy="6.5" r="1"/><circle cx="16" cy="7.5" r="1"/></symbol>
+  <symbol id="i-contrast" viewBox="0 0 24 24"><path d="M12 22.5C6.2 22.5 1.5 17.8 1.5 12S6.2 1.5 12 1.5 22.5 6.2 22.5 12c0 1.9 -2.1 2.3 -4 2.7 -1.3 0.3 -2.6 0.5 -3.1 1.2 -0.7 0.8 -0.8 2 -0.9 3.1 -0.2 1.6 -0.3 3.5 -2.5 3.5zm0 -20c-5.2 0 -9.5 4.3 -9.5 9.5s4.3 9.5 9.5 9.5c1.1 0 1.3 -0.8 1.5 -2.6 0.1 -1.3 0.2 -2.7 1.1 -3.7 0.8 -0.9 2.3 -1.2 3.7 -1.5 1.9 -0.4 3.2 -0.7 3.2 -1.7 0 -5.2 -4.3 -9.5 -9.5 -9.5z" fill="currentColor" stroke="none"/><path d="M14 9c-1.1 0 -2 -0.9 -2 -2s0.9 -2 2 -2 2 0.9 2 2 -0.9 2 -2 2zm0 -3c-0.6 0 -1 0.4 -1 1s0.4 1 1 1 1 -0.4 1 -1 -0.4 -1 -1 -1zM8 11c-1.1 0 -2 -0.9 -2 -2s0.9 -2 2 -2 2 0.9 2 2 -0.9 2 -2 2zm0 -3c-0.6 0 -1 0.4 -1 1s0.4 1 1 1 1 -0.4 1 -1 -0.4 -1 -1 -1zM8.5 17.5c-1.1 0 -2 -0.9 -2 -2s0.9 -2 2 -2 2 0.9 2 2 -0.9 2 -2 2zm0 -3c-0.6 0 -1 0.4 -1 1 0 0.5 0.4 1 1 1s1 -0.5 1 -1 -0.4 -1 -1 -1z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><path d="M16.48 13.56l1.54 4.31H14.92l1.56 -4.31zm-1.31 -3.09L10.36 23.04h2.68l1.1 -3.02h4.67L19.9 23.04h2.68L17.77 10.47H15.16zM11 11.66c1.38 -1.63 2.43 -3.51 3.07 -5.55h2.42v-2.15H10.52a13.62 13.62 0 0 0 -1.5 -2.51l-0.12 -0.15 -2.18 0.79 0.26 0.29c0.43 0.49 0.83 1.02 1.17 1.58H2.18v2.15h2.44c0.65 2.12 1.78 4.05 3.31 5.66 -1.72 1.32 -3.71 2.27 -5.82 2.77l-0.35 0.09 1.16 1.91 0.19 -0.05c2.33 -0.63 4.5 -1.75 6.36 -3.3 0.79 0.63 1.63 1.2 2.52 1.7l0.9 -1.96c-0.66 -0.38 -1.29 -0.79 -1.89 -1.25m-1.55 -1.37a12.14 12.14 0 0 1 -2.7 -4.18h5.08c-0.52 1.53 -1.33 2.95 -2.38 4.18" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+
+<symbol id="i-map" viewBox="0 0 24 24"><rect x="2" y="8" width="6" height="8" rx="1.5"/><rect x="16" y="2" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/><path d="M8 12h4V5h4M12 12v7h4"/></symbol>
+<symbol id="i-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></symbol>
+<symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+<symbol id="i-center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v9a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V8"/><path d="M10 12h4"/></symbol>
+<symbol id="i-sort-name" viewBox="0 0 24 24"><path d="M4 17 8 7l4 10"/><path d="M5.4 13.5h5.2"/><path d="M19 17V8m-3 3 3-3 3 3"/></symbol>
+<symbol id="i-sort-desc" viewBox="0 0 24 24"><path d="M4 8h7l-7 8h7"/><path d="M19 8v9m-3-3 3 3 3-3"/></symbol>
+<symbol id="i-sort-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+<symbol id="i-sort-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></symbol>
+<symbol id="i-search-doc" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/><path d="M8 10.5h5M8 13h3"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></symbol>
+<symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></symbol>
+<symbol id="i-git-branch" viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 1 0-.42-8.98 6 6 0 1 0-11.06 3.1A3.5 3.5 0 0 0 7.5 19Z"/></symbol>
+<symbol id="i-rail-collapse" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14.5 4v16"/><path d="m11 9-3 3 3 3"/></symbol>
+<symbol id="i-rail-expand" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14.5 4v16"/><path d="m8 9 3 3-3 3"/></symbol>
+</defs></svg>
+<div class="app-window">
+  <header class="titlebar">
+    <div class="brand" data-l10n-tip="维刻 Vex · 写下想法，看见脉络。" title="维刻 Vex · 写下想法，看见脉络。"><img src="assets/vex-logo.svg?v=20261117l" alt="">Vex</div>
+    <button class="caption-btn titlebar-toggle" id="sidebar-toggle" data-action="toggle-sidebar" data-l10n-name="收起文件导航" title="收起文件导航" aria-label="收起文件导航" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-rail-collapse"/></svg></button>
+    <nav class="tb-menu" data-l10n-label="应用菜单" aria-label="应用菜单"><button class="tb-menuitem" type="button" aria-haspopup="true" aria-expanded="false">文件(F)</button><button class="tb-menuitem" type="button" aria-haspopup="true" aria-expanded="false">视图(V)</button><button class="tb-menuitem" type="button" aria-haspopup="true" aria-expanded="false">帮助(H)</button></nav>
+                                                                                  
+    <div class="upd-pill-wrap" id="upd-pill-wrap" hidden>
+      <button class="upd-pill" id="upd-pill" type="button" title="发现新版本，点击查看更新日志">更新</button>
+      <div class="upd-pop" id="upd-pop" hidden role="dialog" aria-label="更新日志">
+        <div class="upd-pop-head"><b id="upd-pop-ver"></b><span id="upd-pop-date"></span></div>
+        <div class="upd-pop-body" id="upd-pop-body"></div>
+        <div class="upd-pop-foot">
+          <button class="upd-pop-log" id="upd-pop-log" type="button">完整日志 ↗</button>
+          <button class="btn sm primary" id="upd-pop-go" type="button">立即更新</button>
+        </div>
+      </div>
+    </div>
+    <div class="document-label titlebar-document"><div class="document-title"><span id="document-name">主题设计笔记.md</span><i class="doc-dot" id="dirty-dot" hidden></i></div></div>
+
+                                       
+    <button class="caption-btn titlebar-toggle" id="outline-toggle" data-action="toggle-structure" data-l10n-name="收起文档大纲" title="收起文档大纲" aria-label="收起文档大纲" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-rail-expand"/></svg></button>
+    <div class="caption-btns" id="caption-btns">
+      <button class="caption-btn" data-action="minimize" data-l10n-name="最小化" title="最小化"><svg class="ico" aria-hidden="true"><use href="#i-min"/></svg></button>
+      <button class="caption-btn" data-action="maximize" data-l10n-name="最大化 / 还原" title="最大化 / 还原"><svg class="ico" aria-hidden="true"><use href="#i-max"/></svg></button>
+      <button class="caption-btn close" data-action="exit-app" data-l10n-name="关闭窗口" title="关闭窗口"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+  </header>
+  <div class="window-body">
+    <main class="workspace" data-view="edit">
+                                                             
+      <nav class="nav-rail" data-l10n-label="主导航" aria-label="主导航">
+        <button class="rail-item on" id="mode-files" data-action="mode-files" data-l10n-name="文件" title="文件" aria-label="文件" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-folder"/></svg><span>文件</span></button>
+        <button class="rail-item" id="mode-git" data-action="mode-git" data-l10n-name="Git 仓库" title="Git 仓库" aria-label="Git 仓库" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-git-branch"/></svg><span>Git</span></button>
+        <button class="rail-item rail-bottom" data-action="preferences" data-l10n-name="偏好设置" title="偏好设置" aria-label="偏好设置"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg><span>设置</span></button>
+      </nav>
+      <aside class="sidebar" data-l10n-label="文件列表" aria-label="文件列表"><div class="sidebar-inner">
+        <div class="panel-head"><span class="panel-title" data-proto-label="文件列表">文件列表</span><button type="button" class="panel-close" data-action="toggle-sidebar" data-l10n-name="收起文件导航" title="收起文件导航" aria-label="收起文件导航"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+
+        <div class="side-pane" id="files-pane">
+          <div class="panel-tools"><label class="sidebar-search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="file-filter" data-l10n-placeholder="按文件名查找…" data-l10n-label="按文件名查找" data-l10n-tip="只匹配文件名，不搜索正文 · Ctrl+P" placeholder="按文件名查找…" aria-label="按文件名查找" title="只匹配文件名，不搜索正文 · Ctrl+P"><button class="clear-search" data-action="clear-file-search" data-l10n-name="清除文件名筛选" title="清除文件名筛选" aria-label="清除文件名筛选"><svg class="ico"><use href="#i-x"/></svg></button></label><button type="button" class="icon-button search-scope" id="files-search-scope" aria-pressed="false" title="全文搜索（正文与文件名）" aria-label="全文搜索"><svg class="ico" aria-hidden="true"><use href="#i-search-doc"/></svg></button></div>
+          <div class="file-list" id="file-list"></div><div class="empty-state" id="file-empty" hidden>没有匹配的文档</div><div class="files-footer">
+            <button type="button" class="files-folder files-add" id="files-add" aria-haspopup="menu" aria-expanded="false" title="添加文件夹"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span id="files-add-label">添加文件夹</span></button>
+            <span class="files-footer-spacer"></span>
+            <button type="button" class="icon-button" id="files-more" aria-haspopup="menu" aria-expanded="false" title="排序方式"><svg class="ico" aria-hidden="true"><use href="#i-more-v"/></svg></button>
+            <button type="button" class="icon-button" id="files-toggle" data-l10n-tip="切换列表/树形" title="切换列表/树形"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg></button>
+          </div>
+        </div>
+
+                                                               
+
+      </div></aside>
+      <div class="sidebar-splitter" id="sidebar-splitter" role="separator" data-l10n-label="调整文档导航宽度" aria-label="调整文档导航宽度" aria-orientation="vertical" aria-valuemin="200" aria-valuemax="560" aria-valuenow="226" tabindex="0"></div>
+      <div class="workspace-main">
+        <div class="find-strip" id="findbar" hidden><input class="input" id="find-input" data-l10n-placeholder="查找当前正文…" data-l10n-label="查找当前正文" placeholder="查找当前正文…" aria-label="查找当前正文" title="Enter 下一个 · Shift+Enter 上一个 · Esc 关闭"><input class="input" id="replace-input" data-l10n-placeholder="替换为" data-l10n-label="替换内容" placeholder="替换为" aria-label="替换内容" hidden><button class="btn sm" data-action="find-prev">上一个</button><button class="btn sm" data-action="find-next">下一个</button><button class="btn sm" data-action="replace-all" id="replace-all" hidden>全部替换</button><small id="find-count" role="status" aria-live="polite" hidden></small><small id="find-error" role="alert" hidden></small><button class="opt-toggle" data-action="find-regex" data-find-option="regex" data-l10n-title="FindBarRegex" title="正则匹配" aria-label="正则匹配" aria-pressed="false">.*</button><button class="opt-toggle" data-action="find-case" data-find-option="case" data-l10n-title="FindBarMatchCase" title="区分大小写" aria-label="区分大小写" aria-pressed="false">Aa</button><button class="opt-toggle" data-action="find-word" data-find-option="word" data-l10n-title="FindBarWholeWord" title="整词匹配" aria-label="整词匹配" aria-pressed="false">W</button><button class="icon-button" data-action="close-find" data-l10n-name="关闭查找" title="关闭查找" aria-label="关闭查找"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+        <div class="edit-options" id="edit-options">
+          <div class="format-toolbar" id="format-toolbar" role="toolbar" aria-label="写作工具带">
+            <button class="format-button" data-action="undo" data-l10n-title="Undo" aria-label="撤销" title="撤销 (Ctrl+Z)"><svg class="ico"><use href="#i-undo"/></svg></button>
+            <button class="format-button" data-action="redo" data-l10n-title="Redo" aria-label="重做" title="重做 (Ctrl+Y)"><svg class="ico"><use href="#i-redo"/></svg></button>
+            <span class="format-divider"></span>
+            <button class="format-button" data-action="insert-bold" data-l10n-title="Bold" aria-label="加粗" title="加粗 (Ctrl+B)"><svg class="ico"><use href="#i-bold"/></svg></button>
+            <button class="format-button" data-action="insert-italic" data-l10n-title="Italic" aria-label="斜体" title="斜体 (Ctrl+I)"><svg class="ico"><use href="#i-italic"/></svg></button>
+            <button class="format-button" data-action="insert-strike" aria-label="删除线" title="删除线 (Ctrl+Shift+5)"><svg class="ico"><use href="#i-strike"/></svg></button>
+            <button class="format-button" data-action="insert-highlight" aria-label="高亮" title="高亮 (Ctrl+Shift+H)"><svg class="ico"><use href="#i-highlight"/></svg></button>
+            <button class="format-button" data-action="insert-inline-code" data-l10n-title="InlineCode" aria-label="行内代码" title="行内代码"><svg class="ico"><use href="#i-inline-code"/></svg></button>
+            <span class="format-divider"></span>
+            <select class="band-heading" id="band-heading" aria-label="段落结构" title="段落结构：正文与标题档位">
+              <option value="insert-paragraph" selected>正文</option>
+              <option value="insert-heading1">标题 1</option>
+              <option value="insert-heading2">标题 2</option>
+              <option value="insert-heading3">标题 3</option>
+              <option value="insert-heading4">标题 4</option>
+              <option value="insert-heading5">标题 5</option>
+              <option value="insert-heading6">标题 6</option>
+            </select>
+            <button class="format-button" data-action="insert-quote" data-l10n-title="Quote" aria-label="引用" title="引用"><svg class="ico"><use href="#i-quote"/></svg></button>
+            <button class="format-button" data-action="insert-list" data-l10n-title="UnorderedList" aria-label="无序列表" title="无序列表"><svg class="ico"><use href="#i-list"/></svg></button>
+            <button class="format-button" data-action="insert-ordered" data-l10n-title="OrderedList" aria-label="有序列表" title="有序列表"><svg class="ico"><use href="#i-list-number"/></svg></button>
+            <button class="format-button" data-action="insert-task" data-l10n-title="TaskList" aria-label="任务列表" title="任务列表"><svg class="ico"><use href="#i-check"/></svg></button>
+            <span class="format-divider"></span>
+            <button class="format-button" data-action="insert-link" data-l10n-title="Link" aria-label="链接" title="链接 (Ctrl+K)"><svg class="ico"><use href="#i-link"/></svg></button>
+            <button class="format-button" data-action="insert-image" data-l10n-title="Image" aria-label="图片" title="图片"><svg class="ico"><use href="#i-image"/></svg></button>
+            <button class="format-button" data-action="insert-table" data-l10n-title="Table" aria-label="表格" title="表格"><svg class="ico"><use href="#i-grid"/></svg></button>
+            <button class="format-button" data-action="insert-code" data-l10n-title="CodeBlock" aria-label="代码块" title="代码块"><svg class="ico"><use href="#i-code-block"/></svg></button>
+            <button class="format-button" data-action="insert-math" data-l10n-title="MathBlock" aria-label="公式块" title="公式块"><svg class="ico"><use href="#i-math"/></svg></button>
+            <button class="format-button" data-action="insert-mermaid-picker" aria-label="Mermaid 图表" title="Mermaid 图表（33 类图鉴）"><svg class="ico"><use href="#i-map"/></svg></button>
+            <button class="format-button" data-action="insert-rule" aria-label="分割线" title="分割线"><svg class="ico"><use href="#i-rule"/></svg></button>
+            <button class="format-button" data-action="insert-footnote" aria-label="脚注" title="脚注"><svg class="ico"><use href="#i-footnote"/></svg></button>
+            <span class="format-divider"></span>
+            <button class="format-button span-tool" id="span-size-button" title="字号" aria-label="字号" aria-haspopup="menu"><span class="span-glyph">A</span><svg class="ico span-chevron"><use href="#i-chevron-down"/></svg></button>
+            <button class="format-button span-tool" id="span-fg-button" title="文字颜色" aria-label="文字颜色" aria-haspopup="menu"><span class="span-glyph fg">A</span><svg class="ico span-chevron"><use href="#i-chevron-down"/></svg></button>
+            <button class="format-button span-tool" id="span-bg-button" title="背景颜色" aria-label="背景颜色" aria-haspopup="menu"><span class="span-glyph bg">A</span><svg class="ico span-chevron"><use href="#i-chevron-down"/></svg></button>
+
+          </div>
+
+          <button class="toolbar-button typography-trigger" data-action="typography" data-l10n-tip="正文排版" title="正文排版">排版 <span data-typography-label>简</span><svg class="ico vex-expand-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+        </div>
+      <div class="content-area">
+        <section class="instant-pane" id="instant-pane" data-l10n-label="即时编辑区" aria-label="即时编辑区" aria-describedby="instant-hint">
+          <div class="instant-scroll"><article class="md-body" id="instant-content"></article></div>
+          <div class="instant-hint" id="instant-hint">Ctrl+Enter 完成 · Esc 取消 · Shift+Enter 软换行 · Ctrl+B 加粗 · Ctrl+I 斜体</div>
+        </section>
+        <section class="source-pane" id="source-pane" data-l10n-label="Markdown 源码" aria-label="Markdown 源码">
+          <div class="pane-head"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg>Markdown<span class="ph-right">可直接编辑 · 实时同步</span></div>
+          <div class="source-scroll"><div class="line-numbers" aria-hidden="true" id="line-numbers"></div><pre class="source-highlight" id="source-highlight" aria-hidden="true"></pre><textarea id="markdown-input" data-l10n-label="Markdown 内容" aria-label="Markdown 内容" spellcheck="false" wrap="off"></textarea></div>
+        </section>
+        <section class="reading-pane" id="reading-pane" data-l10n-label="正文预览" aria-label="正文预览">
+          <div class="pane-head"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg><span id="reading-title">正文预览</span><span class="ph-right"><button class="toolbar-button typography-trigger" data-action="typography">排版 <span data-typography-label>简</span><svg class="ico vex-expand-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></span></div><div class="reading-scroll"><article class="md-body" id="markdown-preview"></article></div>
+        </section>
+        <section class="map-pane" id="map-pane" data-l10n-label="Markdown 思维导图" aria-label="Markdown 思维导图" hidden>
+          <div class="map-toolbar"><div class="map-toolbar-title"><svg class="ico" aria-hidden="true"><use href="#i-map"/></svg><span id="map-count">文档结构</span></div>
+            <select class="map-layout-select" id="map-layout" data-l10n-name="导图布局" aria-label="导图布局" title="导图布局" hidden></select>
+            <button class="toolbar-button" data-action="map-settings" id="map-settings-button" aria-expanded="false" aria-controls="map-settings"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg><span id="summary-label">摘要 30 字</span></button>
+            <span class="toolbar-divider"></span><button class="toolbar-button" data-action="map-collapse" id="collapse-all"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg>收起分支</button>
+            <button class="toolbar-button" data-action="map-source" id="map-source-toggle" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-columns"/></svg>对照源码</button>
+          </div>
+          <div class="map-viewport" id="map-viewport" tabindex="0" data-l10n-label="导图画布，拖动或方向键平移，Ctrl 加滚轮缩放" aria-label="导图画布，拖动或方向键平移，Ctrl 加滚轮缩放">
+            <div class="map-scene" id="map-scene"><svg class="map-links" id="map-links" aria-hidden="true"></svg><div id="map-nodes"></div></div>
+            <div class="map-legend"><span><i></i>标题</span><span class="content-legend"><i class="content-key"></i>内容摘要</span><span class="alert-legend"><i class="alert-key"></i>提示块</span></div>
+            <div class="map-controls vex-zoomdock"><div><span class="zoom-tools"><input type="range" class="zoom-range" id="map-zoom-range" data-l10n-label="导图缩放" aria-label="导图缩放" title="导图缩放" min="1" max="200" step="1" value="100"><span class="zoom-value" aria-hidden="true"></span></span><button type="button" class="zoom-reset" data-action="map-fit" data-l10n-tip="适应画布" title="适应画布" aria-label="适应画布"><svg class="ico" aria-hidden="true"><use href="#i-fit"/></svg></button><button type="button" class="zoom-reset" data-action="map-center" data-l10n-tip="回到中心" title="回到中心" aria-label="回到中心"><svg class="ico" aria-hidden="true"><use href="#i-center"/></svg></button></div></div>
+          </div>
+          <section class="settings-popover" id="map-settings" data-l10n-label="导图显示设置" aria-label="导图显示设置" hidden>
+            <div class="popover-title">导图显示<button class="icon-button" data-action="close-settings" data-l10n-name="关闭设置" title="关闭设置"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <label class="setting-label" for="summary-length">内容摘要长度 <span><input id="summary-length" type="number" min="1" max="120" value="30"> 字</span></label>
+            <p class="setting-note">默认 30 字，可设置 1～120 字。按可见字符截取，省略号不计入；全文始终保留。</p>
+            <label class="setting-label">显示段落与引用 <input id="show-paragraphs" type="checkbox" checked></label>
+            <label class="setting-label">显示列表项 <input id="show-lists" type="checkbox" checked></label>
+            <label class="setting-label">显示代码块与表格摘要 <input id="show-blocks" type="checkbox"></label>
+            <div class="summary-example"><small>摘要预览</small><span id="summary-example"></span></div>
+            <button class="settings-reset" data-action="reset-settings">恢复默认设置</button>
+          </section>
+          <aside class="node-inspector" id="node-inspector" data-l10n-label="章节内容" aria-label="章节内容" hidden>
+            <div class="inspector-head"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg><span id="inspector-kind">段落</span><button class="icon-button" data-action="close-inspector" data-l10n-name="关闭节点详情" title="关闭节点详情"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+            <div class="inspector-body"><h3 id="inspector-title"></h3><div class="inspector-content" id="inspector-content"></div></div>
+            <div class="inspector-foot"><span id="inspector-line"></span><button class="btn sm" data-action="locate-source"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg>定位源码</button></div>
+          </aside>
+        </section>
+      </div>
+      </div>
+    <div class="structure-splitter" id="structure-splitter" role="separator" data-l10n-label="调整文档大纲宽度" aria-label="调整文档大纲宽度" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="480" aria-valuenow="312" tabindex="0"></div>
+    <aside class="structure-sidebar" id="structure-sidebar" data-l10n-label="文档大纲" aria-label="文档大纲"><div class="structure-inner">
+        <div class="panel-head structure-head"><span class="panel-title structure-title" data-proto-label="文档大纲">文档大纲</span><button type="button" class="structure-toggle panel-close" data-action="toggle-structure" data-l10n-name="收起文档大纲" title="收起文档大纲" aria-label="收起文档大纲" aria-expanded="true"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+        <div id="auxiliary-outline">
+          <div class="panel-tools"><label class="sidebar-search structure-search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="outline-filter" data-l10n-placeholder="筛选当前标题…" data-l10n-label="筛选当前文档标题" data-l10n-tip="只筛选当前文档的大纲标题" placeholder="筛选当前标题…" aria-label="筛选当前文档标题" title="只筛选当前文档的大纲标题"><button class="clear-search" data-action="clear-outline-search" data-l10n-name="清除标题筛选" title="清除标题筛选" aria-label="清除标题筛选"><svg class="ico"><use href="#i-x"/></svg></button></label></div>
+          <div class="outline-list structure-list" id="outline-body"></div>
+        </div>
+      </div></aside>
+      </main>
+                                                                                 
+      <section class="git-workspace" id="git-workspace" hidden aria-label="Git 仓库"></section>
+                                    
+      <div class="document-tools">
+        <span class="document-word-count" id="sb-wordcount">字数 0</span>
+      </div>
+                                        
+
+                  
+    <div class="overlay win-layer" id="layer-unsaved" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="unsaved-title">
+        <div class="dialog-content">
+        <h2 class="dlg-heading" id="unsaved-title">保存</h2>
+        <p class="dlg-msg">是否保存更改？<br>如果不保存，您的更改将会丢失。</p>
+        <div class="dlg-actions split">
+          <span>
+            <button class="btn primary" data-intent="save" data-close="已保存并关闭文档">保存</button>
+            <button class="btn" data-intent="discard" data-close="已放弃修改并关闭文档">放弃更改</button>
+          </span>
+          <button class="btn" data-intent="cancel" data-close="已取消，继续编辑">取消</button>
+        </div>
+        </div>
+      </div>
+    </div>
+
+                  
+    <div class="overlay win-layer" id="layer-rename" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rename-title">
+        <div class="mini-titlebar"><span id="rename-title">重命名文件</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="dialog-content">
+        <div class="dlg-field dlg-field-gap">
+          <label class="fld-label">文件名</label>
+          <input class="input mono" id="rename-input" value="主题设计笔记.md">
+          <div class="rn-error is-hidden" id="rename-error">文件名不能包含 \ / : * ? " &lt; &gt; | 等字符</div>
+        </div>
+        <div class="dlg-path-gap">
+          <div class="sub-label">原路径</div>
+          <div class="dlg-path dlg-path-flush">D:\Notes\笔记\主题设计笔记.md</div>
+        </div>
+        <div class="dlg-actions">
+          <button class="btn" data-close="已取消">取消</button>
+          <button class="btn primary" id="rename-ok">重命名</button>
+        </div>
+        </div>
+      </div>
+    </div>
+
+                                                       
+    <div class="overlay win-layer" id="layer-saveas" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="saveas-title">
+        <div class="mini-titlebar"><span id="saveas-title">另存为</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="dialog-content">
+        <div class="dlg-field dlg-field-gap">
+          <label class="fld-label">文件名</label>
+          <input class="input mono" id="saveas-input" autofocus>
+          <div class="rn-error is-hidden" id="saveas-error">文件名不能包含 \ / : * ? " &lt; &gt; | 等字符</div>
+        </div>
+        <div class="dlg-path-gap">
+          <div class="sub-label">说明</div>
+          <div class="dlg-path dlg-path-flush">副本将以下述文件名下载到本机下载目录。</div>
+        </div>
+        <div class="dlg-actions">
+          <button class="btn" data-close="已取消">取消</button>
+          <button class="btn primary" id="saveas-ok">保存副本</button>
+        </div>
+        </div>
+      </div>
+    </div>
+
+                 
+    <div class="overlay win-layer" id="layer-error" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="error-title">
+        <div class="mini-titlebar"><span id="error-title">导出 PDF 失败</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="dialog-content">
+        <p class="dlg-msg">写入 <span class="mono">Vex-指南.pdf</span> 时被其他程序占用。请关闭可能打开该文件的程序（如 PDF 阅读器）后重试。</p>
+        <div class="detail-box">
+          <div class="toggle-label" id="err-toggle">▸ 错误详情（点击展开 / 收起）</div>
+          <pre id="err-detail" class="is-hidden">CodeWF.Markdown.ExportException: The process cannot access the file
+'D:\Notes\export\Vex-指南.pdf' because it is being used by another process.
+   at MarkdownDocumentExporter.ExportToPdf(ExportContext ctx)
+   at Vex.Modules.Workspace.ExportService.ExportPdfAsync(String path)</pre>
+        </div>
+        <div class="dlg-actions">
+          <button class="btn" id="err-copy">复制详情</button>
+          <button class="btn primary" data-close="已关闭错误提示">关闭</button>
+        </div>
+        </div>
+      </div>
+    </div>
+
+                 
+    <div class="overlay win-layer" id="layer-delete" hidden>
+      <div class="mini-window" role="dialog" aria-modal="true" aria-labelledby="delete-title" data-l10n-label="删除确认">
+        <div class="mini-titlebar">
+          <span id="delete-title">删除确认</span>
+          <span class="caption-btns">
+            <button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+          </span>
+        </div>
+        <div class="dlg-pad">
+          <div class="dlg-title dlg-title-warn">
+            <span class="dlg-ico warn"><svg><use href="#i-trash"/></svg></span>
+            从工作区移除「读书摘录.md」？
+          </div>
+          <p class="dlg-msg">原型仅把该文档从工作区列表移除，磁盘上的原文件不会改动。移除后可通过「打开文件夹」重新载入。</p>
+          <div class="dlg-path mono">D:\Notes\笔记\读书摘录.md</div>
+          <div class="dlg-actions">
+            <button class="btn" data-close="已取消，文件安全">取消</button>
+            <button class="btn danger" data-close="已从工作区移除「读书摘录.md」，原文件未改动（演示）">移除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+                   
+    <div class="overlay win-layer" id="layer-update" hidden>
+      <div class="mini-window wide dlg-scroll" role="dialog" aria-modal="true" aria-labelledby="update-title">
+        <div class="mini-titlebar"><span id="update-title" data-proto-label="检查更新">检查更新</span><span class="caption-btns"><button class="caption-btn" id="update-minimize" data-l10n-name="最小化" title="最小化 · 下载继续，进度转标题栏「更新」按钮"><svg class="ico" aria-hidden="true"><use href="#i-min"/></svg></button><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="update-body">
+          <div class="update-hero">
+            <span class="update-icon" id="update-icon" aria-hidden="true"><img src="assets/vex-logo.svg?v=20261117l" alt=""></span>
+            <div class="update-copy" role="status" aria-live="polite" aria-atomic="true">
+              <strong id="update-phase-title">正在检查更新…</strong>
+              <span class="update-sub" id="update-phase-sub">正在连接服务器，请稍候…</span>
+            </div>
+          </div>
+          <div class="update-progress" id="update-progress" hidden>
+            <div class="update-progress-track"><div class="update-progress-bar" id="update-progress-bar"></div></div>
+            <span class="update-progress-num" id="update-progress-num">0%</span>
+          </div>
+          <div class="update-changes" id="update-changes" hidden>
+            <div class="update-list" id="update-list"></div>
+          </div>
+          <div class="update-actions" id="update-actions"></div>
+        </div>
+      </div>
+    </div>
+    <div class="overlay win-layer" id="layer-about" hidden>
+      <div class="mini-window about-updated dlg-scroll" role="dialog" aria-modal="true" aria-labelledby="about-title">
+        <div class="mini-titlebar"><span data-proto-label="关于">关于</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="about-hero"><img class="about-logo" src="assets/vex-logo.svg?v=20261117l" alt=""><div class="about-identity"><h2 id="about-title">维刻 Vex</h2><div class="slogan" data-proto-label="写下想法，看见脉络。">写下想法，看见脉络。</div></div></div>
+        <div class="about-rows">
+          <div class="about-row"><span class="k" data-l10n="AboutVersionLabel"></span><span class="v about-version"><a class="ver-badge" id="about-version" href="https://github.com/dotnet9/Vex/releases/latest" target="_blank" rel="noopener" data-l10n-tip="查看此版本的发布与下载" title="查看此版本的发布与下载"></a></span></div>
+          <div class="about-row"><span class="k" data-l10n="ProjectLicenseLabel"></span><span class="v">MIT License</span></div>
+          <div class="about-row"><span class="k" data-proto-label="链接">链接</span><span class="v about-links"><a data-project-website data-proto-label="官网">官网</a><span aria-hidden="true">·</span><a href="https://github.com/dotnet9/Vex" data-proto-label="开源仓库">开源仓库</a></span></div>
+        </div>
+        <div class="about-footer"><div class="about-foot" id="about-copyright">Copyright © 2026 CodeWF · 维刻 Vex</div><div class="about-framework">Avalonia / .NET</div></div>
+      </div>
+    </div>
+
+                                                                         
+    <div class="overlay win-layer" id="layer-templates" hidden>
+      <div class="mini-window wide template-window" role="dialog" aria-modal="true" aria-labelledby="templates-title">
+        <div class="mini-titlebar"><span id="templates-title">模板中心</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="template-body">
+          <div class="template-list-col">
+            <div class="template-groups vex-segmented" role="group" aria-label="模板分组" id="template-groups"></div>
+            <label class="sidebar-search template-search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="template-filter" data-l10n-placeholder="按名称、说明或 Tag 查找…" placeholder="按名称、说明或 Tag 查找…" aria-label="筛选模板" title="按名称、说明或 Tag 筛选模板"><button class="clear-search" id="template-filter-clear" title="清除模板筛选" aria-label="清除模板筛选"><svg class="ico"><use href="#i-x"/></svg></button></label>
+            <div class="template-tags" id="template-tags" hidden></div>
+            <div class="template-list" id="template-list" role="listbox" aria-label="模板列表"></div>
+          </div>
+          <div class="template-preview-col">
+            <div class="template-meta" id="template-meta"></div>
+            <div class="template-preview"><article class="md-body" id="template-preview-body"></article></div>
+          </div>
+        </div>
+        <div class="template-foot">
+          <button class="btn" id="template-save-current" type="button">另存当前文档为模板</button>
+          <span class="template-foot-spacer"></span>
+          <button class="btn" data-close="已取消，未使用模板">取消</button>
+          <button class="btn" id="template-apply" type="button" disabled title="用模板内容替换当前打开文档的全部内容，可 Ctrl+Z 撤销">应用到当前文档</button>
+          <button class="btn primary" id="template-use" type="button" disabled title="以模板内容新建一个独立文档">新建文档</button>
+        </div>
+      </div>
+    </div>
+
+                                                           
+    <div class="overlay win-layer" id="layer-template-save" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="template-save-title">
+        <div class="mini-titlebar"><span id="template-save-title">另存为模板</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="dialog-content">
+        <div class="dlg-field dlg-field-gap">
+          <label class="fld-label">模板名称</label>
+          <input class="input mono" id="template-save-name" autofocus>
+          <div class="rn-error is-hidden" id="template-save-error">名称不能包含 \ / : * ? " &lt; &gt; | 等字符</div>
+        </div>
+        <div class="dlg-field dlg-field-gap">
+          <label class="fld-label">分组（对应模板目录的子文件夹）</label>
+          <select class="input" id="template-save-group"></select>
+        </div>
+        <div class="dlg-field dlg-field-gap">
+          <label class="fld-label">Tag（用逗号分隔，可留空）</label>
+          <input class="input" id="template-save-tags" placeholder="例如：周报, 总结">
+        </div>
+        <div class="save-hint is-hidden" id="template-save-hint">同名模板已存在，保存将覆盖其内容。</div>
+        <div class="dlg-actions">
+          <button class="btn" data-close="已取消">取消</button>
+          <button class="btn primary" id="template-save-ok">保存模板</button>
+        </div>
+        </div>
+      </div>
+    </div>
+
+                                                      
+    <div class="overlay win-layer" id="layer-template-edit" hidden>
+      <div class="dialog template-edit-window" role="dialog" aria-modal="true" aria-labelledby="template-edit-title">
+        <div class="mini-titlebar"><span id="template-edit-title">修改模板</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="dialog-content template-edit-body">
+          <div class="template-edit-grid">
+            <div class="dlg-field">
+              <label class="fld-label">模板名称</label>
+              <input class="input mono" id="template-edit-name">
+            </div>
+            <div class="dlg-field">
+              <label class="fld-label">分组</label>
+              <select class="input" id="template-edit-group"></select>
+            </div>
+            <div class="dlg-field">
+              <label class="fld-label">Tag（用逗号分隔）</label>
+              <input class="input" id="template-edit-tags">
+            </div>
+          </div>
+          <label class="fld-label">内容（Markdown）</label>
+          <textarea class="input mono" id="template-edit-content" spellcheck="false"></textarea>
+          <div class="rn-error is-hidden" id="template-edit-error"></div>
+        </div>
+        <div class="dlg-actions">
+          <button class="btn" data-close="已取消">取消</button>
+          <button class="btn primary" id="template-edit-ok">保存修改</button>
+        </div>
+      </div>
+    </div>
+
+                                                       
+    <div class="overlay win-layer" id="layer-git-remote" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="git-remote-title">
+        <div class="mini-titlebar"><span id="git-remote-title">添加远程仓库</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="dialog-content">
+        <div class="dlg-field dlg-field-gap">
+          <label class="fld-label">远程地址</label>
+          <input class="input mono" id="git-remote-url" placeholder="https://github.com/dotnet9/Vex.git" autofocus>
+          <div class="rn-error is-hidden" id="git-remote-error">请输入 HTTPS 或 SSH 形式的仓库地址</div>
+        </div>
+        <p class="dlg-msg git-remote-note">HTTPS 地址使用访问令牌推送拉取，无需安装 Git；SSH 地址（git@…）首次同步需要系统 Git 环境，也可以改用 HTTPS。</p>
+        <div class="dlg-actions">
+          <button class="btn" data-close="已取消">取消</button>
+          <button class="btn primary" id="git-remote-ok">保存远程</button>
+        </div>
+        </div>
+      </div>
+    </div>
+
+                                                                                     
+    <div class="overlay win-layer" id="layer-git-branch" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="git-branch-title">
+        <div class="mini-titlebar"><span id="git-branch-title">新建分支</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="dialog-content">
+          <label class="fld-label" for="git-branch-name">名称</label>
+          <input class="input mono" id="git-branch-name" placeholder="feature/…" autofocus>
+          <div class="rn-error is-hidden" id="git-branch-error"></div>
+          <div id="git-branch-base-row">
+            <p class="dlg-msg git-remote-note" id="git-branch-base-note"></p>
+            <div id="git-branch-base-options"></div>
+          </div>
+        </div>
+        <div class="dlg-actions">
+          <button class="btn" data-close>取消</button>
+          <button class="btn primary" id="git-branch-ok">创建分支</button>
+        </div>
+      </div>
+    </div>
+                                                                                     
+    <div class="overlay win-layer" id="layer-git-merge" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="git-merge-title">
+        <div class="mini-titlebar"><span id="git-merge-title">合并分支</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="dialog-content">
+          <label class="fld-label" for="git-merge-source">选择分支</label>
+          <select class="input mono" id="git-merge-source"></select>
+          <p class="dlg-msg git-remote-note" id="git-merge-note"></p>
+        </div>
+        <div class="dlg-actions">
+          <button class="btn" data-close>取消</button>
+          <button class="btn primary" id="git-merge-ok">合并</button>
+        </div>
+      </div>
+    </div>
+                                                               
+    <div class="overlay win-layer" id="layer-git-branch-delete" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="git-branch-delete-title">
+        <div class="mini-titlebar"><span id="git-branch-delete-title">删除分支</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="dialog-content"><p class="dlg-msg" id="git-branch-delete-msg"></p></div>
+        <div class="dlg-actions">
+          <button class="btn" data-close>取消</button>
+          <button class="btn danger" id="git-branch-delete-ok">删除</button>
+        </div>
+      </div>
+    </div>
+    <div class="overlay win-layer" id="layer-git-tag" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="git-tag-title">
+        <div class="mini-titlebar"><span id="git-tag-title">打 tag</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="dialog-content">
+          <label class="fld-label" for="git-tag-name" data-l10n-label="TagName">tag 名称</label>
+          <input class="input mono" id="git-tag-name" placeholder="v1.2.3" autofocus>
+          <div class="rn-error is-hidden" id="git-tag-error">tag 名称只允许字母、数字、点、横线、下划线</div>
+          <label class="setting-label" style="margin-top:10px"><input type="checkbox" id="git-tag-push"> 同时推送 tag（触发 CI 发布）</label>
+          <p class="dlg-msg git-remote-note">tag 打在当前 HEAD 上；推送 tag 会触发远端 CI 的发布流程。</p>
+        </div>
+        <div class="dlg-actions">
+          <button class="btn" data-close>取消</button>
+          <button class="btn primary" id="git-tag-ok">创建 tag</button>
+        </div>
+      </div>
+    </div>
+
+                                                                        
+
+  </div>
+</div>
+<div class="presentation-tools" id="presentation-tools" hidden>
+  <button data-action="presentation-smaller" data-l10n-name="减小演示字号" aria-label="减小演示字号" title="减小演示字号">A−</button>
+  <button data-action="presentation-larger" data-l10n-name="增大演示字号" aria-label="增大演示字号" title="增大演示字号">A+</button>
+  <button data-action="presentation-exit" data-l10n-name="退出演示" aria-label="退出演示" title="退出演示">×</button>
+</div>
+<link rel="stylesheet" href="assets/workbench/presentation.css?v=20261117l">
+<script src="assets/workbench/document-operations.js?v=20261117l"></script><script src="assets/workbench/editor.js?v=20261117l"></script><script src="assets/workbench/writing-chrome.js?v=20261117l"></script><script src="assets/workbench/element-menu.js?v=20261117l"></script><script src="assets/workbench/selection-menu.js?v=20261117l"></script><script src="assets/workbench/presentation-labels.js?v=20261117l"></script><script src="assets/workbench/presentation.js?v=20261117l"></script>
+<input type="file" id="open-file-input" accept=".md,.markdown,.mdown,.txt" hidden>
+<input type="file" id="open-folder-input" accept=".md,.markdown,.mdown,.txt" webkitdirectory directory multiple hidden>
+<script src="assets/workbench/vex-data.js?v=20261117l"></script><script src="assets/workbench/localization.js?v=20261117l"></script><script src="assets/prototype/project-info.js?v=20261117l"></script><script src="assets/workbench/typography.js?v=20261117l"></script><script src="assets/workbench/interact.js?v=20261117l"></script><script src="assets/workbench/mindmap.js?v=20261117l"></script><script src="assets/workbench/code-fence.js?v=20261117l"></script><script src="assets/vendor/katex/katex.min.js?v=20261117l"></script><script src="assets/vendor/katex/mhchem.min.js?v=20261117l"></script><script src="assets/vendor/mermaid/mermaid.min.js?v=20261117l"></script><script src="assets/workbench/extra-diagrams.js?v=20261213a"></script><script src="assets/workbench/diagram-rendering.js?v=20261117l"></script><script src="assets/workbench/rendering.js?v=20261117l"></script><script src="assets/workbench/samples.js?v=20261117l"></script><script src="assets/workbench/typewriter.js?v=20261117l"></script><script src="assets/workbench/instant-editor.js?v=20261117l"></script><script src="assets/workbench/source-highlight.js?v=20261117l"></script><script src="assets/workbench/workbench.js?v=20261117l"></script><script src="assets/workbench/guide.js?v=20261117l"></script>
+<script src="assets/workbench/about-update.js?v=20261117l"></script><script src="assets/workbench/workspace.js?v=20261117l"></script><script src="assets/workbench/chapter-editor.js?v=20261117l"></script><script src="assets/workbench/usability.js?v=20261117l"></script><script src="assets/workbench/workspace-chrome.js?v=20261117l"></script><script src="assets/workbench/workflows.js?v=20261117l"></script><script src="assets/workbench/preview.js?v=20261117l"></script><script src="assets/workbench/command-palette.js?v=20261117l"></script>
+<script src="assets/workbench/template-center.js?v=20261115f"></script><script src="assets/workbench/git-panel.js?v=20261115f"></script></body></html>
+</body>
+</html>

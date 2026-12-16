@@ -1,0 +1,115 @@
+                                                               
+                                   
+                                                               
+                                               
+                               
+                                                              
+                        
+
+        
+                                               
+                                                 
+                                                           
+
+           
+                                                     
+                                             
+                                               
+                                                                  
+
+                                
+:root {
+                                             
+  --vex-chrome: var(--panel);
+                                  
+  --vex-sheet: var(--paper);
+                                 
+  --vex-pop: var(--surface);
+}
+
+                                
+:root {
+                                
+  --vex-hairline: var(--line);
+                                        
+  --vex-hairline-ctl: var(--control-border);
+}
+
+                                    
+:root {
+  --vex-ink: var(--fg);
+  --vex-ink-2: var(--muted);
+  --vex-ink-3: var(--subtle);
+  --vex-ink-disabled: var(--fg-disabled);
+}
+
+                                 
+:root {
+  --vex-on: var(--accent);
+  --vex-on-ink: var(--on-accent);
+                                        
+  --vex-on-soft: var(--accent-soft);
+  --vex-hover: var(--hover);
+  --vex-pressed: var(--pressed);
+  --vex-selected: var(--selected);
+  --vex-focus-ring: var(--accent);
+}
+
+                                   
+:root {
+                                                               
+  --vex-field: var(--paper);
+  --vex-code: var(--code-bg);
+}
+
+                                 
+:root {
+  --vex-pop-shadow: var(--shadow-pop);
+  --vex-window-shadow: var(--shadow-window);
+}
+
+                             
+                                                            
+                                                       
+                                 
+:root {
+  --scrim-mid: var(--scrim);
+  --scrim-soft: color-mix(in srgb, var(--scrim) 60%, transparent);
+}
+
+                                 
+                                                            
+:root {
+  --vex-r-ctl: var(--vex-radius-sm);
+  --vex-r-pop: var(--vex-radius-md);
+}
+
+                                 
+:root {
+  --vex-row: var(--row-h);
+  --vex-rail-w: 56px;
+  --vex-status-h: var(--control-h-sm);
+}
+
+                              
+                                                  
+                                                    
+:root {
+  --block-bg: var(--vex-pop);
+  --pop-shadow: var(--vex-pop-shadow);
+}
+
+                             
+                                
+                                       
+:root {
+  --document-bg: var(--vex-sheet);
+  --document-fg: var(--vex-ink);
+  --document-muted: var(--vex-ink-2);
+  --document-border: var(--vex-hairline);
+  --document-code: var(--vex-code);
+  --document-link: var(--vex-on);
+                                                
+                                     
+  --document-selection: color-mix(in srgb, var(--accent) 26%, transparent);
+}
