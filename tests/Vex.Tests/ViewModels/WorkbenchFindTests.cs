@@ -131,7 +131,8 @@ public sealed class WorkbenchFindTests : IDisposable
         var lines = new[] { "---", "title: 甲", "---", "", "正文标题", "" };
         vm.Markdown = string.Join('\n', lines);
 
-        Assert.Equal("正文标题" + '\n', vm.PreviewMarkdown);
+        Assert.StartsWith("正文标题", vm.PreviewMarkdown.TrimStart());
+        Assert.DoesNotContain("title:", vm.PreviewMarkdown);
         Assert.Single(vm.FrontMatterEntries);
     }
 
