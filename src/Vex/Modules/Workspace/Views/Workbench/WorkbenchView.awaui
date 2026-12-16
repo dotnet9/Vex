@@ -60,6 +60,10 @@
     {
         <SettingsPane Vm="@Vm" Closed="ToggleSettings" />
     }
+    @if (_aboutVisible?.Value ?? false)
+    {
+        <AboutPane Vm="@Vm" Closed="ToggleAbout" />
+    }
 </div>
 
 <style>

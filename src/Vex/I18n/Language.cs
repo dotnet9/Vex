@@ -1335,6 +1335,9 @@ namespace Vex
         public static readonly string SettingsAutoSave = "Vex.VexL.SettingsAutoSave";
         public static readonly string SettingsOn = "Vex.VexL.SettingsOn";
         public static readonly string SettingsOff = "Vex.VexL.SettingsOff";
+        public static readonly string AboutTitle = "Vex.VexL.AboutTitle";
+        public static readonly string AboutVersion = "Vex.VexL.AboutVersion";
+        public static readonly string AboutClose = "Vex.VexL.AboutClose";
     }
 
 }

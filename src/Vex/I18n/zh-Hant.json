@@ -277,7 +277,7 @@
       "AboutWebsiteLabel": "網站",
       "AboutBrandLabel": "品牌",
       "AboutBrandName": "CodeWF（碼坊）",
-      "AboutDescription": "由 Avalonia、Prism 和 CodeWF 自研庫驅動的 Markdown 編輯器。",
+      "AboutDescription": "維刻 Vex —— AwAUI 重寫線",
       "AboutVexTitle": "關於 Vex",
       "MenuSamples": "示範文件",
       "MenuFile": "檔案(F)",
@@ -1328,7 +1328,10 @@
       "SettingsFontSize": "編輯器字號",
       "SettingsAutoSave": "自動儲存",
       "SettingsOn": "開",
-      "SettingsOff": "關"
+      "SettingsOff": "關",
+      "AboutTitle": "關於",
+      "AboutVersion": "版本",
+      "AboutClose": "關閉"
     }
   }
 }

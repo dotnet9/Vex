@@ -92,6 +92,7 @@ public sealed class VexApplication : Application
         });
         workbenchVm.RegisterCommand("view.preview-toggle", "切换预览窗格", workbenchVm.TogglePreview);
         workbenchVm.RegisterCommand("tools.export-html", "导出 HTML", () => { });
+        workbenchVm.RegisterCommand("help.about", "关于维刻", () => { });
         foreach (var rootPath in savedSettings.WorkspaceRoots)
         {
             if (Directory.Exists(rootPath))

@@ -277,7 +277,7 @@
       "AboutWebsiteLabel": "Web サイト",
       "AboutBrandLabel": "ブランド",
       "AboutBrandName": "CodeWF",
-      "AboutDescription": "Avalonia、Prism、CodeWF ライブラリで構築された Markdown エディターです。",
+      "AboutDescription": "維刻 Vex — AwAUI リライトライン",
       "AboutVexTitle": "Vex について",
       "MenuSamples": "サンプル文書",
       "MenuFile": "ファイル(F)",
@@ -1328,7 +1328,10 @@
       "SettingsFontSize": "エディター文字サイズ",
       "SettingsAutoSave": "自動保存",
       "SettingsOn": "オン",
-      "SettingsOff": "オフ"
+      "SettingsOff": "オフ",
+      "AboutTitle": "このアプリについて",
+      "AboutVersion": "バージョン",
+      "AboutClose": "閉じる"
     }
   }
 }

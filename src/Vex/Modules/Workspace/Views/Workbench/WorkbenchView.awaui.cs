@@ -18,6 +18,7 @@ public sealed partial class WorkbenchView
     private readonly State<bool> _findVisible = new(false);
     private readonly State<bool> _paletteVisible = new(false);
     private readonly State<bool> _settingsVisible = new(false);
+    private readonly State<bool> _aboutVisible = new(false);
     private readonly State<string> _searchQuery = new(string.Empty);
     private readonly State<System.Collections.Generic.IReadOnlyList<FileSearchResult>?> _searchResults = new(() => null);
     private System.Threading.CancellationTokenSource? _searchDebounce;
@@ -156,6 +157,11 @@ public sealed partial class WorkbenchView
                 e.PreventDefault();
             }
         }
+    }
+
+    private void ToggleAbout()
+    {
+        _aboutVisible.Value = !_aboutVisible.Value;
     }
 
     private void ToggleSettings()
