@@ -1305,7 +1305,17 @@
       "WorkbenchCopyMd": "Copy MD",
       "WorkbenchCopied": "Copied to clipboard",
       "SearchPlaceholder": "Search in files…",
-      "WorkbenchExternalChanged": "File modified externally — reload or save as"
+      "WorkbenchExternalChanged": "File modified externally — reload or save as",
+      "WorkbenchLayout": "Layout",
+      "LayoutInstant": "Instant",
+      "LayoutSource": "Source",
+      "LayoutRead": "Read",
+      "LayoutMap": "Map",
+      "LayoutSourceRender": "Source+Preview",
+      "LayoutSourceMap": "Source+Map",
+      "LayoutInstantMap": "Instant+Map",
+      "LayoutThree": "Three",
+      "MapPlaceholder": "Map view (MindView migrating)"
     }
   }
 }

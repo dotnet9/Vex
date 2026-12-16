@@ -20,6 +20,7 @@ public sealed partial class WorkbenchView
     private System.Threading.CancellationTokenSource? _searchDebounce;
     private readonly State<string> _theme = new("light");
     private readonly State<string> _palette = new("graphite");
+    private readonly State<string> _layout = new("instant");
     private ThemeService? _themeService;
 
     protected override void OnMount()
@@ -28,7 +29,9 @@ public sealed partial class WorkbenchView
         _themeService = Vm.ThemeService;
         _theme.Value = _themeService.Theme;
         _palette.Value = _themeService.Palette;
+        _layout.Value = Vm.Layout;
         _themeService.ThemeChanged += OnThemeChanged;
+        Vm.PropertyChanged += OnVmPropertyChanged;
         Vm.PropertyChanged += OnVmPropertyChanged;
         if (HostWindow is { } window)
         {
@@ -112,6 +115,12 @@ public sealed partial class WorkbenchView
         Vm.CycleLanguage();
     }
 
+    private void CycleLayout()
+    {
+        var index = Array.IndexOf(WorkbenchViewModel.LayoutKeys, Vm.Layout);
+        Vm.SetLayout(WorkbenchViewModel.LayoutKeys[(index + 1) % WorkbenchViewModel.LayoutKeys.Length]);
+    }
+
     private async void ExportMarkdownAsync()
     {
         var storage = Root?.Host?.Window.StorageProvider;
@@ -171,6 +180,10 @@ public sealed partial class WorkbenchView
             && HostWindow is { } window)
         {
             window.Title = Vm.TitleText;
+        }
+        if (e.PropertyName == nameof(WorkbenchViewModel.Layout))
+        {
+            _layout.Value = Vm.Layout;
         }
     }
 }

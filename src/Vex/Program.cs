@@ -73,6 +73,15 @@ public sealed class VexApplication : Application
             s.Palette = themeService.Palette;
         });
         LanguagePreferences.Apply(provider.GetRequiredService<I18nService>(), appSettings);
+        var workbenchVm = provider.GetRequiredService<WorkbenchViewModel>();
+        workbenchVm.SetLayout(savedSettings.Layout);
+        workbenchVm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(WorkbenchViewModel.Layout))
+            {
+                appSettings.Update(s => s.Layout = workbenchVm.Layout);
+            }
+        };
 
         switch (Lifetime)
         {

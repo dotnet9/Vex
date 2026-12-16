@@ -24,12 +24,15 @@ public sealed partial class WorkbenchToolbar
 
     public Action? ExportMdRequested { get; set; }
 
+    public Action? LayoutCycleRequested { get; set; }
+
     public Action? CopyMdRequested { get; set; }
 
     public Action? PaletteCycleRequested { get; set; }
 
     private State<bool>? _isDirty;
     private State<bool>? _isDark;
+    private State<string>? _layout;
     private State<string>? _languageName;
     private State<int>? _languageVersion;
 
@@ -40,6 +43,7 @@ public sealed partial class WorkbenchToolbar
             _isDirty = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.IsDirty), x => x.IsDirty);
             _isDark = ObservableStateAdapter.ToState(vm.ThemeService, nameof(ThemeService.IsDark), x => x.IsDark);
             _languageName = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.LanguageName), x => x.LanguageName);
+            _layout = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.Layout), x => x.Layout);
             _languageVersion = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.LanguageVersion), x => x.LanguageVersion);
         }
     }
@@ -50,12 +54,31 @@ public sealed partial class WorkbenchToolbar
         _isDark = null;
         _languageName = null;
         _languageVersion = null;
+        _layout = null;
     }
 
     private string T(string key)
     {
         _ = _languageVersion?.Value;
+        _ = _layout?.Value;
         return Vm.T(key);
+    }
+
+    private string LayoutLabel()
+    {
+        var key = "Vex.VexL.Layout" + (_layout?.Value ?? "instant") switch
+        {
+            "Vex.VexL.Layoutinstant" => "Instant",
+            "Vex.VexL.Layoutsource" => "Source",
+            "Vex.VexL.Layoutread" => "Read",
+            "Vex.VexL.Layoutmap" => "Map",
+            "Vex.VexL.Layoutsource-render" => "SourceRender",
+            "Vex.VexL.Layoutsource-map" => "SourceMap",
+            "Vex.VexL.Layoutinstant-map" => "InstantMap",
+            "Vex.VexL.Layoutthree" => "Three",
+            _ => "Instant",
+        };
+        return T(key);
     }
 
     private async Task OpenFolderAsync()

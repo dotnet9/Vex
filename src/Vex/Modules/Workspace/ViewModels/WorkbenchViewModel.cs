@@ -140,6 +140,35 @@ public sealed class WorkbenchViewModel : ObservableObject
     public int FindCurrent { get; private set; } = -1;
     public bool FindBarVisible { get; private set; }
 
+    public static readonly string[] LayoutKeys =
+    [
+        "instant", "source", "read", "map", "source-render", "source-map", "instant-map", "three",
+    ];
+
+    public string Layout { get; private set; } = "instant";
+
+    public int LayoutVersion { get; private set; }
+
+    public bool ShowEditor => Layout is "instant" or "source" or "three" or "source-render" or "source-map" or "instant-map";
+
+    public bool ShowPreview => Layout is "read" or "three" or "source-render";
+
+    public bool ShowMap => Layout is "map" or "three" or "source-map" or "instant-map";
+
+    public void SetLayout(string layout)
+    {
+        if (LayoutKeys.Contains(layout) && Layout != layout)
+        {
+            Layout = layout;
+            LayoutVersion++;
+            RaisePropertyChanged(nameof(Layout));
+            RaisePropertyChanged(nameof(LayoutVersion));
+            RaisePropertyChanged(nameof(ShowEditor));
+            RaisePropertyChanged(nameof(ShowPreview));
+            RaisePropertyChanged(nameof(ShowMap));
+        }
+    }
+
     public string WorkspaceSearchQuery { get; private set; } = string.Empty;
 
     public IReadOnlyList<FileSearchResult> WorkspaceSearchResults { get; private set; } = Array.Empty<FileSearchResult>();

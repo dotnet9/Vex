@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
+using System.IO;
 using AwAUI;
 using AwAUI.Text.Testing;
 using AwAUI.UI;
@@ -129,14 +129,14 @@ public sealed class HeadlessMountTests : IDisposable
     }
 
     [Fact]
-    public void Workbench_ShellContainsAllPanes()
+    public void Workbench_ShellContainsCorePanes()
     {
         var (root, _) = MountWorkbench("light");
         Assert.NotNull(root.RootElement.ByClass("ws-toolbar"));
         Assert.NotNull(root.RootElement.ByClass("tree-pane"));
         Assert.NotNull(root.RootElement.ByClass("editor-pane"));
-        Assert.NotNull(root.RootElement.ByClass("preview-pane"));
         Assert.NotNull(root.RootElement.ByClass("statusbar"));
+        Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("preview-pane"));
     }
 
     [Fact]
@@ -167,6 +167,52 @@ public sealed class HeadlessMountTests : IDisposable
             result.AddRange(CollectTexts(child));
         }
         return result;
+    }
+
+    [Fact]
+    public void Workbench_LayoutRead_HidesEditorShowsPreviewOnly()
+    {
+        var (root, vm) = MountWorkbench("light");
+        Console.WriteLine("[DIAG] before SetLayout needsFrame=" + root.NeedsFrame);
+        vm.SetLayout("read");
+        Console.WriteLine("[DIAG] after SetLayout needsFrame=" + root.NeedsFrame);
+        for (var i = 0; i < 10; i++)
+        {
+            root.RunFrame();
+        }
+        var frameEl = root.RootElement.ByClass("ws-frame");
+        Console.WriteLine("[DIAG] frame children=" + string.Join(",", frameEl.Children.Select(c => c.Tag + "/" + string.Join("/", c.Classes))));
+        Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("editor-pane"));
+        Assert.NotNull(root.RootElement.ByClass("preview-pane"));
+        Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("left-column"));
+    }
+
+    [Fact]
+    public void Workbench_LayoutMap_ShowsMapPlaceholder()
+    {
+        var (root, vm) = MountWorkbench("light");
+        vm.SetLayout("map");
+        for (var i = 0; i < 10; i++)
+        {
+            root.RunFrame();
+        }
+        Assert.NotNull(root.RootElement.ByClass("map-pane"));
+        Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("editor-pane"));
+        Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("preview-pane"));
+    }
+
+    [Fact]
+    public void Workbench_LayoutThree_ShowsEditorAndPreview()
+    {
+        var (root, vm) = MountWorkbench("light");
+        vm.SetLayout("three");
+        for (var i = 0; i < 10; i++)
+        {
+            root.RunFrame();
+        }
+        Assert.NotNull(root.RootElement.ByClass("editor-pane"));
+        Assert.NotNull(root.RootElement.ByClass("preview-pane"));
+        Assert.NotNull(root.RootElement.ByClass("map-pane"));
     }
 
     [Fact]

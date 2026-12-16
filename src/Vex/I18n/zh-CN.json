@@ -1305,7 +1305,17 @@
       "WorkbenchCopyMd": "复制 MD",
       "WorkbenchCopied": "已复制到剪贴板",
       "SearchPlaceholder": "全文搜索…",
-      "WorkbenchExternalChanged": "文件已被外部程序修改，请重载或另存"
+      "WorkbenchExternalChanged": "文件已被外部程序修改，请重载或另存",
+      "WorkbenchLayout": "布局",
+      "LayoutInstant": "即时",
+      "LayoutSource": "源码",
+      "LayoutRead": "阅读",
+      "LayoutMap": "导图",
+      "LayoutSourceRender": "源码+预览",
+      "LayoutSourceMap": "源码+导图",
+      "LayoutInstantMap": "即时+导图",
+      "LayoutThree": "三视图",
+      "MapPlaceholder": "导图视图（MindView 迁移中）"
     }
   }
 }

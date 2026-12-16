@@ -1312,6 +1312,16 @@ namespace Vex
         public static readonly string WorkbenchCopied = "Vex.VexL.WorkbenchCopied";
         public static readonly string SearchPlaceholder = "Vex.VexL.SearchPlaceholder";
         public static readonly string WorkbenchExternalChanged = "Vex.VexL.WorkbenchExternalChanged";
+        public static readonly string WorkbenchLayout = "Vex.VexL.WorkbenchLayout";
+        public static readonly string LayoutInstant = "Vex.VexL.LayoutInstant";
+        public static readonly string LayoutSource = "Vex.VexL.LayoutSource";
+        public static readonly string LayoutRead = "Vex.VexL.LayoutRead";
+        public static readonly string LayoutMap = "Vex.VexL.LayoutMap";
+        public static readonly string LayoutSourceRender = "Vex.VexL.LayoutSourceRender";
+        public static readonly string LayoutSourceMap = "Vex.VexL.LayoutSourceMap";
+        public static readonly string LayoutInstantMap = "Vex.VexL.LayoutInstantMap";
+        public static readonly string LayoutThree = "Vex.VexL.LayoutThree";
+        public static readonly string MapPlaceholder = "Vex.VexL.MapPlaceholder";
     }
 
 }

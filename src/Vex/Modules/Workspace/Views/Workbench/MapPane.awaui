@@ -1,0 +1,22 @@
+<div class="map-pane">
+    <text class="map-placeholder">@T(VexL.MapPlaceholder)</text>
+</div>
+
+<style>
+    .map-pane {
+        flex-grow: 1;
+        flex-shrink: 1;
+        flex-basis: 0px;
+        min-width: 0px;
+        height: calc(100vh - 68px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--bg);
+    }
+
+    .map-placeholder {
+        font-size: 13px;
+        color: var(--muted);
+    }
+</style>
