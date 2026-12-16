@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.ComponentModel;
 using AwAUI.Mvvm;
 using AwAUI.UI;
@@ -78,6 +79,26 @@ public sealed partial class WorkbenchView
     private void CycleLanguage()
     {
         Vm.CycleLanguage();
+    }
+
+    private async void ExportHtmlAsync()
+    {
+        var storage = Root?.Host?.Window.StorageProvider;
+        if (storage is null)
+        {
+            return;
+        }
+        var title = Vm.T(VexL.WorkbenchExportHtml);
+        var file = await storage.SaveFileAsync(new AwAUI.Platform.FilePickerOptions
+        {
+            Title = title,
+            SuggestedFileName = Vm.FileName is { } name ? Path.ChangeExtension(name, ".html") : "export.html",
+            DefaultExtension = "html",
+        });
+        if (file is not null)
+        {
+            await Vm.ExportHtmlAsync(file.Path);
+        }
     }
 
 

@@ -1298,7 +1298,9 @@
       "FindBarReplaceToggle": "替換",
       "FindBarReplaceOne": "替換",
       "FindBarReplaceAll": "全部替換",
-      "WorkbenchLanguage": "語言"
+      "WorkbenchLanguage": "語言",
+      "WorkbenchExportHtml": "匯出 HTML",
+      "WorkbenchExportedFormat": "已匯出 {0}"
     }
   }
 }

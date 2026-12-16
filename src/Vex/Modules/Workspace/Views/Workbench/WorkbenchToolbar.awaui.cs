@@ -20,6 +20,8 @@ public sealed partial class WorkbenchToolbar
 
     public Action? LanguageCycleRequested { get; set; }
 
+    public Action? ExportHtmlRequested { get; set; }
+
     public Action? PaletteCycleRequested { get; set; }
 
     private State<bool>? _isDirty;

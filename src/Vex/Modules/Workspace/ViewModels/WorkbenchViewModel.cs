@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using AwAUI.Mvvm;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
+using Vex.Core.Export;
 using Vex.Core.FrontMatter;
 using Vex.Core.Outline;
 using Vex.Modules.Workspace.Services;
@@ -59,6 +60,12 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(LanguageName));
         RefreshIdentity();
         StatusText = T(VexL.WorkbenchReady);
+    }
+
+    public async Task ExportHtmlAsync(string outputPath)
+    {
+        await ExportService.ExportHtmlAsync(Store.Markdown, outputPath);
+        StatusText = T(VexL.WorkbenchExportedFormat, Path.GetFileName(outputPath));
     }
 
     public void NavigateToOutline(OutlineItem item)

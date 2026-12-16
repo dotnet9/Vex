@@ -1298,7 +1298,9 @@
       "FindBarReplaceToggle": "Replace",
       "FindBarReplaceOne": "Replace",
       "FindBarReplaceAll": "Replace All",
-      "WorkbenchLanguage": "Language"
+      "WorkbenchLanguage": "Language",
+      "WorkbenchExportHtml": "Export HTML",
+      "WorkbenchExportedFormat": "Exported {0}"
     }
   }
 }
