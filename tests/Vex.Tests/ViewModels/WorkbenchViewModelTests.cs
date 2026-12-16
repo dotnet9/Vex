@@ -30,7 +30,9 @@ public sealed class WorkbenchViewModelTests : IDisposable
         return new WorkbenchViewModel(
             new DocumentStore(),
             new FileTreeService(new DocumentStore()),
-            new I18nService());
+            new I18nService(),
+            new RecentFilesService(Path.Combine(_root, "recent.json")),
+            new AutoSaveDraftService(Path.Combine(_root, "Drafts")));
     }
 
     [Fact]

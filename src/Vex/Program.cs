@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using AwAUI;
 using AwAUI.Desktop;
 using AwAUI.DevTools;
@@ -42,10 +43,13 @@ public sealed class VexApplication : Application
 {
     public override void OnFrameworkInitializationCompleted()
     {
+        var dataRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext");
         var services = new ServiceCollection();
         services.AddSingleton<I18nService>();
         services.AddSingleton<DocumentStore>();
         services.AddSingleton<FileTreeService>();
+        services.AddSingleton(new RecentFilesService(Path.Combine(dataRoot, "recent-files.json")));
+        services.AddSingleton(new AutoSaveDraftService(Path.Combine(dataRoot, "Drafts")));
         services.AddSingleton<WorkbenchViewModel>();
         var provider = services.BuildServiceProvider();
 

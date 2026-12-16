@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using AwAUI.Mvvm;
 using CodeWF.Toolkit.EventBus;
@@ -16,17 +17,24 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private readonly FileTreeService _fileTree;
     private readonly I18nService _i18n;
+    private readonly RecentFilesService _recentFiles;
+    private readonly AutoSaveDraftService _drafts;
 
     private FileNode? _treeRoot;
     private string? _rootPath;
     private string _statusText;
     private string _titleText;
+    private WorkspaceFileWatcher? _watcher;
+    private long _draftPending;
 
-    public WorkbenchViewModel(DocumentStore store, FileTreeService fileTree, I18nService i18n)
+    public WorkbenchViewModel(DocumentStore store, FileTreeService fileTree, I18nService i18n,
+        RecentFilesService recentFiles, AutoSaveDraftService drafts)
     {
         Store = store;
         _fileTree = fileTree;
         _i18n = i18n;
+        _recentFiles = recentFiles;
+        _drafts = drafts;
         _statusText = T(VexL.WorkbenchReady);
         _titleText = BuildTitle();
         EventBus.Default.Subscribe(this);
@@ -85,6 +93,9 @@ public sealed class WorkbenchViewModel : ObservableObject
     public async Task OpenPathAsync(string path)
     {
         await Store.OpenAsync(path);
+        _recentFiles.Record(path);
+        await _drafts.SaveDraftAsync(path, Store.Markdown);
+        _draftPending = 0;
     }
 
     public async Task SaveAsync()
@@ -111,6 +122,25 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         RootPath = path;
         TreeRoot = _fileTree.LoadTree(path);
+        _watcher?.Dispose();
+        _watcher = new WorkspaceFileWatcher(path);
+        _watcher.Start();
+    }
+
+    public void Handle(WorkspaceFilesChangedCommand command)
+    {
+        if (string.Equals(command.RootPath, RootPath, StringComparison.OrdinalIgnoreCase) && RootPath is not null)
+        {
+            TreeRoot = _fileTree.LoadTree(RootPath);
+        }
+    }
+
+    public async Task FlushDraftNow()
+    {
+        if (Interlocked.Exchange(ref _draftPending, 0) == 1 || Store.IsDirty || Store.HasPath)
+        {
+            await _drafts.SaveDraftAsync(Store.FilePath, Store.Markdown);
+        }
     }
 
     [CodeWF.Toolkit.EventBus.EventHandler]
@@ -118,7 +148,18 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         RecountContent();
         RefreshIdentity();
+        ScheduleDraft();
     }
+
+    private void ScheduleDraft()
+    {
+        Interlocked.Exchange(ref _draftPending, 1);
+        _draftTimer?.Dispose();
+        _draftTimer = new Timer(async _ => await FlushDraftNow(), null, DraftDelayMilliseconds, Timeout.Infinite);
+    }
+
+    private Timer? _draftTimer;
+    private const int DraftDelayMilliseconds = 1500;
 
     [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(MarkdownDocumentChangedCommand command)

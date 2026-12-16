@@ -1,0 +1,95 @@
+using CodeWF.Toolkit.EventBus;
+using Vex.Core.Messaging;
+using Vex.Modules.Workspace.Services;
+using Xunit;
+
+namespace Vex.Tests.Services;
+
+[Collection("VexSequential")]
+public sealed class WorkspaceFileWatcherTests : IDisposable
+{
+    private readonly string _root;
+
+    public WorkspaceFileWatcherTests()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "vex-watcher-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_root);
+    }
+
+    public void Dispose()
+    {
+        try { Directory.Delete(_root, recursive: true); } catch { }
+    }
+
+    [Fact]
+    public async Task FileChange_PublishesCommandWithRootPath()
+    {
+        var probe = new FilesChangedProbe();
+        EventBus.Default.Subscribe(probe);
+        using var watcher = new WorkspaceFileWatcher(_root);
+        watcher.Start();
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(_root, "changed.md"), "监视正文");
+
+            var deadline = DateTime.UtcNow.AddSeconds(5);
+            while (probe.Last is null && DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(50);
+            }
+
+            Assert.NotNull(probe.Last);
+            Assert.Equal(_root, probe.Last!.RootPath);
+        }
+        finally
+        {
+            EventBus.Default.Unsubscribe(probe);
+        }
+    }
+
+    [Fact]
+    public async Task BurstChanges_AreDebouncedToSingleCommand()
+    {
+        var probe = new CountingProbe();
+        EventBus.Default.Subscribe(probe);
+        using var watcher = new WorkspaceFileWatcher(_root);
+        watcher.Start();
+        try
+        {
+            for (var index = 0; index < 10; index++)
+            {
+                await File.WriteAllTextAsync(Path.Combine(_root, "burst" + index + ".md"), "批量" + index);
+            }
+
+            var deadline = DateTime.UtcNow.AddSeconds(5);
+            while (probe.Count == 0 && DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(50);
+            }
+            await Task.Delay(700);
+
+            Assert.True(probe.Count >= 1, "至少应收到一次通知");
+            Assert.True(probe.Count <= 3, "去抖后不应逐事件轰炸：" + probe.Count);
+        }
+        finally
+        {
+            EventBus.Default.Unsubscribe(probe);
+        }
+    }
+
+    private sealed class FilesChangedProbe
+    {
+        public WorkspaceFilesChangedCommand? Last;
+
+        [CodeWF.Toolkit.EventBus.EventHandler]
+        public void Handle(WorkspaceFilesChangedCommand command) => Last = command;
+    }
+
+    private sealed class CountingProbe
+    {
+        public int Count;
+
+        [CodeWF.Toolkit.EventBus.EventHandler]
+        public void Handle(WorkspaceFilesChangedCommand command) => Interlocked.Increment(ref Count);
+    }
+}
