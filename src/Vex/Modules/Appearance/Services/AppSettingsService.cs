@@ -8,10 +8,10 @@ public sealed class AppSettings
 {
     public string Theme { get; set; } = "light";
     public string Palette { get; set; } = "graphite";
-    public double WindowLeft { get; set; } = double.NaN;
-    public double WindowTop { get; set; } = double.NaN;
-    public double WindowWidth { get; set; } = double.NaN;
-    public double WindowHeight { get; set; } = double.NaN;
+    public double? WindowLeft { get; set; }
+    public double? WindowTop { get; set; }
+    public double? WindowWidth { get; set; }
+    public double? WindowHeight { get; set; }
     public bool WindowMaximized { get; set; }
 }
 
