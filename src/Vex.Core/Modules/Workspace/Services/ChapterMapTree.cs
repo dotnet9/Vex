@@ -69,6 +69,29 @@ public sealed class ChapterMapTree
 
     public Node? Find(int start) => Nodes.FirstOrDefault(node => node.Start == start);
 
+    internal static ChapterMapTree Sample()
+    {
+        var root = new Node(-1, 0, "root");
+        var left = new Node(-2, 1, "a", root);
+        var right = new Node(-3, 1, "b", root);
+        root.Children.Add(left);
+        root.Children.Add(right);
+        left.Children.Add(new Node(-4, 2, "a1", left));
+        left.Children.Add(new Node(-5, 2, "a2", left));
+        right.Children.Add(new Node(-6, 2, "b1", right));
+        var nodes = new List<Node>();
+        void Collect(Node node)
+        {
+            nodes.Add(node);
+            foreach (var child in node.Children)
+            {
+                Collect(child);
+            }
+        }
+        Collect(root);
+        return new ChapterMapTree(root, nodes);
+    }
+
     public ChapterMapTree Prune(IReadOnlySet<int> collapsedStarts)
     {
         if (collapsedStarts.Count == 0)

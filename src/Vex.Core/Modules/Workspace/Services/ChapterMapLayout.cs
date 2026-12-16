@@ -516,5 +516,32 @@ public static class ChapterMapLayout
         return (item.Cx + vx * k, item.Cy + vy * k);
     }
 
+    public static string MiniatureSvg(ChapterMapLayoutMode mode, string style)
+    {
+        var graph = Layout(ChapterMapTree.Sample(), mode);
+        var builder = new System.Text.StringBuilder();
+        builder.Append("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-12 -12 ").Append(P(graph.Width + 24))
+            .Append(' ').Append(P(graph.Height + 24)).Append("\" width=\"64\" height=\"44\">");
+        foreach (var link in graph.Links)
+        {
+            builder.Append("<path d=\"").Append(link.Path)
+                .Append("\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" opacity=\"")
+                .Append(style == "mono" ? "0.8" : "0.6").Append("\"/>");
+        }
+        foreach (var item in graph.Items)
+        {
+            var isRoot = item.Parent is null;
+            var fill = isRoot && style != "outline" && style != "underline" ? "currentColor" : "none";
+            var stroke = isRoot && style == "underline" ? "none" : "currentColor";
+            var opacity = isRoot && fill == "none" ? "1" : "0.75";
+            builder.Append("<rect x=\"").Append(P(item.X)).Append("\" y=\"").Append(P(item.Y))
+                .Append("\" width=\"").Append(P(item.Width)).Append("\" height=\"").Append(P(item.Height))
+                .Append("\" rx=\"4\" fill=\"").Append(fill).Append("\" stroke=\"").Append(stroke)
+                .Append("\" stroke-width=\"2\" opacity=\"").Append(opacity).Append("\"/>");
+        }
+        builder.Append("</svg>");
+        return builder.ToString();
+    }
+
     private static string P(float value) => value.ToString("0.00", CultureInfo.InvariantCulture);
 }

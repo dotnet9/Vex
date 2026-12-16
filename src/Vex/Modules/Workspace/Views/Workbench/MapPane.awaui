@@ -25,8 +25,18 @@
                     <div class="@NodeClass(item)" data-kind="@item.Node.Kind" data-node-start="@item.Node.Start"
                          style="@NodeStyle(item)" @onclick="() => OnNodeClick(item)"
                          @onpointerdown="e => OnNodePointerDown(item, e)">
-                        <div class="map-node-button">
-                            <text class="map-node-text">@item.Node.Title</text>
+                        <div class="map-node-button" @onfocusout="ApplyRenameOnBlur" @onkeydown="OnRenameKeyDown">
+                            @if (item.Parent is not null && _renamingStart.Value == item.Node.Start)
+                            {
+                                <TextBox Class="chapter-rename-input"
+                                         Text="@_renameDraft.Value"
+                                         TextChanged="OnRenameInput"
+                                         OnSubmit="ApplyRenameOnSubmit" />
+                            }
+                            else
+                            {
+                                <text class="map-node-text">@item.Node.Title</text>
+                            }
                             @if (item.Node.Kind == "heading" && item.Node.Children.Count > 0 && item.Parent is not null)
                             {
                                 <Button Class="map-collapse" @onclick="e => ToggleCollapse(item, e)">@CollapseGlyph(item)</Button>
@@ -85,11 +95,24 @@
                     <text class="map-settings-label">@T(VexL.MapSummaryPreview)</text>
                     <text class="map-settings-example">@SummaryExample()</text>
                 </div>
+                <div class="map-settings-section">@T(VexL.MapStepLayout)</div>
+                <div class="map-style-grid">
+                    @foreach (var (mode, key, label) in ModeItems())
+                    {
+                        <Button Class="@ModeButtonClass(key)" @onclick="() => SetMode(key)">
+                            <Svg Document="@ModeMiniature(mode)" />
+                            <text class="map-choice-label">@label</text>
+                        </Button>
+                    }
+                </div>
                 <div class="map-settings-section">@T(VexL.MapStepStyle)</div>
                 <div class="map-style-grid">
                     @foreach (var (key, label) in StyleItems())
                     {
-                        <Button Class="@StyleButtonClass(key)" @onclick="() => SetStyle(key)">@label</Button>
+                        <Button Class="@StyleButtonClass(key)" @onclick="() => SetStyle(key)">
+                            <Svg Document="@StyleMiniature(key)" />
+                            <text class="map-choice-label">@label</text>
+                        </Button>
                     }
                 </div>
                 <Button Class="map-settings-reset" @onclick="ResetSettings">@T(VexL.MapResetSettings)</Button>
@@ -524,6 +547,28 @@
         border-color: var(--accent);
         color: var(--accent);
         background-color: var(--accent-soft);
+    }
+
+    .map-style-grid Button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+    }
+
+    .map-style-grid Button svg {
+        width: 64px;
+        height: 44px;
+        color: var(--accent);
+    }
+
+    .map-choice-label {
+        font-size: 10.5px;
+        color: var(--muted);
+    }
+
+    .map-style-grid Button.on .map-choice-label {
+        color: var(--accent);
     }
 
     .map-settings-reset {

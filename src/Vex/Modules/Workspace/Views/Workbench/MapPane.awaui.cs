@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.Text;
@@ -26,6 +27,7 @@ public sealed partial class MapPane
     private int _graphLayoutVersion = -1;
     private int _graphSettingsVersion = -1;
     private int _graphCollapsedVersion = -1;
+    private int _renameObservedVersion = -1;
     private SvgDocument? _links;
     private float _zoom = 1f;
     private float _panX;
@@ -36,6 +38,11 @@ public sealed partial class MapPane
     private Point _pressPoint;
     private bool _dragging;
     private ChapterMapDrop.Decision? _drop;
+    private readonly Dictionary<string, SvgDocument> _miniatures = [];
+    private readonly State<int> _renamingStart = new(-1);
+    private readonly State<string> _renameDraft = new(string.Empty);
+    private long _lastClickTick;
+    private int _lastClickStart = -2;
     private readonly State<bool> _settingsVisible = new(false);
     private readonly State<string> _summaryLengthInput = new("30");
     private readonly State<string> _titleDraft = new(string.Empty);
@@ -406,6 +413,40 @@ public sealed partial class MapPane
         ("mono", VexL.MapStyleMono),
     ];
 
+    private (ChapterMapLayoutMode Mode, string Key, string Label)[] ModeItems() =>
+    [
+        (ChapterMapLayoutMode.Right, "right", VexL.MapModeRight),
+        (ChapterMapLayoutMode.Balanced, "balanced", VexL.MapModeBalanced),
+        (ChapterMapLayoutMode.Radial, "radial", VexL.MapModeRadial),
+        (ChapterMapLayoutMode.Down, "down", VexL.MapModeDown),
+        (ChapterMapLayoutMode.Outline, "outline", VexL.MapModeOutline),
+        (ChapterMapLayoutMode.Fishbone, "fishbone", VexL.MapModeFishbone),
+    ];
+
+    private string ModeButtonClass(string key) => Vm.MapLayout == key ? "on" : string.Empty;
+
+    private void SetMode(string key) => Vm.SetMapLayout(key);
+
+    private SvgDocument ModeMiniature(ChapterMapLayoutMode mode) => Miniature(mode, Vm.MapStyle);
+
+    private SvgDocument StyleMiniature(string style)
+    {
+        ChapterMapLayoutModeCatalog.TryParse(Vm.MapLayout, out var mode);
+        return Miniature(mode, style);
+    }
+
+    private SvgDocument Miniature(ChapterMapLayoutMode mode, string style)
+    {
+        var key = mode.ToString() + ":" + style;
+        if (_miniatures.TryGetValue(key, out var cached))
+        {
+            return cached;
+        }
+        var document = SvgDocument.Parse(ChapterMapLayout.MiniatureSvg(mode, style));
+        _miniatures[key] = document;
+        return document;
+    }
+
     private string StyleButtonClass(string key) => Vm.MapStyle == key ? "on" : string.Empty;
 
     private void SetStyle(string key) => Vm.SetMapStyle(key);
@@ -434,6 +475,53 @@ public sealed partial class MapPane
             FlushDrafts();
         }
         Vm.SelectChapter(item.Node.Start);
+        var now = Environment.TickCount64;
+        if (_lastClickStart == item.Node.Start && now - _lastClickTick < 400 && item.Parent is not null)
+        {
+            BeginRename(item);
+            _lastClickStart = -2;
+            return;
+        }
+        _lastClickStart = item.Node.Start;
+        _lastClickTick = now;
+    }
+
+    private void BeginRename(ChapterMapLayout.Item item)
+    {
+        _renameDraft.Value = item.Node.Title;
+        _renamingStart.Value = item.Node.Start;
+        Invalidate();
+    }
+
+    private void OnRenameInput(string value) => _renameDraft.Value = value;
+
+    private void ApplyRenameOnBlur(FocusEvent e) => ApplyRename();
+
+    private void ApplyRenameOnSubmit(SubmitEvent e) => ApplyRename();
+
+    private void ApplyRename()
+    {
+        var start = _renamingStart.Value;
+        if (start < 0)
+        {
+            return;
+        }
+        _renamingStart.Value = -1;
+        if (string.Equals(_renameDraft.Value, Vm.ChapterTitle(start), StringComparison.Ordinal) is false)
+        {
+            Vm.RenameChapter(start, _renameDraft.Value);
+        }
+        Invalidate();
+    }
+
+    private void OnRenameKeyDown(KeyEvent e)
+    {
+        if (e.Key == "Escape" && _renamingStart.Value >= 0)
+        {
+            _renamingStart.Value = -1;
+            Invalidate();
+            e.PreventDefault();
+        }
     }
 
     private void OnNodePointerDown(ChapterMapLayout.Item item, PointerEvent e)

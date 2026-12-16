@@ -256,6 +256,33 @@ public sealed class ChapterMapTests
         Assert.False(decision.Valid);
     }
 
+    [Theory]
+    [InlineData("right")]
+    [InlineData("balanced")]
+    [InlineData("radial")]
+    [InlineData("down")]
+    [InlineData("outline")]
+    [InlineData("fishbone")]
+    public void MiniatureSvg_RendersRectsAndLinksPerMode(string key)
+    {
+        ChapterMapLayoutModeCatalog.TryParse(key, out var mode);
+        var svg = ChapterMapLayout.MiniatureSvg(mode, "quiet");
+        Assert.Contains("<svg", svg);
+        Assert.Contains("<rect", svg);
+        Assert.Contains("currentColor", svg);
+        Assert.EndsWith("</svg>", svg);
+    }
+
+    [Fact]
+    public void MiniatureSvg_StyleChangesFill()
+    {
+        var quiet = ChapterMapLayout.MiniatureSvg(ChapterMapLayoutMode.Right, "quiet");
+        var outline = ChapterMapLayout.MiniatureSvg(ChapterMapLayoutMode.Right, "outline");
+        Assert.Contains("fill=\"currentColor\"", quiet);
+        Assert.DoesNotContain("fill=\"currentColor\" stroke=\"currentColor\"", outline.Split('r')[0]);
+        Assert.Contains("stroke=\"currentColor\"", outline);
+    }
+
     private static List<float> ExtractNumbers(string path)
     {
         var numbers = new List<float>();
