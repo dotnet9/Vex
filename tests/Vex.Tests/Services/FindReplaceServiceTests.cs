@@ -26,17 +26,21 @@ public sealed class FindReplaceServiceTests
     }
 
     [Fact]
-    public void FindAll_WholeWordExcludesSubstring()
+    public void FindAll_WholeWordFollowsWordBoundarySemantics()
     {
         var matches = FindReplaceService.FindAll(Sample, "alpha", new FindOptions { WholeWord = true });
-        Assert.Equal(2, matches.Count);
+        Assert.Equal(3, matches.Count);
+        var hyphen = FindReplaceService.FindAll("alpha-beta", "alpha", new FindOptions { WholeWord = true });
+        Assert.Single(hyphen);
+        var under = FindReplaceService.FindAll("alpha_beta", "alpha", new FindOptions { WholeWord = true });
+        Assert.Empty(under);
     }
 
     [Fact]
     public void FindAll_RegexPattern()
     {
         var matches = FindReplaceService.FindAll(Sample, @"BETA|beta", new FindOptions { UseRegex = true });
-        Assert.Equal(2, matches.Count);
+        Assert.Equal(3, matches.Count);
     }
 
     [Fact]
@@ -63,7 +67,7 @@ public sealed class FindReplaceServiceTests
     public void ReplaceAll_WholeWordOnly()
     {
         var result = FindReplaceService.ReplaceAll(Sample, "alpha", "Ω", new FindOptions { WholeWord = true });
-        Assert.Equal("Ω beta Ω BETA alpha-GAMMA".Replace("GAMMA", "beta"), result);
+        Assert.Equal("Ω beta Ω BETA Ω-beta", result);
     }
 
     [Fact]
