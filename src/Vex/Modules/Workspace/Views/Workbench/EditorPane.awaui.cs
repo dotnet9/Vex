@@ -13,10 +13,12 @@ public sealed partial class EditorPane
     public WorkbenchViewModel Vm { get; set; } = null!;
 
     private ObservableStateAdapter<string>? _draft;
+    private State<int>? _prefsVersion;
 
     protected override void OnMount()
     {
         EventBus.Default.Subscribe(this);
+        _prefsVersion = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.EditorPrefsVersion), x => x.EditorPrefsVersion);
         _draft = ObservableStateAdapter.For(Vm,
             nameof(WorkbenchViewModel.Markdown),
             x => x.Markdown,
@@ -30,6 +32,13 @@ public sealed partial class EditorPane
     }
 
     private string T(string key) => Vm.T(key);
+
+    private string EditorStyle()
+    {
+        _ = _prefsVersion?.Value;
+        return "font-size:" + Vm.EditorFontSize.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            + "px; font-family:" + Vm.EditorFontFamily + ";";
+    }
 
     public void SelectMatch(int start, int length)
     {

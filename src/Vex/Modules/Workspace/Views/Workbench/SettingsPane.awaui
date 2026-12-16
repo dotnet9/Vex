@@ -1,0 +1,72 @@
+<div class="settings-root">
+    <div class="settings-box">
+        <text class="settings-title">@T(VexL.SettingsTitle)</text>
+        <div class="settings-row">
+            <text class="settings-label">@T(VexL.SettingsFontSize)</text>
+            <Button @onclick="() => AdjustSize(-1)">−</Button>
+            <text class="settings-value">@_fontSize!.Value</text>
+            <Button @onclick="() => AdjustSize(1)">+</Button>
+        </div>
+        <div class="settings-row">
+            <text class="settings-label">@T(VexL.SettingsAutoSave)</text>
+            <Button @onclick="() => ToggleAutoSave()">@(_autoSave!.Value ? T(VexL.SettingsOn) : T(VexL.SettingsOff))</Button>
+        </div>
+        <Button Class="settings-close" @onclick="Close">@T(VexL.FindBarClose)</Button>
+    </div>
+</div>
+
+<style global>
+    .settings-root {
+        position: fixed;
+        left: 0;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 180;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: color-mix(in srgb, var(--scrim-hue) 26%, transparent);
+    }
+
+    .settings-box {
+        width: min(420px, calc(100% - 32px));
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background-color: var(--panel);
+        box-shadow: var(--shadow);
+    }
+
+    .settings-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--fg);
+    }
+
+    .settings-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .settings-label {
+        flex-grow: 1;
+        font-size: 13px;
+        color: var(--fg);
+    }
+
+    .settings-value {
+        font-size: 13px;
+        color: var(--muted);
+        min-width: 28px;
+        text-align: center;
+    }
+
+    .settings-close {
+        margin-top: 4px;
+    }
+</style>

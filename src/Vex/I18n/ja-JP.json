@@ -1323,7 +1323,12 @@
       "PresentationExit": "終了",
       "PresentationPrev": "前へ",
       "PresentationNext": "次へ",
-      "PresentationSectionOf": "{0} / {1}"
+      "PresentationSectionOf": "{0} / {1}",
+      "SettingsTitle": "設定",
+      "SettingsFontSize": "エディター文字サイズ",
+      "SettingsAutoSave": "自動保存",
+      "SettingsOn": "オン",
+      "SettingsOff": "オフ"
     }
   }
 }

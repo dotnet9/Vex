@@ -78,6 +78,8 @@ public sealed class VexApplication : Application
 
         var workbenchVm = provider.GetRequiredService<WorkbenchViewModel>();
         workbenchVm.SetLayout(savedSettings.Layout);
+        workbenchVm.SetEditorPreferences(savedSettings.EditorFontSize, savedSettings.EditorFontFamily);
+        workbenchVm.SetAutoSave(savedSettings.AutoSave, savedSettings.AutoSaveDelayMilliseconds);
         workbenchVm.RegisterCommand("file.new", "新建文档", workbenchVm.NewDocument);
         workbenchVm.RegisterCommand("file.save", "保存", () => _ = workbenchVm.SaveAsync());
         workbenchVm.RegisterCommand("view.theme", "切换深浅主题", themeService.Toggle);
@@ -106,6 +108,14 @@ public sealed class VexApplication : Application
             if (e.PropertyName == nameof(WorkbenchViewModel.Layout))
             {
                 appSettings.Update(s => s.Layout = workbenchVm.Layout);
+            }
+            if (e.PropertyName == nameof(WorkbenchViewModel.EditorPrefsVersion))
+            {
+                appSettings.Update(s =>
+                {
+                    s.EditorFontSize = workbenchVm.EditorFontSize;
+                    s.EditorFontFamily = workbenchVm.EditorFontFamily;
+                });
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.RootsVersion))
             {

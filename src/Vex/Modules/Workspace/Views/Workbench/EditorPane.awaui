@@ -1,6 +1,7 @@
 <div class="editor-pane">
     <TextBox Class="editor"
              Id="editor-input"
+             Style="@EditorStyle()"
              AcceptsReturn="true"
              Text="@(_draft?.Value ?? string.Empty)"
              TextChanged="OnDraftInput"

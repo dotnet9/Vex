@@ -1323,7 +1323,12 @@
       "PresentationExit": "Exit",
       "PresentationPrev": "Prev",
       "PresentationNext": "Next",
-      "PresentationSectionOf": "{0} / {1}"
+      "PresentationSectionOf": "{0} / {1}",
+      "SettingsTitle": "Settings",
+      "SettingsFontSize": "Editor font size",
+      "SettingsAutoSave": "Auto save",
+      "SettingsOn": "On",
+      "SettingsOff": "Off"
     }
   }
 }

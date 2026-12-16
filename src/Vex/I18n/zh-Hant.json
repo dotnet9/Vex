@@ -1323,7 +1323,12 @@
       "PresentationExit": "退出簡報",
       "PresentationPrev": "上一節",
       "PresentationNext": "下一節",
-      "PresentationSectionOf": "{0} / {1}"
+      "PresentationSectionOf": "{0} / {1}",
+      "SettingsTitle": "設定",
+      "SettingsFontSize": "編輯器字號",
+      "SettingsAutoSave": "自動儲存",
+      "SettingsOn": "開",
+      "SettingsOff": "關"
     }
   }
 }

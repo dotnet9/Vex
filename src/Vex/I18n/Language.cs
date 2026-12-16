@@ -1330,6 +1330,11 @@ namespace Vex
         public static readonly string PresentationPrev = "Vex.VexL.PresentationPrev";
         public static readonly string PresentationNext = "Vex.VexL.PresentationNext";
         public static readonly string PresentationSectionOf = "Vex.VexL.PresentationSectionOf";
+        public static readonly string SettingsTitle = "Vex.VexL.SettingsTitle";
+        public static readonly string SettingsFontSize = "Vex.VexL.SettingsFontSize";
+        public static readonly string SettingsAutoSave = "Vex.VexL.SettingsAutoSave";
+        public static readonly string SettingsOn = "Vex.VexL.SettingsOn";
+        public static readonly string SettingsOff = "Vex.VexL.SettingsOff";
     }
 
 }

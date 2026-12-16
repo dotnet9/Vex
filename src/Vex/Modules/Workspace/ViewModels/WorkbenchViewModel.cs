@@ -675,6 +675,22 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private Timer? _autoSaveTimer;
 
+    public double EditorFontSize { get; private set; } = 14;
+
+    public string EditorFontFamily { get; private set; } = "ui-monospace, Consolas, \"Courier New\", monospace";
+
+    public int EditorPrefsVersion { get; private set; }
+
+    public void SetEditorPreferences(double fontSize, string fontFamily)
+    {
+        EditorFontSize = Math.Clamp(fontSize, 11, 24);
+        EditorFontFamily = string.IsNullOrWhiteSpace(fontFamily) ? EditorFontFamily : fontFamily;
+        EditorPrefsVersion++;
+        RaisePropertyChanged(nameof(EditorFontSize));
+        RaisePropertyChanged(nameof(EditorFontFamily));
+        RaisePropertyChanged(nameof(EditorPrefsVersion));
+    }
+
     public void SetAutoSave(bool enabled, int delayMilliseconds)
     {
         AutoSaveEnabled = enabled;
