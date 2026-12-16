@@ -3,7 +3,7 @@
     <div class="ws-frame">
         <FileTreeView Vm="@Vm" />
         <EditorPane Vm="@Vm" />
-        @if (_showPreview?.Value ?? false)
+        @if (_showPreview.Value)
         {
             <PreviewPane Vm="@Vm" />
         }

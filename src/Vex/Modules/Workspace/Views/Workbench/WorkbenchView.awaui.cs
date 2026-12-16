@@ -10,11 +10,10 @@ public sealed partial class WorkbenchView
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
 
-    private State<bool>? _showPreview;
+    private readonly State<bool> _showPreview = new(true);
 
     protected override void OnMount()
     {
-        _showPreview = new State<bool>(true);
         Vm.PropertyChanged += OnVmPropertyChanged;
         if (HostWindow is { } window)
         {
@@ -25,7 +24,6 @@ public sealed partial class WorkbenchView
     protected override void OnUnmount()
     {
         Vm.PropertyChanged -= OnVmPropertyChanged;
-        _showPreview = null;
     }
 
     private void TogglePreview()
