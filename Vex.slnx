@@ -19,5 +19,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Vex.Tests/Vex.Tests.csproj" />
+    <Project Path="tests/Vex.Core.Tests/Vex.Core.Tests.csproj" />
   </Folder>
 </Solution>
