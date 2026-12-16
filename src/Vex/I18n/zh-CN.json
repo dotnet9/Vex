@@ -1342,7 +1342,8 @@
       "UpdateError": "检查失败：{0}",
       "HelpQuickStart": "快速开始",
       "HelpChangelog": "更新日志",
-      "HelpCredits": "鸣谢"
+      "HelpCredits": "鸣谢",
+      "SettingsTypography": "排版主题"
     }
   }
 }

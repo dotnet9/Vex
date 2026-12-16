@@ -1349,6 +1349,7 @@ namespace Vex
         public static readonly string HelpQuickStart = "Vex.VexL.HelpQuickStart";
         public static readonly string HelpChangelog = "Vex.VexL.HelpChangelog";
         public static readonly string HelpCredits = "Vex.VexL.HelpCredits";
+        public static readonly string SettingsTypography = "Vex.VexL.SettingsTypography";
     }
 
 }

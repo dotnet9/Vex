@@ -1342,7 +1342,8 @@
       "UpdateError": "Check failed: {0}",
       "HelpQuickStart": "Quick Start",
       "HelpChangelog": "Changelog",
-      "HelpCredits": "Credits"
+      "HelpCredits": "Credits",
+      "SettingsTypography": "Typography"
     }
   }
 }

@@ -11,6 +11,10 @@
             <text class="settings-label">@T(VexL.SettingsAutoSave)</text>
             <Button @onclick="() => ToggleAutoSave()">@(_autoSave!.Value ? T(VexL.SettingsOn) : T(VexL.SettingsOff))</Button>
         </div>
+        <div class="settings-row">
+            <text class="settings-label">@T(VexL.SettingsTypography)</text>
+            <Button @onclick="() => CycleTypography()">@_typographyName!.Value</Button>
+        </div>
         <Button Class="settings-close" @onclick="Close">@T(VexL.FindBarClose)</Button>
     </div>
 </div>
@@ -64,6 +68,10 @@
         color: var(--muted);
         min-width: 28px;
         text-align: center;
+    }
+
+    .settings-label {
+        flex-grow: 1;
     }
 
     .settings-close {

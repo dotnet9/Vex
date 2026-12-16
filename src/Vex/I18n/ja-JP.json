@@ -1342,7 +1342,8 @@
       "UpdateError": "確認失敗：{0}",
       "HelpQuickStart": "クイックスタート",
       "HelpChangelog": "更新履歴",
-      "HelpCredits": "クレジット"
+      "HelpCredits": "クレジット",
+      "SettingsTypography": "タイポグラフィ"
     }
   }
 }
