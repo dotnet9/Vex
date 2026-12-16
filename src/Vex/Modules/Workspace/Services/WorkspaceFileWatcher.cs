@@ -53,10 +53,7 @@ public sealed class WorkspaceFileWatcher : IDisposable
 
     private void SignalDebounce()
     {
-        if (Interlocked.Exchange(ref _dirty, 1) == 0)
-        {
-            _debounceTimer.Change(DebounceMilliseconds, Timeout.Infinite);
-        }
+        _debounceTimer.Change(DebounceMilliseconds, Timeout.Infinite);
     }
 
     private void Flush(object? state)
