@@ -17,6 +17,10 @@ public static class Program
 {
     public static int Main(string[] args)
     {
+        if (args is ["--verify-bus", var busOutputFile])
+        {
+            return BusVerification.Run(busOutputFile);
+        }
         bool preferGpu = Array.IndexOf(args, "--software") < 0;
         bool openDevTools = Array.IndexOf(args, "--devtools") >= 0;
 
