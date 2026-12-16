@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.IO;
 using AwAUI;
 using AwAUI.Desktop;
@@ -76,11 +77,30 @@ public sealed class VexApplication : Application
         LanguagePreferences.Apply(provider.GetRequiredService<I18nService>(), appSettings);
         var workbenchVm = provider.GetRequiredService<WorkbenchViewModel>();
         workbenchVm.SetLayout(savedSettings.Layout);
+        foreach (var rootPath in savedSettings.WorkspaceRoots)
+        {
+            if (Directory.Exists(rootPath))
+            {
+                workbenchVm.MountRoot(rootPath);
+            }
+        }
+        if (savedSettings.ActiveWorkspaceRoot is { } active && Directory.Exists(active))
+        {
+            workbenchVm.OpenFolder(active);
+        }
         workbenchVm.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(WorkbenchViewModel.Layout))
             {
                 appSettings.Update(s => s.Layout = workbenchVm.Layout);
+            }
+            if (e.PropertyName == nameof(WorkbenchViewModel.RootsVersion))
+            {
+                appSettings.Update(s =>
+                {
+                    s.WorkspaceRoots = workbenchVm.MountedRootPaths.ToList();
+                    s.ActiveWorkspaceRoot = workbenchVm.RootPath;
+                });
             }
         };
 
