@@ -15,6 +15,11 @@
     <PackageReference Include="AwAUI" />
     <PackageReference Include="AwAUI.Markup" />
     <PackageReference Include="AwAUI.DevTools" />
+    <PackageReference Include="AwAUI.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="I18n\*.json" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AwAUI.Desktop.Windows" Condition="$([System.String]::Copy('$(AwAUIDesktopRuntime)').StartsWith('win'))" />

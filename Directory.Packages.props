@@ -7,6 +7,8 @@
     <PackageVersion Include="AwAUI" Version="0.2.19" />
     <PackageVersion Include="AwAUI.Markup" Version="0.2.19" />
     <PackageVersion Include="AwAUI.DevTools" Version="0.2.19" />
+    <PackageVersion Include="AwAUI.Mvvm" Version="0.2.19" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
     <PackageVersion Include="AwAUI.Desktop.Windows" Version="0.2.19" />
     <PackageVersion Include="AwAUI.Desktop.macOS" Version="0.2.19" />
     <PackageVersion Include="AwAUI.Desktop.Linux" Version="0.2.19" />
