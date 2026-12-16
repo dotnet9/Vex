@@ -1280,7 +1280,15 @@
       "MermaidWardley": "Wardley map",
       "MermaidCynefin": "Cynefin",
       "MermaidEventModeling": "Event modeling",
-      "MermaidGrid": "Grid layout"
+      "MermaidGrid": "Grid layout",
+      "WorkbenchNew": "New",
+      "WorkbenchSave": "Save",
+      "WorkbenchSaveAs": "Save As",
+      "WorkbenchReady": "Ready",
+      "WorkbenchSavedFormat": "Saved {0}",
+      "WorkbenchEditorPlaceholder": "Start writing Markdown…",
+      "WorkbenchPreviewEmpty": "Start editing to see the preview",
+      "WorkbenchUntitledTitle": "Untitled"
     }
   }
 }

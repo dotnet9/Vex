@@ -16,6 +16,9 @@
     <PackageReference Include="AwAUI.Markup" />
     <PackageReference Include="AwAUI.DevTools" />
     <PackageReference Include="AwAUI.Mvvm" />
+    <PackageReference Include="AwAUI.Arc.Markdown" />
+    <PackageReference Include="AwAUI.Arc.StreamMark.Mermaid" />
+    <PackageReference Include="CodeWF.Toolkit.EventBus" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
   <ItemGroup>

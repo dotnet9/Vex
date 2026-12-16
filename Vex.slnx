@@ -17,4 +17,7 @@
     <Project Path="src/Vex.Markdown.Core/Vex.Markdown.Core.csproj" />
     <Project Path="src/Vex.Markdown.Extra/Vex.Markdown.Extra.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Vex.Tests/Vex.Tests.csproj" />
+  </Folder>
 </Solution>

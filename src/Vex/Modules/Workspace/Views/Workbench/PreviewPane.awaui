@@ -1,0 +1,27 @@
+@using AwA.Arc
+
+<div class="preview-pane">
+    @if (string.IsNullOrEmpty((_preview?.Value ?? string.Empty)))
+    {
+        <text class="preview-empty">@T(VexL.WorkbenchPreviewEmpty)</text>
+    }
+    else
+    {
+        <Markdown Text="@_preview.Value" Services="@Services" />
+    }
+</div>
+
+<style>
+    .preview-pane {
+        width: 42%;
+        flex-shrink: 0;
+        overflow-y: auto;
+        border-left: 1px solid var(--aw-border);
+        padding: 12px 16px;
+    }
+
+    .preview-empty {
+        font-size: 13px;
+        color: var(--aw-text-muted);
+    }
+</style>

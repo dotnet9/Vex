@@ -1,0 +1,149 @@
+using System.Text;
+using CodeWF.Toolkit.EventBus;
+using Vex.Modules.Workspace.Services;
+using Vex.Modules.Workspace.ViewModels;
+using Vex.Services;
+using Xunit;
+
+namespace Vex.Tests.ViewModels;
+
+[Collection("VexSequential")]
+public sealed class WorkbenchViewModelTests : IDisposable
+{
+    private readonly string _root;
+
+    public WorkbenchViewModelTests()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "vex-vm-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(_root, "章节"));
+        File.WriteAllText(Path.Combine(_root, "主文档.md"), "# 主文档");
+        File.WriteAllText(Path.Combine(_root, "章节", "次文档.md"), "## 次");
+    }
+
+    public void Dispose()
+    {
+        try { Directory.Delete(_root, recursive: true); } catch { }
+    }
+
+    private WorkbenchViewModel CreateViewModel()
+    {
+        return new WorkbenchViewModel(
+            new DocumentStore(),
+            new FileTreeService(new DocumentStore()),
+            new I18nService());
+    }
+
+    [Fact]
+    public void NewDocument_StartsWithReadyStatusAndNoPath()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        Assert.False(vm.HasPath);
+        Assert.False(vm.IsDirty);
+        Assert.Equal("就绪", vm.StatusText);
+        Assert.Contains("未命名", vm.TitleText);
+        Assert.StartsWith("维刻 Vex", vm.TitleText);
+    }
+
+    [Fact]
+    public void MarkdownSetter_PublishesThroughBusAndUpdatesCounts()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+
+        vm.Markdown = "你好 hello world\n维刻 123";
+
+        Assert.True(vm.IsDirty);
+        Assert.Equal(7, vm.WordCount);
+        Assert.Equal(21, vm.CharacterCount);
+        Assert.Contains("*", vm.TitleText);
+    }
+
+    [Fact]
+    public void OpenPathAsync_LoadsDocumentAndTitle()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+
+        vm.OpenPathAsync(Path.Combine(_root, "主文档.md")).GetAwaiter().GetResult();
+
+        Assert.True(vm.HasPath);
+        Assert.Equal("主文档.md", vm.FileName);
+        Assert.False(vm.IsDirty);
+        Assert.DoesNotContain("*", vm.TitleText);
+        Assert.Contains("主文档.md", vm.TitleText);
+    }
+
+    [Fact]
+    public async Task SaveThenEdit_RoundTripsDirtyAndStatus()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.Markdown = "总线保存正文";
+        var path = Path.Combine(_root, "输出.md");
+
+        await vm.SaveAsAsync(path);
+
+        Assert.StartsWith("已保存", vm.StatusText);
+        Assert.True(vm.HasPath);
+        Assert.False(vm.IsDirty);
+        Assert.Equal("总线保存正文", await File.ReadAllTextAsync(path));
+
+        vm.Markdown = "再次编辑";
+        Assert.True(vm.IsDirty);
+        Assert.Contains("*", vm.TitleText);
+    }
+
+    [Fact]
+    public async Task SaveAsync_WithoutPathDoesNothing()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+
+        await vm.SaveAsync();
+
+        Assert.False(vm.HasPath);
+    }
+
+    [Fact]
+    public void OpenFolder_PopulatesTree()
+    {
+        var vm = CreateViewModel();
+
+        vm.OpenFolder(_root);
+
+        Assert.Equal(_root, vm.RootPath);
+        Assert.NotNull(vm.TreeRoot);
+        Assert.Contains("主文档.md", vm.TreeRoot!.Children.Select(c => c.Name));
+        Assert.Contains("章节", vm.TreeRoot.Children.Select(c => c.Name));
+    }
+
+    [Fact]
+    public void WordCount_MixedCjkLatinDigits()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+
+        vm.Markdown = "你好 hello\n123 维刻";
+
+        Assert.Equal(6, vm.WordCount);
+    }
+
+    [Fact]
+    public void WordCount_EmptyContentIsZero()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        Assert.Equal(0, vm.WordCount);
+        Assert.Equal(0, vm.CharacterCount);
+    }
+
+    [Fact]
+    public void LanguageSwitch_RefreshesTitle()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.I18n.SetCulture("en-US");
+        Assert.Equal("Untitled", vm.T("Vex.VexL.WorkbenchUntitledTitle"));
+    }
+}

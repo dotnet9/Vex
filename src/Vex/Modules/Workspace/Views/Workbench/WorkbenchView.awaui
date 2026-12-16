@@ -1,0 +1,12 @@
+<div class="ws-root">
+    <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" />
+    <div class="ws-frame">
+        <FileTreeView Vm="@Vm" />
+        <EditorPane Vm="@Vm" />
+        @if (_showPreview?.Value ?? false)
+        {
+            <PreviewPane Vm="@Vm" />
+        }
+    </div>
+    <StatusBarView Vm="@Vm" />
+</div>

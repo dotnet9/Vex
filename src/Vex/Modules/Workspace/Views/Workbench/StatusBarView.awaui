@@ -1,0 +1,25 @@
+<div class="statusbar">
+    <text class="status-item">@(_status?.Value ?? string.Empty)</text>
+    <text class="status-item">@(_path?.Value ?? string.Empty)</text>
+    <div class="status-spacer"></div>
+    <text class="status-item">@T(VexL.StatusWords) @(_words?.Value ?? 0)</text>
+    <text class="status-item">@T(VexL.StatusCharacters) @(_chars?.Value ?? 0)</text>
+</div>
+
+<style>
+    .statusbar {
+        height: 28px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 12px;
+        border-top: 1px solid var(--aw-border);
+        font-size: 12px;
+        color: var(--aw-text-muted);
+    }
+
+    .status-spacer {
+        flex: 1;
+    }
+</style>

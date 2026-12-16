@@ -1280,7 +1280,15 @@
       "MermaidWardley": "Wardley 地圖",
       "MermaidCynefin": "Cynefin 框架",
       "MermaidEventModeling": "事件建模",
-      "MermaidGrid": "網格佈局"
+      "MermaidGrid": "網格佈局",
+      "WorkbenchNew": "新建",
+      "WorkbenchSave": "儲存",
+      "WorkbenchSaveAs": "另存為",
+      "WorkbenchReady": "就緒",
+      "WorkbenchSavedFormat": "已儲存 {0}",
+      "WorkbenchEditorPlaceholder": "開始撰寫 Markdown…",
+      "WorkbenchPreviewEmpty": "開始編輯即可在此查看預覽",
+      "WorkbenchUntitledTitle": "未命名"
     }
   }
 }

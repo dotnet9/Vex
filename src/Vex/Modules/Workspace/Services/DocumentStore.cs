@@ -1,7 +1,10 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using CodeWF.Toolkit.EventBus;
+using Vex.Core.Messaging;
 
 namespace Vex.Modules.Workspace.Services;
 
@@ -15,8 +18,6 @@ public sealed class DocumentSnapshot
 public sealed class DocumentStore
 {
     private static readonly string[] SupportedExtensions = [".md", ".markdown", ".mdown", ".txt"];
-
-    public event Action? DocumentChanged;
 
     public string? FilePath { get; private set; }
 
@@ -52,12 +53,14 @@ public sealed class DocumentStore
     {
         await WriteAtomicallyAsync(path, markdown, Encoding);
         Apply(path, markdown, Encoding);
+        EventBus.Default.Publish(new DocumentSavedCommand(path));
     }
 
     public async Task SaveAsync(string path, string markdown, Encoding encoding)
     {
         await WriteAtomicallyAsync(path, markdown, encoding);
         Apply(path, markdown, encoding);
+        EventBus.Default.Publish(new DocumentSavedCommand(path));
     }
 
     public void UpdateContent(string markdown)
@@ -67,7 +70,7 @@ public sealed class DocumentStore
             return;
         }
         Markdown = markdown;
-        DocumentChanged?.Invoke();
+        EventBus.Default.Publish(new MarkdownTextChangedCommand(markdown, markdown.Count(c => c == '\n') + 1));
     }
 
     private DocumentSnapshot Apply(string? path, string markdown, Encoding encoding)
@@ -76,7 +79,7 @@ public sealed class DocumentStore
         Markdown = markdown;
         SavedBaseline = markdown;
         Encoding = encoding;
-        DocumentChanged?.Invoke();
+        EventBus.Default.Publish(new MarkdownDocumentChangedCommand(FilePath, markdown, path is null));
         return new DocumentSnapshot { FilePath = path ?? string.Empty, Markdown = markdown, Encoding = encoding };
     }
 

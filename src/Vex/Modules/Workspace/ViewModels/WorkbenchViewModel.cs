@@ -1,0 +1,196 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Threading.Tasks;
+using AwAUI.Mvvm;
+using CodeWF.Toolkit.EventBus;
+using Vex.Core.Messaging;
+using Vex.Modules.Workspace.Services;
+using Vex.Services;
+
+namespace Vex.Modules.Workspace.ViewModels;
+
+public sealed class WorkbenchViewModel : ObservableObject
+{
+    private const string BrandName = "维刻 Vex";
+
+    private readonly FileTreeService _fileTree;
+    private readonly I18nService _i18n;
+
+    private FileNode? _treeRoot;
+    private string? _rootPath;
+    private string _statusText;
+    private string _titleText;
+
+    public WorkbenchViewModel(DocumentStore store, FileTreeService fileTree, I18nService i18n)
+    {
+        Store = store;
+        _fileTree = fileTree;
+        _i18n = i18n;
+        _statusText = T(VexL.WorkbenchReady);
+        _titleText = BuildTitle();
+        EventBus.Default.Subscribe(this);
+    }
+
+    public DocumentStore Store { get; }
+
+    public I18nService I18n => _i18n;
+
+    public string T(string key) => _i18n.T(key);
+
+    public string T(string key, params object[] arguments) => _i18n.T(key, arguments);
+
+    public string Markdown
+    {
+        get => Store.Markdown;
+        set => Store.UpdateContent(value);
+    }
+
+    public string? FilePath => Store.FilePath;
+
+    public string? FileName => Store.FilePath is null ? null : Path.GetFileName(Store.FilePath);
+
+    public bool IsDirty => Store.IsDirty;
+
+    public bool HasPath => Store.HasPath;
+
+    public int WordCount { get; private set; }
+
+    public int CharacterCount { get; private set; }
+
+    public FileNode? TreeRoot
+    {
+        get => _treeRoot;
+        private set => SetProperty(ref _treeRoot, value);
+    }
+
+    public string? RootPath
+    {
+        get => _rootPath;
+        private set => SetProperty(ref _rootPath, value);
+    }
+
+    public string StatusText
+    {
+        get => _statusText;
+        private set => SetProperty(ref _statusText, value);
+    }
+
+    public string TitleText
+    {
+        get => _titleText;
+        private set => SetProperty(ref _titleText, value);
+    }
+
+    public async Task OpenPathAsync(string path)
+    {
+        await Store.OpenAsync(path);
+    }
+
+    public async Task SaveAsync()
+    {
+        if (!Store.HasPath)
+        {
+            return;
+        }
+        await Store.SaveAsync(Store.FilePath!, Store.Markdown);
+    }
+
+    public async Task SaveAsAsync(string path)
+    {
+        await Store.SaveAsync(path, Store.Markdown);
+    }
+
+    public void NewDocument()
+    {
+        Store.LoadNew();
+        StatusText = T(VexL.WorkbenchReady);
+    }
+
+    public void OpenFolder(string path)
+    {
+        RootPath = path;
+        TreeRoot = _fileTree.LoadTree(path);
+    }
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(MarkdownTextChangedCommand command)
+    {
+        RecountContent();
+        RefreshIdentity();
+    }
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(MarkdownDocumentChangedCommand command)
+    {
+        RecountContent();
+        RefreshIdentity();
+        RaisePropertyChanged(nameof(FilePath));
+        RaisePropertyChanged(nameof(FileName));
+        RaisePropertyChanged(nameof(HasPath));
+    }
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(DocumentSavedCommand command)
+    {
+        RefreshIdentity();
+        RaisePropertyChanged(nameof(IsDirty));
+        StatusText = T(VexL.WorkbenchSavedFormat, DateTime.Now.ToString("HH:mm"));
+    }
+
+    private void RecountContent()
+    {
+        (WordCount, CharacterCount) = CountWordsAndChars(Store.Markdown);
+        RaisePropertyChanged(nameof(WordCount));
+        RaisePropertyChanged(nameof(CharacterCount));
+    }
+
+    private void RefreshIdentity()
+    {
+        TitleText = BuildTitle();
+    }
+
+    private string BuildTitle()
+    {
+        return BrandName + " - " + (FileName ?? T(VexL.WorkbenchUntitledTitle)) + (IsDirty ? " *" : string.Empty);
+    }
+
+    private static (int Words, int Chars) CountWordsAndChars(string text)
+    {
+        var words = 0;
+        var chars = 0;
+        var inWord = false;
+        foreach (var rune in text.EnumerateRunes())
+        {
+            chars++;
+            if (IsCjk(rune))
+            {
+                words++;
+                inWord = false;
+            }
+            else if (System.Text.Rune.IsLetterOrDigit(rune))
+            {
+                if (!inWord)
+                {
+                    words++;
+                    inWord = true;
+                }
+            }
+            else
+            {
+                inWord = false;
+            }
+        }
+        return (words, chars);
+    }
+
+    private static bool IsCjk(System.Text.Rune rune)
+    {
+        var value = rune.Value;
+        return value is >= 0x4E00 and <= 0x9FFF
+            or >= 0x3400 and <= 0x4DBF
+            or >= 0x3040 and <= 0x30FF
+            or >= 0xAC00 and <= 0xD7AF
+            or >= 0xF900 and <= 0xFAFF;
+    }
+}

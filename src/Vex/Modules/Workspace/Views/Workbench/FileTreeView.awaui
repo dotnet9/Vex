@@ -1,0 +1,31 @@
+<div class="tree-pane">
+    @if (_tree?.Value is { } root)
+    {
+        <TreeView Items="@MapTree(root)" SelectedKeyChanged="OnTreeSelected" />
+    }
+    else
+    {
+        <div class="tree-empty">
+            <text class="tree-empty-hint">@T(VexL.OpenFolder)</text>
+        </div>
+    }
+</div>
+
+<style>
+    .tree-pane {
+        width: 240px;
+        flex-shrink: 0;
+        overflow-y: auto;
+        border-right: 1px solid var(--aw-border);
+        padding: 8px 4px;
+    }
+
+    .tree-empty {
+        padding: 24px 12px;
+    }
+
+    .tree-empty-hint {
+        font-size: 12px;
+        color: var(--aw-text-muted);
+    }
+</style>

@@ -1280,7 +1280,15 @@
       "MermaidWardley": "Wardley マップ",
       "MermaidCynefin": "Cynefin",
       "MermaidEventModeling": "イベントモデリング",
-      "MermaidGrid": "グリッドレイアウト"
+      "MermaidGrid": "グリッドレイアウト",
+      "WorkbenchNew": "新規作成",
+      "WorkbenchSave": "保存",
+      "WorkbenchSaveAs": "名前を付けて保存",
+      "WorkbenchReady": "準備完了",
+      "WorkbenchSavedFormat": "保存しました {0}",
+      "WorkbenchEditorPlaceholder": "Markdown を書き始める…",
+      "WorkbenchPreviewEmpty": "編集を始めるとここにプレビューが表示されます",
+      "WorkbenchUntitledTitle": "無題"
     }
   }
 }
