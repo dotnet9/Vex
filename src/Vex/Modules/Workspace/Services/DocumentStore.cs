@@ -39,7 +39,15 @@ public sealed class DocumentStore
         {
             return false;
         }
-        return File.GetLastWriteTimeUtc(FilePath!) > SavedAtUtc;
+        try
+        {
+            var current = File.ReadAllText(FilePath!, Encoding);
+            return !string.Equals(current, SavedBaseline, StringComparison.Ordinal);
+        }
+        catch (IOException)
+        {
+            return false;
+        }
     }
 
     public static bool IsMarkdownFile(string path)
