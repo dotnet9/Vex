@@ -1346,6 +1346,9 @@ namespace Vex
         public static readonly string UpdateDownloadFailed = "Vex.VexL.UpdateDownloadFailed";
         public static readonly string UpdateNoAsset = "Vex.VexL.UpdateNoAsset";
         public static readonly string UpdateError = "Vex.VexL.UpdateError";
+        public static readonly string HelpQuickStart = "Vex.VexL.HelpQuickStart";
+        public static readonly string HelpChangelog = "Vex.VexL.HelpChangelog";
+        public static readonly string HelpCredits = "Vex.VexL.HelpCredits";
     }
 
 }

@@ -1339,7 +1339,10 @@
       "UpdateDownloaded": "已下载并校验",
       "UpdateDownloadFailed": "下载失败",
       "UpdateNoAsset": "暂未提供本平台安装包",
-      "UpdateError": "检查失败：{0}"
+      "UpdateError": "检查失败：{0}",
+      "HelpQuickStart": "快速开始",
+      "HelpChangelog": "更新日志",
+      "HelpCredits": "鸣谢"
     }
   }
 }

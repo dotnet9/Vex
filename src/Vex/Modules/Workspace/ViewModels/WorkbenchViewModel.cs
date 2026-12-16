@@ -149,6 +149,30 @@ public sealed class WorkbenchViewModel : ObservableObject
         StatusText = T(VexL.WorkbenchExportedFormat, Path.GetFileName(outputPath));
     }
 
+    public void OpenBundledDocument(string fileName)
+    {
+        var docsDirectory = Path.Combine(AppContext.BaseDirectory, "docs");
+        var target = Path.Combine(docsDirectory, fileName);
+        if (File.Exists(target) is false)
+        {
+            StatusText = fileName;
+            RaisePropertyChanged(nameof(StatusText));
+            return;
+        }
+        var executable = Environment.ProcessPath;
+        if (string.IsNullOrEmpty(executable))
+        {
+            return;
+        }
+        var startInfo = new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = executable,
+            ArgumentList = { target },
+            UseShellExecute = false,
+        };
+        System.Diagnostics.Process.Start(startInfo);
+    }
+
     public void SetStatus(string text)
     {
         StatusText = text;

@@ -1339,7 +1339,10 @@
       "UpdateDownloaded": "ダウンロードして検証済み",
       "UpdateDownloadFailed": "ダウンロード失敗",
       "UpdateNoAsset": "このプラットフォームのインストーラーは未提供",
-      "UpdateError": "確認失敗：{0}"
+      "UpdateError": "確認失敗：{0}",
+      "HelpQuickStart": "クイックスタート",
+      "HelpChangelog": "更新履歴",
+      "HelpCredits": "クレジット"
     }
   }
 }

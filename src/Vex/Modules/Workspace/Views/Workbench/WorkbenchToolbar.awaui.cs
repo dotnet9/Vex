@@ -32,6 +32,7 @@ public sealed partial class WorkbenchToolbar
 
     public Action? SettingsRequested { get; set; }
 
+
     public Action? PaletteCycleRequested { get; set; }
 
     private State<bool>? _isDirty;

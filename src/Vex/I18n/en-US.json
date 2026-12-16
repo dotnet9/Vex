@@ -1339,7 +1339,10 @@
       "UpdateDownloaded": "Downloaded and verified",
       "UpdateDownloadFailed": "Download failed",
       "UpdateNoAsset": "No installer for this platform yet",
-      "UpdateError": "Check failed: {0}"
+      "UpdateError": "Check failed: {0}",
+      "HelpQuickStart": "Quick Start",
+      "HelpChangelog": "Changelog",
+      "HelpCredits": "Credits"
     }
   }
 }
