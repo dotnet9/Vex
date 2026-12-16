@@ -30,7 +30,8 @@ public sealed class WorkbenchFindTests : IDisposable
             new I18nService(),
             new RecentFilesService(Path.Combine(_root, "recent.json")),
             new AutoSaveDraftService(Path.Combine(_root, "Drafts")),
-            new ThemeService());
+            new ThemeService(),
+            new WorkspaceRootsService(new FileTreeService(new DocumentStore())));
     }
 
     [Fact]

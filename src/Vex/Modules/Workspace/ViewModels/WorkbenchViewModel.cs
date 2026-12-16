@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Vex.Core.Messaging;
 using AwAUI.Mvvm;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
@@ -25,6 +26,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     private readonly I18nService _i18n;
     private readonly RecentFilesService _recentFiles;
     private readonly AutoSaveDraftService _drafts;
+    private readonly WorkspaceRootsService _rootsService;
     private readonly ThemeService _themeService;
 
     private FileNode? _treeRoot;
@@ -32,10 +34,53 @@ public sealed class WorkbenchViewModel : ObservableObject
     private string _statusText;
     private string _titleText;
     private WorkspaceFileWatcher? _watcher;
+
+    public IReadOnlyList<WorkspaceRoot> MountedRoots => _rootsService.Roots;
+
+    public int RootsVersion { get; private set; }
+
+    public string? ActiveRoot => _rootsService.ActiveRootPath;
+
+    public void MountWorkspaceFolder(string path)
+    {
+        _rootsService.Mount(path);
+        _recentFiles.Record(path);
+        RootsVersion++;
+        RaisePropertyChanged(nameof(MountedRoots));
+        RaisePropertyChanged(nameof(RootsVersion));
+        if (Store.HasPath is false)
+        {
+            OpenFolder(path);
+        }
+    }
+
+    public void RemoveWorkspaceRoot(string path)
+    {
+        _rootsService.Remove(path);
+        RootsVersion++;
+        RaisePropertyChanged(nameof(MountedRoots));
+        RaisePropertyChanged(nameof(RootsVersion));
+        if (RootPath is not null && _rootsService.IsMounted(RootPath) is false)
+        {
+            RootPath = null;
+            TreeRoot = null;
+            if (_rootsService.Roots.Count > 0)
+            {
+                OpenFolder(_rootsService.Roots[0].Path);
+            }
+        }
+    }
+
+    public void ActivateRoot(string path)
+    {
+        _rootsService.SetActive(path);
+        OpenFolder(path);
+    }
     private long _draftPending;
 
     public WorkbenchViewModel(DocumentStore store, FileTreeService fileTree, I18nService i18n,
-        RecentFilesService recentFiles, AutoSaveDraftService drafts, ThemeService themeService)
+        RecentFilesService recentFiles, AutoSaveDraftService drafts, ThemeService themeService,
+        WorkspaceRootsService rootsService)
     {
         Store = store;
         _fileTree = fileTree;
@@ -43,6 +88,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         _recentFiles = recentFiles;
         _drafts = drafts;
         _themeService = themeService;
+        _rootsService = rootsService;
         _statusText = T(VexL.WorkbenchReady);
         _titleText = BuildTitle();
         i18n.LanguageChanged += OnLanguageChanged;
@@ -366,6 +412,14 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void OpenFolder(string path)
     {
+        if (_rootsService.IsMounted(path) is false)
+        {
+            _rootsService.Mount(path);
+            RootsVersion++;
+            RaisePropertyChanged(nameof(MountedRoots));
+            RaisePropertyChanged(nameof(RootsVersion));
+        }
+        _rootsService.SetActive(path);
         RootPath = path;
         TreeRoot = _fileTree.LoadTree(path);
         _watcher?.Dispose();

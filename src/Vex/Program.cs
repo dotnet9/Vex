@@ -52,6 +52,7 @@ public sealed class VexApplication : Application
         services.AddSingleton<I18nService>();
         services.AddSingleton<DocumentStore>();
         services.AddSingleton<FileTreeService>();
+        services.AddSingleton<WorkspaceRootsService>();
         services.AddSingleton<ThemeService>();
         services.AddSingleton(new AppSettingsService(Path.Combine(dataRoot, "settings.json")));
         services.AddSingleton(new RecentFilesService(Path.Combine(dataRoot, "recent-files.json")));
