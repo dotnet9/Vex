@@ -1,7 +1,11 @@
 <div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value" @onkeydown="OnGlobalKeyDown">
-    <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" LanguageCycleRequested="CycleLanguage" ExportHtmlRequested="ExportHtmlAsync" LayoutCycleRequested="CycleLayout" ExportMdRequested="ExportMarkdownAsync" CopyMdRequested="CopyMarkdownAsync" PresentationStartRequested="StartPresentation" SettingsRequested="ToggleSettings" />
+    <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" LanguageCycleRequested="CycleLanguage" ExportHtmlRequested="ExportHtmlAsync" LayoutCycleRequested="CycleLayout" ExportMdRequested="ExportMarkdownAsync" CopyMdRequested="CopyMarkdownAsync" PresentationStartRequested="StartPresentation" SettingsRequested="ToggleSettings" GitToggleRequested="ToggleGit" />
     <div class="ws-frame">
-        @if (_layout?.Value is not ("read" or "map"))
+        @if (_gitVisible.Value)
+        {
+            <GitPane Vm="@Vm" />
+        }
+        else if (_layout?.Value is not ("read" or "map"))
         {
             <div class="left-column">
                 <WorkspaceRootsBar Vm="@Vm" />
@@ -30,19 +34,19 @@
                 <OutlinePane Vm="@Vm" />
             </div>
         }
-        @if (_layout?.Value is "instant" or "source" or "three" or "source-render" or "source-map" or "instant-map")
+        @if (_gitVisible.Value is false && (_layout?.Value is "instant" or "source" or "three" or "source-render" or "source-map" or "instant-map"))
         {
             <EditorPane Vm="@Vm" />
         }
-        @if (_findVisible?.Value ?? false)
+        @if (_gitVisible.Value is false && (_findVisible?.Value ?? false))
         {
             <FindBar Vm="@Vm" />
         }
-        @if (_layout?.Value is "read" or "three" or "source-render")
+        @if (_gitVisible.Value is false && (_layout?.Value is "read" or "three" or "source-render"))
         {
             <PreviewPane Vm="@Vm" />
         }
-        @if (_layout?.Value is "map" or "three" or "source-map" or "instant-map")
+        @if (_gitVisible.Value is false && (_layout?.Value is "map" or "three" or "source-map" or "instant-map"))
         {
             <MapPane Vm="@Vm" />
         }

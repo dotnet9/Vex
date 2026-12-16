@@ -1386,7 +1386,24 @@
       "ChapterDropChild": "歸入「{0}」成為子章節",
       "ChapterDropBefore": "移到「{0}」之前",
       "ChapterDropAfter": "移到「{0}」之后",
-      "ChapterDropSuffix": "· H{0} · 包含正文和 {1} 個子章節"
+      "ChapterDropSuffix": "· H{0} · 包含正文和 {1} 個子章節",
+      "GitNoRepository": "未初始化倉庫",
+      "GitInitRepository": "初始化倉庫",
+      "GitInitHint": "在當前資料夾初始化本地倉庫後，即可提交變更並查看歷史。",
+      "GitCurrentBranch": "當前分支",
+      "GitTabChanges": "變更",
+      "GitTabHistory": "歷史",
+      "GitFilterChanges": "篩選變更檔案…",
+      "GitWorkspaceClean": "工作區乾淨，所有變更都已提交",
+      "GitCommitSummary": "Summary（必填）",
+      "GitCommitDescription": "Description（可選，詳細說明）",
+      "GitSelectChangeHint": "在左側選擇一個檔案，查看與上次提交的差異",
+      "GitCommitFileCount": "{0} 個檔案變更",
+      "GitStatusRenamed": "重新命名",
+      "GitStatusConflicted": "衝突",
+      "GitErrorNoRepository": "未初始化 Git 倉庫",
+      "GitErrorCommitSummaryRequired": "需要填寫提交摘要",
+      "GitErrorNothingChecked": "請至少勾選一個變更檔案"
     }
   }
 }

@@ -124,10 +124,25 @@ public sealed class WorkbenchViewModel : ObservableObject
         _rootsService = rootsService;
         _typographyService = typographyService;
         _attachmentService = attachmentService;
+        Git = new GitViewModel(i18n);
         _statusText = T(VexL.WorkbenchReady);
         _titleText = BuildTitle();
         i18n.LanguageChanged += OnLanguageChanged;
         EventBus.Default.Subscribe(this);
+    }
+
+    public GitViewModel Git { get; }
+
+    public bool IsGitVisible { get; private set; }
+
+    public void ToggleGit()
+    {
+        IsGitVisible = !IsGitVisible;
+        if (IsGitVisible)
+        {
+            Git.Open(RootPath);
+        }
+        RaisePropertyChanged(nameof(IsGitVisible));
     }
 
     public int LanguageVersion { get; private set; }

@@ -1386,7 +1386,24 @@
       "ChapterDropChild": "「{0}」の子章にする",
       "ChapterDropBefore": "「{0}」の前に移動",
       "ChapterDropAfter": "「{0}」の後に移動",
-      "ChapterDropSuffix": "· H{0} · 本文と子章 {1} 個を含む"
+      "ChapterDropSuffix": "· H{0} · 本文と子章 {1} 個を含む",
+      "GitNoRepository": "リポジトリ未初期化",
+      "GitInitRepository": "リポジトリを初期化",
+      "GitInitHint": "このフォルダーでローカルリポジトリを初期化すると、変更のコミットと履歴の閲覧ができます。",
+      "GitCurrentBranch": "現在のブランチ",
+      "GitTabChanges": "変更",
+      "GitTabHistory": "履歴",
+      "GitFilterChanges": "変更ファイルを絞り込み…",
+      "GitWorkspaceClean": "ワークツリーはクリーンです。すべての変更をコミット済み",
+      "GitCommitSummary": "Summary（必須）",
+      "GitCommitDescription": "Description（任意、詳細説明）",
+      "GitSelectChangeHint": "左側でファイルを選ぶと前回コミットとの差分を表示",
+      "GitCommitFileCount": "{0} 件のファイル変更",
+      "GitStatusRenamed": "名前変更",
+      "GitStatusConflicted": "競合",
+      "GitErrorNoRepository": "Git リポジトリ未初期化",
+      "GitErrorCommitSummaryRequired": "コミットサマリーは必須です",
+      "GitErrorNothingChecked": "変更ファイルを 1 つ以上チェックしてください"
     }
   }
 }

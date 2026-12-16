@@ -1386,7 +1386,24 @@
       "ChapterDropChild": "Move into “{0}” as sub-chapter",
       "ChapterDropBefore": "Move before “{0}”",
       "ChapterDropAfter": "Move after “{0}”",
-      "ChapterDropSuffix": "· H{0} · body and {1} sub-chapters included"
+      "ChapterDropSuffix": "· H{0} · body and {1} sub-chapters included",
+      "GitNoRepository": "No repository",
+      "GitInitRepository": "Initialize repository",
+      "GitInitHint": "Initialize a local repository in this folder to commit changes and browse history.",
+      "GitCurrentBranch": "Current branch",
+      "GitTabChanges": "Changes",
+      "GitTabHistory": "History",
+      "GitFilterChanges": "Filter changes…",
+      "GitWorkspaceClean": "Working tree clean, all changes committed",
+      "GitCommitSummary": "Summary (required)",
+      "GitCommitDescription": "Description (optional details)",
+      "GitSelectChangeHint": "Select a file to diff against the last commit",
+      "GitCommitFileCount": "{0} files changed",
+      "GitStatusRenamed": "Renamed",
+      "GitStatusConflicted": "Conflicted",
+      "GitErrorNoRepository": "Git repository not initialized",
+      "GitErrorCommitSummaryRequired": "Commit summary is required",
+      "GitErrorNothingChecked": "Check at least one changed file"
     }
   }
 }

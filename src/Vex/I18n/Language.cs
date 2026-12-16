@@ -1393,6 +1393,23 @@ namespace Vex
         public static readonly string ChapterDropBefore = "Vex.VexL.ChapterDropBefore";
         public static readonly string ChapterDropAfter = "Vex.VexL.ChapterDropAfter";
         public static readonly string ChapterDropSuffix = "Vex.VexL.ChapterDropSuffix";
+        public static readonly string GitNoRepository = "Vex.VexL.GitNoRepository";
+        public static readonly string GitInitRepository = "Vex.VexL.GitInitRepository";
+        public static readonly string GitInitHint = "Vex.VexL.GitInitHint";
+        public static readonly string GitCurrentBranch = "Vex.VexL.GitCurrentBranch";
+        public static readonly string GitTabChanges = "Vex.VexL.GitTabChanges";
+        public static readonly string GitTabHistory = "Vex.VexL.GitTabHistory";
+        public static readonly string GitFilterChanges = "Vex.VexL.GitFilterChanges";
+        public static readonly string GitWorkspaceClean = "Vex.VexL.GitWorkspaceClean";
+        public static readonly string GitCommitSummary = "Vex.VexL.GitCommitSummary";
+        public static readonly string GitCommitDescription = "Vex.VexL.GitCommitDescription";
+        public static readonly string GitSelectChangeHint = "Vex.VexL.GitSelectChangeHint";
+        public static readonly string GitCommitFileCount = "Vex.VexL.GitCommitFileCount";
+        public static readonly string GitStatusRenamed = "Vex.VexL.GitStatusRenamed";
+        public static readonly string GitStatusConflicted = "Vex.VexL.GitStatusConflicted";
+        public static readonly string GitErrorNoRepository = "Vex.VexL.GitErrorNoRepository";
+        public static readonly string GitErrorCommitSummaryRequired = "Vex.VexL.GitErrorCommitSummaryRequired";
+        public static readonly string GitErrorNothingChecked = "Vex.VexL.GitErrorNothingChecked";
     }
 
 }

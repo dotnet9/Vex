@@ -24,7 +24,7 @@ public sealed class WorkspaceFileWatcherTests : IDisposable
     [Fact]
     public async Task FileChange_PublishesCommandWithRootPath()
     {
-        var probe = new FilesChangedProbe();
+        var probe = new FilesChangedProbe(_root);
         EventBus.Default.Subscribe(probe);
         using var watcher = new WorkspaceFileWatcher(_root);
         watcher.Start();
@@ -50,7 +50,7 @@ public sealed class WorkspaceFileWatcherTests : IDisposable
     [Fact]
     public async Task BurstChanges_AreDebouncedToSingleCommand()
     {
-        var probe = new CountingProbe();
+        var probe = new CountingProbe(_root);
         EventBus.Default.Subscribe(probe);
         using var watcher = new WorkspaceFileWatcher(_root);
         watcher.Start();
@@ -85,19 +85,35 @@ public sealed class WorkspaceFileWatcherTests : IDisposable
         }
     }
 
-    private sealed class FilesChangedProbe
+    private sealed class FilesChangedProbe(string root)
     {
+        private readonly string _root = root;
+
         public WorkspaceFilesChangedCommand? Last;
 
         [CodeWF.Toolkit.EventBus.EventHandler]
-        public void Handle(WorkspaceFilesChangedCommand command) => Last = command;
+        public void Handle(WorkspaceFilesChangedCommand command)
+        {
+            if (command.RootPath == _root)
+            {
+                Last = command;
+            }
+        }
     }
 
-    private sealed class CountingProbe
+    private sealed class CountingProbe(string root)
     {
+        private readonly string _root = root;
+
         public int Count;
 
         [CodeWF.Toolkit.EventBus.EventHandler]
-        public void Handle(WorkspaceFilesChangedCommand command) => Interlocked.Increment(ref Count);
+        public void Handle(WorkspaceFilesChangedCommand command)
+        {
+            if (command.RootPath == _root)
+            {
+                Interlocked.Increment(ref Count);
+            }
+        }
     }
 }

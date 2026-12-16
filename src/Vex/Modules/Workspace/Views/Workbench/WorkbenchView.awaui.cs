@@ -26,6 +26,7 @@ public sealed partial class WorkbenchView
     private readonly State<string> _theme = new("light");
     private readonly State<string> _palette = new("graphite");
     private readonly State<string> _layout = new("instant");
+    private readonly State<bool> _gitVisible = new(false);
     private ThemeService? _themeService;
 
     protected override void OnMount()
@@ -36,6 +37,7 @@ public sealed partial class WorkbenchView
         _theme.Value = _themeService.Theme;
         _palette.Value = _themeService.Palette;
         _layout.Value = Vm.Layout;
+        _gitVisible.Value = Vm.IsGitVisible;
         _themeService.ThemeChanged += OnThemeChanged;
         Vm.PropertyChanged += OnVmPropertyChanged;
         Vm.PropertyChanged += OnVmPropertyChanged;
@@ -226,6 +228,11 @@ public sealed partial class WorkbenchView
         _settingsVisible.Value = !_settingsVisible.Value;
     }
 
+    private void ToggleGit()
+    {
+        Vm.ToggleGit();
+    }
+
     private void TogglePalette()
     {
         if (_paletteVisible.Value is false)
@@ -319,6 +326,10 @@ public sealed partial class WorkbenchView
         if (e.PropertyName == nameof(WorkbenchViewModel.Layout))
         {
             _layout.Value = Vm.Layout;
+        }
+        if (e.PropertyName == nameof(WorkbenchViewModel.IsGitVisible))
+        {
+            _gitVisible.Value = Vm.IsGitVisible;
         }
     }
 }

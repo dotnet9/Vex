@@ -1,0 +1,333 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using AwAUI.Mvvm;
+using Vex.Git;
+using Vex.Services;
+
+namespace Vex.Modules.Workspace.ViewModels;
+
+public sealed class GitViewModel : ObservableObject
+{
+    private readonly I18nService _i18n;
+    private GitService? _git;
+    private string? _repoPath;
+    private readonly Dictionary<string, bool> _checkedByPath = new(StringComparer.Ordinal);
+
+    public GitViewModel(I18nService i18n)
+    {
+        _i18n = i18n;
+    }
+
+    public bool HasRepo { get; private set; }
+
+    public string RepoName { get; private set; } = string.Empty;
+
+    public string Branch { get; private set; } = string.Empty;
+
+    public string? RemoteLabel { get; private set; }
+
+    public int? AheadBy { get; private set; }
+
+    public int? BehindBy { get; private set; }
+
+    public string Tab { get; private set; } = "changes";
+
+    public string Filter { get; private set; } = string.Empty;
+
+    public IReadOnlyList<GitChangeRow> Changes { get; private set; } = Array.Empty<GitChangeRow>();
+
+    public IReadOnlyList<GitChangeRow> FilteredChanges { get; private set; } = Array.Empty<GitChangeRow>();
+
+    public IReadOnlyList<GitCommitRow> History { get; private set; } = Array.Empty<GitCommitRow>();
+
+    public string? SelectedChangePath { get; private set; }
+
+    public string? SelectedCommitSha { get; private set; }
+
+    public string? SelectedCommitFilePath { get; private set; }
+
+    public IReadOnlyList<GitCommitFileRow> CommitFiles { get; private set; } = Array.Empty<GitCommitFileRow>();
+
+    public TextDiff? CurrentDiff { get; private set; }
+
+    public int Version { get; private set; }
+
+    public int CheckedCount => Changes.Count(item => item.Checked);
+
+    public void Open(string? path)
+    {
+        var root = GitService.FindRepositoryRoot(path);
+        if (root is null)
+        {
+            Close();
+            return;
+        }
+        _git?.Dispose();
+        _git = new GitService(root);
+        _repoPath = root;
+        RepoName = System.IO.Path.GetFileName(root);
+        Refresh();
+    }
+
+    public void Close()
+    {
+        _git?.Dispose();
+        _git = null;
+        _repoPath = null;
+        HasRepo = false;
+        RepoName = string.Empty;
+        Branch = string.Empty;
+        RemoteLabel = null;
+        AheadBy = null;
+        BehindBy = null;
+        Changes = Array.Empty<GitChangeRow>();
+        FilteredChanges = Array.Empty<GitChangeRow>();
+        History = Array.Empty<GitCommitRow>();
+        SelectedChangePath = null;
+        SelectedCommitSha = null;
+        SelectedCommitFilePath = null;
+        CommitFiles = Array.Empty<GitCommitFileRow>();
+        CurrentDiff = null;
+        Bump();
+    }
+
+    public void Refresh()
+    {
+        if (_git is null)
+        {
+            return;
+        }
+        HasRepo = true;
+        var (branch, aheadBy, behindBy) = _git.BranchState();
+        Branch = branch;
+        AheadBy = aheadBy;
+        BehindBy = behindBy;
+        var remote = _git.RemoteUrl();
+        RemoteLabel = remote is null ? null : "origin · " + (IsSsh(remote) ? "SSH" : "HTTPS");
+        Changes = _git.Changes().Select(item =>
+        {
+            var slash = item.Path.LastIndexOf('/');
+            var directory = slash >= 0 ? item.Path[..(slash + 1)] : string.Empty;
+            var name = slash >= 0 ? item.Path[(slash + 1)..] : item.Path;
+            return new GitChangeRow(item.Path, directory, name, item.KindLabel, StatusClass(item.Kind),
+                _checkedByPath.TryGetValue(item.Path, out var @checked) ? @checked : item.Kind != GitChangeKind.Untracked);
+        }).ToList();
+        foreach (var row in Changes)
+        {
+            _checkedByPath[row.Path] = row.Checked;
+        }
+        History = _git.History(30).Select(item => new GitCommitRow(
+            item.Sha, item.Message.Split('\n')[0], item.Author, FormatTime(item.When), item.Tag)).ToList();
+        RefreshFiltered();
+        Bump();
+    }
+
+    public void SetTab(string tab)
+    {
+        if (Tab == tab)
+        {
+            return;
+        }
+        Tab = tab;
+        Bump();
+    }
+
+    public void SetFilter(string filter)
+    {
+        Filter = filter;
+        RefreshFiltered();
+        Bump();
+    }
+
+    public void ToggleChecked(string path)
+    {
+        if (_checkedByPath.TryGetValue(path, out var @checked))
+        {
+            _checkedByPath[path] = !@checked;
+        }
+        else
+        {
+            _checkedByPath[path] = false;
+        }
+        Changes = Changes.Select(item => item.Path == path ? item with { Checked = _checkedByPath[path] } : item).ToList();
+        RefreshFiltered();
+        Bump();
+    }
+
+    public void SetAllChecked(bool @checked)
+    {
+        foreach (var row in Changes)
+        {
+            _checkedByPath[row.Path] = @checked;
+        }
+        Changes = Changes.Select(item => item with { Checked = @checked }).ToList();
+        RefreshFiltered();
+        Bump();
+    }
+
+    public void SelectChange(string path)
+    {
+        SelectedChangePath = path;
+        CurrentDiff = _git?.TextDiff(path);
+        Bump();
+    }
+
+    public void SelectCommit(string sha)
+    {
+        SelectedCommitSha = sha;
+        SelectedCommitFilePath = null;
+        CurrentDiff = null;
+        CommitFiles = (_git?.CommitChanges(sha) ?? Array.Empty<CommitFileChange>())
+            .Select(item => new GitCommitFileRow(item.Path, StatusClass(item.Kind), 0, 0))
+            .ToList();
+        var totals = new (int Added, int Deleted)[CommitFiles.Count];
+        for (var i = 0; i < CommitFiles.Count; i++)
+        {
+            var diff = _git?.CommitTextDiff(sha, CommitFiles[i].Path);
+            totals[i] = CountDiff(diff);
+        }
+        CommitFiles = CommitFiles.Select((item, i) => item with { Added = totals[i].Added, Deleted = totals[i].Deleted }).ToList();
+        Bump();
+    }
+
+    public void SelectCommitFile(string path)
+    {
+        if (SelectedCommitSha is not { } sha)
+        {
+            return;
+        }
+        SelectedCommitFilePath = path;
+        CurrentDiff = _git?.CommitTextDiff(sha, path);
+        Bump();
+    }
+
+    public (int Added, int Deleted) CurrentDiffStats => CountDiff(CurrentDiff);
+
+    public (int Added, int Deleted) CommitTotals => CommitFiles.Aggregate((0, 0), (acc, item) => (acc.Item1 + item.Added, acc.Item2 + item.Deleted));
+
+    public bool TryCommit(string summary, string? description, out string error)
+    {
+        error = string.Empty;
+        if (_git is null)
+        {
+            error = T("Vex.VexL.GitErrorNoRepository");
+            return false;
+        }
+        if (string.IsNullOrWhiteSpace(summary))
+        {
+            error = T("Vex.VexL.GitErrorCommitSummaryRequired");
+            return false;
+        }
+        var paths = Changes.Where(item => item.Checked).Select(item => item.Path).ToArray();
+        if (paths.Length == 0)
+        {
+            error = T("Vex.VexL.GitErrorNothingChecked");
+            return false;
+        }
+        var message = string.IsNullOrWhiteSpace(description) ? summary.Trim() : summary.Trim() + "\n\n" + description.Trim();
+        try
+        {
+            _git.CommitPaths(paths, message);
+        }
+        catch (GitServiceException exception)
+        {
+            error = exception.Message;
+            return false;
+        }
+        _checkedByPath.Clear();
+        Refresh();
+        return true;
+    }
+
+    private void RefreshFiltered()
+    {
+        FilteredChanges = Filter.Length == 0
+            ? Changes
+            : Changes.Where(item => item.Path.Contains(Filter, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    private void Bump()
+    {
+        Version++;
+        RaisePropertyChanged(nameof(Version));
+        RaisePropertyChanged(nameof(HasRepo));
+        RaisePropertyChanged(nameof(RepoName));
+        RaisePropertyChanged(nameof(Branch));
+        RaisePropertyChanged(nameof(RemoteLabel));
+        RaisePropertyChanged(nameof(Changes));
+        RaisePropertyChanged(nameof(FilteredChanges));
+        RaisePropertyChanged(nameof(History));
+        RaisePropertyChanged(nameof(Tab));
+        RaisePropertyChanged(nameof(Filter));
+        RaisePropertyChanged(nameof(SelectedChangePath));
+        RaisePropertyChanged(nameof(SelectedCommitSha));
+        RaisePropertyChanged(nameof(SelectedCommitFilePath));
+        RaisePropertyChanged(nameof(CommitFiles));
+        RaisePropertyChanged(nameof(CurrentDiff));
+        RaisePropertyChanged(nameof(CheckedCount));
+        RaisePropertyChanged(nameof(CommitTotals));
+        RaisePropertyChanged(nameof(CurrentDiffStats));
+    }
+
+    private string T(string key) => _i18n.T(key);
+
+    private static bool IsSsh(string url) =>
+        url.StartsWith("git@", StringComparison.OrdinalIgnoreCase) || url.StartsWith("ssh://", StringComparison.OrdinalIgnoreCase);
+
+    private static string StatusClass(GitChangeKind kind) => kind switch
+    {
+        GitChangeKind.Added => "a",
+        GitChangeKind.Deleted => "d",
+        GitChangeKind.Modified => "m",
+        GitChangeKind.Renamed => "m",
+        GitChangeKind.Conflicted => "c",
+        _ => "u",
+    };
+
+    private string FormatTime(DateTimeOffset when)
+    {
+        var local = when.ToLocalTime();
+        var today = DateTimeOffset.Now;
+        if (local.Date == today.Date)
+        {
+            return local.ToString("HH:mm");
+        }
+        if (local.Date == today.Date.AddDays(-1))
+        {
+            return T("Vex.VexL.GitYesterday") + " " + local.ToString("HH:mm");
+        }
+        return local.ToString("yyyy-MM-dd");
+    }
+
+    private static (int Added, int Deleted) CountDiff(TextDiff? diff)
+    {
+        if (diff is null)
+        {
+            return (0, 0);
+        }
+        var added = 0;
+        var deleted = 0;
+        foreach (var hunk in diff.Hunks)
+        {
+            foreach (var line in hunk.Lines)
+            {
+                if (line.Kind == '+')
+                {
+                    added++;
+                }
+                else if (line.Kind == '-')
+                {
+                    deleted++;
+                }
+            }
+        }
+        return (added, deleted);
+    }
+
+    public sealed record GitChangeRow(string Path, string Directory, string Name, string KindLabel, string StatusClass, bool Checked);
+
+    public sealed record GitCommitRow(string Sha, string Subject, string Author, string Time, string? Tag);
+
+    public sealed record GitCommitFileRow(string Path, string StatusClass, int Added, int Deleted);
+}

@@ -13,6 +13,7 @@
     <Button @onclick="() => ThemeToggleRequested?.Invoke()">@(_isDark?.Value ?? false ? T(VexL.WorkbenchThemeLight) : T(VexL.WorkbenchThemeDark))</Button>
     <Button @onclick="() => PaletteCycleRequested?.Invoke()">@T(VexL.WorkbenchPalette)</Button>
     <Button @onclick="() => SettingsRequested?.Invoke()">@T(VexL.SettingsTitle)</Button>
+    <Button @onclick="() => GitToggleRequested?.Invoke()">Git</Button>
     <Button @onclick="() => LanguageCycleRequested?.Invoke()">@T(VexL.WorkbenchLanguage)·@(_languageName?.Value ?? string.Empty)</Button>
 </div>
 
