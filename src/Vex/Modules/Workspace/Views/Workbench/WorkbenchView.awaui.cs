@@ -120,6 +120,9 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("file.copy-md", "复制 Markdown", CopyMarkdownAsync);
         Vm.RegisterCommand("view.find", "查找", ToggleFind);
         Vm.RegisterCommand("view.present", "演示", StartPresentation);
+        Vm.RegisterCommand("view.focus", "专注模式", ToggleFocus);
+        Vm.RegisterCommand("view.typewriter", "打字机模式", ToggleTypewriter);
+        Vm.RegisterCommand("view.git", "Git 仓库面板", ToggleGit);
         Vm.RegisterCommand("tools.settings", "设置", ToggleSettings);
         Vm.RegisterCommand("help.about", "关于维刻", ToggleAbout);
         Vm.RegisterCommand("help.guide", "新手引导", StartGuide);

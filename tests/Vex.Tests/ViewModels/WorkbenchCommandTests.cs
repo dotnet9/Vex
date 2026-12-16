@@ -37,6 +37,20 @@ public sealed class WorkbenchCommandTests : IDisposable
     }
 
     [Fact]
+    public void ShellActionMethods_ToggleModesAndGit()
+    {
+        var vm = CreateViewModel();
+        vm.ToggleFocusMode();
+        Assert.True(vm.IsFocusMode);
+        vm.ToggleTypewriterMode();
+        Assert.True(vm.IsTypewriterMode);
+        vm.ToggleGit();
+        Assert.True(vm.IsGitVisible);
+        vm.ToggleGit();
+        Assert.False(vm.IsGitVisible);
+    }
+
+    [Fact]
     public void SetTypography_UnknownKeyIgnored()
     {
         var vm = CreateViewModel();
