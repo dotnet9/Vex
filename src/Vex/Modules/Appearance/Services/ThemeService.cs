@@ -40,6 +40,11 @@ public sealed class ThemeService : ObservableObject
         }
     }
 
+    public void SetPalette(string palette)
+    {
+        Palette = palette;
+    }
+
     public void CyclePalette()
     {
         var index = Array.IndexOf(PaletteKeys, _palette);

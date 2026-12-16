@@ -53,14 +53,25 @@ public sealed class VexApplication : Application
         services.AddSingleton<DocumentStore>();
         services.AddSingleton<FileTreeService>();
         services.AddSingleton<ThemeService>();
+        services.AddSingleton(new AppSettingsService(Path.Combine(dataRoot, "settings.json")));
         services.AddSingleton(new RecentFilesService(Path.Combine(dataRoot, "recent-files.json")));
         services.AddSingleton(new AutoSaveDraftService(Path.Combine(dataRoot, "Drafts")));
         services.AddSingleton<WorkbenchViewModel>();
         var provider = services.BuildServiceProvider();
+        var themeService = provider.GetRequiredService<ThemeService>();
+        var appSettings = provider.GetRequiredService<AppSettingsService>();
+        var savedSettings = appSettings.Load();
+        themeService.Set(savedSettings.Theme);
+        themeService.SetPalette(savedSettings.Palette);
         if (Array.IndexOf(LaunchArgs, "--theme") is { } themeIndex && themeIndex + 1 < LaunchArgs.Length)
         {
-            provider.GetRequiredService<ThemeService>().Set(LaunchArgs[themeIndex + 1]);
+            themeService.Set(LaunchArgs[themeIndex + 1]);
         }
+        themeService.ThemeChanged += () => appSettings.Update(s =>
+        {
+            s.Theme = themeService.Theme;
+            s.Palette = themeService.Palette;
+        });
 
         switch (Lifetime)
         {
