@@ -31,6 +31,17 @@ public sealed class DocumentStore
 
     public bool HasPath => !string.IsNullOrEmpty(FilePath);
 
+    public DateTime SavedAtUtc { get; private set; } = DateTime.MinValue;
+
+    public bool HasExternalChanges()
+    {
+        if (!HasPath || !File.Exists(FilePath!))
+        {
+            return false;
+        }
+        return File.GetLastWriteTimeUtc(FilePath!) > SavedAtUtc;
+    }
+
     public static bool IsMarkdownFile(string path)
     {
         var extension = Path.GetExtension(path);
@@ -79,6 +90,7 @@ public sealed class DocumentStore
         Markdown = markdown;
         SavedBaseline = markdown;
         Encoding = encoding;
+        SavedAtUtc = File.Exists(FilePath!) ? File.GetLastWriteTimeUtc(FilePath!) : DateTime.MinValue;
         EventBus.Default.Publish(new MarkdownDocumentChangedCommand(markdown, FilePath));
         return new DocumentSnapshot { FilePath = path ?? string.Empty, Markdown = markdown, Encoding = encoding };
     }

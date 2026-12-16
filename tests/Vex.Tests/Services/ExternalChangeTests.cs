@@ -1,0 +1,82 @@
+using Vex.Modules.Appearance.Services;
+using Vex.Modules.Workspace.Services;
+using Vex.Modules.Workspace.ViewModels;
+using Vex.Services;
+using Xunit;
+
+namespace Vex.Tests.Services;
+
+[Collection("VexSequential")]
+public sealed class ExternalChangeTests : IDisposable
+{
+    private readonly string _root;
+
+    public ExternalChangeTests()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "vex-external-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_root);
+    }
+
+    public void Dispose()
+    {
+        try { Directory.Delete(_root, recursive: true); } catch { }
+    }
+
+    private WorkbenchViewModel CreateViewModel()
+    {
+        return new WorkbenchViewModel(
+            new DocumentStore(),
+            new FileTreeService(new DocumentStore()),
+            new I18nService(),
+            new RecentFilesService(Path.Combine(_root, "recent.json")),
+            new AutoSaveDraftService(Path.Combine(_root, "Drafts")),
+            new ThemeService());
+    }
+
+    [Fact]
+    public async Task ExternalModification_DetectedAndReported()
+    {
+        var vm = CreateViewModel();
+        var path = Path.Combine(_root, "doc.md");
+        await File.WriteAllTextAsync(path, "基线");
+        await vm.OpenPathAsync(path);
+
+        await File.WriteAllTextAsync(path, "外部改写");
+        vm.Handle(new Vex.Core.Messaging.WorkspaceFilesChangedCommand(_root));
+
+        Assert.Contains("外部", vm.StatusText);
+    }
+
+    [Fact]
+    public async Task DirtyBuffer_NotFlaggedAsExternal()
+    {
+        var vm = CreateViewModel();
+        var path = Path.Combine(_root, "dirty.md");
+        await File.WriteAllTextAsync(path, "基线");
+        await vm.OpenPathAsync(path);
+        vm.Markdown = "编辑中";
+
+        await File.WriteAllTextAsync(path, "外部改写");
+        vm.Handle(new Vex.Core.Messaging.WorkspaceFilesChangedCommand(_root));
+
+        Assert.DoesNotContain("外部", vm.StatusText);
+    }
+
+    [Fact]
+    public async Task Save_RestoresExternalBaseline()
+    {
+        var vm = CreateViewModel();
+        var path = Path.Combine(_root, "save.md");
+        await File.WriteAllTextAsync(path, "基线");
+        await vm.OpenPathAsync(path);
+        await File.WriteAllTextAsync(path, "外部改写");
+        vm.Handle(new Vex.Core.Messaging.WorkspaceFilesChangedCommand(_root));
+
+        vm.Markdown = "我的新版本";
+        await vm.SaveAsync();
+        vm.Handle(new Vex.Core.Messaging.WorkspaceFilesChangedCommand(_root));
+
+        Assert.DoesNotContain("外部", vm.StatusText);
+        Assert.Equal("我的新版本", await File.ReadAllTextAsync(path));
+    }
+}

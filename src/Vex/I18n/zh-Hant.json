@@ -1304,7 +1304,8 @@
       "WorkbenchExportMd": "匯出 MD",
       "WorkbenchCopyMd": "複製 MD",
       "WorkbenchCopied": "已複製到剪貼簿",
-      "SearchPlaceholder": "全文搜尋…"
+      "SearchPlaceholder": "全文搜尋…",
+      "WorkbenchExternalChanged": "檔案已被外部程式修改，請重載或另存"
     }
   }
 }

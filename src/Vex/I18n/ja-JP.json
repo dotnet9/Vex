@@ -1304,7 +1304,8 @@
       "WorkbenchExportMd": "MD エクスポート",
       "WorkbenchCopyMd": "MD コピー",
       "WorkbenchCopied": "クリップボードにコピーしました",
-      "SearchPlaceholder": "全文検索…"
+      "SearchPlaceholder": "全文検索…",
+      "WorkbenchExternalChanged": "ファイルが外部で変更されました。再読込か名前を付けて保存してください"
     }
   }
 }

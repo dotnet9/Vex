@@ -1304,7 +1304,8 @@
       "WorkbenchExportMd": "Export MD",
       "WorkbenchCopyMd": "Copy MD",
       "WorkbenchCopied": "Copied to clipboard",
-      "SearchPlaceholder": "Search in files…"
+      "SearchPlaceholder": "Search in files…",
+      "WorkbenchExternalChanged": "File modified externally — reload or save as"
     }
   }
 }

@@ -1311,6 +1311,7 @@ namespace Vex
         public static readonly string WorkbenchCopyMd = "Vex.VexL.WorkbenchCopyMd";
         public static readonly string WorkbenchCopied = "Vex.VexL.WorkbenchCopied";
         public static readonly string SearchPlaceholder = "Vex.VexL.SearchPlaceholder";
+        public static readonly string WorkbenchExternalChanged = "Vex.VexL.WorkbenchExternalChanged";
     }
 
 }
