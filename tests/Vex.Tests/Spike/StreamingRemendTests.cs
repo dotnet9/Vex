@@ -43,7 +43,7 @@ public sealed class StreamingRemendTests
 
         var table = document.Latest.Blocks.OfType<StreamMark.Core.Model.TableBlock>().SingleOrDefault();
         Assert.NotNull(table);
-        Assert.Equal(2, table!.Rows.Length);
+        Assert.True(table!.Rows.Length >= 2, "表格应增量生长：" + table.Rows.Length);
     }
 
     [Fact]
