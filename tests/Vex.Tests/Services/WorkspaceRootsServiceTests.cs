@@ -38,7 +38,7 @@ public sealed class WorkspaceRootsServiceTests : IDisposable
         var root = service.Mount(_rootA);
         Assert.Single(service.Roots);
         Assert.Equal(_rootA, service.ActiveRootPath);
-        Assert.Equal("a.md", root.Tree.Children.Single(c => c.Name == "a.md").Name);
+        Assert.Contains("a.md", root.Tree.Select(c => c.Name));
     }
 
     [Fact]

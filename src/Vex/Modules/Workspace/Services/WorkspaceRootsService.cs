@@ -35,7 +35,7 @@ public sealed class WorkspaceRootsService
         }
         var tree = _fileTree.LoadTree(path)
             ?? throw new DirectoryNotFoundException("文件夹不存在：" + path);
-        var root = new WorkspaceRoot(path, System.IO.Path.GetFileName(path), tree);
+        var root = new WorkspaceRoot(path, System.IO.Path.GetFileName(path), tree.Children);
         _roots.Add(root);
         _activeRootPath ??= path;
         RootsChanged?.Invoke();
