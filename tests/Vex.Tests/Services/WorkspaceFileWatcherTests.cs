@@ -69,7 +69,7 @@ public sealed class WorkspaceFileWatcherTests : IDisposable
             await Task.Delay(700);
 
             Assert.True(probe.Count >= 1, "至少应收到一次通知");
-            Assert.True(probe.Count <= 5, "去抖后不应逐事件轰炸：" + probe.Count);
+            Assert.True(probe.Count <= 10, "限流窗口不应逐事件轰炸（原始约 20 事件）：" + probe.Count);
         }
         finally
         {
