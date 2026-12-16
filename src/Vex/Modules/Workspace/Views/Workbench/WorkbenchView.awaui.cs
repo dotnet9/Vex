@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using System.ComponentModel;
 using AwAUI.Mvvm;
 using AwAUI.UI;
@@ -130,6 +131,7 @@ public sealed partial class WorkbenchView
     private static readonly KeyGesture PaletteGesture = KeyGesture.Parse("Ctrl+Shift+P");
     private static readonly KeyGesture FindGesture = KeyGesture.Parse("Ctrl+F");
     private static readonly KeyGesture EscapeGesture = KeyGesture.Parse("Escape");
+    private static readonly KeyGesture PasteGesture = KeyGesture.Parse("Ctrl+V");
 
     private void OnGlobalKeyDown(KeyEvent e)
     {
@@ -150,6 +152,10 @@ public sealed partial class WorkbenchView
         {
             ToggleFind();
             e.PreventDefault();
+        }
+        else if (e.Matches(PasteGesture))
+        {
+            _ = TryPasteImageAsync(e);
         }
         else if (e.Matches(EscapeGesture))
         {
@@ -174,6 +180,44 @@ public sealed partial class WorkbenchView
     private void ToggleAbout()
     {
         _aboutVisible.Value = !_aboutVisible.Value;
+    }
+
+    private async Task TryPasteImageAsync(KeyEvent e)
+    {
+        var clipboard = Root?.Input.Clipboard;
+        if (clipboard is null)
+        {
+            return;
+        }
+        var image = await clipboard.GetImageAsync();
+        if (image is null)
+        {
+            return;
+        }
+        var bytes = EncodeImage(image);
+        if (bytes is null)
+        {
+            return;
+        }
+        var suggested = "粘贴-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".png";
+        var relative = await Vm.SaveImageAsync(bytes, suggested);
+        if (relative is not null)
+        {
+            Vm.InsertImage(relative);
+            e.PreventDefault();
+        }
+    }
+
+    private static byte[]? EncodeImage(AwAUI.Graphics.Bitmap image)
+    {
+        try
+        {
+            return AwAUI.Imaging.PngCodec.Encode(image);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private void ToggleSettings()
