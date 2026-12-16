@@ -341,11 +341,11 @@ public sealed class WorkbenchViewModel : ObservableObject
         if (string.Equals(command.RootPath, RootPath, StringComparison.OrdinalIgnoreCase) && RootPath is not null)
         {
             TreeRoot = _fileTree.LoadTree(RootPath);
-            if (Store.HasPath && Store.HasExternalChanges() && !Store.IsDirty)
-            {
-                StatusText = T(VexL.WorkbenchExternalChanged);
-                RaisePropertyChanged(nameof(StatusText));
-            }
+        }
+        if (Store.HasPath && Store.HasExternalChanges() && !Store.IsDirty)
+        {
+            StatusText = T(VexL.WorkbenchExternalChanged);
+            RaisePropertyChanged(nameof(StatusText));
         }
     }
 
