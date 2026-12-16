@@ -16,7 +16,7 @@ public sealed partial class WorkbenchView
     private readonly State<bool> _showPreview = new(true);
     private readonly State<bool> _findVisible = new(false);
     private readonly State<string> _searchQuery = new(string.Empty);
-    private readonly State<System.Collections.Generic.IReadOnlyList<FileSearchResult>?> _searchResults = new(null);
+    private readonly State<System.Collections.Generic.IReadOnlyList<FileSearchResult>?> _searchResults = new(() => null);
     private System.Threading.CancellationTokenSource? _searchDebounce;
     private readonly State<string> _theme = new("light");
     private readonly State<string> _palette = new("graphite");
@@ -75,6 +75,8 @@ public sealed partial class WorkbenchView
     {
         _themeService?.Toggle();
     }
+
+    private string T(string key) => Vm.T(key);
 
     private void OnSearchQueryChanged(string value)
     {
