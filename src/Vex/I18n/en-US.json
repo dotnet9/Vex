@@ -1331,7 +1331,15 @@
       "SettingsOff": "Off",
       "AboutTitle": "About",
       "AboutVersion": "Version",
-      "AboutClose": "Close"
+      "AboutClose": "Close",
+      "UpdateCheck": "Check Updates",
+      "UpdateLatestFormat": "Already up to date {0}",
+      "UpdateAvailableFormat": "New version {0} available",
+      "UpdateDownload": "Download",
+      "UpdateDownloaded": "Downloaded and verified",
+      "UpdateDownloadFailed": "Download failed",
+      "UpdateNoAsset": "No installer for this platform yet",
+      "UpdateError": "Check failed: {0}"
     }
   }
 }

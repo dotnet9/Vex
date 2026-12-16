@@ -160,6 +160,22 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(Markdown));
     }
 
+    public string UpdateStatusText { get; private set; } = string.Empty;
+
+    public string? UpdateDownloadUrl { get; private set; }
+
+    public string UpdateVersionText { get; private set; } = string.Empty;
+
+    public void SetUpdateStatus(string text, string? downloadUrl, string versionText)
+    {
+        UpdateStatusText = text;
+        UpdateDownloadUrl = downloadUrl;
+        UpdateVersionText = versionText;
+        RaisePropertyChanged(nameof(UpdateStatusText));
+        RaisePropertyChanged(nameof(UpdateDownloadUrl));
+        RaisePropertyChanged(nameof(UpdateVersionText));
+    }
+
     public bool ToggleTask(int sourceOffset)
     {
         var markdown = Store.Markdown;

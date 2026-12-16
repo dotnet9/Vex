@@ -1,5 +1,12 @@
 using System;
+using System.IO;
+using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
+using AwAUI.Mvvm;
+using AwAUI.Platform;
+using AwAUI.UI;
+using Vex.Modules.Help.Services;
 using Vex.Modules.Workspace.ViewModels;
 using Vex.Services;
 
@@ -11,7 +18,88 @@ public sealed partial class AboutPane
 
     public Action? Closed { get; set; }
 
+    private State<string>? _updateStatus;
+    private State<string?>? _downloadUrl;
+    private UpdateCheckService? _updateService;
+    private string _currentVersion = "0.0.0";
+
+    protected override void OnMount()
+    {
+        _currentVersion = Assembly.GetExecutingAssembly().GetName().Version is { } v
+            ? $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}"
+            : "0.0.0";
+        _updateService = new UpdateCheckService("dotnet9", "Vex.Next", "vex-{version}-win-x64.exe");
+        _updateStatus = new State<string>(string.Empty);
+        _downloadUrl = new State<string?>(() => null);
+        Vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(WorkbenchViewModel.UpdateStatusText))
+            {
+                _updateStatus.Value = Vm.UpdateStatusText;
+                _downloadUrl.Value = Vm.UpdateDownloadUrl;
+            }
+        };
+    }
+
     private string T(string key) => Vm.T(key);
+
+    private async Task CheckUpdateAsync()
+    {
+        if (_updateService is null)
+        {
+            return;
+        }
+        var result = await _updateService.CheckAsync(_currentVersion);
+        if (result.Error is not null)
+        {
+            Vm.SetUpdateStatus(T(VexL.UpdateError) .Replace("{0}", result.Error), null, string.Empty);
+        }
+        else if (result.HasUpdate is false)
+        {
+            Vm.SetUpdateStatus(T(VexL.UpdateLatestFormat).Replace("{0}", result.LatestVersion), null, result.LatestVersion);
+        }
+        else if (result.MatchedAsset is null)
+        {
+            Vm.SetUpdateStatus(T(VexL.UpdateNoAsset), null, result.LatestVersion);
+        }
+        else
+        {
+            Vm.SetUpdateStatus(
+                T(VexL.UpdateAvailableFormat).Replace("{0}", result.LatestVersion),
+                result.MatchedAsset.DownloadUrl,
+                result.LatestVersion);
+        }
+    }
+
+    private async Task DownloadAsync(string url)
+    {
+        try
+        {
+            var storage = Root?.Host?.Window.StorageProvider;
+            if (storage is null)
+            {
+                return;
+            }
+            var fileName = url.Split('/').Last();
+            var file = await storage.SaveFileAsync(new FilePickerOptions
+            {
+                Title = T(VexL.UpdateDownload),
+                SuggestedFileName = fileName,
+            });
+            if (file is null)
+            {
+                return;
+            }
+            using var client = new System.Net.Http.HttpClient();
+            var bytes = await client.GetByteArrayAsync(url);
+            await File.WriteAllBytesAsync(file.Path, bytes);
+            Vm.SetStatus(T(VexL.UpdateDownloaded));
+        }
+        catch (Exception)
+        {
+            Vm.SetStatus(T(VexL.UpdateDownloadFailed));
+        }
+    }
 
     private string VersionText()
     {

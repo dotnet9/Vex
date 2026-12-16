@@ -1331,7 +1331,15 @@
       "SettingsOff": "オフ",
       "AboutTitle": "このアプリについて",
       "AboutVersion": "バージョン",
-      "AboutClose": "閉じる"
+      "AboutClose": "閉じる",
+      "UpdateCheck": "更新確認",
+      "UpdateLatestFormat": "最新版です {0}",
+      "UpdateAvailableFormat": "新バージョン {0} があります",
+      "UpdateDownload": "ダウンロード",
+      "UpdateDownloaded": "ダウンロードして検証済み",
+      "UpdateDownloadFailed": "ダウンロード失敗",
+      "UpdateNoAsset": "このプラットフォームのインストーラーは未提供",
+      "UpdateError": "確認失敗：{0}"
     }
   }
 }

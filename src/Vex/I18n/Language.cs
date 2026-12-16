@@ -1338,6 +1338,14 @@ namespace Vex
         public static readonly string AboutTitle = "Vex.VexL.AboutTitle";
         public static readonly string AboutVersion = "Vex.VexL.AboutVersion";
         public static readonly string AboutClose = "Vex.VexL.AboutClose";
+        public static readonly string UpdateCheck = "Vex.VexL.UpdateCheck";
+        public static readonly string UpdateLatestFormat = "Vex.VexL.UpdateLatestFormat";
+        public static readonly string UpdateAvailableFormat = "Vex.VexL.UpdateAvailableFormat";
+        public static readonly string UpdateDownload = "Vex.VexL.UpdateDownload";
+        public static readonly string UpdateDownloaded = "Vex.VexL.UpdateDownloaded";
+        public static readonly string UpdateDownloadFailed = "Vex.VexL.UpdateDownloadFailed";
+        public static readonly string UpdateNoAsset = "Vex.VexL.UpdateNoAsset";
+        public static readonly string UpdateError = "Vex.VexL.UpdateError";
     }
 
 }

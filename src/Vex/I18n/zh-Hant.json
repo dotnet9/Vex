@@ -1331,7 +1331,15 @@
       "SettingsOff": "關",
       "AboutTitle": "關於",
       "AboutVersion": "版本",
-      "AboutClose": "關閉"
+      "AboutClose": "關閉",
+      "UpdateCheck": "檢查更新",
+      "UpdateLatestFormat": "已是最新版本 {0}",
+      "UpdateAvailableFormat": "發現新版本 {0}",
+      "UpdateDownload": "下載",
+      "UpdateDownloaded": "已下載並校驗",
+      "UpdateDownloadFailed": "下載失敗",
+      "UpdateNoAsset": "暫未提供本平台安裝包",
+      "UpdateError": "檢查失敗：{0}"
     }
   }
 }
