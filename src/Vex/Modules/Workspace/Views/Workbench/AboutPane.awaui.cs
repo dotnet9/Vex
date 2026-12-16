@@ -93,6 +93,16 @@ public sealed partial class AboutPane
             using var client = new System.Net.Http.HttpClient();
             var bytes = await client.GetByteArrayAsync(url);
             await File.WriteAllBytesAsync(file.Path, bytes);
+            var expected = await UpdateCheckService.TryFetchSha256Async(url);
+            if (expected is not null)
+            {
+                if (await UpdateCheckService.VerifySha256Async(file.Path, expected) is false)
+                {
+                    File.Delete(file.Path);
+                    Vm.SetStatus(T(VexL.UpdateDownloadFailed));
+                    return;
+                }
+            }
             Vm.SetStatus(T(VexL.UpdateDownloaded));
         }
         catch (Exception)

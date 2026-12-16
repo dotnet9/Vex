@@ -65,6 +65,27 @@ public sealed class UpdateCheckService
         }
     }
 
+    public static async Task<string?> TryFetchSha256Async(string downloadUrl)
+    {
+        try
+        {
+            using var client = new HttpClient();
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Vex-Update-Check");
+            var shaUrl = downloadUrl + ".sha256";
+            var text = await client.GetStringAsync(shaUrl);
+            var token = text.Trim().Split(new[] { ' ', '\t', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+            return token is { Length: 64 } ? token.ToLowerInvariant() : null;
+        }
+        catch (HttpRequestException)
+        {
+            return null;
+        }
+        catch (System.Text.RegularExpressions.RegexMatchTimeoutException)
+        {
+            return null;
+        }
+    }
+
     public static async Task<bool> VerifySha256Async(string filePath, string expectedSha256)
     {
         await using var stream = File.OpenRead(filePath);
