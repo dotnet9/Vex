@@ -154,6 +154,43 @@ public sealed class WorkbenchViewModel : ObservableObject
         StatusText = text;
     }
 
+    public bool ToggleTask(int sourceOffset)
+    {
+        var markdown = Store.Markdown;
+        if (sourceOffset < 0 || sourceOffset >= markdown.Length)
+        {
+            return false;
+        }
+        var lineStart = markdown.LastIndexOf('\n', Math.Clamp(sourceOffset - 1, 0, markdown.Length - 1)) + 1;
+        if (sourceOffset < lineStart)
+        {
+            lineStart = sourceOffset;
+        }
+        var lineEnd = markdown.IndexOf('\n', lineStart);
+        if (lineEnd < 0)
+        {
+            lineEnd = markdown.Length;
+        }
+        var line = markdown[lineStart..lineEnd];
+        string updated;
+        var uncheckedMarker = line.IndexOf("- [ ]", StringComparison.Ordinal);
+        var checkedMarker = line.IndexOf("- [x]", StringComparison.Ordinal);
+        if (checkedMarker >= 0)
+        {
+            updated = line[..checkedMarker] + "- [ ]" + line[(checkedMarker + 5)..];
+        }
+        else if (uncheckedMarker >= 0)
+        {
+            updated = line[..uncheckedMarker] + "- [x]" + line[(uncheckedMarker + 5)..];
+        }
+        else
+        {
+            return false;
+        }
+        Store.UpdateContent(markdown[..lineStart] + updated + markdown[lineEnd..]);
+        return true;
+    }
+
     public void NavigateToOutline(OutlineItem item)
     {
         EventBus.Default.Publish(new NavigateToLineCommand(item.Line));
