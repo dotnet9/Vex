@@ -1,0 +1,2 @@
+:root{color-scheme:light;--scrim-hue:#10182b;--scrim-alpha:53%;--shadow:0 20px 80px #203d3014,0 2px 12px #203d300a;--pop-shadow:0 12px 40px #233e3020,0 2px 8px #233e3010;--font:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;--serif:"Iowan Old Style","Noto Serif SC","Songti SC",SimSun,serif;--mono:"Cascadia Code","SFMono-Regular",Consolas,monospace;--radius:10px}
+:root[data-theme=dark]{color-scheme:dark;--scrim-hue:#02050b;--scrim-alpha:66%;--shadow:0 20px 80px #0004;--pop-shadow:0 12px 40px #0005,0 2px 8px #0003}

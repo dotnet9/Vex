@@ -22,6 +22,6 @@
 
     .preview-empty {
         font-size: 13px;
-        color: var(--aw-text-muted);
+        color: var(--muted);
     }
 </style>

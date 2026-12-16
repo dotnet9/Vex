@@ -1,4 +1,4 @@
-<div class="ws-root">
+<div class="ws-root" data-theme="light" data-palette="graphite">
     <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" />
     <div class="ws-frame">
         <FileTreeView Vm="@Vm" />
@@ -16,8 +16,8 @@
         height: 100vh;
         display: flex;
         flex-direction: column;
-        background-color: var(--aw-bg);
-        color: var(--aw-text);
+        background-color: var(--bg);
+        color: var(--fg);
     }
 
     .ws-frame {

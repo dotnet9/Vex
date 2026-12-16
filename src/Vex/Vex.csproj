@@ -23,6 +23,9 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="I18n\*.json" />
+    <AwAUIGlobalStylesheet Include="Styles/tokens.css" />
+    <AwAUIGlobalStylesheet Include="Styles/palettes.css" />
+    <AwAUIGlobalStylesheet Include="Styles/density.css" />
     <TrimmerRootDescriptor Include="Properties\Trimming\TrimmerRoots.xml" />
   </ItemGroup>
   <ItemGroup>
