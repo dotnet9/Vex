@@ -1430,7 +1430,10 @@
       "GitLastPull": "Last pull",
       "GitNeverPulled": "Never pulled",
       "GitSyncDone": "Synced with origin",
-      "GitSyncFailed": "Sync failed"
+      "GitSyncFailed": "Sync failed",
+      "InstantHint": "Ctrl+Enter to finish · Esc to cancel",
+      "InstantEditBlock": "Click a block to edit",
+      "InstantBlockUpdated": "Block synced to the document"
     }
   }
 }

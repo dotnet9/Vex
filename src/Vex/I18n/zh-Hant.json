@@ -1430,7 +1430,10 @@
       "GitLastPull": "上次拉取",
       "GitNeverPulled": "從未拉取",
       "GitSyncDone": "已與 origin 同步",
-      "GitSyncFailed": "同步失敗"
+      "GitSyncFailed": "同步失敗",
+      "InstantHint": "Ctrl+Enter 完成 · Esc 取消本塊",
+      "InstantEditBlock": "點擊塊開始編輯",
+      "InstantBlockUpdated": "本塊已同步到正文"
     }
   }
 }

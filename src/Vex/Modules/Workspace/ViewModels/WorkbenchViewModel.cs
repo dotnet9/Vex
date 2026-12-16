@@ -698,6 +698,20 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(MapSettingsVersion));
     }
 
+    public IReadOnlyList<InstantBlock> InstantBlocks() => InstantEditing.Slice(Store.Markdown);
+
+    public void CommitInstantBlock(int start, int end, string raw)
+    {
+        var updated = InstantEditing.Commit(Store.Markdown, start, end, raw);
+        if (string.Equals(updated, Store.Markdown, StringComparison.Ordinal))
+        {
+            return;
+        }
+        Store.UpdateContent(updated);
+        StatusText = T(VexL.InstantBlockUpdated);
+        RaisePropertyChanged(nameof(StatusText));
+    }
+
     public void ToggleMapSource()
     {
         if (_mapSourceReturnLayout is null)

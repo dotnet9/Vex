@@ -1437,6 +1437,9 @@ namespace Vex
         public static readonly string GitNeverPulled = "Vex.VexL.GitNeverPulled";
         public static readonly string GitSyncDone = "Vex.VexL.GitSyncDone";
         public static readonly string GitSyncFailed = "Vex.VexL.GitSyncFailed";
+        public static readonly string InstantHint = "Vex.VexL.InstantHint";
+        public static readonly string InstantEditBlock = "Vex.VexL.InstantEditBlock";
+        public static readonly string InstantBlockUpdated = "Vex.VexL.InstantBlockUpdated";
     }
 
 }

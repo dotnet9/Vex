@@ -1430,7 +1430,10 @@
       "GitLastPull": "前回のプル",
       "GitNeverPulled": "未プル",
       "GitSyncDone": "origin と同期しました",
-      "GitSyncFailed": "同期に失敗しました"
+      "GitSyncFailed": "同期に失敗しました",
+      "InstantHint": "Ctrl+Enter で確定 · Esc で取消",
+      "InstantEditBlock": "ブロックをクリックして編集",
+      "InstantBlockUpdated": "ブロックを本文に同期しました"
     }
   }
 }
