@@ -1410,6 +1410,24 @@ namespace Vex
         public static readonly string GitErrorNoRepository = "Vex.VexL.GitErrorNoRepository";
         public static readonly string GitErrorCommitSummaryRequired = "Vex.VexL.GitErrorCommitSummaryRequired";
         public static readonly string GitErrorNothingChecked = "Vex.VexL.GitErrorNothingChecked";
+        public static readonly string MapHeadingsOnly = "Vex.VexL.MapHeadingsOnly";
+        public static readonly string MapCollapseAll = "Vex.VexL.MapCollapseAll";
+        public static readonly string MapExpandAll = "Vex.VexL.MapExpandAll";
+        public static readonly string MapLegendContent = "Vex.VexL.MapLegendContent";
+        public static readonly string MapCloseSettings = "Vex.VexL.MapCloseSettings";
+        public static readonly string MapSummaryLength = "Vex.VexL.MapSummaryLength";
+        public static readonly string MapSummaryNote = "Vex.VexL.MapSummaryNote";
+        public static readonly string MapShowParagraphs = "Vex.VexL.MapShowParagraphs";
+        public static readonly string MapShowLists = "Vex.VexL.MapShowLists";
+        public static readonly string MapShowBlocks = "Vex.VexL.MapShowBlocks";
+        public static readonly string MapSummaryPreview = "Vex.VexL.MapSummaryPreview";
+        public static readonly string MapResetSettings = "Vex.VexL.MapResetSettings";
+        public static readonly string MapStyleQuiet = "Vex.VexL.MapStyleQuiet";
+        public static readonly string MapStyleColorful = "Vex.VexL.MapStyleColorful";
+        public static readonly string MapStyleOutline = "Vex.VexL.MapStyleOutline";
+        public static readonly string MapStyleCapsule = "Vex.VexL.MapStyleCapsule";
+        public static readonly string MapStyleUnderline = "Vex.VexL.MapStyleUnderline";
+        public static readonly string MapStyleMono = "Vex.VexL.MapStyleMono";
     }
 
 }

@@ -110,7 +110,8 @@ public sealed class HeadlessMapTests : IDisposable
     {
         var (root, _) = MountMap(Sample);
         var nodes = root.RootElement.CollectByClass("map-node");
-        Assert.Equal(3, nodes.Count);
+        Assert.Equal(6, nodes.Count);
+        Assert.Equal(3, nodes.Count(node => node.MapHas("content")));
         Assert.Single(nodes.Where(node => node.MapHas("root")));
         var rootText = string.Join("", CollectTexts(nodes.First(node => node.MapHas("root"))));
         Assert.Contains("计划", rootText);
@@ -123,7 +124,7 @@ public sealed class HeadlessMapTests : IDisposable
     public void Map_SelectChapterMarksNodeSelected()
     {
         var (root, vm) = MountMap(Sample);
-        var start = vm.BuildChapterMap().Root.Children[0].Start;
+        var start = new MarkdownChapterDocument(vm.Markdown).Chapters.First(item => item.Title == "背景").Start;
         vm.SelectChapter(start);
         for (var i = 0; i < 10 && root.NeedsFrame; i++)
         {
@@ -203,7 +204,7 @@ public sealed class HeadlessMapTests : IDisposable
     public void Map_SelectionShowsChapterInspector()
     {
         var (root, vm) = MountMap(Sample);
-        var background = vm.BuildChapterMap().Root.Children[0];
+        var background = new MarkdownChapterDocument(vm.Markdown).Chapters.First(item => item.Title == "背景");
         vm.SelectChapter(background.Start);
         for (var i = 0; i < 10 && root.NeedsFrame; i++)
         {
@@ -226,7 +227,7 @@ public sealed class HeadlessMapTests : IDisposable
     public void Map_SelectionResetHidesInspector()
     {
         var (root, vm) = MountMap(Sample);
-        vm.SelectChapter(vm.BuildChapterMap().Root.Children[0].Start);
+        vm.SelectChapter(new MarkdownChapterDocument(vm.Markdown).Chapters.First(item => item.Title == "背景").Start);
         for (var i = 0; i < 10 && root.NeedsFrame; i++)
         {
             root.RunFrame();

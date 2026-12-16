@@ -24,6 +24,8 @@ public sealed partial class MapPane
     private ChapterMapLayout.Graph? _graph;
     private int _graphMapVersion = -1;
     private int _graphLayoutVersion = -1;
+    private int _graphSettingsVersion = -1;
+    private int _graphCollapsedVersion = -1;
     private SvgDocument? _links;
     private float _zoom = 1f;
     private float _panX;
@@ -34,6 +36,8 @@ public sealed partial class MapPane
     private Point _pressPoint;
     private bool _dragging;
     private ChapterMapDrop.Decision? _drop;
+    private readonly State<bool> _settingsVisible = new(false);
+    private readonly State<string> _summaryLengthInput = new("30");
     private readonly State<string> _titleDraft = new(string.Empty);
     private readonly State<string> _bodyDraft = new(string.Empty);
     private readonly State<bool> _deleteDialogVisible = new(false);
@@ -54,6 +58,8 @@ public sealed partial class MapPane
     {
         if (e.PropertyName == nameof(WorkbenchViewModel.MapVersion)
             || e.PropertyName == nameof(WorkbenchViewModel.MapLayoutVersion)
+            || e.PropertyName == nameof(WorkbenchViewModel.MapSettingsVersion)
+            || e.PropertyName == nameof(WorkbenchViewModel.MapCollapsedVersion)
             || e.PropertyName == nameof(WorkbenchViewModel.MapSelectionVersion))
         {
             RefreshDrafts();
@@ -223,13 +229,16 @@ public sealed partial class MapPane
 
     private ChapterMapLayout.Graph? Graph()
     {
-        if (_graph is null || Vm.MapVersion != _graphMapVersion || Vm.MapLayoutVersion != _graphLayoutVersion)
+        if (_graph is null || Vm.MapVersion != _graphMapVersion || Vm.MapLayoutVersion != _graphLayoutVersion
+            || Vm.MapSettingsVersion != _graphSettingsVersion || Vm.MapCollapsedVersion != _graphCollapsedVersion)
         {
             var tree = Vm.BuildChapterMap();
             ChapterMapLayoutModeCatalog.TryParse(Vm.MapLayout, out var mode);
             _graph = ChapterMapLayout.Layout(tree, mode, Measure);
             _graphMapVersion = Vm.MapVersion;
             _graphLayoutVersion = Vm.MapLayoutVersion;
+            _graphSettingsVersion = Vm.MapSettingsVersion;
+            _graphCollapsedVersion = Vm.MapCollapsedVersion;
             _links = null;
         }
         return _graph.Items.Count > 0 ? _graph : null;
@@ -238,9 +247,13 @@ public sealed partial class MapPane
     private static (float Width, float Height) Measure(ChapterMapTree.Node node)
     {
         var width = node.IsRoot && node.Level == 1 ? 214f : 224f;
-        var lines = Math.Max(1, (int)MathF.Ceiling(node.Title.Length / 13f));
-        var height = MathF.Max(ChapterMapLayout.DefaultHeight, 20f + lines * 22f);
-        return (width, height);
+        if (node.IsHeading)
+        {
+            var headingLines = Math.Max(1, (int)MathF.Ceiling(node.Title.Length / 13f));
+            return (width, MathF.Max(ChapterMapLayout.DefaultHeight, 20f + headingLines * 22f));
+        }
+        var contentLines = Math.Max(1, (int)MathF.Ceiling(node.Title.Length / 28f));
+        return (width, MathF.Max(36f, 16f + contentLines * 20f));
     }
 
     private string MapTitle()
@@ -311,13 +324,97 @@ public sealed partial class MapPane
 
     private string NodeClass(ChapterMapLayout.Item item)
     {
-        var isRoot = item.Parent is null;
-        var classes = isRoot ? "map-node root" : Vm.SelectedChapterStart == item.Node.Start ? "map-node selected" : "map-node";
+        var classes = item.Parent is null
+            ? "map-node root"
+            : Vm.SelectedChapterStart == item.Node.Start ? "map-node selected" : "map-node";
+        if (item.Parent is not null && item.Node.IsHeading is false)
+        {
+            classes += " content";
+        }
         if (_dragging && _drop is { Valid: true } drop && drop.Target == item)
         {
             classes += " chapter-drag-" + drop.Position;
         }
         return classes;
+    }
+
+    private string ToolbarOn(bool active) => active ? "toolbar-button on" : "toolbar-button";
+
+    private bool HeadingsOnlyActive() => Vm.MapHeadingsOnly;
+
+    private void ToggleHeadingsOnly()
+    {
+        FlushDrafts();
+        Vm.ToggleMapHeadingsOnly();
+    }
+
+    private string CollapseAllLabel() => Vm.MapCollapsedCount > 0 ? T(VexL.MapExpandAll) : T(VexL.MapCollapseAll);
+
+    private void ToggleCollapseAll()
+    {
+        if (Vm.MapCollapsedCount > 0)
+        {
+            Vm.ExpandMapAll();
+        }
+        else
+        {
+            Vm.CollapseMapAll();
+        }
+    }
+
+    private bool IsSourceMap() => Vm.Layout == "source-map";
+
+    private void ToggleMapSource() => Vm.ToggleMapSource();
+
+    private void ToggleSettings() => _settingsVisible.Value = !_settingsVisible.Value;
+
+    private string CollapseGlyph(ChapterMapLayout.Item item) => Vm.IsMapCollapsed(item.Node.Start) ? "+" : "\u2212";
+
+    private void ToggleCollapse(ChapterMapLayout.Item item, PointerEvent e)
+    {
+        e.StopPropagation();
+        Vm.ToggleMapCollapsed(item.Node.Start);
+    }
+
+    private void OnSummaryLengthInput(string value)
+    {
+        _summaryLengthInput.Value = value;
+        if (int.TryParse(value, out var length))
+        {
+            Vm.SetMapDisplay(length, null, null, null);
+        }
+    }
+
+    private void SetDisplay(bool? paragraphs, bool? lists, bool? blocks)
+    {
+        Vm.SetMapDisplay(null, paragraphs, lists, blocks);
+    }
+
+    private string SummaryExample()
+    {
+        var sample = "欢迎使用维刻，这是一段用于预览摘要截断效果的示例文本，包含中英文混排 words。";
+        return ChapterMapBlocks.Clip(sample, Vm.MapSummaryLength);
+    }
+
+    private static (string Key, string Label)[] StyleItems() =>
+    [
+        ("quiet", VexL.MapStyleQuiet),
+        ("colorful", VexL.MapStyleColorful),
+        ("outline", VexL.MapStyleOutline),
+        ("capsule", VexL.MapStyleCapsule),
+        ("underline", VexL.MapStyleUnderline),
+        ("mono", VexL.MapStyleMono),
+    ];
+
+    private string StyleButtonClass(string key) => Vm.MapStyle == key ? "on" : string.Empty;
+
+    private void SetStyle(string key) => Vm.SetMapStyle(key);
+
+    private void ResetSettings()
+    {
+        Vm.SetMapDisplay(30, true, true, false);
+        Vm.SetMapStyle("quiet");
+        _summaryLengthInput.Value = "30";
     }
 
     private string NodeStyle(ChapterMapLayout.Item item)
@@ -328,6 +425,10 @@ public sealed partial class MapPane
 
     private void OnNodeClick(ChapterMapLayout.Item item)
     {
+        if (item.Node.IsHeading is false)
+        {
+            return;
+        }
         if (Vm.SelectedChapterStart >= 0 && Vm.SelectedChapterStart != item.Node.Start)
         {
             FlushDrafts();

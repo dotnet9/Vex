@@ -99,6 +99,15 @@ public sealed class VexApplication : Application
         workbenchVm.SetLayout(savedSettings.Layout);
         workbenchVm.SetEditorPreferences(savedSettings.EditorFontSize, savedSettings.EditorFontFamily);
         workbenchVm.SetAutoSave(savedSettings.AutoSave, savedSettings.AutoSaveDelayMilliseconds);
+        workbenchVm.SetMapDisplay(
+            savedSettings.MindMapSummaryLength,
+            savedSettings.MindMapShowParagraphs,
+            savedSettings.MindMapShowLists,
+            savedSettings.MindMapShowBlocks);
+        if (savedSettings.MapStyle is { } mapStyle)
+        {
+            workbenchVm.SetMapStyle(mapStyle);
+        }
         workbenchVm.RegisterCommand("file.new", "新建文档", workbenchVm.NewDocument);
         workbenchVm.RegisterCommand("file.save", "保存", () => _ = workbenchVm.SaveAsync());
         workbenchVm.RegisterCommand("view.theme", "切换深浅主题", themeService.Toggle);
@@ -144,6 +153,17 @@ public sealed class VexApplication : Application
                 {
                     s.WorkspaceRoots = workbenchVm.MountedRootPaths.ToList();
                     s.ActiveWorkspaceRoot = workbenchVm.RootPath;
+                });
+            }
+            if (e.PropertyName == nameof(WorkbenchViewModel.MapSettingsVersion))
+            {
+                appSettings.Update(s =>
+                {
+                    s.MindMapSummaryLength = workbenchVm.MapSummaryLength;
+                    s.MindMapShowParagraphs = workbenchVm.MapShowParagraphs;
+                    s.MindMapShowLists = workbenchVm.MapShowLists;
+                    s.MindMapShowBlocks = workbenchVm.MapShowBlocks;
+                    s.MapStyle = workbenchVm.MapStyle;
                 });
             }
         };

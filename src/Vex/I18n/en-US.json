@@ -1403,7 +1403,25 @@
       "GitStatusConflicted": "Conflicted",
       "GitErrorNoRepository": "Git repository not initialized",
       "GitErrorCommitSummaryRequired": "Commit summary is required",
-      "GitErrorNothingChecked": "Check at least one changed file"
+      "GitErrorNothingChecked": "Check at least one changed file",
+      "MapHeadingsOnly": "Headings only",
+      "MapCollapseAll": "Collapse branches",
+      "MapExpandAll": "Expand branches",
+      "MapLegendContent": "Content summary",
+      "MapCloseSettings": "Close map display",
+      "MapSummaryLength": "Summary length",
+      "MapSummaryNote": "Default 30 characters, range 1–120. Clipped by visible characters; the ellipsis is not counted and the full text is preserved.",
+      "MapShowParagraphs": "Show paragraphs and quotes",
+      "MapShowLists": "Show list items",
+      "MapShowBlocks": "Show code block and table summaries",
+      "MapSummaryPreview": "Summary preview",
+      "MapResetSettings": "Reset to defaults",
+      "MapStyleQuiet": "Quiet",
+      "MapStyleColorful": "Colorful",
+      "MapStyleOutline": "Outline",
+      "MapStyleCapsule": "Capsule",
+      "MapStyleUnderline": "Underline",
+      "MapStyleMono": "Mono"
     }
   }
 }

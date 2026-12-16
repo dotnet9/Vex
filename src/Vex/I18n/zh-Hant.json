@@ -1403,7 +1403,25 @@
       "GitStatusConflicted": "衝突",
       "GitErrorNoRepository": "未初始化 Git 倉庫",
       "GitErrorCommitSummaryRequired": "需要填寫提交摘要",
-      "GitErrorNothingChecked": "請至少勾選一個變更檔案"
+      "GitErrorNothingChecked": "請至少勾選一個變更檔案",
+      "MapHeadingsOnly": "僅標題",
+      "MapCollapseAll": "收起分支",
+      "MapExpandAll": "展開分支",
+      "MapLegendContent": "內容摘要",
+      "MapCloseSettings": "關閉導圖顯示",
+      "MapSummaryLength": "內容摘要長度",
+      "MapSummaryNote": "預設 30 字，可設定 1～120 字。按可見字元擷取，刪節號不計入；全文始終保留。",
+      "MapShowParagraphs": "顯示段落與引用",
+      "MapShowLists": "顯示列表項",
+      "MapShowBlocks": "顯示代碼塊與表格摘要",
+      "MapSummaryPreview": "摘要預覽",
+      "MapResetSettings": "恢復預設設定",
+      "MapStyleQuiet": "清雅",
+      "MapStyleColorful": "繽紛",
+      "MapStyleOutline": "線框",
+      "MapStyleCapsule": "膠囊",
+      "MapStyleUnderline": "脈絡",
+      "MapStyleMono": "黑白"
     }
   }
 }

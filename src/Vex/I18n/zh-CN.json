@@ -1403,7 +1403,25 @@
       "GitStatusConflicted": "冲突",
       "GitErrorNoRepository": "未初始化 Git 仓库",
       "GitErrorCommitSummaryRequired": "需要填写提交摘要",
-      "GitErrorNothingChecked": "请至少勾选一个变更文件"
+      "GitErrorNothingChecked": "请至少勾选一个变更文件",
+      "MapHeadingsOnly": "仅标题",
+      "MapCollapseAll": "收起分支",
+      "MapExpandAll": "展开分支",
+      "MapLegendContent": "内容摘要",
+      "MapCloseSettings": "关闭导图显示",
+      "MapSummaryLength": "内容摘要长度",
+      "MapSummaryNote": "默认 30 字，可设置 1～120 字。按可见字符截取，省略号不计入；全文始终保留。",
+      "MapShowParagraphs": "显示段落与引用",
+      "MapShowLists": "显示列表项",
+      "MapShowBlocks": "显示代码块与表格摘要",
+      "MapSummaryPreview": "摘要预览",
+      "MapResetSettings": "恢复默认设置",
+      "MapStyleQuiet": "清雅",
+      "MapStyleColorful": "缤纷",
+      "MapStyleOutline": "线框",
+      "MapStyleCapsule": "胶囊",
+      "MapStyleUnderline": "脉络",
+      "MapStyleMono": "黑白"
     }
   }
 }

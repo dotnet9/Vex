@@ -22,6 +22,11 @@ public sealed class AppSettings
     public double? WindowWidth { get; set; }
     public double? WindowHeight { get; set; }
     public bool WindowMaximized { get; set; }
+    public int? MindMapSummaryLength { get; set; }
+    public bool? MindMapShowParagraphs { get; set; }
+    public bool? MindMapShowLists { get; set; }
+    public bool? MindMapShowBlocks { get; set; }
+    public string? MapStyle { get; set; }
 }
 
 public sealed class AppSettingsService

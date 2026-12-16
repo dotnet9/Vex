@@ -563,15 +563,153 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public int MapLayoutVersion { get; private set; }
 
+    public int MapSettingsVersion { get; private set; }
+
+    public int MapCollapsedVersion { get; private set; }
+
+    public string MapStyle { get; private set; } = "quiet";
+
+    public int MapSummaryLength { get; private set; } = 30;
+
+    public bool MapShowParagraphs { get; private set; } = true;
+
+    public bool MapShowLists { get; private set; } = true;
+
+    public bool MapShowBlocks { get; private set; }
+
     public int SelectedChapterStart { get; private set; } = -1;
 
     public int MapSelectionVersion { get; private set; }
+
+    private readonly HashSet<int> _mapCollapsed = [];
+
+    private bool _mapHeadingsOnlySaved;
+
+    private string? _mapSourceReturnLayout;
 
     public ChapterMapTree BuildChapterMap()
     {
         var document = new MarkdownChapterDocument(Store.Markdown);
         var fallback = FileName ?? T(VexL.WorkbenchUntitledTitle);
-        return ChapterMapTree.From(document, fallback);
+        var tree = ChapterMapTree.FromBlocks(document, fallback, MapSummaryLength,
+            MapShowParagraphs, MapShowLists, MapShowBlocks);
+        return _mapCollapsed.Count > 0 ? tree.Prune(_mapCollapsed) : tree;
+    }
+
+    public bool IsMapCollapsed(int start) => _mapCollapsed.Contains(start);
+
+    public int MapCollapsedCount => _mapCollapsed.Count;
+
+    public void ToggleMapCollapsed(int start)
+    {
+        if (_mapCollapsed.Remove(start) is false && _mapCollapsed.Add(start))
+        {
+            MapCollapsedVersion++;
+            RaisePropertyChanged(nameof(MapCollapsedVersion));
+        }
+    }
+
+    public void CollapseMapAll()
+    {
+        var tree = ChapterMapTree.FromBlocks(new MarkdownChapterDocument(Store.Markdown),
+            FileName ?? T(VexL.WorkbenchUntitledTitle), MapSummaryLength,
+            MapShowParagraphs, MapShowLists, MapShowBlocks);
+        _mapCollapsed.Clear();
+        foreach (var node in tree.Nodes)
+        {
+            if (node.Parent is not null && node.IsHeading && node.Children.Count > 0)
+            {
+                _mapCollapsed.Add(node.Start);
+            }
+        }
+        MapCollapsedVersion++;
+        RaisePropertyChanged(nameof(MapCollapsedVersion));
+    }
+
+    public void ExpandMapAll()
+    {
+        if (_mapCollapsed.Count == 0)
+        {
+            return;
+        }
+        _mapCollapsed.Clear();
+        MapCollapsedVersion++;
+        RaisePropertyChanged(nameof(MapCollapsedVersion));
+    }
+
+    public void SetMapDisplay(int? summaryLength, bool? showParagraphs, bool? showLists, bool? showBlocks)
+    {
+        var changed = false;
+        if (summaryLength is { } length && length != MapSummaryLength)
+        {
+            MapSummaryLength = Math.Clamp(length, 1, 120);
+            changed = true;
+        }
+        if (showParagraphs is { } paragraphs && paragraphs != MapShowParagraphs)
+        {
+            MapShowParagraphs = paragraphs;
+            changed = true;
+        }
+        if (showLists is { } lists && lists != MapShowLists)
+        {
+            MapShowLists = lists;
+            changed = true;
+        }
+        if (showBlocks is { } blocks && blocks != MapShowBlocks)
+        {
+            MapShowBlocks = blocks;
+            changed = true;
+        }
+        if (changed)
+        {
+            MapSettingsVersion++;
+            RaisePropertyChanged(nameof(MapSettingsVersion));
+        }
+    }
+
+    public void ToggleMapHeadingsOnly()
+    {
+        var headingsOnly = MapShowParagraphs is false && MapShowLists is false && MapShowBlocks is false;
+        if (headingsOnly)
+        {
+            SetMapDisplay(null, true, true, false);
+            _mapHeadingsOnlySaved = false;
+        }
+        else
+        {
+            _mapHeadingsOnlySaved = true;
+            SetMapDisplay(null, false, false, false);
+        }
+    }
+
+    public bool MapHeadingsOnly => _mapHeadingsOnlySaved;
+
+    private static readonly string[] MapStyleKeys = ["quiet", "colorful", "outline", "capsule", "underline", "mono"];
+
+    public void SetMapStyle(string style)
+    {
+        if (MapStyle == style || MapStyleKeys.Contains(style) is false)
+        {
+            return;
+        }
+        MapStyle = style;
+        MapSettingsVersion++;
+        RaisePropertyChanged(nameof(MapStyle));
+        RaisePropertyChanged(nameof(MapSettingsVersion));
+    }
+
+    public void ToggleMapSource()
+    {
+        if (_mapSourceReturnLayout is null)
+        {
+            _mapSourceReturnLayout = Layout is "source-map" ? "source" : Layout;
+            SetLayout("source-map");
+        }
+        else
+        {
+            SetLayout(_mapSourceReturnLayout);
+            _mapSourceReturnLayout = null;
+        }
     }
 
     public string ChapterTitle(int start)

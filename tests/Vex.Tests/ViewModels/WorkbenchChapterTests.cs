@@ -44,7 +44,7 @@ public sealed class WorkbenchChapterTests : IDisposable
     public void RenameChapter_UpdatesHeadingAndKeepsSelection()
     {
         var vm = CreateViewModel(Sample);
-        var start = vm.BuildChapterMap().Root.Children[0].Start;
+        var start = FindChapter(vm, "背景").Start;
         vm.RenameChapter(start, "  缘起  ");
         Assert.Contains("## 缘起", vm.Markdown);
         Assert.DoesNotContain("背景", vm.Markdown.Split('\n').First(line => line.StartsWith("## ")));
@@ -57,7 +57,7 @@ public sealed class WorkbenchChapterTests : IDisposable
     public void RenameChapter_RejectsBlankTitleWithoutChangingText()
     {
         var vm = CreateViewModel(Sample);
-        var start = vm.BuildChapterMap().Root.Children[0].Start;
+        var start = FindChapter(vm, "背景").Start;
         var before = vm.Markdown;
         vm.RenameChapter(start, "   ");
         Assert.Equal(before, vm.Markdown);
@@ -68,7 +68,7 @@ public sealed class WorkbenchChapterTests : IDisposable
     public void AddChapter_ChildAppendsAfterDescendants()
     {
         var vm = CreateViewModel(Sample);
-        var rootStart = vm.BuildChapterMap().Root.Start;
+        var rootStart = FindChapter(vm, "计划").Start;
         vm.AddChapter(rootStart, child: true);
         var document = new MarkdownChapterDocument(vm.Markdown);
         Assert.Equal("新章节", document.Chapters.Last().Title);
@@ -82,7 +82,7 @@ public sealed class WorkbenchChapterTests : IDisposable
     public void AddChapter_SiblingAppendsAfterSubtreeAtSameLevel()
     {
         var vm = CreateViewModel(Sample);
-        var background = vm.BuildChapterMap().Root.Children[0];
+        var background = FindChapter(vm, "背景");
         vm.AddChapter(background.Start, child: false);
         var document = new MarkdownChapterDocument(vm.Markdown);
         var added = document.Chapters.First(item => item.Title == "新章节");
@@ -108,22 +108,21 @@ public sealed class WorkbenchChapterTests : IDisposable
     public void DeleteChapter_RemovesSubtreeAndSelectsParent()
     {
         var vm = CreateViewModel(Sample);
-        var tree = vm.BuildChapterMap();
-        var background = tree.Root.Children[0];
-        var childStart = background.Children[0].Start;
+        var background = FindChapter(vm, "背景");
+        var childStart = FindChapter(vm, "由来").Start;
         vm.DeleteChapter(background.Start, keepContent: false);
         Assert.DoesNotContain("## 背景", vm.Markdown);
         Assert.DoesNotContain("### 由来", vm.Markdown);
         Assert.DoesNotContain("背景正文", vm.Markdown);
         Assert.Null(new MarkdownChapterDocument(vm.Markdown).At(childStart));
-        Assert.Equal(tree.Root.Start, vm.SelectedChapterStart);
+        Assert.Equal(FindChapter(vm, "计划").Start, vm.SelectedChapterStart);
     }
 
     [Fact]
     public void DeleteChapter_KeepContentRemovesHeadingOnly()
     {
         var vm = CreateViewModel("# 根\n\n## 甲\n\n甲正文。\n\n## 乙\n");
-        var child = vm.BuildChapterMap().Root.Children[0];
+        var child = FindChapter(vm, "甲");
         vm.DeleteChapter(child.Start, keepContent: true);
         Assert.DoesNotContain("## 甲", vm.Markdown);
         Assert.Contains("甲正文", vm.Markdown);
@@ -134,7 +133,7 @@ public sealed class WorkbenchChapterTests : IDisposable
     public void DeleteChapter_RootIsIgnored()
     {
         var vm = CreateViewModel(Sample);
-        var rootStart = vm.BuildChapterMap().Root.Start;
+        var rootStart = FindChapter(vm, "计划").Start;
         var before = vm.Markdown;
         vm.DeleteChapter(rootStart, keepContent: false);
         Assert.Equal(before, vm.Markdown);
@@ -144,7 +143,7 @@ public sealed class WorkbenchChapterTests : IDisposable
     public void MoveChapter_BeforeAfterChildPositions()
     {
         var vm = CreateViewModel("# 根\n\n## 甲\n\n甲文。\n\n## 乙\n\n乙文。\n\n## 丙\n");
-        var bing = vm.BuildChapterMap().Root.Children[2];
+        var bing = FindChapter(vm, "丙");
         vm.MoveChapter(bing.Start, FindChapter(vm, "甲").Start, "before");
         Assert.Equal(["丙", "甲", "乙"], ChapterTitles(vm));
         vm.MoveChapter(vm.SelectedChapterStart, FindChapter(vm, "甲").Start, "after");
@@ -159,9 +158,8 @@ public sealed class WorkbenchChapterTests : IDisposable
     public void MoveChapter_IntoOwnSubtreeIsNoop()
     {
         var vm = CreateViewModel(Sample);
-        var tree = vm.BuildChapterMap();
-        var background = tree.Root.Children[0];
-        var child = background.Children[0];
+        var background = FindChapter(vm, "背景");
+        var child = FindChapter(vm, "由来");
         var before = vm.Markdown;
         vm.MoveChapter(background.Start, child.Start, "after");
         Assert.Equal(before, vm.Markdown);
@@ -184,8 +182,7 @@ public sealed class WorkbenchChapterTests : IDisposable
     public void PromoteAndDemote_ChangeLevelWithSubtree()
     {
         var vm = CreateViewModel(Sample);
-        var tree = vm.BuildChapterMap();
-        var youlai = tree.Root.Children[0].Children[0];
+        var youlai = FindChapter(vm, "由来");
         vm.PromoteChapter(youlai.Start);
         var document = new MarkdownChapterDocument(vm.Markdown);
         Assert.Equal(2, document.At(vm.SelectedChapterStart)?.Level);
@@ -209,7 +206,7 @@ public sealed class WorkbenchChapterTests : IDisposable
     public void SetChapterBody_ReplacesBodyKeepingSubChapters()
     {
         var vm = CreateViewModel(Sample);
-        var rootStart = vm.BuildChapterMap().Root.Start;
+        var rootStart = FindChapter(vm, "计划").Start;
         vm.SetChapterBody(rootStart, "新的引言内容。");
         Assert.Contains("新的引言内容。", vm.Markdown);
         Assert.Contains("### 由来", vm.Markdown);
@@ -221,10 +218,9 @@ public sealed class WorkbenchChapterTests : IDisposable
     public void ChapterQueries_ReportStructure()
     {
         var vm = CreateViewModel(Sample);
-        var tree = vm.BuildChapterMap();
-        var rootStart = tree.Root.Start;
-        var background = tree.Root.Children[0];
-        var youlai = background.Children[0];
+        var rootStart = FindChapter(vm, "计划").Start;
+        var background = FindChapter(vm, "背景");
+        var youlai = FindChapter(vm, "由来");
         Assert.True(vm.ChapterIsRoot(rootStart));
         Assert.False(vm.ChapterIsRoot(background.Start));
         Assert.False(vm.ChapterCanPromote(rootStart));

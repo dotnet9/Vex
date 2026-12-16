@@ -1403,7 +1403,25 @@
       "GitStatusConflicted": "競合",
       "GitErrorNoRepository": "Git リポジトリ未初期化",
       "GitErrorCommitSummaryRequired": "コミットサマリーは必須です",
-      "GitErrorNothingChecked": "変更ファイルを 1 つ以上チェックしてください"
+      "GitErrorNothingChecked": "変更ファイルを 1 つ以上チェックしてください",
+      "MapHeadingsOnly": "見出しのみ",
+      "MapCollapseAll": "ブランチを折りたたむ",
+      "MapExpandAll": "ブランチを展開",
+      "MapLegendContent": "内容サマリー",
+      "MapCloseSettings": "マップ表示を閉じる",
+      "MapSummaryLength": "サマリーの長さ",
+      "MapSummaryNote": "既定は 30 字、1～120 字で設定。表示文字で切り詰め、省略記号は計外。全文は保持されます。",
+      "MapShowParagraphs": "段落と引用を表示",
+      "MapShowLists": "リスト項目を表示",
+      "MapShowBlocks": "コードブロックと表のサマリーを表示",
+      "MapSummaryPreview": "サマリーのプレビュー",
+      "MapResetSettings": "既定値に戻す",
+      "MapStyleQuiet": "静けさ",
+      "MapStyleColorful": "カラフル",
+      "MapStyleOutline": "アウトライン",
+      "MapStyleCapsule": "カプセル",
+      "MapStyleUnderline": "下線",
+      "MapStyleMono": "モノクロ"
     }
   }
 }

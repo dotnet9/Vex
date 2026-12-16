@@ -3,6 +3,12 @@
         <div class="map-toolbar-title">
             <text class="map-count">@MapTitle()</text>
         </div>
+        <div class="chapter-toolbar">
+            <Button Class="@ToolbarOn(HeadingsOnlyActive())" @onclick="ToggleHeadingsOnly">@T(VexL.MapHeadingsOnly)</Button>
+            <Button Class="@ToolbarOn(false)" @onclick="ToggleCollapseAll">@CollapseAllLabel()</Button>
+            <Button Class="@ToolbarOn(IsSourceMap())" @onclick="ToggleMapSource">@T(VexL.WBMapSource)</Button>
+            <Button Class="@ToolbarOn(_settingsVisible.Value)" @onclick="ToggleSettings">@T(VexL.WBMapDisplay)</Button>
+        </div>
         <Button Class="toolbar-button" @onclick="CycleMapLayout">@MapLayoutLabel()</Button>
         <span class="toolbar-divider"></span>
     </div>
@@ -12,15 +18,19 @@
          @onwheel="OnViewportWheel" @onkeydown="OnViewportKeyDown">
         @if (Graph() is { } graph)
         {
-            <div class="map-scene" style="@SceneStyle(graph)">
+            <div class="map-scene" data-map-style="@Vm.MapStyle" style="@SceneStyle(graph)">
                 <Svg Class="map-links" Document="@LinksDocument(graph)" Style="@LinksStyle(graph)" />
                 @foreach (var item in graph.Items)
                 {
-                    <div class="@NodeClass(item)" data-kind="heading" data-node-start="@item.Node.Start"
+                    <div class="@NodeClass(item)" data-kind="@item.Node.Kind" data-node-start="@item.Node.Start"
                          style="@NodeStyle(item)" @onclick="() => OnNodeClick(item)"
                          @onpointerdown="e => OnNodePointerDown(item, e)">
                         <div class="map-node-button">
                             <text class="map-node-text">@item.Node.Title</text>
+                            @if (item.Node.Kind == "heading" && item.Node.Children.Count > 0 && item.Parent is not null)
+                            {
+                                <Button Class="map-collapse" @onclick="e => ToggleCollapse(item, e)">@CollapseGlyph(item)</Button>
+                            }
                         </div>
                     </div>
                 }
@@ -30,7 +40,10 @@
         {
             <div class="chapter-drop-preview">@preview</div>
         }
-        <div class="map-legend"><span><span class="legend-key"></span>@T(VexL.MapLegendHeading)</span></div>
+        <div class="map-legend">
+            <span><span class="legend-key"></span>@T(VexL.MapLegendHeading)</span>
+            <span class="content-legend"><span class="legend-key content-key"></span>@T(VexL.MapLegendContent)</span>
+        </div>
         <div class="map-controls vex-zoomdock">
             <div>
                 <span class="zoom-tools">
@@ -42,6 +55,47 @@
             </div>
         </div>
     </div>
+    @if (_settingsVisible.Value)
+    {
+        <div class="map-settings-pop" role="dialog" aria-label="@T(VexL.WBMapDisplay)">
+            <div class="map-settings-head">
+                <text class="map-settings-title">@T(VexL.WBMapDisplay)</text>
+                <Button Class="inspector-close" @onclick="ToggleSettings" aria-label="@T(VexL.MapCloseSettings)">×</Button>
+            </div>
+            <div class="map-settings-body">
+                <div class="map-settings-row">
+                    <text class="map-settings-label">@T(VexL.MapSummaryLength)</text>
+                    <TextBox Class="map-summary-length" Text="@_summaryLengthInput.Value" TextChanged="OnSummaryLengthInput" />
+                    <text class="map-settings-unit">@T(VexL.MapSummaryCharacters)</text>
+                </div>
+                <text class="map-settings-note">@T(VexL.MapSummaryNote)</text>
+                <div class="map-settings-row">
+                    <CheckBox IsChecked="@Vm.MapShowParagraphs" IsCheckedChanged="v => SetDisplay(v, null, null)" />
+                    <text class="map-settings-label">@T(VexL.MapShowParagraphs)</text>
+                </div>
+                <div class="map-settings-row">
+                    <CheckBox IsChecked="@Vm.MapShowLists" IsCheckedChanged="v => SetDisplay(null, v, null)" />
+                    <text class="map-settings-label">@T(VexL.MapShowLists)</text>
+                </div>
+                <div class="map-settings-row">
+                    <CheckBox IsChecked="@Vm.MapShowBlocks" IsCheckedChanged="v => SetDisplay(null, null, v)" />
+                    <text class="map-settings-label">@T(VexL.MapShowBlocks)</text>
+                </div>
+                <div class="map-settings-row">
+                    <text class="map-settings-label">@T(VexL.MapSummaryPreview)</text>
+                    <text class="map-settings-example">@SummaryExample()</text>
+                </div>
+                <div class="map-settings-section">@T(VexL.MapStepStyle)</div>
+                <div class="map-style-grid">
+                    @foreach (var (key, label) in StyleItems())
+                    {
+                        <Button Class="@StyleButtonClass(key)" @onclick="() => SetStyle(key)">@label</Button>
+                    }
+                </div>
+                <Button Class="map-settings-reset" @onclick="ResetSettings">@T(VexL.MapResetSettings)</Button>
+            </div>
+        </div>
+    }
     @if (InspectorVisible())
     {
         <div class="node-inspector">
@@ -140,10 +194,25 @@
         color: var(--muted);
     }
 
-    .map-toolbar Button {
+    .chapter-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .chapter-toolbar Button, .map-toolbar Button {
         min-height: 26px;
-        padding: 1px 10px;
+        padding: 1px 8px;
         font-size: 12px;
+    }
+
+    .map-toolbar > Button {
+        padding: 1px 10px;
+    }
+
+    .toolbar-button.on {
+        color: var(--accent);
+        background-color: var(--accent-soft);
     }
 
     .toolbar-divider {
@@ -184,6 +253,10 @@
         border-left: 3px solid var(--accent);
     }
 
+    .map-node[data-kind="root"] {
+        border-left: none;
+    }
+
     .map-node.root {
         background-color: var(--accent);
         color: var(--accent-fg);
@@ -194,8 +267,65 @@
         color: var(--accent-fg);
     }
 
+    .map-node.content {
+        background-color: color-mix(in srgb, var(--panel) 65%, var(--bg));
+        border-style: dashed;
+    }
+
+    .map-node.content .map-node-text {
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 12px;
+        line-height: 20px;
+    }
+
+    .map-node[data-kind="alert"] {
+        border: 2px solid var(--warning);
+        background-color: color-mix(in srgb, var(--warning) 10%, var(--surface));
+    }
+
     .map-node.selected {
         border-color: var(--accent);
+    }
+
+    .map-node-button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-width: 0px;
+        padding: 10px 12px;
+        border: none;
+        background-color: transparent;
+        color: inherit;
+    }
+
+    .map-node.content .map-node-button {
+        padding: 8px 12px;
+    }
+
+    .map-node-text {
+        display: block;
+        min-width: 0px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+    }
+
+    .map-collapse {
+        flex: none;
+        width: 19px;
+        height: 19px;
+        min-width: 19px;
+        min-height: 19px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background-color: var(--panel);
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1;
     }
 
     .chapter-drag-before {
@@ -226,26 +356,6 @@
         pointer-events: none;
     }
 
-    .map-node-button {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-        min-width: 0px;
-        padding: 10px 12px;
-        border: none;
-        background-color: transparent;
-        color: inherit;
-    }
-
-    .map-node-text {
-        display: block;
-        min-width: 0px;
-        font-size: 14px;
-        font-weight: 600;
-        line-height: 1.55;
-    }
-
     .map-legend {
         position: absolute;
         top: 18px;
@@ -268,6 +378,10 @@
         height: 7px;
         border: 1px solid var(--accent);
         border-radius: 2px;
+    }
+
+    .legend-key.content-key {
+        border: 1px dashed var(--muted);
     }
 
     .map-controls {
@@ -320,6 +434,108 @@
         font-size: 13px;
     }
 
+    .map-settings-pop {
+        position: absolute;
+        top: 38px;
+        right: 10px;
+        z-index: 12;
+        width: 300px;
+        max-height: calc(100% - 60px);
+        overflow-y: auto;
+        background-color: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--pop-shadow);
+    }
+
+    .map-settings-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        color: var(--fg);
+    }
+
+    .map-settings-body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px;
+    }
+
+    .map-settings-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .map-settings-label {
+        font-size: 12px;
+        color: var(--fg);
+    }
+
+    .map-summary-length {
+        width: 56px;
+        font-size: 12px;
+    }
+
+    .map-settings-unit {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .map-settings-note {
+        font-size: 10px;
+        color: var(--muted);
+        line-height: 1.6;
+    }
+
+    .map-settings-example {
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    .map-settings-section {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+
+    .map-style-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+    }
+
+    .map-style-grid Button {
+        font-size: 11px;
+        padding: 5px 4px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background-color: transparent;
+        color: var(--fg);
+        min-height: 26px;
+    }
+
+    .map-style-grid Button.on {
+        border-color: var(--accent);
+        color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
+    .map-settings-reset {
+        border: none;
+        background-color: transparent;
+        color: var(--accent);
+        font-size: 12px;
+        text-align: left;
+        padding: 0;
+        min-height: 0px;
+    }
+
     .node-inspector {
         position: absolute;
         z-index: 4;
@@ -352,6 +568,7 @@
         margin-left: auto;
         width: 24px;
         height: 24px;
+        min-width: 24px;
         min-height: 24px;
         padding: 0;
         border: none;
@@ -504,5 +721,50 @@
 
     .chapter-delete-confirm {
         color: var(--danger);
+    }
+
+    .map-scene[data-map-style="outline"] .map-node {
+        background-color: transparent;
+        border: 1.5px solid var(--accent);
+        box-shadow: none;
+    }
+
+    .map-scene[data-map-style="outline"] .map-node.root {
+        background-color: transparent;
+        color: var(--accent);
+        border-width: 2px;
+    }
+
+    .map-scene[data-map-style="capsule"] .map-node {
+        border-radius: 999px;
+    }
+
+    .map-scene[data-map-style="underline"] .map-node {
+        background-color: transparent;
+        border: none;
+        border-bottom: 2px solid var(--accent);
+        border-radius: 3px;
+        box-shadow: none;
+    }
+
+    .map-scene[data-map-style="underline"] .map-node.root {
+        background-color: var(--accent);
+        border-radius: 8px;
+    }
+
+    .map-scene[data-map-style="mono"] .map-node {
+        background-color: var(--surface);
+        border: 1px solid var(--muted);
+        box-shadow: none;
+    }
+
+    .map-scene[data-map-style="mono"] .map-node.root {
+        background-color: var(--surface);
+        color: var(--fg);
+        border-color: var(--muted);
+    }
+
+    .map-scene[data-map-style="mono"] .map-node.root .map-node-text {
+        color: var(--fg);
     }
 </style>
