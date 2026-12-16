@@ -1,0 +1,101 @@
+using Vex.Modules.Appearance.Services;
+using Vex.Modules.Workspace.Services;
+using Vex.Modules.Workspace.ViewModels;
+using Vex.Services;
+using Xunit;
+
+namespace Vex.Tests.ViewModels;
+
+[Collection("VexSequential")]
+public sealed class AutoSaveTests : IDisposable
+{
+    private readonly string _root;
+
+    public AutoSaveTests()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "vex-autosave-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_root);
+    }
+
+    public void Dispose()
+    {
+        try { Directory.Delete(_root, recursive: true); } catch { }
+    }
+
+    private WorkbenchViewModel CreateViewModel()
+    {
+        return new WorkbenchViewModel(
+            new DocumentStore(),
+            new FileTreeService(new DocumentStore()),
+            new I18nService(),
+            new RecentFilesService(Path.Combine(_root, "recent.json")),
+            new AutoSaveDraftService(Path.Combine(_root, "Drafts")),
+            new ThemeService(),
+            new WorkspaceRootsService(new FileTreeService(new DocumentStore())));
+    }
+
+    private static (TaskCompletionSource Signal, IDisposable Attach) WatchSave(WorkbenchViewModel vm)
+    {
+        var signal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        System.CodeDom.Compiler.IndentedTextWriter _ = null!;
+        IDisposable subscription = new SaveWatcher(vm, signal);
+        return (signal, subscription);
+    }
+
+    private sealed class SaveWatcher : IDisposable
+    {
+        private readonly TaskCompletionSource _signal;
+        public SaveWatcher(WorkbenchViewModel vm, TaskCompletionSource signal)
+        {
+            _signal = signal;
+            vm.Saved += () => _signal.TrySetResult();
+        }
+        public void Dispose() { }
+    }
+
+    [Fact]
+    public async Task AutoSaveEnabled_WritesExistingFileAfterDelay()
+    {
+        var vm = CreateViewModel();
+        var path = Path.Combine(_root, "doc.md");
+        await File.WriteAllTextAsync(path, "基线");
+        await vm.OpenPathAsync(path);
+        vm.SetAutoSave(true, 800);
+        var (signal, _) = WatchSave(vm);
+
+        vm.Markdown = "自动保存正文";
+        var done = await Task.WhenAny(signal.Task, Task.Delay(4000));
+        Assert.Equal(signal.Task, done);
+        Assert.Equal("自动保存正文", await File.ReadAllTextAsync(path));
+        Assert.False(vm.IsDirty);
+    }
+
+    [Fact]
+    public async Task AutoSaveDisabled_DoesNotWrite()
+    {
+        var vm = CreateViewModel();
+        var path = Path.Combine(_root, "off.md");
+        await File.WriteAllTextAsync(path, "基线");
+        await vm.OpenPathAsync(path);
+        vm.SetAutoSave(false, 500);
+
+        vm.Markdown = "不应落盘";
+        await Task.Delay(1200);
+
+        Assert.Equal("基线", await File.ReadAllTextAsync(path));
+        Assert.True(vm.IsDirty);
+    }
+
+    [Fact]
+    public async Task AutoSave_WithoutPathDoesNothing()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.SetAutoSave(true, 500);
+
+        vm.Markdown = "无路径草稿";
+        await Task.Delay(1200);
+
+        Assert.True(vm.IsDirty);
+    }
+}

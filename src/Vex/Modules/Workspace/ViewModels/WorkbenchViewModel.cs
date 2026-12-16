@@ -252,6 +252,8 @@ public sealed class WorkbenchViewModel : ObservableObject
     public int FindCurrent { get; private set; } = -1;
     public bool FindBarVisible { get; private set; }
 
+    public event Action? Saved;
+
     public bool IsPresenting { get; private set; }
 
     public IReadOnlyList<OutlineItem> PresentationSections { get; private set; } = Array.Empty<OutlineItem>();
@@ -602,6 +604,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private void ScheduleDraft()
     {
+        ScheduleAutoSave();
         Interlocked.Exchange(ref _draftPending, 1);
         _draftTimer?.Dispose();
         _draftTimer = new Timer(async _ => await FlushDraftNow(), null, DraftDelayMilliseconds, Timeout.Infinite);
@@ -609,6 +612,45 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private Timer? _draftTimer;
     private const int DraftDelayMilliseconds = 1500;
+
+    public bool AutoSaveEnabled { get; private set; }
+
+    public int AutoSaveDelayMilliseconds { get; private set; } = 2000;
+
+    private Timer? _autoSaveTimer;
+
+    public void SetAutoSave(bool enabled, int delayMilliseconds)
+    {
+        AutoSaveEnabled = enabled;
+        AutoSaveDelayMilliseconds = Math.Clamp(delayMilliseconds, 1000, 60000);
+        if (AutoSaveEnabled is false)
+        {
+            _autoSaveTimer?.Dispose();
+            _autoSaveTimer = null;
+        }
+    }
+
+    private void ScheduleAutoSave()
+    {
+        if (AutoSaveEnabled is false || Store.HasPath is false || Store.IsDirty is false)
+        {
+            return;
+        }
+        _autoSaveTimer?.Dispose();
+        _autoSaveTimer = new Timer(async _ =>
+        {
+            try
+            {
+                if (Store.HasPath && Store.IsDirty)
+                {
+                    await Store.SaveAsync(Store.FilePath!, Store.Markdown);
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }, null, AutoSaveDelayMilliseconds, Timeout.Infinite);
+    }
 
     [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(MarkdownDocumentChangedCommand command)
@@ -626,6 +668,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         RefreshIdentity();
         RaisePropertyChanged(nameof(IsDirty));
         StatusText = T(VexL.WorkbenchSavedFormat, DateTime.Now.ToString("HH:mm"));
+        Saved?.Invoke();
     }
 
     private void RecountContent()

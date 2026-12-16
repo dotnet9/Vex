@@ -13,6 +13,8 @@ public sealed class AppSettings
     public string Layout { get; set; } = "instant";
     public List<string> WorkspaceRoots { get; set; } = [];
     public string? ActiveWorkspaceRoot { get; set; }
+    public bool AutoSave { get; set; }
+    public int AutoSaveDelayMilliseconds { get; set; } = 2000;
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }
     public double? WindowWidth { get; set; }
