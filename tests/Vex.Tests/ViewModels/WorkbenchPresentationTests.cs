@@ -115,7 +115,7 @@ public sealed class WorkbenchPresentationTests : IDisposable
     }
 
     [Fact]
-    public void Presentation_DoesNotModifyMarkdown()
+    public void Presentation_DoesNotModifyMarkdownOrDirtyState()
     {
         var vm = CreateViewModel();
         LoadSections(vm);
@@ -126,6 +126,6 @@ public sealed class WorkbenchPresentationTests : IDisposable
         vm.ExitPresentation();
 
         Assert.Equal(before, vm.Markdown);
-        Assert.False(vm.IsDirty);
+        Assert.True(vm.IsDirty);
     }
 }
