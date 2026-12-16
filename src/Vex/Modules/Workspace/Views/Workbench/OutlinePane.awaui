@@ -5,7 +5,7 @@
         <div class="outline-list">
             @foreach (var item in items)
             {
-                <div class="outline-row" data-level="@item.Level">
+                <div class="outline-row" data-level="@item.Level" @onclick="() => Vm.NavigateToOutline(item)">
                     <text class="outline-number">@item.Number</text>
                     <text class="outline-text">@item.Title</text>
                 </div>

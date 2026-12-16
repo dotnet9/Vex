@@ -60,6 +60,11 @@ public sealed class WorkbenchViewModel : ObservableObject
         StatusText = T(VexL.WorkbenchReady);
     }
 
+    public void NavigateToOutline(OutlineItem item)
+    {
+        EventBus.Default.Publish(new NavigateToLineCommand(item.Line));
+    }
+
     public void CycleLanguage()
     {
         var order = new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP" };

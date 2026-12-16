@@ -1,0 +1,150 @@
+using Vex.Modules.Appearance.Services;
+using Vex.Modules.Workspace.Services;
+using Vex.Modules.Workspace.ViewModels;
+using Vex.Services;
+using Xunit;
+
+namespace Vex.Tests.ViewModels;
+
+[Collection("VexSequential")]
+public sealed class WorkbenchFindTests : IDisposable
+{
+    private readonly string _root;
+
+    public WorkbenchFindTests()
+    {
+        _root = Path.Combine(Path.GetTempPath(), "vex-find-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_root);
+    }
+
+    public void Dispose()
+    {
+        try { Directory.Delete(_root, recursive: true); } catch { }
+    }
+
+    private WorkbenchViewModel CreateViewModel()
+    {
+        return new WorkbenchViewModel(
+            new DocumentStore(),
+            new FileTreeService(new DocumentStore()),
+            new I18nService(),
+            new RecentFilesService(Path.Combine(_root, "recent.json")),
+            new AutoSaveDraftService(Path.Combine(_root, "Drafts")),
+            new ThemeService());
+    }
+
+    [Fact]
+    public void UpdateFindQuery_ComputesMatchesAndCurrent()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.Markdown = "Alpha beta Alpha";
+
+        vm.UpdateFindQuery("alpha");
+
+        Assert.Equal(3, vm.FindMatches.Count);
+        Assert.Equal(0, vm.FindCurrent);
+        Assert.NotNull(vm.CurrentMatch);
+    }
+
+    [Fact]
+    public void FindNext_CyclesThroughMatches()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.Markdown = "甲 乙 甲 乙 甲";
+        vm.UpdateFindQuery("甲");
+
+        vm.FindNext(-1);
+        Assert.Equal(0, vm.FindCurrent);
+        vm.FindNext(vm.CurrentMatch!.Start + vm.CurrentMatch.Length);
+        Assert.Equal(1, vm.FindCurrent);
+        vm.FindNext(vm.CurrentMatch!.Start + vm.CurrentMatch.Length);
+        Assert.Equal(2, vm.FindCurrent);
+        vm.FindNext(vm.CurrentMatch!.Start + vm.CurrentMatch.Length);
+        Assert.Equal(0, vm.FindCurrent);
+    }
+
+    [Fact]
+    public void FindPrevious_WrapsBackward()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.Markdown = "甲 乙 甲";
+        vm.UpdateFindQuery("甲");
+
+        vm.FindPrevious(int.MaxValue);
+        Assert.Equal(1, vm.FindCurrent);
+    }
+
+    [Fact]
+    public void ReplaceCurrent_ReplacesOnlyCurrentMatch()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.Markdown = "甲乙甲";
+        vm.UpdateFindQuery("甲");
+
+        vm.FindNext(-1);
+        vm.ReplaceCurrent("丙");
+
+        Assert.Equal("丙乙甲", vm.Markdown);
+        Assert.Equal(1, vm.FindMatches.Count);
+    }
+
+    [Fact]
+    public void ReplaceAllMatches_ReplacesEveryMatch()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.Markdown = "甲乙甲";
+        vm.UpdateFindQuery("甲");
+
+        var count = vm.ReplaceAllMatches("丙");
+
+        Assert.Equal(2, count);
+        Assert.Equal("丙乙丙", vm.Markdown);
+        Assert.Empty(vm.FindMatches);
+    }
+
+    [Fact]
+    public void ToggleFindBar_ClearsFindState()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.Markdown = "内容";
+        vm.UpdateFindQuery("内");
+        vm.ToggleFindBar();
+        vm.ToggleFindBar();
+
+        Assert.False(vm.FindBarVisible);
+        Assert.Equal(string.Empty, vm.FindQuery);
+        Assert.Empty(vm.FindMatches);
+    }
+
+    [Fact]
+    public void OutlineItems_ExtractedFromContent()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.Markdown = "# 甲\n\n## 乙\n";
+
+        Assert.Equal(2, vm.OutlineItems.Count);
+        Assert.Equal("1", vm.OutlineItems[0].Number);
+        Assert.Equal("1.1", vm.OutlineItems[1].Number);
+    }
+
+    [Fact]
+    public async Task OpenPathAsync_RecordsRecentFile()
+    {
+        var recentPath = Path.Combine(_root, "recent.json");
+        var vm = CreateViewModel();
+        var docPath = Path.Combine(_root, "doc.md");
+        await File.WriteAllTextAsync(docPath, "# 文档");
+
+        await vm.OpenPathAsync(docPath);
+
+        var recent = new RecentFilesService(recentPath).GetRecent();
+        Assert.Contains(docPath, recent);
+    }
+}
