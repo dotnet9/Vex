@@ -38,7 +38,7 @@ public sealed class WorkbenchFindTests : IDisposable
     {
         var vm = CreateViewModel();
         vm.NewDocument();
-        vm.Markdown = "Alpha beta Alpha";
+        vm.Markdown = "Alpha beta Alpha x Alpha";
 
         vm.UpdateFindQuery("alpha");
 
