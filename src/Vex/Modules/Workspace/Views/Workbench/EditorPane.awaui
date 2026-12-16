@@ -13,7 +13,7 @@
         flex-shrink: 1;
         flex-basis: 0px;
         min-width: 0;
-        height: calc(100vh - 68px);
+        height: calc(100vh - 61px);
         display: flex;
         flex-direction: column;
         overflow: hidden;
