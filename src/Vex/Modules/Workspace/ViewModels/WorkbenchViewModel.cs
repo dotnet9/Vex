@@ -12,7 +12,9 @@ using Vex.Core.Messaging;
 using Vex.Core.Export;
 using Vex.Core.FrontMatter;
 using Vex.Core.Outline;
+using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
+using Vex.Modules.Appearance.Services;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Services;
@@ -28,6 +30,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     private readonly RecentFilesService _recentFiles;
     private readonly AutoSaveDraftService _drafts;
     private readonly WorkspaceRootsService _rootsService;
+    private readonly TypographyService _typographyService;
     private readonly ThemeService _themeService;
 
     private FileNode? _treeRoot;
@@ -109,7 +112,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public WorkbenchViewModel(DocumentStore store, FileTreeService fileTree, I18nService i18n,
         RecentFilesService recentFiles, AutoSaveDraftService drafts, ThemeService themeService,
-        WorkspaceRootsService rootsService)
+        WorkspaceRootsService rootsService, TypographyService typographyService)
     {
         Store = store;
         _fileTree = fileTree;
@@ -118,6 +121,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         _drafts = drafts;
         _themeService = themeService;
         _rootsService = rootsService;
+        _typographyService = typographyService;
         _statusText = T(VexL.WorkbenchReady);
         _titleText = BuildTitle();
         i18n.LanguageChanged += OnLanguageChanged;
@@ -140,6 +144,13 @@ public sealed class WorkbenchViewModel : ObservableObject
     public async Task ExportHtmlAsync(string outputPath)
     {
         await ExportService.ExportHtmlAsync(Store.Markdown, outputPath);
+        StatusText = T(VexL.WorkbenchExportedFormat, Path.GetFileName(outputPath));
+    }
+
+    public async Task ExportHtmlWithTypographyAsync(string outputPath, bool dark)
+    {
+        var css = _typographyService.BuildExportCss(TypographyKey, dark);
+        await ExportService.ExportHtmlAsyncWithStandaloneCss(Store.Markdown, outputPath, css);
         StatusText = T(VexL.WorkbenchExportedFormat, Path.GetFileName(outputPath));
     }
 
@@ -182,6 +193,19 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         Store.UpdateContent(markdown);
         RaisePropertyChanged(nameof(Markdown));
+    }
+
+    public string TypographyKey { get; private set; } = "Simple";
+
+    public IReadOnlyList<TypographyTheme> TypographyThemes => _typographyService.Themes;
+
+    public void SetTypography(string key)
+    {
+        if (_typographyService.Find(key) is not null)
+        {
+            TypographyKey = key;
+            RaisePropertyChanged(nameof(TypographyKey));
+        }
     }
 
     public string UpdateStatusText { get; private set; } = string.Empty;

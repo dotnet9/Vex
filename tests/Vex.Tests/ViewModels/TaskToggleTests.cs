@@ -31,7 +31,8 @@ public sealed class TaskToggleTests : IDisposable
             new RecentFilesService(Path.Combine(_root, "recent.json")),
             new AutoSaveDraftService(Path.Combine(_root, "Drafts")),
             new ThemeService(),
-            new WorkspaceRootsService(new FileTreeService(new DocumentStore())));
+            new WorkspaceRootsService(new FileTreeService(new DocumentStore())),
+            new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")));
     }
 
     private static WorkbenchViewModel Load(WorkbenchViewModel vm, string markdown)
