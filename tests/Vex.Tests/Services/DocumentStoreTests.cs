@@ -127,7 +127,6 @@ public sealed class DocumentStoreTests : IDisposable
 
             Assert.NotNull(probe.Last);
             Assert.Equal(path, probe.Last!.FilePath);
-            Assert.False(probe.Last.IsNew);
         }
         finally
         {
@@ -147,8 +146,7 @@ public sealed class DocumentStoreTests : IDisposable
             store.LoadNew("草稿");
 
             Assert.NotNull(probe.Last);
-            Assert.True(probe.Last!.IsNew);
-            Assert.Null(probe.Last.FilePath);
+            Assert.Null(probe.Last!.FilePath);
             Assert.False(store.HasPath);
             Assert.False(store.IsDirty);
         }

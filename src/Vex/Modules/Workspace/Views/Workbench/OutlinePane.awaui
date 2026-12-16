@@ -1,0 +1,54 @@
+<div class="outline-pane">
+    <text class="outline-title">@T(VexL.OutlineTitle)</text>
+    @if (_items?.Value is { Count: > 0 } items)
+    {
+        <div class="outline-list">
+            @foreach (var item in items)
+            {
+                <div class="outline-row" data-level="@item.Level">
+                    <text class="outline-number">@item.Number</text>
+                    <text class="outline-text">@item.Title</text>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .outline-pane {
+        height: 40%;
+        flex-shrink: 0;
+        overflow-y: auto;
+        border-top: 1px solid var(--line);
+        padding: 8px 4px;
+    }
+
+    .outline-title {
+        font-size: 11px;
+        color: var(--muted);
+        padding: 0 8px 6px;
+    }
+
+    .outline-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .outline-row {
+        display: flex;
+        gap: 6px;
+        padding: 3px 8px;
+        border-radius: 4px;
+    }
+
+    .outline-number {
+        font-size: 11px;
+        color: var(--muted);
+        flex-shrink: 0;
+    }
+
+    .outline-text {
+        font-size: 12px;
+        color: var(--fg);
+    }
+</style>

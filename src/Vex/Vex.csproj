@@ -12,6 +12,9 @@
     <AwAUIDesktopRuntime Condition="'$(AwAUIDesktopRuntime)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux</AwAUIDesktopRuntime>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Vex.Core\Vex.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="AwAUI" />
     <PackageReference Include="AwAUI.Markup" />
     <PackageReference Include="AwAUI.DevTools" />

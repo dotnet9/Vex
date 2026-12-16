@@ -1,7 +1,10 @@
 <div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value">
     <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" />
     <div class="ws-frame">
-        <FileTreeView Vm="@Vm" />
+        <div class="left-column">
+            <FileTreeView Vm="@Vm" />
+            <OutlinePane Vm="@Vm" />
+        </div>
         <EditorPane Vm="@Vm" />
         @if (_showPreview.Value)
         {
@@ -26,5 +29,13 @@
         flex-basis: 0px;
         min-height: 0px;
         display: flex;
+    }
+
+    .left-column {
+        width: 240px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        min-height: 0px;
     }
 </style>

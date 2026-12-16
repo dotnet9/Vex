@@ -1291,7 +1291,8 @@
       "WorkbenchUntitledTitle": "Untitled",
       "WorkbenchThemeDark": "Dark",
       "WorkbenchThemeLight": "Light",
-      "WorkbenchPalette": "Palette"
+      "WorkbenchPalette": "Palette",
+      "OutlineTitle": "Outline"
     }
   }
 }

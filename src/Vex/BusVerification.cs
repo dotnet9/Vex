@@ -11,7 +11,7 @@ public static class BusVerification
     {
         var probe = new Probe();
         EventBus.Default.Subscribe(probe);
-        EventBus.Default.Publish(new MarkdownTextChangedCommand("总线自验正文", 1));
+        EventBus.Default.Publish(new MarkdownTextChangedCommand("总线自验正文", 1, 1, 1));
         var ok = probe.Captured is not null
                  && probe.Captured.Markdown == "总线自验正文"
                  && probe.Captured.LineCount == 1;

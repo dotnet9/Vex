@@ -103,7 +103,9 @@ public sealed class HeadlessMountTests : IDisposable
         var (root, _) = MountWorkbench("light");
         var tree = root.RootElement.ByClass("tree-pane");
         Assert.Equal(240, tree.BoundingRect.Width);
-        Assert.True(tree.BoundingRect.Height >= 600, "树栏应占据工作台主体高度");
+        var outline = root.RootElement.ByClass("outline-pane");
+        Assert.True(tree.BoundingRect.Height >= 300, "树栏应占据左栏主体高度");
+        Assert.True(outline.BoundingRect.Height >= 150, "大纲面板应占据左栏下部");
     }
 
     [Fact]

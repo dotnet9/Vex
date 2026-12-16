@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -6,6 +7,7 @@ using System.Threading.Tasks;
 using AwAUI.Mvvm;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
+using Vex.Core.Outline;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Services;
@@ -70,6 +72,8 @@ public sealed class WorkbenchViewModel : ObservableObject
     public int WordCount { get; private set; }
 
     public int CharacterCount { get; private set; }
+
+    public IReadOnlyList<OutlineItem> OutlineItems { get; private set; } = Array.Empty<OutlineItem>();
 
     public FileNode? TreeRoot
     {
@@ -189,6 +193,8 @@ public sealed class WorkbenchViewModel : ObservableObject
         (WordCount, CharacterCount) = CountWordsAndChars(Store.Markdown);
         RaisePropertyChanged(nameof(WordCount));
         RaisePropertyChanged(nameof(CharacterCount));
+        OutlineItems = OutlineService.WithNumbers(OutlineService.Extract(Store.Markdown));
+        RaisePropertyChanged(nameof(OutlineItems));
     }
 
     private void RefreshIdentity()

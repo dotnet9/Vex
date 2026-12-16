@@ -70,7 +70,7 @@ public sealed class DocumentStore
             return;
         }
         Markdown = markdown;
-        EventBus.Default.Publish(new MarkdownTextChangedCommand(markdown, markdown.Count(c => c == '\n') + 1));
+        EventBus.Default.Publish(new MarkdownTextChangedCommand(markdown, 1, 1, markdown.Count(c => c == '\n') + 1));
     }
 
     private DocumentSnapshot Apply(string? path, string markdown, Encoding encoding)
@@ -79,7 +79,7 @@ public sealed class DocumentStore
         Markdown = markdown;
         SavedBaseline = markdown;
         Encoding = encoding;
-        EventBus.Default.Publish(new MarkdownDocumentChangedCommand(FilePath, markdown, path is null));
+        EventBus.Default.Publish(new MarkdownDocumentChangedCommand(markdown, FilePath));
         return new DocumentSnapshot { FilePath = path ?? string.Empty, Markdown = markdown, Encoding = encoding };
     }
 

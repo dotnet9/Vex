@@ -1291,7 +1291,8 @@
       "WorkbenchUntitledTitle": "未命名",
       "WorkbenchThemeDark": "深色",
       "WorkbenchThemeLight": "淺色",
-      "WorkbenchPalette": "配色"
+      "WorkbenchPalette": "配色",
+      "OutlineTitle": "大綱"
     }
   }
 }
