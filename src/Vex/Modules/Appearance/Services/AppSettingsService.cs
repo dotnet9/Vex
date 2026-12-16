@@ -8,6 +8,7 @@ public sealed class AppSettings
 {
     public string Theme { get; set; } = "light";
     public string Palette { get; set; } = "graphite";
+    public string Language { get; set; } = "zh-CN";
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }
     public double? WindowWidth { get; set; }

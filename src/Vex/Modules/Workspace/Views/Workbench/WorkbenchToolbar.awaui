@@ -7,4 +7,5 @@
     <Button @onclick="() => FindToggleRequested?.Invoke()">@T(VexL.WorkbenchFind)</Button>
     <Button @onclick="() => ThemeToggleRequested?.Invoke()">@(_isDark?.Value ?? false ? T(VexL.WorkbenchThemeLight) : T(VexL.WorkbenchThemeDark))</Button>
     <Button @onclick="() => PaletteCycleRequested?.Invoke()">@T(VexL.WorkbenchPalette)</Button>
+    <Button @onclick="() => LanguageCycleRequested?.Invoke()">@T(VexL.WorkbenchLanguage)·@(_languageName?.Value ?? string.Empty)</Button>
 </div>

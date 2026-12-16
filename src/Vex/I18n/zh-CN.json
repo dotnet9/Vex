@@ -1297,7 +1297,8 @@
       "FindBarPlaceholder": "查找",
       "FindBarReplaceToggle": "替换",
       "FindBarReplaceOne": "替换",
-      "FindBarReplaceAll": "全部替换"
+      "FindBarReplaceAll": "全部替换",
+      "WorkbenchLanguage": "语言"
     }
   }
 }

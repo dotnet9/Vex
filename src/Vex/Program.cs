@@ -72,6 +72,7 @@ public sealed class VexApplication : Application
             s.Theme = themeService.Theme;
             s.Palette = themeService.Palette;
         });
+        LanguagePreferences.Apply(provider.GetRequiredService<I18nService>(), appSettings);
 
         switch (Lifetime)
         {

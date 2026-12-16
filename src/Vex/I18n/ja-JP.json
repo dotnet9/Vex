@@ -1297,7 +1297,8 @@
       "FindBarPlaceholder": "検索",
       "FindBarReplaceToggle": "置換",
       "FindBarReplaceOne": "置換",
-      "FindBarReplaceAll": "すべて置換"
+      "FindBarReplaceAll": "すべて置換",
+      "WorkbenchLanguage": "言語"
     }
   }
 }

@@ -1304,6 +1304,7 @@ namespace Vex
         public static readonly string FindBarReplaceToggle = "Vex.VexL.FindBarReplaceToggle";
         public static readonly string FindBarReplaceOne = "Vex.VexL.FindBarReplaceOne";
         public static readonly string FindBarReplaceAll = "Vex.VexL.FindBarReplaceAll";
+        public static readonly string WorkbenchLanguage = "Vex.VexL.WorkbenchLanguage";
     }
 
 }

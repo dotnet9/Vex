@@ -18,10 +18,14 @@ public sealed partial class WorkbenchToolbar
 
     public Action? FindToggleRequested { get; set; }
 
+    public Action? LanguageCycleRequested { get; set; }
+
     public Action? PaletteCycleRequested { get; set; }
 
     private State<bool>? _isDirty;
     private State<bool>? _isDark;
+    private State<string>? _languageName;
+    private State<int>? _languageVersion;
 
     protected override void OnMount()
     {
@@ -29,6 +33,8 @@ public sealed partial class WorkbenchToolbar
         {
             _isDirty = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.IsDirty), x => x.IsDirty);
             _isDark = ObservableStateAdapter.ToState(vm.ThemeService, nameof(ThemeService.IsDark), x => x.IsDark);
+            _languageName = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.LanguageName), x => x.LanguageName);
+            _languageVersion = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.LanguageVersion), x => x.LanguageVersion);
         }
     }
 
@@ -36,9 +42,15 @@ public sealed partial class WorkbenchToolbar
     {
         _isDirty = null;
         _isDark = null;
+        _languageName = null;
+        _languageVersion = null;
     }
 
-    private string T(string key) => Vm.T(key);
+    private string T(string key)
+    {
+        _ = _languageVersion?.Value;
+        return Vm.T(key);
+    }
 
     private async Task OpenFolderAsync()
     {

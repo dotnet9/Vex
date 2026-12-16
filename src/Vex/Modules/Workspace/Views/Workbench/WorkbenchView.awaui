@@ -1,5 +1,5 @@
 <div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value">
-    <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" />
+    <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" LanguageCycleRequested="CycleLanguage" />
     <div class="ws-frame">
         <div class="left-column">
             <FileTreeView Vm="@Vm" />

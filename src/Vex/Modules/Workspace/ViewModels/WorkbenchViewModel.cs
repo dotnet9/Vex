@@ -43,7 +43,28 @@ public sealed class WorkbenchViewModel : ObservableObject
         _themeService = themeService;
         _statusText = T(VexL.WorkbenchReady);
         _titleText = BuildTitle();
+        i18n.LanguageChanged += OnLanguageChanged;
         EventBus.Default.Subscribe(this);
+    }
+
+    public int LanguageVersion { get; private set; }
+
+    public string LanguageName => _i18n.DisplayName;
+
+    private void OnLanguageChanged()
+    {
+        LanguageVersion++;
+        RaisePropertyChanged(nameof(LanguageVersion));
+        RaisePropertyChanged(nameof(LanguageName));
+        RefreshIdentity();
+        StatusText = T(VexL.WorkbenchReady);
+    }
+
+    public void CycleLanguage()
+    {
+        var order = new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP" };
+        var index = Array.IndexOf(order, _i18n.Culture);
+        _i18n.SetCulture(order[(index + 1) % order.Length]);
     }
 
     public DocumentStore Store { get; }

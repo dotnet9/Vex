@@ -75,6 +75,11 @@ public sealed partial class WorkbenchView
         _findVisible.Value = !_findVisible.Value;
     }
 
+    private void CycleLanguage()
+    {
+        Vm.CycleLanguage();
+    }
+
 
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)

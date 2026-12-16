@@ -1297,7 +1297,8 @@
       "FindBarPlaceholder": "Find",
       "FindBarReplaceToggle": "Replace",
       "FindBarReplaceOne": "Replace",
-      "FindBarReplaceAll": "Replace All"
+      "FindBarReplaceAll": "Replace All",
+      "WorkbenchLanguage": "Language"
     }
   }
 }
