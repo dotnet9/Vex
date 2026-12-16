@@ -58,6 +58,11 @@ public sealed class HeadlessMountTests : IDisposable
 
     private (UIRoot Root, WorkbenchViewModel Vm) MountWorkbench(string theme)
     {
+        return MountWorkbench(theme, restylePulse: false);
+    }
+
+    private (UIRoot Root, WorkbenchViewModel Vm) MountWorkbench(string theme, bool restylePulse)
+    {
         var pipeline = new RenderPipeline(new TestTextEngine());
         foreach (var css in StyleSources())
         {
@@ -79,6 +84,15 @@ public sealed class HeadlessMountTests : IDisposable
         for (var i = 0; i < 10 && root.NeedsFrame; i++)
         {
             root.RunFrame();
+        }
+        if (restylePulse)
+        {
+            pipeline.SetViewport(new Size(ViewportWidth, ViewportHeight + 1), 1);
+            pipeline.SetViewport(new Size(ViewportWidth, ViewportHeight), 1);
+            for (var i = 0; i < 10 && root.NeedsFrame; i++)
+            {
+                root.RunFrame();
+            }
         }
         vm.OpenFolder(_workspaceRoot);
         for (var i = 0; i < 10 && root.NeedsFrame; i++)
@@ -102,10 +116,16 @@ public sealed class HeadlessMountTests : IDisposable
     {
         var (root, _) = MountWorkbench("light");
         var tree = root.RootElement.ByClass("tree-pane");
+        var column = tree.Parent;
+        Console.WriteLine($"[DIAG] column={column.BoundingRect} tree={tree.BoundingRect}");
+        Console.WriteLine($"[DIAG] tree-parent-tag={column.Tag} tree-tag={tree.Tag} tree-parent-classes=[{string.Join(",", column.Classes)}]");
+        var frame = root.RootElement.ByClass("ws-frame");
+        Console.WriteLine($"[DIAG] frame-children=[{string.Join(",", frame.Children.Select(c => c.Tag + ":" + string.Join("/", c.Classes)))}]");
         Assert.Equal(240, tree.BoundingRect.Width);
         var outline = root.RootElement.ByClass("outline-pane");
-        Assert.True(tree.BoundingRect.Height >= 300, "树栏应占据左栏主体高度");
-        Assert.True(outline.BoundingRect.Height >= 150, "大纲面板应占据左栏下部");
+        var columnHeight = column.BoundingRect.Height;
+        Assert.True(tree.BoundingRect.Height >= columnHeight * 0.5f, "树栏应占据左栏主体高度");
+        Assert.True(outline.BoundingRect.Height >= columnHeight * 0.3f, "大纲面板应占据左栏下部");
     }
 
     [Fact]

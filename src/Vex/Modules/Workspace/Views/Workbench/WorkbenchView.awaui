@@ -33,6 +33,7 @@
 
     .left-column {
         width: 240px;
+        height: calc(100vh - 68px);
         flex-shrink: 0;
         display: flex;
         flex-direction: column;
