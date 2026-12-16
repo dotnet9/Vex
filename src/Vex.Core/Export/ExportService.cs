@@ -2,18 +2,15 @@ using System;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
-using Markdig;
+using System.Collections.Immutable;
+using StreamMark.Core.Model;
+using StreamMark.Core.Parsing;
 using Vex.Core.FrontMatter;
 
 namespace Vex.Core.Export;
 
 public static class ExportService
 {
-    private static readonly MarkdownPipeline ExportPipeline = new MarkdownPipelineBuilder()
-        .UseYamlFrontMatter()
-        .UseAdvancedExtensions()
-        .Build();
-
     public static async Task ExportMarkdownAsync(string markdown, string outputPath)
     {
         await WriteAtomicallyAsync(outputPath, markdown);
@@ -22,9 +19,122 @@ public static class ExportService
     public static async Task ExportHtmlAsync(string markdown, string outputPath)
     {
         var result = FrontMatterService.Parse(markdown);
-        var body = Markdig.Markdown.ToHtml(result.Body, ExportPipeline);
+        var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
+        var body = RenderBlocks(blocks);
         var document = BuildHtmlDocument(result, body);
         await WriteAtomicallyAsync(outputPath, document);
+    }
+
+    private static string RenderBlocks(ImmutableArray<MarkdownBlock> blocks)
+    {
+        var builder = new StringBuilder();
+        foreach (var block in blocks)
+        {
+            AppendBlock(builder, block);
+        }
+        return builder.ToString();
+    }
+
+    private static void AppendBlock(StringBuilder builder, MarkdownBlock block)
+    {
+        switch (block)
+        {
+            case HeadingBlock heading:
+                var level = Math.Clamp(heading.Level, 1, 6);
+                builder.Append("<h").Append(level).Append('>');
+                builder.Append(Escape(heading.Content.Text));
+                builder.Append("</h").Append(level).Append(">\n");
+                break;
+            case ParagraphBlock paragraph:
+                builder.Append("<p>").Append(Escape(paragraph.Content.Text)).Append("</p>\n");
+                break;
+            case CodeBlock code:
+                builder.Append("<pre><code");
+                if (code.Language is { Length: > 0 } language)
+                {
+                    builder.Append(" class=\"language-").Append(Escape(language)).Append('"');
+                }
+                builder.Append('>');
+                builder.Append(Escape(code.Code));
+                builder.Append("</code></pre>\n");
+                break;
+            case QuoteBlock quote:
+                builder.Append("<blockquote>\n");
+                foreach (var inner in quote.Children)
+                {
+                    AppendBlock(builder, inner);
+                }
+                builder.Append("</blockquote>\n");
+                break;
+            case AlertBlock alert:
+                builder.Append("<blockquote class=\"alert-").Append(Escape(alert.Kind)).Append("\">\n");
+                foreach (var inner in alert.Children)
+                {
+                    AppendBlock(builder, inner);
+                }
+                builder.Append("</blockquote>\n");
+                break;
+            case ListBlock list:
+                AppendList(builder, list);
+                break;
+            case TableBlock table:
+                AppendTable(builder, table);
+                break;
+            case ThematicBreakBlock:
+                builder.Append("<hr>\n");
+                break;
+            case HtmlBlock html:
+                builder.Append(html.Html).Append('\n');
+                break;
+        }
+    }
+
+    private static void AppendList(StringBuilder builder, ListBlock list)
+    {
+        builder.Append(list.IsOrdered ? "<ol>\n" : "<ul>\n");
+        foreach (var item in list.Items)
+        {
+            builder.Append("<li>");
+            var first = true;
+            foreach (var inner in item.Children)
+            {
+                if (inner is ParagraphBlock paragraph && first)
+                {
+                    builder.Append(Escape(paragraph.Content.Text));
+                }
+                else
+                {
+                    AppendBlock(builder, inner);
+                }
+                first = false;
+            }
+            builder.Append("</li>\n");
+        }
+        builder.Append(list.IsOrdered ? "</ol>\n" : "</ul>\n");
+    }
+
+    private static void AppendTable(StringBuilder builder, TableBlock table)
+    {
+        builder.Append("<table>\n<thead>\n<tr>");
+        var header = table.Rows.FirstOrDefault(row => row.IsHeader);
+        if (header is not null)
+        {
+            foreach (var cell in header.Cells)
+            {
+                builder.Append("<th>").Append(Escape(cell.Text)).Append("</th>");
+            }
+        }
+        builder.Append("</tr>\n</thead>\n<tbody>\n");
+        foreach (var row in table.Rows)
+        {
+            builder.Append("<tr>");
+            foreach (var cell in row.Cells)
+            {
+                builder.Append("<td>").Append(Escape(cell.Text)).Append("</td>");
+            }
+            builder.Append("</tr>\n");
+        }
+        builder.Append("</tbody>\n</table>\n");
     }
 
     private static string BuildHtmlDocument(FrontMatterResult frontMatter, string body)

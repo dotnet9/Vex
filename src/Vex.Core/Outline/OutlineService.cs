@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Markdig;
-using Markdig.Parsers;
-using Markdig.Syntax;
+using StreamMark.Core.Model;
+using StreamMark.Core.Parsing;
 
 namespace Vex.Core.Outline;
 
@@ -14,10 +13,6 @@ public sealed record OutlineItem(int Level, string Title, int Line, int SourceOf
 
 public static class OutlineService
 {
-    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
-        .UseYamlFrontMatter()
-        .Build();
-
     public static IReadOnlyList<OutlineItem> Extract(string markdown)
     {
         if (string.IsNullOrEmpty(markdown))
@@ -25,15 +20,16 @@ public static class OutlineService
             return [];
         }
         var source = markdown.Replace("\r\n", "\n");
-        var document = MarkdownParser.Parse(source, Pipeline);
+        var frontMatterEnd = FrontMatterEndOffset(source);
+        var blocks = MarkdownParser.Parse(source);
         var items = new List<OutlineItem>();
-        foreach (var block in document.Descendants())
+        foreach (var block in blocks)
         {
-            if (block is not HeadingBlock heading || heading.Inline is null)
+            if (block is not HeadingBlock heading || heading.Range.Start < frontMatterEnd)
             {
                 continue;
             }
-            var title = ExtractPlainText(heading.Inline).Trim();
+            var title = heading.Content.Text.Trim();
             if (title.Length == 0)
             {
                 continue;
@@ -41,10 +37,32 @@ public static class OutlineService
             items.Add(new OutlineItem(
                 Math.Clamp(heading.Level, 1, 6),
                 title,
-                GetLine(source, block.Span.Start),
-                block.Span.Start));
+                GetLine(source, heading.Range.Start),
+                heading.Range.Start));
         }
         return items;
+    }
+
+    private static int FrontMatterEndOffset(string source)
+    {
+        var lines = source.Split('\n');
+        if (lines.Length < 2 || lines[0].TrimEnd() != "---")
+        {
+            return 0;
+        }
+        for (var i = 1; i < lines.Length; i++)
+        {
+            if (lines[i].TrimEnd() is "---" or "...")
+            {
+                var offset = 0;
+                for (var j = 0; j <= i; j++)
+                {
+                    offset += lines[j].Length + 1;
+                }
+                return offset;
+            }
+        }
+        return 0;
     }
 
     public static IReadOnlyList<OutlineItem> WithNumbers(IReadOnlyList<OutlineItem> items)
@@ -63,27 +81,6 @@ public static class OutlineService
             results.Add(item with { Number = string.Join('.', counters.Take(level)) });
         }
         return results;
-    }
-
-    private static string ExtractPlainText(Markdig.Syntax.Inlines.ContainerInline container)
-    {
-        var builder = new System.Text.StringBuilder();
-        foreach (var inline in container)
-        {
-            switch (inline)
-            {
-                case Markdig.Syntax.Inlines.LiteralInline literal:
-                    builder.Append(literal.Content.ToString());
-                    break;
-                case Markdig.Syntax.Inlines.CodeInline code:
-                    builder.Append(code.Content);
-                    break;
-                case Markdig.Syntax.Inlines.ContainerInline nested:
-                    builder.Append(ExtractPlainText(nested));
-                    break;
-            }
-        }
-        return builder.ToString();
     }
 
     private static int GetLine(string source, int offset)

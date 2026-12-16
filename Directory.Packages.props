@@ -15,11 +15,9 @@
     <PackageVersion Include="AwAUI.Desktop.macOS" Version="0.2.19" />
     <PackageVersion Include="AwAUI.Desktop.Linux" Version="0.2.19" />
     <PackageVersion Include="AwAUI.Arc.StreamMark" Version="0.1.9" />
-    <PackageVersion Include="Markdig" Version="1.6.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="Mermaider" Version="0.19.0" />
-    <PackageVersion Include="SkiaSharp" Version="4.159.0" />
     <PackageVersion Include="LibGit2Sharp" Version="0.32.0" />
     <PackageVersion Include="PdfPig" Version="0.1.17-alpha-202612060029-d6339" />
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />

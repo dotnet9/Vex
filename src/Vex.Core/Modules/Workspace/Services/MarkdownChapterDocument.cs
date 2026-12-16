@@ -1,11 +1,10 @@
-using Markdig;
-using Markdig.Syntax;
+using StreamMark.Core.Model;
+using StreamMark.Core.Parsing;
 
 namespace Vex.Modules.Workspace.Services;
 
 public sealed class MarkdownChapterDocument
 {
-    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().UseYamlFrontMatter().Build();
     public sealed record Chapter(int Start, int HeaderEnd, int BodyEnd, int End, int Level, int Line, string Title, int? Parent);
     public string Text { get; }
     public string NewLine { get; }
@@ -13,22 +12,33 @@ public sealed class MarkdownChapterDocument
     public MarkdownChapterDocument(string text)
     {
         Text = text; NewLine = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
-        var headings = Markdown.Parse(text, Pipeline).OfType<HeadingBlock>().ToArray();
+        var headings = MarkdownParser.Parse(text).OfType<HeadingBlock>().ToArray();
         var chapters = new List<Chapter>();
         var ancestors = new Stack<Chapter>();
         for (var i = 0; i < headings.Length; i++)
         {
             var h = headings[i];
-            var headerEnd = h.Span.End + 1;
+            var headerEnd = h.Range.Start + h.Range.Length + 1;
             while (headerEnd < text.Length && text[headerEnd] != '\n') headerEnd++;
             if (headerEnd < text.Length) headerEnd++;
-            var end = headings.Skip(i + 1).FirstOrDefault(next => next.Level <= h.Level)?.Span.Start ?? text.Length;
+            var end = headings.Skip(i + 1).FirstOrDefault(next => next.Level <= h.Level)?.Range.Start ?? text.Length;
             while (ancestors.TryPeek(out var parent) && parent.Level >= h.Level) ancestors.Pop();
-            var chapter = new Chapter(h.Span.Start, headerEnd, i + 1 < headings.Length ? headings[i + 1].Span.Start : text.Length,
-                end, h.Level, h.Line + 1, HeaderTitle(text[h.Span.Start..headerEnd]), ancestors.TryPeek(out var p) ? p.Start : null);
+            var chapter = new Chapter(h.Range.Start, headerEnd, i + 1 < headings.Length ? headings[i + 1].Range.Start : text.Length,
+                end, h.Level, LineOf(text, h.Range.Start), HeaderTitle(text[h.Range.Start..headerEnd]), ancestors.TryPeek(out var p) ? p.Start : null);
             chapters.Add(chapter); ancestors.Push(chapter);
         }
         Chapters = chapters;
+    }
+
+    private static int LineOf(string text, int offset)
+    {
+        var line = 1;
+        var limit = Math.Clamp(offset, 0, text.Length);
+        for (var i = 0; i < limit; i++)
+        {
+            if (text[i] == '\n') line++;
+        }
+        return line;
     }
     public Chapter? At(int start) => Chapters.FirstOrDefault(chapter => chapter.Start == start);
     public string Body(Chapter chapter) => Text[chapter.HeaderEnd..chapter.BodyEnd].Trim('\r', '\n');

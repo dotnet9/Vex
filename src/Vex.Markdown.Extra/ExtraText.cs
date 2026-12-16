@@ -1,16 +1,27 @@
-using SkiaSharp;
-
 namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
 
 internal static class ExtraText
 {
-    private static readonly SKTypeface Typeface = SKTypeface.FromFamilyName("Inter") ?? SKTypeface.Default;
-
     public static float Measure(string text, float size, int weight = 400)
     {
         if (string.IsNullOrEmpty(text)) return 0;
-        using var font = new SKFont(Typeface, size) { Embolden = weight >= 600 };
-        return font.MeasureText(text);
+        var width = 0f;
+        foreach (var t in text)
+        {
+            width += CharWidth(t, size);
+        }
+        return weight >= 600 ? width * 1.05f : width;
+    }
+
+    private static float CharWidth(char t, float size)
+    {
+        if (t >= 0x2E80) return size;
+        if (t == ' ') return size * 0.30f;
+        if (char.IsUpper(t)) return size * 0.66f;
+        if (char.IsDigit(t)) return size * 0.58f;
+        if (char.IsLetter(t)) return size * 0.52f;
+        if (t is '.' or ',' or ':' or ';' or '\'' or '"' or '!' or '|') return size * 0.28f;
+        return size * 0.45f;
     }
 
         public static string Ellipsize(string text, float maxWidth, float size, int weight = 400)
@@ -37,7 +48,7 @@ internal static class ExtraText
             }
 
             var current = string.Empty;
-            var lastBreak = -1; 
+            var lastBreak = -1;
             foreach (var t in raw)
             {
                 var candidate = current + t;
@@ -49,7 +60,6 @@ internal static class ExtraText
                 }
                 if (current.Length == 0)
                 {
-                    
                     lines.Add(t.ToString());
                     continue;
                 }

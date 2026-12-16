@@ -6,6 +6,5 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Mermaider" />
-    <PackageReference Include="SkiaSharp" />
   </ItemGroup>
 </Project>
