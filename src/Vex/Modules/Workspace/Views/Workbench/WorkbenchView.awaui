@@ -10,3 +10,21 @@
     </div>
     <StatusBarView Vm="@Vm" />
 </div>
+
+<style>
+    .ws-root {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--aw-bg);
+        color: var(--aw-text);
+    }
+
+    .ws-frame {
+        flex-grow: 1;
+        flex-shrink: 1;
+        flex-basis: 0px;
+        min-height: 0px;
+        display: flex;
+    }
+</style>
