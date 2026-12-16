@@ -32,6 +32,8 @@ public sealed partial class WorkbenchToolbar
 
     public Action? SettingsRequested { get; set; }
     public Action? GitToggleRequested { get; set; }
+    public Action? FocusToggleRequested { get; set; }
+    public Action? TypewriterToggleRequested { get; set; }
 
 
     public Action? PaletteCycleRequested { get; set; }

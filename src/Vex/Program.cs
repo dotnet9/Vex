@@ -108,6 +108,14 @@ public sealed class VexApplication : Application
         {
             workbenchVm.SetMapStyle(mapStyle);
         }
+        if (savedSettings.IsFocusMode)
+        {
+            workbenchVm.ToggleFocusMode();
+        }
+        if (savedSettings.IsTypewriterMode)
+        {
+            workbenchVm.ToggleTypewriterMode();
+        }
         workbenchVm.RegisterCommand("file.new", "新建文档", workbenchVm.NewDocument);
         workbenchVm.RegisterCommand("file.save", "保存", () => _ = workbenchVm.SaveAsync());
         workbenchVm.RegisterCommand("view.theme", "切换深浅主题", themeService.Toggle);
@@ -164,6 +172,14 @@ public sealed class VexApplication : Application
                     s.MindMapShowLists = workbenchVm.MapShowLists;
                     s.MindMapShowBlocks = workbenchVm.MapShowBlocks;
                     s.MapStyle = workbenchVm.MapStyle;
+                });
+            }
+            if (e.PropertyName == nameof(WorkbenchViewModel.FocusVersion))
+            {
+                appSettings.Update(s =>
+                {
+                    s.IsFocusMode = workbenchVm.IsFocusMode;
+                    s.IsTypewriterMode = workbenchVm.IsTypewriterMode;
                 });
             }
         };

@@ -1433,7 +1433,9 @@
       "GitSyncFailed": "同步失敗",
       "InstantHint": "Ctrl+Enter 完成 · Esc 取消本塊",
       "InstantEditBlock": "點擊塊開始編輯",
-      "InstantBlockUpdated": "本塊已同步到正文"
+      "InstantBlockUpdated": "本塊已同步到正文",
+      "WBFocusMode": "專注",
+      "WBTypewriterMode": "打字機"
     }
   }
 }

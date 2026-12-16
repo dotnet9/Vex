@@ -233,6 +233,16 @@ public sealed partial class WorkbenchView
         Vm.ToggleGit();
     }
 
+    private void ToggleFocus()
+    {
+        Vm.ToggleFocusMode();
+    }
+
+    private void ToggleTypewriter()
+    {
+        Vm.ToggleTypewriterMode();
+    }
+
     private void TogglePalette()
     {
         if (_paletteVisible.Value is false)
@@ -330,6 +340,10 @@ public sealed partial class WorkbenchView
         if (e.PropertyName == nameof(WorkbenchViewModel.IsGitVisible))
         {
             _gitVisible.Value = Vm.IsGitVisible;
+        }
+        if (e.PropertyName == nameof(WorkbenchViewModel.FocusVersion))
+        {
+            Invalidate();
         }
     }
 }

@@ -1,11 +1,11 @@
 <div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value" @onkeydown="OnGlobalKeyDown">
-    <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" LanguageCycleRequested="CycleLanguage" ExportHtmlRequested="ExportHtmlAsync" LayoutCycleRequested="CycleLayout" ExportMdRequested="ExportMarkdownAsync" CopyMdRequested="CopyMarkdownAsync" PresentationStartRequested="StartPresentation" SettingsRequested="ToggleSettings" GitToggleRequested="ToggleGit" />
+    <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" LanguageCycleRequested="CycleLanguage" ExportHtmlRequested="ExportHtmlAsync" LayoutCycleRequested="CycleLayout" ExportMdRequested="ExportMarkdownAsync" CopyMdRequested="CopyMarkdownAsync" PresentationStartRequested="StartPresentation" SettingsRequested="ToggleSettings" GitToggleRequested="ToggleGit" FocusToggleRequested="ToggleFocus" TypewriterToggleRequested="ToggleTypewriter" />
     <div class="ws-frame">
         @if (_gitVisible.Value)
         {
             <GitPane Vm="@Vm" />
         }
-        else if (_layout?.Value is not ("read" or "map"))
+        else if (Vm.IsFocusMode is false && (_layout?.Value is not ("read" or "map")))
         {
             <div class="left-column">
                 <WorkspaceRootsBar Vm="@Vm" />
@@ -63,7 +63,10 @@
             <GuideBar Vm="@Vm" />
         }
     </div>
-    <StatusBarView Vm="@Vm" />
+    @if (Vm.IsFocusMode is false)
+    {
+        <StatusBarView Vm="@Vm" />
+    }
     @if (_paletteVisible?.Value ?? false)
     {
         <CommandPalette Vm="@Vm" />

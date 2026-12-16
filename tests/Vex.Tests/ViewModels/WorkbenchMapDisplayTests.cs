@@ -142,6 +142,22 @@ public sealed class WorkbenchMapDisplayTests : IDisposable
     }
 
     [Fact]
+    public void FocusAndTypewriterModes_ToggleAndPersist()
+    {
+        var vm = CreateViewModel(Sample);
+        Assert.False(vm.IsFocusMode);
+        Assert.False(vm.IsTypewriterMode);
+        vm.ToggleFocusMode();
+        vm.ToggleTypewriterMode();
+        Assert.True(vm.IsFocusMode);
+        Assert.True(vm.IsTypewriterMode);
+        var version = vm.FocusVersion;
+        vm.ToggleFocusMode();
+        Assert.False(vm.IsFocusMode);
+        Assert.True(vm.FocusVersion > version);
+    }
+
+    [Fact]
     public void SetMapStyle_UpdatesOnlyOnKnownStyles()
     {
         var vm = CreateViewModel(Sample);

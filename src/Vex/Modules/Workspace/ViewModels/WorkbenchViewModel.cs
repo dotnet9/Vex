@@ -133,6 +133,28 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public GitViewModel Git { get; }
 
+    public bool IsFocusMode { get; private set; }
+
+    public bool IsTypewriterMode { get; private set; }
+
+    public int FocusVersion { get; private set; }
+
+    public void ToggleFocusMode()
+    {
+        IsFocusMode = !IsFocusMode;
+        FocusVersion++;
+        RaisePropertyChanged(nameof(IsFocusMode));
+        RaisePropertyChanged(nameof(FocusVersion));
+    }
+
+    public void ToggleTypewriterMode()
+    {
+        IsTypewriterMode = !IsTypewriterMode;
+        FocusVersion++;
+        RaisePropertyChanged(nameof(IsTypewriterMode));
+        RaisePropertyChanged(nameof(FocusVersion));
+    }
+
     public bool IsGitVisible { get; private set; }
 
     public void ToggleGit()

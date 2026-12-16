@@ -1440,6 +1440,8 @@ namespace Vex
         public static readonly string InstantHint = "Vex.VexL.InstantHint";
         public static readonly string InstantEditBlock = "Vex.VexL.InstantEditBlock";
         public static readonly string InstantBlockUpdated = "Vex.VexL.InstantBlockUpdated";
+        public static readonly string WBFocusMode = "Vex.VexL.WBFocusMode";
+        public static readonly string WBTypewriterMode = "Vex.VexL.WBTypewriterMode";
     }
 
 }

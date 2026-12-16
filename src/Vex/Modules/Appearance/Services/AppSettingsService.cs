@@ -27,6 +27,8 @@ public sealed class AppSettings
     public bool? MindMapShowLists { get; set; }
     public bool? MindMapShowBlocks { get; set; }
     public string? MapStyle { get; set; }
+    public bool IsFocusMode { get; set; }
+    public bool IsTypewriterMode { get; set; }
 }
 
 public sealed class AppSettingsService

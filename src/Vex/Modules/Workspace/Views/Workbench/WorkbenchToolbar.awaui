@@ -14,6 +14,8 @@
     <Button @onclick="() => PaletteCycleRequested?.Invoke()">@T(VexL.WorkbenchPalette)</Button>
     <Button @onclick="() => SettingsRequested?.Invoke()">@T(VexL.SettingsTitle)</Button>
     <Button @onclick="() => GitToggleRequested?.Invoke()">Git</Button>
+    <Button @onclick="() => FocusToggleRequested?.Invoke()" Class="@((Vm.IsFocusMode) ? "on" : "")">@T(VexL.WBFocusMode)</Button>
+    <Button @onclick="() => TypewriterToggleRequested?.Invoke()" Class="@((Vm.IsTypewriterMode) ? "on" : "")">@T(VexL.WBTypewriterMode)</Button>
     <Button @onclick="() => LanguageCycleRequested?.Invoke()">@T(VexL.WorkbenchLanguage)·@(_languageName?.Value ?? string.Empty)</Button>
 </div>
 
@@ -34,4 +36,9 @@
         padding: 1px 10px;
         font-size: 12px;
     }
+    .ws-toolbar Button.on {
+        color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
 </style>

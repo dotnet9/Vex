@@ -1433,7 +1433,9 @@
       "GitSyncFailed": "Sync failed",
       "InstantHint": "Ctrl+Enter to finish · Esc to cancel",
       "InstantEditBlock": "Click a block to edit",
-      "InstantBlockUpdated": "Block synced to the document"
+      "InstantBlockUpdated": "Block synced to the document",
+      "WBFocusMode": "Focus",
+      "WBTypewriterMode": "Typewriter"
     }
   }
 }

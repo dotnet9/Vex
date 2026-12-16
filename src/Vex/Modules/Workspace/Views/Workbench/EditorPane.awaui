@@ -1,4 +1,8 @@
-<div class="editor-pane">
+<div class="@PaneClass()">
+    @if (Vm.IsTypewriterMode)
+    {
+        <div class="typewriter-spacer"></div>
+    }
     <TextBox Class="editor"
              Id="editor-input"
              Style="@EditorStyle()"
@@ -36,6 +40,12 @@
         padding: 12px 16px;
         background-color: var(--bg);
         color: var(--fg);
+    }
+
+    .typewriter-spacer {
+        flex: none;
+        height: var(--typewriter-space, 40vh);
+        pointer-events: none;
     }
 
 </style>
