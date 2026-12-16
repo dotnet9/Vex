@@ -28,19 +28,40 @@ public sealed partial class PreviewPane
     protected override void OnMount()
     {
         _preview = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.PreviewMarkdown), x => x.PreviewMarkdown);
+        Vm.ThemeService.ThemeChanged += OnAppThemeChanged;
         EventBus.Default.Subscribe(this);
     }
 
     protected override void OnUnmount()
     {
+        Vm.ThemeService.ThemeChanged -= OnAppThemeChanged;
         EventBus.Default.Unsubscribe(this);
         _preview = null;
         _view = null;
     }
 
+    private void OnAppThemeChanged()
+    {
+        if (_view is not null)
+        {
+            _view.Theme = BuildTheme();
+        }
+    }
+
+    private StreamMark.AwAUI.Themes.StreamMarkTheme BuildTheme()
+    {
+        return Vm.ThemeService.IsDark
+            ? StreamMark.AwAUI.Themes.StreamMarkTheme.Dark
+            : StreamMark.AwAUI.Themes.StreamMarkTheme.Light;
+    }
+
     private void OnMarkdownReady(Markdown markdown)
     {
         _view = markdown.View;
+        if (_view is not null)
+        {
+            _view.Theme = BuildTheme();
+        }
     }
 
     private void OnTaskToggle(StreamMark.AwAUI.TaskToggleRequestedEventArgs request)
