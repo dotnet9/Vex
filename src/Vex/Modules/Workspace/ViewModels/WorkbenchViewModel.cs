@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using AwAUI.Mvvm;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
+using Vex.Core.FrontMatter;
 using Vex.Core.Outline;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Appearance.Services;
@@ -101,6 +102,17 @@ public sealed class WorkbenchViewModel : ObservableObject
     public int CharacterCount { get; private set; }
 
     public IReadOnlyList<OutlineItem> OutlineItems { get; private set; } = Array.Empty<OutlineItem>();
+
+    public IReadOnlyList<FrontMatterEntry> FrontMatterEntries { get; private set; } = Array.Empty<FrontMatterEntry>();
+
+    public string PreviewMarkdown
+    {
+        get
+        {
+            var result = FrontMatterService.Parse(Store.Markdown);
+            return result.Body;
+        }
+    }
 
     public string FindQuery { get; private set; } = string.Empty;
     public bool FindCaseSensitive { get; private set; }
@@ -338,6 +350,10 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(CharacterCount));
         OutlineItems = OutlineService.WithNumbers(OutlineService.Extract(Store.Markdown));
         RaisePropertyChanged(nameof(OutlineItems));
+        var frontMatter = FrontMatterService.Parse(Store.Markdown);
+        FrontMatterEntries = frontMatter.Entries;
+        RaisePropertyChanged(nameof(FrontMatterEntries));
+        RaisePropertyChanged(nameof(PreviewMarkdown));
     }
 
     private void RefreshIdentity()

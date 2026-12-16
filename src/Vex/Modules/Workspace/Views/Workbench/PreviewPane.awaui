@@ -20,6 +20,32 @@
         padding: 12px 16px;
     }
 
+    .front-matter-card {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 14px;
+        margin-bottom: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background-color: var(--panel);
+    }
+
+    .front-matter-row {
+        display: flex;
+        gap: 10px;
+        font-size: 12px;
+    }
+
+    .front-matter-key {
+        color: var(--muted);
+        flex-shrink: 0;
+    }
+
+    .front-matter-value {
+        color: var(--fg);
+    }
+
     .preview-empty {
         font-size: 13px;
         color: var(--muted);

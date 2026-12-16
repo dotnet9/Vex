@@ -20,7 +20,7 @@ public sealed partial class PreviewPane
 
     protected override void OnMount()
     {
-        _preview = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.Markdown), x => x.Markdown);
+        _preview = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.PreviewMarkdown), x => x.PreviewMarkdown);
     }
 
     protected override void OnUnmount()
