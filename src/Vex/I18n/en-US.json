@@ -1303,7 +1303,8 @@
       "WorkbenchExportedFormat": "Exported {0}",
       "WorkbenchExportMd": "Export MD",
       "WorkbenchCopyMd": "Copy MD",
-      "WorkbenchCopied": "Copied to clipboard"
+      "WorkbenchCopied": "Copied to clipboard",
+      "SearchPlaceholder": "Search in files…"
     }
   }
 }

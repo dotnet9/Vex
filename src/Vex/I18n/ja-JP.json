@@ -1303,7 +1303,8 @@
       "WorkbenchExportedFormat": "エクスポートしました {0}",
       "WorkbenchExportMd": "MD エクスポート",
       "WorkbenchCopyMd": "MD コピー",
-      "WorkbenchCopied": "クリップボードにコピーしました"
+      "WorkbenchCopied": "クリップボードにコピーしました",
+      "SearchPlaceholder": "全文検索…"
     }
   }
 }

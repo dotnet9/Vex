@@ -140,6 +140,33 @@ public sealed class WorkbenchViewModel : ObservableObject
     public int FindCurrent { get; private set; } = -1;
     public bool FindBarVisible { get; private set; }
 
+    public string WorkspaceSearchQuery { get; private set; } = string.Empty;
+
+    public IReadOnlyList<FileSearchResult> WorkspaceSearchResults { get; private set; } = Array.Empty<FileSearchResult>();
+
+    public bool IsSearching { get; private set; }
+
+    public async Task SearchWorkspaceAsync(string query)
+    {
+        WorkspaceSearchQuery = query;
+        RaisePropertyChanged(nameof(WorkspaceSearchQuery));
+        if (RootPath is null || query.Trim().Length == 0)
+        {
+            WorkspaceSearchResults = Array.Empty<FileSearchResult>();
+            IsSearching = false;
+            RaisePropertyChanged(nameof(WorkspaceSearchResults));
+            RaisePropertyChanged(nameof(IsSearching));
+            return;
+        }
+        IsSearching = true;
+        RaisePropertyChanged(nameof(IsSearching));
+        var results = await FullTextSearchService.SearchAsync(RootPath, query.Trim(), caseSensitive: false);
+        IsSearching = false;
+        WorkspaceSearchResults = results;
+        RaisePropertyChanged(nameof(WorkspaceSearchResults));
+        RaisePropertyChanged(nameof(IsSearching));
+    }
+
     public FindMatch? CurrentMatch => FindCurrent >= 0 && FindCurrent < FindMatches.Count ? FindMatches[FindCurrent] : null;
 
     public void ToggleFindBar()

@@ -2,6 +2,27 @@
     <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" LanguageCycleRequested="CycleLanguage" ExportHtmlRequested="ExportHtmlAsync" ExportMdRequested="ExportMarkdownAsync" CopyMdRequested="CopyMarkdownAsync" />
     <div class="ws-frame">
         <div class="left-column">
+            <div class="search-box">
+                <TextBox Class="search-input"
+                         Text="@_searchQuery.Value"
+                         TextChanged="OnSearchQueryChanged"
+                         Watermark="@T(VexL.SearchPlaceholder)" />
+            </div>
+            @if (_searchResults?.Value is { Count: > 0 } results)
+            {
+                <div class="search-results">
+                    @foreach (var file in results)
+                    {
+                        <div class="search-file" @onclick="() => OpenSearchHit(file.FilePath)">
+                            <text class="search-file-name">@file.FileName</text>
+                            @foreach (var hit in file.Hits)
+                            {
+                                <text class="search-hit">@hit.LineText</text>
+                            }
+                        </div>
+                    }
+                </div>
+            }
             <FileTreeView Vm="@Vm" />
             <OutlinePane Vm="@Vm" />
         </div>
@@ -33,6 +54,41 @@
         flex-basis: 0px;
         min-height: 0px;
         display: flex;
+    }
+
+    .search-box {
+        flex-shrink: 0;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .search-input {
+        width: 100%;
+        min-height: 28px;
+    }
+
+    .search-results {
+        flex-shrink: 0;
+        max-height: 40vh;
+        overflow-y: auto;
+        padding: 4px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .search-file {
+        padding: 4px 6px;
+    }
+
+    .search-file-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--fg);
+    }
+
+    .search-hit {
+        font-size: 11px;
+        color: var(--muted);
+        padding-left: 10px;
     }
 
     .left-column {

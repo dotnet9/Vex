@@ -1303,7 +1303,8 @@
       "WorkbenchExportedFormat": "已导出 {0}",
       "WorkbenchExportMd": "导出 MD",
       "WorkbenchCopyMd": "复制 MD",
-      "WorkbenchCopied": "已复制到剪贴板"
+      "WorkbenchCopied": "已复制到剪贴板",
+      "SearchPlaceholder": "全文搜索…"
     }
   }
 }

@@ -4,6 +4,7 @@ using System.ComponentModel;
 using AwAUI.Mvvm;
 using AwAUI.UI;
 using Vex.Modules.Appearance.Services;
+using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
@@ -14,12 +15,16 @@ public sealed partial class WorkbenchView
 
     private readonly State<bool> _showPreview = new(true);
     private readonly State<bool> _findVisible = new(false);
+    private readonly State<string> _searchQuery = new(string.Empty);
+    private readonly State<System.Collections.Generic.IReadOnlyList<FileSearchResult>?> _searchResults = new(null);
+    private System.Threading.CancellationTokenSource? _searchDebounce;
     private readonly State<string> _theme = new("light");
     private readonly State<string> _palette = new("graphite");
     private ThemeService? _themeService;
 
     protected override void OnMount()
     {
+        _searchResults.Value = Vm.WorkspaceSearchResults;
         _themeService = Vm.ThemeService;
         _theme.Value = _themeService.Theme;
         _palette.Value = _themeService.Palette;
@@ -69,6 +74,30 @@ public sealed partial class WorkbenchView
     private void ToggleTheme()
     {
         _themeService?.Toggle();
+    }
+
+    private void OnSearchQueryChanged(string value)
+    {
+        _searchQuery.Value = value;
+        _searchDebounce?.Cancel();
+        _searchDebounce = new System.Threading.CancellationTokenSource();
+        var token = _searchDebounce.Token;
+        _ = System.Threading.Tasks.Task.Run(async () =>
+        {
+            try
+            {
+                await System.Threading.Tasks.Task.Delay(300, token);
+                await Vm.SearchWorkspaceAsync(value);
+            }
+            catch (System.OperationCanceledException)
+            {
+            }
+        }, token);
+    }
+
+    private void OpenSearchHit(string path)
+    {
+        _ = Vm.OpenPathAsync(path);
     }
 
     private void ToggleFind()
