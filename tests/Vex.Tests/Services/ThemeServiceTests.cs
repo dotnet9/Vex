@@ -50,6 +50,4 @@ public sealed class ThemeServiceTests
         service.CyclePalette();
         Assert.Equal(1, changes);
     }
-
-    }
 }
