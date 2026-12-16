@@ -865,7 +865,7 @@
       "WBTheme": "界面配色",
       "GuideSkip": "跳过本段",
       "GuidePrevious": "上一步",
-      "GuideNext": "继续",
+      "GuideNext": "下一步",
       "GuideStart": "开始自己的写作",
       "GuideStepFormat": "{0} / 6",
       "GuideIntroText": "运行软件即可立即创作哟，跟着演示看一遍核心功能。",
@@ -1343,7 +1343,9 @@
       "HelpQuickStart": "快速开始",
       "HelpChangelog": "更新日志",
       "HelpCredits": "鸣谢",
-      "SettingsTypography": "排版主题"
+      "SettingsTypography": "排版主题",
+      "GuideExit": "退出引导",
+      "GuideTitleFormat": "引导 {0} / {1}"
     }
   }
 }

@@ -865,7 +865,7 @@
       "WBTheme": "介面外觀",
       "GuideSkip": "跳過本段",
       "GuidePrevious": "上一步",
-      "GuideNext": "繼續",
+      "GuideNext": "下一步",
       "GuideStart": "開始自己的寫作",
       "GuideStepFormat": "{0} / 6",
       "GuideIntroText": "執行軟體即可立即創作喲，跟著演示看一遍核心功能。",
@@ -1343,7 +1343,9 @@
       "HelpQuickStart": "快速開始",
       "HelpChangelog": "更新日誌",
       "HelpCredits": "鳴謝",
-      "SettingsTypography": "排版主題"
+      "SettingsTypography": "排版主題",
+      "GuideExit": "退出引導",
+      "GuideTitleFormat": "引導 {0} / {1}"
     }
   }
 }

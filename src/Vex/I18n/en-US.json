@@ -865,7 +865,7 @@
       "WBTheme": "Appearance",
       "GuideSkip": "Skip this part",
       "GuidePrevious": "Previous",
-      "GuideNext": "Continue",
+      "GuideNext": "Next",
       "GuideStart": "Start writing",
       "GuideStepFormat": "{0} / 6",
       "GuideIntroText": "Run the app and start creating right away — watch the demo walk through the core features.",
@@ -1343,7 +1343,9 @@
       "HelpQuickStart": "Quick Start",
       "HelpChangelog": "Changelog",
       "HelpCredits": "Credits",
-      "SettingsTypography": "Typography"
+      "SettingsTypography": "Typography",
+      "GuideExit": "Exit Guide",
+      "GuideTitleFormat": "Guide {0} / {1}"
     }
   }
 }

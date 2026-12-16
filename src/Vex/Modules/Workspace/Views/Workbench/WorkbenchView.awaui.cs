@@ -120,6 +120,7 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("view.present", "演示", StartPresentation);
         Vm.RegisterCommand("tools.settings", "设置", ToggleSettings);
         Vm.RegisterCommand("help.about", "关于维刻", ToggleAbout);
+        Vm.RegisterCommand("help.guide", "新手引导", StartGuide);
     }
 
     private void ToggleFind()
@@ -242,6 +243,11 @@ public sealed partial class WorkbenchView
     private void StartPresentation()
     {
         Vm.StartPresentation();
+    }
+
+    private void StartGuide()
+    {
+        Vm.StartGuide();
     }
 
     private void CycleLayout()

@@ -865,7 +865,7 @@
       "WBTheme": "外観",
       "GuideSkip": "この部分をスキップ",
       "GuidePrevious": "前へ",
-      "GuideNext": "続ける",
+      "GuideNext": "次へ",
       "GuideStart": "自分の執筆を始める",
       "GuideStepFormat": "{0} / 6",
       "GuideIntroText": "起動したらすぐに創作できます。デモで主要機能を見てみましょう。",
@@ -1343,7 +1343,9 @@
       "HelpQuickStart": "クイックスタート",
       "HelpChangelog": "更新履歴",
       "HelpCredits": "クレジット",
-      "SettingsTypography": "タイポグラフィ"
+      "SettingsTypography": "タイポグラフィ",
+      "GuideExit": "ガイドを終了",
+      "GuideTitleFormat": "ガイド {0} / {1}"
     }
   }
 }

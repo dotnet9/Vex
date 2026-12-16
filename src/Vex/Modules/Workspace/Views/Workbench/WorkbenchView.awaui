@@ -50,6 +50,10 @@
         {
             <PresentationBar Vm="@Vm" />
         }
+        @if (Vm.IsGuiding)
+        {
+            <GuideBar Vm="@Vm" />
+        }
     </div>
     <StatusBarView Vm="@Vm" />
     @if (_paletteVisible?.Value ?? false)
