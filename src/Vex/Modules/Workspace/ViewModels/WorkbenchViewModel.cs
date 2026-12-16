@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -40,6 +41,34 @@ public sealed class WorkbenchViewModel : ObservableObject
     public int RootsVersion { get; private set; }
 
     public string? ActiveRoot => _rootsService.ActiveRootPath;
+
+    public IReadOnlyList<string> MountedRootPaths => _rootsService.Roots.Select(r => r.Path).ToList();
+
+    public void MountRoot(string path)
+    {
+        _rootsService.Mount(path);
+        RootsVersion++;
+        RaisePropertyChanged(nameof(MountedRootPaths));
+        RaisePropertyChanged(nameof(RootsVersion));
+    }
+
+    public void RemoveRoot(string path)
+    {
+        _rootsService.Remove(path);
+        RootsVersion++;
+        RaisePropertyChanged(nameof(MountedRootPaths));
+        RaisePropertyChanged(nameof(RootsVersion));
+        if (ActiveRoot is null && _rootsService.Roots.Count > 0)
+        {
+            OpenFolder(_rootsService.Roots[0].Path);
+        }
+    }
+
+    public void ActivateWorkspaceRoot(string path)
+    {
+        _rootsService.SetActive(path);
+        OpenFolder(path);
+    }
 
     public void MountWorkspaceFolder(string path)
     {

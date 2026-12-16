@@ -1315,7 +1315,10 @@
       "LayoutSourceMap": "源碼+導圖",
       "LayoutInstantMap": "即時+導圖",
       "LayoutThree": "三視圖",
-      "MapPlaceholder": "導圖視圖（MindView 遷移中）"
+      "MapPlaceholder": "導圖視圖（MindView 遷移中）",
+      "WorkspaceAddRoot": "新增資料夾",
+      "WorkspaceRemoveRoot": "從工作區移除",
+      "WorkspaceRootActive": "目前"
     }
   }
 }

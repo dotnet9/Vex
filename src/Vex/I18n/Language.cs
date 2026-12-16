@@ -1322,6 +1322,9 @@ namespace Vex
         public static readonly string LayoutInstantMap = "Vex.VexL.LayoutInstantMap";
         public static readonly string LayoutThree = "Vex.VexL.LayoutThree";
         public static readonly string MapPlaceholder = "Vex.VexL.MapPlaceholder";
+        public static readonly string WorkspaceAddRoot = "Vex.VexL.WorkspaceAddRoot";
+        public static readonly string WorkspaceRemoveRoot = "Vex.VexL.WorkspaceRemoveRoot";
+        public static readonly string WorkspaceRootActive = "Vex.VexL.WorkspaceRootActive";
     }
 
 }

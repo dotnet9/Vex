@@ -4,6 +4,7 @@
         @if (_layout?.Value is not ("read" or "map"))
         {
             <div class="left-column">
+                <WorkspaceRootsBar Vm="@Vm" />
                 <div class="search-box">
                     <TextBox Class="search-input"
                              Text="@_searchQuery.Value"

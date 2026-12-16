@@ -1,0 +1,53 @@
+<div class="roots-bar">
+    @if (_roots?.Value is { Count: > 0 } roots)
+    {
+        @foreach (var path in roots)
+        {
+            <div class="root-row @(path == _activeRoot?.Value ? "root-active" : null)" @onclick="() => ActivateRoot(path)">
+                <text class="root-name">@System.IO.Path.GetFileName(path)</text>
+                <Button Class="root-remove" @onclick="() => _ = RemoveRootImpl(path)">×</Button>
+            </div>
+        }
+    }
+    <Button Class="root-add" @onclick="() => _ = AddRootAsync()">@T(VexL.WorkspaceAddRoot)</Button>
+</div>
+
+<style>
+    .roots-bar {
+        flex-shrink: 0;
+        padding: 4px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .root-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 3px 8px;
+        border-radius: 4px;
+    }
+
+    .root-row.root-active {
+        background-color: var(--selected);
+    }
+
+    .root-name {
+        font-size: 12px;
+        color: var(--fg);
+    }
+
+    .root-remove {
+        min-height: 20px;
+        padding: 0 6px;
+        font-size: 12px;
+    }
+
+    .root-add {
+        min-height: 24px;
+        font-size: 11px;
+        color: var(--muted);
+    }
+</style>

@@ -1315,7 +1315,10 @@
       "LayoutSourceMap": "ソース+マップ",
       "LayoutInstantMap": "インスタント+マップ",
       "LayoutThree": "スリー",
-      "MapPlaceholder": "マップビュー（MindView 移行中）"
+      "MapPlaceholder": "マップビュー（MindView 移行中）",
+      "WorkspaceAddRoot": "フォルダーを追加",
+      "WorkspaceRemoveRoot": "ワークスペースから削除",
+      "WorkspaceRootActive": "現在"
     }
   }
 }

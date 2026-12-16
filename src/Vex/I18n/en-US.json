@@ -1315,7 +1315,10 @@
       "LayoutSourceMap": "Source+Map",
       "LayoutInstantMap": "Instant+Map",
       "LayoutThree": "Three",
-      "MapPlaceholder": "Map view (MindView migrating)"
+      "MapPlaceholder": "Map view (MindView migrating)",
+      "WorkspaceAddRoot": "Add Folder",
+      "WorkspaceRemoveRoot": "Remove from Workspace",
+      "WorkspaceRootActive": "Active"
     }
   }
 }

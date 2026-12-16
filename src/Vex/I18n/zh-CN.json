@@ -1315,7 +1315,10 @@
       "LayoutSourceMap": "源码+导图",
       "LayoutInstantMap": "即时+导图",
       "LayoutThree": "三视图",
-      "MapPlaceholder": "导图视图（MindView 迁移中）"
+      "MapPlaceholder": "导图视图（MindView 迁移中）",
+      "WorkspaceAddRoot": "添加文件夹",
+      "WorkspaceRemoveRoot": "从工作区移除",
+      "WorkspaceRootActive": "当前"
     }
   }
 }
