@@ -62,10 +62,18 @@
     }
 
     .preview-body {
-        max-width: 800px;
+        max-width: 840px;
         margin-inline: auto;
+        padding-top: 34px;
+        padding-bottom: 64px;
         padding-inline: clamp(22px, 5vw, 64px);
-        padding-block: 14px;
+        font-family: Georgia, "Noto Serif SC", "Songti SC", SimSun, serif;
+        line-height: 2.02;
+        background-color: color-mix(in srgb, var(--paper) 72%, #EAF0E7);
+    }
+
+    .preview-body :first-child {
+        margin-top: 0;
     }
 
     .front-matter-card {
