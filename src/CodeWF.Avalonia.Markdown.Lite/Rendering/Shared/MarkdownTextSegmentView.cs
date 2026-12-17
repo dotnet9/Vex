@@ -66,6 +66,8 @@ public sealed class MarkdownTextSegmentView : Control, IMarkdownTextSelectionVis
 	private bool _contentDirty;
 	private readonly List<(int Start, int Length, IBrush Brush)> _searchHighlights = [];
 
+	internal IReadOnlyList<(int Start, int Length, IBrush Brush)> CurrentSearchHighlights => _searchHighlights;
+
 	public MarkdownSegmentContent? Content
 	{
 		get => GetValue(ContentProperty);

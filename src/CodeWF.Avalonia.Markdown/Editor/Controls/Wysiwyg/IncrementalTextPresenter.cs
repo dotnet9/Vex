@@ -55,6 +55,19 @@ public sealed class IncrementalTextPresenter : TextPresenter
 
         private double _lastConstraint;
 
+    private readonly List<(int Start, int Length, IBrush Brush)> _searchHighlights = [];
+
+    internal MarkdownSearchHighlightUnderlay? HighlightUnderlay { get; set; }
+
+    public IReadOnlyList<(int Start, int Length, IBrush Brush)> SearchHighlights => _searchHighlights;
+
+    public void ApplySearchHighlights(IReadOnlyList<(int Start, int Length, IBrush Brush)> highlights)
+    {
+        _searchHighlights.Clear();
+        _searchHighlights.AddRange(highlights);
+        HighlightUnderlay?.InvalidateVisual();
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         _lastConstraint = availableSize.Width;
@@ -287,6 +300,35 @@ internal sealed class PresenterTextSource(string text, GenericTextRunProperties 
     public TextRun? GetTextRun(int textSourceIndex) => textSourceIndex < text.Length
         ? new TextCharacters(text.AsMemory(textSourceIndex), props)
         : null;
+}
+
+internal sealed class MarkdownSearchHighlightUnderlay : Control
+{
+    private readonly IncrementalTextPresenter _presenter;
+
+    public MarkdownSearchHighlightUnderlay(IncrementalTextPresenter presenter)
+    {
+        _presenter = presenter;
+        presenter.LayoutUpdated += (_, _) => InvalidateVisual();
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        var layout = _presenter.TextLayout;
+        var textLength = _presenter.Text?.Length ?? 0;
+        if (layout is null || textLength == 0 || _presenter.SearchHighlights.Count == 0) return;
+        foreach (var (start, length, brush) in _presenter.SearchHighlights)
+        {
+            if (length <= 0 || brush is null) continue;
+            var from = Math.Clamp(start, 0, textLength);
+            var to = Math.Clamp(start + length, from, textLength);
+            if (to <= from) continue;
+            foreach (var rect in layout.HitTestTextRange(from, to - from))
+            {
+                context.DrawRectangle(brush, null, rect);
+            }
+        }
+    }
 }
 
 internal sealed class ImagePlaceholderSource(

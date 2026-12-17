@@ -197,6 +197,7 @@ public partial class MarkdownLiveEditorView : UserControl
         AttachedToVisualTree += (_, _) => ApplyThemedVisuals();
         ApplyThemedVisuals();
         InitializeDocumentSelection();
+        InitializeSearch();
         
         
         global::Avalonia.Input.DragDrop.SetAllowDrop(this, true);

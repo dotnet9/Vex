@@ -43,6 +43,10 @@ internal sealed class MarkdownBlockView : UserControl
     private readonly Border _root;
     private readonly Grid _layer = new();
     private readonly Canvas _editingLayer = new() { IsVisible = false };
+    private readonly Canvas _searchHighlightLayer = new() { IsHitTestVisible = false, IsVisible = false };
+    private IReadOnlyList<(int Start, int Length, IBrush Brush)> _searchHighlights = [];
+    private SelectableTextBlock? _searchOverlayTarget;
+    private bool _searchOverlayPaintQueued;
     private Control? _editingText;
     private bool _inlineEditing;
     private MarkdownViewer? _preview;
@@ -123,6 +127,7 @@ internal sealed class MarkdownBlockView : UserControl
 
         _editingLayer.Children.Add(_editor);
         _layer.Children.Add(_richText); _layer.Children.Add(_editingLayer);
+        _layer.Children.Add(_searchHighlightLayer);
         
         _grip = new Button
         {
@@ -170,9 +175,10 @@ internal sealed class MarkdownBlockView : UserControl
         LayoutUpdated += (_, _) =>
         {
             if (_inlineEditing) PositionInlineEditor();
-            
-            
+
+
             if (_editing && _inlineEditing) UpdateInlineImageHost();
+            if (_searchOverlayTarget is not null && _searchHighlights.Count > 0) QueueSearchOverlayPaint(_searchOverlayTarget);
         };
         DetachedFromVisualTree += (_, _) => StopWatchingDiagramPointer();
     }
@@ -254,10 +260,12 @@ internal sealed class MarkdownBlockView : UserControl
                 {
                     presenter.Bind(presenterProperty, box.GetObservable(boxProperty));
                 }
-                
-                
-                
-                var scroll = new ScrollViewer { Name = "PART_ScrollViewer", Content = presenter,
+
+
+
+                var searchUnderlay = new MarkdownSearchHighlightUnderlay(presenter);
+                presenter.HighlightUnderlay = searchUnderlay;
+                var scroll = new ScrollViewer { Name = "PART_ScrollViewer", Content = new Grid { Children = { searchUnderlay, presenter } },
                     HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
                     VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
                 scope.Register("PART_ScrollViewer", scroll); return scroll;
@@ -464,6 +472,7 @@ internal sealed class MarkdownBlockView : UserControl
         _editor.CaretIndex = Math.Clamp(caretIndex, 0, _editor.Text?.Length ?? 0);
         _stableSelectionStart = _stableSelectionEnd = _editor.CaretIndex;
         EditingStarted?.Invoke(this);
+        ApplySearchHighlightsToDisplay();
         if (!_editor.IsFocused)
         {
             
@@ -500,6 +509,7 @@ internal sealed class MarkdownBlockView : UserControl
         }
         UpdateRichText();
         if (IsSourceOverlay) _editor.IsVisible = false;
+        ApplySearchHighlightsToDisplay();
     }
 
         public bool IsPureText =>
@@ -735,6 +745,130 @@ internal sealed class MarkdownBlockView : UserControl
         return text.TranslatePoint(position.TopLeft, this) is { } origin ? new Rect(origin, position.Size) : null;
     }
 
+    public void ApplySearchHighlights(IReadOnlyList<(int Start, int Length, IBrush Brush)> highlights)
+    {
+        _searchHighlights = highlights;
+        ApplySearchHighlightsToDisplay();
+    }
+
+    public void ClearSearchHighlights() => ApplySearchHighlights([]);
+
+    internal IReadOnlyList<(int Start, int Length, IBrush Brush)> CurrentSearchHighlights => _searchHighlights;
+
+    private void ApplySearchHighlightsToDisplay()
+    {
+        var presenter = _editor.GetVisualDescendants().OfType<IncrementalTextPresenter>().FirstOrDefault();
+        if (_editing)
+        {
+            HideSearchOverlay();
+            presenter?.ApplySearchHighlights(_searchHighlights);
+            return;
+        }
+        presenter?.ApplySearchHighlights([]);
+        if (_preview is null)
+        {
+            HideSearchOverlay();
+            return;
+        }
+
+        var segment = _preview.GetVisualDescendants()
+            .OfType<global::CodeWF.Avalonia.Markdown.Rendering.MarkdownTextSegmentView>()
+            .FirstOrDefault(candidate => !_isCode || candidate.Classes.Contains("MdCodeBlockText"));
+        if (segment is global::CodeWF.Avalonia.Markdown.Shared.Rendering.IMarkdownSearchHighlightVisual visual)
+        {
+            visual.ApplySearchHighlights(ConvertSearchHighlights());
+            HideSearchOverlay();
+            return;
+        }
+
+        var text = _preview.GetVisualDescendants().OfType<SelectableTextBlock>()
+            .FirstOrDefault(block => !_isCode || block.Classes.Contains("MdCodeBlockText"));
+        if (text is null)
+        {
+            HideSearchOverlay();
+            return;
+        }
+        QueueSearchOverlayPaint(text);
+    }
+
+    private List<(int Start, int Length, IBrush Brush)> ConvertSearchHighlights()
+    {
+        if (_isCode || Model.Kind == MarkdownBlockKind.Raw)
+        {
+            return _searchHighlights.Select(item => (item.Start, item.Length, item.Brush)).ToList();
+        }
+
+        var result = new List<(int Start, int Length, IBrush Brush)>();
+        foreach (var item in _searchHighlights)
+        {
+            var from = Math.Clamp(item.Start, 0, ModelText.Length);
+            var to = Math.Clamp(item.Start + item.Length, from, ModelText.Length);
+            if (to <= from) continue;
+            var visibleFrom = MarkdownTextRunParser.GetTextOffset(ModelText, from);
+            var visibleTo = MarkdownTextRunParser.GetTextOffset(ModelText, to);
+            if (visibleTo > visibleFrom) result.Add((visibleFrom, visibleTo - visibleFrom, item.Brush));
+        }
+        return result;
+    }
+
+    private void QueueSearchOverlayPaint(SelectableTextBlock text)
+    {
+        if (_searchHighlights.Count == 0)
+        {
+            HideSearchOverlay();
+            return;
+        }
+        _searchOverlayTarget = text;
+        _searchHighlightLayer.IsVisible = true;
+        if (_searchOverlayPaintQueued) return;
+        _searchOverlayPaintQueued = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _searchOverlayPaintQueued = false;
+            if (_searchOverlayTarget is { } target && _searchHighlights.Count > 0) RepaintSearchOverlay(target);
+        }, DispatcherPriority.Background);
+    }
+
+    private void RepaintSearchOverlay(SelectableTextBlock text)
+    {
+        if (text.TextLayout is not { } layout)
+        {
+            HideSearchOverlay();
+            return;
+        }
+        var textLength = text.Text?.Length ?? 0;
+        _searchHighlightLayer.Children.Clear();
+        foreach (var (start, length, brush) in ConvertSearchHighlights())
+        {
+            if (length <= 0 || brush is null) continue;
+            var from = Math.Clamp(start, 0, textLength);
+            var to = Math.Clamp(start + length, from, textLength);
+            if (to <= from) continue;
+            foreach (var rect in layout.HitTestTextRange(from, to - from))
+            {
+                if (text.TranslatePoint(rect.TopLeft, _searchHighlightLayer) is not { } point) continue;
+                var shape = new global::Avalonia.Controls.Shapes.Rectangle
+                {
+                    Fill = brush,
+                    Width = Math.Max(1, rect.Width),
+                    Height = Math.Max(1, rect.Height),
+                    RadiusX = 2,
+                    RadiusY = 2,
+                };
+                Canvas.SetLeft(shape, point.X);
+                Canvas.SetTop(shape, point.Y);
+                _searchHighlightLayer.Children.Add(shape);
+            }
+        }
+    }
+
+    private void HideSearchOverlay()
+    {
+        _searchOverlayTarget = null;
+        _searchHighlightLayer.Children.Clear();
+        _searchHighlightLayer.IsVisible = false;
+    }
+
     private void OnPointerMoved(object? sender, PointerEventArgs e)
     {
         if (_selectionPointer != e.Pointer || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
@@ -950,9 +1084,10 @@ internal sealed class MarkdownBlockView : UserControl
             _layer.Children.Clear();
             _layer.Children.Add(display);
             _layer.Children.Add(_editingLayer);
-            
-            
-            
+            _layer.Children.Add(_searchHighlightLayer);
+
+
+
             if (_grip is not null) _layer.Children.Add(_grip);
         }
         Grid.SetRow(display, IsSourceOverlay ? 1 : 0);
@@ -1096,7 +1231,8 @@ internal sealed class MarkdownBlockView : UserControl
         if (!_editingLayer.Children.Contains(_editor)) _editingLayer.Children.Add(_editor);
         if (_editingText is not null) _editingText.Opacity = 1;
         _editingText = null;
-        
+        ApplySearchHighlightsToDisplay();
+
         if (_inlineImageHost is not null)
         {
             _editingLayer.Children.Remove(_inlineImageHost);
