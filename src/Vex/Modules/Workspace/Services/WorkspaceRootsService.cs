@@ -56,6 +56,19 @@ public sealed class WorkspaceRootsService
         return removed;
     }
 
+    public void ReloadTrees()
+    {
+        for (var i = 0; i < _roots.Count; i++)
+        {
+            var tree = _fileTree.LoadTree(_roots[i].Path);
+            if (tree is not null)
+            {
+                _roots[i] = _roots[i] with { Tree = tree.Children };
+            }
+        }
+        RootsChanged?.Invoke();
+    }
+
     public void SetActive(string path)
     {
         if (IsMounted(path))

@@ -1,11 +1,16 @@
 <div class="tree-pane">
-    @if (_tree?.Value is { } root)
+    @if (_rootsView?.Value is { Count: > 0 } roots)
     {
-        <TreeView Items="@MapTree(root)"
-                  ItemTemplate="RenderItem"
-                  SelectedKeyChanged="OnTreeSelected"
-                  DefaultExpandedKeys="@DefaultExpanded()"
-                  ExpandedKeysChanged="OnExpandedKeysChanged" />
+        @foreach (var root in roots)
+        {
+            <div class="tree-root-group">
+                <TreeView Items="@MapRootGroup(root)"
+                          ItemTemplate="RenderItem"
+                          SelectedKeyChanged="OnTreeSelected"
+                          DefaultExpandedKeys="@DefaultExpanded()"
+                          ExpandedKeysChanged="OnExpandedKeysChanged" />
+            </div>
+        }
     }
     else
     {

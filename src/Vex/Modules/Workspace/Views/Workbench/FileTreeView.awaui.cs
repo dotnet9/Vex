@@ -25,6 +25,8 @@ public sealed partial class FileTreeView
 
     private ObservableStateAdapter<FileNode?>? _treeAdapter;
     private State<FileNode?>? _tree;
+    private ObservableStateAdapter<System.Collections.Generic.IReadOnlyList<WorkspaceRoot>>? _rootsViewAdapter;
+    private State<System.Collections.Generic.IReadOnlyList<WorkspaceRoot>>? _rootsView;
     private List<string> _savedExpandedFolders = [];
     private readonly State<bool> _menuVisible = new(false);
     private readonly State<string> _menuPath = new(string.Empty);
@@ -36,6 +38,8 @@ public sealed partial class FileTreeView
     {
         _treeAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.TreeRoot), x => x.TreeRoot);
         _tree = _treeAdapter.State;
+        _rootsViewAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.MountedRoots), x => x.MountedRoots);
+        _rootsView = _rootsViewAdapter.State;
         _savedExpandedFolders = AppSettingsService.CreateDefault().Load().ExpandedFolders;
         Invalidate();
     }
@@ -45,6 +49,9 @@ public sealed partial class FileTreeView
         _treeAdapter?.Dispose();
         _treeAdapter = null;
         _tree = null;
+        _rootsViewAdapter?.Dispose();
+        _rootsViewAdapter = null;
+        _rootsView = null;
     }
 
     private string T(string key) => Vm.T(key);
@@ -186,6 +193,17 @@ public sealed partial class FileTreeView
     private IReadOnlyList<TreeViewItem> MapTree(FileNode root)
     {
         return [MapNode(root)];
+    }
+
+    private IReadOnlyList<TreeViewItem> MapRootGroup(WorkspaceRoot root)
+    {
+        var count = 0;
+        foreach (var child in root.Tree)
+        {
+            count += _fileTree.CountMarkdownFiles(child);
+        }
+        var children = root.Tree.Select(MapNode).ToList();
+        return [new TreeViewItem(root.Path, root.Name + "  " + count, children)];
     }
 
     private AwAUI.UI.Node RenderItem(TreeViewItem item)

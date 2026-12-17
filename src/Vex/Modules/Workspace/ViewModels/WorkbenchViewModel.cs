@@ -1623,6 +1623,8 @@ public sealed class WorkbenchViewModel : ObservableObject
             "alpha-asc" => "alpha-desc",
             _ => "group",
         };
+        _rootsService.ReloadTrees();
+        RaisePropertyChanged(nameof(MountedRoots));
         RaisePropertyChanged(nameof(FileSortKey));
         RaisePropertyChanged(nameof(FileSortLabel));
         if (RootPath is not null)
@@ -1634,6 +1636,8 @@ public sealed class WorkbenchViewModel : ObservableObject
     public void SetFileSort(string sortKey)
     {
         _fileTree.SortKey = sortKey;
+        _rootsService.ReloadTrees();
+        RaisePropertyChanged(nameof(MountedRoots));
         RaisePropertyChanged(nameof(FileSortKey));
         RaisePropertyChanged(nameof(FileSortLabel));
         if (RootPath is not null)
