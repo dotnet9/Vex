@@ -1,0 +1,57 @@
+using System.IO.Compression;
+using Vex.Cli;
+using Xunit;
+
+namespace Vex.Tests.Services;
+
+[Collection("VexSequential")]
+public sealed class ConsoleCommandsTests : IDisposable
+{
+    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory("vex-cli-");
+
+    public void Dispose() => _root.Delete(true);
+
+    [Fact]
+    public void ConversionPreservesSourceAndRequiresExplicitOverwrite()
+    {
+        var input = Path.Combine(_root.FullName, "中文 标题.md");
+        var html = Path.Combine(_root.FullName, "out", "result.html");
+        var back = Path.Combine(_root.FullName, "return.md");
+        File.WriteAllText(input, "# Hello");
+        Assert.Equal(0, Commands.Run(["convert", input, html]));
+        Assert.Contains("<h1>Hello</h1>", File.ReadAllText(html));
+        Assert.Equal(0, Commands.Run(["convert", html, back]));
+        Assert.Contains("# Hello", File.ReadAllText(back));
+        File.WriteAllText(input, "# Other");
+        Assert.Equal(1, Commands.Run(["convert", input, html]));
+        Assert.Contains("Hello", File.ReadAllText(html));
+        Assert.Equal(0, Commands.Run(["convert", input, html, "--force"]));
+        Assert.Contains("Other", File.ReadAllText(html));
+        Assert.Equal("# Other", File.ReadAllText(input));
+        Assert.Equal(2, Commands.Run(["convert", input, input, "--force"]));
+        Assert.Equal(1, Commands.Run(["convert", back + ".md", html, "--force"]));
+        Assert.Contains("Other", File.ReadAllText(html));
+    }
+
+    [Fact]
+    public void ExportsReadableWordAndPngFiles()
+    {
+        var input = Path.Combine(_root.FullName, "document.md");
+        File.WriteAllText(input, "# Hello");
+        Assert.Equal(0, Commands.Run(["convert", input, input + ".docx"]));
+        using var package = ZipFile.OpenRead(input + ".docx");
+        Assert.NotNull(package.GetEntry("word/document.xml"));
+        Assert.Equal(0, Commands.Run(["convert", input, input + ".png"]));
+        Assert.Equal(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, File.ReadAllBytes(input + ".png")[..8]);
+    }
+
+    [Fact]
+    public void RejectsUnknownCommandsAndIncompleteArguments()
+    {
+        Assert.Equal(0, Commands.Run(["--help"]));
+        Assert.Equal(2, Commands.Run(["git", "commit", "-m", "missing paths"]));
+        Assert.Equal(2, Commands.Run(["git", "log", "-5"]));
+        Assert.Equal(2, Commands.Run(["convert", "a.md", "b.pdf"]));
+        Assert.Equal(1, Commands.Run(["git", "-C", _root.FullName, "status"]));
+    }
+}

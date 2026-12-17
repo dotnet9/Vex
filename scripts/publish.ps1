@@ -13,6 +13,10 @@ Write-Host "==> NativeAOT publish $Rid -> $output"
 dotnet publish $projectPath -c Release -r $Rid -p:PublishAot=true -o $output
 if ($LASTEXITCODE -ne 0) { throw "publish 失败：$Rid" }
 
+$cliProject = Join-Path $solutionRoot 'src\Vex.Console\Vex.Console.csproj'
+dotnet publish $cliProject -c Release -r $Rid -p:PublishAot=true -o (Join-Path $output 'cli')
+if ($LASTEXITCODE -ne 0) { throw "CLI publish 失败：$Rid" }
+
 Write-Host "==> 生成 SHA256"
 $binary = Join-Path $output 'Vex'
 if ($Rid.StartsWith('win')) { $binary += '.exe' }

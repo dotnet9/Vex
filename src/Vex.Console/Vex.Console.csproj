@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>vex</AssemblyName>
+    <PackageId>Vex.Console</PackageId>
+    <RootNamespace>Vex.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Vex.Core/Vex.Core.csproj" />
+    <ProjectReference Include="../Vex.Git/Vex.Git.csproj" />
+    <Compile Include="../Vex/Cli/GitCli.cs" Link="GitCli.cs" />
+    <Compile Include="../Vex/Cli/Commands.cs" Link="Commands.cs" />
+  </ItemGroup>
+</Project>

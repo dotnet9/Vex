@@ -9,11 +9,11 @@ public static class GitCli
 {
     private const string PatEnvironmentVariable = "VEX_GIT_PAT";
 
-    public static int Run(string[] args)
+    public static int Run(string[] args, string[]? selectedPaths = null)
     {
         try
         {
-            Execute(args);
+            Execute(args, selectedPaths);
             return 0;
         }
         catch (Exception exception)
@@ -24,20 +24,32 @@ public static class GitCli
         }
     }
 
-    private static void Execute(string[] args)
+    private static void Execute(string[] args, string[]? selectedPaths)
     {
         var repository = args.Length > 1 ? args[1] : throw new ArgumentException("git-run 需要仓库路径。");
         var action = args.Length > 2 ? args[2] : throw new ArgumentException("git-run 需要动作。");
         var argument = args.Length > 3 ? args[3] : null;
         var pathsCsv = args.Length > 4 ? args[4] : null;
-        using var git = new GitService(ResolveRepository(repository));
+        var root = ResolveRepository(repository);
+        using var git = new GitService(root);
         switch (action)
         {
             case "status":
                 RunStatus(git);
                 break;
             case "commit":
-                RunCommit(git, argument, pathsCsv);
+                RunCommit(git, argument, pathsCsv, selectedPaths?.Select(p => RelativePath(root, p)).ToArray());
+                break;
+            case "diff":
+                var path = RelativePath(root, argument ?? throw new ArgumentException(nameof(argument)));
+                if (git.TextDiff(path) is { } diff)
+                {
+                    foreach (var hunk in diff.Hunks)
+                    {
+                        Console.WriteLine(hunk.Header);
+                        foreach (var line in hunk.Lines) Console.WriteLine(line.Kind + line.Text);
+                    }
+                }
                 break;
             case "push":
                 git.Push(Environment.GetEnvironmentVariable(PatEnvironmentVariable) ?? string.Empty,
@@ -88,15 +100,24 @@ public static class GitCli
         Console.WriteLine("GIT-STATUS PASS");
     }
 
-    private static void RunCommit(GitService git, string? message, string? pathsCsv)
+    private static string RelativePath(string root, string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        var relative = Path.GetRelativePath(root, Path.GetFullPath(path, root)).Replace('\\', '/');
+        if (relative is "." or ".." || relative.StartsWith("../", StringComparison.Ordinal) || Path.IsPathRooted(relative))
+            throw new ArgumentException(path);
+        return relative;
+    }
+
+    private static void RunCommit(GitService git, string? message, string? pathsCsv, string[]? selectedPaths)
     {
         if (string.IsNullOrWhiteSpace(message))
         {
             throw new ArgumentException("commit 需要提交信息。");
         }
-        var paths = pathsCsv is { Length: > 0 }
+        var paths = selectedPaths ?? (pathsCsv is { Length: > 0 }
             ? pathsCsv.Split(',').Select(item => item.Trim().Replace('/', Path.DirectorySeparatorChar)).ToArray()
-            : null;
+            : null);
         var commit = paths is { Length: > 0 } ? git.CommitPaths(paths, message) : git.CommitAll(message)
             ?? throw new ArgumentException("没有可提交的变更。");
         Console.WriteLine("GIT-EXEC committed " + commit.Sha[..7]);

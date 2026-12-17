@@ -11,6 +11,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Vex/Vex.csproj" />
+    <Project Path="src/Vex.Console/Vex.Console.csproj" />
     <Project Path="src/Vex.Core/Vex.Core.csproj" />
     <Project Path="src/Vex.Git/Vex.Git.csproj" />
     <Project Path="src/Vex.Generators/Vex.Generators.csproj" />

@@ -38,9 +38,9 @@ public static class Program
         {
             return Vex.Cli.McpBridge.Run(args);
         }
-        if (args.Length >= 3 && args[0] == "--git-run")
+        if (args is ["git" or "convert" or "--git-run" or "--help" or "-h" or "--version", ..])
         {
-            return Vex.Cli.GitCli.Run(args);
+            return Vex.Cli.Commands.Run(args);
         }
         if (args is ["--verify-bus", var busOutputFile])
         {
