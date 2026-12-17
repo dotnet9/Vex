@@ -1,0 +1,41 @@
+<div class="view-switch" data-active="@ActiveKey()">
+    <Button Class="switch-btn @(_layout?.Value is "instant" or "source" ? "on" : null)"
+            @onclick="() => SwitchToEdit()">编辑</Button>
+    <Button Class="switch-btn @(_layout?.Value is "read" or "source-render" ? "on" : null)"
+            @onclick="() => SwitchToRead()">阅读</Button>
+    <Button Class="switch-btn @(_layout?.Value is "map" or "source-map" or "instant-map" ? "on" : null)"
+            @onclick="() => SwitchToMap()">导图</Button>
+</div>
+
+<style global>
+    .view-switch {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background-color: var(--panel);
+        overflow: hidden;
+    }
+
+    .switch-btn {
+        width: 72px;
+        min-height: 30px;
+        border: none;
+        border-radius: 0;
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .switch-btn.on {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+    }
+
+    .switch-btn:hover {
+        color: var(--accent);
+    }
+</style>
