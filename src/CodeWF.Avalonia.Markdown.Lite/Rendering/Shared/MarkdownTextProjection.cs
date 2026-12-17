@@ -123,4 +123,68 @@ internal static class MarkdownTextProjections
     {
         public int Value { get; set; }
     }
+
+    internal readonly record struct LocatedRun(Control? FormulaControl, Run? Run, string Text, int GlobalStart, int Length, SelectableTextBlock? Owner);
+
+    internal static IReadOnlyList<LocatedRun> LocateRuns(
+        SelectableTextBlock text, string blockText, int cursor, out int newCursor)
+    {
+        var located = new List<LocatedRun>();
+        var walkCursor = Math.Max(0, cursor);
+        if (text.Inlines is not { Count: > 0 })
+        {
+            var buffer = text.Text ?? string.Empty;
+            if (buffer.Length > 0
+                && blockText.IndexOf(buffer, walkCursor, StringComparison.Ordinal) is { } start and >= 0)
+            {
+                walkCursor = start + buffer.Length;
+                located.Add(new LocatedRun(null, null, buffer, start, buffer.Length, text));
+            }
+
+            newCursor = walkCursor;
+            return located;
+        }
+
+        void Walk(InlineCollection inlines)
+        {
+            foreach (var inline in inlines)
+            {
+                switch (inline)
+                {
+                    case Run run when !string.IsNullOrEmpty(run.Text):
+                        if (blockText.IndexOf(run.Text, walkCursor, StringComparison.Ordinal) is { } runStart and >= 0)
+                        {
+                            walkCursor = runStart + run.Text.Length;
+                            located.Add(new LocatedRun(null, run, run.Text, runStart, run.Text.Length, text));
+                        }
+                        break;
+
+                    case LineBreak:
+                        var documentBreak = blockText.IndexOf('\n', walkCursor);
+                        if (documentBreak >= 0)
+                        {
+                            walkCursor = documentBreak + 1;
+                        }
+                        break;
+
+                    case Span span:
+                        Walk(span.Inlines);
+                        break;
+
+                    case InlineUIContainer { Child: Control child }
+                        when MarkdownFormulaState.GetText(child) is { Length: > 0 } formulaText:
+                        if (blockText.IndexOf(formulaText, walkCursor, StringComparison.Ordinal) is { } formulaStart and >= 0)
+                        {
+                            walkCursor = formulaStart + formulaText.Length;
+                            located.Add(new LocatedRun(child, null, formulaText, formulaStart, formulaText.Length, null));
+                        }
+                        break;
+                }
+            }
+        }
+
+        Walk(text.Inlines);
+        newCursor = walkCursor;
+        return located;
+    }
 }

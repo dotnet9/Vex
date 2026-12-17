@@ -24,12 +24,15 @@ public static class MarkdownPlainTextExtractor
 				{
 					LiteralInline literal => literal.Content.ToString(),
 					CodeInline code => code.Content,
-					LineBreakInline => Environment.NewLine,
+					LineBreakInline lineBreak => lineBreak.IsHard ? "\n" : " ",
 					TaskList => string.Empty,
-					
-					HtmlInline html when IsLineBreakTag(html.Tag) => Environment.NewLine,
+
+					HtmlInline html when IsLineBreakTag(html.Tag) => "\n",
 					HtmlInline html when IsSpanTag(html.Tag) => string.Empty,
 					LinkInline { IsImage: true } image => ExtractImageText(image),
+					Markdig.Extensions.Footnotes.FootnoteLink footnote => footnote.IsBackLink
+						? "^"
+						: $"[{Math.Max(1, footnote.Footnote?.Order ?? footnote.Index)}]",
 					_ when MarkdownChemistry.TryGetChemInlinePlainText(child, out var chemText) => chemText,
 					MathInline math => math.Content.ToString(),
 					ContainerInline nested => ExtractPlainText(nested),
