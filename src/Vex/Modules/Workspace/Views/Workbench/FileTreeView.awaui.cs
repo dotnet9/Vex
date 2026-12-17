@@ -65,12 +65,20 @@ public sealed partial class FileTreeView
         {
             return;
         }
-        _menuPath.Value = path;
-        _menuIsFile.Value = isFile;
-        _menuX.Value = e.Position.X;
-        _menuY.Value = e.Position.Y;
-        _menuVisible.Value = true;
+        OpenMenu(path, isFile, e.Position);
         e.PreventDefault();
+    }
+
+    private void OpenMenu(string path, bool isFile, Point point)
+    {
+        Reactive.Batch(() =>
+        {
+            _menuPath.Value = path;
+            _menuIsFile.Value = isFile;
+            _menuX.Value = point.X;
+            _menuY.Value = point.Y;
+            _menuVisible.Value = true;
+        });
     }
 
     private void CloseContextMenu()
@@ -314,12 +322,12 @@ public sealed partial class FileTreeView
             count += _fileTree.CountMarkdownFiles(child);
         }
         var children = root.Tree.Select(MapNode).ToList();
-        return [new TreeViewItem(root.Path, root.Name + "  " + count, children)];
+        return [new TreeViewItem(root.Path, root.Name + "  " + count, children, HasChildren: true)];
     }
 
     private AwAUI.UI.Node RenderItem(TreeViewItem item)
     {
-        if (item.Children is { Count: 0 })
+        if (item.HasChildren != true && item.Children is { Count: 0 })
         {
             return new AwAUI.UI.Div
             {
@@ -336,11 +344,27 @@ public sealed partial class FileTreeView
                 ],
             };
         }
+        var separator = item.Header.LastIndexOf("  ", StringComparison.Ordinal);
         return new AwAUI.UI.Div
         {
             Class = "folder-row",
             OnPointerDown = e => ShowContextMenu(e, (string)item.Key, false),
-            Children = [new AwAUI.UI.Text(item.Header)],
+            Children =
+            [
+                new AwAUI.UI.Text(separator < 0 ? item.Header : item.Header[..separator]) { Class = "folder-title" },
+                new AwAUI.UI.Text(separator < 0 ? string.Empty : item.Header[(separator + 2)..]) { Class = "folder-count" },
+                new AwAUI.UI.Button
+                {
+                    Class = "folder-more",
+                    AriaLabel = T(VexL.StatusViewMore),
+                    OnClick = e =>
+                    {
+                        e.StopPropagation();
+                        OpenMenu((string)item.Key, false, e.Position);
+                    },
+                    Children = [new AwAUI.UI.Text("⋮")],
+                },
+            ],
         };
     }
 
@@ -354,7 +378,7 @@ public sealed partial class FileTreeView
                 children.Add(MapNode(child));
             }
             var count = _fileTree.CountMarkdownFiles(node);
-            return new TreeViewItem(node.FullPath, node.Name + "  " + count, children);
+            return new TreeViewItem(node.FullPath, node.Name + "  " + count, children, HasChildren: true);
         }
         return new TreeViewItem(node.FullPath, node.Name, Array.Empty<TreeViewItem>());
     }

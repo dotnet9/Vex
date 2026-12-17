@@ -30,11 +30,13 @@
                 <Markdown Text="@(_preview?.Value ?? string.Empty)" IsTaskInteractionEnabled="true" BlockSpacing="18" Services="@Services" FontSize="@_typeSize.Value" LineHeight="@_typeLeading.Value" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" />
             }
         </div>
+        <DocumentWatermark Vm="@Vm" />
     }
 </div>
 
 <style>
     .preview-pane {
+        position: relative;
         flex: 1;
         min-height: 0;
         min-width: 0;

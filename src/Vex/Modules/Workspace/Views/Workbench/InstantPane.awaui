@@ -67,6 +67,7 @@
             }
         }
     </div>
+    <DocumentWatermark Vm="@Vm" />
     @if (_table.Value is { } preview)
     {
         <div class="overlay-layer">
@@ -136,6 +137,7 @@
         margin-bottom: 0;
     }
     .instant-pane-root {
+        position: relative;
         flex-grow: 1;
         flex-shrink: 1;
         flex-basis: 0px;
@@ -201,7 +203,7 @@
     }
 
     .instant-heading[data-level="1"] .heading-label {
-        padding-bottom: 19px;
+        padding-bottom: 18px;
         font-size: 2em;
         line-height: 1.4;
         border-bottom: 1px solid var(--line);
@@ -225,12 +227,17 @@
     }
 
     .instant-pane-root:not(.reader) .instant-heading[data-level="2"] {
-        padding-top: 2px;
-        padding-bottom: 5px;
+        padding-top: 4px;
+        padding-bottom: 4px;
     }
 
     .instant-pane-root:not(.reader) .plain-quote {
-        margin-top: 10px;
+        margin-top: 11px;
+        margin-bottom: 1px;
+    }
+
+    .instant-pane-root:not(.reader) .instant-heading[data-level="1"] {
+        margin-bottom: 2px;
     }
 
     .paragraph-text {
@@ -301,7 +308,7 @@
     }
 
     .reader .instant-heading[data-level="2"] {
-        margin-top: 29px;
+        margin-top: 30px;
         margin-bottom: 6px;
     }
 
@@ -318,8 +325,8 @@
     }
 
     .reader .instant-heading[data-level="3"] {
-        margin-top: 32px;
-        padding-bottom: 1px;
+        margin-top: 31px;
+        padding-bottom: 3px;
     }
 
     .instant-pane-root[data-typography="SoftSage"] .instant-heading[data-level="2"] .heading-label {
@@ -474,7 +481,7 @@
 <style global>
     .ws-frame[data-layout="three"] .reader .instant-blocks,
     .ws-frame[data-layout="source-render"] .reader .instant-blocks {
-        padding-top: 19px;
+        padding: 19px 35px 48px 19px;
     }
 
     .ws-root[data-theme="dark"] .instant-pane-root .plain-quote .paragraph-text {

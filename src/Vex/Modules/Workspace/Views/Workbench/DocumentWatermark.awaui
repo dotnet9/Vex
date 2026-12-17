@@ -1,0 +1,56 @@
+@using Vex.Modules.Workspace.ViewModels
+@using Vex.Modules.Appearance.Services
+@using AwAUI.Mvvm
+
+@if (_options?.State.Value is { ShowWatermark: true } options && !string.IsNullOrWhiteSpace(Vm.WatermarkText))
+{
+    <div class="watermark-layer" aria-hidden="true">
+        @foreach (var index in Tiles)
+        {
+            <div @key="index" class="watermark-tile">
+                <text class="watermark-text" style="@options.WatermarkStyle()">@Vm.WatermarkText</text>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    private static readonly int[] Tiles = Enumerable.Range(0, 64).ToArray();
+    private ObservableStateAdapter<WritingPreferences>? _options;
+
+    protected override void OnMount()
+    {
+        _options = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.Writing), vm => vm.Writing);
+        Invalidate();
+    }
+    protected override void OnUnmount() => _options?.Dispose();
+}
+
+<style global>
+    .watermark-layer {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+    }
+
+    .watermark-tile {
+        height: 180px;
+        width: 280px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .watermark-text {
+        transform: rotate(-24deg);
+        max-width: 270px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+</style>

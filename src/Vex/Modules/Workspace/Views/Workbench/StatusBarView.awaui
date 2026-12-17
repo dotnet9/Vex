@@ -16,7 +16,10 @@
             </Button>
         </div>
     }
-    <text class="document-pill">@T(VexL.StatusWordCount) @(_words?.Value ?? 0)</text>
+    @if (ShowCount)
+    {
+        <text class="document-pill">@T(VexL.StatusWordCount) @(_words?.Value ?? 0)</text>
+    }
 </div>
 
 <style global>

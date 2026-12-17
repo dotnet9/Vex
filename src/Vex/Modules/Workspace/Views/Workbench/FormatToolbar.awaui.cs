@@ -15,6 +15,10 @@ public sealed partial class FormatToolbar
     public WorkbenchViewModel Vm { get; set; } = null!;
     public int LanguageVersion { get; set; }
     public string Layout { get; set; } = "instant";
+    public bool Pinned { get; set; } = true;
+    public Ref<Element> PreviewTools { get; set; } = new();
+
+    private void TogglePin() => Vm.ConfigureWriting(Vm.Writing with { ToolbarPinned = !Pinned });
 
     private State<int>? _headingLevel;
     private ObservableStateAdapter<bool>? _canUndoAdapter;

@@ -1,7 +1,7 @@
 @using AwA.Arc
 
 <div class="@PaneClass()">
-    <CodeEditor Class="source-editor" LanguageId="markdown" Borderless="true" ShowLineNumbers="true" ShowMinimap="false" ShowIndentGuides="false" ShowCodeLens="false" StickyScroll="false" BracketPairColorizationEnabled="false" FontFamily="@Fonts()" FontSize="@Vm.EditorFontSize" LineHeightPx="@(Vm.EditorFontSize * 1.75)" Text="@(_draft?.State.Value ?? Vm.Markdown)" OnTextChanged="OnDraftInput" OnReady="OnReady" OnCursorPositionChanged="OnCursorChanged" />
+    <CodeEditor Class="source-editor" LanguageId="markdown" Borderless="true" ShowLineNumbers="@Vm.Writing.LineNumbers" WordWrap="@Vm.Writing.Wrap" ShowMinimap="false" ShowIndentGuides="false" ShowCodeLens="false" StickyScroll="false" BracketPairColorizationEnabled="false" FontFamily="@Fonts()" FontSize="@Vm.EditorFontSize" LineHeightPx="@(Vm.EditorFontSize * 1.75)" Text="@(_draft?.State.Value ?? Vm.Markdown)" OnTextChanged="OnDraftInput" OnReady="OnReady" OnCursorPositionChanged="OnCursorChanged" />
 </div>
 
 <style global>

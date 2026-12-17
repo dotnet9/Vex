@@ -5,7 +5,7 @@
 @if (Vm.TypographyThemes.Count > 0)
 {
     <div class="typography-picker">
-        <Button Class="type-trigger" AriaLabel="@Vm.T(VexL.WBTypographyTitle)" @onclick="Toggle">
+        <Button Class="@(_open.Value ? "type-trigger active" : "type-trigger")" AriaLabel="@Vm.T(VexL.WBTypographyTitle)" @onclick="Toggle">
             <text class="typography-label">@Vm.T(VexL.Typography)</text>
             <text class="type-name">@Label(Selected())</text>
             <svg class="type-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2">
@@ -33,7 +33,15 @@
                             <text class="type-quote">@Vm.T(VexL.AboutShortSlogan)</text>
                             @if (Selected() == theme.Key || Recommended(theme.Key))
                             {
-                                <text class="type-badge">@Vm.T(Selected() == theme.Key ? VexL.ChoiceCurrent : VexL.ChoiceRecommended)</text>
+                                <div class="type-badge">
+                                    @if (Selected() == theme.Key)
+                                    {
+                                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
+                                            <path d="M1 6l4 4 6-8" />
+                                        </svg>
+                                    }
+                                    <text>@Vm.T(Selected() == theme.Key ? VexL.ChoiceCurrent : VexL.ChoiceRecommended)</text>
+                                </div>
                             }
                         </div>
                     }
@@ -81,7 +89,7 @@
     }
 
     private string Colors(TypographyTheme theme) => "--type-color:" + (Vm.ThemeService.IsDark ? theme.DarkColor : theme.LightColor) + ";";
-    private static bool Recommended(string key) => key is "SoftSage" or "Basic" or "Simple" or "InkBlack" or "TechnologyBlue" or "WeChatFormat";
+    private static bool Recommended(string key) => key is "SoftSage" or "Basic" or "Simple" or "InkBlack" or "GeekBlack" or "TechnologyBlue" or "WeChatFormat";
 
     private static (string Label, string Purpose) Keys(string key) => key switch
     {
@@ -127,6 +135,11 @@
         min-height: 26px;
     }
 
+    .typography-picker .type-trigger.active {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
     .type-trigger .type-name {
         font-weight: 600;
         color: var(--fg);
@@ -143,14 +156,16 @@
         right: 12px;
         width: 720px;
         max-width: calc(100vw - 24px);
-        max-height: calc(100vh - 220px);
-        overflow-y: auto;
-        scrollbar-width: none;
-        background-color: var(--elevated);
+        height: 680px;
+        max-height: calc(100vh - 124px);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background-color: var(--segmented-thumb);
         border: 1px solid var(--line);
         border-radius: 8px;
         box-shadow: var(--pop-shadow);
-        padding: 24px 16px 16px;
+        padding: 25px 14px 14px;
         z-index: 160;
         color: var(--fg);
     }
@@ -162,7 +177,8 @@
     .type-density {
         display: flex;
         width: 320px;
-        height: 28px;
+        height: 30px;
+        margin-left: 2px;
         padding: 3px;
         flex-shrink: 0;
         border-radius: 14px;
@@ -188,21 +204,26 @@
 
     .type-cards {
         display: flex;
-        flex-shrink: 0;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: none;
         flex-wrap: wrap;
+        align-content: flex-start;
         gap: 8px;
         border-top: 1px solid var(--line);
-        padding-top: 3px;
+        padding: 2px 4px 2px 1px;
     }
 
     .type-card {
         position: relative;
         display: flex;
         flex-direction: column;
-        gap: 5px;
-        padding: 9px 11px;
-        width: 163px;
+        padding: 9px 11px 7px;
+        width: 162.5px;
+        flex-shrink: 0;
         min-height: 150px;
+        overflow: hidden;
         border-radius: 7px;
         border: 1px solid var(--line);
         background-color: var(--paper);
@@ -214,33 +235,41 @@
     }
 
     .type-card .type-sample {
-        font-size: 19px;
+        font-size: 18.2px;
         font-weight: 650;
-        padding: 3px 0 6px;
-        border-bottom: 1px solid var(--line);
-        color: var(--type-color);
+        line-height: 1.6;
+        margin-bottom: 5px;
+        color: color-mix(in srgb, var(--type-color) 72%, var(--fg));
     }
 
     .type-purpose {
         color: var(--muted);
         font-size: 12px;
+        line-height: 1.5;
+        margin-bottom: 7px;
+        white-space: nowrap;
+        overflow: hidden;
     }
 
     .type-quote {
         font-size: 12px;
         line-height: 1.5;
-        min-height: 54px;
+        min-height: 55px;
         white-space: normal;
         background-color: color-mix(in srgb, var(--type-color) 6%, var(--paper));
         color: var(--muted);
-        padding: 8px 20px 8px 8px;
+        padding: 5px 9px 12px;
         border-left: 3px solid var(--type-color);
     }
 
     .type-badge {
         position: absolute;
-        top: 5px;
+        top: 6px;
         right: 6px;
+        display: flex;
+        align-items: center;
+        height: 14px;
+        line-height: 1.2;
         background-color: var(--accent);
         color: var(--accent-fg);
         border-radius: 4px;
@@ -248,27 +277,96 @@
         font-size: 10px;
     }
 
-    .type-card[data-kind="SoftSage"] .type-sample,
+    .type-badge svg {
+        width: 10px;
+        height: 10px;
+    }
+
+    .type-card[data-kind="Simple"] .type-sample,
+    .type-card[data-kind="InkBlack"] .type-sample {
+        color: var(--fg);
+    }
+
+    .type-card[data-kind="Basic"] .type-sample {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 8px;
+    }
+
+    .type-card[data-kind="InkBlack"] {
+        font-family: var(--serif);
+    }
+
+    .type-card[data-kind="InkBlack"] .type-purpose {
+        padding-left: 24px;
+    }
+
+    .type-card[data-kind="InkBlack"] .type-sample {
+        font-size: 18.85px;
+    }
+
+    .type-card[data-kind="InkBlack"] .type-quote {
+        border-left-width: 1px;
+    }
+
+    .type-card[data-kind="GeekBlack"] .type-sample,
+    .type-card[data-kind="OrangeHeart"] .type-sample,
+    .type-card[data-kind="RedScarlet"] .type-sample,
     .type-card[data-kind="ColorfulPurple"] .type-sample,
-    .type-card[data-kind="Yamabuki"] .type-sample {
-        padding: 8px;
-        background-color: color-mix(in srgb, var(--type-color) 14%, var(--paper));
+    .type-card[data-kind="Yamabuki"] .type-sample,
+    .type-card[data-kind="LanQing"] .type-sample,
+    .type-card[data-kind="TenderGreen"] .type-sample {
+        font-size: 21.125px;
+        line-height: 1.6;
+    }
+
+    .type-card[data-kind="GeekBlack"] .type-sample {
+        border-bottom: 1px dashed var(--type-color);
+        padding-bottom: 7px;
+    }
+
+    .type-card[data-kind="ColorfulPurple"] .type-sample,
+    .type-card[data-kind="Yamabuki"] .type-sample,
+    .type-card[data-kind="TechnologyBlue"] .type-sample {
+        padding: 8px 14px;
+        background-color: color-mix(in srgb, var(--type-color) 10%, var(--paper));
         border-radius: 4px;
     }
 
-    .type-card[data-kind="SoftSage"] .type-sample,
-    .type-card[data-kind="WeChatFormat"] .type-sample {
+    .type-card[data-kind="SoftSage"] .type-sample {
+        font-size: 17.55px;
+        line-height: 1.6;
+        padding: 9px 0;
+        background-color: color-mix(in srgb, var(--type-color) 14%, var(--paper));
+        border-radius: 6px;
         text-align: center;
     }
 
-    .type-card[data-kind="OrangeHeart"] .type-sample,
+    .type-card[data-kind="SoftSage"] .type-quote {
+        border-radius: 0 8px 8px 0;
+    }
+
+    .type-card[data-kind="WeChatFormat"] .type-sample {
+        font-size: 16.25px;
+        padding: 4px 0;
+        border-top: 1px solid var(--type-color);
+        border-bottom: 1px solid var(--type-color);
+        text-align: center;
+    }
+
+    .type-card[data-kind="OrangeHeart"] .type-sample {
+        padding: 6px 14px;
+        border-left: 4px solid var(--type-color);
+    }
+
     .type-card[data-kind="TechnologyBlue"] .type-sample {
-        padding-left: 10px;
+        font-size: 17px;
+        padding: 6px 11px;
         border-left: 3px solid var(--type-color);
     }
 
     .type-card[data-kind="RedScarlet"] .type-sample,
     .type-card[data-kind="LanQing"] .type-sample {
+        padding-bottom: 7px;
         border-bottom: 2px solid var(--type-color);
     }
 </style>

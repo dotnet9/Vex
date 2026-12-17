@@ -11,6 +11,7 @@ public sealed partial class StatusBarView
 
     private ObservableStateAdapter<string>? _statusAdapter;
     public int LanguageVersion { get; set; }
+    public bool ShowCount { get; set; } = true;
     public string Layout { get; set; } = "instant";
     private ObservableStateAdapter<int>? _wordsAdapter;
     private ObservableStateAdapter<double>? _zoom;
