@@ -1,4 +1,6 @@
 using System.Text;
+using System.Text.RegularExpressions;
+using Avalonia.Threading;
 using CodeWF.Avalonia.Markdown.Search;
 using CodeWF.Toolkit.EventBus;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,7 +13,10 @@ namespace Vex.Modules.Workspace.Views;
 
 public partial class MarkdownPreviewView
 {
+    private readonly PreviewSearchCursor _previewCursor = new();
+    private List<(int Start, int Length, Match? RegexMatch)> _previewSourceMatches = [];
     private (string Text, bool MatchCase, bool WholeWord, bool Regex)? _previewSearchQuery;
+    private string? _previewCursorMarkdown;
 
     [EventHandler]
     private void OnEditorSearch(EditorSearchCommand command)
@@ -46,104 +51,173 @@ public partial class MarkdownPreviewView
 
     private void PreviewSearchCount(EditorSearchCommand command)
     {
-        var total = RunPreviewFind(command);
-        PublishPreviewSearchResult(total > 0 ? 1 : 0, total);
+        RefreshSourceMatches(command);
+        PublishPreviewSearchResult(_previewCursor.Count > 0 ? 1 : 0, _previewCursor.Count);
     }
 
     private void PreviewSearchMove(EditorSearchCommand command, bool forward)
     {
-        if (_previewSearchQuery != PreviewQuery(command)) RunPreviewFind(command);
-        if (PreviewMarkdownViewer.MatchCount == 0)
+        RefreshSourceMatches(command);
+        if (_previewCursor.Count == 0)
         {
             PublishPreviewSearchResult(0, 0);
             return;
         }
 
-        var moved = forward ? PreviewMarkdownViewer.FindNext() : PreviewMarkdownViewer.FindPrevious();
-        if (!moved)
-        {
-            PublishPreviewSearchResult(0, 0);
-            return;
-        }
-
+        if (forward) _previewCursor.MoveNext(); else _previewCursor.MovePrevious();
+        SyncViewerCurrentMatch();
         StopReadingRestore();
         _scrollRequestVersion++;
-        PublishPreviewSearchResult(PreviewMarkdownViewer.CurrentMatchIndex + 1, PreviewMarkdownViewer.MatchCount);
+        PublishPreviewSearchResult(_previewCursor.CurrentIndex + 1, _previewCursor.Count);
     }
 
     private void PreviewSearchReplace(EditorSearchCommand command, bool all)
     {
         if (_viewModel is null || _viewModel.IsPresenting) return;
-        var markdown = _viewModel.Markdown;
-        var matches = MarkdownTextSearch.FindAll(
-            markdown, command.SearchText,
-            command.IsMatchCase, command.IsWholeWord, command.IsRegex,
-            out var failure, out var failureDetail);
-        if (failure is not null)
-        {
-            PublishPreviewSearchStatus(App.Services.GetRequiredService<IAppLocalizer>()
-                .Format(VexL.FindRegexInvalid, failureDetail ?? string.Empty));
-            return;
-        }
-        if (matches.Count == 0)
+        RefreshSourceMatches(command);
+        if (_previewCursor.Count == 0)
         {
             PublishPreviewSearchResult(0, 0);
             return;
         }
 
-        string newMarkdown;
+        var markdown = _viewModel.Markdown;
         if (all)
         {
-            var replacements = new List<string>(matches.Count);
-            foreach (var match in matches)
+            var replacements = new List<string>(_previewSourceMatches.Count);
+            for (var i = 0; i < _previewSourceMatches.Count; i++)
             {
-                if (!TryPreviewReplacement(command, match, out var replacement)) return;
+                if (!TryPreviewReplacement(command, _previewSourceMatches[i].RegexMatch, out var replacement)) return;
                 replacements.Add(replacement);
             }
+
             var builder = new StringBuilder(markdown.Length);
             var offset = 0;
-            for (var i = 0; i < matches.Count; i++)
+            for (var i = 0; i < _previewSourceMatches.Count; i++)
             {
-                builder.Append(markdown, offset, matches[i].Index - offset);
+                var (start, length, _) = _previewSourceMatches[i];
+                builder.Append(markdown, offset, start - offset);
                 builder.Append(replacements[i]);
-                offset = matches[i].Index + matches[i].Length;
+                offset = start + length;
             }
             builder.Append(markdown, offset, markdown.Length - offset);
-            newMarkdown = builder.ToString();
-        }
-        else
-        {
-            if (_previewSearchQuery != PreviewQuery(command)) RunPreviewFind(command);
-            if (!TryPreviewReplacement(command, matches[0], out var replacement)) return;
-            newMarkdown = markdown.Remove(matches[0].Index, matches[0].Length).Insert(matches[0].Index, replacement);
+            ApplyPreviewReplacement(command, markdown, builder.ToString());
+            return;
         }
 
-        if (!_viewModel.CommitDocumentEdit(markdown, newMarkdown)) return;
-        StopReadingRestore();
-        _scrollRequestVersion++;
-        RunPreviewFind(command);
-        PublishPreviewSearchResult(
-            PreviewMarkdownViewer.MatchCount > 0 ? 1 : 0,
-            PreviewMarkdownViewer.MatchCount);
+        // 无当前项先定位（与源码/即时首击语义一致），有当前项替换当前高亮项。
+        if (!_previewCursor.HasCurrent)
+        {
+            _previewCursor.MoveNext();
+            SyncViewerCurrentMatch();
+            StopReadingRestore();
+            _scrollRequestVersion++;
+            PublishPreviewSearchResult(_previewCursor.CurrentIndex + 1, _previewCursor.Count);
+            return;
+        }
+
+        var target = _previewCursor.Current;
+        var sourceMatch = _previewSourceMatches[_previewCursor.CurrentIndex];
+        if (!TryPreviewReplacement(command, sourceMatch.RegexMatch, out var replacementText)) return;
+        var replaced = markdown.Remove(target.Start, target.Length).Insert(target.Start, replacementText);
+        ApplyPreviewReplacement(command, markdown, replaced, target.Start, replacementText.Length);
     }
 
-    private int RunPreviewFind(EditorSearchCommand command)
+    private void ApplyPreviewReplacement(
+        EditorSearchCommand command,
+        string expectedMarkdown,
+        string newMarkdown,
+        int replacedStart = -1,
+        int replacementLength = 0)
     {
-        var total = PreviewMarkdownViewer.Find(command.SearchText, command.IsMatchCase, command.IsWholeWord, command.IsRegex);
-        _previewSearchQuery = PreviewQuery(command);
-        return total;
+        if (_viewModel is null || !_viewModel.CommitDocumentEdit(expectedMarkdown, newMarkdown))
+        {
+            RefreshSourceMatches(command);
+            PublishPreviewSearchResult(_previewCursor.HasCurrent ? _previewCursor.CurrentIndex + 1 : 0, _previewCursor.Count);
+            return;
+        }
+
+        StopReadingRestore();
+        _scrollRequestVersion++;
+        RefreshSourceMatches(command);
+        if (replacedStart >= 0)
+        {
+            _previewCursor.AdvanceAfterReplace(replacedStart, replacementLength, CurrentRanges());
+            SyncViewerCurrentMatchAfterRender();
+        }
+        PublishPreviewSearchResult(_previewCursor.HasCurrent ? _previewCursor.CurrentIndex + 1 : 0, _previewCursor.Count);
+    }
+
+    private void RefreshSourceMatches(EditorSearchCommand command)
+    {
+        if (_viewModel is null) return;
+        var query = PreviewQuery(command);
+        var markdown = _viewModel.Markdown;
+        if (_previewSearchQuery == query && _previewCursorMarkdown == markdown)
+        {
+            return;
+        }
+
+        _previewSourceMatches = MarkdownTextSearch.FindAll(
+            markdown, command.SearchText,
+            command.IsMatchCase, command.IsWholeWord, command.IsRegex,
+            out var failure, out var failureDetail)
+            .Select(match => (match.Index, match.Length, match.RegexMatch))
+            .ToList();
+        _previewSearchQuery = query;
+        _previewCursorMarkdown = markdown;
+        if (failure is not null)
+        {
+            _previewSourceMatches = [];
+            _previewCursor.Reset([]);
+            PreviewMarkdownViewer.ClearSearch();
+            PublishPreviewSearchStatus(App.Services.GetRequiredService<IAppLocalizer>()
+                .Format(VexL.FindRegexInvalid, failureDetail ?? string.Empty));
+            return;
+        }
+
+        _previewCursor.Reset(CurrentRanges());
+        RunPreviewFind(command);
+    }
+
+    private List<(int Start, int Length)> CurrentRanges() =>
+        _previewSourceMatches.Select(match => (match.Start, match.Length)).ToList();
+
+    private void RunPreviewFind(EditorSearchCommand command) =>
+        PreviewMarkdownViewer.Find(command.SearchText, command.IsMatchCase, command.IsWholeWord, command.IsRegex);
+
+    private void SyncViewerCurrentMatch() =>
+        SyncViewerCurrentMatchAt(_previewCursor.CurrentIndex);
+
+    private void SyncViewerCurrentMatchAfterRender()
+    {
+        var ordinal = _previewCursor.CurrentIndex;
+        EventHandler? handler = null;
+        handler = (_, _) =>
+        {
+            PreviewMarkdownViewer.SearchChanged -= handler;
+            Dispatcher.UIThread.Post(() => SyncViewerCurrentMatchAt(ordinal), DispatcherPriority.Background);
+        };
+        PreviewMarkdownViewer.SearchChanged += handler;
+    }
+
+    private void SyncViewerCurrentMatchAt(int ordinal)
+    {
+        var viewerCount = PreviewMarkdownViewer.MatchCount;
+        if (viewerCount == 0 || ordinal < 0) return;
+        PreviewMarkdownViewer.SelectSearchMatch(Math.Min(ordinal, viewerCount - 1));
     }
 
     private static (string Text, bool MatchCase, bool WholeWord, bool Regex) PreviewQuery(EditorSearchCommand command) =>
         (command.SearchText, command.IsMatchCase, command.IsWholeWord, command.IsRegex);
 
-    private bool TryPreviewReplacement(EditorSearchCommand command, MarkdownTextSearchMatch match, out string replacement)
+    private bool TryPreviewReplacement(EditorSearchCommand command, Match? regexMatch, out string replacement)
     {
         replacement = command.ReplacementText;
-        if (!command.IsRegex || match.RegexMatch is null) return true;
+        if (!command.IsRegex || regexMatch is null) return true;
         try
         {
-            replacement = match.RegexMatch.Result(command.ReplacementText);
+            replacement = regexMatch.Result(command.ReplacementText);
             return true;
         }
         catch (ArgumentException exception)

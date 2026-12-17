@@ -208,7 +208,12 @@ public sealed class MarkdownEditorSearchService : IMarkdownEditorSearchService
             editor.SelectionLength = 0;
         });
         PublishSearchResultFormat(MarkdownEditorText.SearchReplacedAllFormat, matches.Count);
-        RefreshHighlights(editor, command, -1);
+        var remaining = GetMatches(editor, command);
+        _highlighter?.SetMatches(remaining ?? [], -1);
+        _report(
+            _localizer.Format(MarkdownEditorText.SearchReplacedAllFormat, matches.Count),
+            0,
+            remaining?.Count ?? 0);
     }
 
     private void CountMatches(TextEditor editor, MarkdownEditorSearchCommand command)

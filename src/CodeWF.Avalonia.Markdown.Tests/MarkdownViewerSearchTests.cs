@@ -200,6 +200,26 @@ public sealed class MarkdownViewerSearchTests(AvaloniaPlatformFixture platform) 
         }
     }
 
+    [Fact]
+    public void SelectSearchMatch_SetsCurrentMatchAndRaisesChanged()
+    {
+        platform.Run(() =>
+        {
+            var viewer = CreateViewer("# Cat head\n\nthe cat sat\n\ncat again");
+            Assert.Equal(3, viewer.Find("cat"));
+            var changed = false;
+            viewer.SearchChanged += (_, _) => changed = true;
+
+            Assert.False(viewer.SelectSearchMatch(5));
+            Assert.True(viewer.SelectSearchMatch(1));
+            Assert.Equal(1, viewer.CurrentMatchIndex);
+            Assert.True(changed);
+
+            viewer.FindNext();
+            Assert.Equal(2, viewer.CurrentMatchIndex);
+        });
+    }
+
     private static List<string> HighlightedSegmentTexts(MarkdownViewer viewer)
     {
         var result = new List<string>();

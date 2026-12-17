@@ -223,8 +223,8 @@ public partial class MarkdownLiveEditorView
         var replacedCount = matches.Count;
 
         ApplySearchReplacement(-1, -1, builder.ToString());
-        ReportSearch(_localizer.Format(MarkdownEditorText.SearchReplacedAllFormat, replacedCount), 0, 0);
         RefreshSearchAfterReplace(command, 0, replacedOne: false);
+        ReportSearch(_localizer.Format(MarkdownEditorText.SearchReplacedAllFormat, replacedCount), 0, MatchCount);
     }
 
     private void ApplySearchReplacement(int start, int length, string replacement)

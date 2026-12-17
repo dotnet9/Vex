@@ -48,6 +48,14 @@ public partial class MarkdownViewer
     }
     public bool FindNext() => MoveSearchMatch(1);
     public bool FindPrevious() => MoveSearchMatch(-1);
+    public bool SelectSearchMatch(int index)
+    {
+        if (index < 0 || index >= MatchCount) return false;
+        _searchCurrentIndex = index;
+        ScrollToBlock(_searchMatches[index].BlockIndex);
+        PaintRealizedSearch(); ApplyCurrentMatchBrush(); SearchChanged?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
     public void ClearSearch()
     {
         LayoutUpdated -= OnSearchLayoutUpdated;
