@@ -465,6 +465,8 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public ThemeService ThemeService => _themeService;
 
+    public TypographyService TypographyService => _typographyService;
+
     public string T(string key) => _i18n.T(key);
 
     public string T(string key, params object[] arguments) => _i18n.T(key, arguments);

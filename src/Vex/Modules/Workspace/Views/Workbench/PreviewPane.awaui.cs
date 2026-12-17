@@ -25,19 +25,40 @@ public sealed partial class PreviewPane
     private State<string>? _preview;
     private MarkdownView? _view;
     private string? _lastBody;
+    private readonly State<double> _typeSize = new(16);
+    private readonly State<double> _typeLeading = new(1.9);
 
     protected override void OnMount()
     {
         _previewAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.PreviewMarkdown), x => x.PreviewMarkdown);
         _preview = _previewAdapter.State;
         Vm.ThemeService.ThemeChanged += OnAppThemeChanged;
+        Vm.PropertyChanged += OnVmPropertyChanged;
         EventBus.Default.Subscribe(this);
+        RefreshWritingMetrics();
         Invalidate();
+    }
+
+    private void RefreshWritingMetrics()
+    {
+        var (size, leading) = Vm.TypographyService.GetWritingMetrics(Vm.TypographyKey);
+        _typeSize.Value = size;
+        _typeLeading.Value = leading;
+    }
+
+    private void OnVmPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(WorkbenchViewModel.TypographyKey))
+        {
+            RefreshWritingMetrics();
+            Invalidate();
+        }
     }
 
     protected override void OnUnmount()
     {
         Vm.ThemeService.ThemeChanged -= OnAppThemeChanged;
+        Vm.PropertyChanged -= OnVmPropertyChanged;
         EventBus.Default.Unsubscribe(this);
         _previewAdapter?.Dispose();
         _previewAdapter = null;

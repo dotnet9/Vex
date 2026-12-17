@@ -24,7 +24,12 @@
                     }
                 </div>
             }
-            <Markdown Text="@_preview.Value" Services="@Services" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" />
+            <Markdown Text="@_preview.Value"
+                      Services="@Services"
+                      FontSize="@_typeSize.Value"
+                      LineHeight="@_typeLeading.Value"
+                      OnReady="OnMarkdownReady"
+                      OnTaskToggleRequested="OnTaskToggle" />
         }
     </div>
 </div>

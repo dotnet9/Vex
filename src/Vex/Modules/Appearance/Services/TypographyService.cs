@@ -44,6 +44,38 @@ public sealed class TypographyService
         return theme?.BuildCss(dark) ?? string.Empty;
     }
 
+    public (double Size, double Leading) GetWritingMetrics(string key)
+    {
+        var rules = Find(key)?.Rules ?? string.Empty;
+        var size = 16.0;
+        var leading = 1.9;
+        var sizeToken = "--type-size:";
+        var sizeIndex = rules.IndexOf(sizeToken, StringComparison.Ordinal);
+        if (sizeIndex >= 0)
+        {
+            var end = rules.IndexOf("px", sizeIndex, StringComparison.Ordinal);
+            if (end > sizeIndex && double.TryParse(rules.AsSpan(sizeIndex + sizeToken.Length, end - sizeIndex - sizeToken.Length), out var parsed))
+            {
+                size = parsed;
+            }
+        }
+        var leadingToken = "--type-leading:";
+        var leadingIndex = rules.IndexOf(leadingToken, StringComparison.Ordinal);
+        if (leadingIndex >= 0)
+        {
+            var end = leadingIndex + leadingToken.Length;
+            while (end < rules.Length && (char.IsDigit(rules[end]) || rules[end] == '.'))
+            {
+                end++;
+            }
+            if (double.TryParse(rules.AsSpan(leadingIndex + leadingToken.Length, end - leadingIndex - leadingToken.Length), out var parsedLeading))
+            {
+                leading = parsedLeading;
+            }
+        }
+        return (size, leading);
+    }
+
     private sealed class TypographyThemeDto
     {
         public string Key { get; set; } = string.Empty;
