@@ -385,10 +385,10 @@ public sealed partial class WorkbenchView
         RegisterExport("pdf", VexL.ExportPdf);
         RegisterExport("png", VexL.MenuExportPng);
         RegisterExport("docx", VexL.MenuExportWord);
-        Vm.RegisterCommand("file.copy-md", VexL.TableCopyMarkdown, CopyMarkdownAsync);
-        Vm.RegisterCommand("file.copy-wechat", VexL.CopyToWechat, () => _ = CopyToPlatformAsync("wechat"));
-        Vm.RegisterCommand("file.copy-zhihu", VexL.CopyToZhihu, () => _ = CopyToPlatformAsync("zhihu"));
-        Vm.RegisterCommand("file.copy-juejin", VexL.CopyToJuejin, () => _ = CopyToPlatformAsync("juejin"));
+        Vm.RegisterCommand("file.copy-md", VexL.TableCopyMarkdown, () => _ = CopyDocumentAsync(null));
+        Vm.RegisterCommand("file.copy-wechat", VexL.CopyToWechat, () => _ = CopyDocumentAsync(VexL.CopyPlatformWechat));
+        Vm.RegisterCommand("file.copy-zhihu", VexL.CopyToZhihu, () => _ = CopyDocumentAsync(VexL.CopyPlatformZhihu));
+        Vm.RegisterCommand("file.copy-juejin", VexL.CopyToJuejin, () => _ = CopyDocumentAsync(VexL.CopyPlatformJuejin));
         Vm.RegisterCommand("view.find", VexL.WorkbenchFind, () => Vm.OpenFind(false));
         Vm.RegisterCommand("view.replace", VexL.FindBarReplace, () => Vm.OpenFind(true));
         Vm.RegisterCommand("view.present", VexL.PresentationStart, StartPresentation);
@@ -931,36 +931,26 @@ public sealed partial class WorkbenchView
             Vm.SetStatus(Vm.T(VexL.ErrorMessageCannotExportFormat, name));
         }
     }
-    private async void CopyMarkdownAsync()
+
+    private async Task CopyDocumentAsync(string? platform)
     {
         var clipboard = Root?.Host?.Window.Clipboard;
-        if (clipboard is null)
+        try
         {
-            return;
+            if (clipboard is not null && (platform is null
+                ? await clipboard.SetTextAsync(Vm.Markdown)
+                : await clipboard.SetHtmlAsync(PlatformCopyService.BuildHtml(Vm.Markdown))))
+            {
+                Vm.SetStatus(platform is null ? T(VexL.WorkbenchCopied) : Vm.T(VexL.StatusCopiedHtmlToPlatformFormat, T(platform)));
+                return;
+            }
         }
-        await clipboard.SetTextAsync(Vm.Markdown);
-        Vm.SetStatus(Vm.T(VexL.WorkbenchCopied));
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Clipboard] {error}", error);
+        }
+        Vm.SetStatus(T(VexL.StatusShareUnavailable));
     }
-
-    private async Task CopyToPlatformAsync(string platform)
-    {
-        var clipboard = Root?.Host?.Window.Clipboard;
-        if (clipboard is null)
-        {
-            return;
-        }
-        if (platform == "juejin")
-        {
-            await clipboard.SetTextAsync(Vm.Markdown);
-        }
-        else
-        {
-            await clipboard.SetHtmlAsync(PlatformCopyService.BuildHtml(Vm.Markdown));
-        }
-        Vm.SetStatus(Vm.T(VexL.WorkbenchCopied));
-    }
-
-
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(WorkbenchViewModel.Writing) or nameof(WorkbenchViewModel.FindBarVisible)) Invalidate();

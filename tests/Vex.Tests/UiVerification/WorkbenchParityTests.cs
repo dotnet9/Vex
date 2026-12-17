@@ -695,6 +695,36 @@ public sealed class WorkbenchParityTests
             Click(root.RootElement.ByClass("clear-recent"));
             Capture("recent-files-cleared", 1180);
             Assert.Empty(vm.RecentPaths);
+            const string post = "---\ntitle: internal-only\n---\n\n# Public\n\n**bold** ![cover](cover.png)";
+            vm.SetMarkdown(post);
+            foreach (var target in new[] { "wechat", "zhihu", "juejin" })
+            {
+                var writes = platform.HeadlessClipboard.HtmlWriteCount;
+                if (target == "juejin")
+                {
+                    Click(root.RootElement.CollectByClass("tb-menuitem")[0]);
+                    Capture("copy-menu", 1180);
+                    Click(root.RootElement.ByClass("copy-juejin"));
+                }
+                else vm.RunCommand("file.copy-" + target);
+                Assert.Equal(writes + 1, platform.HeadlessClipboard.HtmlWriteCount);
+                var html = platform.HeadlessClipboard.Html;
+                Assert.Contains("<strong", html);
+                Assert.Contains("cover.png", html);
+                Assert.DoesNotContain("internal-only", html);
+            }
+            var copy = registry.Find("vex_ui_copy_rendered_html");
+            Assert.NotNull(copy);
+            var result = copy.Invoke("{\"target\":\"juejin\"}");
+            Assert.Contains("\"html\"", result);
+            Assert.Contains("\"text\"", result);
+            Assert.DoesNotContain("internal-only", result);
+            vm.RunCommand("file.copy-md");
+            Assert.Equal(post, platform.HeadlessClipboard.Text);
+            platform.HeadlessClipboard.DenyAccess = true;
+            vm.RunCommand("file.copy-zhihu");
+            Assert.Equal(vm.T(VexL.StatusShareUnavailable), vm.StatusText);
+            Assert.Equal(post, vm.Markdown);
         }
         finally
         {

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Export;
+using Vex.Core.FrontMatter;
 using Vex.Core.Messaging;
 using Vex.Core.Mcp;
 using Vex.Core.Models;
@@ -905,7 +906,7 @@ internal sealed class UiCopyRenderedHtmlTool : ContractTool
 
     public override string Name => "vex_ui_copy_rendered_html";
 
-    public override string Description => "Build platform-ready rich HTML (wechat/zhihu) or Markdown text (juejin) and return it.";
+    public override string Description => "Build rich HTML without front matter for wechat, zhihu or juejin. For juejin also return Markdown text.";
 
     public override string InputSchema =>
         "{\"type\":\"object\",\"properties\":{\"target\":{\"type\":\"string\",\"enum\":[\"wechat\",\"zhihu\",\"juejin\"]}},\"required\":[\"target\"]}";
@@ -919,7 +920,7 @@ internal sealed class UiCopyRenderedHtmlTool : ContractTool
         }
         if (target == "juejin")
         {
-            return Ok(new { target, text = Vm.Markdown, note = "Set this Markdown text into the target editor." });
+            return Ok(new { target, text = FrontMatterService.Parse(Vm.Markdown).Body, html = PlatformCopyService.BuildHtml(Vm.Markdown) });
         }
         return Ok(new { target, html = PlatformCopyService.BuildHtml(Vm.Markdown) });
     }

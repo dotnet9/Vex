@@ -50,7 +50,7 @@
                     <Button Class="tb-item" @onclick='() => RunCommand("file.copy-md")'>@T(VexL.TableCopyMarkdown)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.copy-wechat")'>@T(VexL.CopyToWechat)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.copy-zhihu")'>@T(VexL.CopyToZhihu)</Button>
-                    <Button Class="tb-item" @onclick='() => RunCommand("file.copy-juejin")'>@T(VexL.CopyToJuejin)</Button>
+                    <Button Class="tb-item copy-juejin" @onclick='() => RunCommand("file.copy-juejin")'>@T(VexL.CopyToJuejin)</Button>
                 </div>
             }
             else if (_menu.Value == "recent")
