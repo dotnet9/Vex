@@ -5,6 +5,7 @@ using AwAUI.Mvvm;
 using AwAUI.UI;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
+using CodeWF.Toolkit.EventBus;
 using Vex.Modules.Workspace.ViewModels;
 
 namespace Vex.Modules.Workspace.Views.Workbench;

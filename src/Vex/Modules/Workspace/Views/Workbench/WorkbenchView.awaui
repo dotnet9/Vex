@@ -37,10 +37,12 @@
         }
         @if (_gitVisible.Value is false && (_layout?.Value is "instant"))
         {
+            <FormatToolbar Vm="@Vm" />
             <InstantPane Vm="@Vm" />
         }
         @if (_gitVisible.Value is false && (_layout?.Value is "source" or "three" or "source-render" or "source-map" or "instant-map"))
         {
+            <FormatToolbar Vm="@Vm" />
             <EditorPane Vm="@Vm" />
         }
         @if (_gitVisible.Value is false && (_findVisible?.Value ?? false))

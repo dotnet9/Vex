@@ -1,0 +1,53 @@
+<div class="edit-options">
+    <div class="format-toolbar">
+        <Button Class="format-button" @onclick="() => WrapBold()">B</Button>
+        <Button Class="format-button" @onclick="() => WrapItalic()">I</Button>
+        <Button Class="format-button" @onclick="() => WrapStrike()">S</Button>
+        <Button Class="format-button" @onclick="() => WrapHighlight()">H</Button>
+        <Button Class="format-button" @onclick="() => WrapCode()">‹›</Button>
+        <span class="format-divider"></span>
+        <Button Class="format-button" @onclick="() => QuoteLine()">❝</Button>
+    </div>
+</div>
+
+<style global>
+    .edit-options {
+        height: 42px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 18px;
+        border-bottom: 1px solid var(--line);
+        background-color: var(--panel);
+    }
+
+    .format-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .format-button {
+        width: 28px;
+        min-height: 28px;
+        padding: 5px;
+        border: none;
+        border-radius: 6px;
+        background-color: transparent;
+        color: var(--fg);
+        font-size: 11px;
+    }
+
+    .format-button:hover {
+        background-color: var(--hover);
+        color: var(--accent);
+    }
+
+    .format-divider {
+        width: 1px;
+        height: 18px;
+        background-color: var(--line);
+        margin: 0 4px;
+    }
+</style>
