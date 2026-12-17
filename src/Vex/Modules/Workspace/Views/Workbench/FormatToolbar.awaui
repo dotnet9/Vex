@@ -34,7 +34,7 @@
         <Button Class="format-button" AriaLabel="@T(VexL.MathBlock)" @onclick="() => InsertMath()">
             <svg class="format-icon" viewBox="0 0 24 24"><path d="M18 7V4H6l6 8-6 8h12v-3"/></svg>
         </Button>
-        <Button Class="format-button" AriaLabel="@T(VexL.MenuMermaid)" @onclick="() => InsertMermaid()">
+        <Button Class="format-button" AriaLabel="@T(VexL.MenuMermaid)" @onclick="() => OpenMermaidPicker()">
             <svg class="format-icon" viewBox="0 0 24 24"><rect x="2" y="8" width="6" height="8" rx="1.5"/><rect x="16" y="2" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/><path d="M8 12h4V5h4M12 12v7h4"/></svg>
         </Button>
         <Button Class="format-button" AriaLabel="@T(VexL.HorizontalRule)" @onclick="() => InsertRule()">
@@ -118,5 +118,79 @@
     .format-toolbar .band-heading:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 1px;
+    }
+</style>
+
+@if (_pickerVisible?.Value ?? false)
+{
+    <div class="overlay-layer">
+        <div class="app-dialog mermaid-picker" role="dialog" aria-modal="true">
+            <div class="dlg-titlebar">
+                <text class="dlg-title">@T(VexL.MenuMermaid)</text>
+                <div class="dlg-actions">
+                    <Button Class="dlg-btn" @onclick="() => CancelMermaidPicker()">@T(VexL.Cancel)</Button>
+                </div>
+            </div>
+            <div class="picker-body">
+                @foreach (var group in PickerGroups)
+                {
+                    <text class="picker-group">@group.Group</text>
+                    <div class="picker-grid">
+                        @foreach (var item in group.Items)
+                        {
+                            <Button Class="picker-item" @onclick="() => InsertDiagram(item.Key)">@item.Label</Button>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<style global>
+    .mermaid-picker {
+        width: 520px;
+        max-width: 90vw;
+    }
+
+    .mermaid-picker .dlg-titlebar {
+        justify-content: space-between;
+    }
+
+    .picker-body {
+        max-height: 420px;
+        overflow: auto;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .picker-group {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+
+    .picker-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .picker-item {
+        height: 26px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background-color: transparent;
+        color: var(--fg);
+        font-size: 12px;
+    }
+
+    .picker-item:hover {
+        border-color: var(--accent);
+        color: var(--accent);
     }
 </style>

@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using AwAUI.Mvvm;
 using AwAUI.UI;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
+using Vex.Core.Mermaid;
 using Vex.Modules.Workspace.ViewModels;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
@@ -14,12 +17,14 @@ public sealed partial class FormatToolbar
     private State<int>? _headingLevel;
     private State<bool>? _canUndo;
     private State<bool>? _canRedo;
+    private State<bool>? _pickerVisible;
 
     protected override void OnMount()
     {
         _headingLevel = new State<int>(0);
         _canUndo = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.CanUndo), x => x.CanUndo);
         _canRedo = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.CanRedo), x => x.CanRedo);
+        _pickerVisible = new State<bool>(false);
         Invalidate();
     }
 
@@ -28,7 +33,15 @@ public sealed partial class FormatToolbar
         _headingLevel = null;
         _canUndo = null;
         _canRedo = null;
+        _pickerVisible = null;
     }
+
+    public IReadOnlyList<(string Group, IReadOnlyList<MermaidDiagramItem> Items)> PickerGroups =>
+        MermaidCatalog.Groups
+            .Select(group => (group, (IReadOnlyList<MermaidDiagramItem>)MermaidCatalog.Items
+                .Where(item => item.Group == group)
+                .ToList()))
+            .ToList();
 
     private void WrapBold() => EmitWrap("**");
 
@@ -58,7 +71,16 @@ public sealed partial class FormatToolbar
 
     private void InsertMath() => InsertSnippet("\n$$\nx^2 + y^2 = z^2\n$$\n");
 
-    private void InsertMermaid() => InsertSnippet("\n```mermaid\nflowchart LR\n  A[写下想法] --> B[看见脉络]\n```\n");
+    private void OpenMermaidPicker() => _pickerVisible!.Value = true;
+
+    private void CancelMermaidPicker() => _pickerVisible!.Value = false;
+
+    private void InsertDiagram(string key)
+    {
+        _pickerVisible!.Value = false;
+        var selection = QuerySelection();
+        Vm.InsertAt(selection.StartOffset, MermaidCatalog.Snippet(key));
+    }
 
     private void InsertRule() => InsertSnippet("\n\n---\n\n");
 
