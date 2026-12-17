@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -123,5 +125,71 @@ public sealed class UpdateCheckService
             }
         }
         return 0;
+    }
+
+    public static async Task<bool> LaunchInstallerAndAwaitWindowAsync(string installerPath, int timeoutMs = 20000)
+    {
+        var logPath = Path.Combine(
+            Path.GetDirectoryName(installerPath) ?? ".", Path.GetFileName(installerPath) + ".install.log");
+        var lines = new List<string>
+        {
+            "[install] " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " 启动 " + installerPath,
+        };
+        try
+        {
+            using var process = new Process
+            {
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = installerPath,
+                    UseShellExecute = true,
+                },
+            };
+            process.Start();
+            lines.Add("[install] 已启动 pid=" + process.Id);
+            var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+            while (DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(250);
+                process.Refresh();
+                if (process.HasExited)
+                {
+                    lines.Add("[install] 安装器进程已退出 exit=" + process.ExitCode);
+                    AppendLog(logPath, lines);
+                    return false;
+                }
+                if (process.MainWindowHandle != 0)
+                {
+                    lines.Add("[install] 主窗口就绪 handle=" + process.MainWindowHandle);
+                    AppendLog(logPath, lines);
+                    return true;
+                }
+            }
+            lines.Add("[install] 等待窗口超时 " + timeoutMs + "ms");
+            AppendLog(logPath, lines);
+            return false;
+        }
+        catch (Exception exception)
+        {
+            lines.Add("[install] 启动失败 " + exception.Message);
+            AppendLog(logPath, lines);
+            return false;
+        }
+    }
+
+    private static void AppendLog(string logPath, List<string> lines)
+    {
+        try
+        {
+            var directory = Path.GetDirectoryName(logPath);
+            if (!string.IsNullOrEmpty(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+            File.AppendAllLines(logPath, lines);
+        }
+        catch (IOException)
+        {
+        }
     }
 }

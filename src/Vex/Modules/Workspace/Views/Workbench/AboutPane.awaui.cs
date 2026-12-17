@@ -104,10 +104,30 @@ public sealed partial class AboutPane
                 }
             }
             Vm.SetStatus(T(VexL.UpdateDownloaded));
+            if (file.Path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+            {
+                await RunInstallerAsync(file.Path);
+            }
         }
         catch (Exception)
         {
             Vm.SetStatus(T(VexL.UpdateDownloadFailed));
+        }
+    }
+
+    private async Task RunInstallerAsync(string installerPath)
+    {
+        Vm.SetStatus(T(VexL.UpdateInstallingHint));
+        var ready = await UpdateCheckService.LaunchInstallerAndAwaitWindowAsync(installerPath);
+        if (ready)
+        {
+            Vm.SetStatus(T(VexL.UpdateInstallerReady));
+            await Task.Delay(1200);
+            Root?.Host?.Window.Close();
+        }
+        else
+        {
+            Vm.SetStatus(T(VexL.UpdateInstallerNotReady).Replace("{0}", installerPath));
         }
     }
 

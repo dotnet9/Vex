@@ -31,4 +31,22 @@ public sealed class UpdateCheckTests
         Assert.False(await UpdateCheckService.VerifySha256Async(temp, new string('0', 64)));
         Directory.Delete(Path.GetDirectoryName(temp)!, recursive: true);
     }
+
+    [Fact]
+    public async Task LaunchInstaller_MissingFileFailsAndWritesLog()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+        var directory = Path.Combine(Path.GetTempPath(), "vex-installer-test", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var installer = Path.Combine(directory, "缺失.exe");
+
+        var ready = await UpdateCheckService.LaunchInstallerAndAwaitWindowAsync(installer, timeoutMs: 1500);
+
+        Assert.False(ready);
+        Assert.True(File.Exists(Path.Combine(directory, "缺失.exe.install.log")));
+        Directory.Delete(directory, recursive: true);
+    }
 }
