@@ -1,6 +1,9 @@
 @using AwA.Arc
 
 <div class="preview-pane">
+    <div class="pane-head">
+        <text class="pane-head-title">正文预览</text>
+    </div>
     <div class="preview-body">
         @if (string.IsNullOrEmpty((_preview?.Value ?? string.Empty)))
         {
@@ -30,8 +33,32 @@
         width: 42%;
         height: calc(100vh - 33px);
         flex-shrink: 0;
-        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
         border-left: 1px solid var(--line);
+    }
+
+    .pane-head {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .pane-head-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--fg);
+    }
+
+    .preview-body {
+        flex-grow: 1;
+        min-height: 0px;
+        overflow-y: auto;
     }
 
     .preview-body {
