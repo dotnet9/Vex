@@ -244,6 +244,63 @@ public sealed class WorkbenchViewModel : ObservableObject
         EventBus.Default.Publish(new FindMatchNavigatedCommand(offset, insert.Length));
     }
 
+    public void WrapSelection(int start, int length, string marker)
+    {
+        var markdown = Store.Markdown;
+        if (start < 0 || length < 0 || start + length > markdown.Length)
+        {
+            return;
+        }
+        var selected = markdown.Substring(start, length);
+        var already = selected.StartsWith(marker) && selected.EndsWith(marker) && selected.Length >= marker.Length * 2;
+        var replaced = already ? selected[marker.Length..^marker.Length] : marker + selected + marker;
+        Store.UpdateContent(markdown[..start] + replaced + markdown[(start + length)..]);
+        EventBus.Default.Publish(new FindMatchNavigatedCommand(start, replaced.Length));
+    }
+
+    public void ToggleHeading(int start, int length, int level)
+    {
+        var markdown = Store.Markdown;
+        if (start < 0 || start + length > markdown.Length)
+        {
+            return;
+        }
+        var lineStart = markdown.LastIndexOf('\n', Math.Clamp(start - 1, 0, markdown.Length - 1)) + 1;
+        var lineEnd = markdown.IndexOf('\n', start);
+        if (lineEnd < 0)
+        {
+            lineEnd = markdown.Length;
+        }
+        var line = markdown[lineStart..lineEnd];
+        var stripped = line.TrimStart('#').TrimStart();
+        var updated = new string('#', level) + " " + stripped;
+        Store.UpdateContent(markdown[..lineStart] + updated + markdown[lineEnd..]);
+        EventBus.Default.Publish(new FindMatchNavigatedCommand(lineStart, updated.Length));
+    }
+
+    public void ToggleQuote(int start)
+    {
+        var markdown = Store.Markdown;
+        if (start < 0 || start > markdown.Length)
+        {
+            return;
+        }
+        var lineStart = markdown.LastIndexOf('\n', Math.Clamp(start - 1, 0, markdown.Length - 1)) + 1;
+        if (start < lineStart)
+        {
+            lineStart = start;
+        }
+        var lineEnd = markdown.IndexOf('\n', lineStart);
+        if (lineEnd < 0)
+        {
+            lineEnd = markdown.Length;
+        }
+        var line = markdown[lineStart..lineEnd];
+        var updated = line.StartsWith("> ") ? line[2..] : "> " + line;
+        Store.UpdateContent(markdown[..lineStart] + updated + markdown[lineEnd..]);
+        EventBus.Default.Publish(new FindMatchNavigatedCommand(lineStart, updated.Length));
+    }
+
     public void SetStatus(string text)
     {
         StatusText = text;
