@@ -1305,6 +1305,7 @@
       "WorkbenchExportedFormat": "已匯出 {0}",
       "WorkbenchExportMd": "匯出 MD",
       "WorkbenchCopyMd": "複製 MD",
+      "SourcePaneHint": "可直接編輯 · 即時同步",
       "OpenGuardMessageFormat": "開啟「{0}」前需要處理未儲存的變更。",
       "RetryWatcher": "重試監聽",
       "RemoveRootUnsavedConfirmFormat": "「{0}」內有未儲存的變更，仍要移除嗎？未儲存內容將遺失。",

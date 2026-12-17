@@ -15,8 +15,8 @@ public sealed class AppSettings
     public string? ActiveWorkspaceRoot { get; set; }
     public bool AutoSave { get; set; }
     public int AutoSaveDelayMilliseconds { get; set; } = 2000;
-    public double EditorFontSize { get; set; } = 14;
-    public string EditorFontFamily { get; set; } = "ui-monospace, Consolas, \"Courier New\", monospace";
+    public double EditorFontSize { get; set; } = 16;
+    public string EditorFontFamily { get; set; } = "\"Cascadia Code\", Consolas, \"Microsoft YaHei UI\", monospace";
     public bool McpEnabled { get; set; }
     public int McpPort { get; set; } = 17891;
     public string McpToken { get; set; } = string.Empty;
