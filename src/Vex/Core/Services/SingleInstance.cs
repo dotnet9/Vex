@@ -9,6 +9,16 @@ public static class SingleInstance
     private const string MutexName = "Vex.SingleInstance.Mutex";
     private const string PipeName = "Vex.SingleInstance.Pipe";
 
+    public const string NewWindowArgument = "--new-window";
+
+    public static bool IsNewWindowRequest(string?[] args) =>
+        args.Any(argument => string.Equals(argument, NewWindowArgument, StringComparison.Ordinal));
+
+    public static string[] StripNewWindowArgument(string?[] args) =>
+        args.Where(argument => !string.Equals(argument, NewWindowArgument, StringComparison.Ordinal))
+            .OfType<string>()
+            .ToArray();
+
         public static bool TryAcquire(string[] args)
     {
         if (TryForwardToPrimary(args))

@@ -72,6 +72,11 @@ internal sealed class Program
             RuntimeVerification.RunGitExecute(runRepo3, runAction3, null);
             return;
         }
+        if (Core.Services.SingleInstance.IsNewWindowRequest(args))
+        {
+            BuildAvaloniaApp().StartWithClassicDesktopLifetime(Core.Services.SingleInstance.StripNewWindowArgument(args));
+            return;
+        }
         if (Core.Services.SingleInstance.TryAcquire(args))
         {
             BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
