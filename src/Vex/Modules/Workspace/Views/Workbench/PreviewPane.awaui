@@ -13,12 +13,13 @@
         {
             @if (Vm.FrontMatterEntries is { Count: > 0 } entries)
             {
-                <div class="front-matter-card">
+                <div class="md-frontmatter">
+                    <text class="fm-title">@T(VexL.FrontMatterTitle)</text>
                     @foreach (var entry in entries)
                     {
-                        <div class="front-matter-row">
-                            <text class="front-matter-key">@entry.Key</text>
-                            <text class="front-matter-value">@entry.Value</text>
+                        <div class="fm-row">
+                            <text class="fm-key">@entry.Key</text>
+                            <text class="fm-value">@entry.Value</text>
                         </div>
                     }
                 </div>
@@ -76,29 +77,39 @@
         margin-top: 0;
     }
 
-    .front-matter-card {
+    .md-frontmatter {
         display: flex;
         flex-direction: column;
         gap: 4px;
-        padding: 10px 14px;
+        padding: 10px 14px 12px;
         margin-bottom: 14px;
         border: 1px solid var(--line);
+        border-left: 3px solid var(--muted);
         border-radius: 8px;
         background-color: var(--panel);
     }
 
-    .front-matter-row {
+    .fm-title {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--muted);
+    }
+
+    .fm-row {
         display: flex;
         gap: 10px;
         font-size: 12px;
     }
 
-    .front-matter-key {
+    .fm-key {
         color: var(--muted);
         flex-shrink: 0;
+        width: 140px;
+        white-space: nowrap;
     }
 
-    .front-matter-value {
+    .fm-value {
         color: var(--fg);
     }
 

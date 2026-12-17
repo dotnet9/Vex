@@ -18,6 +18,21 @@
                     <text class="instant-hint">@T(VexL.InstantHint)</text>
                 </div>
             }
+            else if (IsFrontMatterBlock(block))
+            {
+                <div class="instant-block">
+                    <div class="md-frontmatter">
+                        <text class="fm-title">@T(VexL.FrontMatterTitle)</text>
+                        @foreach (var entry in Vm.FrontMatterEntries)
+                        {
+                            <div class="fm-row">
+                                <text class="fm-key">@entry.Key</text>
+                                <text class="fm-value">@entry.Value</text>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
             else
             {
                 <div class="@BlockClass(block)" @onclick="() => StartEdit(block)">
@@ -32,6 +47,42 @@
 </div>
 
 <style>
+    .md-frontmatter {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 14px 12px;
+        margin-bottom: 14px;
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--muted);
+        border-radius: 8px;
+        background-color: var(--panel);
+    }
+
+    .fm-title {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--muted);
+    }
+
+    .fm-row {
+        display: flex;
+        gap: 10px;
+        font-size: 12px;
+    }
+
+    .fm-key {
+        color: var(--muted);
+        flex-shrink: 0;
+        width: 140px;
+        white-space: nowrap;
+    }
+
+    .fm-value {
+        color: var(--fg);
+    }
+
     .instant-block .md-body {
         max-width: none;
         margin: 0;

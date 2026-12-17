@@ -283,4 +283,29 @@ public sealed class HeadlessMountTests : IDisposable
 
         Assert.False(root.RootElement.ByAriaLabel("撤销").IsDisabled, "产生编辑后撤销按钮应启用");
     }
+
+    [Fact]
+    public void Workbench_FrontMatter_RendersCardInInstantAndRead()
+    {
+        var (root, vm) = MountWorkbench("light");
+        vm.SetMarkdown("---\ntitle: 测试文档\ntags: 笔记\n---\n\n# 标题\n\n正文。\n");
+        for (var i = 0; i < 10 && root.NeedsFrame; i++)
+        {
+            root.RunFrame();
+        }
+
+        var card = root.RootElement.ByClass("md-frontmatter");
+        var texts = CollectTexts(card);
+        Assert.Contains("元数据", texts);
+        Assert.Contains("title", texts);
+        Assert.Contains("测试文档", texts);
+
+        vm.SetLayout("read");
+        for (var i = 0; i < 10; i++)
+        {
+            root.RunFrame();
+        }
+        var readCard = root.RootElement.ByClass("md-frontmatter");
+        Assert.Contains("tags", CollectTexts(readCard));
+    }
 }

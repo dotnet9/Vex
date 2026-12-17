@@ -30,6 +30,7 @@ public sealed partial class PreviewPane
         _preview = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.PreviewMarkdown), x => x.PreviewMarkdown);
         Vm.ThemeService.ThemeChanged += OnAppThemeChanged;
         EventBus.Default.Subscribe(this);
+        Invalidate();
     }
 
     protected override void OnUnmount()

@@ -59,6 +59,11 @@ public sealed partial class InstantPane
         return _blocks;
     }
 
+    private bool IsFrontMatterBlock(InstantBlock block) =>
+        block.Index == 0
+        && Vm.FrontMatterEntries.Count > 0
+        && block.Raw.TrimStart().StartsWith("---", StringComparison.Ordinal);
+
     private string BlockClass(InstantBlock block) => block.Kind switch
     {
         "heading" => "instant-block instant-block-heading",
