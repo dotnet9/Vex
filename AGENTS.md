@@ -8,13 +8,19 @@
 - 提交信息用英文，遵循 Conventional Commits：`feat:` / `fix:` / `docs:` / `refactor:` / `test:` / `chore:` / `release:` 前缀，标题约 15 个单词以内，细节写正文。
 - 提交、推送前逐次请示用户；授权不跨轮、不跨任务。
 - 全部 git 操作（commit / push / tag）经 Vex 程序执行（--git-run、面板或 MCP），不直接使用命令行 git 工具。
-- 构建与验证中间产物放仓外同级 `temp_files`，不入仓。
+- 构建与验证中间产物放 `E:\github\temp_files`，不入仓。
 
 ## 参考仓
 
 - 实现 AwAUI 用法前先查两仓现成用法，避免自研重复造轮子：
   - `E:\github\3Apps\AwAUI`：框架源码 + samples（WorkspaceApp 自绘窗体/TitleBar/多窗）+ templates。
   - `E:\github\3Apps\awam`：成品任务管理器（ArcDesign 主题、Loc i18n、AppStyles 内嵌 CSS、Headless 预览工具、菜单与上下文菜单）。
+
+## 官方文档
+
+- Arc 生态 agent 文档：https://awaui.com/arc/llms.txt （组件 API 全量见 catalog.json；Markdown 组件文档 components/markdown.md；快速规则 packs/rules.txt）。
+- awaui CLI 文档：https://awaui.com/docs/cli （`awaui check .` 诊断 .awaui/CSS 问题；`awaui format --check .` 校验格式；`awaui dev` 热重载；CLI 已全局安装）。
+- 第三方依赖（Markdig/SkiaSharp 等）不得引入，导出与渲染一律走 AwAUI/作者生态包（详见导出架构决策）。
 
 ## 代码
 
