@@ -34,6 +34,7 @@ public sealed class AppSettings
     public bool IsTypewriterMode { get; set; }
     public List<string> ExpandedFolders { get; set; } = [];
     public string FileSortKey { get; set; } = "group";
+    public List<string> CollapsedOutlineSections { get; set; } = [];
 }
 
 public sealed class AppSettingsService

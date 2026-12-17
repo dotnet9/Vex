@@ -1,13 +1,25 @@
 <div class="outline-pane">
     <text class="outline-title">@T(VexL.OutlineTitle)</text>
-    @if (_items?.Value is { Count: > 0 } items)
+    @if (_items?.Value is { Count: > 0 })
     {
         <div class="outline-list">
-            @foreach (var item in items)
+            @foreach (var item in VisibleItems())
             {
-                <div class="outline-row" data-level="@item.Level" @onclick="() => Vm.NavigateToOutline(item)">
-                    <text class="outline-number">@item.Number</text>
-                    <text class="outline-text">@item.Title</text>
+                <div class="outline-line">
+                    @if (item.Level <= 1 && HasChildren(item))
+                    {
+                        <div class="outline-chevron" @onclick="() => ToggleSection(item)">
+                            <text>@(IsCollapsed(item) ? "▸" : "▾")</text>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="outline-chevron-spacer"></div>
+                    }
+                    <div class="outline-row" data-level="@item.Level" @onclick="() => Vm.NavigateToOutline(item)">
+                        <text class="outline-number">@item.Number</text>
+                        <text class="outline-text">@item.Title</text>
+                    </div>
                 </div>
             }
         </div>
@@ -15,6 +27,37 @@
 </div>
 
 <style>
+    .outline-line {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+    }
+
+    .outline-chevron {
+        flex-shrink: 0;
+        width: 16px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        font-size: 10px;
+    }
+
+    .outline-chevron:hover {
+        color: var(--accent);
+    }
+
+    .outline-chevron-spacer {
+        flex-shrink: 0;
+        width: 16px;
+    }
+
+    .outline-line .outline-row {
+        flex-grow: 1;
+        min-width: 0;
+    }
+
     .outline-title {
         font-size: 11px;
         color: var(--muted);
