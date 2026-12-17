@@ -1,6 +1,10 @@
 @using AwA.Arc
 
 <div class="instant-pane-root">
+    <div class="pane-head">
+        <text class="pane-head-title">Markdown</text>
+        <text class="pane-head-hint">可直接编辑 · 实时同步</text>
+    </div>
     <div class="instant-blocks">
         @foreach (var block in Blocks())
         {
@@ -46,6 +50,28 @@
 
 
 <style>
+    .pane-head {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .pane-head-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--fg);
+    }
+
+    .pane-head-hint {
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--muted);
+    }
+
     .instant-pane-root {
         flex-grow: 1;
         flex-shrink: 1;
