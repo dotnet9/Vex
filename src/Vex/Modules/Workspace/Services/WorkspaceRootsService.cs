@@ -24,11 +24,14 @@ public sealed class WorkspaceRootsService
 
     public string? ActiveRootPath => _activeRootPath;
 
+    public static string Normalize(string path) => System.IO.Path.GetFullPath(path).TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
+
     public bool IsMounted(string path) =>
-        _roots.Any(r => string.Equals(r.Path, path, StringComparison.OrdinalIgnoreCase));
+        _roots.Any(r => string.Equals(r.Path, Normalize(path), StringComparison.OrdinalIgnoreCase));
 
     public WorkspaceRoot Mount(string path)
     {
+        path = Normalize(path);
         if (IsMounted(path))
         {
             return _roots.First(r => string.Equals(r.Path, path, StringComparison.OrdinalIgnoreCase));
@@ -44,6 +47,7 @@ public sealed class WorkspaceRootsService
 
     public bool Remove(string path)
     {
+        path = Normalize(path);
         var removed = _roots.RemoveAll(r => string.Equals(r.Path, path, StringComparison.OrdinalIgnoreCase)) > 0;
         if (removed)
         {
@@ -60,6 +64,7 @@ public sealed class WorkspaceRootsService
     {
         for (var i = 0; i < _roots.Count; i++)
         {
+            _roots[i] = _roots[i] with { Path = Normalize(_roots[i].Path) };
             var tree = _fileTree.LoadTree(_roots[i].Path);
             if (tree is not null)
             {
@@ -71,6 +76,7 @@ public sealed class WorkspaceRootsService
 
     public void SetActive(string path)
     {
+        path = Normalize(path);
         if (IsMounted(path))
         {
             _activeRootPath = path;

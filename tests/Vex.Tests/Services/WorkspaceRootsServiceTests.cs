@@ -116,4 +116,28 @@ public sealed class WorkspaceRootsServiceTests : IDisposable
         Assert.Equal(2, service.Roots.Count);
         Assert.Equal("同名", service.Roots[1].Name);
     }
+
+    [Fact]
+    public void Mount_SlashAndBackslashPathsDedupe()
+    {
+        var service = CreateService();
+        var slashPath = _rootB.Replace("\\", "/");
+        service.Mount(_rootB);
+        service.Mount(slashPath);
+        Assert.Single(service.Roots);
+        Assert.Equal(WorkspaceRootsService.Normalize(_rootB), service.Roots[0].Path);
+    }
+
+    [Fact]
+    public void ReloadTrees_RestoresChildrenAndNormalizesPath()
+    {
+        var service = CreateService();
+        var slashPath = _rootB.Replace("\\", "/");
+        service.Mount(slashPath);
+        service.ReloadTrees();
+
+        Assert.Single(service.Roots);
+        Assert.Equal(WorkspaceRootsService.Normalize(_rootB), service.Roots[0].Path);
+        Assert.NotEmpty(service.Roots[0].Tree);
+    }
 }
