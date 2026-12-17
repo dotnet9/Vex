@@ -6,7 +6,6 @@ public sealed record CliExportOptions(string Input, string Format, string Output
 
 public sealed record CliCommitOptions(string Message, IReadOnlyList<string> Paths);
 
-/// <summary>CLI 参数解析的纯逻辑，便于单测；执行入口见 CliLauncher。</summary>
 public static class CliParser
 {
     public static string? NormalizeFormat(string? format) => format?.Trim().TrimStart('.').ToLowerInvariant() switch

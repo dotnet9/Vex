@@ -9,8 +9,7 @@ internal static class CliExportCommands
 {
     private static bool _headlessReady;
 
-    /// <summary>PNG 导出依赖 Avalonia 视觉树，无 GUI 环境先初始化无头平台。</summary>
-    private static void EnsureHeadless()
+        private static void EnsureHeadless()
     {
         if (_headlessReady) return;
         AppBuilder.Configure<Application>()

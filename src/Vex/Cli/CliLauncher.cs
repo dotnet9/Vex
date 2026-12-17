@@ -13,8 +13,7 @@ public static class CliLauncher
 
     public static int ExitCode { get; private set; }
 
-    /// <summary>首词命中已知命令才进入 CLI 模式；其余（如双击文件路径）落回 GUI 启动。</summary>
-    public static bool IsCliCommand(string[] args) =>
+        public static bool IsCliCommand(string[] args) =>
         args.Length > 0 && !string.IsNullOrEmpty(args[0]) && Commands.Contains(args[0]);
 
     public static bool TryHandle(string[] args)
