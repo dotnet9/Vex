@@ -111,8 +111,8 @@
             <div class="app-dialog" role="alertdialog" aria-modal="true">
                 <div class="dlg-titlebar"><text class="dlg-title">@T(VexL.DeleteConfirmationTitle)</text></div>
                 <div class="dlg-body">
-                    <text class="dlg-msg">@string.Format(T(VexL.DeleteConfirmFileFormat), Vm.FileName)</text>
-                    <text class="dlg-path">@Vm.FilePath</text>
+                    <text class="dlg-msg">@string.Format(T(VexL.DeleteConfirmFileFormat), System.IO.Path.GetFileName(_deleteTargetPath))</text>
+                    <text class="dlg-path">@_deleteTargetPath</text>
                     <div class="dlg-actions">
                         <Button Class="dlg-btn" @onclick="() => CancelDelete()">@T(VexL.Cancel)</Button>
                         <Button Class="dlg-btn danger" @onclick="() => ConfirmDelete()">@T(VexL.Delete)</Button>

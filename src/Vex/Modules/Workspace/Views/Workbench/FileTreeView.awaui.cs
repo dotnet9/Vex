@@ -4,7 +4,11 @@ using System.IO;
 using System.Threading.Tasks;
 using AwAUI.Controls;
 using AwAUI.Mvvm;
+using AwAUI.Platform;
 using AwAUI.UI;
+using CodeWF.Toolkit.EventBus;
+using Vex.Core.Messaging;
+using Vex.Core.Models;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
 
@@ -17,6 +21,11 @@ public sealed partial class FileTreeView
     private readonly FileTreeService _fileTree = new(new DocumentStore());
 
     private State<FileNode?>? _tree;
+    private readonly State<bool> _menuVisible = new(false);
+    private readonly State<string> _menuPath = new(string.Empty);
+    private readonly State<bool> _menuIsFile = new(false);
+    private readonly State<float> _menuX = new(0f);
+    private readonly State<float> _menuY = new(0f);
 
     protected override void OnMount()
     {
@@ -29,6 +38,61 @@ public sealed partial class FileTreeView
     }
 
     private string T(string key) => Vm.T(key);
+
+    private void ShowContextMenu(PointerEvent e, string path, bool isFile)
+    {
+        if (e.Button != PointerButtons.Right)
+        {
+            return;
+        }
+        _menuPath.Value = path;
+        _menuIsFile.Value = isFile;
+        _menuX.Value = e.Position.X;
+        _menuY.Value = e.Position.Y;
+        _menuVisible.Value = true;
+        e.PreventDefault();
+    }
+
+    private void CloseContextMenu()
+    {
+        _menuVisible.Value = false;
+    }
+
+    private void RenameFromMenu()
+    {
+        var path = _menuPath.Value;
+        CloseContextMenu();
+        if (path.Length > 0)
+        {
+            EventBus.Default.Publish(new DocumentFileRenameRequestedCommand(new DocumentFile(path, Path.GetFileName(path), string.Empty, string.Empty, string.Empty)));
+        }
+    }
+
+    private void DeleteFromMenu()
+    {
+        var path = _menuPath.Value;
+        CloseContextMenu();
+        if (path.Length > 0)
+        {
+            EventBus.Default.Publish(new DocumentFileDeleteRequestedCommand(new DocumentFile(path, Path.GetFileName(path), string.Empty, string.Empty, string.Empty)));
+        }
+    }
+
+    private void CopyPathFromMenu()
+    {
+        var path = _menuPath.Value;
+        CloseContextMenu();
+        if (path.Length == 0)
+        {
+            return;
+        }
+        var clipboard = Root?.Host?.Window.Clipboard;
+        if (clipboard is not null)
+        {
+            _ = clipboard.SetTextAsync(path);
+            Vm.SetStatus(T(VexL.WorkbenchCopied));
+        }
+    }
 
     private void OnTreeSelected(object? key)
     {
@@ -50,6 +114,7 @@ public sealed partial class FileTreeView
             return new AwAUI.UI.Div
             {
                 Class = "file-row",
+                OnPointerDown = e => ShowContextMenu(e, (string)item.Key, true),
                 Children =
                 [
                     new AwAUI.UI.Text("M") { Class = "file-badge" },
@@ -57,7 +122,12 @@ public sealed partial class FileTreeView
                 ],
             };
         }
-        return new AwAUI.UI.Text(item.Header);
+        return new AwAUI.UI.Div
+        {
+            Class = "folder-row",
+            OnPointerDown = e => ShowContextMenu(e, (string)item.Key, false),
+            Children = [new AwAUI.UI.Text(item.Header)],
+        };
     }
 
     private TreeViewItem MapNode(FileNode node)

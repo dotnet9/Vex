@@ -31,6 +31,8 @@ public sealed partial class WorkbenchView
     private readonly State<string> _renameValue = new(string.Empty);
     private readonly State<string> _renameError = new(string.Empty);
     private readonly State<bool> _deleteVisible = new(false);
+    private string _renameTargetPath = string.Empty;
+    private string _deleteTargetPath = string.Empty;
     private Vex.Modules.Mcp.Services.McpHostService? _mcpHost;
     private readonly Vex.Modules.Mcp.Services.McpAuditService _mcpAudit =
         new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "mcp-audit.jsonl"));
@@ -343,6 +345,7 @@ public sealed partial class WorkbenchView
         {
             return;
         }
+        _renameTargetPath = Vm.FilePath ?? string.Empty;
         _renameValue.Value = Vm.FileName ?? string.Empty;
         _renameError.Value = string.Empty;
         _renameVisible.Value = true;
@@ -360,7 +363,7 @@ public sealed partial class WorkbenchView
 
     private async void ConfirmRenameAsync()
     {
-        var error = await Vm.RenameDocumentAsync(_renameValue.Value);
+        var error = await Vm.RenameFileAsync(_renameTargetPath, _renameValue.Value);
         if (error is not null)
         {
             _renameError.Value = error;
@@ -375,6 +378,7 @@ public sealed partial class WorkbenchView
         {
             return;
         }
+        _deleteTargetPath = Vm.FilePath ?? string.Empty;
         _deleteVisible.Value = true;
     }
 
@@ -386,7 +390,23 @@ public sealed partial class WorkbenchView
     private void ConfirmDelete()
     {
         _deleteVisible.Value = false;
-        Vm.DeleteDocument();
+        Vm.DeleteFile(_deleteTargetPath);
+    }
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(Vex.Core.Messaging.DocumentFileRenameRequestedCommand command)
+    {
+        _renameTargetPath = command.File.Path;
+        _renameValue.Value = Path.GetFileName(command.File.Path);
+        _renameError.Value = string.Empty;
+        _renameVisible.Value = true;
+    }
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(Vex.Core.Messaging.DocumentFileDeleteRequestedCommand command)
+    {
+        _deleteTargetPath = command.File.Path;
+        _deleteVisible.Value = true;
     }
 
     private void ToggleFileList()

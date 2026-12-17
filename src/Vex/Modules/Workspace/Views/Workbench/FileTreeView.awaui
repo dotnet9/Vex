@@ -9,6 +9,17 @@
             <text class="tree-empty-hint">@T(VexL.OpenFolder)</text>
         </div>
     }
+    @if (_menuVisible.Value)
+    {
+        <div class="file-context-menu" style="position:fixed; left:@(_menuX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_menuY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="menu">
+            @if (_menuIsFile.Value)
+            {
+                <div class="menu-item" @onclick="() => RenameFromMenu()">@T(VexL.Rename)</div>
+                <div class="menu-item" @onclick="() => DeleteFromMenu()">@T(VexL.MenuDeleteDocument)</div>
+            }
+            <div class="menu-item" @onclick="() => CopyPathFromMenu()">@T(VexL.CopyPath)</div>
+        </div>
+    }
 </div>
 
 <style>
@@ -54,5 +65,29 @@
     .tree-empty-hint {
         font-size: 12px;
         color: var(--muted);
+    }
+</style>
+
+<style global>
+    .file-context-menu {
+        position: fixed;
+        z-index: 320;
+        min-width: 148px;
+        padding: 5px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background-color: var(--panel);
+        box-shadow: var(--shadow, 0 12px 40px rgba(0, 0, 0, 0.22));
+    }
+
+    .file-context-menu .menu-item {
+        padding: 6px 10px;
+        font-size: 12px;
+        color: var(--fg);
+        border-radius: 4px;
+    }
+
+    .file-context-menu .menu-item:hover {
+        background-color: var(--hover);
     }
 </style>

@@ -1360,6 +1360,15 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return T(VexL.RenameDetailFileNotFound);
         }
+        return await RenameFileAsync(Store.FilePath!, newFileName);
+    }
+
+    public async Task<string?> RenameFileAsync(string path, string newFileName)
+    {
+        if (!File.Exists(path))
+        {
+            return T(VexL.RenameDetailFileNotFound);
+        }
         var validationError = ValidateNewFileName(newFileName);
         if (validationError is not null)
         {
@@ -1369,8 +1378,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return T(VexL.RenameDetailUnsupportedExtension);
         }
-        var currentPath = Store.FilePath!;
-        var directory = Path.GetDirectoryName(Path.GetFullPath(currentPath));
+        var directory = Path.GetDirectoryName(Path.GetFullPath(path));
         if (string.IsNullOrEmpty(directory))
         {
             return T(VexL.RenameDetailDirectoryUnavailable);
@@ -1380,8 +1388,12 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return T(VexL.RenameDetailDuplicateFileFormat, newFileName);
         }
-        File.Move(currentPath, target);
-        await OpenPathAsync(target);
+        File.Move(path, target);
+        var currentPath = Store.FilePath;
+        if (currentPath is not null && string.Equals(Path.GetFullPath(currentPath), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
+        {
+            await OpenPathAsync(target);
+        }
         return null;
     }
 
@@ -1391,8 +1403,21 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return;
         }
-        File.Delete(Store.FilePath!);
-        NewDocument();
+        DeleteFile(Store.FilePath!);
+    }
+
+    public void DeleteFile(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return;
+        }
+        File.Delete(path);
+        var currentPath = Store.FilePath;
+        if (currentPath is not null && string.Equals(Path.GetFullPath(currentPath), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
+        {
+            NewDocument();
+        }
     }
 
     public void NewDocument()

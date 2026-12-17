@@ -138,4 +138,50 @@ public sealed class DocumentRenameDeleteTests : IDisposable
         Assert.False(vm.HasPath);
         await Task.CompletedTask;
     }
+
+    [Fact]
+    public async Task RenameFileAsync_NonCurrentFileMovesWithoutTouchingOpenDoc()
+    {
+        var openPath = TempPath("当前.md");
+        await File.WriteAllTextAsync(openPath, "当前内容");
+        var otherPath = TempPath("他人.md");
+        await File.WriteAllTextAsync(otherPath, "他人内容");
+        var vm = CreateVm();
+        await vm.OpenPathAsync(openPath);
+
+        var error = await vm.RenameFileAsync(otherPath, "改名.md");
+
+        Assert.Null(error);
+        Assert.False(File.Exists(otherPath));
+        Assert.True(File.Exists(TempPath("改名.md")));
+        Assert.Equal("当前内容", vm.Markdown);
+        Assert.EndsWith("当前.md", vm.FilePath, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task DeleteFile_NonCurrentFileKeepsOpenDoc()
+    {
+        var openPath = TempPath("保留.md");
+        await File.WriteAllTextAsync(openPath, "保留内容");
+        var otherPath = TempPath("移除.md");
+        await File.WriteAllTextAsync(otherPath, "移除内容");
+        var vm = CreateVm();
+        await vm.OpenPathAsync(openPath);
+
+        vm.DeleteFile(otherPath);
+
+        Assert.False(File.Exists(otherPath));
+        Assert.True(File.Exists(openPath));
+        Assert.Equal("保留内容", vm.Markdown);
+        Assert.True(vm.HasPath);
+    }
+
+    [Fact]
+    public async Task RenameFileAsync_MissingFileReturnsError()
+    {
+        var vm = CreateVm();
+        var error = await vm.RenameFileAsync(TempPath("不存在.md"), "新名.md");
+        Assert.NotNull(error);
+        await Task.CompletedTask;
+    }
 }
