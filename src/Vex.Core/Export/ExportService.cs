@@ -12,44 +12,82 @@ namespace Vex.Core.Export;
 
 public static class ExportService
 {
-    public static Task ExportPdfAsync(string markdown, string outputPath)
+    public static Task ExportPdfAsync(string markdown, string outputPath) =>
+        ExportAsync(new MarkdownExportDocument(markdown), "pdf", outputPath);
+
+    public static Task ExportPngAsync(string markdown, string outputPath) =>
+        ExportAsync(new MarkdownExportDocument(markdown), "png", outputPath);
+
+    public static Task ExportDocxAsync(string markdown, string outputPath) =>
+        ExportAsync(new MarkdownExportDocument(markdown), "docx", outputPath);
+
+    public static Task ExportHtmlAsyncWithStandaloneCss(string markdown, string outputPath, string cssContent) =>
+        ExportAsync(new MarkdownExportDocument(markdown), "html", outputPath, cssContent);
+
+    public static Task ExportMarkdownAsync(string markdown, string outputPath) =>
+        ExportAsync(new MarkdownExportDocument(markdown), "md", outputPath);
+
+    public static Task ExportHtmlAsync(string markdown, string outputPath) =>
+        ExportAsync(new MarkdownExportDocument(markdown), "html", outputPath);
+
+    public static Task ExportAsync(MarkdownExportDocument document, string format, string outputPath,
+        string? css = null, MarkdownExportStyle? style = null)
     {
-        return Task.Run(() => MarkdownDocumentExporter.ExportMarkdown(markdown, ExportKind.Pdf, outputPath));
+        var destination = Path.GetFullPath(outputPath);
+        if (document.FilePath is { } path && string.Equals(Path.GetFullPath(path), destination,
+            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+            throw new IOException(Path.GetFileName(destination));
+
+        if (format == "md") return WriteAtomicallyAsync(destination, document.Markdown);
+        return Task.Run(async () =>
+        {
+            var result = FrontMatterService.Parse(document.Markdown);
+            if (format is "html" or "htm")
+            {
+                var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
+                var body = RenderBlocks(blocks, url => RebaseImage(url, document.FilePath, destination));
+                await WriteAtomicallyAsync(destination, BuildHtmlDocument(result, body, css)).ConfigureAwait(false);
+                return;
+            }
+            var kind = format switch
+            {
+                "pdf" => ExportKind.Pdf,
+                "png" => ExportKind.Png,
+                "docx" => ExportKind.Word,
+                _ => throw new ArgumentOutOfRangeException(nameof(format))
+            };
+            if (result.Entries.Count > 0)
+            {
+                var header = new StringBuilder();
+                foreach (var entry in result.Entries)
+                    header.Append("> **").Append(EscapeMetadata(entry.Key)).Append("**  ")
+                        .Append(EscapeMetadata(entry.Value)).Append("\n>\n");
+                header.Append('\n').Append(result.Body);
+                document = new MarkdownExportDocument(header.ToString(), document.FilePath, document.FileName);
+            }
+            MarkdownDocumentExporter.Export(document, kind, destination, style);
+        });
     }
 
-    public static async Task ExportPngAsync(string markdown, string outputPath)
+    private static string EscapeMetadata(string value)
     {
-        await Task.Run(() => MarkdownDocumentExporter.ExportMarkdown(markdown, ExportKind.Png, outputPath));
+        var result = new StringBuilder();
+        foreach (var ch in value)
+        {
+            if (char.IsAscii(ch) && (char.IsPunctuation(ch) || char.IsSymbol(ch))) result.Append('\\');
+            result.Append(ch);
+        }
+        return result.ToString();
     }
 
-    public static async Task ExportDocxAsync(string markdown, string outputPath)
+    private static string RebaseImage(string url, string? source, string destination)
     {
-        await Task.Run(() => MarkdownDocumentExporter.ExportMarkdown(markdown, ExportKind.Word, outputPath));
+        if (source is null || !Uri.TryCreate(url, UriKind.Relative, out var relative)) return url;
+        var sourceUri = new Uri(Path.GetFullPath(source)).AbsoluteUri;
+        var image = new Uri(new Uri(sourceUri), relative);
+        var rebased = new Uri(destination).MakeRelativeUri(image);
+        return rebased.IsAbsoluteUri ? url : rebased.OriginalString;
     }
-
-    public static async Task ExportHtmlAsyncWithStandaloneCss(string markdown, string outputPath, string cssContent)
-    {
-        var result = FrontMatterService.Parse(markdown);
-        var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
-        var body = RenderBlocks(blocks);
-        var document = BuildHtmlDocument(result, body, cssContent);
-        await WriteAtomicallyAsync(outputPath, document);
-    }
-
-    public static async Task ExportMarkdownAsync(string markdown, string outputPath)
-    {
-        await WriteAtomicallyAsync(outputPath, markdown);
-    }
-
-    public static async Task ExportHtmlAsync(string markdown, string outputPath)
-    {
-        var result = FrontMatterService.Parse(markdown);
-        var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
-        var body = RenderBlocks(blocks);
-        var document = BuildHtmlDocument(result, body);
-        await WriteAtomicallyAsync(outputPath, document);
-    }
-
     public static string RenderBodyHtml(string markdown)
     {
         var result = FrontMatterService.Parse(markdown);
@@ -57,29 +95,29 @@ public static class ExportService
         return RenderBlocks(blocks);
     }
 
-    private static string RenderBlocks(ImmutableArray<MarkdownBlock> blocks)
+    private static string RenderBlocks(ImmutableArray<MarkdownBlock> blocks, Func<string, string>? imageUrl = null)
     {
         var builder = new StringBuilder();
         foreach (var block in blocks)
         {
-            AppendBlock(builder, block);
+            AppendBlock(builder, block, imageUrl);
         }
         return builder.ToString();
     }
 
-    private static void AppendBlock(StringBuilder builder, MarkdownBlock block)
+    private static void AppendBlock(StringBuilder builder, MarkdownBlock block, Func<string, string>? imageUrl)
     {
         switch (block)
         {
             case HeadingBlock heading:
                 var level = Math.Clamp(heading.Level, 1, 6);
                 builder.Append("<h").Append(level).Append('>');
-                AppendInline(builder, heading.Content);
+                AppendInline(builder, heading.Content, imageUrl);
                 builder.Append("</h").Append(level).Append(">\n");
                 break;
             case ParagraphBlock paragraph:
                 builder.Append("<p>");
-                AppendInline(builder, paragraph.Content);
+                AppendInline(builder, paragraph.Content, imageUrl);
                 builder.Append("</p>\n");
                 break;
             case CodeBlock code:
@@ -96,7 +134,7 @@ public static class ExportService
                 builder.Append("<blockquote>\n");
                 foreach (var inner in quote.Children)
                 {
-                    AppendBlock(builder, inner);
+                    AppendBlock(builder, inner, imageUrl);
                 }
                 builder.Append("</blockquote>\n");
                 break;
@@ -104,15 +142,15 @@ public static class ExportService
                 builder.Append("<blockquote class=\"alert-").Append(Escape(alert.Kind)).Append("\">\n");
                 foreach (var inner in alert.Children)
                 {
-                    AppendBlock(builder, inner);
+                    AppendBlock(builder, inner, imageUrl);
                 }
                 builder.Append("</blockquote>\n");
                 break;
             case ListBlock list:
-                AppendList(builder, list);
+                AppendList(builder, list, imageUrl);
                 break;
             case TableBlock table:
-                AppendTable(builder, table);
+                AppendTable(builder, table, imageUrl);
                 break;
             case ThematicBreakBlock:
                 builder.Append("<hr>\n");
@@ -123,22 +161,24 @@ public static class ExportService
         }
     }
 
-    private static void AppendList(StringBuilder builder, ListBlock list)
+    private static void AppendList(StringBuilder builder, ListBlock list, Func<string, string>? imageUrl)
     {
         builder.Append(list.IsOrdered ? "<ol>\n" : "<ul>\n");
         foreach (var item in list.Items)
         {
             builder.Append("<li>");
+            if (item.Task is { } completed)
+                builder.Append(completed ? "<input type=\"checkbox\" disabled checked> " : "<input type=\"checkbox\" disabled> ");
             var first = true;
             foreach (var inner in item.Children)
             {
                 if (inner is ParagraphBlock paragraph && first)
                 {
-                    AppendInline(builder, paragraph.Content);
+                    AppendInline(builder, paragraph.Content, imageUrl);
                 }
                 else
                 {
-                    AppendBlock(builder, inner);
+                    AppendBlock(builder, inner, imageUrl);
                 }
                 first = false;
             }
@@ -147,7 +187,7 @@ public static class ExportService
         builder.Append(list.IsOrdered ? "</ol>\n" : "</ul>\n");
     }
 
-    private static void AppendTable(StringBuilder builder, TableBlock table)
+    private static void AppendTable(StringBuilder builder, TableBlock table, Func<string, string>? imageUrl)
     {
         builder.Append("<table>\n<thead>\n<tr>");
         var header = table.Rows.FirstOrDefault(row => row.IsHeader);
@@ -156,18 +196,19 @@ public static class ExportService
             foreach (var cell in header.Cells)
             {
                 builder.Append("<th>");
-                AppendInline(builder, cell);
+                AppendInline(builder, cell, imageUrl);
                 builder.Append("</th>");
             }
         }
         builder.Append("</tr>\n</thead>\n<tbody>\n");
         foreach (var row in table.Rows)
         {
+            if (row.IsHeader) continue;
             builder.Append("<tr>");
             foreach (var cell in row.Cells)
             {
                 builder.Append("<td>");
-                AppendInline(builder, cell);
+                AppendInline(builder, cell, imageUrl);
                 builder.Append("</td>");
             }
             builder.Append("</tr>\n");
@@ -175,15 +216,34 @@ public static class ExportService
         builder.Append("</tbody>\n</table>\n");
     }
 
-    private static void AppendInline(StringBuilder builder, InlineContent content)
+    private static void AppendInline(StringBuilder builder, InlineContent content, Func<string, string>? imageUrl)
     {
         var text = content.Text;
         var spans = content.Spans.OrderBy(span => span.Start).ToList();
         var links = content.Links;
+        var objects = content.Objects.OrderBy(item => item.Offset).ToArray();
+        var nextObject = 0;
         var index = 0;
         while (index < text.Length)
         {
-            var nextStart = text.Length;
+            while (nextObject < objects.Length && objects[nextObject].Offset < index) nextObject++;
+            var boundary = nextObject < objects.Length ? Math.Min(text.Length, objects[nextObject].Offset) : text.Length;
+            if (index == boundary)
+            {
+                var item = objects[nextObject++];
+                if (item.Kind == InlineObjectKind.Image)
+                {
+                    var url = item.Value ?? "";
+                    builder.Append("<img src=\"").Append(Escape(imageUrl?.Invoke(url) ?? url))
+                        .Append("\" alt=\"").Append(Escape(item.Alt ?? "")).Append("\">");
+                }
+                else if (item.Kind == InlineObjectKind.TaskCheckbox)
+                    builder.Append(item.Flag ? "<input type=\"checkbox\" disabled checked>" : "<input type=\"checkbox\" disabled>");
+                else builder.Append(Escape(item.Value ?? item.Alt ?? ""));
+                index++;
+                continue;
+            }
+            var nextStart = boundary;
             InlineSpan? active = null;
             foreach (var span in spans)
             {
@@ -203,7 +263,7 @@ public static class ExportService
                 index = nextStart;
                 continue;
             }
-            var end = Math.Min(current.End, text.Length);
+            var end = Math.Min(current.End, boundary);
             AppendStyledRun(builder, text[index..end], current, links);
             index = end;
         }
@@ -288,6 +348,7 @@ public static class ExportService
     private static async Task WriteAtomicallyAsync(string path, string content)
     {
         var directory = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
+        Directory.CreateDirectory(directory);
         var temporary = Path.Combine(directory, "." + Path.GetFileName(path) + "." + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {

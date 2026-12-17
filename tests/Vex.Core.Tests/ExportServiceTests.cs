@@ -16,7 +16,7 @@ public sealed class ExportServiceTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        Directory.Delete(_root, recursive: true);
     }
 
     [Fact]
@@ -31,6 +31,32 @@ public sealed class ExportServiceTests : IDisposable
         Assert.Contains("标题", html);
         Assert.Contains("正文", html);
         Assert.Contains("</html>", html);
+    }
+
+    [Fact]
+    public async Task ExportHtml_RebasesImagesAndKeepsTasksAndTableHeader()
+    {
+        var source = Path.Combine(_root, "文档.md");
+        var output = Path.Combine(_root, "other", "result.html");
+        var document = new Vex.Export.MarkdownExportDocument(
+            "前 ![a & b](assets/a%20b.png) 后\n\n- [x] 完成\n\n| 唯一表头 |\n| --- |\n| 值 |", source);
+        await ExportService.ExportAsync(document, "html", output);
+        var html = await File.ReadAllTextAsync(output);
+        Assert.Contains("前 <img src=\"../assets/a%20b.png\" alt=\"a &amp; b\"> 后", html);
+        Assert.Contains("disabled checked", html);
+        Assert.Equal(2, html.Split("唯一表头").Length);
+        Assert.DoesNotContain("\uFFFC", html);
+    }
+
+    [Fact]
+    public async Task Export_RejectsSourcePathWithoutChangingContents()
+    {
+        var source = Path.Combine(_root, "original.md");
+        await File.WriteAllTextAsync(source, "original");
+        var document = new Vex.Export.MarkdownExportDocument("draft", source);
+        foreach (var format in new[] { "pdf", "docx", "png", "html", "md" })
+            await Assert.ThrowsAsync<IOException>(() => ExportService.ExportAsync(document, format, Path.Combine(_root, ".", "original.md")));
+        Assert.Equal("original", await File.ReadAllTextAsync(source));
     }
 
     [Fact]

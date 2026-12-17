@@ -91,18 +91,13 @@ public static class Commands
         {
             switch (to)
             {
-                case ".docx":
-                case ".png":
-                case ".pdf":
-                    var format = to switch { ".png" => ExportKind.Png, ".pdf" => ExportKind.Pdf, _ => ExportKind.Word };
-                    MarkdownDocumentExporter.ExportFile(input, format, temp);
-                    break;
                 case ".md":
                 case ".markdown":
                     File.WriteAllText(temp, new HtmlPasteConverter().Convert(File.ReadAllText(input)));
                     break;
                 default:
-                    ExportService.ExportHtmlAsync(File.ReadAllText(input), temp).GetAwaiter().GetResult();
+                    var document = new MarkdownExportDocument(File.ReadAllText(input), input);
+                    ExportService.ExportAsync(document, to[1..], temp).GetAwaiter().GetResult();
                     break;
             }
             File.Move(temp, output, overwrite);
