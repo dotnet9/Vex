@@ -1,11 +1,12 @@
 <div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value" @onkeydown="OnGlobalKeyDown">
     <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" LanguageCycleRequested="CycleLanguage" ExportHtmlRequested="ExportHtmlAsync" LayoutCycleRequested="CycleLayout" ExportMdRequested="ExportMarkdownAsync" CopyMdRequested="CopyMarkdownAsync" PresentationStartRequested="StartPresentation" SettingsRequested="ToggleSettings" GitToggleRequested="ToggleGit" FocusToggleRequested="ToggleFocus" TypewriterToggleRequested="ToggleTypewriter" />
     <div class="ws-frame">
+        <NavigationRail FileListToggleRequested="ToggleFileList" GitToggleRequested="ToggleGit" SettingsRequested="ToggleSettings" />
         @if (_gitVisible.Value)
         {
             <GitPane Vm="@Vm" />
         }
-        else if (Vm.IsFocusMode is false && (_layout?.Value is not ("read" or "map")))
+        else if (Vm.IsFocusMode is false && (_fileListVisible?.Value ?? true) && (_layout?.Value is not ("read" or "map")))
         {
             <div class="left-column">
                 <WorkspaceRootsBar Vm="@Vm" />

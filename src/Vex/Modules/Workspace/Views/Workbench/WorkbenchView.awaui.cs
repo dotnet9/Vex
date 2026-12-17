@@ -19,6 +19,7 @@ public sealed partial class WorkbenchView
     private readonly State<bool> _findVisible = new(false);
     private readonly State<bool> _paletteVisible = new(false);
     private readonly State<bool> _settingsVisible = new(false);
+    private readonly State<bool> _fileListVisible = new(true);
     private readonly State<bool> _aboutVisible = new(false);
     private Vex.Modules.Mcp.Services.McpHostService? _mcpHost;
     private readonly Vex.Modules.Mcp.Services.McpAuditService _mcpAudit =
@@ -282,6 +283,11 @@ public sealed partial class WorkbenchView
         {
             return null;
         }
+    }
+
+    private void ToggleFileList()
+    {
+        _fileListVisible.Value = !_fileListVisible.Value;
     }
 
     private void ToggleSettings()

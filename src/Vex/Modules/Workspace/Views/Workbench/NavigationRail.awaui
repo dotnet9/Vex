@@ -1,0 +1,74 @@
+<div class="nav-rail">
+    <Button Class="rail-item @(_fileListVisible?.Value ?? false ? "on" : null)"
+            @onclick="() => FileListToggleRequested?.Invoke()">
+        <text class="rail-icon">▤</text>
+        <text class="rail-text">文件</text>
+    </Button>
+    <Button Class="rail-item"
+            @onclick="() => GitToggleRequested?.Invoke()">
+        <text class="rail-icon">⑂</text>
+        <text class="rail-text">Git</text>
+    </Button>
+    <Button Class="rail-item rail-bottom"
+            @onclick="() => SettingsRequested?.Invoke()">
+        <text class="rail-icon">⚙</text>
+        <text class="rail-text">设置</text>
+    </Button>
+</div>
+
+<style global>
+    .nav-rail {
+        flex-shrink: 0;
+        width: 56px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 10px 0 0;
+        background-color: var(--panel);
+        border-right: 1px solid var(--line);
+    }
+
+    .rail-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        width: 44px;
+        height: 48px;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1;
+    }
+
+    .rail-item:hover {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
+    .rail-item.on {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .rail-item .rail-icon {
+        font-size: 15px;
+        line-height: 1;
+    }
+
+    .rail-item .rail-text {
+        font-size: 11px;
+        line-height: 1;
+    }
+
+    .rail-bottom {
+        margin-top: auto;
+        height: 40px;
+        flex-shrink: 0;
+    }
+</style>
