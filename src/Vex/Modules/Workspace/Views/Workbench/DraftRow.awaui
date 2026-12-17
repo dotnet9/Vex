@@ -2,8 +2,10 @@
 @using Vex.Modules.Workspace.ViewModels
 
 <div class="pref-row draft-row">
-    <text class="pref-label" @onclick="Show">@(string.IsNullOrWhiteSpace(Draft.FilePath) ? Vm.T(VexL.WorkbenchUntitledTitle) : Draft.FilePath)</text>
-    <text class="pref-note">@Draft.SavedAt.ToString("MM-dd HH:mm")</text>
+    <div class="pref-label draft-info" @onclick="Show">
+        <text class="draft-name">@(string.IsNullOrWhiteSpace(Draft.FilePath) ? Vm.T(VexL.WorkbenchUntitledTitle) : System.IO.Path.GetFileName(Draft.FilePath))</text>
+        <text class="pref-note">@Draft.SavedAt.ToString("g", Vm.I18n.FormatCulture)</text>
+    </div>
     <div role="button" class="draft-command draft-restore" @onclick="Restore">@Vm.T(VexL.DraftRestoreButton)</div>
     <div role="button" class="draft-command draft-delete" @onclick="Delete">@Vm.T(VexL.Delete)</div>
 </div>
@@ -27,11 +29,15 @@
         width: 100%;
     }
 
-    .draft-row .pref-label {
+    .draft-row .draft-info {
+        gap: 0;
+        cursor: pointer;
+    }
+
+    .draft-row .draft-name {
         min-width: 0;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        cursor: pointer;
     }
 </style>

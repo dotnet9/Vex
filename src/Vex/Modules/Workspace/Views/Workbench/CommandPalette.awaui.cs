@@ -15,12 +15,20 @@ public sealed partial class CommandPalette
     protected override void OnMount()
     {
         _query = new State<string>(string.Empty);
+        Vm.I18n.LanguageChanged += RefreshLanguage;
         _filtered.Value = Vm.FilteredCommands;
+        Invalidate();
+    }
+
+    private void RefreshLanguage()
+    {
+        _filtered!.Value = Vm.FilteredCommands;
         Invalidate();
     }
 
     protected override void OnUnmount()
     {
+        Vm.I18n.LanguageChanged -= RefreshLanguage;
         _query = null;
         _filtered = null;
     }

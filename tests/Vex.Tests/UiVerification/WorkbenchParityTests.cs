@@ -128,6 +128,36 @@ public sealed class WorkbenchParityTests
             Click(root.RootElement.ByClass("dismiss-update"));
             Capture("dismissed");
             Assert.Empty(root.RootElement.CollectByClass("update-toast"));
+            var originalText = vm.Markdown;
+            void OpenLanguages()
+            {
+                Click(root.RootElement.ByClass("language-trigger"));
+                Capture("languages-" + vm.I18n.Culture);
+                Assert.Equal(4, root.RootElement.CollectByClass("language-option").Count);
+                Assert.Single(root.RootElement.CollectByClass("language-check"));
+            }
+            OpenLanguages();
+            window.TypeKey(PhysicalKey.Escape);
+            Capture("language-dismiss");
+            Assert.Empty(root.RootElement.CollectByClass("language-list"));
+            foreach (var index in new[] { 1, 2, 3, 0 })
+            {
+                OpenLanguages();
+                if (index == 3)
+                {
+                    window.TypeKey(PhysicalKey.ArrowDown);
+                    window.TypeKey(PhysicalKey.Enter);
+                }
+                else Click(root.RootElement.CollectByClass("language-option")[index]);
+                Capture("language-selected-" + index);
+                Assert.Equal(vm.I18n.Cultures[index], vm.I18n.Culture);
+                Assert.Empty(root.RootElement.CollectByClass("language-list"));
+                Assert.True(ContainsText(root.RootElement.ByClass("tb-menu"), vm.T(VexL.MenuFile)));
+                Assert.Equal(originalText, vm.Markdown);
+                Assert.True(vm.IsDirty);
+                vm.OpenPalette();
+                Assert.Equal(vm.T(VexL.WorkbenchSave), vm.FilteredCommands.Single(c => c.Key == "file.save").Title);
+            }
             Click(root.RootElement.ByClass("toolbar-pin"));
             Capture("toolbar-unpinned");
             Assert.False(vm.Writing.ToolbarPinned);
@@ -203,6 +233,12 @@ public sealed class WorkbenchParityTests
             Assert.True(bookHeight > root.RootElement.CollectByClass("paragraph-text")[0].BoundingRect.Height);
             vm.SetLayout("map");
             Capture("04-map");
+            OpenLanguages();
+            Click(root.RootElement.CollectByClass("language-option")[2]);
+            Capture("english-map");
+            Assert.True(ContainsText(root.RootElement.ByClass("map-legend"), vm.T(VexL.MapLegendHeading)));
+            vm.I18n.Select(0);
+            Capture("map-language-reset");
             var scene = root.RootElement.ByClass("map-scene");
             var sceneBounds = scene.GetBoundingClientRect();
             var viewport = root.RootElement.ByClass("map-viewport").BoundingRect;
@@ -287,6 +323,18 @@ public sealed class WorkbenchParityTests
             Assert.Equal(beforeDeck, vm.Markdown);
             Click(root.RootElement.ByClass("rail-bottom"));
             Capture("general-preferences");
+            Click(root.RootElement.ByClass("pref-language"));
+            Capture("preferences-language-list");
+            window.TypeKey(PhysicalKey.End);
+            window.TypeKey(PhysicalKey.Enter);
+            Capture("japanese-preferences");
+            Assert.Equal("ja-JP", vm.I18n.Culture);
+            Assert.True(ContainsText(root.RootElement.ByClass("settings-head"), vm.T(VexL.PreferencesTitle)));
+            vm.I18n.Select(2);
+            Capture("english-preferences");
+            Assert.True(ContainsText(root.RootElement.ByClass("settings-box"), vm.T(VexL.PrefGeneral)));
+            vm.I18n.Select(0);
+            Capture("preferences-language-reset");
             var tabs = root.RootElement.CollectByClass("pref-tab");
             Assert.Equal(7, tabs.Count);
             Click(tabs[3]);
@@ -390,7 +438,7 @@ public sealed class WorkbenchParityTests
             static bool ContainsText(Element node, string value) =>
                 node is TextNodeElement text && text.Text == value || node.Children.Any(child => ContainsText(child, value));
             Element RestoreButton() => root.RootElement.CollectByClass("draft-row")
-                .Single(row => ContainsText(row, recoveryPath)).ByClass("draft-restore");
+                .Single(row => ContainsText(row, Path.GetFileName(recoveryPath))).ByClass("draft-restore");
             vm.SetMarkdown("保留修改");
             Click(root.RootElement.ByClass("rail-bottom"));
             Capture("draft-list");

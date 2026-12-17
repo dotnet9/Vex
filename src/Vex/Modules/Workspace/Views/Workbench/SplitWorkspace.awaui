@@ -31,7 +31,7 @@
 
     private Node SecondPane() => Layout == "source-render"
         ? new PreviewPane { Vm = Vm, LanguageVersion = LanguageVersion }
-    : new MapPane { Vm = Vm };
+    : new MapPane { Vm = Vm, LanguageVersion = LanguageVersion };
 }
 
 <style global>

@@ -278,25 +278,25 @@ public sealed partial class WorkbenchView
 
     private void RegisterShellCommands()
     {
-        Vm.RegisterCommand("file.open-folder", "打开文件夹", () => _ = OpenFolderAsync());
-        Vm.RegisterCommand("file.save", T(VexL.WorkbenchSave), SaveDocument);
-        Vm.RegisterCommand("file.save-as", "另存为", () => _ = SaveAsInternal());
-        Vm.RegisterCommand("file.rename", "重命名", OpenRenameDialog);
-        Vm.RegisterCommand("file.delete", "删除文档", OpenDeleteDialog);
-        Vm.RegisterCommand("file.export-html", "导出 HTML", ExportHtmlAsync);
-        Vm.RegisterCommand("file.export-md", "导出 Markdown", ExportMarkdownAsync);
-        Vm.RegisterCommand("file.copy-md", "复制 Markdown", CopyMarkdownAsync);
-        Vm.RegisterCommand("file.copy-wechat", "复制到微信公众号", () => _ = CopyToPlatformAsync("wechat"));
-        Vm.RegisterCommand("file.copy-zhihu", "复制到知乎", () => _ = CopyToPlatformAsync("zhihu"));
-        Vm.RegisterCommand("file.copy-juejin", "复制到稀土掘金", () => _ = CopyToPlatformAsync("juejin"));
-        Vm.RegisterCommand("view.find", "查找", ToggleFind);
-        Vm.RegisterCommand("view.present", "演示", StartPresentation);
-        Vm.RegisterCommand("view.focus", "专注模式", ToggleFocus);
-        Vm.RegisterCommand("view.typewriter", "打字机模式", ToggleTypewriter);
-        Vm.RegisterCommand("view.git", "Git 仓库面板", ToggleGit);
-        Vm.RegisterCommand("tools.settings", "设置", ToggleSettings);
-        Vm.RegisterCommand("help.about", "关于维刻", ToggleAbout);
-        Vm.RegisterCommand("help.guide", "新手引导", StartGuide);
+        Vm.RegisterCommand("file.open-folder", VexL.OpenFolder, () => _ = OpenFolderAsync());
+        Vm.RegisterCommand("file.save", VexL.WorkbenchSave, SaveDocument);
+        Vm.RegisterCommand("file.save-as", VexL.WorkbenchSaveAs, () => _ = SaveAsInternal());
+        Vm.RegisterCommand("file.rename", VexL.Rename, OpenRenameDialog);
+        Vm.RegisterCommand("file.delete", VexL.MenuDeleteDocument, OpenDeleteDialog);
+        Vm.RegisterCommand("file.export-html", VexL.WorkbenchExportHtml, ExportHtmlAsync);
+        Vm.RegisterCommand("file.export-md", VexL.WorkbenchExportMd, ExportMarkdownAsync);
+        Vm.RegisterCommand("file.copy-md", VexL.TableCopyMarkdown, CopyMarkdownAsync);
+        Vm.RegisterCommand("file.copy-wechat", VexL.CopyToWechat, () => _ = CopyToPlatformAsync("wechat"));
+        Vm.RegisterCommand("file.copy-zhihu", VexL.CopyToZhihu, () => _ = CopyToPlatformAsync("zhihu"));
+        Vm.RegisterCommand("file.copy-juejin", VexL.CopyToJuejin, () => _ = CopyToPlatformAsync("juejin"));
+        Vm.RegisterCommand("view.find", VexL.WorkbenchFind, ToggleFind);
+        Vm.RegisterCommand("view.present", VexL.PresentationStart, StartPresentation);
+        Vm.RegisterCommand("view.focus", VexL.WBFocusMode, ToggleFocus);
+        Vm.RegisterCommand("view.typewriter", VexL.WBTypewriterMode, ToggleTypewriter);
+        Vm.RegisterCommand("view.git", VexL.GitNavRepository, ToggleGit);
+        Vm.RegisterCommand("tools.settings", VexL.SettingsTitle, ToggleSettings);
+        Vm.RegisterCommand("help.about", VexL.AboutTitle, ToggleAbout);
+        Vm.RegisterCommand("help.guide", VexL.OnboardingGuide, StartGuide);
     }
 
     private void ToggleFind()
@@ -452,7 +452,7 @@ public sealed partial class WorkbenchView
         {
             return false;
         }
-        var suggested = "粘贴-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".png";
+        var suggested = T(VexL.PasteImagePrefix) + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture) + ".png";
         var relative = await Vm.SaveImageAsync(bytes, suggested);
         if (relative is null)
         {

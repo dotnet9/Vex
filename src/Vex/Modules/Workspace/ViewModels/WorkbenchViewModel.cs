@@ -19,7 +19,8 @@ namespace Vex.Modules.Workspace.ViewModels;
 
 public sealed class WorkbenchViewModel : ObservableObject
 {
-    private const string BrandName = "维刻 Vex";
+    private string BrandName => _i18n.Culture.StartsWith("zh-", StringComparison.Ordinal)
+        ? T(VexL.ChineseName) + " " + T(VexL.AppName) : T(VexL.AppName);
 
     private readonly FileTreeService _fileTree;
     private readonly I18nService _i18n;
@@ -200,6 +201,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     private void OnLanguageChanged()
     {
         LanguageVersion++;
+        UpdatePaletteQuery(_paletteQuery);
         RaisePropertyChanged(nameof(LanguageVersion));
         RaisePropertyChanged(nameof(LanguageName));
         RefreshIdentity();
@@ -261,10 +263,10 @@ public sealed class WorkbenchViewModel : ObservableObject
         return relative;
     }
 
-    public void InsertImage(string relativePath, string altText = "图片")
+    public void InsertImage(string relativePath, string? altText = null)
     {
         var markdown = Store.Markdown;
-        var insert = "\n\n![" + altText + "](" + relativePath + ")\n";
+        var insert = "\n\n![" + (altText ?? T(VexL.PasteLossImage)) + "](" + relativePath + ")\n";
         var offset = markdown.Length;
         Store.CommitContent(markdown + insert);
         EventBus.Default.Publish(new FindMatchNavigatedCommand(offset, insert.Length));
@@ -495,9 +497,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void CycleLanguage()
     {
-        var order = new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP" };
-        var index = Array.IndexOf(order, _i18n.Culture);
-        _i18n.SetCulture(order[(index + 1) % order.Length]);
+        _i18n.Select((_i18n.SelectedIndex + 1) % _i18n.Cultures.Count);
     }
 
     public DocumentStore Store { get; }
@@ -641,9 +641,10 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private void RefreshFilteredCommands()
     {
-        _filteredCommands = string.IsNullOrWhiteSpace(_paletteQuery)
-            ? _commands
-            : _commands.Where(c => c.Title.Contains(_paletteQuery, StringComparison.OrdinalIgnoreCase)).ToList();
+        _filteredCommands = _commands.Select(c => c with { Title = T(c.Title) })
+            .Where(c => string.IsNullOrWhiteSpace(_paletteQuery) ||
+                _i18n.FormatCulture.CompareInfo.IndexOf(c.Title, _paletteQuery, System.Globalization.CompareOptions.IgnoreCase) >= 0)
+            .ToArray();
     }
 
     public IReadOnlyList<OutlineItem> PresentationSections { get; private set; } = Array.Empty<OutlineItem>();
@@ -664,16 +665,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         _guideSavedStatus = StatusText;
         IsGuiding = true;
         GuideStep = 0;
-        var guideLines = new[]
-        {
-            "# 欢迎使用维刻",
-            "",
-            "这是一段引导用临时文档。",
-            "",
-            "按下一步继续体验各功能，退出引导将恢复你之前的正文。",
-            "",
-        };
-        Store.LoadNew(string.Join('\n', guideLines));
+        Store.LoadNew(T(VexL.GuideTemporaryDocument));
         RaisePropertyChanged(nameof(IsGuiding));
         RaisePropertyChanged(nameof(GuideStep));
         RaisePropertyChanged(nameof(GuideStepCount));
@@ -1891,7 +1883,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         RefreshIdentity();
         RaisePropertyChanged(nameof(IsDirty));
-        StatusText = T(VexL.WorkbenchSavedFormat, DateTime.Now.ToString("HH:mm"));
+        StatusText = T(VexL.WorkbenchSavedFormat, DateTime.Now.ToString("t", _i18n.FormatCulture));
         Saved?.Invoke();
     }
 

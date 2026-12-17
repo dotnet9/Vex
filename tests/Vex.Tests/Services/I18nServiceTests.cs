@@ -1,4 +1,7 @@
 using Vex.Services;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Vex.Modules.Appearance.Services;
 using Xunit;
 
 namespace Vex.Tests.Services;
@@ -6,6 +9,84 @@ namespace Vex.Tests.Services;
 [Collection("VexSequential")]
 public sealed class I18nServiceTests
 {
+    [Fact]
+    public void EveryLocaleHasNonemptyStringsAndMatchingPlaceholders()
+    {
+        static Dictionary<string, string> Load(string culture)
+        {
+            using var stream = typeof(I18nService).Assembly.GetManifestResourceStream($"Vex.I18n.{culture}.json");
+            Assert.NotNull(stream);
+            using var json = JsonDocument.Parse(stream);
+            var strings = new Dictionary<string, string>();
+            void Visit(JsonElement node, string prefix)
+            {
+                foreach (var property in node.EnumerateObject())
+                {
+                    var key = prefix + property.Name;
+                    if (property.Value.ValueKind == JsonValueKind.Object) Visit(property.Value, key + ".");
+                    else if (property.Value.ValueKind == JsonValueKind.String)
+                    {
+                        var value = property.Value.GetString();
+                        Assert.False(string.IsNullOrWhiteSpace(value), $"{culture} {key}");
+                        strings.Add(key, value);
+                    }
+                }
+            }
+            Visit(json.RootElement, "");
+            return strings;
+        }
+
+        static string[] Arguments(string value) => Regex.Matches(value, @"\{(\d+)\b")
+            .Select(match => match.Groups[1].Value).Distinct().Order().ToArray();
+
+        var service = new I18nService();
+        var baseline = Load(I18nService.DefaultCulture);
+        foreach (var culture in service.Cultures)
+        {
+            var translations = Load(culture);
+            Assert.Equal(baseline.Keys.Order(), translations.Keys.Order());
+            foreach (var (key, value) in translations)
+                Assert.True(Arguments(baseline[key]).SequenceEqual(Arguments(value)), $"{culture} {key}");
+        }
+    }
+
+    [Fact]
+    public void LanguagePreferenceSurvivesReopeningSettings()
+    {
+        var folder = Directory.CreateTempSubdirectory("vex-language-");
+        try
+        {
+            var path = Path.Combine(folder.FullName, "settings.json");
+            var settings = new AppSettingsService(path);
+            settings.Update(s => s.Language = "unknown");
+            var service = new I18nService();
+            LanguagePreferences.Apply(service, settings);
+            Assert.Equal(I18nService.DefaultCulture, service.Culture);
+            Assert.Equal(["简体中文", "繁體中文", "English", "日本語"], service.LanguageNames);
+            foreach (var index in new[] { 1, 2, 3, 0 })
+            {
+                service.Select(index);
+                var reopened = new I18nService();
+                LanguagePreferences.Apply(reopened, new AppSettingsService(path));
+                Assert.Equal(index, reopened.SelectedIndex);
+                Assert.Equal(service.LanguageNames[index], reopened.DisplayName);
+            }
+        }
+        finally
+        {
+            folder.Delete(true);
+        }
+    }
+
+    [Theory]
+    [InlineData("zh_TW", "zh-Hant")]
+    [InlineData("zh-hk", "zh-Hant")]
+    [InlineData("ja", "ja-JP")]
+    [InlineData("EN-us", "en-US")]
+    [InlineData(null, "zh-CN")]
+    public void StoredAliasesResolveToSupportedLocales(string? stored, string expected) =>
+        Assert.Equal(expected, I18nService.ResolvePreference(stored));
+
     [Fact]
     public void DefaultCulture_IsZhCN()
     {

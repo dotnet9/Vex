@@ -58,7 +58,8 @@ public sealed class GitViewModel : ObservableObject
 
     public string? SyncMessage { get; private set; }
 
-    public string? LastSync { get; private set; }
+    private DateTime? _lastSync;
+    public string? LastSync => _lastSync?.ToString("t", _i18n.FormatCulture);
 
     public int CheckedCount => Changes.Count(item => item.Checked);
 
@@ -70,7 +71,7 @@ public sealed class GitViewModel : ObservableObject
         }
         var pat = Environment.GetEnvironmentVariable("VEX_GIT_PAT") ?? string.Empty;
         await Task.Run(() => _git.Push(pat));
-        LastSync = DateTime.Now.ToString("HH:mm");
+        _lastSync = DateTime.Now;
         Refresh();
         SyncVersion++;
         RaisePropertyChanged(nameof(SyncVersion));
@@ -85,7 +86,7 @@ public sealed class GitViewModel : ObservableObject
         }
         var pat = Environment.GetEnvironmentVariable("VEX_GIT_PAT") ?? string.Empty;
         await Task.Run(() => _git.PullFastForward(pat));
-        LastSync = DateTime.Now.ToString("HH:mm");
+        _lastSync = DateTime.Now;
         Refresh();
         SyncVersion++;
         RaisePropertyChanged(nameof(SyncVersion));
@@ -266,7 +267,7 @@ public sealed class GitViewModel : ObservableObject
             {
                 await Task.Run(() => _git.Fetch(pat));
             }
-            LastSync = DateTime.Now.ToString("HH:mm");
+            _lastSync = DateTime.Now;
             SyncMessage = T("Vex.VexL.GitSyncDone");
             Refresh();
         }
@@ -517,13 +518,13 @@ public sealed class GitViewModel : ObservableObject
         var today = DateTimeOffset.Now;
         if (local.Date == today.Date)
         {
-            return local.ToString("HH:mm");
+            return local.ToString("t", _i18n.FormatCulture);
         }
         if (local.Date == today.Date.AddDays(-1))
         {
-            return T("Vex.VexL.GitYesterday") + " " + local.ToString("HH:mm");
+            return T(VexL.GitYesterday) + " " + local.ToString("t", _i18n.FormatCulture);
         }
-        return local.ToString("yyyy-MM-dd");
+        return local.ToString("d", _i18n.FormatCulture);
     }
 
     private static (int Added, int Deleted) CountDiff(TextDiff? diff)

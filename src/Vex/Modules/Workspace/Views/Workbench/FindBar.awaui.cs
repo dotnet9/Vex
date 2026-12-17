@@ -10,6 +10,7 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 public sealed partial class FindBar
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
+    public int LanguageVersion { get; set; }
 
     public Action<int, int>? MatchNavigated { get; set; }
 

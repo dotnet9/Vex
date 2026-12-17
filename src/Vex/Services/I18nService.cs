@@ -11,6 +11,7 @@ public sealed class I18nService
     public const string DefaultCulture = "zh-CN";
 
     private static readonly string[] SupportedCultures = ["zh-CN", "zh-Hant", "en-US", "ja-JP"];
+    private static readonly string[] LanguageKeys = [VexL.LanguageZhCn, VexL.LanguageZhHant, VexL.LanguageEnUs, VexL.LanguageJaJp];
 
     private readonly Dictionary<string, Dictionary<string, string>> _resources = new(StringComparer.Ordinal);
     private Dictionary<string, string> _current;
@@ -23,6 +24,7 @@ public sealed class I18nService
         }
         _current = _resources[DefaultCulture];
         Culture = DefaultCulture;
+        LanguageNames = Array.ConvertAll(LanguageKeys, key => _resources[DefaultCulture][key]);
     }
 
     public event Action? LanguageChanged;
@@ -30,18 +32,34 @@ public sealed class I18nService
     public string Culture { get; private set; }
 
     public IReadOnlyList<string> Cultures => SupportedCultures;
+    public IReadOnlyList<string> LanguageNames { get; }
+    public int SelectedIndex => Array.IndexOf(SupportedCultures, Culture);
+    public CultureInfo FormatCulture => CultureInfo.GetCultureInfo(Culture);
+
+    public void Select(int index)
+    {
+        if ((uint)index < SupportedCultures.Length) SetCulture(SupportedCultures[index]);
+    }
+
+    public static string ResolvePreference(string? culture) => culture?.Trim().Replace('_', '-').ToLowerInvariant() switch
+    {
+        "zh-hant" or "zh-tw" or "zh-hk" or "zh-mo" or "zh-hant-tw" => "zh-Hant",
+        "en" or "en-us" or "en-gb" => "en-US",
+        "ja" or "ja-jp" => "ja-JP",
+        _ => DefaultCulture
+    };
 
     public string DisplayName => T("language");
 
     public string T(string key)
     {
-        return _current.TryGetValue(key, out var value) ? value : key;
+        return _current.TryGetValue(key, out var value) ? value : _resources[DefaultCulture].GetValueOrDefault(key, key);
     }
 
     public string T(string key, params object[] arguments)
     {
         var format = T(key);
-        return arguments is { Length: > 0 } ? string.Format(CultureInfo.CurrentCulture, format, arguments) : format;
+        return arguments is { Length: > 0 } ? string.Format(FormatCulture, format, arguments) : format;
     }
 
     public void SetCulture(string culture)

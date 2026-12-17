@@ -75,13 +75,13 @@ public sealed partial class FormatToolbar
 
     private void TaskLine() => Vm.ToggleTaskList(QuerySelection().StartOffset);
 
-    private void InsertLink() => InsertSnippet("[链接文字](https://example.com)");
+    private void InsertLink() => InsertSnippet($"[{T(VexL.SnippetLink)}](https://example.com)");
 
-    private void InsertImageSnippet() => InsertSnippet("![图片描述](image.png)");
+    private void InsertImageSnippet() => InsertSnippet($"![{T(VexL.SnippetImage)}](image.png)");
 
-    private void InsertTable() => InsertSnippet("\n| 列一 | 列二 |\n| --- | --- |\n| 内容 | 内容 |\n");
+    private void InsertTable() => InsertSnippet($"\n{T(VexL.SnippetTable)}\n");
 
-    private void InsertCodeBlock() => InsertSnippet("\n```\n代码内容\n```\n");
+    private void InsertCodeBlock() => InsertSnippet($"\n```\n{T(VexL.SnippetCode)}\n```\n");
 
     private void InsertMath() => InsertSnippet("\n$$\nx^2 + y^2 = z^2\n$$\n");
 
@@ -98,7 +98,7 @@ public sealed partial class FormatToolbar
 
     private void InsertRule() => InsertSnippet("\n\n---\n\n");
 
-    private void InsertFootnote() => InsertSnippet("[^1]\n\n[^1]: 脚注内容\n");
+    private void InsertFootnote() => InsertSnippet($"[^1]\n\n[^1]: {T(VexL.SnippetFootnote)}\n");
 
     private void InsertSnippet(string snippet)
     {

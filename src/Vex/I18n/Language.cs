@@ -427,6 +427,13 @@ namespace Vex
         public static readonly string LanguageZhHant = "Vex.VexL.LanguageZhHant";
         public static readonly string LanguageEnUs = "Vex.VexL.LanguageEnUs";
         public static readonly string LanguageJaJp = "Vex.VexL.LanguageJaJp";
+        public static readonly string SnippetLink = "Vex.VexL.SnippetLink";
+        public static readonly string SnippetImage = "Vex.VexL.SnippetImage";
+        public static readonly string SnippetTable = "Vex.VexL.SnippetTable";
+        public static readonly string SnippetCode = "Vex.VexL.SnippetCode";
+        public static readonly string SnippetFootnote = "Vex.VexL.SnippetFootnote";
+        public static readonly string PasteImagePrefix = "Vex.VexL.PasteImagePrefix";
+        public static readonly string GuideTemporaryDocument = "Vex.VexL.GuideTemporaryDocument";
         public static readonly string McpSettings = "Vex.VexL.McpSettings";
         public static readonly string McpSettingsTitle = "Vex.VexL.McpSettingsTitle";
         public static readonly string McpSettingsDescription = "Vex.VexL.McpSettingsDescription";

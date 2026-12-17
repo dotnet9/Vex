@@ -13,6 +13,7 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 public sealed partial class GitPane
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
+    public int LanguageVersion { get; set; }
 
     private readonly State<string> _filter = new(string.Empty);
     private readonly State<string> _summary = new(string.Empty);

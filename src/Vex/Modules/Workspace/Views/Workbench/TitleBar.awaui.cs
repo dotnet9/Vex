@@ -15,6 +15,9 @@ public sealed partial class TitleBar
     public Action? ToggleOutline { get; set; }
 
     private readonly State<string> _menu = new(string.Empty);
+    private readonly Ref<Element> _languageButton = new();
+    private readonly Ref<Element> _languageList = new();
+    private readonly State<int> _highlighted = new(-1);
     private readonly State<string> _dismissedUpdate = new(string.Empty);
 
     private void ShowUpdate()
@@ -45,6 +48,50 @@ public sealed partial class TitleBar
     private void CloseAllMenus() => _menu.Value = string.Empty;
 
     private void ToggleMenu(string name) => _menu.Value = _menu.Peek() == name ? string.Empty : name;
+
+    private void ToggleLanguage()
+    {
+        if (_menu.Peek() == "language")
+        {
+            CloseAllMenus();
+            return;
+        }
+        Reactive.Batch(() =>
+        {
+            _highlighted.Value = Vm.I18n.SelectedIndex;
+            _menu.Value = "language";
+        });
+        Root?.RequestAfterLayout(() => _languageList.Current?.Focus());
+    }
+
+    private void SelectLanguage(int index)
+    {
+        CloseAllMenus();
+        Vm.I18n.Select(index);
+        _languageButton.Current?.Focus();
+    }
+
+    private void HandleLanguageKey(KeyEvent e)
+    {
+        var count = Vm.I18n.Cultures.Count;
+        var index = _highlighted.Peek();
+        switch (e.Key)
+        {
+            case "ArrowUp": _highlighted.Value = (index + count - 1) % count; break;
+            case "ArrowDown": _highlighted.Value = (index + 1) % count; break;
+            case "Home": _highlighted.Value = 0; break;
+            case "End": _highlighted.Value = count - 1; break;
+            case "Enter": case " ": SelectLanguage(index); break;
+            case "Escape":
+                CloseAllMenus();
+                _languageButton.Current?.Focus();
+                break;
+            case "Tab": CloseAllMenus(); return;
+            default: return;
+        }
+        e.PreventDefault();
+        e.StopPropagation();
+    }
 
     private void RunCommand(string key)
     {

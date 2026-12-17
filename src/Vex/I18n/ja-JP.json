@@ -1,5 +1,5 @@
 {
-  "language": "Japanese",
+  "language": "日本語",
   "description": "日本語",
   "cultureName": "ja-JP",
   "Vex": {
@@ -421,6 +421,13 @@
       "LanguageZhHant": "繁體中文",
       "LanguageEnUs": "English",
       "LanguageJaJp": "日本語",
+      "SnippetLink": "リンクのテキスト",
+      "SnippetImage": "画像の説明",
+      "SnippetTable": "| 列 1 | 列 2 |\n| --- | --- |\n| 内容 | 内容 |",
+      "SnippetCode": "ここにコードを入力",
+      "SnippetFootnote": "脚注の内容",
+      "PasteImagePrefix": "貼り付け",
+      "GuideTemporaryDocument": "# Vex へようこそ\n\nこの文書はガイド用の一時ファイルです。\n\n「次へ」を押して各機能をお試しください。ガイドを終了すると元の文書に戻ります。\n",
       "McpSettings": "MCP 設定",
       "McpSettingsTitle": "MCP 設定",
       "McpSettingsDescription": "ローカル MCP エンドポイントを通じて AI クライアントが現在の文書を読み取り、操作できるようにします。",

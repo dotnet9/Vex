@@ -35,7 +35,7 @@ public sealed partial class SettingsPane
 
     protected override void OnMount()
     {
-        _weights = [T(VexL.PrefWeightLight), T(VexL.PrefWeightRegular), T(VexL.PrefWeightBold)];
+        UpdateLabels();
         _color.Value = Options.Color;
         _folder.Value = Options.AssetFolder;
         _draftTemplate = RenderDraft;
@@ -46,10 +46,16 @@ public sealed partial class SettingsPane
     }
 
     protected override void OnUnmount() => Vm.PropertyChanged -= OnPropertyChanged;
+    private void UpdateLabels() => _weights = [T(VexL.PrefWeightLight), T(VexL.PrefWeightRegular), T(VexL.PrefWeightBold)];
     private void FocusDialog() => _dialog.Current?.Focus();
 
     private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(WorkbenchViewModel.LanguageVersion))
+        {
+            UpdateLabels();
+            Invalidate();
+        }
         if (e.PropertyName is nameof(WorkbenchViewModel.Writing) or nameof(WorkbenchViewModel.EditorFontSize)
             or nameof(WorkbenchViewModel.AutoSaveDelayMilliseconds) or nameof(WorkbenchViewModel.TypographyKey)
             or nameof(WorkbenchViewModel.McpStatusText)) Invalidate();

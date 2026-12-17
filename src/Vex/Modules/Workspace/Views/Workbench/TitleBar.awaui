@@ -60,7 +60,7 @@
                     <Button Class="tb-item" @onclick='() => RunCommand("view.typewriter")'>@T(VexL.WBTypewriterMode)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("view.theme")'>@T(Vm.ThemeService.IsDark ? VexL.WorkbenchThemeLight : VexL.WorkbenchThemeDark)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("view.palette-cycle")'>@T(VexL.WorkbenchPalette)</Button>
-                    <Button Class="tb-item" @onclick='() => RunCommand("view.language-cycle")'>@T(VexL.WorkbenchLanguage)</Button>
+                    <Button Class="tb-item" @onclick="ToggleLanguage">@T(VexL.WorkbenchLanguage)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("tools.settings")'>@T(VexL.SettingsTitle)</Button>
                 </div>
             }
@@ -115,11 +115,31 @@
                 <circle cx="16" cy="7.5" r="1" />
             </svg>
         </Button>
-        <Button Class="titlebar-toggle" AriaLabel="@T(VexL.WorkbenchLanguage)" @onclick='() => RunCommand("view.language-cycle")'>
-            <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                <path d="M3 5h12M9 2v3M5 8l6 7M12 5C11 11 7 14 3 16m9 6 5-12 5 12m-8-4h6" />
-            </svg>
-        </Button>
+        <div class="language-anchor">
+            <Button Class="titlebar-toggle language-trigger" @ref="_languageButton" AriaLabel="@T(VexL.WorkbenchLanguage)" @onclick="ToggleLanguage">
+                <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path d="M3 5h12M9 2v3M5 8l6 7M12 5C11 11 7 14 3 16m9 6 5-12 5 12m-8-4h6" />
+                </svg>
+            </Button>
+            @if (_menu.Value == "language")
+            {
+                <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
+                <div class="language-list" role="menu" tabindex="0" aria-label="@T(VexL.WorkbenchLanguage)" @ref="_languageList" @onkeydown="HandleLanguageKey">
+                    @foreach (var index in System.Linq.Enumerable.Range(0, Vm.I18n.Cultures.Count))
+                    {
+                        <div @key="Vm.I18n.Cultures[index]" class="@(index == _highlighted.Value ? "language-option highlighted" : "language-option")" role="menuitem" aria-checked="@(index == Vm.I18n.SelectedIndex ? "true" : "false")" @onclick="() => SelectLanguage(index)">
+                            <text>@Vm.I18n.LanguageNames[index]</text>
+                            @if (index == Vm.I18n.SelectedIndex)
+                            {
+                                <svg class="language-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <path d="m3 8 3 3 7-7" />
+                                </svg>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
         <Button Class="titlebar-toggle outline-toggle" AriaLabel="@T(OutlineVisible ? VexL.NavOutlineCollapse : VexL.NavOutlineExpand)" @onclick="() => ToggleOutline?.Invoke()">
             @if (OutlineVisible)
             {
@@ -266,6 +286,55 @@
         border-radius: 8px;
         background-color: var(--elevated);
         box-shadow: var(--pop-shadow);
+    }
+
+    .language-anchor {
+        position: relative;
+    }
+
+    .language-anchor .language-trigger:focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: -2px;
+    }
+
+    .language-list {
+        position: absolute;
+        right: 0;
+        top: 36px;
+        width: 148px;
+        padding: 6px;
+        z-index: 150;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background-color: var(--panel);
+        box-shadow: var(--pop-shadow);
+    }
+
+    .language-option {
+        display: flex;
+        align-items: center;
+        height: 36px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        color: var(--fg);
+        font-size: 12px;
+        cursor: pointer;
+    }
+
+    .language-option:hover, .language-option.highlighted {
+        background-color: var(--hover);
+    }
+
+    .language-option[aria-checked="true"] {
+        color: var(--accent-ink);
+        background-color: var(--accent-soft);
+    }
+
+    .language-check {
+        width: 14px;
+        height: 14px;
+        margin-left: auto;
+        color: var(--accent);
     }
 
     .tb-dropdown .tb-item {

@@ -17,6 +17,7 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 public sealed partial class MapPane
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
+    public int LanguageVersion { get; set; }
     public Action? PresentSection { get; set; }
 
     private const float ZoomMinimum = 0.2f;
@@ -422,7 +423,7 @@ public sealed partial class MapPane
 
     private string SummaryExample()
     {
-        var sample = "欢迎使用维刻，这是一段用于预览摘要截断效果的示例文本，包含中英文混排 words。";
+        var sample = T(VexL.WBSummarySample);
         return ChapterMapBlocks.Clip(sample, Vm.MapSummaryLength);
     }
 

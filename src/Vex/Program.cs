@@ -131,19 +131,19 @@ public sealed class VexApplication : Application
         {
             workbenchVm.ToggleTypewriterMode();
         }
-        workbenchVm.RegisterCommand("file.new", "新建文档", workbenchVm.NewDocument);
-        workbenchVm.RegisterCommand("view.theme", "切换深浅主题", themeService.Toggle);
-        workbenchVm.RegisterCommand("view.palette-cycle", "循环配色", themeService.CyclePalette);
-        workbenchVm.RegisterCommand("view.language-cycle", "循环语言", workbenchVm.CycleLanguage);
-        workbenchVm.RegisterCommand("view.layout-cycle", "循环布局", () =>
+        workbenchVm.RegisterCommand("file.new", VexL.WorkbenchNew, workbenchVm.NewDocument);
+        workbenchVm.RegisterCommand("view.theme", VexL.MenuTheme, themeService.Toggle);
+        workbenchVm.RegisterCommand("view.palette-cycle", VexL.WorkbenchPalette, themeService.CyclePalette);
+        workbenchVm.RegisterCommand("view.language-cycle", VexL.WorkbenchLanguage, workbenchVm.CycleLanguage);
+        workbenchVm.RegisterCommand("view.layout-cycle", VexL.WorkbenchLayout, () =>
         {
             var index = Array.IndexOf(WorkbenchViewModel.LayoutKeys, workbenchVm.Layout);
             workbenchVm.SetLayout(WorkbenchViewModel.LayoutKeys[(index + 1) % WorkbenchViewModel.LayoutKeys.Length]);
         });
-        workbenchVm.RegisterCommand("view.preview-toggle", "切换预览窗格", workbenchVm.TogglePreview);
-        workbenchVm.RegisterCommand("help.quickstart", "打开快速开始", () => workbenchVm.OpenBundledDocument("快速开始.md"));
-        workbenchVm.RegisterCommand("help.changelog", "打开更新日志", () => workbenchVm.OpenBundledDocument("更新日志.md"));
-        workbenchVm.RegisterCommand("help.credits", "打开鸣谢", () => workbenchVm.OpenBundledDocument("鸣谢.md"));
+        workbenchVm.RegisterCommand("view.preview-toggle", VexL.PreviewPaneTitle, workbenchVm.TogglePreview);
+        workbenchVm.RegisterCommand("help.quickstart", VexL.HelpQuickStart, () => workbenchVm.OpenBundledDocument("快速开始.md"));
+        workbenchVm.RegisterCommand("help.changelog", VexL.HelpChangelog, () => workbenchVm.OpenBundledDocument("更新日志.md"));
+        workbenchVm.RegisterCommand("help.credits", VexL.HelpCredits, () => workbenchVm.OpenBundledDocument("鸣谢.md"));
         foreach (var rootPath in savedSettings.WorkspaceRoots)
         {
             if (Directory.Exists(rootPath))

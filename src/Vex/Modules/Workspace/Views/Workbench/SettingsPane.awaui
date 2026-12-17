@@ -1,6 +1,6 @@
 @using Vex.Modules.Appearance.Services
 
-<div class="settings-root">
+<div class="settings-root" data-language="@Vm.I18n.Culture">
     <div class="settings-box" role="dialog" aria-label="@T(VexL.PreferencesTitle)" @ref="_dialog" tabindex="0">
         <div class="settings-head">
             <text>@T(VexL.PreferencesTitle)</text>
@@ -54,6 +54,10 @@
             <div @key="_section.Value" class="pref-page">
                 @if (_section.Value == 0)
                 {
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefLanguage)</text>
+                        <ComboBox Class="pref-input pref-language" ItemsSource="@Vm.I18n.LanguageNames" SelectedIndex="@Vm.I18n.SelectedIndex" SelectedIndexChanged="Vm.I18n.Select" />
+                    </div>
                     <text class="pref-section">@T(VexL.PrefSaveRecovery)</text>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefAutoSave)</text>
@@ -71,10 +75,11 @@
                     }
                     else if (_draftTemplate is not null)
                     {
-                        <ItemsRepeater ItemsSource="@_drafts" ItemHeight="44" ItemTemplate="@_draftTemplate" ItemKey="@DraftKey" Style="height:132px;flex-shrink:0;border:none;padding:0;background-color:transparent;" />
+                        <ItemsRepeater @key="Vm.LanguageVersion" ItemsSource="@_drafts" ItemHeight="44" ItemTemplate="@_draftTemplate" ItemKey="@DraftKey" Style="height:132px;flex-shrink:0;border:none;padding:0;background-color:transparent;" />
                     }
                     @if (_selectedDraft is { } preview)
                     {
+                        <text class="pref-note">@preview.FilePath</text>
                         <text>@preview.Markdown</text>
                     }
                 }
@@ -266,6 +271,11 @@
         overflow-y: auto;
         background-color: var(--panel);
         border-right: 1px solid var(--line);
+    }
+
+    .settings-root[data-language="ja-JP"] .settings-tabs,
+    .settings-root[data-language="en-US"] .settings-tabs {
+        width: 192px;
     }
 
     .settings-tabs .pref-tab {
