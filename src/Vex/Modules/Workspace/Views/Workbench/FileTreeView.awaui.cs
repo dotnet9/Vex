@@ -14,6 +14,8 @@ public sealed partial class FileTreeView
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
 
+    private readonly FileTreeService _fileTree = new(new DocumentStore());
+
     private State<FileNode?>? _tree;
 
     protected override void OnMount()
@@ -50,7 +52,8 @@ public sealed partial class FileTreeView
             {
                 children.Add(MapNode(child));
             }
-            return new TreeViewItem(node.FullPath, node.Name, children);
+            var count = _fileTree.CountMarkdownFiles(node);
+            return new TreeViewItem(node.FullPath, node.Name + "  " + count, children);
         }
         return new TreeViewItem(node.FullPath, node.Name, Array.Empty<TreeViewItem>());
     }

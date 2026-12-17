@@ -28,6 +28,20 @@ public sealed class FileTreeService
         _documentStore = documentStore;
     }
 
+    public int CountMarkdownFiles(FileNode node)
+    {
+        if (node.IsDirectory is false)
+        {
+            return 1;
+        }
+        var total = 0;
+        foreach (var child in node.Children)
+        {
+            total += CountMarkdownFiles(child);
+        }
+        return total;
+    }
+
     public FileNode? LoadTree(string rootPath)
     {
         if (!Directory.Exists(rootPath))
