@@ -70,4 +70,46 @@ public sealed class ExportServiceTests : IDisposable
         Assert.Contains("<li>", html);
         Assert.Contains("<table>", html);
     }
+
+    [Fact]
+    public void RenderBodyHtml_InlineBoldItalicCodeLinkStrike()
+    {
+        var html = ExportService.RenderBodyHtml("**加粗** 与 *斜体*\n\n`代码`\n\n~~删除~~\n\n[链接](https://example.com)");
+
+        Assert.Contains("<strong>加粗</strong>", html, StringComparison.Ordinal);
+        Assert.Contains("<em>斜体</em>", html, StringComparison.Ordinal);
+        Assert.Contains("<code>代码</code>", html, StringComparison.Ordinal);
+        Assert.Contains("<del>删除</del>", html, StringComparison.Ordinal);
+        Assert.Contains("<a href=\"https://example.com\">链接</a>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RenderBodyHtml_MixedBoldItalicKeepsBoth()
+    {
+        var html = ExportService.RenderBodyHtml("***混合***");
+
+        Assert.Contains("<strong>", html, StringComparison.Ordinal);
+        Assert.Contains("<em>", html, StringComparison.Ordinal);
+        Assert.Contains("混合", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RenderBodyHtml_HeadingAndQuoteCarryInlineStyles()
+    {
+        var html = ExportService.RenderBodyHtml("## **标题** 加粗\n\n> 引用 `代码`");
+
+        Assert.Contains("<h2>", html, StringComparison.Ordinal);
+        Assert.Contains("<strong>标题</strong>", html, StringComparison.Ordinal);
+        Assert.Contains("<blockquote>", html, StringComparison.Ordinal);
+        Assert.Contains("<code>代码</code>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void RenderBodyHtml_TableCellCarriesInlineStyles()
+    {
+        var html = ExportService.RenderBodyHtml("| 表头 | 列 |\n| --- | --- |\n| **甲** | 乙 |");
+
+        Assert.Contains("<th>", html, StringComparison.Ordinal);
+        Assert.Contains("<strong>甲</strong>", html, StringComparison.Ordinal);
+    }
 }

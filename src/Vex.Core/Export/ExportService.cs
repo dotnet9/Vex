@@ -58,11 +58,13 @@ public static class ExportService
             case HeadingBlock heading:
                 var level = Math.Clamp(heading.Level, 1, 6);
                 builder.Append("<h").Append(level).Append('>');
-                builder.Append(Escape(heading.Content.Text));
+                AppendInline(builder, heading.Content);
                 builder.Append("</h").Append(level).Append(">\n");
                 break;
             case ParagraphBlock paragraph:
-                builder.Append("<p>").Append(Escape(paragraph.Content.Text)).Append("</p>\n");
+                builder.Append("<p>");
+                AppendInline(builder, paragraph.Content);
+                builder.Append("</p>\n");
                 break;
             case CodeBlock code:
                 builder.Append("<pre><code");
@@ -116,7 +118,7 @@ public static class ExportService
             {
                 if (inner is ParagraphBlock paragraph && first)
                 {
-                    builder.Append(Escape(paragraph.Content.Text));
+                    AppendInline(builder, paragraph.Content);
                 }
                 else
                 {
@@ -137,7 +139,9 @@ public static class ExportService
         {
             foreach (var cell in header.Cells)
             {
-                builder.Append("<th>").Append(Escape(cell.Text)).Append("</th>");
+                builder.Append("<th>");
+                AppendInline(builder, cell);
+                builder.Append("</th>");
             }
         }
         builder.Append("</tr>\n</thead>\n<tbody>\n");
@@ -146,11 +150,76 @@ public static class ExportService
             builder.Append("<tr>");
             foreach (var cell in row.Cells)
             {
-                builder.Append("<td>").Append(Escape(cell.Text)).Append("</td>");
+                builder.Append("<td>");
+                AppendInline(builder, cell);
+                builder.Append("</td>");
             }
             builder.Append("</tr>\n");
         }
         builder.Append("</tbody>\n</table>\n");
+    }
+
+    private static void AppendInline(StringBuilder builder, InlineContent content)
+    {
+        var text = content.Text;
+        var spans = content.Spans.OrderBy(span => span.Start).ToList();
+        var links = content.Links;
+        var index = 0;
+        while (index < text.Length)
+        {
+            var nextStart = text.Length;
+            InlineSpan? active = null;
+            foreach (var span in spans)
+            {
+                if (span.Start <= index && index < span.End)
+                {
+                    active = span;
+                    break;
+                }
+                if (span.Start > index && span.Start < nextStart)
+                {
+                    nextStart = span.Start;
+                }
+            }
+            if (active is not { } current)
+            {
+                builder.Append(Escape(text[index..Math.Min(nextStart, text.Length)]));
+                index = nextStart;
+                continue;
+            }
+            var end = Math.Min(current.End, text.Length);
+            AppendStyledRun(builder, text[index..end], current, links);
+            index = end;
+        }
+    }
+
+    private static void AppendStyledRun(StringBuilder builder, string run, InlineSpan span, ImmutableArray<LinkTarget> links)
+    {
+        if (span.LinkIndex >= 0 && span.LinkIndex < links.Length)
+        {
+            builder.Append("<a href=\"").Append(Escape(links[span.LinkIndex].Url)).Append("\">")
+                .Append(Escape(run)).Append("</a>");
+            return;
+        }
+        if (span.Style.HasFlag(InlineStyle.Code))
+        {
+            builder.Append("<code>").Append(Escape(run)).Append("</code>");
+            return;
+        }
+        var inner = Escape(run);
+        if (span.Style.HasFlag(InlineStyle.Bold))
+        {
+            inner = "<strong>" + inner + "</strong>";
+        }
+        if (span.Style.HasFlag(InlineStyle.Italic))
+        {
+            inner = "<em>" + inner + "</em>";
+        }
+        if (span.Style.HasFlag(InlineStyle.Strikethrough))
+        {
+            inner = "<del>" + inner + "</del>";
+        }
+        builder.Append(inner);
     }
 
     private static string BuildHtmlDocument(FrontMatterResult frontMatter, string body, string? cssContent = null)
