@@ -21,6 +21,8 @@ public sealed partial class WorkbenchView
     private readonly State<bool> _settingsVisible = new(false);
     private readonly State<bool> _aboutVisible = new(false);
     private Vex.Modules.Mcp.Services.McpHostService? _mcpHost;
+    private readonly Vex.Modules.Mcp.Services.McpAuditService _mcpAudit =
+        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "mcp-audit.jsonl"));
     private readonly State<string> _searchQuery = new(string.Empty);
     private readonly State<System.Collections.Generic.IReadOnlyList<FileSearchResult>?> _searchResults = new(() => null);
     private System.Threading.CancellationTokenSource? _searchDebounce;
@@ -238,6 +240,8 @@ public sealed partial class WorkbenchView
             Vm.SetStatus("MCP port busy: " + settings.McpPort);
             return;
         }
+        host.Audited += detail => _mcpAudit.Append(
+            new Vex.Modules.Mcp.Services.McpAuditEntry(DateTime.Now, "dispatch", 0, detail));
         _mcpHost = host;
         Vm.SetMcpState(true, settings.McpPort, Vm.T(VexL.SettingsMcpOn) + " " + host.Endpoint);
     }
