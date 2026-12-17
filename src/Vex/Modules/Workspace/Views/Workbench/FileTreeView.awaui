@@ -21,6 +21,7 @@
                 <div class="menu-item" @onclick="() => RenameFromMenu()">@T(VexL.Rename)</div>
                 <div class="menu-item" @onclick="() => DeleteFromMenu()">@T(VexL.MenuDeleteDocument)</div>
             }
+            <div class="menu-item" @onclick="() => RevealFromMenu()">@T(VexL.OpenFileLocation)</div>
             <div class="menu-item" @onclick="() => CopyPathFromMenu()">@T(VexL.CopyPath)</div>
         </div>
     }

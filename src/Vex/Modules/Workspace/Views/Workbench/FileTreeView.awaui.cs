@@ -82,6 +82,24 @@ public sealed partial class FileTreeView
         }
     }
 
+    private void RevealFromMenu()
+    {
+        var path = _menuPath.Value;
+        CloseContextMenu();
+        if (path.Length == 0)
+        {
+            return;
+        }
+        if (Vex.Core.Shell.ShellRevealService.Reveal(path))
+        {
+            Vm.SetStatus(T(VexL.OpenFileLocation) + " · " + Path.GetFileName(path));
+        }
+        else
+        {
+            Vm.SetStatus(string.Format(T(VexL.ErrorMessageCannotOpenLocationFormat), Path.GetFileName(path)));
+        }
+    }
+
     private void CopyPathFromMenu()
     {
         var path = _menuPath.Value;
