@@ -32,6 +32,7 @@ public sealed class AppSettings
     public string? MapStyle { get; set; }
     public bool IsFocusMode { get; set; }
     public bool IsTypewriterMode { get; set; }
+    public List<string> ExpandedFolders { get; set; } = [];
 }
 
 public sealed class AppSettingsService
@@ -42,6 +43,12 @@ public sealed class AppSettingsService
     public AppSettingsService(string storePath)
     {
         _storePath = storePath;
+    }
+
+    public static AppSettingsService CreateDefault()
+    {
+        return new AppSettingsService(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "settings.json"));
     }
 
     public AppSettings Load()

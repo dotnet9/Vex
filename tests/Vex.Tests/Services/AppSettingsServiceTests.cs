@@ -69,4 +69,16 @@ public sealed class AppSettingsServiceTests : IDisposable
         var settings = new AppSettingsService(_storePath).Load();
         Assert.Equal("light", settings.Theme);
     }
+
+    [Fact]
+    public void Update_PersistsExpandedFoldersRoundtrip()
+    {
+        var service = new AppSettingsService(_storePath);
+        service.Update(settings => settings.ExpandedFolders = ["D:\\笔记\\章节", "D:\\笔记\\草稿"]);
+
+        var reloaded = new AppSettingsService(_storePath).Load();
+
+        Assert.Equal(2, reloaded.ExpandedFolders.Count);
+        Assert.Contains("D:\\笔记\\章节", reloaded.ExpandedFolders);
+    }
 }

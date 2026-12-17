@@ -1,7 +1,11 @@
 <div class="tree-pane">
     @if (_tree?.Value is { } root)
     {
-        <TreeView Items="@MapTree(root)" ItemTemplate="RenderItem" SelectedKeyChanged="OnTreeSelected" />
+        <TreeView Items="@MapTree(root)"
+                  ItemTemplate="RenderItem"
+                  SelectedKeyChanged="OnTreeSelected"
+                  DefaultExpandedKeys="@DefaultExpanded()"
+                  ExpandedKeysChanged="OnExpandedKeysChanged" />
     }
     else
     {

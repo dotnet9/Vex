@@ -214,17 +214,13 @@ public sealed partial class WorkbenchView
 
     private string McpToken()
     {
-        var settingsService = new Vex.Modules.Appearance.Services.AppSettingsService(
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "settings.json"));
-        return settingsService.Load().McpToken;
+        return Vex.Modules.Appearance.Services.AppSettingsService.CreateDefault().Load().McpToken;
     }
 
     private void GenerateMcpToken()
     {
         var token = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N").Substring(0, 16);
-        var settingsService = new Vex.Modules.Appearance.Services.AppSettingsService(
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "settings.json"));
-        settingsService.Update(s => s.McpToken = token);
+        Vex.Modules.Appearance.Services.AppSettingsService.CreateDefault().Update(s => s.McpToken = token);
         Vm.SetStatus("MCP token generated");
     }
 
@@ -237,8 +233,7 @@ public sealed partial class WorkbenchView
             Vm.SetMcpState(false, Vm.McpPort, Vm.T(VexL.SettingsMcpOff));
             return;
         }
-        var settings = new Vex.Modules.Appearance.Services.AppSettingsService(
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "settings.json")).Load();
+        var settings = Vex.Modules.Appearance.Services.AppSettingsService.CreateDefault().Load();
         if (string.IsNullOrWhiteSpace(settings.McpToken))
         {
             Vm.SetStatus(Vm.T(VexL.SettingsMcpTokenMissing));

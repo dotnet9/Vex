@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using AwAUI.Controls;
 using AwAUI.Mvvm;
@@ -9,6 +10,7 @@ using AwAUI.UI;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
 using Vex.Core.Models;
+using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
 
@@ -21,6 +23,7 @@ public sealed partial class FileTreeView
     private readonly FileTreeService _fileTree = new(new DocumentStore());
 
     private State<FileNode?>? _tree;
+    private List<string> _savedExpandedFolders = [];
     private readonly State<bool> _menuVisible = new(false);
     private readonly State<string> _menuPath = new(string.Empty);
     private readonly State<bool> _menuIsFile = new(false);
@@ -30,6 +33,7 @@ public sealed partial class FileTreeView
     protected override void OnMount()
     {
         _tree = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.TreeRoot), x => x.TreeRoot);
+        _savedExpandedFolders = AppSettingsService.CreateDefault().Load().ExpandedFolders;
     }
 
     protected override void OnUnmount()
@@ -100,6 +104,22 @@ public sealed partial class FileTreeView
         {
             _ = Vm.OpenPathAsync(path);
         }
+    }
+
+    private IReadOnlyList<object> DefaultExpanded()
+    {
+        if (_savedExpandedFolders.Count > 0)
+        {
+            return _savedExpandedFolders.Cast<object>().ToList();
+        }
+        var root = _tree?.Value;
+        return root is null ? [] : [root.FullPath];
+    }
+
+    private void OnExpandedKeysChanged(IReadOnlyCollection<object> keys)
+    {
+        _savedExpandedFolders = keys.Select(key => key.ToString() ?? string.Empty).ToList();
+        AppSettingsService.CreateDefault().Update(settings => settings.ExpandedFolders = _savedExpandedFolders);
     }
 
     private IReadOnlyList<TreeViewItem> MapTree(FileNode root)
