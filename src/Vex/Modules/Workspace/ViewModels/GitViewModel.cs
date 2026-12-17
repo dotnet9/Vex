@@ -62,6 +62,47 @@ public sealed class GitViewModel : ObservableObject
 
     public int CheckedCount => Changes.Count(item => item.Checked);
 
+    public async Task<bool> PushAsync()
+    {
+        if (_git is null)
+        {
+            return false;
+        }
+        var pat = Environment.GetEnvironmentVariable("VEX_GIT_PAT") ?? string.Empty;
+        await Task.Run(() => _git.Push(pat));
+        LastSync = DateTime.Now.ToString("HH:mm");
+        Refresh();
+        SyncVersion++;
+        RaisePropertyChanged(nameof(SyncVersion));
+        return true;
+    }
+
+    public async Task<bool> PullAsync()
+    {
+        if (_git is null)
+        {
+            return false;
+        }
+        var pat = Environment.GetEnvironmentVariable("VEX_GIT_PAT") ?? string.Empty;
+        await Task.Run(() => _git.PullFastForward(pat));
+        LastSync = DateTime.Now.ToString("HH:mm");
+        Refresh();
+        SyncVersion++;
+        RaisePropertyChanged(nameof(SyncVersion));
+        return true;
+    }
+
+    public bool CreateTagForCurrentRepo(string name)
+    {
+        if (_git is null)
+        {
+            return false;
+        }
+        _git.CreateTag(name);
+        Refresh();
+        return true;
+    }
+
     public async Task SyncAsync()
     {
         if (_git is null)

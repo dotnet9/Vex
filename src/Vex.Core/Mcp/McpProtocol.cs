@@ -13,6 +13,8 @@ public interface IMcpTool
 
     string Description { get; }
 
+    string InputSchema => "{\"type\":\"object\",\"properties\":{},\"required\":[]}";
+
     string Invoke(string argumentsJson);
 }
 
@@ -112,8 +114,7 @@ public sealed class McpProtocol
         {
             name = tool.Name,
             description = tool.Description,
-            inputSchema = JsonSerializer.Deserialize<JsonElement>(
-                "{\"type\":\"object\",\"properties\":{},\"required\":[]}"),
+            inputSchema = JsonSerializer.Deserialize<JsonElement>(tool.InputSchema),
         }).ToArray();
         return Result(id, new { tools });
     }

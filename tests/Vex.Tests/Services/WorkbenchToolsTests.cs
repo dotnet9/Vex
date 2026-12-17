@@ -51,76 +51,126 @@ public sealed class WorkbenchToolsTests : IDisposable
         return response ?? string.Empty;
     }
 
+    private static JsonElement PayloadOf(string response)
+    {
+        var responseDoc = JsonDocument.Parse(response);
+        var content = responseDoc.RootElement.GetProperty("result").GetProperty("content")[0].GetProperty("text").GetString();
+        return JsonDocument.Parse(content!).RootElement;
+    }
+
+    private static JsonElement ResultOf(string response)
+    {
+        return JsonDocument.Parse(response).RootElement.GetProperty("result");
+    }
+
     [Fact]
-    public void GetDocument_ReturnsMarkdownAndDirtyState()
+    public void GetCurrentDocument_ReturnsMarkdownAndDirtyState()
     {
         var vm = CreateViewModel();
         vm.NewDocument();
         vm.SetMarkdown("# 标题");
 
-        var response = JsonDocument.Parse(Call(vm, "vex_get_document", "{}"));
-        var content = response.RootElement.GetProperty("result").GetProperty("content")[0].GetProperty("text").GetString();
-        var payload = JsonDocument.Parse(content!);
-        Assert.Equal("# 标题", payload.RootElement.GetProperty("markdown").GetString());
-        Assert.True(payload.RootElement.GetProperty("isDirty").GetBoolean());
+        var payload = PayloadOf(Call(vm, "vex_get_current_document", "{}"));
+        Assert.Equal("# 标题", payload.GetProperty("markdown").GetString());
+        Assert.True(payload.GetProperty("isDirty").GetBoolean());
     }
 
     [Fact]
-    public void SetDocument_ReplacesMarkdown()
+    public void ReplaceCurrentDocument_ReplacesMarkdown()
     {
         var vm = CreateViewModel();
         vm.NewDocument();
 
-        var response = JsonDocument.Parse(Call(vm, "vex_set_document", "{\"markdown\":\"新正文\"}"));
-        var content = response.RootElement.GetProperty("result").GetProperty("content")[0].GetProperty("text").GetString();
-        var payload = JsonDocument.Parse(content!);
-        Assert.True(payload.RootElement.GetProperty("applied").GetBoolean());
+        var payload = PayloadOf(Call(vm, "vex_replace_current_document", "{\"markdown\":\"新正文\"}"));
+        Assert.True(payload.GetProperty("replaced").GetBoolean());
         Assert.Equal("新正文", vm.Markdown);
     }
 
     [Fact]
-    public void SetDocument_MissingMarkdownIsToolError()
+    public void ReplaceCurrentDocument_MissingMarkdownIsToolError()
     {
         var vm = CreateViewModel();
-        var response = JsonDocument.Parse(Call(vm, "vex_set_document", "{}"));
-        Assert.True(response.RootElement.GetProperty("result").GetProperty("isError").GetBoolean());
+        var result = ResultOf(Call(vm, "vex_replace_current_document", "{}"));
+        Assert.True(result.GetProperty("isError").GetBoolean());
     }
 
     [Fact]
-    public void GetStatus_ReturnsCountersAndTheme()
+    public void GetAppStatus_ReturnsCountersAndLayout()
     {
         var vm = CreateViewModel();
         vm.NewDocument();
         vm.SetMarkdown("你好 hello");
 
-        var response = JsonDocument.Parse(Call(vm, "vex_get_status", "{}"));
-        var content = response.RootElement.GetProperty("result").GetProperty("content")[0].GetProperty("text").GetString();
-        var payload = JsonDocument.Parse(content!);
-        Assert.Equal(3, payload.RootElement.GetProperty("wordCount").GetInt32());
-        Assert.Equal("instant", payload.RootElement.GetProperty("layout").GetString());
+        var payload = PayloadOf(Call(vm, "vex_get_app_status", "{}"));
+        Assert.Equal(3, payload.GetProperty("wordCount").GetInt32());
+        Assert.Equal("instant", payload.GetProperty("layout").GetString());
     }
 
     [Fact]
-    public void GetOutline_ReturnsNumberedHeadings()
+    public void GetDocumentOutline_ReturnsNumberedHeadings()
     {
         var vm = CreateViewModel();
         vm.NewDocument();
         vm.SetMarkdown("# 甲\n\n## 乙\n");
 
-        var response = JsonDocument.Parse(Call(vm, "vex_get_outline", "{}"));
-        var content = response.RootElement.GetProperty("result").GetProperty("content")[0].GetProperty("text").GetString();
-        var payload = JsonDocument.Parse(content!);
-        var items = payload.RootElement.GetProperty("items");
+        var payload = PayloadOf(Call(vm, "vex_get_document_outline", "{}"));
+        var items = payload.GetProperty("outline");
         Assert.Equal(2, items.GetArrayLength());
         Assert.Equal("1.1", items[1].GetProperty("number").GetString());
     }
 
     [Fact]
-    public void RegisterAll_RegistersFiveTools()
+    public void RegisterAll_RegistersThirtyFourContractTools()
     {
         var registry = new McpToolRegistry();
         var vm = CreateViewModel();
         new WorkbenchTools(vm).RegisterAll(registry);
-        Assert.Equal(5, registry.Tools.Count);
+        Assert.Equal(34, registry.Tools.Count);
+    }
+
+    [Fact]
+    public void ApplyTextEdit_ReplacesRangeAndIsUndoable()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.SetMarkdown("ABCDE");
+
+        var payload = PayloadOf(Call(vm, "vex_apply_text_edit", "{\"startOffset\":1,\"length\":3,\"replacement\":\"XY\"}"));
+        Assert.True(payload.GetProperty("applied").GetBoolean());
+        Assert.Equal("AXYE", vm.Markdown);
+
+        vm.Undo();
+        Assert.Equal("ABCDE", vm.Markdown);
+    }
+
+    [Fact]
+    public void ReplaceText_NonUniqueTargetIsToolError()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.SetMarkdown("甲甲乙");
+
+        var result = ResultOf(Call(vm, "vex_replace_text", "{\"find\":\"甲\",\"replacement\":\"丙\"}"));
+        Assert.True(result.GetProperty("isError").GetBoolean());
+    }
+
+    [Fact]
+    public void InsertText_AtOffsetInsertsSnippet()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.SetMarkdown("前后");
+
+        var payload = PayloadOf(Call(vm, "vex_insert_text", "{\"text\":\"中\",\"offset\":1}"));
+        Assert.True(payload.GetProperty("inserted").GetBoolean());
+        Assert.Equal("前中后", vm.Markdown);
+    }
+
+    [Fact]
+    public void UiSetTheme_RejectsUnknownKey()
+    {
+        var vm = CreateViewModel();
+        var result = ResultOf(Call(vm, "vex_ui_set_theme", "{\"themeKey\":\"neon\"}"));
+        Assert.True(result.GetProperty("isError").GetBoolean());
     }
 }
