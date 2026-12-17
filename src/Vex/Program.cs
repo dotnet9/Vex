@@ -34,6 +34,10 @@ public static class Program
                 FileNameTemplate = "{Date}.log",
             },
         });
+        if (args.Length >= 2 && args[0] == "--mcp-bridge")
+        {
+            return Vex.Cli.McpBridge.Run(args);
+        }
         if (args.Length >= 3 && args[0] == "--git-run")
         {
             return Vex.Cli.GitCli.Run(args);
