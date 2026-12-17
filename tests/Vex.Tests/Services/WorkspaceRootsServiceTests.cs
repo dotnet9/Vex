@@ -9,6 +9,14 @@ public sealed class WorkspaceRootsServiceTests : IDisposable
     private readonly string _rootA;
     private readonly string _rootB;
 
+    [Fact]
+    public void NewRootsOpenWithoutReopeningPreviouslyCollapsedRoots()
+    {
+        var state = WorkspaceRootsService.RestoreExpansion([_rootA, _rootB], [_rootA], []);
+        Assert.DoesNotContain(_rootA, state);
+        Assert.Contains(_rootB, state);
+    }
+
     public WorkspaceRootsServiceTests()
     {
         _rootA = Path.Combine(Path.GetTempPath(), "vex-roots-a", Guid.NewGuid().ToString("N"));

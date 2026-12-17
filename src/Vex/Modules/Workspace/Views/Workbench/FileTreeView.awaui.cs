@@ -29,7 +29,8 @@ public sealed partial class FileTreeView
     private State<FileNode?>? _tree;
     private ObservableStateAdapter<System.Collections.Generic.IReadOnlyList<WorkspaceRoot>>? _rootsViewAdapter;
     private State<System.Collections.Generic.IReadOnlyList<WorkspaceRoot>>? _rootsView;
-    private List<string> _savedExpandedFolders = [];
+    private IReadOnlyCollection<object>? _expandedFolders;
+    private int _expansionVersion = -1;
     private readonly State<bool> _menuVisible = new(false);
     private readonly State<string> _menuPath = new(string.Empty);
     private readonly State<bool> _menuIsFile = new(false);
@@ -43,7 +44,6 @@ public sealed partial class FileTreeView
         _tree = _treeAdapter.State;
         _rootsViewAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.MountedRoots), x => x.MountedRoots);
         _rootsView = _rootsViewAdapter.State;
-        _savedExpandedFolders = AppSettingsService.CreateDefault().Load().ExpandedFolders;
         Invalidate();
     }
 
@@ -294,19 +294,26 @@ public sealed partial class FileTreeView
         }
     }
 
-    private IReadOnlyList<object> DefaultExpanded()
+    private IReadOnlyCollection<object> ExpandedFolders()
     {
-        if (_savedExpandedFolders.Count > 0)
+        if (_expandedFolders is null || _expansionVersion != Vm.RootsVersion)
         {
-            return _savedExpandedFolders.Cast<object>().ToList();
+            var settings = AppSettingsService.CreateDefault().Load();
+            _expandedFolders = WorkspaceRootsService.RestoreExpansion(Vm.MountedRootPaths, settings.WorkspaceRoots, settings.ExpandedFolders);
+            _expansionVersion = Vm.RootsVersion;
         }
-        return Vm.MountedRootPaths.Cast<object>().ToArray();
+        return _expandedFolders;
     }
 
     private void OnExpandedKeysChanged(IReadOnlyCollection<object> keys)
     {
-        _savedExpandedFolders = keys.Select(key => key.ToString() ?? string.Empty).ToList();
-        AppSettingsService.CreateDefault().Update(settings => settings.ExpandedFolders = _savedExpandedFolders);
+        _expandedFolders = keys;
+        AppSettingsService.CreateDefault().Update(settings =>
+        {
+            settings.ExpandedFolders = keys.OfType<string>().ToList();
+            settings.WorkspaceRoots = Vm.MountedRootPaths.ToList();
+        });
+        Invalidate();
     }
 
     private IReadOnlyList<TreeViewItem> MapTree(FileNode root)
@@ -339,7 +346,7 @@ public sealed partial class FileTreeView
                 },
                 Children =
                 [
-                    new AwAUI.UI.Text("M") { Class = "file-badge" },
+                    new AwAUI.UI.Text("M↓") { Class = "file-badge" },
                     new AwAUI.UI.Text(item.Header) { Class = "file-name" },
                 ],
             };

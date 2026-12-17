@@ -4,7 +4,7 @@
         @foreach (var root in roots)
         {
             <div @key="root.Path" class="tree-root-group" data-root="@root.Path">
-                <TreeView Items="@MapRootGroup(root)" ItemTemplate="RenderItem" SelectedKey="@SelectedPath" IsSelectionControlled="true" SelectedKeyChanged="OnTreeSelected" DefaultExpandedKeys="@DefaultExpanded()" ExpandedKeysChanged="OnExpandedKeysChanged" />
+                <TreeView Items="@MapRootGroup(root)" ItemTemplate="RenderItem" SelectedKey="@SelectedPath" IsSelectionControlled="true" SelectedKeyChanged="OnTreeSelected" ExpandedKeys="@ExpandedFolders()" ExpandedKeysChanged="OnExpandedKeysChanged" />
             </div>
         }
     }
@@ -94,6 +94,7 @@
         width: 100%;
         min-width: 0;
         padding-left: 4px;
+        padding-bottom: 2px;
         font-weight: 600;
         font-size: 12px;
         color: var(--fg);
@@ -133,10 +134,10 @@
         flex-shrink: 0;
         min-width: 16px;
         height: 14px;
-        padding: 0 3px;
+        padding: 0 1px;
         border-radius: 3px;
         color: #38a5fb;
-        font-size: 9px;
+        font-size: 8px;
         line-height: 14px;
         text-align: center;
         font-weight: 600;

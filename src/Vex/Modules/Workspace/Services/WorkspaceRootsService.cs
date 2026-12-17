@@ -24,6 +24,19 @@ public sealed class WorkspaceRootsService
 
     public string? ActiveRootPath => _activeRootPath;
 
+    public static IReadOnlyCollection<object> RestoreExpansion(IEnumerable<string> roots,
+        IEnumerable<string> previousRoots, IEnumerable<string> expanded)
+    {
+        var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+        var previous = new HashSet<string>(previousRoots, comparer);
+        var open = new HashSet<string>(expanded, comparer);
+        foreach (var root in roots)
+        {
+            if (!previous.Contains(root)) open.Add(root);
+        }
+        return open.Cast<object>().ToArray();
+    }
+
     public static string Normalize(string path) => System.IO.Path.GetFullPath(path).TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
 
     public bool IsMounted(string path) =>
