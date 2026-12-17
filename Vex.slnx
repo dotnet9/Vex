@@ -16,9 +16,11 @@
     <Project Path="src/Vex.Generators/Vex.Generators.csproj" />
     <Project Path="src/Vex.Markdown.Core/Vex.Markdown.Core.csproj" />
     <Project Path="src/Vex.Markdown.Extra/Vex.Markdown.Extra.csproj" />
+    <Project Path="src/Vex.Export/Vex.Export.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Vex.Tests/Vex.Tests.csproj" />
     <Project Path="tests/Vex.Core.Tests/Vex.Core.Tests.csproj" />
+    <Project Path="tests/Vex.Export.Tests/Vex.Export.Tests.csproj" />
   </Folder>
 </Solution>

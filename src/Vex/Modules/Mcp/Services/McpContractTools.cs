@@ -868,7 +868,7 @@ internal sealed class UiExportTool : ContractTool
 
     public override string Name => "vex_ui_export_current_document";
 
-    public override string Description => "Export the current document. HTML is supported; PDF/PNG/Word are not available yet.";
+    public override string Description => "Export the current document. HTML, PNG and Word are supported; PDF is not available yet.";
 
     public override string InputSchema =>
         "{\"type\":\"object\",\"properties\":{\"format\":{\"type\":\"string\",\"enum\":[\"HTML\",\"PDF\",\"PNG\",\"Word\"]}},\"required\":[\"format\"]}";
@@ -880,14 +880,35 @@ internal sealed class UiExportTool : ContractTool
         {
             return Fail("Current document has no file path.");
         }
-        if (format != "HTML")
+        if (format == "PDF")
         {
-            return Fail($"Export format {format} is not available in this build yet; HTML is supported.");
+            return Fail("Export format PDF is not available in this build yet; the PDF export route is undecided.");
         }
+        if (format is not ("HTML" or "PNG" or "Word"))
+        {
+            return Fail($"Export format {format} is not available in this build yet; HTML, PNG and Word are supported.");
+        }
+        var extension = format switch
+        {
+            "PNG" => ".png",
+            "Word" => ".docx",
+            _ => ".html"
+        };
         var target = Path.Combine(
             Path.GetDirectoryName(Path.GetFullPath(Vm.FilePath!)) ?? ".",
-            Path.ChangeExtension(Path.GetFileName(Vm.FilePath!), ".html"));
-        Vm.ExportHtmlAsync(target).GetAwaiter().GetResult();
+            Path.ChangeExtension(Path.GetFileName(Vm.FilePath!), extension));
+        switch (format)
+        {
+            case "PNG":
+                ExportService.ExportPngAsync(Vm.Markdown, target).GetAwaiter().GetResult();
+                break;
+            case "Word":
+                ExportService.ExportDocxAsync(Vm.Markdown, target).GetAwaiter().GetResult();
+                break;
+            default:
+                Vm.ExportHtmlAsync(target).GetAwaiter().GetResult();
+                break;
+        }
         return Ok(new { exported = true, target });
     }
 }

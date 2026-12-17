@@ -6,11 +6,27 @@ using System.Collections.Immutable;
 using StreamMark.Core.Model;
 using StreamMark.Core.Parsing;
 using Vex.Core.FrontMatter;
+using Vex.Export;
 
 namespace Vex.Core.Export;
 
 public static class ExportService
 {
+    public static Task ExportPdfAsync(string markdown, string outputPath)
+    {
+        throw new NotSupportedException("PDF export route is not decided yet; the AwAUI/Arc ecosystem has no PDF writing primitive.");
+    }
+
+    public static async Task ExportPngAsync(string markdown, string outputPath)
+    {
+        await Task.Run(() => MarkdownDocumentExporter.ExportMarkdown(markdown, ExportKind.Png, outputPath));
+    }
+
+    public static async Task ExportDocxAsync(string markdown, string outputPath)
+    {
+        await Task.Run(() => MarkdownDocumentExporter.ExportMarkdown(markdown, ExportKind.Word, outputPath));
+    }
+
     public static async Task ExportHtmlAsyncWithStandaloneCss(string markdown, string outputPath, string cssContent)
     {
         var result = FrontMatterService.Parse(markdown);

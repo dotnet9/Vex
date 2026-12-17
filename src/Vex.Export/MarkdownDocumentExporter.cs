@@ -1,0 +1,130 @@
+namespace Vex.Export;
+
+public static class MarkdownDocumentExporter
+{
+    public static void ExportMarkdown(
+        string markdown,
+        ExportKind kind,
+        string savePath)
+    {
+        ExportMarkdown(markdown, kind, style: null, savePath);
+    }
+
+    public static void ExportMarkdown(
+        string markdown,
+        ExportKind kind,
+        string? themeName,
+        string savePath,
+        string? typographySize = null)
+    {
+        Export(
+            new MarkdownExportDocument(markdown),
+            kind,
+            savePath,
+            MarkdownExportStyle.Resolve(themeName, typographySize));
+    }
+
+    public static void ExportMarkdown(
+        string markdown,
+        ExportKind kind,
+        MarkdownExportStyle? style,
+        string savePath)
+    {
+        Export(new MarkdownExportDocument(markdown), kind, savePath, style);
+    }
+
+    public static void ExportFile(
+        string markdownFilePath,
+        ExportKind kind,
+        string savePath)
+    {
+        ExportFile(markdownFilePath, kind, style: null, savePath);
+    }
+
+    public static void ExportFile(
+        string markdownFilePath,
+        ExportKind kind,
+        string? themeName,
+        string savePath,
+        string? typographySize = null)
+    {
+        Export(
+            CreateDocumentFromFile(markdownFilePath),
+            kind,
+            savePath,
+            MarkdownExportStyle.Resolve(themeName, typographySize));
+    }
+
+    public static void ExportFile(
+        string markdownFilePath,
+        ExportKind kind,
+        MarkdownExportStyle? style,
+        string savePath)
+    {
+        Export(CreateDocumentFromFile(markdownFilePath), kind, savePath, style);
+    }
+
+    public static void Export(
+        MarkdownExportDocument document,
+        ExportKind kind,
+        string savePath,
+        MarkdownExportStyle? style = null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentException.ThrowIfNullOrWhiteSpace(savePath);
+
+        switch (kind)
+        {
+            case ExportKind.Png:
+                ExportPng(document, savePath, style);
+                break;
+            case ExportKind.Word:
+                ExportWord(document, savePath, style);
+                break;
+            case ExportKind.Pdf:
+            case ExportKind.Html:
+                throw new NotSupportedException($"Export kind {kind} is not available in Vex.Export.");
+            default:
+                throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unsupported Markdown export kind.");
+        }
+    }
+
+    public static void Export(
+        MarkdownExportDocument document,
+        ExportKind kind,
+        string? themeName,
+        string savePath,
+        string? typographySize = null)
+    {
+        Export(document, kind, savePath, MarkdownExportStyle.Resolve(themeName, typographySize));
+    }
+
+    public static void ExportPng(
+        MarkdownExportDocument document,
+        string path,
+        MarkdownExportStyle? style = null,
+        MarkdownPngExportOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+
+        MarkdownPngRenderer.Render(document, path, style, options);
+    }
+
+    public static void ExportWord(MarkdownExportDocument document, string path, MarkdownExportStyle? style = null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+
+        MarkdownDocxExporter.Export(document, path, style ?? MarkdownExportStyle.Resolve(null, null));
+    }
+
+    private static MarkdownExportDocument CreateDocumentFromFile(string markdownFilePath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(markdownFilePath);
+
+        return new MarkdownExportDocument(
+            File.ReadAllText(markdownFilePath),
+            markdownFilePath);
+    }
+}

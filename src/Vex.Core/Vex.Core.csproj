@@ -5,6 +5,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Vex.Export\Vex.Export.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="AwAUI.Arc.StreamMark" />
     <PackageReference Include="ReverseMarkdown" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />

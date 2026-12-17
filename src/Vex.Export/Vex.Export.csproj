@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AwAUI.Arc.Markdown" />
+    <PackageReference Include="AwAUI.Arc.StreamMark" />
+    <PackageReference Include="AwAUI.Headless" />
+    <PackageReference Include="AwAUI.Imaging" />
+    <PackageReference Include="AwAUI.Render" />
+    <PackageReference Include="AwAUI.Text" />
+    <PackageReference Include="AwAUI.Themes.Fluent" />
+    <PackageReference Include="CodeWF.Toolkit.Logging" />
+  </ItemGroup>
+</Project>
