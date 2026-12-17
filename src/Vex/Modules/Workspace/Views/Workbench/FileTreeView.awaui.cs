@@ -109,6 +109,7 @@ public sealed partial class FileTreeView
 
     private void BeginFileDrag(PointerEvent e, string path)
     {
+        if (e.Button != PointerButtons.Left) return;
         _draggingFile = true;
         _dragPointerId = e.PointerId;
         _dragFilePath = path;
@@ -125,11 +126,7 @@ public sealed partial class FileTreeView
         }
         var deltaX = Math.Abs(e.Position.X - _dragStartPoint.X);
         var deltaY = Math.Abs(e.Position.Y - _dragStartPoint.Y);
-        if (!_dragMoved && (deltaX > 6 || deltaY > 6))
-        {
-            _dragMoved = true;
-            Invalidate();
-        }
+        if (deltaX > 6 || deltaY > 6) _dragMoved = true;
     }
 
     private void OnTreePanePointerUp(PointerEvent e)
@@ -152,26 +149,21 @@ public sealed partial class FileTreeView
         {
             return;
         }
-        var fileRoot = Vm.RootNameFor(_dragFilePath);
-        if (string.Equals(fileRoot, targetRoot.Name, StringComparison.Ordinal))
-        {
-            return;
-        }
-        var error = Vm.MoveFileToRoot(_dragFilePath, targetRoot.Path);
+        var error = Vm.AssignFileToRoot(_dragFilePath, targetRoot.Path);
         if (error is not null)
         {
             Vm.SetStatus(error);
         }
         else
         {
-            Vm.SetStatus(T(VexL.DraftRestoreButton) + " · " + Path.GetFileName(_dragFilePath) + " → " + targetRoot.Name);
+            Vm.SetStatus(Path.GetFileName(_dragFilePath) + " → " + targetRoot.Name);
         }
         _dragFilePath = string.Empty;
     }
 
     private WorkspaceRoot? FindRootAt(Point position)
     {
-        if (_rootsView?.Value is not { } roots)
+        if (_rootsView?.Peek() is not { } roots)
         {
             return null;
         }
@@ -184,7 +176,7 @@ public sealed partial class FileTreeView
             }
             if (FindByDataRoot(Root.RootElement, normalized) is { } group)
             {
-                var rect = group.BoundingRect;
+                var rect = group.GetBoundingClientRect();
                 if (position.X >= rect.X && position.X <= rect.Right
                     && position.Y >= rect.Y && position.Y <= rect.Bottom)
                 {

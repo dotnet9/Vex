@@ -783,6 +783,17 @@ public sealed class WorkbenchParityTests
             Assert.Single(root.RootElement.CollectByClass("tree-root-group"));
             Assert.False(vm.HasPath);
             Assert.Equal("未保存修改", File.ReadAllText(watched));
+            vm.MountRoot(documentRoot);
+            Capture("drag-roots", 1180);
+            var fromRow = root.RootElement.CollectByClass("file-row")[0].GetBoundingClientRect();
+            var toRoot = root.RootElement.CollectByClass("folder-row")[1].GetBoundingClientRect();
+            var dragged = vm.MountedRoots[0].Tree[0].FullPath;
+            Drag(new Point(fromRow.X + 16, fromRow.Y + 6), new Point(toRoot.X + 22, toRoot.Y + 6));
+            Capture("drag-assigned", 1180);
+            Assert.Equal(documentRoot, vm.WorkspaceAssignments[dragged]);
+            Assert.True(File.Exists(dragged));
+            Assert.False(File.Exists(Path.Combine(documentRoot, Path.GetFileName(dragged))));
+            Assert.Contains(vm.MountedRoots[1].Tree, node => node.FullPath == dragged);
         }
         finally
         {

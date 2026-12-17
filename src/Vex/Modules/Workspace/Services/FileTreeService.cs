@@ -93,7 +93,7 @@ public sealed class FileTreeService
             entries.Add((file.Name, false, file));
         }
         var children = new List<FileNode>();
-        foreach (var entry in SortEntries(entries))
+        foreach (var entry in entries)
         {
             if (entry.IsDirectory)
             {
@@ -115,11 +115,11 @@ public sealed class FileTreeService
             Name = directory.Name,
             FullPath = directory.FullName,
             IsDirectory = true,
-            Children = children,
+            Children = SortNodes(children),
         };
     }
 
-    private List<(string Name, bool IsDirectory, FileSystemInfo Info)> SortEntries(List<(string Name, bool IsDirectory, FileSystemInfo Info)> entries)
+    public IReadOnlyList<FileNode> SortNodes(IEnumerable<FileNode> entries)
     {
         return SortKey switch
         {

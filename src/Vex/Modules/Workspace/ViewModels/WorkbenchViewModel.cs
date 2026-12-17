@@ -38,7 +38,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     private string _titleText;
     private readonly Dictionary<string, WorkspaceFileWatcher> _watchers = new(StringComparer.OrdinalIgnoreCase);
 
-    public IReadOnlyList<WorkspaceRoot> MountedRoots => _rootsService.Roots.ToArray();
+    public IReadOnlyList<WorkspaceRoot> MountedRoots => _rootsService.WorkspaceTrees();
 
     public bool IsWorkspaceRoot(string path) => _rootsService.IsMounted(path);
 
@@ -48,26 +48,16 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public IReadOnlyList<string> MountedRootPaths => _rootsService.Roots.Select(r => r.Path).ToList();
 
-    public string RootNameFor(string filePath)
-    {
-        var full = Path.GetFullPath(filePath);
-        WorkspaceRoot? best = null;
-        var bestLength = -1;
-        foreach (var root in _rootsService.Roots)
-        {
-            var rootPath = Path.GetFullPath(root.Path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            if (full.StartsWith(rootPath + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || string.Equals(full, rootPath, StringComparison.OrdinalIgnoreCase))
-            {
-                if (rootPath.Length > bestLength)
-                {
-                    best = root;
-                    bestLength = rootPath.Length;
-                }
-            }
-        }
-        return best?.Name ?? string.Empty;
-    }
+    public string RootNameFor(string filePath) => _rootsService.OwnerOf(filePath)?.Name ?? string.Empty;
 
+    public Dictionary<string, string> WorkspaceAssignments => _rootsService.Assignments;
+
+    public void RestoreAssignments(IReadOnlyDictionary<string, string> assignments)
+    {
+        foreach (var (path, target) in assignments)
+            if (File.Exists(path) && Directory.Exists(target)) _rootsService.Assign(path, target);
+        RaisePropertyChanged(nameof(MountedRoots));
+    }
     public void MountRoot(string path)
     {
         if (IsWorkspaceRoot(path)) return;
@@ -1524,6 +1514,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             return T(VexL.RenameDetailDuplicateFileFormat, newFileName);
         }
         File.Move(path, target);
+        if (_rootsService.UpdateAssignment(path, target)) RaisePropertyChanged(nameof(WorkspaceAssignments));
         _recentFiles.Remove(path);
         if (Store.IsCurrent(path))
         {
@@ -1553,6 +1544,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             return;
         }
         File.Delete(path);
+        if (_rootsService.UpdateAssignment(path, null)) RaisePropertyChanged(nameof(WorkspaceAssignments));
         _recentFiles.Remove(path);
         var currentPath = Store.FilePath;
         if (currentPath is not null && string.Equals(Path.GetFullPath(currentPath), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
@@ -1561,41 +1553,15 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
     }
 
-    public string? MoveFileToRoot(string path, string targetRoot)
+    public string? AssignFileToRoot(string path, string targetRoot)
     {
-        if (!File.Exists(path))
-        {
-            return T(VexL.RenameDetailFileNotFound);
-        }
-        var fileName = Path.GetFileName(path);
-        if (DocumentStore.IsMarkdownFile(fileName) is false)
-        {
-            return T(VexL.RenameDetailUnsupportedExtension);
-        }
-        var targetDirectory = Path.GetFullPath(targetRoot);
-        var target = Path.Combine(targetDirectory, fileName);
-        if (string.Equals(Path.GetFullPath(path), target, StringComparison.OrdinalIgnoreCase))
-        {
-            return null;
-        }
-        if (File.Exists(target))
-        {
-            return T(VexL.RenameDetailDuplicateFileFormat, fileName);
-        }
-        File.Move(path, target);
-        _recentFiles.Remove(path);
-        if (Store.IsCurrent(path))
-        {
-            Store.Relocate(target);
-            _recentFiles.Record(target);
-            if (Store.IsDirty) ScheduleDraft();
-        }
-        _rootsService.ReloadTrees();
+        if (!File.Exists(path)) return T(VexL.RenameDetailFileNotFound);
+        if (!DocumentStore.IsMarkdownFile(path)) return T(VexL.RenameDetailUnsupportedExtension);
+        if (!_rootsService.Assign(path, targetRoot)) return T(VexL.StatusRecentFolderUnavailable);
+        RaisePropertyChanged(nameof(WorkspaceAssignments));
         RaisePropertyChanged(nameof(MountedRoots));
-        TreeRoot = _fileTree.LoadTree(RootPath ?? targetDirectory);
         return null;
     }
-
     public void NewDocument()
     {
         DetectedDraft = null;

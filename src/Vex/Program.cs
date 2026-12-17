@@ -154,6 +154,7 @@ public sealed class VexApplication : Application
                 workbenchVm.MountRoot(rootPath);
             }
         }
+        workbenchVm.RestoreAssignments(savedSettings.WorkspaceAssignments);
         if (savedSettings.ActiveWorkspaceRoot is { } active && Directory.Exists(active))
         {
             workbenchVm.OpenFolder(active);
@@ -195,11 +196,12 @@ public sealed class VexApplication : Application
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.TypographyKey))
                 appSettings.Update(s => s.Typography = workbenchVm.TypographyKey);
-            if (e.PropertyName == nameof(WorkbenchViewModel.RootsVersion))
+            if (e.PropertyName is nameof(WorkbenchViewModel.RootsVersion) or nameof(WorkbenchViewModel.WorkspaceAssignments) or nameof(WorkbenchViewModel.RootPath))
             {
                 appSettings.Update(s =>
                 {
                     s.WorkspaceRoots = workbenchVm.MountedRootPaths.ToList();
+                    s.WorkspaceAssignments = workbenchVm.WorkspaceAssignments;
                     s.ActiveWorkspaceRoot = workbenchVm.RootPath;
                 });
             }

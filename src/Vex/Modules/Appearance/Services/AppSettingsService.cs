@@ -16,6 +16,7 @@ public sealed class AppSettings
     public string Language { get; set; } = "zh-CN";
     public string Layout { get; set; } = "instant";
     public List<string> WorkspaceRoots { get; set; } = [];
+    public Dictionary<string, string> WorkspaceAssignments { get; set; } = [];
     public string? ActiveWorkspaceRoot { get; set; }
     public bool AutoSave { get; set; }
     public int AutoSaveDelayMilliseconds { get; set; } = 2000;
@@ -71,12 +72,9 @@ public sealed class AppSettingsService
                 var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_storePath));
                 return settings ?? new AppSettings();
             }
-            catch (IOException)
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
             {
-                return new AppSettings();
-            }
-            catch (JsonException)
-            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[Settings.Load] {error}", error);
                 return new AppSettings();
             }
         }
@@ -100,8 +98,9 @@ public sealed class AppSettingsService
                 }));
                 File.Move(temporary, _storePath, overwrite: true);
             }
-            catch (IOException)
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[Settings.Save] {error}", error);
             }
         }
     }

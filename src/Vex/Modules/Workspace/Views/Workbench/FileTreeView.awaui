@@ -3,7 +3,7 @@
     {
         @foreach (var root in roots)
         {
-            <div @key="root.Path" class="tree-root-group" data-root="@root.Path">
+            <div @key="root.Path" class="tree-root-group" data-root="@root.Path" role="group" aria-label="@root.Name">
                 <TreeView Items="@MapRootGroup(root)" ItemTemplate="RenderItem" SelectedKey="@SelectedPath" IsSelectionControlled="true" SelectedKeyChanged="OnTreeSelected" ExpandedKeys="@ExpandedFolders()" ExpandedKeysChanged="OnExpandedKeysChanged" />
             </div>
         }

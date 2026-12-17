@@ -227,7 +227,7 @@ public sealed class DocumentRenameDeleteTests : IDisposable
     }
 
     [Fact]
-    public async Task MoveFileToRoot_MovesBetweenRoots()
+    public async Task AssignFileToRoot_ChangesGroupingWithoutMovingOrReloadingTheFile()
     {
         var rootA = Path.Combine(_root, "根甲");
         var rootB = Path.Combine(_root, "根乙");
@@ -239,16 +239,41 @@ public sealed class DocumentRenameDeleteTests : IDisposable
         vm.MountRoot(rootA);
         vm.MountRoot(rootB);
 
-        var error = vm.MoveFileToRoot(path, rootB);
+        await vm.OpenPathAsync(path);
+        vm.SetMarkdown("编辑中的正文");
+        var error = vm.AssignFileToRoot(path, rootB);
 
         Assert.Null(error);
-        Assert.False(File.Exists(path));
-        Assert.True(File.Exists(Path.Combine(rootB, "移动.md")));
-        Assert.Equal("移动内容", File.ReadAllText(Path.Combine(rootB, "移动.md")));
+        Assert.Equal("移动内容", File.ReadAllText(path));
+        Assert.False(File.Exists(Path.Combine(rootB, "移动.md")));
+        Assert.Equal(path, vm.FilePath);
+        Assert.Equal("编辑中的正文", vm.Markdown);
+        Assert.True(vm.CanUndo);
+        Assert.True(vm.IsDirty);
+        Assert.Empty(vm.MountedRoots[0].Tree);
+        Assert.Equal(path, Assert.Single(vm.MountedRoots[1].Tree).FullPath);
+        var restored = CreateVm();
+        restored.MountRoot(rootA);
+        restored.MountRoot(rootB);
+        var settings = new AppSettingsService(Path.Combine(_root, "workspace.json"));
+        settings.Update(config => config.WorkspaceAssignments = vm.WorkspaceAssignments);
+        restored.RestoreAssignments(settings.Load().WorkspaceAssignments);
+        restored.RetryWatcher(rootA);
+        Assert.Equal("根乙", restored.RootNameFor(path));
+        Assert.Empty(restored.MountedRoots[0].Tree);
+        Assert.Equal(path, Assert.Single(restored.MountedRoots[1].Tree).FullPath);
+        restored.RemoveRoot(rootB);
+        Assert.Equal(path, Assert.Single(restored.MountedRoots[0].Tree).FullPath);
+        Assert.Empty(restored.WorkspaceAssignments);
+        Assert.Null(vm.AssignFileToRoot(path, rootA));
+        Assert.Empty(vm.WorkspaceAssignments);
+        Assert.Equal(path, Assert.Single(vm.MountedRoots[0].Tree).FullPath);
+        vm.StopWatching();
+        restored.StopWatching();
     }
 
     [Fact]
-    public async Task MoveFileToRoot_DuplicateTargetReturnsError()
+    public async Task AssignFileToRoot_DuplicateNamesKeepDistinctPathsAndContent()
     {
         var rootA = Path.Combine(_root, "甲根");
         var rootB = Path.Combine(_root, "乙根");
@@ -259,9 +284,16 @@ public sealed class DocumentRenameDeleteTests : IDisposable
         await File.WriteAllTextAsync(Path.Combine(rootB, "同名.md"), "已存在");
         var vm = CreateVm();
 
-        var error = vm.MoveFileToRoot(path, rootB);
+        vm.MountRoot(rootA);
+        vm.MountRoot(rootB);
+        var error = vm.AssignFileToRoot(path, rootB);
 
-        Assert.NotNull(error);
-        Assert.True(File.Exists(path));
+        Assert.Null(error);
+        Assert.Equal(2, vm.MountedRoots[1].Tree.Select(file => file.FullPath).Distinct().Count());
+        Assert.Equal("内容", File.ReadAllText(path));
+        Assert.Equal("已存在", File.ReadAllText(Path.Combine(rootB, "同名.md")));
+        Assert.Null(await vm.RenameFileAsync(path, "改名.md"));
+        Assert.Equal("乙根", vm.RootNameFor(Path.Combine(rootA, "改名.md")));
+        vm.StopWatching();
     }
 }
