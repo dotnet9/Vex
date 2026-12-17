@@ -143,6 +143,17 @@ public sealed class MarkdownPreviewViewModel : ReactiveObject
         _workbench.History.BreakGroup();
     }
 
+    public Vex.Modules.Shell.ViewModels.ShellWorkbenchViewModel Workbench => _workbench;
+
+    public bool CommitDocumentEdit(string original, string markdown)
+    {
+        if (Markdown != original || markdown == original) return false;
+        _workbench.History.BreakGroup();
+        EventBus.Default.Publish(new MarkdownTextChangedCommand(markdown, 1, 1));
+        _workbench.History.BreakGroup();
+        return true;
+    }
+
     private void OnAppearanceChanged(object? sender, EventArgs e)
     {
         TypographySize = _appearanceState.TypographySize;

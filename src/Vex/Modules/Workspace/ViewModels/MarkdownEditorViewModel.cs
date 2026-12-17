@@ -641,6 +641,19 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
     [EventHandler]
     public void ApplySearch(EditorSearchCommand command)
     {
+        switch (EditorSearchRouting.Resolve(_workbench.IsSourceVisible, _workbench.IsInstantEditing, _workbench.LiveEditor is not null))
+        {
+            case EditorSearchTarget.Instant:
+                ApplyInstantSearch(command);
+                return;
+            case EditorSearchTarget.Source:
+                ApplySourceSearch(command);
+                return;
+        }
+    }
+
+    private void ApplySourceSearch(EditorSearchCommand command)
+    {
         if (_editor is not { } editor) return;
         SyncTextFromDocument();
         if (command.Action is EditorSearchAction.ReplaceNext or EditorSearchAction.ReplaceAll) _workbench.ShowSource();
@@ -649,11 +662,31 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         editor.SearchResultProduced += OnResult;
         try { editor.Search(command.ToEditorSearchCommand()); }
         finally { editor.SearchResultProduced -= OnResult; }
-        
+
         if (found && command.Action is EditorSearchAction.FindNext or EditorSearchAction.FindPrev)
         {
             var line = editor.Editor.Document.GetLineByOffset(editor.Selection.Start).LineNumber;
             EventBus.Default.Publish(new NavigateToLineCommand(line));
+        }
+    }
+
+    private void ApplyInstantSearch(EditorSearchCommand command)
+    {
+        if (_workbench.LiveEditor is not { } live) return;
+        var found = false;
+        void OnResult(object? sender, MarkdownLiveEditorSearchResultEventArgs result)
+        {
+            found = result.CurrentIndex > 0 && result.TotalCount > 0;
+            EventBus.Default.Publish(new EditorSearchResultCommand(result.Message, result.CurrentIndex, result.TotalCount));
+        }
+        live.SearchResultProduced += OnResult;
+        try { live.Search(command.ToEditorSearchCommand()); }
+        finally { live.SearchResultProduced -= OnResult; }
+
+        if (found && command.Action is EditorSearchAction.FindNext or EditorSearchAction.FindPrev && _workbench.IsMapVisible)
+        {
+            var line = live.CurrentMatchLine;
+            if (line > 0) EventBus.Default.Publish(new NavigateToLineCommand(line));
         }
     }
 
