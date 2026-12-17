@@ -225,4 +225,43 @@ public sealed class DocumentRenameDeleteTests : IDisposable
         Assert.False(vm.MountedRootPaths.Contains(root, StringComparer.OrdinalIgnoreCase));
         Assert.True(Directory.Exists(root));
     }
+
+    [Fact]
+    public async Task MoveFileToRoot_MovesBetweenRoots()
+    {
+        var rootA = Path.Combine(_root, "根甲");
+        var rootB = Path.Combine(_root, "根乙");
+        Directory.CreateDirectory(rootA);
+        Directory.CreateDirectory(rootB);
+        var path = Path.Combine(rootA, "移动.md");
+        await File.WriteAllTextAsync(path, "移动内容");
+        var vm = CreateVm();
+        vm.MountRoot(rootA);
+        vm.MountRoot(rootB);
+
+        var error = vm.MoveFileToRoot(path, rootB);
+
+        Assert.Null(error);
+        Assert.False(File.Exists(path));
+        Assert.True(File.Exists(Path.Combine(rootB, "移动.md")));
+        Assert.Equal("移动内容", File.ReadAllText(Path.Combine(rootB, "移动.md")));
+    }
+
+    [Fact]
+    public async Task MoveFileToRoot_DuplicateTargetReturnsError()
+    {
+        var rootA = Path.Combine(_root, "甲根");
+        var rootB = Path.Combine(_root, "乙根");
+        Directory.CreateDirectory(rootA);
+        Directory.CreateDirectory(rootB);
+        var path = Path.Combine(rootA, "同名.md");
+        await File.WriteAllTextAsync(path, "内容");
+        await File.WriteAllTextAsync(Path.Combine(rootB, "同名.md"), "已存在");
+        var vm = CreateVm();
+
+        var error = vm.MoveFileToRoot(path, rootB);
+
+        Assert.NotNull(error);
+        Assert.True(File.Exists(path));
+    }
 }

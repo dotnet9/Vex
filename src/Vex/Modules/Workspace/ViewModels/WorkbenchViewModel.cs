@@ -1468,6 +1468,39 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
     }
 
+    public string? MoveFileToRoot(string path, string targetRoot)
+    {
+        if (!File.Exists(path))
+        {
+            return T(VexL.RenameDetailFileNotFound);
+        }
+        var fileName = Path.GetFileName(path);
+        if (DocumentStore.IsMarkdownFile(fileName) is false)
+        {
+            return T(VexL.RenameDetailUnsupportedExtension);
+        }
+        var targetDirectory = Path.GetFullPath(targetRoot);
+        var target = Path.Combine(targetDirectory, fileName);
+        if (string.Equals(Path.GetFullPath(path), target, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+        if (File.Exists(target))
+        {
+            return T(VexL.RenameDetailDuplicateFileFormat, fileName);
+        }
+        File.Move(path, target);
+        var currentPath = Store.FilePath;
+        if (currentPath is not null && string.Equals(Path.GetFullPath(currentPath), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
+        {
+            _ = OpenPathAsync(target);
+        }
+        _rootsService.ReloadTrees();
+        RaisePropertyChanged(nameof(MountedRoots));
+        TreeRoot = _fileTree.LoadTree(RootPath ?? targetDirectory);
+        return null;
+    }
+
     public void NewDocument()
     {
         Store.LoadNew();

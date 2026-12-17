@@ -1,9 +1,9 @@
-<div class="tree-pane">
+<div class="tree-pane" @onpointermove="OnTreePanePointerMove" @onpointerup="OnTreePanePointerUp">
     @if (_rootsView?.Value is { Count: > 0 } roots)
     {
         @foreach (var root in roots)
         {
-            <div class="tree-root-group">
+            <div class="tree-root-group" data-root="@root.Path">
                 <TreeView Items="@MapRootGroup(root)"
                           ItemTemplate="RenderItem"
                           SelectedKeyChanged="OnTreeSelected"

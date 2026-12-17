@@ -33,6 +33,7 @@ public sealed partial class FileTreeView
     private readonly State<bool> _menuIsFile = new(false);
     private readonly State<float> _menuX = new(0f);
     private readonly State<float> _menuY = new(0f);
+    private bool _dragMoved;
 
     protected override void OnMount()
     {
@@ -73,6 +74,121 @@ public sealed partial class FileTreeView
     private void CloseContextMenu()
     {
         _menuVisible.Value = false;
+    }
+
+    private bool _draggingFile;
+    private long _dragPointerId;
+    private string _dragFilePath = string.Empty;
+    private Point _dragStartPoint;
+
+    private Element? _dragCaptureElement;
+
+    private void BeginFileDrag(PointerEvent e, string path)
+    {
+        _draggingFile = true;
+        _dragPointerId = e.PointerId;
+        _dragFilePath = path;
+        _dragStartPoint = e.Position;
+        _dragCaptureElement = e.CurrentTarget ?? e.Target;
+        _dragCaptureElement?.SetPointerCapture(e.PointerId);
+    }
+
+    private void OnTreePanePointerMove(PointerEvent e)
+    {
+        if (!_draggingFile || e.PointerId != _dragPointerId)
+        {
+            return;
+        }
+        var deltaX = Math.Abs(e.Position.X - _dragStartPoint.X);
+        var deltaY = Math.Abs(e.Position.Y - _dragStartPoint.Y);
+        if (!_dragMoved && (deltaX > 6 || deltaY > 6))
+        {
+            _dragMoved = true;
+            Invalidate();
+        }
+    }
+
+    private void OnTreePanePointerUp(PointerEvent e)
+    {
+        if (!_draggingFile || e.PointerId != _dragPointerId)
+        {
+            return;
+        }
+        var wasDrag = _dragMoved;
+        _draggingFile = false;
+        _dragMoved = false;
+        _dragCaptureElement?.ReleasePointerCapture(e.PointerId);
+        _dragCaptureElement = null;
+        if (!wasDrag)
+        {
+            return;
+        }
+        var targetRoot = FindRootAt(e.Position);
+        if (targetRoot is null)
+        {
+            return;
+        }
+        var fileRoot = Vm.RootNameFor(_dragFilePath);
+        if (string.Equals(fileRoot, targetRoot.Name, StringComparison.Ordinal))
+        {
+            return;
+        }
+        var error = Vm.MoveFileToRoot(_dragFilePath, targetRoot.Path);
+        if (error is not null)
+        {
+            Vm.SetStatus(error);
+        }
+        else
+        {
+            Vm.SetStatus(T(VexL.DraftRestoreButton) + " · " + Path.GetFileName(_dragFilePath) + " → " + targetRoot.Name);
+        }
+        _dragFilePath = string.Empty;
+    }
+
+    private WorkspaceRoot? FindRootAt(Point position)
+    {
+        if (_rootsView?.Value is not { } roots)
+        {
+            return null;
+        }
+        foreach (var root in roots)
+        {
+            var normalized = WorkspaceRootsService.Normalize(root.Path);
+            if (Root is null)
+            {
+                continue;
+            }
+            if (FindByDataRoot(Root.RootElement, normalized) is { } group)
+            {
+                var rect = group.BoundingRect;
+                if (position.X >= rect.X && position.X <= rect.Right
+                    && position.Y >= rect.Y && position.Y <= rect.Bottom)
+                {
+                    return root;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Element? FindByDataRoot(Element element, string rootPath)
+    {
+        foreach (var kv in element.Attributes)
+        {
+            if (kv.Key == "data-root" && string.Equals(kv.Value, rootPath, StringComparison.OrdinalIgnoreCase))
+            {
+                return element;
+            }
+        }
+        foreach (var child in element.Children)
+        {
+            var found = FindByDataRoot(child, rootPath);
+            if (found is not null)
+            {
+                return found;
+            }
+        }
+        return null;
     }
 
     private void RenameFromMenu()
@@ -213,7 +329,11 @@ public sealed partial class FileTreeView
             return new AwAUI.UI.Div
             {
                 Class = "file-row",
-                OnPointerDown = e => ShowContextMenu(e, (string)item.Key, true),
+                OnPointerDown = e =>
+                {
+                    BeginFileDrag(e, (string)item.Key);
+                    ShowContextMenu(e, (string)item.Key, true);
+                },
                 Children =
                 [
                     new AwAUI.UI.Text("M") { Class = "file-badge" },
