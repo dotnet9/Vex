@@ -1,6 +1,5 @@
 <div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value" @onkeydown="OnGlobalKeyDown">
-    <WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" LanguageCycleRequested="CycleLanguage" ExportHtmlRequested="ExportHtmlAsync" LayoutCycleRequested="CycleLayout" ExportMdRequested="ExportMarkdownAsync" CopyMdRequested="CopyMarkdownAsync" PresentationStartRequested="StartPresentation" SettingsRequested="ToggleSettings" GitToggleRequested="ToggleGit" FocusToggleRequested="ToggleFocus" TypewriterToggleRequested="ToggleTypewriter" />
-    <ViewSwitcher Vm="@Vm" />
+    <div class="header-row"><WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" LanguageCycleRequested="CycleLanguage" ExportHtmlRequested="ExportHtmlAsync" LayoutCycleRequested="CycleLayout" ExportMdRequested="ExportMarkdownAsync" CopyMdRequested="CopyMarkdownAsync" PresentationStartRequested="StartPresentation" SettingsRequested="ToggleSettings" GitToggleRequested="ToggleGit" FocusToggleRequested="ToggleFocus" TypewriterToggleRequested="ToggleTypewriter" />    <ViewSwitcher Vm="@Vm" /></div>
     <div class="ws-frame">
         <NavigationRail FileListToggleRequested="ToggleFileList" GitToggleRequested="ToggleGit" SettingsRequested="ToggleSettings" />
         @if (_gitVisible.Value)
@@ -94,6 +93,21 @@
         color: var(--fg);
     }
 
+    .header-row {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-right: 12px;
+        border-bottom: 1px solid var(--line);
+        background-color: var(--panel);
+    }
+
+    .header-row .ws-toolbar {
+        border-bottom: none;
+        flex-grow: 1;
+    }
+
     .ws-frame {
         flex-grow: 1;
         flex-shrink: 1;
@@ -104,7 +118,7 @@
 
     .left-column {
         width: 240px;
-        height: calc(100vh - 61px);
+        height: calc(100vh - 33px);
         flex-shrink: 0;
         display: flex;
         flex-direction: column;

@@ -28,7 +28,7 @@
 <style>
     .preview-pane {
         width: 42%;
-        height: calc(100vh - 61px);
+        height: calc(100vh - 33px);
         flex-shrink: 0;
         overflow-y: auto;
         border-left: 1px solid var(--line);
