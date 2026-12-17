@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using AwAUI;
 using AwAUI.Controls;
 using AwAUI.Mvvm;
 using AwAUI.Platform;
@@ -85,6 +86,35 @@ public sealed partial class FileTreeView
         {
             EventBus.Default.Publish(new DocumentFileDeleteRequestedCommand(new DocumentFile(path, Path.GetFileName(path), string.Empty, string.Empty, string.Empty)));
         }
+    }
+
+    private void OpenInNewWindowFromMenu()
+    {
+        var path = _menuPath.Value;
+        CloseContextMenu();
+        if (path.Length == 0 || File.Exists(path) is false)
+        {
+            return;
+        }
+        if (WindowManager is not { SupportsMultipleWindows: true } manager)
+        {
+            Vm.SetStatus(T(VexL.OpenInNewWindow) + " · " + T(VexL.ErrorMessageCannotOpenLocationFormat));
+            return;
+        }
+        var key = "doc-window:" + Path.GetFullPath(path).ToLowerInvariant();
+        manager.OpenOrActivate(key, () =>
+        {
+            var window = new Window(new WindowOptions
+            {
+                Title = Path.GetFileName(path),
+                Size = new Size(880, 640),
+            })
+            {
+                Content = new DocumentWindowView { Path = Path.GetFullPath(path), Title = Path.GetFileName(path) },
+            };
+            window.Key = key;
+            return window;
+        }, Root?.Host?.TopLevel as Window);
     }
 
     private void RevealFromMenu()
