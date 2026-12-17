@@ -1,9 +1,47 @@
 <div class="titlebar" @onpointerdown="OnDragStart">
     <text class="tb-brand">维刻 Vex</text>
     <div class="tb-menu">
-        <Button Class="tb-menuitem" @onclick="() => MenuClickedFile()">文件(F)</Button>
-        <Button Class="tb-menuitem" @onclick="() => MenuClickedView()">视图(V)</Button>
-        <Button Class="tb-menuitem" @onclick="() => MenuClickedHelp()">帮助(H)</Button>
+        <div class="tb-menu-wrap">
+            <Button Class="tb-menuitem @(_fileMenuOpen?.Value ?? false ? "open" : null)"
+                    @onclick="() => ToggleFileMenu()">文件(F)</Button>
+            @if (_fileMenuOpen?.Value ?? false)
+            {
+                <div class="tb-dropdown">
+                    <div class="tb-item" @onclick="() => RunFileNew()">新建</div>
+                    <div class="tb-item" @onclick="() => RunExportHtml()">导出 HTML</div>
+                    <div class="tb-item" @onclick="() => RunExportMd()">导出 Markdown</div>
+                    <div class="tb-item" @onclick="() => RunCopyMd()">复制 Markdown</div>
+                </div>
+            }
+        </div>
+        <div class="tb-menu-wrap">
+            <Button Class="tb-menuitem @(_viewMenuOpen?.Value ?? false ? "open" : null)"
+                    @onclick="() => ToggleViewMenu()">视图(V)</Button>
+            @if (_viewMenuOpen?.Value ?? false)
+            {
+                <div class="tb-dropdown">
+                    <div class="tb-item" @onclick="() => RunThemeToggle()">切换深浅主题</div>
+                    <div class="tb-item" @onclick="() => RunPaletteCycle()">循环配色</div>
+                    <div class="tb-item" @onclick="() => RunLanguageCycle()">循环语言</div>
+                    <div class="tb-item" @onclick="() => RunLayoutCycle()">循环布局</div>
+                    <div class="tb-item" @onclick="() => RunPreviewToggle()">切换预览</div>
+                </div>
+            }
+        </div>
+        <div class="tb-menu-wrap">
+            <Button Class="tb-menuitem @(_helpMenuOpen?.Value ?? false ? "open" : null)"
+                    @onclick="() => ToggleHelpMenu()">帮助(H)</Button>
+            @if (_helpMenuOpen?.Value ?? false)
+            {
+                <div class="tb-dropdown">
+                    <div class="tb-item" @onclick="() => RunGuide()">新手引导</div>
+                    <div class="tb-item" @onclick="() => RunQuickStart()">快速开始</div>
+                    <div class="tb-item" @onclick="() => RunChangelog()">更新日志</div>
+                    <div class="tb-item" @onclick="() => RunCredits()">鸣谢</div>
+                    <div class="tb-item" @onclick="() => RunAbout()">关于维刻</div>
+                </div>
+            }
+        </div>
     </div>
     <div class="tb-drag"></div>
     <text class="tb-document">@(_document?.Value ?? "未命名")</text>
@@ -37,13 +75,36 @@
         gap: 2px;
     }
 
-    .tb-menuitem {
-        min-height: 26px;
-        padding: 0 10px;
-        border: none;
-        background-color: transparent;
-        color: var(--fg);
+    .tb-menu-wrap {
+        position: relative;
+    }
+
+    .tb-menuitem.open {
+        background-color: var(--hover);
+    }
+
+    .tb-dropdown {
+        position: absolute;
+        left: 0;
+        top: 33px;
+        z-index: 150;
+        min-width: 168px;
+        padding: 5px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background-color: var(--panel);
+        box-shadow: var(--shadow);
+    }
+
+    .tb-item {
+        padding: 6px 10px;
         font-size: 12px;
+        color: var(--fg);
+        border-radius: 4px;
+    }
+
+    .tb-item:hover {
+        background-color: var(--hover);
     }
 
     .tb-drag {
