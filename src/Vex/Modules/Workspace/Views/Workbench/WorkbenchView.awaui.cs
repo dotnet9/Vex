@@ -37,6 +37,8 @@ public sealed partial class WorkbenchView
     private bool _sidebarResizing;
     private float _sidebarDragStartX;
     private float _sidebarDragStartWidth;
+    private long _sidebarPointerId;
+    private Element? _sidebarColumn;
     private string _renameTargetPath = string.Empty;
     private string _deleteTargetPath = string.Empty;
     private string _openTargetPath = string.Empty;
@@ -485,34 +487,66 @@ public sealed partial class WorkbenchView
 
     private void OnSidebarResizeStart(PointerEvent e)
     {
-        if (e.Button != PointerButtons.Left)
+        if (e.Button != PointerButtons.Left || Root is null)
+        {
+            return;
+        }
+        var column = FindByClass(Root.RootElement, "left-column");
+        if (column is null)
         {
             return;
         }
         _sidebarResizing = true;
+        _sidebarPointerId = e.PointerId;
         _sidebarDragStartX = e.Position.X;
         _sidebarDragStartWidth = _sidebarWidth.Value;
+        _sidebarColumn = column;
+        column.SetPointerCapture(e.PointerId);
     }
 
     private void OnRootPointerMove(PointerEvent e)
     {
-        if (!_sidebarResizing)
+        if (!_sidebarResizing || e.PointerId != _sidebarPointerId)
         {
             return;
         }
-        var width = _sidebarDragStartWidth + (e.Position.X - _sidebarDragStartX);
-        _sidebarWidth.Value = Math.Clamp(width, 200f, 560f);
+        var width = Math.Clamp(_sidebarDragStartWidth + (e.Position.X - _sidebarDragStartX), 200f, 560f);
+        _sidebarColumn?.SetStyleOverride("width", width.ToString(System.Globalization.CultureInfo.InvariantCulture) + "px");
     }
 
     private void OnRootPointerUp(PointerEvent e)
     {
-        if (!_sidebarResizing)
+        if (!_sidebarResizing || e.PointerId != _sidebarPointerId)
         {
             return;
         }
         _sidebarResizing = false;
-        var width = (double)_sidebarWidth.Value;
-        AppSettingsService.CreateDefault().Update(settings => settings.SidebarWidth = width);
+        var final = _sidebarColumn?.BoundingRect.Width ?? _sidebarWidth.Value;
+        _sidebarColumn?.ReleasePointerCapture(e.PointerId);
+        _sidebarColumn?.SetStyleOverride("width", null);
+        _sidebarColumn = null;
+        _sidebarWidth.Value = final;
+        AppSettingsService.CreateDefault().Update(settings => settings.SidebarWidth = final);
+    }
+
+    private static Element? FindByClass(Element element, string cls)
+    {
+        foreach (var tag in element.Classes)
+        {
+            if (string.Equals(tag, cls, StringComparison.Ordinal))
+            {
+                return element;
+            }
+        }
+        foreach (var child in element.Children)
+        {
+            var found = FindByClass(child, cls);
+            if (found is not null)
+            {
+                return found;
+            }
+        }
+        return null;
     }
 
     private void ToggleFileList()
