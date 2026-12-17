@@ -6,6 +6,11 @@
         <Button Class="format-button" @onclick="() => WrapHighlight()">H</Button>
         <Button Class="format-button" @onclick="() => WrapCode()">‹›</Button>
         <span class="format-divider"></span>
+        <ComboBox Class="band-heading"
+                  ItemsSource="@HeadingItems()"
+                  SelectedIndex="@(_headingLevel?.Value ?? 0)"
+                  SelectedIndexChanged="OnHeadingLevelChanged"
+                  AriaLabel="@T(VexL.BandHeadingLabel)" />
         <Button Class="format-button" @onclick="() => QuoteLine()">❝</Button>
     </div>
 </div>
@@ -49,5 +54,27 @@
         height: 18px;
         background-color: var(--line);
         margin: 0 4px;
+    }
+
+    .format-toolbar .band-heading {
+        height: 26px;
+        min-height: 26px;
+        padding: 0 6px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background-color: transparent;
+        color: var(--fg);
+        font-size: 12px;
+    }
+
+    .format-toolbar .band-heading:hover {
+        background-color: transparent;
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .format-toolbar .band-heading:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
     }
 </style>

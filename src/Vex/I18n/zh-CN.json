@@ -353,6 +353,8 @@
       "Heading4": "标题 4",
       "Heading5": "标题 5",
       "Heading6": "标题 6",
+      "BandHeadingBody": "正文",
+      "BandHeadingLabel": "段落结构",
       "Table": "表格",
       "CodeBlock": "代码块",
       "MathBlock": "公式块",

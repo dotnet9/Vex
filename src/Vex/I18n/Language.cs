@@ -359,6 +359,8 @@ namespace Vex
         public static readonly string Heading4 = "Vex.VexL.Heading4";
         public static readonly string Heading5 = "Vex.VexL.Heading5";
         public static readonly string Heading6 = "Vex.VexL.Heading6";
+        public static readonly string BandHeadingBody = "Vex.VexL.BandHeadingBody";
+        public static readonly string BandHeadingLabel = "Vex.VexL.BandHeadingLabel";
         public static readonly string Table = "Vex.VexL.Table";
         public static readonly string CodeBlock = "Vex.VexL.CodeBlock";
         public static readonly string MathBlock = "Vex.VexL.MathBlock";

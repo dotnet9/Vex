@@ -353,6 +353,8 @@
       "Heading4": "見出し 4",
       "Heading5": "見出し 5",
       "Heading6": "見出し 6",
+      "BandHeadingBody": "本文",
+      "BandHeadingLabel": "段落構造",
       "Table": "表",
       "CodeBlock": "コードブロック",
       "MathBlock": "数式ブロック",

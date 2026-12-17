@@ -353,6 +353,8 @@
       "Heading4": "Heading 4",
       "Heading5": "Heading 5",
       "Heading6": "Heading 6",
+      "BandHeadingBody": "Body text",
+      "BandHeadingLabel": "Paragraph structure",
       "Table": "Table",
       "CodeBlock": "Code Block",
       "MathBlock": "Math Block",

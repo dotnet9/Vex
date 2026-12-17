@@ -179,6 +179,10 @@ public sealed class HeadlessMountTests : IDisposable
         {
             result.Add(text.Text);
         }
+        if (element is AwAUI.UI.TextElement paragraph && !string.IsNullOrEmpty(paragraph.Content))
+        {
+            result.Add(paragraph.Content);
+        }
         foreach (var child in element.Children)
         {
             result.AddRange(CollectTexts(child));
@@ -240,5 +244,15 @@ public sealed class HeadlessMountTests : IDisposable
         var names = vm.TreeRoot!.Children.Select(c => c.Name).ToList();
         Assert.Contains("欢迎.md", names);
         Assert.Contains("章节", names);
+    }
+
+    [Fact]
+    public void Workbench_FormatToolbar_HasHeadingBand()
+    {
+        var (root, _) = MountWorkbench("light");
+        var band = root.RootElement.ByClass("band-heading");
+        Assert.DoesNotContain(band.Attributes, kv => kv.Key == "data-placeholder");
+        var texts = CollectTexts(band);
+        Assert.Contains("正文", texts);
     }
 }

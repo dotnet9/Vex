@@ -92,6 +92,28 @@ public sealed class FormatOperationTests : IDisposable
     }
 
     [Fact]
+    public void ToggleHeading_LevelZeroStripsHeadingPrefix()
+    {
+        var vm = CreateLoaded("## 标题行\n");
+        var start = vm.Markdown.IndexOf("标题行", StringComparison.Ordinal);
+
+        vm.ToggleHeading(start, 3, 0);
+
+        Assert.Equal("标题行\n", vm.Markdown);
+    }
+
+    [Fact]
+    public void ToggleHeading_LevelZeroKeepsPlainLine()
+    {
+        var vm = CreateLoaded("正文行\n");
+        var start = vm.Markdown.IndexOf("正文行", StringComparison.Ordinal);
+
+        vm.ToggleHeading(start, 3, 0);
+
+        Assert.Equal("正文行\n", vm.Markdown);
+    }
+
+    [Fact]
     public void ToggleQuote_TogglesQuotePrefix()
     {
         var vm = CreateLoaded("普通行\n");

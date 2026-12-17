@@ -273,7 +273,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
         var line = markdown[lineStart..lineEnd];
         var stripped = line.TrimStart('#').TrimStart();
-        var updated = new string('#', level) + " " + stripped;
+        var updated = level <= 0 ? stripped : new string('#', level) + " " + stripped;
         Store.UpdateContent(markdown[..lineStart] + updated + markdown[lineEnd..]);
         EventBus.Default.Publish(new FindMatchNavigatedCommand(lineStart, updated.Length));
     }
