@@ -11,6 +11,19 @@ public sealed class ThemeService : ObservableObject
         "graphite", "indigo", "teal", "pine", "sky", "amber", "crimson", "violet", "terracotta",
     ];
 
+    private static readonly System.Collections.Generic.Dictionary<string, AwA.Arc.ArcAccentPreset> ArcAccents = new()
+    {
+        ["graphite"] = AwA.Arc.ArcAccentPreset.Neutral,
+        ["indigo"] = AwA.Arc.ArcAccentPreset.Violet,
+        ["teal"] = AwA.Arc.ArcAccentPreset.Green,
+        ["pine"] = AwA.Arc.ArcAccentPreset.Green,
+        ["sky"] = AwA.Arc.ArcAccentPreset.Blue,
+        ["amber"] = AwA.Arc.ArcAccentPreset.Amber,
+        ["crimson"] = AwA.Arc.ArcAccentPreset.Coral,
+        ["violet"] = AwA.Arc.ArcAccentPreset.Violet,
+        ["terracotta"] = AwA.Arc.ArcAccentPreset.Orange,
+    };
+
     private string _theme = "light";
     private string _palette = "graphite";
 
@@ -43,6 +56,10 @@ public sealed class ThemeService : ObservableObject
     public void SetPalette(string palette)
     {
         Palette = palette;
+        if (ArcAccents.TryGetValue(palette, out var preset))
+        {
+            AwA.Arc.ArcTheme.Apply(theme => theme.Dark(IsDark).Accent(preset));
+        }
     }
 
     public void CyclePalette()
@@ -56,6 +73,8 @@ public sealed class ThemeService : ObservableObject
     public void Toggle()
     {
         Theme = IsDark ? "light" : "dark";
+        AwA.Arc.ArcTheme.Apply(theme => theme.Dark(IsDark).Accent(
+            ArcAccents.TryGetValue(Palette, out var preset) ? preset : AwA.Arc.ArcAccentPreset.Neutral));
     }
 
     public void Set(string theme)
