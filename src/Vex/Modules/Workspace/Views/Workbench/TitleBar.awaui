@@ -3,7 +3,7 @@
     <div class="tb-menu">
         <div class="tb-menu-wrap">
             <Button Class="tb-menuitem @(_fileMenuOpen?.Value ?? false ? "open" : null)"
-                    @onclick="() => ToggleFileMenu()">@T(VexL.CommandGroupFile)(F)</Button>
+                    @onclick="() => ToggleFileMenu()">@(T(VexL.CommandGroupFile) + "(F)")</Button>
             @if (_fileMenuOpen?.Value ?? false)
             {
                 <div class="tb-dropdown">
@@ -24,7 +24,7 @@
         </div>
         <div class="tb-menu-wrap">
             <Button Class="tb-menuitem @(_viewMenuOpen?.Value ?? false ? "open" : null)"
-                    @onclick="() => ToggleViewMenu()">@T(VexL.CommandGroupView)(V)</Button>
+                    @onclick="() => ToggleViewMenu()">@(T(VexL.CommandGroupView) + "(V)")</Button>
             @if (_viewMenuOpen?.Value ?? false)
             {
                 <div class="tb-dropdown">
@@ -38,7 +38,7 @@
         </div>
         <div class="tb-menu-wrap">
             <Button Class="tb-menuitem @(_helpMenuOpen?.Value ?? false ? "open" : null)"
-                    @onclick="() => ToggleHelpMenu()">@T(VexL.CommandGroupHelp)(H)</Button>
+                    @onclick="() => ToggleHelpMenu()">@(T(VexL.CommandGroupHelp) + "(H)")</Button>
             @if (_helpMenuOpen?.Value ?? false)
             {
                 <div class="tb-dropdown">
