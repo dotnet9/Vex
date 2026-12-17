@@ -6,6 +6,7 @@ using AwAUI.Mvvm;
 using AwAUI.UI;
 using AwAUI.Platform;
 using CodeWF.Toolkit.EventBus;
+using Vex.Core.Export;
 using Vex.Core.Messaging;
 using Vex.Core.Paste;
 using Vex.Modules.Appearance.Services;
@@ -136,6 +137,9 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("file.export-html", "导出 HTML", ExportHtmlAsync);
         Vm.RegisterCommand("file.export-md", "导出 Markdown", ExportMarkdownAsync);
         Vm.RegisterCommand("file.copy-md", "复制 Markdown", CopyMarkdownAsync);
+        Vm.RegisterCommand("file.copy-wechat", "复制到微信公众号", () => _ = CopyToPlatformAsync("wechat"));
+        Vm.RegisterCommand("file.copy-zhihu", "复制到知乎", () => _ = CopyToPlatformAsync("zhihu"));
+        Vm.RegisterCommand("file.copy-juejin", "复制到稀土掘金", () => _ = CopyToPlatformAsync("juejin"));
         Vm.RegisterCommand("view.find", "查找", ToggleFind);
         Vm.RegisterCommand("view.present", "演示", StartPresentation);
         Vm.RegisterCommand("view.focus", "专注模式", ToggleFocus);
@@ -502,6 +506,24 @@ public sealed partial class WorkbenchView
             return;
         }
         await clipboard.SetTextAsync(Vm.Markdown);
+        Vm.SetStatus(Vm.T(VexL.WorkbenchCopied));
+    }
+
+    private async Task CopyToPlatformAsync(string platform)
+    {
+        var clipboard = Root?.Host?.Window.Clipboard;
+        if (clipboard is null)
+        {
+            return;
+        }
+        if (platform == "juejin")
+        {
+            await clipboard.SetTextAsync(Vm.Markdown);
+        }
+        else
+        {
+            await clipboard.SetHtmlAsync(PlatformCopyService.BuildHtml(Vm.Markdown));
+        }
         Vm.SetStatus(Vm.T(VexL.WorkbenchCopied));
     }
 

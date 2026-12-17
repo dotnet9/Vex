@@ -83,6 +83,9 @@ public sealed partial class TitleBar
     private void RunExportHtml() => RunCommand("file.export-html");
     private void RunExportMd() => RunCommand("file.export-md");
     private void RunCopyMd() => RunCommand("file.copy-md");
+    private void RunCopyWechat() => RunCommand("file.copy-wechat");
+    private void RunCopyZhihu() => RunCommand("file.copy-zhihu");
+    private void RunCopyJuejin() => RunCommand("file.copy-juejin");
     private void RunThemeToggle() => RunCommand("view.theme");
     private void RunPaletteCycle() => RunCommand("view.palette-cycle");
     private void RunLanguageCycle() => RunCommand("view.language-cycle");

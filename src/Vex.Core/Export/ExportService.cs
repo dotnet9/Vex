@@ -34,6 +34,13 @@ public static class ExportService
         await WriteAtomicallyAsync(outputPath, document);
     }
 
+    public static string RenderBodyHtml(string markdown)
+    {
+        var result = FrontMatterService.Parse(markdown);
+        var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
+        return RenderBlocks(blocks);
+    }
+
     private static string RenderBlocks(ImmutableArray<MarkdownBlock> blocks)
     {
         var builder = new StringBuilder();

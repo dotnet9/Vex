@@ -16,6 +16,9 @@
                     <div class="tb-item" @onclick="() => RunExportHtml()">导出 HTML</div>
                     <div class="tb-item" @onclick="() => RunExportMd()">导出 Markdown</div>
                     <div class="tb-item" @onclick="() => RunCopyMd()">复制 Markdown</div>
+                    <div class="tb-item" @onclick="() => RunCopyWechat()">@Vm.T(VexL.CopyToWechat)</div>
+                    <div class="tb-item" @onclick="() => RunCopyZhihu()">@Vm.T(VexL.CopyToZhihu)</div>
+                    <div class="tb-item" @onclick="() => RunCopyJuejin()">@Vm.T(VexL.CopyToJuejin)</div>
                 </div>
             }
         </div>
