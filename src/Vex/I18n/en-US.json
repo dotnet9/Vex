@@ -600,6 +600,7 @@
       "RecentNoFiles": "No recent files",
       "RecentNoFolders": "No recent folders",
       "FindBarFind": "Find",
+      "FindBarModeToggle": "Toggle find/replace",
       "FindBarText": "Text",
       "FindBarReplace": "Replace",
       "FindBarNext": "Next",

@@ -1,5 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Vex.Modules.Shell.ViewModels;
 
 namespace Vex.Modules.Shell.Views;
@@ -22,6 +24,15 @@ public partial class ShellWorkspaceView : UserControl
         {
             if (Avalonia.Application.Current is { } app) app.ActualThemeVariantChanged -= ThemeChanged;
         };
+        DocumentColumn.AddHandler(PointerPressedEvent, OnDocumentPointerPressed, RoutingStrategies.Tunnel);
+    }
+
+    private void OnDocumentPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel vm || !vm.FindBar.IsVisible) return;
+        if (e.Source is not Avalonia.Visual visual) return;
+        if (visual == FindBar || visual.GetVisualAncestors().Contains(FindBar)) return;
+        vm.FindBar.CloseFindPanel();
     }
 
     internal void Initialize(MainWindow window)

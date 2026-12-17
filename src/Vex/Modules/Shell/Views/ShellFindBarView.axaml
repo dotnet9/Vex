@@ -13,7 +13,6 @@
     IsVisible="{Binding IsVisible}">
 
     <UserControl.Styles>
-        
 
         <Style Selector="Button.find-action">
             <Setter Property="Height" Value="{DynamicResource VexUiControlHeight}" />
@@ -24,7 +23,28 @@
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Margin" Value="0,0,6,0" />
         </Style>
-        
+
+        <Style Selector="Button.find-mode">
+            <Setter Property="Height" Value="{DynamicResource VexUiFindFieldHeight}" />
+            <Setter Property="MinWidth" Value="56" />
+            <Setter Property="Padding" Value="6,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontSize" Value="{DynamicResource VexUiSmallFontSize}" />
+            <Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+
+        <Style Selector="TextBlock.find-label">
+            <Setter Property="FontSize" Value="{DynamicResource VexUiSmallFontSize}" />
+            <Setter Property="Foreground" Value="{DynamicResource VexMutedBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+
         <Style Selector="Button.find-close">
             <Setter Property="Width" Value="{DynamicResource VexUiFindFieldHeight}" />
             <Setter Property="Height" Value="{DynamicResource VexUiFindFieldHeight}" />
@@ -37,7 +57,16 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        
+
+        <Style Selector="ToggleButton.opt-toggle">
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="5,2" />
+            <Setter Property="CornerRadius" Value="{DynamicResource VexDensityCornerRadiusSm}" />
+            <Setter Property="FontSize" Value="{DynamicResource VexDensityFontSizeCaption}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
         <Style Selector="Border.find-count">
             <Setter Property="Background" Value="{DynamicResource VexPanelBackgroundBrush}" />
             <Setter Property="CornerRadius" Value="{DynamicResource VexDensityCornerRadiusLg}" />
@@ -67,63 +96,111 @@
         </Style>
     </UserControl.Styles>
 
-    
+    <Border
+        x:Name="FindStrip"
+        BorderBrush="{DynamicResource VexHairlineBrush}"
+        BorderThickness="0,0,0,1"
+        Classes="workspace-block"
+        Padding="{DynamicResource VexUiFindPadding}">
+        <Grid RowDefinitions="Auto,Auto" RowSpacing="6">
 
-
-    <ac:ContentExpansionAnimator
-        Animate="{Binding IsVisible}"
-        CollapsedSize="0"
-        Duration="{DynamicResource MotionDurationMid}"
-        ExpandedSize="{DynamicResource VexUiFindHeight}"
-        IsExpanded="{Binding IsVisible}"
-        Orientation="Vertical">
-        <Border
-            x:Name="FindStrip"
-            BorderBrush="{DynamicResource VexHairlineBrush}"
-            BorderThickness="0,0,0,1"
-            Classes="workspace-block"
-            Padding="{DynamicResource VexUiFindPadding}">
-            
-
-
-
-            <Grid ColumnDefinitions="*,Auto,Auto">
-                
-
-                <Grid
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                <Button
                     Grid.Column="0"
-                    Classes="search-shell"
-                    Classes.search-invalid="{Binding HasSearchError}"
-                    Margin="0,0,6,0"
-                    MaxWidth="220"
-                    MinWidth="102"
-                    VerticalAlignment="Center">
-                    <Border Classes="search-glow" />
-                    <Border Classes="search-frame" Height="{DynamicResource VexUiFindFieldHeight}" Padding="{DynamicResource VexUiFindFieldPadding}">
-                        <TextBox
-                            x:Name="FindTextBox"
-                            Classes="shell-input"
-                            AcceptsReturn="False"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            FontSize="{DynamicResource VexUiSmallFontSize}"
-                            KeyDown="OnFindTextBoxKeyDown"
-                            MaxLength="200"
-                            MinHeight="{DynamicResource VexUiSmallLineHeight}"
-                            Padding="0"
-                            PlaceholderText="{i18n:I18n Vex.VexL.FindBarFindPlaceholder}"
-                            TextWrapping="NoWrap"
-                            VerticalAlignment="Stretch"
-                            VerticalContentAlignment="Center"
-                            Text="{Binding SearchText, Mode=TwoWay}" />
-                    </Border>
-                    <Border Classes="search-hover" />
-                </Grid>
+                    Classes="find-mode"
+                    Command="{Binding ToggleReplaceMode}"
+                    Content="{Binding ModeLabel}"
+                    helpers:ToolTipHelper.Text="{i18n:I18n {x:Static l:VexL.FindBarModeToggle}}" />
                 <Grid
                     Grid.Column="1"
                     Classes="search-shell"
-                    Margin="0,0,6,0"
-                    MaxWidth="220"
+                    Classes.search-invalid="{Binding HasSearchError}"
+                    VerticalAlignment="Center">
+                    <Border Classes="search-glow" />
+                    <Border Classes="search-frame" Height="{DynamicResource VexUiFindFieldHeight}" Padding="{DynamicResource VexUiFindFieldPadding}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox
+                                x:Name="FindTextBox"
+                                Grid.Column="0"
+                                Classes="shell-input"
+                                AcceptsReturn="False"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                FontSize="{DynamicResource VexUiSmallFontSize}"
+                                KeyDown="OnFindTextBoxKeyDown"
+                                MaxLength="200"
+                                MinHeight="{DynamicResource VexUiSmallLineHeight}"
+                                Padding="0"
+                                PlaceholderText="{i18n:I18n Vex.VexL.FindBarFindPlaceholder}"
+                                TextWrapping="NoWrap"
+                                VerticalAlignment="Stretch"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding SearchText, Mode=TwoWay}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="6,0,0,0">
+                                <ToggleButton
+                                    Classes="opt-toggle"
+                                    Content="Aa"
+                                    IsChecked="{Binding IsMatchCase, Mode=TwoWay}"
+                                    helpers:ToolTipHelper.Text="{i18n:I18n {x:Static l:VexL.FindBarMatchCase}}"
+                                    AutomationProperties.Name="{i18n:I18n {x:Static l:VexL.FindBarMatchCase}}" />
+                                <ToggleButton
+                                    Classes="opt-toggle"
+                                    Content="W"
+                                    IsChecked="{Binding IsWholeWord, Mode=TwoWay}"
+                                    helpers:ToolTipHelper.Text="{i18n:I18n {x:Static l:VexL.FindBarWholeWord}}"
+                                    AutomationProperties.Name="{i18n:I18n {x:Static l:VexL.FindBarWholeWord}}" />
+                                <ToggleButton
+                                    Classes="opt-toggle"
+                                    Content="(.*)"
+                                    IsChecked="{Binding IsRegex, Mode=TwoWay}"
+                                    helpers:ToolTipHelper.Text="{i18n:I18n {x:Static l:VexL.FindBarRegex}}"
+                                    AutomationProperties.Name="{i18n:I18n {x:Static l:VexL.FindBarRegex}}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Classes="search-hover" />
+                </Grid>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                    <Button
+                        x:Name="FindPrevButton"
+                        Classes="find-action"
+                        Command="{Binding FindPrev}"
+                        Content="{i18n:I18n {x:Static l:VexL.FindBarPrev}}" />
+                    <Button
+                        x:Name="FindNextButton"
+                        Classes="find-action"
+                        Command="{Binding FindNext}"
+                        Content="{i18n:I18n {x:Static l:VexL.FindBarNext}}" />
+                    <TextBlock Classes="find-error" Text="{Binding SearchError}" IsVisible="{Binding HasSearchError}"
+                               helpers:ToolTipHelper.Text="{Binding SearchError}" />
+                    <Border Classes="find-count" IsVisible="{Binding ShowFindCount}">
+                        <TextBlock Text="{Binding FindCountText}" AutomationProperties.Name="{Binding FindCountText}" />
+                    </Border>
+                    <Button
+                        Classes="find-close"
+                        Command="{Binding CloseFindPanel}"
+                        helpers:ToolTipHelper.Text="{i18n:I18n {x:Static l:VexL.FindBarClose}}"
+                        AutomationProperties.Name="{i18n:I18n {x:Static l:VexL.FindBarClose}}">
+                        <Path
+                            Width="16"
+                            Height="16"
+                            Data="M18 6L6 18 M6 6L18 18"
+                            Stretch="Uniform"
+                            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                            StrokeThickness="1.7"
+                            StrokeLineCap="Round" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding IsReplaceVisible}">
+                <TextBlock
+                    Grid.Column="0"
+                    Classes="find-label"
+                    Text="{i18n:I18n {x:Static l:VexL.FindBarReplace}}" />
+                <Grid
+                    Grid.Column="1"
+                    Classes="search-shell"
                     VerticalAlignment="Center">
                     <Border Classes="search-glow" />
                     <Border Classes="search-frame" Height="{DynamicResource VexUiFindFieldHeight}" Padding="{DynamicResource VexUiFindFieldPadding}">
@@ -146,70 +223,17 @@
                     </Border>
                     <Border Classes="search-hover" />
                 </Grid>
-                
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                    <Button
-                        x:Name="FindPrevButton"
-                        Classes="find-action"
-                        Command="{Binding FindPrev}"
-                        Content="{i18n:I18n {x:Static l:VexL.FindBarPrev}}" />
-                    <Button
-                        x:Name="FindNextButton"
-                        Classes="find-action"
-                        Command="{Binding FindNext}"
-                        Content="{i18n:I18n {x:Static l:VexL.FindBarNext}}" />
-                    <Button
-                        Classes="find-action"
-                        Command="{Binding ReplaceNext}"
-                        Content="{i18n:I18n {x:Static l:VexL.FindBarReplace}}" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
                     <Button
                         Classes="find-action"
                         Command="{Binding ReplaceAll}"
                         Content="{i18n:I18n {x:Static l:VexL.FindBarAll}}" />
-                    <TextBlock Classes="find-error" Text="{Binding SearchError}" IsVisible="{Binding HasSearchError}"
-                               helpers:ToolTipHelper.Text="{Binding SearchError}" />
-                    
-                    <Border Classes="find-count" IsVisible="{Binding ShowFindCount}">
-                        <TextBlock Text="{Binding FindCountText}" AutomationProperties.Name="{Binding FindCountText}" />
-                    </Border>
-                    
-                    <ToggleButton
-                        Classes="opt-toggle"
-                        Content=".*"
-                        IsChecked="{Binding IsRegex, Mode=TwoWay}"
-                        helpers:ToolTipHelper.Text="{i18n:I18n {x:Static l:VexL.FindBarRegex}}"
-                        AutomationProperties.Name="{i18n:I18n {x:Static l:VexL.FindBarRegex}}"
-                        VerticalAlignment="Center" />
-                    <ToggleButton
-                        Classes="opt-toggle"
-                        Content="Aa"
-                        IsChecked="{Binding IsMatchCase, Mode=TwoWay}"
-                        helpers:ToolTipHelper.Text="{i18n:I18n {x:Static l:VexL.FindBarMatchCase}}"
-                        AutomationProperties.Name="{i18n:I18n {x:Static l:VexL.FindBarMatchCase}}"
-                        VerticalAlignment="Center" />
-                    <ToggleButton
-                        Classes="opt-toggle"
-                        Content="W"
-                        IsChecked="{Binding IsWholeWord, Mode=TwoWay}"
-                        helpers:ToolTipHelper.Text="{i18n:I18n {x:Static l:VexL.FindBarWholeWord}}"
-                        AutomationProperties.Name="{i18n:I18n {x:Static l:VexL.FindBarWholeWord}}"
-                        VerticalAlignment="Center" />
                     <Button
-                        Classes="find-close"
-                        Command="{Binding CloseFindPanel}"
-                        helpers:ToolTipHelper.Text="{i18n:I18n {x:Static l:VexL.FindBarClose}}"
-                        AutomationProperties.Name="{i18n:I18n {x:Static l:VexL.FindBarClose}}">
-                        <Path
-                            Width="16"
-                            Height="16"
-                            Data="M18 6L6 18 M6 6L18 18"
-                            Stretch="Uniform"
-                            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                            StrokeThickness="1.7"
-                            StrokeLineCap="Round" />
-                    </Button>
+                        Classes="find-action"
+                        Command="{Binding ReplaceNext}"
+                        Content="{i18n:I18n {x:Static l:VexL.FindBarReplace}}" />
                 </StackPanel>
             </Grid>
-        </Border>
-    </ac:ContentExpansionAnimator>
+        </Grid>
+    </Border>
 </UserControl>

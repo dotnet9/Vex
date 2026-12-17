@@ -598,6 +598,7 @@ public static class VexL
     public static readonly string RecentNoFiles = "Vex.VexL.RecentNoFiles";
     public static readonly string RecentNoFolders = "Vex.VexL.RecentNoFolders";
     public static readonly string FindBarFind = "Vex.VexL.FindBarFind";
+    public static readonly string FindBarModeToggle = "Vex.VexL.FindBarModeToggle";
     public static readonly string FindBarText = "Vex.VexL.FindBarText";
     public static readonly string FindBarReplace = "Vex.VexL.FindBarReplace";
     public static readonly string FindBarNext = "Vex.VexL.FindBarNext";

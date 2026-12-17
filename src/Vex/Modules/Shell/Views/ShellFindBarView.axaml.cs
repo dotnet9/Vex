@@ -44,13 +44,16 @@ public partial class ShellFindBarView : UserControl
 
     private void QueuePreferredFocus()
     {
-        if (_model is not { IsVisible: true, IsReplaceVisible: true }) return;
+        if (_model is not { IsVisible: true }) return;
+        var preferReplace = _model.IsReplaceVisible;
         Dispatcher.UIThread.Post(() =>
         {
-            if (_model is not { IsVisible: true, IsReplaceVisible: true }) return;
-            if (ReplaceTextBox is not { } box || !IsEffectivelyVisible) return;
-            box.Focus();
-            box.SelectAll();
+            if (_model is not { IsVisible: true } || !IsEffectivelyVisible) return;
+            var preferReplaceNow = _model.IsReplaceVisible;
+            Control? target = preferReplace && preferReplaceNow ? ReplaceTextBox : FindTextBox;
+            if (target is null) return;
+            target.Focus();
+            if (target is TextBox box) box.SelectAll();
         }, DispatcherPriority.Background);
     }
 

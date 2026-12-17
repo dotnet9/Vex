@@ -44,13 +44,18 @@ public sealed class ShellFindBarViewModel : ReactiveObject
     public bool IsReplaceVisible
     {
         get => _isReplaceVisible;
-        set
+        private set
         {
             if (SetProperty(ref _isReplaceVisible, value))
             {
+                this.RaisePropertyChanged(nameof(ModeLabel));
             }
         }
     }
+
+    public string ModeLabel => _localizer.Get(IsReplaceVisible ? VexL.FindBarReplace : VexL.FindBarFind);
+
+    public void ToggleReplaceMode() => IsReplaceVisible = !IsReplaceVisible;
 
     public bool IsMatchCase
     {
