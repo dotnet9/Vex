@@ -16,9 +16,11 @@ public sealed partial class TitleBar
 
     private Window? CurrentWindow => Root?.Host?.TopLevel;
 
+    private string T(string key) => Vm.T(key);
+
     protected override void OnMount()
     {
-        _document = new State<string>((Vm.FileName ?? "未命名") + (Vm.IsDirty ? " *" : string.Empty));
+        _document = new State<string>((Vm.FileName ?? T(VexL.WorkbenchUntitledTitle)) + (Vm.IsDirty ? " *" : string.Empty));
         _fileMenuOpen = new State<bool>(false);
         _viewMenuOpen = new State<bool>(false);
         _helpMenuOpen = new State<bool>(false);
@@ -28,7 +30,7 @@ public sealed partial class TitleBar
             if (e.PropertyName == nameof(WorkbenchViewModel.FileName) ||
                 e.PropertyName == nameof(WorkbenchViewModel.IsDirty))
             {
-                _document!.Value = (Vm.FileName ?? "未命名") + (Vm.IsDirty ? " *" : string.Empty);
+                _document!.Value = (Vm.FileName ?? T(VexL.WorkbenchUntitledTitle)) + (Vm.IsDirty ? " *" : string.Empty);
             }
         };
     }
