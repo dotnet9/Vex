@@ -105,7 +105,7 @@ public partial class MarkdownPreviewView
             return;
         }
 
-        // 无当前项先定位（与源码/即时首击语义一致），有当前项替换当前高亮项。
+        
         if (!_previewCursor.HasCurrent)
         {
             _previewCursor.MoveNext();

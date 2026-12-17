@@ -77,12 +77,12 @@ public sealed class PreviewSearchCursorTests
     [Fact]
     public void AdvanceAfterReplace_SkipsMatchesInsideReplacement()
     {
-        // 原文 "aa"（命中 @0,2 长度 2? 用长度 1 简化）：命中 [0,1) [1,2)，把 @0 的 "a" 替换为 "aa"
+        
         var cursor = new PreviewSearchCursor();
         cursor.Reset([(0, 1), (1, 1)]);
         cursor.MoveNext();
 
-        // 替换后文本 "aaa" 的命中为 @0、@1、@3；@0/@1 落在替换文本 [0,2) 内，应跳过，当前项指向 @3
+        
         cursor.AdvanceAfterReplace(replacedStart: 0, replacementLength: 2, newMatches: [(0, 1), (1, 1), (3, 1)]);
         Assert.Equal(2, cursor.CurrentIndex);
         Assert.Equal((3, 1), cursor.Current);
