@@ -16,6 +16,7 @@ public sealed partial class CommandPalette
     {
         _query = new State<string>(string.Empty);
         _filtered.Value = Vm.FilteredCommands;
+        Invalidate();
     }
 
     protected override void OnUnmount()

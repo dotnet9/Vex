@@ -13,6 +13,7 @@ public sealed partial class ViewSwitcher
     protected override void OnMount()
     {
         _layout = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.Layout), x => x.Layout);
+        Invalidate();
     }
 
     protected override void OnUnmount()

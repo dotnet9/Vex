@@ -53,6 +53,7 @@ public sealed partial class WorkbenchToolbar
             _languageName = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.LanguageName), x => x.LanguageName);
             _layout = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.Layout), x => x.Layout);
             _languageVersion = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.LanguageVersion), x => x.LanguageVersion);
+            Invalidate();
         }
     }
 

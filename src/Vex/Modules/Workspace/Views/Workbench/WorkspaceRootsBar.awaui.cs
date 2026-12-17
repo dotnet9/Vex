@@ -19,6 +19,7 @@ public sealed partial class WorkspaceRootsBar
     {
         _roots = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.MountedRootPaths), x => x.MountedRootPaths);
         _activeRoot = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.ActiveRoot), x => x.ActiveRoot);
+        Invalidate();
     }
 
     protected override void OnUnmount()

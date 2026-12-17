@@ -112,7 +112,7 @@ public sealed class FileTreeService
         }
         return new FileNode
         {
-            Name = isRoot ? directory.FullName : directory.Name,
+            Name = directory.Name,
             FullPath = directory.FullName,
             IsDirectory = true,
             Children = children,

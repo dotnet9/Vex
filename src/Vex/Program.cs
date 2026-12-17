@@ -84,9 +84,14 @@ public sealed class VexApplication : Application
         var savedSettings = appSettings.Load();
         themeService.Set(savedSettings.Theme);
         themeService.SetPalette(savedSettings.Palette);
-        if (Array.IndexOf(LaunchArgs, "--theme") is { } themeIndex && themeIndex + 1 < LaunchArgs.Length)
+        var themeIndex = Array.IndexOf(LaunchArgs, "--theme");
+        if (themeIndex >= 0 && themeIndex + 1 < LaunchArgs.Length)
         {
-            themeService.Set(LaunchArgs[themeIndex + 1]);
+            var requestedTheme = LaunchArgs[themeIndex + 1];
+            if (requestedTheme is "light" or "dark")
+            {
+                themeService.Set(requestedTheme);
+            }
         }
         themeService.ThemeChanged += () => appSettings.Update(s =>
         {
@@ -141,6 +146,11 @@ public sealed class VexApplication : Application
         if (savedSettings.ActiveWorkspaceRoot is { } active && Directory.Exists(active))
         {
             workbenchVm.OpenFolder(active);
+        }
+        var folderArgument = LaunchArgs.FirstOrDefault(arg => !arg.StartsWith("--") && Directory.Exists(arg));
+        if (folderArgument is not null)
+        {
+            workbenchVm.OpenFolder(Path.GetFullPath(folderArgument));
         }
         workbenchVm.PropertyChanged += (_, e) =>
         {

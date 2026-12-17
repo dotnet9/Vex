@@ -30,6 +30,7 @@ public sealed partial class AboutPane
             : "0.0.0";
         _updateService = new UpdateCheckService("dotnet9", "Vex.Next", "vex-{version}-win-x64.exe");
         _updateStatus = new State<string>(string.Empty);
+        Invalidate();
         _downloadUrl = new State<string?>(() => null);
         Vm.PropertyChanged += (_, e) =>
         {

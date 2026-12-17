@@ -34,6 +34,7 @@ public sealed partial class FileTreeView
     {
         _tree = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.TreeRoot), x => x.TreeRoot);
         _savedExpandedFolders = AppSettingsService.CreateDefault().Load().ExpandedFolders;
+        Invalidate();
     }
 
     protected override void OnUnmount()

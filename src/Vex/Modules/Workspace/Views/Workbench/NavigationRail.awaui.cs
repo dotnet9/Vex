@@ -20,6 +20,7 @@ public sealed partial class NavigationRail
     protected override void OnMount()
     {
         _fileListVisible = new State<bool>(true);
+        Invalidate();
     }
 
     protected override void OnUnmount()

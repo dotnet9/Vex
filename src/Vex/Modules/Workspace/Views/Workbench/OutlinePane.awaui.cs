@@ -21,6 +21,7 @@ public sealed partial class OutlinePane
     {
         _items = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.OutlineItems), x => x.OutlineItems);
         _collapsed.Value = new HashSet<string>(AppSettingsService.CreateDefault().Load().CollapsedOutlineSections);
+        Invalidate();
     }
 
     protected override void OnUnmount()

@@ -28,6 +28,7 @@ public sealed partial class SettingsPane
         _autoSave = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.AutoSaveEnabled), x => x.AutoSaveEnabled);
         _typographyName = new State<string>(Vm.TypographyKey);
         _mcpStatus = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.McpStatusText), x => x.McpStatusText);
+        Invalidate();
     }
 
     protected override void OnUnmount()

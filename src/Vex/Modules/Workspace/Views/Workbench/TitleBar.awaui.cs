@@ -22,6 +22,7 @@ public sealed partial class TitleBar
         _fileMenuOpen = new State<bool>(false);
         _viewMenuOpen = new State<bool>(false);
         _helpMenuOpen = new State<bool>(false);
+        Invalidate();
         Vm.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(WorkbenchViewModel.FileName) ||

@@ -20,6 +20,7 @@ public sealed partial class StatusBarView
         _path = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.FilePath), x => x.FilePath ?? string.Empty);
         _words = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.WordCount), x => x.WordCount);
         _chars = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.CharacterCount), x => x.CharacterCount);
+        Invalidate();
     }
 
     protected override void OnUnmount()
