@@ -1,6 +1,7 @@
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using System.Text.RegularExpressions;
+using CodeWF.Avalonia.Markdown.Search;
 
 namespace CodeWF.Avalonia.Markdown.Editor.Services;
 
@@ -61,112 +62,32 @@ internal sealed class MarkdownSearchIndex(TextDocument document)
     private void Evaluate(MarkdownEditorSearchCommand command)
     {
         EvaluationCount++;
-        _matches = [];
-        _failure = null;
-        _failureDetail = null;
-        var text = _text ?? string.Empty;
-        var searchText = command.SearchText;
-        if (text.Length == 0 || searchText.Length == 0)
+        var result = MarkdownTextSearch.FindAll(
+            _text ?? string.Empty,
+            command.SearchText,
+            command.IsMatchCase,
+            command.IsWholeWord,
+            command.IsRegex,
+            out var textFailure,
+            out _failureDetail);
+        _failure = textFailure switch
         {
-            return;
-        }
-
-        if (!command.IsRegex)
+            MarkdownTextSearchFailure.InvalidRegex => MarkdownSearchFailure.InvalidRegex,
+            MarkdownTextSearchFailure.TimedOut => MarkdownSearchFailure.TimedOut,
+            _ => null,
+        };
+        switch (textFailure)
         {
-            FindLiteralMatches(text, command, _matches);
-            return;
-        }
-
-        var regex = TryCreateRegex(command, out _failure, out _failureDetail);
-        if (regex is null)
-        {
-            return;
-        }
-
-        try
-        {
-            foreach (Match match in regex.Matches(text))
-            {
-                if (!match.Success || match.Length == 0)
-                {
-                    continue;
-                }
-
-                if (!command.IsWholeWord || IsWholeWordMatch(text, match.Index, match.Length))
-                {
-                    _matches.Add(new MarkdownSearchMatch(match.Index, match.Length, match));
-                }
-            }
-        }
-        catch (RegexMatchTimeoutException exception)
-        {
-            CodeWF.Toolkit.Logging.Logger.Debug($"[MarkdownSearchIndex] {exception}");
-            _matches = [];
-            _failure = MarkdownSearchFailure.TimedOut;
-            _failureDetail = exception.Message;
-        }
-    }
-
-    private static void FindLiteralMatches(
-        string text,
-        MarkdownEditorSearchCommand command,
-        List<MarkdownSearchMatch> matches)
-    {
-        var comparison = command.IsMatchCase
-            ? StringComparison.Ordinal
-            : StringComparison.OrdinalIgnoreCase;
-        var offset = 0;
-        while (offset <= text.Length - command.SearchText.Length)
-        {
-            var index = text.IndexOf(command.SearchText, offset, comparison);
-            if (index < 0)
-            {
+            case MarkdownTextSearchFailure.InvalidRegex:
+                CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownSearchIndex] invalid regex: {_failureDetail}");
                 break;
-            }
-
-            if (!command.IsWholeWord || IsWholeWordMatch(text, index, command.SearchText.Length))
-            {
-                matches.Add(new MarkdownSearchMatch(index, command.SearchText.Length));
-            }
-
-            offset = index + command.SearchText.Length;
+            case MarkdownTextSearchFailure.TimedOut:
+                CodeWF.Toolkit.Logging.Logger.Debug($"[MarkdownSearchIndex] timed out: {_failureDetail}");
+                break;
         }
+
+        _matches = result
+            .Select(match => new MarkdownSearchMatch(match.Index, match.Length, match.RegexMatch))
+            .ToList();
     }
-
-    private static Regex? TryCreateRegex(
-        MarkdownEditorSearchCommand command,
-        out MarkdownSearchFailure? failure,
-        out string? failureDetail)
-    {
-        failure = null;
-        failureDetail = null;
-        var options = RegexOptions.Multiline;
-        if (!command.IsMatchCase)
-        {
-            options |= RegexOptions.IgnoreCase;
-        }
-
-        try
-        {
-            return new Regex(command.SearchText, options, TimeSpan.FromSeconds(1));
-        }
-        catch (ArgumentException exception)
-        {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownSearchIndex] {exception}", exception);
-            failure = MarkdownSearchFailure.InvalidRegex;
-            failureDetail = exception.Message;
-            return null;
-        }
-    }
-
-    private static bool IsWholeWordMatch(string text, int index, int length)
-    {
-        var before = index <= 0 ? '\0' : text[index - 1];
-        var afterIndex = index + length;
-        var after = afterIndex >= text.Length ? '\0' : text[afterIndex];
-        return !IsWordCharacter(before) && !IsWordCharacter(after);
-    }
-
-    private static bool IsWordCharacter(char value) =>
-        char.IsLetterOrDigit(value) || value == '_';
 }
