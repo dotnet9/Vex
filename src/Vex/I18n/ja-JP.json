@@ -1305,6 +1305,8 @@
       "WorkbenchExportedFormat": "エクスポートしました {0}",
       "WorkbenchExportMd": "MD エクスポート",
       "WorkbenchCopyMd": "MD コピー",
+      "RetryWatcher": "監視を再試行",
+      "RemoveRootUnsavedConfirmFormat": "「{0}」に未保存の変更があります。それでも削除しますか？未保存の内容は失われます。",
       "SidebarResize": "文書ナビゲーションの幅を調整",
       "FrontMatterTitle": "メタデータ",
       "WorkbenchPasteConverted": "HTML から変換して貼り付けました",

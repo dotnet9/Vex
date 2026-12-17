@@ -1305,6 +1305,8 @@
       "WorkbenchExportedFormat": "已导出 {0}",
       "WorkbenchExportMd": "导出 MD",
       "WorkbenchCopyMd": "复制 MD",
+      "RetryWatcher": "重试监听",
+      "RemoveRootUnsavedConfirmFormat": "「{0}」内有未保存的更改，仍要移除吗？未保存内容将丢失。",
       "SidebarResize": "调整文档导航宽度",
       "FrontMatterTitle": "元数据",
       "WorkbenchPasteConverted": "已从 HTML 转换粘贴",

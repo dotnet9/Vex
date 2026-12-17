@@ -184,4 +184,45 @@ public sealed class DocumentRenameDeleteTests : IDisposable
         Assert.NotNull(error);
         await Task.CompletedTask;
     }
+
+    [Fact]
+    public async Task HasUnsavedDocumentsUnder_DetectsDirtyDocInRoot()
+    {
+        var path = TempPath("脏.md");
+        await File.WriteAllTextAsync(path, "原文");
+        var vm = CreateVm();
+        await vm.OpenPathAsync(path);
+
+        Assert.False(vm.HasUnsavedDocumentsUnder(_root));
+        vm.SetMarkdown("改动");
+        Assert.True(vm.HasUnsavedDocumentsUnder(_root));
+    }
+
+    [Fact]
+    public async Task HasUnsavedDocumentsUnder_FalseForOtherRoot()
+    {
+        var outside = Path.Combine(_root, "外部");
+        Directory.CreateDirectory(outside);
+        var path = TempPath("外部.md");
+        await File.WriteAllTextAsync(path, "原文");
+        var vm = CreateVm();
+        await vm.OpenPathAsync(path);
+        vm.SetMarkdown("改动");
+
+        Assert.False(vm.HasUnsavedDocumentsUnder(outside));
+    }
+
+    [Fact]
+    public async Task RemoveRoot_CleansUpAndKeepsDisk()
+    {
+        var root = Path.Combine(_root, "被移除");
+        Directory.CreateDirectory(root);
+        var vm = CreateVm();
+        vm.MountRoot(root);
+
+        vm.RemoveRoot(root);
+
+        Assert.False(vm.MountedRootPaths.Contains(root, StringComparer.OrdinalIgnoreCase));
+        Assert.True(Directory.Exists(root));
+    }
 }

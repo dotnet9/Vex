@@ -5,12 +5,31 @@
         {
             <div class="root-row @(path == _activeRoot?.Value ? "root-active" : null)" @onclick="() => ActivateRoot(path)">
                 <text class="root-name">@System.IO.Path.GetFileName(path)</text>
-                <Button Class="root-remove" @onclick="() => _ = RemoveRootImpl(path)">×</Button>
+                <div class="root-actions">
+                    <Button Class="root-retry" AriaLabel="@T(VexL.RetryWatcher)" @onclick="() => RetryWatcher(path)">⟳</Button>
+                    <Button Class="root-remove" AriaLabel="@T(VexL.MenuDeleteDocument)" @onclick="() => _ = RemoveRootImpl(path)">×</Button>
+                </div>
             </div>
         }
     }
     <Button Class="root-add" @onclick="() => _ = AddRootAsync()">@T(VexL.WorkspaceAddRoot)</Button>
 </div>
+@if (_guardVisible.Value)
+{
+    <div class="overlay-layer">
+        <div class="app-dialog" role="alertdialog" aria-modal="true">
+            <div class="dlg-titlebar"><text class="dlg-title">@T(VexL.MenuDeleteDocument)</text></div>
+            <div class="dlg-body">
+                <text class="dlg-msg">@string.Format(T(VexL.RemoveRootUnsavedConfirmFormat), System.IO.Path.GetFileName(_guardPath))</text>
+                <text class="dlg-path">@_guardPath</text>
+                <div class="dlg-actions">
+                    <Button Class="dlg-btn" @onclick="() => CancelGuard()">@T(VexL.Cancel)</Button>
+                    <Button Class="dlg-btn danger" @onclick="() => ConfirmGuardRemove()">@T(VexL.Delete)</Button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 <style>
     .roots-bar {
@@ -39,10 +58,21 @@
         color: var(--fg);
     }
 
-    .root-remove {
+    .root-actions {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .root-remove,
+    .root-retry {
         min-height: 20px;
         padding: 0 6px;
         font-size: 12px;
+    }
+
+    .root-retry:hover {
+        color: var(--accent);
     }
 
     .root-add {

@@ -1305,6 +1305,8 @@
       "WorkbenchExportedFormat": "Exported {0}",
       "WorkbenchExportMd": "Export MD",
       "WorkbenchCopyMd": "Copy MD",
+      "RetryWatcher": "Retry watching",
+      "RemoveRootUnsavedConfirmFormat": "“{0}” contains unsaved changes. Remove anyway? Unsaved content will be lost.",
       "SidebarResize": "Resize document navigation",
       "FrontMatterTitle": "Metadata",
       "WorkbenchPasteConverted": "Pasted as converted Markdown",

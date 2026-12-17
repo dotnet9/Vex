@@ -38,7 +38,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     private string? _rootPath;
     private string _statusText;
     private string _titleText;
-    private WorkspaceFileWatcher? _watcher;
+    private readonly Dictionary<string, WorkspaceFileWatcher> _watchers = new(StringComparer.OrdinalIgnoreCase);
 
     public IReadOnlyList<WorkspaceRoot> MountedRoots => _rootsService.Roots;
 
@@ -58,6 +58,16 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void RemoveRoot(string path)
     {
+        var normalized = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        foreach (var key in _watchers.Keys.Where(key =>
+            key.StartsWith(normalized + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(key, normalized, StringComparison.OrdinalIgnoreCase)).ToList())
+        {
+            if (_watchers.Remove(key, out var watcher))
+            {
+                watcher.Dispose();
+            }
+        }
         _rootsService.Remove(path);
         RootsVersion++;
         RaisePropertyChanged(nameof(MountedRootPaths));
@@ -1321,9 +1331,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         var documentDirectory = Path.GetDirectoryName(Path.GetFullPath(path));
         if (!string.IsNullOrEmpty(documentDirectory) && (RootPath is null || !Path.GetFullPath(path).StartsWith(Path.GetFullPath(RootPath), StringComparison.OrdinalIgnoreCase)))
         {
-            _watcher?.Dispose();
-            _watcher = new WorkspaceFileWatcher(documentDirectory);
-            _watcher.Start();
+            EnsureWatcher(documentDirectory);
         }
     }
 
@@ -1438,9 +1446,47 @@ public sealed class WorkbenchViewModel : ObservableObject
         _rootsService.SetActive(path);
         RootPath = path;
         TreeRoot = _fileTree.LoadTree(path);
-        _watcher?.Dispose();
-        _watcher = new WorkspaceFileWatcher(path);
-        _watcher.Start();
+        EnsureWatcher(path);
+    }
+
+    private void EnsureWatcher(string directory)
+    {
+        if (_watchers.ContainsKey(directory))
+        {
+            return;
+        }
+        var watcher = new WorkspaceFileWatcher(directory);
+        watcher.Start();
+        _watchers[directory] = watcher;
+    }
+
+    public void RetryWatcher(string directory)
+    {
+        if (!Directory.Exists(directory))
+        {
+            StatusText = T(VexL.RetryWatcher) + " · " + directory;
+            RaisePropertyChanged(nameof(StatusText));
+            return;
+        }
+        if (_watchers.Remove(directory, out var existing))
+        {
+            existing.Dispose();
+        }
+        EnsureWatcher(directory);
+        StatusText = T(VexL.RetryWatcher) + " · " + directory;
+        RaisePropertyChanged(nameof(StatusText));
+    }
+
+    public bool HasUnsavedDocumentsUnder(string rootPath)
+    {
+        if (!Store.IsDirty || Store.FilePath is null)
+        {
+            return false;
+        }
+        var root = Path.GetFullPath(rootPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var file = Path.GetFullPath(Store.FilePath);
+        return file.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(file, root, StringComparison.OrdinalIgnoreCase);
     }
 
     public void Handle(WorkspaceFilesChangedCommand command)

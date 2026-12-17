@@ -1311,6 +1311,8 @@ namespace Vex
         public static readonly string WorkbenchExportedFormat = "Vex.VexL.WorkbenchExportedFormat";
         public static readonly string WorkbenchExportMd = "Vex.VexL.WorkbenchExportMd";
         public static readonly string WorkbenchCopyMd = "Vex.VexL.WorkbenchCopyMd";
+        public static readonly string RetryWatcher = "Vex.VexL.RetryWatcher";
+        public static readonly string RemoveRootUnsavedConfirmFormat = "Vex.VexL.RemoveRootUnsavedConfirmFormat";
         public static readonly string SidebarResize = "Vex.VexL.SidebarResize";
         public static readonly string FrontMatterTitle = "Vex.VexL.FrontMatterTitle";
         public static readonly string WorkbenchPasteConverted = "Vex.VexL.WorkbenchPasteConverted";
