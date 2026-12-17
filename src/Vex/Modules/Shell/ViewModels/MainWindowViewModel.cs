@@ -1232,12 +1232,16 @@ public sealed partial class MainWindowViewModel : ReactiveObject
 
     public void ShowFindPanel()
     {
-        
+
         if (IsGitMode) IsGitMode = false;
         FindBar.ShowFindPanel();
     }
         public void ShowPreferences() => CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.ShowPreferences));
-    public void ShowReplacePanel() => FindBar.ShowReplacePanel();
+    public void ShowReplacePanel()
+    {
+        if (IsGitMode) IsGitMode = false;
+        FindBar.ShowReplacePanel();
+    }
     public void CloseFindPanel() => FindBar.CloseFindPanel();
     public void FindNext() => FindBar.FindNext();
     public void ReplaceNext() => FindBar.ReplaceNext();

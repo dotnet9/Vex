@@ -233,6 +233,16 @@ public sealed class MarkdownEditorViewModel : ReactiveObject
         if (action == EditorActionKind.Image) { _ = InsertImageAsync(); return; }
         if (action == EditorActionKind.Undo) { _workbench.UndoDocument(); return; }
         if (action == EditorActionKind.Redo) { _workbench.RedoDocument(); return; }
+        if (action == EditorActionKind.ShowFindPanel)
+        {
+            EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.ShowFindPanel));
+            return;
+        }
+        if (action == EditorActionKind.ShowReplacePanel)
+        {
+            EventBus.Default.Publish(new ShellActionCommand(ShellActionKind.ShowReplacePanel));
+            return;
+        }
         if (_workbench.IsInstantEditing)
         {
             if (action == EditorActionKind.FocusEditor && _workbench.LiveEditor is { } focused)
