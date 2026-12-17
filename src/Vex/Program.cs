@@ -8,7 +8,7 @@ namespace Vex;
 internal sealed class Program
 {
     [STAThread]
-    public static void Main(string[] args)
+    public static int Main(string[] args)
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         Vex.Core.Services.CrashLog.Install();
@@ -33,54 +33,69 @@ internal sealed class Program
         if (args is ["--verify-ui", var uiDirectory])
         {
             RuntimeVerification.RunUi(uiDirectory);
-            return;
+            return 0;
         }
         if (args is ["--verify-layout", var layoutDirectory])
         {
             RuntimeVerification.RunLayout(layoutDirectory);
-            return;
+            return 0;
         }
         if (args is ["--verify-ui", var sampleDirectory, var sampleArticle])
         {
             RuntimeVerification.RunUi(sampleDirectory, sampleArticle);
-            return;
+            return 0;
         }
         if (args is ["--verify-runtime", var directory])
         {
             RuntimeVerification.Run(directory);
-            return;
+            return 0;
         }
         if (args is ["--verify-git", var gitRepository])
         {
             RuntimeVerification.RunGit(gitRepository);
-            return;
+            return 0;
         }
         if (args is ["--git-run", var runRepository, var runAction, var runArgument, var runPaths])
         {
             RuntimeVerification.RunGitExecute(runRepository, runAction, runArgument, runPaths);
-            return;
+            return 0;
         }
         
         
         if (args is ["--git-run", var runRepo4, var runAction4, var runArg4])
         {
             RuntimeVerification.RunGitExecute(runRepo4, runAction4, runArg4);
-            return;
+            return 0;
         }
         if (args is ["--git-run", var runRepo3, var runAction3])
         {
             RuntimeVerification.RunGitExecute(runRepo3, runAction3, null);
-            return;
+            return 0;
+        }
+        if (args is ["open", ..])
+        {
+            if (args.Length == 1)
+            {
+                Vex.Cli.CliConsole.Attach();
+                Console.Error.WriteLine("用法: vex open <文件路径>");
+                return 1;
+            }
+            args = args[1..];
+        }
+        if (Vex.Cli.CliLauncher.TryHandle(args))
+        {
+            return Vex.Cli.CliLauncher.ExitCode;
         }
         if (Core.Services.SingleInstance.IsNewWindowRequest(args))
         {
             BuildAvaloniaApp().StartWithClassicDesktopLifetime(Core.Services.SingleInstance.StripNewWindowArgument(args));
-            return;
+            return 0;
         }
         if (Core.Services.SingleInstance.TryAcquire(args))
         {
             BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         }
+        return 0;
     }
 
     public static AppBuilder BuildAvaloniaApp()
