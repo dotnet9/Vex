@@ -48,6 +48,20 @@ public sealed partial class FormatToolbar
 
     private void TaskLine() => Vm.ToggleTaskList(QuerySelection().StartOffset);
 
+    private void InsertLink() => InsertSnippet("[链接文字](https://example.com)");
+
+    private void InsertImageSnippet() => InsertSnippet("![图片描述](image.png)");
+
+    private void InsertTable() => InsertSnippet("\n| 列一 | 列二 |\n| --- | --- |\n| 内容 | 内容 |\n");
+
+    private void InsertCodeBlock() => InsertSnippet("\n```\n代码内容\n```\n");
+
+    private void InsertSnippet(string snippet)
+    {
+        var selection = QuerySelection();
+        Vm.InsertAt(selection.StartOffset, snippet);
+    }
+
     private void EmitWrap(string marker)
     {
         var selection = QuerySelection();

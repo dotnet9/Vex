@@ -184,6 +184,38 @@ public sealed class FormatOperationTests : IDisposable
     }
 
     [Fact]
+    public void InsertAt_PutsSnippetAtOffset()
+    {
+        var vm = CreateLoaded("前后");
+
+        vm.InsertAt(2, "[链接](https://example.com)");
+
+        Assert.Equal("前后[链接](https://example.com)", vm.Markdown);
+    }
+
+    [Fact]
+    public void InsertAt_OutOfRangeIsNoOp()
+    {
+        var vm = CreateLoaded("正文");
+
+        vm.InsertAt(99, "片段");
+
+        Assert.Equal("正文", vm.Markdown);
+    }
+
+    [Fact]
+    public void InsertAt_ThenUndo_RestoresText()
+    {
+        var vm = CreateLoaded("正文");
+
+        vm.InsertAt(2, "补充");
+        Assert.Equal("正文补充", vm.Markdown);
+
+        vm.Undo();
+        Assert.Equal("正文", vm.Markdown);
+    }
+
+    [Fact]
     public void UndoRedo_RevertsAndReappliesFormatOperation()
     {
         var vm = CreateLoaded("标题行\n");

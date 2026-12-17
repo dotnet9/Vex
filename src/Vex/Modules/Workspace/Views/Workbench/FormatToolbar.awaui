@@ -18,6 +18,19 @@
         <Button Class="format-button" AriaLabel="@T(VexL.UnorderedList)" @onclick="() => ListLine()">•</Button>
         <Button Class="format-button" AriaLabel="@T(VexL.OrderedList)" @onclick="() => OrderedListLine()">1.</Button>
         <Button Class="format-button" AriaLabel="@T(VexL.TaskList)" @onclick="() => TaskLine()">☐</Button>
+        <span class="format-divider"></span>
+        <Button Class="format-button" AriaLabel="@T(VexL.Link)" @onclick="() => InsertLink()">
+            <svg class="format-icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>
+        </Button>
+        <Button Class="format-button" AriaLabel="@T(VexL.Image)" @onclick="() => InsertImageSnippet()">
+            <svg class="format-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>
+        </Button>
+        <Button Class="format-button" AriaLabel="@T(VexL.Table)" @onclick="() => InsertTable()">
+            <svg class="format-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 4v16M16 4v16"/></svg>
+        </Button>
+        <Button Class="format-button" AriaLabel="@T(VexL.CodeBlock)" @onclick="() => InsertCodeBlock()">
+            <svg class="format-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 8-4 4 4 4m6-8 4 4-4 4"/></svg>
+        </Button>
     </div>
 </div>
 
@@ -60,6 +73,17 @@
         height: 18px;
         background-color: var(--line);
         margin: 0 4px;
+    }
+
+    .format-button .format-icon {
+        width: 14px;
+        height: 14px;
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
     }
 
     .format-toolbar .band-heading {

@@ -286,6 +286,17 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void ToggleTaskList(int start) => ToggleLinePrefix(start, "- [ ] ");
 
+    public void InsertAt(int offset, string snippet)
+    {
+        var markdown = Store.Markdown;
+        if (offset < 0 || offset > markdown.Length)
+        {
+            return;
+        }
+        Store.CommitContent(markdown[..offset] + snippet + markdown[offset..]);
+        EventBus.Default.Publish(new FindMatchNavigatedCommand(offset, snippet.Length));
+    }
+
     private void ToggleLinePrefix(int start, string prefix)
     {
         var markdown = Store.Markdown;
