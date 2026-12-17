@@ -142,6 +142,7 @@ public sealed class DraftRecoveryTests : IDisposable
 
         Assert.False(vm.HasPath);
         Assert.Equal("独立草稿内容", vm.Markdown);
+        Assert.True(vm.IsDirty);
         Assert.False(File.Exists(TempPath("来源.md")));
         Assert.Null(drafts.ListDrafts().FirstOrDefault(d => d.Markdown == "独立草稿内容"));
     }

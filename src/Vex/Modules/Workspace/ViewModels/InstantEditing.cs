@@ -7,6 +7,7 @@ namespace Vex.Modules.Workspace.ViewModels;
 
 public sealed record InstantBlock(int Index, int Start, int End, string Kind, string Raw, string Plain, int Level)
 {
+    public int Line { get; init; }
     public bool? Checked { get; init; }
     public DocumentTable? Table { get; init; }
     public bool IsPlainQuote => Kind == "quote" && Raw.TrimStart().TrimStart('>').Trim() == Plain && IsPlainText;
@@ -50,6 +51,7 @@ public static class InstantEditing
             var raw = markdown[start..end];
             result.Add(new InstantBlock(i, start, end, block.Kind, raw, block.Plain, block.Level)
             {
+                Line = block.Line,
                 Checked = block.Checked,
                 Table = block.Kind == "table" ? DocumentTable.TryParse(raw) : null,
             });
@@ -70,7 +72,7 @@ public static class InstantEditing
         var starts = new List<int> { 0 };
         for (var i = 0; i < markdown.Length; i++)
         {
-            if (markdown[i] == '\n')
+            if (markdown[i] == '\n' || markdown[i] == '\r' && (i + 1 == markdown.Length || markdown[i + 1] != '\n'))
             {
                 starts.Add(i + 1);
             }

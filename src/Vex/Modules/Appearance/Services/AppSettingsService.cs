@@ -9,6 +9,8 @@ public sealed class AppSettings
 {
     public string Theme { get; set; } = "light";
     public string Density { get; set; } = "normal";
+    public WritingPreferences Writing { get; set; } = new();
+    public string Typography { get; set; } = "Simple";
     public string Palette { get; set; } = "graphite";
     public CustomPalette[] CustomPalettes { get; set; } = [];
     public string Language { get; set; } = "zh-CN";

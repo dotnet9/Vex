@@ -706,17 +706,25 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(GuideStep));
     }
 
+    public PresentationSlide[] Slides { get; private set; } = [];
+
+    public void PresentDocument()
+    {
+        if (IsPresenting) return;
+        Slides = PresentationDeck.Create(Markdown, FileName ?? T(VexL.WorkbenchUntitledTitle));
+        BeginPresentation(Slides.Select(page => page.Heading).ToArray());
+    }
+
     public void StartPresentation()
     {
-        if (IsPresenting)
-        {
-            return;
-        }
-        PresentationSections = OutlineItems.Where(item => item.Level <= 2).ToList();
-        if (PresentationSections.Count == 0)
-        {
-            return;
-        }
+        if (IsPresenting) return;
+        BeginPresentation(OutlineItems.Where(item => item.Level <= 2).ToArray());
+    }
+
+    private void BeginPresentation(OutlineItem[] sections)
+    {
+        if (sections.Length == 0) return;
+        PresentationSections = sections;
         IsPresenting = true;
         PresentationIndex = 0;
         PublishPresentationSection();
@@ -733,6 +741,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             return;
         }
         IsPresenting = false;
+        Slides = [];
         PresentationIndex = -1;
         PresentationSections = Array.Empty<OutlineItem>();
         EventBus.Default.Publish(new MarkdownPreviewRefreshCommand(Store.Markdown, Store.FilePath, DateTimeOffset.UtcNow.Ticks));
@@ -744,23 +753,15 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void NextSection()
     {
-        if (IsPresenting is false || PresentationIndex >= PresentationSections.Count - 1)
-        {
-            return;
-        }
-        PresentationIndex++;
-        PublishPresentationSection();
-        RaisePropertyChanged(nameof(PresentationIndex));
-        RaisePropertyChanged(nameof(CurrentSection));
+        NavigatePresentation(PresentationIndex + 1);
     }
 
-    public void PreviousSection()
+    public void PreviousSection() => NavigatePresentation(PresentationIndex - 1);
+
+    public void NavigatePresentation(int index)
     {
-        if (IsPresenting is false || PresentationIndex <= 0)
-        {
-            return;
-        }
-        PresentationIndex--;
+        if (!IsPresenting || index < 0 || index >= PresentationSections.Count || index == PresentationIndex) return;
+        PresentationIndex = index;
         PublishPresentationSection();
         RaisePropertyChanged(nameof(PresentationIndex));
         RaisePropertyChanged(nameof(CurrentSection));
@@ -768,7 +769,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private void PublishPresentationSection()
     {
-        if (CurrentSection is { } section)
+        if (Slides.Length == 0 && CurrentSection is { } section)
         {
             EventBus.Default.Publish(new NavigateToLineCommand(section.Line));
         }
@@ -1667,17 +1668,12 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return;
         }
-        var content = DetectedDraft.Markdown;
-        _drafts.ClearDraft(DetectedDraft.FilePath);
+        var draft = DetectedDraft;
         DetectedDraft = null;
         DraftDetectionVersion++;
-        Store.LoadNew(content);
-        RaisePropertyChanged(nameof(Markdown));
+        RestoreDraftAsUnsaved(draft);
         RaisePropertyChanged(nameof(DetectedDraft));
         RaisePropertyChanged(nameof(DraftDetectionVersion));
-        RecountContent();
-        StatusText = T(VexL.StatusRecoveredAutoSaveDraft);
-        RaisePropertyChanged(nameof(StatusText));
     }
 
     public void DiscardDetectedDraft()
@@ -1697,9 +1693,8 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void RestoreDraftAsUnsaved(DraftEntry entry)
     {
-        Store.LoadNew(entry.Markdown);
-        RaisePropertyChanged(nameof(Markdown));
-        RecountContent();
+        Store.LoadNew();
+        SetMarkdown(entry.Markdown);
         _drafts.ClearDraft(entry.FilePath);
         StatusText = T(VexL.StatusRecoveredAutoSaveDraft);
         RaisePropertyChanged(nameof(StatusText));
@@ -1812,6 +1807,28 @@ public sealed class WorkbenchViewModel : ObservableObject
     public string EditorFontFamily { get; private set; } = "\"Cascadia Code\", Consolas, \"Microsoft YaHei UI\", monospace";
 
     public int EditorPrefsVersion { get; private set; }
+    public WritingPreferences Writing { get; private set; } = new();
+    public string WatermarkText => Writing.Watermark ?? $"{T(VexL.ChineseName)} {T(VexL.AppName)}";
+
+    public void ConfigureWriting(WritingPreferences options)
+    {
+        var next = options.Normalize();
+        if (Writing == next) return;
+        if (Writing.Motion != next.Motion || Writing.Radius != next.Radius)
+        {
+            AwA.Arc.ArcTheme.Apply(theme => theme.Motion(next.Motion switch
+            {
+                1 => AwA.Arc.ArcMotionLevel.Reduced,
+                2 => AwA.Arc.ArcMotionLevel.Off,
+                _ => AwA.Arc.ArcMotionLevel.Full
+            }).CornerScale(next.Radius * 0.5));
+        }
+        Writing = next;
+        _attachmentService.SetDirectory(Writing.AssetFolder);
+        EditorPrefsVersion++;
+        RaisePropertyChanged(nameof(Writing));
+        RaisePropertyChanged(nameof(EditorPrefsVersion));
+    }
 
     public void SetEditorPreferences(double fontSize, string fontFamily)
     {
@@ -1827,6 +1844,8 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         AutoSaveEnabled = enabled;
         AutoSaveDelayMilliseconds = Math.Clamp(delayMilliseconds, 1000, 60000);
+        RaisePropertyChanged(nameof(AutoSaveEnabled));
+        RaisePropertyChanged(nameof(AutoSaveDelayMilliseconds));
         if (AutoSaveEnabled is false)
         {
             _autoSaveTimer?.Dispose();

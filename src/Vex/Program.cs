@@ -111,6 +111,8 @@ public sealed class VexApplication : Application
         workbenchVm.RestoreOutline(savedSettings.CollapsedOutlineSections);
         workbenchVm.SetFileSort(savedSettings.FileSortKey);
         workbenchVm.SetEditorPreferences(savedSettings.EditorFontSize, savedSettings.EditorFontFamily);
+        workbenchVm.ConfigureWriting(savedSettings.Writing ?? new WritingPreferences());
+        workbenchVm.SetTypography(savedSettings.Typography);
         workbenchVm.SetAutoSave(savedSettings.AutoSave, savedSettings.AutoSaveDelayMilliseconds);
         workbenchVm.SetMapDisplay(
             savedSettings.MindMapSummaryLength,
@@ -175,8 +177,19 @@ public sealed class VexApplication : Application
                 {
                     s.EditorFontSize = workbenchVm.EditorFontSize;
                     s.EditorFontFamily = workbenchVm.EditorFontFamily;
+                    s.Writing = workbenchVm.Writing;
                 });
             }
+            if (e.PropertyName == nameof(WorkbenchViewModel.AutoSaveDelayMilliseconds))
+            {
+                appSettings.Update(s =>
+                {
+                    s.AutoSave = workbenchVm.AutoSaveEnabled;
+                    s.AutoSaveDelayMilliseconds = workbenchVm.AutoSaveDelayMilliseconds;
+                });
+            }
+            if (e.PropertyName == nameof(WorkbenchViewModel.TypographyKey))
+                appSettings.Update(s => s.Typography = workbenchVm.TypographyKey);
             if (e.PropertyName == nameof(WorkbenchViewModel.RootsVersion))
             {
                 appSettings.Update(s =>

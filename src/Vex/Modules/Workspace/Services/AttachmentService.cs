@@ -8,7 +8,9 @@ namespace Vex.Modules.Workspace.Services;
 
 public sealed class AttachmentService
 {
-    private readonly string _assetsDirectoryName;
+    private string _assetsDirectoryName;
+
+    internal void SetDirectory(string name) => _assetsDirectoryName = name;
 
     public AttachmentService(string assetsDirectoryName = "assets")
     {
