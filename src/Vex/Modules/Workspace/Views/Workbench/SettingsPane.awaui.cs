@@ -13,15 +13,21 @@ public sealed partial class SettingsPane
 
     public Action? Closed { get; set; }
 
+    public Action? GenerateTokenRequested { get; set; }
+
+    public Action? McpToggleRequested { get; set; }
+
     private State<double>? _fontSize;
     private State<bool>? _autoSave;
     private State<string>? _typographyName;
+    private State<string>? _mcpStatus;
 
     protected override void OnMount()
     {
         _fontSize = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.EditorFontSize), x => x.EditorFontSize);
         _autoSave = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.AutoSaveEnabled), x => x.AutoSaveEnabled);
         _typographyName = new State<string>(Vm.TypographyKey);
+        _mcpStatus = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.McpStatusText), x => x.McpStatusText);
     }
 
     protected override void OnUnmount()

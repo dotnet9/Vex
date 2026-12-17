@@ -20,6 +20,7 @@ public sealed partial class WorkbenchView
     private readonly State<bool> _paletteVisible = new(false);
     private readonly State<bool> _settingsVisible = new(false);
     private readonly State<bool> _aboutVisible = new(false);
+    private Vex.Modules.Mcp.Services.McpHostService? _mcpHost;
     private readonly State<string> _searchQuery = new(string.Empty);
     private readonly State<System.Collections.Generic.IReadOnlyList<FileSearchResult>?> _searchResults = new(() => null);
     private System.Threading.CancellationTokenSource? _searchDebounce;
@@ -186,6 +187,59 @@ public sealed partial class WorkbenchView
     private void ToggleAbout()
     {
         _aboutVisible.Value = !_aboutVisible.Value;
+    }
+
+    private string McpToken()
+    {
+        var settingsService = new Vex.Modules.Appearance.Services.AppSettingsService(
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "settings.json"));
+        return settingsService.Load().McpToken;
+    }
+
+    private void GenerateMcpToken()
+    {
+        var token = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N").Substring(0, 16);
+        var settingsService = new Vex.Modules.Appearance.Services.AppSettingsService(
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "settings.json"));
+        settingsService.Update(s => s.McpToken = token);
+        Vm.SetStatus("MCP token generated");
+    }
+
+    private void ToggleMcp()
+    {
+        if (_mcpHost is { } running)
+        {
+            running.Stop();
+            _mcpHost = null;
+            Vm.SetMcpState(false, Vm.McpPort, Vm.T(VexL.SettingsMcpOff));
+            return;
+        }
+        var settings = new Vex.Modules.Appearance.Services.AppSettingsService(
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "settings.json")).Load();
+        if (string.IsNullOrWhiteSpace(settings.McpToken))
+        {
+            Vm.SetStatus(Vm.T(VexL.SettingsMcpTokenMissing));
+            return;
+        }
+        var registry = new Vex.Core.Mcp.McpToolRegistry();
+        new Vex.Modules.Mcp.Services.WorkbenchTools(Vm).RegisterAll(registry);
+        var protocol = new Vex.Core.Mcp.McpProtocol(registry);
+        var host = new Vex.Modules.Mcp.Services.McpHostService(protocol, new Vex.Modules.Mcp.Services.McpHostOptions
+        {
+            Port = settings.McpPort,
+            Token = settings.McpToken,
+        });
+        try
+        {
+            host.Start();
+        }
+        catch (Exception)
+        {
+            Vm.SetStatus("MCP port busy: " + settings.McpPort);
+            return;
+        }
+        _mcpHost = host;
+        Vm.SetMcpState(true, settings.McpPort, Vm.T(VexL.SettingsMcpOn) + " " + host.Endpoint);
     }
 
     private async Task TryPasteImageAsync(KeyEvent e)

@@ -1435,7 +1435,14 @@
       "InstantEditBlock": "Click a block to edit",
       "InstantBlockUpdated": "Block synced to the document",
       "WBFocusMode": "Focus",
-      "WBTypewriterMode": "Typewriter"
+      "WBTypewriterMode": "Typewriter",
+      "SettingsMcp": "Local MCP",
+      "SettingsMcpOn": "Running",
+      "SettingsMcpOff": "Stopped",
+      "SettingsMcpGenerateToken": "Generate Token",
+      "SettingsMcpEnable": "Enable",
+      "SettingsMcpDisable": "Disable",
+      "SettingsMcpTokenMissing": "Generate a token first"
     }
   }
 }

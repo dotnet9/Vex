@@ -1435,7 +1435,14 @@
       "InstantEditBlock": "點擊塊開始編輯",
       "InstantBlockUpdated": "本塊已同步到正文",
       "WBFocusMode": "專注",
-      "WBTypewriterMode": "打字機"
+      "WBTypewriterMode": "打字機",
+      "SettingsMcp": "本機 MCP",
+      "SettingsMcpOn": "執行中",
+      "SettingsMcpOff": "已停止",
+      "SettingsMcpGenerateToken": "產生權杖",
+      "SettingsMcpEnable": "啟用",
+      "SettingsMcpDisable": "停用",
+      "SettingsMcpTokenMissing": "請先產生權杖"
     }
   }
 }

@@ -1442,6 +1442,13 @@ namespace Vex
         public static readonly string InstantBlockUpdated = "Vex.VexL.InstantBlockUpdated";
         public static readonly string WBFocusMode = "Vex.VexL.WBFocusMode";
         public static readonly string WBTypewriterMode = "Vex.VexL.WBTypewriterMode";
+        public static readonly string SettingsMcp = "Vex.VexL.SettingsMcp";
+        public static readonly string SettingsMcpOn = "Vex.VexL.SettingsMcpOn";
+        public static readonly string SettingsMcpOff = "Vex.VexL.SettingsMcpOff";
+        public static readonly string SettingsMcpGenerateToken = "Vex.VexL.SettingsMcpGenerateToken";
+        public static readonly string SettingsMcpEnable = "Vex.VexL.SettingsMcpEnable";
+        public static readonly string SettingsMcpDisable = "Vex.VexL.SettingsMcpDisable";
+        public static readonly string SettingsMcpTokenMissing = "Vex.VexL.SettingsMcpTokenMissing";
     }
 
 }

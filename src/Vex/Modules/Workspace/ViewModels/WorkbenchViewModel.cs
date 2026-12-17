@@ -268,6 +268,26 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
     }
 
+    public string McpStatusText { get; private set; } = string.Empty;
+
+    public bool McpRunning { get; private set; }
+
+    public string McpEndpoint { get; private set; } = string.Empty;
+
+    public int McpPort { get; private set; } = 17891;
+
+    public void SetMcpState(bool running, int port, string statusText)
+    {
+        McpRunning = running;
+        McpPort = port;
+        McpEndpoint = running ? "http://127.0.0.1:" + port + "/mcp/" : string.Empty;
+        McpStatusText = statusText;
+        RaisePropertyChanged(nameof(McpRunning));
+        RaisePropertyChanged(nameof(McpPort));
+        RaisePropertyChanged(nameof(McpEndpoint));
+        RaisePropertyChanged(nameof(McpStatusText));
+    }
+
     public string UpdateStatusText { get; private set; } = string.Empty;
 
     public string? UpdateDownloadUrl { get; private set; }

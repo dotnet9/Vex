@@ -15,6 +15,17 @@
             <text class="settings-label">@T(VexL.SettingsTypography)</text>
             <Button @onclick="() => CycleTypography()">@_typographyName!.Value</Button>
         </div>
+        <div class="settings-row">
+            <text class="settings-label">@T(VexL.SettingsMcp)</text>
+            <text class="settings-value">@(_mcpStatus!.Value)</text>
+        </div>
+        <div class="settings-row">
+            <text class="settings-label">@T(VexL.SettingsMcpGenerateToken)</text>
+            <Button @onclick="() => GenerateTokenRequested?.Invoke()">@T(VexL.SettingsMcpGenerateToken)</Button>
+        </div>
+        <div class="settings-row">
+            <Button @onclick="() => McpToggleRequested?.Invoke()">@(Vm.McpRunning ? T(VexL.SettingsMcpDisable) : T(VexL.SettingsMcpEnable))</Button>
+        </div>
         <Button Class="settings-close" @onclick="Close">@T(VexL.FindBarClose)</Button>
     </div>
 </div>
