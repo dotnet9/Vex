@@ -725,6 +725,64 @@ public sealed class WorkbenchParityTests
             vm.RunCommand("file.copy-zhihu");
             Assert.Equal(vm.T(VexL.StatusShareUnavailable), vm.StatusText);
             Assert.Equal(post, vm.Markdown);
+            var documentRoot = vm.MountedRootPaths[0];
+            var watched = Path.Combine(documentRoot, "外部新增.md");
+            File.WriteAllText(watched, "原文");
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return vm.MountedRoots[0].Tree.Any(file => file.Name == "外部新增.md");
+            }, TimeSpan.FromSeconds(5)));
+            vm.OpenPathAsync(watched).GetAwaiter().GetResult();
+            File.WriteAllText(watched, "外部版本");
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return root.RootElement.CollectByClass("conflict-load").Count > 0;
+            }, TimeSpan.FromSeconds(5)));
+            Assert.Equal("原文", vm.Markdown);
+            Capture("root-external-choice", 1180);
+            Click(root.RootElement.ByClass("conflict-load"));
+            Assert.True(SpinWait.SpinUntil(() => vm.Markdown == "外部版本" && !vm.HasExternalChanges, TimeSpan.FromSeconds(5)));
+            vm.SetMarkdown("未保存修改");
+            Capture("root-before-remove", 1180);
+            void RootMenu()
+            {
+                var row = root.RootElement.CollectByClass("folder-row")[0].GetBoundingClientRect();
+                var point = new Point(row.X + row.Width / 2, row.Y + row.Height / 2);
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Right, PointerButtons.Right, KeyModifiers.None, TimeSpan.Zero));
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Right, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+                Capture("root-context", 1180);
+                Assert.NotNull(root.RootElement.ByClass("retry-root"));
+            }
+            RootMenu();
+            Click(root.RootElement.ByClass("retry-root"));
+            Capture("root-retry", 1180);
+            Assert.Contains(documentRoot, vm.StatusText);
+            RootMenu();
+            Click(root.RootElement.ByClass("remove-root"));
+            Capture("root-guard", 1180);
+            Click(root.RootElement.ByClass("guard-cancel"));
+            Capture("root-cancel", 1180);
+            Assert.Equal(2, vm.MountedRoots.Count);
+            Assert.Equal("外部版本", File.ReadAllText(watched));
+            Assert.Equal("未保存修改", vm.Markdown);
+            RootMenu();
+            Click(root.RootElement.ByClass("remove-root"));
+            Capture("root-save-guard", 1180);
+            Click(root.RootElement.ByClass("guard-save"));
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return vm.MountedRoots.Count == 1;
+            }, TimeSpan.FromSeconds(5)));
+            Capture("root-removed", 1180);
+            Assert.Single(root.RootElement.CollectByClass("tree-root-group"));
+            Assert.False(vm.HasPath);
+            Assert.Equal("未保存修改", File.ReadAllText(watched));
         }
         finally
         {

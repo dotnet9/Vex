@@ -26,6 +26,11 @@
             else
             {
                 <div class="menu-item" @onclick="() => OpenInNewWindowFromMenu()">@T(VexL.OpenInNewWindow)</div>
+                @if (Vm.IsWorkspaceRoot(_menuPath.Value))
+                {
+                    <div class="menu-item retry-root" @onclick="RetryRoot">@T(VexL.RetryWatcher)</div>
+                    <div class="menu-item remove-root" @onclick="RemoveRoot">@T(VexL.WorkspaceRemoveRoot)</div>
+                }
             }
             <div class="menu-item" @onclick="() => RevealFromMenu()">@T(VexL.OpenFileLocation)</div>
             <div class="menu-item" @onclick="() => CopyPathFromMenu()">@T(VexL.CopyPath)</div>

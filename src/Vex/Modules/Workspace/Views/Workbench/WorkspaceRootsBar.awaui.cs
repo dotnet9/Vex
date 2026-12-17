@@ -54,42 +54,19 @@ public sealed partial class WorkspaceRootsBar
         Vm.ActivateWorkspaceRoot(path);
     }
 
-    private State<bool> _guardVisible = new(false);
-    private string _guardPath = string.Empty;
+    public Action<string>? RemoveRequested { get; set; }
 
     private void RemoveRoot(string path)
     {
-        Vm.RemoveRoot(path);
-    }
-
-    private Task RemoveRootImpl(string path)
-    {
-        if (Vm.HasUnsavedDocumentsUnder(path))
-        {
-            _guardPath = path;
-            _guardVisible.Value = true;
-            return Task.CompletedTask;
-        }
-        RemoveRoot(path);
-        return Task.CompletedTask;
-    }
-
-    private void CancelGuard()
-    {
-        _guardVisible.Value = false;
-    }
-
-    private void ConfirmGuardRemove()
-    {
-        _guardVisible.Value = false;
-        RemoveRoot(_guardPath);
+        _showRoots.Value = false;
+        RemoveRequested?.Invoke(path);
     }
 
     private void RetryWatcher(string path)
     {
+        _showRoots.Value = false;
         Vm.RetryWatcher(path);
     }
-
     private async Task AddRootAsync()
     {
         var storage = Root?.Host?.Window.StorageProvider;

@@ -8,11 +8,11 @@
             {
                 @foreach (var path in roots)
                 {
-                    <div @key="path" class="root-row @(path == _activeRoot?.Value ? "root-active" : null)" @onclick="() => ActivateRoot(path)">
-                        <text class="root-name">@System.IO.Path.GetFileName(path)</text>
+                    <div @key="path" class="root-row @(path == _activeRoot?.Value ? "root-active" : null)">
+                        <text class="root-name" @onclick="() => ActivateRoot(path)">@System.IO.Path.GetFileName(path)</text>
                         <div class="root-actions">
                             <Button Class="root-retry" AriaLabel="@T(VexL.RetryWatcher)" @onclick="() => RetryWatcher(path)">⟳</Button>
-                            <Button Class="root-remove" AriaLabel="@T(VexL.RemoveWorkspaceFolder)" @onclick="() => _ = RemoveRootImpl(path)">×</Button>
+                            <Button Class="root-remove" AriaLabel="@T(VexL.WorkspaceRemoveRoot)" @onclick="() => RemoveRoot(path)">×</Button>
                         </div>
                     </div>
                 }
@@ -38,24 +38,6 @@
         </svg>
     </Button>
 </div>
-@if (_guardVisible.Value)
-{
-    <div class="overlay-layer">
-        <div class="app-dialog" role="alertdialog" aria-modal="true">
-            <div class="dlg-titlebar">
-                <text class="dlg-title">@T(VexL.RemoveWorkspaceFolder)</text>
-            </div>
-            <div class="dlg-body">
-                <text class="dlg-msg">@string.Format(T(VexL.RemoveRootUnsavedConfirmFormat), System.IO.Path.GetFileName(_guardPath))</text>
-                <text class="dlg-path">@_guardPath</text>
-                <div class="dlg-actions">
-                    <Button Class="dlg-btn" @onclick="() => CancelGuard()">@T(VexL.Cancel)</Button>
-                    <Button Class="dlg-btn danger" @onclick="() => ConfirmGuardRemove()">@T(VexL.Delete)</Button>
-                </div>
-            </div>
-        </div>
-    </div>
-}
 
 <style>
     .roots-bar {

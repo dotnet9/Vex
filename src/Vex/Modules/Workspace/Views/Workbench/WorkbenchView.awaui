@@ -39,7 +39,7 @@
                 </div>
                 @if (string.IsNullOrWhiteSpace(_searchQuery.Value))
                 {
-                    <FileTreeView Vm="@Vm" SelectedPath="@Vm.FilePath" LanguageVersion="@Vm.LanguageVersion" />
+                    <FileTreeView Vm="@Vm" SelectedPath="@Vm.FilePath" LanguageVersion="@Vm.LanguageVersion" RemoveRequested="RequestRemoveRoot" />
                 }
                 else if (_searchResults?.State.Value is { Length: > 0 } results)
                 {
@@ -51,7 +51,7 @@
                 {
                     <text class="search-empty">@T(_searchBusy?.State.Value == true ? VexL.SidebarFilesLoading : VexL.QuickOpenEmpty)</text>
                 }
-                <WorkspaceRootsBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
+                <WorkspaceRootsBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" RemoveRequested="RequestRemoveRoot" />
             </div>
             <div class="sidebar-splitter" role="separator" aria-label="@T(VexL.SidebarResize)" tabindex="0" @onpointerdown="OnSidebarResizeStart"></div>
         }
@@ -132,7 +132,7 @@
                     <text class="dlg-title">@T(VexL.StatusUnsavedChangesNeedDecision)</text>
                 </div>
                 <div class="dlg-body">
-                    <text class="dlg-msg">@(_openTargetPath.Length == 0 ? T(_exitRequested ? VexL.DialogExitHint : VexL.DialogSwitchHint) : Vm.T(VexL.OpenGuardMessageFormat, System.IO.Path.GetFileName(_openTargetPath)))</text>
+                    <text class="dlg-msg">@(_pendingRemoval is not null ? Vm.T(VexL.RemoveRootUnsavedConfirmFormat, System.IO.Path.GetFileName(_pendingRemoval)) : _openTargetPath.Length == 0 ? T(_exitRequested ? VexL.DialogExitHint : VexL.DialogSwitchHint) : Vm.T(VexL.OpenGuardMessageFormat, System.IO.Path.GetFileName(_openTargetPath)))</text>
                     <text class="dlg-path">@Vm.FilePath</text>
                     <div class="dlg-actions">
                         <Button Class="dlg-btn guard-cancel" @onclick="CancelGuardOpen">@T(VexL.Cancel)</Button>
@@ -180,7 +180,7 @@
                     <div class="dlg-actions">
                         <Button Class="dlg-btn conflict-cancel" @onclick="CancelConflict">@T(VexL.Cancel)</Button>
                         <Button Class="dlg-btn primary conflict-save-as" @onclick="SaveAs">@T(VexL.WorkbenchSaveAs)</Button>
-                        <Button Class="dlg-btn danger" @onclick="() => LoadExternalAsync()">@T(VexL.ReviewLoad)</Button>
+                        <Button Class="dlg-btn danger conflict-load" @onclick="LoadExternalAsync">@T(VexL.ReviewLoad)</Button>
                     </div>
                 </div>
             </div>

@@ -57,6 +57,7 @@ public sealed partial class WorkbenchView
     private bool _closeApproved;
     private bool _switching;
     private DraftEntry? _pendingDraft;
+    private string? _pendingRemoval;
     private DocumentTemplate? _pendingTemplate;
     private readonly State<bool> _templatesVisible = new(false);
     private TemplateCenterViewModel? _templates;
@@ -135,6 +136,7 @@ public sealed partial class WorkbenchView
         _themeService.ThemeChanged += OnThemeChanged;
         Vm.PropertyChanged += OnVmPropertyChanged;
         CodeWF.Toolkit.EventBus.EventBus.Default.Subscribe(this);
+        Vm.StartWatching();
         if (HostWindow is { } window)
         {
             window.Title = Vm.TitleText;
@@ -153,6 +155,7 @@ public sealed partial class WorkbenchView
         }
         Vm.PropertyChanged -= OnVmPropertyChanged;
         CodeWF.Toolkit.EventBus.EventBus.Default.Unsubscribe(this);
+        Vm.StopWatching();
         _searchResults?.Dispose();
         _searchBusy?.Dispose();
         Vm.CancelSearch();
@@ -181,18 +184,13 @@ public sealed partial class WorkbenchView
     [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(WorkspaceFilesChangedCommand command)
     {
-        if (!Vm.HasExternalChanges)
+        Root?.Host?.Dispatcher?.Post(() =>
         {
-            return;
-        }
-        if (Vm.IsDirty)
-        {
-            _conflictVisible.Value = true;
-        }
-        else
-        {
-            _ = Vm.ReloadFromDiskAsync();
-        }
+            if (Root is null) return;
+            Vm.Handle(command);
+            if (WorkspaceRootsService.ContainsFile(command.RootPath, Vm.FilePath) && Vm.HasExternalChanges)
+                _conflictVisible.Value = true;
+        });
     }
 
     private void CancelConflict()
@@ -315,7 +313,19 @@ public sealed partial class WorkbenchView
         _openTargetPath = "";
         _pendingTemplate = null;
         _pendingDraft = null;
+        _pendingRemoval = null;
         _openGuardVisible.Value = false;
+    }
+
+    private void RequestRemoveRoot(string path)
+    {
+        if (!Vm.HasUnsavedDocumentsUnder(path))
+        {
+            Vm.RemoveRoot(path);
+            return;
+        }
+        _pendingRemoval = path;
+        _openGuardVisible.Value = true;
     }
 
     private void OpenDraft(DraftEntry draft)
@@ -340,6 +350,7 @@ public sealed partial class WorkbenchView
         var exit = _exitRequested;
         var template = _pendingTemplate;
         var draft = _pendingDraft;
+        var removal = _pendingRemoval;
         var path = _openTargetPath;
         try
         {
@@ -351,6 +362,7 @@ public sealed partial class WorkbenchView
                 HostWindow?.Close();
                 _closeApproved = false;
             }
+            else if (removal is not null) Vm.RemoveRoot(removal, discardChanges: !save);
             else if (template is not null) _templates!.Create(template);
             else if (draft is not null) Vm.RestoreDraftAsUnsaved(draft);
             else if (path.Length == 0) Vm.NewDocument();

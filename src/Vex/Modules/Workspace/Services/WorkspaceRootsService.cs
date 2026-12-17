@@ -37,7 +37,14 @@ public sealed class WorkspaceRootsService
         return open.Cast<object>().ToArray();
     }
 
-    public static string Normalize(string path) => System.IO.Path.GetFullPath(path).TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
+    public static string Normalize(string path) => System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(path));
+
+    public static bool ContainsFile(string root, string? path)
+    {
+        if (path is null) return false;
+        var relative = Path.GetRelativePath(Normalize(root), Path.GetFullPath(path));
+        return !Path.IsPathRooted(relative) && relative != ".." && !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+    }
 
     public bool IsMounted(string path) =>
         _roots.Any(r => string.Equals(r.Path, Normalize(path), StringComparison.OrdinalIgnoreCase));
@@ -51,7 +58,8 @@ public sealed class WorkspaceRootsService
         }
         var tree = _fileTree.LoadTree(path)
             ?? throw new DirectoryNotFoundException("文件夹不存在：" + path);
-        var root = new WorkspaceRoot(path, System.IO.Path.GetFileName(path), tree.Children);
+        var name = System.IO.Path.GetFileName(path);
+        var root = new WorkspaceRoot(path, name.Length == 0 ? path : name, tree.Children);
         _roots.Add(root);
         _activeRootPath ??= path;
         RootsChanged?.Invoke();
@@ -85,6 +93,17 @@ public sealed class WorkspaceRootsService
             }
         }
         RootsChanged?.Invoke();
+    }
+
+    public FileNode? ReloadTree(string path)
+    {
+        var index = _roots.FindIndex(root => string.Equals(root.Path, path, StringComparison.OrdinalIgnoreCase));
+        if (index < 0) return null;
+        var tree = _fileTree.LoadTree(path);
+        if (tree is null) return null;
+        _roots[index] = _roots[index] with { Tree = tree.Children };
+        RootsChanged?.Invoke();
+        return tree;
     }
 
     public void SetActive(string path)

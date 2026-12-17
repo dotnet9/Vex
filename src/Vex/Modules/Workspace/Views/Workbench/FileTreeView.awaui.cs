@@ -21,6 +21,7 @@ public sealed partial class FileTreeView
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
     public string? SelectedPath { get; set; }
+    public Action<string>? RemoveRequested { get; set; }
     public int LanguageVersion { get; set; }
 
     private readonly FileTreeService _fileTree = new(new DocumentStore());
@@ -66,6 +67,7 @@ public sealed partial class FileTreeView
             return;
         }
         OpenMenu(path, isFile, e.Position);
+        e.StopPropagation();
         e.PreventDefault();
     }
 
@@ -84,6 +86,18 @@ public sealed partial class FileTreeView
     private void CloseContextMenu()
     {
         _menuVisible.Value = false;
+    }
+
+    private void RetryRoot()
+    {
+        CloseContextMenu();
+        Vm.RetryWatcher(_menuPath.Peek());
+    }
+
+    private void RemoveRoot()
+    {
+        CloseContextMenu();
+        RemoveRequested?.Invoke(_menuPath.Peek());
     }
 
     private bool _draggingFile;

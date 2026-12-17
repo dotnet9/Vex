@@ -42,6 +42,23 @@ public sealed class DraftRecoveryTests : IDisposable
     }
 
     [Fact]
+    public async Task ReloadCleanFileDoesNotMistakeTheOldBaselineForARecoveryDraft()
+    {
+        var (vm, drafts) = CreateVm();
+        var path = TempPath("reload.md");
+        await File.WriteAllTextAsync(path, "first");
+        await vm.OpenPathAsync(path);
+        await vm.FlushDraftNow();
+        Assert.Null(drafts.TryReadDraft(path));
+        await File.WriteAllTextAsync(path, "second");
+        await vm.ReloadFromDiskAsync();
+        Assert.Equal("second", vm.Markdown);
+        Assert.Null(vm.DetectedDraft);
+        Assert.Null(drafts.TryReadDraft(path));
+        vm.StopWatching();
+    }
+
+    [Fact]
     public async Task OpenPath_WithDifferingDraft_SurfacesDetection()
     {
         var (vm, drafts) = CreateVm();

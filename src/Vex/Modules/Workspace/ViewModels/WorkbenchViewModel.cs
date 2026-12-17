@@ -38,7 +38,9 @@ public sealed class WorkbenchViewModel : ObservableObject
     private string _titleText;
     private readonly Dictionary<string, WorkspaceFileWatcher> _watchers = new(StringComparer.OrdinalIgnoreCase);
 
-    public IReadOnlyList<WorkspaceRoot> MountedRoots => _rootsService.Roots;
+    public IReadOnlyList<WorkspaceRoot> MountedRoots => _rootsService.Roots.ToArray();
+
+    public bool IsWorkspaceRoot(string path) => _rootsService.IsMounted(path);
 
     public int RootsVersion { get; private set; }
 
@@ -68,76 +70,52 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void MountRoot(string path)
     {
-        _rootsService.Mount(path);
+        if (IsWorkspaceRoot(path)) return;
+        var root = _rootsService.Mount(path);
+        EnsureWatcher(root.Path);
+        NotifyRootsChanged();
+    }
+
+    private void NotifyRootsChanged()
+    {
         RootsVersion++;
         RaisePropertyChanged(nameof(MountedRootPaths));
+        RaisePropertyChanged(nameof(MountedRoots));
+        RaisePropertyChanged(nameof(ActiveRoot));
         RaisePropertyChanged(nameof(RootsVersion));
     }
 
-    public void RemoveRoot(string path)
+    public void RemoveRoot(string path, bool discardChanges = false)
     {
-        var normalized = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        foreach (var key in _watchers.Keys.Where(key =>
-            key.StartsWith(normalized + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(key, normalized, StringComparison.OrdinalIgnoreCase)).ToList())
+        path = WorkspaceRootsService.Normalize(path);
+        if (!IsWorkspaceRoot(path) || (!discardChanges && HasUnsavedDocumentsUnder(path))) return;
+        var close = WorkspaceRootsService.ContainsFile(path, FilePath)
+            && !_rootsService.Roots.Any(other => !string.Equals(other.Path, path, StringComparison.OrdinalIgnoreCase)
+                && WorkspaceRootsService.ContainsFile(other.Path, FilePath));
+        if (!_rootsService.Remove(path)) return;
+        if (_watchers.Remove(path, out var watcher)) watcher.Dispose();
+        if (close) NewDocument();
+        if (string.Equals(path, RootPath, StringComparison.OrdinalIgnoreCase))
         {
-            if (_watchers.Remove(key, out var watcher))
-            {
-                watcher.Dispose();
-            }
+            RootPath = _rootsService.ActiveRootPath;
+            TreeRoot = RootPath is null ? null : _fileTree.LoadTree(RootPath);
         }
-        _rootsService.Remove(path);
-        RootsVersion++;
-        RaisePropertyChanged(nameof(MountedRootPaths));
-        RaisePropertyChanged(nameof(RootsVersion));
-        if (ActiveRoot is null && _rootsService.Roots.Count > 0)
-        {
-            OpenFolder(_rootsService.Roots[0].Path);
-        }
+        NotifyRootsChanged();
     }
 
-    public void ActivateWorkspaceRoot(string path)
-    {
-        _rootsService.SetActive(path);
-        OpenFolder(path);
-    }
+    public void ActivateWorkspaceRoot(string path) => OpenFolder(path);
 
     public void MountWorkspaceFolder(string path)
     {
-        _rootsService.Mount(path);
+        MountRoot(path);
         _recentFiles.Record(path);
-        RootsVersion++;
-        RaisePropertyChanged(nameof(MountedRoots));
-        RaisePropertyChanged(nameof(RootsVersion));
-        if (Store.HasPath is false)
-        {
-            OpenFolder(path);
-        }
+        if (!Store.HasPath) OpenFolder(path);
     }
 
-    public void RemoveWorkspaceRoot(string path)
-    {
-        _rootsService.Remove(path);
-        RootsVersion++;
-        RaisePropertyChanged(nameof(MountedRoots));
-        RaisePropertyChanged(nameof(RootsVersion));
-        if (RootPath is not null && _rootsService.IsMounted(RootPath) is false)
-        {
-            RootPath = null;
-            TreeRoot = null;
-            if (_rootsService.Roots.Count > 0)
-            {
-                OpenFolder(_rootsService.Roots[0].Path);
-            }
-        }
-    }
+    public void RemoveWorkspaceRoot(string path) => RemoveRoot(path);
 
-    public void ActivateRoot(string path)
-    {
-        _rootsService.SetActive(path);
-        OpenFolder(path);
-    }
-    private long _draftPending;
+    public void ActivateRoot(string path) => OpenFolder(path);
+    private readonly SemaphoreSlim _draftGate = new(1, 1);
 
     public WorkbenchViewModel(DocumentStore store, FileTreeService fileTree, I18nService i18n,
         RecentFilesService recentFiles, AutoSaveDraftService drafts, ThemeService themeService,
@@ -1459,12 +1437,10 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             DetectedDraft = null;
             _drafts.ClearDraft(path);
-            await _drafts.SaveDraftAsync(path, Store.Markdown);
         }
         _recentFiles.Record(path);
-        _draftPending = 0;
         var documentDirectory = Path.GetDirectoryName(Path.GetFullPath(path));
-        if (!string.IsNullOrEmpty(documentDirectory) && (RootPath is null || !Path.GetFullPath(path).StartsWith(Path.GetFullPath(RootPath), StringComparison.OrdinalIgnoreCase)))
+        if (!string.IsNullOrEmpty(documentDirectory) && !_rootsService.Roots.Any(root => WorkspaceRootsService.ContainsFile(root.Path, path)))
         {
             EnsureWatcher(documentDirectory);
         }
@@ -1484,11 +1460,19 @@ public sealed class WorkbenchViewModel : ObservableObject
         var previous = Store.FilePath;
         await Store.SaveAsync(path, Store.Markdown);
         if (!Store.IsCurrent(path)) return;
+        if (!_rootsService.Roots.Any(root => WorkspaceRootsService.ContainsFile(root.Path, path)))
+            EnsureWatcher(Path.GetDirectoryName(Path.GetFullPath(path))!);
         _recentFiles.Record(path);
-        if (!Store.IsDirty)
+        await _draftGate.WaitAsync();
+        try
         {
+            if (!Store.IsCurrent(path) || Store.IsDirty) return;
             _drafts.ClearDraft(previous);
             if (previous != path) _drafts.ClearDraft(path);
+        }
+        finally
+        {
+            _draftGate.Release();
         }
     }
 
@@ -1621,67 +1605,71 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void OpenFolder(string path)
     {
-        if (_rootsService.IsMounted(path) is false)
-        {
-            _rootsService.Mount(path);
-            RootsVersion++;
-            RaisePropertyChanged(nameof(MountedRoots));
-            RaisePropertyChanged(nameof(RootsVersion));
-        }
+        path = WorkspaceRootsService.Normalize(path);
+        MountRoot(path);
         _rootsService.SetActive(path);
         RootPath = path;
         TreeRoot = _fileTree.LoadTree(path);
-        EnsureWatcher(path);
+        RaisePropertyChanged(nameof(ActiveRoot));
     }
 
-    private void EnsureWatcher(string directory)
+    public void StartWatching()
     {
-        if (_watchers.ContainsKey(directory))
+        foreach (var root in _rootsService.Roots) EnsureWatcher(root.Path);
+        if (FilePath is not null && !_rootsService.Roots.Any(root => WorkspaceRootsService.ContainsFile(root.Path, FilePath)))
+            EnsureWatcher(Path.GetDirectoryName(Path.GetFullPath(FilePath))!);
+    }
+
+    public void StopWatching()
+    {
+        foreach (var watcher in _watchers.Values) watcher.Dispose();
+        _watchers.Clear();
+    }
+
+    private bool EnsureWatcher(string directory)
+    {
+        if (_watchers.ContainsKey(directory)) return true;
+        WorkspaceFileWatcher? watcher = null;
+        try
         {
-            return;
+            watcher = new WorkspaceFileWatcher(directory);
+            watcher.Start();
+            _watchers[directory] = watcher;
+            return true;
         }
-        var watcher = new WorkspaceFileWatcher(directory);
-        watcher.Start();
-        _watchers[directory] = watcher;
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[WorkspaceWatcher] {error}", error);
+            watcher?.Dispose();
+            SetStatus(T(VexL.StatusRecentFolderUnavailable) + " · " + directory);
+            return false;
+        }
     }
 
     public void RetryWatcher(string directory)
     {
-        if (!Directory.Exists(directory))
-        {
-            StatusText = T(VexL.RetryWatcher) + " · " + directory;
-            RaisePropertyChanged(nameof(StatusText));
-            return;
-        }
-        if (_watchers.Remove(directory, out var existing))
-        {
-            existing.Dispose();
-        }
-        EnsureWatcher(directory);
-        StatusText = T(VexL.RetryWatcher) + " · " + directory;
-        RaisePropertyChanged(nameof(StatusText));
+        directory = WorkspaceRootsService.Normalize(directory);
+        if (_watchers.Remove(directory, out var existing)) existing.Dispose();
+        if (!EnsureWatcher(directory)) return;
+        Handle(new WorkspaceFilesChangedCommand(directory));
+        SetStatus(T(VexL.RetryWatcher) + " · " + directory);
     }
 
-    public bool HasUnsavedDocumentsUnder(string rootPath)
-    {
-        if (!Store.IsDirty || Store.FilePath is null)
-        {
-            return false;
-        }
-        var root = Path.GetFullPath(rootPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        var file = Path.GetFullPath(Store.FilePath);
-        return file.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(file, root, StringComparison.OrdinalIgnoreCase);
-    }
+    public bool HasUnsavedDocumentsUnder(string rootPath) =>
+        Store.IsDirty && WorkspaceRootsService.ContainsFile(rootPath, Store.FilePath);
 
     public void Handle(WorkspaceFilesChangedCommand command)
     {
-        if (string.Equals(command.RootPath, RootPath, StringComparison.OrdinalIgnoreCase) && RootPath is not null)
+        if (!_watchers.ContainsKey(command.RootPath) || !IsWorkspaceRoot(command.RootPath)) return;
+        var tree = _rootsService.ReloadTree(command.RootPath);
+        if (tree is null)
         {
-            TreeRoot = _fileTree.LoadTree(RootPath);
+            SetStatus(T(VexL.StatusRecentFolderUnavailable) + " · " + command.RootPath);
+            return;
         }
+        if (string.Equals(command.RootPath, RootPath, StringComparison.OrdinalIgnoreCase)) TreeRoot = tree;
+        RaisePropertyChanged(nameof(MountedRoots));
     }
-
     public bool HasExternalChanges => Store.HasPath && Store.HasExternalChanges();
 
     public DraftEntry? DetectedDraft { get; private set; }
@@ -1787,9 +1775,14 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public async Task FlushDraftNow()
     {
-        if (Interlocked.Exchange(ref _draftPending, 0) == 1 || Store.IsDirty || Store.HasPath)
+        await _draftGate.WaitAsync();
+        try
         {
-            await _drafts.SaveDraftAsync(Store.FilePath, Store.Markdown);
+            if (Store.IsDirty) await _drafts.SaveDraftAsync(Store.FilePath, Store.Markdown);
+        }
+        finally
+        {
+            _draftGate.Release();
         }
     }
 
@@ -1806,7 +1799,6 @@ public sealed class WorkbenchViewModel : ObservableObject
     private void ScheduleDraft()
     {
         ScheduleAutoSave();
-        Interlocked.Exchange(ref _draftPending, 1);
         _draftTimer?.Dispose();
         _draftTimer = new Timer(async _ =>
         {

@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Concurrent;
 using System.IO;
-using System.Linq;
 using System.Threading;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
@@ -14,9 +12,10 @@ public sealed class WorkspaceFileWatcher : IDisposable
 
     private readonly string _rootPath;
     private readonly FileSystemWatcher _watcher;
-    private readonly ConcurrentQueue<string> _pendingEvents = new();
+    private readonly object _gate = new();
     private readonly Timer _debounceTimer;
-    private long _dirty;
+    private bool _pending;
+    private bool _disposed;
 
     public WorkspaceFileWatcher(string rootPath)
     {
@@ -29,7 +28,7 @@ public sealed class WorkspaceFileWatcher : IDisposable
         _watcher.Created += OnFileSystemEvent;
         _watcher.Changed += OnFileSystemEvent;
         _watcher.Deleted += OnFileSystemEvent;
-        _watcher.Renamed += OnRenamed;
+        _watcher.Renamed += OnFileSystemEvent;
         _debounceTimer = new Timer(Flush, null, Timeout.Infinite, Timeout.Infinite);
     }
 
@@ -40,40 +39,31 @@ public sealed class WorkspaceFileWatcher : IDisposable
 
     private void OnFileSystemEvent(object sender, FileSystemEventArgs e)
     {
-        _pendingEvents.Enqueue(e.FullPath);
-        SignalDebounce();
-    }
-
-    private void OnRenamed(object sender, RenamedEventArgs e)
-    {
-        _pendingEvents.Enqueue(e.OldFullPath);
-        _pendingEvents.Enqueue(e.FullPath);
-        SignalDebounce();
-    }
-
-    private void SignalDebounce()
-    {
-        _debounceTimer.Change(DebounceMilliseconds, Timeout.Infinite);
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _pending = true;
+            _debounceTimer.Change(DebounceMilliseconds, Timeout.Infinite);
+        }
     }
 
     private void Flush(object? state)
     {
-        Interlocked.Exchange(ref _dirty, 0);
-        var changed = false;
-        while (_pendingEvents.TryDequeue(out _))
+        lock (_gate)
         {
-            changed = true;
+            if (_disposed || !_pending) return;
+            _pending = false;
         }
-        if (changed)
-        {
-            EventBus.Default.Publish(new WorkspaceFilesChangedCommand(_rootPath));
-        }
-        _pendingEvents.Clear();
+        EventBus.Default.Publish(new WorkspaceFilesChangedCommand(_rootPath));
     }
 
     public void Dispose()
     {
-        _watcher.EnableRaisingEvents = false;
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+        }
         _watcher.Dispose();
         _debounceTimer.Dispose();
     }
