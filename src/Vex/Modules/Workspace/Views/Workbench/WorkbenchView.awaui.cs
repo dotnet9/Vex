@@ -380,8 +380,11 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("file.save-as", VexL.WorkbenchSaveAs, SaveAs);
         Vm.RegisterCommand("file.rename", VexL.Rename, OpenRenameDialog);
         Vm.RegisterCommand("file.delete", VexL.MenuDeleteDocument, OpenDeleteDialog);
-        Vm.RegisterCommand("file.export-html", VexL.WorkbenchExportHtml, ExportHtmlAsync);
-        Vm.RegisterCommand("file.export-md", VexL.WorkbenchExportMd, ExportMarkdownAsync);
+        RegisterExport("html", VexL.WorkbenchExportHtml);
+        RegisterExport("md", VexL.WorkbenchExportMd);
+        RegisterExport("pdf", VexL.ExportPdf);
+        RegisterExport("png", VexL.MenuExportPng);
+        RegisterExport("docx", VexL.MenuExportWord);
         Vm.RegisterCommand("file.copy-md", VexL.TableCopyMarkdown, CopyMarkdownAsync);
         Vm.RegisterCommand("file.copy-wechat", VexL.CopyToWechat, () => _ = CopyToPlatformAsync("wechat"));
         Vm.RegisterCommand("file.copy-zhihu", VexL.CopyToZhihu, () => _ = CopyToPlatformAsync("zhihu"));
@@ -901,26 +904,33 @@ public sealed partial class WorkbenchView
         }
         return false;
     }
-    private async void ExportMarkdownAsync()
+
+    private void RegisterExport(string extension, string label) =>
+        Vm.RegisterCommand("file.export-" + extension, label, () => _ = ExportAsync(extension, label));
+
+    private async Task ExportAsync(string extension, string label)
     {
-        var storage = Root?.Host?.Window.StorageProvider;
-        if (storage is null)
+        if (Root?.StorageProvider is not { } storage) return;
+        var name = Path.ChangeExtension(Vm.FileName ?? T(VexL.WorkbenchUntitledTitle), extension);
+        try
         {
-            return;
+            var file = await storage.SaveFileAsync(new FilePickerOptions
+            {
+                Title = T(label),
+                SuggestedFileName = name,
+                DefaultExtension = extension,
+                FileTypes = { new FilePickerFileType(T(label)) { Patterns = { "*." + extension } } }
+            });
+            if (file is null) return;
+            name = Path.GetFileName(file.Path);
+            await Vm.ExportAsync(extension, file.Path);
         }
-        var title = Vm.T(VexL.WorkbenchExportMd);
-        var file = await storage.SaveFileAsync(new AwAUI.Platform.FilePickerOptions
+        catch (Exception error)
         {
-            Title = title,
-            SuggestedFileName = Vm.FileName is { } name ? name : "export.md",
-            DefaultExtension = "md",
-        });
-        if (file is not null)
-        {
-            await Vm.ExportMarkdownAsync(file.Path);
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Export] {error}", error);
+            Vm.SetStatus(Vm.T(VexL.ErrorMessageCannotExportFormat, name));
         }
     }
-
     private async void CopyMarkdownAsync()
     {
         var clipboard = Root?.Host?.Window.Clipboard;
@@ -949,27 +959,6 @@ public sealed partial class WorkbenchView
         }
         Vm.SetStatus(Vm.T(VexL.WorkbenchCopied));
     }
-
-    private async void ExportHtmlAsync()
-    {
-        var storage = Root?.Host?.Window.StorageProvider;
-        if (storage is null)
-        {
-            return;
-        }
-        var title = Vm.T(VexL.WorkbenchExportHtml);
-        var file = await storage.SaveFileAsync(new AwAUI.Platform.FilePickerOptions
-        {
-            Title = title,
-            SuggestedFileName = Vm.FileName is { } name ? Path.ChangeExtension(name, ".html") : "export.html",
-            DefaultExtension = "html",
-        });
-        if (file is not null)
-        {
-            await Vm.ExportHtmlAsync(file.Path);
-        }
-    }
-
 
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)

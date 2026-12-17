@@ -44,6 +44,9 @@
                     <Button Class="tb-item" @onclick='() => RunCommand("file.delete")'>@T(VexL.MenuDeleteDocument)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.export-html")'>@T(VexL.WorkbenchExportHtml)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.export-md")'>@T(VexL.WorkbenchExportMd)</Button>
+                    <Button Class="tb-item export-pdf" @onclick='() => RunCommand("file.export-pdf")'>@T(VexL.ExportPdf)</Button>
+                    <Button Class="tb-item export-png" @onclick='() => RunCommand("file.export-png")'>@T(VexL.MenuExportPng)</Button>
+                    <Button Class="tb-item export-docx" @onclick='() => RunCommand("file.export-docx")'>@T(VexL.MenuExportWord)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.copy-md")'>@T(VexL.TableCopyMarkdown)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.copy-wechat")'>@T(VexL.CopyToWechat)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.copy-zhihu")'>@T(VexL.CopyToZhihu)</Button>
@@ -365,6 +368,7 @@
     }
 
     .tb-dropdown .tb-item {
+        flex-shrink: 0;
         padding: 0 10px;
         justify-content: flex-start;
         font-size: 12px;

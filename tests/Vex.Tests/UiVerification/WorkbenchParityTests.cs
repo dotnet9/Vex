@@ -8,6 +8,8 @@ using AwAUI.Themes.Fluent;
 using AwAUI.UI;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
+using Vex.Core.Mcp;
+using Vex.Modules.Mcp.Services;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
@@ -128,6 +130,43 @@ public sealed class WorkbenchParityTests
             Assert.NotEmpty(root.RootElement.CollectByClass("instant-block"));
             Assert.Equal(12, root.RootElement.CollectByClass("file-row").Count);
             var beforeFind = vm.Markdown;
+            var beforeExportPath = vm.FilePath!;
+            var beforeUndo = vm.CanUndo;
+            var previousStatus = vm.StatusText;
+            platform.HeadlessStorageProvider.EnqueueSaveFile(null);
+            vm.RunCommand("file.export-pdf");
+            Assert.Equal(previousStatus, vm.StatusText);
+            platform.HeadlessStorageProvider.EnqueueSaveFile(HeadlessStorageFile.FromTempPath(beforeExportPath));
+            vm.RunCommand("file.export-png");
+            Assert.Equal(vm.T(VexL.ErrorMessageCannotExportFormat, Path.GetFileName(beforeExportPath)), vm.StatusText);
+            foreach (var extension in new[] { "pdf", "png", "docx" })
+            {
+                var target = Path.Combine(directory.FullName, $"导出.{extension}");
+                platform.HeadlessStorageProvider.EnqueueSaveFile(HeadlessStorageFile.FromTempPath(target));
+                Click(root.RootElement.CollectByClass("tb-menuitem")[0]);
+                Capture("file-menu-" + extension);
+                Click(root.RootElement.ByClass("export-" + extension));
+                var success = vm.T(VexL.WorkbenchExportedFormat, Path.GetFileName(target));
+                Assert.True(SpinWait.SpinUntil(() =>
+                {
+                    clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                    return vm.StatusText == success;
+                }, TimeSpan.FromSeconds(10)), vm.StatusText);
+                Assert.True(new FileInfo(target).Length > 1000);
+                Assert.Equal(beforeExportPath, vm.FilePath);
+                Assert.Equal(beforeFind, vm.Markdown);
+                Assert.True(vm.IsDirty);
+                Assert.Equal(beforeUndo, vm.CanUndo);
+            }
+            var registry = new McpToolRegistry();
+            new WorkbenchTools(vm).RegisterAll(registry);
+            var exportTool = registry.Find("vex_ui_export_current_document");
+            Assert.NotNull(exportTool);
+            Assert.Contains("exported", exportTool.Invoke("{\"format\":\"PDF\"}"));
+            Assert.True(File.ReadAllBytes(Path.ChangeExtension(beforeExportPath, ".pdf")).AsSpan().StartsWith("%PDF-"u8));
+            Assert.Empty(File.ReadAllText(beforeExportPath));
+            vm.SetStatus(previousStatus);
             window.TypeKey(PhysicalKey.KeyF, KeyModifiers.Control);
             Capture("12-find");
             Assert.True(vm.FindBarVisible);

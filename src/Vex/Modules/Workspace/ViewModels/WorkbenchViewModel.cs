@@ -11,6 +11,7 @@ using Vex.Core.Messaging;
 using Vex.Core.Export;
 using Vex.Core.FrontMatter;
 using Vex.Core.Outline;
+using Vex.Export;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Services;
@@ -210,23 +211,23 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(MapVersion));
     }
 
-    public async Task ExportHtmlAsync(string outputPath)
+    public Task ExportHtmlAsync(string outputPath) => ExportAsync("html", outputPath);
+
+    public Task ExportHtmlWithTypographyAsync(string outputPath, bool dark) => ExportAsync("html", outputPath, dark);
+
+    public Task ExportMarkdownAsync(string outputPath) => ExportAsync("md", outputPath);
+
+    public Task WriteExportAsync(string format, string outputPath, bool? dark = null)
     {
-        await ExportHtmlWithTypographyAsync(outputPath, ThemeService.Theme == "dark");
-        StatusText = T(VexL.WorkbenchExportedFormat, Path.GetFileName(outputPath));
+        var document = new MarkdownExportDocument(Store.Markdown, Store.FilePath);
+        var css = format == "html" ? _typographyService.BuildExportCss(TypographyKey, dark ?? ThemeService.Theme == "dark") : null;
+        return ExportService.ExportAsync(document, format, outputPath, css, MarkdownExportStyle.Resolve(TypographyKey, null));
     }
 
-    public async Task ExportHtmlWithTypographyAsync(string outputPath, bool dark)
+    public async Task ExportAsync(string format, string outputPath, bool? dark = null)
     {
-        var css = _typographyService.BuildExportCss(TypographyKey, dark);
-        await ExportService.ExportHtmlAsyncWithStandaloneCss(Store.Markdown, outputPath, css);
-        StatusText = T(VexL.WorkbenchExportedFormat, Path.GetFileName(outputPath));
-    }
-
-    public async Task ExportMarkdownAsync(string outputPath)
-    {
-        await ExportService.ExportMarkdownAsync(Store.Markdown, outputPath);
-        StatusText = T(VexL.WorkbenchExportedFormat, Path.GetFileName(outputPath));
+        await WriteExportAsync(format, outputPath, dark);
+        SetStatus(T(VexL.WorkbenchExportedFormat, Path.GetFileName(outputPath)));
     }
 
     public void OpenBundledDocument(string fileName)
