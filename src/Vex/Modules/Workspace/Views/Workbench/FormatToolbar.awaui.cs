@@ -56,6 +56,14 @@ public sealed partial class FormatToolbar
 
     private void InsertCodeBlock() => InsertSnippet("\n```\n代码内容\n```\n");
 
+    private void InsertMath() => InsertSnippet("\n$$\nx^2 + y^2 = z^2\n$$\n");
+
+    private void InsertMermaid() => InsertSnippet("\n```mermaid\nflowchart LR\n  A[写下想法] --> B[看见脉络]\n```\n");
+
+    private void InsertRule() => InsertSnippet("\n\n---\n\n");
+
+    private void InsertFootnote() => InsertSnippet("[^1]\n\n[^1]: 脚注内容\n");
+
     private void InsertSnippet(string snippet)
     {
         var selection = QuerySelection();
