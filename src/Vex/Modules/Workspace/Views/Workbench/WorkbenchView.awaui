@@ -114,6 +114,27 @@
             </div>
         </div>
     }
+    @if ((_draftDetection?.Value ?? 0) > _seenDraftVersion && Vm.HasDetectedDraft)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="alertdialog" aria-modal="true">
+                <div class="dlg-titlebar"><text class="dlg-title">@T(VexL.ReviewRecoveryTitle)</text></div>
+                <div class="dlg-body">
+                    <text class="dlg-msg">@T(VexL.ReviewRecoveryHint)</text>
+                    @if (_draftPreviewVisible.Value)
+                    {
+                        <text class="dlg-preview">@Vm.DetectedDraft.Markdown</text>
+                    }
+                    <text class="dlg-path">@Vm.DetectedDraft.FilePath</text>
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn" @onclick="() => KeepCurrentVersion()">@T(VexL.ReviewKeep)</Button>
+                        <Button Class="dlg-btn" @onclick="() => ToggleDraftPreview()">@T(VexL.ReviewDraft)</Button>
+                        <Button Class="dlg-btn primary" @onclick="() => LoadDetectedDraft()">@T(VexL.ReviewLoad)</Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
     @if (_conflictVisible?.Value ?? false)
     {
         <div class="overlay-layer">
@@ -232,6 +253,20 @@
 </style>
 
 <style global>
+    .dlg-preview {
+        max-height: 180px;
+        overflow-y: auto;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background-color: var(--code-bg);
+        color: var(--editor-fg);
+        font-family: var(--mono, "Cascadia Code", Consolas, monospace);
+        font-size: 12px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+
     .view-area > * {
         flex-grow: 1;
         flex-shrink: 1;

@@ -1313,6 +1313,9 @@ namespace Vex
         public static readonly string WorkbenchCopyMd = "Vex.VexL.WorkbenchCopyMd";
         public static readonly string SourcePaneHint = "Vex.VexL.SourcePaneHint";
         public static readonly string OpenGuardMessageFormat = "Vex.VexL.OpenGuardMessageFormat";
+        public static readonly string DraftsSectionTitle = "Vex.VexL.DraftsSectionTitle";
+        public static readonly string DraftRestoreButton = "Vex.VexL.DraftRestoreButton";
+        public static readonly string DraftNone = "Vex.VexL.DraftNone";
         public static readonly string RetryWatcher = "Vex.VexL.RetryWatcher";
         public static readonly string RemoveRootUnsavedConfirmFormat = "Vex.VexL.RemoveRootUnsavedConfirmFormat";
         public static readonly string SidebarResize = "Vex.VexL.SidebarResize";

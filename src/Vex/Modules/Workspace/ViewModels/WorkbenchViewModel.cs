@@ -1346,10 +1346,25 @@ public sealed class WorkbenchViewModel : ObservableObject
     public async Task OpenPathAsync(string path)
     {
         await FlushDraftNow();
+        var draft = _drafts.TryReadDraft(path);
         await Store.OpenAsync(path);
         RaisePropertyChanged(nameof(Markdown));
+        var draftDiffers = draft is not null
+            && !string.Equals(draft.Markdown, Store.Markdown, StringComparison.Ordinal);
+        if (draftDiffers)
+        {
+            DetectedDraft = draft;
+            DraftDetectionVersion++;
+            RaisePropertyChanged(nameof(DetectedDraft));
+            RaisePropertyChanged(nameof(DraftDetectionVersion));
+        }
+        else
+        {
+            DetectedDraft = null;
+            _drafts.ClearDraft(path);
+            await _drafts.SaveDraftAsync(path, Store.Markdown);
+        }
         _recentFiles.Record(path);
-        await _drafts.SaveDraftAsync(path, Store.Markdown);
         _draftPending = 0;
         var documentDirectory = Path.GetDirectoryName(Path.GetFullPath(path));
         if (!string.IsNullOrEmpty(documentDirectory) && (RootPath is null || !Path.GetFullPath(path).StartsWith(Path.GetFullPath(RootPath), StringComparison.OrdinalIgnoreCase)))
@@ -1365,11 +1380,13 @@ public sealed class WorkbenchViewModel : ObservableObject
             return;
         }
         await Store.SaveAsync(Store.FilePath!, Store.Markdown);
+        _drafts.ClearDraft(Store.FilePath);
     }
 
     public async Task SaveAsAsync(string path)
     {
         await Store.SaveAsync(path, Store.Markdown);
+        _drafts.ClearDraft(path);
     }
 
     public static string? ValidateNewFileName(string? name)
@@ -1522,6 +1539,61 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public bool HasExternalChanges => Store.HasPath && Store.HasExternalChanges();
 
+    public DraftEntry? DetectedDraft { get; private set; }
+
+    public long DraftDetectionVersion { get; private set; }
+
+    public bool HasDetectedDraft => DetectedDraft is not null;
+
+    public void RestoreDetectedDraft()
+    {
+        if (DetectedDraft is null)
+        {
+            return;
+        }
+        var content = DetectedDraft.Markdown;
+        _drafts.ClearDraft(DetectedDraft.FilePath);
+        DetectedDraft = null;
+        DraftDetectionVersion++;
+        Store.LoadNew(content);
+        RaisePropertyChanged(nameof(Markdown));
+        RaisePropertyChanged(nameof(DetectedDraft));
+        RaisePropertyChanged(nameof(DraftDetectionVersion));
+        RecountContent();
+        StatusText = T(VexL.StatusRecoveredAutoSaveDraft);
+        RaisePropertyChanged(nameof(StatusText));
+    }
+
+    public void DiscardDetectedDraft()
+    {
+        if (DetectedDraft is null)
+        {
+            return;
+        }
+        _drafts.ClearDraft(DetectedDraft.FilePath);
+        DetectedDraft = null;
+        DraftDetectionVersion++;
+        RaisePropertyChanged(nameof(DetectedDraft));
+        RaisePropertyChanged(nameof(DraftDetectionVersion));
+    }
+
+    public IReadOnlyList<DraftEntry> ListDrafts() => _drafts.ListDrafts();
+
+    public void RestoreDraftAsUnsaved(DraftEntry entry)
+    {
+        Store.LoadNew(entry.Markdown);
+        RaisePropertyChanged(nameof(Markdown));
+        RecountContent();
+        _drafts.ClearDraft(entry.FilePath);
+        StatusText = T(VexL.StatusRecoveredAutoSaveDraft);
+        RaisePropertyChanged(nameof(StatusText));
+    }
+
+    public void DeleteDraft(DraftEntry entry)
+    {
+        _drafts.ClearDraft(entry.FilePath);
+    }
+
     public async Task ReloadFromDiskAsync()
     {
         if (Store.FilePath is null)
@@ -1656,6 +1728,7 @@ public sealed class WorkbenchViewModel : ObservableObject
                 if (Store.HasPath && Store.IsDirty)
                 {
                     await Store.SaveAsync(Store.FilePath!, Store.Markdown);
+                    _drafts.ClearDraft(Store.FilePath);
                 }
             }
             catch (Exception)

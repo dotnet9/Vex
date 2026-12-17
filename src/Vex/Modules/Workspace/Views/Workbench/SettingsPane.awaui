@@ -26,6 +26,27 @@
         <div class="settings-row">
             <Button @onclick="() => McpToggleRequested?.Invoke()">@(Vm.McpRunning ? T(VexL.SettingsMcpDisable) : T(VexL.SettingsMcpEnable))</Button>
         </div>
+        <text class="settings-section">@T(VexL.DraftsSectionTitle)</text>
+        @if (Drafts().Count == 0)
+        {
+            <text class="settings-none">@T(VexL.DraftNone)</text>
+        }
+        else
+        {
+            @foreach (var draft in Drafts())
+            {
+                <div @key="draft.FilePath + draft.SavedAt.Ticks" class="draft-row" @onclick="() => SelectDraft(draft)">
+                    <text class="draft-name">@(string.IsNullOrEmpty(draft.FilePath) ? T(VexL.WorkbenchUntitledTitle) : draft.FilePath)</text>
+                    <text class="draft-time">@draft.SavedAt.ToString("MM-dd HH:mm")</text>
+                    <Button Class="draft-btn" @onclick="() => RestoreDraft(draft)">@T(VexL.DraftRestoreButton)</Button>
+                    <Button Class="draft-btn" @onclick="() => DeleteDraft(draft)">@T(VexL.Delete)</Button>
+                </div>
+            }
+            @if (_selectedDraft is { } preview)
+            {
+                <text class="draft-preview">@preview.Markdown</text>
+            }
+        }
         <Button Class="settings-close" @onclick="Close">@T(VexL.FindBarClose)</Button>
     </div>
 </div>
@@ -87,5 +108,65 @@
 
     .settings-close {
         margin-top: 4px;
+    }
+
+    .settings-section {
+        margin-top: 10px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+    }
+
+    .settings-none {
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    .draft-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 6px;
+        border-radius: 4px;
+    }
+
+    .draft-row:hover {
+        background-color: var(--hover);
+    }
+
+    .draft-name {
+        flex-grow: 1;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        font-size: 11px;
+        color: var(--fg);
+    }
+
+    .draft-time {
+        flex-shrink: 0;
+        font-size: 10px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .draft-btn {
+        min-height: 22px;
+        padding: 0 8px;
+        font-size: 11px;
+    }
+
+    .draft-preview {
+        max-height: 140px;
+        overflow-y: auto;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background-color: var(--code-bg);
+        color: var(--editor-fg);
+        font-family: var(--mono, "Cascadia Code", Consolas, monospace);
+        font-size: 12px;
+        line-height: 1.6;
+        white-space: pre-wrap;
     }
 </style>

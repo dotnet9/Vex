@@ -34,6 +34,10 @@ public sealed partial class WorkbenchView
     private readonly State<float> _sidebarWidth = new(240f);
     private readonly State<bool> _conflictVisible = new(false);
     private readonly State<bool> _openGuardVisible = new(false);
+    private readonly State<bool> _draftPreviewVisible = new(false);
+    private ObservableStateAdapter<long>? _draftDetectionAdapter;
+    private State<long>? _draftDetection;
+    private long _seenDraftVersion;
     private bool _sidebarResizing;
     private float _sidebarDragStartX;
     private float _sidebarDragStartWidth;
@@ -63,6 +67,8 @@ public sealed partial class WorkbenchView
             _sidebarWidth.Value = (float)Math.Clamp(width, 200, 560);
         }
         _searchResults.Value = Vm.WorkspaceSearchResults;
+        _draftDetectionAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.DraftDetectionVersion), x => x.DraftDetectionVersion);
+        _draftDetection = _draftDetectionAdapter.State;
         _themeService = Vm.ThemeService;
         _theme.Value = _themeService.Theme;
         _palette.Value = _themeService.Palette;
@@ -86,6 +92,26 @@ public sealed partial class WorkbenchView
         }
         Vm.PropertyChanged -= OnVmPropertyChanged;
         CodeWF.Toolkit.EventBus.EventBus.Default.Unsubscribe(this);
+        _draftDetectionAdapter?.Dispose();
+        _draftDetectionAdapter = null;
+        _draftDetection = null;
+    }
+
+    private void KeepCurrentVersion()
+    {
+        Vm.DiscardDetectedDraft();
+        _seenDraftVersion = _draftDetection?.Value ?? _seenDraftVersion;
+    }
+
+    private void ToggleDraftPreview()
+    {
+        _draftPreviewVisible.Value = !_draftPreviewVisible.Value;
+    }
+
+    private void LoadDetectedDraft()
+    {
+        Vm.RestoreDetectedDraft();
+        _seenDraftVersion = _draftDetection?.Value ?? _seenDraftVersion;
     }
 
     [CodeWF.Toolkit.EventBus.EventHandler]

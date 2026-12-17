@@ -53,6 +53,36 @@ public sealed partial class SettingsPane
 
     private string T(string key) => Vm.T(key);
 
+    private System.Collections.Generic.IReadOnlyList<Vex.Modules.Workspace.Services.DraftEntry> _draftsCache = System.Array.Empty<Vex.Modules.Workspace.Services.DraftEntry>();
+
+    private Vex.Modules.Workspace.Services.DraftEntry? _selectedDraft;
+
+    private System.Collections.Generic.IReadOnlyList<Vex.Modules.Workspace.Services.DraftEntry> Drafts()
+    {
+        _draftsCache = Vm.ListDrafts();
+        return _draftsCache;
+    }
+
+    private void SelectDraft(Vex.Modules.Workspace.Services.DraftEntry draft)
+    {
+        _selectedDraft = _selectedDraft == draft ? null : draft;
+        Invalidate();
+    }
+
+    private void RestoreDraft(Vex.Modules.Workspace.Services.DraftEntry draft)
+    {
+        Vm.RestoreDraftAsUnsaved(draft);
+        _selectedDraft = null;
+        Invalidate();
+    }
+
+    private void DeleteDraft(Vex.Modules.Workspace.Services.DraftEntry draft)
+    {
+        Vm.DeleteDraft(draft);
+        _selectedDraft = null;
+        Invalidate();
+    }
+
     private void AdjustSize(int delta)
     {
         Vm.SetEditorPreferences(Vm.EditorFontSize + delta, Vm.EditorFontFamily);
