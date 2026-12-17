@@ -235,7 +235,14 @@ public static class ExportService
             }
         }
         builder.Append("<title>").Append(Escape(title)).Append("</title>\n");
-        builder.Append("<style>body{max-width:820px;margin:40px auto;padding:0 24px;font-family:sans-serif;line-height:1.7;color:#1f2328}pre{background:#f3f3f3;padding:12px;border-radius:8px;overflow:auto}code{font-family:monospace}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}blockquote{border-left:3px solid #ccc;margin:0;padding-left:14px;color:#555}</style>\n");
+        if (string.IsNullOrWhiteSpace(cssContent))
+        {
+            builder.Append("<style>body{max-width:820px;margin:40px auto;padding:0 24px;font-family:sans-serif;line-height:1.7;color:#1f2328}pre{background:#f3f3f3;padding:12px;border-radius:8px;overflow:auto}code{font-family:monospace}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}blockquote{border-left:3px solid #ccc;margin:0;padding-left:14px;color:#555}</style>\n");
+        }
+        else
+        {
+            builder.Append("<style>").Append(cssContent).Append("</style>\n");
+        }
         builder.Append("</head>\n<body>\n");
         if (frontMatter.HasFrontMatter && frontMatter.Entries.Count > 0)
         {

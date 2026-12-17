@@ -25,6 +25,11 @@ public static class ShellRevealService
 
     public static string? BuildCommand(string path, string platform)
     {
+        return BuildCommand(path, platform, isDirectory: false);
+    }
+
+    public static string? BuildCommand(string path, string platform, bool isDirectory)
+    {
         if (string.IsNullOrWhiteSpace(path) || platform is "unknown")
         {
             return null;
@@ -33,15 +38,25 @@ public static class ShellRevealService
         {
             "windows" => "explorer.exe /select,\"" + path + "\"",
             "macos" => "open -R \"" + path + "\"",
-            "linux" => "xdg-open \"" + (Directory.Exists(path) ? path : Path.GetDirectoryName(path) ?? path) + "\"",
+            "linux" => "xdg-open \"" + LinuxTarget(path, isDirectory) + "\"",
             _ => null,
         };
+    }
+
+    private static string LinuxTarget(string path, bool isDirectory)
+    {
+        var trimmed = path.TrimEnd('/');
+        if (isDirectory || trimmed.LastIndexOf('/') <= 0)
+        {
+            return trimmed.Length == 0 ? "/" : trimmed;
+        }
+        return trimmed[..trimmed.LastIndexOf('/')];
     }
 
     public static bool Reveal(string path)
     {
         var platform = DetectPlatform();
-        var command = BuildCommand(path, platform);
+        var command = BuildCommand(path, platform, Directory.Exists(path));
         if (command is null)
         {
             return false;

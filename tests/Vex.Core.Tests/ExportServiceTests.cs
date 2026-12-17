@@ -112,4 +112,28 @@ public sealed class ExportServiceTests : IDisposable
         Assert.Contains("<th>", html, StringComparison.Ordinal);
         Assert.Contains("<strong>甲</strong>", html, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task ExportHtmlWithStandaloneCss_BakesTypographyCssInsteadOfDefault()
+    {
+        var output = Path.Combine(_root, "typed.html");
+        var css = "body{font-family:Georgia,\"Noto Serif SC\",serif;line-height:2.05;color:#3a2e2e}";
+
+        await ExportService.ExportHtmlAsyncWithStandaloneCss("# 标题\n\n正文。", output, css);
+
+        var html = await File.ReadAllTextAsync(output);
+        Assert.Contains("Noto Serif SC", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("max-width:820px", html, StringComparison.Ordinal);
+        Assert.Contains("正文。", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ExportHtml_WithoutCssKeepsDefaultScaffold()
+    {
+        var output = Path.Combine(_root, "plain.html");
+        await ExportService.ExportHtmlAsync("# 标题\n\n正文。", output);
+
+        var html = await File.ReadAllTextAsync(output);
+        Assert.Contains("max-width:820px", html, StringComparison.Ordinal);
+    }
 }

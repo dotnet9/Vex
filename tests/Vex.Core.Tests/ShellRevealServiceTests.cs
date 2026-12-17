@@ -22,7 +22,14 @@ public sealed class ShellRevealServiceTests
     [Fact]
     public void BuildCommand_LinuxOpensParentDirectoryForFiles()
     {
-        var command = ShellRevealService.BuildCommand("/home/a/笔记/甲.md", "linux");
+        var command = ShellRevealService.BuildCommand("/home/a/笔记/甲.md", "linux", isDirectory: false);
+        Assert.Equal("xdg-open \"/home/a/笔记\"", command);
+    }
+
+    [Fact]
+    public void BuildCommand_LinuxOpensDirectoryItself()
+    {
+        var command = ShellRevealService.BuildCommand("/home/a/笔记", "linux", isDirectory: true);
         Assert.Equal("xdg-open \"/home/a/笔记\"", command);
     }
 

@@ -184,7 +184,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public async Task ExportHtmlAsync(string outputPath)
     {
-        await ExportService.ExportHtmlAsync(Store.Markdown, outputPath);
+        await ExportHtmlWithTypographyAsync(outputPath, ThemeService.Theme == "dark");
         StatusText = T(VexL.WorkbenchExportedFormat, Path.GetFileName(outputPath));
     }
 
