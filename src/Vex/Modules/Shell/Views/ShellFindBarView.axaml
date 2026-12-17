@@ -104,13 +104,18 @@
         Padding="{DynamicResource VexUiFindPadding}">
         <Grid RowDefinitions="Auto,Auto" RowSpacing="6">
 
-            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+            <Grid Grid.Row="0" ColumnDefinitions="64,*,Auto">
                 <Button
                     Grid.Column="0"
                     Classes="find-mode"
+                    IsVisible="{Binding !IsReplaceVisible}"
                     Command="{Binding ToggleReplaceMode}"
-                    Content="{Binding ModeLabel}"
-                    helpers:ToolTipHelper.Text="{i18n:I18n {x:Static l:VexL.FindBarModeToggle}}" />
+                    helpers:ToolTipHelper.Text="{i18n:I18n {x:Static l:VexL.FindBarModeToggle}}">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{i18n:I18n {x:Static l:VexL.FindBarFind}}" />
+                        <TextBlock Text="▾" Margin="0,-2,0,0" />
+                    </StackPanel>
+                </Button>
                 <Grid
                     Grid.Column="1"
                     Classes="search-shell"
@@ -193,11 +198,17 @@
                 </StackPanel>
             </Grid>
 
-            <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding IsReplaceVisible}">
-                <TextBlock
+            <Grid Grid.Row="1" ColumnDefinitions="64,*,Auto" IsVisible="{Binding IsReplaceVisible}">
+                <Button
                     Grid.Column="0"
-                    Classes="find-label"
-                    Text="{i18n:I18n {x:Static l:VexL.FindBarReplace}}" />
+                    Classes="find-mode"
+                    Command="{Binding ToggleReplaceMode}"
+                    helpers:ToolTipHelper.Text="{i18n:I18n {x:Static l:VexL.FindBarModeToggle}}">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="2">
+                        <TextBlock Text="{i18n:I18n {x:Static l:VexL.FindBarReplace}}" />
+                        <TextBlock Text="▲" Margin="0,-2,0,0" />
+                    </StackPanel>
+                </Button>
                 <Grid
                     Grid.Column="1"
                     Classes="search-shell"
