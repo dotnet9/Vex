@@ -1,0 +1,37 @@
+@using Vex.Modules.Workspace.Services
+@using Vex.Modules.Workspace.ViewModels
+
+<div class="pref-row draft-row">
+    <text class="pref-label" @onclick="Show">@(string.IsNullOrWhiteSpace(Draft.FilePath) ? Vm.T(VexL.WorkbenchUntitledTitle) : Draft.FilePath)</text>
+    <text class="pref-note">@Draft.SavedAt.ToString("MM-dd HH:mm")</text>
+    <div role="button" class="draft-command draft-restore" @onclick="Restore">@Vm.T(VexL.DraftRestoreButton)</div>
+    <div role="button" class="draft-command draft-delete" @onclick="Delete">@Vm.T(VexL.Delete)</div>
+</div>
+
+@code {
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    public DraftEntry Draft { get; set; } = null!;
+    public Action<DraftEntry>? Selected { get; set; }
+    public Action<DraftEntry>? Restored { get; set; }
+    public Action<DraftEntry>? Deleted { get; set; }
+    private void Show() => Selected?.Invoke(Draft);
+    private void Restore() => Restored?.Invoke(Draft);
+    private void Delete() => Deleted?.Invoke(Draft);
+}
+
+<style global>
+    .pref-row.draft-row {
+        min-height: 44px;
+        height: 44px;
+        padding: 4px 0;
+        width: 100%;
+    }
+
+    .draft-row .pref-label {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+    }
+</style>

@@ -1,172 +1,401 @@
+@using Vex.Modules.Appearance.Services
+
 <div class="settings-root">
-    <div class="settings-box">
-        <text class="settings-title">@T(VexL.SettingsTitle)</text>
-        <div class="settings-row">
-            <text class="settings-label">@T(VexL.SettingsFontSize)</text>
-            <Button @onclick="() => AdjustSize(-1)">−</Button>
-            <text class="settings-value">@_fontSize!.Value</text>
-            <Button @onclick="() => AdjustSize(1)">+</Button>
+    <div class="settings-box" role="dialog" aria-label="@T(VexL.PreferencesTitle)" @ref="_dialog" tabindex="0">
+        <div class="settings-head">
+            <text>@T(VexL.PreferencesTitle)</text>
+            <Button Class="settings-close" AriaLabel="@T(VexL.Close)" @onclick="Close">×</Button>
         </div>
-        <div class="settings-row">
-            <text class="settings-label">@T(VexL.SettingsAutoSave)</text>
-            <Button @onclick="() => ToggleAutoSave()">@(_autoSave!.Value ? T(VexL.SettingsOn) : T(VexL.SettingsOff))</Button>
+        <div class="settings-body">
+            <div class="settings-tabs">
+                <Button Class="@Active(0)" @onclick="() => Select(0)">
+                    <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M5 2h9l5 5v15H5zM14 2v6h5" />
+                    </svg>
+                    <text>@T(VexL.PrefGeneral)</text>
+                </Button>
+                <Button Class="@Active(1)" @onclick="() => Select(1)">
+                    <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M11 4H4v16h16v-7M8 13 19 2l3 3-11 11-4 1z" />
+                    </svg>
+                    <text>@T(VexL.PrefEditor)</text>
+                </Button>
+                <Button Class="@Active(2)" @onclick="() => Select(2)">
+                    <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M15 8h2" />
+                    </svg>
+                    <text>@T(VexL.PrefImages)</text>
+                </Button>
+                <Button Class="@Active(3)" @onclick="() => Select(3)">
+                    <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4 2 2 0 0 1 0-4h4a5 5 0 0 0 0-10zM7 9h2m2-3h2m2 2h2" />
+                    </svg>
+                    <text>@T(VexL.PrefAppearance)</text>
+                </Button>
+                <Button Class="@Active(4)" @onclick="() => Select(4)">
+                    <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M4 15v5h16v-5M12 16V3M7 8l5-5 5 5" />
+                    </svg>
+                    <text>@T(VexL.Export)</text>
+                </Button>
+                <Button Class="@Active(5)" @onclick="() => Select(5)">
+                    <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M6 3v13M6 16q12 0 12-9M3 19a3 3 0 1 1 6 0 3 3 0 1 1-6 0M15 4a3 3 0 1 1 6 0 3 3 0 1 1-6 0" />
+                    </svg>
+                    <text>@T(VexL.GitPrefCategory)</text>
+                </Button>
+                <Button Class="@Active(6)" @onclick="() => Select(6)">
+                    <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M4 5l6 7-6 7m9 0h7" />
+                    </svg>
+                    <text>@T(VexL.SettingsMcp)</text>
+                </Button>
+            </div>
+            <div @key="_section.Value" class="pref-page">
+                @if (_section.Value == 0)
+                {
+                    <text class="pref-section">@T(VexL.PrefSaveRecovery)</text>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefAutoSave)</text>
+                        <Button Class="toggle-save" @onclick="ToggleAutoSave">@Switch(Vm.AutoSaveEnabled)</Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefSaveDelay)</text>
+                        <Slider Class="pref-slider" Minimum="1" Maximum="60" SmallChange="1" Value="@(Vm.AutoSaveDelayMilliseconds / 1000)" ValueChanged="SetDelay" />
+                        <text class="pref-number">@(Vm.AutoSaveDelayMilliseconds / 1000) @T(VexL.PrefSeconds)</text>
+                    </div>
+                    <text class="pref-section">@T(VexL.DraftsSectionTitle)</text>
+                    @if (_drafts.Length == 0)
+                    {
+                        <text class="pref-note">@T(VexL.DraftNone)</text>
+                    }
+                    else if (_draftTemplate is not null)
+                    {
+                        <ItemsRepeater ItemsSource="@_drafts" ItemHeight="44" ItemTemplate="@_draftTemplate" ItemKey="@DraftKey" Style="height:132px;flex-shrink:0;border:none;padding:0;background-color:transparent;" />
+                    }
+                    @if (_selectedDraft is { } preview)
+                    {
+                        <text>@preview.Markdown</text>
+                    }
+                }
+                else if (_section.Value == 1)
+                {
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefCodeSize)</text>
+                        <Slider Class="pref-slider" Minimum="11" Maximum="24" SmallChange="1" Value="@(Vm.EditorFontSize)" ValueChanged="ChangeFontSize" />
+                        <text class="pref-number">@(Vm.EditorFontSize) px</text>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefSourceLineNumbers)</text>
+                        <Button Class="switch-LineNumbers" @onclick="() => Apply(Options with { LineNumbers = !Options.LineNumbers })">@Switch(Options.LineNumbers)</Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefWrap)</text>
+                        <Button Class="switch-Wrap" @onclick="() => Apply(Options with { Wrap = !Options.Wrap })">@Switch(Options.Wrap)</Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefWordCount)</text>
+                        <Button Class="switch-ShowCount" @onclick="() => Apply(Options with { ShowCount = !Options.ShowCount })">@Switch(Options.ShowCount)</Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefWatermarkPreview)</text>
+                        <Button Class="switch-ShowWatermark" @onclick="() => Apply(Options with { ShowWatermark = !Options.ShowWatermark })">@Switch(Options.ShowWatermark)</Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.SettingsTypography)</text>
+                        <TypographyPicker Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
+                    </div>
+                }
+                else if (_section.Value == 2)
+                {
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefImageFolder)</text>
+                        <TextBox Class="pref-input" Text="@_folder.Value" TextChanged="SetFolder" />
+                        <Button IsEnabled="@WritingPreferences.ValidFolder(_folder.Value)" @onclick="SaveFolder">@T(VexL.Save)</Button>
+                    </div>
+                    <text class="pref-note">@Options.AssetFolder</text>
+                }
+                else if (_section.Value == 3)
+                {
+                    <div class="pref-row options">
+                        <div class="pref-label">
+                            <text>@T(VexL.MenuMotion)</text>
+                            <text class="pref-note">@T(VexL.MotionModeNote)</text>
+                        </div>
+                        <div class="pref-group">
+                            @foreach (var index in Choices)
+                            {
+                                <div @key="index" class="@Choice(Options.Motion == index)" role="button" @onclick="() => Apply(Options with { Motion = index })">
+                                    <text>@T(MotionKeys[index])</text>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="pref-row options">
+                        <div class="pref-label">
+                            <text>@T(VexL.PrefCornerRadius)</text>
+                            <text class="pref-note">@T(VexL.RadiusModeNote)</text>
+                        </div>
+                        <div class="pref-group">
+                            @foreach (var index in Choices)
+                            {
+                                <div @key="index" class="@Choice(Options.Radius == index)" role="button" @onclick="() => Apply(Options with { Radius = index })">
+                                    <text>@T(RadiusKeys[index])</text>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefWatermarkText)</text>
+                        <TextBox Class="pref-input mark-text" Text="@Vm.WatermarkText" TextChanged="ChangeText" />
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefWatermarkFontSize)</text>
+                        <Slider Class="pref-slider" Minimum="12" Maximum="36" SmallChange="1" Value="@(Options.Size)" ValueChanged="ChangeSize" />
+                        <text class="pref-number">@(Options.Size) px</text>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefWatermarkColor)</text>
+                        @if (_editColor.Value)
+                        {
+                            <TextBox Class="pref-input" Text="@_color.Value" TextChanged="ChangeColor" />
+                        }
+                        <Button Class="pref-color @(_editColor.Value ? "compact" : null)" AriaLabel="@T(VexL.PrefWatermarkColor)" @onclick="() => _editColor.Value = !_editColor.Peek()">
+                            <div class="pref-chip" style="background-color:@Options.Color;"></div>
+                        </Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefWatermarkWeight)</text>
+                        <ComboBox Class="pref-input" ItemsSource="@_weights" SelectedIndex="@Array.IndexOf(Weights, Options.Weight)" SelectedIndexChanged="ChangeWeight" />
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefWatermarkOpacity)</text>
+                        <Slider Class="pref-slider" Minimum="0" Maximum="50" SmallChange="1" Value="@(Options.Opacity)" ValueChanged="ChangeOpacity" />
+                        <text class="pref-number">@(Options.Opacity)%</text>
+                    </div>
+                    <div class="pref-preview">
+                        <text class="pref-slogan">@T(VexL.AboutShortSlogan)</text>
+                        <text class="pref-note">@T(VexL.ChineseName) @T(VexL.AppName)</text>
+                        <text class="watermark-text first-mark" style="@Options.WatermarkStyle()">@Vm.WatermarkText</text>
+                        <text class="watermark-text second-mark" style="@Options.WatermarkStyle()">@Vm.WatermarkText</text>
+                    </div>
+                }
+                else if (_section.Value == 4)
+                {
+                    <Button @onclick='() => Run("file.export-html")'>@T(VexL.WorkbenchExportHtml)</Button>
+                    <Button @onclick='() => Run("file.export-md")'>@T(VexL.WorkbenchExportMd)</Button>
+                }
+                else if (_section.Value == 5)
+                {
+                    <text class="pref-section">@T(VexL.GitPrefSyncHeading)</text>
+                    <text class="pref-note">@T(VexL.GitPrefSyncNote)</text>
+                    <Button @onclick='() => Run("view.git")'>@T(VexL.GitPrefCategory)</Button>
+                }
+                else
+                {
+                    <text>@T(VexL.McpSettingsDescription)</text>
+                    <text class="pref-note">@Vm.McpStatusText</text>
+                    <Button @onclick="() => GenerateTokenRequested?.Invoke()">@T(VexL.SettingsMcpGenerateToken)</Button>
+                    <Button @onclick="() => McpToggleRequested?.Invoke()">@(Vm.McpRunning ? T(VexL.SettingsMcpDisable) : T(VexL.SettingsMcpEnable))</Button>
+                }
+            </div>
         </div>
-        <div class="settings-row">
-            <text class="settings-label">@T(VexL.SettingsTypography)</text>
-            <Button @onclick="() => CycleTypography()">@_typographyName!.Value</Button>
-        </div>
-        <div class="settings-row">
-            <text class="settings-label">@T(VexL.SettingsMcp)</text>
-            <text class="settings-value">@(_mcpStatus!.Value)</text>
-        </div>
-        <div class="settings-row">
-            <text class="settings-label">@T(VexL.SettingsMcpGenerateToken)</text>
-            <Button @onclick="() => GenerateTokenRequested?.Invoke()">@T(VexL.SettingsMcpGenerateToken)</Button>
-        </div>
-        <div class="settings-row">
-            <Button @onclick="() => McpToggleRequested?.Invoke()">@(Vm.McpRunning ? T(VexL.SettingsMcpDisable) : T(VexL.SettingsMcpEnable))</Button>
-        </div>
-        <text class="settings-section">@T(VexL.DraftsSectionTitle)</text>
-        @if (Drafts().Count == 0)
-        {
-            <text class="settings-none">@T(VexL.DraftNone)</text>
-        }
-        else
-        {
-            @foreach (var draft in Drafts())
-            {
-                <div @key="draft.FilePath + draft.SavedAt.Ticks" class="draft-row" @onclick="() => SelectDraft(draft)">
-                    <text class="draft-name">@(string.IsNullOrEmpty(draft.FilePath) ? T(VexL.WorkbenchUntitledTitle) : draft.FilePath)</text>
-                    <text class="draft-time">@draft.SavedAt.ToString("MM-dd HH:mm")</text>
-                    <Button Class="draft-btn" @onclick="() => RestoreDraft(draft)">@T(VexL.DraftRestoreButton)</Button>
-                    <Button Class="draft-btn" @onclick="() => DeleteDraft(draft)">@T(VexL.Delete)</Button>
-                </div>
-            }
-            @if (_selectedDraft is { } preview)
-            {
-                <text class="draft-preview">@preview.Markdown</text>
-            }
-        }
-        <Button Class="settings-close" @onclick="Close">@T(VexL.FindBarClose)</Button>
     </div>
 </div>
 
 <style global>
     .settings-root {
         position: fixed;
-        left: 0;
-        top: 0;
-        right: 0;
-        bottom: 0;
+        inset: 0;
         z-index: 180;
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: color-mix(in srgb, var(--scrim-hue) 26%, transparent);
+        background-color: rgba(23, 28, 45, 0.26);
     }
 
     .settings-box {
-        width: min(420px, calc(100% - 32px));
+        width: 675px;
+        height: 700px;
+        max-width: calc(100% - 32px);
+        max-height: calc(100% - 32px);
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        padding: 18px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
+        overflow: hidden;
+        border-radius: 8px;
+        box-shadow: var(--pop-shadow);
+        font-size: 14px;
+        background-color: var(--elevated);
+        color: var(--fg);
+    }
+
+    .settings-head {
+        height: 37px;
+        padding: 0 10px 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        font-weight: 600;
+    }
+
+    .settings-head .settings-close {
+        padding: 0;
+        width: 28px;
+        height: 28px;
+        min-height: 28px;
+        font-size: 16px;
+        background-color: transparent;
+        border: none;
+        color: var(--fg);
+    }
+
+    .settings-body {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+    }
+
+    .settings-tabs {
+        width: 149px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 18px 10px;
+        gap: 3px;
+        overflow-y: auto;
         background-color: var(--panel);
-        box-shadow: var(--shadow);
+        border-right: 1px solid var(--line);
     }
 
-    .settings-title {
-        font-size: 15px;
-        font-weight: 600;
-        color: var(--fg);
-    }
-
-    .settings-row {
+    .settings-tabs .pref-tab {
         display: flex;
         align-items: center;
+        justify-content: flex-start;
+        height: 40px;
+        min-height: 40px;
         gap: 10px;
-    }
-
-    .settings-label {
-        flex-grow: 1;
-        font-size: 13px;
-        color: var(--fg);
-    }
-
-    .settings-value {
-        font-size: 13px;
+        font-size: 14px;
+        font-weight: 400;
         color: var(--muted);
-        min-width: 28px;
-        text-align: center;
+        border: none;
+        background-color: transparent;
+        padding: 0 12px;
+        border-radius: 5px;
     }
 
-    .settings-label {
-        flex-grow: 1;
-    }
-
-    .settings-close {
-        margin-top: 4px;
-    }
-
-    .settings-section {
-        margin-top: 10px;
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--muted);
-    }
-
-    .settings-none {
-        font-size: 11px;
-        color: var(--muted);
-    }
-
-    .draft-row {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 3px 6px;
-        border-radius: 4px;
-    }
-
-    .draft-row:hover {
+    .settings-tabs .pref-tab:hover, .settings-head .settings-close:hover {
         background-color: var(--hover);
     }
 
-    .draft-name {
-        flex-grow: 1;
-        min-width: 0;
-        overflow: hidden;
-        white-space: nowrap;
-        font-size: 11px;
-        color: var(--fg);
+    .settings-tabs .pref-tab.on {
+        color: var(--accent);
+        background-color: var(--accent-soft);
+        font-weight: 600;
     }
 
-    .draft-time {
+    .pref-tab .pref-icon {
+        width: 17px;
+        height: 17px;
         flex-shrink: 0;
-        font-size: 10px;
-        color: var(--muted);
-        font-variant-numeric: tabular-nums;
     }
 
-    .draft-btn {
-        min-height: 22px;
-        padding: 0 8px;
-        font-size: 11px;
-    }
-
-    .draft-preview {
-        max-height: 140px;
+    .pref-page {
+        flex: 1;
+        min-width: 0;
+        padding: 20px;
         overflow-y: auto;
-        padding: 8px 10px;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        background-color: var(--code-bg);
-        color: var(--editor-fg);
-        font-family: var(--mono, "Cascadia Code", Consolas, monospace);
-        font-size: 12px;
-        line-height: 1.6;
-        white-space: pre-wrap;
+        display: flex;
+        flex-direction: column;
     }
+
+    .pref-page > * { flex-shrink: 0; }
+    .pref-section { font-weight: 600; margin: 12px 0; }
+
+    .pref-row {
+        min-height: 53px;
+        padding: 10px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .pref-row.options { min-height: 65px; }
+
+    .pref-label {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        overflow-wrap: anywhere;
+    }
+
+    .pref-note { color: var(--muted); font-size: 12px; }
+    .pref-number { min-width: 43px; text-align: right; }
+    .draft-command { color: var(--accent); cursor: pointer; }
+
+    .pref-group {
+        width: 196px;
+        height: 34px;
+        border-radius: 17px;
+        display: flex;
+        background-color: color-mix(in srgb, var(--fg) 5%, var(--elevated));
+        padding: 3px;
+        gap: 2px;
+    }
+
+    .pref-choice {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        color: var(--muted);
+        font-size: 13px;
+        cursor: pointer;
+    }
+
+    .pref-choice.on {
+        color: var(--accent);
+        background-color: var(--paper);
+        font-weight: 600;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .pref-row .pref-slider { width: 150px; }
+    .pref-row .pref-input, .pref-row .pref-color {
+        width: 180px;
+        height: 32px;
+        min-height: 32px;
+        border-radius: 4px;
+        background-color: var(--elevated);
+        border: 1px solid var(--control-border);
+        color: var(--fg);
+        font-size: 14px;
+    }
+
+    .pref-row .pref-color.compact { width: 50px; }
+    .pref-color .pref-chip { width: 100%; height: 12px; }
+
+    .pref-preview {
+        height: 140px;
+        margin-top: 18px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background-color: var(--paper);
+        overflow: hidden;
+        position: relative;
+    }
+
+    .pref-slogan { font-size: 17px; }
+    .pref-preview .watermark-text { position: absolute; top: 74px; transform: rotate(-24deg); }
+    .first-mark { left: 96px; }
+    .second-mark { right: 22px; }
 </style>

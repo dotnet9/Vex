@@ -17,12 +17,17 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 public sealed partial class MapPane
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
+    public Action? PresentSection { get; set; }
 
     private const float ZoomMinimum = 0.2f;
     private const float ZoomMaximum = 2f;
     private const float ZoomStep = 1.12f;
 
     private ChapterMapLayout.Graph? _graph;
+    private readonly Ref<Element> _viewport = new();
+    private readonly Ref<Element> _scene = new();
+    private readonly Ref<Element> _grid = new();
+    private readonly Ref<Element> _titleHost = new();
     private int _graphMapVersion = -1;
     private int _graphLayoutVersion = -1;
     private int _graphSettingsVersion = -1;
@@ -34,6 +39,7 @@ public sealed partial class MapPane
     private float _panY;
     private bool _panning;
     private Point _panLast;
+    private Point _panOrigin;
     private ChapterMapLayout.Item? _pressItem;
     private Point _pressPoint;
     private bool _dragging;
@@ -174,13 +180,7 @@ public sealed partial class MapPane
 
     private void FocusTitleInput()
     {
-        if (Root is null)
-        {
-            return;
-        }
-        var host = FindById(Root.RootElement, "chapter-title-input");
-        var input = FindPartInput(host);
-        input?.Focus();
+        FindPartInput(_titleHost.Current)?.Focus();
     }
 
     private static Element? FindPartInput(Element? element)
@@ -253,7 +253,7 @@ public sealed partial class MapPane
 
     private static (float Width, float Height) Measure(ChapterMapTree.Node node)
     {
-        var width = node.IsRoot ? 216f : 224f;
+        var width = node.IsRoot ? 214f : 224f;
         var usable = width - (node.IsHeading ? 58f : 26f);
         var size = node.IsHeading ? 13f : 12f;
         var rows = 1;
@@ -268,7 +268,7 @@ public sealed partial class MapPane
             }
             used += advance;
         }
-        return (width, 24f + rows * 20f);
+        return (width, (node.IsHeading || node.IsRoot ? 26f : 22f) + rows * 20f);
     }
 
     private string MapTitle()
@@ -305,9 +305,20 @@ public sealed partial class MapPane
         _ => VexL.MapModeRight,
     };
 
+    private void DrawGrid(AwAUI.Graphics.DrawingContext context, Rect area)
+    {
+        if (_grid.Current?.ComputedStyle is not { } style) return;
+        var color = style.Color.Value.WithAlpha(0.18f);
+        for (var y = area.Y + 11f; y < area.Bottom; y += 22f)
+        {
+            for (var x = area.X + 11f; x < area.Right; x += 22f)
+                context.FillCircle(new Point(x, y), 0.78f, color);
+        }
+    }
+
     private string SceneStyle(ChapterMapLayout.Graph graph)
     {
-        return "transform:translate(" + F(_panX) + "px," + F(_panY) + "px) scale(" + F(_zoom) + ");"
+        return "transform:translate(" + F(_panX) + "px," + F(_panY) + "px) scale(" + _zoom.ToString("0.#####", CultureInfo.InvariantCulture) + ");"
             + "transform-origin:0 0;width:" + F(graph.Width) + "px;height:" + F(graph.Height) + "px;";
     }
 
@@ -478,6 +489,13 @@ public sealed partial class MapPane
 
     private void OnNodeClick(ChapterMapLayout.Item item)
     {
+        if (PresentSection is not null)
+        {
+            var index = Array.FindLastIndex(Vm.Slides, page => page.Heading.SourceOffset <= item.Node.Start);
+            Vm.NavigatePresentation(Math.Max(0, index));
+            PresentSection();
+            return;
+        }
         if (item.Node.IsHeading is false)
         {
             return;
@@ -538,6 +556,7 @@ public sealed partial class MapPane
 
     private void OnNodePointerDown(ChapterMapLayout.Item item, PointerEvent e)
     {
+        if (PresentSection is not null || e.Button != PointerButtons.Left) return;
         if (item.Parent is null)
         {
             return;
@@ -566,11 +585,13 @@ public sealed partial class MapPane
 
     private void OnViewportPointerDown(PointerEvent e)
     {
-        if (e.Button != PointerButtons.Left)
+        if (e.Button != PointerButtons.Left || e.Target != _viewport.Current && e.Target != _scene.Current)
         {
             return;
         }
         _panning = true;
+        _panOrigin = new Point(_panX, _panY);
+        _viewport.Current?.SetPointerCapture(e.PointerId);
         _panLast = e.Position;
     }
 
@@ -583,6 +604,7 @@ public sealed partial class MapPane
             if (deltaX > 4f || deltaY > 4f)
             {
                 _dragging = true;
+                _viewport.Current?.SetPointerCapture(e.PointerId);
                 _drop = null;
             }
         }
@@ -595,24 +617,27 @@ public sealed partial class MapPane
         {
             return;
         }
-        _panX += e.Position.X - _panLast.X;
-        _panY += e.Position.Y - _panLast.Y;
+        Pan(e.Position.X - _panLast.X, e.Position.Y - _panLast.Y);
         _panLast = e.Position;
-        Invalidate();
+    }
+
+    private void Pan(float dx, float dy)
+    {
+        _panX += dx;
+        _panY += dy;
+        _scene.Current?.SetVisualOverride(new VisualProps { TranslateX = _panX - _panOrigin.X, TranslateY = _panY - _panOrigin.Y });
     }
 
     private void OnViewportPointerUp(PointerEvent e)
     {
+        _viewport.Current?.ReleasePointerCapture(e.PointerId);
+        if (!_panning && _pressItem is null) return;
+        _scene.Current?.ClearVisualOverride();
         if (_dragging && _drop is { Valid: true } drop && drop.Target is not null && _pressItem is not null)
         {
             Vm.MoveChapter(_pressItem.Node.Start, drop.Target.Node.Start, drop.Position);
         }
         EndDrag();
-        _panning = false;
-    }
-
-    private void OnViewportPointerLeave(PointerEvent e)
-    {
         _panning = false;
     }
 
@@ -631,7 +656,7 @@ public sealed partial class MapPane
         {
             return;
         }
-        var viewport = FindById(Root.RootElement, "map-viewport");
+        var viewport = _viewport.Current;
         if (viewport is null)
         {
             return;
@@ -647,7 +672,8 @@ public sealed partial class MapPane
     {
         if (e.Modifiers.HasFlag(KeyModifiers.Control))
         {
-            ZoomAt(e.DeltaY > 0 ? 1f / ZoomStep : ZoomStep, e.Position);
+            var bounds = _viewport.Current!.BoundingRect;
+            ZoomAt(e.DeltaY > 0 ? 1f / ZoomStep : ZoomStep, new Point(e.Position.X - bounds.X, e.Position.Y - bounds.Y));
         }
         else
         {
@@ -660,6 +686,7 @@ public sealed partial class MapPane
 
     private void OnViewportKeyDown(KeyEvent e)
     {
+        if (PresentSection is not null) return;
         switch (e.Key)
         {
             case "f" or "F":
@@ -724,7 +751,7 @@ public sealed partial class MapPane
             return;
         }
         var (width, height) = ViewportSize();
-        var verticalPadding = height < 180f ? MathF.Min(24f, height / 4f) : 62f;
+        var verticalPadding = height < 180f ? MathF.Min(24f, height / 4f) : 67f;
         var scale = Math.Clamp(MathF.Min((width - 64f) / MathF.Max(1f, _graph.Width),
             (height - verticalPadding) / MathF.Max(1f, _graph.Height)), 0.01f, 1f);
         _zoom = scale;
@@ -753,33 +780,12 @@ public sealed partial class MapPane
 
     private (float Width, float Height) ViewportSize()
     {
-        if (Root is null)
-        {
-            return (800f, 480f);
-        }
-        var viewport = FindById(Root.RootElement, "map-viewport");
+        var viewport = _viewport.Current;
         if (viewport is null || viewport.BoundingRect.Width <= 0)
         {
             return (800f, 480f);
         }
         return (viewport.BoundingRect.Width, viewport.BoundingRect.Height);
-    }
-
-    private static Element? FindById(Element element, string id)
-    {
-        if (element.Id == id)
-        {
-            return element;
-        }
-        foreach (var child in element.Children)
-        {
-            var found = FindById(child, id);
-            if (found is not null)
-            {
-                return found;
-            }
-        }
-        return null;
     }
 
     private int ZoomPercent() => (int)MathF.Round(_zoom * 100f);

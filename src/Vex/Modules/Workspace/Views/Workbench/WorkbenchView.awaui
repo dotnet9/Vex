@@ -62,40 +62,37 @@
             }
             @if (!_gitVisible.Value && Vm.ShowEditor)
             {
-                <FormatToolbar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" Layout="@_layout.Value" />
+                <FormatToolbar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" Layout="@_layout.Value" Pinned="@Vm.Writing.ToolbarPinned" PreviewTools="@_previewTools" />
             }
             @if (_gitVisible.Value is false && (_findVisible?.Value ?? false))
             {
                 <FindBar Vm="@Vm" />
             }
-            <div class="view-area @(_layout.Value == "three" ? "three-pane" : null)">
-                @if (_gitVisible.Value is false && (_layout?.Value is "instant" or "instant-map"))
+            <div class="view-area">
+                @if (!_gitVisible.Value && _layout.Value == "instant")
                 {
                     <InstantPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
                 }
-                @if (!_gitVisible.Value && _layout.Value == "three")
+                @if (!_gitVisible.Value && _layout.Value is "three" or "source-render" or "source-map" or "instant-map")
                 {
-                    <div class="comparison-pair">
-                        <EditorPane Vm="@Vm" />
-                        <PreviewPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
-                    </div>
+                    <SplitWorkspace @key="_layout.Value" Vm="@Vm" Layout="@_layout.Value" LanguageVersion="@Vm.LanguageVersion" PreviewResized="ResizePreviewTools" />
                 }
-                @if (_gitVisible.Value is false && (_layout?.Value is "source" or "source-render" or "source-map"))
+                @if (!_gitVisible.Value && _layout.Value == "source")
                 {
                     <EditorPane Vm="@Vm" />
                 }
-                @if (_gitVisible.Value is false && (_layout?.Value is "read" or "source-render"))
+                @if (!_gitVisible.Value && _layout.Value == "read")
                 {
                     <PreviewPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
                 }
-                @if (_gitVisible.Value is false && (_layout?.Value is "map" or "three" or "source-map" or "instant-map"))
+                @if (!_gitVisible.Value && _layout.Value == "map")
                 {
                     <MapPane Vm="@Vm" />
                 }
             </div>
             @if (!Vm.IsFocusMode && !_gitVisible.Value)
             {
-                <StatusBarView Vm="@Vm" Layout="@_layout.Value" LanguageVersion="@Vm.LanguageVersion" />
+                <StatusBarView Vm="@Vm" Layout="@_layout.Value" LanguageVersion="@Vm.LanguageVersion" ShowCount="@Vm.Writing.ShowCount" />
             }
         </div>
         @if (OutlineVisible)
@@ -117,7 +114,7 @@
     }
     @if (_settingsVisible?.Value ?? false)
     {
-        <SettingsPane Vm="@Vm" Closed="ToggleSettings" />
+        <SettingsPane Vm="@Vm" Closed="ToggleSettings" RestoreRequested="OpenDraft" GenerateTokenRequested="GenerateMcpToken" McpToggleRequested="ToggleMcp" />
     }
     @if (_aboutVisible?.Value ?? false)
     {
@@ -134,9 +131,9 @@
                     <text class="dlg-msg">@string.Format(T(VexL.OpenGuardMessageFormat), System.IO.Path.GetFileName(_openTargetPath))</text>
                     <text class="dlg-path">@Vm.FilePath</text>
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn" @onclick="() => CancelGuardOpen()">@T(VexL.Cancel)</Button>
-                        <Button Class="dlg-btn danger" @onclick="() => DiscardAndOpenAsync()">@T(VexL.DialogDiscardAndSwitch)</Button>
-                        <Button Class="dlg-btn primary" @onclick="() => SaveAndOpenAsync()">@T(VexL.Save)</Button>
+                        <Button Class="dlg-btn guard-cancel" @onclick="CancelGuardOpen">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn danger guard-discard" @onclick="DiscardAndOpenAsync">@T(VexL.DialogDiscardAndSwitch)</Button>
+                        <Button Class="dlg-btn primary guard-save" @onclick="SaveAndOpenAsync">@T(VexL.Save)</Button>
                     </div>
                 </div>
             </div>
@@ -290,19 +287,6 @@
         white-space: pre-wrap;
     }
 
-    .view-area.three-pane {
-        flex-direction: column;
-    }
-
-    .view-area.three-pane > .comparison-pair {
-        flex-grow: 0.916;
-    }
-
-    .comparison-pair {
-        display: flex;
-        border-bottom: 1px solid var(--line);
-    }
-
     .main-column {
         position: relative;
     }
@@ -327,7 +311,7 @@
         z-index: 6;
     }
 
-    .view-area > *, .comparison-pair > * {
+    .view-area > * {
         flex-grow: 1;
         flex-shrink: 1;
         flex-basis: 0px;
@@ -452,6 +436,20 @@
 
     .left-column .roots-bar {
         width: 100%;
+    }
+
+    .left-column .roots-bar .roots-more {
+        min-width: 26px;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: none;
+        background-color: transparent;
+        color: var(--fg);
+    }
+
+    .left-column .roots-bar .roots-more:hover {
+        background-color: var(--hover);
     }
 
     .left-column .roots-bar .root-add {

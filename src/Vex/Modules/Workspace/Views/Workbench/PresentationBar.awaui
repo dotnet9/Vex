@@ -1,32 +1,245 @@
-<div class="presentation-bar">
-    <Button @onclick="() => Vm.PreviousSection()">@T(VexL.PresentationPrev)</Button>
-    <text class="presentation-counter">@SectionText()</text>
-    <Button @onclick="() => Vm.NextSection()">@T(VexL.PresentationNext)</Button>
-    <Button @onclick="() => Vm.ExitPresentation()">@T(VexL.PresentationExit)</Button>
+<div class="deck" @ref="_deck" role="dialog" aria-label="@T(VexL.WBPresentation)" tabindex="0">
+    <div class="deck-header">
+        <text class="deck-filename">@(Vm.FileName ?? T(VexL.WorkbenchUntitledTitle))</text>
+        <Button Class="deck-exit" AriaLabel="@T(VexL.WBPresentationExit)" @onclick="Close">×</Button>
+    </div>
+    <div class="deck-stage">
+        <div class="deck-page">
+            @if (_map.Value)
+            {
+                <MapPane Vm="@Vm" PresentSection="ShowContent" />
+            }
+            else if (Slide is { } slide)
+            {
+                <div class="deck-scroll" @key="slide.Index">
+                    <div class="deck-article">
+                        @if (!string.IsNullOrEmpty(slide.Title))
+                        {
+                            <text class="deck-title" style="@TitleSize()">@slide.Title</text>
+                        }
+                        <AwA.Arc.Markdown Text="@slide.Content" FontSize="@(_scale.Value * 0.15)" LineHeight="@(_scale.Value * 0.285)" Services="@_services" OnReady="OnMarkdownReady" />
+                    </div>
+                </div>
+                <DocumentWatermark Vm="@Vm" />
+            }
+            <div class="deck-modes">
+                <Button Class="deck-mode @(!_map.Value ? "on" : null)" @onclick="ShowContent">@T(VexL.WBPresentationContent)</Button>
+                <Button Class="deck-mode deck-show-map @(_map.Value ? "on" : null)" @onclick="ShowMap">@T(VexL.WBPresentationMap)</Button>
+            </div>
+            @if (!_map.Value)
+            {
+                <div class="deck-scale">
+                    <Slider Class="deck-range" Minimum="80" Maximum="300" SmallChange="10" Value="@_scale.Value" ValueChanged="SetZoom" />
+                    <Button Class="deck-zoom-reset" AriaLabel="@T(VexL.WBPresentationZoom)" @onclick="ResetZoom">
+                        <svg class="panel-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7">
+                            <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+                            <rect x="8" y="8" width="8" height="8" rx="1" />
+                        </svg>
+                    </Button>
+                </div>
+            }
+        </div>
+        @if (_outline.Value && _template is not null)
+        {
+            <div class="deck-outline">
+                <ItemsRepeater ItemsSource="@Vm.Slides" ItemHeight="44" ScrollController="@_scroll" ItemTemplate="@_template" ItemKey="@SlideKey" Style="height:100%;border:none;background-color:var(--panel);padding:0;" />
+            </div>
+        }
+        <Button Class="deck-toggle @(_outline.Value ? "open" : null)" AriaLabel="@T(VexL.WBPresentationOutline)" @onclick="ToggleOutline">
+            <svg class="panel-icon" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.6">
+                <path d="m6 4 4 4-4 4" />
+            </svg>
+        </Button>
+    </div>
+    <div class="deck-progress" style="@Progress()"></div>
 </div>
 
-
-<style>
-    .presentation-bar {
-        position: absolute;
-        bottom: 44px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 60;
+<style global>
+    .deck {
+        position: fixed;
+        inset: 0;
+        z-index: 500;
         display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 14px;
-        border-radius: 999px;
-        background-color: var(--panel);
-        border: 1px solid var(--line);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+        flex-direction: column;
+        background-color: var(--paper);
+        color: var(--fg);
+        outline: none;
     }
 
-    .presentation-counter {
+    .deck-header {
+        display: flex;
+        align-items: center;
+        height: 33px;
+        flex-shrink: 0;
+        padding: 0 10px;
+        font-size: 13px;
+        border-bottom: 1px solid var(--line);
+        background-color: var(--panel);
+    }
+
+    .deck-header .deck-filename {
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    .deck .deck-exit, .deck .deck-zoom-reset, .deck .deck-mode {
+        background-color: transparent;
+        border: none;
+        min-height: 26px;
+        height: 26px;
+        padding: 0 8px;
         font-size: 12px;
+        font-weight: 400;
+        color: var(--fg);
+    }
+
+    .deck .deck-exit:hover, .deck .deck-item:hover, .deck .deck-mode:hover {
+        background-color: var(--hover);
+    }
+
+    .deck-stage, .deck-page {
+        display: flex;
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .deck-page {
+        flex-direction: column;
+    }
+
+    .deck-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .deck-article {
+        width: 100%;
+        max-width: 1120px;
+        padding: 32px 52px 64px;
+        flex-shrink: 0;
+    }
+
+    .deck-title {
+        color: var(--fg);
+        font-weight: 700;
+        line-height: 1.45;
+        margin-bottom: 24px;
+    }
+
+    .deck-outline {
+        width: 280px;
+        max-width: 40%;
+        min-height: 0;
+        background-color: var(--panel);
+        border-left: 1px solid var(--line);
+    }
+
+    .deck-outline .deck-item {
+        width: 100%;
+        height: 44px;
+        border-radius: 0;
+        padding: 0 12px;
+        background-color: transparent;
+        border: none;
+        justify-content: flex-start;
+        color: var(--fg);
+        font-size: 13px;
+        font-weight: 400;
+    }
+
+    .deck-outline .deck-item.selected {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .deck-label {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    .deck-label[data-level="2"] { padding-left: 10px; }
+    .deck-label[data-level="3"] { padding-left: 20px; }
+    .deck-label[data-level="4"] { padding-left: 30px; }
+    .deck-label[data-level="5"] { padding-left: 40px; }
+    .deck-label[data-level="6"] { padding-left: 50px; }
+
+    .deck-modes, .deck-scale {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        bottom: 14px;
+        left: calc(50% - 56px);
+        background-color: var(--panel);
+        border-radius: 16px;
+        height: 32px;
+        border: 1px solid var(--line);
+        box-shadow: var(--pop-shadow);
+        padding: 3px;
+        z-index: 10;
+    }
+
+    .deck-modes .deck-mode {
+        padding: 0 14px;
+        border-radius: 14px;
+    }
+
+    .deck-modes .deck-mode.on {
+        background-color: var(--paper);
+        color: var(--accent);
+        font-weight: 600;
+    }
+
+    .deck-scale {
+        right: 12px;
+        left: auto;
+        transform: none;
+        background-color: var(--paper);
+    }
+
+    .deck-page:has(+ .deck-toggle:not(.open)) .deck-scale {
+        right: 42px;
+    }
+
+    .deck-scale .deck-range { width: 70px; }
+
+    .deck-stage .deck-toggle {
+        position: absolute;
+        bottom: 18px;
+        right: 8px;
+        width: 24px;
+        height: 24px;
+        min-height: 24px;
+        padding: 0;
         color: var(--muted);
-        min-width: 64px;
-        text-align: center;
+        border-radius: 12px;
+        background-color: var(--paper);
+        transform: rotate(180deg);
+    }
+
+    .deck-toggle.open {
+        right: min(248px, calc(40% - 32px));
+        transform: none;
+    }
+
+    .deck-progress {
+        height: 2px;
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        background-color: var(--accent);
+    }
+
+    .deck .map-toolbar, .deck .map-legend, .deck .map-collapse, .deck .chapter-inspector {
+        display: none;
     }
 </style>

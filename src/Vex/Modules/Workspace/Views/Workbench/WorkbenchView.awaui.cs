@@ -54,6 +54,11 @@ public sealed partial class WorkbenchView
     private string _renameTargetPath = string.Empty;
     private string _deleteTargetPath = string.Empty;
     private string _openTargetPath = string.Empty;
+    private DraftEntry? _pendingDraft;
+    private readonly Ref<Element> _previewTools = new();
+
+    private void ResizePreviewTools(double ratio) => _previewTools.Current?.SetStyleOverride("flex-basis",
+        (100 * (1 - ratio)).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) + "%");
     private Vex.Modules.Mcp.Services.McpHostService? _mcpHost;
     private readonly Vex.Modules.Mcp.Services.McpAuditService _mcpAudit =
         new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "mcp-audit.jsonl"));
@@ -74,6 +79,7 @@ public sealed partial class WorkbenchView
 
     protected override void OnMount()
     {
+        if (Root is not null) Root.Input.PreviewKeyDown += OnPresentationKey;
         RegisterShellCommands();
         var savedSidebarWidth = AppSettingsService.CreateDefault().Load().SidebarWidth;
         if (savedSidebarWidth is { } width)
@@ -106,6 +112,7 @@ public sealed partial class WorkbenchView
 
     protected override void OnUnmount()
     {
+        if (Root is not null) Root.Input.PreviewKeyDown -= OnPresentationKey;
         if (_themeService is { } theme)
         {
             theme.ThemeChanged -= OnThemeChanged;
@@ -226,21 +233,47 @@ public sealed partial class WorkbenchView
 
     private void CancelGuardOpen()
     {
+        _pendingDraft = null;
         _openGuardVisible.Value = false;
     }
 
-    private async void DiscardAndOpenAsync()
+    private void OpenDraft(DraftEntry draft)
     {
-        _openGuardVisible.Value = false;
-        await Vm.OpenPathAsync(_openTargetPath);
+        if (!Vm.IsDirty)
+        {
+            Vm.RestoreDraftAsUnsaved(draft);
+            return;
+        }
+        _pendingDraft = draft;
+        _openTargetPath = string.IsNullOrEmpty(draft.FilePath) ? T(VexL.WorkbenchUntitledTitle) : draft.FilePath;
+        _openGuardVisible.Value = true;
     }
 
-    private async void SaveAndOpenAsync()
+    private void DiscardAndOpenAsync() => FinishOpen(false);
+    private void SaveAndOpenAsync() => FinishOpen(true);
+
+    private async void FinishOpen(bool save)
     {
+        var draft = _pendingDraft;
+        var path = _openTargetPath;
+        _pendingDraft = null;
         _openGuardVisible.Value = false;
-        if (Vm.HasPath) await Vm.SaveAsync();
-        else await SaveAsInternal();
-        if (!Vm.IsDirty) await Vm.OpenPathAsync(_openTargetPath);
+        try
+        {
+            if (save)
+            {
+                if (Vm.HasPath) await Vm.SaveAsync();
+                else await SaveAsInternal();
+                if (Vm.IsDirty) return;
+            }
+            if (draft is not null) Vm.RestoreDraftAsUnsaved(draft);
+            else await Vm.OpenPathAsync(path);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[WorkbenchView] {error}", error);
+            Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
+        }
     }
 
     private void RegisterShellCommands()
@@ -276,6 +309,23 @@ public sealed partial class WorkbenchView
     private static readonly KeyGesture FindGesture = KeyGesture.Parse("Ctrl+F");
     private static readonly KeyGesture EscapeGesture = KeyGesture.Parse("Escape");
     private static readonly KeyGesture PasteGesture = KeyGesture.Parse("Ctrl+V");
+
+    private void OnPresentationKey(KeyEvent e)
+    {
+        if (e.PhysicalKey == PhysicalKey.F6 || Vm.IsPresenting)
+        {
+            if (!Vm.IsPresenting && (e.IsRepeat || _settingsVisible.Peek() || _openGuardVisible.Peek())) return;
+            if (!Vm.IsPresenting) StartPresentation();
+            else if (e.PhysicalKey is PhysicalKey.Escape or PhysicalKey.F6) Vm.ExitPresentation();
+            else if (e.Key is "ArrowRight" or "PageDown") Vm.NextSection();
+            else if (e.Key is "ArrowLeft" or "PageUp") Vm.PreviousSection();
+            else if (e.Key == "Home") Vm.NavigatePresentation(0);
+            else if (e.Key == "End") Vm.NavigatePresentation(Vm.PresentationSections.Count - 1);
+            else return;
+            e.StopPropagation();
+            e.PreventDefault();
+        }
+    }
 
     private void OnGlobalKeyDown(KeyEvent e)
     {
@@ -635,7 +685,7 @@ public sealed partial class WorkbenchView
 
     private void StartPresentation()
     {
-        Vm.StartPresentation();
+        Vm.PresentDocument();
     }
 
     private void StartGuide()
@@ -756,6 +806,7 @@ public sealed partial class WorkbenchView
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(WorkbenchViewModel.Writing)) Invalidate();
         if (e.PropertyName == nameof(WorkbenchViewModel.TitleText)
             && HostWindow is { } window)
         {

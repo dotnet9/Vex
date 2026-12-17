@@ -1,0 +1,22 @@
+@using Vex.Modules.Workspace.ViewModels
+@using AwAUI.Mvvm
+
+<Button Class="deck-item @(Active() ? "selected" : null)" AriaLabel="@Slide.Label" @onclick="Navigate">
+    <text class="deck-label" data-level="@Slide.Heading.Level">@Slide.Label</text>
+</Button>
+
+@code {
+    public PresentationSlide Slide { get; set; } = null!;
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    private ObservableStateAdapter<int>? _index;
+
+    protected override void OnMount()
+    {
+        _index = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.PresentationIndex), vm => vm.PresentationIndex);
+        Invalidate();
+    }
+
+    protected override void OnUnmount() => _index?.Dispose();
+    private bool Active() => (_index?.State.Value ?? Vm.PresentationIndex) == Slide.Index;
+    private void Navigate() => Vm.NavigatePresentation(Slide.Index);
+}

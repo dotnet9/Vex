@@ -1,113 +1,116 @@
 using System;
-using AwAUI.Mvvm;
-using AwAUI.UI;
+using System.ComponentModel;
 using System.Linq;
+using AwAUI;
+using AwAUI.UI;
+using Vex.Modules.Appearance.Services;
+using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
-using Vex.Services;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
 
 public sealed partial class SettingsPane
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
-
     public Action? Closed { get; set; }
-
+    public Action<DraftEntry>? RestoreRequested { get; set; }
     public Action? GenerateTokenRequested { get; set; }
-
     public Action? McpToggleRequested { get; set; }
-
-    private ObservableStateAdapter<double>? _fontSizeAdapter;
-    private ObservableStateAdapter<bool>? _autoSaveAdapter;
-    private ObservableStateAdapter<string>? _mcpStatusAdapter;
-    private State<double>? _fontSize;
-    private State<bool>? _autoSave;
-    private State<string>? _typographyName;
-    private State<string>? _mcpStatus;
+    private readonly State<int> _section = new(0);
+    private readonly State<bool> _editColor = new(false);
+    private readonly State<string> _color = new(string.Empty);
+    private readonly State<string> _folder = new(string.Empty);
+    private string[] _weights = [];
+    private DraftEntry[] _drafts = [];
+    private static readonly Func<object?, object> DraftKey = item => ((DraftEntry)item!).FilePath ?? string.Empty;
+    private Func<object?, Node>? _draftTemplate;
+    private DraftEntry? _selectedDraft;
+    private readonly Ref<Element> _dialog = new();
+    private WritingPreferences Options => Vm.Writing;
+    private string T(string key) => Vm.T(key);
+    private static readonly int[] Weights = [300, 400, 700];
+    private static readonly string[] MotionKeys = [VexL.MotionFull, VexL.MotionReduced, VexL.MotionOff];
+    private static readonly string[] RadiusKeys = [VexL.RadiusSquare, VexL.RadiusCompact, VexL.RadiusStandard];
+    private static readonly int[] Choices = [0, 1, 2];
 
     protected override void OnMount()
     {
-        _fontSizeAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.EditorFontSize), x => x.EditorFontSize);
-        _fontSize = _fontSizeAdapter.State;
-        _autoSaveAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.AutoSaveEnabled), x => x.AutoSaveEnabled);
-        _autoSave = _autoSaveAdapter.State;
-        _typographyName = new State<string>(Vm.TypographyKey);
-        _mcpStatusAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.McpStatusText), x => x.McpStatusText);
-        _mcpStatus = _mcpStatusAdapter.State;
+        _weights = [T(VexL.PrefWeightLight), T(VexL.PrefWeightRegular), T(VexL.PrefWeightBold)];
+        _color.Value = Options.Color;
+        _folder.Value = Options.AssetFolder;
+        _draftTemplate = RenderDraft;
+        _drafts = Vm.ListDrafts().ToArray();
+        Vm.PropertyChanged += OnPropertyChanged;
+        Root?.RequestAfterLayout(FocusDialog);
         Invalidate();
     }
 
-    protected override void OnUnmount()
+    protected override void OnUnmount() => Vm.PropertyChanged -= OnPropertyChanged;
+    private void FocusDialog() => _dialog.Current?.Focus();
+
+    private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        _fontSizeAdapter?.Dispose();
-        _autoSaveAdapter?.Dispose();
-        _mcpStatusAdapter?.Dispose();
-        _fontSizeAdapter = null;
-        _autoSaveAdapter = null;
-        _mcpStatusAdapter = null;
-        _fontSize = null;
-        _autoSave = null;
-        _typographyName = null;
-        _mcpStatus = null;
+        if (e.PropertyName is nameof(WorkbenchViewModel.Writing) or nameof(WorkbenchViewModel.EditorFontSize)
+            or nameof(WorkbenchViewModel.AutoSaveDelayMilliseconds) or nameof(WorkbenchViewModel.TypographyKey)
+            or nameof(WorkbenchViewModel.McpStatusText)) Invalidate();
     }
 
-    private string T(string key) => Vm.T(key);
-
-    private System.Collections.Generic.IReadOnlyList<Vex.Modules.Workspace.Services.DraftEntry> _draftsCache = System.Array.Empty<Vex.Modules.Workspace.Services.DraftEntry>();
-
-    private Vex.Modules.Workspace.Services.DraftEntry? _selectedDraft;
-
-    private System.Collections.Generic.IReadOnlyList<Vex.Modules.Workspace.Services.DraftEntry> Drafts()
+    private string Active(int index) => _section.Value == index ? "pref-tab on" : "pref-tab";
+    private static string Choice(bool active) => active ? "pref-choice on" : "pref-choice";
+    private string Switch(bool active) => T(active ? VexL.SettingsOn : VexL.SettingsOff);
+    private void Select(int index) => _section.Value = index;
+    private void Close() => Closed?.Invoke();
+    private void Apply(WritingPreferences options) => Vm.ConfigureWriting(options);
+    private void ChangeText(string value) => Apply(Options with { Watermark = value });
+    private void ChangeSize(double value) => Apply(Options with { Size = (int)Math.Round(value) });
+    private void ChangeOpacity(double value) => Apply(Options with { Opacity = (int)Math.Round(value) });
+    private void ChangeWeight(int index)
     {
-        _draftsCache = Vm.ListDrafts();
-        return _draftsCache;
+        if (index >= 0 && index < Weights.Length) Apply(Options with { Weight = Weights[index] });
+    }
+    private void ChangeColor(string value)
+    {
+        _color.Value = value;
+        if (WritingPreferences.ValidColor(value)) Apply(Options with { Color = value });
     }
 
-    private void SelectDraft(Vex.Modules.Workspace.Services.DraftEntry draft)
+    private void SetFolder(string value) => _folder.Value = value;
+    private void SaveFolder()
+    {
+        if (WritingPreferences.ValidFolder(_folder.Peek())) Apply(Options with { AssetFolder = _folder.Peek() });
+    }
+
+    private void ChangeFontSize(double value) => Vm.SetEditorPreferences(Math.Round(value), Vm.EditorFontFamily);
+    private void ToggleAutoSave() => Vm.SetAutoSave(!Vm.AutoSaveEnabled, Vm.AutoSaveDelayMilliseconds);
+    private void SetDelay(double value) => Vm.SetAutoSave(Vm.AutoSaveEnabled, (int)Math.Round(value) * 1000);
+    private Node RenderDraft(object? item) => new DraftRow
+    {
+        Vm = Vm, Draft = (DraftEntry)item!, Selected = SelectDraft, Restored = RestoreDraft, Deleted = DeleteDraft
+    };
+
+    private void SelectDraft(DraftEntry draft)
     {
         _selectedDraft = _selectedDraft == draft ? null : draft;
         Invalidate();
     }
 
-    private void RestoreDraft(Vex.Modules.Workspace.Services.DraftEntry draft)
+    private void RestoreDraft(DraftEntry draft)
     {
-        Vm.RestoreDraftAsUnsaved(draft);
-        _selectedDraft = null;
-        Invalidate();
+        Close();
+        RestoreRequested?.Invoke(draft);
     }
 
-    private void DeleteDraft(Vex.Modules.Workspace.Services.DraftEntry draft)
+    private void DeleteDraft(DraftEntry draft)
     {
         Vm.DeleteDraft(draft);
         _selectedDraft = null;
+        _drafts = Vm.ListDrafts().ToArray();
         Invalidate();
     }
 
-    private void AdjustSize(int delta)
+    private void Run(string command)
     {
-        Vm.SetEditorPreferences(Vm.EditorFontSize + delta, Vm.EditorFontFamily);
-    }
-
-    private void ToggleAutoSave()
-    {
-        Vm.SetAutoSave(_autoSave?.Value is false, Vm.AutoSaveDelayMilliseconds);
-    }
-
-    private void CycleTypography()
-    {
-        var keys = Vm.TypographyThemes.Select(t => t.Key).ToList();
-        if (keys.Count == 0)
-        {
-            return;
-        }
-        var index = keys.IndexOf(Vm.TypographyKey);
-        var next = keys[(index + 1) % keys.Count];
-        Vm.SetTypography(next);
-        _typographyName!.Value = next;
-    }
-
-    private void Close()
-    {
-        Closed?.Invoke();
+        Close();
+        Vm.RunCommand(command);
     }
 }

@@ -12,7 +12,7 @@
                     <circle cx="12" cy="12" r="3" />
                     <path d="M12 1v3m0 16v3M1 12h3m16 0h3" />
                 </svg>
-                <text>@Vm.MapSummaryLength @T(VexL.MapSummaryCharacters)</text>
+                <text>@Vm.T(VexL.WBSummaryFormat, Vm.MapSummaryLength)</text>
             </Button>
             <span class="toolbar-divider"></span>
             <Button Class="@ToolbarOn(false)" @onclick="ToggleCollapseAll">@CollapseAllLabel()</Button>
@@ -34,10 +34,11 @@
             <text>@MapLayoutLabel() · @T(StyleItems().First(item => item.Key == Vm.MapStyle).Label)</text>
         </Button>
     </div>
-    <div class="map-viewport" id="map-viewport" tabindex="0" aria-label="@T(VexL.MapViewportHint)" @onpointerdown="OnViewportPointerDown" @onpointermove="OnViewportPointerMove" @onpointerup="OnViewportPointerUp" @onpointerleave="OnViewportPointerLeave" @onwheel="OnViewportWheel" @onkeydown="OnViewportKeyDown">
+    <div class="map-viewport" @ref="_viewport" tabindex="0" aria-label="@T(VexL.MapViewportHint)" @onpointerdown="OnViewportPointerDown" @onpointermove="OnViewportPointerMove" @onpointerup="OnViewportPointerUp" @onwheel="OnViewportWheel" @onkeydown="OnViewportKeyDown">
+        <PaintSurface Class="map-grid" @ref="_grid" Draw="DrawGrid" />
         @if (Graph() is { } graph)
         {
-            <div class="map-scene" data-map-style="@Vm.MapStyle" style="@SceneStyle(graph)">
+            <div class="map-scene" @ref="_scene" data-map-style="@Vm.MapStyle" style="@SceneStyle(graph)">
                 <Svg Class="map-links" Document="@LinksDocument(graph)" Style="@LinksStyle(graph)" />
                 @foreach (var item in graph.Items)
                 {
@@ -68,15 +69,28 @@
         <div class="map-legend">
             <span><span class="legend-key"></span>@T(VexL.MapLegendHeading)</span>
             <span class="content-legend"><span class="legend-key content-key"></span>@T(VexL.MapLegendContent)</span>
+            <span><span class="legend-key alert-key"></span>@T(VexL.WBAlertNode)</span>
         </div>
         <div class="map-controls vex-zoomdock">
             <div>
-                <span class="zoom-tools">
+                <div class="zoom-tools">
                     <Slider Class="zoom-range" Minimum="20" Maximum="200" Value="@ZoomPercent()" ValueChanged="OnZoomSliderChanged" />
                     <text class="zoom-value">@ZoomLabel()</text>
-                </span>
-                <Button Class="zoom-reset" @onclick="Fit">@T(VexL.MapFit)</Button>
-                <Button Class="zoom-reset" @onclick="Center">@T(VexL.MapCenter)</Button>
+                </div>
+                <Button Class="zoom-reset" AriaLabel="@T(VexL.MapFit)" @onclick="Fit">
+                    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none">
+                        <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+                        <rect x="8" y="8" width="8" height="8" rx="1" />
+                    </svg>
+                    <text class="map-tool-tip">@T(VexL.MapFit)</text>
+                </Button>
+                <Button Class="zoom-reset" AriaLabel="@T(VexL.MapCenter)" @onclick="Center">
+                    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none">
+                        <circle cx="12" cy="12" r="6" />
+                        <path d="M12 2v4m0 12v4M2 12h4m12 0h4" />
+                    </svg>
+                    <text class="map-tool-tip">@T(VexL.MapCenter)</text>
+                </Button>
             </div>
         </div>
     </div>
@@ -145,7 +159,7 @@
                 <text class="inspector-label">@T(VexL.ChapterTitleLabel)</text>
                 <div class="chapter-title-row" @onfocusout="ApplyTitleOnBlur">
                     <span class="chapter-level">H@(ChapterLevel())</span>
-                    <TextBox Class="chapter-title-input" Id="chapter-title-input" Text="@_titleDraft.Value" TextChanged="OnTitleInput" OnSubmit="ApplyTitleOnSubmit" />
+                    <TextBox Class="chapter-title-input" Id="@(PresentSection is null ? "chapter-title-input" : "slide-chapter-title-input")" @ref="_titleHost" Text="@_titleDraft.Value" TextChanged="OnTitleInput" OnSubmit="ApplyTitleOnSubmit" />
                 </div>
                 <div class="chapter-actions">
                     <Button @onclick="AddSibling" IsEnabled="@AllowSibling()">@T(VexL.ChapterAddSiblingBtn)</Button>
@@ -197,6 +211,17 @@
         flex-direction: column;
         overflow: hidden;
         background-color: var(--bg);
+        cursor: grab;
+    }
+
+    .map-grid {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        color: var(--accent);
     }
 
     .map-toolbar {
@@ -273,8 +298,13 @@
         transform-origin: 0 0;
     }
 
+    .map-scene .map-links {
+        pointer-events: none;
+    }
+
     .map-node {
         position: absolute;
+        cursor: pointer;
         display: flex;
         align-items: stretch;
         gap: 6px;
@@ -288,6 +318,7 @@
         background-color: var(--accent);
         color: var(--accent-fg);
         border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--accent);
     }
 
     .map-node.root .map-node-text {
@@ -381,8 +412,8 @@
 
     .map-legend {
         position: absolute;
-        top: 12px;
-        left: 12px;
+        top: 13px;
+        left: 16px;
         padding: 6px 10px;
         border: 1px solid var(--line);
         background-color: var(--paper);
@@ -390,7 +421,7 @@
         display: flex;
         gap: 15px;
         color: var(--muted);
-        font-size: 11px;
+        font-size: 10px;
         pointer-events: none;
     }
 
@@ -411,54 +442,84 @@
         border: 1px dashed var(--muted);
     }
 
+    .legend-key.alert-key {
+        border: 2px solid var(--warning);
+    }
+
     .map-controls {
         position: absolute;
-        right: 96px;
-        bottom: 6px;
+        right: 85px;
+        bottom: 7px;
         z-index: 6;
         display: flex;
         align-items: center;
-        height: 32px;
-        padding: 0 5px;
+        height: 30px;
+        padding: 0 7px;
         border: 1px solid var(--line);
-        border-radius: 999px;
-        background-color: var(--panel);
+        border-radius: 6px;
+        background-color: var(--paper);
     }
 
     .map-controls > div {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 10px;
     }
 
     .zoom-tools {
         position: relative;
         display: flex;
         flex: none;
+        width: 70px;
+        height: 24px;
         align-items: center;
     }
 
-    .zoom-range {
-        width: 60px;
+    .map-controls .zoom-range {
+        width: 70px;
+        min-width: 70px;
     }
 
-    .zoom-value {
-        font-size: 12px;
-        color: var(--muted);
-        font-variant-numeric: tabular-nums;
+    .map-controls .zoom-value,
+    .map-controls .map-tool-tip {
+        position: absolute;
+        display: none;
+        bottom: 30px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        color: var(--tooltip-fg);
+        background-color: var(--tooltip-bg);
+        font-size: 11px;
+        white-space: nowrap;
+        pointer-events: none;
     }
 
-    .map-controls Button {
-        min-width: 0px;
-        min-height: 0px;
-        height: 23px;
-        margin-left: 3px;
-        padding: 2px 7px;
+    .map-controls .zoom-tools:hover .zoom-value,
+    .map-controls .zoom-reset:hover .map-tool-tip,
+    .map-controls .zoom-reset:focus-visible .map-tool-tip {
+        display: flex;
+    }
+
+    .map-controls .zoom-reset {
+        position: relative;
+        min-width: 24px;
+        width: 24px;
+        min-height: 24px;
+        height: 24px;
+        padding: 0;
         border: none;
-        border-radius: 999px;
+        border-radius: 4px;
         background-color: transparent;
         color: var(--muted);
-        font-size: 13px;
+    }
+
+    .map-controls .zoom-reset:hover {
+        background-color: var(--hover);
+    }
+
+    .map-controls .zoom-reset svg {
+        width: 17px;
+        height: 17px;
     }
 
     .map-settings-pop {
