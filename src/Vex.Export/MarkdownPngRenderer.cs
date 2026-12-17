@@ -1,4 +1,3 @@
-using System.Globalization;
 using AwA.Arc;
 using AwAUI.Graphics;
 using AwAUI.Headless;
@@ -8,6 +7,8 @@ using AwAUI.Render;
 using AwAUI.Text;
 using AwAUI.Themes.Fluent;
 using AwAUI.UI;
+using StreamMark.AwAUI.Extensions;
+using StreamMark.AwAUI.Images;
 using StreamMark.AwAUI.Themes;
 
 namespace Vex.Export;
@@ -57,6 +58,8 @@ public static class MarkdownPngRenderer
         double scale)
     {
         var style = exportStyle ?? MarkdownExportStyle.Resolve(null, null);
+        if (Math.Ceiling(width * scale) * Math.Ceiling(height * scale) > 64_000_000)
+            throw new ArgumentOutOfRangeException(nameof(options));
         var platform = new HeadlessPlatform { DefaultScale = scale };
         var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions
         {
@@ -66,6 +69,15 @@ public static class MarkdownPngRenderer
         using var renderer = new SoftwareRenderBackend();
         var clock = new ManualUIClock();
 
+        var sourceUri = document.FilePath is null ? null : new Uri(Path.GetFullPath(document.FilePath));
+        using var images = new ImagePipeline(new ImagePipelineOptions
+        {
+            Policy = new ImagePolicy
+            {
+                AllowedFileRoots = sourceUri is null ? [] : [Path.GetDirectoryName(sourceUri.LocalPath)!],
+                AutoLoadHttps = false
+            }
+        });
         using var host = new UIHost(window, renderer, CreateTextEngine(style), platform.Dispatcher);
         host.Root.Clock = clock;
         host.UseFluentTheme();
@@ -73,7 +85,8 @@ public static class MarkdownPngRenderer
         {
             Text = document.Markdown,
             FontSize = style.BodyFontSize,
-            ImageBaseUri = document.FilePath is null ? null : new Uri(Path.GetFullPath(document.FilePath)).AbsoluteUri,
+            Services = new MarkdownServices { Images = images, Plugins = Markdown.DefaultServices.Plugins },
+            ImageBaseUri = sourceUri is null ? null : new Uri(sourceUri, ".").AbsoluteUri,
             InlineStyle = "flex-shrink:0;width:100%;",
             OnReady = component =>
             {
@@ -103,7 +116,7 @@ public static class MarkdownPngRenderer
         var scroll = viewport.Current!.ScrollController;
         var source = window.Framebuffer ?? throw new InvalidOperationException();
         var pixelHeight = source.Height + (int)Math.Round(scroll.MaxOffset.Y * scale);
-        if ((long)source.Width * pixelHeight > 64000000) throw new IOException(nameof(pixelHeight));
+        if ((long)source.Width * pixelHeight > 64_000_000) throw new ArgumentOutOfRangeException(nameof(document));
         var bitmap = new Bitmap(new AwAUI.PixelSize(source.Width, pixelHeight), source.Format);
         var copied = 0;
         try
@@ -130,6 +143,7 @@ public static class MarkdownPngRenderer
             throw;
         }
     }
+
     private static TextEngine CreateTextEngine(MarkdownExportStyle style)
     {
         var fonts = new FontCollection { SystemFonts = SystemFonts.Default };

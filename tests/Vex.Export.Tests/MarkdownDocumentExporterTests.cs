@@ -1,4 +1,7 @@
+using System.IO.Compression;
 using System.Text;
+using System.Text.RegularExpressions;
+using AwAUI.Imaging;
 using Vex.Export;
 using Xunit;
 
@@ -16,7 +19,7 @@ public sealed class MarkdownDocumentExporterTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        Directory.Delete(_root, recursive: true);
     }
 
     [Fact]
@@ -88,11 +91,80 @@ public sealed class MarkdownDocumentExporterTests : IDisposable
     }
 
     [Fact]
-    public void Export_WithPdfKind_ThrowsNotSupported()
+    public void ExportPdf_PaginatesAllRowsAndWritesValidObjectOffsets()
+    {
+        var output = Path.Combine(_root, "long.pdf");
+        var markdown = string.Join("\n\n", Enumerable.Range(1, 55).Select(n => $"## 第 {n} 节\n\n正文 {n}"));
+        MarkdownDocumentExporter.ExportMarkdown(markdown, ExportKind.Pdf, output);
+        var bytes = File.ReadAllBytes(output);
+        var pdf = Encoding.Latin1.GetString(bytes);
+        Assert.StartsWith("%PDF-1.4\n", pdf);
+        Assert.EndsWith("%%EOF\n", pdf);
+        var xref = int.Parse(Regex.Match(pdf, @"startxref\n(\d+)").Groups[1].Value);
+        Assert.StartsWith("xref\n", pdf[xref..]);
+        var id = 1;
+        foreach (Match reference in Regex.Matches(pdf[xref..], @"(\d{10}) 00000 n "))
+            Assert.StartsWith($"{id++} 0 obj\n", pdf[int.Parse(reference.Groups[1].Value)..]);
+        var pages = Regex.Matches(pdf, @"/Width (\d+) /Height (\d+) [^\n]+ /Length (\d+) >>\nstream\n");
+        Assert.True(pages.Count > 2);
+        Assert.Contains($"/Count {pages.Count} ", pdf);
+        var totalRows = 0;
+        foreach (Match page in pages)
+        {
+            var rows = int.Parse(page.Groups[2].Value);
+            Assert.InRange(rows, 1, 1280);
+            using var stream = new MemoryStream(bytes, page.Index + page.Length, int.Parse(page.Groups[3].Value));
+            using var zlib = new ZLibStream(stream, CompressionMode.Decompress);
+            using var pixels = new MemoryStream();
+            zlib.CopyTo(pixels);
+            Assert.Equal(rows * int.Parse(page.Groups[1].Value) * 3, pixels.Length);
+            totalRows += rows;
+        }
+        var png = Path.Combine(_root, "long.png");
+        MarkdownDocumentExporter.ExportMarkdown(markdown, ExportKind.Png, png);
+        using var image = PngCodec.Load(png);
+        Assert.InRange(image.Height - totalRows, 0, 80);
+    }
+
+    [Fact]
+    public void ExportPng_RendersRelativeImageAtFractionalScale()
+    {
+        var source = Path.Combine(_root, "文档.md");
+        var output = Path.Combine(_root, "result.png");
+        using var sample = new AwAUI.Graphics.Bitmap(new AwAUI.PixelSize(100, 80), AwAUI.Graphics.PixelFormat.Bgra8888);
+        for (var y = 0; y < sample.Height; y++)
+            for (var x = 0; x < sample.Width; x++)
+            {
+                sample.GetRow(y)[4 * x + 1] = 255;
+                sample.GetRow(y)[4 * x + 3] = 255;
+            }
+        PngCodec.Save(sample, Path.Combine(_root, "示例.png"));
+        var body = string.Join("\n\n", Enumerable.Repeat("正文", 60)) + "\n\n![示例](示例.png)";
+        MarkdownDocumentExporter.ExportPng(new MarkdownExportDocument(body, source), output,
+            options: new MarkdownPngExportOptions(500, 320, 1.25));
+        using var image = PngCodec.Load(output);
+        Assert.Equal(625, image.Width);
+        Assert.True(image.Height > 1000);
+        Assert.Contains(Enumerable.Range(image.Height - 180, 180), y =>
+            image.GetRow(y)[240] == 0 && image.GetRow(y)[241] == 255 && image.GetRow(y)[242] == 0);
+    }
+
+    [Fact]
+    public void ExportPng_OversizedCanvasPreservesPreviousOutput()
+    {
+        var output = Path.Combine(_root, "existing.png");
+        File.WriteAllText(output, "existing");
+        Assert.Throws<ArgumentOutOfRangeException>(() => MarkdownDocumentExporter.ExportPng(
+            new MarkdownExportDocument("text"), output, options: new MarkdownPngExportOptions(8192, 8192, 4)));
+        Assert.Equal("existing", File.ReadAllText(output));
+        Assert.Single(Directory.GetFiles(_root));
+    }
+
+    [Fact]
+    public void Export_WithHtmlKind_ThrowsNotSupported()
     {
         var document = new MarkdownExportDocument("# t");
 
-        Assert.Throws<NotSupportedException>(() => MarkdownDocumentExporter.Export(document, ExportKind.Pdf, "out.pdf"));
         Assert.Throws<NotSupportedException>(() => MarkdownDocumentExporter.Export(document, ExportKind.Html, "out.html"));
     }
 
@@ -102,6 +174,17 @@ public sealed class MarkdownDocumentExporterTests : IDisposable
         var document = new MarkdownExportDocument("# t");
 
         Assert.Throws<ArgumentOutOfRangeException>(() => MarkdownDocumentExporter.Export(document, (ExportKind)999, "out.bin"));
+    }
+
+    [Fact]
+    public void ExportWord_InvalidXmlPreservesPreviousOutput()
+    {
+        var output = Path.Combine(_root, "existing.docx");
+        File.WriteAllText(output, "existing");
+        Assert.Throws<ArgumentException>(() =>
+            MarkdownDocumentExporter.ExportMarkdown("invalid\u0001text", ExportKind.Word, output));
+        Assert.Equal("existing", File.ReadAllText(output));
+        Assert.Single(Directory.GetFiles(_root));
     }
 
     [Fact]
@@ -140,7 +223,7 @@ public sealed class MarkdownDocumentExporterTests : IDisposable
         builder.AppendLine("| --- | --- | --- |");
         builder.AppendLine("| Word | 完成 | OpenXML 打包 |");
         builder.AppendLine("| PNG | 完成 | 无头渲染管线 |");
-        builder.AppendLine("| PDF | 待定 | 等待路线决策 |");
+        builder.AppendLine("| PDF | 图像 | A4 分页 |");
         builder.AppendLine();
         builder.AppendLine("> 引用块：导出行为与输入输出语义保持一致。");
         builder.AppendLine();

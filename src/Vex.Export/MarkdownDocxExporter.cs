@@ -29,12 +29,22 @@ public static class MarkdownDocxExporter
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
         style ??= MarkdownExportStyle.Resolve(null, null);
-        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".");
-        if (File.Exists(path))
+        var destination = Path.GetFullPath(path);
+        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+        var temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
         {
-            File.Delete(path);
+            WritePackage(document, temporary, style);
+            File.Move(temporary, destination, overwrite: true);
         }
+        finally
+        {
+            if (File.Exists(temporary)) File.Delete(temporary);
+        }
+    }
 
+    private static void WritePackage(MarkdownExportDocument document, string path, MarkdownExportStyle style)
+    {
         var context = new DocxExportContext(document.FilePath);
         var documentXml = BuildDocument(document, style, context);
 
