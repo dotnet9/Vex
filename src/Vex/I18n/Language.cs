@@ -186,6 +186,10 @@ namespace Vex
         public static readonly string GitPrefSyncNote = "Vex.VexL.GitPrefSyncNote";
         public static readonly string TemplateSaveAsMenu = "Vex.VexL.TemplateSaveAsMenu";
         public static readonly string TemplateCenterTitle = "Vex.VexL.TemplateCenterTitle";
+        public static readonly string TemplateNoResults = "Vex.VexL.TemplateNoResults";
+        public static readonly string TemplateDetailed = "Vex.VexL.TemplateDetailed";
+        public static readonly string TemplateConfirmDelete = "Vex.VexL.TemplateConfirmDelete";
+        public static readonly string TemplateStorageError = "Vex.VexL.TemplateStorageError";
         public static readonly string TemplateSaveTitle = "Vex.VexL.TemplateSaveTitle";
         public static readonly string TemplateEditTitle = "Vex.VexL.TemplateEditTitle";
         public static readonly string TemplateGroupAll = "Vex.VexL.TemplateGroupAll";

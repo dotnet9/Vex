@@ -1,0 +1,208 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Vex.Modules.Workspace.Services;
+
+namespace Vex.Modules.Workspace.ViewModels;
+
+public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, DocumentTemplates catalog)
+{
+    public enum Mode { Browse, Save, Edit, Delete }
+    public Mode Page { get; private set; }
+    public DocumentTemplate? Selected { get; private set; }
+    public bool Detailed { get; private set; }
+    public IReadOnlyList<InstantBlock> OutlineBlocks { get; private set; } = Array.Empty<InstantBlock>();
+    public DocumentTemplate? Preview => !Detailed && Selected?.Outline is { } outline ? Selected with { Body = outline } : Selected;
+
+    public void ToggleDetails()
+    {
+        Detailed = !Detailed;
+        Changed?.Invoke();
+    }
+    public DocumentTemplate[] Items { get; private set; } = [];
+    public string[] Tags { get; private set; } = [];
+    public string Query { get; private set; } = "";
+    public int Group { get; private set; }
+    public string ActiveTag { get; private set; } = "";
+    public string Message { get; private set; } = "";
+    public string Name { get; set => field = Update(field, value); } = "";
+    public string Folder { get; set => field = Update(field, value); } = "";
+    public string Keywords { get; set => field = Update(field, value); } = "";
+    public string Body { get; set => field = Update(field, value); } = "";
+    public bool CanApply => Selected is not null && workbench.Layout is not ("read" or "map");
+    public event Action? Changed;
+
+    private DocumentTemplate[] _all = [];
+    private DocumentTemplate? _confirmed;
+    private string T(string key) => workbench.T(key);
+
+    private string Update(string old, string next)
+    {
+        if (old != next && _confirmed is not null)
+        {
+            _confirmed = null;
+            Message = "";
+            Changed?.Invoke();
+        }
+        return next;
+    }
+
+    public void Open(bool save = false)
+    {
+        _all = [];
+        Selected = null;
+        Query = "";
+        Detailed = false;
+        SelectGroup(0);
+        Try(() =>
+        {
+            _all = catalog.Load();
+            SelectGroup(0);
+            if (save) Begin(Mode.Save);
+        });
+    }
+
+    public void SelectGroup(int group)
+    {
+        Group = group;
+        ActiveTag = "";
+        Refresh();
+    }
+
+    public void Filter(string text)
+    {
+        Query = text;
+        Refresh();
+    }
+
+    public void ToggleTag(string tag)
+    {
+        ActiveTag = ActiveTag == tag ? "" : tag;
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        var query = Query.Trim();
+        var filtered = _all.Where(item => Group switch
+        {
+            1 => item.Group == "软件研发",
+            2 => item.Group == "运维",
+            3 => !item.BuiltIn,
+            _ => true
+        }).Where(item => query.Length == 0 ||
+            item.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            item.Group.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            item.Summary.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            item.Tags.Any(tag => tag.Contains(query, StringComparison.OrdinalIgnoreCase))).ToArray();
+        Tags = filtered.SelectMany(item => item.Tags).GroupBy(tag => tag)
+            .OrderByDescending(group => group.Count()).Select(group => group.Key).ToArray();
+        if (!Tags.Contains(ActiveTag)) ActiveTag = "";
+        Items = ActiveTag.Length == 0 ? filtered : filtered.Where(item => item.Tags.Contains(ActiveTag)).ToArray();
+        Select(Items.FirstOrDefault(item => item.Id == Selected?.Id) ?? Items.FirstOrDefault());
+    }
+
+    public void Select(DocumentTemplate? item)
+    {
+        Selected = item;
+        OutlineBlocks = item?.Outline is { } text ? InstantEditing.Slice(text) : Array.Empty<InstantBlock>();
+        Begin(Mode.Browse);
+    }
+
+    public void Begin(Mode mode)
+    {
+        if (mode is Mode.Edit or Mode.Delete && Selected is not { BuiltIn: false }) return;
+        _confirmed = null;
+        Message = "";
+        Page = mode;
+        if (mode is Mode.Edit or Mode.Save)
+        {
+            var entry = mode == Mode.Edit ? Selected : null;
+            Name = entry?.Name ?? Path.GetFileNameWithoutExtension(workbench.FileName) ?? "";
+            Folder = entry?.Group ?? T(VexL.TemplateGroupMy);
+            Body = entry?.Body ?? workbench.Markdown;
+            Keywords = entry is null ? "" : string.Join(", ", entry.Tags);
+        }
+        if (mode == Mode.Delete) Message = workbench.T(VexL.TemplateConfirmDelete, Selected!.Name);
+        Changed?.Invoke();
+    }
+
+    public void Confirm()
+    {
+        Try(() =>
+        {
+            if (Page == Mode.Delete && Selected is { BuiltIn: false } target)
+            {
+                catalog.Delete(target);
+                workbench.SetStatus(workbench.T(VexL.TemplateDeletedToast, target.Name));
+                _all = catalog.Load();
+                Refresh();
+                return;
+            }
+            if (Page is not (Mode.Save or Mode.Edit)) return;
+            if (string.IsNullOrWhiteSpace(Body)) { Warn(VexL.TemplateEmptyBodyToast); return; }
+            if (!DocumentTemplates.Valid(Name) || (Folder.Length != 0 && !DocumentTemplates.Valid(Folder)))
+            {
+                Warn(VexL.TemplateSaveInvalidName);
+                return;
+            }
+            var tags = Keywords.Split([',', '，'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            var metadata = Page == Mode.Edit ? Selected!.Metadata : new TemplateMetadata();
+            var item = new DocumentTemplate(Folder, Name, Body, metadata with { Tags = tags }, false);
+            var existing = _all.FirstOrDefault(t => string.Equals(t.Id, item.Id, StringComparison.OrdinalIgnoreCase));
+            if (existing?.BuiltIn == true) { Warn(VexL.TemplateSaveHintBuiltin); return; }
+            if (Page == Mode.Edit && existing is not null && existing != Selected) { Warn(VexL.TemplateEditClashHint); return; }
+            if (Page == Mode.Save && existing is not null && existing != _confirmed)
+            {
+                _confirmed = existing;
+                Warn(VexL.TemplateSaveHintOverwrite);
+                return;
+            }
+            catalog.Save(item, Page == Mode.Edit ? Selected : existing);
+            var key = Page == Mode.Edit ? VexL.TemplateEditSavedToast :
+                existing is null ? VexL.TemplateSavedToast : VexL.TemplateOverwrittenToast;
+            workbench.SetStatus(workbench.T(key, Name));
+            _all = catalog.Load();
+            Selected = item;
+            Query = "";
+            SelectGroup(3);
+        });
+    }
+
+    public bool Apply()
+    {
+        if (!CanApply || Preview is not { } preview) return false;
+        workbench.SetMarkdown(preview.Body);
+        workbench.SetStatus(workbench.T(VexL.TemplateAppliedToast, Selected.Name));
+        return true;
+    }
+
+    public void Create(DocumentTemplate item)
+    {
+        workbench.NewDocument();
+        workbench.SetMarkdown(item.Body);
+        workbench.SetLayout("instant");
+    }
+
+    private void Warn(string key)
+    {
+        Message = T(key);
+        Changed?.Invoke();
+    }
+
+    private void Try(Action operation)
+    {
+        try
+        {
+            operation();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException
+            or InvalidOperationException or System.Text.Json.JsonException)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[TemplateCenter] {error}", error);
+            Warn(VexL.TemplateStorageError);
+        }
+    }
+}

@@ -1,0 +1,95 @@
+@using Vex.Modules.Workspace.Services
+@using Vex.Modules.Workspace.ViewModels
+
+<div class="@(Center.Selected == Item ? "template-item selected" : "template-item")" role="button" @onclick="Choose">
+    <div class="t-head">
+        <text class="t-name">@Item.Name</text>
+        @if (Item.Metadata.Standard is { Length: > 0 } standard)
+        {
+            <text class="t-standard">@standard.Split('-')[0]</text>
+        }
+    </div>
+    <text class="t-desc">@Item.Summary</text>
+    <div class="t-tags">
+        @foreach (var tag in Item.Tags.Take(3))
+        {
+            <text @key="tag" class="t-tag">@("# " + tag)</text>
+        }
+    </div>
+</div>
+
+@code {
+    public DocumentTemplate Item { get; set; } = null!;
+    public TemplateCenterViewModel Center { get; set; } = null!;
+    protected override void OnMount() => Center.Changed += Invalidate;
+    protected override void OnUnmount() => Center.Changed -= Invalidate;
+    private void Choose() => Center.Select(Item);
+}
+
+<style global>
+    .template-item {
+        height: 83px;
+        width: 100%;
+        padding: 10px 12px 9px 15px;
+        gap: 3px;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        cursor: pointer;
+    }
+
+    .template-item:hover {
+        background-color: var(--hover);
+    }
+
+    .template-item.selected {
+        background-color: var(--accent-soft);
+        border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+        border-left: 3px solid var(--accent);
+        padding-left: 13px;
+    }
+
+    .t-head, .t-tags {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+    .t-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--fg);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+    }
+
+    .t-desc {
+        flex-shrink: 0;
+        line-height: 1.5;
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .t-standard, .t-tag {
+        color: var(--muted);
+        background-color: var(--code-bg);
+        font-size: 10px;
+        line-height: 1.4;
+        border-radius: 10px;
+        padding: 1px 8px;
+        flex-shrink: 0;
+    }
+
+    .t-standard {
+        margin-left: auto;
+        border: 1px solid var(--line);
+    }
+</style>

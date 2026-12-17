@@ -1,0 +1,314 @@
+@using Vex.Modules.Workspace.ViewModels
+@using System.Linq
+
+<div class="overlay-layer template-overlay">
+    <div class="template-window" data-page="@Center.Page.ToString()" role="dialog" aria-label="@Title()" @ref="_dialog" tabindex="0" @onkeydown="HandleKey">
+        <div class="template-header">
+            <text>@Title()</text>
+            <Button Class="template-close" AriaLabel="@T(VexL.Close)" @onclick="Close">×</Button>
+        </div>
+        @if (Center.Page == TemplateCenterViewModel.Mode.Browse)
+        {
+            <div class="template-body">
+                <div class="template-column">
+                    <div class="template-groups">
+                        @foreach (var index in Enumerable.Range(0, Groups.Length))
+                        {
+                            <div @key="index" class="@(Center.Group == index ? "template-group active" : "template-group")" role="button" @onclick="() => Center.SelectGroup(index)">@T(Groups[index])</div>
+                        }
+                    </div>
+                    <TextBox Class="template-search" Watermark="@T(VexL.TemplateFilterPlaceholder)" Text="@Center.Query" TextChanged="Center.Filter" />
+                    <div class="template-tags">
+                        @foreach (var tag in Center.Tags)
+                        {
+                            <div @key="tag" class="@(Center.ActiveTag == tag ? "template-tag active" : "template-tag")" role="button" @onclick="() => Center.ToggleTag(tag)">@("# " + tag)</div>
+                        }
+                    </div>
+                    @if (Center.Items.Length == 0)
+                    {
+                        <text class="template-empty">@T(VexL.TemplateNoResults)</text>
+                    }
+                    else if (_row is not null)
+                    {
+                        <ItemsRepeater ItemsSource="@Center.Items" ItemHeight="90" ItemTemplate="@_row" ItemKey="@RowKey" Style="flex:1;min-height:0;border:none;background-color:transparent;padding:2px 10px;" />
+                    }
+                </div>
+                @if (Center.Preview is { } selected)
+                {
+                    <div class="template-preview-col">
+                        <div class="template-meta">
+                            <div class="t-head">
+                                <text class="t-name">@selected.Name</text>
+                                @if (selected.Metadata.Standard is { } standard)
+                                {
+                                    <text class="t-tag">@standard</text>
+                                }
+                                @if (selected.Outline is not null)
+                                {
+                                    <Button Class="template-variant" @onclick="Center.ToggleDetails">@T(Center.Detailed ? VexL.Outline : VexL.TemplateDetailed)</Button>
+                                }
+                                @if (!selected.BuiltIn)
+                                {
+                                    <Button Class="template-edit" @onclick="() => Center.Begin(TemplateCenterViewModel.Mode.Edit)">@T(VexL.TemplateEditTitle)</Button>
+                                    <Button Class="template-delete" @onclick="() => Center.Begin(TemplateCenterViewModel.Mode.Delete)">@T(VexL.TemplateDeleteBtn)</Button>
+                                }
+                            </div>
+                            <text class="t-desc">@selected.Summary</text>
+                            <div class="t-tags">
+                                @foreach (var tag in selected.Tags)
+                                {
+                                    <text @key="tag" class="t-tag">@("# " + tag)</text>
+                                }
+                            </div>
+                        </div>
+                        <div class="template-preview" @key="(selected.Id, Center.Detailed)">
+                            @if (!Center.Detailed && Center.OutlineBlocks.Count != 0)
+                            {
+                                @foreach (var block in Center.OutlineBlocks)
+                                {
+                                    <text @key="block.Start" class="template-block" data-level="@block.Level" data-kind="@block.Kind">@block.Plain</text>
+                                }
+                            }
+                            else
+                            {
+                                <AwA.Arc.Markdown Text="@selected.Body" FontSize="13" LineHeight="24" />
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else if (Center.Page != TemplateCenterViewModel.Mode.Delete)
+        {
+            <div class="template-form">
+                <text>@T(VexL.TemplateSaveName)</text>
+                <TextBox Class="template-name" Text="@Center.Name" TextChanged="v => Center.Name = v" />
+                <text>@T(VexL.TemplateSaveGroup)</text>
+                <TextBox Class="template-folder" Text="@Center.Folder" TextChanged="v => Center.Folder = v" />
+                <text class="t-desc">@T(VexL.TemplateSaveGroupHint)</text>
+                <text>@T(VexL.TemplateSaveTags)</text>
+                <TextBox Class="template-keywords" Text="@Center.Keywords" TextChanged="v => Center.Keywords = v" Watermark="@T(VexL.TemplateSaveTagsPlaceholder)" />
+                @if (Center.Page == TemplateCenterViewModel.Mode.Edit)
+                {
+                    <text>@T(VexL.TemplateEditContent)</text>
+                    <AwA.Arc.CodeEditor Class="template-editor" LanguageId="markdown" ShowMinimap="false" ShowCodeLens="false" WordWrap="true" Text="@Center.Body" OnTextChanged="v => Center.Body = v" />
+                }
+            </div>
+        }
+        @if (Center.Message.Length > 0)
+        {
+            <text class="template-message">@Center.Message</text>
+        }
+        <div class="template-footer">
+            @if (Center.Page == TemplateCenterViewModel.Mode.Browse)
+            {
+                <Button Class="template-save" @onclick="() => Center.Begin(TemplateCenterViewModel.Mode.Save)">@T(VexL.TemplateSaveCurrentAsTemplate)</Button>
+                <Button Class="template-cancel" @onclick="Cancel">@T(VexL.Cancel)</Button>
+                <Button Class="template-apply" IsEnabled="@Center.CanApply" @onclick="Apply">@T(VexL.TemplateApplyCurrent)</Button>
+                <Button Class="template-primary template-new" IsEnabled="@(Center.Selected is not null)" @onclick="Create">@T(VexL.TemplateUseNewDocument)</Button>
+            }
+            else
+            {
+                <Button Class="template-cancel" @onclick="Cancel">@T(VexL.Cancel)</Button>
+                <Button Class="template-primary template-confirm" @onclick="Center.Confirm">@ConfirmLabel()</Button>
+            }
+        </div>
+    </div>
+</div>
+
+<style global>
+    .overlay-layer.template-overlay {
+        top: 34px;
+        z-index: 360;
+        background-color: rgba(0, 0, 0, 0.4);
+    }
+    .template-window {
+        display: flex;
+        flex-direction: column;
+        width: 1080px;
+        max-width: 94vw;
+        height: 680px;
+        max-height: 86vh;
+        border-radius: 10px;
+        overflow: hidden;
+        background-color: var(--panel);
+        color: var(--fg);
+        box-shadow: var(--shadow);
+        font-size: 12px;
+    }
+    .template-header, .template-footer {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        padding: 0 17px;
+    }
+    .template-window[data-page="Edit"] { width: 760px; height: 640px; }
+    .template-window[data-page="Save"] { width: 480px; height: 404px; }
+    .template-window[data-page="Delete"] { width: 480px; height: auto; }
+    .template-window[data-page="Delete"] .template-message { padding: 22px; }
+    .template-header {
+        height: 37px;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 600;
+        border-bottom: 1px solid var(--line);
+    }
+    .template-header .template-close {
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+        padding: 0;
+        color: var(--fg);
+        background-color: transparent;
+        border: none;
+    }
+    .template-body { display: flex; flex: 1; min-height: 0; }
+    .template-column, .template-preview-col, .template-form {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        min-width: 0;
+    }
+    .template-column {
+        width: 321px;
+        max-width: 45%;
+        padding: 14px 0 0;
+        border-right: 1px solid var(--line);
+        background-color: var(--bg);
+    }
+    .template-groups, .template-tags {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-shrink: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .template-groups {
+        height: 26px;
+        margin: 0 14px 10px;
+        border-radius: 14px;
+        background-color: var(--segmented-track);
+    }
+    .template-group, .template-tag {
+        flex-shrink: 0;
+        padding: 3px 8px;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+    .template-tags {
+        height: 33px;
+        padding: 2px 14px 9px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid var(--line);
+    }
+    .template-tag {
+        height: 21px;
+        border-radius: 12px;
+        font-size: 11px;
+        background-color: var(--code-bg);
+        border: 1px solid var(--line);
+        padding: 1px 10px;
+    }
+    .template-group.active, .template-tag.active, .template-group:hover, .template-tag:hover {
+        color: var(--accent);
+        font-weight: 600;
+    }
+    .template-column .template-search {
+        height: 28px;
+        margin: 0 14px 8px;
+        border-radius: 14px;
+        padding: 0 12px;
+        background-color: transparent;
+        font-size: 12px;
+    }
+    .template-preview-col { flex: 1; }
+    .template-column .aw-items-repeater [part="item"] {
+        padding: 0;
+        padding-inline: 0;
+        border: none;
+        align-items: flex-start;
+    }
+    .template-meta {
+        padding: 12px 18px;
+        min-height: 104px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        border-bottom: 1px solid var(--line);
+    }
+    .template-meta .t-tag {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+    .template-preview {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 18px 24px;
+    }
+    .template-block {
+        color: var(--fg);
+        flex-shrink: 0;
+        font-size: 13px;
+        line-height: 1.9;
+    }
+    .template-block[data-kind="heading"] {
+        font-weight: 600;
+        font-size: 13.26px;
+        margin: 16px 0 7px;
+    }
+    .template-block[data-level="1"] {
+        font-size: 17.55px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 9px;
+        margin: 0 0 12px;
+    }
+    .template-block[data-level="2"] {
+        font-size: 14.95px;
+        line-height: 2.1;
+        padding-left: 15px;
+        border-left: 3px solid var(--accent);
+        margin: 27px 0 0;
+    }
+    .template-block[data-level="3"] { padding-left: 2px; }
+    .template-block[data-kind="quote"] {
+        border-left: 3px solid var(--accent);
+        padding: 17px;
+        color: var(--muted);
+    }
+    .template-footer {
+        height: 58px;
+        justify-content: flex-end;
+        border-top: 1px solid var(--line);
+        gap: 10px;
+    }
+    .template-footer .aw-button, .template-meta .aw-button {
+        height: 32px;
+        padding: 0 16px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background-color: transparent;
+        color: var(--fg);
+        font-size: 12px;
+    }
+    .template-footer .template-save { margin-right: auto; }
+    .template-meta .template-variant {
+        margin-left: auto;
+        font-size: 11px;
+        padding: 0 10px;
+        min-height: 22px;
+        height: 22px;
+    }
+    .template-footer .aw-button:hover, .template-header .template-close:hover { background-color: var(--hover); }
+    .template-footer .template-primary {
+        background-color: var(--accent);
+        color: var(--accent-fg);
+    }
+    .template-footer .template-primary:hover { background-color: var(--accent-hover); }
+    .template-form { flex: 1; padding: 18px 24px; gap: 8px; overflow-y: auto; }
+    .template-form .template-editor { flex: 1; min-height: 100px; overflow: hidden; font-family: var(--mono); }
+    .template-message, .template-empty { padding: 12px 18px; color: var(--muted); }
+</style>
