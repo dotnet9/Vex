@@ -32,6 +32,7 @@
     <AwAUIGlobalStylesheet Include="Styles/tokens.css" />
     <AwAUIGlobalStylesheet Include="Styles/palettes.css" />
     <AwAUIGlobalStylesheet Include="Styles/density.css" />
+    <AwAUIGlobalStylesheet Include="Styles/chrome.css" />
     <TrimmerRootDescriptor Include="Properties\Trimming\TrimmerRoots.xml" />
   </ItemGroup>
   <ItemGroup>
