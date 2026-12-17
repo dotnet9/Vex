@@ -57,20 +57,17 @@
     }
 
     .preview-body {
+        width: 100%;
         flex-grow: 1;
         min-height: 0px;
         overflow-y: auto;
-    }
-
-    .preview-body {
-        max-width: 840px;
-        margin-inline: auto;
         padding-top: 34px;
         padding-bottom: 64px;
         padding-inline: clamp(22px, 5vw, 64px);
         font-family: Georgia, "Noto Serif SC", "Songti SC", SimSun, serif;
-        line-height: 2.02;
-        background-color: color-mix(in srgb, var(--paper) 72%, #EAF0E7);
+        font-size: 16px;
+        line-height: 1.92;
+        background-color: var(--editor-bg);
     }
 
     .preview-body :first-child {
