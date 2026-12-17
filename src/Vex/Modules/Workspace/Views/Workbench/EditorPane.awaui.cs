@@ -23,6 +23,7 @@ public sealed partial class EditorPane
     {
         EventBus.Default.Subscribe(this);
         Vm.OutlineNavigated += NavigateToHeading;
+        Vm.PropertyChanged += OnMatchChanged;
         _prefs = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.EditorPrefsVersion), x => x.EditorPrefsVersion);
         _focus = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.FocusVersion), x => x.FocusVersion);
         _draft = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.Markdown), x => x.Markdown);
@@ -33,6 +34,7 @@ public sealed partial class EditorPane
     {
         EventBus.Default.Unsubscribe(this);
         Vm.OutlineNavigated -= NavigateToHeading;
+        Vm.PropertyChanged -= OnMatchChanged;
         _draft?.Dispose();
         _prefs?.Dispose();
         _focus?.Dispose();
@@ -84,7 +86,16 @@ public sealed partial class EditorPane
         query.Result = new EditorSelectionInfo(source[start..end], start, end - start);
     }
 
-    public void SelectMatch(int start, int length)
+    private void OnMatchChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(WorkbenchViewModel.CurrentMatch) && Vm.FindBarVisible)
+            Root?.RequestAfterLayout(() =>
+            {
+                if (Vm.FindBarVisible && Vm.CurrentMatch is { } match) SelectMatch(match.Start, match.Length, false);
+            });
+    }
+
+    public void SelectMatch(int start, int length, bool focus = true)
     {
         if (_editor is null) return;
         var a = SourceCoordinates.Position(Vm.Markdown, start);
@@ -92,6 +103,6 @@ public sealed partial class EditorPane
         var range = new TextSelection(a.Line, a.Column, b.Line, b.Column);
         _editor.SetSelection(range, "vex");
         _editor.RevealRangeInCenterIfOutsideViewport(range.Range);
-        _editor.FocusEditor();
+        if (focus) _editor.FocusEditor();
     }
 }

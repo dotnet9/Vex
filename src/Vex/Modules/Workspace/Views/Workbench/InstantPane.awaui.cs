@@ -110,6 +110,8 @@ public sealed partial class InstantPane
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(WorkbenchViewModel.CurrentMatch))
+            Root?.RequestAfterLayout(RevealFindMatch);
         if (e.PropertyName is nameof(WorkbenchViewModel.TypographyKey) or nameof(WorkbenchViewModel.ReadingZoom))
         {
             ApplyTypography();
@@ -124,6 +126,20 @@ public sealed partial class InstantPane
             }
             Invalidate();
         }
+    }
+
+    private Element? _located;
+
+    private void RevealFindMatch()
+    {
+        _located?.SetAttributeOverride("data-located", null);
+        _located = null;
+        if (!Vm.FindBarVisible || Vm.CurrentMatch is not { } match || _scroll.Current is not { } scroll) return;
+        var block = Blocks().FirstOrDefault(item => item.Start <= match.Start && item.End >= match.Start);
+        if (block is null || block.Index >= scroll.Children.Count) return;
+        _located = scroll.Children[block.Index];
+        _located.SetAttributeOverride("data-located", "true");
+        _ = scroll.ScrollController.ScrollIntoView(_located, ScrollAlignment.Center);
     }
 
     private IReadOnlyList<InstantBlock> Blocks()

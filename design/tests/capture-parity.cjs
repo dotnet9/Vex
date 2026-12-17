@@ -54,6 +54,15 @@ const SAMPLE = fs.readFileSync(path.join(__dirname, 'fixtures/parity-sample.md')
   };
 
   await layoutMenu('instant');        await shot('01-instant');
+  await page.keyboard.press('Control+f');
+  await shot('12-find');
+  await page.locator('#find-mode').click();
+  await page.mouse.move(0, 0);
+  await shot('13-replace');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => window.VexTemplateCenter.open());
+  await shot('11-templates');
+  await page.evaluate(() => document.querySelector('#layer-templates [data-close]').click());
   await layoutMenu('source');         await shot('02-source');
   await segment('read');              await shot('03-read');
   await segment('map');               await shot('04-map');

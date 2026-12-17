@@ -1474,76 +1474,106 @@
                                                                  
                                             
   var findFlags = { regex: false, case: false, word: false };
-  var findError = '';
-  function findPattern(term) {
-    findError = '';
-    if (!term) return null;
-    var source = findFlags.regex ? term : term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    if (findFlags.word) source = '\\b(?:' + source + ')\\b';
-    try { return new RegExp(source, 'g' + (findFlags.case ? '' : 'i')); } catch (error) { findError = error.message; return null; }
-  }
+  var hits = [], currentHit = -1;
   function findMatches() {
-    var pattern = findPattern($('find-input').value), found = [];
-    if (!pattern) return found;
-    var match;
-    while ((match = pattern.exec(input.value))) {
-      found.push({ index: match.index, length: match[0].length });
-      if (!match[0].length) pattern.lastIndex += 1;
-      if (found.length > 4999) break;
+    var term = $('find-input').value, error = $('find-error');
+    error.hidden = true;
+    $('find-input').setAttribute('aria-invalid', 'false');
+    if (!term) return [];
+    var source = findFlags.regex ? term : term.replace(/[.*+?^${}()[\]\\]/g, '\\$&');
+    if (findFlags.word) source = '(?<![\\p{L}\\p{N}\\p{M}_])(?:' + source + ')(?![\\p{L}\\p{N}\\p{M}_])';
+    try {
+      var pattern = new RegExp(source, findFlags.case ? 'gu' : 'giu');
+      return Array.from(input.value.matchAll(pattern)).filter(function (hit) { return hit[0].length > 0; });
+    } catch (exception) {
+      console.warn(exception.message);
+      error.textContent = VexL.label('正则表达式无效');
+      error.hidden = false;
+      $('find-input').setAttribute('aria-invalid', 'true');
+      return [];
     }
-    return found;
   }
-                                                               
-                                                                
   function toggleFindFlag(key) {
     findFlags[key] = !findFlags[key];
-    var button = document.querySelector('[data-find-option="' + key + '"]');
-    if (button) { button.classList.toggle('on', findFlags[key]); button.setAttribute('aria-pressed', String(findFlags[key])); }
+    document.querySelector('[data-find-option="' + key + '"]').setAttribute('aria-pressed', String(findFlags[key]));
     updateFind();
+    $('find-input').focus();
   }
-  function revealMatch(index, length) {
-    input.setSelectionRange(index, index + (length || $('find-input').value.length));
-    if (input.getClientRects().length) input.focus();
-    var line = input.value.slice(0, index).split('\n').length;
+  function showFind(replace) {
+    var button = $('find-mode'), label = button.querySelector('span');
+    $('findbar').hidden = false;
+    $('replace-row').hidden = !replace;
+    label.dataset.l10n = replace ? 'FindBarReplace' : 'FindBarFind';
+    label.textContent = VexL.get(label.dataset.l10n);
+    button.setAttribute('aria-expanded', String(replace));
+    $('find-input').focus();
+    $('find-input').select();
+    updateFind(currentHit >= 0 ? hits[currentHit].index : 0);
+  }
+  function hideFind(restoreFocus) {
+    $('findbar').hidden = true;
+    document.querySelectorAll('.content-area .located').forEach(function (el) { el.classList.remove('located'); });
+    if (restoreFocus) VexWorkbench.returnToEditing();
+  }
+  function revealHit() {
+    var hit = hits[currentHit];
+    $('find-count').textContent = $('find-input').value && $('find-error').hidden ? (currentHit + 1) + '/' + hits.length : '';
+    document.querySelectorAll('.content-area .located').forEach(function (el) { el.classList.remove('located'); });
+    if (!hit) return;
+    input.setSelectionRange(hit.index, hit.index + hit[0].length);
+    var line = input.value.slice(0, hit.index).split('\n').length;
     state.editingLine = line;
-    syncPeerViewsToLine(line, null, true); updateCursor();
-    ['instant-content', 'markdown-preview'].forEach(function (id) {
-      var block = state.parsed.blocks.find(function (item) { return item.line <= line && item.endLine >= line; });
-      var element = block && $(id).querySelector('[data-line="' + block.line + '"]');
-      if (element) { element.classList.remove('located'); void element.offsetWidth; element.classList.add('located'); }
+    syncPeerViewsToLine(line, null, true);
+    updateCursor();
+    var block = state.parsed.blocks.find(function (item) { return item.line <= line && item.endLine >= line; });
+    if (block) ['instant-content', 'markdown-preview'].forEach(function (id) {
+      var element = $(id).querySelector('[data-line="' + block.line + '"]');
+      if (element) element.classList.add('located');
     });
   }
-  function reportFindMiss() {
-    if (findError) { updateFind(); $('find-input').focus(); return; }
-    var miss = $('find-count'); miss.textContent = '没有匹配内容'; miss.hidden = false;
+  function stepFind(delta) {
+    if (!hits.length) return;
+    currentHit = (currentHit + delta + hits.length) % hits.length;
+    revealHit();
   }
-  function findNext() {
-    var term = $('find-input').value;
-    if (!term) return;
-    var matches = findMatches(); if (!matches.length) { reportFindMiss(); return; }
-    var hit = matches.find(function (item) { return item.index >= input.selectionEnd; }) || matches[matches.length - 1];
-    revealMatch(hit.index, hit.length);
+  function updateFind(offset) {
+    hits = findMatches();
+    currentHit = hits.length ? Math.max(0, hits.findIndex(function (hit) { return hit.index >= (offset || 0); })) : -1;
+    $('replace-one').disabled = $('replace-all').disabled = !hits.length || input.readOnly;
+    revealHit();
   }
-  function findPrev() {
-    var term = $('find-input').value;
-    if (!term) return;
-    var matches = findMatches(); if (!matches.length) { reportFindMiss(); return; }
-    var before = matches.filter(function (item) { return item.index < input.selectionStart; });
-    var hit = before.length ? before[before.length - 1] : matches[matches.length - 1];
-    revealMatch(hit.index, hit.length);
+  function replaceHits(all) {
+    if (input.readOnly || !hits.length) return;
+    var original = input.value, replacement = $('replace-input').value;
+    if (original !== hits[0].input) { updateFind(); return; }
+    var pieces = [], start = 0, offset = 0;
+    (all ? hits : [hits[currentHit]]).forEach(function (match) {
+      var value = !findFlags.regex ? replacement : replacement.replace(/\$(\$|&|\d{1,2})/g, function (token, key) {
+        if (key === '$') return '$';
+        var index = key === '&' ? 0 : Number(key);
+        return index < match.length ? match[index] || '' : token;
+      });
+      pieces.push(original.slice(start, match.index), value);
+      start = match.index + match[0].length;
+      offset = match.index + value.length;
+    });
+    VexWorkbench.applyText(pieces.join('') + original.slice(start));
+    updateFind(all ? 0 : offset);
   }
-  function updateFind() {
-    var term = $('find-input').value;
-    var badge = $('find-count'), error = $('find-error');
-    var count = findMatches().length;
-    error.textContent = findError ? '正则表达式无效：' + findError : '';
-    error.hidden = !findError;
-    $('find-input').setAttribute('aria-invalid', String(!!findError));
-    badge.hidden = !!findError;
-    if (!term || findError) { badge.textContent = ''; return; }
-    badge.textContent = count ? count + ' 处匹配' : '当前正文无匹配';
-  }
-  $('find-input').oninput = updateFind; $('find-input').onkeydown = function (event) { if (event.key !== 'Enter') return; event.preventDefault(); if (event.shiftKey) findPrev(); else findNext(); };
+  $('find-input').oninput = function () { updateFind(); };
+  $('find-input').onkeydown = function (event) {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault(); stepFind(event.shiftKey ? -1 : 1);
+  };
+  $('replace-input').onkeydown = function (event) {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault(); replaceHits(false);
+  };
+  document.querySelector('.content-area').addEventListener('pointerdown', function () {
+    if (!$('findbar').hidden) hideFind(false);
+  }, true);
+  input.addEventListener('input', function () { if (!$('findbar').hidden) updateFind(); });
+  window.addEventListener('vex-language-changed', function () { if (!$('findbar').hidden) updateFind(); });
   $('open-file-input').onchange = async function () {
     var file = this.files[0]; if (!file) return;
     try {
@@ -1689,23 +1719,13 @@
       "locate-source": function (action, item) {
         var node = state.nodes.find(function (node) { return node.id === state.selected; }); if (node) locate(node);
       },
-      "find": function (action, item) {
-        $('findbar').hidden = false; $('replace-input').hidden = action !== 'replace'; $('replace-all').hidden = action !== 'replace'; $('find-input').focus(); updateFind();
-      },
-      "close-find": function (action, item) {
-        $('findbar').hidden = true; if (window.VexWorkbench) VexWorkbench.returnToEditing();
-      },
-      "find-next": function (action, item) {
-        findNext();
-      },
-      "find-prev": function (action, item) {
-        findPrev();
-      },
-      "replace-all": function (action, item) {
-        var pattern = findPattern($('find-input').value);
-                                       
-        if (pattern) { var text = $('replace-input').value; VexWorkbench.applyText(input.value.replace(pattern, function () { return text; })); updateFind(); }
-      },
+      "find": function (action) { showFind(action === 'replace'); },
+      "find-mode": function () { showFind($('replace-row').hidden); },
+      "close-find": function () { hideFind(true); },
+      "find-next": function () { stepFind(1); },
+      "find-prev": function () { stepFind(-1); },
+      "replace-one": function () { replaceHits(false); },
+      "replace-all": function () { replaceHits(true); },
       "find-regex": function () { toggleFindFlag('regex'); },
       "find-case": function () { toggleFindFlag('case'); },
       "find-word": function () { toggleFindFlag('word'); },
@@ -2080,7 +2100,13 @@
       if (anyLayerOpen) { event.preventDefault(); closeLayers(); pendingSwitch = null; restoreSwitchOrigin(); return; }
       if (!$('node-inspector').hidden && !window.VexAuxiliary) { event.preventDefault(); $('node-inspector').hidden = true; return; }
       if (!$('map-settings').hidden) { event.preventDefault(); $('map-settings').hidden = true; $('map-settings-button').setAttribute('aria-expanded', 'false'); return; }
-      if (!$('findbar').hidden) { event.preventDefault(); $('findbar').hidden = true; if (window.VexWorkbench) VexWorkbench.returnToEditing(); }
+      if (!$('findbar').hidden) { event.preventDefault(); hideFind(true); }
+    }
+    if (event.key === 'F3' && !event.isComposing && !overlayOpen() && !state.presentation) {
+      event.preventDefault();
+      if ($('findbar').hidden) showFind(false);
+      else stepFind(event.shiftKey ? -1 : 1);
+      return;
     }
                                                                    
     if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.isComposing) {

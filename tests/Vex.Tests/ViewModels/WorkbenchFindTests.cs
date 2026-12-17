@@ -19,7 +19,7 @@ public sealed class WorkbenchFindTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        Directory.Delete(_root, recursive: true);
     }
 
     private WorkbenchViewModel CreateViewModel()
@@ -34,6 +34,45 @@ public sealed class WorkbenchFindTests : IDisposable
             new WorkspaceRootsService(new FileTreeService(new DocumentStore())),
             new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
             new AttachmentService());
+    }
+
+    [Fact]
+    public void RegexReplacementUsesTheSameCapturesForSingleAndAll()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.Markdown = "cat1 cat2 cat3";
+        vm.OpenFind(true);
+        vm.SetFindOption(null, null, true);
+        vm.UpdateFindQuery("cat([0-9])");
+        vm.StepFind(false);
+        vm.ReplaceCurrent("dog$1");
+        Assert.Equal("cat1 dog2 cat3", vm.Markdown);
+        Assert.Equal(10, vm.CurrentMatch!.Start);
+        Assert.Equal(2, vm.ReplaceAllMatches("dog$1"));
+        Assert.Equal("dog1 dog2 dog3", vm.Markdown);
+        vm.Undo();
+        Assert.Equal(2, vm.FindMatches.Count);
+        vm.UpdateFindQuery("[");
+        Assert.NotNull(vm.FindError);
+        Assert.Empty(vm.FindMatches);
+        Assert.Equal(0, vm.ReplaceAllMatches("bad"));
+        Assert.Equal("cat1 dog2 cat3", vm.Markdown);
+    }
+
+    [Fact]
+    public void ReadModeAllowsFindingButDoesNotModifyTheDocument()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.Markdown = "test test";
+        vm.SetLayout("read");
+        vm.OpenFind(true);
+        vm.UpdateFindQuery("test");
+        Assert.Equal(2, vm.FindMatches.Count);
+        vm.ReplaceCurrent("bad");
+        Assert.Equal(0, vm.ReplaceAllMatches("bad"));
+        Assert.Equal("test test", vm.Markdown);
     }
 
     [Fact]

@@ -21,7 +21,6 @@ public sealed partial class WorkbenchView
 
     private readonly HtmlPasteConverter _pasteConverter = new();
 
-    private readonly State<bool> _findVisible = new(false);
     private readonly State<bool> _paletteVisible = new(false);
     private readonly State<bool> _settingsVisible = new(false);
     private readonly State<bool> _fileListVisible = new(true);
@@ -55,6 +54,35 @@ public sealed partial class WorkbenchView
     private string _deleteTargetPath = string.Empty;
     private string _openTargetPath = string.Empty;
     private DraftEntry? _pendingDraft;
+    private DocumentTemplate? _pendingTemplate;
+    private readonly State<bool> _templatesVisible = new(false);
+    private TemplateCenterViewModel? _templates;
+    public DocumentTemplates? Templates { get; set; }
+
+    private void OpenTemplates(bool save)
+    {
+        _templates ??= new TemplateCenterViewModel(Vm, Templates ?? new DocumentTemplates(
+            Path.Combine(AppContext.BaseDirectory, "Templates"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "Templates")));
+        _templates.Open(save);
+        _paletteVisible.Value = false;
+        _templatesVisible.Value = true;
+    }
+
+    private void CloseTemplates() => _templatesVisible.Value = false;
+
+    private void CreateFromTemplate(DocumentTemplate item)
+    {
+        CloseTemplates();
+        if (!Vm.IsDirty)
+        {
+            _templates!.Create(item);
+            return;
+        }
+        _pendingTemplate = item;
+        _openTargetPath = item.Name;
+        _openGuardVisible.Value = true;
+    }
     private readonly Ref<Element> _previewTools = new();
 
     private void ResizePreviewTools(double ratio) => _previewTools.Current?.SetStyleOverride("flex-basis",
@@ -233,6 +261,7 @@ public sealed partial class WorkbenchView
 
     private void CancelGuardOpen()
     {
+        _pendingTemplate = null;
         _pendingDraft = null;
         _openGuardVisible.Value = false;
     }
@@ -254,6 +283,8 @@ public sealed partial class WorkbenchView
 
     private async void FinishOpen(bool save)
     {
+        var template = _pendingTemplate;
+        _pendingTemplate = null;
         var draft = _pendingDraft;
         var path = _openTargetPath;
         _pendingDraft = null;
@@ -266,7 +297,8 @@ public sealed partial class WorkbenchView
                 else await SaveAsInternal();
                 if (Vm.IsDirty) return;
             }
-            if (draft is not null) Vm.RestoreDraftAsUnsaved(draft);
+            if (template is not null) _templates!.Create(template);
+            else if (draft is not null) Vm.RestoreDraftAsUnsaved(draft);
             else await Vm.OpenPathAsync(path);
         }
         catch (Exception error)
@@ -278,6 +310,8 @@ public sealed partial class WorkbenchView
 
     private void RegisterShellCommands()
     {
+        Vm.RegisterCommand("file.templates", VexL.TemplateFromNewMenu, () => OpenTemplates(false));
+        Vm.RegisterCommand("file.save-template", VexL.TemplateSaveAsMenu, () => OpenTemplates(true));
         Vm.RegisterCommand("file.open-folder", VexL.OpenFolder, () => _ = OpenFolderAsync());
         Vm.RegisterCommand("file.save", VexL.WorkbenchSave, SaveDocument);
         Vm.RegisterCommand("file.save-as", VexL.WorkbenchSaveAs, () => _ = SaveAsInternal());
@@ -289,7 +323,8 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("file.copy-wechat", VexL.CopyToWechat, () => _ = CopyToPlatformAsync("wechat"));
         Vm.RegisterCommand("file.copy-zhihu", VexL.CopyToZhihu, () => _ = CopyToPlatformAsync("zhihu"));
         Vm.RegisterCommand("file.copy-juejin", VexL.CopyToJuejin, () => _ = CopyToPlatformAsync("juejin"));
-        Vm.RegisterCommand("view.find", VexL.WorkbenchFind, ToggleFind);
+        Vm.RegisterCommand("view.find", VexL.WorkbenchFind, () => Vm.OpenFind(false));
+        Vm.RegisterCommand("view.replace", VexL.FindBarReplace, () => Vm.OpenFind(true));
         Vm.RegisterCommand("view.present", VexL.PresentationStart, StartPresentation);
         Vm.RegisterCommand("view.focus", VexL.WBFocusMode, ToggleFocus);
         Vm.RegisterCommand("view.typewriter", VexL.WBTypewriterMode, ToggleTypewriter);
@@ -299,22 +334,29 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("help.guide", VexL.OnboardingGuide, StartGuide);
     }
 
-    private void ToggleFind()
-    {
-        _findVisible.Value = !_findVisible.Value;
-    }
-
     private static readonly KeyGesture SaveGesture = KeyGesture.Parse("Ctrl+S");
     private static readonly KeyGesture PaletteGesture = KeyGesture.Parse("Ctrl+Shift+P");
     private static readonly KeyGesture FindGesture = KeyGesture.Parse("Ctrl+F");
+    private static readonly KeyGesture ReplaceGesture = KeyGesture.Parse("Ctrl+H");
     private static readonly KeyGesture EscapeGesture = KeyGesture.Parse("Escape");
     private static readonly KeyGesture PasteGesture = KeyGesture.Parse("Ctrl+V");
 
     private void OnPresentationKey(KeyEvent e)
     {
+        if (!Vm.IsPresenting && !_gitVisible.Peek() && !_settingsVisible.Peek() && !_templatesVisible.Peek()
+            && !_openGuardVisible.Peek() && !_paletteVisible.Peek() && !_aboutVisible.Peek()
+            && (e.Matches(FindGesture) || e.Matches(ReplaceGesture) || e.PhysicalKey == PhysicalKey.F3))
+        {
+            if (e.PhysicalKey == PhysicalKey.F3 && Vm.FindBarVisible)
+                Vm.StepFind(e.Modifiers.HasFlag(KeyModifiers.Shift));
+            else Vm.OpenFind(e.Matches(ReplaceGesture));
+            e.StopPropagation();
+            e.PreventDefault();
+            return;
+        }
         if (e.PhysicalKey == PhysicalKey.F6 || Vm.IsPresenting)
         {
-            if (!Vm.IsPresenting && (e.IsRepeat || _settingsVisible.Peek() || _openGuardVisible.Peek())) return;
+            if (!Vm.IsPresenting && (e.IsRepeat || _settingsVisible.Peek() || _openGuardVisible.Peek() || _templatesVisible.Peek())) return;
             if (!Vm.IsPresenting) StartPresentation();
             else if (e.PhysicalKey is PhysicalKey.Escape or PhysicalKey.F6) Vm.ExitPresentation();
             else if (e.Key is "ArrowRight" or "PageDown") Vm.NextSection();
@@ -329,6 +371,7 @@ public sealed partial class WorkbenchView
 
     private void OnGlobalKeyDown(KeyEvent e)
     {
+        if (_templatesVisible.Peek() || _openGuardVisible.Peek()) return;
         if (e.Matches(SaveGesture))
         {
             SaveDocument();
@@ -339,11 +382,12 @@ public sealed partial class WorkbenchView
             TogglePalette();
             e.PreventDefault();
         }
-        else if (e.Matches(FindGesture))
+        else if (Vm.FindBarVisible && e.Matches(EscapeGesture))
         {
-            ToggleFind();
+            Vm.CloseFind();
             e.PreventDefault();
         }
+        else if (Vm.FindBarVisible) return;
         else if (e.Matches(PasteGesture))
         {
             _ = TryPasteAsync(e);
@@ -353,11 +397,6 @@ public sealed partial class WorkbenchView
             if (_paletteVisible.Value)
             {
                 TogglePalette();
-                e.PreventDefault();
-            }
-            else if (_findVisible.Value)
-            {
-                ToggleFind();
                 e.PreventDefault();
             }
             else if (_settingsVisible.Value)
@@ -806,7 +845,9 @@ public sealed partial class WorkbenchView
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(WorkbenchViewModel.Writing)) Invalidate();
+        if (e.PropertyName is nameof(WorkbenchViewModel.Writing) or nameof(WorkbenchViewModel.FindBarVisible)) Invalidate();
+        if (Vm.FindBarVisible && e.PropertyName is nameof(WorkbenchViewModel.IsGitVisible) or nameof(WorkbenchViewModel.IsPresenting)
+            or nameof(WorkbenchViewModel.Layout) or nameof(WorkbenchViewModel.FilePath)) Vm.CloseFind();
         if (e.PropertyName == nameof(WorkbenchViewModel.TitleText)
             && HostWindow is { } window)
         {

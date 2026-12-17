@@ -20,11 +20,11 @@ namespace Vex.Tests.UiVerification;
 [Collection("VexSequential")]
 public sealed class WorkbenchParityTests
 {
-    private sealed class Preview(WorkbenchViewModel vm) : Application
+    private sealed class Preview(WorkbenchViewModel vm, DocumentTemplates templates) : Application
     {
         public override void OnFrameworkInitializationCompleted()
         {
-            ((SingleViewApplicationLifetime)Lifetime!).MainView = new WorkbenchView { Vm = vm };
+            ((SingleViewApplicationLifetime)Lifetime!).MainView = new WorkbenchView { Vm = vm, Templates = templates };
         }
     }
 
@@ -86,7 +86,8 @@ public sealed class WorkbenchParityTests
                     AwA.Arc.ArcTheme.Attach(host.Root);
                 }
             };
-            using var session = lifetime.Attach(new Preview(vm), []);
+            var templates = new DocumentTemplates(Path.Combine(AppContext.BaseDirectory, "Templates"), Path.Combine(directory.FullName, "templates"));
+            using var session = lifetime.Attach(new Preview(vm, templates), []);
             void Capture(string name, int width = 1440)
             {
                 for (var i = 0; i < 10; i++)
@@ -125,9 +126,142 @@ public sealed class WorkbenchParityTests
             Assert.Equal(36, root.RootElement.ByClass("edit-options").BoundingRect.Height);
             Assert.Equal(106, root.RootElement.ByClass("instant-pane-root").BoundingRect.Y);
             Assert.NotEmpty(root.RootElement.CollectByClass("instant-block"));
+            Assert.Equal(12, root.RootElement.CollectByClass("file-row").Count);
+            var beforeFind = vm.Markdown;
+            window.TypeKey(PhysicalKey.KeyF, KeyModifiers.Control);
+            Capture("12-find");
+            Assert.True(vm.FindBarVisible);
+            Assert.Equal(106, root.RootElement.ByClass("instant-pane-root").BoundingRect.Y);
+            foreach (var (button, tip) in new[] { ("find-case", "区分大小写"), ("find-word", "查找整个单词"), ("find-regex", "正则表达式") })
+            {
+                var option = root.RootElement.ByClass(button);
+                var bounds = option.BoundingRect;
+                var point = new Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Move, PointerType.Mouse, 1, point, PointerButtons.None, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+                Capture(button + "-hover");
+                clock.Advance(TimeSpan.FromMilliseconds(650));
+                Capture(button + "-tooltip");
+                Assert.Contains(tip, root.Overlay.Element.TextContent);
+                Click(option);
+                Capture(button + "-on");
+                Assert.Equal("true", option.GetAttribute("aria-pressed"));
+                Click(option);
+                Capture(button + "-off");
+                Assert.Equal("false", option.GetAttribute("aria-pressed"));
+            }
+            Click(root.RootElement.ByClass("find-mode"));
+            Capture("13-replace");
+            Assert.True(vm.ReplaceVisible);
+            Assert.Equal(106, root.RootElement.ByClass("instant-pane-root").BoundingRect.Y);
+            window.SendText("成都");
+            Capture("find-query");
+            Assert.Equal(2, vm.FindMatches.Count);
+            window.TypeKey(PhysicalKey.Enter);
+            Capture("find-next");
+            Assert.Equal(1, vm.FindCurrent);
+            window.TypeKey(PhysicalKey.F3, KeyModifiers.Shift);
+            Capture("find-previous");
+            Assert.Equal(0, vm.FindCurrent);
+            Click(root.RootElement.ByClass("replace-input"));
+            window.SendText("苏州");
+            Click(root.RootElement.ByClass("replace-one"));
+            Capture("replaced-one");
+            Assert.Contains("苏州", vm.Markdown);
+            Assert.Single(vm.FindMatches);
+            Click(root.RootElement.ByClass("replace-all"));
+            Capture("replaced-all");
+            Assert.Equal(beforeFind.Replace("成都", "苏州"), vm.Markdown);
+            Click(root.RootElement.ByClass("find-close"));
+            Capture("find-close");
+            Assert.False(vm.FindBarVisible);
+            vm.Undo();
+            vm.Undo();
+            Assert.Equal(beforeFind, vm.Markdown);
+            window.TypeKey(PhysicalKey.KeyH, KeyModifiers.Control);
+            Capture("find-reopen");
+            Assert.True(vm.ReplaceVisible);
+            Assert.Equal("成都", vm.FindQuery);
+            Click(root.RootElement.CollectByClass("instant-heading")[0]);
+            Capture("find-outside");
+            Assert.False(vm.FindBarVisible);
+            window.TypeKey(PhysicalKey.Escape);
+            Capture("find-finished");
             Click(root.RootElement.ByClass("dismiss-update"));
             Capture("dismissed");
             Assert.Empty(root.RootElement.CollectByClass("update-toast"));
+            var beforeTemplates = vm.Markdown;
+            void OpenTemplates(string capture)
+            {
+                Click(root.RootElement.CollectByClass("tb-menuitem")[0]);
+                Capture("menu-templates");
+                Click(root.RootElement.ByClass("open-templates"));
+                Capture(capture);
+            }
+            OpenTemplates("11-templates");
+            Assert.Equal(1080, root.RootElement.ByClass("template-window").BoundingRect.Width);
+            Assert.Equal(16, templates.Load().Length);
+            Assert.Equal(12, templates.Load().Count(entry => !string.IsNullOrWhiteSpace(entry.Outline)));
+            Assert.NotEmpty(root.RootElement.CollectByClass("template-item"));
+            Click(root.RootElement.ByClass("template-variant"));
+            Capture("template-detailed");
+            Assert.True(ContainsText(root.RootElement.ByClass("template-variant"), vm.T(VexL.Outline)));
+            Click(root.RootElement.ByClass("template-variant"));
+            Capture("template-outline");
+            Click(root.RootElement.ByClass("template-search"));
+            window.SendText("巡检");
+            Capture("filtered-templates");
+            Assert.Single(root.RootElement.CollectByClass("template-item"));
+            Click(root.RootElement.ByClass("template-apply"));
+            Capture("template-applied");
+            Assert.Contains("巡检", vm.Markdown);
+            vm.Undo();
+            Capture("template-undone");
+            Assert.Equal(beforeTemplates, vm.Markdown);
+            OpenTemplates("templates-reopened");
+            Click(root.RootElement.ByClass("template-new"));
+            Capture("new-template-guard");
+            Click(root.RootElement.ByClass("guard-cancel"));
+            Capture("new-template-cancel");
+            Assert.Equal(beforeTemplates, vm.Markdown);
+            OpenTemplates("templates-custom");
+            Click(root.RootElement.ByClass("template-save"));
+            Capture("save-template");
+            Click(root.RootElement.ByClass("template-keywords"));
+            window.SendText("旅行，成都");
+            Click(root.RootElement.ByClass("template-confirm"));
+            Capture("saved-template");
+            var custom = Assert.Single(templates.Load().Where(item => !item.BuiltIn));
+            Assert.Equal(beforeTemplates, custom.Body);
+            Assert.Equal(["旅行", "成都"], custom.Tags);
+            Click(root.RootElement.ByClass("template-save"));
+            Capture("template-save-again");
+            Click(root.RootElement.ByClass("template-confirm"));
+            Capture("template-overwrite-warning");
+            Assert.NotNull(root.RootElement.ByClass("template-message"));
+            Assert.Equal(["旅行", "成都"], Assert.Single(templates.Load().Where(item => !item.BuiltIn)).Tags);
+            Click(root.RootElement.ByClass("template-keywords"));
+            window.SendText("城市");
+            Click(root.RootElement.ByClass("template-confirm"));
+            Capture("template-overwrite-reconfirm");
+            Assert.NotNull(root.RootElement.ByClass("template-message"));
+            Click(root.RootElement.ByClass("template-confirm"));
+            Capture("template-overwritten");
+            Assert.Equal(["城市"], Assert.Single(templates.Load().Where(item => !item.BuiltIn)).Tags);
+            Click(root.RootElement.ByClass("template-edit"));
+            Capture("edit-template");
+            Click(root.RootElement.ByClass("template-name"));
+            window.TypeKey(PhysicalKey.KeyA, KeyModifiers.Control);
+            window.SendText("旅行日记");
+            Click(root.RootElement.ByClass("template-confirm"));
+            Capture("renamed-template");
+            Assert.Equal("旅行日记", Assert.Single(templates.Load().Where(item => !item.BuiltIn)).Name);
+            Click(root.RootElement.ByClass("template-delete"));
+            Capture("confirm-template-delete");
+            Click(root.RootElement.ByClass("template-confirm"));
+            Capture("deleted-template");
+            Assert.All(templates.Load(), item => Assert.True(item.BuiltIn));
+            Click(root.RootElement.ByClass("template-close"));
+            Capture("templates-done");
             var originalText = vm.Markdown;
             void OpenLanguages()
             {
@@ -460,6 +594,16 @@ public sealed class WorkbenchParityTests
             Assert.True(vm.IsDirty);
             Assert.Equal("源码输入", File.ReadAllText(saved));
             vm.SetLayout("instant");
+            Capture("template-new-start");
+            OpenTemplates("template-new-open");
+            Click(root.RootElement.ByClass("template-new"));
+            Capture("template-new-guard");
+            Click(root.RootElement.ByClass("guard-discard"));
+            Capture("template-new-document");
+            Assert.False(vm.HasPath);
+            Assert.True(vm.IsDirty);
+            Assert.Equal(templates.Load()[0].Outline, vm.Markdown);
+            Assert.Equal("源码输入", File.ReadAllText(saved));
             window.Resize(new Size(1180, 900), 1);
             Capture("compact", 1180);
             var before = root.RootElement.ByClass("main-column").BoundingRect.Width;

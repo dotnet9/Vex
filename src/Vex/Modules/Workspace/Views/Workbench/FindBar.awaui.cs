@@ -1,9 +1,8 @@
-using System;
+using System.ComponentModel;
+using System.Linq;
+using AwAUI.Platform;
 using AwAUI.UI;
-using CodeWF.Toolkit.EventBus;
-using Vex.Core.Messaging;
 using Vex.Modules.Workspace.ViewModels;
-using Vex.Services;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
 
@@ -11,103 +10,69 @@ public sealed partial class FindBar
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
     public int LanguageVersion { get; set; }
-
-    public Action<int, int>? MatchNavigated { get; set; }
-
-    public Action<string>? ReplaceOneRequested { get; set; }
-
-    public Action<string>? ReplaceAllRequested { get; set; }
-
-    public bool ReplaceVisible { get; set; }
-
-    private string _replacement = string.Empty;
-
-    private bool _caseSensitive;
-
-    private bool _wholeWord;
-
-    private bool _useRegex;
-
-    private int _lastStart = -1;
+    private readonly Ref<Element> _query = new();
+    private readonly Ref<Element> _replacement = new();
+    private Element? _returnFocus;
 
     protected override void OnMount()
     {
-        _caseSensitive = Vm.FindCaseSensitive;
-        _wholeWord = Vm.FindWholeWord;
-        _useRegex = Vm.FindUseRegex;
+        Vm.PropertyChanged += OnChanged;
+        if (Root is null) return;
+        _returnFocus = Root.FocusManager.FocusedElement;
+        Root.Input.PreviewPointerDown += OnPointerDown;
+        Root.Input.PreviewKeyDown += OnKey;
+        FocusQuery();
     }
 
-    private string T(string key) => Vm.T(key);
-
-    private string CountText()
+    protected override void OnUnmount()
     {
-        var count = Vm.FindMatches.Count;
-        if (count == 0)
+        Vm.PropertyChanged -= OnChanged;
+        if (Root is null) return;
+        Root.Input.PreviewPointerDown -= OnPointerDown;
+        Root.Input.PreviewKeyDown -= OnKey;
+    }
+
+    private void OnChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(WorkbenchViewModel.FindBarVisible) && Vm.FindBarVisible) FocusQuery();
+        if (e.PropertyName == nameof(WorkbenchViewModel.CurrentMatch)) Invalidate();
+    }
+
+    private void FocusQuery() => Root?.RequestAfterLayout(() =>
+    {
+        if (_query.Current is not InputElement input || !Vm.FindBarVisible) return;
+        input.Focus();
+        input.SelectAll();
+    });
+
+    private void OnPointerDown(PointerEvent e)
+    {
+        for (var target = e.Target; target is not null; target = target.Parent)
         {
-            return Vm.FindQuery.Length == 0 ? string.Empty : "0/0";
+            if (!target.Classes.Contains("view-area")) continue;
+            Vm.CloseFind();
+            return;
         }
-        return (Vm.FindCurrent + 1) + "/" + count;
     }
 
-    private void OnQueryChanged(string value)
+    private void OnKey(KeyEvent e)
     {
-        _lastStart = -1;
-        Vm.UpdateFindQuery(value);
-    }
-
-    private void ToggleCase()
-    {
-        _caseSensitive = !_caseSensitive;
-        Vm.SetFindOption(_caseSensitive, null, null);
-    }
-
-    private void ToggleWord()
-    {
-        _wholeWord = !_wholeWord;
-        Vm.SetFindOption(null, _wholeWord, null);
-    }
-
-    private void ToggleRegex()
-    {
-        _useRegex = !_useRegex;
-        Vm.SetFindOption(null, null, _useRegex);
+        if (!Vm.FindBarVisible) return;
+        if (e.Key == "Escape") Close();
+        else if (e.Key == "Enter" && e.Target == _query.Current) Vm.StepFind(e.Modifiers.HasFlag(KeyModifiers.Shift));
+        else if (e.Key == "Enter" && e.Target == _replacement.Current) ReplaceOne();
+        else return;
+        e.StopPropagation();
+        e.PreventDefault();
     }
 
     private void Close()
     {
-        Vm.ToggleFindBar();
+        Vm.CloseFind();
+        if (_returnFocus?.Root == Root) _returnFocus?.Focus();
     }
 
-    private void OnSubmit(SubmitEvent e)
-    {
-        Navigate(1);
-    }
-
-    private void Navigate(int direction)
-    {
-        var found = direction > 0
-            ? Vm.FindNext(_lastStart < 0 ? -1 : _lastStart + (Vm.CurrentMatch?.Length ?? 0))
-            : Vm.FindPrevious(_lastStart < 0 ? int.MaxValue : _lastStart);
-        if (found >= 0 && Vm.CurrentMatch is { } match)
-        {
-            _lastStart = match.Start;
-            EventBus.Default.Publish(new FindMatchNavigatedCommand(match.Start, match.Length));
-        }
-    }
-
-    private void ReplaceOne()
-    {
-        if (Vm.CurrentMatch is { } match)
-        {
-            Vm.ReplaceCurrent(_replacement);
-            EventBus.Default.Publish(new FindMatchNavigatedCommand(match.Start, _replacement.Length));
-            _lastStart = match.Start + _replacement.Length;
-        }
-    }
-
-    private void ReplaceEverything()
-    {
-        ReplaceAllRequested?.Invoke(_replacement);
-        _lastStart = -1;
-    }
+    private void ReplaceOne() => Vm.ReplaceCurrent(Vm.Replacement);
+    private void ReplaceAll() => Vm.ReplaceAllMatches(Vm.Replacement);
+    private string T(string key) => Vm.T(key);
 }

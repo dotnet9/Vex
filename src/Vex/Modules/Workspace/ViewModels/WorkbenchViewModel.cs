@@ -1289,19 +1289,48 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public FindMatch? CurrentMatch => FindCurrent >= 0 && FindCurrent < FindMatches.Count ? FindMatches[FindCurrent] : null;
 
+    public bool ReplaceVisible { get; private set; }
+    public string Replacement { get; set; } = string.Empty;
+    public string? FindError { get; private set; }
+    public bool CanReplace => Layout is not ("read" or "map") && CurrentMatch is not null;
+    private string _previousQuery = string.Empty;
+    private string _findSource = string.Empty;
+
     public void ToggleFindBar()
     {
-        FindBarVisible = !FindBarVisible;
+        if (FindBarVisible) CloseFind();
+        else OpenFind(false);
+    }
+
+    public void OpenFind(bool replace)
+    {
+        ReplaceVisible = replace;
+        if (!FindBarVisible && FindQuery.Length == 0) FindQuery = _previousQuery;
+        FindBarVisible = true;
         RaisePropertyChanged(nameof(FindBarVisible));
-        if (!FindBarVisible)
-        {
-            ClearFind();
-        }
+        RefreshMatches(CurrentMatch?.Start ?? 0);
+    }
+
+    public void CloseFind()
+    {
+        if (!FindBarVisible) return;
+        FindBarVisible = false;
+        _previousQuery = FindQuery;
+        FindQuery = string.Empty;
+        _findSource = string.Empty;
+        FindError = null;
+        FindMatches = Array.Empty<FindMatch>();
+        FindCurrent = -1;
+        RaisePropertyChanged(nameof(FindBarVisible));
+        RaisePropertyChanged(nameof(FindQuery));
+        RaisePropertyChanged(nameof(FindMatches));
+        RaisePropertyChanged(nameof(CurrentMatch));
     }
 
     public void UpdateFindQuery(string query)
     {
         FindQuery = query;
+        RaisePropertyChanged(nameof(FindQuery));
         RefreshMatches();
     }
 
@@ -1316,25 +1345,17 @@ public sealed class WorkbenchViewModel : ObservableObject
         RefreshMatches();
     }
 
-    public int FindNext(int currentPosition)
+    public int FindNext(int currentPosition) => SeekMatch(currentPosition, false);
+    public int FindPrevious(int currentPosition) => SeekMatch(currentPosition, true);
+
+    public void StepFind(bool backwards)
     {
-        if (FindMatches.Count == 0)
-        {
-            return -1;
-        }
-        FindCurrent = FindReplaceService.NextIndex(FindMatches, currentPosition, backwards: false);
-        RaisePropertyChanged(nameof(FindCurrent));
-        RaisePropertyChanged(nameof(CurrentMatch));
-        return FindCurrent;
+        if (CurrentMatch is { } hit) SeekMatch(backwards ? hit.Start : hit.Start + hit.Length, backwards);
     }
 
-    public int FindPrevious(int currentPosition)
+    private int SeekMatch(int position, bool backwards)
     {
-        if (FindMatches.Count == 0)
-        {
-            return -1;
-        }
-        FindCurrent = FindReplaceService.NextIndex(FindMatches, currentPosition, backwards: true);
+        FindCurrent = FindReplaceService.NextIndex(FindMatches, position, backwards);
         RaisePropertyChanged(nameof(FindCurrent));
         RaisePropertyChanged(nameof(CurrentMatch));
         return FindCurrent;
@@ -1342,59 +1363,37 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void ReplaceCurrent(string replacement)
     {
-        if (CurrentMatch is not { } match)
-        {
-            return;
-        }
+        if (!CanReplace || CurrentMatch is not { } match) return;
+        if (Store.Markdown != _findSource) { RefreshMatches(); return; }
         var text = Store.Markdown;
-        var replaced = text[..match.Start] + replacement + text[(match.Start + match.Length)..];
-        Store.CommitContent(replaced);
-        RefreshMatches();
-        RaisePropertyChanged(nameof(Markdown));
+        var value = match.Expand(replacement);
+        Store.CommitContent(text[..match.Start] + value + text[(match.Start + match.Length)..]);
+        RefreshMatches(match.Start + value.Length);
     }
 
     public int ReplaceAllMatches(string replacement)
     {
+        if (!CanReplace) return 0;
+        if (Store.Markdown != _findSource) { RefreshMatches(); return 0; }
         var count = FindMatches.Count;
-        if (count == 0)
-        {
-            return 0;
-        }
-        Store.CommitContent(FindReplaceService.ReplaceAll(Store.Markdown, FindQuery, replacement, new FindOptions
-        {
-            CaseSensitive = FindCaseSensitive,
-            WholeWord = FindWholeWord,
-            UseRegex = FindUseRegex,
-        }));
+        Store.CommitContent(FindReplaceService.ReplaceAll(Store.Markdown, FindMatches, replacement));
         RefreshMatches();
-        RaisePropertyChanged(nameof(Markdown));
         return count;
     }
 
-    private void RefreshMatches()
+    private void RefreshMatches(int position = 0)
     {
-        FindMatches = FindReplaceService.FindAll(Store.Markdown, FindQuery, new FindOptions
+        _findSource = Store.Markdown;
+        FindMatches = FindReplaceService.FindAll(_findSource, FindQuery, new FindOptions
         {
             CaseSensitive = FindCaseSensitive,
             WholeWord = FindWholeWord,
             UseRegex = FindUseRegex,
-        });
-        FindCurrent = FindMatches.Count > 0 ? 0 : -1;
+        }, out var error);
+        FindError = error;
         RaisePropertyChanged(nameof(FindMatches));
-        RaisePropertyChanged(nameof(FindCurrent));
-        RaisePropertyChanged(nameof(CurrentMatch));
+        SeekMatch(position, false);
     }
-
-    private void ClearFind()
-    {
-        FindQuery = string.Empty;
-        FindMatches = Array.Empty<FindMatch>();
-        FindCurrent = -1;
-        RaisePropertyChanged(nameof(FindQuery));
-        RaisePropertyChanged(nameof(FindMatches));
-        RaisePropertyChanged(nameof(FindCurrent));
-    }
-
     public FileNode? TreeRoot
     {
         get => _treeRoot;
@@ -1889,6 +1888,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private void RecountContent()
     {
+        if (FindBarVisible && Store.Markdown != _findSource) RefreshMatches();
         RaisePropertyChanged(nameof(Markdown));
         RaisePropertyChanged(nameof(IsDirty));
         (WordCount, CharacterCount) = CountWordsAndChars(Store.Markdown);

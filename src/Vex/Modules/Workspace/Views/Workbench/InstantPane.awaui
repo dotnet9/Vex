@@ -171,6 +171,10 @@
         padding: 4px 10px;
     }
 
+    .instant-block[data-located="true"] {
+        background-color: var(--accent-soft);
+    }
+
     .instant-block:hover {
         border-color: var(--line);
         background-color: color-mix(in srgb, var(--accent) 4%, transparent);
@@ -227,13 +231,13 @@
     }
 
     .instant-pane-root:not(.reader) .instant-heading[data-level="2"] {
-        padding-top: 4px;
+        padding-top: 3px;
         padding-bottom: 4px;
     }
 
     .instant-pane-root:not(.reader) .plain-quote {
-        margin-top: 11px;
-        margin-bottom: 1px;
+        margin-top: 10px;
+        margin-bottom: 2px;
     }
 
     .instant-pane-root:not(.reader) .instant-heading[data-level="1"] {

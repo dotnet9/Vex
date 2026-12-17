@@ -1,79 +1,138 @@
-<div class="find-bar">
-    <div class="find-row">
-        <TextBox Class="find-input"
-                 Id="find-input"
-                 Text="@Vm.FindQuery"
-                 TextChanged="OnQueryChanged"
-                 OnSubmit="OnSubmit"
-                 Watermark="@T(VexL.FindBarPlaceholder)" />
-        <Button Class="find-option @(_caseSensitive ? "on" : null)" @onclick="() => ToggleCase()">Aa</Button>
-        <Button Class="find-option @(_wholeWord ? "on" : null)" @onclick="() => ToggleWord()">ab</Button>
-        <Button Class="find-option @(_useRegex ? "on" : null)" @onclick="() => ToggleRegex()">.*</Button>
-        <text class="find-count">@CountText()</text>
-        <Button Class="find-nav" @onclick="() => Navigate(-1)">↑</Button>
-        <Button Class="find-nav" @onclick="() => Navigate(1)">↓</Button>
-        <Button Class="find-option" @onclick="() => ReplaceVisible = !ReplaceVisible">@T(VexL.FindBarReplaceToggle)</Button>
-        <Button Class="find-option" @onclick="Close">×</Button>
-    </div>
-    @if (ReplaceVisible)
-    {
+<div class="find-bar" role="group" aria-label="@T(VexL.FindBarFind)">
+    <Button Class="find-mode" AriaLabel="@T(Vm.ReplaceVisible ? VexL.FindBarFind : VexL.FindBarReplace)" @onclick="() => Vm.OpenFind(!Vm.ReplaceVisible)">
+        <text>@T(Vm.ReplaceVisible ? VexL.FindBarReplace : VexL.FindBarFind)</text>
+        @if (Vm.ReplaceVisible)
+        {
+            <svg class="find-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 15l6-6 6 6" />
+            </svg>
+        }
+        else
+        {
+            <svg class="find-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 9l6 6 6-6" />
+            </svg>
+        }
+    </Button>
+    <div class="find-lines">
         <div class="find-row">
-            <TextBox Class="find-input"
-                     Text="@_replacement"
-                     TextChanged="v => _replacement = v"
-                     Watermark="@T(VexL.FindBarReplacePlaceholder)" />
-            <Button Class="find-nav" @onclick="() => ReplaceOne()">@T(VexL.FindBarReplaceOne)</Button>
-            <Button Class="find-nav" @onclick="() => ReplaceEverything()">@T(VexL.FindBarReplaceAll)</Button>
+            <div class="find-field">
+                <TextBox Class="find-input" @ref="_query" Text="@Vm.FindQuery" TextChanged="Vm.UpdateFindQuery" AriaLabel="@T(VexL.FindBarFind)" Watermark="@T(VexL.FindBarPlaceholder)" />
+                @if (Vm.FindQuery.Length > 0 && Vm.FindError is null)
+                {
+                    <text class="find-count" role="status">@(Vm.FindCurrent + 1)/@Vm.FindMatches.Count</text>
+                }
+                <ToolTip Content="@T(VexL.FindBarMatchCase)" Side="AwAUI.Controls.Primitives.Side.Bottom">
+                    <AwAUI.UI.Button class="aw-button find-option find-case @(Vm.FindCaseSensitive ? "on" : null)" aria-pressed="@(Vm.FindCaseSensitive ? "true" : "false")" aria-label="@T(VexL.FindBarMatchCase)" @onclick="() => Vm.SetFindOption(!Vm.FindCaseSensitive, null, null)">Aa</AwAUI.UI.Button>
+                </ToolTip>
+                <ToolTip Content="@T(VexL.FindBarWholeWord)" Side="AwAUI.Controls.Primitives.Side.Bottom">
+                    <AwAUI.UI.Button class="aw-button find-option find-word @(Vm.FindWholeWord ? "on" : null)" aria-pressed="@(Vm.FindWholeWord ? "true" : "false")" aria-label="@T(VexL.FindBarWholeWord)" @onclick="() => Vm.SetFindOption(null, !Vm.FindWholeWord, null)">
+                        <svg class="find-icon" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                            <path d="M1 3v5m18-5v5M5 2v6m3-6v6m3-6v6m4-6v6M4 12h12" />
+                        </svg>
+                    </AwAUI.UI.Button>
+                </ToolTip>
+                <ToolTip Content="@T(VexL.FindBarRegex)" Side="AwAUI.Controls.Primitives.Side.Bottom">
+                    <AwAUI.UI.Button class="aw-button find-option find-regex @(Vm.FindUseRegex ? "on" : null)" aria-pressed="@(Vm.FindUseRegex ? "true" : "false")" aria-label="@T(VexL.FindBarRegex)" @onclick="() => Vm.SetFindOption(null, null, !Vm.FindUseRegex)">(.*)</AwAUI.UI.Button>
+                </ToolTip>
+            </div>
+            <div class="find-actions">
+                <Button Class="find-prev" AriaLabel="@T(VexL.FindBarPrev)" @onclick="() => Vm.StepFind(true)">
+                    <svg class="find-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path d="M6 15l6-6 6 6" />
+                    </svg>
+                </Button>
+                <Button Class="find-next" AriaLabel="@T(VexL.FindBarNext)" @onclick="() => Vm.StepFind(false)">
+                    <svg class="find-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path d="M6 9l6 6 6-6" />
+                    </svg>
+                </Button>
+                <Button Class="find-close" AriaLabel="@T(VexL.FindBarClose)" @onclick="Close">
+                    <svg class="find-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path d="M6 6l12 12M18 6 6 18" />
+                    </svg>
+                </Button>
+            </div>
         </div>
-    }
+        @if (Vm.ReplaceVisible)
+        {
+            <div class="find-row">
+                <div class="find-field">
+                    <TextBox Class="replace-input" @ref="_replacement" Text="@Vm.Replacement" TextChanged="v => Vm.Replacement = v" AriaLabel="@T(VexL.FindBarReplace)" Watermark="@T(VexL.FindBarReplacePlaceholder)" />
+                </div>
+                <div class="find-actions">
+                    <Button Class="replace-all" IsEnabled="@Vm.CanReplace" AriaLabel="@T(VexL.FindBarReplaceAll)" @onclick="ReplaceAll">@T(VexL.FindBarAll)</Button>
+                    <Button Class="replace-one" IsEnabled="@Vm.CanReplace" @onclick="ReplaceOne">@T(VexL.FindBarReplaceOne)</Button>
+                </div>
+            </div>
+        }
+        @if (Vm.FindError is { } error)
+        {
+            <text class="find-error" role="alert">@Vm.T(VexL.FindRegexInvalid, error)</text>
+        }
+    </div>
 </div>
 
-<style>
+<style global>
     .find-bar {
         position: absolute;
-        top: 8px;
-        right: 16px;
-        z-index: 50;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 45;
         display: flex;
-        flex-direction: column;
-        gap: 6px;
-        padding: 8px;
-        border-radius: 8px;
-        background-color: var(--panel);
-        border: 1px solid var(--line);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+        align-items: flex-end;
+        padding: 8px 4px 8px 0;
+        background-color: var(--paper);
+        border-bottom: 1px solid var(--line);
+        box-shadow: 0 3px 8px rgba(0,0,0,.09);
     }
-
-    .find-row {
-        display: flex;
-        align-items: center;
-        gap: 6px;
+    .find-lines { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
+    .find-row, .find-actions, .find-field { display: flex; align-items: center; height: 31px; min-width: 0; }
+    .find-field { flex: 1; gap: 3px; padding: 0 4px 0 12px; border: 1px solid var(--line); }
+    .find-field:focus-within { border-color: var(--accent); box-shadow: 0 0 6px var(--accent-soft); }
+    .find-field .find-input, .find-field .replace-input {
+        flex: 1; min-width: 0; padding: 0; border: none; height: 29px; min-height: 0;
+        background-color: transparent; font-size: 14px; color: var(--fg); box-shadow: none;
     }
-
-    .find-input {
-        width: 200px;
-        min-height: 28px;
+    .find-field .aw-textbox:focus-within, .find-field .aw-textbox:hover {
+        outline: none;
+        border: none;
+        background-color: transparent;
     }
-
-    .find-option {
-        min-height: 28px;
-        padding: 2px 8px;
+    .find-field .aw-textbox > [part="input"] {
+        padding: 0;
+        min-height: 0;
     }
-
-    .find-option.on {
-        border-color: var(--accent);
-        color: var(--accent);
+    .find-bar .aw-button {
+        padding: 0;
+        width: 32px;
+        height: 31px;
+        min-height: 0;
+        min-width: 0;
+        gap: 3px;
+        border: none;
+        border-radius: 3px;
+        font-size: 14px;
+        font-weight: 400;
+        background-color: transparent;
+        color: var(--fg);
     }
-
-    .find-nav {
-        min-height: 28px;
-        padding: 2px 10px;
-    }
-
-    .find-count {
-        font-size: 11px;
-        color: var(--muted);
-        min-width: 40px;
-        text-align: center;
+    .find-bar .aw-button:hover { background-color: var(--hover); }
+    .find-bar .find-mode { width: 118px; }
+    .find-caret { width: 13px; height: 13px; }
+    .find-icon { width: 19px; height: 19px; }
+    .find-bar .find-option { width: 29px; height: 22px; font-weight: 600; border: 1px solid var(--line); }
+    .find-bar .find-option.on { color: var(--accent); background-color: var(--accent-soft); border-color: var(--accent); }
+    .find-actions { width: 200px; padding-left: 6px; }
+    .find-actions .find-close { margin-left: auto; }
+    .find-actions .replace-all { width: 44px; }
+    .find-actions .replace-one { width: 110px; margin-left: auto; }
+    .find-count { font-size: 11px; color: var(--muted); margin: 0 4px; }
+    .find-error { color: var(--danger); font-size: 11px; }
+    @media (max-width: 1000px) {
+        .find-bar .find-mode { width: 80px; }
+        .find-actions { width: 128px; }
+        .find-actions .replace-one { width: 75px; }
     }
 </style>

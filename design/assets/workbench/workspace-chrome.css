@@ -495,7 +495,41 @@ html.js .appearance-choices .palette-card-tools{position:absolute;top:5px;right:
 .view-panel .map-toolbar>*{flex:none}
                                                        
 .view-panel[data-document=map]>.view-heading,.view-heading[hidden]{display:none}
-.find-strip{padding:7px 12px;gap:6px;margin:0;border-bottom:1px solid var(--vex-hairline)}
+#findbar {
+  position:absolute; z-index:45; top:0; left:0; right:0; align-items:flex-end; flex-wrap:nowrap;
+  padding:8px 4px 8px 0; margin:0; gap:0; background:var(--vex-sheet);
+  border-bottom:1px solid var(--vex-hairline); box-shadow:0 3px 8px rgba(0,0,0,.09);
+}
+#findbar button {
+  display:flex; align-items:center; justify-content:center; color:var(--fg); background:transparent;
+  height:31px; width:32px; padding:0; border:none; border-radius:3px; font:inherit; font-size:14px; cursor:pointer;
+}
+#findbar button:hover { background:var(--hover); }
+#findbar #find-mode { width:118px; gap:3px; }
+#find-mode .ico { width:13px; }
+#find-mode[aria-expanded="true"] .ico { transform:rotate(180deg); }
+.find-lines { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
+.find-line,.find-actions,.find-field { display:flex; align-items:center; min-width:0; }
+.find-field { flex:1; height:31px; border:1px solid var(--border); padding:0 4px 0 12px; gap:3px; }
+.find-field:focus-within { border-color:var(--accent); box-shadow:0 0 6px var(--accent-soft); }
+.find-field input { flex:1; min-width:0; width:0; border:none; padding:0; color:var(--fg); background:transparent; outline:none; font:inherit; font-size:14px; }
+#findbar [data-find-option] { border:1px solid var(--border); height:22px; width:29px; font-weight:600; }
+#findbar [aria-pressed="true"] { color:var(--accent); background:var(--accent-soft); border-color:var(--accent); }
+#findbar .ico { width:19px; height:19px; }
+#findbar #find-mode .ico { width:13px; }
+#findbar #find-count { margin:0 4px; background:transparent; padding:0; }
+#findbar #find-count:empty { display:none; }
+.content-area .located { background:var(--accent-soft); }
+#findbar #find-error { color:var(--danger); }
+.find-actions { width:200px; padding-left:6px; }
+#findbar [data-action="close-find"] { margin-left:auto; }
+#findbar #replace-all { width:44px; }
+#findbar #replace-one { width:110px; margin-left:auto; }
+@media(max-width:1000px) {
+  #findbar #find-mode { width:80px; }
+  .find-actions { width:128px; }
+  #findbar #replace-one { width:75px; }
+}
                                          
 .sidebar-splitter,.structure-splitter{width:1px;flex:none;margin:0;background:transparent;position:relative;z-index:9;cursor:col-resize}
 .sidebar-splitter::before,.structure-splitter::before{content:'';position:absolute;top:0;bottom:0;left:-6px;right:-6px}

@@ -32,9 +32,11 @@
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
                 <div class="tb-dropdown" role="menu">
                     <Button Class="tb-item" @onclick='() => RunCommand("file.new")'>@T(VexL.WorkbenchNew)</Button>
+                    <Button Class="tb-item open-templates" @onclick='() => RunCommand("file.templates")'>@T(VexL.TemplateFromNewMenu)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.open-folder")'>@T(VexL.OpenFolder)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.save")'>@T(VexL.WorkbenchSave)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.save-as")'>@T(VexL.WorkbenchSaveAs)</Button>
+                    <Button Class="tb-item save-template" @onclick='() => RunCommand("file.save-template")'>@T(VexL.TemplateSaveAsMenu)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.rename")'>@T(VexL.Rename)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.delete")'>@T(VexL.MenuDeleteDocument)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.export-html")'>@T(VexL.WorkbenchExportHtml)</Button>
@@ -53,6 +55,7 @@
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
                 <div class="tb-dropdown" role="menu">
                     <Button Class="tb-item" @onclick='() => RunCommand("view.find")'>@T(VexL.WorkbenchFind)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("view.replace")'>@T(VexL.FindBarReplace)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("view.layout-cycle")'>@T(VexL.WorkbenchLayout)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("view.preview-toggle")'>@T(VexL.PreviewPaneTitle)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("view.present")'>@T(VexL.PresentationStart)</Button>
