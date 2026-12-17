@@ -26,6 +26,10 @@ public sealed partial class WorkbenchView
     private readonly State<bool> _settingsVisible = new(false);
     private readonly State<bool> _fileListVisible = new(true);
     private readonly State<bool> _aboutVisible = new(false);
+    private readonly State<bool> _renameVisible = new(false);
+    private readonly State<string> _renameValue = new(string.Empty);
+    private readonly State<string> _renameError = new(string.Empty);
+    private readonly State<bool> _deleteVisible = new(false);
     private Vex.Modules.Mcp.Services.McpHostService? _mcpHost;
     private readonly Vex.Modules.Mcp.Services.McpAuditService _mcpAudit =
         new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "mcp-audit.jsonl"));
@@ -127,6 +131,8 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("file.open-folder", "打开文件夹", () => _ = OpenFolderAsync());
         Vm.RegisterCommand("file.save", "保存", () => _ = Vm.SaveAsync());
         Vm.RegisterCommand("file.save-as", "另存为", () => _ = SaveAsInternal());
+        Vm.RegisterCommand("file.rename", "重命名", OpenRenameDialog);
+        Vm.RegisterCommand("file.delete", "删除文档", OpenDeleteDialog);
         Vm.RegisterCommand("file.export-html", "导出 HTML", ExportHtmlAsync);
         Vm.RegisterCommand("file.export-md", "导出 Markdown", ExportMarkdownAsync);
         Vm.RegisterCommand("file.copy-md", "复制 Markdown", CopyMarkdownAsync);
@@ -325,6 +331,58 @@ public sealed partial class WorkbenchView
         {
             return null;
         }
+    }
+
+    private void OpenRenameDialog()
+    {
+        if (!Vm.HasPath)
+        {
+            return;
+        }
+        _renameValue.Value = Vm.FileName ?? string.Empty;
+        _renameError.Value = string.Empty;
+        _renameVisible.Value = true;
+    }
+
+    private void OnRenameInput(string value)
+    {
+        _renameValue.Value = value;
+    }
+
+    private void CancelRename()
+    {
+        _renameVisible.Value = false;
+    }
+
+    private async void ConfirmRenameAsync()
+    {
+        var error = await Vm.RenameDocumentAsync(_renameValue.Value);
+        if (error is not null)
+        {
+            _renameError.Value = error;
+            return;
+        }
+        _renameVisible.Value = false;
+    }
+
+    private void OpenDeleteDialog()
+    {
+        if (!Vm.HasPath)
+        {
+            return;
+        }
+        _deleteVisible.Value = true;
+    }
+
+    private void CancelDelete()
+    {
+        _deleteVisible.Value = false;
+    }
+
+    private void ConfirmDelete()
+    {
+        _deleteVisible.Value = false;
+        Vm.DeleteDocument();
     }
 
     private void ToggleFileList()

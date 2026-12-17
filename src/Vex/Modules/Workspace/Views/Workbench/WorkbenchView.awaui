@@ -83,6 +83,44 @@
     {
         <AboutPane Vm="@Vm" Closed="ToggleAbout" />
     }
+    @if (_renameVisible?.Value ?? false)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="dialog" aria-modal="true">
+                <div class="dlg-titlebar"><text class="dlg-title">@T(VexL.RenameFileTitle)</text></div>
+                <div class="dlg-body">
+                    <text class="dlg-label">@T(VexL.RenameFileNameLabel)</text>
+                    <TextBox Class="dlg-input" Text="@_renameValue.Value" TextChanged="OnRenameInput" />
+                    @if (!string.IsNullOrEmpty(_renameError.Value))
+                    {
+                        <text class="dlg-error">@_renameError.Value</text>
+                    }
+                    <text class="dlg-label">@T(VexL.RenameFilePathLabel)</text>
+                    <text class="dlg-path">@Vm.FilePath</text>
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn" @onclick="() => CancelRename()">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn primary" @onclick="() => ConfirmRenameAsync()">@T(VexL.Rename)</Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (_deleteVisible?.Value ?? false)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="alertdialog" aria-modal="true">
+                <div class="dlg-titlebar"><text class="dlg-title">@T(VexL.DeleteConfirmationTitle)</text></div>
+                <div class="dlg-body">
+                    <text class="dlg-msg">@string.Format(T(VexL.DeleteConfirmFileFormat), Vm.FileName)</text>
+                    <text class="dlg-path">@Vm.FilePath</text>
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn" @onclick="() => CancelDelete()">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn danger" @onclick="() => ConfirmDelete()">@T(VexL.Delete)</Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 <style>
@@ -124,5 +162,103 @@
         display: flex;
         flex-direction: column;
         min-height: 0px;
+    }
+</style>
+
+<style global>
+    .overlay-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(0, 0, 0, 0.35);
+    }
+
+    .app-dialog {
+        min-width: 340px;
+        max-width: 460px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background-color: var(--panel);
+        box-shadow: var(--shadow, 0 12px 40px rgba(0, 0, 0, 0.22));
+        overflow: hidden;
+    }
+
+    .dlg-titlebar {
+        height: 34px;
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .dlg-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--fg);
+    }
+
+    .dlg-body {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 14px;
+    }
+
+    .dlg-label {
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    .dlg-input {
+        height: 30px;
+        font-size: 13px;
+    }
+
+    .dlg-error {
+        font-size: 11px;
+        color: #d9534f;
+    }
+
+    .dlg-path {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: ui-monospace, Consolas, "Courier New", monospace;
+    }
+
+    .dlg-msg {
+        font-size: 13px;
+        color: var(--fg);
+    }
+
+    .dlg-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .dlg-btn {
+        height: 28px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background-color: transparent;
+        color: var(--fg);
+        font-size: 12px;
+    }
+
+    .dlg-btn.primary {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+    }
+
+    .dlg-btn.danger {
+        background-color: #d9534f;
+        border-color: #d9534f;
+        color: #ffffff;
     }
 </style>

@@ -1341,6 +1341,60 @@ public sealed class WorkbenchViewModel : ObservableObject
         await Store.SaveAsync(path, Store.Markdown);
     }
 
+    public static string? ValidateNewFileName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return VexL.RenameErrorEmpty;
+        }
+        if (name.IndexOfAny(['\\', '/', ':', '*', '?', '"', '<', '>', '|']) >= 0)
+        {
+            return VexL.RenameErrorInvalidChars;
+        }
+        return null;
+    }
+
+    public async Task<string?> RenameDocumentAsync(string newFileName)
+    {
+        if (!HasPath)
+        {
+            return T(VexL.RenameDetailFileNotFound);
+        }
+        var validationError = ValidateNewFileName(newFileName);
+        if (validationError is not null)
+        {
+            return T(validationError);
+        }
+        if (DocumentStore.IsMarkdownFile(newFileName) is false)
+        {
+            return T(VexL.RenameDetailUnsupportedExtension);
+        }
+        var currentPath = Store.FilePath!;
+        var directory = Path.GetDirectoryName(Path.GetFullPath(currentPath));
+        if (string.IsNullOrEmpty(directory))
+        {
+            return T(VexL.RenameDetailDirectoryUnavailable);
+        }
+        var target = Path.Combine(directory, newFileName);
+        if (File.Exists(target))
+        {
+            return T(VexL.RenameDetailDuplicateFileFormat, newFileName);
+        }
+        File.Move(currentPath, target);
+        await OpenPathAsync(target);
+        return null;
+    }
+
+    public void DeleteDocument()
+    {
+        if (!HasPath)
+        {
+            return;
+        }
+        File.Delete(Store.FilePath!);
+        NewDocument();
+    }
+
     public void NewDocument()
     {
         Store.LoadNew();
