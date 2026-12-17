@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Vex.Modules.Appearance.Services;
+using Vex.Core.Mcp;
 using Vex.Modules.Mcp.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
