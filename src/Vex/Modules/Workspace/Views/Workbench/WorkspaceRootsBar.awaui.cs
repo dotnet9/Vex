@@ -12,18 +12,26 @@ public sealed partial class WorkspaceRootsBar
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
 
+    private ObservableStateAdapter<System.Collections.Generic.IReadOnlyList<string>>? _rootsAdapter;
+    private ObservableStateAdapter<string?>? _activeRootAdapter;
     private State<System.Collections.Generic.IReadOnlyList<string>>? _roots;
     private State<string?>? _activeRoot;
 
     protected override void OnMount()
     {
-        _roots = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.MountedRootPaths), x => x.MountedRootPaths);
-        _activeRoot = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.ActiveRoot), x => x.ActiveRoot);
+        _rootsAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.MountedRootPaths), x => x.MountedRootPaths);
+        _roots = _rootsAdapter.State;
+        _activeRootAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.ActiveRoot), x => x.ActiveRoot);
+        _activeRoot = _activeRootAdapter.State;
         Invalidate();
     }
 
     protected override void OnUnmount()
     {
+        _rootsAdapter?.Dispose();
+        _activeRootAdapter?.Dispose();
+        _rootsAdapter = null;
+        _activeRootAdapter = null;
         _roots = null;
         _activeRoot = null;
     }

@@ -21,13 +21,15 @@ public sealed partial class PreviewPane
         Plugins = [new MermaidPlugin()],
     };
 
+    private ObservableStateAdapter<string>? _previewAdapter;
     private State<string>? _preview;
     private MarkdownView? _view;
     private string? _lastBody;
 
     protected override void OnMount()
     {
-        _preview = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.PreviewMarkdown), x => x.PreviewMarkdown);
+        _previewAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.PreviewMarkdown), x => x.PreviewMarkdown);
+        _preview = _previewAdapter.State;
         Vm.ThemeService.ThemeChanged += OnAppThemeChanged;
         EventBus.Default.Subscribe(this);
         Invalidate();
@@ -37,6 +39,8 @@ public sealed partial class PreviewPane
     {
         Vm.ThemeService.ThemeChanged -= OnAppThemeChanged;
         EventBus.Default.Unsubscribe(this);
+        _previewAdapter?.Dispose();
+        _previewAdapter = null;
         _preview = null;
         _view = null;
     }

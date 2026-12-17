@@ -15,6 +15,8 @@ public sealed partial class FormatToolbar
     public WorkbenchViewModel Vm { get; set; } = null!;
 
     private State<int>? _headingLevel;
+    private ObservableStateAdapter<bool>? _canUndoAdapter;
+    private ObservableStateAdapter<bool>? _canRedoAdapter;
     private State<bool>? _canUndo;
     private State<bool>? _canRedo;
     private State<bool>? _pickerVisible;
@@ -22,8 +24,10 @@ public sealed partial class FormatToolbar
     protected override void OnMount()
     {
         _headingLevel = new State<int>(0);
-        _canUndo = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.CanUndo), x => x.CanUndo);
-        _canRedo = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.CanRedo), x => x.CanRedo);
+        _canUndoAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.CanUndo), x => x.CanUndo);
+        _canUndo = _canUndoAdapter.State;
+        _canRedoAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.CanRedo), x => x.CanRedo);
+        _canRedo = _canRedoAdapter.State;
         _pickerVisible = new State<bool>(false);
         Invalidate();
     }
@@ -31,6 +35,10 @@ public sealed partial class FormatToolbar
     protected override void OnUnmount()
     {
         _headingLevel = null;
+        _canUndoAdapter?.Dispose();
+        _canRedoAdapter?.Dispose();
+        _canUndoAdapter = null;
+        _canRedoAdapter = null;
         _canUndo = null;
         _canRedo = null;
         _pickerVisible = null;

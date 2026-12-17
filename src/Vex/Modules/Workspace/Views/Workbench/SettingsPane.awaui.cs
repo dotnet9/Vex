@@ -17,6 +17,9 @@ public sealed partial class SettingsPane
 
     public Action? McpToggleRequested { get; set; }
 
+    private ObservableStateAdapter<double>? _fontSizeAdapter;
+    private ObservableStateAdapter<bool>? _autoSaveAdapter;
+    private ObservableStateAdapter<string>? _mcpStatusAdapter;
     private State<double>? _fontSize;
     private State<bool>? _autoSave;
     private State<string>? _typographyName;
@@ -24,18 +27,28 @@ public sealed partial class SettingsPane
 
     protected override void OnMount()
     {
-        _fontSize = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.EditorFontSize), x => x.EditorFontSize);
-        _autoSave = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.AutoSaveEnabled), x => x.AutoSaveEnabled);
+        _fontSizeAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.EditorFontSize), x => x.EditorFontSize);
+        _fontSize = _fontSizeAdapter.State;
+        _autoSaveAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.AutoSaveEnabled), x => x.AutoSaveEnabled);
+        _autoSave = _autoSaveAdapter.State;
         _typographyName = new State<string>(Vm.TypographyKey);
-        _mcpStatus = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.McpStatusText), x => x.McpStatusText);
+        _mcpStatusAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.McpStatusText), x => x.McpStatusText);
+        _mcpStatus = _mcpStatusAdapter.State;
         Invalidate();
     }
 
     protected override void OnUnmount()
     {
+        _fontSizeAdapter?.Dispose();
+        _autoSaveAdapter?.Dispose();
+        _mcpStatusAdapter?.Dispose();
+        _fontSizeAdapter = null;
+        _autoSaveAdapter = null;
+        _mcpStatusAdapter = null;
         _fontSize = null;
         _autoSave = null;
         _typographyName = null;
+        _mcpStatus = null;
     }
 
     private string T(string key) => Vm.T(key);

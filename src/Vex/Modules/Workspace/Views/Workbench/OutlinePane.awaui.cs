@@ -14,18 +14,22 @@ public sealed partial class OutlinePane
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
 
+    private ObservableStateAdapter<System.Collections.Generic.IReadOnlyList<OutlineItem>>? _itemsAdapter;
     private State<System.Collections.Generic.IReadOnlyList<OutlineItem>>? _items;
     private readonly State<HashSet<string>> _collapsed = new(new HashSet<string>());
 
     protected override void OnMount()
     {
-        _items = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.OutlineItems), x => x.OutlineItems);
+        _itemsAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.OutlineItems), x => x.OutlineItems);
+        _items = _itemsAdapter.State;
         _collapsed.Value = new HashSet<string>(AppSettingsService.CreateDefault().Load().CollapsedOutlineSections);
         Invalidate();
     }
 
     protected override void OnUnmount()
     {
+        _itemsAdapter?.Dispose();
+        _itemsAdapter = null;
         _items = null;
     }
 

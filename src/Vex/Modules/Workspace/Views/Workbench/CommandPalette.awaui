@@ -8,7 +8,7 @@
         <div class="palette-list">
             @foreach (var command in _filtered!.Value)
             {
-                <div class="palette-row" @onclick="() => RunCommand(command.Key)">
+                <div @key="command.Key" class="palette-row" @onclick="() => RunCommand(command.Key)">
                     <text class="palette-title">@command.Title</text>
                     <text class="palette-key">@command.Key</text>
                 </div>

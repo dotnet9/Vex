@@ -194,7 +194,7 @@
                                             }
                                             else if (block.Row is { } row)
                                             {
-                                                <div class="@RowClass(row.Kind)">
+                                                <div @key="row.Left?.ToString() ?? row.Right?.ToString() ?? row.Text" class="@RowClass(row.Kind)">
                                                     <span class="lno">@(row.Left?.ToString() ?? "")</span>
                                                     <span class="lno">@(row.Right?.ToString() ?? "")</span>
                                                     <span class="sign">@(row.Kind == ' ' ? "" : row.Kind.ToString())</span>

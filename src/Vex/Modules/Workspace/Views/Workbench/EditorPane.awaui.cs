@@ -15,6 +15,8 @@ public sealed partial class EditorPane
     public WorkbenchViewModel Vm { get; set; } = null!;
 
     private ObservableStateAdapter<string>? _draft;
+    private ObservableStateAdapter<int>? _prefsAdapter;
+    private ObservableStateAdapter<int>? _typewriterAdapter;
     private State<int>? _prefsVersion;
     private State<int>? _typewriterVersion;
     private float _viewportHeight = 640f;
@@ -22,8 +24,10 @@ public sealed partial class EditorPane
     protected override void OnMount()
     {
         EventBus.Default.Subscribe(this);
-        _prefsVersion = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.EditorPrefsVersion), x => x.EditorPrefsVersion);
-        _typewriterVersion = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.FocusVersion), x => x.FocusVersion);
+        _prefsAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.EditorPrefsVersion), x => x.EditorPrefsVersion);
+        _prefsVersion = _prefsAdapter.State;
+        _typewriterAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.FocusVersion), x => x.FocusVersion);
+        _typewriterVersion = _typewriterAdapter.State;
         Vm.PropertyChanged += OnVmPropertyChanged;
         Root?.RequestAfterLayout(MeasureViewport);
         _draft = ObservableStateAdapter.For(Vm,
@@ -38,6 +42,10 @@ public sealed partial class EditorPane
         Vm.PropertyChanged -= OnVmPropertyChanged;
         _draft?.Dispose();
         _draft = null;
+        _prefsAdapter?.Dispose();
+        _prefsAdapter = null;
+        _typewriterAdapter?.Dispose();
+        _typewriterAdapter = null;
     }
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)

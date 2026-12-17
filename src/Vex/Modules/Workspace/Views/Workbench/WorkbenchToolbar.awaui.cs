@@ -38,6 +38,11 @@ public sealed partial class WorkbenchToolbar
 
     public Action? PaletteCycleRequested { get; set; }
 
+    private ObservableStateAdapter<bool>? _isDirtyAdapter;
+    private ObservableStateAdapter<bool>? _isDarkAdapter;
+    private ObservableStateAdapter<string>? _layoutAdapter;
+    private ObservableStateAdapter<string>? _languageNameAdapter;
+    private ObservableStateAdapter<int>? _languageVersionAdapter;
     private State<bool>? _isDirty;
     private State<bool>? _isDark;
     private State<string>? _layout;
@@ -48,17 +53,32 @@ public sealed partial class WorkbenchToolbar
     {
         if (Vm is { } vm)
         {
-            _isDirty = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.IsDirty), x => x.IsDirty);
-            _isDark = ObservableStateAdapter.ToState(vm.ThemeService, nameof(ThemeService.IsDark), x => x.IsDark);
-            _languageName = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.LanguageName), x => x.LanguageName);
-            _layout = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.Layout), x => x.Layout);
-            _languageVersion = ObservableStateAdapter.ToState(vm, nameof(WorkbenchViewModel.LanguageVersion), x => x.LanguageVersion);
+            _isDirtyAdapter = ObservableStateAdapter.For(vm, nameof(WorkbenchViewModel.IsDirty), x => x.IsDirty);
+            _isDirty = _isDirtyAdapter.State;
+            _isDarkAdapter = ObservableStateAdapter.For(vm.ThemeService, nameof(ThemeService.IsDark), x => x.IsDark);
+            _isDark = _isDarkAdapter.State;
+            _languageNameAdapter = ObservableStateAdapter.For(vm, nameof(WorkbenchViewModel.LanguageName), x => x.LanguageName);
+            _languageName = _languageNameAdapter.State;
+            _layoutAdapter = ObservableStateAdapter.For(vm, nameof(WorkbenchViewModel.Layout), x => x.Layout);
+            _layout = _layoutAdapter.State;
+            _languageVersionAdapter = ObservableStateAdapter.For(vm, nameof(WorkbenchViewModel.LanguageVersion), x => x.LanguageVersion);
+            _languageVersion = _languageVersionAdapter.State;
             Invalidate();
         }
     }
 
     protected override void OnUnmount()
     {
+        _isDirtyAdapter?.Dispose();
+        _isDarkAdapter?.Dispose();
+        _languageNameAdapter?.Dispose();
+        _layoutAdapter?.Dispose();
+        _languageVersionAdapter?.Dispose();
+        _isDirtyAdapter = null;
+        _isDarkAdapter = null;
+        _languageNameAdapter = null;
+        _layoutAdapter = null;
+        _languageVersionAdapter = null;
         _isDirty = null;
         _isDark = null;
         _languageName = null;

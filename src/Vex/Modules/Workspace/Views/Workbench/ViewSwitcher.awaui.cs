@@ -8,16 +8,20 @@ public sealed partial class ViewSwitcher
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
 
+    private ObservableStateAdapter<string>? _layoutAdapter;
     private State<string>? _layout;
 
     protected override void OnMount()
     {
-        _layout = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.Layout), x => x.Layout);
+        _layoutAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.Layout), x => x.Layout);
+        _layout = _layoutAdapter.State;
         Invalidate();
     }
 
     protected override void OnUnmount()
     {
+        _layoutAdapter?.Dispose();
+        _layoutAdapter = null;
         _layout = null;
     }
 

@@ -22,6 +22,7 @@ public sealed partial class FileTreeView
 
     private readonly FileTreeService _fileTree = new(new DocumentStore());
 
+    private ObservableStateAdapter<FileNode?>? _treeAdapter;
     private State<FileNode?>? _tree;
     private List<string> _savedExpandedFolders = [];
     private readonly State<bool> _menuVisible = new(false);
@@ -32,13 +33,16 @@ public sealed partial class FileTreeView
 
     protected override void OnMount()
     {
-        _tree = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.TreeRoot), x => x.TreeRoot);
+        _treeAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.TreeRoot), x => x.TreeRoot);
+        _tree = _treeAdapter.State;
         _savedExpandedFolders = AppSettingsService.CreateDefault().Load().ExpandedFolders;
         Invalidate();
     }
 
     protected override void OnUnmount()
     {
+        _treeAdapter?.Dispose();
+        _treeAdapter = null;
         _tree = null;
     }
 
