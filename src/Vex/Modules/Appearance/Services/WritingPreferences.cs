@@ -11,6 +11,7 @@ public sealed record WritingPreferences
     public int Radius { get; init; } = 2;
     public bool LineNumbers { get; init; } = true;
     public bool ToolbarPinned { get; init; } = true;
+    public bool MapToolbarPinned { get; init; } = true;
     public bool Wrap { get; init; }
     public bool ShowCount { get; init; } = true;
     public bool ShowWatermark { get; init; }

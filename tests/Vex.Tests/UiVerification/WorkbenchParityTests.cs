@@ -110,7 +110,7 @@ public sealed class WorkbenchParityTests
             Assert.NotNull(root);
             void Click(Element element)
             {
-                var bounds = element.BoundingRect;
+                var bounds = element.GetBoundingClientRect();
                 var point = new Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
                 window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
                 window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
@@ -384,6 +384,19 @@ public sealed class WorkbenchParityTests
             Click(root.RootElement.CollectByClass("zoom-reset")[0]);
             Capture("map-fitted");
             Assert.Equal(sceneBounds, scene.GetBoundingClientRect());
+            var branchCount = root.RootElement.CollectByClass("map-node").Count;
+            Click(root.RootElement.CollectByClass("map-collapse")[0]);
+            Capture("map-root-collapsed");
+            Assert.Single(root.RootElement.CollectByClass("map-node"));
+            Click(root.RootElement.ByClass("map-collapse"));
+            Capture("map-root-restored");
+            Assert.Equal(branchCount, root.RootElement.CollectByClass("map-node").Count);
+            Click(root.RootElement.ByClass("map-pin"));
+            Capture("map-unpinned");
+            Assert.False(vm.Writing.MapToolbarPinned);
+            Assert.True(vm.Writing.ToolbarPinned);
+            vm.ToggleMapToolbar();
+            Capture("map-pinned");
             window.TypeKey(PhysicalKey.F6);
             Capture("presentation-from-map");
             Click(root.RootElement.ByClass("deck-show-map"));

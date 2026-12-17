@@ -812,12 +812,12 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void ToggleMapCollapsed(int start)
     {
-        if (_mapCollapsed.Remove(start) is false && _mapCollapsed.Add(start))
-        {
-            MapCollapsedVersion++;
-            RaisePropertyChanged(nameof(MapCollapsedVersion));
-        }
+        if (!_mapCollapsed.Remove(start)) _mapCollapsed.Add(start);
+        MapCollapsedVersion++;
+        RaisePropertyChanged(nameof(MapCollapsedVersion));
     }
+
+    public void ToggleMapToolbar() => ConfigureWriting(Writing with { MapToolbarPinned = !Writing.MapToolbarPinned });
 
     public void CollapseMapAll()
     {
@@ -1888,6 +1888,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private void RecountContent()
     {
+        _mapCollapsed.Clear();
         if (FindBarVisible && Store.Markdown != _findSource) RefreshMatches();
         RaisePropertyChanged(nameof(Markdown));
         RaisePropertyChanged(nameof(IsDirty));

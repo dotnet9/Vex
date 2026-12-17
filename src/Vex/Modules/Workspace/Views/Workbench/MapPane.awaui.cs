@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using AwAUI;
 using AwAUI.Svg;
@@ -70,6 +71,7 @@ public sealed partial class MapPane
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(WorkbenchViewModel.Writing)) Invalidate();
         if (e.PropertyName == nameof(WorkbenchViewModel.MapVersion)
             || e.PropertyName == nameof(WorkbenchViewModel.MapLayoutVersion)
             || e.PropertyName == nameof(WorkbenchViewModel.MapSettingsVersion)
@@ -557,6 +559,10 @@ public sealed partial class MapPane
 
     private void OnNodePointerDown(ChapterMapLayout.Item item, PointerEvent e)
     {
+        for (var source = e.Target; source is not null && source != e.CurrentTarget; source = source.Parent)
+        {
+            if (source.Classes.Contains("map-collapse")) return;
+        }
         if (PresentSection is not null || e.Button != PointerButtons.Left) return;
         if (item.Parent is null)
         {

@@ -1,5 +1,5 @@
 <div class="map-pane">
-    <div class="map-toolbar">
+    <div class="@(Vm.Writing.MapToolbarPinned ? "map-toolbar" : "map-toolbar unpinned")">
         <div class="map-toolbar-title">
             <Button Class="toolbar-button add-child" @onclick="AddChild">@T(VexL.ChapterAddChildBtn)</Button>
             <Button Class="toolbar-button" @onclick="AddSibling">@T(VexL.ChapterAddSiblingBtn)</Button>
@@ -15,7 +15,12 @@
                 <text>@Vm.T(VexL.WBSummaryFormat, Vm.MapSummaryLength)</text>
             </Button>
             <span class="toolbar-divider"></span>
-            <Button Class="@ToolbarOn(false)" @onclick="ToggleCollapseAll">@CollapseAllLabel()</Button>
+            <Button Class="@ToolbarOn(false)" @onclick="ToggleCollapseAll">
+                <svg class="map-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                    <path d="M4 6h2m3 0h11M4 12h2m3 0h11M4 18h2m3 0h11" />
+                </svg>
+                <text>@CollapseAllLabel()</text>
+            </Button>
             <Button Class="@ToolbarOn(IsSourceMap() || Vm.Layout == "three")" @onclick="ToggleMapSource">
                 <svg class="map-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                     <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -32,6 +37,23 @@
                 <path d="M8 12h4V5h4M12 12v7h4" />
             </svg>
             <text>@MapLayoutLabel() · @T(StyleItems().First(item => item.Key == Vm.MapStyle).Label)</text>
+            <svg class="map-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="m6 9 6 6 6-6" />
+            </svg>
+        </Button>
+        <Button Class="toolbar-button map-pin" AriaLabel="@T(VexL.WBPinToolbar)" @onclick="Vm.ToggleMapToolbar">
+            @if (Vm.Writing.MapToolbarPinned)
+            {
+                <svg class="map-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4">
+                    <path d="M9 3h6l-.6 7H9.6zM12 10v10" />
+                </svg>
+            }
+            else
+            {
+                <svg class="map-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                    <path d="M5 3l14 18M10 3h5l-.5 6M12 12v8" />
+                </svg>
+            }
         </Button>
     </div>
     <div class="map-viewport" @ref="_viewport" tabindex="0" aria-label="@T(VexL.MapViewportHint)" @onpointerdown="OnViewportPointerDown" @onpointermove="OnViewportPointerMove" @onpointerup="OnViewportPointerUp" @onwheel="OnViewportWheel" @onkeydown="OnViewportKeyDown">
@@ -52,10 +74,10 @@
                             {
                                 <text class="map-node-text">@item.Node.Title</text>
                             }
-                            @if (item.Node.Kind == "heading" && item.Node.Children.Count > 0 && item.Parent is not null)
+                            @if (item.Node.Kind is "heading" or "root" && (item.Node.Children.Count > 0 || Vm.IsMapCollapsed(item.Node.Start)))
                             {
-                                <text class="map-level">@("H" + item.Node.Level)</text>
-                                <Button Class="map-collapse" @onclick="e => ToggleCollapse(item, e)">@CollapseGlyph(item)</Button>
+                                <text class="map-level">@(item.Parent is null ? T(VexL.ExportFormatDocument) : "H" + item.Node.Level)</text>
+                                <Button Class="map-collapse" AriaLabel="@T(Vm.IsMapCollapsed(item.Node.Start) ? VexL.MapExpandAll : VexL.MapCollapseAll)" @onclick="e => ToggleCollapse(item, e)">@CollapseGlyph(item)</Button>
                             }
                         </div>
                     </div>
@@ -238,6 +260,19 @@
         z-index: 2;
     }
 
+    .map-toolbar.unpinned {
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: 0;
+        z-index: 9;
+    }
+    .map-toolbar.unpinned:not(:hover):not(:focus-within) {
+        height: 5px;
+        background-color: transparent;
+        border: none;
+    }
+    .map-toolbar.unpinned:not(:hover):not(:focus-within) > * { visibility: hidden; }
     .map-toolbar-title {
         flex-shrink: 0;
         font-size: 12px;
@@ -309,7 +344,7 @@
         align-items: stretch;
         gap: 6px;
         border-radius: 6px;
-        border: 1px solid var(--accent);
+        border: 1.5px solid var(--accent);
         background-color: var(--accent-soft);
         color: var(--fg);
     }
@@ -500,7 +535,7 @@
         display: flex;
     }
 
-    .map-controls .zoom-reset {
+    .map-controls .aw-button.zoom-reset {
         position: relative;
         min-width: 24px;
         width: 24px;
@@ -513,7 +548,7 @@
         color: var(--muted);
     }
 
-    .map-controls .zoom-reset:hover {
+    .map-controls .aw-button.zoom-reset:hover {
         background-color: var(--hover);
     }
 
@@ -938,6 +973,7 @@
         margin-left: auto;
     }
 
+    .map-node.root .map-level { color: var(--accent-fg); }
     .map-pane .map-node .map-collapse {
         position: absolute;
         right: -10px;
