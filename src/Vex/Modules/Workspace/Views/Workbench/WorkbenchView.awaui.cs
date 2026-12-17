@@ -33,11 +33,13 @@ public sealed partial class WorkbenchView
     private readonly State<bool> _deleteVisible = new(false);
     private readonly State<float> _sidebarWidth = new(240f);
     private readonly State<bool> _conflictVisible = new(false);
+    private readonly State<bool> _openGuardVisible = new(false);
     private bool _sidebarResizing;
     private float _sidebarDragStartX;
     private float _sidebarDragStartWidth;
     private string _renameTargetPath = string.Empty;
     private string _deleteTargetPath = string.Empty;
+    private string _openTargetPath = string.Empty;
     private Vex.Modules.Mcp.Services.McpHostService? _mcpHost;
     private readonly Vex.Modules.Mcp.Services.McpAuditService _mcpAudit =
         new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "mcp-audit.jsonl"));
@@ -167,9 +169,39 @@ public sealed partial class WorkbenchView
 
     private void OpenSearchHit(string path)
     {
-        _ = Vm.OpenPathAsync(path);
+        _ = OpenDocumentGuardedAsync(path);
     }
 
+    private async Task OpenDocumentGuardedAsync(string path)
+    {
+        if (Vm.IsDirty && !string.Equals(Vm.FilePath, path, StringComparison.OrdinalIgnoreCase))
+        {
+            _openTargetPath = path;
+            _openGuardVisible.Value = true;
+            return;
+        }
+        await Vm.OpenPathAsync(path);
+    }
+
+    private void CancelGuardOpen()
+    {
+        _openGuardVisible.Value = false;
+    }
+
+    private async void DiscardAndOpenAsync()
+    {
+        _openGuardVisible.Value = false;
+        await Vm.OpenPathAsync(_openTargetPath);
+    }
+
+    private async void SaveAndOpenAsync()
+    {
+        _openGuardVisible.Value = false;
+        await Vm.SaveAsync();
+        await Vm.OpenPathAsync(_openTargetPath);
+    }
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
     private void RegisterShellCommands()
     {
         Vm.RegisterCommand("file.open-folder", "打开文件夹", () => _ = OpenFolderAsync());
@@ -427,6 +459,12 @@ public sealed partial class WorkbenchView
     {
         _deleteVisible.Value = false;
         Vm.DeleteFile(_deleteTargetPath);
+    }
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(Vex.Core.Messaging.DocumentFileOpenRequestedCommand command)
+    {
+        _ = OpenDocumentGuardedAsync(command.File.Path);
     }
 
     [CodeWF.Toolkit.EventBus.EventHandler]

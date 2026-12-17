@@ -86,6 +86,23 @@
     {
         <AboutPane Vm="@Vm" Closed="ToggleAbout" />
     }
+    @if (_openGuardVisible?.Value ?? false)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="alertdialog" aria-modal="true">
+                <div class="dlg-titlebar"><text class="dlg-title">@T(VexL.StatusUnsavedChangesNeedDecision)</text></div>
+                <div class="dlg-body">
+                    <text class="dlg-msg">@string.Format(T(VexL.OpenGuardMessageFormat), System.IO.Path.GetFileName(_openTargetPath))</text>
+                    <text class="dlg-path">@Vm.FilePath</text>
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn" @onclick="() => CancelGuardOpen()">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn danger" @onclick="() => DiscardAndOpenAsync()">@T(VexL.Delete)</Button>
+                        <Button Class="dlg-btn primary" @onclick="() => SaveAndOpenAsync()">@T(VexL.Save)</Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
     @if (_conflictVisible?.Value ?? false)
     {
         <div class="overlay-layer">

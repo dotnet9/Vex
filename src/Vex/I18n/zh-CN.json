@@ -1305,6 +1305,7 @@
       "WorkbenchExportedFormat": "已导出 {0}",
       "WorkbenchExportMd": "导出 MD",
       "WorkbenchCopyMd": "复制 MD",
+      "OpenGuardMessageFormat": "打开「{0}」前需要处理未保存的更改。",
       "RetryWatcher": "重试监听",
       "RemoveRootUnsavedConfirmFormat": "「{0}」内有未保存的更改，仍要移除吗？未保存内容将丢失。",
       "SidebarResize": "调整文档导航宽度",

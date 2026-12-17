@@ -127,7 +127,9 @@ public sealed partial class FileTreeView
     {
         if (key is string path && File.Exists(path) && DocumentStore.IsMarkdownFile(path))
         {
-            _ = Vm.OpenPathAsync(path);
+            EventBus.Default.Publish(new DocumentFileOpenRequestedCommand(
+                new DocumentFile(path, Path.GetFileName(path), string.Empty, string.Empty, string.Empty),
+                null));
         }
     }
 
