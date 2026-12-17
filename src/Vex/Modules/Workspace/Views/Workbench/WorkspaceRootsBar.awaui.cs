@@ -11,6 +11,17 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 public sealed partial class WorkspaceRootsBar
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
+    public int LanguageVersion { get; set; }
+    private readonly State<bool> _showRoots = new(false);
+
+    private void ToggleRoots() => _showRoots.Value = !_showRoots.Peek();
+
+    private void CycleSort()
+    {
+        Vm.CycleFileSort();
+        Vex.Modules.Appearance.Services.AppSettingsService.CreateDefault().Update(settings => settings.FileSortKey = Vm.FileSortKey);
+        Invalidate();
+    }
 
     private ObservableStateAdapter<System.Collections.Generic.IReadOnlyList<string>>? _rootsAdapter;
     private ObservableStateAdapter<string?>? _activeRootAdapter;

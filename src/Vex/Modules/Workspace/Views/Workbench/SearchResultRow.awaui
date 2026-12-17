@@ -1,0 +1,46 @@
+@using Vex.Modules.Workspace.Services
+
+<Button Class="search-file" AriaLabel="@File.FilePath" @onclick="OpenResult">
+    <text class="search-file-name">@File.FileName</text>
+    <text class="search-file-root">@RootName</text>
+    @if (File.Hits.Count > 0)
+    {
+        <text class="search-hit">@File.Hits[0].LineText</text>
+    }
+</Button>
+
+@code {
+    public FileSearchResult File { get; set; } = null!;
+    public string RootName { get; set; } = string.Empty;
+    public System.Action<string> Open { get; set; } = null!;
+
+    private void OpenResult() => Open(File.FilePath);
+}
+
+<style global>
+    .search-results .search-file {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        background-color: transparent;
+        border: none;
+        gap: 0;
+        padding: 2px 8px;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .search-results .search-file:hover { background-color: var(--hover); }
+
+    .search-file-name, .search-file-root, .search-hit {
+        max-width: 100%;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        font-size: 12px;
+        line-height: 18px;
+    }
+
+    .search-file-root, .search-hit { font-weight: 400; color: var(--muted); }
+</style>

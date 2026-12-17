@@ -45,7 +45,7 @@ public sealed class HeadlessGitPaneTests : IDisposable
 
     private static string[] StyleSources()
     {
-        var stylesDirectory = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Vex", "Styles");
+        var stylesDirectory = Path.Combine(AppContext.BaseDirectory, "Styles");
         return Directory.GetFiles(stylesDirectory, "*.css");
     }
 

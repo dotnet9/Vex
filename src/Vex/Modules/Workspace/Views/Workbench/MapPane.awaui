@@ -1,37 +1,51 @@
 <div class="map-pane">
     <div class="map-toolbar">
         <div class="map-toolbar-title">
-            <text class="map-count">@MapTitle()</text>
+            <Button Class="toolbar-button add-child" @onclick="AddChild">@T(VexL.ChapterAddChildBtn)</Button>
+            <Button Class="toolbar-button" @onclick="AddSibling">@T(VexL.ChapterAddSiblingBtn)</Button>
+            <Button Class="@ToolbarOn(HeadingsOnlyActive())" @onclick="ToggleHeadingsOnly">@T(VexL.MapHeadingsOnly)</Button>
         </div>
         <div class="chapter-toolbar">
-            <Button Class="@ToolbarOn(HeadingsOnlyActive())" @onclick="ToggleHeadingsOnly">@T(VexL.MapHeadingsOnly)</Button>
+            <Button Class="@ToolbarOn(_settingsVisible.Value)" AriaLabel="@T(VexL.WBMapDisplay)" @onclick="ToggleSettings">
+                <svg class="map-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="8" />
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M12 1v3m0 16v3M1 12h3m16 0h3" />
+                </svg>
+                <text>@Vm.MapSummaryLength @T(VexL.MapSummaryCharacters)</text>
+            </Button>
+            <span class="toolbar-divider"></span>
             <Button Class="@ToolbarOn(false)" @onclick="ToggleCollapseAll">@CollapseAllLabel()</Button>
-            <Button Class="@ToolbarOn(IsSourceMap())" @onclick="ToggleMapSource">@T(VexL.WBMapSource)</Button>
-            <Button Class="@ToolbarOn(_settingsVisible.Value)" @onclick="ToggleSettings">@T(VexL.WBMapDisplay)</Button>
+            <Button Class="@ToolbarOn(IsSourceMap() || Vm.Layout == "three")" @onclick="ToggleMapSource">
+                <svg class="map-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <path d="M12 4v16" />
+                </svg>
+                <text>@T(VexL.WBMapSource)</text>
+            </Button>
         </div>
-        <Button Class="toolbar-button" @onclick="CycleMapLayout">@MapLayoutLabel()</Button>
-        <span class="toolbar-divider"></span>
+        <Button Class="toolbar-button" @onclick="CycleMapLayout">
+            <svg class="map-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <rect x="2" y="8" width="6" height="8" rx="1.5" />
+                <rect x="16" y="2" width="6" height="6" rx="1.5" />
+                <rect x="16" y="16" width="6" height="6" rx="1.5" />
+                <path d="M8 12h4V5h4M12 12v7h4" />
+            </svg>
+            <text>@MapLayoutLabel() · @T(StyleItems().First(item => item.Key == Vm.MapStyle).Label)</text>
+        </Button>
     </div>
-    <div class="map-viewport" id="map-viewport" tabindex="0" aria-label="@T(VexL.MapViewportHint)"
-         @onpointerdown="OnViewportPointerDown" @onpointermove="OnViewportPointerMove"
-         @onpointerup="OnViewportPointerUp" @onpointerleave="OnViewportPointerLeave"
-         @onwheel="OnViewportWheel" @onkeydown="OnViewportKeyDown">
+    <div class="map-viewport" id="map-viewport" tabindex="0" aria-label="@T(VexL.MapViewportHint)" @onpointerdown="OnViewportPointerDown" @onpointermove="OnViewportPointerMove" @onpointerup="OnViewportPointerUp" @onpointerleave="OnViewportPointerLeave" @onwheel="OnViewportWheel" @onkeydown="OnViewportKeyDown">
         @if (Graph() is { } graph)
         {
             <div class="map-scene" data-map-style="@Vm.MapStyle" style="@SceneStyle(graph)">
                 <Svg Class="map-links" Document="@LinksDocument(graph)" Style="@LinksStyle(graph)" />
                 @foreach (var item in graph.Items)
                 {
-                    <div @key="item.Node.Start" class="@NodeClass(item)" data-kind="@item.Node.Kind" data-node-start="@item.Node.Start"
-                         style="@NodeStyle(item)" @onclick="() => OnNodeClick(item)"
-                         @onpointerdown="e => OnNodePointerDown(item, e)">
+                    <div @key="item.Node.Start" class="@NodeClass(item)" data-kind="@item.Node.Kind" data-node-start="@item.Node.Start" style="@NodeStyle(item)" @onclick="() => OnNodeClick(item)" @onpointerdown="e => OnNodePointerDown(item, e)">
                         <div class="map-node-button" @onfocusout="ApplyRenameOnBlur" @onkeydown="OnRenameKeyDown">
                             @if (item.Parent is not null && _renamingStart.Value == item.Node.Start)
                             {
-                                <TextBox Class="chapter-rename-input"
-                                         Text="@_renameDraft.Value"
-                                         TextChanged="OnRenameInput"
-                                         OnSubmit="ApplyRenameOnSubmit" />
+                                <TextBox Class="chapter-rename-input" Text="@_renameDraft.Value" TextChanged="OnRenameInput" OnSubmit="ApplyRenameOnSubmit" />
                             }
                             else
                             {
@@ -39,6 +53,7 @@
                             }
                             @if (item.Node.Kind == "heading" && item.Node.Children.Count > 0 && item.Parent is not null)
                             {
+                                <text class="map-level">@("H" + item.Node.Level)</text>
                                 <Button Class="map-collapse" @onclick="e => ToggleCollapse(item, e)">@CollapseGlyph(item)</Button>
                             }
                         </div>
@@ -130,10 +145,7 @@
                 <text class="inspector-label">@T(VexL.ChapterTitleLabel)</text>
                 <div class="chapter-title-row" @onfocusout="ApplyTitleOnBlur">
                     <span class="chapter-level">H@(ChapterLevel())</span>
-                    <TextBox Class="chapter-title-input" Id="chapter-title-input"
-                             Text="@_titleDraft.Value"
-                             TextChanged="OnTitleInput"
-                             OnSubmit="ApplyTitleOnSubmit" />
+                    <TextBox Class="chapter-title-input" Id="chapter-title-input" Text="@_titleDraft.Value" TextChanged="OnTitleInput" OnSubmit="ApplyTitleOnSubmit" />
                 </div>
                 <div class="chapter-actions">
                     <Button @onclick="AddSibling" IsEnabled="@AllowSibling()">@T(VexL.ChapterAddSiblingBtn)</Button>
@@ -147,11 +159,7 @@
                 </div>
                 <text class="inspector-label">@T(VexL.ChapterBodyLabel)</text>
                 <div @onfocusout="ApplyBodyOnBlur">
-                    <TextBox Class="chapter-body-input"
-                             Text="@_bodyDraft.Value"
-                             TextChanged="OnBodyInput"
-                             AcceptsReturn="true"
-                             Watermark="@T(VexL.ChapterBodyNote)" />
+                    <TextBox Class="chapter-body-input" Text="@_bodyDraft.Value" TextChanged="OnBodyInput" AcceptsReturn="true" Watermark="@T(VexL.ChapterBodyNote)" />
                 </div>
                 <text class="chapter-body-note">@T(VexL.ChapterBodyNote)</text>
             </div>
@@ -185,14 +193,16 @@
         flex-shrink: 1;
         flex-basis: 0px;
         min-width: 0px;
-        height: calc(100vh - 61px);
+        min-height: 0;
         flex-direction: column;
         overflow: hidden;
         background-color: var(--bg);
     }
 
     .map-toolbar {
-        min-height: 33px;
+        height: 36px;
+        overflow-x: auto;
+        min-width: 0;
         padding: 0 10px;
         display: flex;
         align-items: center;
@@ -204,6 +214,7 @@
     }
 
     .map-toolbar-title {
+        flex-shrink: 0;
         font-size: 12px;
         color: var(--muted);
         margin-right: auto;
@@ -218,6 +229,7 @@
     }
 
     .chapter-toolbar {
+        flex-shrink: 0;
         display: flex;
         align-items: center;
         gap: 2px;
@@ -266,18 +278,10 @@
         display: flex;
         align-items: stretch;
         gap: 6px;
-        border-radius: 8px;
-        border: 1px solid var(--line);
-        background-color: var(--surface);
+        border-radius: 6px;
+        border: 1px solid var(--accent);
+        background-color: var(--accent-soft);
         color: var(--fg);
-    }
-
-    .map-node[data-kind="heading"] {
-        border-left: 3px solid var(--accent);
-    }
-
-    .map-node[data-kind="root"] {
-        border-left: none;
     }
 
     .map-node.root {
@@ -288,11 +292,6 @@
 
     .map-node.root .map-node-text {
         color: var(--accent-fg);
-    }
-
-    .map-node.content {
-        background-color: color-mix(in srgb, var(--panel) 65%, var(--bg));
-        border-style: dashed;
     }
 
     .map-node.content .map-node-text {
@@ -328,15 +327,16 @@
     }
 
     .map-node-text {
+        flex: 1;
         display: block;
         min-width: 0px;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 600;
         line-height: 1.55;
         overflow-wrap: anywhere;
     }
 
-    .map-collapse {
+    .map-node-button .map-collapse {
         flex: none;
         width: 19px;
         height: 19px;
@@ -381,8 +381,12 @@
 
     .map-legend {
         position: absolute;
-        top: 18px;
-        left: 20px;
+        top: 12px;
+        left: 12px;
+        padding: 6px 10px;
+        border: 1px solid var(--line);
+        background-color: var(--paper);
+        border-radius: 7px;
         display: flex;
         gap: 15px;
         color: var(--muted);
@@ -409,8 +413,8 @@
 
     .map-controls {
         position: absolute;
-        right: 12px;
-        bottom: 12px;
+        right: 96px;
+        bottom: 6px;
         z-index: 6;
         display: flex;
         align-items: center;
@@ -811,5 +815,56 @@
 
     .map-scene[data-map-style="mono"] .map-node.root .map-node-text {
         color: var(--fg);
+    }
+</style>
+
+<style global>
+    .map-toolbar .toolbar-button {
+        height: 28px;
+        min-height: 28px;
+        padding: 0 9px;
+        gap: 6px;
+        background-color: transparent;
+        border: none;
+        font-weight: 400;
+        font-size: 12px;
+        color: var(--fg);
+    }
+
+    .map-toolbar .toolbar-button:hover,
+    .map-toolbar .toolbar-button.on {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .map-toolbar .add-child {
+        color: var(--accent);
+    }
+
+    .map-toolbar .map-icon {
+        width: 15px;
+        height: 15px;
+    }
+
+    .map-node .map-level {
+        font-size: 10px;
+        color: var(--muted);
+        margin-left: auto;
+    }
+
+    .map-pane .map-node .map-collapse {
+        position: absolute;
+        right: -10px;
+        top: 12px;
+        width: 20px;
+        height: 20px;
+        min-height: 20px;
+        min-width: 20px;
+        border: 1px solid var(--line);
+        padding: 0;
+        border-radius: 10px;
+        color: var(--muted);
+        background-color: var(--paper);
+        font-size: 11px;
     }
 </style>

@@ -1,0 +1,119 @@
+const fs = require('node:fs')
+const path = require('node:path')
+const {chromium} = require('playwright')
+
+const [prototype, native, output] = process.argv.slice(2)
+if (!output) throw new Error('compare-workbench.cjs <prototype> <native> <output>')
+const views = [
+    ['01-instant', '即时编辑'],
+    ['02-source', '源码'],
+    ['03-read', '阅读'],
+    ['04-map', '导图'],
+    ['05-source-render', '源码与预览'],
+    ['06-three', '三视图'],
+    ['07-appearance-menu', '外观菜单'],
+    ['09-typography-gallery', '排版面板']
+]
+const image = (dir, name) => 'data:image/png;base64,' + fs.readFileSync(path.join(dir, name + '.png')).toString('base64')
+
+async function compare([reference, candidate, read]) {
+    async function load(url) {
+        const img = new Image()
+        img.src = url
+        await img.decode()
+        if (img.width !== 1440 || img.height !== 900) throw new Error('需要 1440 × 900 的工作台截图')
+        const canvas = document.createElement('canvas')
+        canvas.width = img.width
+        canvas.height = img.height
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(img, 0, 0)
+        return ctx.getImageData(0, 0, img.width, img.height).data
+    }
+    const a = await load(reference)
+    const b = await load(candidate)
+    const diff = document.createElement('canvas')
+    diff.width = 1440
+    diff.height = 900
+    const ctx = diff.getContext('2d')
+    const pixels = ctx.createImageData(1440, 900)
+    const left = read ? 56 : 283
+    const top = read ? 70 : 106
+    const regions = {full: [0, 0], title: [0, 0], navigation: [0, 0], toolbar: [0, 0], body: [0, 0], footer: [0, 0]}
+    let exact = 0
+    for (let i = 0; i < a.length; i += 4) {
+        const x = i / 4 % 1440
+        const y = Math.floor(i / 4 / 1440)
+        const part = y < 34 ? 'title' : x < left ? 'navigation' : y < top ? 'toolbar' : y < 862 ? 'body' : 'footer'
+        const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i+1] - b[i+1]), Math.abs(a[i+2] - b[i+2]), Math.abs(a[i+3] - b[i+3]))
+        if (!d) exact++
+        regions.full[1]++
+        regions[part][1]++
+        if (d <= 16) {
+            regions.full[0]++
+            regions[part][0]++
+        }
+        pixels.data[i] = d > 16 ? 208 : 247
+        pixels.data[i+1] = d > 16 ? 41 : 248
+        pixels.data[i+2] = d > 16 ? 77 : 251
+        pixels.data[i+3] = 255
+    }
+    ctx.putImageData(pixels, 0, 0)
+    const percent = (n, total) => +(100 * n / total).toFixed(2)
+    const metrics = Object.fromEntries(Object.entries(regions).map(([k, pair]) => [k, percent(...pair)]))
+    metrics.exact = percent(exact, regions.full[1])
+    return {metrics, diff: diff.toDataURL()}
+}
+
+async function main() {
+    fs.mkdirSync(output, {recursive: true})
+    const browser = await chromium.launch({headless:true, channel: process.env.VEX_BROWSER_CHANNEL})
+    try {
+        const page = await browser.newPage()
+        const rows = []
+        const images = []
+        for (const [id, name] of views) {
+            const a = image(prototype, id)
+            const b = image(native, id)
+            const {metrics, diff} = await page.evaluate(compare, [a, b, id === '03-read'])
+            rows.push({name, ...metrics})
+            images.push([a, b, diff])
+        }
+        console.table(rows)
+        fs.writeFileSync(path.join(output, 'metrics.json'), JSON.stringify(rows, null, 2))
+        const table = rows.map(({name, ...scores}, index) =>
+            '<tr><td><button onclick="show(' + index + ')">' + name + '</button></td>' +
+            Object.values(scores).map(n => '<td>' + n.toFixed(2) + '%</td>').join('') + '</tr>').join('')
+        const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Vex 工作台对照</title>
+<style>body{margin:24px auto;padding:0 20px;max-width:1440px;color:#1b1d2e;font:14px/1.6 system-ui}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:4px 10px;text-align:right;border-bottom:1px solid #e2e2e4}td:first-child,th:first-child{text-align:left}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:4px 10px;border-radius:5px}button:hover,tr.on{background:#eae9f8}button.on{background:#4338ca;color:white}nav{display:flex;gap:8px;align-items:center;margin:16px 0}img{width:100%;outline:1px solid #e2e2e4}p{color:#55576b}</style>
+<h1>Vex 工作台对照</h1><p>1440 × 900 · 简体中文 · 浅色 · 靛蓝 · 简约 · 成都，慢慢走</p>
+<p>逐像素比较原型与 AwAUI 无头渲染。每个通道差值均不超过 16（取值范围 0–255）计为匹配，最后一列要求完全相同。全图包含所有空白、文字、滚动条和更新提示。红色标出超过容差的像素。分区按原型坐标统计，截图不衡量交互或动效。</p>
+<table><thead><tr><th>布局</th><th>全图</th><th>标题栏</th><th>导航区</th><th>工具栏</th><th>正文区</th><th>底部</th><th>全图零容差</th></tr></thead><tbody>${table}</tbody></table>
+<nav><strong id="name"></strong><button onclick="mode(0)">原型</button><button onclick="mode(1)">AwAUI</button><button onclick="mode(2)">差异</button></nav>
+<img alt="工作台截图">
+<script>
+const images=${JSON.stringify(images)}
+let selected=0, layer=1
+function show(n) {
+    selected=n
+    document.querySelectorAll('tbody tr').forEach((row,i)=>row.classList.toggle('on',i===n))
+    document.querySelector('#name').textContent=document.querySelector('tr.on button').textContent
+    mode(layer)
+}
+function mode(n) {
+    layer=n
+    document.querySelectorAll('nav button').forEach((button,i)=>button.classList.toggle('on',i===n))
+    document.querySelector('img').src=images[selected][layer]
+}
+show(0)
+</script></html>`
+        fs.writeFileSync(path.join(output, 'index.html'), html)
+        await page.setContent(html)
+        await page.getByText('差异', {exact: true}).click()
+        await page.locator('img').evaluate(img => img.decode())
+        if (await page.locator('img').evaluate(img => img.naturalWidth) !== 1440) throw new Error('对照图加载失败')
+    } finally {
+        await browser.close()
+    }
+}
+
+main().catch(error => {console.error(error); process.exitCode = 1})

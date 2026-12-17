@@ -14,5 +14,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Vex/Vex.csproj" />
+    <None Include="../../src/Vex/Styles/*.css" Link="Styles/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../design/tests/fixtures/parity-sample.md" Link="parity-sample.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

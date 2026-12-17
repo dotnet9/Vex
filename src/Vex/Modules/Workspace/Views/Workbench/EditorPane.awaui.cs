@@ -1,11 +1,10 @@
 using System;
-using System.ComponentModel;
-using System.Linq;
+using AwA.Arc;
+using AwA.Arc.Editor;
 using AwAUI.Mvvm;
-using AwAUI.UI;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
-using CodeWF.Toolkit.EventBus;
+using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
@@ -13,139 +12,86 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 public sealed partial class EditorPane
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
-
     private ObservableStateAdapter<string>? _draft;
-    private ObservableStateAdapter<int>? _prefsAdapter;
-    private ObservableStateAdapter<int>? _typewriterAdapter;
-    private State<int>? _prefsVersion;
-    private State<int>? _typewriterVersion;
-    private float _viewportHeight = 640f;
+    private ObservableStateAdapter<int>? _prefs;
+    private ObservableStateAdapter<int>? _focus;
+    private CodeEditor? _editor;
+    private string[] _fonts = [];
+    private int _version = -1;
 
     protected override void OnMount()
     {
         EventBus.Default.Subscribe(this);
-        _prefsAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.EditorPrefsVersion), x => x.EditorPrefsVersion);
-        _prefsVersion = _prefsAdapter.State;
-        _typewriterAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.FocusVersion), x => x.FocusVersion);
-        _typewriterVersion = _typewriterAdapter.State;
-        Vm.PropertyChanged += OnVmPropertyChanged;
-        Root?.RequestAfterLayout(MeasureViewport);
-        _draft = ObservableStateAdapter.For(Vm,
-            nameof(WorkbenchViewModel.Markdown),
-            x => x.Markdown,
-            (x, value) => x.Markdown = value);
+        Vm.OutlineNavigated += NavigateToHeading;
+        _prefs = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.EditorPrefsVersion), x => x.EditorPrefsVersion);
+        _focus = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.FocusVersion), x => x.FocusVersion);
+        _draft = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.Markdown), x => x.Markdown);
         Invalidate();
     }
 
     protected override void OnUnmount()
     {
-        Vm.PropertyChanged -= OnVmPropertyChanged;
+        EventBus.Default.Unsubscribe(this);
+        Vm.OutlineNavigated -= NavigateToHeading;
         _draft?.Dispose();
-        _draft = null;
-        _prefsAdapter?.Dispose();
-        _prefsAdapter = null;
-        _typewriterAdapter?.Dispose();
-        _typewriterAdapter = null;
+        _prefs?.Dispose();
+        _focus?.Dispose();
+        _editor = null;
     }
 
-    private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    private string PaneClass()
     {
-        if (e.PropertyName == nameof(WorkbenchViewModel.FocusVersion))
-        {
-            Root?.RequestAfterLayout(MeasureViewport);
-            Invalidate();
-        }
+        _ = _focus?.State.Value;
+        return Vm.IsTypewriterMode ? "editor-pane typewriter" : "editor-pane";
     }
 
-    private void MeasureViewport()
+    private string[] Fonts()
     {
-        if (Root is null)
+        var version = _prefs?.State.Value ?? Vm.EditorPrefsVersion;
+        if (version != _version)
         {
-            return;
+            _fonts = Vm.EditorFontFamily.Replace("\"", "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            _version = version;
         }
-        var pane = FindPane(Root.RootElement);
-        if (pane is not null && pane.BoundingRect.Height > 0)
-        {
-            _viewportHeight = pane.BoundingRect.Height;
-            Invalidate();
-        }
+        return _fonts;
     }
 
-    private static Element? FindPane(Element element)
-    {
-        if (element.Classes.Contains("editor-pane"))
-        {
-            return element;
-        }
-        foreach (var child in element.Children)
-        {
-            var found = FindPane(child);
-            if (found is not null)
-            {
-                return found;
-            }
-        }
-        return null;
-    }
-
-    private string PaneClass() => Vm.IsTypewriterMode ? "editor-pane typewriter" : "editor-pane";
-
-    private string EditorStyle()
-    {
-        _ = _prefsVersion?.Value;
-        var baseStyle = "font-size:" + Vm.EditorFontSize.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            + "px; font-family:" + Vm.EditorFontFamily + ";";
-        if (Vm.IsTypewriterMode is false)
-        {
-            return baseStyle;
-        }
-        _ = _typewriterVersion?.Value;
-        var space = MathF.Max(160f, _viewportHeight / 2f);
-        return baseStyle + " padding-top:" + space.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            + "px; padding-bottom:" + space.ToString(System.Globalization.CultureInfo.InvariantCulture) + "px;";
-    }
-
-    private string T(string key) => Vm.T(key);
-
-    public void SelectMatch(int start, int length)
-    {
-        if (Root is null)
-        {
-            return;
-        }
-        var input = FindInputElement(Root.RootElement);
-        if (input is AwAUI.UI.InputElement element)
-        {
-            element.SetSelectionRange(start, start + length);
-            element.Focus();
-        }
-    }
-
-    private static AwAUI.UI.Element? FindInputElement(AwAUI.UI.Element element)
-    {
-        foreach (var kv in element.Attributes)
-        {
-            if (kv.Key == "part" && kv.Value == "input")
-            {
-                return element;
-            }
-        }
-        foreach (var child in element.Children)
-        {
-            var found = FindInputElement(child);
-            if (found is not null)
-            {
-                return found;
-            }
-        }
-        return null;
-    }
+    private void OnReady(CodeEditor editor) => _editor = editor;
 
     private void OnDraftInput(string value)
     {
-        if (!string.Equals(_draft!.Value, value, StringComparison.Ordinal))
-        {
-            _draft!.State.Value = value;
-        }
+        if (Vm.Markdown != value) Vm.Markdown = value;
+    }
+
+    private void OnCursorChanged(CodeEditorCursorPositionChangedEventArgs args)
+    {
+        if (Vm.IsTypewriterMode && _editor?.GetPosition() is { } position)
+            _editor.RevealPositionInCenter(position);
+    }
+
+    private void NavigateToHeading(int offset) => SelectMatch(offset, 0);
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(FindMatchNavigatedCommand command) => SelectMatch(command.Start, command.Length);
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(EditorSelectionQuery query)
+    {
+        if (_editor?.GetSelection() is not { } selection) return;
+        var source = Vm.Markdown;
+        var start = SourceCoordinates.Offset(source, selection.StartLineNumber, selection.StartColumn);
+        var end = SourceCoordinates.Offset(source, selection.EndLineNumber, selection.EndColumn);
+        query.Result = new EditorSelectionInfo(source[start..end], start, end - start);
+    }
+
+    public void SelectMatch(int start, int length)
+    {
+        if (_editor is null) return;
+        var a = SourceCoordinates.Position(Vm.Markdown, start);
+        var b = SourceCoordinates.Position(Vm.Markdown, start + length);
+        var range = new TextSelection(a.Line, a.Column, b.Line, b.Column);
+        _editor.SetSelection(range, "vex");
+        _editor.RevealRangeInCenterIfOutsideViewport(range.Range);
+        _editor.FocusEditor();
     }
 }

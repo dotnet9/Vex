@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Vex.Modules.Workspace.Services;
@@ -21,24 +22,52 @@ public static class FullTextSearchService
             return results;
         }
         var files = Directory.EnumerateFiles(rootPath, "*", SearchOption.AllDirectories)
-            .Where(path => !IsSkipped(path) && DocumentStore.IsMarkdownFile(path))
+            .Where(path => !IsSkipped(Path.GetRelativePath(rootPath, path)) && DocumentStore.IsMarkdownFile(path))
             .OrderBy(path => path, StringComparer.OrdinalIgnoreCase);
+        return await SearchFilesAsync(files, query, caseSensitive, maxHitsPerFile, true, false, CancellationToken.None);
+    }
+
+    public static async Task<FileSearchResult[]> SearchFilesAsync(IEnumerable<string> files, string query,
+        bool caseSensitive, int maxHitsPerFile, bool includeBody, bool includeName, CancellationToken token)
+    {
+        var comparison = caseSensitive ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+        var results = new List<FileSearchResult>();
         foreach (var file in files)
         {
-            try
+            token.ThrowIfCancellationRequested();
+            var name = Path.GetFileName(file);
+            var hits = new List<SearchHit>();
+            if (includeBody)
             {
-                var content = await File.ReadAllTextAsync(file);
-                var hits = CollectHits(content, query, caseSensitive, maxHitsPerFile);
-                if (hits.Count > 0)
+                try
                 {
-                    results.Add(new FileSearchResult(file, Path.GetFileName(file), hits));
+                    var content = await File.ReadAllTextAsync(file, token);
+                    hits = CollectHits(content, query, caseSensitive, maxHitsPerFile);
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    CodeWF.Toolkit.Logging.Logger.Warn($"[FullTextSearch] {exception.Message}", exception);
                 }
             }
-            catch (IOException)
+            if (hits.Count > 0 || (includeName && name.Contains(query, comparison)))
             {
+                results.Add(new FileSearchResult(file, name, hits));
             }
         }
-        return results;
+        return results.ToArray();
+    }
+
+    public static IEnumerable<string> Paths(IReadOnlyList<FileNode> tree)
+    {
+        foreach (var node in tree)
+        {
+            if (!node.IsDirectory)
+            {
+                yield return node.FullPath;
+                continue;
+            }
+            foreach (var path in Paths(node.Children)) yield return path;
+        }
     }
 
     private static List<SearchHit> CollectHits(string content, string query, bool caseSensitive, int maxHits)

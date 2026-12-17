@@ -41,6 +41,50 @@ public sealed class WorkbenchViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task WorkspaceSearchCombinesRootsAndCancelsStaleQueries()
+    {
+        var vm = CreateViewModel();
+        var first = Directory.CreateDirectory(Path.Combine(_root, "a"));
+        var second = Directory.CreateDirectory(Path.Combine(_root, "b"));
+        File.WriteAllText(Path.Combine(first.FullName, "demo.md"), "body");
+        File.WriteAllText(Path.Combine(second.FullName, "body.md"), "demo");
+        vm.MountRoot(first.FullName);
+        vm.MountRoot(second.FullName);
+        await vm.SearchWorkspaceAsync("demo", false);
+        Assert.Equal("demo.md", Assert.Single(vm.WorkspaceSearchResults).FileName);
+        await vm.SearchWorkspaceAsync("demo");
+        Assert.Equal(2, vm.WorkspaceSearchResults.Length);
+        var pending = vm.SearchWorkspaceAsync("body");
+        await vm.SearchWorkspaceAsync("");
+        await pending;
+        Assert.Empty(vm.WorkspaceSearchResults);
+        Assert.False(vm.IsSearching);
+    }
+
+    [Fact]
+    public void NestedOutlineCanRevealFoldedMatchesAndNavigateRepeatedTitles()
+    {
+        var vm = CreateViewModel();
+        const string source = "# 父级\r\n## 同名\r\n### 隐藏\r\n## 同名\r\n";
+        vm.SetMarkdown(source);
+        vm.RestoreOutline(["1.1"]);
+        Assert.Equal(3, vm.OutlineRows.Length);
+        vm.FilterOutline("隐藏");
+        Assert.Equal(3, Assert.Single(vm.OutlineRows).Item.Line);
+        vm.FilterOutline("同名");
+        Assert.Equal(2, vm.OutlineRows.Length);
+        var navigations = new List<int>();
+        vm.OutlineNavigated += navigations.Add;
+        vm.NavigateToOutline(vm.OutlineRows[1].Item);
+        vm.NavigateToOutline(vm.OutlineRows[1].Item);
+        Assert.Equal(2, navigations.Count);
+        Assert.Equal(source.LastIndexOf("## 同名", StringComparison.Ordinal), navigations[1]);
+        vm.FilterOutline("");
+        Assert.Equal(3, vm.OutlineRows.Length);
+        Assert.Equal(source, vm.Markdown);
+    }
+
+    [Fact]
     public void NewDocument_StartsWithReadyStatusAndNoPath()
     {
         var vm = CreateViewModel();

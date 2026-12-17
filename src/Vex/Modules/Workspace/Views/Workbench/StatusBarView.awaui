@@ -1,35 +1,93 @@
-<div class="document-tools">
-    <text class="document-pill status-lead">@(_status?.Value ?? string.Empty)</text>
-    <text class="document-pill">@(_path?.Value ?? string.Empty)</text>
-    <text class="document-pill">@T(VexL.StatusWords) @(_words?.Value ?? 0)</text>
-    <text class="document-pill">@T(VexL.StatusCharacters) @(_chars?.Value ?? 0)</text>
+<div class="@(Layout is "source-render" or "read" ? "document-tools reading-tools" : "document-tools")">
+    <text class="status-lead">@Message()</text>
+    @if (Layout is not ("map" or "three" or "source-map" or "instant-map"))
+    {
+        <text class="document-mode">@ModeLabel()</text>
+    }
+    @if (Layout is "source-render" or "read")
+    {
+        <div class="reader-zoom">
+            <Slider Class="reader-slider" Minimum="50" Maximum="200" SmallChange="5" Value="@(_zoom?.State.Value ?? 100)" ValueChanged="Vm.SetReadingZoom" />
+            <Button Class="reader-reset" AriaLabel="@T(VexL.PrefZoom)" @onclick="ResetZoom">
+                <svg class="reset-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7">
+                    <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+                    <rect x="8" y="8" width="8" height="8" rx="1" />
+                </svg>
+            </Button>
+        </div>
+    }
+    <text class="document-pill">@T(VexL.StatusWordCount) @(_words?.Value ?? 0)</text>
 </div>
 
 <style global>
     .document-tools {
-        position: fixed;
-        right: 12px;
-        bottom: 8px;
-        z-index: 40;
+        height: 38px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        background-color: var(--statusbar-bg);
+        padding: 0 12px 0 20px;
+        gap: 16px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .document-tools.reading-tools {
+        gap: 8px;
+        background-color: var(--paper);
+        border-top: none;
+    }
+
+    .reader-zoom {
+        height: 28px;
+        padding: 0 6px;
         display: flex;
         align-items: center;
         gap: 8px;
-        pointer-events: none;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+    }
+
+    .reader-zoom .reader-slider {
+        width: 70px;
+        min-width: 70px;
+    }
+
+    .reader-zoom .reader-reset {
+        width: 24px;
+        height: 24px;
+        min-height: 24px;
+        padding: 0;
+        background-color: transparent;
+        border: none;
+        color: var(--muted);
+    }
+
+    .reader-reset .reset-icon {
+        width: 16px;
+        height: 16px;
+    }
+
+    .status-lead {
+        flex: 1;
+        min-width: 0;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .document-mode {
+        padding: 3px 8px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
     }
 
     .document-pill {
-        padding: 3px 9px;
+        padding: 3px 8px;
         border-radius: 4px;
-        background-color: color-mix(in srgb, var(--paper) 94%, transparent);
-        color: var(--muted);
+        background-color: var(--paper);
         font-size: 12px;
-        line-height: 20px;
         white-space: nowrap;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .document-pill.status-lead {
-        max-width: 420px;
-        overflow: hidden;
     }
 </style>

@@ -8,14 +8,16 @@ namespace Vex.Modules.Appearance.Services;
 public sealed class AppSettings
 {
     public string Theme { get; set; } = "light";
+    public string Density { get; set; } = "normal";
     public string Palette { get; set; } = "graphite";
+    public CustomPalette[] CustomPalettes { get; set; } = [];
     public string Language { get; set; } = "zh-CN";
     public string Layout { get; set; } = "instant";
     public List<string> WorkspaceRoots { get; set; } = [];
     public string? ActiveWorkspaceRoot { get; set; }
     public bool AutoSave { get; set; }
     public int AutoSaveDelayMilliseconds { get; set; } = 2000;
-    public double EditorFontSize { get; set; } = 16;
+    public double EditorFontSize { get; set; } = 15;
     public string EditorFontFamily { get; set; } = "\"Cascadia Code\", Consolas, \"Microsoft YaHei UI\", monospace";
     public bool McpEnabled { get; set; }
     public int McpPort { get; set; } = 17891;

@@ -128,7 +128,7 @@ public static class ChapterMapLayout
                 spineX = LayoutFishbone(root);
                 break;
             default:
-                new BreadthAssigner(item => item.Height).Assign(root);
+                ArrangeBranches(root);
                 Visit(root, item =>
                 {
                     item.Cx = item.Depth * step;
@@ -152,6 +152,33 @@ public static class ChapterMapLayout
         return new Graph(items, BuildLinks(root, mode, spineX, dx, dy),
             items.Max(item => item.X + item.Width) + MarginLeft,
             items.Max(item => item.Y + item.Height) + MarginTop);
+    }
+
+    private static List<(float Top, float Bottom)> ArrangeBranches(Item parent)
+    {
+        var levels = new List<(float Top, float Bottom)>();
+        foreach (var child in parent.Children)
+        {
+            var branch = ArrangeBranches(child);
+            var offset = levels.Count == 0 ? 0f : float.NegativeInfinity;
+            for (var depth = 0; depth < Math.Min(branch.Count, levels.Count); depth++)
+            {
+                offset = MathF.Max(offset, levels[depth].Bottom + Gap - branch[depth].Top);
+            }
+            if (offset != 0) Visit(child, item => item.Breadth += offset);
+            for (var depth = 0; depth < branch.Count; depth++)
+            {
+                var (top, bottom) = branch[depth];
+                if (depth == levels.Count) levels.Add((top + offset, bottom + offset));
+                else levels[depth] = (levels[depth].Top, bottom + offset);
+            }
+        }
+        if (parent.Children.Count > 0)
+        {
+            parent.Breadth = (parent.Children[0].Breadth + parent.Children[^1].Breadth) / 2;
+        }
+        levels.Insert(0, (parent.Breadth - parent.Height / 2, parent.Breadth + parent.Height / 2));
+        return levels;
     }
 
     private sealed class BreadthAssigner

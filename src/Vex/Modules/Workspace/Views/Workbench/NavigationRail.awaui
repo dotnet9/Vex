@@ -1,18 +1,24 @@
 <div class="nav-rail">
-    <Button Class="rail-item @(_fileListVisible?.Value ?? false ? "on" : null)"
-            @onclick="() => FileListToggleRequested?.Invoke()">
-        <svg class="rail-icon" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
-        <text class="rail-text">文件</text>
+    <Button Class="rail-item @(!GitVisible ? "on" : null)" @onclick="() => FileListToggleRequested?.Invoke()">
+        <svg class="rail-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+        </svg>
+        <text class="rail-text">@Vm.T(VexL.SidebarFiles)</text>
     </Button>
-    <Button Class="rail-item"
-            @onclick="() => GitToggleRequested?.Invoke()">
-        <svg class="rail-icon" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M6 9v6M18 9a9 9 0 0 1-9 9"/></svg>
-        <text class="rail-text">Git</text>
+    <Button Class="rail-item @(GitVisible ? "on" : null)" @onclick="() => GitToggleRequested?.Invoke()">
+        <svg class="rail-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <circle cx="6" cy="18" r="3" />
+            <circle cx="18" cy="6" r="3" />
+            <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+        </svg>
+        <text class="rail-text">@Vm.T(VexL.GitPrefCategory)</text>
     </Button>
-    <Button Class="rail-item rail-bottom"
-            @onclick="() => SettingsRequested?.Invoke()">
-        <svg class="rail-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <text class="rail-text">设置</text>
+    <Button Class="rail-item rail-bottom" @onclick="() => SettingsRequested?.Invoke()">
+        <svg class="rail-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        <text class="rail-text">@Vm.T(VexL.NavSettings)</text>
     </Button>
 </div>
 
@@ -29,7 +35,7 @@
         border-right: 1px solid var(--line);
     }
 
-    .rail-item {
+    .nav-rail .rail-item {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -44,6 +50,7 @@
         color: var(--muted);
         font-size: 11px;
         line-height: 1;
+        font-weight: 400;
     }
 
     .rail-item:hover {
@@ -71,7 +78,7 @@
         line-height: 1;
     }
 
-    .rail-bottom {
+    .nav-rail .rail-bottom {
         margin-top: auto;
         height: 40px;
         flex-shrink: 0;

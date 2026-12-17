@@ -5,7 +5,6 @@ using AwAUI.Mvvm;
 using AwAUI.UI;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
-using AwAUI.UI;
 using StreamMark.AwAUI.Extensions;
 using StreamMark.Mermaid;
 using Vex.Modules.Workspace.ViewModels;
@@ -15,6 +14,30 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 public sealed partial class PreviewPane
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
+    public int LanguageVersion { get; set; }
+    private string? _checkedBody;
+    private bool _useBlocks;
+
+    private bool UseDocumentBlocks()
+    {
+        var body = _preview?.Value;
+        if (_checkedBody == body) return _useBlocks;
+        _checkedBody = body;
+        _useBlocks = !string.IsNullOrWhiteSpace(body) && body.Length <= 24000 && CanRender(Vm.InstantBlocks());
+        return _useBlocks;
+    }
+
+    private static bool CanRender(System.Collections.Generic.IReadOnlyList<InstantBlock> blocks)
+    {
+        if (blocks.Count is 0 or > 100) return false;
+        foreach (var block in blocks)
+        {
+            if (block is { Kind: "frontmatter" } || block.IsPlainHeading || block.IsPlainParagraph ||
+                block.IsPlainTask || block.IsPlainQuote || block.Table is not null) continue;
+            return false;
+        }
+        return true;
+    }
 
     public MarkdownServices Services { get; } = new()
     {
@@ -26,7 +49,7 @@ public sealed partial class PreviewPane
     private MarkdownView? _view;
     private string? _lastBody;
     private readonly State<double> _typeSize = new(16);
-    private readonly State<double> _typeLeading = new(1.9);
+    private readonly State<double> _typeLeading = new(30.4);
 
     protected override void OnMount()
     {
@@ -42,13 +65,17 @@ public sealed partial class PreviewPane
     private void RefreshWritingMetrics()
     {
         var (size, leading) = Vm.TypographyService.GetWritingMetrics(Vm.TypographyKey);
-        _typeSize.Value = size;
-        _typeLeading.Value = leading;
+        size *= Vm.ReadingZoom / 100;
+        Reactive.Batch(() =>
+        {
+            _typeSize.Value = size;
+            _typeLeading.Value = size * leading;
+        });
     }
 
     private void OnVmPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(WorkbenchViewModel.TypographyKey))
+        if (e.PropertyName is nameof(WorkbenchViewModel.TypographyKey) or nameof(WorkbenchViewModel.ReadingZoom))
         {
             RefreshWritingMetrics();
             Invalidate();

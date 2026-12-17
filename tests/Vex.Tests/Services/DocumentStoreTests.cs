@@ -19,7 +19,27 @@ public sealed class DocumentStoreTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        Directory.Delete(_root, recursive: true);
+    }
+
+    [Fact]
+    public async Task SavingDoesNotReplaceNewerInputOrReopenThePreviousDocument()
+    {
+        var store = new DocumentStore();
+        var path = Path.Combine(_root, "save.md");
+        store.LoadNew("first");
+        var saving = store.SaveAsync(path, store.Markdown);
+        store.UpdateContent("second");
+        await saving;
+        Assert.Equal("first", await File.ReadAllTextAsync(path));
+        Assert.Equal("first", store.SavedBaseline);
+        Assert.Equal("second", store.Markdown);
+        Assert.True(store.IsDirty);
+        saving = store.SaveAsync(path, store.Markdown);
+        store.LoadNew("third");
+        await saving;
+        Assert.Null(store.FilePath);
+        Assert.Equal("third", store.Markdown);
     }
 
     private string TempPath(string name) => Path.Combine(_root, name);

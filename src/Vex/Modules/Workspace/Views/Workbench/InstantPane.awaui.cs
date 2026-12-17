@@ -9,6 +9,10 @@ using StreamMark.AwAUI.Extensions;
 using AwAUI.Mvvm;
 using AwAUI.UI;
 using Vex.Modules.Workspace.ViewModels;
+using Vex.Modules.Workspace.Services;
+using StreamMark.Mermaid;
+using CodeWF.Toolkit.EventBus;
+using Vex.Core.Messaging;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
 
@@ -16,34 +20,107 @@ public sealed partial class InstantPane
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
 
-    private MarkdownServices Services { get; } = new();
+    public bool Reader { get; set; }
+    public int LanguageVersion { get; set; }
+    private readonly State<DocumentTable?> _table = new((DocumentTable?)null);
+
+    private string BodyStyle()
+    {
+        var theme = Vm.TypographyService.Find(Vm.TypographyKey);
+        var accent = Vm.ThemeService.IsDark ? theme?.DarkColor : theme?.LightColor;
+        return FormattableString.Invariant($"font-size:{_size.Value}px;line-height:{_leading.Value}px;--type-decoration:{accent};--typography-accent:{accent};");
+    }
+    private MarkdownServices Services { get; } = new() { Plugins = [new MermaidPlugin()] };
+    private readonly Ref<Element> _scroll = new();
+    private readonly State<double> _size = new(16);
+    private readonly State<double> _leading = new(30);
 
     private readonly State<int> _activeIndex = new(-1);
     private readonly State<string> _draft = new(string.Empty);
-    private int _activeStart;
-    private int _activeEnd;
+    private InstantEditSession? _edit;
+    private bool _typing;
     private IReadOnlyList<InstantBlock> _blocks = Array.Empty<InstantBlock>();
     private int _blocksVersion = -1;
 
     protected override void OnMount()
     {
+        ApplyTypography();
         Vm.PropertyChanged += OnVmPropertyChanged;
+        Vm.ThemeService.ThemeChanged += Invalidate;
+        Vm.OutlineNavigated += ScrollToHeading;
+        EventBus.Default.Subscribe(this);
         Invalidate();
     }
 
     protected override void OnUnmount()
     {
         Vm.PropertyChanged -= OnVmPropertyChanged;
+        Vm.ThemeService.ThemeChanged -= Invalidate;
+        Vm.OutlineNavigated -= ScrollToHeading;
+        EventBus.Default.Unsubscribe(this);
+    }
+
+    private void PreviewTable(DocumentTable table) => _table.Value = table;
+    private void CloseTable() => _table.Value = null;
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(NavigateToLineCommand command)
+    {
+        var text = Vm.Markdown;
+        var offset = 0;
+        for (var i = 1; i < command.Line; i++)
+        {
+            var end = text.IndexOf('\n', offset);
+            if (end < 0) break;
+            offset = end + 1;
+        }
+        ScrollToHeading(offset);
+    }
+
+    private void ApplyTypography()
+    {
+        var (size, leading) = Vm.TypographyService.GetWritingMetrics(Vm.TypographyKey);
+        if (Reader) size *= Vm.ReadingZoom / 100;
+        Reactive.Batch(() =>
+        {
+            _size.Value = size;
+            _leading.Value = size * leading;
+        });
+    }
+
+    private void OnMarkdownReady(Markdown markdown)
+    {
+        if (markdown.View is { } view)
+        {
+            view.Theme = Vm.ThemeService.IsDark
+                ? StreamMark.AwAUI.Themes.StreamMarkTheme.Dark
+                : StreamMark.AwAUI.Themes.StreamMarkTheme.Light;
+        }
+    }
+
+    private void ScrollToHeading(int offset)
+    {
+        if (_scroll.Current is not { } scroll) return;
+        var heading = Blocks().FirstOrDefault(block => block.Start <= offset && block.End >= offset);
+        if (heading is not null && heading.Index < scroll.Children.Count)
+        {
+            _ = scroll.ScrollController.ScrollIntoView(scroll.Children[heading.Index], ScrollAlignment.Start);
+        }
     }
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(WorkbenchViewModel.MapVersion))
+        if (e.PropertyName is nameof(WorkbenchViewModel.TypographyKey) or nameof(WorkbenchViewModel.ReadingZoom))
         {
-            if (_activeIndex.Value >= 0)
+            ApplyTypography();
+            Invalidate();
+        }
+        if (!_typing && e.PropertyName == nameof(WorkbenchViewModel.MapVersion))
+        {
+            _table.Value = null;
+            if (_edit is not null || _activeIndex.Peek() >= 0)
             {
-                _activeIndex.Value = -1;
-                _draft.Value = string.Empty;
+                ResetEditor();
             }
             Invalidate();
         }
@@ -52,7 +129,7 @@ public sealed partial class InstantPane
     private IReadOnlyList<InstantBlock> Blocks()
     {
         var version = Vm.MapVersion;
-        if (_blocksVersion != version)
+        if (_edit is null && _blocksVersion != version)
         {
             _blocks = Vm.InstantBlocks();
             _blocksVersion = version;
@@ -73,49 +150,103 @@ public sealed partial class InstantPane
         _ => "instant-block",
     };
 
-    private string BlockTextClass(InstantBlock block) => block.Kind switch
+    private void ResetEditor()
     {
-        "heading" => "instant-text-heading",
-        _ => "instant-text",
-    };
-
-    private string BlockPreview(InstantBlock block)
-    {
-        if (block.Kind == "code")
+        _edit = null;
+        Reactive.Batch(() =>
         {
-            return block.Raw;
-        }
-        if (block.Kind == "heading")
-        {
-            return new string('#', block.Level) + " " + block.Plain;
-        }
-        return block.Raw.Length > 0 ? block.Raw : block.Plain;
+            _activeIndex.Value = -1;
+            _draft.Value = string.Empty;
+        });
     }
 
     private void StartEdit(InstantBlock block)
     {
-        _activeStart = block.Start;
-        _activeEnd = block.End;
-        _draft.Value = block.Raw;
-        _activeIndex.Value = block.Index;
+        if (Reader) return;
+        if (_activeIndex.Peek() == block.Index) return;
+        var start = _edit?.Translate(block.Start, Vm.Markdown.Length) ?? block.Start;
+        _blocksVersion = -1;
+        _blocks = Vm.InstantBlocks();
+        var current = _blocks.FirstOrDefault(candidate => candidate.Start == start);
+        if (current is null)
+        {
+            ResetEditor();
+            return;
+        }
+        _edit = new InstantEditSession(Vm.Markdown, current.Start, current.End);
+        Reactive.Batch(() =>
+        {
+            _draft.Value = current.Raw;
+            _activeIndex.Value = current.Index;
+        });
+        Root?.RequestAfterLayout(FocusDraft);
     }
 
-    private void OnDraftInput(string value) => _draft.Value = value;
+    private void FocusDraft() => DraftInput()?.Focus();
+
+    private InputElement? DraftInput()
+    {
+        if (Reader || _scroll.Current is not { } scroll) return null;
+        foreach (var child in scroll.Children)
+        {
+            if (child.Classes.Contains("editing") || child.Classes.Contains("empty-block"))
+                return FindInput(child);
+        }
+        return null;
+    }
+
+    private static InputElement? FindInput(Element container)
+    {
+        if (container is InputElement input) return input;
+        foreach (var child in container.Children)
+        {
+            if (FindInput(child) is { } nested) return nested;
+        }
+        return null;
+    }
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(EditorSelectionQuery query)
+    {
+        if (DraftInput() is not { } input) return;
+        var start = (_edit?.Start ?? 0) + input.SelectionStart;
+        query.Result = new EditorSelectionInfo(input.SelectedText, start, input.SelectionEnd - input.SelectionStart);
+    }
+
+    private void OnDraftInput(string value)
+    {
+        _edit ??= new InstantEditSession(Vm.Markdown, 0, Vm.Markdown.Length);
+        _typing = true;
+        try
+        {
+            _draft.Value = value;
+            Vm.Markdown = _edit.Update(value);
+        }
+        finally
+        {
+            _typing = false;
+        }
+    }
 
     private void OnEditorKeyDown(KeyEvent e)
     {
         if (e.Key == "Enter" && e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control))
         {
-            Vm.CommitInstantBlock(_activeStart, _activeEnd, _draft.Value);
-            _activeIndex.Value = -1;
-            _draft.Value = string.Empty;
+            ResetEditor();
             Invalidate();
+            e.PreventDefault();
+        }
+        else if (e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control) &&
+                 e.Key is "b" or "B" or "i" or "I" && DraftInput() is { } input)
+        {
+            Vm.WrapSelection((_edit?.Start ?? 0) + input.SelectionStart,
+                input.SelectionEnd - input.SelectionStart, e.Key is "b" or "B" ? "**" : "*");
             e.PreventDefault();
         }
         else if (e.Key == "Escape")
         {
-            _activeIndex.Value = -1;
-            _draft.Value = string.Empty;
+            if (_edit is { } session) Vm.SetMarkdown(session.Original);
+            ResetEditor();
             Invalidate();
             e.PreventDefault();
         }

@@ -10,7 +10,7 @@ public sealed class TypographyServiceTests : IDisposable
 
     public TypographyServiceTests()
     {
-        _catalogPath = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Vex", "Styles", "typography-themes.json");
+        _catalogPath = Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json");
     }
 
     public void Dispose()

@@ -1,92 +1,26 @@
+@using AwA.Arc
+
 <div class="@PaneClass()">
-    <div class="pane-head">
-        <text class="pane-head-title">Markdown</text>
-        <text class="pane-head-hint">@T(VexL.SourcePaneHint)</text>
-    </div>
-    @if (Vm.IsTypewriterMode)
-    {
-        <div class="typewriter-spacer"></div>
-    }
-    <TextBox Class="editor"
-             Id="editor-input"
-             Style="@EditorStyle()"
-             AcceptsReturn="true"
-             Text="@(_draft?.Value ?? string.Empty)"
-             TextChanged="OnDraftInput"
-             Watermark="@T(VexL.WorkbenchEditorPlaceholder)" />
+    <CodeEditor Class="source-editor" LanguageId="markdown" Borderless="true" ShowLineNumbers="true" ShowMinimap="false" ShowIndentGuides="false" ShowCodeLens="false" StickyScroll="false" BracketPairColorizationEnabled="false" FontFamily="@Fonts()" FontSize="@Vm.EditorFontSize" LineHeightPx="@(Vm.EditorFontSize * 1.75)" Text="@(_draft?.State.Value ?? Vm.Markdown)" OnTextChanged="OnDraftInput" OnReady="OnReady" OnCursorPositionChanged="OnCursorChanged" />
 </div>
 
-<style>
+<style global>
     .editor-pane {
-        flex-grow: 1;
-        flex-shrink: 1;
-        flex-basis: 0px;
+        flex: 1;
         min-width: 0;
+        min-height: 0;
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        background-color: var(--paper);
+        padding-top: 17px;
     }
 
-    .pane-head {
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        height: 36px;
-        padding: 0 16px;
-        border-bottom: 1px solid var(--line);
-        background-color: var(--panel);
-    }
-
-    .pane-head-title {
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--fg);
-    }
-
-    .pane-head-hint {
-        margin-left: auto;
-        font-size: 11px;
-        color: var(--muted);
-    }
-
-    .editor {
-        display: flex;
-        flex-direction: column;
-        flex-grow: 1;
-        flex-shrink: 1;
-        flex-basis: 0px;
-        width: 100%;
-        font-family: var(--mono, "Cascadia Code", Consolas, monospace);
-        font-size: 16px;
-        line-height: 1.75;
-        white-space: pre;
-        overflow: auto;
-        border: none;
-        padding: 22px 24px 60px 54px;
-        background-color: var(--editor-bg);
-        color: var(--editor-fg);
-        tab-size: 2;
-    }
-
-    .typewriter-spacer {
-        flex: none;
-        height: var(--typewriter-space, 40vh);
-        pointer-events: none;
-    }
-
-</style>
-
-<style global>
-    .editor-pane > * {
-        width: 100%;
-    }
-
-    .editor textarea {
-        flex-grow: 1;
-        flex-shrink: 1;
-        flex-basis: 0px;
-        min-height: 0px;
-        width: 100%;
+    .editor-pane .source-editor {
+        flex: 1;
+        width: calc(100% + 3px);
+        margin-left: -3px;
+        min-height: 0;
+        background-color: var(--paper);
     }
 </style>

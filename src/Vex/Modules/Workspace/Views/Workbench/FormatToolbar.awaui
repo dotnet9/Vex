@@ -1,78 +1,219 @@
 <div class="edit-options">
-    <div class="format-toolbar">
-        <Button Class="format-button" IsEnabled="@(_canUndo?.Value ?? false)" AriaLabel="@T(VexL.Undo)" @onclick="() => Vm.Undo()">↶</Button>
-        <Button Class="format-button" IsEnabled="@(_canRedo?.Value ?? false)" AriaLabel="@T(VexL.Redo)" @onclick="() => Vm.Redo()">↷</Button>
-        <span class="format-divider"></span>
-        <Button Class="format-button" @onclick="() => WrapBold()">B</Button>
-        <Button Class="format-button" @onclick="() => WrapItalic()">I</Button>
-        <Button Class="format-button" @onclick="() => WrapStrike()">S</Button>
-        <Button Class="format-button" @onclick="() => WrapHighlight()">H</Button>
-        <Button Class="format-button" @onclick="() => WrapCode()">‹›</Button>
-        <span class="format-divider"></span>
-        <ComboBox Class="band-heading"
-                  ItemsSource="@HeadingItems()"
-                  SelectedIndex="@(_headingLevel?.Value ?? 0)"
-                  SelectedIndexChanged="OnHeadingLevelChanged"
-                  AriaLabel="@T(VexL.BandHeadingLabel)" />
-        <Button Class="format-button" AriaLabel="@T(VexL.Quote)" @onclick="() => QuoteLine()">❝</Button>
-        <Button Class="format-button" AriaLabel="@T(VexL.UnorderedList)" @onclick="() => ListLine()">•</Button>
-        <Button Class="format-button" AriaLabel="@T(VexL.OrderedList)" @onclick="() => OrderedListLine()">1.</Button>
-        <Button Class="format-button" AriaLabel="@T(VexL.TaskList)" @onclick="() => TaskLine()">☐</Button>
-        <span class="format-divider"></span>
-        <Button Class="format-button" AriaLabel="@T(VexL.Link)" @onclick="() => InsertLink()">
-            <svg class="format-icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>
-        </Button>
-        <Button Class="format-button" AriaLabel="@T(VexL.Image)" @onclick="() => InsertImageSnippet()">
-            <svg class="format-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>
-        </Button>
-        <Button Class="format-button" AriaLabel="@T(VexL.Table)" @onclick="() => InsertTable()">
-            <svg class="format-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 4v16M16 4v16"/></svg>
-        </Button>
-        <Button Class="format-button" AriaLabel="@T(VexL.CodeBlock)" @onclick="() => InsertCodeBlock()">
-            <svg class="format-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 8-4 4 4 4m6-8 4 4-4 4"/></svg>
-        </Button>
-        <Button Class="format-button" AriaLabel="@T(VexL.MathBlock)" @onclick="() => InsertMath()">
-            <svg class="format-icon" viewBox="0 0 24 24"><path d="M18 7V4H6l6 8-6 8h12v-3"/></svg>
-        </Button>
-        <Button Class="format-button" AriaLabel="@T(VexL.MenuMermaid)" @onclick="() => OpenMermaidPicker()">
-            <svg class="format-icon" viewBox="0 0 24 24"><rect x="2" y="8" width="6" height="8" rx="1.5"/><rect x="16" y="2" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/><path d="M8 12h4V5h4M12 12v7h4"/></svg>
-        </Button>
-        <Button Class="format-button" AriaLabel="@T(VexL.HorizontalRule)" @onclick="() => InsertRule()">
-            <svg class="format-icon" viewBox="0 0 24 24"><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="7" x2="9" y2="7"/><line x1="15" y1="17" x2="20" y2="17"/></svg>
-        </Button>
-        <Button Class="format-button" AriaLabel="@T(VexL.Footnote)" @onclick="() => InsertFootnote()">
-            <svg class="format-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 15h8M12 12v6"/></svg>
-        </Button>
+    <div class="format-scroll">
+        <div class="format-toolbar">
+            <Button Class="format-button" IsEnabled="@(_canUndo?.Value ?? false)" AriaLabel="@T(VexL.Undo)" @onclick="() => Vm.Undo()">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M9 14 4 9l5-5" />
+                    <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+                </svg>
+            </Button>
+            <Button Class="format-button" IsEnabled="@(_canRedo?.Value ?? false)" AriaLabel="@T(VexL.Redo)" @onclick="() => Vm.Redo()">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="m15 14 5-5-5-5" />
+                    <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13" />
+                </svg>
+            </Button>
+            <span class="format-divider"></span>
+            <Button Class="format-button" AriaLabel="@T(VexL.Bold)" @onclick="() => WrapBold()">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M6 4h7a4 4 0 0 1 0 8H6zm0 8h8a4 4 0 0 1 0 8H6z" />
+                </svg>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.Italic)" @onclick="() => WrapItalic()">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M10 4h8M6 20h8M14 4 10 20" />
+                </svg>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.Strikethrough)" @onclick="() => WrapStrike()">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M16 4H9a3 3 0 0 0-2.83 4" />
+                    <path d="M14 12a4 4 0 0 1 0 8H6" />
+                    <line x1="4" y1="12" x2="20" y2="12" />
+                </svg>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.Highlight)" @onclick="() => WrapHighlight()">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="m9 11-6 6v3h9l3-3" />
+                    <path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4l8 8Z" />
+                </svg>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.InlineCode)" @onclick="() => WrapCode()">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="m8 8-4 4 4 4m8-8 4 4-4 4M10 12h4" />
+                </svg>
+            </Button>
+            <span class="format-divider"></span>
+            <ComboBox Class="band-heading" ItemsSource="@HeadingItems()" SelectedIndex="@(_headingLevel?.Value ?? 0)" SelectedIndexChanged="OnHeadingLevelChanged" AriaLabel="@T(VexL.BandHeadingLabel)" />
+            <Button Class="format-button" AriaLabel="@T(VexL.Quote)" @onclick="() => QuoteLine()">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M5 11h5v8H5zm9 0h5v8h-5zM5 11a5 5 0 0 1 5-5M14 11a5 5 0 0 1 5-5" />
+                </svg>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.UnorderedList)" @onclick="() => ListLine()">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <line x1="8" y1="6" x2="21" y2="6" />
+                    <line x1="8" y1="12" x2="21" y2="12" />
+                    <line x1="8" y1="18" x2="21" y2="18" />
+                    <line x1="3" y1="6" x2="3.01" y2="6" />
+                    <line x1="3" y1="12" x2="3.01" y2="12" />
+                    <line x1="3" y1="18" x2="3.01" y2="18" />
+                </svg>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.OrderedList)" @onclick="() => OrderedListLine()">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M9 6h12M9 12h12M9 18h12M3 5h2v3M3 11h2l-2 3h2M3 17h2l-2 3h2" />
+                </svg>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.TaskList)" @onclick="() => TaskLine()">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+            </Button>
+            <span class="format-divider"></span>
+            <Button Class="format-button" AriaLabel="@T(VexL.Link)" @onclick="() => InsertLink()">
+                <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                    <path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" />
+                </svg>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.Image)" @onclick="() => InsertImageSnippet()">
+                <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <circle cx="8" cy="9" r="1.5" />
+                    <path d="m3 16 5-5 4 4 3-3 6 6" />
+                </svg>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.Table)" @onclick="() => InsertTable()">
+                <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="16" rx="1" />
+                    <path d="M3 10h18M3 15h18M9 4v16M16 4v16" />
+                </svg>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.CodeBlock)" @onclick="() => InsertCodeBlock()">
+                <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <path d="m9 8-4 4 4 4m6-8 4 4-4 4" />
+                </svg>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.MathBlock)" @onclick="() => InsertMath()">
+                <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                    <path d="M18 7V4H6l6 8-6 8h12v-3" />
+                </svg>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.MenuMermaid)" @onclick="() => OpenMermaidPicker()">
+                <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                    <rect x="2" y="8" width="6" height="8" rx="1.5" />
+                    <rect x="16" y="2" width="6" height="6" rx="1.5" />
+                    <rect x="16" y="16" width="6" height="6" rx="1.5" />
+                    <path d="M8 12h4V5h4M12 12v7h4" />
+                </svg>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.HorizontalRule)" @onclick="() => InsertRule()">
+                <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                    <line x1="4" y1="12" x2="20" y2="12" />
+                    <line x1="4" y1="7" x2="9" y2="7" />
+                    <line x1="15" y1="17" x2="20" y2="17" />
+                </svg>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.Footnote)" @onclick="() => InsertFootnote()">
+                <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <path d="M8 15h8M12 12v6" />
+                </svg>
+            </Button>
+        </div>
     </div>
+    @if (Layout is "source-render" or "three")
+    {
+        <div class="preview-tools">
+            <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+            </svg>
+            <text>@T(VexL.WBRead)</text>
+            <TypographyPicker Vm="@Vm" LanguageVersion="@LanguageVersion" />
+        </div>
+    }
+    else
+    {
+        <TypographyPicker Vm="@Vm" LanguageVersion="@LanguageVersion" />
+    }
 </div>
 
 <style global>
     .edit-options {
-        height: 42px;
+        height: 36px;
         flex-shrink: 0;
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 0 18px;
+        gap: 0;
+        padding: 0;
+        min-width: 0;
+        overflow-x: auto;
         border-bottom: 1px solid var(--line);
         background-color: var(--panel);
+    }
+
+    .format-scroll, .preview-tools {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+    }
+
+    @media (max-width: 1240px) {
+        .edit-options .format-toolbar {
+            gap: 2px;
+        }
+
+        .edit-options .format-scroll {
+            padding: 0 8px;
+        }
+    }
+
+    .preview-tools {
+        padding: 0 10px;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .preview-tools .format-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .preview-tools .typography-picker {
+        margin-right: auto;
+    }
+
+    .edit-options > .typography-picker {
+        margin-right: 20px;
     }
 
     .format-toolbar {
         display: flex;
         align-items: center;
-        gap: 2px;
+        flex-shrink: 0;
+        gap: 5px;
     }
 
     .format-button {
         width: 28px;
         min-height: 28px;
-        padding: 5px;
+        padding: 0;
         border: none;
         border-radius: 6px;
         background-color: transparent;
-        color: var(--fg);
-        font-size: 11px;
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--muted);
     }
 
     .format-button:hover {
@@ -99,6 +240,7 @@
     }
 
     .format-toolbar .band-heading {
+        min-width: 75px;
         height: 26px;
         min-height: 26px;
         padding: 0 6px;

@@ -1,77 +1,107 @@
-<div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value" @onkeydown="OnGlobalKeyDown" @onpointermove="OnRootPointerMove" @onpointerup="OnRootPointerUp">
-    <TitleBar Vm="@Vm" />
-    <div class="header-row"><WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" LanguageCycleRequested="CycleLanguage" ExportHtmlRequested="ExportHtmlAsync" LayoutCycleRequested="CycleLayout" ExportMdRequested="ExportMarkdownAsync" CopyMdRequested="CopyMarkdownAsync" PresentationStartRequested="StartPresentation" SettingsRequested="ToggleSettings" GitToggleRequested="ToggleGit" FocusToggleRequested="ToggleFocus" TypewriterToggleRequested="ToggleTypewriter" />    <ViewSwitcher Vm="@Vm" /></div>
-    <div class="ws-frame">
-        <NavigationRail FileListToggleRequested="ToggleFileList" GitToggleRequested="ToggleGit" SettingsRequested="ToggleSettings" />
+<div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value" style="@CustomColors.Value" @onkeydown="OnGlobalKeyDown" @onpointermove="OnRootPointerMove" @onpointerup="OnRootPointerUp">
+    <TitleBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" FilesVisible="@FilesVisible" OutlineVisible="@OutlineVisible" ToggleFiles="ToggleFileList" ToggleOutline="ToggleOutline" />
+    <div class="ws-frame" data-layout="@_layout.Value">
+        <NavigationRail Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" GitVisible="@_gitVisible.Value" FileListToggleRequested="ToggleFileList" GitToggleRequested="ToggleGit" SettingsRequested="ToggleSettings" />
         @if (_gitVisible.Value)
         {
             <GitPane Vm="@Vm" />
         }
-        else if (Vm.IsFocusMode is false && (_fileListVisible?.Value ?? true) && (_layout?.Value is not ("read" or "map")))
+        else if (FilesVisible)
         {
             <div class="left-column" style="width:@(_sidebarWidth.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;">
-                <WorkspaceRootsBar Vm="@Vm" />
-                <div class="search-box">
-                    <TextBox Class="search-input"
-                             Text="@_searchQuery.Value"
-                             TextChanged="OnSearchQueryChanged"
-                             Watermark="@T(VexL.SearchPlaceholder)" />
+                <div class="panel-head">
+                    <text class="panel-title">@T(VexL.SidebarFilesList)</text>
+                    <Button Class="panel-close" AriaLabel="@T(VexL.NavFilesCollapse)" @onclick="ToggleFileList">
+                        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                        </svg>
+                    </Button>
                 </div>
-                @if (_searchResults?.Value is { Count: > 0 } results)
-                {
-                    <div class="search-results">
-                        @foreach (var file in results)
+                <div class="panel-tools">
+                    <div class="sidebar-search">
+                        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <circle cx="10" cy="10" r="6" />
+                            <path d="m15 15 5 5" />
+                        </svg>
+                        <TextBox Class="filter-text" Text="@_searchQuery.Value" TextChanged="OnSearchQueryChanged" Watermark="@T(_searchBody.Value ? VexL.SearchPlaceholder : VexL.SidebarFilesFilterPlaceholder)" />
+                        @if (_searchQuery.Value.Length > 0)
                         {
-                            <div @key="file.FilePath" class="search-file" @onclick="() => OpenSearchHit(file.FilePath)">
-                                <text class="search-file-root">@Vm.RootNameFor(file.FilePath)</text>
-                                <text class="search-file-name">@file.FileName</text>
-                                @foreach (var hit in file.Hits)
-                                {
-                                    <text @key="hit.LineText" class="search-hit">@hit.LineText</text>
-                                }
-                            </div>
+                            <Button Class="panel-close" AriaLabel="@T(VexL.ClearSearch)" @onclick="() => OnSearchQueryChanged(string.Empty)">×</Button>
                         }
                     </div>
+                    <Button Class="panel-close scope-button @(_searchBody.Value ? "on" : null)" AriaLabel="@T(VexL.SearchPlaceholder)" @onclick="ToggleSearchScope">
+                        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path d="M14 2H5v20h14V7zM14 2v5h5" />
+                            <circle cx="10" cy="13" r="3" />
+                            <path d="m12 15 4 4" />
+                        </svg>
+                    </Button>
+                </div>
+                @if (string.IsNullOrWhiteSpace(_searchQuery.Value))
+                {
+                    <FileTreeView Vm="@Vm" SelectedPath="@Vm.FilePath" LanguageVersion="@Vm.LanguageVersion" />
                 }
-                <FileTreeView Vm="@Vm" />
-                <OutlinePane Vm="@Vm" />
+                else if (_searchResults?.State.Value is { Length: > 0 } results)
+                {
+                    <div class="search-results">
+                        <ItemsRepeater ItemsSource="@results" ItemHeight="@(_searchBody.Value ? 60 : 42)" ItemTemplate="@_searchTemplate" ItemKey="@SearchKey" Style="height:100%;max-height:100%;border:none;" />
+                    </div>
+                }
+                else
+                {
+                    <text class="search-empty">@T(_searchBusy?.State.Value == true ? VexL.SidebarFilesLoading : VexL.QuickOpenEmpty)</text>
+                }
+                <WorkspaceRootsBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
             </div>
-            <div class="sidebar-splitter" role="separator" aria-label="@T(VexL.SidebarResize)" tabindex="0"
-                 @onpointerdown="OnSidebarResizeStart">
-            </div>
+            <div class="sidebar-splitter" role="separator" aria-label="@T(VexL.SidebarResize)" tabindex="0" @onpointerdown="OnSidebarResizeStart"></div>
         }
         <div class="main-column">
-            @if (_gitVisible.Value is false && (_layout?.Value is "instant" or "instant-map"))
+            @if (!_gitVisible.Value)
             {
-                <FormatToolbar Vm="@Vm" />
+                <WorkbenchToolbar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
             }
-            @if (_gitVisible.Value is false && (_layout?.Value is "source" or "three" or "source-render" or "source-map"))
+            @if (!_gitVisible.Value && Vm.ShowEditor)
             {
-                <FormatToolbar Vm="@Vm" />
+                <FormatToolbar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" Layout="@_layout.Value" />
             }
             @if (_gitVisible.Value is false && (_findVisible?.Value ?? false))
             {
                 <FindBar Vm="@Vm" />
             }
-            <div class="view-area">
+            <div class="view-area @(_layout.Value == "three" ? "three-pane" : null)">
                 @if (_gitVisible.Value is false && (_layout?.Value is "instant" or "instant-map"))
                 {
-                    <InstantPane Vm="@Vm" />
+                    <InstantPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
                 }
-                @if (_gitVisible.Value is false && (_layout?.Value is "source" or "three" or "source-render" or "source-map"))
+                @if (!_gitVisible.Value && _layout.Value == "three")
+                {
+                    <div class="comparison-pair">
+                        <EditorPane Vm="@Vm" />
+                        <PreviewPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
+                    </div>
+                }
+                @if (_gitVisible.Value is false && (_layout?.Value is "source" or "source-render" or "source-map"))
                 {
                     <EditorPane Vm="@Vm" />
                 }
-                @if (_gitVisible.Value is false && (_layout?.Value is "read" or "three" or "source-render"))
+                @if (_gitVisible.Value is false && (_layout?.Value is "read" or "source-render"))
                 {
-                    <PreviewPane Vm="@Vm" />
+                    <PreviewPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
                 }
                 @if (_gitVisible.Value is false && (_layout?.Value is "map" or "three" or "source-map" or "instant-map"))
                 {
                     <MapPane Vm="@Vm" />
                 }
             </div>
+            @if (!Vm.IsFocusMode && !_gitVisible.Value)
+            {
+                <StatusBarView Vm="@Vm" Layout="@_layout.Value" LanguageVersion="@Vm.LanguageVersion" />
+            }
         </div>
+        @if (OutlineVisible)
+        {
+            <OutlinePane Vm="@Vm" Closed="ToggleOutline" LanguageVersion="@Vm.LanguageVersion" />
+        }
         @if (Vm.IsPresenting)
         {
             <PresentationBar Vm="@Vm" />
@@ -81,10 +111,6 @@
             <GuideBar Vm="@Vm" />
         }
     </div>
-    @if (Vm.IsFocusMode is false)
-    {
-        <StatusBarView Vm="@Vm" />
-    }
     @if (_paletteVisible?.Value ?? false)
     {
         <CommandPalette Vm="@Vm" />
@@ -101,13 +127,15 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="alertdialog" aria-modal="true">
-                <div class="dlg-titlebar"><text class="dlg-title">@T(VexL.StatusUnsavedChangesNeedDecision)</text></div>
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@T(VexL.StatusUnsavedChangesNeedDecision)</text>
+                </div>
                 <div class="dlg-body">
                     <text class="dlg-msg">@string.Format(T(VexL.OpenGuardMessageFormat), System.IO.Path.GetFileName(_openTargetPath))</text>
                     <text class="dlg-path">@Vm.FilePath</text>
                     <div class="dlg-actions">
                         <Button Class="dlg-btn" @onclick="() => CancelGuardOpen()">@T(VexL.Cancel)</Button>
-                        <Button Class="dlg-btn danger" @onclick="() => DiscardAndOpenAsync()">@T(VexL.Delete)</Button>
+                        <Button Class="dlg-btn danger" @onclick="() => DiscardAndOpenAsync()">@T(VexL.DialogDiscardAndSwitch)</Button>
                         <Button Class="dlg-btn primary" @onclick="() => SaveAndOpenAsync()">@T(VexL.Save)</Button>
                     </div>
                 </div>
@@ -118,7 +146,9 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="alertdialog" aria-modal="true">
-                <div class="dlg-titlebar"><text class="dlg-title">@T(VexL.ReviewRecoveryTitle)</text></div>
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@T(VexL.ReviewRecoveryTitle)</text>
+                </div>
                 <div class="dlg-body">
                     <text class="dlg-msg">@T(VexL.ReviewRecoveryHint)</text>
                     @if (_draftPreviewVisible.Value)
@@ -139,7 +169,9 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="alertdialog" aria-modal="true">
-                <div class="dlg-titlebar"><text class="dlg-title">@T(VexL.ReviewExternalTitle)</text></div>
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@T(VexL.ReviewExternalTitle)</text>
+                </div>
                 <div class="dlg-body">
                     <text class="dlg-msg">@T(VexL.WorkbenchExternalChanged)</text>
                     <text class="dlg-hint">@T(VexL.ReviewExternalHint)</text>
@@ -156,7 +188,9 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="dialog" aria-modal="true">
-                <div class="dlg-titlebar"><text class="dlg-title">@T(VexL.RenameFileTitle)</text></div>
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@T(VexL.RenameFileTitle)</text>
+                </div>
                 <div class="dlg-body">
                     <text class="dlg-label">@T(VexL.RenameFileNameLabel)</text>
                     <TextBox Class="dlg-input" Text="@_renameValue.Value" TextChanged="OnRenameInput" />
@@ -178,7 +212,9 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="alertdialog" aria-modal="true">
-                <div class="dlg-titlebar"><text class="dlg-title">@T(VexL.DeleteConfirmationTitle)</text></div>
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@T(VexL.DeleteConfirmationTitle)</text>
+                </div>
                 <div class="dlg-body">
                     <text class="dlg-msg">@string.Format(T(VexL.DeleteConfirmFileFormat), System.IO.Path.GetFileName(_deleteTargetPath))</text>
                     <text class="dlg-path">@_deleteTargetPath</text>
@@ -201,22 +237,8 @@
         color: var(--fg);
     }
 
-    .header-row {
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding-right: 12px;
-        border-bottom: 1px solid var(--line);
-        background-color: var(--panel);
-    }
-
-    .header-row .ws-toolbar {
-        border-bottom: none;
-        flex-grow: 1;
-    }
-
     .ws-frame {
+        position: relative;
         flex-grow: 1;
         flex-shrink: 1;
         flex-basis: 0px;
@@ -244,7 +266,8 @@
     }
 
     .left-column {
-        height: calc(100vh - 33px);
+        align-self: stretch;
+        overflow: hidden;
         flex-shrink: 0;
         display: flex;
         flex-direction: column;
@@ -267,7 +290,44 @@
         white-space: pre-wrap;
     }
 
-    .view-area > * {
+    .view-area.three-pane {
+        flex-direction: column;
+    }
+
+    .view-area.three-pane > .comparison-pair {
+        flex-grow: 0.916;
+    }
+
+    .comparison-pair {
+        display: flex;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .main-column {
+        position: relative;
+    }
+
+    .ws-frame[data-layout="map"] .document-tools,
+    .ws-frame[data-layout="read"] .document-tools,
+    .ws-frame[data-layout="three"] .document-tools,
+    .ws-frame[data-layout="source-render"] .document-tools,
+    .ws-frame[data-layout="source-map"] .document-tools,
+    .ws-frame[data-layout="instant-map"] .document-tools {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        border: none;
+        background-color: transparent;
+        pointer-events: none;
+    }
+
+    .ws-frame[data-layout="read"] .document-tools.reading-tools,
+    .ws-frame[data-layout="source-render"] .document-tools.reading-tools {
+        pointer-events: auto;
+        z-index: 6;
+    }
+
+    .view-area > *, .comparison-pair > * {
         flex-grow: 1;
         flex-shrink: 1;
         flex-basis: 0px;
@@ -278,6 +338,8 @@
 
     .sidebar-splitter {
         width: 5px;
+        margin: 0 -2px;
+        z-index: 4;
         flex-shrink: 0;
         align-self: stretch;
         cursor: col-resize;
@@ -288,14 +350,103 @@
         background-color: var(--accent-soft, var(--hover));
     }
 
-    .left-column .search-box {
-        width: 100%;
-        padding: 6px 8px;
+    .panel-head {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: space-between;
+        height: 36px;
+        padding: 0 12px;
+        border-bottom: 1px solid var(--line);
     }
 
-    .left-column .search-box .search-input {
-        width: 100%;
+    .panel-title {
+        color: var(--fg);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .panel-head .panel-close {
+        width: 24px;
+        height: 24px;
+        min-height: 24px;
+        border: none;
+        padding: 0;
+        background-color: transparent;
+        color: var(--fg);
+    }
+
+    .panel-head .panel-close:hover {
+        background-color: var(--hover);
+    }
+
+    .panel-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .panel-tools {
+        display: flex;
+        height: 36px;
+        gap: 4px;
+        padding: 4px 10px 4px 12px;
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+        flex-shrink: 0;
+    }
+
+    .sidebar-search {
+        flex: 1;
+        min-width: 0;
         height: 28px;
+        display: flex;
+        align-items: center;
+        padding: 0 5px 0 9px;
+        gap: 6px;
+        border: 1px solid var(--control-border);
+        border-radius: 14px;
+        color: var(--muted);
+        overflow: hidden;
+    }
+
+    .sidebar-search:focus-within { border-color: var(--accent); }
+
+    .panel-tools .panel-close {
+        width: 24px;
+        height: 24px;
+        min-height: 24px;
+        padding: 0;
+        color: var(--muted);
+        border: none;
+        background-color: transparent;
+    }
+
+    .panel-tools .panel-close.on {
+        color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
+    .sidebar-search .filter-text {
+        flex: 1;
+        min-width: 0;
+        min-height: 24px;
+        height: 24px;
+        font-size: 12px;
+        background-color: transparent;
+        border: none;
+        padding: 0;
+        color: var(--fg);
+    }
+
+    .search-empty, .search-results {
+        flex: 1;
+        min-height: 0;
+        padding: 6px;
+    }
+
+    .search-empty {
+        padding: 20px 12px;
+        color: var(--muted);
         font-size: 12px;
     }
 
@@ -304,7 +455,35 @@
     }
 
     .left-column .roots-bar .root-add {
-        width: 100%;
+        flex: 1;
+        min-width: 0;
+        border: none;
+        text-align: left;
+        background-color: transparent;
+        color: var(--fg);
+        font-weight: 400;
+    }
+
+    @media (max-width: 1233px) {
+        .ws-frame .outline-pane {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            z-index: 60;
+            box-shadow: var(--pop-shadow);
+        }
+    }
+
+    @media (max-width: 1399px) {
+        .ws-frame[data-layout="three"] .outline-pane {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            z-index: 60;
+            box-shadow: var(--pop-shadow);
+        }
     }
 </style>
 

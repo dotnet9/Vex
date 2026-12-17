@@ -253,14 +253,22 @@ public sealed partial class MapPane
 
     private static (float Width, float Height) Measure(ChapterMapTree.Node node)
     {
-        var width = node.IsRoot && node.Level == 1 ? 214f : 224f;
-        if (node.IsHeading)
+        var width = node.IsRoot ? 216f : 224f;
+        var usable = width - (node.IsHeading ? 58f : 26f);
+        var size = node.IsHeading ? 13f : 12f;
+        var rows = 1;
+        var used = 0f;
+        foreach (var rune in node.Title.EnumerateRunes())
         {
-            var headingLines = Math.Max(1, (int)MathF.Ceiling(node.Title.Length / 13f));
-            return (width, MathF.Max(ChapterMapLayout.DefaultHeight, 20f + headingLines * 22f));
+            var advance = rune.IsAscii ? size * 0.55f : size;
+            if (used + advance > usable)
+            {
+                rows++;
+                used = 0;
+            }
+            used += advance;
         }
-        var contentLines = Math.Max(1, (int)MathF.Ceiling(node.Title.Length / 28f));
-        return (width, MathF.Max(36f, 16f + contentLines * 20f));
+        return (width, 24f + rows * 20f);
     }
 
     private string MapTitle()
@@ -712,11 +720,12 @@ public sealed partial class MapPane
             return;
         }
         var (width, height) = ViewportSize();
-        var scale = Math.Clamp(MathF.Min(width / MathF.Max(1f, _graph.Width), height / MathF.Max(1f, _graph.Height)),
-            ZoomMinimum, ZoomMaximum);
+        var verticalPadding = height < 180f ? MathF.Min(24f, height / 4f) : 62f;
+        var scale = Math.Clamp(MathF.Min((width - 64f) / MathF.Max(1f, _graph.Width),
+            (height - verticalPadding) / MathF.Max(1f, _graph.Height)), 0.01f, 1f);
         _zoom = scale;
         _panX = (width - _graph.Width * scale) / 2f;
-        _panY = (height - _graph.Height * scale) / 2f;
+        _panY = (height - _graph.Height * scale) / 2f - 4f;
         Invalidate();
     }
 

@@ -1,0 +1,143 @@
+@using Vex.Modules.Workspace.Services
+@using Vex.Modules.Workspace.ViewModels
+
+<div class="document-grid">
+    @if (Reader)
+    {
+        <div class="table-actions">
+            <Button Class="table-action" @onclick="Copy">@Vm.T(VexL.TableCopyMarkdown)</Button>
+            <Button Class="table-action" @onclick="Export">@Vm.T(VexL.TableDownloadCsv)</Button>
+            <Button Class="table-action show-table" @onclick="Show">@Vm.T(VexL.TablePreview)</Button>
+        </div>
+    }
+    <div class="grid-lines">
+        @foreach (var row in Table.Rows)
+        {
+            <div @key="row" class="@(row == Table.Rows[0] ? "grid-row grid-head" : "grid-row")">
+                @foreach (var column in Enumerable.Range(0, row.Length))
+                {
+                    <text @key="column" class="grid-cell" style="@Table.ColumnStyles[column]">@row[column]</text>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    public DocumentTable Table { get; set; } = null!;
+    public bool Reader { get; set; }
+    public Action<DocumentTable>? Preview { get; set; }
+    public int LanguageVersion { get; set; }
+
+    private void Show() => Preview?.Invoke(Table);
+
+    private async void Copy()
+    {
+        if (Root?.Host?.Window.Clipboard is not { } clipboard) return;
+        try
+        {
+            await clipboard.SetTextAsync(Table.Markdown);
+            Vm.SetStatus(Vm.T(VexL.WorkbenchCopied));
+        }
+        catch (Exception error)
+        {
+            Report(error);
+        }
+    }
+
+    private async void Export()
+    {
+        if (Root?.Host?.Window.StorageProvider is not { } provider) return;
+        var table = Table;
+        try
+        {
+            var file = await provider.SaveFileAsync(new AwAUI.Platform.FilePickerOptions
+            {
+                Title = Vm.T(VexL.TableDownloadCsv),
+                    SuggestedFileName = System.IO.Path.ChangeExtension(Vm.FileName ?? "table", "csv"),
+                    DefaultExtension = "csv",
+            });
+            if (file is not null) await table.ExportAsync(file.Path);
+        }
+        catch (Exception error)
+        {
+            Report(error);
+        }
+    }
+
+    private void Report(Exception error)
+    {
+        CodeWF.Toolkit.Logging.Logger.Warn($"[DocumentGrid] {error}", error);
+        Vm.SetStatus(Vm.T(VexL.ErrorMessageActionFailed));
+    }
+}
+
+<style global>
+    .document-grid {
+        width: 100%;
+        color: var(--fg);
+    }
+
+    .table-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: flex-start;
+        height: 48px;
+    }
+
+    .table-actions .table-action {
+        height: 28px;
+        min-height: 28px;
+        padding: 0 10px;
+        border: none;
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 12px;
+        background-color: transparent;
+    }
+
+    .table-actions .table-action:hover {
+        background-color: var(--hover);
+    }
+
+    .grid-lines {
+        border: 1px solid var(--line);
+    }
+
+    .grid-row {
+        display: flex;
+        align-items: stretch;
+    }
+
+    .grid-head {
+        background-color: color-mix(in srgb, var(--fg) 5%, var(--paper));
+    }
+
+    .grid-cell {
+        font-size: 12px;
+        line-height: 1.9;
+        padding: 6px 12px;
+        border-right: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        overflow-wrap: anywhere;
+        flex-shrink: 0;
+    }
+
+    .grid-head > .grid-cell {
+        font-weight: 600;
+    }
+
+    .reader .grid-lines {
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .reader .grid-head {
+        background-color: color-mix(in srgb, var(--accent) 10%, var(--paper));
+    }
+
+    .reader .grid-cell {
+        padding: 10px 14px;
+    }
+</style>

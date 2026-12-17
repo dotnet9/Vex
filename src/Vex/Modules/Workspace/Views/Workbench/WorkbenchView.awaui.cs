@@ -21,17 +21,25 @@ public sealed partial class WorkbenchView
 
     private readonly HtmlPasteConverter _pasteConverter = new();
 
-    private readonly State<bool> _showPreview = new(true);
     private readonly State<bool> _findVisible = new(false);
     private readonly State<bool> _paletteVisible = new(false);
     private readonly State<bool> _settingsVisible = new(false);
     private readonly State<bool> _fileListVisible = new(true);
+    private readonly State<bool> _outlineVisible = new(false);
+    private readonly State<bool> _singleViewFiles = new(false);
+
+    private bool FilesVisible => !Vm.IsFocusMode && !_gitVisible.Value
+        && (_layout.Value == "read" ? _singleViewFiles.Value : _fileListVisible.Value);
+
+    private bool OutlineVisible => !Vm.IsFocusMode && !_gitVisible.Value && _outlineVisible.Value;
+
+    private void ToggleOutline() => _outlineVisible.Value = !_outlineVisible.Peek();
     private readonly State<bool> _aboutVisible = new(false);
     private readonly State<bool> _renameVisible = new(false);
     private readonly State<string> _renameValue = new(string.Empty);
     private readonly State<string> _renameError = new(string.Empty);
     private readonly State<bool> _deleteVisible = new(false);
-    private readonly State<float> _sidebarWidth = new(240f);
+    private readonly State<float> _sidebarWidth = new(226f);
     private readonly State<bool> _conflictVisible = new(false);
     private readonly State<bool> _openGuardVisible = new(false);
     private readonly State<bool> _draftPreviewVisible = new(false);
@@ -50,13 +58,19 @@ public sealed partial class WorkbenchView
     private readonly Vex.Modules.Mcp.Services.McpAuditService _mcpAudit =
         new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "mcp-audit.jsonl"));
     private readonly State<string> _searchQuery = new(string.Empty);
-    private readonly State<System.Collections.Generic.IReadOnlyList<FileSearchResult>?> _searchResults = new(() => null);
-    private System.Threading.CancellationTokenSource? _searchDebounce;
+    private readonly State<bool> _searchBody = new(false);
+    private ObservableStateAdapter<FileSearchResult[]>? _searchResults;
+    private ObservableStateAdapter<bool>? _searchBusy;
+    private Func<object?, Node> _searchTemplate = null!;
+    private static readonly Func<object?, object> SearchKey = value => ((FileSearchResult)value!).FilePath;
     private readonly State<string> _theme = new("light");
     private readonly State<string> _palette = new("graphite");
     private readonly State<string> _layout = new("instant");
     private readonly State<bool> _gitVisible = new(false);
     private ThemeService? _themeService;
+    private IAppearancePreference? _appearance;
+    private State<string>? _colorStyles;
+    private State<string> CustomColors => _colorStyles ??= new(string.Empty);
 
     protected override void OnMount()
     {
@@ -66,16 +80,22 @@ public sealed partial class WorkbenchView
         {
             _sidebarWidth.Value = (float)Math.Clamp(width, 200, 560);
         }
-        _searchResults.Value = Vm.WorkspaceSearchResults;
+        _searchResults = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.WorkspaceSearchResults), x => x.WorkspaceSearchResults);
+        _searchBusy = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.IsSearching), x => x.IsSearching);
+        _searchTemplate = RenderSearchResult;
         _draftDetectionAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.DraftDetectionVersion), x => x.DraftDetectionVersion);
         _draftDetection = _draftDetectionAdapter.State;
         _themeService = Vm.ThemeService;
-        _theme.Value = _themeService.Theme;
-        _palette.Value = _themeService.Palette;
+        _appearance = Root?.Host?.Window.GetFeature<IAppearancePreference>();
+        if (_appearance is not null)
+        {
+            _themeService.SetSystemDark(_appearance.PrefersDark);
+            _appearance.PrefersDarkChanged += _themeService.SetSystemDark;
+        }
+        OnThemeChanged();
         _layout.Value = Vm.Layout;
         _gitVisible.Value = Vm.IsGitVisible;
         _themeService.ThemeChanged += OnThemeChanged;
-        Vm.PropertyChanged += OnVmPropertyChanged;
         Vm.PropertyChanged += OnVmPropertyChanged;
         CodeWF.Toolkit.EventBus.EventBus.Default.Subscribe(this);
         if (HostWindow is { } window)
@@ -89,9 +109,13 @@ public sealed partial class WorkbenchView
         if (_themeService is { } theme)
         {
             theme.ThemeChanged -= OnThemeChanged;
+            if (_appearance is not null) _appearance.PrefersDarkChanged -= theme.SetSystemDark;
         }
         Vm.PropertyChanged -= OnVmPropertyChanged;
         CodeWF.Toolkit.EventBus.EventBus.Default.Unsubscribe(this);
+        _searchResults?.Dispose();
+        _searchBusy?.Dispose();
+        Vm.CancelSearch();
         _draftDetectionAdapter?.Dispose();
         _draftDetectionAdapter = null;
         _draftDetection = null;
@@ -147,8 +171,15 @@ public sealed partial class WorkbenchView
     {
         if (_themeService is { } theme)
         {
-            _theme.Value = theme.Theme;
-            _palette.Value = theme.Palette;
+            Root?.RootElement.SetAttributeOverride("data-theme", theme.Theme);
+            Root?.RootElement.SetAttributeOverride("data-density", theme.Density);
+            Root?.RootElement.SetAttributeOverride("data-palette", theme.Palette);
+            Reactive.Batch(() =>
+            {
+                _theme.Value = theme.Theme;
+                _palette.Value = theme.Palette;
+                CustomColors.Value = theme.CurrentCustom?.Colors(theme.IsDark).Styles() ?? string.Empty;
+            });
             if (HostWindow is { } window)
             {
                 window.Title = Vm.TitleText;
@@ -156,43 +187,24 @@ public sealed partial class WorkbenchView
         }
     }
 
-    private void CyclePalette()
-    {
-        _themeService?.CyclePalette();
-    }
-
-    private void TogglePreview()
-    {
-        if (_showPreview is { } state)
-        {
-            state.Value = !state.Value;
-        }
-    }
-
-    private void ToggleTheme()
-    {
-        _themeService?.Toggle();
-    }
-
     private string T(string key) => Vm.T(key);
 
     private void OnSearchQueryChanged(string value)
     {
         _searchQuery.Value = value;
-        _searchDebounce?.Cancel();
-        _searchDebounce = new System.Threading.CancellationTokenSource();
-        var token = _searchDebounce.Token;
-        _ = System.Threading.Tasks.Task.Run(async () =>
-        {
-            try
-            {
-                await System.Threading.Tasks.Task.Delay(300, token);
-                await Vm.SearchWorkspaceAsync(value);
-            }
-            catch (System.OperationCanceledException)
-            {
-            }
-        }, token);
+        _ = Vm.SearchWorkspaceAsync(value, _searchBody.Peek());
+    }
+
+    private void ToggleSearchScope()
+    {
+        _searchBody.Value = !_searchBody.Peek();
+        _ = Vm.SearchWorkspaceAsync(_searchQuery.Peek(), _searchBody.Peek());
+    }
+
+    private Node RenderSearchResult(object? value)
+    {
+        var file = (FileSearchResult)value!;
+        return new SearchResultRow { File = file, RootName = Vm.RootNameFor(file.FilePath), Open = OpenSearchHit };
     }
 
     private void OpenSearchHit(string path)
@@ -202,7 +214,8 @@ public sealed partial class WorkbenchView
 
     private async Task OpenDocumentGuardedAsync(string path)
     {
-        if (Vm.IsDirty && !string.Equals(Vm.FilePath, path, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(Vm.FilePath, path, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)) return;
+        if (Vm.IsDirty)
         {
             _openTargetPath = path;
             _openGuardVisible.Value = true;
@@ -225,15 +238,15 @@ public sealed partial class WorkbenchView
     private async void SaveAndOpenAsync()
     {
         _openGuardVisible.Value = false;
-        await Vm.SaveAsync();
-        await Vm.OpenPathAsync(_openTargetPath);
+        if (Vm.HasPath) await Vm.SaveAsync();
+        else await SaveAsInternal();
+        if (!Vm.IsDirty) await Vm.OpenPathAsync(_openTargetPath);
     }
 
-    [CodeWF.Toolkit.EventBus.EventHandler]
     private void RegisterShellCommands()
     {
         Vm.RegisterCommand("file.open-folder", "打开文件夹", () => _ = OpenFolderAsync());
-        Vm.RegisterCommand("file.save", "保存", () => _ = Vm.SaveAsync());
+        Vm.RegisterCommand("file.save", T(VexL.WorkbenchSave), SaveDocument);
         Vm.RegisterCommand("file.save-as", "另存为", () => _ = SaveAsInternal());
         Vm.RegisterCommand("file.rename", "重命名", OpenRenameDialog);
         Vm.RegisterCommand("file.delete", "删除文档", OpenDeleteDialog);
@@ -268,10 +281,7 @@ public sealed partial class WorkbenchView
     {
         if (e.Matches(SaveGesture))
         {
-            if (Vm.HasPath)
-            {
-                _ = Vm.SaveAsync();
-            }
+            SaveDocument();
             e.PreventDefault();
         }
         else if (e.Matches(PaletteGesture))
@@ -577,8 +587,17 @@ public sealed partial class WorkbenchView
 
     private void ToggleFileList()
     {
-        _fileListVisible.Value = !_fileListVisible.Value;
+        if (Vm.IsGitVisible)
+        {
+            Vm.ToggleGit();
+            _fileListVisible.Value = true;
+            return;
+        }
+        var visibility = _layout.Peek() == "read" ? _singleViewFiles : _fileListVisible;
+        visibility.Value = !visibility.Peek();
     }
+
+    private void SaveDocument() => _ = Vm.HasPath ? Vm.SaveAsync() : SaveAsInternal();
 
     private void ToggleSettings()
     {
@@ -742,6 +761,10 @@ public sealed partial class WorkbenchView
         {
             window.Title = Vm.TitleText;
         }
+        if (e.PropertyName == nameof(WorkbenchViewModel.RootsVersion) && !string.IsNullOrWhiteSpace(_searchQuery.Peek()))
+        {
+            _ = Vm.SearchWorkspaceAsync(_searchQuery.Peek(), _searchBody.Peek());
+        }
         if (e.PropertyName == nameof(WorkbenchViewModel.Layout))
         {
             _layout.Value = Vm.Layout;
@@ -750,7 +773,8 @@ public sealed partial class WorkbenchView
         {
             _gitVisible.Value = Vm.IsGitVisible;
         }
-        if (e.PropertyName == nameof(WorkbenchViewModel.FocusVersion))
+        if (e.PropertyName is nameof(WorkbenchViewModel.FocusVersion) or nameof(WorkbenchViewModel.LanguageVersion) or nameof(WorkbenchViewModel.FilePath)
+            or nameof(WorkbenchViewModel.IsGuiding) or nameof(WorkbenchViewModel.IsPresenting))
         {
             Invalidate();
         }

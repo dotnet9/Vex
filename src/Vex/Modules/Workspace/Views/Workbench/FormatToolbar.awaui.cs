@@ -13,6 +13,8 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 public sealed partial class FormatToolbar
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
+    public int LanguageVersion { get; set; }
+    public string Layout { get; set; } = "instant";
 
     private State<int>? _headingLevel;
     private ObservableStateAdapter<bool>? _canUndoAdapter;

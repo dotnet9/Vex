@@ -45,6 +45,7 @@ public static class Program
         bool preferGpu = Array.IndexOf(args, "--software") < 0;
         bool openDevTools = Array.IndexOf(args, "--devtools") >= 0;
 
+        AwA.Arc.ArcTheme.Register();
         return AwAppBuilder.Create()
             .UsePlatformDetect()
             .UseGpuRenderer(preferGpu)
@@ -52,6 +53,7 @@ public static class Program
             .ConfigureHost((host, ctx) =>
             {
                 host.UseFluentTheme();
+                AwA.Arc.ArcTheme.Attach(host.Root);
                 var panel = DevToolsPanel.Attach(host, ctx.Platform, ctx.Renderer, ctx.TextEngine);
                 if (openDevTools) panel.Open();
             })
@@ -83,6 +85,8 @@ public sealed class VexApplication : Application
         var appSettings = provider.GetRequiredService<AppSettingsService>();
         var savedSettings = appSettings.Load();
         themeService.Set(savedSettings.Theme);
+        themeService.SetDensity(savedSettings.Density);
+        themeService.RestorePalettes(savedSettings.CustomPalettes);
         themeService.SetPalette(savedSettings.Palette);
         var themeIndex = Array.IndexOf(LaunchArgs, "--theme");
         if (themeIndex >= 0 && themeIndex + 1 < LaunchArgs.Length)
@@ -95,13 +99,16 @@ public sealed class VexApplication : Application
         }
         themeService.ThemeChanged += () => appSettings.Update(s =>
         {
-            s.Theme = themeService.Theme;
+            s.Theme = themeService.Mode;
+            s.Density = themeService.Density;
             s.Palette = themeService.Palette;
+            s.CustomPalettes = themeService.CustomPalettes;
         });
         LanguagePreferences.Apply(provider.GetRequiredService<I18nService>(), appSettings);
 
         var workbenchVm = provider.GetRequiredService<WorkbenchViewModel>();
         workbenchVm.SetLayout(savedSettings.Layout);
+        workbenchVm.RestoreOutline(savedSettings.CollapsedOutlineSections);
         workbenchVm.SetFileSort(savedSettings.FileSortKey);
         workbenchVm.SetEditorPreferences(savedSettings.EditorFontSize, savedSettings.EditorFontFamily);
         workbenchVm.SetAutoSave(savedSettings.AutoSave, savedSettings.AutoSaveDelayMilliseconds);
@@ -123,7 +130,6 @@ public sealed class VexApplication : Application
             workbenchVm.ToggleTypewriterMode();
         }
         workbenchVm.RegisterCommand("file.new", "新建文档", workbenchVm.NewDocument);
-        workbenchVm.RegisterCommand("file.save", "保存", () => _ = workbenchVm.SaveAsync());
         workbenchVm.RegisterCommand("view.theme", "切换深浅主题", themeService.Toggle);
         workbenchVm.RegisterCommand("view.palette-cycle", "循环配色", themeService.CyclePalette);
         workbenchVm.RegisterCommand("view.language-cycle", "循环语言", workbenchVm.CycleLanguage);

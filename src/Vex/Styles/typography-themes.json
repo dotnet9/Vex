@@ -1,12 +1,12 @@
 [
  {
-  "key": "Simple",
-  "label": "简约",
-  "en": "Minimal",
-  "variant": "simple",
-  "light": "#343B43",
-  "dark": "#DFE3E8",
-  "rules": "BODY{--type-size:16px;--type-leading:1.9}BODY h1{font-weight:650}BODY h2,BODY h3{color:var(--fg)}"
+  "key": "SoftSage",
+  "label": "鼠尾草",
+  "en": "Soft Sage",
+  "variant": "sage",
+  "light": "#789889",
+  "dark": "#8FB3A3",
+  "rules": "BODY{--type-size:15px;--type-leading:1.85}BODY h1{text-align:center;font-size:1.9em;font-weight:700;border-bottom:1.5px solid color-mix(in srgb,var(--typography-accent) 35%,transparent);padding-bottom:.5em}BODY h2{text-align:center;font-size:1.35em;font-weight:650;background:color-mix(in srgb,var(--typography-accent) 10%,transparent);border-radius:6px;padding:.5em 0}BODY h3{font-size:1.12em;color:var(--fg);font-weight:650}BODY blockquote{border-left:3px solid var(--typography-accent);background:color-mix(in srgb,var(--typography-accent) 8%,transparent);border-radius:0 8px 8px 0;color:var(--fg);padding:.7em 1.1em}BODY th{background:color-mix(in srgb,var(--typography-accent) 9%,transparent)}BODY td{border-color:color-mix(in srgb,var(--typography-accent) 14%,transparent)}"
  },
  {
   "key": "Basic",
@@ -18,13 +18,67 @@
   "rules": "BODY{--type-size:15px;--type-leading:1.85}BODY h1{border-bottom:1px solid var(--border)}BODY h2{border-bottom:1px solid var(--border);padding-bottom:.45em}BODY h3{color:var(--fg)}"
  },
  {
+  "key": "Simple",
+  "label": "简约",
+  "en": "Minimal",
+  "variant": "simple",
+  "light": "#343B43",
+  "dark": "#DFE3E8",
+  "rules": "BODY{--type-size:16px;--type-leading:1.9}BODY h1{font-weight:650}BODY h2,BODY h3{color:var(--fg)}"
+ },
+ {
   "key": "InkBlack",
   "label": "书卷",
   "en": "Book",
   "variant": "book",
   "light": "#70604F",
   "dark": "#D3BC9A",
-  "rules": "BODY{--type-size:17px;--type-leading:2;font-family:'+serif+"
+  "rules": "BODY{--type-size:17px;--type-leading:2;font-family:\"Noto Serif SC\",\"Songti SC\",SimSun,serif}BODY h1{font-size:2.15em;font-weight:600}BODY h2{font-size:1.45em;font-weight:600;color:var(--fg);margin-top:1.6em}BODY h3{color:var(--fg);font-weight:600}BODY p{text-align:justify;text-indent:2em}BODY blockquote{border-left:1px solid var(--type-decoration);background:transparent;padding:0 1.2em}"
+ },
+ {
+  "key": "GeekBlack",
+  "label": "极客黑",
+  "en": "Geek black",
+  "variant": "geekblack",
+  "light": "#212122",
+  "dark": "#F8FAFC",
+  "rules": "BODY{--type-size:16px;--type-leading:1.750}BODY h1{font-size:1.875em}BODY h2{font-size:1.625em}BODY h3{font-size:1.375em}BODY h4{font-size:1.25em}BODY h5{font-size:1.125em}BODY h6{font-size:1em}BODY h2{color:var(--typography-accent);font-family:var(--mono);border-bottom:1px dashed var(--type-decoration);padding-bottom:.35em}BODY a{color:var(--typography-accent)}BODY blockquote{border-left-color:var(--type-decoration)}BODY h1,BODY h3{font-family:var(--mono)}"
+ },
+ {
+  "key": "OrangeHeart",
+  "label": "橙心",
+  "en": "Orange heart",
+  "variant": "orangeheart",
+  "light": "#EF7060",
+  "dark": "#FF8A75",
+  "rules": "BODY{--type-size:16px;--type-leading:1.750}BODY h1{font-size:1.875em}BODY h2{font-size:1.625em}BODY h3{font-size:1.375em}BODY h4{font-size:1.25em}BODY h5{font-size:1.125em}BODY h6{font-size:1em}BODY h2{color:var(--typography-accent);border-left:4px solid var(--type-decoration);padding:.3em .7em}BODY a{color:var(--typography-accent)}BODY blockquote{border-left-color:var(--type-decoration)}"
+ },
+ {
+  "key": "RedScarlet",
+  "label": "红绯",
+  "en": "Scarlet",
+  "variant": "redscarlet",
+  "light": "#F83929",
+  "dark": "#FF7A70",
+  "rules": "BODY{--type-size:16px;--type-leading:1.750}BODY h1{font-size:1.9375em}BODY h2{font-size:1.625em}BODY h3{font-size:1.375em}BODY h4{font-size:1.25em}BODY h5{font-size:1.125em}BODY h6{font-size:1em}BODY h2{color:var(--typography-accent);border-bottom:2px solid var(--type-decoration);padding-bottom:.35em}BODY a{color:var(--typography-accent)}BODY blockquote{border-left-color:var(--type-decoration)}"
+ },
+ {
+  "key": "ColorfulPurple",
+  "label": "姹紫",
+  "en": "Purple bloom",
+  "variant": "colorfulpurple",
+  "light": "#773098",
+  "dark": "#D8A7F0",
+  "rules": "BODY{--type-size:16px;--type-leading:1.813}BODY h1{font-size:2em}BODY h2{font-size:1.625em}BODY h3{font-size:1.375em}BODY h4{font-size:1.25em}BODY h5{font-size:1.125em}BODY h6{font-size:1em}BODY h2{color:var(--typography-accent);background:color-mix(in srgb,var(--type-decoration) 10%,transparent);padding:.4em .7em;border-radius:4px}BODY a{color:var(--typography-accent)}BODY blockquote{border-left-color:var(--type-decoration)}"
+ },
+ {
+  "key": "Yamabuki",
+  "label": "山吹",
+  "en": "Yamabuki",
+  "variant": "yamabuki",
+  "light": "#FFB11B",
+  "dark": "#FFC247",
+  "rules": "BODY{--type-size:16px;--type-leading:1.750}BODY h1{font-size:1.9375em}BODY h2{font-size:1.625em}BODY h3{font-size:1.375em}BODY h4{font-size:1.25em}BODY h5{font-size:1.125em}BODY h6{font-size:1em}BODY h2{color:var(--typography-accent);background:color-mix(in srgb,var(--type-decoration) 10%,transparent);padding:.4em .7em;border-radius:4px}BODY a{color:var(--typography-accent)}BODY blockquote{border-left-color:var(--type-decoration)}"
  },
  {
   "key": "TechnologyBlue",
@@ -36,6 +90,24 @@
   "rules": "BODY{--type-size:15px;--type-leading:1.85}BODY h1{font-size:1.9em;border-bottom:1px solid var(--border)}BODY h2{font-size:1.3em;background:color-mix(in srgb,var(--typography-accent) 9%,transparent);border-left:3px solid var(--type-decoration);padding:.45em .7em;border-radius:0 4px 4px 0}BODY h3{font-size:1.12em}BODY pre{border:1px solid var(--border);border-radius:6px}BODY code{font-variant-ligatures:none}"
  },
  {
+  "key": "LanQing",
+  "label": "兰青",
+  "en": "Orchid teal",
+  "variant": "lanqing",
+  "light": "#009688",
+  "dark": "#5EEAD4",
+  "rules": "BODY{--type-size:16px;--type-leading:1.750}BODY h1{font-size:1.875em}BODY h2{font-size:1.625em}BODY h3{font-size:1.375em}BODY h4{font-size:1.25em}BODY h5{font-size:1.125em}BODY h6{font-size:1em}BODY h2{color:var(--typography-accent);border-bottom:2px solid var(--type-decoration);padding-bottom:.35em}BODY a{color:var(--typography-accent)}BODY blockquote{border-left-color:var(--type-decoration)}"
+ },
+ {
+  "key": "TenderGreen",
+  "label": "嫩青",
+  "en": "Tender green",
+  "variant": "tendergreen",
+  "light": "#595959",
+  "dark": "#D4D4D4",
+  "rules": "BODY{--type-size:16px;--type-leading:1.750}BODY h1{font-size:1.875em}BODY h2{font-size:1.625em}BODY h3{font-size:1.375em}BODY h4{font-size:1.25em}BODY h5{font-size:1.125em}BODY h6{font-size:1em}BODY h2{color:var(--typography-accent);}BODY a{color:var(--typography-accent)}BODY blockquote{border-left-color:var(--type-decoration)}"
+ },
+ {
   "key": "WeChatFormat",
   "label": "刊物",
   "en": "Editorial",
@@ -43,14 +115,5 @@
   "light": "#24766B",
   "dark": "#8AC8B3",
   "rules": "BODY{--type-size:16px;--type-leading:2}BODY h1{text-align:center;font-size:2em;margin-bottom:.7em}BODY h2{text-align:center;font-size:1.25em;border-top:1px solid var(--type-decoration);border-bottom:1px solid var(--type-decoration);padding:.35em 0}BODY h3{text-align:center;font-size:1.1em;color:var(--fg)}BODY h4{text-align:center}BODY p{text-align:justify}BODY blockquote{border-left:0;text-align:center;padding:.8em 1.3em}"
- },
- {
-  "key": "SoftSage",
-  "label": "鼠尾草",
-  "en": "Soft Sage",
-  "variant": "sage",
-  "light": "#789889",
-  "dark": "#8FB3A3",
-  "rules": "BODY{--type-size:15px;--type-leading:1.85}BODY h1{text-align:center;font-size:1.9em;font-weight:700;border-bottom:1.5px solid color-mix(in srgb,var(--typography-accent) 35%,transparent);padding-bottom:.5em}BODY h2{text-align:center;font-size:1.35em;font-weight:650;background:color-mix(in srgb,var(--typography-accent) 10%,transparent);border-radius:6px;padding:.5em 0}BODY h3{font-size:1.12em;color:var(--fg);font-weight:650}BODY blockquote{border-left:3px solid var(--typography-accent);background:color-mix(in srgb,var(--typography-accent) 8%,transparent);border-radius:0 8px 8px 0;color:var(--fg);padding:.7em 1.1em}BODY th{background:color-mix(in srgb,var(--typography-accent) 9%,transparent)}BODY td{border-color:color-mix(in srgb,var(--typography-accent) 14%,transparent)}"
  }
 ]

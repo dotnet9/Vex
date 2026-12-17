@@ -1,24 +1,50 @@
 <div class="roots-bar">
-    @if (_roots?.Value is { Count: > 0 } roots)
+    @if (_showRoots.Value)
     {
-        @foreach (var path in roots)
-        {
-            <div @key="path" class="root-row @(path == _activeRoot?.Value ? "root-active" : null)" @onclick="() => ActivateRoot(path)">
-                <text class="root-name">@System.IO.Path.GetFileName(path)</text>
-                <div class="root-actions">
-                    <Button Class="root-retry" AriaLabel="@T(VexL.RetryWatcher)" @onclick="() => RetryWatcher(path)">⟳</Button>
-                    <Button Class="root-remove" AriaLabel="@T(VexL.MenuDeleteDocument)" @onclick="() => _ = RemoveRootImpl(path)">×</Button>
-                </div>
-            </div>
-        }
+        <div class="menu-dismiss" @onclick="ToggleRoots"></div>
+        <div class="roots-menu">
+            <Button Class="sort-cycle" AriaLabel="@T(VexL.SortFiles)" @onclick="CycleSort">@Vm.FileSortLabel</Button>
+            @if (_roots?.Value is { Count: > 0 } roots)
+            {
+                @foreach (var path in roots)
+                {
+                    <div @key="path" class="root-row @(path == _activeRoot?.Value ? "root-active" : null)" @onclick="() => ActivateRoot(path)">
+                        <text class="root-name">@System.IO.Path.GetFileName(path)</text>
+                        <div class="root-actions">
+                            <Button Class="root-retry" AriaLabel="@T(VexL.RetryWatcher)" @onclick="() => RetryWatcher(path)">⟳</Button>
+                            <Button Class="root-remove" AriaLabel="@T(VexL.RemoveWorkspaceFolder)" @onclick="() => _ = RemoveRootImpl(path)">×</Button>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
     }
-    <Button Class="root-add" @onclick="() => _ = AddRootAsync()">@T(VexL.WorkspaceAddRoot)</Button>
+    <Button Class="root-add" @onclick="() => _ = AddRootAsync()">
+        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M12 5v14M5 12h14" />
+        </svg>
+        <text>@T(VexL.WorkspaceAddRoot)</text>
+    </Button>
+    <Button Class="roots-more" AriaLabel="@T(VexL.StatusViewMore)" @onclick="ToggleRoots">
+        <svg class="panel-icon" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="1.7" />
+            <circle cx="12" cy="12" r="1.7" />
+            <circle cx="12" cy="19" r="1.7" />
+        </svg>
+    </Button>
+    <Button Class="roots-more" AriaLabel="@T(VexL.OpenFolder)" @onclick='() => Vm.RunCommand("file.open-folder")'>
+        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+        </svg>
+    </Button>
 </div>
 @if (_guardVisible.Value)
 {
     <div class="overlay-layer">
         <div class="app-dialog" role="alertdialog" aria-modal="true">
-            <div class="dlg-titlebar"><text class="dlg-title">@T(VexL.MenuDeleteDocument)</text></div>
+            <div class="dlg-titlebar">
+                <text class="dlg-title">@T(VexL.RemoveWorkspaceFolder)</text>
+            </div>
             <div class="dlg-body">
                 <text class="dlg-msg">@string.Format(T(VexL.RemoveRootUnsavedConfirmFormat), System.IO.Path.GetFileName(_guardPath))</text>
                 <text class="dlg-path">@_guardPath</text>
@@ -34,11 +60,37 @@
 <style>
     .roots-bar {
         flex-shrink: 0;
-        padding: 4px;
-        border-bottom: 1px solid var(--line);
+        padding: 4px 10px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        position: relative;
+        height: 40px;
+        align-items: center;
+        gap: 2px;
+    }
+
+    .roots-menu {
+        position: absolute;
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        left: 8px;
+        right: 8px;
+        bottom: 38px;
+        z-index: 151;
+        max-height: 280px;
+        overflow-y: auto;
+        background-color: var(--elevated);
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        box-shadow: var(--pop-shadow);
+        padding: 5px;
+    }
+
+    .roots-bar .roots-more {
+        border: none;
+        width: 26px;
+        padding: 0;
+        background-color: transparent;
     }
 
     .root-row {
@@ -75,9 +127,14 @@
         color: var(--accent);
     }
 
-    .root-add {
-        min-height: 24px;
-        font-size: 11px;
-        color: var(--muted);
+    .roots-bar .root-add {
+        height: 30px;
+        font-size: 12px;
+        font-weight: 400;
+        justify-content: flex-start;
+        padding: 0 8px;
+        border: none;
+        color: var(--fg);
+        background-color: transparent;
     }
 </style>

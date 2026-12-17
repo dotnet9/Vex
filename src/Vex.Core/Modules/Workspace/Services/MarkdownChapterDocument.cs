@@ -18,7 +18,7 @@ public sealed class MarkdownChapterDocument
         for (var i = 0; i < headings.Length; i++)
         {
             var h = headings[i];
-            var headerEnd = h.Range.Start + h.Range.Length + 1;
+            var headerEnd = Math.Min(text.Length, h.Range.Start + h.Range.Length);
             while (headerEnd < text.Length && text[headerEnd] != '\n') headerEnd++;
             if (headerEnd < text.Length) headerEnd++;
             var end = headings.Skip(i + 1).FirstOrDefault(next => next.Level <= h.Level)?.Range.Start ?? text.Length;

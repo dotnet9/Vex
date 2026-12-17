@@ -1,0 +1,384 @@
+@using Vex.Modules.Appearance.Services
+@using Vex.Modules.Workspace.ViewModels
+
+<div class="appearance-popup" data-mode="@Theme.Theme">
+    @if (_editing.Value)
+    {
+        <text class="appearance-heading">@Vm.T(_original == null ? VexL.WBPaletteAdd : VexL.WBPaletteEdit)</text>
+        <TextBox Class="palette-name" Text="@_name.Value" TextChanged="Rename" Watermark="@Vm.T(VexL.WBPaletteNameHint)" />
+        <div class="palette-fields">
+            <div class="palette-column">
+                <text>@Vm.T(VexL.WBPaletteGroupLight)</text>
+                <TextBox Text="@_light.Value.Paper" TextChanged="LightPaper" Watermark="@Vm.T(VexL.WBPaletteColorPaper)" />
+                <TextBox Text="@_light.Value.Surface" TextChanged="LightSurface" Watermark="@Vm.T(VexL.WBPaletteColorSurface)" />
+                <TextBox Text="@_light.Value.Ink" TextChanged="LightInk" Watermark="@Vm.T(VexL.WBPaletteColorInk)" />
+                <TextBox Text="@_light.Value.Accent" TextChanged="LightAccent" Watermark="@Vm.T(VexL.WBPaletteColorAccent)" />
+            </div>
+            <div class="palette-column palette-labels">
+                <text>@Vm.T(VexL.WBPaletteColorPaper)</text>
+                <text>@Vm.T(VexL.WBPaletteColorSurface)</text>
+                <text>@Vm.T(VexL.WBPaletteColorInk)</text>
+                <text>@Vm.T(VexL.WBPaletteColorAccent)</text>
+            </div>
+            <div class="palette-column">
+                <text>@Vm.T(VexL.WBPaletteGroupDark)</text>
+                <TextBox Text="@_dark.Value.Paper" TextChanged="DarkPaper" Watermark="@Vm.T(VexL.WBPaletteColorPaper)" />
+                <TextBox Text="@_dark.Value.Surface" TextChanged="DarkSurface" Watermark="@Vm.T(VexL.WBPaletteColorSurface)" />
+                <TextBox Text="@_dark.Value.Ink" TextChanged="DarkInk" Watermark="@Vm.T(VexL.WBPaletteColorInk)" />
+                <TextBox Text="@_dark.Value.Accent" TextChanged="DarkAccent" Watermark="@Vm.T(VexL.WBPaletteColorAccent)" />
+            </div>
+        </div>
+        @if (!_light.Value.IsValid || !_dark.Value.IsValid)
+        {
+            <text>@Vm.T(VexL.CustomColorInvalid)</text>
+        }
+        <div class="palette-fields">
+            <Button @onclick="Cancel">@Vm.T(VexL.Cancel)</Button>
+            <Button Class="palette-save" IsEnabled="@(!string.IsNullOrWhiteSpace(_name.Value) && _light.Value.IsValid && _dark.Value.IsValid)" @onclick="Save">@Vm.T(VexL.Save)</Button>
+        </div>
+    }
+    else
+    {
+        <text class="appearance-heading">@Vm.T(VexL.AppearanceDensityTitle)</text>
+        <div class="appearance-switch">
+            @foreach (var item in Densities)
+            {
+                <div @key="item.Key" class="@Option(Theme.Density == item.Key)" role="button" @onclick="() => Theme.SetDensity(item.Key)">
+                    <text>@Vm.T(item.Label)</text>
+                </div>
+            }
+        </div>
+        <text class="appearance-heading">@Vm.T(VexL.AppearanceModeTitle)</text>
+        <div class="appearance-switch">
+            @foreach (var item in Modes)
+            {
+                <div @key="item.Key" class="@Option(Theme.Mode == item.Key)" role="button" @onclick="() => Theme.Set(item.Key)">
+                    <text>@Vm.T(item.Label)</text>
+                </div>
+            }
+        </div>
+        <text class="appearance-heading">@Vm.T(VexL.WBTheme)</text>
+        <div class="appearance-swatches">
+            @foreach (var item in Palettes)
+            {
+                <div @key="item.Key" class="@(Theme.Palette == item.Key ? "swatch selected" : "swatch")" data-swatch="@item.Key" role="button" @onclick="() => Theme.SetPalette(item.Key)">
+                    <div class="swatch-sample">
+                        <span class="swatch-panel"></span>
+                        <svg class="swatch-letters" viewBox="0 0 20 15" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 14 5 2h1l4 12M3 10h5m4-3q6-2 6 2v5m0-4q-6-1-6 2t6 0" />
+                        </svg>
+                        <div class="swatch-lines">
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <span class="swatch-accent"></span>
+                    </div>
+                    <text>@Vm.T(item.Label)</text>
+                    @if (item.Recommended)
+                    {
+                        <text class="recommended">@Vm.T(VexL.ChoiceRecommended)</text>
+                    }
+                    @if (Theme.Palette == item.Key)
+                    {
+                        <svg class="swatch-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M2 8l5 5 7-11" />
+                        </svg>
+                    }
+                </div>
+            }
+            @foreach (var custom in Theme.CustomPalettes)
+            {
+                <div @key="custom.Key" class="@(Theme.Palette == custom.Key ? "swatch selected" : "swatch")" role="button" style="@custom.Colors(Theme.IsDark).Sample()" @onclick="() => Theme.SetPalette(custom.Key)">
+                    <div class="swatch-sample">
+                        <span class="swatch-panel"></span>
+                        <div class="swatch-lines">
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <span class="swatch-accent"></span>
+                    </div>
+                    <text>@custom.Name</text>
+                </div>
+            }
+            <Button Class="new-palette" @onclick="Add">
+                <svg class="swatch-letters" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5">
+                    <path d="M8 1v14M1 8h14" />
+                </svg>
+                <text>@Vm.T(VexL.WBPaletteAdd)</text>
+            </Button>
+        </div>
+        @if (Theme.CurrentCustom is not null)
+        {
+            <Button @onclick="Edit">@Vm.T(VexL.EditCustomPalette)</Button>
+            <Button @onclick="Remove">@Vm.T(VexL.DeleteCustomPalette)</Button>
+        }
+    }
+</div>
+
+@code {
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    public int LanguageVersion { get; set; }
+    private ThemeService Theme => Vm.ThemeService;
+    private static readonly PaletteColors Light = new("#FDFDFD", "#F2F2F2", "#1B1D2E", "#4338CA");
+    private static readonly PaletteColors Dark = new("#141414", "#1C1C1C", "#E6E7F2", "#A5B4FC");
+    private readonly State<bool> _editing = new(false);
+    private readonly State<string> _name = new(string.Empty);
+    private readonly State<PaletteColors> _light = new(Light);
+    private readonly State<PaletteColors> _dark = new(Dark);
+    private CustomPalette? _original;
+    private void Add() => Start(null);
+    private void Edit() => Start(Theme.CurrentCustom);
+    private void Start(CustomPalette? palette)
+    {
+        _original = palette;
+        Reactive.Batch(() =>
+        {
+            _name.Value = palette?.Name ?? string.Empty;
+            _light.Value = palette?.Light ?? Light;
+            _dark.Value = palette?.Dark ?? Dark;
+            _editing.Value = true;
+        });
+    }
+    private void Cancel() => _editing.Value = false;
+    private void Rename(string value) => _name.Value = value;
+    private void LightPaper(string value) => _light.Value = _light.Peek() with { Paper = value };
+    private void LightSurface(string value) => _light.Value = _light.Peek() with { Surface = value };
+    private void LightInk(string value) => _light.Value = _light.Peek() with { Ink = value };
+    private void LightAccent(string value) => _light.Value = _light.Peek() with { Accent = value };
+    private void DarkPaper(string value) => _dark.Value = _dark.Peek() with { Paper = value };
+    private void DarkSurface(string value) => _dark.Value = _dark.Peek() with { Surface = value };
+    private void DarkInk(string value) => _dark.Value = _dark.Peek() with { Ink = value };
+    private void DarkAccent(string value) => _dark.Value = _dark.Peek() with { Accent = value };
+    private void Save()
+    {
+        var key = _original?.Key ?? Guid.NewGuid().ToString("N");
+        if (Theme.SavePalette(new CustomPalette(key, _name.Peek().Trim(), _light.Peek(), _dark.Peek()))) Cancel();
+    }
+    private void Remove() => Theme.RemoveCustom(Theme.Palette);
+    private static readonly (string Key, string Label)[] Densities =
+        [
+        ("compact", VexL.DensityCompact), ("normal", VexL.DensityNormal), ("relaxed", VexL.DensityRelaxed)
+        ];
+    private static readonly (string Key, string Label)[] Modes =
+        [
+        ("light", VexL.ThemeLight), ("dark", VexL.ThemeDark), ("system", VexL.ThemeSystem)
+        ];
+    private static readonly (string Key, string Label, bool Recommended)[] Palettes =
+        [
+        ("graphite", VexL.PaletteGraphite, true), ("indigo", VexL.PaletteIndigo, true), ("teal", VexL.PaletteTeal, true),
+        ("pine", VexL.PalettePine, true), ("sky", VexL.PaletteSky, false), ("amber", VexL.PaletteAmber, false),
+        ("crimson", VexL.PaletteCrimson, false), ("violet", VexL.PaletteViolet, false), ("terracotta", VexL.PaletteTerracotta, false)
+        ];
+
+    protected override void OnMount() => Theme.ThemeChanged += Invalidate;
+    protected override void OnUnmount() => Theme.ThemeChanged -= Invalidate;
+    private static string Option(bool active) => active ? "appearance-option active" : "appearance-option";
+}
+
+<style global>
+    .appearance-popup {
+        position: fixed;
+        right: 234px;
+        top: 36px;
+        width: 430px;
+        max-height: calc(100vh - 48px);
+        overflow-y: auto;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 160;
+        background-color: var(--elevated);
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        box-shadow: var(--pop-shadow);
+        font-size: 12px;
+        color: var(--fg);
+    }
+
+    .appearance-heading {
+        font-weight: 600;
+        line-height: 20px;
+    }
+
+    .appearance-popup .new-palette {
+        width: 129px;
+        height: 91px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        font-size: 12px;
+        background-color: transparent;
+        border: 1px dashed var(--line);
+        color: var(--muted);
+    }
+
+    .palette-fields {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    .palette-column {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1;
+        gap: 6px;
+    }
+
+    .palette-labels {
+        padding-top: 26px;
+        align-items: center;
+        justify-content: space-around;
+    }
+
+    .appearance-switch {
+        display: flex;
+        flex-shrink: 0;
+        height: 28px;
+        padding: 3px;
+        border-radius: 14px;
+        background-color: var(--panel);
+    }
+
+    .appearance-option {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        border-radius: 12px;
+    }
+
+    .appearance-option.active {
+        background-color: var(--paper);
+        color: var(--accent);
+        font-weight: 600;
+    }
+
+    .appearance-swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .swatch {
+        position: relative;
+        width: 129px;
+        height: 77px;
+        padding: 7px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        background-color: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .swatch.selected, .swatch:hover {
+        border-color: var(--accent);
+    }
+
+    .swatch.selected {
+        padding: 6px;
+        border-width: 2px;
+    }
+
+    .swatch-sample {
+        display: flex;
+        align-items: center;
+        height: 38px;
+        gap: 7px;
+        border: 1px solid var(--line);
+        background-color: var(--sample-paper);
+        color: var(--sample-fg);
+        border-radius: 4px;
+    }
+
+    .swatch-panel {
+        width: 25px;
+        height: 100%;
+        border-right: 1px solid var(--line);
+        background-color: var(--sample-panel);
+    }
+
+    .swatch-letters {
+        width: 16px;
+        height: 14px;
+    }
+
+    .swatch-lines {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        width: 24px;
+    }
+
+    .swatch-lines span, .swatch-accent {
+        background-color: color-mix(in srgb, var(--sample-fg) 40%, transparent);
+        height: 4px;
+        border-radius: 2px;
+    }
+
+    .swatch-accent {
+        width: 14px;
+        background-color: var(--sample-accent);
+    }
+
+    .recommended {
+        position: absolute;
+        right: 6px;
+        top: 5px;
+        color: var(--accent-fg);
+        background-color: var(--accent);
+        padding: 0 4px;
+        font-size: 10px;
+        border-radius: 4px;
+    }
+
+    .swatch-check {
+        position: absolute;
+        top: 26px;
+        right: 7px;
+        width: 14px;
+        height: 14px;
+        color: var(--accent);
+    }
+
+    :root[data-density="compact"] .tree-pane .aw-tree-view [part="row"],
+    :root[data-density="relaxed"] .tree-pane .aw-tree-view [part="row"] {
+        height: var(--row-h);
+        min-height: var(--row-h);
+    }
+
+    @media (max-width: 680px) {
+        .appearance-popup {
+            right: 6px;
+            max-width: calc(100vw - 12px);
+        }
+    }
+
+    .appearance-popup[data-mode="light"] .swatch[data-swatch="graphite"] { --sample-paper: #ffffff; --sample-panel: #f4f4f4; --sample-accent: #3F3F46; --sample-fg: #18181B; }
+    .appearance-popup[data-mode="dark"] .swatch[data-swatch="graphite"] { --sample-paper: #101010; --sample-panel: #1c1c1c; --sample-accent: #D4D4D8; --sample-fg: #F4F4F5; }
+    .appearance-popup[data-mode="light"] .swatch[data-swatch="indigo"] { --sample-paper: #fdfdfd; --sample-panel: #f2f2f2; --sample-accent: #4338CA; --sample-fg: #1B1D2E; }
+    .appearance-popup[data-mode="dark"] .swatch[data-swatch="indigo"] { --sample-paper: #141414; --sample-panel: #1c1c1c; --sample-accent: #A5B4FC; --sample-fg: #E6E7F2; }
+    .appearance-popup[data-mode="light"] .swatch[data-swatch="teal"] { --sample-paper: #f5f5f5; --sample-panel: #f3f3f3; --sample-accent: #6F8F7D; --sample-fg: #303B35; }
+    .appearance-popup[data-mode="dark"] .swatch[data-swatch="teal"] { --sample-paper: #1e1e1e; --sample-panel: #232323; --sample-accent: #A2BEAD; --sample-fg: #D4DDD7; }
+    .appearance-popup[data-mode="light"] .swatch[data-swatch="pine"] { --sample-paper: #fcfcfc; --sample-panel: #f4f4f4; --sample-accent: #166534; --sample-fg: #16241A; }
+    .appearance-popup[data-mode="dark"] .swatch[data-swatch="pine"] { --sample-paper: #131313; --sample-panel: #1e1e1e; --sample-accent: #86EFAC; --sample-fg: #E2EFE6; }
+    .appearance-popup[data-mode="light"] .swatch[data-swatch="sky"] { --sample-paper: #fdfdfd; --sample-panel: #f3f3f3; --sample-accent: #0369A1; --sample-fg: #0F2233; }
+    .appearance-popup[data-mode="dark"] .swatch[data-swatch="sky"] { --sample-paper: #131313; --sample-panel: #1f1f1f; --sample-accent: #7DD3FC; --sample-fg: #DDEBF7; }
+    .appearance-popup[data-mode="light"] .swatch[data-swatch="amber"] { --sample-paper: #fdfdfd; --sample-panel: #f3f3f3; --sample-accent: #B45309; --sample-fg: #241E10; }
+    .appearance-popup[data-mode="dark"] .swatch[data-swatch="amber"] { --sample-paper: #141414; --sample-panel: #1d1d1d; --sample-accent: #FCD34D; --sample-fg: #F3EDDF; }
+    .appearance-popup[data-mode="light"] .swatch[data-swatch="crimson"] { --sample-paper: #fcfcfc; --sample-panel: #f2f2f2; --sample-accent: #BE123C; --sample-fg: #2A1517; }
+    .appearance-popup[data-mode="dark"] .swatch[data-swatch="crimson"] { --sample-paper: #111111; --sample-panel: #1c1c1c; --sample-accent: #FDA4AF; --sample-fg: #F6E7E9; }
+    .appearance-popup[data-mode="light"] .swatch[data-swatch="violet"] { --sample-paper: #fcfcfc; --sample-panel: #f2f2f2; --sample-accent: #6D28D9; --sample-fg: #1F1729; }
+    .appearance-popup[data-mode="dark"] .swatch[data-swatch="violet"] { --sample-paper: #111111; --sample-panel: #1b1b1b; --sample-accent: #C4B5FD; --sample-fg: #ECE7F5; }
+    .appearance-popup[data-mode="light"] .swatch[data-swatch="terracotta"] { --sample-paper: #fcfcfc; --sample-panel: #f1f1f1; --sample-accent: #C2410C; --sample-fg: #2B1E14; }
+    .appearance-popup[data-mode="dark"] .swatch[data-swatch="terracotta"] { --sample-paper: #131313; --sample-panel: #1c1c1c; --sample-accent: #FDBA74; --sample-fg: #F4EAE2; }
+</style>

@@ -60,7 +60,7 @@ public sealed class FileTreeService
             return [];
         }
         return Directory.EnumerateFiles(rootPath, "*", SearchOption.AllDirectories)
-            .Where(path => !IsSkippedPath(path) && DocumentStore.IsMarkdownFile(path))
+            .Where(path => !IsSkippedPath(Path.GetRelativePath(rootPath, path)) && DocumentStore.IsMarkdownFile(path))
             .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }

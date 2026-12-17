@@ -19,10 +19,12 @@ public static class OutlineService
         {
             return [];
         }
-        var source = markdown.Replace("\r\n", "\n");
+        var source = markdown;
         var frontMatterEnd = FrontMatterEndOffset(source);
         var blocks = MarkdownParser.Parse(source);
         var items = new List<OutlineItem>();
+        var offset = 0;
+        var line = 1;
         foreach (var block in blocks)
         {
             if (block is not HeadingBlock heading || heading.Range.Start < frontMatterEnd)
@@ -34,10 +36,14 @@ public static class OutlineService
             {
                 continue;
             }
+            while (offset < heading.Range.Start && offset < source.Length)
+            {
+                if (source[offset++] == '\n') line++;
+            }
             items.Add(new OutlineItem(
                 Math.Clamp(heading.Level, 1, 6),
                 title,
-                GetLine(source, heading.Range.Start),
+                line,
                 heading.Range.Start));
         }
         return items;
@@ -83,17 +89,27 @@ public static class OutlineService
         return results;
     }
 
-    private static int GetLine(string source, int offset)
+    public static OutlineRow[] VisibleRows(IReadOnlyList<OutlineItem> items, string query, IReadOnlySet<string> collapsed, int selected)
     {
-        var line = 1;
-        var limit = Math.Clamp(offset, 0, source.Length);
-        for (var i = 0; i < limit; i++)
+        var filter = query.Trim();
+        var rows = new List<OutlineRow>(items.Count);
+        var hiddenBelow = int.MaxValue;
+        for (var i = 0; i < items.Count; i++)
         {
-            if (source[i] == '\n')
+            var item = items[i];
+            if (filter.Length > 0)
             {
-                line++;
+                if (!item.Title.Contains(filter, StringComparison.OrdinalIgnoreCase)
+                    && !item.Number.StartsWith(filter, StringComparison.Ordinal)) continue;
             }
+            else if (item.Level > hiddenBelow) continue;
+            var hasChildren = filter.Length == 0 && i + 1 < items.Count && items[i + 1].Level > item.Level;
+            var folded = hasChildren && collapsed.Contains(item.Number);
+            hiddenBelow = folded ? item.Level : int.MaxValue;
+            rows.Add(new OutlineRow(item, hasChildren, folded, item.SourceOffset == selected));
         }
-        return line;
+        return rows.ToArray();
     }
 }
+
+public sealed record OutlineRow(OutlineItem Item, bool HasChildren, bool Folded, bool Selected);

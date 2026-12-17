@@ -10,42 +10,58 @@ public sealed partial class StatusBarView
     public WorkbenchViewModel Vm { get; set; } = null!;
 
     private ObservableStateAdapter<string>? _statusAdapter;
-    private ObservableStateAdapter<string>? _pathAdapter;
+    public int LanguageVersion { get; set; }
+    public string Layout { get; set; } = "instant";
     private ObservableStateAdapter<int>? _wordsAdapter;
-    private ObservableStateAdapter<int>? _charsAdapter;
+    private ObservableStateAdapter<double>? _zoom;
+
+    private void ResetZoom() => Vm.SetReadingZoom(100);
     private State<string>? _status;
-    private State<string>? _path;
     private State<int>? _words;
-    private State<int>? _chars;
 
     protected override void OnMount()
     {
         _statusAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.StatusText), x => x.StatusText);
         _status = _statusAdapter.State;
-        _pathAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.FilePath), x => x.FilePath ?? string.Empty);
-        _path = _pathAdapter.State;
         _wordsAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.WordCount), x => x.WordCount);
         _words = _wordsAdapter.State;
-        _charsAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.CharacterCount), x => x.CharacterCount);
-        _chars = _charsAdapter.State;
+        _zoom = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.ReadingZoom), vm => vm.ReadingZoom);
         Invalidate();
     }
 
     protected override void OnUnmount()
     {
         _statusAdapter?.Dispose();
-        _pathAdapter?.Dispose();
         _wordsAdapter?.Dispose();
-        _charsAdapter?.Dispose();
+        _zoom?.Dispose();
         _statusAdapter = null;
-        _pathAdapter = null;
         _wordsAdapter = null;
-        _charsAdapter = null;
         _status = null;
-        _path = null;
         _words = null;
-        _chars = null;
     }
+
+    private string Message()
+    {
+        var status = _status?.Value;
+        if (!string.IsNullOrEmpty(status) && status != T(VexL.WorkbenchReady))
+        {
+            return status;
+        }
+        return Layout switch
+        {
+            "instant" or "instant-map" => T(VexL.WBInstantHint),
+            "read" or "map" or "three" or "source-render" or "source-map" => string.Empty,
+            _ => T(VexL.SourcePaneHint),
+        };
+    }
+
+    private string ModeLabel() => T(Layout switch
+    {
+        "instant" or "instant-map" => VexL.LayoutInstant,
+        "read" => VexL.LayoutRead,
+        "map" => VexL.LayoutMap,
+        _ => VexL.LayoutSource,
+    });
 
     private string T(string key) => Vm.T(key);
 }

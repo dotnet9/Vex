@@ -1,10 +1,26 @@
 <div class="view-switch" data-active="@ActiveKey()">
-    <Button Class="switch-btn @(_layout?.Value is "instant" or "source" ? "on" : null)"
-            @onclick="() => SwitchToEdit()">编辑</Button>
-    <Button Class="switch-btn @(_layout?.Value is "read" or "source-render" ? "on" : null)"
-            @onclick="() => SwitchToRead()">阅读</Button>
-    <Button Class="switch-btn @(_layout?.Value is "map" or "source-map" or "instant-map" ? "on" : null)"
-            @onclick="() => SwitchToMap()">导图</Button>
+    <Button Class="switch-btn @(ActiveKey() == "edit" ? "on" : null)" @onclick="SwitchToEdit">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M17 3a2.8 2.8 0 0 1 4 4L11 17l-5 1 1-5z" />
+        </svg>
+        <text>@Vm.T(VexL.WBEdit)</text>
+    </Button>
+    <Button Class="switch-btn @(ActiveKey() == "read" ? "on" : null)" @onclick="SwitchToRead">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M2 12Q12 -4 22 12Q12 28 2 12Z" />
+            <circle cx="12" cy="12" r="3" />
+        </svg>
+        <text>@Vm.T(VexL.WBRead)</text>
+    </Button>
+    <Button Class="switch-btn @(ActiveKey() == "map" ? "on" : null)" @onclick="SwitchToMap">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <rect x="2" y="9" width="6" height="6" rx="1" />
+            <path d="M8 12h4m4-7h-4v14h4" />
+            <rect x="16" y="2" width="6" height="6" rx="1" />
+            <rect x="16" y="16" width="6" height="6" rx="1" />
+        </svg>
+        <text>@Vm.T(VexL.WBMap)</text>
+    </Button>
 </div>
 
 <style global>
@@ -12,30 +28,36 @@
         flex-shrink: 0;
         display: flex;
         align-items: center;
-        position: relative;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background-color: var(--panel);
-        overflow: hidden;
+        gap: 3px;
     }
 
-    .switch-btn {
-        width: 72px;
-        min-height: 30px;
+    .view-switch .switch-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 10px;
+        min-width: 64px;
+        height: 35px;
         border: none;
-        border-radius: 0;
+        border-radius: 6px;
         background-color: transparent;
         color: var(--muted);
         font-size: 12px;
+        font-weight: 400;
     }
 
-    .switch-btn.on {
+    .switch-btn .tab-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .view-switch .switch-btn:hover {
+        background-color: var(--hover);
+    }
+
+    .view-switch .switch-btn.on {
         background-color: var(--accent-soft);
-        color: var(--accent);
-        font-weight: 600;
-    }
-
-    .switch-btn:hover {
-        color: var(--accent);
+        border-bottom: 2px solid var(--accent);
+        color: var(--fg);
     }
 </style>

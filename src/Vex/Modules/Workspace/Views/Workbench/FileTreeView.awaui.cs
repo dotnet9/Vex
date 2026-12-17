@@ -20,6 +20,8 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 public sealed partial class FileTreeView
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
+    public string? SelectedPath { get; set; }
+    public int LanguageVersion { get; set; }
 
     private readonly FileTreeService _fileTree = new(new DocumentStore());
 
@@ -274,12 +276,6 @@ public sealed partial class FileTreeView
         }
     }
 
-    private void CycleFileSort()
-    {
-        Vm.CycleFileSort();
-        AppSettingsService.CreateDefault().Update(settings => settings.FileSortKey = Vm.FileSortKey);
-    }
-
     private void OnTreeSelected(object? key)
     {
         if (key is string path && File.Exists(path) && DocumentStore.IsMarkdownFile(path))
@@ -296,8 +292,7 @@ public sealed partial class FileTreeView
         {
             return _savedExpandedFolders.Cast<object>().ToList();
         }
-        var root = _tree?.Value;
-        return root is null ? [] : [root.FullPath];
+        return Vm.MountedRootPaths.Cast<object>().ToArray();
     }
 
     private void OnExpandedKeysChanged(IReadOnlyCollection<object> keys)

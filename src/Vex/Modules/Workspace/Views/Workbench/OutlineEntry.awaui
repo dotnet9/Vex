@@ -1,0 +1,81 @@
+@using Vex.Core.Outline
+@using Vex.Modules.Workspace.ViewModels
+
+<div class="outline-line @(Row.Selected ? "on" : null)" data-level="@Row.Item.Level">
+    @if (Row.HasChildren)
+    {
+        <Button Class="outline-chevron" AriaLabel="@Row.Item.Title" @onclick="Toggle">
+            @if (Row.Folded)
+            {
+                <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path d="m9 6 6 6-6 6" />
+                </svg>
+            }
+            else
+            {
+                <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
+            }
+        </Button>
+    }
+    else
+    {
+        <div class="outline-spacer"></div>
+    }
+    <Button Class="outline-row" AriaLabel="@Row.Item.Title" @onclick="Navigate">
+        <text class="outline-number">@Row.Item.Number</text>
+        <text class="outline-text">@Row.Item.Title</text>
+    </Button>
+</div>
+
+@code {
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    public OutlineRow Row { get; set; } = null!;
+
+    private void Toggle() => Vm.ToggleSection(Row.Item);
+    private void Navigate() => Vm.NavigateToOutline(Row.Item);
+}
+
+<style global>
+    .outline-line {
+        display: flex;
+        align-items: center;
+        border-radius: 6px;
+        height: 28px;
+        min-width: 0;
+    }
+
+    .outline-line[data-level="2"] { padding-left: 12px; }
+    .outline-line[data-level="3"] { padding-left: 24px; }
+    .outline-line[data-level="4"] { padding-left: 36px; }
+    .outline-line[data-level="5"] { padding-left: 48px; }
+    .outline-line[data-level="6"] { padding-left: 60px; }
+
+    .outline-line:hover { background-color: var(--hover); }
+    .outline-line.on { background-color: var(--accent-soft); }
+
+    .outline-line .outline-row, .outline-line .outline-chevron {
+        background-color: transparent;
+        border: none;
+        padding: 0;
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    .outline-line .outline-chevron, .outline-spacer {
+        width: 20px;
+        flex-shrink: 0;
+        color: var(--muted);
+    }
+
+    .outline-line .outline-row {
+        flex: 1;
+        min-width: 0;
+        justify-content: flex-start;
+        overflow: hidden;
+    }
+
+    .outline-number { color: var(--muted); font-size: 11px; }
+    .outline-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>

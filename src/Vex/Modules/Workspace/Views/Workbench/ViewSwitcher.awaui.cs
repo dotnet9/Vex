@@ -7,6 +7,7 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 public sealed partial class ViewSwitcher
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
+    public int LanguageVersion { get; set; }
 
     private ObservableStateAdapter<string>? _layoutAdapter;
     private State<string>? _layout;
@@ -29,13 +30,14 @@ public sealed partial class ViewSwitcher
     {
         return _layout?.Value switch
         {
-            "read" or "source-render" => "read",
-            "map" or "source-map" or "instant-map" => "map",
+            "read" => "read",
+            "map" => "map",
+            "three" or "source-render" or "source-map" or "instant-map" => "compare",
             _ => "edit",
         };
     }
 
-    private void SwitchToEdit() => Vm.SetLayout("instant");
+    private void SwitchToEdit() => Vm.SetLayout(Vm.Layout is "source" or "source-render" or "source-map" or "three" ? "source" : "instant");
 
     private void SwitchToRead() => Vm.SetLayout("read");
 

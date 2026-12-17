@@ -56,6 +56,20 @@ public sealed class InstantEditingTests : IDisposable
     }
 
     [Fact]
+    public void MultilineBlocksPreserveClosingLinesAndSeparators()
+    {
+        const string markdown = "> 完整的引用。\r\n\r\n| 甲 | 乙 |\r\n| --- | --- |\r\n| 末行 | 2 |\r\n\r\n```cs\r\n42\r\n```";
+        var blocks = InstantEditing.Slice(markdown);
+        Assert.Equal("> 完整的引用。", blocks[0].Raw);
+        Assert.EndsWith("| 末行 | 2 |", blocks[1].Raw);
+        Assert.EndsWith("42\r\n```", blocks[2].Raw);
+        foreach (var block in blocks)
+        {
+            Assert.Equal(markdown, InstantEditing.Commit(markdown, block.Start, block.End, block.Raw));
+        }
+    }
+
+    [Fact]
     public void Commit_ReplacesBlockRangeOnly()
     {
         var blocks = InstantEditing.Slice(Sample);

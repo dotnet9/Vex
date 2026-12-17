@@ -5,16 +5,12 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Vex.Core.Messaging;
 using AwAUI.Mvvm;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
 using Vex.Core.Export;
 using Vex.Core.FrontMatter;
 using Vex.Core.Outline;
-using Vex.Modules.Appearance.Services;
-using Vex.Modules.Workspace.Services;
-using Vex.Modules.Appearance.Services;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Services;
@@ -362,6 +358,15 @@ public sealed class WorkbenchViewModel : ObservableObject
     }
 
     public string TypographyKey { get; private set; } = "Simple";
+    public double ReadingZoom { get; private set; } = 100;
+
+    public void SetReadingZoom(double percent)
+    {
+        var value = Math.Clamp(Math.Round(percent), 50, 200);
+        if (ReadingZoom == value || !double.IsFinite(value)) return;
+        ReadingZoom = value;
+        RaisePropertyChanged(nameof(ReadingZoom));
+    }
 
     public IReadOnlyList<TypographyTheme> TypographyThemes => _typographyService.Themes;
 
@@ -447,8 +452,44 @@ public sealed class WorkbenchViewModel : ObservableObject
         return true;
     }
 
+    public event Action<int>? OutlineNavigated;
+
+    private readonly HashSet<string> _collapsedSections = [];
+    public string OutlineQuery { get; private set; } = string.Empty;
+    public OutlineRow[] OutlineRows { get; private set; } = [];
+
+    public void RestoreOutline(IEnumerable<string> collapsed)
+    {
+        _collapsedSections.Clear();
+        _collapsedSections.UnionWith(collapsed);
+        RefreshOutline();
+    }
+
+    public void FilterOutline(string query)
+    {
+        if (OutlineQuery == query) return;
+        OutlineQuery = query;
+        RaisePropertyChanged(nameof(OutlineQuery));
+        RefreshOutline();
+    }
+
+    public void ToggleSection(OutlineItem item)
+    {
+        if (!_collapsedSections.Add(item.Number)) _collapsedSections.Remove(item.Number);
+        AppSettingsService.CreateDefault().Update(settings => settings.CollapsedOutlineSections = [.. _collapsedSections]);
+        RefreshOutline();
+    }
+
+    private void RefreshOutline()
+    {
+        OutlineRows = OutlineService.VisibleRows(OutlineItems, OutlineQuery, _collapsedSections, SelectedChapterStart);
+        RaisePropertyChanged(nameof(OutlineRows));
+    }
+
     public void NavigateToOutline(OutlineItem item)
     {
+        SelectChapter(item.SourceOffset);
+        OutlineNavigated?.Invoke(item.SourceOffset);
         EventBus.Default.Publish(new NavigateToLineCommand(item.Line));
     }
 
@@ -876,6 +917,14 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public IReadOnlyList<InstantBlock> InstantBlocks() => InstantEditing.Slice(Store.Markdown);
 
+    public void ToggleDocumentTask(InstantBlock block)
+    {
+        if (!block.IsPlainTask || block.End > Markdown.Length ||
+            !Markdown.AsSpan(block.Start, block.End - block.Start).SequenceEqual(block.Raw)) return;
+        var mark = block.Start + block.Raw.IndexOf('[') + 1;
+        SetMarkdown(Markdown[..mark] + (block.Checked == true ? " " : "x") + Markdown[(mark + 1)..]);
+    }
+
     public void CommitInstantBlock(int start, int end, string raw)
     {
         var updated = InstantEditing.Commit(Store.Markdown, start, end, raw);
@@ -1145,6 +1194,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             return;
         }
         SelectedChapterStart = start;
+        RefreshOutline();
         MapSelectionVersion++;
         RaisePropertyChanged(nameof(SelectedChapterStart));
         RaisePropertyChanged(nameof(MapSelectionVersion));
@@ -1186,29 +1236,62 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public string WorkspaceSearchQuery { get; private set; } = string.Empty;
 
-    public IReadOnlyList<FileSearchResult> WorkspaceSearchResults { get; private set; } = Array.Empty<FileSearchResult>();
+    public FileSearchResult[] WorkspaceSearchResults { get; private set; } = [];
 
     public bool IsSearching { get; private set; }
 
-    public async Task SearchWorkspaceAsync(string query)
+    private CancellationTokenSource? _search;
+
+    public void CancelSearch()
     {
+        _search?.Cancel();
+        _search = null;
+        IsSearching = false;
+        RaisePropertyChanged(nameof(IsSearching));
+    }
+
+    public async Task SearchWorkspaceAsync(string query, bool includeBody = true)
+    {
+        CancelSearch();
         WorkspaceSearchQuery = query;
         RaisePropertyChanged(nameof(WorkspaceSearchQuery));
-        if (RootPath is null || query.Trim().Length == 0)
-        {
-            WorkspaceSearchResults = Array.Empty<FileSearchResult>();
-            IsSearching = false;
-            RaisePropertyChanged(nameof(WorkspaceSearchResults));
-            RaisePropertyChanged(nameof(IsSearching));
-            return;
-        }
+        WorkspaceSearchResults = [];
+        RaisePropertyChanged(nameof(WorkspaceSearchResults));
+        var term = query.Trim();
+        if (term.Length == 0) return;
+
+        using var request = new CancellationTokenSource();
+        _search = request;
         IsSearching = true;
         RaisePropertyChanged(nameof(IsSearching));
-        var results = await FullTextSearchService.SearchAsync(RootPath, query.Trim(), caseSensitive: false);
-        IsSearching = false;
-        WorkspaceSearchResults = results;
-        RaisePropertyChanged(nameof(WorkspaceSearchResults));
-        RaisePropertyChanged(nameof(IsSearching));
+        try
+        {
+            var token = request.Token;
+            var roots = MountedRoots.ToArray();
+            if (includeBody) await Task.Delay(200, token);
+            var results = await Task.Run(() =>
+            {
+                var files = roots.SelectMany(root => FullTextSearchService.Paths(root.Tree))
+                    .Distinct(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+                return FullTextSearchService.SearchFilesAsync(files, term, false, 3, includeBody, true, token);
+            }, token);
+            if (token.IsCancellationRequested) return;
+            WorkspaceSearchResults = results;
+            RaisePropertyChanged(nameof(WorkspaceSearchResults));
+        }
+        catch (OperationCanceledException exception) when (request.IsCancellationRequested)
+        {
+            System.Diagnostics.Trace.WriteLine(exception.Message);
+        }
+        finally
+        {
+            if (ReferenceEquals(_search, request))
+            {
+                _search = null;
+                IsSearching = false;
+                RaisePropertyChanged(nameof(IsSearching));
+            }
+        }
     }
 
     public FindMatch? CurrentMatch => FindCurrent >= 0 && FindCurrent < FindMatches.Count ? FindMatches[FindCurrent] : null;
@@ -1724,9 +1807,9 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private Timer? _autoSaveTimer;
 
-    public double EditorFontSize { get; private set; } = 14;
+    public double EditorFontSize { get; private set; } = 15;
 
-    public string EditorFontFamily { get; private set; } = "ui-monospace, Consolas, \"Courier New\", monospace";
+    public string EditorFontFamily { get; private set; } = "\"Cascadia Code\", Consolas, \"Microsoft YaHei UI\", monospace";
 
     public int EditorPrefsVersion { get; private set; }
 
@@ -1795,10 +1878,13 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private void RecountContent()
     {
+        RaisePropertyChanged(nameof(Markdown));
+        RaisePropertyChanged(nameof(IsDirty));
         (WordCount, CharacterCount) = CountWordsAndChars(Store.Markdown);
         RaisePropertyChanged(nameof(WordCount));
         RaisePropertyChanged(nameof(CharacterCount));
         OutlineItems = OutlineService.WithNumbers(OutlineService.Extract(Store.Markdown));
+        if (SelectedChapterStart == -1) RefreshOutline();
         RaisePropertyChanged(nameof(OutlineItems));
         var frontMatter = FrontMatterService.Parse(Store.Markdown);
         FrontMatterEntries = frontMatter.Entries;
@@ -1824,9 +1910,19 @@ public sealed class WorkbenchViewModel : ObservableObject
         var words = 0;
         var chars = 0;
         var inWord = false;
+        var offset = 0;
         foreach (var rune in text.EnumerateRunes())
         {
             chars++;
+            var index = offset;
+            offset += rune.Utf16SequenceLength;
+            if (rune.Value is 'x' or 'X' && index >= 3 && index + 1 < text.Length &&
+                text[index - 1] == '[' && text[index + 1] == ']' && text[index - 2] == ' ' &&
+                text[index - 3] is '-' or '*' or '+')
+            {
+                inWord = false;
+                continue;
+            }
             if (IsCjk(rune))
             {
                 words++;

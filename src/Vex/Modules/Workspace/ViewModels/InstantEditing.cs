@@ -5,7 +5,29 @@ using Vex.Modules.Workspace.Services;
 
 namespace Vex.Modules.Workspace.ViewModels;
 
-public sealed record InstantBlock(int Index, int Start, int End, string Kind, string Raw, string Plain, int Level);
+public sealed record InstantBlock(int Index, int Start, int End, string Kind, string Raw, string Plain, int Level)
+{
+    public bool? Checked { get; init; }
+    public DocumentTable? Table { get; init; }
+    public bool IsPlainQuote => Kind == "quote" && Raw.TrimStart().TrimStart('>').Trim() == Plain && IsPlainText;
+    public bool IsPlainTask => Checked.HasValue && Raw.Contains('[') && Raw.TrimEnd().EndsWith("] " + Plain, StringComparison.Ordinal) && IsPlainText;
+    public bool IsPlainParagraph => Kind == "paragraph" && Raw == Plain && IsPlainText;
+    private bool IsPlainText => Plain.AsSpan().IndexOfAny("*_~`[]<>$\\&") < 0;
+    public bool IsPlainHeading => Kind == "heading" && Level is >= 1 and <= 3
+        && Raw.TrimStart('#').Trim() == Plain
+        && Plain.AsSpan().IndexOfAny("*_~`[]<>$\\") < 0;
+}
+
+public sealed class InstantEditSession(string original, int start, int end)
+{
+    public string Original => original;
+    public int Start => start;
+
+    public string Update(string draft) => string.Concat(original.AsSpan(0, start), draft, original.AsSpan(end));
+
+    public int Translate(int offset, int currentLength) =>
+        offset < end ? offset : offset + currentLength - original.Length;
+}
 
 public static class InstantEditing
 {
@@ -18,12 +40,19 @@ public static class InstantEditing
         {
             var block = blocks[i];
             var start = OffsetOf(lineStarts, block.Line);
-            var endLine = Math.Min(block.EndLine, lineStarts.Length);
-            var end = endLine > block.Line
-                ? Math.Min(OffsetOf(lineStarts, endLine), markdown.Length)
-                : Math.Min(start + (block.Raw.Length > 0 ? block.Raw.Length : 0), markdown.Length);
-            var raw = markdown[start..end].TrimEnd('\r', '\n');
-            result.Add(new InstantBlock(i, start, end, block.Kind, raw, block.Plain, block.Level));
+            var end = block.EndLine < lineStarts.Length
+                ? OffsetOf(lineStarts, block.EndLine + 1)
+                : markdown.Length;
+            while (end > start && markdown[end - 1] is '\r' or '\n')
+            {
+                end--;
+            }
+            var raw = markdown[start..end];
+            result.Add(new InstantBlock(i, start, end, block.Kind, raw, block.Plain, block.Level)
+            {
+                Checked = block.Checked,
+                Table = block.Kind == "table" ? DocumentTable.TryParse(raw) : null,
+            });
         }
         return result;
     }

@@ -1,44 +1,91 @@
 <div class="ws-toolbar">
-    <Button @onclick="() => _ = OpenFolderAsync()">@T(VexL.OpenFolder)</Button>
-    <Button @onclick="() => Vm.NewDocument()">@T(VexL.WorkbenchNew)</Button>
-    <Button @onclick="() => _ = SaveAsync()" IsEnabled="@(_isDirty?.Value ?? false)">@T(VexL.WorkbenchSave)</Button>
-    <Button @onclick="() => _ = SaveAsAsync()">@T(VexL.WorkbenchSaveAs)</Button>
-    <Button @onclick="() => PreviewToggleRequested?.Invoke()">@T(VexL.PreviewPaneTitle)</Button>
-    <Button @onclick="() => FindToggleRequested?.Invoke()">@T(VexL.WorkbenchFind)</Button>
-    <Button @onclick="() => ExportHtmlRequested?.Invoke()">@T(VexL.WorkbenchExportHtml)</Button>
-    <Button @onclick="() => LayoutCycleRequested?.Invoke()">@LayoutLabel()</Button>
-    <Button @onclick="() => ExportMdRequested?.Invoke()">@T(VexL.WorkbenchExportMd)</Button>
-    <Button @onclick="() => CopyMdRequested?.Invoke()">@T(VexL.WorkbenchCopyMd)</Button>
-    <Button @onclick="() => PresentationStartRequested?.Invoke()">@T(VexL.PresentationStart)</Button>
-    <Button @onclick="() => ThemeToggleRequested?.Invoke()">@(_isDark?.Value ?? false ? T(VexL.WorkbenchThemeLight) : T(VexL.WorkbenchThemeDark))</Button>
-    <Button @onclick="() => PaletteCycleRequested?.Invoke()">@T(VexL.WorkbenchPalette)</Button>
-    <Button @onclick="() => SettingsRequested?.Invoke()">@T(VexL.SettingsTitle)</Button>
-    <Button @onclick="() => GitToggleRequested?.Invoke()">Git</Button>
-    <Button @onclick="() => FocusToggleRequested?.Invoke()" Class="@((Vm.IsFocusMode) ? "on" : "")">@T(VexL.WBFocusMode)</Button>
-    <Button @onclick="() => TypewriterToggleRequested?.Invoke()" Class="@((Vm.IsTypewriterMode) ? "on" : "")">@T(VexL.WBTypewriterMode)</Button>
-    <Button @onclick="() => LanguageCycleRequested?.Invoke()">@T(VexL.WorkbenchLanguage)·@(_languageName?.Value ?? string.Empty)</Button>
+    <ViewSwitcher Vm="@Vm" LanguageVersion="@LanguageVersion" />
+    @if (_layout?.State.Value == "read")
+    {
+        <TypographyPicker Vm="@Vm" LanguageVersion="@LanguageVersion" />
+    }
+    <Button Class="layout-trigger @(_layout?.State.Value is "three" or "source-render" or "source-map" or "instant-map" ? "on" : null)" AriaLabel="@T(VexL.WSLayoutTitle)" @onclick="ToggleLayouts">
+        <text>@Vm.T(VexL.LayoutCurrentFormat, LayoutLabel())</text>
+        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="m6 9 6 6 6-6" />
+        </svg>
+    </Button>
+    @if (_layoutsOpen.Value)
+    {
+        <div class="menu-dismiss" @onclick="ToggleLayouts"></div>
+        <div class="layout-picker" role="menu">
+            <text class="layout-heading">@T(VexL.WSLayoutTitle)</text>
+            @foreach (var option in Layouts)
+            {
+                <Button @key="option.Key" Class="layout-choice @(_layout?.State.Value == option.Key ? "on" : null)" @onclick="option.Select">@T(option.Label)</Button>
+            }
+        </div>
+    }
 </div>
 
 <style global>
     .ws-toolbar {
-        height: 33px;
+        height: 36px;
         flex-shrink: 0;
         display: flex;
         align-items: center;
-        gap: 6px;
+        justify-content: space-between;
         padding: 0 10px;
         border-bottom: 1px solid var(--line);
         background-color: var(--panel);
+        position: relative;
     }
 
-    .ws-toolbar Button {
-        min-height: 26px;
-        padding: 1px 10px;
+    .ws-toolbar .layout-trigger,
+    .layout-picker .layout-choice {
+        background-color: transparent;
+        border: none;
+        padding: 0 8px;
         font-size: 12px;
+        font-weight: 400;
+        color: var(--fg);
     }
-    .ws-toolbar Button.on {
+
+    .ws-toolbar .layout-trigger:hover,
+    .layout-picker .layout-choice:hover {
+        background-color: var(--hover);
+    }
+
+    .layout-picker {
+        position: absolute;
+        top: 35px;
+        right: 10px;
+        z-index: 152;
+        width: 224px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background-color: var(--elevated);
+        box-shadow: var(--pop-shadow);
+    }
+
+    .layout-heading {
+        padding: 6px 8px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .layout-picker .layout-choice {
+        justify-content: flex-start;
+        height: 30px;
+    }
+
+    .ws-toolbar .layout-trigger.on, .layout-picker .layout-choice.on {
         color: var(--accent);
         background-color: var(--accent-soft);
     }
 
+    .menu-dismiss {
+        position: fixed;
+        inset: 0;
+        z-index: 149;
+    }
 </style>

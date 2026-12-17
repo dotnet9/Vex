@@ -1,0 +1,274 @@
+@using Vex.Modules.Workspace.ViewModels
+@using Vex.Modules.Appearance.Services
+@using AwAUI.Mvvm
+
+@if (Vm.TypographyThemes.Count > 0)
+{
+    <div class="typography-picker">
+        <Button Class="type-trigger" AriaLabel="@Vm.T(VexL.WBTypographyTitle)" @onclick="Toggle">
+            <text class="typography-label">@Vm.T(VexL.Typography)</text>
+            <text class="type-name">@Label(Selected())</text>
+            <svg class="type-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2">
+                <path d="m2 4 4 4 4-4" />
+            </svg>
+        </Button>
+        @if (_open.Value)
+        {
+            <div class="menu-dismiss" @onclick="Toggle"></div>
+            <div class="type-gallery" @onkeydown="HandleKey">
+                <div class="appearance-switch type-density">
+                    @foreach (var density in Densities)
+                    {
+                        <div @key="density.Key" class="@(Vm.ThemeService.Density == density.Key ? "appearance-option active" : "appearance-option")" role="button" @onclick="() => Vm.ThemeService.SetDensity(density.Key)">
+                            <text>@Vm.T(density.Label)</text>
+                        </div>
+                    }
+                </div>
+                <div class="type-cards">
+                    @foreach (var theme in Vm.TypographyThemes)
+                    {
+                        <div @key="theme.Key" class="@(Selected() == theme.Key ? "type-card selected" : "type-card")" data-kind="@theme.Key" style="@Colors(theme)" role="button" @onclick="() => Select(theme.Key)">
+                            <text class="type-sample">@Label(theme.Key)</text>
+                            <text class="type-purpose">@Purpose(theme.Key)</text>
+                            <text class="type-quote">@Vm.T(VexL.AboutShortSlogan)</text>
+                            @if (Selected() == theme.Key || Recommended(theme.Key))
+                            {
+                                <text class="type-badge">@Vm.T(Selected() == theme.Key ? VexL.ChoiceCurrent : VexL.ChoiceRecommended)</text>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    public int LanguageVersion { get; set; }
+    private readonly State<bool> _open = new(false);
+    private ObservableStateAdapter<string>? _key;
+    private static readonly (string Key, string Label)[] Densities =
+        [
+        ("compact", VexL.DensityCompact), ("normal", VexL.DensityNormal), ("relaxed", VexL.DensityRelaxed)
+        ];
+
+    protected override void OnMount()
+    {
+        _key = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.TypographyKey), vm => vm.TypographyKey);
+        Vm.ThemeService.ThemeChanged += Invalidate;
+        Invalidate();
+    }
+
+    protected override void OnUnmount()
+    {
+        Vm.ThemeService.ThemeChanged -= Invalidate;
+        _key?.Dispose();
+    }
+
+    private string Selected() => _key?.State.Value ?? Vm.TypographyKey;
+    private void Toggle() => _open.Value = !_open.Peek();
+
+    private void HandleKey(KeyEvent e)
+    {
+        if (e.Key == "Escape") _open.Value = false;
+    }
+
+    private void Select(string key)
+    {
+        Vm.SetTypography(key);
+        _open.Value = false;
+    }
+
+    private string Colors(TypographyTheme theme) => "--type-color:" + (Vm.ThemeService.IsDark ? theme.DarkColor : theme.LightColor) + ";";
+    private static bool Recommended(string key) => key is "SoftSage" or "Basic" or "Simple" or "InkBlack" or "TechnologyBlue" or "WeChatFormat";
+
+    private static (string Label, string Purpose) Keys(string key) => key switch
+    {
+        "SoftSage" => (VexL.TypographySoftSage, VexL.TypographyPurposeSoftSage),
+            "Basic" => (VexL.TypographyBasic, VexL.TypographyPurposeBasic),
+            "Simple" => (VexL.TypographySimple, VexL.TypographyPurposeSimple),
+            "InkBlack" => (VexL.TypographyInkBlack, VexL.TypographyPurposeInkBlack),
+            "GeekBlack" => (VexL.TypographyGeekBlack, VexL.TypographyPurposeGeekBlack),
+            "OrangeHeart" => (VexL.TypographyOrangeHeart, VexL.TypographyPurposeOrangeHeart),
+            "RedScarlet" => (VexL.TypographyRedScarlet, VexL.TypographyPurposeRedScarlet),
+            "ColorfulPurple" => (VexL.TypographyColorfulPurple, VexL.TypographyPurposeColorfulPurple),
+            "Yamabuki" => (VexL.TypographyYamabuki, VexL.TypographyPurposeYamabuki),
+            "TechnologyBlue" => (VexL.TypographyTechnologyBlue, VexL.TypographyPurposeTechnologyBlue),
+            "LanQing" => (VexL.TypographyLanQing, VexL.TypographyPurposeLanQing),
+            "TenderGreen" => (VexL.TypographyTenderGreen, VexL.TypographyPurposeTenderGreen),
+            "WeChatFormat" => (VexL.TypographyWeChatFormat, VexL.TypographyPurposeWeChatFormat),
+            _ => (VexL.TypographySimple, VexL.TypographyPurposeSimple),
+    };
+
+    private string Label(string key) => Vm.T(Keys(key).Label);
+    private string Purpose(string key) => Vm.T(Keys(key).Purpose);
+}
+
+<style global>
+    .typography-picker {
+        display: flex;
+        align-items: center;
+        margin-left: auto;
+        flex-shrink: 0;
+    }
+
+    .typography-picker .type-trigger {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 4px;
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--muted);
+        background-color: transparent;
+        border: none;
+        height: 26px;
+        min-height: 26px;
+    }
+
+    .type-trigger .type-name {
+        font-weight: 600;
+        color: var(--fg);
+    }
+
+    .type-chevron {
+        width: 12px;
+        height: 12px;
+    }
+
+    .type-gallery {
+        position: fixed;
+        top: 112px;
+        right: 12px;
+        width: 720px;
+        max-width: calc(100vw - 24px);
+        max-height: calc(100vh - 220px);
+        overflow-y: auto;
+        scrollbar-width: none;
+        background-color: var(--elevated);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: var(--pop-shadow);
+        padding: 24px 16px 16px;
+        z-index: 160;
+        color: var(--fg);
+    }
+
+    .ws-toolbar .type-gallery {
+        top: 73px;
+    }
+
+    .type-density {
+        display: flex;
+        width: 320px;
+        height: 28px;
+        padding: 3px;
+        flex-shrink: 0;
+        border-radius: 14px;
+        background-color: var(--panel);
+        font-size: 12px;
+        margin-bottom: 10px;
+    }
+
+    .type-density .appearance-option {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        cursor: pointer;
+    }
+
+    .type-density .appearance-option.active {
+        color: var(--accent);
+        background-color: var(--paper);
+        font-weight: 600;
+    }
+
+    .type-cards {
+        display: flex;
+        flex-shrink: 0;
+        flex-wrap: wrap;
+        gap: 8px;
+        border-top: 1px solid var(--line);
+        padding-top: 3px;
+    }
+
+    .type-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 9px 11px;
+        width: 163px;
+        min-height: 150px;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        background-color: var(--paper);
+        cursor: pointer;
+    }
+
+    .type-card:hover, .type-card.selected {
+        border-color: var(--accent);
+    }
+
+    .type-card .type-sample {
+        font-size: 19px;
+        font-weight: 650;
+        padding: 3px 0 6px;
+        border-bottom: 1px solid var(--line);
+        color: var(--type-color);
+    }
+
+    .type-purpose {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .type-quote {
+        font-size: 12px;
+        line-height: 1.5;
+        min-height: 54px;
+        white-space: normal;
+        background-color: color-mix(in srgb, var(--type-color) 6%, var(--paper));
+        color: var(--muted);
+        padding: 8px 20px 8px 8px;
+        border-left: 3px solid var(--type-color);
+    }
+
+    .type-badge {
+        position: absolute;
+        top: 5px;
+        right: 6px;
+        background-color: var(--accent);
+        color: var(--accent-fg);
+        border-radius: 4px;
+        padding: 1px 4px;
+        font-size: 10px;
+    }
+
+    .type-card[data-kind="SoftSage"] .type-sample,
+    .type-card[data-kind="ColorfulPurple"] .type-sample,
+    .type-card[data-kind="Yamabuki"] .type-sample {
+        padding: 8px;
+        background-color: color-mix(in srgb, var(--type-color) 14%, var(--paper));
+        border-radius: 4px;
+    }
+
+    .type-card[data-kind="SoftSage"] .type-sample,
+    .type-card[data-kind="WeChatFormat"] .type-sample {
+        text-align: center;
+    }
+
+    .type-card[data-kind="OrangeHeart"] .type-sample,
+    .type-card[data-kind="TechnologyBlue"] .type-sample {
+        padding-left: 10px;
+        border-left: 3px solid var(--type-color);
+    }
+
+    .type-card[data-kind="RedScarlet"] .type-sample,
+    .type-card[data-kind="LanQing"] .type-sample {
+        border-bottom: 2px solid var(--type-color);
+    }
+</style>

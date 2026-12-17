@@ -1,100 +1,57 @@
 <div class="outline-pane">
-    <text class="outline-title">@T(VexL.OutlineTitle)</text>
-    @if (_items?.Value is { Count: > 0 })
-    {
-        <div class="outline-list">
-            @foreach (var item in VisibleItems())
+    <div class="panel-head">
+        <text class="panel-title">@Vm.T(VexL.OutlineTitle)</text>
+        <Button Class="panel-close" AriaLabel="@Vm.T(VexL.NavOutlineCollapse)" @onclick="() => Closed?.Invoke()">
+            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
+        </Button>
+    </div>
+    <div class="panel-tools">
+        <div class="sidebar-search">
+            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <circle cx="10" cy="10" r="6" />
+                <path d="m15 15 5 5" />
+            </svg>
+            <TextBox Class="filter-text" Watermark="@Vm.T(VexL.OutlineFilterPlaceholder)" Text="@(_query?.State.Value ?? string.Empty)" TextChanged="Filter" />
+            @if (_query?.State.Value.Length > 0)
             {
-                <div @key="item.Number" class="outline-line">
-                    @if (item.Level <= 1 && HasChildren(item))
-                    {
-                        <div class="outline-chevron" @onclick="() => ToggleSection(item)">
-                            <text>@(IsCollapsed(item) ? "▸" : "▾")</text>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="outline-chevron-spacer"></div>
-                    }
-                    <div class="outline-row" data-level="@item.Level" @onclick="() => Vm.NavigateToOutline(item)">
-                        <text class="outline-number">@item.Number</text>
-                        <text class="outline-text">@item.Title</text>
-                    </div>
-                </div>
+                <Button Class="panel-close" AriaLabel="@Vm.T(VexL.ClearSearch)" @onclick="() => Filter(string.Empty)">×</Button>
             }
         </div>
+    </div>
+    @if (_rows?.State.Value is { Length: > 0 } rows)
+    {
+        <div class="structure-list">
+            <ItemsRepeater ItemsSource="@rows" ItemHeight="28" ScrollController="@_scroll" ItemTemplate="@_template" ItemKey="@RowKey" Style="height:100%;max-height:100%;border:none;" />
+        </div>
+    }
+    else
+    {
+        <text class="outline-empty">@Vm.T(Vm.OutlineItems.Count == 0 ? VexL.EmptyNoHeadings : VexL.OutlineNoMatch)</text>
     }
 </div>
 
-<style>
-    .outline-line {
-        display: flex;
-        align-items: center;
-        min-width: 0;
-    }
-
-    .outline-chevron {
-        flex-shrink: 0;
-        width: 16px;
-        height: 22px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--muted);
-        font-size: 10px;
-    }
-
-    .outline-chevron:hover {
-        color: var(--accent);
-    }
-
-    .outline-chevron-spacer {
-        flex-shrink: 0;
-        width: 16px;
-    }
-
-    .outline-line .outline-row {
-        flex-grow: 1;
-        min-width: 0;
-    }
-
-    .outline-title {
-        font-size: 11px;
-        color: var(--muted);
-        padding: 0 8px 6px;
-    }
-
-    .outline-list {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .outline-row {
-        display: flex;
-        gap: 6px;
-        padding: 3px 8px;
-        border-radius: 4px;
-    }
-
-    .outline-number {
-        font-size: 11px;
-        color: var(--muted);
-        flex-shrink: 0;
-    }
-
-    .outline-text {
-        font-size: 12px;
-        color: var(--fg);
-    }
-</style>
-
 <style global>
     .outline-pane {
-        width: 100%;
-        height: 40%;
+        display: flex;
+        flex-direction: column;
         flex-shrink: 0;
-        overflow-y: auto;
-        border-top: 1px solid var(--line);
-        padding: 8px 4px;
+        width: 312px;
+        min-height: 0;
+        border-left: 1px solid var(--line);
+        background-color: var(--panel);
+    }
+
+    .structure-list {
+        flex: 1;
+        min-height: 0;
+        padding: 6px;
+    }
+
+    .outline-empty {
+        font-size: 12px;
+        color: var(--muted);
+        padding: 22px 12px;
     }
 </style>

@@ -3,12 +3,8 @@
     {
         @foreach (var root in roots)
         {
-            <div class="tree-root-group" data-root="@root.Path">
-                <TreeView Items="@MapRootGroup(root)"
-                          ItemTemplate="RenderItem"
-                          SelectedKeyChanged="OnTreeSelected"
-                          DefaultExpandedKeys="@DefaultExpanded()"
-                          ExpandedKeysChanged="OnExpandedKeysChanged" />
+            <div @key="root.Path" class="tree-root-group" data-root="@root.Path">
+                <TreeView Items="@MapRootGroup(root)" ItemTemplate="RenderItem" SelectedKey="@SelectedPath" IsSelectionControlled="true" SelectedKeyChanged="OnTreeSelected" DefaultExpandedKeys="@DefaultExpanded()" ExpandedKeysChanged="OnExpandedKeysChanged" />
             </div>
         }
     }
@@ -34,12 +30,6 @@
             <div class="menu-item" @onclick="() => CopyPathFromMenu()">@T(VexL.CopyPath)</div>
         </div>
     }
-    <div class="tree-footer">
-        <Button Class="sort-cycle" AriaLabel="@T(VexL.SortFiles)" @onclick="() => CycleFileSort()">
-            <svg class="format-icon" viewBox="0 0 24 24"><path d="M3 6h13M3 12h9M3 18h5M17 9v9m0 0 3-3m-3 3-3-3"/></svg>
-            <text class="sort-label">@Vm.FileSortLabel</text>
-        </Button>
-    </div>
 </div>
 
 <style>
@@ -50,39 +40,94 @@
         flex-basis: 0px;
         min-height: 0px;
         overflow-y: auto;
-        padding: 8px 4px;
+        padding: 3px 6px;
     }
 
-    .tree-footer {
-        width: 100%;
+</style>
+
+<style global>
+    .tree-pane .aw-tree-view {
+        border: none;
+        padding: 0;
+        background-color: transparent;
     }
 
-    .file-badge {
+    .tree-pane > .tree-root-group + .tree-root-group {
+        margin-top: 6px;
+    }
+
+    .tree-pane .aw-tree-view [part="row"] {
+        min-height: 28px;
+        height: 28px;
+        margin-bottom: 1px;
+        padding: 0 7px;
+        border-radius: 6px;
+        color: var(--fg);
+    }
+
+    .tree-pane .aw-tree-view [part="row"][data-selected="true"] {
+        border: none;
+        border-left: 2px solid var(--accent);
+        background-color: var(--accent-soft);
+        color: var(--fg);
+        font-weight: 600;
+    }
+
+    .tree-pane .aw-tree-view [part="group"] {
+        padding-inline-start: 0;
+    }
+
+    .tree-pane .aw-tree-view [part="indicator"]:not([data-state]) {
+        display: none;
+    }
+
+    .tree-pane .aw-tree-view [part="label"] {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .tree-pane .folder-row {
+        padding-left: 5px;
+        font-weight: 600;
+        font-size: 12px;
+        color: var(--fg);
+    }
+
+    .tree-pane .file-badge {
         flex-shrink: 0;
         min-width: 16px;
         height: 14px;
         padding: 0 3px;
         border-radius: 3px;
-        background-color: var(--accent-soft);
-        color: var(--accent);
+        color: #38a5fb;
         font-size: 9px;
         line-height: 14px;
         text-align: center;
         font-weight: 600;
     }
 
-    .file-row {
+    .tree-pane .file-row {
         display: flex;
         align-items: center;
+        min-width: 0;
+        width: 100%;
         gap: 5px;
         padding: 0;
     }
 
     .file-row .file-name {
-        font-size: 12px;
+        font-size: 13px;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
         color: var(--fg);
     }
 
+</style>
+
+<style>
     .tree-empty {
         padding: 24px 12px;
     }
@@ -92,31 +137,6 @@
         color: var(--muted);
     }
 
-    .tree-footer {
-        flex-shrink: 0;
-        display: flex;
-        justify-content: flex-end;
-        padding: 4px 8px;
-        border-top: 1px solid var(--line);
-    }
-
-    .sort-cycle {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        height: 24px;
-        padding: 0 8px;
-        border: none;
-        border-radius: 6px;
-        background-color: transparent;
-        color: var(--muted);
-        font-size: 11px;
-    }
-
-    .sort-cycle:hover {
-        background-color: var(--hover);
-        color: var(--accent);
-    }
 </style>
 
 <style global>

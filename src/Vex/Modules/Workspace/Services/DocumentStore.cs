@@ -20,6 +20,8 @@ public sealed class DocumentStore
     private static readonly string[] SupportedExtensions = [".md", ".markdown", ".mdown", ".txt"];
 
     private readonly DocumentHistory _history = new();
+    private readonly System.Threading.SemaphoreSlim _writes = new(1, 1);
+    private int _documentId;
 
     public DocumentStore()
     {
@@ -51,8 +53,9 @@ public sealed class DocumentStore
             var current = File.ReadAllText(FilePath!, Encoding);
             return !string.Equals(current, SavedBaseline, StringComparison.Ordinal);
         }
-        catch (IOException)
+        catch (IOException error)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[DocumentStore] {error}", error);
             return false;
         }
     }
@@ -100,18 +103,35 @@ public sealed class DocumentStore
         return Apply(null, markdown, new UTF8Encoding(false), resetHistory: true);
     }
 
-    public async Task SaveAsync(string path, string markdown)
-    {
-        await WriteAtomicallyAsync(path, markdown, Encoding);
-        Apply(path, markdown, Encoding, resetHistory: false);
-        EventBus.Default.Publish(new DocumentSavedCommand(path));
-    }
+    public Task SaveAsync(string path, string markdown) => SaveAsync(path, markdown, Encoding);
 
     public async Task SaveAsync(string path, string markdown, Encoding encoding)
     {
-        await WriteAtomicallyAsync(path, markdown, encoding);
-        Apply(path, markdown, encoding, resetHistory: false);
-        EventBus.Default.Publish(new DocumentSavedCommand(path));
+        var document = _documentId;
+        var before = Markdown;
+        await _writes.WaitAsync();
+        try
+        {
+            await WriteAtomicallyAsync(path, markdown, encoding);
+            if (document != _documentId) return;
+            if (before == Markdown)
+            {
+                Apply(path, markdown, encoding, resetHistory: false);
+            }
+            else
+            {
+                FilePath = path;
+                SavedBaseline = markdown;
+                Encoding = encoding;
+                SavedAtUtc = File.GetLastWriteTimeUtc(path);
+                EventBus.Default.Publish(new MarkdownDocumentChangedCommand(Markdown, path));
+            }
+            EventBus.Default.Publish(new DocumentSavedCommand(path));
+        }
+        finally
+        {
+            _writes.Release();
+        }
     }
 
     public void UpdateContent(string markdown)
@@ -145,6 +165,7 @@ public sealed class DocumentStore
         SavedAtUtc = File.Exists(FilePath!) ? File.GetLastWriteTimeUtc(FilePath!) : DateTime.MinValue;
         if (resetHistory)
         {
+            _documentId++;
             _history.Reset(markdown);
         }
         else if (!unchanged)

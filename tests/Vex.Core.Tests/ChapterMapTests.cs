@@ -51,6 +51,20 @@ public sealed class ChapterMapTests
     }
 
     [Fact]
+    public void RightLayoutSharesVerticalSpaceAcrossDifferentDepths()
+    {
+        var tree = ChapterMapTree.From(Document("# root\n## A\n## B\n### C\n### D\n### E\n### F\n## G"), "root");
+        var graph = ChapterMapLayout.Layout(tree, ChapterMapLayoutMode.Right);
+        var a = graph.Items.Single(item => item.Node.Title == "A");
+        var b = graph.Items.Single(item => item.Node.Title == "B");
+        var c = graph.Items.Single(item => item.Node.Title == "C");
+        var g = graph.Items.Single(item => item.Node.Title == "G");
+        Assert.True(c.Cy < a.Cy);
+        Assert.Equal(ChapterMapLayout.Gap, b.Y - a.Y - a.Height, 2);
+        Assert.Equal(ChapterMapLayout.Gap, g.Y - b.Y - b.Height, 2);
+    }
+
+    [Fact]
     public void Layout_RightStacksChildrenBelowParent()
     {
         var tree = ChapterMapTree.From(Document(Sample), "未命名文档");

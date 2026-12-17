@@ -1,64 +1,48 @@
 @using AwA.Arc
 
 <div class="preview-pane">
-    <div class="pane-head">
-        <text class="pane-head-title">正文预览</text>
-    </div>
-    <div class="preview-body">
-        @if (string.IsNullOrEmpty((_preview?.Value ?? string.Empty)))
-        {
-            <text class="preview-empty">@T(VexL.WorkbenchPreviewEmpty)</text>
-        }
-        else
-        {
-            @if (Vm.FrontMatterEntries is { Count: > 0 } entries)
+    @if (UseDocumentBlocks())
+    {
+        <InstantPane Vm="@Vm" Reader="true" LanguageVersion="@LanguageVersion" />
+    }
+    else
+    {
+        <div class="preview-body">
+            @if (string.IsNullOrEmpty((_preview?.Value ?? string.Empty)))
             {
-                <div class="md-frontmatter">
-                    <text class="fm-title">@T(VexL.FrontMatterTitle)</text>
-                    @foreach (var entry in entries)
-                    {
-                        <div @key="entry.Key" class="fm-row">
-                            <text class="fm-key">@entry.Key</text>
-                            <text class="fm-value">@entry.Value</text>
-                        </div>
-                    }
-                </div>
+                <text class="preview-empty">@T(VexL.WorkbenchPreviewEmpty)</text>
             }
-            <Markdown Text="@_preview.Value"
-                      Services="@Services"
-                      FontSize="@_typeSize.Value"
-                      LineHeight="@_typeLeading.Value"
-                      OnReady="OnMarkdownReady"
-                      OnTaskToggleRequested="OnTaskToggle" />
-        }
-    </div>
+            else
+            {
+                @if (Vm.FrontMatterEntries is { Count: > 0 } entries)
+                {
+                    <div class="md-frontmatter">
+                        <text class="fm-title">@T(VexL.FrontMatterTitle)</text>
+                        @foreach (var entry in entries)
+                        {
+                            <div @key="entry.Key" class="fm-row">
+                                <text class="fm-key">@entry.Key</text>
+                                <text class="fm-value">@entry.Value</text>
+                            </div>
+                        }
+                    </div>
+                }
+                <Markdown Text="@(_preview?.Value ?? string.Empty)" IsTaskInteractionEnabled="true" BlockSpacing="18" Services="@Services" FontSize="@_typeSize.Value" LineHeight="@_typeLeading.Value" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" />
+            }
+        </div>
+    }
 </div>
 
 <style>
     .preview-pane {
-        width: 42%;
-        height: calc(100vh - 33px);
-        flex-shrink: 0;
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+        background-color: var(--paper);
         display: flex;
         flex-direction: column;
         overflow: hidden;
         border-left: 1px solid var(--line);
-    }
-
-    .pane-head {
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        height: 36px;
-        padding: 0 16px;
-        border-bottom: 1px solid var(--line);
-    }
-
-    .pane-head-title {
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--fg);
     }
 
     .preview-body {
@@ -66,9 +50,10 @@
         flex-grow: 1;
         min-height: 0px;
         overflow-y: auto;
-        padding-top: 34px;
+        padding-top: 22px;
         padding-bottom: 64px;
-        padding-inline: clamp(22px, 5vw, 64px);
+        padding-inline-start: max(22px, calc(50% - 363px));
+        padding-inline-end: max(22px, calc(50% - 353px));
         font-family: Georgia, "Noto Serif SC", "Songti SC", SimSun, serif;
         font-size: 16px;
         line-height: 1.92;

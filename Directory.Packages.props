@@ -5,8 +5,9 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AwAUI" Version="0.2.22" />
-    <PackageVersion Include="AwAUI.Arc.Markdown" Version="0.1.9" />
-    <PackageVersion Include="AwAUI.Arc.StreamMark.Mermaid" Version="0.1.9" />
+    <PackageVersion Include="AwAUI.Arc.Editor.Controls" Version="0.1.13" />
+    <PackageVersion Include="AwAUI.Arc.Markdown" Version="0.1.13" />
+    <PackageVersion Include="AwAUI.Arc.StreamMark.Mermaid" Version="0.1.13" />
     <PackageVersion Include="AwAUI.Markup" Version="0.2.22" />
     <PackageVersion Include="AwAUI.DevTools" Version="0.2.22" />
     <PackageVersion Include="AwAUI.Mvvm" Version="0.2.22" />
@@ -14,7 +15,7 @@
     <PackageVersion Include="AwAUI.Desktop.Windows" Version="0.2.22" />
     <PackageVersion Include="AwAUI.Desktop.macOS" Version="0.2.22" />
     <PackageVersion Include="AwAUI.Desktop.Linux" Version="0.2.22" />
-    <PackageVersion Include="AwAUI.Arc.StreamMark" Version="0.1.9" />
+    <PackageVersion Include="AwAUI.Arc.StreamMark" Version="0.1.13" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="AwAUI.Headless" Version="0.2.22" />
@@ -23,7 +24,7 @@
     <PackageVersion Include="AwAUI.Svg" Version="0.2.22" />
     <PackageVersion Include="AwAUI.Text" Version="0.2.22" />
     <PackageVersion Include="AwAUI.Themes.Fluent" Version="0.2.22" />
-    <PackageVersion Include="Mermaider" Version="0.19.0" />
+    <PackageVersion Include="Mermaider" Version="0.20.0" />
     <PackageVersion Include="ReverseMarkdown" Version="6.4.1" />
     <PackageVersion Include="LibGit2Sharp" Version="0.32.0" />
     <PackageVersion Include="PdfPig" Version="0.1.17-alpha-202612060029-d6339" />

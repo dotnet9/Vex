@@ -1,146 +1,333 @@
-<div class="titlebar" @onpointerdown="OnDragStart">
-    <text class="tb-brand">维刻 Vex</text>
+<div class="titlebar">
+    <div class="brand">
+        <svg class="tb-logo" viewBox="0 0 256 256">
+            <rect width="256" height="256" rx="56" ry="56" fill="#24766B" />
+            <path d="M64 62 L128 198 L192 62" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <text class="tb-brand">@T(VexL.AppName)</text>
+    </div>
+    <Button Class="titlebar-toggle files-toggle" AriaLabel="@T(FilesVisible ? VexL.NavFilesCollapse : VexL.NavFilesExpand)" @onclick="() => ToggleFiles?.Invoke()">
+        @if (FilesVisible)
+        {
+            <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M14.5 4v16" />
+                <path d="m11 9-3 3 3 3" />
+            </svg>
+        }
+        else
+        {
+            <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M14.5 4v16" />
+                <path d="m8 9 3 3-3 3" />
+            </svg>
+        }
+    </Button>
     <div class="tb-menu">
         <div class="tb-menu-wrap">
-            <Button Class="tb-menuitem @(_fileMenuOpen?.Value ?? false ? "open" : null)"
-                    @onclick="() => ToggleFileMenu()">@(T(VexL.CommandGroupFile) + "(F)")</Button>
-            @if (_fileMenuOpen?.Value ?? false)
+            <Button Class="tb-menuitem @(_menu.Value == "file" ? "open" : null)" @onclick='() => ToggleMenu("file")'>@T(VexL.MenuFile)</Button>
+            @if (_menu.Value == "file")
             {
-                <div class="tb-dropdown">
-                    <div class="tb-item" @onclick="() => RunFileNew()">@T(VexL.WorkbenchNew)</div>
-                    <div class="tb-item" @onclick="() => RunOpenFolder()">@T(VexL.OpenFolder)</div>
-                    <div class="tb-item" @onclick="() => RunSave()">@T(VexL.WorkbenchSave)</div>
-                    <div class="tb-item" @onclick="() => RunSaveAs()">@T(VexL.WorkbenchSaveAs)</div>
-                    <div class="tb-item" @onclick="() => RunRename()">@Vm.T(VexL.Rename)</div>
-                    <div class="tb-item" @onclick="() => RunDelete()">@Vm.T(VexL.MenuDeleteDocument)</div>
-                    <div class="tb-item" @onclick="() => RunExportHtml()">@T(VexL.WorkbenchExportHtml)</div>
-                    <div class="tb-item" @onclick="() => RunExportMd()">@T(VexL.WorkbenchExportMd)</div>
-                    <div class="tb-item" @onclick="() => RunCopyMd()">@T(VexL.TableCopyMarkdown)</div>
-                    <div class="tb-item" @onclick="() => RunCopyWechat()">@Vm.T(VexL.CopyToWechat)</div>
-                    <div class="tb-item" @onclick="() => RunCopyZhihu()">@Vm.T(VexL.CopyToZhihu)</div>
-                    <div class="tb-item" @onclick="() => RunCopyJuejin()">@Vm.T(VexL.CopyToJuejin)</div>
+                <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
+                <div class="tb-dropdown" role="menu">
+                    <Button Class="tb-item" @onclick='() => RunCommand("file.new")'>@T(VexL.WorkbenchNew)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("file.open-folder")'>@T(VexL.OpenFolder)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("file.save")'>@T(VexL.WorkbenchSave)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("file.save-as")'>@T(VexL.WorkbenchSaveAs)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("file.rename")'>@T(VexL.Rename)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("file.delete")'>@T(VexL.MenuDeleteDocument)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("file.export-html")'>@T(VexL.WorkbenchExportHtml)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("file.export-md")'>@T(VexL.WorkbenchExportMd)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("file.copy-md")'>@T(VexL.TableCopyMarkdown)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("file.copy-wechat")'>@T(VexL.CopyToWechat)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("file.copy-zhihu")'>@T(VexL.CopyToZhihu)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("file.copy-juejin")'>@T(VexL.CopyToJuejin)</Button>
                 </div>
             }
         </div>
         <div class="tb-menu-wrap">
-            <Button Class="tb-menuitem @(_viewMenuOpen?.Value ?? false ? "open" : null)"
-                    @onclick="() => ToggleViewMenu()">@(T(VexL.CommandGroupView) + "(V)")</Button>
-            @if (_viewMenuOpen?.Value ?? false)
+            <Button Class="tb-menuitem @(_menu.Value == "view" ? "open" : null)" @onclick='() => ToggleMenu("view")'>@T(VexL.MenuView)</Button>
+            @if (_menu.Value == "view")
             {
-                <div class="tb-dropdown">
-                    <div class="tb-item" @onclick="() => RunThemeToggle()">@(Vm.ThemeService.Theme == "dark" ? T(VexL.WorkbenchThemeLight) : T(VexL.WorkbenchThemeDark))</div>
-                    <div class="tb-item" @onclick="() => RunPaletteCycle()">@T(VexL.WorkbenchPalette)</div>
-                    <div class="tb-item" @onclick="() => RunLanguageCycle()">@T(VexL.WorkbenchLanguage) · @Vm.I18n.Culture</div>
-                    <div class="tb-item" @onclick="() => RunLayoutCycle()">@T(VexL.WorkbenchLayout)</div>
-                    <div class="tb-item" @onclick="() => RunPreviewToggle()">@T(VexL.PreviewPaneTitle)</div>
+                <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
+                <div class="tb-dropdown" role="menu">
+                    <Button Class="tb-item" @onclick='() => RunCommand("view.find")'>@T(VexL.WorkbenchFind)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("view.layout-cycle")'>@T(VexL.WorkbenchLayout)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("view.preview-toggle")'>@T(VexL.PreviewPaneTitle)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("view.present")'>@T(VexL.PresentationStart)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("view.focus")'>@T(VexL.WBFocusMode)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("view.typewriter")'>@T(VexL.WBTypewriterMode)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("view.theme")'>@T(Vm.ThemeService.IsDark ? VexL.WorkbenchThemeLight : VexL.WorkbenchThemeDark)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("view.palette-cycle")'>@T(VexL.WorkbenchPalette)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("view.language-cycle")'>@T(VexL.WorkbenchLanguage)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("tools.settings")'>@T(VexL.SettingsTitle)</Button>
                 </div>
             }
         </div>
         <div class="tb-menu-wrap">
-            <Button Class="tb-menuitem @(_helpMenuOpen?.Value ?? false ? "open" : null)"
-                    @onclick="() => ToggleHelpMenu()">@(T(VexL.CommandGroupHelp) + "(H)")</Button>
-            @if (_helpMenuOpen?.Value ?? false)
+            <Button Class="tb-menuitem @(_menu.Value == "help" ? "open" : null)" @onclick='() => ToggleMenu("help")'>@T(VexL.MenuHelp)</Button>
+            @if (_menu.Value == "help")
             {
-                <div class="tb-dropdown">
-                    <div class="tb-item" @onclick="() => RunGuide()">@T(VexL.OnboardingGuide)</div>
-                    <div class="tb-item" @onclick="() => RunQuickStart()">@T(VexL.HelpQuickStart)</div>
-                    <div class="tb-item" @onclick="() => RunChangelog()">@T(VexL.HelpChangelog)</div>
-                    <div class="tb-item" @onclick="() => RunCredits()">@T(VexL.HelpCredits)</div>
-                    <div class="tb-item" @onclick="() => RunAbout()">@T(VexL.AboutTitle)</div>
+                <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
+                <div class="tb-dropdown" role="menu">
+                    <Button Class="tb-item" @onclick='() => RunCommand("help.guide")'>@T(VexL.OnboardingGuide)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("help.quickstart")'>@T(VexL.HelpQuickStart)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("help.changelog")'>@T(VexL.HelpChangelog)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("help.credits")'>@T(VexL.HelpCredits)</Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("help.about")'>@T(VexL.AboutTitle)</Button>
                 </div>
             }
         </div>
     </div>
-    <div class="tb-drag"></div>
-    <text class="tb-document">@(_document?.Value ?? "未命名")</text>
+    @if (!string.IsNullOrWhiteSpace(Vm.UpdateDownloadUrl) && Vm.UpdateVersionText.Length > 0)
+    {
+        <Button Class="update-pill" AriaLabel="@Vm.T(VexL.UpdatePillFoundTipFormat, Vm.UpdateVersionText)" @onclick="ShowUpdate">
+            <span class="update-dot"></span>
+            <text>@T(VexL.AboutCheckUpdateLabel)</text>
+        </Button>
+        @if (_dismissedUpdate.Value != Vm.UpdateVersionText)
+        {
+            <div class="update-toast">
+                <text @onclick="ShowUpdate">@Vm.T(VexL.UpdateFoundToastFormat, Vm.UpdateVersionText)</text>
+                <Button Class="panel-close dismiss-update" AriaLabel="@T(VexL.Close)" @onclick="DismissUpdate">×</Button>
+            </div>
+        }
+    }
+    <div class="tb-drag" @onpointerdown="OnDragStart">
+        <text class="tb-document">@(Vm.FileName ?? T(VexL.WorkbenchUntitledTitle))</text>
+        @if (Vm.IsDirty)
+        {
+            <text class="doc-dot">*</text>
+        }
+    </div>
+    <div class="tb-actions">
+        @if (_menu.Value == "appearance")
+        {
+            <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
+            <AppearanceMenu Vm="@Vm" LanguageVersion="@LanguageVersion" />
+        }
+        <Button Class="titlebar-toggle appearance-trigger" AriaLabel="@T(VexL.Appearance)" @onclick='() => ToggleMenu("appearance")'>
+            <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 0-4H12a2 2 0 0 1 0-4h3.5a5.5 5.5 0 0 0 0-11H12Z" />
+                <circle cx="7.5" cy="9" r="1" />
+                <circle cx="11" cy="6.5" r="1" />
+                <circle cx="16" cy="7.5" r="1" />
+            </svg>
+        </Button>
+        <Button Class="titlebar-toggle" AriaLabel="@T(VexL.WorkbenchLanguage)" @onclick='() => RunCommand("view.language-cycle")'>
+            <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M3 5h12M9 2v3M5 8l6 7M12 5C11 11 7 14 3 16m9 6 5-12 5 12m-8-4h6" />
+            </svg>
+        </Button>
+        <Button Class="titlebar-toggle outline-toggle" AriaLabel="@T(OutlineVisible ? VexL.NavOutlineCollapse : VexL.NavOutlineExpand)" @onclick="() => ToggleOutline?.Invoke()">
+            @if (OutlineVisible)
+            {
+                <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <path d="M14.5 4v16" />
+                    <path d="m8 9 3 3-3 3" />
+                </svg>
+            }
+            else
+            {
+                <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <path d="M14.5 4v16" />
+                    <path d="m11 9-3 3 3 3" />
+                </svg>
+            }
+        </Button>
+    </div>
     <div class="caption-btns">
-        <Button Class="caption-btn" @onclick="() => Minimize()">─</Button>
-        <Button Class="caption-btn" @onclick="() => ToggleMaximize()">□</Button>
-        <Button Class="caption-btn close" @onclick="() => Close()">×</Button>
+        <Button Class="caption-btn" @onclick="Minimize">
+            <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M5 12h14" />
+            </svg>
+        </Button>
+        <Button Class="caption-btn" AriaLabel="@T(VexL.MenuMaximize)" @onclick="ToggleMaximize">
+            <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <rect x="6" y="6" width="12" height="12" rx="1" />
+            </svg>
+        </Button>
+        <Button Class="caption-btn close" AriaLabel="@T(VexL.Close)" @onclick="Close">
+            <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="m7 7 10 10M17 7 7 17" />
+            </svg>
+        </Button>
     </div>
 </div>
 
 <style global>
     .titlebar {
-        height: 33px;
         flex-shrink: 0;
+        height: 34px;
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding-left: 12px;
+        gap: 8px;
+        padding-left: 16px;
         background-color: var(--panel);
         border-bottom: 1px solid var(--line);
     }
 
+    .brand, .tb-actions, .caption-btns, .tb-menu {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+    }
+
+    .brand {
+        margin-left: 1px;
+        gap: 7px;
+    }
+
     .tb-brand {
-        font-size: 13px;
-        font-weight: 600;
+        font-size: 16px;
+        font-weight: 700;
         color: var(--fg);
     }
 
+    .tb-logo {
+        width: 22px;
+        height: 22px;
+    }
+
+    .tb-icon {
+        width: 16px;
+        height: 16px;
+    }
+
     .tb-menu {
-        display: flex;
         gap: 2px;
+        padding-left: 5px;
     }
 
     .tb-menu-wrap {
         position: relative;
     }
 
-    .tb-menuitem.open {
+    .tb-menu .tb-menuitem {
+        padding: 0 10px;
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .titlebar .update-pill {
+        font-size: 12px;
+        height: 22px;
+        min-height: 22px;
+        padding: 0 10px;
+        gap: 5px;
+        border-radius: 12px;
+        background-color: var(--accent-soft);
+        border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+        color: var(--accent);
+    }
+
+    .update-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
+        background-color: var(--accent);
+    }
+
+    .update-toast {
+        position: fixed;
+        bottom: 40px;
+        right: 8px;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        height: 37px;
+        gap: 4px;
+        padding: 0 4px 0 14px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background-color: var(--panel);
+        box-shadow: var(--pop-shadow);
+        font-size: 12px;
+        color: var(--fg);
+    }
+
+    .tb-menuitem.open, .titlebar .titlebar-toggle:hover {
         background-color: var(--hover);
     }
 
     .tb-dropdown {
         position: absolute;
+        display: flex;
+        flex-direction: column;
         left: 0;
-        top: 33px;
+        top: 29px;
         z-index: 150;
-        min-width: 168px;
+        min-width: 186px;
         padding: 5px;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background-color: var(--panel);
-        box-shadow: var(--shadow);
+        background-color: var(--elevated);
+        box-shadow: var(--pop-shadow);
     }
 
-    .tb-item {
-        padding: 6px 10px;
+    .tb-dropdown .tb-item {
+        padding: 0 10px;
+        justify-content: flex-start;
         font-size: 12px;
+        font-weight: 400;
         color: var(--fg);
         border-radius: 4px;
+        border: none;
+        background-color: transparent;
     }
 
-    .tb-item:hover {
+    .tb-dropdown .tb-item:hover {
         background-color: var(--hover);
     }
 
     .tb-drag {
-        flex-grow: 1;
+        flex: 1;
+        min-width: 0;
+        display: flex;
         align-self: stretch;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        overflow: hidden;
     }
 
     .tb-document {
-        font-size: 12px;
-        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--fg);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        min-width: 0;
     }
 
-    .caption-btns {
-        display: flex;
-        height: 33px;
+    .doc-dot {
+        font-size: 14px;
+        color: var(--danger);
     }
 
-    .caption-btn {
-        width: 44px;
-        height: 33px;
+    .titlebar .titlebar-toggle, .titlebar .caption-btn {
+        width: 38px;
+        height: 32px;
         border: none;
+        padding: 0;
         border-radius: 0;
         background-color: transparent;
         color: var(--fg);
-        font-size: 12px;
     }
 
-    .caption-btn.close:hover {
+    .titlebar .caption-btn {
+        width: 46px;
+    }
+
+    .titlebar .caption-btn:hover {
+        background-color: var(--hover);
+    }
+
+    .titlebar .caption-btn.close:hover {
         background-color: #e81123;
         color: #ffffff;
     }

@@ -29,17 +29,21 @@ public sealed partial class AboutPane
             ? $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}"
             : "0.0.0";
         _updateService = new UpdateCheckService("dotnet9", "Vex.Next", "vex-{version}-win-x64.exe");
-        _updateStatus = new State<string>(string.Empty);
+        _updateStatus = new State<string>(Vm.UpdateStatusText);
+        _downloadUrl = new State<string?>(Vm.UpdateDownloadUrl);
+        Vm.PropertyChanged += OnUpdateChanged;
         Invalidate();
-        _downloadUrl = new State<string?>(() => null);
-        Vm.PropertyChanged += (_, e) =>
+    }
+
+    protected override void OnUnmount() => Vm.PropertyChanged -= OnUpdateChanged;
+
+    private void OnUpdateChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(WorkbenchViewModel.UpdateStatusText))
         {
-            if (e.PropertyName == nameof(WorkbenchViewModel.UpdateStatusText))
-            {
-                _updateStatus.Value = Vm.UpdateStatusText;
-                _downloadUrl.Value = Vm.UpdateDownloadUrl;
-            }
-        };
+            _updateStatus!.Value = Vm.UpdateStatusText;
+            _downloadUrl!.Value = Vm.UpdateDownloadUrl;
+        }
     }
 
     private string T(string key) => Vm.T(key);
