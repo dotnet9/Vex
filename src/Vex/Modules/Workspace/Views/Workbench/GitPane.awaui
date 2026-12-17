@@ -1,34 +1,66 @@
 <div class="git-workspace">
-    @if (!Vm.Git.HasRepo)
+    @if (!Git.HasRepo)
     {
         <div class="git-topbar">
-            <span class="git-repo static">
-                <svg class="ico" aria-hidden="true"><path d="M9.5 3.25a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.493 2.493 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25Zm-6 0a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Zm8.25-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"/></svg>
-                <text class="git-topname">@T(VexL.GitNoRepository)</text>
-            </span>
+            <div class="git-repo static">
+                <svg class="git-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="6" r="3" />
+                    <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+                </svg>
+                <text class="git-topname">@T(Git.Folder is null ? VexL.GitNavRepository : VexL.GitNotInitialized)</text>
+            </div>
+            @if (Git.Folder is { } folder)
+            {
+                <text class="git-folder-path">@folder</text>
+                <Button Class="git-open-folder" @onclick="OpenFolder">@T(VexL.OpenFolder)</Button>
+            }
         </div>
         <div class="git-empty-hero">
             <div class="git-empty-ico">
-                <svg class="ico" aria-hidden="true"><path d="M9.5 3.25a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.493 2.493 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25Zm-6 0a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Zm8.25-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"/></svg>
+                <svg class="git-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="6" r="3" />
+                    <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+                </svg>
             </div>
-            <text class="git-empty-text">@T(VexL.GitInitHint)</text>
-            <Button Class="git-init-btn" @onclick="InitRepository">@T(VexL.GitInitRepository)</Button>
+            <text class="git-empty-title">@T(Git.Folder is null ? VexL.GitChooseFolderTitle : VexL.GitEmptyTitle)</text>
+            <text class="git-empty-text">@(Git.SetupError ?? T(Git.Folder is null ? VexL.GitChooseFolderHint : VexL.GitEmptyDescription))</text>
+            <div class="git-empty-actions">
+                @if (Git.Folder is null || Git.SetupError is not null)
+                {
+                    <Button Class="git-open-folder git-action primary" @onclick="OpenFolder">@T(VexL.OpenFolder)</Button>
+                }
+                else
+                {
+                    <Button Class="git-init-btn git-action primary" @onclick="InitRepository">@T(VexL.GitInitButton)</Button>
+                    <Button Class="git-add-remote git-action" @onclick="ShowRemote">@T(VexL.GitAddRemote)</Button>
+                }
+            </div>
         </div>
     }
     else
     {
         <div class="git-topbar">
-            <span class="git-repo static">
-                <svg class="ico" aria-hidden="true"><path d="M9.5 3.25a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.493 2.493 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25Zm-6 0a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Zm8.25-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"/></svg>
-                <text class="git-topname">@Vm.Git.RepoName</text>
-            </span>
-            <span class="git-branch">
-                <svg class="ico" aria-hidden="true"><path d="M9.5 3.25a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.493 2.493 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25Zm-6 0a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Zm8.25-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z"/></svg>
-                <span class="git-branch-lines">
-                    <text class="git-chip-name">@Vm.Git.Branch</text>
+            <Button Class="git-repo git-open-folder" AriaLabel="@T(VexL.OpenFolder)" @onclick="OpenFolder">
+                <svg class="git-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="6" r="3" />
+                    <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+                </svg>
+                <text class="git-topname">@Git.RepoName</text>
+            </Button>
+            <div class="git-branch">
+                <svg class="git-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="6" r="3" />
+                    <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+                </svg>
+                <div class="git-branch-lines">
+                    <text class="git-chip-name">@Git.Branch</text>
                     <text class="git-branch-sub">@T(VexL.GitCurrentBranch)</text>
-                </span>
-            </span>
+                </div>
+            </div>
             @if (Vm.Git.RemoteLabel is { } remote)
             {
                 <span class="git-chip">@remote</span>
@@ -45,15 +77,21 @@
                 }
                 <text class="git-sync-sub">@SyncSub()</text>
             </Button>
-            <span class="git-top-spacer"></span>
+            @if (Git.SyncMessage is { } message)
+            {
+                <text class="git-folder-path">@message</text>
+            }
         </div>
         <div class="git-main">
             <div class="git-left">
                 <div class="git-tabs">
-                    <Button Class="@TabClass("changes")" @onclick="ShowChanges">@T(VexL.GitTabChanges)@if (Vm.Git.Changes.Count > 0)
+                    <Button Class="@TabClass("changes")" @onclick="ShowChanges">
+                        @T(VexL.GitTabChanges)
+                        @if (Vm.Git.Changes.Count > 0)
                         {
                             <span class="git-badge">@Vm.Git.Changes.Count</span>
-                        }</Button>
+                        }
+                    </Button>
                     <Button Class="@TabClass("history")" @onclick="ShowHistory">@T(VexL.GitTabHistory) <span class="git-badge">@Vm.Git.History.Count</span></Button>
                 </div>
                 @if (Vm.Git.Tab == "changes")
@@ -104,10 +142,13 @@
                             {
                                 <div @key="commit.Sha" class="@CommitRowClass(commit)" @onclick="() => SelectCommit(commit)">
                                     <div class="commit-main">
-                                        <div class="commit-subject">@commit.Subject@if (commit.Tag is { } tag)
+                                        <div class="commit-subject">
+                                            @commit.Subject
+                                            @if (commit.Tag is { } tag)
                                             {
                                                 <span class="git-tag">@tag</span>
-                                            }</div>
+                                            }
+                                        </div>
                                         <div class="commit-meta">@commit.Author · @commit.Time</div>
                                     </div>
                                 </div>
@@ -130,7 +171,10 @@
                         <div class="git-file-head">
                             <span class="@SelectedStatusElementClass()"></span>
                             <span class="git-file-path">@changePath</span>
-                            <span class="git-file-stats"><span class="stat-add">+@(Vm.Git.CurrentDiffStats.Added)</span><span class="stat-del">−@(Vm.Git.CurrentDiffStats.Deleted)</span></span>
+                            <span class="git-file-stats">
+                                <span class="stat-add">+@(Vm.Git.CurrentDiffStats.Added)</span>
+                                <span class="stat-del">−@(Vm.Git.CurrentDiffStats.Deleted)</span>
+                            </span>
                         </div>
                         <div class="git-diff">
                             @foreach (var block in DiffBlocks())
@@ -164,12 +208,19 @@
                     {
                         <div class="git-commit-head">
                             <div class="commit-subject">@SelectedCommitSubject()</div>
-                            <div class="commit-meta">@SelectedCommitMeta() · <span class="hash">@sha</span>
-                                <span class="git-file-stats"><span class="stat-add">+@(Vm.Git.CommitTotals.Added)</span><span class="stat-del">−@(Vm.Git.CommitTotals.Deleted)</span></span></div>
+                            <div class="commit-meta">
+                                @SelectedCommitMeta() · <span class="hash">@sha</span>
+                                <span class="git-file-stats">
+                                    <span class="stat-add">+@(Vm.Git.CommitTotals.Added)</span>
+                                    <span class="stat-del">−@(Vm.Git.CommitTotals.Deleted)</span>
+                                </span>
+                            </div>
                         </div>
                         <div class="git-right-cols">
                             <div class="git-commit-files">
-                                <div class="git-file-head slim"><text class="git-file-count">@Vm.T(VexL.GitCommitFileCount, Vm.Git.CommitFiles.Count)</text></div>
+                                <div class="git-file-head slim">
+                                    <text class="git-file-count">@Vm.T(VexL.GitCommitFileCount, Vm.Git.CommitFiles.Count)</text>
+                                </div>
                                 @foreach (var file in Vm.Git.CommitFiles)
                                 {
                                     <div @key="file.Path" class="@CommitFileRowClass(file)" @onclick="() => SelectCommitFile(file)">
@@ -183,7 +234,10 @@
                                 {
                                     <div class="git-file-head">
                                         <span class="git-file-path">@filePath</span>
-                                        <span class="git-file-stats"><span class="stat-add">+@(Vm.Git.CurrentDiffStats.Added)</span><span class="stat-del">−@(Vm.Git.CurrentDiffStats.Deleted)</span></span>
+                                        <span class="git-file-stats">
+                                            <span class="stat-add">+@(Vm.Git.CurrentDiffStats.Added)</span>
+                                            <span class="stat-del">−@(Vm.Git.CurrentDiffStats.Deleted)</span>
+                                        </span>
                                     </div>
                                     <div class="git-diff">
                                         @foreach (var block in DiffBlocks())
@@ -223,16 +277,37 @@
             </div>
         </div>
     }
+    @if (_remoteOpen.Value)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="dialog" aria-modal="true">
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@T(VexL.GitRemoteDialogTitle)</text>
+                </div>
+                <div class="dlg-body">
+                    <text class="dlg-path">@Git.Folder</text>
+                    <TextBox Class="dlg-input git-address" Text="@_remoteUrl.Value" TextChanged="RemoteChanged" Watermark="@T(VexL.GitRemoteUrlPlaceholder)" />
+                    @if (_remoteError.Value.Length > 0)
+                    {
+                        <text class="dlg-error">@_remoteError.Value</text>
+                    }
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn remote-cancel" @onclick="HideRemote">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn primary remote-save" @onclick="SaveRemote">@T(Git.HasRepo ? VexL.GitRemoteSave : VexL.GitInitAndAddRemote)</Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
-<style>
+<style global>
     .git-workspace {
-        position: absolute;
-        top: 33px;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        z-index: 10;
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        align-self: stretch;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
         background-color: var(--panel);
@@ -249,7 +324,8 @@
         border-bottom: 1px solid var(--line);
     }
 
-    .git-repo, .git-branch {
+    .git-topbar .git-repo,
+    .git-topbar .git-branch {
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -258,16 +334,28 @@
         font-weight: 600;
         padding: 5px 8px;
         border-radius: 6px;
+        border: none;
+        background-color: transparent;
     }
 
     .git-repo.static {
         background-color: transparent;
     }
 
-    .git-repo svg, .git-branch svg {
+    .git-symbol {
         width: 14px;
         height: 14px;
-        fill: var(--accent);
+        color: var(--accent);
+    }
+
+    .git-folder-path {
+        flex: 1;
+        min-width: 0;
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .git-topname {
@@ -310,7 +398,7 @@
         white-space: nowrap;
     }
 
-    .git-sync {
+    .git-topbar .git-sync {
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -387,8 +475,9 @@
         border-bottom: 1px solid var(--line);
     }
 
-    .git-tab {
-        flex-grow: 1;
+    .git-workspace .git-tabs .git-tab {
+        flex: 1;
+        border-radius: 0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -401,7 +490,7 @@
         font-size: 12.5px;
     }
 
-    .git-tab.on {
+    .git-workspace .git-tabs .git-tab.on {
         color: var(--accent);
         font-weight: 600;
         border-bottom-color: var(--accent);
@@ -432,14 +521,6 @@
         border: 1px solid var(--line);
         border-radius: 6px;
         background-color: var(--code-bg);
-    }
-
-    .git-filter-input {
-        flex-grow: 1;
-        min-width: 0px;
-        font-size: 12px;
-        background-color: transparent;
-        border: none;
     }
 
     .git-all-row {
@@ -577,7 +658,7 @@
         color: var(--danger);
     }
 
-    .git-commit-btn {
+    .git-commit-box .git-commit-btn {
         width: 100%;
     }
 
@@ -602,14 +683,14 @@
         color: var(--success);
     }
 
-    .commit-main {
+    .git-workspace .commit-main {
         min-width: 0px;
         display: flex;
         flex-direction: column;
         gap: 2px;
     }
 
-    .commit-subject {
+    .git-workspace .commit-subject {
         font-size: 12.5px;
         font-weight: 600;
         overflow: hidden;
@@ -618,7 +699,7 @@
         color: var(--fg);
     }
 
-    .commit-meta {
+    .git-workspace .commit-meta {
         display: flex;
         align-items: center;
         gap: 5px;
@@ -705,11 +786,11 @@
         font-family: Consolas, monospace;
     }
 
-    .stat-add {
+    .git-workspace .stat-add {
         color: var(--success);
     }
 
-    .stat-del {
+    .git-workspace .stat-del {
         color: var(--danger);
     }
 
@@ -792,15 +873,29 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 12px;
-        padding: 24px;
+        gap: 10px;
+        padding: 30px 40px;
     }
 
-    .git-empty-ico svg {
-        width: 40px;
-        height: 40px;
-        fill: var(--muted);
-        opacity: 0.6;
+    .git-empty-ico {
+        width: 52px;
+        height: 52px;
+        border-radius: 10px;
+        background-color: var(--accent-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .git-empty-ico .git-symbol {
+        width: 24px;
+        height: 24px;
+    }
+
+    .git-empty-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--fg);
     }
 
     .git-empty-text {
@@ -811,7 +906,30 @@
         line-height: 1.8;
     }
 
-    .git-init-btn {
-        min-width: 160px;
+    .git-empty-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 6px;
+    }
+
+    .git-empty-actions .git-action {
+        min-height: 34px;
+        padding: 0 14px;
+    }
+
+    .git-empty-actions .git-action.primary {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: white;
+    }
+
+    .git-filter .git-filter-input {
+        flex: 1;
+        min-width: 0;
+        height: 28px;
+        font-size: 12px;
+        background-color: transparent;
+        border: none;
+        padding: 0;
     }
 </style>

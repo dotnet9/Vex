@@ -1,4 +1,4 @@
-<div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value" style="@CustomColors.Value" @onkeydown="OnGlobalKeyDown" @onpointermove="OnRootPointerMove" @onpointerup="OnRootPointerUp">
+<div class="ws-root @(_gitVisible.Value ? "git-mode" : null)" data-theme="@_theme.Value" data-palette="@_palette.Value" style="@CustomColors.Value" @onkeydown="OnGlobalKeyDown" @onpointermove="OnRootPointerMove" @onpointerup="OnRootPointerUp">
     <TitleBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" FilesVisible="@FilesVisible" OutlineVisible="@OutlineVisible" ToggleFiles="ToggleFileList" ToggleOutline="ToggleOutline" OpenRecent="OpenRecent" />
     <div class="ws-frame" data-layout="@_layout.Value">
         <NavigationRail Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" GitVisible="@_gitVisible.Value" FileListToggleRequested="ToggleFileList" GitToggleRequested="ToggleGit" SettingsRequested="ToggleSettings" />
@@ -55,46 +55,46 @@
             </div>
             <div class="sidebar-splitter" role="separator" aria-label="@T(VexL.SidebarResize)" tabindex="0" @onpointerdown="OnSidebarResizeStart"></div>
         }
-        <div class="main-column">
-            @if (!_gitVisible.Value)
-            {
+        @if (!_gitVisible.Value)
+        {
+            <div class="main-column">
                 <WorkbenchToolbar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
-            }
-            @if (!_gitVisible.Value && Vm.ShowEditor)
-            {
-                <FormatToolbar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" Layout="@_layout.Value" Pinned="@Vm.Writing.ToolbarPinned" PreviewTools="@_previewTools" />
-            }
-            <div class="view-area">
-                @if (!_gitVisible.Value && _layout.Value == "instant")
+                @if (Vm.ShowEditor)
                 {
-                    <InstantPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
+                    <FormatToolbar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" Layout="@_layout.Value" Pinned="@Vm.Writing.ToolbarPinned" PreviewTools="@_previewTools" />
                 }
-                @if (!_gitVisible.Value && _layout.Value is "three" or "source-render" or "source-map" or "instant-map")
+                <div class="view-area">
+                    @if (_layout.Value == "instant")
+                    {
+                        <InstantPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
+                    }
+                    @if (_layout.Value is "three" or "source-render" or "source-map" or "instant-map")
+                    {
+                        <SplitWorkspace @key="_layout.Value" Vm="@Vm" Layout="@_layout.Value" LanguageVersion="@Vm.LanguageVersion" PreviewResized="ResizePreviewTools" />
+                    }
+                    @if (_layout.Value == "source")
+                    {
+                        <EditorPane Vm="@Vm" />
+                    }
+                    @if (_layout.Value == "read")
+                    {
+                        <PreviewPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
+                    }
+                    @if (_layout.Value == "map")
+                    {
+                        <MapPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
+                    }
+                </div>
+                @if (Vm.FindBarVisible)
                 {
-                    <SplitWorkspace @key="_layout.Value" Vm="@Vm" Layout="@_layout.Value" LanguageVersion="@Vm.LanguageVersion" PreviewResized="ResizePreviewTools" />
+                    <FindBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
                 }
-                @if (!_gitVisible.Value && _layout.Value == "source")
+                @if (!Vm.IsFocusMode)
                 {
-                    <EditorPane Vm="@Vm" />
-                }
-                @if (!_gitVisible.Value && _layout.Value == "read")
-                {
-                    <PreviewPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
-                }
-                @if (!_gitVisible.Value && _layout.Value == "map")
-                {
-                    <MapPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
+                    <StatusBarView Vm="@Vm" Layout="@_layout.Value" LanguageVersion="@Vm.LanguageVersion" ShowCount="@Vm.Writing.ShowCount" />
                 }
             </div>
-            @if (!_gitVisible.Value && Vm.FindBarVisible)
-            {
-                <FindBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
-            }
-            @if (!Vm.IsFocusMode && !_gitVisible.Value)
-            {
-                <StatusBarView Vm="@Vm" Layout="@_layout.Value" LanguageVersion="@Vm.LanguageVersion" ShowCount="@Vm.Writing.ShowCount" />
-            }
-        </div>
+        }
         @if (OutlineVisible)
         {
             <OutlinePane Vm="@Vm" Closed="ToggleOutline" LanguageVersion="@Vm.LanguageVersion" />
@@ -278,6 +278,11 @@
 </style>
 
 <style global>
+    .git-mode .titlebar .files-toggle,
+    .git-mode .titlebar .outline-toggle {
+        display: none;
+    }
+
     .dlg-preview {
         max-height: 180px;
         overflow-y: auto;

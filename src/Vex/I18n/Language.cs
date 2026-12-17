@@ -106,6 +106,9 @@ namespace Vex
         public static readonly string GitImageDiffModeOnion = "Vex.VexL.GitImageDiffModeOnion";
         public static readonly string GitImageDiffModeDifference = "Vex.VexL.GitImageDiffModeDifference";
         public static readonly string GitNavRepository = "Vex.VexL.GitNavRepository";
+        public static readonly string GitChooseFolderTitle = "Vex.VexL.GitChooseFolderTitle";
+        public static readonly string GitChooseFolderHint = "Vex.VexL.GitChooseFolderHint";
+        public static readonly string GitInitAndAddRemote = "Vex.VexL.GitInitAndAddRemote";
         public static readonly string GitSidebarToggle = "Vex.VexL.GitSidebarToggle";
         public static readonly string GitOutlineToggle = "Vex.VexL.GitOutlineToggle";
         public static readonly string GitNotInitialized = "Vex.VexL.GitNotInitialized";

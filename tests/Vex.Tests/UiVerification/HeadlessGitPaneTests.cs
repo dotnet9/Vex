@@ -155,7 +155,9 @@ public sealed class HeadlessGitPaneTests : IDisposable
             }
             var texts = CollectTexts(root.RootElement.ByClass("git-workspace"));
             Assert.Contains("未初始化仓库", texts);
-            Assert.Contains("初始化仓库", texts);
+            Assert.Contains("此文件夹还不是 Git 仓库", texts);
+            Assert.Contains("初始化本地仓库", texts);
+            Assert.Contains("添加远程…", texts);
         }
         finally
         {

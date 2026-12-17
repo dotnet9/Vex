@@ -19,9 +19,14 @@ public sealed partial class GitPane
     private readonly State<string> _summary = new(string.Empty);
     private readonly State<string> _description = new(string.Empty);
     private readonly State<string> _commitError = new(string.Empty);
+    private readonly State<bool> _remoteOpen = new(false);
+    private readonly State<string> _remoteUrl = new(string.Empty);
+    private readonly State<string> _remoteError = new(string.Empty);
+    private string? _folder;
 
     protected override void OnMount()
     {
+        _folder = Git.Folder;
         Vm.Git.PropertyChanged += OnGitPropertyChanged;
     }
 
@@ -34,8 +39,20 @@ public sealed partial class GitPane
 
     private void OnGitPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(GitViewModel.Version))
+        if (e.PropertyName is nameof(GitViewModel.Version) or nameof(GitViewModel.SyncVersion))
         {
+            if (!string.Equals(_folder, Git.Folder, StringComparison.OrdinalIgnoreCase))
+            {
+                _folder = Git.Folder;
+                Reactive.Batch(() =>
+                {
+                    _filter.Value = string.Empty;
+                    _summary.Value = string.Empty;
+                    _description.Value = string.Empty;
+                    _commitError.Value = string.Empty;
+                    _remoteOpen.Value = false;
+                });
+            }
             Invalidate();
         }
     }
@@ -87,7 +104,34 @@ public sealed partial class GitPane
         return T(VexL.GitNeverPulled);
     }
 
-    private void Sync() => _ = Git.SyncAsync();
+    private void Sync()
+    {
+        if (Git.RemoteLabel is null) ShowRemote();
+        else _ = Git.SyncAsync();
+    }
+
+    private void OpenFolder() => Vm.RunCommand("file.open-folder");
+
+    private void ShowRemote()
+    {
+        Reactive.Batch(() =>
+        {
+            _remoteUrl.Value = string.Empty;
+            _remoteError.Value = string.Empty;
+            _remoteOpen.Value = true;
+        });
+    }
+
+    private void HideRemote() => _remoteOpen.Value = false;
+
+    private void RemoteChanged(string value) => _remoteUrl.Value = value;
+
+    private void SaveRemote()
+    {
+        var error = Git.ConfigureRemote(_remoteUrl.Peek());
+        if (error is null) HideRemote();
+        else _remoteError.Value = error;
+    }
 
     private void ShowChanges() => Git.SetTab("changes");
 
@@ -101,11 +145,7 @@ public sealed partial class GitPane
 
     private void SelectCommitFile(GitViewModel.GitCommitFileRow file) => Git.SelectCommitFile(file.Path);
 
-    private void InitRepository()
-    {
-        GitService.InitRepository(Vm.RootPath ?? AppContext.BaseDirectory);
-        Git.Open(Vm.RootPath);
-    }
+    private void InitRepository() => Git.Initialize();
 
     private void Commit()
     {

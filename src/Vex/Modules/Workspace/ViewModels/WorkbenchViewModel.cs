@@ -158,7 +158,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         IsGitVisible = !IsGitVisible;
         if (IsGitVisible)
         {
-            Git.Open(RootPath);
+            Git.Open(RootPath ?? ActiveRoot ?? Path.GetDirectoryName(FilePath));
         }
         RaisePropertyChanged(nameof(IsGitVisible));
     }
@@ -1576,6 +1576,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         _rootsService.SetActive(path);
         RootPath = path;
         TreeRoot = _fileTree.LoadTree(path);
+        if (IsGitVisible) Git.Open(path);
         RaisePropertyChanged(nameof(ActiveRoot));
     }
 

@@ -1,0 +1,198 @@
+using AwAUI;
+using AwAUI.Headless;
+using AwAUI.Imaging;
+using AwAUI.Platform;
+using AwAUI.Render;
+using AwAUI.Text;
+using AwAUI.Themes.Fluent;
+using AwAUI.UI;
+using Vex.Modules.Appearance.Services;
+using Vex.Modules.Workspace.Services;
+using Vex.Modules.Workspace.ViewModels;
+using Vex.Modules.Workspace.Views.Workbench;
+using Vex.Services;
+using Xunit;
+
+namespace Vex.Tests.UiVerification;
+
+[Collection("VexSequential")]
+public sealed class GitWorkspaceFlowTests
+{
+    private sealed class Preview(WorkbenchViewModel vm) : Application
+    {
+        public override void OnFrameworkInitializationCompleted()
+        {
+            ((SingleViewApplicationLifetime)Lifetime!).MainView = new WorkbenchView { Vm = vm };
+        }
+    }
+
+    [Fact]
+    public void RailNavigationKeepsGitInsideTheFrameAndPreservesTheDocument()
+    {
+        var directory = Directory.CreateTempSubdirectory("vex-git-flow-");
+        var store = new DocumentStore();
+        var files = new FileTreeService(store);
+        var vm = new WorkbenchViewModel(store, files, new I18nService(),
+            new RecentFilesService(Path.Combine(directory.FullName, "recent.json")),
+            new AutoSaveDraftService(Path.Combine(directory.FullName, "drafts")),
+            new ThemeService(), new WorkspaceRootsService(files),
+            new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
+            new AttachmentService());
+        try
+        {
+            AwA.Arc.ArcTheme.Register();
+            var platform = new HeadlessPlatform { DefaultScale = 1 };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1180, 760) });
+            using var renderer = new SoftwareRenderBackend();
+            var clock = new ManualUIClock();
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            var diagnostics = new List<string>();
+            UIRoot? root = null;
+            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    root = host.Root;
+                    root.Clock = clock;
+                    root.Diagnostic += d =>
+                    {
+                        if (d.Severity == DiagnosticSeverity.Error) diagnostics.Add(d.ToString());
+                    };
+                    host.UseFluentTheme();
+                    AwA.Arc.ArcTheme.Attach(host.Root);
+                }
+            };
+            using var session = lifetime.Attach(new Preview(vm), []);
+            Assert.NotNull(root);
+            void Frame(string? name = null)
+            {
+                for (var i = 0; i < 8; i++)
+                {
+                    clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                }
+                Assert.Empty(diagnostics);
+                if (name is not null && Environment.GetEnvironmentVariable("VEX_PARITY_OUTPUT") is { Length: > 0 } output)
+                {
+                    Directory.CreateDirectory(output);
+                    PngCodec.Save(window.Framebuffer!, Path.Combine(output, name + ".png"));
+                }
+            }
+
+            void Click(string selector, int index = 0)
+            {
+                var box = root.RootElement.CollectByClass(selector)[index].GetBoundingClientRect();
+                var point = new Point(box.X + box.Width / 2, box.Y + box.Height / 2);
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+                Frame();
+            }
+
+            void CheckBounds()
+            {
+                var rail = root.RootElement.ByClass("nav-rail").GetBoundingClientRect();
+                var frame = root.RootElement.ByClass("ws-frame").GetBoundingClientRect();
+                var git = root.RootElement.ByClass("git-workspace").GetBoundingClientRect();
+                Assert.Equal(56, rail.Right);
+                Assert.Equal(rail.Right, git.X);
+                Assert.Equal(frame.Y, git.Y);
+                Assert.Equal(frame.Right, git.Right);
+                Assert.Equal(frame.Bottom, git.Bottom);
+                Assert.Empty(root.RootElement.CollectByClass("main-column"));
+            }
+
+            vm.SetMarkdown("# 尚未保存");
+            Frame();
+            Click("rail-item", 1);
+            Frame("14-git-no-folder");
+            CheckBounds();
+            Assert.Empty(root.RootElement.CollectByClass("git-init-btn"));
+            Click("git-open-folder");
+            Assert.Null(vm.Git.Folder);
+            Assert.False(vm.Git.Initialize());
+            var folder = directory.CreateSubdirectory("写作项目").FullName;
+            var file = Path.Combine(folder, "文档.md");
+            File.WriteAllText(file, "正文");
+            platform.HeadlessStorageProvider.EnqueueOpenFolder(HeadlessStorageFolder.FromTempPath(folder));
+            Click("git-open-folder");
+            Frame("15-git-plain");
+            Assert.Equal(folder, vm.Git.Folder);
+            Assert.False(vm.Git.HasRepo);
+            Click("git-add-remote");
+            Frame("git-remote");
+            Click("remote-save");
+            Assert.NotNull(root.RootElement.ByClass("dlg-error"));
+            Click("remote-cancel");
+            Assert.False(Directory.Exists(Path.Combine(folder, ".git")));
+            Click("git-init-btn");
+            Frame("16-git-repository");
+            Assert.True(vm.Git.HasRepo);
+            Assert.Equal("写作项目", vm.Git.RepoName);
+            Assert.Equal("main", vm.Git.Branch);
+            CheckBounds();
+            Assert.Single(root.RootElement.CollectByClass("git-row"));
+            Click("git-row");
+            Frame("17-git-diff");
+            Assert.Equal("文档.md", vm.Git.SelectedChangePath);
+            Click("git-tab", 1);
+            Frame("git-history");
+            Assert.Equal("history", vm.Git.Tab);
+            Click("rail-item");
+            Assert.False(vm.IsGitVisible);
+            Assert.Equal("# 尚未保存", vm.Markdown);
+            Assert.True(vm.IsDirty);
+            Assert.True(vm.CanUndo);
+            using (var repository = new LibGit2Sharp.Repository(folder))
+            {
+                repository.Config.Set("user.name", "Vex");
+                repository.Config.Set("user.email", "test@vex.local");
+            }
+            using (var git = new Vex.Git.GitService(folder))
+                git.CommitPaths([file], "初始版本");
+            File.AppendAllText(file, "\n新增内容");
+            File.WriteAllText(Path.Combine(folder, "草稿.md"), "草稿");
+            Click("rail-item", 1);
+            Assert.True(vm.Git.HasRepo);
+            CheckBounds();
+            Click("git-filter-input");
+            window.SendText("草稿");
+            Frame("git-filtered");
+            Assert.Single(vm.Git.FilteredChanges);
+            Assert.Equal("草稿.md", vm.Git.FilteredChanges[0].Path);
+            Click("change-item");
+            var selectedDiff = vm.Git.CurrentDiff;
+            Assert.NotNull(selectedDiff);
+            Click("git-tab", 1);
+            Click("commit-item");
+            Click("change-item");
+            Frame("18-git-history");
+            Assert.Equal("文档.md", vm.Git.SelectedCommitFilePath);
+            Assert.NotNull(vm.Git.CurrentDiff);
+            Click("git-tab");
+            Assert.Equal("草稿.md", vm.Git.SelectedChangePath);
+            Assert.Equal(selectedDiff.Hunks.Count, vm.Git.CurrentDiff?.Hunks.Count);
+            Click("git-tab", 1);
+            window.Resize(new Size(900, 600), 1);
+            Frame("git-compact");
+            CheckBounds();
+            Click("git-sync");
+            Click("git-address");
+            window.SendText("https://example.invalid/team/project.git");
+            Frame();
+            Click("remote-save");
+            Assert.NotNull(vm.Git.RemoteLabel);
+            Assert.Empty(root.RootElement.CollectByClass("remote-save"));
+            Click("rail-item");
+            Assert.False(vm.IsGitVisible);
+            Assert.Equal("# 尚未保存", vm.Markdown);
+        }
+        finally
+        {
+            vm.Git.Close();
+            vm.StopWatching();
+            foreach (var file in directory.EnumerateFiles("*", SearchOption.AllDirectories))
+                if (file.IsReadOnly) file.IsReadOnly = false;
+            directory.Delete(true);
+        }
+    }
+}

@@ -849,16 +849,19 @@ public sealed partial class WorkbenchView
 
     private async Task OpenFolderAsync()
     {
-        var storage = Root?.Host?.Window.StorageProvider;
-        if (storage is null)
+        if (Root?.StorageProvider is not { } storage) return;
+        try
         {
-            return;
-        }
-        var folder = await storage.OpenFolderAsync(new AwAUI.Platform.FilePickerOptions { Title = Vm.T(VexL.OpenFolder) });
-        if (folder is not null)
-        {
+            var folder = await storage.OpenFolderAsync(new FilePickerOptions { Title = T(VexL.OpenFolder) });
+            if (folder is null) return;
             Vm.MountWorkspaceFolder(folder.Path);
-            Vm.ActivateWorkspaceRoot(folder.Path);
+            if (!string.Equals(Vm.RootPath, folder.Path, StringComparison.OrdinalIgnoreCase))
+                Vm.ActivateWorkspaceRoot(folder.Path);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[OpenFolder] {error}", error);
+            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenFolder));
         }
     }
 

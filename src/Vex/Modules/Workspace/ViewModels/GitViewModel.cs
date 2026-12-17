@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using AwAUI.Mvvm;
@@ -21,6 +22,10 @@ public sealed class GitViewModel : ObservableObject
     }
 
     public bool HasRepo { get; private set; }
+
+    public string? Folder { get; private set; }
+
+    public string? SetupError { get; private set; }
 
     public string RepoName { get; private set; } = string.Empty;
 
@@ -284,17 +289,75 @@ public sealed class GitViewModel : ObservableObject
 
     public void Open(string? path)
     {
-        var root = GitService.FindRepositoryRoot(path);
-        if (root is null)
+        Close();
+        Folder = string.IsNullOrWhiteSpace(path) ? null : Path.GetFullPath(path);
+        try
         {
-            Close();
-            return;
+            if (Folder is not null && !Directory.Exists(Folder))
+            {
+                SetupError = T(VexL.ErrorMessageCannotOpenFolder);
+                Bump();
+                return;
+            }
+            var root = GitService.FindRepositoryRoot(Folder);
+            if (root is null)
+            {
+                Bump();
+                return;
+            }
+            _git = new GitService(root);
+            _repoPath = root;
+            RepoName = Path.GetFileName(root);
+            Refresh();
         }
-        _git?.Dispose();
-        _git = new GitService(root);
-        _repoPath = root;
-        RepoName = System.IO.Path.GetFileName(root);
-        Refresh();
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Git.Open] {error}", error);
+            Close();
+            Folder = path;
+            SetupError = T(VexL.ErrorMessageCannotOpenFolder);
+            Bump();
+        }
+    }
+
+    public bool Initialize()
+    {
+        if (HasRepo) return true;
+        if (Folder is not { } folder || !Directory.Exists(folder) || SetupError is not null) return false;
+        try
+        {
+            if (GitService.FindRepositoryRoot(folder) is null)
+                GitService.InitRepository(folder);
+            Open(folder);
+            return HasRepo;
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Git.Init] {error}", error);
+            SetupError = T(VexL.ErrorMessageActionFailed);
+            Bump();
+            return false;
+        }
+    }
+
+    public string? ConfigureRemote(string address)
+    {
+        var url = address.Trim();
+        var ssh = url.StartsWith("git@", StringComparison.OrdinalIgnoreCase) && url.IndexOf(':') is > 4 && !url.EndsWith(':');
+        var absolute = Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            && uri.Scheme is "https" or "ssh" && uri.Host.Length > 0 && uri.AbsolutePath.Length > 1
+            && (uri.UserInfo.Length == 0 || uri.Scheme == "ssh" && uri.UserInfo == "git");
+        if (url.Any(char.IsWhiteSpace) || (!absolute && !ssh)) return T(VexL.GitRemoteUrlError);
+        if (!HasRepo && !Initialize()) return SetupError ?? T(VexL.GitErrorNoRepository);
+        try
+        {
+            return SetRemoteUrl(url);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Git.Remote] {error}", error);
+            return T(VexL.ErrorMessageActionFailed);
+        }
     }
 
     public void Close()
@@ -302,6 +365,13 @@ public sealed class GitViewModel : ObservableObject
         _git?.Dispose();
         _git = null;
         _repoPath = null;
+        Folder = null;
+        SetupError = null;
+        _checkedByPath.Clear();
+        Filter = string.Empty;
+        Tab = "changes";
+        SyncMessage = null;
+        _lastSync = null;
         HasRepo = false;
         RepoName = string.Empty;
         Branch = string.Empty;
@@ -357,6 +427,9 @@ public sealed class GitViewModel : ObservableObject
             return;
         }
         Tab = tab;
+        CurrentDiff = tab == "changes"
+            ? SelectedChangePath is { } path ? _git?.TextDiff(path) : null
+            : SelectedCommitSha is { } sha && SelectedCommitFilePath is { } file ? _git?.CommitTextDiff(sha, file) : null;
         Bump();
     }
 
