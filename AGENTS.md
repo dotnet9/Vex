@@ -13,8 +13,8 @@
 ## 参考仓
 
 - 实现 AwAUI 用法前先查两仓现成用法，避免自研重复造轮子：
-  - `E:\githubApps\AwAUI`：框架源码 + samples（WorkspaceApp 自绘窗体/TitleBar/多窗）+ templates。
-  - `E:\githubAppswam`：成品任务管理器（ArcDesign 主题、Loc i18n、AppStyles 内嵌 CSS、Headless 预览工具、菜单与上下文菜单）。
+  - `E:\github\3Apps\AwAUI`：框架源码 + samples（WorkspaceApp 自绘窗体/TitleBar/多窗）+ templates。
+  - `E:\github\3Apps\awam`：成品任务管理器（ArcDesign 主题、Loc i18n、AppStyles 内嵌 CSS、Headless 预览工具、菜单与上下文菜单）。
 
 ## 代码
 
