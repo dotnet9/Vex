@@ -10,6 +10,12 @@
 - 全部 git 操作（commit / push / tag）经 Vex 程序执行（--git-run、面板或 MCP），不直接使用命令行 git 工具。
 - 构建与验证中间产物放仓外同级 `temp_files`，不入仓。
 
+## 参考仓
+
+- 实现 AwAUI 用法前先查两仓现成用法，避免自研重复造轮子：
+  - `E:\githubApps\AwAUI`：框架源码 + samples（WorkspaceApp 自绘窗体/TitleBar/多窗）+ templates。
+  - `E:\githubAppswam`：成品任务管理器（ArcDesign 主题、Loc i18n、AppStyles 内嵌 CSS、Headless 预览工具、菜单与上下文菜单）。
+
 ## 代码
 
 - 零注释：XML 文档注释、行内注释均不写，仅许可声明例外。

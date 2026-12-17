@@ -1,4 +1,5 @@
 <div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value" @onkeydown="OnGlobalKeyDown">
+    <TitleBar Vm="@Vm" />
     <div class="header-row"><WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" LanguageCycleRequested="CycleLanguage" ExportHtmlRequested="ExportHtmlAsync" LayoutCycleRequested="CycleLayout" ExportMdRequested="ExportMarkdownAsync" CopyMdRequested="CopyMarkdownAsync" PresentationStartRequested="StartPresentation" SettingsRequested="ToggleSettings" GitToggleRequested="ToggleGit" FocusToggleRequested="ToggleFocus" TypewriterToggleRequested="ToggleTypewriter" />    <ViewSwitcher Vm="@Vm" /></div>
     <div class="ws-frame">
         <NavigationRail FileListToggleRequested="ToggleFileList" GitToggleRequested="ToggleGit" SettingsRequested="ToggleSettings" />

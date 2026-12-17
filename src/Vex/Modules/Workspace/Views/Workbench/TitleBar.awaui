@@ -1,0 +1,78 @@
+<div class="titlebar" @onpointerdown="OnDragStart">
+    <text class="tb-brand">维刻 Vex</text>
+    <div class="tb-menu">
+        <Button Class="tb-menuitem" @onclick="() => MenuClickedFile()">文件(F)</Button>
+        <Button Class="tb-menuitem" @onclick="() => MenuClickedView()">视图(V)</Button>
+        <Button Class="tb-menuitem" @onclick="() => MenuClickedHelp()">帮助(H)</Button>
+    </div>
+    <div class="tb-drag"></div>
+    <text class="tb-document">@(_document?.Value ?? "未命名")</text>
+    <div class="caption-btns">
+        <Button Class="caption-btn" @onclick="() => Minimize()">─</Button>
+        <Button Class="caption-btn" @onclick="() => ToggleMaximize()">□</Button>
+        <Button Class="caption-btn close" @onclick="() => Close()">×</Button>
+    </div>
+</div>
+
+<style global>
+    .titlebar {
+        height: 33px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-left: 12px;
+        background-color: var(--panel);
+        border-bottom: 1px solid var(--line);
+    }
+
+    .tb-brand {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--fg);
+    }
+
+    .tb-menu {
+        display: flex;
+        gap: 2px;
+    }
+
+    .tb-menuitem {
+        min-height: 26px;
+        padding: 0 10px;
+        border: none;
+        background-color: transparent;
+        color: var(--fg);
+        font-size: 12px;
+    }
+
+    .tb-drag {
+        flex-grow: 1;
+        align-self: stretch;
+    }
+
+    .tb-document {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .caption-btns {
+        display: flex;
+        height: 33px;
+    }
+
+    .caption-btn {
+        width: 44px;
+        height: 33px;
+        border: none;
+        border-radius: 0;
+        background-color: transparent;
+        color: var(--fg);
+        font-size: 12px;
+    }
+
+    .caption-btn.close:hover {
+        background-color: #e81123;
+        color: #ffffff;
+    }
+</style>
