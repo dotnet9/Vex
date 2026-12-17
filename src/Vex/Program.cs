@@ -135,7 +135,6 @@ public sealed class VexApplication : Application
         {
             workbenchVm.ToggleTypewriterMode();
         }
-        workbenchVm.RegisterCommand("file.new", VexL.WorkbenchNew, workbenchVm.NewDocument);
         workbenchVm.RegisterCommand("view.theme", VexL.MenuTheme, themeService.Toggle);
         workbenchVm.RegisterCommand("view.palette-cycle", VexL.WorkbenchPalette, themeService.CyclePalette);
         workbenchVm.RegisterCommand("view.language-cycle", VexL.WorkbenchLanguage, workbenchVm.CycleLanguage);
@@ -165,9 +164,11 @@ public sealed class VexApplication : Application
             workbenchVm.OpenFolder(Path.GetFullPath(folderArgument));
         }
         var fileIndex = Array.IndexOf(LaunchArgs, "--file");
-        if (fileIndex >= 0 && fileIndex + 1 < LaunchArgs.Length && File.Exists(LaunchArgs[fileIndex + 1]))
+        var fileArgument = fileIndex >= 0 && fileIndex + 1 < LaunchArgs.Length
+            ? LaunchArgs[fileIndex + 1] : LaunchArgs.FirstOrDefault(arg => !arg.StartsWith("--") && File.Exists(arg) && DocumentStore.IsMarkdownFile(arg));
+        if (fileArgument is not null && File.Exists(fileArgument))
         {
-            _ = workbenchVm.OpenPathAsync(Path.GetFullPath(LaunchArgs[fileIndex + 1]));
+            _ = workbenchVm.OpenPathAsync(Path.GetFullPath(fileArgument));
         }
         workbenchVm.PropertyChanged += (_, e) =>
         {

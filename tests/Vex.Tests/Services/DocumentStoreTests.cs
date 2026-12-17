@@ -44,6 +44,32 @@ public sealed class DocumentStoreTests : IDisposable
 
     private string TempPath(string name) => Path.Combine(_root, name);
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ChangedOrRemovedFilesCannotBeSilentlyOverwritten(bool removed)
+    {
+        var path = TempPath("外部文档.MD");
+        Assert.True(DocumentStore.IsMarkdownFile(path));
+        await File.WriteAllTextAsync(path, "original");
+        var store = new DocumentStore();
+        await store.OpenAsync(path);
+        store.UpdateContent("local");
+        if (removed) File.Delete(path);
+        else await File.WriteAllTextAsync(path, "remote");
+        Assert.True(store.HasExternalChanges());
+        await Assert.ThrowsAsync<DocumentConflictException>(() => store.SaveAsync(path, store.Markdown));
+        Assert.Equal("local", store.Markdown);
+        Assert.Equal("original", store.SavedBaseline);
+        Assert.True(store.IsDirty);
+        if (removed) Assert.False(File.Exists(path));
+        else Assert.Equal("remote", await File.ReadAllTextAsync(path));
+        var copy = TempPath("copy.md");
+        await store.SaveAsync(copy, store.Markdown);
+        Assert.Equal("local", await File.ReadAllTextAsync(copy));
+        Assert.Empty(Directory.GetFiles(_root, "*.tmp"));
+    }
+
     [Fact]
     public async Task OpenAsync_ReadsContentAndSetsIdentity()
     {

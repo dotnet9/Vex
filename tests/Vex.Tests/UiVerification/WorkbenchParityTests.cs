@@ -627,6 +627,35 @@ public sealed class WorkbenchParityTests
             Click(root.RootElement.CollectByClass("tb-menuitem")[0]);
             Capture("file-menu", 1180);
             Assert.NotEmpty(root.RootElement.CollectByClass("tb-dropdown"));
+            Click(root.RootElement.ByClass("file-new"));
+            Capture("guard-new", 1180);
+            Assert.NotNull(root.RootElement.ByClass("guard-save"));
+            var unsaved = vm.Markdown;
+            Click(root.RootElement.ByClass("guard-save"));
+            Capture("guard-save-as-canceled", 1180);
+            Assert.Equal(unsaved, vm.Markdown);
+            Assert.NotNull(root.RootElement.ByClass("guard-cancel"));
+            window.TypeKey(PhysicalKey.Escape);
+            Capture("guard-new-canceled", 1180);
+            Assert.Empty(root.RootElement.CollectByClass("guard-cancel"));
+            window.TypeKey(PhysicalKey.KeyW, KeyModifiers.Control);
+            Capture("guard-close", 1180);
+            Click(root.RootElement.ByClass("guard-discard"));
+            Capture("closed-document", 1180);
+            Assert.False(vm.IsDirty);
+            Assert.False(vm.HasPath);
+            Assert.Empty(vm.Markdown);
+            window.TypeKey(PhysicalKey.KeyO, KeyModifiers.Control);
+            Capture("cancel-open", 1180);
+            Assert.Empty(vm.Markdown);
+            Click(root.RootElement.CollectByClass("tb-menuitem")[0]);
+            Capture("reopen-file-menu", 1180);
+            Click(root.RootElement.ByClass("file-recent"));
+            Capture("recent-files", 1180);
+            Assert.NotEmpty(root.RootElement.CollectByClass("recent-path"));
+            Click(root.RootElement.ByClass("clear-recent"));
+            Capture("recent-files-cleared", 1180);
+            Assert.Empty(vm.RecentPaths);
         }
         finally
         {

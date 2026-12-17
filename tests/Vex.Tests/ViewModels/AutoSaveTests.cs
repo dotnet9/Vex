@@ -56,6 +56,43 @@ public sealed class AutoSaveTests : IDisposable
     }
 
     [Fact]
+    public async Task RenamePreservesDirtyContentAndUndoAndUpdatesRecentFiles()
+    {
+        var vm = CreateViewModel();
+        var path = Path.Combine(_root, "old.md");
+        await File.WriteAllTextAsync(path, "original");
+        await vm.OpenPathAsync(path);
+        vm.SetMarkdown("dirty");
+        Assert.Null(await vm.RenameDocumentAsync("renamed.md"));
+        Assert.True(vm.IsDirty);
+        Assert.Equal("dirty", vm.Markdown);
+        Assert.Equal("original", await File.ReadAllTextAsync(vm.FilePath!));
+        Assert.DoesNotContain(path, vm.RecentPaths);
+        Assert.Equal(vm.FilePath, vm.RecentPaths[0]);
+        vm.Undo();
+        Assert.Equal("original", vm.Markdown);
+        vm.ClearRecent();
+        Assert.Empty(vm.RecentPaths);
+    }
+
+    [Fact]
+    public async Task AutoSaveNeverOverwritesAnExternalChange()
+    {
+        var vm = CreateViewModel();
+        var path = Path.Combine(_root, "external.md");
+        await File.WriteAllTextAsync(path, "original");
+        await vm.OpenPathAsync(path);
+        vm.SetAutoSave(true, 500);
+        vm.Markdown = "local";
+        await File.WriteAllTextAsync(path, "remote");
+        await Task.Delay(1200);
+        Assert.Equal("remote", await File.ReadAllTextAsync(path));
+        Assert.Equal("local", vm.Markdown);
+        Assert.True(vm.IsDirty);
+        Assert.True(vm.HasExternalChanges);
+    }
+
+    [Fact]
     public async Task AutoSaveEnabled_WritesExistingFileAfterDelay()
     {
         var vm = CreateViewModel();

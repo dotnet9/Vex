@@ -31,12 +31,15 @@
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
                 <div class="tb-dropdown" role="menu">
-                    <Button Class="tb-item" @onclick='() => RunCommand("file.new")'>@T(VexL.WorkbenchNew)</Button>
+                    <Button Class="tb-item file-new" @onclick='() => RunCommand("file.new")'>@T(VexL.WorkbenchNew)</Button>
+                    <Button Class="tb-item file-open" @onclick='() => RunCommand("file.open")'>@T(VexL.OpenFile)</Button>
+                    <Button Class="tb-item file-recent" @onclick='() => ToggleMenu("recent")'>@T(VexL.OpenRecent)</Button>
                     <Button Class="tb-item open-templates" @onclick='() => RunCommand("file.templates")'>@T(VexL.TemplateFromNewMenu)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.open-folder")'>@T(VexL.OpenFolder)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.save")'>@T(VexL.WorkbenchSave)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.save-as")'>@T(VexL.WorkbenchSaveAs)</Button>
                     <Button Class="tb-item save-template" @onclick='() => RunCommand("file.save-template")'>@T(VexL.TemplateSaveAsMenu)</Button>
+                    <Button Class="tb-item file-close" @onclick='() => RunCommand("file.close")'>@T(VexL.MenuCloseDocument)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.rename")'>@T(VexL.Rename)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.delete")'>@T(VexL.MenuDeleteDocument)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.export-html")'>@T(VexL.WorkbenchExportHtml)</Button>
@@ -45,6 +48,25 @@
                     <Button Class="tb-item" @onclick='() => RunCommand("file.copy-wechat")'>@T(VexL.CopyToWechat)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.copy-zhihu")'>@T(VexL.CopyToZhihu)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.copy-juejin")'>@T(VexL.CopyToJuejin)</Button>
+                </div>
+            }
+            else if (_menu.Value == "recent")
+            {
+                <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
+                <div class="tb-dropdown recent-list" role="menu">
+                    <Button Class="tb-item" @onclick='() => ToggleMenu("file")'>@T(VexL.MenuFile)</Button>
+                    @if (Vm.RecentPaths is { Count: > 0 } paths)
+                    {
+                        @foreach (var path in paths)
+                        {
+                            <div @key="path" class="tb-item recent-path" role="menuitem" tabindex="0" @onclick="() => ChooseRecent(path)">@path</div>
+                        }
+                        <Button Class="tb-item clear-recent" @onclick='() => RunCommand("file.clear-recent")'>@T(VexL.ClearRecent)</Button>
+                    }
+                    else
+                    {
+                        <text class="tb-item">@T(VexL.RecentNoFiles)</text>
+                    }
                 </div>
             }
         </div>
@@ -284,6 +306,8 @@
         top: 29px;
         z-index: 150;
         min-width: 186px;
+        max-height: 86vh;
+        overflow-y: auto;
         padding: 5px;
         border: 1px solid var(--line);
         border-radius: 8px;
@@ -351,6 +375,18 @@
         background-color: transparent;
     }
 
+    .tb-dropdown.recent-list {
+        width: 420px;
+        max-width: 78vw;
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+    .tb-dropdown .recent-path {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+    }
     .tb-dropdown .tb-item:hover {
         background-color: var(--hover);
     }

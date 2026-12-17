@@ -3,8 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Vex.Modules.Workspace.Services;
+
+[JsonSerializable(typeof(string[]))]
+internal partial class RecentJson : JsonSerializerContext;
 
 public sealed class RecentFilesService
 {
@@ -57,6 +61,11 @@ public sealed class RecentFilesService
         }
     }
 
+    public bool Clear()
+    {
+        lock (_gate) return WriteEntries([]);
+    }
+
     private List<string> ReadEntries()
     {
         try
@@ -65,20 +74,17 @@ public sealed class RecentFilesService
             {
                 return [];
             }
-            var payload = JsonSerializer.Deserialize<string[]>(File.ReadAllText(_storePath));
+            var payload = JsonSerializer.Deserialize(File.ReadAllText(_storePath), RecentJson.Default.StringArray);
             return payload?.Where(item => !string.IsNullOrWhiteSpace(item)).ToList() ?? [];
         }
-        catch (IOException)
+        catch (Exception error) when (error is IOException or JsonException or UnauthorizedAccessException)
         {
-            return [];
-        }
-        catch (JsonException)
-        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[RecentFiles] {error}", error);
             return [];
         }
     }
 
-    private void WriteEntries(List<string> entries)
+    private bool WriteEntries(List<string> entries)
     {
         try
         {
@@ -88,11 +94,21 @@ public sealed class RecentFilesService
                 Directory.CreateDirectory(directory);
             }
             var temporary = _storePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            File.WriteAllText(temporary, JsonSerializer.Serialize(entries));
-            File.Move(temporary, _storePath, overwrite: true);
+            try
+            {
+                File.WriteAllText(temporary, JsonSerializer.Serialize(entries.ToArray(), RecentJson.Default.StringArray));
+                File.Move(temporary, _storePath, overwrite: true);
+                return true;
+            }
+            finally
+            {
+                if (File.Exists(temporary)) File.Delete(temporary);
+            }
         }
-        catch (IOException)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[RecentFiles] {error}", error);
+            return false;
         }
     }
 }

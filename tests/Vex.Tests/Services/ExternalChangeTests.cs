@@ -71,7 +71,7 @@ public sealed class ExternalChangeTests : IDisposable
     }
 
     [Fact]
-    public async Task Save_RestoresExternalBaseline()
+    public async Task Save_RequiresReloadBeforeReplacingAnExternalBaseline()
     {
         var vm = CreateViewModel();
         var path = Path.Combine(_root, "save.md");
@@ -80,6 +80,12 @@ public sealed class ExternalChangeTests : IDisposable
         await File.WriteAllTextAsync(path, "外部改写");
         vm.Handle(new Vex.Core.Messaging.WorkspaceFilesChangedCommand(_root));
 
+        vm.Markdown = "我的新版本";
+        await Assert.ThrowsAsync<DocumentConflictException>(() => vm.SaveAsync());
+        Assert.Equal("外部改写", await File.ReadAllTextAsync(path));
+        Assert.Equal("我的新版本", vm.Markdown);
+        await vm.ReloadFromDiskAsync();
+        Assert.False(vm.HasExternalChanges);
         vm.Markdown = "我的新版本";
         await vm.SaveAsync();
         vm.Handle(new Vex.Core.Messaging.WorkspaceFilesChangedCommand(_root));

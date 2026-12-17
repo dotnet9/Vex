@@ -53,6 +53,9 @@ public sealed partial class WorkbenchView
     private string _renameTargetPath = string.Empty;
     private string _deleteTargetPath = string.Empty;
     private string _openTargetPath = string.Empty;
+    private bool _exitRequested;
+    private bool _closeApproved;
+    private bool _switching;
     private DraftEntry? _pendingDraft;
     private DocumentTemplate? _pendingTemplate;
     private readonly State<bool> _templatesVisible = new(false);
@@ -135,11 +138,13 @@ public sealed partial class WorkbenchView
         if (HostWindow is { } window)
         {
             window.Title = Vm.TitleText;
+            window.Closing += ConfirmWindowClose;
         }
     }
 
     protected override void OnUnmount()
     {
+        if (HostWindow is { } window) window.Closing -= ConfirmWindowClose;
         if (Root is not null) Root.Input.PreviewKeyDown -= OnPresentationKey;
         if (_themeService is { } theme)
         {
@@ -199,7 +204,16 @@ public sealed partial class WorkbenchView
     private async void LoadExternalAsync()
     {
         _conflictVisible.Value = false;
-        await Vm.ReloadFromDiskAsync();
+        CancelGuardOpen();
+        try
+        {
+            await Vm.ReloadFromDiskAsync();
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Reload] {error}", error);
+            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenFile));
+        }
     }
 
     private void OnThemeChanged()
@@ -256,11 +270,49 @@ public sealed partial class WorkbenchView
             _openGuardVisible.Value = true;
             return;
         }
-        await Vm.OpenPathAsync(path);
+        try
+        {
+            await Vm.OpenPathAsync(path);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Open] {error}", error);
+            Vm.SetStatus(Vm.T(VexL.ErrorMessageCannotOpenFileFormat, path));
+        }
+    }
+
+    private bool ConfirmWindowClose()
+    {
+        if (_closeApproved || !Vm.IsDirty) return true;
+        if (!_openGuardVisible.Peek() && !_switching)
+        {
+            _exitRequested = true;
+            _openTargetPath = "";
+            _openGuardVisible.Value = true;
+        }
+        return false;
+    }
+
+    private void NewDocument()
+    {
+        if (_switching || _openGuardVisible.Peek()) return;
+        if (!Vm.IsDirty) Vm.NewDocument();
+        else
+        {
+            _openTargetPath = "";
+            _openGuardVisible.Value = true;
+        }
+    }
+
+    private void OpenRecent(string path)
+    {
+        if (!Vm.TryOpenRecentFolder(path)) _ = OpenDocumentGuardedAsync(path);
     }
 
     private void CancelGuardOpen()
     {
+        _exitRequested = false;
+        _openTargetPath = "";
         _pendingTemplate = null;
         _pendingDraft = null;
         _openGuardVisible.Value = false;
@@ -283,22 +335,25 @@ public sealed partial class WorkbenchView
 
     private async void FinishOpen(bool save)
     {
+        if (_switching) return;
+        _switching = true;
+        var exit = _exitRequested;
         var template = _pendingTemplate;
-        _pendingTemplate = null;
         var draft = _pendingDraft;
         var path = _openTargetPath;
-        _pendingDraft = null;
-        _openGuardVisible.Value = false;
         try
         {
-            if (save)
+            if (save && !await SaveCurrentAsync(false)) return;
+            CancelGuardOpen();
+            if (exit)
             {
-                if (Vm.HasPath) await Vm.SaveAsync();
-                else await SaveAsInternal();
-                if (Vm.IsDirty) return;
+                _closeApproved = true;
+                HostWindow?.Close();
+                _closeApproved = false;
             }
-            if (template is not null) _templates!.Create(template);
+            else if (template is not null) _templates!.Create(template);
             else if (draft is not null) Vm.RestoreDraftAsUnsaved(draft);
+            else if (path.Length == 0) Vm.NewDocument();
             else await Vm.OpenPathAsync(path);
         }
         catch (Exception error)
@@ -306,15 +361,23 @@ public sealed partial class WorkbenchView
             CodeWF.Toolkit.Logging.Logger.Warn($"[WorkbenchView] {error}", error);
             Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
         }
+        finally
+        {
+            _switching = false;
+        }
     }
 
     private void RegisterShellCommands()
     {
+        Vm.RegisterCommand("file.new", VexL.WorkbenchNew, NewDocument);
+        Vm.RegisterCommand("file.close", VexL.MenuCloseDocument, NewDocument);
+        Vm.RegisterCommand("file.open", VexL.OpenFile, OpenFile);
+        Vm.RegisterCommand("file.clear-recent", VexL.ClearRecent, Vm.ClearRecent);
         Vm.RegisterCommand("file.templates", VexL.TemplateFromNewMenu, () => OpenTemplates(false));
         Vm.RegisterCommand("file.save-template", VexL.TemplateSaveAsMenu, () => OpenTemplates(true));
         Vm.RegisterCommand("file.open-folder", VexL.OpenFolder, () => _ = OpenFolderAsync());
         Vm.RegisterCommand("file.save", VexL.WorkbenchSave, SaveDocument);
-        Vm.RegisterCommand("file.save-as", VexL.WorkbenchSaveAs, () => _ = SaveAsInternal());
+        Vm.RegisterCommand("file.save-as", VexL.WorkbenchSaveAs, SaveAs);
         Vm.RegisterCommand("file.rename", VexL.Rename, OpenRenameDialog);
         Vm.RegisterCommand("file.delete", VexL.MenuDeleteDocument, OpenDeleteDialog);
         Vm.RegisterCommand("file.export-html", VexL.WorkbenchExportHtml, ExportHtmlAsync);
@@ -335,6 +398,10 @@ public sealed partial class WorkbenchView
     }
 
     private static readonly KeyGesture SaveGesture = KeyGesture.Parse("Ctrl+S");
+    private static readonly KeyGesture NewGesture = KeyGesture.Parse("Ctrl+N");
+    private static readonly KeyGesture CloseDocumentGesture = KeyGesture.Parse("Ctrl+W");
+    private static readonly KeyGesture OpenGesture = KeyGesture.Parse("Ctrl+O");
+    private static readonly KeyGesture SaveAsGesture = KeyGesture.Parse("Ctrl+Shift+S");
     private static readonly KeyGesture PaletteGesture = KeyGesture.Parse("Ctrl+Shift+P");
     private static readonly KeyGesture FindGesture = KeyGesture.Parse("Ctrl+F");
     private static readonly KeyGesture ReplaceGesture = KeyGesture.Parse("Ctrl+H");
@@ -343,6 +410,32 @@ public sealed partial class WorkbenchView
 
     private void OnPresentationKey(KeyEvent e)
     {
+        if (_openGuardVisible.Peek() || _conflictVisible.Peek())
+        {
+            if (e.Matches(EscapeGesture) && !_switching)
+            {
+                if (_conflictVisible.Peek()) CancelConflict();
+                else CancelGuardOpen();
+            }
+            else if (e.Key is "Tab" or "Enter" or " ") return;
+            e.StopPropagation();
+            e.PreventDefault();
+            return;
+        }
+        if (!_settingsVisible.Peek() && !_templatesVisible.Peek() && !_paletteVisible.Peek() && !_aboutVisible.Peek()
+            && !_renameVisible.Peek() && !_deleteVisible.Peek() && !Vm.IsPresenting
+            && (e.Matches(NewGesture) || e.Matches(CloseDocumentGesture) || e.Matches(OpenGesture) || e.Matches(SaveAsGesture)))
+        {
+            if (!e.IsRepeat)
+            {
+                if (e.Matches(OpenGesture)) OpenFile();
+                else if (e.Matches(SaveAsGesture)) SaveAs();
+                else NewDocument();
+            }
+            e.StopPropagation();
+            e.PreventDefault();
+            return;
+        }
         if (!Vm.IsPresenting && !_gitVisible.Peek() && !_settingsVisible.Peek() && !_templatesVisible.Peek()
             && !_openGuardVisible.Peek() && !_paletteVisible.Peek() && !_aboutVisible.Peek()
             && (e.Matches(FindGesture) || e.Matches(ReplaceGesture) || e.PhysicalKey == PhysicalKey.F3))
@@ -686,7 +779,8 @@ public sealed partial class WorkbenchView
         visibility.Value = !visibility.Peek();
     }
 
-    private void SaveDocument() => _ = Vm.HasPath ? Vm.SaveAsync() : SaveAsInternal();
+    private void SaveDocument() => _ = SaveCurrentAsync(false);
+    private void SaveAs() => _ = SaveCurrentAsync(true);
 
     private void ToggleSettings()
     {
@@ -748,30 +842,65 @@ public sealed partial class WorkbenchView
         var folder = await storage.OpenFolderAsync(new AwAUI.Platform.FilePickerOptions { Title = Vm.T(VexL.OpenFolder) });
         if (folder is not null)
         {
-            Vm.OpenFolder(folder.Path);
+            Vm.MountWorkspaceFolder(folder.Path);
+            Vm.ActivateWorkspaceRoot(folder.Path);
         }
     }
 
-    private async Task SaveAsInternal()
+    private async void OpenFile()
     {
-        var storage = Root?.Host?.Window.StorageProvider;
-        if (storage is null)
+        if (Root?.StorageProvider is not { } storage) return;
+        try
         {
-            return;
+            var file = await storage.OpenFileAsync(new FilePickerOptions
+            {
+                Title = T(VexL.DialogOpenMarkdownTitle),
+                FileTypes = { new FilePickerFileType(T(VexL.ExportFormatDocument))
+                    { Patterns = { "*.md", "*.markdown", "*.mdown", "*.txt" } } }
+            });
+            if (file is not null) await OpenDocumentGuardedAsync(file.Path);
         }
-        var title = Vm.T(VexL.WorkbenchSaveAs);
-        var file = await storage.SaveFileAsync(new AwAUI.Platform.FilePickerOptions
+        catch (Exception error)
         {
-            Title = title,
-            SuggestedFileName = Vm.FileName ?? "untitled.md",
-            DefaultExtension = "md",
-        });
-        if (file is not null)
-        {
-            await Vm.SaveAsAsync(file.Path);
+            CodeWF.Toolkit.Logging.Logger.Warn($"[OpenPicker] {error}", error);
+            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenFile));
         }
     }
 
+    private async Task<bool> SaveCurrentAsync(bool saveAs)
+    {
+        var path = Vm.FilePath;
+        try
+        {
+            if (saveAs || !Vm.HasPath)
+            {
+                if (Root?.StorageProvider is not { } storage) return false;
+                var file = await storage.SaveFileAsync(new FilePickerOptions
+                {
+                    Title = T(VexL.WorkbenchSaveAs),
+                    SuggestedFileName = Vm.FileName ?? T(VexL.WorkbenchUntitledTitle) + ".md",
+                    DefaultExtension = "md"
+                });
+                if (file is null) return false;
+                path = file.Path;
+                await Vm.SaveAsAsync(path);
+            }
+            else await Vm.SaveAsync();
+            _conflictVisible.Value = false;
+            return !Vm.IsDirty;
+        }
+        catch (DocumentConflictException error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Save] {error}", error);
+            _conflictVisible.Value = true;
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Save] {error}", error);
+            Vm.SetStatus(Vm.T(VexL.ErrorMessageCannotSaveFormat, path ?? T(VexL.WorkbenchUntitledTitle)));
+        }
+        return false;
+    }
     private async void ExportMarkdownAsync()
     {
         var storage = Root?.Host?.Window.StorageProvider;

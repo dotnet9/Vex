@@ -13,6 +13,13 @@ public sealed partial class TitleBar
     public int LanguageVersion { get; set; }
     public Action? ToggleFiles { get; set; }
     public Action? ToggleOutline { get; set; }
+    public Action<string>? OpenRecent { get; set; }
+
+    private void ChooseRecent(string path)
+    {
+        CloseAllMenus();
+        OpenRecent?.Invoke(path);
+    }
 
     private readonly State<string> _menu = new(string.Empty);
     private readonly Ref<Element> _languageButton = new();

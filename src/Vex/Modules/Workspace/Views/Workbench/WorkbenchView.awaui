@@ -1,5 +1,5 @@
 <div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value" style="@CustomColors.Value" @onkeydown="OnGlobalKeyDown" @onpointermove="OnRootPointerMove" @onpointerup="OnRootPointerUp">
-    <TitleBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" FilesVisible="@FilesVisible" OutlineVisible="@OutlineVisible" ToggleFiles="ToggleFileList" ToggleOutline="ToggleOutline" />
+    <TitleBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" FilesVisible="@FilesVisible" OutlineVisible="@OutlineVisible" ToggleFiles="ToggleFileList" ToggleOutline="ToggleOutline" OpenRecent="OpenRecent" />
     <div class="ws-frame" data-layout="@_layout.Value">
         <NavigationRail Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" GitVisible="@_gitVisible.Value" FileListToggleRequested="ToggleFileList" GitToggleRequested="ToggleGit" SettingsRequested="ToggleSettings" />
         @if (_gitVisible.Value)
@@ -132,7 +132,7 @@
                     <text class="dlg-title">@T(VexL.StatusUnsavedChangesNeedDecision)</text>
                 </div>
                 <div class="dlg-body">
-                    <text class="dlg-msg">@string.Format(T(VexL.OpenGuardMessageFormat), System.IO.Path.GetFileName(_openTargetPath))</text>
+                    <text class="dlg-msg">@(_openTargetPath.Length == 0 ? T(_exitRequested ? VexL.DialogExitHint : VexL.DialogSwitchHint) : Vm.T(VexL.OpenGuardMessageFormat, System.IO.Path.GetFileName(_openTargetPath)))</text>
                     <text class="dlg-path">@Vm.FilePath</text>
                     <div class="dlg-actions">
                         <Button Class="dlg-btn guard-cancel" @onclick="CancelGuardOpen">@T(VexL.Cancel)</Button>
@@ -178,7 +178,8 @@
                     <text class="dlg-hint">@T(VexL.ReviewExternalHint)</text>
                     <text class="dlg-path">@Vm.FilePath</text>
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn" @onclick="() => CancelConflict()">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn conflict-cancel" @onclick="CancelConflict">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn primary conflict-save-as" @onclick="SaveAs">@T(VexL.WorkbenchSaveAs)</Button>
                         <Button Class="dlg-btn danger" @onclick="() => LoadExternalAsync()">@T(VexL.ReviewLoad)</Button>
                     </div>
                 </div>

@@ -1418,6 +1418,27 @@ public sealed class WorkbenchViewModel : ObservableObject
         private set => SetProperty(ref _titleText, value);
     }
 
+    public IReadOnlyList<string> RecentPaths => _recentFiles.GetRecent();
+
+    public void ClearRecent()
+    {
+        SetStatus(T(_recentFiles.Clear() ? VexL.StatusRecentFilesCleared : VexL.ErrorMessageActionFailed));
+    }
+
+    public bool TryOpenRecentFolder(string path)
+    {
+        if (Directory.Exists(path))
+        {
+            OpenFolder(path);
+            _recentFiles.Record(path);
+            return true;
+        }
+        if (File.Exists(path)) return false;
+        _recentFiles.Remove(path);
+        SetStatus(T(VexL.StatusRecentFileRemovedMissing));
+        return true;
+    }
+
     public async Task OpenPathAsync(string path)
     {
         await FlushDraftNow();
@@ -1454,14 +1475,20 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return;
         }
-        await Store.SaveAsync(Store.FilePath!, Store.Markdown);
-        _drafts.ClearDraft(Store.FilePath);
+        await SaveAsAsync(Store.FilePath!);
     }
 
     public async Task SaveAsAsync(string path)
     {
+        var previous = Store.FilePath;
         await Store.SaveAsync(path, Store.Markdown);
-        _drafts.ClearDraft(path);
+        if (!Store.IsCurrent(path)) return;
+        _recentFiles.Record(path);
+        if (!Store.IsDirty)
+        {
+            _drafts.ClearDraft(previous);
+            if (previous != path) _drafts.ClearDraft(path);
+        }
     }
 
     public static string? ValidateNewFileName(string? name)
@@ -1512,11 +1539,16 @@ public sealed class WorkbenchViewModel : ObservableObject
             return T(VexL.RenameDetailDuplicateFileFormat, newFileName);
         }
         File.Move(path, target);
-        var currentPath = Store.FilePath;
-        if (currentPath is not null && string.Equals(Path.GetFullPath(currentPath), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
+        _recentFiles.Remove(path);
+        if (Store.IsCurrent(path))
         {
-            await OpenPathAsync(target);
+            Store.Relocate(target);
+            _recentFiles.Record(target);
+            if (Store.IsDirty) await _drafts.SaveDraftAsync(target, Store.Markdown);
+            _drafts.ClearDraft(path);
         }
+        _rootsService.ReloadTrees();
+        RaisePropertyChanged(nameof(MountedRoots));
         return null;
     }
 
@@ -1536,6 +1568,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             return;
         }
         File.Delete(path);
+        _recentFiles.Remove(path);
         var currentPath = Store.FilePath;
         if (currentPath is not null && string.Equals(Path.GetFullPath(currentPath), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
         {
@@ -1565,10 +1598,12 @@ public sealed class WorkbenchViewModel : ObservableObject
             return T(VexL.RenameDetailDuplicateFileFormat, fileName);
         }
         File.Move(path, target);
-        var currentPath = Store.FilePath;
-        if (currentPath is not null && string.Equals(Path.GetFullPath(currentPath), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
+        _recentFiles.Remove(path);
+        if (Store.IsCurrent(path))
         {
-            _ = OpenPathAsync(target);
+            Store.Relocate(target);
+            _recentFiles.Record(target);
+            if (Store.IsDirty) ScheduleDraft();
         }
         _rootsService.ReloadTrees();
         RaisePropertyChanged(nameof(MountedRoots));
@@ -1578,6 +1613,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void NewDocument()
     {
+        DetectedDraft = null;
         Store.LoadNew();
         StatusText = T(VexL.WorkbenchReady);
     }
@@ -1791,7 +1827,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public int AutoSaveDelayMilliseconds { get; private set; } = 2000;
 
-    private Timer? _autoSaveTimer;
+    private CancellationTokenSource? _autoSaveDelay;
 
     public double EditorFontSize { get; private set; } = 15;
 
@@ -1839,8 +1875,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(AutoSaveDelayMilliseconds));
         if (AutoSaveEnabled is false)
         {
-            _autoSaveTimer?.Dispose();
-            _autoSaveTimer = null;
+            _autoSaveDelay?.Cancel();
         }
     }
 
@@ -1850,21 +1885,31 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return;
         }
-        _autoSaveTimer?.Dispose();
-        _autoSaveTimer = new Timer(async _ =>
+        _autoSaveDelay?.Cancel();
+        _autoSaveDelay = new CancellationTokenSource();
+        _ = AutoSaveAfterDelayAsync(Store.FilePath!, _autoSaveDelay);
+    }
+
+    private async Task AutoSaveAfterDelayAsync(string path, CancellationTokenSource delay)
+    {
+        try
         {
-            try
-            {
-                if (Store.HasPath && Store.IsDirty)
-                {
-                    await Store.SaveAsync(Store.FilePath!, Store.Markdown);
-                    _drafts.ClearDraft(Store.FilePath);
-                }
-            }
-            catch (Exception)
-            {
-            }
-        }, null, AutoSaveDelayMilliseconds, Timeout.Infinite);
+            await Task.Delay(AutoSaveDelayMilliseconds, delay.Token)
+                .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+            if (!delay.IsCancellationRequested && AutoSaveEnabled && Store.IsCurrent(path) && Store.IsDirty)
+                await SaveAsync();
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[AutoSave] {error}", error);
+            if (Store.IsCurrent(path)) SetStatus(error is DocumentConflictException
+                ? T(VexL.WorkbenchExternalChanged) : T(VexL.ErrorMessageCannotSaveFormat, path));
+        }
+        finally
+        {
+            if (_autoSaveDelay == delay) _autoSaveDelay = null;
+            delay.Dispose();
+        }
     }
 
     [CodeWF.Toolkit.EventBus.EventHandler]

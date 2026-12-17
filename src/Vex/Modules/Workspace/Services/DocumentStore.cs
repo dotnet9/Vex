@@ -15,6 +15,8 @@ public sealed class DocumentSnapshot
     public Encoding Encoding { get; init; } = new UTF8Encoding(false);
 }
 
+public sealed class DocumentConflictException(string path) : IOException(path);
+
 public sealed class DocumentStore
 {
     private static readonly string[] SupportedExtensions = [".md", ".markdown", ".mdown", ".txt"];
@@ -44,19 +46,20 @@ public sealed class DocumentStore
 
     public bool HasExternalChanges()
     {
-        if (!HasPath || !File.Exists(FilePath!))
+        if (!HasPath)
         {
             return false;
         }
         try
         {
+            if (!File.Exists(FilePath)) return true;
             var current = File.ReadAllText(FilePath!, Encoding);
             return !string.Equals(current, SavedBaseline, StringComparison.Ordinal);
         }
-        catch (IOException error)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[DocumentStore] {error}", error);
-            return false;
+            return true;
         }
     }
 
@@ -88,14 +91,29 @@ public sealed class DocumentStore
     public static bool IsMarkdownFile(string path)
     {
         var extension = Path.GetExtension(path);
-        return Array.IndexOf(SupportedExtensions, extension) >= 0;
+        return SupportedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
     }
 
     public async Task<DocumentSnapshot> OpenAsync(string path)
     {
-        var encoding = await ReadWithEncodingAsync(path);
-        var markdown = await File.ReadAllTextAsync(path, encoding);
-        return Apply(path, markdown, encoding, resetHistory: true);
+        var document = _documentId;
+        var before = Markdown;
+        await using var stream = File.OpenRead(path);
+        using var reader = new StreamReader(stream, new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true);
+        var markdown = await reader.ReadToEndAsync();
+        if (document != _documentId || Markdown != before) throw new IOException(path);
+        return Apply(path, markdown, reader.CurrentEncoding, resetHistory: true);
+    }
+
+    public bool IsCurrent(string path) => FilePath is not null && string.Equals(Path.GetFullPath(FilePath),
+        Path.GetFullPath(path), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+    public void Relocate(string path)
+    {
+        _documentId++;
+        FilePath = path;
+        SavedAtUtc = File.GetLastWriteTimeUtc(path);
+        EventBus.Default.Publish(new MarkdownDocumentChangedCommand(Markdown, path));
     }
 
     public DocumentSnapshot LoadNew(string markdown = "")
@@ -112,7 +130,8 @@ public sealed class DocumentStore
         await _writes.WaitAsync();
         try
         {
-            await WriteAtomicallyAsync(path, markdown, encoding);
+            if (document != _documentId) return;
+            await WriteAtomicallyAsync(path, markdown, encoding, document);
             if (document != _documentId) return;
             if (before == Markdown)
             {
@@ -176,21 +195,15 @@ public sealed class DocumentStore
         return new DocumentSnapshot { FilePath = path ?? string.Empty, Markdown = markdown, Encoding = encoding };
     }
 
-    private static async Task<Encoding> ReadWithEncodingAsync(string path)
-    {
-        await using var stream = File.OpenRead(path);
-        using var reader = new StreamReader(stream, new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true);
-        await reader.ReadToEndAsync();
-        return reader.CurrentEncoding;
-    }
-
-    private static async Task WriteAtomicallyAsync(string path, string markdown, Encoding encoding)
+    private async Task WriteAtomicallyAsync(string path, string markdown, Encoding encoding, int document)
     {
         var directory = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
         var temporary = Path.Combine(directory, "." + Path.GetFileName(path) + "." + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
             await File.WriteAllTextAsync(temporary, markdown, encoding);
+            if (document != _documentId) return;
+            if (IsCurrent(path) && HasExternalChanges()) throw new DocumentConflictException(path);
             File.Move(temporary, path, overwrite: true);
         }
         finally
