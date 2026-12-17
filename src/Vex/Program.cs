@@ -152,6 +152,11 @@ public sealed class VexApplication : Application
         {
             workbenchVm.OpenFolder(Path.GetFullPath(folderArgument));
         }
+        var fileIndex = Array.IndexOf(LaunchArgs, "--file");
+        if (fileIndex >= 0 && fileIndex + 1 < LaunchArgs.Length && File.Exists(LaunchArgs[fileIndex + 1]))
+        {
+            _ = workbenchVm.OpenPathAsync(Path.GetFullPath(LaunchArgs[fileIndex + 1]));
+        }
         workbenchVm.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(WorkbenchViewModel.Layout))

@@ -22,12 +22,12 @@
                     <div class="search-results">
                         @foreach (var file in results)
                         {
-                            <div class="search-file" @onclick="() => OpenSearchHit(file.FilePath)">
+                            <div @key="file.FilePath" class="search-file" @onclick="() => OpenSearchHit(file.FilePath)">
                                 <text class="search-file-root">@Vm.RootNameFor(file.FilePath)</text>
                                 <text class="search-file-name">@file.FileName</text>
                                 @foreach (var hit in file.Hits)
                                 {
-                                    <text class="search-hit">@hit.LineText</text>
+                                    <text @key="hit.LineText" class="search-hit">@hit.LineText</text>
                                 }
                             </div>
                         }

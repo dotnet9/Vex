@@ -138,7 +138,7 @@
                     <div class="picker-grid">
                         @foreach (var item in group.Items)
                         {
-                            <Button Class="picker-item" @onclick="() => InsertDiagram(item.Key)">@item.Label</Button>
+                            <Button @key="item.Key" Class="picker-item" @onclick="() => InsertDiagram(item.Key)">@item.Label</Button>
                         }
                     </div>
                 }

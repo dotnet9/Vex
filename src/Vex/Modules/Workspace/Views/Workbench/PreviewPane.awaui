@@ -17,7 +17,7 @@
                     <text class="fm-title">@T(VexL.FrontMatterTitle)</text>
                     @foreach (var entry in entries)
                     {
-                        <div class="fm-row">
+                        <div @key="entry.Key" class="fm-row">
                             <text class="fm-key">@entry.Key</text>
                             <text class="fm-value">@entry.Value</text>
                         </div>

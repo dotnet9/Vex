@@ -22,7 +22,7 @@
                 <Svg Class="map-links" Document="@LinksDocument(graph)" Style="@LinksStyle(graph)" />
                 @foreach (var item in graph.Items)
                 {
-                    <div class="@NodeClass(item)" data-kind="@item.Node.Kind" data-node-start="@item.Node.Start"
+                    <div @key="item.Node.Start" class="@NodeClass(item)" data-kind="@item.Node.Kind" data-node-start="@item.Node.Start"
                          style="@NodeStyle(item)" @onclick="() => OnNodeClick(item)"
                          @onpointerdown="e => OnNodePointerDown(item, e)">
                         <div class="map-node-button" @onfocusout="ApplyRenameOnBlur" @onkeydown="OnRenameKeyDown">
@@ -99,7 +99,7 @@
                 <div class="map-style-grid">
                     @foreach (var (mode, key, label) in ModeItems())
                     {
-                        <Button Class="@ModeButtonClass(key)" @onclick="() => SetMode(key)">
+                        <Button @key="key" Class="@ModeButtonClass(key)" @onclick="() => SetMode(key)">
                             <Svg Document="@ModeMiniature(mode)" />
                             <text class="map-choice-label">@label</text>
                         </Button>
@@ -109,7 +109,7 @@
                 <div class="map-style-grid">
                     @foreach (var (key, label) in StyleItems())
                     {
-                        <Button Class="@StyleButtonClass(key)" @onclick="() => SetStyle(key)">
+                        <Button @key="key" Class="@StyleButtonClass(key)" @onclick="() => SetStyle(key)">
                             <Svg Document="@StyleMiniature(key)" />
                             <text class="map-choice-label">@label</text>
                         </Button>

@@ -70,7 +70,7 @@
                         <div class="git-list">
                             @foreach (var row in Vm.Git.FilteredChanges)
                             {
-                                <div class="@ChangeRowClass(row)" @onclick="() => SelectChange(row)">
+                                <div @key="row.Path" class="@ChangeRowClass(row)" @onclick="() => SelectChange(row)">
                                     <CheckBox IsChecked="@row.Checked" IsCheckedChanged="v => ToggleChecked(row)" />
                                     <span class="git-status @row.StatusClass" title="@StatusLabel(row.KindLabel)"></span>
                                     <span class="git-path"><span class="dir">@row.Directory</span>@row.Name</span>
@@ -102,7 +102,7 @@
                         {
                             @foreach (var commit in Vm.Git.History)
                             {
-                                <div class="@CommitRowClass(commit)" @onclick="() => SelectCommit(commit)">
+                                <div @key="commit.Sha" class="@CommitRowClass(commit)" @onclick="() => SelectCommit(commit)">
                                     <div class="commit-main">
                                         <div class="commit-subject">@commit.Subject@if (commit.Tag is { } tag)
                                             {
@@ -137,11 +137,11 @@
                             {
                                 @if (block.Header is { } header)
                                 {
-                                    <div class="git-hunk-row git-hunk-head">@header</div>
+                                    <div @key="header" class="git-hunk-row git-hunk-head">@header</div>
                                 }
                                 else if (block.Row is { } row)
                                 {
-                                    <div class="@RowClass(row.Kind)">
+                                    <div @key="row.Left?.ToString() ?? row.Right?.ToString() ?? row.Text" class="@RowClass(row.Kind)">
                                         <span class="lno">@(row.Left?.ToString() ?? "")</span>
                                         <span class="lno">@(row.Right?.ToString() ?? "")</span>
                                         <span class="sign">@(row.Kind == ' ' ? "" : row.Kind.ToString())</span>
@@ -172,7 +172,7 @@
                                 <div class="git-file-head slim"><text class="git-file-count">@Vm.T(VexL.GitCommitFileCount, Vm.Git.CommitFiles.Count)</text></div>
                                 @foreach (var file in Vm.Git.CommitFiles)
                                 {
-                                    <div class="@CommitFileRowClass(file)" @onclick="() => SelectCommitFile(file)">
+                                    <div @key="file.Path" class="@CommitFileRowClass(file)" @onclick="() => SelectCommitFile(file)">
                                         <span class="git-status @file.StatusClass"></span>
                                         <span class="git-path">@file.Path</span>
                                     </div>
@@ -190,7 +190,7 @@
                                         {
                                             @if (block.Header is { } header)
                                             {
-                                                <div class="git-hunk-row git-hunk-head">@header</div>
+                                                <div @key="header" class="git-hunk-row git-hunk-head">@header</div>
                                             }
                                             else if (block.Row is { } row)
                                             {

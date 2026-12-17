@@ -5,7 +5,7 @@
         <div class="outline-list">
             @foreach (var item in VisibleItems())
             {
-                <div class="outline-line">
+                <div @key="item.Number" class="outline-line">
                     @if (item.Level <= 1 && HasChildren(item))
                     {
                         <div class="outline-chevron" @onclick="() => ToggleSection(item)">

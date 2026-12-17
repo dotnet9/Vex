@@ -161,7 +161,7 @@ public sealed class HeadlessMountTests : IDisposable
         Assert.NotNull(root.RootElement.ByClass("ws-toolbar"));
         Assert.NotNull(root.RootElement.ByClass("tree-pane"));
         Assert.NotNull(root.RootElement.ByClass("instant-pane-root"));
-        Assert.NotNull(root.RootElement.ByClass("statusbar"));
+        Assert.NotNull(root.RootElement.ByClass("document-tools"));
         Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("preview-pane"));
     }
 

@@ -3,7 +3,7 @@
     {
         @foreach (var path in roots)
         {
-            <div class="root-row @(path == _activeRoot?.Value ? "root-active" : null)" @onclick="() => ActivateRoot(path)">
+            <div @key="path" class="root-row @(path == _activeRoot?.Value ? "root-active" : null)" @onclick="() => ActivateRoot(path)">
                 <text class="root-name">@System.IO.Path.GetFileName(path)</text>
                 <div class="root-actions">
                     <Button Class="root-retry" AriaLabel="@T(VexL.RetryWatcher)" @onclick="() => RetryWatcher(path)">⟳</Button>

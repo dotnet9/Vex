@@ -10,7 +10,7 @@
         {
             if (_activeIndex.Value == block.Index)
             {
-                <div class="instant-block editing" @onkeydown="OnEditorKeyDown">
+                <div @key="block.Index" class="instant-block editing" @onkeydown="OnEditorKeyDown">
                     <TextBox Class="instant-editor"
                              Text="@_draft.Value"
                              TextChanged="OnDraftInput"
@@ -20,12 +20,12 @@
             }
             else if (IsFrontMatterBlock(block))
             {
-                <div class="instant-block">
+<div @key="block.Index" class="instant-block">
                     <div class="md-frontmatter">
                         <text class="fm-title">@T(VexL.FrontMatterTitle)</text>
                         @foreach (var entry in Vm.FrontMatterEntries)
                         {
-                            <div class="fm-row">
+                            <div @key="entry.Key" class="fm-row">
                                 <text class="fm-key">@entry.Key</text>
                                 <text class="fm-value">@entry.Value</text>
                             </div>
@@ -35,7 +35,7 @@
             }
             else
             {
-                <div class="@BlockClass(block)" @onclick="() => StartEdit(block)">
+                <div @key="block.Index" class="@BlockClass(block)" @onclick="() => StartEdit(block)">
                     <Markdown Text="@block.Raw" Services="@Services" />
                 </div>
             }
