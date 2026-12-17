@@ -1305,6 +1305,7 @@
       "WorkbenchExportedFormat": "Exported {0}",
       "WorkbenchExportMd": "Export MD",
       "WorkbenchCopyMd": "Copy MD",
+      "WorkbenchPasteConverted": "Pasted as converted Markdown",
       "WorkbenchCopied": "Copied to clipboard",
       "SearchPlaceholder": "Search in files…",
       "WorkbenchExternalChanged": "File modified externally — reload or save as",

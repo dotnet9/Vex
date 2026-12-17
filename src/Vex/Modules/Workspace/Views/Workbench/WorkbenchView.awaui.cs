@@ -5,6 +5,9 @@ using System.ComponentModel;
 using AwAUI.Mvvm;
 using AwAUI.UI;
 using AwAUI.Platform;
+using CodeWF.Toolkit.EventBus;
+using Vex.Core.Messaging;
+using Vex.Core.Paste;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
@@ -14,6 +17,8 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 public sealed partial class WorkbenchView
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
+
+    private readonly HtmlPasteConverter _pasteConverter = new();
 
     private readonly State<bool> _showPreview = new(true);
     private readonly State<bool> _findVisible = new(false);
@@ -168,7 +173,7 @@ public sealed partial class WorkbenchView
         }
         else if (e.Matches(PasteGesture))
         {
-            _ = TryPasteImageAsync(e);
+            _ = TryPasteAsync(e);
         }
         else if (e.Matches(EscapeGesture))
         {
@@ -250,30 +255,64 @@ public sealed partial class WorkbenchView
         Vm.SetMcpState(true, settings.McpPort, Vm.T(VexL.SettingsMcpOn) + " " + host.Endpoint);
     }
 
-    private async Task TryPasteImageAsync(KeyEvent e)
+    private async Task TryPasteAsync(KeyEvent e)
     {
         var clipboard = Root?.Input.Clipboard;
         if (clipboard is null)
         {
             return;
         }
+        if (await TryPasteImageAsync(clipboard, e))
+        {
+            return;
+        }
+        if (await TryPasteHtmlAsync(clipboard, e))
+        {
+            return;
+        }
+    }
+
+    private async Task<bool> TryPasteImageAsync(AwAUI.Platform.Clipboard clipboard, KeyEvent e)
+    {
         var image = await clipboard.GetImageAsync();
         if (image is null)
         {
-            return;
+            return false;
         }
         var bytes = EncodeImage(image);
         if (bytes is null)
         {
-            return;
+            return false;
         }
         var suggested = "粘贴-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".png";
         var relative = await Vm.SaveImageAsync(bytes, suggested);
-        if (relative is not null)
+        if (relative is null)
         {
-            Vm.InsertImage(relative);
-            e.PreventDefault();
+            return false;
         }
+        Vm.InsertImage(relative);
+        e.PreventDefault();
+        return true;
+    }
+
+    private async Task<bool> TryPasteHtmlAsync(AwAUI.Platform.Clipboard clipboard, KeyEvent e)
+    {
+        var html = await clipboard.GetHtmlAsync();
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return false;
+        }
+        var markdown = _pasteConverter.Convert(html);
+        if (string.IsNullOrWhiteSpace(markdown))
+        {
+            return false;
+        }
+        var request = new EditorSelectionQuery();
+        EventBus.Default.Query(request);
+        Vm.InsertAt(request.Result.StartOffset, markdown);
+        Vm.SetStatus(Vm.T(VexL.WorkbenchPasteConverted));
+        e.PreventDefault();
+        return true;
     }
 
     private static byte[]? EncodeImage(AwAUI.Graphics.Bitmap image)

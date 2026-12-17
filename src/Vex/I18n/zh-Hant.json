@@ -1305,6 +1305,7 @@
       "WorkbenchExportedFormat": "已匯出 {0}",
       "WorkbenchExportMd": "匯出 MD",
       "WorkbenchCopyMd": "複製 MD",
+      "WorkbenchPasteConverted": "已從 HTML 轉換貼上",
       "WorkbenchCopied": "已複製到剪貼簿",
       "SearchPlaceholder": "全文搜尋…",
       "WorkbenchExternalChanged": "檔案已被外部程式修改，請重載或另存",
