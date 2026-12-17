@@ -32,6 +32,7 @@ public sealed partial class WorkbenchView
     private readonly State<string> _renameError = new(string.Empty);
     private readonly State<bool> _deleteVisible = new(false);
     private readonly State<float> _sidebarWidth = new(240f);
+    private readonly State<bool> _conflictVisible = new(false);
     private bool _sidebarResizing;
     private float _sidebarDragStartX;
     private float _sidebarDragStartWidth;
@@ -66,6 +67,7 @@ public sealed partial class WorkbenchView
         _themeService.ThemeChanged += OnThemeChanged;
         Vm.PropertyChanged += OnVmPropertyChanged;
         Vm.PropertyChanged += OnVmPropertyChanged;
+        CodeWF.Toolkit.EventBus.EventBus.Default.Subscribe(this);
         if (HostWindow is { } window)
         {
             window.Title = Vm.TitleText;
@@ -79,6 +81,36 @@ public sealed partial class WorkbenchView
             theme.ThemeChanged -= OnThemeChanged;
         }
         Vm.PropertyChanged -= OnVmPropertyChanged;
+        CodeWF.Toolkit.EventBus.EventBus.Default.Unsubscribe(this);
+    }
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(WorkspaceFilesChangedCommand command)
+    {
+        if (!Vm.HasExternalChanges)
+        {
+            return;
+        }
+        if (Vm.IsDirty)
+        {
+            _conflictVisible.Value = true;
+        }
+        else
+        {
+            _ = Vm.ReloadFromDiskAsync();
+        }
+    }
+
+    private void CancelConflict()
+    {
+        _conflictVisible.Value = false;
+        Vm.SetStatus(T(VexL.WorkbenchExternalChanged));
+    }
+
+    private async void LoadExternalAsync()
+    {
+        _conflictVisible.Value = false;
+        await Vm.ReloadFromDiskAsync();
     }
 
     private void OnThemeChanged()

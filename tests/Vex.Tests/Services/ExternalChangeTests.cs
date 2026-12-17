@@ -37,7 +37,7 @@ public sealed class ExternalChangeTests : IDisposable
     }
 
     [Fact]
-    public async Task ExternalModification_DetectedAndReported()
+    public async Task ExternalModification_CleanBufferAutoReloads()
     {
         var vm = CreateViewModel();
         var path = Path.Combine(_root, "doc.md");
@@ -47,11 +47,14 @@ public sealed class ExternalChangeTests : IDisposable
         await File.WriteAllTextAsync(path, "外部改写");
         vm.Handle(new Vex.Core.Messaging.WorkspaceFilesChangedCommand(_root));
 
-        Assert.Contains("外部", vm.StatusText);
+        Assert.True(vm.HasExternalChanges);
+        await vm.ReloadFromDiskAsync();
+        Assert.Equal("外部改写", vm.Markdown);
+        Assert.Contains("重新加载", vm.StatusText);
     }
 
     [Fact]
-    public async Task DirtyBuffer_NotFlaggedAsExternal()
+    public async Task DirtyBuffer_RaisesConflictForChoice()
     {
         var vm = CreateViewModel();
         var path = Path.Combine(_root, "dirty.md");
@@ -62,7 +65,9 @@ public sealed class ExternalChangeTests : IDisposable
         await File.WriteAllTextAsync(path, "外部改写");
         vm.Handle(new Vex.Core.Messaging.WorkspaceFilesChangedCommand(_root));
 
-        Assert.DoesNotContain("外部", vm.StatusText);
+        Assert.True(vm.HasExternalChanges);
+        Assert.True(vm.IsDirty);
+        Assert.Equal("编辑中", vm.Markdown);
     }
 
     [Fact]

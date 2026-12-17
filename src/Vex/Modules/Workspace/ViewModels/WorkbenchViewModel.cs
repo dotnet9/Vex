@@ -1495,11 +1495,20 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             TreeRoot = _fileTree.LoadTree(RootPath);
         }
-        if (Store.HasPath && Store.HasExternalChanges() && !Store.IsDirty)
+    }
+
+    public bool HasExternalChanges => Store.HasPath && Store.HasExternalChanges();
+
+    public async Task ReloadFromDiskAsync()
+    {
+        if (Store.FilePath is null)
         {
-            StatusText = T(VexL.WorkbenchExternalChanged);
-            RaisePropertyChanged(nameof(StatusText));
+            return;
         }
+        var fileName = Path.GetFileName(Store.FilePath);
+        await OpenPathAsync(Store.FilePath);
+        StatusText = T(VexL.StatusExternalFileReloadedFormat).Replace("{0}", fileName);
+        RaisePropertyChanged(nameof(StatusText));
     }
 
     public string FileSortKey => _fileTree.SortKey;
