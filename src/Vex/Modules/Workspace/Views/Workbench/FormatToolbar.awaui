@@ -134,8 +134,8 @@
             <div class="picker-body">
                 @foreach (var group in PickerGroups)
                 {
-                    <text class="picker-group">@group.Group</text>
-                    <div class="picker-grid">
+                    <text @key="group.Group" class="picker-group">@group.Group</text>
+                    <div @key="group.Group" class="picker-grid">
                         @foreach (var item in group.Items)
                         {
                             <Button @key="item.Key" Class="picker-item" @onclick="() => InsertDiagram(item.Key)">@item.Label</Button>
