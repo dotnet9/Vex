@@ -1305,6 +1305,7 @@
       "WorkbenchExportedFormat": "Exported {0}",
       "WorkbenchExportMd": "Export MD",
       "WorkbenchCopyMd": "Copy MD",
+      "SidebarResize": "Resize document navigation",
       "FrontMatterTitle": "Metadata",
       "WorkbenchPasteConverted": "Pasted as converted Markdown",
       "WorkbenchCopied": "Copied to clipboard",

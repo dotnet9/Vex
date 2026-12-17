@@ -31,6 +31,10 @@ public sealed partial class WorkbenchView
     private readonly State<string> _renameValue = new(string.Empty);
     private readonly State<string> _renameError = new(string.Empty);
     private readonly State<bool> _deleteVisible = new(false);
+    private readonly State<float> _sidebarWidth = new(240f);
+    private bool _sidebarResizing;
+    private float _sidebarDragStartX;
+    private float _sidebarDragStartWidth;
     private string _renameTargetPath = string.Empty;
     private string _deleteTargetPath = string.Empty;
     private Vex.Modules.Mcp.Services.McpHostService? _mcpHost;
@@ -48,6 +52,11 @@ public sealed partial class WorkbenchView
     protected override void OnMount()
     {
         RegisterShellCommands();
+        var savedSidebarWidth = AppSettingsService.CreateDefault().Load().SidebarWidth;
+        if (savedSidebarWidth is { } width)
+        {
+            _sidebarWidth.Value = (float)Math.Clamp(width, 200, 560);
+        }
         _searchResults.Value = Vm.WorkspaceSearchResults;
         _themeService = Vm.ThemeService;
         _theme.Value = _themeService.Theme;
@@ -402,6 +411,38 @@ public sealed partial class WorkbenchView
     {
         _deleteTargetPath = command.File.Path;
         _deleteVisible.Value = true;
+    }
+
+    private void OnSidebarResizeStart(PointerEvent e)
+    {
+        if (e.Button != PointerButtons.Left)
+        {
+            return;
+        }
+        _sidebarResizing = true;
+        _sidebarDragStartX = e.Position.X;
+        _sidebarDragStartWidth = _sidebarWidth.Value;
+    }
+
+    private void OnRootPointerMove(PointerEvent e)
+    {
+        if (!_sidebarResizing)
+        {
+            return;
+        }
+        var width = _sidebarDragStartWidth + (e.Position.X - _sidebarDragStartX);
+        _sidebarWidth.Value = Math.Clamp(width, 200f, 560f);
+    }
+
+    private void OnRootPointerUp(PointerEvent e)
+    {
+        if (!_sidebarResizing)
+        {
+            return;
+        }
+        _sidebarResizing = false;
+        var width = (double)_sidebarWidth.Value;
+        AppSettingsService.CreateDefault().Update(settings => settings.SidebarWidth = width);
     }
 
     private void ToggleFileList()

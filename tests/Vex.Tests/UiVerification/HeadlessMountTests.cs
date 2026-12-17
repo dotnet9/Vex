@@ -145,6 +145,16 @@ public sealed class HeadlessMountTests : IDisposable
     }
 
     [Fact]
+    public void Workbench_SidebarSplitter_PresentBetweenPanes()
+    {
+        var (root, _) = MountWorkbench("light");
+        var splitter = root.RootElement.ByClass("sidebar-splitter");
+        Assert.True(splitter.BoundingRect.Width >= 4, "分隔条应可见");
+        var tree = root.RootElement.ByClass("tree-pane");
+        Assert.True(splitter.BoundingRect.X >= tree.BoundingRect.Right - 6, "分隔条应紧邻树栏右侧");
+    }
+
+    [Fact]
     public void Workbench_ShellContainsCorePanes()
     {
         var (root, _) = MountWorkbench("light");

@@ -1305,6 +1305,7 @@
       "WorkbenchExportedFormat": "エクスポートしました {0}",
       "WorkbenchExportMd": "MD エクスポート",
       "WorkbenchCopyMd": "MD コピー",
+      "SidebarResize": "文書ナビゲーションの幅を調整",
       "FrontMatterTitle": "メタデータ",
       "WorkbenchPasteConverted": "HTML から変換して貼り付けました",
       "WorkbenchCopied": "クリップボードにコピーしました",

@@ -1,4 +1,4 @@
-<div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value" @onkeydown="OnGlobalKeyDown">
+<div class="ws-root" data-theme="@_theme.Value" data-palette="@_palette.Value" @onkeydown="OnGlobalKeyDown" @onpointermove="OnRootPointerMove" @onpointerup="OnRootPointerUp">
     <TitleBar Vm="@Vm" />
     <div class="header-row"><WorkbenchToolbar Vm="@Vm" PreviewToggleRequested="TogglePreview" ThemeToggleRequested="ToggleTheme" PaletteCycleRequested="CyclePalette" FindToggleRequested="ToggleFind" LanguageCycleRequested="CycleLanguage" ExportHtmlRequested="ExportHtmlAsync" LayoutCycleRequested="CycleLayout" ExportMdRequested="ExportMarkdownAsync" CopyMdRequested="CopyMarkdownAsync" PresentationStartRequested="StartPresentation" SettingsRequested="ToggleSettings" GitToggleRequested="ToggleGit" FocusToggleRequested="ToggleFocus" TypewriterToggleRequested="ToggleTypewriter" />    <ViewSwitcher Vm="@Vm" /></div>
     <div class="ws-frame">
@@ -9,7 +9,7 @@
         }
         else if (Vm.IsFocusMode is false && (_fileListVisible?.Value ?? true) && (_layout?.Value is not ("read" or "map")))
         {
-            <div class="left-column">
+            <div class="left-column" style="width:@(_sidebarWidth.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;">
                 <WorkspaceRootsBar Vm="@Vm" />
                 <div class="search-box">
                     <TextBox Class="search-input"
@@ -34,6 +34,9 @@
                 }
                 <FileTreeView Vm="@Vm" />
                 <OutlinePane Vm="@Vm" />
+            </div>
+            <div class="sidebar-splitter" role="separator" aria-label="@T(VexL.SidebarResize)" tabindex="0"
+                 @onpointerdown="OnSidebarResizeStart">
             </div>
         }
         @if (_gitVisible.Value is false && (_layout?.Value is "instant"))
@@ -156,12 +159,25 @@
     }
 
     .left-column {
-        width: 240px;
         height: calc(100vh - 33px);
         flex-shrink: 0;
         display: flex;
         flex-direction: column;
         min-height: 0px;
+    }
+</style>
+
+<style global>
+    .sidebar-splitter {
+        width: 5px;
+        flex-shrink: 0;
+        align-self: stretch;
+        cursor: col-resize;
+        background-color: transparent;
+    }
+
+    .sidebar-splitter:hover {
+        background-color: var(--accent-soft, var(--hover));
     }
 </style>
 
