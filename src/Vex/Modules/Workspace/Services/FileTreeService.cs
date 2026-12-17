@@ -23,6 +23,8 @@ public sealed class FileTreeService
 
     private readonly DocumentStore _documentStore;
 
+    public string SortKey { get; set; } = "group";
+
     public FileTreeService(DocumentStore documentStore)
     {
         _documentStore = documentStore;
@@ -65,8 +67,8 @@ public sealed class FileTreeService
 
     private FileNode BuildDirectory(DirectoryInfo directory, bool isRoot)
     {
-        var children = new List<FileNode>();
-        foreach (var sub in directory.EnumerateDirectories().OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase))
+        var entries = new List<(string Name, bool IsDirectory, FileSystemInfo Info)>();
+        foreach (var sub in directory.EnumerateDirectories())
         {
             if (SkippedDirectoryNames.Contains(sub.Name, StringComparer.OrdinalIgnoreCase))
             {
@@ -76,9 +78,9 @@ public sealed class FileTreeService
             {
                 continue;
             }
-            children.Add(BuildDirectory(sub, isRoot: false));
+            entries.Add((sub.Name, true, sub));
         }
-        foreach (var file in directory.EnumerateFiles().OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase))
+        foreach (var file in directory.EnumerateFiles())
         {
             if (file.Attributes.HasFlag(FileAttributes.Hidden) || file.Attributes.HasFlag(FileAttributes.System))
             {
@@ -88,13 +90,25 @@ public sealed class FileTreeService
             {
                 continue;
             }
-            children.Add(new FileNode
+            entries.Add((file.Name, false, file));
+        }
+        var children = new List<FileNode>();
+        foreach (var entry in SortEntries(entries))
+        {
+            if (entry.IsDirectory)
             {
-                Name = file.Name,
-                FullPath = file.FullName,
-                IsDirectory = false,
-                Children = [],
-            });
+                children.Add(BuildDirectory((DirectoryInfo)entry.Info, isRoot: false));
+            }
+            else
+            {
+                children.Add(new FileNode
+                {
+                    Name = entry.Name,
+                    FullPath = entry.Info.FullName,
+                    IsDirectory = false,
+                    Children = [],
+                });
+            }
         }
         return new FileNode
         {
@@ -102,6 +116,19 @@ public sealed class FileTreeService
             FullPath = directory.FullName,
             IsDirectory = true,
             Children = children,
+        };
+    }
+
+    private List<(string Name, bool IsDirectory, FileSystemInfo Info)> SortEntries(List<(string Name, bool IsDirectory, FileSystemInfo Info)> entries)
+    {
+        return SortKey switch
+        {
+            "alpha-asc" => entries.OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+            "alpha-desc" => entries.OrderByDescending(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+            _ => entries
+                .OrderByDescending(entry => entry.IsDirectory)
+                .ThenBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList(),
         };
     }
 

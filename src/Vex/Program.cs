@@ -97,6 +97,7 @@ public sealed class VexApplication : Application
 
         var workbenchVm = provider.GetRequiredService<WorkbenchViewModel>();
         workbenchVm.SetLayout(savedSettings.Layout);
+        workbenchVm.SetFileSort(savedSettings.FileSortKey);
         workbenchVm.SetEditorPreferences(savedSettings.EditorFontSize, savedSettings.EditorFontFamily);
         workbenchVm.SetAutoSave(savedSettings.AutoSave, savedSettings.AutoSaveDelayMilliseconds);
         workbenchVm.SetMapDisplay(

@@ -1456,6 +1456,42 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
     }
 
+    public string FileSortKey => _fileTree.SortKey;
+
+    public string FileSortLabel => _fileTree.SortKey switch
+    {
+        "alpha-asc" => T(VexL.SortNameAscending),
+        "alpha-desc" => T(VexL.SortNaturalDescending),
+        _ => T(VexL.SortByFolderGroup),
+    };
+
+    public void CycleFileSort()
+    {
+        _fileTree.SortKey = _fileTree.SortKey switch
+        {
+            "group" => "alpha-asc",
+            "alpha-asc" => "alpha-desc",
+            _ => "group",
+        };
+        RaisePropertyChanged(nameof(FileSortKey));
+        RaisePropertyChanged(nameof(FileSortLabel));
+        if (RootPath is not null)
+        {
+            TreeRoot = _fileTree.LoadTree(RootPath);
+        }
+    }
+
+    public void SetFileSort(string sortKey)
+    {
+        _fileTree.SortKey = sortKey;
+        RaisePropertyChanged(nameof(FileSortKey));
+        RaisePropertyChanged(nameof(FileSortLabel));
+        if (RootPath is not null)
+        {
+            TreeRoot = _fileTree.LoadTree(RootPath);
+        }
+    }
+
     public async Task FlushDraftNow()
     {
         if (Interlocked.Exchange(ref _draftPending, 0) == 1 || Store.IsDirty || Store.HasPath)

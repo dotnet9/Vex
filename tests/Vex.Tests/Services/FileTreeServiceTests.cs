@@ -88,4 +88,39 @@ public sealed class FileTreeServiceTests : IDisposable
         Assert.Contains(Path.Combine(_root, "笔记", "草稿.mdown"), files);
         Assert.Contains(Path.Combine(_root, "笔记", "子目录", "深文档.markdown"), files);
     }
+
+    [Fact]
+    public void LoadTree_GroupSortPutsDirectoriesFirst()
+    {
+        var tree = CreateService().LoadTree(_root);
+
+        var names = tree!.Children.Select(c => c.Name).ToList();
+        Assert.Equal("笔记", names[0]);
+        Assert.False(names[^1].EndsWith("笔记", StringComparison.Ordinal));
+        Assert.DoesNotContain("笔记", names.Skip(1));
+    }
+
+    [Fact]
+    public void LoadTree_AlphaAscendingSortsByName()
+    {
+        var service = CreateService();
+        service.SortKey = "alpha-asc";
+        var tree = service.LoadTree(_root);
+
+        var names = tree!.Children.Select(c => c.Name).ToList();
+        var sorted = names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+        Assert.Equal(sorted, names);
+    }
+
+    [Fact]
+    public void LoadTree_AlphaDescendingSortsReversed()
+    {
+        var service = CreateService();
+        service.SortKey = "alpha-desc";
+        var tree = service.LoadTree(_root);
+
+        var names = tree!.Children.Select(c => c.Name).ToList();
+        var ascending = names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
+        Assert.Equal(Enumerable.Reverse(ascending).ToList(), names);
+    }
 }

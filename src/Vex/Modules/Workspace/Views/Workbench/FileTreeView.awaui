@@ -24,6 +24,12 @@
             <div class="menu-item" @onclick="() => CopyPathFromMenu()">@T(VexL.CopyPath)</div>
         </div>
     }
+    <div class="tree-footer">
+        <Button Class="sort-cycle" AriaLabel="@T(VexL.SortFiles)" @onclick="() => CycleFileSort()">
+            <svg class="format-icon" viewBox="0 0 24 24"><path d="M3 6h13M3 12h9M3 18h5M17 9v9m0 0 3-3m-3 3-3-3"/></svg>
+            <text class="sort-label">@Vm.FileSortLabel</text>
+        </Button>
+    </div>
 </div>
 
 <style>
@@ -69,6 +75,32 @@
     .tree-empty-hint {
         font-size: 12px;
         color: var(--muted);
+    }
+
+    .tree-footer {
+        flex-shrink: 0;
+        display: flex;
+        justify-content: flex-end;
+        padding: 4px 8px;
+        border-top: 1px solid var(--line);
+    }
+
+    .sort-cycle {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        height: 24px;
+        padding: 0 8px;
+        border: none;
+        border-radius: 6px;
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .sort-cycle:hover {
+        background-color: var(--hover);
+        color: var(--accent);
     }
 </style>
 

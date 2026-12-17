@@ -98,6 +98,12 @@ public sealed partial class FileTreeView
         }
     }
 
+    private void CycleFileSort()
+    {
+        Vm.CycleFileSort();
+        AppSettingsService.CreateDefault().Update(settings => settings.FileSortKey = Vm.FileSortKey);
+    }
+
     private void OnTreeSelected(object? key)
     {
         if (key is string path && File.Exists(path) && DocumentStore.IsMarkdownFile(path))
