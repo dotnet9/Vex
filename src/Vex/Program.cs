@@ -210,6 +210,18 @@ public sealed class VexApplication : Application
                         Vm = provider.GetRequiredService<WorkbenchViewModel>(),
                     },
                 };
+                var mainWindow = desktop.MainWindow;
+                if (savedSettings.WindowWidth is { } w && savedSettings.WindowHeight is { } h && w > 0 && h > 0)
+                {
+                    mainWindow.Resize(new Size((float)w, (float)h));
+                }
+                if (savedSettings.WindowMaximized)
+                {
+                    mainWindow.WindowState = WindowState.Maximized;
+                }
+                mainWindow.PositionChanged += SaveWindowBounds;
+                mainWindow.StateChanged += SaveWindowBounds;
+                mainWindow.Closed += SaveWindowBounds;
                 break;
             case SingleViewApplicationLifetime singleView:
                 singleView.MainView = new WorkbenchView
@@ -217,6 +229,24 @@ public sealed class VexApplication : Application
                     Vm = provider.GetRequiredService<WorkbenchViewModel>(),
                 };
                 break;
+        }
+    }
+
+    private static void SaveWindowBounds(Window window)
+    {
+        try
+        {
+            AppSettingsService.CreateDefault().Update(settings =>
+            {
+                settings.WindowLeft = window.Position.X;
+                settings.WindowTop = window.Position.Y;
+                settings.WindowWidth = window.ClientSize.Width;
+                settings.WindowHeight = window.ClientSize.Height;
+                settings.WindowMaximized = window.WindowState == WindowState.Maximized;
+            });
+        }
+        catch (Exception)
+        {
         }
     }
 }
