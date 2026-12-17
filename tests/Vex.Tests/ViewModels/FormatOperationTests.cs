@@ -137,6 +137,53 @@ public sealed class FormatOperationTests : IDisposable
     }
 
     [Fact]
+    public void ToggleUnorderedList_TogglesPrefix()
+    {
+        var vm = CreateLoaded("待办项\n");
+        var start = vm.Markdown.IndexOf("待办项", StringComparison.Ordinal);
+
+        vm.ToggleUnorderedList(start);
+        Assert.Equal("- 待办项\n", vm.Markdown);
+
+        vm.ToggleUnorderedList(vm.Markdown.IndexOf("待办项", StringComparison.Ordinal));
+        Assert.Equal("待办项\n", vm.Markdown);
+    }
+
+    [Fact]
+    public void ToggleOrderedList_TogglesPrefix()
+    {
+        var vm = CreateLoaded("第一步\n");
+        var start = vm.Markdown.IndexOf("第一步", StringComparison.Ordinal);
+
+        vm.ToggleOrderedList(start);
+        Assert.Equal("1. 第一步\n", vm.Markdown);
+    }
+
+    [Fact]
+    public void ToggleTaskList_TogglesPrefix()
+    {
+        var vm = CreateLoaded("任务项\n");
+        var start = vm.Markdown.IndexOf("任务项", StringComparison.Ordinal);
+
+        vm.ToggleTaskList(start);
+        Assert.Equal("- [ ] 任务项\n", vm.Markdown);
+
+        vm.ToggleTaskList(vm.Markdown.IndexOf("任务项", StringComparison.Ordinal));
+        Assert.Equal("任务项\n", vm.Markdown);
+    }
+
+    [Fact]
+    public void ToggleList_KeepsSurroundingLines()
+    {
+        var vm = CreateLoaded("前文\n\n条目甲\n条目乙\n");
+        var start = vm.Markdown.IndexOf("条目甲", StringComparison.Ordinal);
+
+        vm.ToggleUnorderedList(start);
+
+        Assert.Equal("前文\n\n- 条目甲\n条目乙\n", vm.Markdown);
+    }
+
+    [Fact]
     public void UndoRedo_RevertsAndReappliesFormatOperation()
     {
         var vm = CreateLoaded("标题行\n");

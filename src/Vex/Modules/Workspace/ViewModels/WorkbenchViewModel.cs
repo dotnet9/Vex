@@ -278,7 +278,15 @@ public sealed class WorkbenchViewModel : ObservableObject
         EventBus.Default.Publish(new FindMatchNavigatedCommand(lineStart, updated.Length));
     }
 
-    public void ToggleQuote(int start)
+    public void ToggleQuote(int start) => ToggleLinePrefix(start, "> ");
+
+    public void ToggleUnorderedList(int start) => ToggleLinePrefix(start, "- ");
+
+    public void ToggleOrderedList(int start) => ToggleLinePrefix(start, "1. ");
+
+    public void ToggleTaskList(int start) => ToggleLinePrefix(start, "- [ ] ");
+
+    private void ToggleLinePrefix(int start, string prefix)
     {
         var markdown = Store.Markdown;
         if (start < 0 || start > markdown.Length)
@@ -296,7 +304,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             lineEnd = markdown.Length;
         }
         var line = markdown[lineStart..lineEnd];
-        var updated = line.StartsWith("> ") ? line[2..] : "> " + line;
+        var updated = line.StartsWith(prefix, StringComparison.Ordinal) ? line[prefix.Length..] : prefix + line;
         Store.CommitContent(markdown[..lineStart] + updated + markdown[lineEnd..]);
         EventBus.Default.Publish(new FindMatchNavigatedCommand(lineStart, updated.Length));
     }

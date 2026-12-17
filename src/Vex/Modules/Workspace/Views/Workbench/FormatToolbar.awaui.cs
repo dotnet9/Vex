@@ -42,6 +42,12 @@ public sealed partial class FormatToolbar
 
     private void QuoteLine() => QuoteAtSelection();
 
+    private void ListLine() => Vm.ToggleUnorderedList(QuerySelection().StartOffset);
+
+    private void OrderedListLine() => Vm.ToggleOrderedList(QuerySelection().StartOffset);
+
+    private void TaskLine() => Vm.ToggleTaskList(QuerySelection().StartOffset);
+
     private void EmitWrap(string marker)
     {
         var selection = QuerySelection();

@@ -14,7 +14,10 @@
                   SelectedIndex="@(_headingLevel?.Value ?? 0)"
                   SelectedIndexChanged="OnHeadingLevelChanged"
                   AriaLabel="@T(VexL.BandHeadingLabel)" />
-        <Button Class="format-button" @onclick="() => QuoteLine()">❝</Button>
+        <Button Class="format-button" AriaLabel="@T(VexL.Quote)" @onclick="() => QuoteLine()">❝</Button>
+        <Button Class="format-button" AriaLabel="@T(VexL.UnorderedList)" @onclick="() => ListLine()">•</Button>
+        <Button Class="format-button" AriaLabel="@T(VexL.OrderedList)" @onclick="() => OrderedListLine()">1.</Button>
+        <Button Class="format-button" AriaLabel="@T(VexL.TaskList)" @onclick="() => TaskLine()">☐</Button>
     </div>
 </div>
 
