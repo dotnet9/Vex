@@ -196,6 +196,25 @@
     .sidebar-splitter:hover {
         background-color: var(--accent-soft, var(--hover));
     }
+
+    .left-column .search-box {
+        width: 100%;
+        padding: 6px 8px;
+    }
+
+    .left-column .search-box .search-input {
+        width: 100%;
+        height: 28px;
+        font-size: 12px;
+    }
+
+    .left-column .roots-bar {
+        width: 100%;
+    }
+
+    .left-column .roots-bar .root-add {
+        width: 100%;
+    }
 </style>
 
 <style global>

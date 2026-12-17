@@ -90,6 +90,7 @@
 
 <style global>
     .outline-pane {
+        width: 100%;
         height: 40%;
         flex-shrink: 0;
         overflow-y: auto;

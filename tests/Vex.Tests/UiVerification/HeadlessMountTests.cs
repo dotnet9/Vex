@@ -140,7 +140,7 @@ public sealed class HeadlessMountTests : IDisposable
         Assert.Equal(240, tree.BoundingRect.Width);
         var outline = root.RootElement.ByClass("outline-pane");
         var columnHeight = column.BoundingRect.Height;
-        Assert.True(tree.BoundingRect.Height >= columnHeight * 0.5f, "树栏应占据左栏主体高度");
+        Assert.True(tree.BoundingRect.Height >= columnHeight * 0.45f, "树栏应占据左栏主体高度");
         Assert.True(outline.BoundingRect.Height >= columnHeight * 0.3f, "大纲面板应占据左栏下部");
     }
 

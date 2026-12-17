@@ -35,12 +35,17 @@
 
 <style>
     .tree-pane {
+        width: 100%;
         flex-grow: 1;
         flex-shrink: 1;
         flex-basis: 0px;
         min-height: 0px;
         overflow-y: auto;
         padding: 8px 4px;
+    }
+
+    .tree-footer {
+        width: 100%;
     }
 
     .file-badge {
@@ -126,5 +131,9 @@
 
     .file-context-menu .menu-item:hover {
         background-color: var(--hover);
+    }
+
+    .tree-pane .aw-tree-view {
+        width: 100%;
     }
 </style>
