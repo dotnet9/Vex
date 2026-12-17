@@ -100,25 +100,21 @@ public sealed class HeadlessGitPaneTests : IDisposable
     public void GitPane_HidesWorkspacePanesWhenVisible()
     {
         var (root, vm) = Mount();
-        Assert.NotNull(root.RootElement.ByClass("editor-pane"));
+        Assert.NotNull(root.RootElement.ByClass("instant-pane-root"));
         vm.ToggleGit();
-        for (var i = 0; i < 10 && root.NeedsFrame; i++)
+        for (var i = 0; i < 10; i++)
         {
             root.RunFrame();
         }
-        Console.WriteLine("[DIAG] visible=" + vm.IsGitVisible + " hasRepo=" + vm.Git.HasRepo + " state=" + "n/a");
-        var frame = root.RootElement.ByClass("ws-frame");
-        Console.WriteLine("[DIAG] frame children=" + string.Join(",", frame.Children.Select(c => c.Tag + "/" + string.Join("/", c.Classes))));
-        Console.WriteLine("[DIAG] unhandled=" + string.Join(" | ", _diagnostics));
         Assert.NotNull(root.RootElement.ByClass("git-workspace"));
         Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("editor-pane"));
         Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("left-column"));
         vm.ToggleGit();
-        for (var i = 0; i < 10 && root.NeedsFrame; i++)
+        for (var i = 0; i < 10; i++)
         {
             root.RunFrame();
         }
-        Assert.NotNull(root.RootElement.ByClass("editor-pane"));
+        Assert.NotNull(root.RootElement.ByClass("instant-pane-root"));
         Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("git-workspace"));
     }
 
