@@ -8,6 +8,9 @@
             {
                 <div class="tb-dropdown">
                     <div class="tb-item" @onclick="() => RunFileNew()">新建</div>
+                    <div class="tb-item" @onclick="() => RunOpenFolder()">打开文件夹</div>
+                    <div class="tb-item" @onclick="() => RunSave()">保存</div>
+                    <div class="tb-item" @onclick="() => RunSaveAs()">另存为</div>
                     <div class="tb-item" @onclick="() => RunExportHtml()">导出 HTML</div>
                     <div class="tb-item" @onclick="() => RunExportMd()">导出 Markdown</div>
                     <div class="tb-item" @onclick="() => RunCopyMd()">复制 Markdown</div>

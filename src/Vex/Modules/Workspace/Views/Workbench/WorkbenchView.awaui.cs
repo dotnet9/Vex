@@ -119,6 +119,9 @@ public sealed partial class WorkbenchView
 
     private void RegisterShellCommands()
     {
+        Vm.RegisterCommand("file.open-folder", "打开文件夹", () => _ = OpenFolderAsync());
+        Vm.RegisterCommand("file.save", "保存", () => _ = Vm.SaveAsync());
+        Vm.RegisterCommand("file.save-as", "另存为", () => _ = SaveAsInternal());
         Vm.RegisterCommand("file.export-html", "导出 HTML", ExportHtmlAsync);
         Vm.RegisterCommand("file.export-md", "导出 Markdown", ExportMarkdownAsync);
         Vm.RegisterCommand("file.copy-md", "复制 Markdown", CopyMarkdownAsync);
@@ -338,6 +341,40 @@ public sealed partial class WorkbenchView
     {
         var index = Array.IndexOf(WorkbenchViewModel.LayoutKeys, Vm.Layout);
         Vm.SetLayout(WorkbenchViewModel.LayoutKeys[(index + 1) % WorkbenchViewModel.LayoutKeys.Length]);
+    }
+
+    private async Task OpenFolderAsync()
+    {
+        var storage = Root?.Host?.Window.StorageProvider;
+        if (storage is null)
+        {
+            return;
+        }
+        var folder = await storage.OpenFolderAsync(new AwAUI.Platform.FilePickerOptions { Title = Vm.T(VexL.OpenFolder) });
+        if (folder is not null)
+        {
+            Vm.OpenFolder(folder.Path);
+        }
+    }
+
+    private async Task SaveAsInternal()
+    {
+        var storage = Root?.Host?.Window.StorageProvider;
+        if (storage is null)
+        {
+            return;
+        }
+        var title = Vm.T(VexL.WorkbenchSaveAs);
+        var file = await storage.SaveFileAsync(new AwAUI.Platform.FilePickerOptions
+        {
+            Title = title,
+            SuggestedFileName = Vm.FileName ?? "untitled.md",
+            DefaultExtension = "md",
+        });
+        if (file is not null)
+        {
+            await Vm.SaveAsAsync(file.Path);
+        }
     }
 
     private async void ExportMarkdownAsync()

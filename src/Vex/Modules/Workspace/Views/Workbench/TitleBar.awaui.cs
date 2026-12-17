@@ -75,6 +75,9 @@ public sealed partial class TitleBar
     }
 
     private void RunFileNew() => RunCommand("file.new");
+    private void RunOpenFolder() => RunCommand("file.open-folder");
+    private void RunSave() => RunCommand("file.save");
+    private void RunSaveAs() => RunCommand("file.save-as");
     private void RunExportHtml() => RunCommand("file.export-html");
     private void RunExportMd() => RunCommand("file.export-md");
     private void RunCopyMd() => RunCommand("file.copy-md");
