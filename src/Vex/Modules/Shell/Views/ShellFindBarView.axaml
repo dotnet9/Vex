@@ -120,6 +120,8 @@
                     Grid.Column="1"
                     Classes="search-shell"
                     Classes.search-invalid="{Binding HasSearchError}"
+                    Width="440"
+                    HorizontalAlignment="Left"
                     VerticalAlignment="Center">
                     <Border Classes="search-glow" />
                     <Border Classes="search-frame" Height="{DynamicResource VexUiFindFieldHeight}" Padding="{DynamicResource VexUiFindFieldPadding}">
@@ -212,6 +214,8 @@
                 <Grid
                     Grid.Column="1"
                     Classes="search-shell"
+                    Width="440"
+                    HorizontalAlignment="Left"
                     VerticalAlignment="Center">
                     <Border Classes="search-glow" />
                     <Border Classes="search-frame" Height="{DynamicResource VexUiFindFieldHeight}" Padding="{DynamicResource VexUiFindFieldPadding}">
