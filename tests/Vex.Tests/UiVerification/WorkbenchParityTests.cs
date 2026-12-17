@@ -39,10 +39,11 @@ public sealed class WorkbenchParityTests
             var store = new DocumentStore();
             var files = new FileTreeService(store);
             var theme = new ThemeService();
+            var drafts = new AutoSaveDraftService(Path.Combine(directory.FullName, "drafts"));
             theme.SetPalette("indigo");
             var vm = new WorkbenchViewModel(store, files, new I18nService(),
                 new RecentFilesService(Path.Combine(directory.FullName, "recent.json")),
-                new AutoSaveDraftService(Path.Combine(directory.FullName, "drafts")),
+                drafts,
                 theme, new WorkspaceRootsService(files),
                 new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
                 new AttachmentService());
@@ -113,6 +114,12 @@ public sealed class WorkbenchParityTests
                 window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
                 window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
             }
+            void Drag(Point start, Point end)
+            {
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, start, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Move, PointerType.Mouse, 1, end, PointerButtons.None, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, end, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+            }
             Assert.Equal(34, root.RootElement.ByClass("titlebar").BoundingRect.Height);
             Assert.Equal(36, root.RootElement.ByClass("ws-toolbar").BoundingRect.Height);
             Assert.Equal(36, root.RootElement.ByClass("edit-options").BoundingRect.Height);
@@ -121,6 +128,28 @@ public sealed class WorkbenchParityTests
             Click(root.RootElement.ByClass("dismiss-update"));
             Capture("dismissed");
             Assert.Empty(root.RootElement.CollectByClass("update-toast"));
+            Click(root.RootElement.ByClass("toolbar-pin"));
+            Capture("toolbar-unpinned");
+            Assert.False(vm.Writing.ToolbarPinned);
+            Assert.Equal(70, root.RootElement.ByClass("instant-pane-root").BoundingRect.Y);
+            void MovePointer(float x, float y) => window.SendPointer(new RawPointerEvent(RawPointerEventType.Move,
+                PointerType.Mouse, 1, new Point(x, y), PointerButtons.None, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+            Click(root.RootElement.ByClass("instant-blocks"));
+            MovePointer(800, 600);
+            Capture("toolbar-hidden");
+            Assert.Equal(5, root.RootElement.ByClass("edit-options").BoundingRect.Height);
+            MovePointer(800, 72);
+            Capture("toolbar-revealed");
+            Assert.Equal(36, root.RootElement.ByClass("edit-options").BoundingRect.Height);
+            Click(root.RootElement.ByClass("toolbar-pin"));
+            Capture("toolbar-pinned");
+            Assert.True(vm.Writing.ToolbarPinned);
+            Click(root.RootElement.CollectByClass("folder-more")[0]);
+            Capture("folder-menu");
+            Assert.Single(root.RootElement.CollectByClass("file-context-menu"));
+            Click(root.RootElement.ByClass("tree-menu-dismiss"));
+            Capture("folder-closed");
+            Assert.Empty(root.RootElement.CollectByClass("file-context-menu"));
             Click(root.RootElement.ByClass("outline-toggle"));
             Capture("outline");
             var outline = root.RootElement.ByClass("outline-pane");
@@ -174,17 +203,58 @@ public sealed class WorkbenchParityTests
             Assert.True(bookHeight > root.RootElement.CollectByClass("paragraph-text")[0].BoundingRect.Height);
             vm.SetLayout("map");
             Capture("04-map");
+            var scene = root.RootElement.ByClass("map-scene");
+            var sceneBounds = scene.GetBoundingClientRect();
+            var viewport = root.RootElement.ByClass("map-viewport").BoundingRect;
+            var start = new Point(viewport.X + 20, viewport.Bottom - 100);
+            Drag(start, new Point(start.X + 55, start.Y - 20));
+            Capture("map-panned");
+            Assert.InRange(scene.GetBoundingClientRect().X - sceneBounds.X, 54f, 56f);
+            Assert.InRange(scene.GetBoundingClientRect().Y - sceneBounds.Y, -21f, -19f);
+            Click(root.RootElement.CollectByClass("zoom-reset")[0]);
+            Capture("map-fitted");
+            Assert.Equal(sceneBounds, scene.GetBoundingClientRect());
+            window.TypeKey(PhysicalKey.F6);
+            Capture("presentation-from-map");
+            Click(root.RootElement.ByClass("deck-show-map"));
+            Capture("dual-maps");
+            var viewports = root.RootElement.CollectByClass("map-viewport");
+            Assert.Equal(2, viewports.Count);
+            Assert.NotEqual(viewports[0].BoundingRect, viewports[1].BoundingRect);
+            window.TypeKey(PhysicalKey.Escape);
+            Capture("presentation-return-map");
+            Assert.Single(root.RootElement.CollectByClass("map-viewport"));
+            Assert.Equal("map", vm.Layout);
             vm.SetLayout("source-render");
             Capture("05-source-render");
+            var left = root.RootElement.ByClass("editor-pane").BoundingRect;
+            var right = root.RootElement.ByClass("preview-pane").BoundingRect;
+            var divider = new Point((left.Right + right.X) / 2, left.Y + left.Height / 2);
+            Drag(divider, new Point(divider.X + 80, divider.Y));
+            Capture("drag-split");
+            Assert.InRange(Math.Abs(root.RootElement.ByClass("preview-tools").BoundingRect.X -
+                root.RootElement.ByClass("preview-pane").BoundingRect.X), 0f, 2f);
+            Assert.InRange(root.RootElement.ByClass("editor-pane").BoundingRect.Width - left.Width, 78f, 82f);
+            Assert.InRange(right.Width - root.RootElement.ByClass("preview-pane").BoundingRect.Width, 78f, 82f);
             vm.SetLayout("three");
             Capture("06-three");
             var source = root.RootElement.ByClass("editor-pane").BoundingRect;
             var preview = root.RootElement.ByClass("preview-pane").BoundingRect;
             var map = root.RootElement.ByClass("map-pane").BoundingRect;
+            Assert.InRange(Math.Abs(root.RootElement.ByClass("preview-tools").BoundingRect.X - preview.X), 0f, 2f);
             Assert.Equal(source.Y, preview.Y);
             Assert.True(source.Right <= preview.X + 1);
             Assert.True(map.Y >= preview.Bottom - 1);
-            Assert.Equal(source.Width + preview.Width, map.Width, 1);
+            Assert.Equal(1, preview.X - source.Right, 1);
+            Assert.Equal(source.Width + preview.Width + 1, map.Width, 1);
+            Assert.True(root.RootElement.ByClass("source-editor").BoundingRect.Height > 300);
+            Assert.True(root.RootElement.ByClass("instant-blocks").BoundingRect.Height > 300);
+            Assert.True(root.RootElement.ByClass("map-viewport").BoundingRect.Height > 300);
+            var horizontal = new Point(preview.X + preview.Width / 2, (preview.Bottom + map.Y) / 2);
+            Drag(horizontal, new Point(horizontal.X, horizontal.Y + 50));
+            Capture("drag-three");
+            Assert.InRange(root.RootElement.ByClass("editor-pane").BoundingRect.Height - source.Height, 48f, 52f);
+            Assert.InRange(map.Height - root.RootElement.ByClass("map-pane").BoundingRect.Height, 48f, 52f);
             vm.SetLayout("instant");
             Capture("instant-return");
             Click(root.RootElement.ByClass("type-trigger"));
@@ -196,6 +266,45 @@ public sealed class WorkbenchParityTests
             Assert.Equal("OrangeHeart", vm.TypographyKey);
             vm.SetTypography("Simple");
             Capture("reset-typography");
+            var beforeDeck = vm.Markdown;
+            window.TypeKey(PhysicalKey.F6);
+            Capture("10-presentation");
+            Assert.True(vm.IsPresenting);
+            Assert.Equal(4, vm.Slides.Length);
+            Assert.Equal(4, root.RootElement.CollectByClass("deck-item").Count);
+            window.TypeKey(PhysicalKey.ArrowRight);
+            Capture("deck-next");
+            Assert.Equal(1, vm.PresentationIndex);
+            Click(root.RootElement.CollectByClass("deck-item")[3]);
+            Capture("deck-last");
+            Assert.Equal(3, vm.PresentationIndex);
+            Click(root.RootElement.ByClass("deck-show-map"));
+            Capture("deck-map");
+            Assert.NotEmpty(root.RootElement.ByClass("deck").CollectByClass("map-node"));
+            window.TypeKey(PhysicalKey.Escape);
+            Capture("deck-exit");
+            Assert.False(vm.IsPresenting);
+            Assert.Equal(beforeDeck, vm.Markdown);
+            Click(root.RootElement.ByClass("rail-bottom"));
+            Capture("general-preferences");
+            var tabs = root.RootElement.CollectByClass("pref-tab");
+            Assert.Equal(7, tabs.Count);
+            Click(tabs[3]);
+            Capture("08-preferences");
+            Assert.Equal(675, root.RootElement.ByClass("settings-box").BoundingRect.Width);
+            Click(root.RootElement.CollectByClass("pref-choice")[1]);
+            Capture("reduced-motion");
+            Assert.Equal(1, vm.Writing.Motion);
+            Click(root.RootElement.CollectByClass("pref-tab")[1]);
+            Capture("editor-prefs");
+            Click(root.RootElement.ByClass("switch-ShowWatermark"));
+            Capture("enable-watermark");
+            Click(root.RootElement.ByClass("settings-close"));
+            Capture("watermark");
+            Assert.True(vm.Writing.ShowWatermark);
+            Assert.NotEmpty(root.RootElement.CollectByClass("watermark-layer"));
+            vm.ConfigureWriting(new WritingPreferences());
+            Capture("reset-prefs");
             Click(root.RootElement.ByClass("appearance-trigger"));
             Capture("07-appearance-menu");
             var swatches = root.RootElement.CollectByClass("swatch");
@@ -275,6 +384,32 @@ public sealed class WorkbenchParityTests
             Assert.Equal("源码输入", vm.Markdown);
             window.TypeKey(PhysicalKey.KeyS, KeyModifiers.Control);
             Assert.True(SpinWait.SpinUntil(() => !vm.IsDirty, TimeSpan.FromSeconds(3)));
+            Assert.Equal("源码输入", File.ReadAllText(saved));
+            var recoveryPath = Path.Combine(directory.FullName, "draft.md");
+            drafts.SaveDraftAsync(recoveryPath, "恢复内容").GetAwaiter().GetResult();
+            static bool ContainsText(Element node, string value) =>
+                node is TextNodeElement text && text.Text == value || node.Children.Any(child => ContainsText(child, value));
+            Element RestoreButton() => root.RootElement.CollectByClass("draft-row")
+                .Single(row => ContainsText(row, recoveryPath)).ByClass("draft-restore");
+            vm.SetMarkdown("保留修改");
+            Click(root.RootElement.ByClass("rail-bottom"));
+            Capture("draft-list");
+            Click(RestoreButton());
+            Capture("draft-confirm");
+            Click(root.RootElement.ByClass("guard-cancel"));
+            Capture("draft-cancel");
+            Assert.True(vm.IsDirty);
+            Assert.Equal("保留修改", vm.Markdown);
+            Assert.NotNull(drafts.TryReadDraft(recoveryPath));
+            Click(root.RootElement.ByClass("rail-bottom"));
+            Capture("draft-reopen");
+            Click(RestoreButton());
+            Capture("draft-confirm-again");
+            Click(root.RootElement.ByClass("guard-discard"));
+            Capture("draft-restored");
+            Assert.Equal("恢复内容", vm.Markdown);
+            Assert.False(vm.HasPath);
+            Assert.True(vm.IsDirty);
             Assert.Equal("源码输入", File.ReadAllText(saved));
             vm.SetLayout("instant");
             window.Resize(new Size(1180, 900), 1);
