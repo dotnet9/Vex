@@ -260,6 +260,78 @@ public sealed class HeadlessMountTests : IDisposable
     }
 
     [Fact]
+    public void Workbench_LayoutFlags_CoverAllEightKeys()
+    {
+        var vm = MountWorkbench("light").Vm;
+        foreach (var key in WorkbenchViewModel.LayoutKeys)
+        {
+            vm.SetLayout(key);
+            var editor = key is "instant" or "source" or "three" or "source-render" or "source-map" or "instant-map";
+            var preview = key is "read" or "three" or "source-render";
+            var map = key is "map" or "three" or "source-map" or "instant-map";
+            Assert.Equal(editor, vm.ShowEditor);
+            Assert.Equal(preview, vm.ShowPreview);
+            Assert.Equal(map, vm.ShowMap);
+        }
+    }
+
+    [Fact]
+    public void Workbench_LayoutSource_ShowsEditorOnly()
+    {
+        var (root, vm) = MountWorkbench("light");
+        vm.SetLayout("source");
+        for (var i = 0; i < 10; i++)
+        {
+            root.RunFrame();
+        }
+        Assert.NotNull(root.RootElement.ByClass("editor-pane"));
+        Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("preview-pane"));
+        Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("map-pane"));
+    }
+
+    [Fact]
+    public void Workbench_LayoutSourceRender_ShowsEditorAndPreview()
+    {
+        var (root, vm) = MountWorkbench("light");
+        vm.SetLayout("source-render");
+        for (var i = 0; i < 10; i++)
+        {
+            root.RunFrame();
+        }
+        Assert.NotNull(root.RootElement.ByClass("editor-pane"));
+        Assert.NotNull(root.RootElement.ByClass("preview-pane"));
+        Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("map-pane"));
+    }
+
+    [Fact]
+    public void Workbench_LayoutSourceMap_ShowsEditorAndMap()
+    {
+        var (root, vm) = MountWorkbench("light");
+        vm.SetLayout("source-map");
+        for (var i = 0; i < 10; i++)
+        {
+            root.RunFrame();
+        }
+        Assert.NotNull(root.RootElement.ByClass("editor-pane"));
+        Assert.NotNull(root.RootElement.ByClass("map-pane"));
+        Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("preview-pane"));
+    }
+
+    [Fact]
+    public void Workbench_LayoutInstantMap_ShowsInstantAndMap()
+    {
+        var (root, vm) = MountWorkbench("light");
+        vm.SetLayout("instant-map");
+        for (var i = 0; i < 10; i++)
+        {
+            root.RunFrame();
+        }
+        Assert.NotNull(root.RootElement.ByClass("instant-pane-root"));
+        Assert.NotNull(root.RootElement.ByClass("map-pane"));
+        Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("editor-pane"));
+    }
+
+    [Fact]
     public void Workbench_WorkspaceTree_ListsWorkspaceFiles()
     {
         var (_, vm) = MountWorkbench("light");

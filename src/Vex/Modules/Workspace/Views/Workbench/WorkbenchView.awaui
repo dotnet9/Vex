@@ -39,12 +39,12 @@
                  @onpointerdown="OnSidebarResizeStart">
             </div>
         }
-        @if (_gitVisible.Value is false && (_layout?.Value is "instant"))
+        @if (_gitVisible.Value is false && (_layout?.Value is "instant" or "instant-map"))
         {
             <FormatToolbar Vm="@Vm" />
             <InstantPane Vm="@Vm" />
         }
-        @if (_gitVisible.Value is false && (_layout?.Value is "source" or "three" or "source-render" or "source-map" or "instant-map"))
+        @if (_gitVisible.Value is false && (_layout?.Value is "source" or "three" or "source-render" or "source-map"))
         {
             <FormatToolbar Vm="@Vm" />
             <EditorPane Vm="@Vm" />
