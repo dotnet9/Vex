@@ -103,6 +103,147 @@ public sealed class GitViewModel : ObservableObject
         return true;
     }
 
+    public IReadOnlyList<GitService.LocalBranchInfo> LocalBranches()
+    {
+        if (_git is null)
+        {
+            return Array.Empty<GitService.LocalBranchInfo>();
+        }
+        try
+        {
+            return _git.LocalBranches();
+        }
+        catch (GitServiceException exception)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
+            SyncMessage = exception.Message;
+            RaisePropertyChanged(nameof(SyncMessage));
+            return Array.Empty<GitService.LocalBranchInfo>();
+        }
+    }
+
+    public string? CreateBranch(string name)
+    {
+        if (_git is null)
+        {
+            return T("Vex.VexL.GitErrorNoRepository");
+        }
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return T("Vex.VexL.GitBranchNameInvalid");
+        }
+        try
+        {
+            _git.CreateBranch(name.Trim());
+            Refresh();
+            return null;
+        }
+        catch (GitServiceException exception)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
+            return exception.Message;
+        }
+    }
+
+    public string? CheckoutBranch(string name)
+    {
+        if (_git is null)
+        {
+            return T("Vex.VexL.GitErrorNoRepository");
+        }
+        try
+        {
+            _git.CheckoutBranch(name);
+            Refresh();
+            return null;
+        }
+        catch (GitServiceException exception)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
+            return exception.Message;
+        }
+    }
+
+    public string? RenameBranch(string oldName, string newName)
+    {
+        if (_git is null)
+        {
+            return T("Vex.VexL.GitErrorNoRepository");
+        }
+        try
+        {
+            _git.RenameBranch(oldName, newName.Trim());
+            Refresh();
+            return null;
+        }
+        catch (GitServiceException exception)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
+            return exception.Message;
+        }
+    }
+
+    public string? DeleteBranch(string name)
+    {
+        if (_git is null)
+        {
+            return T("Vex.VexL.GitErrorNoRepository");
+        }
+        try
+        {
+            _git.DeleteBranch(name);
+            Refresh();
+            return null;
+        }
+        catch (GitServiceException exception)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
+            return exception.Message;
+        }
+    }
+
+    public string? MergeBranchInto(string name)
+    {
+        if (_git is null)
+        {
+            return T("Vex.VexL.GitErrorNoRepository");
+        }
+        try
+        {
+            _ = _git.MergeBranchInto(name);
+            Refresh();
+            return null;
+        }
+        catch (GitServiceException exception)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
+            return exception.Message;
+        }
+    }
+
+    public string? SetRemoteUrl(string url)
+    {
+        if (_git is null)
+        {
+            return T("Vex.VexL.GitErrorNoRepository");
+        }
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return T("Vex.VexL.GitErrorNoOriginRemote");
+        }
+        try
+        {
+            _git.SetRemote(url.Trim());
+            Refresh();
+            return null;
+        }
+        catch (GitServiceException exception)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
+            return exception.Message;
+        }
+    }
+
     public async Task SyncAsync()
     {
         if (_git is null)
