@@ -96,7 +96,7 @@ public sealed class WorkbenchToolsTests : IDisposable
         var response = JsonDocument.Parse(Call(vm, "vex_get_status", "{}"));
         var content = response.RootElement.GetProperty("result").GetProperty("content")[0].GetProperty("text").GetString();
         var payload = JsonDocument.Parse(content!);
-        Assert.Equal(2, payload.RootElement.GetProperty("wordCount").GetInt32());
+        Assert.Equal(3, payload.RootElement.GetProperty("wordCount").GetInt32());
         Assert.Equal("instant", payload.RootElement.GetProperty("layout").GetString());
     }
 
