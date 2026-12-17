@@ -82,6 +82,8 @@ public static class MarkdownDocumentExporter
                 ExportWord(document, savePath, style);
                 break;
             case ExportKind.Pdf:
+                MarkdownPdfRenderer.Render(document, savePath, style);
+                break;
             case ExportKind.Html:
                 throw new NotSupportedException($"Export kind {kind} is not available in Vex.Export.");
             default:

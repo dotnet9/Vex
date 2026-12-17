@@ -35,7 +35,7 @@ public static class MarkdownPngRenderer
         var temporaryPath = $"{fullPath}.{Guid.NewGuid():N}.tmp";
         try
         {
-            var frame = RenderFrame(document, exportStyle, options, width, height, scale);
+            using var frame = RenderFrame(document, exportStyle, options, width, height, scale);
             PngCodec.Save(frame, temporaryPath);
             File.Move(temporaryPath, fullPath, overwrite: true);
         }
@@ -48,7 +48,7 @@ public static class MarkdownPngRenderer
         }
     }
 
-    private static Bitmap RenderFrame(
+    internal static Bitmap RenderFrame(
         MarkdownExportDocument document,
         MarkdownExportStyle? exportStyle,
         MarkdownPngExportOptions options,
@@ -66,26 +66,70 @@ public static class MarkdownPngRenderer
         using var renderer = new SoftwareRenderBackend();
         var clock = new ManualUIClock();
 
-        var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, CreateTextEngine(style))
+        using var host = new UIHost(window, renderer, CreateTextEngine(style), platform.Dispatcher);
+        host.Root.Clock = clock;
+        host.UseFluentTheme();
+        var markdown = new Markdown
         {
-            HostConfiguring = host =>
+            Text = document.Markdown,
+            FontSize = style.BodyFontSize,
+            ImageBaseUri = document.FilePath is null ? null : new Uri(Path.GetFullPath(document.FilePath)).AbsoluteUri,
+            InlineStyle = "flex-shrink:0;width:100%;",
+            OnReady = component =>
             {
-                host.Root.Clock = clock;
-                host.UseFluentTheme();
-            },
+                if (component.View is { } view)
+                    view.Theme = options.DarkTheme ? StreamMarkTheme.Dark : StreamMarkTheme.Light;
+            }
         };
-
-        using var session = lifetime.Attach(new MarkdownExportApplication(document, style, options), []);
-
-        for (var frame = 0; frame < 8; frame++)
+        var viewport = new Ref<Element>();
+        host.Mount(new Div
         {
-            clock.Advance(platform.FrameInterval);
-            platform.RunFrame();
+            Ref = viewport,
+            Style = "width:100%;height:100%;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none;padding:24px;background-color:" +
+                (options.DarkTheme ? "#202020" : style.PageBackgroundColor) + ";",
+            Children = [markdown]
+        });
+        window.Show();
+        host.RequestFrame();
+        void Draw()
+        {
+            for (var frame = 0; frame < 8; frame++)
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+            }
         }
-
-        return window.Framebuffer ?? throw new InvalidOperationException("No frame was rendered.");
+        Draw();
+        var scroll = viewport.Current!.ScrollController;
+        var source = window.Framebuffer ?? throw new InvalidOperationException();
+        var pixelHeight = source.Height + (int)Math.Round(scroll.MaxOffset.Y * scale);
+        if ((long)source.Width * pixelHeight > 64000000) throw new IOException(nameof(pixelHeight));
+        var bitmap = new Bitmap(new AwAUI.PixelSize(source.Width, pixelHeight), source.Format);
+        var copied = 0;
+        try
+        {
+            while (copied < pixelHeight)
+            {
+                var offset = (int)Math.Round(scroll.OffsetY * scale);
+                var end = Math.Min(pixelHeight, offset + source.Height);
+                if (end <= copied) throw new IOException(nameof(scroll.OffsetY));
+                for (var y = copied; y < end; y++)
+                    source.GetRow(y - offset).CopyTo(bitmap.GetRow(y));
+                copied = end;
+                if (copied >= pixelHeight) break;
+                scroll.JumpTo(0, Math.Min(scroll.MaxOffset.Y, copied / scale));
+                Draw();
+                source = window.Framebuffer ?? throw new InvalidOperationException();
+            }
+            return bitmap;
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Export] {error}", error);
+            bitmap.Dispose();
+            throw;
+        }
     }
-
     private static TextEngine CreateTextEngine(MarkdownExportStyle style)
     {
         var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
@@ -134,45 +178,4 @@ public static class MarkdownPngRenderer
         return "Microsoft YaHei UI";
     }
 
-    private sealed class MarkdownExportApplication(
-        MarkdownExportDocument document,
-        MarkdownExportStyle style,
-        MarkdownPngExportOptions options) : Application
-    {
-        public override void OnFrameworkInitializationCompleted()
-        {
-            if (Lifetime is not SingleViewApplicationLifetime singleView)
-            {
-                return;
-            }
-
-            var imageBaseUri = ResolveImageBaseUri(document.FilePath);
-            var markdown = new Markdown
-            {
-                Text = document.Markdown,
-                FontSize = style.BodyFontSize,
-                ImageBaseUri = imageBaseUri,
-            };
-
-            if (markdown.View is { } view)
-            {
-                view.Theme = options.DarkTheme ? StreamMarkTheme.Dark : StreamMarkTheme.Light;
-            }
-
-            singleView.MainView = markdown;
-        }
-
-        private static string? ResolveImageBaseUri(string? documentPath)
-        {
-            if (string.IsNullOrWhiteSpace(documentPath))
-            {
-                return null;
-            }
-
-            var directory = Path.GetDirectoryName(Path.GetFullPath(documentPath));
-            return string.IsNullOrWhiteSpace(directory)
-                ? null
-                : "file:///" + directory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Replace('\\', '/');
-        }
-    }
 }

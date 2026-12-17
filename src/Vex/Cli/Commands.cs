@@ -13,7 +13,7 @@ public static class Commands
         vex git [-C <repo>] status | log [1..500] | diff <path>
         vex git [-C <repo>] commit -m <message> (--all | -- <path>...)
         vex git [-C <repo>] push [branch] | tag <name> | push-tag <name>
-        vex convert <input.md|.markdown> <output.html|.docx|.png> [--force]
+        vex convert <input.md|.markdown|.mdown|.txt> <output.html|.docx|.png|.pdf> [--force]
         vex convert <input.html|.htm> <output.md|.markdown> [--force]
         """;
 
@@ -76,7 +76,7 @@ public static class Commands
         output = Path.GetFullPath(output);
         var from = Path.GetExtension(input).ToLowerInvariant();
         var to = Path.GetExtension(output).ToLowerInvariant();
-        if ((from, to) is not ((".md" or ".markdown", ".html" or ".htm" or ".png" or ".docx") or
+        if ((from, to) is not ((".md" or ".markdown" or ".mdown" or ".txt", ".html" or ".htm" or ".png" or ".docx" or ".pdf") or
             (".html" or ".htm", ".md" or ".markdown"))) return Invalid();
         if (!File.Exists(input)) throw new FileNotFoundException(null, input);
         if (File.Exists(output) && !overwrite)
@@ -93,7 +93,9 @@ public static class Commands
             {
                 case ".docx":
                 case ".png":
-                    MarkdownDocumentExporter.ExportFile(input, to == ".png" ? ExportKind.Png : ExportKind.Word, temp);
+                case ".pdf":
+                    var format = to switch { ".png" => ExportKind.Png, ".pdf" => ExportKind.Pdf, _ => ExportKind.Word };
+                    MarkdownDocumentExporter.ExportFile(input, format, temp);
                     break;
                 case ".md":
                 case ".markdown":

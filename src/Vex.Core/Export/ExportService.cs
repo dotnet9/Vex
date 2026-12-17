@@ -14,7 +14,7 @@ public static class ExportService
 {
     public static Task ExportPdfAsync(string markdown, string outputPath)
     {
-        throw new NotSupportedException("PDF export route is not decided yet; the AwAUI/Arc ecosystem has no PDF writing primitive.");
+        return Task.Run(() => MarkdownDocumentExporter.ExportMarkdown(markdown, ExportKind.Pdf, outputPath));
     }
 
     public static async Task ExportPngAsync(string markdown, string outputPath)

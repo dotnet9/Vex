@@ -43,6 +43,8 @@ public sealed class ConsoleCommandsTests : IDisposable
         Assert.NotNull(package.GetEntry("word/document.xml"));
         Assert.Equal(0, Commands.Run(["convert", input, input + ".png"]));
         Assert.Equal(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, File.ReadAllBytes(input + ".png")[..8]);
+        Assert.Equal(0, Commands.Run(["convert", input, input + ".pdf"]));
+        Assert.StartsWith("%PDF", File.ReadAllText(input + ".pdf"));
     }
 
     [Fact]
@@ -51,7 +53,7 @@ public sealed class ConsoleCommandsTests : IDisposable
         Assert.Equal(0, Commands.Run(["--help"]));
         Assert.Equal(2, Commands.Run(["git", "commit", "-m", "missing paths"]));
         Assert.Equal(2, Commands.Run(["git", "log", "-5"]));
-        Assert.Equal(2, Commands.Run(["convert", "a.md", "b.pdf"]));
+        Assert.Equal(2, Commands.Run(["convert", "a.md", "b.exe"]));
         Assert.Equal(1, Commands.Run(["git", "-C", _root.FullName, "status"]));
     }
 }
