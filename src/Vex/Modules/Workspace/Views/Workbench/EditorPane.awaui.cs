@@ -30,6 +30,7 @@ public sealed partial class EditorPane
             nameof(WorkbenchViewModel.Markdown),
             x => x.Markdown,
             (x, value) => x.Markdown = value);
+        Invalidate();
     }
 
     protected override void OnUnmount()

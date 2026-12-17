@@ -28,6 +28,7 @@ public sealed partial class InstantPane
     protected override void OnMount()
     {
         Vm.PropertyChanged += OnVmPropertyChanged;
+        Invalidate();
     }
 
     protected override void OnUnmount()

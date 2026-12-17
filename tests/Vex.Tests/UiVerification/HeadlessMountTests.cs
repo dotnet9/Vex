@@ -284,9 +284,14 @@ public sealed class HeadlessMountTests : IDisposable
         {
             root.RunFrame();
         }
-        Assert.NotNull(root.RootElement.ByClass("editor-pane"));
+        var editor = root.RootElement.ByClass("editor-pane");
+        Assert.NotNull(editor);
         Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("preview-pane"));
         Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("map-pane"));
+        Assert.True(editor.BoundingRect.Width >= 800, $"编辑区应占主区宽度，实际 {editor.BoundingRect.Width}");
+        var frame = root.RootElement.ByClass("ws-frame");
+        var toolbar = root.RootElement.ByClass("edit-options");
+        Assert.True(toolbar.BoundingRect.Width >= 800, $"格式工具条应占主区宽度，实际 {toolbar.BoundingRect.Width}");
     }
 
     [Fact]

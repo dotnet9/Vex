@@ -39,28 +39,38 @@
                  @onpointerdown="OnSidebarResizeStart">
             </div>
         }
-        @if (_gitVisible.Value is false && (_layout?.Value is "instant" or "instant-map"))
-        {
-            <FormatToolbar Vm="@Vm" />
-            <InstantPane Vm="@Vm" />
-        }
-        @if (_gitVisible.Value is false && (_layout?.Value is "source" or "three" or "source-render" or "source-map"))
-        {
-            <FormatToolbar Vm="@Vm" />
-            <EditorPane Vm="@Vm" />
-        }
-        @if (_gitVisible.Value is false && (_findVisible?.Value ?? false))
-        {
-            <FindBar Vm="@Vm" />
-        }
-        @if (_gitVisible.Value is false && (_layout?.Value is "read" or "three" or "source-render"))
-        {
-            <PreviewPane Vm="@Vm" />
-        }
-        @if (_gitVisible.Value is false && (_layout?.Value is "map" or "three" or "source-map" or "instant-map"))
-        {
-            <MapPane Vm="@Vm" />
-        }
+        <div class="main-column">
+            @if (_gitVisible.Value is false && (_layout?.Value is "instant" or "instant-map"))
+            {
+                <FormatToolbar Vm="@Vm" />
+            }
+            @if (_gitVisible.Value is false && (_layout?.Value is "source" or "three" or "source-render" or "source-map"))
+            {
+                <FormatToolbar Vm="@Vm" />
+            }
+            @if (_gitVisible.Value is false && (_findVisible?.Value ?? false))
+            {
+                <FindBar Vm="@Vm" />
+            }
+            <div class="view-area">
+                @if (_gitVisible.Value is false && (_layout?.Value is "instant" or "instant-map"))
+                {
+                    <InstantPane Vm="@Vm" />
+                }
+                @if (_gitVisible.Value is false && (_layout?.Value is "source" or "three" or "source-render" or "source-map"))
+                {
+                    <EditorPane Vm="@Vm" />
+                }
+                @if (_gitVisible.Value is false && (_layout?.Value is "read" or "three" or "source-render"))
+                {
+                    <PreviewPane Vm="@Vm" />
+                }
+                @if (_gitVisible.Value is false && (_layout?.Value is "map" or "three" or "source-map" or "instant-map"))
+                {
+                    <MapPane Vm="@Vm" />
+                }
+            </div>
+        </div>
         @if (Vm.IsPresenting)
         {
             <PresentationBar Vm="@Vm" />
@@ -192,6 +202,25 @@
         display: flex;
     }
 
+    .main-column {
+        flex-grow: 1;
+        flex-shrink: 1;
+        flex-basis: 0px;
+        min-width: 0px;
+        min-height: 0px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .view-area {
+        flex-grow: 1;
+        flex-shrink: 1;
+        flex-basis: 0px;
+        min-height: 0px;
+        min-width: 0px;
+        display: flex;
+    }
+
     .left-column {
         height: calc(100vh - 33px);
         flex-shrink: 0;
@@ -202,6 +231,15 @@
 </style>
 
 <style global>
+    .view-area > * {
+        flex-grow: 1;
+        flex-shrink: 1;
+        flex-basis: 0px;
+        min-width: 0px;
+        min-height: 0px;
+        align-self: stretch;
+    }
+
     .sidebar-splitter {
         width: 5px;
         flex-shrink: 0;
