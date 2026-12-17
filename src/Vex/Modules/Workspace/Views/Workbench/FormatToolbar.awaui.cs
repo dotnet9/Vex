@@ -1,4 +1,5 @@
 using System;
+using AwAUI.Mvvm;
 using AwAUI.UI;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
@@ -11,15 +12,22 @@ public sealed partial class FormatToolbar
     public WorkbenchViewModel Vm { get; set; } = null!;
 
     private State<int>? _headingLevel;
+    private State<bool>? _canUndo;
+    private State<bool>? _canRedo;
 
     protected override void OnMount()
     {
         _headingLevel = new State<int>(0);
+        _canUndo = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.CanUndo), x => x.CanUndo);
+        _canRedo = ObservableStateAdapter.ToState(Vm, nameof(WorkbenchViewModel.CanRedo), x => x.CanRedo);
+        Invalidate();
     }
 
     protected override void OnUnmount()
     {
         _headingLevel = null;
+        _canUndo = null;
+        _canRedo = null;
     }
 
     private void WrapBold() => EmitWrap("**");

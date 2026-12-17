@@ -1,5 +1,8 @@
 <div class="edit-options">
     <div class="format-toolbar">
+        <Button Class="format-button" IsEnabled="@(_canUndo?.Value ?? false)" AriaLabel="@T(VexL.Undo)" @onclick="() => Vm.Undo()">↶</Button>
+        <Button Class="format-button" IsEnabled="@(_canRedo?.Value ?? false)" AriaLabel="@T(VexL.Redo)" @onclick="() => Vm.Redo()">↷</Button>
+        <span class="format-divider"></span>
         <Button Class="format-button" @onclick="() => WrapBold()">B</Button>
         <Button Class="format-button" @onclick="() => WrapItalic()">I</Button>
         <Button Class="format-button" @onclick="() => WrapStrike()">S</Button>

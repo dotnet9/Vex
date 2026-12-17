@@ -28,6 +28,19 @@ internal static class HeadlessMountExtensions
         }
         throw new InvalidOperationException("元素不存在：." + cls);
     }
+
+    public static Element ByAriaLabel(this Element root, string label)
+    {
+        var stack = new Stack<Element>();
+        for (var i = root.Children.Count - 1; i >= 0; i--) stack.Push(root.Children[i]);
+        while (stack.Count > 0)
+        {
+            var e = stack.Pop();
+            if (string.Equals(e.AriaLabel, label, StringComparison.Ordinal)) return e;
+            for (var i = e.Children.Count - 1; i >= 0; i--) stack.Push(e.Children[i]);
+        }
+        throw new InvalidOperationException("元素不存在：aria-label=" + label);
+    }
 }
 
 [Collection("VexSequential")]
@@ -254,5 +267,20 @@ public sealed class HeadlessMountTests : IDisposable
         Assert.DoesNotContain(band.Attributes, kv => kv.Key == "data-placeholder");
         var texts = CollectTexts(band);
         Assert.Contains("正文", texts);
+    }
+
+    [Fact]
+    public void Workbench_FormatToolbar_UndoDisabledUntilFirstEdit()
+    {
+        var (root, vm) = MountWorkbench("light");
+        Assert.True(root.RootElement.ByAriaLabel("撤销").IsDisabled, "空文档时撤销按钮应禁用");
+
+        vm.SetMarkdown("# 标题\n\n正文。\n");
+        for (var i = 0; i < 10 && root.NeedsFrame; i++)
+        {
+            root.RunFrame();
+        }
+
+        Assert.False(root.RootElement.ByAriaLabel("撤销").IsDisabled, "产生编辑后撤销按钮应启用");
     }
 }

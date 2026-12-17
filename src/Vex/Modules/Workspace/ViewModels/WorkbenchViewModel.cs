@@ -240,7 +240,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         var markdown = Store.Markdown;
         var insert = "\n\n![" + altText + "](" + relativePath + ")\n";
         var offset = markdown.Length;
-        Store.UpdateContent(markdown + insert);
+        Store.CommitContent(markdown + insert);
         EventBus.Default.Publish(new FindMatchNavigatedCommand(offset, insert.Length));
     }
 
@@ -254,7 +254,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         var selected = markdown.Substring(start, length);
         var already = selected.StartsWith(marker) && selected.EndsWith(marker) && selected.Length >= marker.Length * 2;
         var replaced = already ? selected[marker.Length..^marker.Length] : marker + selected + marker;
-        Store.UpdateContent(markdown[..start] + replaced + markdown[(start + length)..]);
+        Store.CommitContent(markdown[..start] + replaced + markdown[(start + length)..]);
         EventBus.Default.Publish(new FindMatchNavigatedCommand(start, replaced.Length));
     }
 
@@ -274,7 +274,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         var line = markdown[lineStart..lineEnd];
         var stripped = line.TrimStart('#').TrimStart();
         var updated = level <= 0 ? stripped : new string('#', level) + " " + stripped;
-        Store.UpdateContent(markdown[..lineStart] + updated + markdown[lineEnd..]);
+        Store.CommitContent(markdown[..lineStart] + updated + markdown[lineEnd..]);
         EventBus.Default.Publish(new FindMatchNavigatedCommand(lineStart, updated.Length));
     }
 
@@ -297,7 +297,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
         var line = markdown[lineStart..lineEnd];
         var updated = line.StartsWith("> ") ? line[2..] : "> " + line;
-        Store.UpdateContent(markdown[..lineStart] + updated + markdown[lineEnd..]);
+        Store.CommitContent(markdown[..lineStart] + updated + markdown[lineEnd..]);
         EventBus.Default.Publish(new FindMatchNavigatedCommand(lineStart, updated.Length));
     }
 
@@ -308,7 +308,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void SetMarkdown(string markdown)
     {
-        Store.UpdateContent(markdown);
+        Store.CommitContent(markdown);
         RaisePropertyChanged(nameof(Markdown));
     }
 
@@ -394,7 +394,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return false;
         }
-        Store.UpdateContent(markdown[..lineStart] + updated + markdown[lineEnd..]);
+        Store.CommitContent(markdown[..lineStart] + updated + markdown[lineEnd..]);
         return true;
     }
 
@@ -424,6 +424,32 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         get => Store.Markdown;
         set => Store.UpdateContent(value);
+    }
+
+    public bool CanUndo => Store.CanUndo;
+
+    public bool CanRedo => Store.CanRedo;
+
+    public void Undo()
+    {
+        ApplyChange(Store.TryUndo());
+    }
+
+    public void Redo()
+    {
+        ApplyChange(Store.TryRedo());
+    }
+
+    private void ApplyChange(ContentChange? change)
+    {
+        if (change is null)
+        {
+            return;
+        }
+        RaisePropertyChanged(nameof(Markdown));
+        RaisePropertyChanged(nameof(CanUndo));
+        RaisePropertyChanged(nameof(CanRedo));
+        EventBus.Default.Publish(new FindMatchNavigatedCommand(change.Offset, change.Length));
     }
 
     public string? FilePath => Store.FilePath;
@@ -580,7 +606,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
         IsGuiding = false;
         GuideStep = -1;
-        Store.UpdateContent(_guideSavedMarkdown ?? string.Empty);
+        Store.CommitContent(_guideSavedMarkdown ?? string.Empty);
         StatusText = _guideSavedStatus ?? T(VexL.WorkbenchReady);
         _guideSavedMarkdown = null;
         _guideSavedStatus = null;
@@ -806,7 +832,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return;
         }
-        Store.UpdateContent(updated);
+        Store.CommitContent(updated);
         StatusText = T(VexL.InstantBlockUpdated);
         RaisePropertyChanged(nameof(StatusText));
     }
@@ -857,7 +883,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return;
         }
-        Store.UpdateContent(document.SetBody(chapter, body));
+        Store.CommitContent(document.SetBody(chapter, body));
         SelectChapter(start);
         StatusText = T(VexL.ChapterSetBodyStatus);
         RaisePropertyChanged(nameof(StatusText));
@@ -921,7 +947,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return;
         }
-        Store.UpdateContent(document.Rename(chapter, normalized));
+        Store.CommitContent(document.Rename(chapter, normalized));
         SelectChapter(start);
         StatusText = T(VexL.ChapterRenamed);
         RaisePropertyChanged(nameof(StatusText));
@@ -943,7 +969,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             RaisePropertyChanged(nameof(StatusText));
             return;
         }
-        Store.UpdateContent(text);
+        Store.CommitContent(text);
         SelectChapter(newStart);
         StatusText = T(child ? VexL.ChapterAddedChild : VexL.ChapterAddedSibling);
         RaisePropertyChanged(nameof(StatusText));
@@ -961,7 +987,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             return;
         }
         var nextSelect = chapter.Parent ?? -1;
-        Store.UpdateContent(document.Delete(chapter, keepContent));
+        Store.CommitContent(document.Delete(chapter, keepContent));
         SelectChapter(nextSelect);
         StatusText = T(VexL.ChapterDeleted);
         RaisePropertyChanged(nameof(StatusText));
@@ -979,7 +1005,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         try
         {
             var (text, newStart) = document.Move(chapter, target, position);
-            Store.UpdateContent(text);
+            Store.CommitContent(text);
             SelectChapter(newStart);
             StatusText = T(VexL.ChapterMoved);
             RaisePropertyChanged(nameof(StatusText));
@@ -1195,7 +1221,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
         var text = Store.Markdown;
         var replaced = text[..match.Start] + replacement + text[(match.Start + match.Length)..];
-        Store.UpdateContent(replaced);
+        Store.CommitContent(replaced);
         RefreshMatches();
         RaisePropertyChanged(nameof(Markdown));
     }
@@ -1207,7 +1233,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return 0;
         }
-        Store.UpdateContent(FindReplaceService.ReplaceAll(Store.Markdown, FindQuery, replacement, new FindOptions
+        Store.CommitContent(FindReplaceService.ReplaceAll(Store.Markdown, FindQuery, replacement, new FindOptions
         {
             CaseSensitive = FindCaseSensitive,
             WholeWord = FindWholeWord,
@@ -1346,6 +1372,8 @@ public sealed class WorkbenchViewModel : ObservableObject
         RecountContent();
         RefreshIdentity();
         ScheduleDraft();
+        RaisePropertyChanged(nameof(CanUndo));
+        RaisePropertyChanged(nameof(CanRedo));
     }
 
     private void ScheduleDraft()

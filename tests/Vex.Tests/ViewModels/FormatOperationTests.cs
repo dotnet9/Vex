@@ -135,4 +135,25 @@ public sealed class FormatOperationTests : IDisposable
 
         Assert.Equal("前言\n\n## 目标行\n\n后记\n", vm.Markdown);
     }
+
+    [Fact]
+    public void UndoRedo_RevertsAndReappliesFormatOperation()
+    {
+        var vm = CreateLoaded("标题行\n");
+        var start = vm.Markdown.IndexOf("标题行", StringComparison.Ordinal);
+
+        vm.ToggleHeading(start, 3, 2);
+        Assert.Equal("## 标题行\n", vm.Markdown);
+        Assert.True(vm.CanUndo);
+
+        vm.Undo();
+        Assert.Equal("标题行\n", vm.Markdown);
+        Assert.True(vm.CanRedo);
+
+        vm.Redo();
+        Assert.Equal("## 标题行\n", vm.Markdown);
+
+        vm.Undo();
+        Assert.Equal("标题行\n", vm.Markdown);
+    }
 }
