@@ -48,6 +48,26 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public IReadOnlyList<string> MountedRootPaths => _rootsService.Roots.Select(r => r.Path).ToList();
 
+    public string RootNameFor(string filePath)
+    {
+        var full = Path.GetFullPath(filePath);
+        WorkspaceRoot? best = null;
+        var bestLength = -1;
+        foreach (var root in _rootsService.Roots)
+        {
+            var rootPath = Path.GetFullPath(root.Path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (full.StartsWith(rootPath + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || string.Equals(full, rootPath, StringComparison.OrdinalIgnoreCase))
+            {
+                if (rootPath.Length > bestLength)
+                {
+                    best = root;
+                    bestLength = rootPath.Length;
+                }
+            }
+        }
+        return best?.Name ?? string.Empty;
+    }
+
     public void MountRoot(string path)
     {
         _rootsService.Mount(path);
@@ -1325,6 +1345,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         await FlushDraftNow();
         await Store.OpenAsync(path);
+        RaisePropertyChanged(nameof(Markdown));
         _recentFiles.Record(path);
         await _drafts.SaveDraftAsync(path, Store.Markdown);
         _draftPending = 0;
