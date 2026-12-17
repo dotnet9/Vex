@@ -543,6 +543,30 @@ public static class ChapterMapLayout
         return (item.Cx + vx * k, item.Cy + vy * k);
     }
 
+    public static int SeriesCount => 5;
+
+    public static int BranchIndexOf(Item item)
+    {
+        if (item.Parent is null)
+        {
+            return -1;
+        }
+        var ancestor = item;
+        while (ancestor.Parent is not null && ancestor.Parent.Parent is not null)
+        {
+            ancestor = ancestor.Parent;
+        }
+        var list = ancestor.Parent!.Children;
+        for (var i = 0; i < list.Count; i++)
+        {
+            if (ReferenceEquals(list[i], ancestor))
+            {
+                return i % SeriesCount;
+            }
+        }
+        return 0;
+    }
+
     public static string MiniatureSvg(ChapterMapLayoutMode mode, string style)
     {
         var graph = Layout(ChapterMapTree.Sample(), mode);

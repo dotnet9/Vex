@@ -185,6 +185,20 @@ public sealed class HeadlessMapTests : IDisposable
     }
 
     [Fact]
+    public void Map_ColorfulStyleTagsBranchClasses()
+    {
+        var (root, vm) = MountMap(Sample);
+        vm.SetMapStyle("colorful");
+        for (var i = 0; i < 10 && root.NeedsFrame; i++)
+        {
+            root.RunFrame();
+        }
+        var branchNodes = root.RootElement.CollectByClass("map-branch-0");
+        Assert.NotEmpty(branchNodes);
+        Assert.All(branchNodes, node => Assert.True(node.MapHas("map-node"), "分支类应挂在节点上"));
+    }
+
+    [Fact]
     public void Map_MountsInAllMapLayouts()
     {
         foreach (var layout in new[] { "map", "three", "source-map", "instant-map" })

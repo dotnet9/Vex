@@ -346,6 +346,10 @@ public sealed partial class MapPane
         {
             classes += " content";
         }
+        if (Vm.MapStyle == "colorful" && item.Parent is not null)
+        {
+            classes += " map-branch-" + ChapterMapLayout.BranchIndexOf(item).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
         if (_dragging && _drop is { Valid: true } drop && drop.Target == item)
         {
             classes += " chapter-drag-" + drop.Position;

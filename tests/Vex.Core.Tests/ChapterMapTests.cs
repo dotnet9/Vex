@@ -270,6 +270,19 @@ public sealed class ChapterMapTests
         Assert.False(decision.Valid);
     }
 
+    [Fact]
+    public void BranchIndexOf_AssignsPerTopLevelBranch()
+    {
+        var tree = ChapterMapTree.From(Document("# 根\n\n## 甲\n\n### 甲一\n\n## 乙\n\n## 丙\n"), "未命名文档");
+        var graph = ChapterMapLayout.Layout(tree, ChapterMapLayoutMode.Right);
+        var byTitle = graph.Items.ToDictionary(item => item.Node.Title);
+        Assert.Equal(-1, ChapterMapLayout.BranchIndexOf(byTitle["根"]));
+        Assert.Equal(0, ChapterMapLayout.BranchIndexOf(byTitle["甲"]));
+        Assert.Equal(0, ChapterMapLayout.BranchIndexOf(byTitle["甲一"]));
+        Assert.Equal(1, ChapterMapLayout.BranchIndexOf(byTitle["乙"]));
+        Assert.Equal(2, ChapterMapLayout.BranchIndexOf(byTitle["丙"]));
+    }
+
     [Theory]
     [InlineData("right")]
     [InlineData("balanced")]
