@@ -43,6 +43,23 @@ public sealed partial class FileTreeView
         return [MapNode(root)];
     }
 
+    private AwAUI.UI.Node RenderItem(TreeViewItem item)
+    {
+        if (item.Children is { Count: 0 })
+        {
+            return new AwAUI.UI.Div
+            {
+                Class = "file-row",
+                Children =
+                [
+                    new AwAUI.UI.Text("M") { Class = "file-badge" },
+                    new AwAUI.UI.Text(item.Header) { Class = "file-name" },
+                ],
+            };
+        }
+        return new AwAUI.UI.Text(item.Header);
+    }
+
     private TreeViewItem MapNode(FileNode node)
     {
         if (node.IsDirectory)
