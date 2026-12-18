@@ -57,7 +57,7 @@ $mainBinary = Join-Path $publishRoot 'Vex.exe'
 if (-not (Test-Path -LiteralPath $mainBinary -PathType Leaf)) { throw "发布产物缺失：$mainBinary" }
 
 Write-Host '==> 编译 Inno Setup 安装包'
-& $InnoSetupCompiler '/DAppVersion=' + $Version (Join-Path $PSScriptRoot 'installer\VexNext.Setup.iss') | Out-Null
+& $InnoSetupCompiler "/DAppVersion=$Version" (Join-Path $PSScriptRoot 'installer\VexNext.Setup.iss') | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup 编译失败：exit $LASTEXITCODE" }
 
 $installerPath = Join-Path $OutputDirectory ("VexNext-v$Version-win-x64-setup.exe")
