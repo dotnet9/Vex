@@ -22,12 +22,30 @@ public static class SingleInstance
 
     public static bool TryAcquire(string[] args, Action<string[]> onForwarded)
     {
-        if (TryForwardToPrimary(args))
+        if (TryForwardToPrimary(args) && PrimaryMutexExists())
         {
             return false;
         }
         _ = StartListener(onForwarded);
         return true;
+    }
+
+    private static bool PrimaryMutexExists()
+    {
+        Mutex? mutex = null;
+        try
+        {
+            return Mutex.TryOpenExisting(MutexName, out mutex);
+        }
+        catch (Exception exception)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[SingleInstance] mutex probe failed: {exception.Message}");
+            return false;
+        }
+        finally
+        {
+            mutex?.Dispose();
+        }
     }
 
     public static bool TryForward(string[] args) => TryForwardToPrimary(args);
@@ -49,13 +67,14 @@ public static class SingleInstance
         }
         catch (IOException exception)
         {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[SingleInstance] {exception}", exception);
+            CodeWF.Toolkit.Logging.Logger.Warn("[SingleInstance] " + exception.GetType().Name + " " + exception.Message);
             return false;
         }
     }
 
     private static async Task StartListener(Action<string[]> onForwarded)
     {
+        await Task.Yield();
         while (true)
         {
             try
@@ -70,7 +89,8 @@ public static class SingleInstance
             }
             catch (Exception exception)
             {
-                CodeWF.Toolkit.Logging.Logger.Warn($"[SingleInstance] {exception}", exception);
+                CodeWF.Toolkit.Logging.Logger.Warn("[SingleInstance] " + exception.GetType().Name + " " + exception.Message);
+                await Task.Delay(500);
             }
         }
     }
