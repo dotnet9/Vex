@@ -27,7 +27,12 @@ $infoPlist = "<?xml version=`"1.0`" encoding=`"UTF-8`"?>`n<!DOCTYPE plist PUBLIC
 Set-Content -Path (Join-Path $appRoot 'Contents\Info.plist') -Value $infoPlist -Encoding utf8
 
 Write-Host "==> 打包 dmg（需要 hdiutil，macOS 环境执行）"
-$dmgOutput = Join-Path $outputDirectory ("vex_" + $Version + "_" + $Rid + ".dmg")
+$dmgOutput = Join-Path $outputDirectory ("Vex-$Version-$Rid.dmg")
 hdiutil create -volname "维刻 Vex" -srcfolder $bundleRoot -ov -format UDZO $dmgOutput
 if ($LASTEXITCODE -ne 0) { throw 'hdiutil 失败，请在 macOS 中执行打包步骤' }
+Write-Host "==> 生成 SHA256"
+$hash = (Get-FileHash -LiteralPath $dmgOutput -Algorithm SHA256).Hash.ToLowerInvariant()
+Set-Content -Path "$dmgOutput.sha256" -Value "$hash  $(Split-Path $dmgOutput -Leaf)" -Encoding ascii
+Write-Host "SHA256: $hash"
+
 Write-Host "==> 完成：$dmgOutput"

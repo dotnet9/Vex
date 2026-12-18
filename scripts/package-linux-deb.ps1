@@ -36,7 +36,12 @@ $desktop = "[Desktop Entry]`nName=Vex`nExec=/opt/vex/Vex`nType=Application`nCate
 Set-Content -Path (Join-Path $appsRoot 'vex.desktop') -Value $desktop -Encoding utf8
 
 Write-Host "==> 打包 deb（需要 dpkg-deb，WSL 或 Linux 环境）"
-$debOutput = Join-Path $outputDirectory ("vex_" + $Version + "_" + $architecture + ".deb")
+$debOutput = Join-Path $outputDirectory ("Vex-v$Version-$Rid.deb")
 dpkg-deb --build $packageRoot $debOutput
 if ($LASTEXITCODE -ne 0) { throw 'dpkg-deb 失败，请在 WSL/Linux 中执行打包步骤' }
+Write-Host "==> 生成 SHA256"
+$hash = (Get-FileHash -LiteralPath $debOutput -Algorithm SHA256).Hash.ToLowerInvariant()
+Set-Content -Path "$debOutput.sha256" -Value "$hash  $(Split-Path $debOutput -Leaf)" -Encoding ascii
+Write-Host "SHA256: $hash"
+
 Write-Host "==> 完成：$debOutput"
