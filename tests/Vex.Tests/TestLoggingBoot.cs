@@ -10,7 +10,7 @@ internal static class TestLoggingBoot
     {
         Logger.Initialize(new LoggerOptions
         {
-            EnableConsole = false,
+            EnableConsole = true,
         });
         RuntimeHelpers.RunClassConstructor(typeof(AwA.Arc.ArcThemeManager).TypeHandle);
     }

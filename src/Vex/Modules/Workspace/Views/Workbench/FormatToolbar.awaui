@@ -285,9 +285,6 @@
         color: var(--accent);
     }
 
-    .format-button:active:not(:disabled) {
-        transform: translateY(1px);
-    }
 
     .format-divider {
         width: 1px;
