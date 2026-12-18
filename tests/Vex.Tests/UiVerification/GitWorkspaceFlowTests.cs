@@ -120,6 +120,16 @@ public sealed class GitWorkspaceFlowTests
             Assert.False(vm.Git.HasRepo);
             Click("git-add-remote");
             Frame("git-remote");
+            Click("git-address");
+            window.TypeKey(PhysicalKey.KeyN, KeyModifiers.Control);
+            window.TypeKey(PhysicalKey.F1);
+            Frame();
+            Assert.Empty(root.RootElement.CollectByClass("guard-cancel"));
+            Assert.Empty(root.RootElement.CollectByClass("palette-root"));
+            window.TypeKey(PhysicalKey.Escape);
+            Frame();
+            Assert.Empty(root.RootElement.CollectByClass("remote-cancel"));
+            Click("git-add-remote");
             Click("remote-save");
             Assert.NotNull(root.RootElement.ByClass("dlg-error"));
             Click("remote-cancel");
@@ -154,6 +164,43 @@ public sealed class GitWorkspaceFlowTests
             Click("rail-item", 1);
             Assert.True(vm.Git.HasRepo);
             CheckBounds();
+            Click("top-git");
+            Frame("git-main-menu");
+            Click("top-tag");
+            Frame("git-tag-dialog");
+            Assert.Single(root.RootElement.CollectByClass("tag-name"));
+            window.TypeKey(PhysicalKey.Escape);
+            Frame();
+            Click("top-git");
+            Click("top-branches");
+            Assert.Single(root.RootElement.CollectByClass("git-chooser"));
+            window.TypeKey(PhysicalKey.Escape);
+            Frame();
+            Click("git-open-repos");
+            Frame("git-repos");
+            Assert.Single(root.RootElement.CollectByClass("git-chooser"));
+            window.TypeKey(PhysicalKey.Escape);
+            Frame();
+            Click("git-branch");
+            Frame("git-branches");
+            Click("git-new-branch");
+            Click("git-branch-name");
+            window.SendText("review");
+            Frame();
+            Click("branch-confirm");
+            Assert.Equal("review", vm.Git.Branch);
+            Click("git-branch");
+            Click("git-branch-query");
+            window.SendText("main");
+            Frame();
+            Assert.Single(root.RootElement.CollectByClass("git-checkout"));
+            Click("git-checkout");
+            Assert.Equal("main", vm.Git.Branch);
+            Click("git-branch");
+            Click("git-delete-branch");
+            Frame("git-delete-review");
+            Click("branch-confirm");
+            Assert.Single(vm.Git.LocalBranches());
             Click("git-filter-input");
             window.SendText("草稿");
             Frame("git-filtered");
@@ -171,7 +218,54 @@ public sealed class GitWorkspaceFlowTests
             Click("git-tab");
             Assert.Equal("草稿.md", vm.Git.SelectedChangePath);
             Assert.Equal(selectedDiff.Hunks.Count, vm.Git.CurrentDiff?.Hunks.Count);
+            var picture = Path.Combine(folder, "image.png");
+            using (var git = new Vex.Git.GitService(folder))
+            {
+                using var pixels = new AwAUI.Graphics.Bitmap(new PixelSize(120, 80), AwAUI.Graphics.PixelFormat.Rgba8888);
+                void Paint(byte red, byte blue)
+                {
+                    for (var y = 0; y < pixels.Height; y++)
+                    {
+                        var row = pixels.GetRow(y);
+                        for (var x = 0; x < pixels.Width; x++)
+                        {
+                            row[x * 4] = red;
+                            row[x * 4 + 1] = 80;
+                            row[x * 4 + 2] = blue;
+                            row[x * 4 + 3] = 255;
+                        }
+                    }
+                    PngCodec.Save(pixels, picture);
+                }
+                Paint(200, 40);
+                git.CommitPaths([picture], "picture");
+                Paint(20, 140);
+                using var diff = GitImageComparison.Load(folder, "image.png", null);
+                Assert.False(diff.Identical);
+                Assert.Equal(new byte[] { 180, 0, 100, 255 }, diff.Difference!.GetRow(0)[..4].ToArray());
+            }
+            vm.Git.Refresh();
+            vm.Git.SelectChange("image.png");
+            Frame("git-image-split");
+            Assert.Equal(4, root.RootElement.CollectByClass("git-image-mode").Count);
+            Click("git-image-mode", 1);
+            Frame("git-image-swipe");
+            var stage = root.RootElement.ByClass("git-image-stage").GetBoundingClientRect();
+            byte[] Sample(float x, float y) => window.Framebuffer!.GetRow((int)(stage.Y + y))
+                .Slice((int)(stage.X + x) * 4, 4).ToArray();
+            Assert.Equal(Sample(50, 50), Sample(50, 240));
+            Assert.NotEqual(Sample(50, 240), Sample(360, 240));
+            Assert.NotNull(root.RootElement.ByClass("git-image-slider"));
+            Click("git-image-mode", 2);
+            Frame("git-image-onion");
+            Click("git-image-mode", 3);
+            Frame("git-image-difference");
+            Assert.Empty(root.RootElement.CollectByClass("git-image-slider"));
             Click("git-tab", 1);
+            vm.Git.SelectCommit(vm.Git.History[0].Sha);
+            vm.Git.SelectCommitFile("image.png");
+            Frame("git-image-history");
+            Assert.Single(root.RootElement.CollectByClass("git-art"));
             window.Resize(new Size(900, 600), 1);
             Frame("git-compact");
             CheckBounds();

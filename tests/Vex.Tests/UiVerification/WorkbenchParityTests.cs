@@ -146,6 +146,25 @@ public sealed class WorkbenchParityTests
             }
             Assert.Equal(33, root.RootElement.ByClass("titlebar").BoundingRect.Height);
             Assert.Equal(36, root.RootElement.ByClass("ws-toolbar").BoundingRect.Height);
+            Click(root.RootElement.ByClass("scope-button"));
+            Capture("search-fulltext");
+            Click(root.RootElement.ByClass("filter-text"));
+            window.SendText("成都");
+            Capture("search-wait");
+            Assert.True(SpinWait.SpinUntil(() => !vm.IsSearching, TimeSpan.FromSeconds(5)));
+            Capture("search-hits");
+            Assert.NotEmpty(root.RootElement.CollectByClass("search-hit"));
+            Assert.NotEmpty(root.RootElement.CollectByClass("hit-match"));
+            var headingTop = root.RootElement.CollectByClass("instant-heading")[0].GetBoundingClientRect().Y;
+            Click(root.RootElement.CollectByClass("search-hit")[0]);
+            Capture("search-selected");
+            Assert.Equal(headingTop, root.RootElement.CollectByClass("instant-heading")[0].GetBoundingClientRect().Y);
+            Click(root.RootElement.ByClass("filter-text"));
+            window.TypeKey(PhysicalKey.KeyA, KeyModifiers.Control);
+            window.TypeKey(PhysicalKey.Backspace);
+            Capture("search-clear");
+            Click(root.RootElement.ByClass("scope-button"));
+            Capture("search-reset");
             Assert.Equal(36, root.RootElement.ByClass("edit-options").BoundingRect.Height);
             Assert.Equal(105, root.RootElement.ByClass("instant-pane-root").BoundingRect.Y);
             Assert.NotEmpty(root.RootElement.CollectByClass("instant-block"));
@@ -154,24 +173,21 @@ public sealed class WorkbenchParityTests
             var beforeExportPath = vm.FilePath!;
             var beforeUndo = vm.CanUndo;
             var previousStatus = vm.StatusText;
-            /*
             platform.HeadlessStorageProvider.EnqueueSaveFile(null);
             vm.RunCommand("file.export-pdf");
             Assert.Equal(previousStatus, vm.StatusText);
             platform.HeadlessStorageProvider.EnqueueSaveFile(HeadlessStorageFile.FromTempPath(beforeExportPath));
             vm.RunCommand("file.export-png");
             Assert.Equal(vm.T(VexL.ErrorMessageCannotExportFormat, Path.GetFileName(beforeExportPath)), vm.StatusText);
-            */
             foreach (var extension in new[] { "pdf", "png", "docx" })
             {
                 var target = Path.Combine(directory.FullName, $"导出.{extension}");
                 platform.HeadlessStorageProvider.EnqueueSaveFile(HeadlessStorageFile.FromTempPath(target));
                 Click(root.RootElement.CollectByClass("tb-menuitem")[0]);
                 Capture("file-menu-" + extension);
+                Click(root.RootElement.ByClass("file-export"));
+                Capture("export-menu-" + extension);
                 ScrollElementIntoView(root.RootElement.ByClass("export-" + extension));
-                var exportBounds = root.RootElement.ByClass("export-" + extension).GetBoundingClientRect();
-                System.IO.File.AppendAllText(@"E:/github/temp_files/click-dump.txt",
-                    extension + " x=" + exportBounds.X + " y=" + exportBounds.Y + " w=" + exportBounds.Width + " h=" + exportBounds.Height + "; ");
                 Click(root.RootElement.ByClass("export-" + extension));
                 var success = vm.T(VexL.WorkbenchExportedFormat, Path.GetFileName(target));
                 Assert.True(SpinWait.SpinUntil(() =>
@@ -190,6 +206,16 @@ public sealed class WorkbenchParityTests
             new WorkbenchTools(vm).RegisterAll(registry);
             var exportTool = registry.Find("vex_ui_export_current_document");
             Assert.NotNull(exportTool);
+            var authorized = Path.GetDirectoryName(beforeExportPath)!;
+            var other = Path.Combine(authorized, "neighbor.md");
+            Assert.True(vm.AllowsMcpDocument(beforeExportPath));
+            Assert.False(vm.AllowsMcpDocument(other));
+            vm.SetMcpAccess("CurrentFolder");
+            Assert.True(vm.AllowsMcpDocument(other));
+            Assert.False(vm.AllowsMcpDocument(Path.Combine(authorized, "..", "outside.md")));
+            vm.SetMcpAccess("CustomFolder", directory.FullName);
+            Assert.True(vm.AllowsMcpDocument(other));
+            vm.SetMcpAccess("CurrentDocument");
             Assert.Contains("exported", exportTool.Invoke("{\"format\":\"PDF\"}"));
             Assert.True(File.ReadAllBytes(Path.ChangeExtension(beforeExportPath, ".pdf")).AsSpan().StartsWith("%PDF-"u8));
             Assert.Empty(File.ReadAllText(beforeExportPath));
@@ -437,8 +463,52 @@ public sealed class WorkbenchParityTests
             vm.SetTypography("Simple");
             Capture("simple");
             Assert.True(bookHeight > root.RootElement.CollectByClass("paragraph-text")[0].BoundingRect.Height);
+            var plainText = vm.Markdown;
+            foreach (var kind in new[] { "read", "rich" })
+            {
+                if (kind == "rich") vm.SetMarkdown(plainText + "\n\n```js\nlet value = 3;\n```\n");
+                foreach (var style in vm.TypographyThemes)
+                {
+                    vm.SetTypography(style.Key);
+                    Capture(kind + "-" + style.Key);
+                    Assert.Equal(style.Key, root.RootElement.ByClass("instant-pane-root").GetAttribute("data-typography"));
+                }
+                vm.SetTypography("Simple");
+                theme.SetDensity("compact");
+                Capture(kind + "-compact");
+                var shortHeight = root.RootElement.CollectByClass("paragraph-text")[0].BoundingRect.Height;
+                theme.SetDensity("relaxed");
+                Capture(kind + "-relaxed");
+                Assert.True(root.RootElement.CollectByClass("paragraph-text")[0].BoundingRect.Height > shortHeight);
+                theme.SetDensity("normal");
+            }
+            vm.SetMarkdown(plainText);
             vm.SetLayout("map");
             Capture("04-map");
+            Click(root.RootElement.ByClass("map-appearance-trigger"));
+            Capture("map-appearance");
+            Assert.Single(root.RootElement.CollectByClass("map-appearance-popover"));
+            Assert.DoesNotContain("Vex.VexL.", root.RootElement.ByClass("map-appearance-popover").TextContent);
+            var modes = new[] { "right", "balanced", "radial", "down", "outline", "fishbone" };
+            var styles = new[] { "quiet", "colorful", "outline", "capsule", "underline", "mono" };
+            for (var m = 0; m < modes.Length; m++)
+            {
+                Click(root.RootElement.CollectByClass("mode-choice")[m]);
+                Capture("map-mode-" + modes[m]);
+                for (var s = 0; s < styles.Length; s++)
+                {
+                    Click(root.RootElement.CollectByClass("style-choice")[s]);
+                    Capture("map-" + modes[m] + "-" + styles[s]);
+                    Assert.Equal(modes[m], vm.MapLayout);
+                    Assert.Equal(styles[s], vm.MapStyle);
+                    Assert.Equal(styles[s], root.RootElement.ByClass("map-scene").GetAttribute("data-map-style"));
+                }
+            }
+            window.TypeKey(PhysicalKey.Escape);
+            vm.SetMapLayout("right");
+            vm.SetMapStyle("quiet");
+            Capture("map-restored");
+            Assert.Empty(root.RootElement.CollectByClass("map-appearance-popover"));
             OpenLanguages();
             Click(root.RootElement.CollectByClass("language-option")[2]);
             Capture("english-map");
@@ -522,6 +592,36 @@ public sealed class WorkbenchParityTests
             vm.SetTypography("Simple");
             Capture("reset-typography");
             var beforeDeck = vm.Markdown;
+            Click(root.RootElement.CollectByClass("instant-heading")[0]);
+            Capture("shortcut-editor");
+            Click(root.RootElement.ByClass("instant-editor"));
+            window.TypeKey(PhysicalKey.F1);
+            Capture("palette-open");
+            Assert.Single(root.RootElement.CollectByClass("palette-input"));
+            window.TypeKey(PhysicalKey.End);
+            Capture("palette-end");
+            Assert.Contains("selected", root.RootElement.CollectByClass("palette-row")[^1].Classes);
+            window.TypeKey(PhysicalKey.Escape);
+            Capture("palette-close");
+            Assert.Empty(root.RootElement.CollectByClass("palette-root"));
+            window.TypeKey(PhysicalKey.KeyP, KeyModifiers.Control);
+            Capture("quick-open");
+            Assert.True(vm.IsQuickOpen);
+            Assert.NotEmpty(root.RootElement.CollectByClass("palette-row"));
+            window.TypeKey(PhysicalKey.Escape);
+            Capture("quick-close");
+            window.TypeKey(PhysicalKey.KeyG, KeyModifiers.Control);
+            Capture("goto-open");
+            Click(root.RootElement.ByClass("dlg-input"));
+            window.TypeKey(PhysicalKey.KeyF, KeyModifiers.Control);
+            Capture("goto-protected");
+            Assert.False(vm.FindBarVisible);
+            window.TypeKey(PhysicalKey.Escape);
+            Capture("goto-close");
+            Assert.Empty(root.RootElement.CollectByClass("dlg-input"));
+            window.TypeKey(PhysicalKey.Escape);
+            Capture("shortcut-return");
+            Assert.Equal(beforeDeck, vm.Markdown);
             window.TypeKey(PhysicalKey.F6);
             Capture("10-presentation");
             Assert.True(vm.IsPresenting);
@@ -642,12 +742,49 @@ public sealed class WorkbenchParityTests
             window.TypeKey(PhysicalKey.KeyB, KeyModifiers.Control);
             Capture("format-bold");
             Assert.Equal("**# 修改标题**", vm.Markdown);
+            Click(root.RootElement.ByClass("insert-table"));
+            Capture("table-picker");
+            Click(root.RootElement.ByClass("table-rows"));
+            window.TypeKey(PhysicalKey.KeyA, KeyModifiers.Control);
+            window.SendText("101");
+            Capture("table-invalid");
+            Click(root.RootElement.ByClass("table-confirm"));
+            Assert.Equal("**# 修改标题**", vm.Markdown);
+            window.TypeKey(PhysicalKey.Escape);
+            Capture("table-cancelled");
+            Assert.Empty(root.RootElement.CollectByClass("table-dimensions"));
+            Click(root.RootElement.ByClass("insert-table"));
+            Capture("table-picker-again");
+            Click(root.RootElement.ByClass("table-confirm"));
+            Capture("table-inserted");
+            Assert.Contains("| --- | --- | --- |", vm.Markdown);
             vm.SetLayout("source");
             Capture("edit-source");
             Click(root.RootElement.ByClass("source-editor"));
             window.TypeKey(PhysicalKey.KeyA, KeyModifiers.Control);
             window.SendText("源码输入");
             Capture("edited-source");
+            Assert.Equal("源码输入", vm.Markdown);
+            window.TypeKey(PhysicalKey.KeyA, KeyModifiers.Control);
+            Capture("source-selection");
+            Click(root.RootElement.ByClass("selection-toolbar").ByClass("span-fg"));
+            Capture("span-colors");
+            var chips = root.RootElement.CollectByClass("span-swatch");
+            Assert.Equal(36, chips.Count);
+            Click(chips[18]);
+            Capture("span-applied");
+            Assert.Equal("<span style=\"color:#D52515\">源码输入</span>", vm.Markdown);
+            Assert.Equal(vm.Markdown, vm.EditorSelection().Text);
+            Click(root.RootElement.ByClass("selection-toolbar").ByClass("span-size"));
+            Capture("span-sizes");
+            Click(root.RootElement.CollectByClass("span-size-option")[3]);
+            Capture("span-merged");
+            Assert.Equal("<span style=\"color:#D52515;font-size:18px\">源码输入</span>", vm.Markdown);
+            Assert.Equal(vm.Markdown, vm.EditorSelection().Text);
+            Click(root.RootElement.ByClass("selection-toolbar").ByClass("span-bg"));
+            Capture("span-background");
+            Click(root.RootElement.ByClass("span-clear"));
+            Capture("span-cleared");
             Assert.Equal("源码输入", vm.Markdown);
             window.TypeKey(PhysicalKey.KeyS, KeyModifiers.Control);
             Assert.True(SpinWait.SpinUntil(() => !vm.IsDirty, TimeSpan.FromSeconds(3)));
@@ -777,6 +914,8 @@ public sealed class WorkbenchParityTests
             }, TimeSpan.FromSeconds(5)));
             Assert.Equal("原文", vm.Markdown);
             Capture("root-external-choice", 1180);
+            Assert.Equal(2, root.RootElement.CollectByClass("review-body").Count);
+            Assert.Contains("外部版本", root.RootElement.CollectByClass("review-body")[1].TextContent);
             Click(root.RootElement.ByClass("conflict-load"));
             Assert.True(SpinWait.SpinUntil(() => vm.Markdown == "外部版本" && !vm.HasExternalChanges, TimeSpan.FromSeconds(5)));
             vm.SetMarkdown("未保存修改");
@@ -810,7 +949,8 @@ public sealed class WorkbenchParityTests
             {
                 clock.Advance(platform.FrameInterval);
                 platform.RunFrame();
-                return vm.MountedRoots.Count == 1;
+                return vm.MountedRoots.Count == 1 && !vm.HasPath
+                    && root.RootElement.CollectByClass("tree-root-group").Count == 1;
             }, TimeSpan.FromSeconds(5)));
             Capture("root-removed", 1180);
             Assert.Single(root.RootElement.CollectByClass("tree-root-group"));
