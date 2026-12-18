@@ -961,14 +961,16 @@ public sealed class WorkbenchParityTests
             var fromRow = root.RootElement.CollectByClass("file-row")[0].GetBoundingClientRect();
             var toRoot = root.RootElement.CollectByClass("folder-row")[1].GetBoundingClientRect();
             var dragged = vm.MountedRoots[0].Tree[0].FullPath;
-            Drag(new Point(fromRow.X + 16, fromRow.Y + 6), new Point(toRoot.X + 22, toRoot.Y + 6));
-            Capture("drag-assigned", 1180);
-            if (!SpinWait.SpinUntil(() => vm.WorkspaceAssignments.ContainsKey(dragged), TimeSpan.FromSeconds(5)))
+            for (var attempt = 1; attempt <= 4; attempt++)
             {
                 fromRow = root.RootElement.CollectByClass("file-row")[0].GetBoundingClientRect();
                 toRoot = root.RootElement.CollectByClass("folder-row")[1].GetBoundingClientRect();
                 Drag(new Point(fromRow.X + 16, fromRow.Y + 6), new Point(toRoot.X + 22, toRoot.Y + 6));
-                Capture("drag-assigned-retry", 1180);
+                Capture("drag-assigned-" + attempt.ToString(System.Globalization.CultureInfo.InvariantCulture), 1180);
+                if (SpinWait.SpinUntil(() => vm.WorkspaceAssignments.ContainsKey(dragged), TimeSpan.FromSeconds(5)))
+                {
+                    break;
+                }
             }
             Assert.True(SpinWait.SpinUntil(() => vm.WorkspaceAssignments.ContainsKey(dragged), TimeSpan.FromSeconds(5)), "拖拽后应记录根分配");
             Assert.Equal(documentRoot, vm.WorkspaceAssignments[dragged]);

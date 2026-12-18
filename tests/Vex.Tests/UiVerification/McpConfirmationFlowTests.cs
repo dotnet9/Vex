@@ -80,6 +80,7 @@ public sealed class McpConfirmationFlowTests : IDisposable
             writer.WriteBoolean("McpRequireConfirmation", true);
             writer.WriteEndObject();
         }
+        Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
         File.WriteAllBytes(SettingsPath, buffer.ToArray());
     }
 
