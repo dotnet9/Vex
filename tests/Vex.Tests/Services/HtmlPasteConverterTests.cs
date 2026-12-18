@@ -51,4 +51,29 @@ public sealed class HtmlPasteConverterTests
         Assert.Contains("- 甲", markdown);
         Assert.Contains("- 乙", markdown);
     }
+
+    [Fact]
+    public void Analyze_DataUriImagesReportedAsLost()
+    {
+        var result = _converter.Analyze("<p>正文</p><img src=\"data:image/png;base64,AAAA\" /><img src=\"data:image/png;base64,BBBB\" />");
+        Assert.Equal(2, result.LostImages);
+        Assert.True(result.HasLoss);
+    }
+
+    [Fact]
+    public void Analyze_InlineColorStylesReportedAsLost()
+    {
+        var result = _converter.Analyze("<p style=\"color:red;\">红字</p>");
+        Assert.True(result.LostColors >= 1);
+        Assert.Contains("红字", result.Markdown);
+    }
+
+    [Fact]
+    public void Analyze_CleanHtmlHasNoLoss()
+    {
+        var result = _converter.Analyze("<h1>标题</h1><p>正文 <strong>加粗</strong></p>");
+        Assert.False(result.HasLoss);
+        Assert.Equal(0, result.LostImages);
+        Assert.Equal(0, result.LostColors);
+    }
 }

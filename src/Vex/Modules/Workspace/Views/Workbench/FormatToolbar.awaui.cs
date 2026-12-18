@@ -59,6 +59,10 @@ public sealed partial class FormatToolbar
 
     private void WrapBold() => EmitWrap("**");
 
+    private void WrapSuperscript() => EmitWrap("^");
+
+    private void WrapSubscript() => EmitWrap("~");
+
     private void WrapItalic() => EmitWrap("*");
 
     private void WrapStrike() => EmitWrap("~~");

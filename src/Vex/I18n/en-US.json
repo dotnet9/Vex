@@ -1342,6 +1342,7 @@
       "SidebarResize": "Resize document navigation",
       "FrontMatterTitle": "Metadata",
       "WorkbenchPasteConverted": "Pasted as converted Markdown",
+      "WorkbenchPasteLossFormat": "Pasted from HTML: {0} embedded images and {1} color styles could not be kept",
       "WorkbenchCopied": "Copied to clipboard",
       "SearchPlaceholder": "Search in files…",
       "WorkbenchExternalChanged": "File modified externally — reload or save as",

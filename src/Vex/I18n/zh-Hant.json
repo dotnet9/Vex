@@ -1342,6 +1342,7 @@
       "SidebarResize": "調整文件導航寬度",
       "FrontMatterTitle": "元數據",
       "WorkbenchPasteConverted": "已從 HTML 轉換貼上",
+      "WorkbenchPasteLossFormat": "已從 HTML 轉換貼上：{0} 個內嵌圖片與 {1} 處顏色樣式無法保留",
       "WorkbenchCopied": "已複製到剪貼簿",
       "SearchPlaceholder": "全文搜尋…",
       "WorkbenchExternalChanged": "檔案已被外部程式修改，請重載或另存",

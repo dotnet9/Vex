@@ -42,6 +42,12 @@
                     <path d="m8 8-4 4 4 4m8-8 4 4-4 4M10 12h4" />
                 </svg>
             </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.Superscript)" @onclick="() => WrapSuperscript()">
+                <text class="format-text-label">x²</text>
+            </Button>
+            <Button Class="format-button" AriaLabel="@T(VexL.Subscript)" @onclick="() => WrapSubscript()">
+                <text class="format-text-label sub-label">x₂</text>
+            </Button>
             <span class="format-divider"></span>
             <ComboBox Class="band-heading" ItemsSource="@HeadingItems()" SelectedIndex="@(_headingLevel?.Value ?? 0)" SelectedIndexChanged="OnHeadingLevelChanged" AriaLabel="@T(VexL.BandHeadingLabel)" />
             <Button Class="format-button" AriaLabel="@T(VexL.Quote)" @onclick="() => QuoteLine()">
@@ -392,5 +398,15 @@
     .picker-item:hover {
         border-color: var(--accent);
         color: var(--accent);
+    }
+    .format-toolbar .format-text-label {
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+    }
+
+    .format-toolbar .sub-label {
+        vertical-align: sub;
+        font-size: 10px;
     }
 </style>

@@ -695,15 +695,17 @@ public sealed partial class WorkbenchView
         {
             return false;
         }
-        var markdown = _pasteConverter.Convert(html);
-        if (string.IsNullOrWhiteSpace(markdown))
+        var result = _pasteConverter.Analyze(html);
+        if (string.IsNullOrWhiteSpace(result.Markdown))
         {
             return false;
         }
         var request = new EditorSelectionQuery();
         EventBus.Default.Query(request);
-        Vm.InsertAt(request.Result.StartOffset, markdown);
-        Vm.SetStatus(Vm.T(VexL.WorkbenchPasteConverted));
+        Vm.InsertAt(request.Result.StartOffset, result.Markdown);
+        Vm.SetStatus(result.HasLoss
+            ? Vm.T(VexL.WorkbenchPasteLossFormat, result.LostImages, result.LostColors)
+            : Vm.T(VexL.WorkbenchPasteConverted));
         e.PreventDefault();
         return true;
     }

@@ -1348,6 +1348,7 @@ namespace Vex
         public static readonly string SidebarResize = "Vex.VexL.SidebarResize";
         public static readonly string FrontMatterTitle = "Vex.VexL.FrontMatterTitle";
         public static readonly string WorkbenchPasteConverted = "Vex.VexL.WorkbenchPasteConverted";
+        public static readonly string WorkbenchPasteLossFormat = "Vex.VexL.WorkbenchPasteLossFormat";
         public static readonly string WorkbenchCopied = "Vex.VexL.WorkbenchCopied";
         public static readonly string SearchPlaceholder = "Vex.VexL.SearchPlaceholder";
         public static readonly string WorkbenchExternalChanged = "Vex.VexL.WorkbenchExternalChanged";

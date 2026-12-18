@@ -1342,6 +1342,7 @@
       "SidebarResize": "文書ナビゲーションの幅を調整",
       "FrontMatterTitle": "メタデータ",
       "WorkbenchPasteConverted": "HTML から変換して貼り付けました",
+      "WorkbenchPasteLossFormat": "HTML から貼り付け：{0} 個の埋め込み画像と {1} 箇所の色スタイルは保持できませんでした",
       "WorkbenchCopied": "クリップボードにコピーしました",
       "SearchPlaceholder": "全文検索…",
       "WorkbenchExternalChanged": "ファイルが外部で変更されました。再読込か名前を付けて保存してください",

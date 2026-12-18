@@ -1342,6 +1342,7 @@
       "SidebarResize": "调整文档导航宽度",
       "FrontMatterTitle": "元数据",
       "WorkbenchPasteConverted": "已从 HTML 转换粘贴",
+      "WorkbenchPasteLossFormat": "已从 HTML 转换粘贴：{0} 个内嵌图片与 {1} 处颜色样式无法保留",
       "WorkbenchCopied": "已复制到剪贴板",
       "SearchPlaceholder": "全文搜索…",
       "WorkbenchExternalChanged": "文件已被外部程序修改，请重载或另存",
