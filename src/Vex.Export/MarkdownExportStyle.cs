@@ -30,6 +30,8 @@ public sealed record MarkdownExportStyle(
     private const string DefaultMonoFontFamily = "Cascadia Mono, Consolas";
     private const string CompactTypographySize = "Compact";
 
+    public string PdfSize { get; init; } = "A4";
+    public double PdfMargin { get; init; } = 10;
     public string QuoteBackgroundColor { get; init; } = PageBackgroundColor;
 
     public static MarkdownExportStyle Resolve(string? typographyTheme, string? typographySize)

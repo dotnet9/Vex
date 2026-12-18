@@ -59,7 +59,8 @@ public static class MarkdownPngRenderer
         MarkdownPngExportOptions options,
         int width,
         int height,
-        double scale)
+        double scale,
+        PdfTextLayer? textLayer = null)
     {
         var style = exportStyle ?? MarkdownExportStyle.Resolve(null, null);
         if (Math.Ceiling(width * scale) * Math.Ceiling(height * scale) > 64_000_000)
@@ -85,6 +86,7 @@ public static class MarkdownPngRenderer
         using var host = new UIHost(window, renderer, CreateTextEngine(style), platform.Dispatcher);
         host.Root.Clock = clock;
         host.UseFluentTheme();
+        StreamMark.AwAUI.Selection.ISelectionHost? selection = null;
         var markdown = new Markdown
         {
             Text = document.Markdown,
@@ -95,7 +97,10 @@ public static class MarkdownPngRenderer
             OnReady = component =>
             {
                 if (component.View is { } view)
+                {
+                    selection = view;
                     view.Theme = options.DarkTheme ? StreamMarkTheme.Dark : StreamMarkTheme.Light;
+                }
             }
         };
         var viewport = new Ref<Element>();
@@ -130,6 +135,7 @@ public static class MarkdownPngRenderer
                 var offset = (int)Math.Round(scroll.OffsetY * scale);
                 var end = Math.Min(pixelHeight, offset + source.Height);
                 if (end <= copied) throw new IOException(nameof(scroll.OffsetY));
+                if (textLayer is not null && selection is not null) textLayer.Add(selection, offset, copied, end);
                 for (var y = copied; y < end; y++)
                     source.GetRow(y - offset).CopyTo(bitmap.GetRow(y));
                 copied = end;

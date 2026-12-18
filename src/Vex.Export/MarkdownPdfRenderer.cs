@@ -17,9 +17,10 @@ internal static class MarkdownPdfRenderer
         var temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            using var frame = MarkdownPngRenderer.RenderFrame(document, style, new MarkdownPngExportOptions(), Width, Height, 1);
+            var text = new PdfTextLayer();
+            using var frame = MarkdownPngRenderer.RenderFrame(document, style, new MarkdownPngExportOptions(), Width, Height, 1, text);
             using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write))
-                Write(output, frame);
+                Write(output, frame, text, style);
             File.Move(temporary, destination, true);
         }
         finally
@@ -28,8 +29,13 @@ internal static class MarkdownPdfRenderer
         }
     }
 
-    private static void Write(Stream output, Bitmap frame)
+    private static void Write(Stream output, Bitmap frame, PdfTextLayer text, MarkdownExportStyle? style)
     {
+        var (pageWidth, pageHeight) = style?.PdfSize switch { "Letter" => (612, 792), "A5" => (420, 595), _ => (595, 842) };
+        var marginMm = style?.PdfMargin ?? 10;
+        var margin = (double.IsFinite(marginMm) ? Math.Clamp(marginMm, 10, 30) : 10) * 72 / 25.4;
+        var scale = (pageWidth - 2 * margin) / Width;
+        var pageRows = Math.Min(Height, (int)((pageHeight - 2 * margin) / scale));
         var offsets = new List<long> { 0 };
         var pages = new List<int>();
         void Emit(string text) => output.Write(Encoding.ASCII.GetBytes(text));
@@ -45,11 +51,20 @@ internal static class MarkdownPdfRenderer
         Start();
         Emit("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
         offsets.Add(0);
+        var unicode = Start();
+        var map = text.UnicodeMap();
+        Emit($"<< /Length {map.Length} >>\nstream\n{map}endstream\nendobj\n");
+        var descriptor = Start();
+        Emit("<< /Type /FontDescriptor /FontName /VexText /Flags 4 /FontBBox [0 -200 1000 800] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 >>\nendobj\n");
+        var cid = Start();
+        Emit($"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /VexText /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor {descriptor} 0 R /DW 1000 /CIDToGIDMap /Identity >>\nendobj\n");
+        var font = Start();
+        Emit($"<< /Type /Font /Subtype /Type0 /BaseFont /VexText /Encoding /Identity-H /DescendantFonts [{cid} 0 R] /ToUnicode {unicode} 0 R >>\nendobj\n");
         var last = frame.Height;
         while (last > 1 && Blank(frame, last - 1)) last--;
         for (var start = 0; start < last;)
         {
-            var end = Math.Min(last, start + Height);
+            var end = Math.Min(last, start + pageRows);
             if (end < last)
             {
                 var cut = end;
@@ -63,10 +78,11 @@ internal static class MarkdownPdfRenderer
             compressed.WriteTo(output);
             Emit("\nendstream\nendobj\n");
             var content = Start();
-            var draw = FormattableString.Invariant($"q 540 0 0 {rows * 0.6:F2} 27.5 {805 - rows * 0.6:F2} cm /Im0 Do Q\n");
+            var draw = FormattableString.Invariant($"q {Width * scale:F3} 0 0 {rows * scale:F3} {margin:F3} {pageHeight - margin - rows * scale:F3} cm /Im0 Do Q\n")
+                + text.Draw(start, end, scale, margin, pageHeight - margin);
             Emit($"<< /Length {draw.Length} >>\nstream\n{draw}endstream\nendobj\n");
             pages.Add(Start());
-            Emit($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 {image} 0 R >> >> /Contents {content} 0 R >>\nendobj\n");
+            Emit($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {pageWidth} {pageHeight}] /Resources << /Font << /F1 {font} 0 R >> /XObject << /Im0 {image} 0 R >> >> /Contents {content} 0 R >>\nendobj\n");
             start = end;
         }
         offsets[2] = output.Position;

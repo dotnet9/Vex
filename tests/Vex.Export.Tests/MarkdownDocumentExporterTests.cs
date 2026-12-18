@@ -99,6 +99,10 @@ public sealed class MarkdownDocumentExporterTests : IDisposable
         var bytes = File.ReadAllBytes(output);
         var pdf = Encoding.Latin1.GetString(bytes);
         Assert.StartsWith("%PDF-1.4\n", pdf);
+        Assert.Contains("/ToUnicode ", pdf);
+        Assert.Contains("<6B63>", pdf);
+        Assert.Contains("3 Tr", pdf);
+        Assert.Contains("> Tj", pdf);
         Assert.EndsWith("%%EOF\n", pdf);
         var xref = int.Parse(Regex.Match(pdf, @"startxref\n(\d+)").Groups[1].Value);
         Assert.StartsWith("xref\n", pdf[xref..]);
