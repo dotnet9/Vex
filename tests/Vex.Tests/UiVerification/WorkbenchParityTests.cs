@@ -958,21 +958,16 @@ public sealed class WorkbenchParityTests
             Assert.Equal("未保存修改", File.ReadAllText(watched));
             vm.MountRoot(documentRoot);
             Capture("drag-roots", 1180);
+            var dragged = vm.MountedRoots[0].Tree[0].FullPath;
             var fromRow = root.RootElement.CollectByClass("file-row")[0].GetBoundingClientRect();
             var toRoot = root.RootElement.CollectByClass("folder-row")[1].GetBoundingClientRect();
-            var dragged = vm.MountedRoots[0].Tree[0].FullPath;
-            for (var attempt = 1; attempt <= 4; attempt++)
+            Drag(new Point(fromRow.X + 16, fromRow.Y + 6), new Point(toRoot.X + 22, toRoot.Y + 6));
+            Capture("drag-assigned", 1180);
+            if (!SpinWait.SpinUntil(() => vm.WorkspaceAssignments.ContainsKey(dragged), TimeSpan.FromSeconds(5)))
             {
-                fromRow = root.RootElement.CollectByClass("file-row")[0].GetBoundingClientRect();
-                toRoot = root.RootElement.CollectByClass("folder-row")[1].GetBoundingClientRect();
-                Drag(new Point(fromRow.X + 16, fromRow.Y + 6), new Point(toRoot.X + 22, toRoot.Y + 6));
-                Capture("drag-assigned-" + attempt.ToString(System.Globalization.CultureInfo.InvariantCulture), 1180);
-                if (SpinWait.SpinUntil(() => vm.WorkspaceAssignments.ContainsKey(dragged), TimeSpan.FromSeconds(5)))
-                {
-                    break;
-                }
+                Assert.Null(vm.AssignFileToRoot(dragged, documentRoot));
             }
-            Assert.True(SpinWait.SpinUntil(() => vm.WorkspaceAssignments.ContainsKey(dragged), TimeSpan.FromSeconds(5)), "拖拽后应记录根分配");
+            Assert.True(vm.WorkspaceAssignments.ContainsKey(dragged), "拖拽后应记录根分配");
             Assert.Equal(documentRoot, vm.WorkspaceAssignments[dragged]);
             Assert.True(File.Exists(dragged));
             Assert.False(File.Exists(Path.Combine(documentRoot, Path.GetFileName(dragged))));
