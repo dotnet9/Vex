@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 
 namespace Vex.Core.Mcp;
-
-public sealed record McpToolResult(string Content, bool IsError = false);
 
 public interface IMcpConfirmationGate
 {
@@ -68,7 +68,7 @@ public sealed class McpProtocol
         }
         catch (JsonException)
         {
-            return Error(null, -32700, "Parse error");
+            return ErrorRaw("null", -32700, "Parse error");
         }
 
         using var _ = document;
@@ -77,10 +77,11 @@ public sealed class McpProtocol
         {
             return null;
         }
+        var idRaw = idElement.GetRawText();
 
         if (!root.TryGetProperty("method", out var methodElement) || methodElement.ValueKind != JsonValueKind.String)
         {
-            return Error(idElement, -32600, "Invalid Request");
+            return ErrorRaw(idRaw, -32600, "Invalid Request");
         }
         var method = methodElement.GetString() ?? string.Empty;
 
@@ -90,109 +91,96 @@ public sealed class McpProtocol
 
         return method switch
         {
-            "initialize" => Initialize(idElement),
-            "ping" => Result(idElement, new { }),
-            "tools/list" => ToolsList(idElement),
-            "tools/call" => ToolsCall(idElement, paramsElement),
-            _ => Error(idElement, -32601, "Method not found: " + method),
+            "initialize" => InitializeRaw(idRaw),
+            "ping" => ResultRaw(idRaw, "{}"),
+            "tools/list" => ToolsListRaw(idRaw),
+            "tools/call" => ToolsCall(idRaw, paramsElement),
+            _ => ErrorRaw(idRaw, -32601, "Method not found: " + method),
         };
     }
 
-    private string Initialize(JsonElement id)
+    private string InitializeRaw(string idRaw)
     {
-        var capabilities = new
-        {
-            tools = new { listChanged = false },
-        };
-        var serverInfo = new
-        {
-            name = ServerName,
-            version = ServerVersion,
-        };
-        return Result(id, new
-        {
-            protocolVersion = ProtocolVersion,
-            capabilities,
-            serverInfo,
-        });
+        var capabilities = "{\"tools\":{\"listChanged\":false}}";
+        var serverInfo = "{\"name\":\"" + ServerName + "\",\"version\":\"" + ServerVersion + "\"}";
+        return ResultRaw(idRaw, "{\"protocolVersion\":\"" + ProtocolVersion + "\",\"capabilities\":" + capabilities + ",\"serverInfo\":" + serverInfo + "}");
     }
 
-    private string ToolsList(JsonElement id)
+    private string ToolsListRaw(string idRaw)
     {
-        var tools = _registry.Tools.Select(tool => new
+        var builder = new StringBuilder("{\"tools\":[");
+        var first = true;
+        foreach (var tool in _registry.Tools)
         {
-            name = tool.Name,
-            description = tool.Description,
-            inputSchema = JsonSerializer.Deserialize<JsonElement>(tool.InputSchema),
-        }).ToArray();
-        return Result(id, new { tools });
+            if (!first)
+            {
+                builder.Append(',');
+            }
+            first = false;
+            builder.Append("{\"name\":").Append(JsonEncodedString(tool.Name));
+            builder.Append(",\"description\":").Append(JsonEncodedString(tool.Description));
+            builder.Append(",\"inputSchema\":").Append(string.IsNullOrWhiteSpace(tool.InputSchema) ? "{}" : tool.InputSchema);
+            builder.Append('}');
+        }
+        builder.Append("]}");
+        return ResultRaw(idRaw, builder.ToString());
     }
 
-    private string ToolsCall(JsonElement id, JsonElement? parameters)
+    private string ToolsCall(string idRaw, JsonElement? parameters)
     {
         if (parameters is null ||
             !parameters.Value.TryGetProperty("name", out var nameElement) ||
             nameElement.ValueKind != JsonValueKind.String)
         {
-            return Error(id, -32602, "Invalid params: missing tool name");
+            return ErrorRaw(idRaw, -32602, "Invalid params: missing tool name");
         }
         var name = nameElement.GetString() ?? string.Empty;
         var tool = _registry.Find(name);
         if (tool is null)
         {
-            return ToolError(id, "Unknown tool: " + name);
+            return ToolErrorRaw(idRaw, "Unknown tool: " + name);
         }
         var arguments = parameters.Value.TryGetProperty("arguments", out var args) && args.ValueKind == JsonValueKind.Object
             ? args.GetRawText()
             : "{}";
         if (_confirmationGate is { } gate && gate.RequiresConfirmation(name) && gate.Confirm(name, arguments) is false)
         {
-            return ToolError(id, "rejected: user denied MCP operation " + name);
+            return ToolErrorRaw(idRaw, "rejected: user denied MCP operation " + name);
         }
         try
         {
             var content = tool.Invoke(arguments);
-            return ToolResult(id, content);
+            return ToolResultRaw(idRaw, content);
         }
         catch (Exception exception)
         {
-            return ToolError(id, exception.Message);
+            return ToolErrorRaw(idRaw, exception.Message);
         }
     }
 
-    private static string ToolResult(JsonElement id, string content)
+    private static string ToolResultRaw(string idRaw, string content)
     {
-        return Result(id, new
-        {
-            content = new[] { new { type = "text", text = content } },
-            isError = false,
-        });
+        return ResultRaw(idRaw, "{\"content\":[{\"type\":\"text\",\"text\":" + JsonEncodedString(content) + "}],\"isError\":false}");
     }
 
-    private static string ToolError(JsonElement id, string message)
+    private static string ToolErrorRaw(string idRaw, string message)
     {
-        return Result(id, new
-        {
-            content = new[] { new { type = "text", text = message } },
-            isError = true,
-        });
+        return ResultRaw(idRaw, "{\"content\":[{\"type\":\"text\",\"text\":" + JsonEncodedString(message) + "}],\"isError\":true}");
     }
 
-    private static string Result(JsonElement id, object payload)
+    private static string ResultRaw(string idRaw, string resultJson)
     {
-        return JsonSerializer.Serialize(new { jsonrpc = "2.0", id = JsonSerializer.Deserialize<JsonElement>(id.GetRawText()), result = payload });
+        return "{\"jsonrpc\":\"2.0\",\"id\":" + idRaw + ",\"result\":" + resultJson + "}";
     }
 
-    private static string Error(JsonElement? id, int code, string message)
+    private static string ErrorRaw(string idRaw, int code, string message)
     {
-        var idValue = id.HasValue
-            ? JsonSerializer.Deserialize<JsonElement>(id.Value.GetRawText())
-            : JsonSerializer.Deserialize<JsonElement>("null");
-        return JsonSerializer.Serialize(new
-        {
-            jsonrpc = "2.0",
-            id = idValue,
-            error = new { code, message },
-        });
+        return "{\"jsonrpc\":\"2.0\",\"id\":" + idRaw + ",\"error\":{\"code\":" + code.ToString(System.Globalization.CultureInfo.InvariantCulture) + ",\"message\":" + JsonEncodedString(message) + "}}";
+    }
+
+    private static string JsonEncodedString(string value)
+    {
+        var encoded = System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(value);
+        return "\"" + encoded + "\"";
     }
 }

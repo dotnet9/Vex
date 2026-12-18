@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 
+using Vex.Serialization;
+
 namespace Vex.Modules.Appearance.Services;
 
 public sealed record TypographyTheme(string Key, string Label, string English, string Rules, string LightColor, string DarkColor,
@@ -40,8 +42,7 @@ public sealed class TypographyService
     {
         if (File.Exists(catalogPath))
         {
-            var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-            var document = JsonSerializer.Deserialize<List<TypographyThemeDto>>(File.ReadAllText(catalogPath), options);
+            var document = JsonSerializer.Deserialize(File.ReadAllText(catalogPath), VexJsonContext.Default.ListTypographyThemeDto);
             if (document is not null)
             {
                 _themes.AddRange(document.Select(dto => new TypographyTheme(
@@ -143,14 +144,20 @@ public sealed class TypographyService
         }
         return (size, leading);
     }
+}
 
-    private sealed class TypographyThemeDto
-    {
-        public string Key { get; set; } = string.Empty;
-        public string Label { get; set; } = string.Empty;
-        public string En { get; set; } = string.Empty;
-        public string Rules { get; set; } = string.Empty;
-        public string Light { get; set; } = string.Empty;
-        public string Dark { get; set; } = string.Empty;
-    }
+public sealed class TypographyThemeDto
+{
+    [System.Text.Json.Serialization.JsonPropertyName("key")]
+    public string Key { get; set; } = string.Empty;
+    [System.Text.Json.Serialization.JsonPropertyName("label")]
+    public string Label { get; set; } = string.Empty;
+    [System.Text.Json.Serialization.JsonPropertyName("en")]
+    public string En { get; set; } = string.Empty;
+    [System.Text.Json.Serialization.JsonPropertyName("rules")]
+    public string Rules { get; set; } = string.Empty;
+    [System.Text.Json.Serialization.JsonPropertyName("light")]
+    public string Light { get; set; } = string.Empty;
+    [System.Text.Json.Serialization.JsonPropertyName("dark")]
+    public string Dark { get; set; } = string.Empty;
 }

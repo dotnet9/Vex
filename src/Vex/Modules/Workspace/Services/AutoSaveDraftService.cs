@@ -4,6 +4,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Vex.Serialization;
 using System.Threading.Tasks;
 
 namespace Vex.Modules.Workspace.Services;
@@ -31,7 +32,7 @@ public sealed class AutoSaveDraftService
             FilePath = entry.FilePath,
             Markdown = entry.Markdown,
             SavedAtTicks = entry.SavedAt.Ticks,
-        });
+        }, VexJsonContext.Default.DraftPayload);
         var target = Path.Combine(_draftsDirectory, BuildDraftFileName(filePath));
         var temporary = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
@@ -57,7 +58,7 @@ public sealed class AutoSaveDraftService
         }
         try
         {
-            var payload = JsonSerializer.Deserialize<DraftPayload>(File.ReadAllText(target));
+            var payload = JsonSerializer.Deserialize(File.ReadAllText(target), VexJsonContext.Default.DraftPayload);
             if (payload is null)
             {
                 return null;
@@ -103,7 +104,7 @@ public sealed class AutoSaveDraftService
         {
             try
             {
-                var payload = JsonSerializer.Deserialize<DraftPayload>(File.ReadAllText(file));
+                var payload = JsonSerializer.Deserialize(File.ReadAllText(file), VexJsonContext.Default.DraftPayload);
                 if (payload is null)
                 {
                     continue;
@@ -130,11 +131,4 @@ public sealed class AutoSaveDraftService
         return hash + ".draft.json";
     }
 
-    private sealed class DraftPayload
-    {
-        public string SessionId { get; set; } = string.Empty;
-        public string FilePath { get; set; } = string.Empty;
-        public string Markdown { get; set; } = string.Empty;
-        public long SavedAtTicks { get; set; }
-    }
 }

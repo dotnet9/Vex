@@ -9,6 +9,8 @@ using Vex.Core.FrontMatter;
 using Vex.Core.Messaging;
 using Vex.Core.Mcp;
 using Vex.Core.Models;
+using Vex.Modules.Mcp.Models;
+using Vex.Modules.Mcp.Serialization;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
 
@@ -61,7 +63,7 @@ internal abstract class ContractTool : IMcpTool
         return args.TryGetProperty(name, out var element) && element.TryGetInt32(out var value) ? value : fallback;
     }
 
-    protected static string Ok(object payload) => JsonSerializer.Serialize(payload);
+    protected static string Ok<T>(T payload) => JsonSerializer.Serialize(payload, typeof(T), McpJsonContext.Default);
 
     protected static string Fail(string message) => throw new ArgumentException(message);
 }
@@ -110,7 +112,7 @@ internal sealed class GitCommitTool : ContractTool
             return Fail("summary is required.");
         }
         var committed = Vm.Git.TryCommit(summary, string.IsNullOrEmpty(description) ? null : description, out var error);
-        return committed ? Ok(new { committed = true }) : Fail(error);
+        return committed ? Ok(new CommittedResult(true)) : Fail(error);
     }
 }
 
@@ -125,7 +127,7 @@ internal sealed class GitPushTool : ContractTool
     protected override string InvokeCore(JsonElement args)
     {
         var pushed = Vm.Git.PushAsync().GetAwaiter().GetResult();
-        return pushed ? Ok(new { pushed = true }) : Fail("No repository is open.");
+        return pushed ? Ok(new PushedResult(true)) : Fail("No repository is open.");
     }
 }
 
@@ -153,7 +155,7 @@ internal sealed class GitTagTool : ContractTool
             return Fail("No repository is open.");
         }
         var pushed = ArgBool(args, "push") && Vm.Git.PushAsync().GetAwaiter().GetResult();
-        return Ok(new { created = true, pushed });
+        return Ok(new TagCreatedResult(true, pushed));
     }
 }
 
@@ -168,7 +170,7 @@ internal sealed class GitPullTool : ContractTool
     protected override string InvokeCore(JsonElement args)
     {
         var pulled = Vm.Git.PullAsync().GetAwaiter().GetResult();
-        return pulled ? Ok(new { pulled = true }) : Fail("No repository is open.");
+        return pulled ? Ok(new PulledResult(true)) : Fail("No repository is open.");
     }
 }
 
@@ -246,7 +248,7 @@ internal sealed class GetRenderedHtmlTool : ContractTool
 
     protected override string InvokeCore(JsonElement args)
     {
-        return Ok(new { html = ExportService.RenderBodyHtml(Vm.Markdown) });
+        return Ok(new HtmlResult(ExportService.RenderBodyHtml(Vm.Markdown)));
     }
 }
 
@@ -290,10 +292,10 @@ internal sealed class GetOperationAuditTool : ContractTool
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "mcp-audit.jsonl");
         if (!File.Exists(logPath))
         {
-            return Ok(new { entries = Array.Empty<string>(), logPath });
+            return Ok(new AuditEntriesResult(Array.Empty<string>(), logPath));
         }
         var lines = File.ReadAllLines(logPath);
-        return Ok(new { entries = lines.Skip(Math.Max(0, lines.Length - 50)).ToArray(), logPath });
+        return Ok(new AuditEntriesResult(lines.Skip(Math.Max(0, lines.Length - 50)).ToArray(), logPath));
     }
 }
 
@@ -309,7 +311,7 @@ internal sealed class ListFilesTool : ContractTool
     {
         var files = new List<string>();
         Collect(Vm.TreeRoot, files);
-        return Ok(new { files = files.Select(Path.GetFullPath).ToArray() });
+        return Ok(new FilesResult(files.Select(Path.GetFullPath).ToArray()));
     }
 
     private static void Collect(FileNode? node, List<string> files)
@@ -348,7 +350,7 @@ internal sealed class ReplaceCurrentDocumentTool : ContractTool
             return Fail("markdown is required.");
         }
         Vm.SetMarkdown(markdownElement.GetString() ?? string.Empty);
-        return Ok(new { replaced = true, characters = Vm.CharacterCount });
+        return Ok(new ReplaceCharactersResult(true, Vm.CharacterCount));
     }
 }
 
@@ -374,7 +376,7 @@ internal sealed class ApplyTextEditTool : ContractTool
             return Fail($"Range out of bounds: document has {markdown.Length} characters.");
         }
         Vm.SetMarkdown(markdown[..start] + replacement + markdown[(start + length)..]);
-        return Ok(new { applied = true, offset = start, inserted = replacement.Length });
+        return Ok(new ApplyInsertResult(true, start, replacement.Length));
     }
 }
 
@@ -398,7 +400,7 @@ internal sealed class InsertTextTool : ContractTool
             return Fail($"Offset out of bounds: document has {Vm.Markdown.Length} characters.");
         }
         Vm.InsertAt(offset, text);
-        return Ok(new { inserted = true, offset });
+        return Ok(new InsertedResult(true, offset));
     }
 }
 
@@ -426,7 +428,7 @@ internal sealed class ReplaceSelectionTool : ContractTool
             return Fail("Selection is out of bounds.");
         }
         Vm.SetMarkdown(markdown[..start] + text + markdown[(start + length)..]);
-        return Ok(new { replaced = true, offset = start });
+        return Ok(new ReplacedOffsetResult(true, start));
     }
 }
 
@@ -459,7 +461,7 @@ internal sealed class ReplaceTextTool : ContractTool
         Vm.SetMarkdown(replaceAll
             ? markdown.Replace(find, replacement, StringComparison.Ordinal)
             : ReplaceFirst(markdown, find, replacement));
-        return Ok(new { replaced = replaceAll ? occurrences : 1 });
+        return Ok(new ReplacedCountResult(replaceAll ? occurrences : 1));
     }
 
     private static int CountOccurrences(string text, string token)
@@ -493,7 +495,7 @@ internal sealed class UndoTool : ContractTool
     {
         var canUndo = Vm.CanUndo;
         Vm.Undo();
-        return Ok(new { undone = canUndo, characters = Vm.CharacterCount });
+        return Ok(new UndoResult(canUndo, Vm.CharacterCount));
     }
 }
 
@@ -509,7 +511,7 @@ internal sealed class RedoTool : ContractTool
     {
         var canRedo = Vm.CanRedo;
         Vm.Redo();
-        return Ok(new { redone = canRedo, characters = Vm.CharacterCount });
+        return Ok(new RedoResult(canRedo, Vm.CharacterCount));
     }
 }
 
@@ -536,7 +538,7 @@ internal sealed class OpenDocumentTool : ContractTool
             return Fail("Current document has unsaved changes; save or discard first.");
         }
         Vm.OpenPathAsync(Path.GetFullPath(path)).GetAwaiter().GetResult();
-        return Ok(new { opened = true, filePath = Vm.FilePath });
+        return Ok(new OpenedResult(true, Vm.FilePath));
     }
 }
 
@@ -567,7 +569,7 @@ internal sealed class CreateDocumentTool : ContractTool
         }
         File.WriteAllText(path, content);
         Vm.OpenPathAsync(path).GetAwaiter().GetResult();
-        return Ok(new { created = true, filePath = path });
+        return Ok(new CreatedResult(true, path));
     }
 }
 
@@ -586,7 +588,7 @@ internal sealed class SaveCurrentDocumentTool : ContractTool
             return Fail("Current document has no file path; open or create one first.");
         }
         Vm.SaveAsync().GetAwaiter().GetResult();
-        return Ok(new { saved = true, filePath = Vm.FilePath });
+        return Ok(new SavedResult(true, Vm.FilePath));
     }
 }
 
@@ -601,7 +603,7 @@ internal sealed class RefreshPreviewTool : ContractTool
     protected override string InvokeCore(JsonElement args)
     {
         EventBus.Default.Publish(new MarkdownPreviewRefreshCommand(Vm.Markdown, Vm.FilePath, Vm.MapVersion));
-        return Ok(new { refreshed = true });
+        return Ok(new RefreshedResult(true));
     }
 }
 
@@ -649,7 +651,7 @@ internal sealed class UiSetThemeTool : ContractTool
             return Fail("themeKey must be system, light or dark.");
         }
         Vm.ThemeService.Set(themeKey == "dark" ? "dark" : "light");
-        return Ok(new { theme = Vm.ThemeService.Theme });
+        return Ok(new ThemeResult(Vm.ThemeService.Theme));
     }
 }
 
@@ -669,7 +671,7 @@ internal sealed class UiSetTypographyTool : ContractTool
         var key = ArgString(args, "typographyKey");
         Vm.SetTypography(key);
         return Vm.TypographyKey == key
-            ? Ok(new { typography = Vm.TypographyKey })
+            ? Ok(new TypographyResult(Vm.TypographyKey))
             : Fail("Unknown typography key: " + key);
     }
 }
@@ -693,7 +695,7 @@ internal sealed class UiSetLanguageTool : ContractTool
             return Fail("cultureName must be zh-CN, zh-Hant, en-US or ja-JP.");
         }
         Vm.I18n.SetCulture(culture);
-        return Ok(new { language = Vm.I18n.Culture });
+        return Ok(new LanguageResult(Vm.I18n.Culture));
     }
 }
 
@@ -722,7 +724,7 @@ internal sealed class UiSetLayoutTool : ContractTool
                 Vm.TogglePreview();
             }
         }
-        return Ok(new { applied = true, layout = Vm.Layout });
+        return Ok(new LayoutResult(true, Vm.Layout));
     }
 }
 
@@ -741,7 +743,7 @@ internal sealed class UiShowSidebarTabTool : ContractTool
     {
         var tab = ArgString(args, "tab");
         return tab is "files" or "outline"
-            ? Ok(new { tab, applied = false, note = "Both sidebar panes are always visible in this build." })
+            ? Ok(new TabResult(tab, false, "Both sidebar panes are always visible in this build."))
             : Fail("tab must be files or outline.");
     }
 }
@@ -787,7 +789,7 @@ internal sealed class UiOpenPanelTool : ContractTool
                 Vm.RunCommand("help.about");
                 break;
         }
-        return Ok(new { panel, opened = true });
+        return Ok(new PanelResult(panel, true));
     }
 }
 
@@ -802,7 +804,7 @@ internal sealed class UiRefreshPreviewTool : ContractTool
     protected override string InvokeCore(JsonElement args)
     {
         EventBus.Default.Publish(new MarkdownPreviewRefreshCommand(Vm.Markdown, Vm.FilePath, Vm.MapVersion));
-        return Ok(new { refreshed = true });
+        return Ok(new RefreshedResult(true));
     }
 }
 
@@ -859,7 +861,7 @@ internal sealed class UiApplyEditorCommandTool : ContractTool
             case "insert_rule": Vm.InsertAt(start, "\n\n---\n\n"); break;
             case "insert_footnote": Vm.InsertAt(start, "[^1]\n\n[^1]: 脚注内容\n"); break;
         }
-        return Ok(new { command, applied = true });
+        return Ok(new CommandResult(command, true));
     }
 }
 
@@ -896,7 +898,7 @@ internal sealed class UiExportTool : ContractTool
             Path.GetDirectoryName(Path.GetFullPath(Vm.FilePath!)) ?? ".",
             Path.ChangeExtension(Path.GetFileName(Vm.FilePath!), extension));
         Vm.WriteExportAsync(extension[1..], target).GetAwaiter().GetResult();
-        return Ok(new { exported = true, target });
+        return Ok(new ExportedResult(true, target));
     }
 }
 
@@ -920,8 +922,8 @@ internal sealed class UiCopyRenderedHtmlTool : ContractTool
         }
         if (target == "juejin")
         {
-            return Ok(new { target, text = FrontMatterService.Parse(Vm.Markdown).Body, html = PlatformCopyService.BuildHtml(Vm.Markdown) });
+            return Ok(new CopyTextResult(target, FrontMatterService.Parse(Vm.Markdown).Body, PlatformCopyService.BuildHtml(Vm.Markdown)));
         }
-        return Ok(new { target, html = PlatformCopyService.BuildHtml(Vm.Markdown) });
+        return Ok(new CopyHtmlResult(target, PlatformCopyService.BuildHtml(Vm.Markdown)));
     }
 }

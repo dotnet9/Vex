@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using Vex.Serialization;
 
 namespace Vex.Modules.Appearance.Services;
 
@@ -86,7 +87,7 @@ public sealed class AppSettingsService
                 {
                     return new AppSettings();
                 }
-                var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_storePath));
+                var settings = JsonSerializer.Deserialize(File.ReadAllText(_storePath), VexJsonContext.Default.AppSettings);
                 return settings ?? new AppSettings();
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
@@ -109,10 +110,7 @@ public sealed class AppSettingsService
                     Directory.CreateDirectory(directory);
                 }
                 var temporary = _storePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
-                File.WriteAllText(temporary, JsonSerializer.Serialize(settings, new JsonSerializerOptions
-                {
-                    WriteIndented = true,
-                }));
+                File.WriteAllText(temporary, JsonSerializer.Serialize(settings, VexJsonContext.Default.AppSettings));
                 File.Move(temporary, _storePath, overwrite: true);
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)

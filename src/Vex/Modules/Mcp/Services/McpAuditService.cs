@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using System.Text.Json;
 
 namespace Vex.Modules.Mcp.Services;
 
@@ -14,13 +13,10 @@ public sealed record McpAuditEntry(
 {
     public string ToJsonLine()
     {
-        return JsonSerializer.Serialize(new
-        {
-            timestamp = Timestamp.ToString("O"),
-            action = Action,
-            requestBytes = RequestBytes,
-            detail = Detail,
-        });
+        return "{\"timestamp\":\"" + System.Text.Json.JsonEncodedText.Encode(Timestamp.ToString("O")) +
+               "\",\"action\":\"" + System.Text.Json.JsonEncodedText.Encode(Action) +
+               "\",\"requestBytes\":" + RequestBytes.ToString(System.Globalization.CultureInfo.InvariantCulture) +
+               ",\"detail\":\"" + System.Text.Json.JsonEncodedText.Encode(Detail) + "\"}";
     }
 }
 

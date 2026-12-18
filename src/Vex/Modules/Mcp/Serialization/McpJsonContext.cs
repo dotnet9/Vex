@@ -1,0 +1,35 @@
+using System.Text.Json.Serialization;
+using Vex.Modules.Mcp.Models;
+
+namespace Vex.Modules.Mcp.Serialization;
+
+[JsonSourceGenerationOptions(DefaultIgnoreCondition = JsonIgnoreCondition.Never)]
+[JsonSerializable(typeof(CommittedResult))]
+[JsonSerializable(typeof(PushedResult))]
+[JsonSerializable(typeof(TagCreatedResult))]
+[JsonSerializable(typeof(PulledResult))]
+[JsonSerializable(typeof(HtmlResult))]
+[JsonSerializable(typeof(AuditEntriesResult))]
+[JsonSerializable(typeof(FilesResult))]
+[JsonSerializable(typeof(ReplaceCharactersResult))]
+[JsonSerializable(typeof(ApplyInsertResult))]
+[JsonSerializable(typeof(InsertedResult))]
+[JsonSerializable(typeof(ReplacedOffsetResult))]
+[JsonSerializable(typeof(ReplacedCountResult))]
+[JsonSerializable(typeof(UndoResult))]
+[JsonSerializable(typeof(RedoResult))]
+[JsonSerializable(typeof(OpenedResult))]
+[JsonSerializable(typeof(CreatedResult))]
+[JsonSerializable(typeof(SavedResult))]
+[JsonSerializable(typeof(RefreshedResult))]
+[JsonSerializable(typeof(ThemeResult))]
+[JsonSerializable(typeof(TypographyResult))]
+[JsonSerializable(typeof(LanguageResult))]
+[JsonSerializable(typeof(LayoutResult))]
+[JsonSerializable(typeof(TabResult))]
+[JsonSerializable(typeof(PanelResult))]
+[JsonSerializable(typeof(CommandResult))]
+[JsonSerializable(typeof(ExportedResult))]
+[JsonSerializable(typeof(CopyTextResult))]
+[JsonSerializable(typeof(CopyHtmlResult))]
+public sealed partial class McpJsonContext : JsonSerializerContext;
