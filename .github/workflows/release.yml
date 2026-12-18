@@ -17,12 +17,27 @@ on:
 permissions:
   contents: write
 
-env:
-  VERSION: ${{ github.event.inputs.version || (startsWith(github.ref, 'refs/tags/v') && github.ref_name || '0.0.0') }}
-
 jobs:
+  version:
+    name: resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - id: v
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          fi
+
   publish:
     name: publish ${{ matrix.rid }}
+    needs: version
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     strategy:
       fail-fast: false
       matrix:
@@ -80,7 +95,9 @@ jobs:
 
   verify-and-release:
     name: verify installers & release
-    needs: publish
+    needs: [version, publish]
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -111,7 +128,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: Vex ${{ env.VERSION }}
-          tag_name: ${{ github.event_name == 'push' && github.ref_name || format('v{0}', env.VERSION) }}
+          tag_name: v${{ needs.version.outputs.version }}
           draft: true
           fail_on_unmatched_files: true
           files: |
