@@ -80,15 +80,7 @@ internal sealed class GitStatusTool : ContractTool
     {
         var git = Vm.Git;
         git.Refresh();
-        return Ok(new
-        {
-            hasRepo = git.HasRepo,
-            repoName = git.RepoName,
-            branch = git.Branch,
-            aheadBy = git.AheadBy,
-            behindBy = git.BehindBy,
-            changes = git.Changes.Select(c => new { c.Path, c.KindLabel }).ToArray(),
-        });
+        return Ok(new McpGitStatusResult(git.HasRepo, git.RepoName, git.Branch, git.AheadBy, git.BehindBy, git.Changes.Select(c => new McpChangeRow(c.Path, c.KindLabel)).ToArray()));
     }
 }
 
@@ -184,13 +176,7 @@ internal sealed class GetCurrentDocumentTool : ContractTool
 
     protected override string InvokeCore(JsonElement args)
     {
-        return Ok(new
-        {
-            filePath = Vm.FilePath,
-            fileName = Vm.FileName,
-            markdown = Vm.Markdown,
-            isDirty = Vm.IsDirty,
-        });
+        return Ok(new McpDocumentResult(Vm.FilePath, Vm.FileName, Vm.Markdown, Vm.IsDirty));
     }
 }
 
@@ -204,16 +190,7 @@ internal sealed class GetDocumentOutlineTool : ContractTool
 
     protected override string InvokeCore(JsonElement args)
     {
-        return Ok(new
-        {
-            outline = Vm.OutlineItems.Select(item => new
-            {
-                level = item.Level,
-                number = item.Number,
-                title = item.Title,
-                line = item.Line,
-            }).ToArray(),
-        });
+        return Ok(new McpOutlineResult(Vm.OutlineItems.Select(item => new McpOutlineRow(item.Level, item.Number, item.Title, item.Line)).ToArray()));
     }
 }
 
@@ -229,12 +206,7 @@ internal sealed class GetSelectionTool : ContractTool
     {
         var request = new EditorSelectionQuery();
         EventBus.Default.Query(request);
-        return Ok(new
-        {
-            startOffset = request.Result.StartOffset,
-            length = request.Result.Length,
-            text = request.Result.Text,
-        });
+        return Ok(new McpSelectionResult(request.Result.StartOffset, request.Result.Length, request.Result.Text));
     }
 }
 
@@ -262,19 +234,7 @@ internal sealed class GetAppStatusTool : ContractTool
 
     protected override string InvokeCore(JsonElement args)
     {
-        return Ok(new
-        {
-            statusText = Vm.StatusText,
-            layout = Vm.Layout,
-            theme = Vm.ThemeService.Theme,
-            palette = Vm.ThemeService.Palette,
-            typography = Vm.TypographyKey,
-            language = Vm.I18n.Culture,
-            filePath = Vm.FilePath,
-            isDirty = Vm.IsDirty,
-            wordCount = Vm.WordCount,
-            characterCount = Vm.CharacterCount,
-        });
+        return Ok(new McpAppStatusResult(Vm.StatusText, Vm.Layout, Vm.ThemeService.Theme, Vm.ThemeService.Palette, Vm.TypographyKey, Vm.I18n.Culture, Vm.FilePath, Vm.IsDirty, Vm.WordCount, Vm.CharacterCount));
     }
 }
 
@@ -617,18 +577,7 @@ internal sealed class UiGetStateTool : ContractTool
 
     protected override string InvokeCore(JsonElement args)
     {
-        return Ok(new
-        {
-            layout = Vm.Layout,
-            theme = Vm.ThemeService.Theme,
-            palette = Vm.ThemeService.Palette,
-            typography = Vm.TypographyKey,
-            language = Vm.I18n.Culture,
-            isFocusMode = Vm.IsFocusMode,
-            isTypewriterMode = Vm.IsTypewriterMode,
-            isGitVisible = Vm.IsGitVisible,
-            wordCount = Vm.WordCount,
-        });
+        return Ok(new McpUiStateResult(Vm.Layout, Vm.ThemeService.Theme, Vm.ThemeService.Palette, Vm.TypographyKey, Vm.I18n.Culture, Vm.IsFocusMode, Vm.IsTypewriterMode, Vm.IsGitVisible, Vm.WordCount));
     }
 }
 

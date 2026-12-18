@@ -101,7 +101,8 @@ public sealed class WorkbenchToolsTests : IDisposable
         vm.NewDocument();
         vm.SetMarkdown("你好 hello");
 
-        var payload = PayloadOf(Call(vm, "vex_get_app_status", "{}"));
+        var raw = Call(vm, "vex_get_app_status", "{}");
+        var payload = PayloadOf(raw);
         Assert.Equal(3, payload.GetProperty("wordCount").GetInt32());
         Assert.Equal("instant", payload.GetProperty("layout").GetString());
     }

@@ -32,4 +32,12 @@ namespace Vex.Modules.Mcp.Serialization;
 [JsonSerializable(typeof(ExportedResult))]
 [JsonSerializable(typeof(CopyTextResult))]
 [JsonSerializable(typeof(CopyHtmlResult))]
+[JsonSerializable(typeof(McpChangeRow))]
+[JsonSerializable(typeof(McpGitStatusResult))]
+[JsonSerializable(typeof(McpDocumentResult))]
+[JsonSerializable(typeof(McpOutlineRow))]
+[JsonSerializable(typeof(McpOutlineResult))]
+[JsonSerializable(typeof(McpSelectionResult))]
+[JsonSerializable(typeof(McpAppStatusResult))]
+[JsonSerializable(typeof(McpUiStateResult))]
 public sealed partial class McpJsonContext : JsonSerializerContext;
