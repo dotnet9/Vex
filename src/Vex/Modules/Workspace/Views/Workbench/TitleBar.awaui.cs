@@ -41,7 +41,11 @@ public sealed partial class TitleBar
 
     protected override void OnMount() => Vm.PropertyChanged += OnDocumentChanged;
 
-    protected override void OnUnmount() => Vm.PropertyChanged -= OnDocumentChanged;
+    protected override void OnUnmount()
+    {
+        Vm.PropertyChanged -= OnDocumentChanged;
+        CancelRecentTimers();
+    }
 
     private void OnDocumentChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
@@ -52,9 +56,88 @@ public sealed partial class TitleBar
         }
     }
 
+    private static readonly string[] MenuOrder = ["file", "view", "help"];
+
+    private System.Threading.Timer? _recentOpenTimer;
+    private System.Threading.Timer? _recentCloseTimer;
+
     private void CloseAllMenus() => _menu.Value = string.Empty;
 
     private void ToggleMenu(string name) => _menu.Value = _menu.Peek() == name ? string.Empty : name;
+
+    private void HoverMenu(string name)
+    {
+        var current = _menu.Peek();
+        if (current.Length == 0 || current == name) return;
+        if (current is not ("file" or "view" or "help")) return;
+        CancelRecentTimers();
+        _menu.Value = name;
+    }
+
+    private void CycleMenu(int delta)
+    {
+        var current = _menu.Peek();
+        var index = Array.IndexOf(MenuOrder, current);
+        if (index < 0) return;
+        CancelRecentTimers();
+        _menu.Value = MenuOrder[(index + delta + MenuOrder.Length) % MenuOrder.Length];
+    }
+
+    private void OnMenuKey(KeyEvent e)
+    {
+        if (_menu.Peek() is not ("file" or "view" or "help")) return;
+        switch (e.Key)
+        {
+            case "ArrowRight":
+                CycleMenu(1);
+                e.PreventDefault();
+                e.StopPropagation();
+                break;
+            case "ArrowLeft":
+                CycleMenu(-1);
+                e.PreventDefault();
+                e.StopPropagation();
+                break;
+            case "Escape":
+                CloseAllMenus();
+                e.PreventDefault();
+                break;
+        }
+    }
+
+    private void ScheduleRecentOpen()
+    {
+        CancelRecentTimers();
+        if (_menu.Peek() != "file") return;
+        _recentOpenTimer = new System.Threading.Timer(_ =>
+        {
+            if (_menu.Peek() == "file")
+            {
+                Root?.Host?.Dispatcher?.Post(() => _menu.Value = "recent");
+            }
+        }, null, 120, System.Threading.Timeout.Infinite);
+    }
+
+    private void ScheduleRecentClose()
+    {
+        CancelRecentTimers();
+        if (_menu.Peek() != "recent") return;
+        _recentCloseTimer = new System.Threading.Timer(_ =>
+        {
+            if (_menu.Peek() == "recent")
+            {
+                Root?.Host?.Dispatcher?.Post(() => _menu.Value = "file");
+            }
+        }, null, 220, System.Threading.Timeout.Infinite);
+    }
+
+    private void CancelRecentTimers()
+    {
+        _recentOpenTimer?.Dispose();
+        _recentOpenTimer = null;
+        _recentCloseTimer?.Dispose();
+        _recentCloseTimer = null;
+    }
 
     private void ToggleLanguage()
     {

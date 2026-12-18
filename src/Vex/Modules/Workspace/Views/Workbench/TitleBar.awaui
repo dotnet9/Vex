@@ -1,4 +1,4 @@
-<div class="titlebar">
+<div class="titlebar" @onkeydown="OnMenuKey">
     <div class="brand">
         <svg class="tb-logo" viewBox="0 0 256 256">
             <rect width="256" height="256" rx="56" ry="56" fill="#24766B" />
@@ -26,18 +26,18 @@
     </Button>
     <div class="tb-menu">
         <div class="tb-menu-wrap">
-            <Button Class="tb-menuitem @(_menu.Value == "file" ? "open" : null)" @onclick='() => ToggleMenu("file")'>@T(VexL.MenuFile)</Button>
+            <Button Class="tb-menuitem @(_menu.Value == "file" ? "open" : null)" @onclick='() => ToggleMenu("file")' @onpointerenter='() => HoverMenu("file")'>@T(VexL.MenuFile)</Button>
             @if (_menu.Value == "file")
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
                 <div class="tb-dropdown" role="menu">
                     <Button Class="tb-item file-new" @onclick='() => RunCommand("file.new")'>@T(VexL.WorkbenchNew)</Button>
                     <Button Class="tb-item file-open" @onclick='() => RunCommand("file.open")'>@T(VexL.OpenFile)</Button>
-                    <Button Class="tb-item file-recent" @onclick='() => ToggleMenu("recent")'>@T(VexL.OpenRecent)</Button>
+                    <Button Class="tb-item file-recent" @onclick='() => ToggleMenu("recent")' @onpointerenter='() => ScheduleRecentOpen()' @onpointerleave='() => ScheduleRecentClose()'>@T(VexL.OpenRecent)</Button>
                     <Button Class="tb-item open-templates" @onclick='() => RunCommand("file.templates")'>@T(VexL.TemplateFromNewMenu)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.open-folder")'>@T(VexL.OpenFolder)</Button>
-                    <Button Class="tb-item" @onclick='() => RunCommand("file.save")'>@T(VexL.WorkbenchSave)</Button>
-                    <Button Class="tb-item" @onclick='() => RunCommand("file.save-as")'>@T(VexL.WorkbenchSaveAs)</Button>
+                    <Button Class="tb-item" IsEnabled="@Vm.HasPath" @onclick='() => RunCommand("file.save")'>@T(VexL.WorkbenchSave)</Button>
+                    <Button Class="tb-item" IsEnabled="@Vm.HasPath" @onclick='() => RunCommand("file.save-as")'>@T(VexL.WorkbenchSaveAs)</Button>
                     <Button Class="tb-item save-template" @onclick='() => RunCommand("file.save-template")'>@T(VexL.TemplateSaveAsMenu)</Button>
                     <Button Class="tb-item file-close" @onclick='() => RunCommand("file.close")'>@T(VexL.MenuCloseDocument)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.rename")'>@T(VexL.Rename)</Button>
@@ -59,7 +59,7 @@
             else if (_menu.Value == "recent")
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
-                <div class="tb-dropdown recent-list" role="menu">
+                <div class="tb-dropdown recent-list" role="menu" @onpointerenter='() => ScheduleRecentOpen()' @onpointerleave='() => ScheduleRecentClose()'>
                     <Button Class="tb-item" @onclick='() => ToggleMenu("file")'>@T(VexL.MenuFile)</Button>
                     @if (Vm.RecentPaths is { Count: > 0 } paths)
                     {
@@ -77,7 +77,7 @@
             }
         </div>
         <div class="tb-menu-wrap">
-            <Button Class="tb-menuitem @(_menu.Value == "view" ? "open" : null)" @onclick='() => ToggleMenu("view")'>@T(VexL.MenuView)</Button>
+            <Button Class="tb-menuitem @(_menu.Value == "view" ? "open" : null)" @onclick='() => ToggleMenu("view")' @onpointerenter='() => HoverMenu("view")'>@T(VexL.MenuView)</Button>
             @if (_menu.Value == "view")
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
@@ -97,7 +97,7 @@
             }
         </div>
         <div class="tb-menu-wrap">
-            <Button Class="tb-menuitem @(_menu.Value == "help" ? "open" : null)" @onclick='() => ToggleMenu("help")'>@T(VexL.MenuHelp)</Button>
+            <Button Class="tb-menuitem @(_menu.Value == "help" ? "open" : null)" @onclick='() => ToggleMenu("help")' @onpointerenter='() => HoverMenu("help")'>@T(VexL.MenuHelp)</Button>
             @if (_menu.Value == "help")
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
@@ -251,10 +251,17 @@
     .tb-menu {
         gap: 2px;
         padding-left: 5px;
+        position: relative;
+        z-index: 151;
     }
 
     .tb-menu-wrap {
         position: relative;
+    }
+
+    .tb-menu-wrap .tb-menuitem {
+        position: relative;
+        z-index: 150;
     }
 
     .tb-menu .tb-menuitem {
@@ -313,6 +320,8 @@
         position: absolute;
         display: flex;
         flex-direction: column;
+        transform-origin: top left;
+        animation: tb-menu-in 140ms ease-out both;
         left: 0;
         top: 29px;
         z-index: 150;
@@ -462,4 +471,17 @@
         background-color: #e81123;
         color: #ffffff;
     }
+
+    @keyframes tb-menu-in {
+        from {
+            opacity: 0;
+            transform: translateY(-4px) scale(0.985);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
 </style>

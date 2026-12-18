@@ -77,7 +77,9 @@
                 }
                 <WorkspaceRootsBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" RemoveRequested="RequestRemoveRoot" />
             </div>
-            <div class="sidebar-splitter" role="separator" aria-label="@T(VexL.SidebarResize)" tabindex="0" @onpointerdown="OnSidebarResizeStart"></div>
+            <div class="sidebar-splitter" role="separator" aria-label="@T(VexL.SidebarResize)" tabindex="0" @onpointerdown="OnSidebarResizeStart">
+                <div class="splitter-pill" aria-hidden="true"></div>
+            </div>
         }
         @if (!_gitVisible.Value)
         {
@@ -472,17 +474,27 @@
     }
 
     .sidebar-splitter {
-        width: 5px;
-        margin: 0 -2px;
+        width: 13px;
+        margin: 0 -6px;
         z-index: 4;
         flex-shrink: 0;
         align-self: stretch;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         cursor: col-resize;
         background-color: transparent;
     }
 
-    .sidebar-splitter:hover {
-        background-color: var(--accent-soft, var(--hover));
+    .splitter-pill {
+        width: 3px;
+        height: 44px;
+        border-radius: 999px;
+        background-color: var(--border);
+    }
+
+    .sidebar-splitter:hover .splitter-pill {
+        background-color: var(--accent);
     }
 
     .panel-head {
