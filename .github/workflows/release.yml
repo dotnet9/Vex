@@ -122,7 +122,18 @@ jobs:
 
       - name: Verify installer set
         shell: pwsh
-        run: ./scripts/verify_release_installers.ps1 -Version '${{ env.VERSION }}'
+        run: |
+          ./scripts/verify_release_installers.ps1 -Version '${{ env.VERSION }}' 2>&1 | Tee-Object -FilePath verify-release.log
+          exit $LASTEXITCODE
+
+      - name: Emit verification failures
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path verify-release.log) {
+            Get-Content verify-release.log | Select-Object -First 40 | ForEach-Object { Write-Host "::error::$_" }
+          }
+          Get-ChildItem artifacts/release -File | ForEach-Object { Write-Host "::error::file: $($_.Name)" }
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
