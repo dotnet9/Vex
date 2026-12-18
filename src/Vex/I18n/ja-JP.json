@@ -1501,7 +1501,25 @@
       "GitPrefIdentitySaved": "Git identity を保存しました",
       "GitPrefAutoCommitInterval": "自動コミット間隔（分）",
       "GitPrefAutoCommitSave": "自動コミット設定を保存",
-      "GitPrefAutoCommitSaved": "自動コミット設定を保存しました"
+      "GitPrefAutoCommitSaved": "自動コミット設定を保存しました",
+      "SettingsEncoding": "保存文字コード",
+      "EncodingUtf8": "UTF-8",
+      "EncodingUtf8Bom": "UTF-8 BOM",
+      "EncodingGbk": "GBK",
+      "SettingsNewline": "改行コード",
+      "NewlineSystem": "システムに従う",
+      "NewlineLf": "LF",
+      "NewlineCrlf": "CRLF",
+      "ExportDefaultsHeading": "エクスポート既定",
+      "ExportDefaultFormat": "既定フォーマット",
+      "ExportDefaultDirectory": "既定フォルダー",
+      "ExportOpenAfter": "エクスポート後に開く",
+      "ExportDefaultRun": "今すぐエクスポート",
+      "ExportCompletedFormat": "{0} をエクスポートしました",
+      "ImagePasteHeading": "画像ペースト",
+      "ImagePasteFile": "ファイルに保存",
+      "ImagePasteBase64": "Base64 埋め込み",
+      "ImagePasteSkip": "画像をスキップ"
     }
   }
 }

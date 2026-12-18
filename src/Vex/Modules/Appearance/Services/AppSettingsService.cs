@@ -56,6 +56,12 @@ public sealed class AppSettings
     public bool IsFocusMode { get; set; }
     public bool IsTypewriterMode { get; set; }
     public bool AlwaysOnTop { get; set; }
+    public string DefaultEncoding { get; set; } = "utf-8";
+    public string DefaultNewline { get; set; } = "system";
+    public string DefaultExportFormat { get; set; } = "html";
+    public string? DefaultExportDirectory { get; set; }
+    public bool ExportOpenAfter { get; set; }
+    public string ImagePasteMode { get; set; } = "file";
     public bool GitAutoCommit { get; set; }
     public int GitAutoCommitIntervalMinutes { get; set; } = 10;
     public string GitAutoCommitMessage { get; set; } = "chore: auto commit {date}";

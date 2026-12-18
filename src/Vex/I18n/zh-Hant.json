@@ -1501,7 +1501,25 @@
       "GitPrefIdentitySaved": "Git 識別已儲存",
       "GitPrefAutoCommitInterval": "自動提交間隔（分鐘）",
       "GitPrefAutoCommitSave": "儲存自動提交設定",
-      "GitPrefAutoCommitSaved": "自動提交設定已儲存"
+      "GitPrefAutoCommitSaved": "自動提交設定已儲存",
+      "SettingsEncoding": "儲存編碼",
+      "EncodingUtf8": "UTF-8",
+      "EncodingUtf8Bom": "UTF-8 BOM",
+      "EncodingGbk": "GBK",
+      "SettingsNewline": "換行符號",
+      "NewlineSystem": "跟隨系統",
+      "NewlineLf": "LF",
+      "NewlineCrlf": "CRLF",
+      "ExportDefaultsHeading": "匯出預設",
+      "ExportDefaultFormat": "預設格式",
+      "ExportDefaultDirectory": "預設目錄",
+      "ExportOpenAfter": "匯出後開啟",
+      "ExportDefaultRun": "立即匯出",
+      "ExportCompletedFormat": "已匯出 {0}",
+      "ImagePasteHeading": "圖片貼上",
+      "ImagePasteFile": "存為檔案",
+      "ImagePasteBase64": "內嵌 Base64",
+      "ImagePasteSkip": "略過圖片"
     }
   }
 }

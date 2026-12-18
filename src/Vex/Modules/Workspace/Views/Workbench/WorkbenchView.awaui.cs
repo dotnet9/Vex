@@ -425,6 +425,7 @@ public sealed partial class WorkbenchView
         RegisterExport("pdf", VexL.ExportPdf);
         RegisterExport("png", VexL.MenuExportPng);
         RegisterExport("docx", VexL.MenuExportWord);
+        RegisterExportDefault();
         Vm.RegisterCommand("file.copy-md", VexL.TableCopyMarkdown, () => _ = CopyDocumentAsync(null));
         Vm.RegisterCommand("file.copy-wechat", VexL.CopyToWechat, () => _ = CopyDocumentAsync(VexL.CopyPlatformWechat));
         Vm.RegisterCommand("file.copy-zhihu", VexL.CopyToZhihu, () => _ = CopyDocumentAsync(VexL.CopyPlatformZhihu));
@@ -1112,6 +1113,48 @@ public sealed partial class WorkbenchView
     private void RegisterExport(string extension, string label) =>
         Vm.RegisterCommand("file.export-" + extension, label, () => _ = ExportAsync(extension, label));
 
+    private void RegisterExportDefault() =>
+        Vm.RegisterCommand("file.export-default", VexL.Export, () => _ = ExportDefaultAsync());
+
+    private async Task ExportDefaultAsync()
+    {
+        var extension = Vm.DefaultExportFormat;
+        var directory = Vm.DefaultExportDirectory;
+        var name = Path.ChangeExtension(Vm.FileName ?? T(VexL.WorkbenchUntitledTitle), extension);
+        if (directory.Length > 0 && Directory.Exists(directory))
+        {
+            var target = Path.Combine(directory, name);
+            try
+            {
+                await Vm.ExportAsync(extension, target);
+                FinishExport(target);
+                return;
+            }
+            catch (Exception error)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[Export] {error}", error);
+                Vm.SetStatus(Vm.T(VexL.ErrorMessageCannotExportFormat, name));
+                return;
+            }
+        }
+        await ExportAsync(extension, VexL.Export);
+    }
+
+    private void FinishExport(string target)
+    {
+        if (Vm.ExportOpenAfter)
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(target) { UseShellExecute = true });
+            }
+            catch (Exception error)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[Export.Open] {error}", error);
+            }
+        }
+    }
+
     private async Task ExportAsync(string extension, string label)
     {
         if (Root?.StorageProvider is not { } storage) return;
@@ -1128,6 +1171,7 @@ public sealed partial class WorkbenchView
             if (file is null) return;
             name = Path.GetFileName(file.Path);
             await Vm.ExportAsync(extension, file.Path);
+            FinishExport(file.Path);
         }
         catch (Exception error)
         {

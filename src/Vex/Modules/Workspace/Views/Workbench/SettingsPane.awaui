@@ -178,6 +178,32 @@
                         <Slider Class="pref-slider" Minimum="0" Maximum="50" SmallChange="1" Value="@(Options.Opacity)" ValueChanged="ChangeOpacity" />
                         <text class="pref-number">@(Options.Opacity)%</text>
                     </div>
+                    <div class="pref-row options">
+                        <div class="pref-label">
+                            <text>@T(VexL.SettingsEncoding)</text>
+                        </div>
+                        <div class="pref-group">
+                            @foreach (var index in EncodingChoices)
+                            {
+                                <div @key="index" class="@Choice(Vm.DefaultEncoding == EncodingKeys[index])" role="button" @onclick="() => SetEncoding(EncodingKeys[index])">
+                                    <text>@T(EncodingLabelKeys[index])</text>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="pref-row options">
+                        <div class="pref-label">
+                            <text>@T(VexL.SettingsNewline)</text>
+                        </div>
+                        <div class="pref-group">
+                            @foreach (var index in NewlineChoices)
+                            {
+                                <div @key="index" class="@Choice(Vm.DefaultNewline == NewlineKeys[index])" role="button" @onclick="() => SetNewline(NewlineKeys[index])">
+                                    <text>@T(NewlineLabelKeys[index])</text>
+                                </div>
+                            }
+                        </div>
+                    </div>
                     <div class="pref-preview">
                         <text class="pref-slogan">@T(VexL.AboutShortSlogan)</text>
                         <text class="pref-note">@T(VexL.ChineseName) @T(VexL.AppName)</text>
@@ -189,6 +215,44 @@
                 {
                     <Button @onclick='() => Run("file.export-html")'>@T(VexL.WorkbenchExportHtml)</Button>
                     <Button @onclick='() => Run("file.export-md")'>@T(VexL.WorkbenchExportMd)</Button>
+                    <text class="pref-section">@T(VexL.ExportDefaultsHeading)</text>
+                    <div class="pref-row options">
+                        <div class="pref-label">
+                            <text>@T(VexL.ExportDefaultFormat)</text>
+                        </div>
+                        <div class="pref-group">
+                            @foreach (var index in ExportFormatChoices)
+                            {
+                                <div @key="index" class="@Choice(Vm.DefaultExportFormat == ExportFormatKeys[index])" role="button" @onclick="() => SetExportFormat(ExportFormatKeys[index])">
+                                    <text>@ExportFormatKeys[index].ToUpperInvariant()</text>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.ExportDefaultDirectory)</text>
+                        <TextBox Class="pref-input" Text="@_exportDirectory.Value" TextChanged="SetExportDirectory" />
+                        <Button @onclick="SaveExportDirectory">@T(VexL.Save)</Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.ExportOpenAfter)</text>
+                        <Button @onclick="ToggleExportOpen">@Switch(Vm.ExportOpenAfter)</Button>
+                    </div>
+                    <Button @onclick='() => Run("file.export-default")'>@T(VexL.ExportDefaultRun)</Button>
+                    <text class="pref-section">@T(VexL.ImagePasteHeading)</text>
+                    <div class="pref-row options">
+                        <div class="pref-label">
+                            <text>@T(VexL.ImagePasteHeading)</text>
+                        </div>
+                        <div class="pref-group">
+                            @foreach (var index in ImagePasteChoices)
+                            {
+                                <div @key="index" class="@Choice(Vm.ImagePasteMode == ImagePasteModeKeys[index])" role="button" @onclick="() => SetImagePaste(ImagePasteModeKeys[index])">
+                                    <text>@T(ImagePasteLabelKeys[index])</text>
+                                </div>
+                            }
+                        </div>
+                    </div>
                 }
                 else if (_section.Value == 5)
                 {

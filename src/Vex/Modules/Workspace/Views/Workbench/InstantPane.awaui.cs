@@ -6,6 +6,7 @@ using AwAUI;
 using AwA.Arc;
 using StreamMark.AwAUI;
 using StreamMark.AwAUI.Extensions;
+using System.Threading.Tasks;
 using AwAUI.Mvvm;
 using AwAUI.UI;
 using Vex.Modules.Workspace.ViewModels;
@@ -256,8 +257,47 @@ public sealed partial class InstantPane
     private readonly State<string> _slashQuery = new(string.Empty);
     private int _slashInsertOffset;
 
+    private async Task HandleImagePasteAsync()
+    {
+        if (Vm.ImagePasteMode == "skip") return;
+        var clipboard = Root?.Input?.Clipboard;
+        if (clipboard is null) return;
+        try
+        {
+            var text = await clipboard.GetTextAsync();
+            if (!string.IsNullOrWhiteSpace(text)) return;
+            var image = await clipboard.GetImageAsync();
+            if (image is null) return;
+            var bytes = AwAUI.Imaging.PngCodec.Encode(image);
+            if (Vm.ImagePasteMode == "file" && Vm.HasPath)
+            {
+                var relative = await Vm.SaveImageAttachmentAsync(bytes);
+                if (relative is not null)
+                {
+                    AppendToDocument("![](" + relative + ")");
+                    return;
+                }
+            }
+            AppendToDocument("![](data:image/png;base64," + Convert.ToBase64String(bytes) + ")");
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ImagePaste] {error}", error);
+        }
+    }
+
+    private void AppendToDocument(string markdown)
+    {
+        var current = Vm.Markdown;
+        Vm.Markdown = current.Length == 0 ? markdown : current.TrimEnd() + "\n\n" + markdown + "\n";
+    }
+
     private void OnEditorKeyDown(KeyEvent e)
     {
+        if ((e.Key == "V" || e.Key == "v") && e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control))
+        {
+            _ = HandleImagePasteAsync();
+        }
         if (_slashVisible.Peek())
         {
             if (e.Key == "Escape")

@@ -38,6 +38,8 @@ public sealed class DocumentStore
 
     public Encoding Encoding { get; private set; } = new UTF8Encoding(false);
 
+    public string NewlineMode { get; set; } = "system";
+
     public bool IsDirty => !string.Equals(Markdown, SavedBaseline, StringComparison.Ordinal);
 
     public bool HasPath => !string.IsNullOrEmpty(FilePath);
@@ -54,7 +56,7 @@ public sealed class DocumentStore
         {
             if (!File.Exists(FilePath)) return true;
             var current = File.ReadAllText(FilePath!, Encoding);
-            return !string.Equals(current, SavedBaseline, StringComparison.Ordinal);
+            return !string.Equals(current, ConvertNewline(SavedBaseline), StringComparison.Ordinal);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
@@ -195,13 +197,20 @@ public sealed class DocumentStore
         return new DocumentSnapshot { FilePath = path ?? string.Empty, Markdown = markdown, Encoding = encoding };
     }
 
+    private string ConvertNewline(string markdown) => NewlineMode switch
+{
+        "lf" => markdown.Replace("\r\n", "\n"),
+        "crlf" => markdown.Replace("\r\n", "\n").Replace("\n", "\r\n"),
+        _ => markdown,
+    };
+
     private async Task WriteAtomicallyAsync(string path, string markdown, Encoding encoding, int document)
     {
         var directory = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
         var temporary = Path.Combine(directory, "." + Path.GetFileName(path) + "." + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
-            await File.WriteAllTextAsync(temporary, markdown, encoding);
+            await File.WriteAllTextAsync(temporary, ConvertNewline(markdown), encoding);
             if (document != _documentId) return;
             if (IsCurrent(path) && HasExternalChanges()) throw new DocumentConflictException(path);
             File.Move(temporary, path, overwrite: true);

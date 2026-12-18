@@ -168,6 +168,58 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(FocusVersion));
     }
 
+    public string DefaultEncoding { get; private set; } = "utf-8";
+
+    public string DefaultNewline { get; private set; } = "system";
+
+    public string DefaultExportFormat { get; private set; } = "html";
+
+    public string DefaultExportDirectory { get; private set; } = string.Empty;
+
+    public bool ExportOpenAfter { get; private set; }
+
+    public string ImagePasteMode { get; private set; } = "file";
+
+    public int PreferencesVersion { get; private set; }
+
+    public void SetDocumentDefaults(string encoding, string newline)
+    {
+        DefaultEncoding = encoding is "utf-8" or "utf-8-bom" or "gbk" ? encoding : "utf-8";
+        DefaultNewline = newline is "lf" or "crlf" or "system" ? newline : "system";
+        Store.NewlineMode = DefaultNewline;
+        PreferencesVersion++;
+        RaisePropertyChanged(nameof(DefaultEncoding));
+        RaisePropertyChanged(nameof(DefaultNewline));
+        RaisePropertyChanged(nameof(PreferencesVersion));
+    }
+
+    public void SetExportDefaults(string format, string directory, bool openAfter)
+    {
+        DefaultExportFormat = format is "html" or "pdf" or "png" or "docx" or "md" ? format : "html";
+        DefaultExportDirectory = directory is not null && Directory.Exists(directory) ? directory : string.Empty;
+        ExportOpenAfter = openAfter;
+        PreferencesVersion++;
+        RaisePropertyChanged(nameof(DefaultExportFormat));
+        RaisePropertyChanged(nameof(DefaultExportDirectory));
+        RaisePropertyChanged(nameof(ExportOpenAfter));
+        RaisePropertyChanged(nameof(PreferencesVersion));
+    }
+
+    public void SetImagePasteMode(string mode)
+    {
+        ImagePasteMode = mode is "file" or "base64" or "skip" ? mode : "file";
+        PreferencesVersion++;
+        RaisePropertyChanged(nameof(ImagePasteMode));
+        RaisePropertyChanged(nameof(PreferencesVersion));
+    }
+
+    public Encoding ResolveSaveEncoding() => DefaultEncoding switch
+    {
+        "utf-8-bom" => new UTF8Encoding(true),
+        "gbk" => Encoding.GetEncoding("gbk"),
+        _ => new UTF8Encoding(false),
+    };
+
     public int GitSettingsVersion { get; private set; }
 
     public void SetGitAutoCommit(bool enabled, int intervalMinutes, string messageTemplate)
@@ -654,6 +706,13 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         get => Store.Markdown;
         set => Store.UpdateContent(value);
+    }
+
+    public async Task<string?> SaveImageAttachmentAsync(byte[] pngBytes)
+    {
+        if (!Store.HasPath) return null;
+        return await _attachmentService.SaveImageAsync(
+            Store.FilePath!, pngBytes, "image-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture) + ".png");
     }
 
     public bool CanUndo => Store.CanUndo;
@@ -1658,7 +1717,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     public async Task SaveAsAsync(string path)
     {
         var previous = Store.FilePath;
-        await Store.SaveAsync(path, Store.Markdown);
+        await Store.SaveAsync(path, Store.Markdown, ResolveSaveEncoding());
         ClearSaveFailure();
         if (!Store.IsCurrent(path)) return;
         if (!_rootsService.Roots.Any(root => WorkspaceRootsService.ContainsFile(root.Path, path)))

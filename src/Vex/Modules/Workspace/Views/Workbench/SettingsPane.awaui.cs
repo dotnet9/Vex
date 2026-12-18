@@ -32,6 +32,7 @@ public sealed partial class SettingsPane
     private readonly State<string> _gitAutoMinutes = new("10");
     private readonly State<string> _gitAutoTemplate = new("chore: auto commit {date}");
     private readonly State<string> _gitStatus = new(string.Empty);
+    private readonly State<string> _exportDirectory = new(string.Empty);
     private Vex.Modules.Mcp.Services.McpAuditEntry[] _auditEntries = [];
     private static readonly int[] McpTabChoices = [0, 1, 2];
     private static readonly string[] McpTabKeys = [VexL.SettingsMcp, VexL.PrefMcpClients, VexL.McpTabAudit];
@@ -47,6 +48,17 @@ public sealed partial class SettingsPane
     private static readonly string[] MotionKeys = [VexL.MotionFull, VexL.MotionReduced, VexL.MotionOff];
     private static readonly string[] RadiusKeys = [VexL.RadiusSquare, VexL.RadiusCompact, VexL.RadiusStandard];
     private static readonly int[] Choices = [0, 1, 2];
+    private static readonly int[] EncodingChoices = [0, 1, 2];
+    private static readonly string[] EncodingKeys = ["utf-8", "utf-8-bom", "gbk"];
+    private static readonly string[] EncodingLabelKeys = [VexL.EncodingUtf8, VexL.EncodingUtf8Bom, VexL.EncodingGbk];
+    private static readonly int[] NewlineChoices = [0, 1, 2];
+    private static readonly string[] NewlineKeys = ["system", "lf", "crlf"];
+    private static readonly string[] NewlineLabelKeys = [VexL.NewlineSystem, VexL.NewlineLf, VexL.NewlineCrlf];
+    private static readonly int[] ExportFormatChoices = [0, 1, 2, 3, 4];
+    private static readonly string[] ExportFormatKeys = ["html", "md", "pdf", "png", "docx"];
+    private static readonly int[] ImagePasteChoices = [0, 1, 2];
+    private static readonly string[] ImagePasteModeKeys = ["file", "base64", "skip"];
+    private static readonly string[] ImagePasteLabelKeys = [VexL.ImagePasteFile, VexL.ImagePasteBase64, VexL.ImagePasteSkip];
 
     protected override void OnMount()
     {
@@ -58,6 +70,7 @@ public sealed partial class SettingsPane
         _gitAutoOn.Value = Vm.Git.AutoCommitEnabled;
         _gitAutoMinutes.Value = Vm.Git.AutoCommitIntervalMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture);
         _gitAutoTemplate.Value = Vm.Git.AutoCommitMessage;
+        _exportDirectory.Value = Vm.DefaultExportDirectory;
         _draftTemplate = RenderDraft;
         _drafts = Vm.ListDrafts().ToArray();
         Vm.PropertyChanged += OnPropertyChanged;
@@ -76,7 +89,7 @@ public sealed partial class SettingsPane
             UpdateLabels();
             Invalidate();
         }
-        if (e.PropertyName is nameof(WorkbenchViewModel.GitSettingsVersion) or nameof(WorkbenchViewModel.FileName))
+        if (e.PropertyName is nameof(WorkbenchViewModel.PreferencesVersion) or nameof(WorkbenchViewModel.GitSettingsVersion) or nameof(WorkbenchViewModel.FileName))
         {
             _gitName.Value = Vm.Git.IdentityName;
             _gitEmail.Value = Vm.Git.IdentityEmail;
@@ -85,6 +98,20 @@ public sealed partial class SettingsPane
             or nameof(WorkbenchViewModel.AutoSaveDelayMilliseconds) or nameof(WorkbenchViewModel.TypographyKey)
             or nameof(WorkbenchViewModel.McpStatusText) or nameof(WorkbenchViewModel.McpRequireConfirmation)) Invalidate();
     }
+
+    private void SetEncoding(string value) => Vm.SetDocumentDefaults(value, Vm.DefaultNewline);
+
+    private void SetNewline(string value) => Vm.SetDocumentDefaults(Vm.DefaultEncoding, value);
+
+    private void SetExportFormat(string value) => Vm.SetExportDefaults(value, Vm.DefaultExportDirectory, Vm.ExportOpenAfter);
+
+    private void SetExportDirectory(string value) => _exportDirectory.Value = value;
+
+    private void SaveExportDirectory() => Vm.SetExportDefaults(Vm.DefaultExportFormat, _exportDirectory.Value.Trim(), Vm.ExportOpenAfter);
+
+    private void ToggleExportOpen() => Vm.SetExportDefaults(Vm.DefaultExportFormat, Vm.DefaultExportDirectory, !Vm.ExportOpenAfter);
+
+    private void SetImagePaste(string value) => Vm.SetImagePasteMode(value);
 
     private void SetGitName(string value) => _gitName.Value = value;
 

@@ -22,6 +22,7 @@ public static class Program
 
     public static int Main(string[] args)
     {
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
         VexApplication.LaunchArgs = args;
         CodeWF.Toolkit.Logging.Logger.Initialize(new CodeWF.Toolkit.Logging.LoggerOptions
         {
@@ -206,6 +207,12 @@ public sealed class VexApplication : Application
             savedSettings.GitAutoCommit,
             savedSettings.GitAutoCommitIntervalMinutes,
             savedSettings.GitAutoCommitMessage);
+        workbenchVm.SetDocumentDefaults(savedSettings.DefaultEncoding, savedSettings.DefaultNewline);
+        workbenchVm.SetExportDefaults(
+            savedSettings.DefaultExportFormat,
+            savedSettings.DefaultExportDirectory ?? string.Empty,
+            savedSettings.ExportOpenAfter);
+        workbenchVm.SetImagePasteMode(savedSettings.ImagePasteMode);
         if (savedSettings.IsFocusMode)
         {
             workbenchVm.ToggleFocusMode();
@@ -297,6 +304,18 @@ public sealed class VexApplication : Application
                     s.GitAutoCommit = workbenchVm.Git.AutoCommitEnabled;
                     s.GitAutoCommitIntervalMinutes = workbenchVm.Git.AutoCommitIntervalMinutes;
                     s.GitAutoCommitMessage = workbenchVm.Git.AutoCommitMessage;
+                });
+            }
+            if (e.PropertyName == nameof(WorkbenchViewModel.PreferencesVersion))
+            {
+                appSettings.Update(s =>
+                {
+                    s.DefaultEncoding = workbenchVm.DefaultEncoding;
+                    s.DefaultNewline = workbenchVm.DefaultNewline;
+                    s.DefaultExportFormat = workbenchVm.DefaultExportFormat;
+                    s.DefaultExportDirectory = workbenchVm.DefaultExportDirectory;
+                    s.ExportOpenAfter = workbenchVm.ExportOpenAfter;
+                    s.ImagePasteMode = workbenchVm.ImagePasteMode;
                 });
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.TypographyKey))

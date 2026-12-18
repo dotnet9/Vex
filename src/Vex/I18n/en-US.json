@@ -1501,7 +1501,25 @@
       "GitPrefIdentitySaved": "Git identity saved",
       "GitPrefAutoCommitInterval": "Auto commit interval (minutes)",
       "GitPrefAutoCommitSave": "Save Auto Commit Settings",
-      "GitPrefAutoCommitSaved": "Auto commit settings saved"
+      "GitPrefAutoCommitSaved": "Auto commit settings saved",
+      "SettingsEncoding": "Save Encoding",
+      "EncodingUtf8": "UTF-8",
+      "EncodingUtf8Bom": "UTF-8 BOM",
+      "EncodingGbk": "GBK",
+      "SettingsNewline": "Newline",
+      "NewlineSystem": "Follow System",
+      "NewlineLf": "LF",
+      "NewlineCrlf": "CRLF",
+      "ExportDefaultsHeading": "Export Defaults",
+      "ExportDefaultFormat": "Default Format",
+      "ExportDefaultDirectory": "Default Directory",
+      "ExportOpenAfter": "Open After Export",
+      "ExportDefaultRun": "Export Now",
+      "ExportCompletedFormat": "Exported {0}",
+      "ImagePasteHeading": "Image Paste",
+      "ImagePasteFile": "Save as File",
+      "ImagePasteBase64": "Embed Base64",
+      "ImagePasteSkip": "Skip Images"
     }
   }
 }

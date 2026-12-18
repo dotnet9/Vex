@@ -1508,6 +1508,24 @@ namespace Vex
         public static readonly string GitPrefAutoCommitInterval = "Vex.VexL.GitPrefAutoCommitInterval";
         public static readonly string GitPrefAutoCommitSave = "Vex.VexL.GitPrefAutoCommitSave";
         public static readonly string GitPrefAutoCommitSaved = "Vex.VexL.GitPrefAutoCommitSaved";
+        public static readonly string SettingsEncoding = "Vex.VexL.SettingsEncoding";
+        public static readonly string EncodingUtf8 = "Vex.VexL.EncodingUtf8";
+        public static readonly string EncodingUtf8Bom = "Vex.VexL.EncodingUtf8Bom";
+        public static readonly string EncodingGbk = "Vex.VexL.EncodingGbk";
+        public static readonly string SettingsNewline = "Vex.VexL.SettingsNewline";
+        public static readonly string NewlineSystem = "Vex.VexL.NewlineSystem";
+        public static readonly string NewlineLf = "Vex.VexL.NewlineLf";
+        public static readonly string NewlineCrlf = "Vex.VexL.NewlineCrlf";
+        public static readonly string ExportDefaultsHeading = "Vex.VexL.ExportDefaultsHeading";
+        public static readonly string ExportDefaultFormat = "Vex.VexL.ExportDefaultFormat";
+        public static readonly string ExportDefaultDirectory = "Vex.VexL.ExportDefaultDirectory";
+        public static readonly string ExportOpenAfter = "Vex.VexL.ExportOpenAfter";
+        public static readonly string ExportDefaultRun = "Vex.VexL.ExportDefaultRun";
+        public static readonly string ExportCompletedFormat = "Vex.VexL.ExportCompletedFormat";
+        public static readonly string ImagePasteHeading = "Vex.VexL.ImagePasteHeading";
+        public static readonly string ImagePasteFile = "Vex.VexL.ImagePasteFile";
+        public static readonly string ImagePasteBase64 = "Vex.VexL.ImagePasteBase64";
+        public static readonly string ImagePasteSkip = "Vex.VexL.ImagePasteSkip";
     }
 
 }
