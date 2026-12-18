@@ -235,6 +235,14 @@ public sealed partial class InstantPane
         _typing = true;
         try
         {
+            if (value.Length > 0 && value[^1] == '/' && (value.Length == 1 || char.IsWhiteSpace(value[^2])))
+            {
+                OpenSlashMenu(value.Length);
+            }
+            else if (_slashVisible.Peek())
+            {
+                _slashQuery.Value = value[_slashInsertOffset..];
+            }
             _draft.Value = value;
             Vm.Markdown = _edit.Update(value);
         }
@@ -244,8 +252,39 @@ public sealed partial class InstantPane
         }
     }
 
+    private readonly State<bool> _slashVisible = new(false);
+    private readonly State<string> _slashQuery = new(string.Empty);
+    private int _slashInsertOffset;
+
     private void OnEditorKeyDown(KeyEvent e)
     {
+        if (_slashVisible.Peek())
+        {
+            if (e.Key == "Escape")
+            {
+                CloseSlashMenu();
+                e.PreventDefault();
+                return;
+            }
+            if (e.Key == "Enter" && !e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control))
+            {
+                ApplySlash();
+                e.PreventDefault();
+                return;
+            }
+        }
+        if (_slashVisible.Peek())
+        {
+            if (e.Key is "ArrowDown") { MoveSlashIndex(1); e.PreventDefault(); return; }
+            if (e.Key is "ArrowUp") { MoveSlashIndex(-1); e.PreventDefault(); return; }
+            if (e.Key == "Escape") { CloseSlashMenu(); e.PreventDefault(); return; }
+            if (e.Key == "Enter" && !e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control))
+            {
+                ApplySlash();
+                e.PreventDefault();
+                return;
+            }
+        }
         if (e.Key == "Enter" && e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control))
         {
             ResetEditor();
@@ -269,4 +308,50 @@ public sealed partial class InstantPane
     }
 
     private string T(string key) => Vm.T(key);
+
+    private void OpenSlashMenu(int offset)
+    {
+        _slashInsertOffset = offset;
+        _slashQuery.Value = string.Empty;
+        _slashVisible.Value = true;
+        Invalidate();
+    }
+
+    private void CloseSlashMenu()
+    {
+        _slashVisible.Value = false;
+        _slashQuery.Value = string.Empty;
+        Invalidate();
+    }
+
+    private void ApplySlash()
+    {
+        var items = FilteredSlashItems();
+        if (_slashIndex >= items.Count) _slashIndex = 0;
+        var insert = items.Count > 0 ? items[_slashIndex].Insert : string.Empty;
+        CloseSlashMenu();
+        if (insert.Length == 0) return;
+        var value = _draft.Value;
+        var caret = Math.Min(_slashInsertOffset, value.Length);
+        _draft.Value = value[..caret] + insert + value[caret..];
+        Vm.Markdown = _edit.Update(_draft.Value);
+    }
+
+    private int _slashIndex;
+
+    private void MoveSlashIndex(int delta)
+    {
+        var items = FilteredSlashItems();
+        if (items.Count == 0) return;
+        _slashIndex = ((_slashIndex + delta) % items.Count + items.Count) % items.Count;
+        Invalidate();
+    }
+
+    private System.Collections.Generic.IReadOnlyList<Vex.Core.Paste.SlashMenuItem> FilteredSlashItems()
+    {
+        var query = _slashQuery.Value;
+        return query.Length == 0
+            ? Vex.Core.Paste.SlashMenuItems.Default
+            : Vex.Core.Paste.SlashMenuItems.Default.Where(item => item.Label.Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
+    }
 }

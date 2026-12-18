@@ -1,6 +1,7 @@
 using System;
 using AwA.Arc;
 using StreamMark.AwAUI;
+using StreamMark.AwAUI.Rendering;
 using AwAUI.Mvvm;
 using AwAUI.UI;
 using CodeWF.Toolkit.EventBus;
@@ -114,6 +115,22 @@ public sealed partial class PreviewPane
         if (_view is not null)
         {
             _view.Theme = BuildTheme();
+        }
+    }
+
+    private void OnLinkClicked(LinkClickedEventArgs args)
+    {
+        if (string.IsNullOrWhiteSpace(args.Url)) return;
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(args.Url)
+            {
+                UseShellExecute = true,
+            });
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Preview] {error}", error);
         }
     }
 

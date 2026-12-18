@@ -27,7 +27,7 @@
                         }
                     </div>
                 }
-                <Markdown Text="@(_preview?.Value ?? string.Empty)" IsTaskInteractionEnabled="true" BlockSpacing="18" Services="@Services" FontSize="@_typeSize.Value" LineHeight="@_typeLeading.Value" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" />
+                <Markdown Text="@(_preview?.Value ?? string.Empty)" IsTaskInteractionEnabled="true" BlockSpacing="18" Services="@Services" FontSize="@_typeSize.Value" LineHeight="@_typeLeading.Value" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" OnLinkClicked="OnLinkClicked" />
             }
         </div>
         <DocumentWatermark Vm="@Vm" />

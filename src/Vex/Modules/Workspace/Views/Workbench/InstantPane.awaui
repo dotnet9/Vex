@@ -13,6 +13,18 @@
             if (_activeIndex.Value == block.Index)
             {
                 <div @key="block.Index" class="instant-block editing" @onkeydown="OnEditorKeyDown">
+                @if (_slashVisible?.Value ?? false)
+                {
+                    <div class="slash-menu" role="listbox" aria-label="slash">
+                        @foreach (var (item, index) in FilteredSlashItems().Select((item, index) => (item, index)))
+                        {
+                            var localIndex = index;
+                            <div @key="item.Label" class="@(localIndex == _slashIndex ? "slash-item on" : "slash-item")" role="option" aria-selected="@(localIndex == _slashIndex)" @onclick="() => { _slashIndex = localIndex; ApplySlash(); }">
+                                <text>@item.Label</text>
+                            </div>
+                        }
+                    </div>
+                }
                     <TextBox Class="instant-editor" Text="@_draft.Value" TextChanged="OnDraftInput" AcceptsReturn="true" />
                     <text class="instant-hint">@T(VexL.InstantHint)</text>
                 </div>
@@ -505,4 +517,34 @@
         color: var(--fg);
         padding: 0;
     }
+
+    .slash-menu {
+        position: fixed;
+        z-index: 220;
+        min-width: 200px;
+        max-height: 280px;
+        overflow-y: auto;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background-color: var(--vex-pop, var(--panel));
+        box-shadow: var(--pop-shadow);
+    }
+
+    .slash-item {
+        padding: 5px 10px;
+        min-height: 28px;
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+        color: var(--fg);
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .slash-item:hover, .slash-item.on {
+        background-color: color-mix(in srgb, var(--accent) 6%, var(--panel));
+        color: var(--accent);
+    }
+
 </style>
