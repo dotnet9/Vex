@@ -1,5 +1,7 @@
 name: ci
 
+# Build solution and run headless test suites on every push to main.
+
 on:
   push:
     branches: [main]
