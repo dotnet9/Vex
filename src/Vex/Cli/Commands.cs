@@ -12,9 +12,12 @@ public static class Commands
         vex --help | --version
         vex git [-C <repo>] status | log [1..500] | diff <path>
         vex git [-C <repo>] commit -m <message> (--all | -- <path>...)
-        vex git [-C <repo>] push [branch] | tag <name> | push-tag <name>
+        vex git [-C <repo>] push [branch] | pull | branch [<name>]
+        vex git [-C <repo>] tag <name> | push-tag <name>
         vex convert <input.md|.markdown|.mdown|.txt> <output.html|.docx|.png|.pdf> [--force]
         vex convert <input.html|.htm> <output.md|.markdown> [--force]
+        vex wechat <input.md> <output.html>
+        vex open <path> | new
         """;
 
     public static int Run(string[] args)
@@ -35,6 +38,7 @@ public static class Commands
             if (args is ["git", .. var git]) return RunGit(git);
             if (args is ["convert", _, _] or ["convert", _, _, "--force"])
                 return ConvertFile(args[1], args[2], args.Length == 4);
+            if (args is ["wechat", _, _]) return ExportWechat(args[1], args[2]);
             return Invalid();
         }
         catch (Exception error)
@@ -65,9 +69,23 @@ public static class Commands
             return GitCli.Run(["--git-run", root, "commit", title]);
         if (args is ["log", var count] && (!int.TryParse(count, out var n) || n is < 1 or > 500))
             return Invalid();
-        if (args is ["status" or "log" or "push"] or ["log" or "diff" or "push" or "tag" or "push-tag", _])
+        if (args is ["status" or "log" or "push" or "pull" or "branch"] or ["log" or "diff" or "push" or "tag" or "push-tag" or "branch", _])
             return GitCli.Run(["--git-run", root, .. args]);
         return Invalid();
+    }
+
+    private static int ExportWechat(string input, string output)
+    {
+        input = Path.GetFullPath(input);
+        output = Path.GetFullPath(output);
+        if (!File.Exists(input)) throw new FileNotFoundException(null, input);
+        if (Path.GetExtension(output).ToLowerInvariant() is not ".html" and not ".htm") return Invalid();
+        var directory = Path.GetDirectoryName(output)!;
+        Directory.CreateDirectory(directory);
+        var html = PlatformCopyService.BuildHtml(File.ReadAllText(input), SocialCopyProfiles.Wechat);
+        File.WriteAllText(output, html, new System.Text.UTF8Encoding(false));
+        Console.WriteLine("VEX-OUTPUT " + output);
+        return 0;
     }
 
     private static int ConvertFile(string input, string output, bool overwrite)

@@ -1491,6 +1491,13 @@ namespace Vex
         public static readonly string SettingsMcpEnable = "Vex.VexL.SettingsMcpEnable";
         public static readonly string SettingsMcpDisable = "Vex.VexL.SettingsMcpDisable";
         public static readonly string SettingsMcpTokenMissing = "Vex.VexL.SettingsMcpTokenMissing";
+        public static readonly string NoticeSaveFailedFormat = "Vex.VexL.NoticeSaveFailedFormat";
+        public static readonly string NoticeRetrySave = "Vex.VexL.NoticeRetrySave";
+        public static readonly string NoticeDismiss = "Vex.VexL.NoticeDismiss";
+        public static readonly string NoticeExternalBody = "Vex.VexL.NoticeExternalBody";
+        public static readonly string NoticeExternalCompare = "Vex.VexL.NoticeExternalCompare";
+        public static readonly string NoticeDraftsFormat = "Vex.VexL.NoticeDraftsFormat";
+        public static readonly string NoticeDraftsOpen = "Vex.VexL.NoticeDraftsOpen";
     }
 
 }

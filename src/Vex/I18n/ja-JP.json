@@ -659,7 +659,6 @@
       "StatusColumn": "列",
       "StatusWords": "単語",
       "StatusWordCount": "文字数",
-
       "FindWrapped": "先頭に戻って検索しました",
       "GotoLine": "行へ移動",
       "StatusCharacters": "文字",
@@ -1485,7 +1484,14 @@
       "SettingsMcpGenerateToken": "トークン生成",
       "SettingsMcpEnable": "有効化",
       "SettingsMcpDisable": "無効化",
-      "SettingsMcpTokenMissing": "先にトークンを生成してください"
+      "SettingsMcpTokenMissing": "先にトークンを生成してください",
+      "NoticeSaveFailedFormat": "保存失敗：{0}",
+      "NoticeRetrySave": "保存を再試行",
+      "NoticeDismiss": "閉じる",
+      "NoticeExternalBody": "ファイルがディスク上で外部変更されました",
+      "NoticeExternalCompare": "外部バージョンと比較",
+      "NoticeDraftsFormat": "未復元の下書きが{0}件あります",
+      "NoticeDraftsOpen": "下書きファイルを開く"
     }
   }
 }

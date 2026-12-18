@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using System.ComponentModel;
@@ -46,6 +47,10 @@ public sealed partial class WorkbenchView
     private readonly State<bool> _draftPreviewVisible = new(false);
     private ObservableStateAdapter<long>? _draftDetectionAdapter;
     private State<long>? _draftDetection;
+    private ObservableStateAdapter<bool>? _saveFailureAdapter;
+    private State<bool>? _saveFailureVisible;
+    private readonly State<bool> _noticeExternal = new(false);
+    private readonly State<IReadOnlyList<DraftEntry>> _noticeDrafts = new(Array.Empty<DraftEntry>());
     private long _seenDraftVersion;
     private bool _sidebarResizing;
     private float _sidebarDragStartX;
@@ -131,6 +136,9 @@ public sealed partial class WorkbenchView
         _searchTemplate = RenderSearchResult;
         _draftDetectionAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.DraftDetectionVersion), x => x.DraftDetectionVersion);
         _draftDetection = _draftDetectionAdapter.State;
+        _saveFailureAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.SaveFailureVersion), x => x.HasSaveFailure);
+        _saveFailureVisible = _saveFailureAdapter.State;
+        _noticeDrafts.Value = Vm.OtherDrafts;
         _themeService = Vm.ThemeService;
         _appearance = Root?.Host?.Window.GetFeature<IAppearancePreference>();
         if (_appearance is not null)
@@ -170,6 +178,9 @@ public sealed partial class WorkbenchView
         _draftDetectionAdapter?.Dispose();
         _draftDetectionAdapter = null;
         _draftDetection = null;
+        _saveFailureAdapter?.Dispose();
+        _saveFailureAdapter = null;
+        _saveFailureVisible = null;
     }
 
     private void KeepCurrentVersion()
@@ -205,6 +216,7 @@ public sealed partial class WorkbenchView
     private void CancelConflict()
     {
         _conflictVisible.Value = false;
+        _noticeExternal.Value = true;
         Vm.SetStatus(T(VexL.WorkbenchExternalChanged));
     }
 
@@ -1020,6 +1032,8 @@ public sealed partial class WorkbenchView
             }
             else await Vm.SaveAsync();
             _conflictVisible.Value = false;
+            Vm.ClearSaveFailure();
+            _noticeExternal.Value = false;
             return !Vm.IsDirty;
         }
         catch (DocumentConflictException error)
@@ -1030,9 +1044,37 @@ public sealed partial class WorkbenchView
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Save] {error}", error);
+            Vm.NotifySaveFailure(path ?? string.Empty);
             Vm.SetStatus(Vm.T(VexL.ErrorMessageCannotSaveFormat, path ?? T(VexL.WorkbenchUntitledTitle)));
         }
         return false;
+    }
+
+    private void RetrySave()
+    {
+        _ = SaveCurrentAsync(saveAs: false);
+    }
+
+    private void ShowExternalConflict()
+    {
+        _conflictVisible.Value = true;
+    }
+
+    private void DismissExternalNotice()
+    {
+        _noticeExternal.Value = false;
+    }
+
+    private void DismissDraftNotice()
+    {
+        _noticeDrafts.Value = Array.Empty<DraftEntry>();
+    }
+
+    private void OpenDraftFile(DraftEntry entry)
+    {
+        if (entry.FilePath is not { } draftPath || !File.Exists(draftPath)) return;
+        _noticeDrafts.Value = Array.Empty<DraftEntry>();
+        _ = Vm.OpenPathAsync(draftPath);
     }
 
     private void RegisterExport(string extension, string label) =>
@@ -1126,6 +1168,10 @@ public sealed partial class WorkbenchView
         if (e.PropertyName == nameof(WorkbenchViewModel.IsGitVisible))
         {
             _gitVisible.Value = Vm.IsGitVisible;
+        }
+        if (e.PropertyName == nameof(WorkbenchViewModel.FilePath))
+        {
+            _noticeDrafts.Value = Vm.OtherDrafts;
         }
         if (e.PropertyName is nameof(WorkbenchViewModel.FocusVersion) or nameof(WorkbenchViewModel.LanguageVersion) or nameof(WorkbenchViewModel.FilePath)
             or nameof(WorkbenchViewModel.IsGuiding) or nameof(WorkbenchViewModel.IsPresenting))

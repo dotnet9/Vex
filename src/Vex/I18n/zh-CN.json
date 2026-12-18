@@ -659,7 +659,6 @@
       "StatusColumn": "列",
       "StatusWords": "词数",
       "StatusWordCount": "字数",
-
       "FindWrapped": "已从开头继续查找",
       "GotoLine": "跳转到行",
       "StatusCharacters": "字符",
@@ -1485,7 +1484,14 @@
       "SettingsMcpGenerateToken": "生成令牌",
       "SettingsMcpEnable": "启用",
       "SettingsMcpDisable": "停用",
-      "SettingsMcpTokenMissing": "请先生成令牌"
+      "SettingsMcpTokenMissing": "请先生成令牌",
+      "NoticeSaveFailedFormat": "保存失败：{0}",
+      "NoticeRetrySave": "重试保存",
+      "NoticeDismiss": "关闭",
+      "NoticeExternalBody": "文件在磁盘上已被外部修改",
+      "NoticeExternalCompare": "比较外部版本",
+      "NoticeDraftsFormat": "发现 {0} 篇未恢复草稿",
+      "NoticeDraftsOpen": "打开草稿文件"
     }
   }
 }

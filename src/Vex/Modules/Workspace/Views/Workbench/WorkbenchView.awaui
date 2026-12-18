@@ -1,5 +1,29 @@
 <div class="ws-root @(_gitVisible.Value ? "git-mode" : null)" data-theme="@_theme.Value" data-palette="@_palette.Value" style="@CustomColors.Value" @onkeydown="OnGlobalKeyDown" @onpointermove="OnRootPointerMove" @onpointerup="OnRootPointerUp">
     <TitleBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" FilesVisible="@FilesVisible" OutlineVisible="@OutlineVisible" ToggleFiles="ToggleFileList" ToggleOutline="ToggleOutline" OpenRecent="OpenRecent" />
+    @if (_saveFailureVisible?.Value is true)
+    {
+        <div class="notice-row" data-kind="error" role="alert">
+            <div class="notice-msg"><text class="notice-strong">@Vm.T(VexL.NoticeSaveFailedFormat, Vm.SaveFailurePath ?? string.Empty)</text></div>
+            <Button Class="notice-act" @onclick="RetrySave">@T(VexL.NoticeRetrySave)</Button>
+            <Button Class="notice-x" AriaLabel="@T(VexL.NoticeDismiss)" @onclick="() => Vm.ClearSaveFailure()">×</Button>
+        </div>
+    }
+    @if (_noticeExternal.Value)
+    {
+        <div class="notice-row" role="status">
+            <div class="notice-msg"><text class="notice-strong">@T(VexL.NoticeExternalBody)</text></div>
+            <Button Class="notice-act" @onclick="ShowExternalConflict">@T(VexL.NoticeExternalCompare)</Button>
+            <Button Class="notice-x" AriaLabel="@T(VexL.NoticeDismiss)" @onclick="DismissExternalNotice">×</Button>
+        </div>
+    }
+    @if (_noticeDrafts.Value is { Count: > 0 } pendingDrafts)
+    {
+        <div class="notice-row" role="status">
+            <div class="notice-msg"><text class="notice-strong">@Vm.T(VexL.NoticeDraftsFormat, pendingDrafts.Count)</text></div>
+            <Button Class="notice-act" @onclick="() => OpenDraftFile(pendingDrafts[0])">@T(VexL.NoticeDraftsOpen)</Button>
+            <Button Class="notice-x" AriaLabel="@T(VexL.NoticeDismiss)" @onclick="DismissDraftNotice">×</Button>
+        </div>
+    }
     <div class="ws-frame" data-layout="@_layout.Value">
         <NavigationRail Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" GitVisible="@_gitVisible.Value" McpRunning="@_mcpRunning.Value" FileListToggleRequested="ToggleFileList" GitToggleRequested="ToggleGit" SettingsRequested="ToggleSettings" />
         @if (_gitVisible.Value)
@@ -320,6 +344,54 @@
 </style>
 
 <style global>
+    .notice-row {
+        position: relative;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--control-border);
+        background-color: var(--panel);
+        color: var(--fg);
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .notice-row[data-kind="error"] {
+        border-bottom-color: var(--status-error);
+        background-color: var(--status-error-bg);
+    }
+
+    .notice-row[data-kind="error"] .notice-msg strong {
+        color: var(--status-error);
+    }
+
+    .notice-msg {
+        flex: 1;
+        min-width: 180px;
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .notice-strong {
+        font-weight: 600;
+    }
+
+    .notice-act {
+        min-height: 26px;
+        padding: 2px 12px;
+        font-size: 13px;
+    }
+
+    .notice-x {
+        width: 26px;
+        min-width: 26px;
+        min-height: 26px;
+        padding: 0;
+        font-size: 14px;
+    }
+
     .git-mode .titlebar .files-toggle,
     .git-mode .titlebar .outline-toggle {
         display: none;

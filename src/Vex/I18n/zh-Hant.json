@@ -659,7 +659,6 @@
       "StatusColumn": "列",
       "StatusWords": "詞數",
       "StatusWordCount": "字數",
-
       "FindWrapped": "已從開頭繼續查找",
       "GotoLine": "跳至行",
       "StatusCharacters": "字元",
@@ -1485,7 +1484,14 @@
       "SettingsMcpGenerateToken": "產生權杖",
       "SettingsMcpEnable": "啟用",
       "SettingsMcpDisable": "停用",
-      "SettingsMcpTokenMissing": "請先產生權杖"
+      "SettingsMcpTokenMissing": "請先產生權杖",
+      "NoticeSaveFailedFormat": "儲存失敗：{0}",
+      "NoticeRetrySave": "重試儲存",
+      "NoticeDismiss": "關閉",
+      "NoticeExternalBody": "檔案已在磁碟上被外部修改",
+      "NoticeExternalCompare": "比對外部版本",
+      "NoticeDraftsFormat": "發現 {0} 篇未復原草稿",
+      "NoticeDraftsOpen": "開啟草稿檔案"
     }
   }
 }

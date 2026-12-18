@@ -36,6 +36,13 @@
             <div class="menu-item" @onclick="() => CopyPathFromMenu()">@T(VexL.CopyPath)</div>
         </div>
     }
+    @if (_previewVisible.Value)
+    {
+        <div class="file-preview" style="position:fixed; left:@(_previewX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_previewY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="tooltip">
+            <text class="file-preview-name">@_previewName.Value</text>
+            <text class="file-preview-body">@_previewText.Value</text>
+        </div>
+    }
 </div>
 
 <style>
@@ -68,6 +75,38 @@
         margin-bottom: 1px;
         padding: 0 7px;
         border-radius: 6px;
+        color: var(--fg);
+    }
+
+    .tree-pane .file-preview {
+        z-index: 260;
+        width: 300px;
+        max-height: 280px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background-color: var(--panel);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .tree-pane .file-preview-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+    }
+
+    .tree-pane .file-preview-body {
+        contain: layout;
+        overflow: hidden;
+        white-space: pre-wrap;
+        font-family: var(--mono, "Cascadia Code", Consolas, monospace);
+        font-size: 12px;
+        line-height: 1.55;
         color: var(--fg);
     }
 

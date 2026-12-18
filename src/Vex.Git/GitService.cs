@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using System.Text;
 using LibGit2Sharp;
 
@@ -594,7 +596,7 @@ public sealed class GitService : IDisposable
         {
             options.CredentialsProvider = (_, _, _) => new UsernamePasswordCredentials { Username = pat, Password = string.Empty };
         }
-        repo.Network.Fetch(remote.Name, null, options);
+        repo.Network.Fetch(remote.Name, remote.FetchRefSpecs.Select(refSpec => refSpec.Specification), options);
         var identity = IdentityOf(repo);
         var signature = new Signature(identity.Missing ? "Vex" : identity.Name, identity.Missing ? "vex@local" : identity.Email, DateTimeOffset.Now);
         var result = repo.MergeFetchedRefs(signature, new MergeOptions { FastForwardStrategy = FastForwardStrategy.FastForwardOnly });

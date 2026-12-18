@@ -56,6 +56,25 @@ public static class GitCli
                     branch: argument);
                 Console.WriteLine("GIT-EXEC pushed");
                 break;
+            case "pull":
+                git.PullFastForward(Environment.GetEnvironmentVariable(PatEnvironmentVariable) ?? string.Empty);
+                Console.WriteLine("GIT-EXEC pulled");
+                break;
+            case "branch":
+                if (argument is null)
+                {
+                    foreach (var branch in git.LocalBranches())
+                    {
+                        Console.WriteLine("GIT-BRANCH " + (branch.IsCurrent ? "* " : "  ") + branch.Name);
+                    }
+                    Console.WriteLine("GIT-BRANCH PASS");
+                }
+                else
+                {
+                    git.CreateBranch(argument);
+                    Console.WriteLine("GIT-EXEC branched " + argument);
+                }
+                break;
             case "tag":
                 git.CreateTag(argument ?? throw new ArgumentException("tag 需要名称。"));
                 Console.WriteLine("GIT-EXEC tagged " + argument);

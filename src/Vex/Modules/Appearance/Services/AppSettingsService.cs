@@ -55,6 +55,7 @@ public sealed class AppSettings
     public string? MapStyle { get; set; }
     public bool IsFocusMode { get; set; }
     public bool IsTypewriterMode { get; set; }
+    public bool AlwaysOnTop { get; set; }
     public List<string> ExpandedFolders { get; set; } = [];
     public string FileSortKey { get; set; } = "group";
     public List<string> CollapsedOutlineSections { get; set; } = [];

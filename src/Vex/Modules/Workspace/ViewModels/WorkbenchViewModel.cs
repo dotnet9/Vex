@@ -156,6 +156,8 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public bool IsTypewriterMode { get; private set; }
 
+    public bool IsAlwaysOnTop { get; private set; }
+
     public int FocusVersion { get; private set; }
 
     public void ToggleFocusMode()
@@ -164,6 +166,15 @@ public sealed class WorkbenchViewModel : ObservableObject
         FocusVersion++;
         RaisePropertyChanged(nameof(IsFocusMode));
         RaisePropertyChanged(nameof(FocusVersion));
+    }
+
+    public void ToggleAlwaysOnTop() => SetAlwaysOnTop(!IsAlwaysOnTop);
+
+    public void SetAlwaysOnTop(bool on)
+    {
+        if (IsAlwaysOnTop == on) return;
+        IsAlwaysOnTop = on;
+        RaisePropertyChanged(nameof(IsAlwaysOnTop));
     }
 
     public void ToggleTypewriterMode()
@@ -1615,6 +1626,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         var previous = Store.FilePath;
         await Store.SaveAsync(path, Store.Markdown);
+        ClearSaveFailure();
         if (!Store.IsCurrent(path)) return;
         if (!_rootsService.Roots.Any(root => WorkspaceRootsService.ContainsFile(root.Path, path)))
             EnsureWatcher(Path.GetDirectoryName(Path.GetFullPath(path))!);
@@ -1840,6 +1852,38 @@ public sealed class WorkbenchViewModel : ObservableObject
     }
 
     public IReadOnlyList<DraftEntry> ListDrafts() => _drafts.ListDrafts();
+
+    public IReadOnlyList<DraftEntry> OtherDrafts => _drafts.ListDrafts()
+        .Where(draft => draft.FilePath is null
+            || !Store.HasPath
+            || !string.Equals(Path.GetFullPath(draft.FilePath), Store.FilePath, StringComparison.OrdinalIgnoreCase))
+        .OrderByDescending(draft => draft.SavedAt)
+        .ToList();
+
+    public string? SaveFailurePath { get; private set; }
+
+    public long SaveFailureVersion { get; private set; }
+
+    public bool HasSaveFailure => SaveFailurePath is not null;
+
+    public void NotifySaveFailure(string path)
+    {
+        SaveFailurePath = path;
+        SaveFailureVersion++;
+        RaisePropertyChanged(nameof(SaveFailurePath));
+        RaisePropertyChanged(nameof(SaveFailureVersion));
+        RaisePropertyChanged(nameof(HasSaveFailure));
+    }
+
+    public void ClearSaveFailure()
+    {
+        if (SaveFailurePath is null) return;
+        SaveFailurePath = null;
+        SaveFailureVersion++;
+        RaisePropertyChanged(nameof(SaveFailurePath));
+        RaisePropertyChanged(nameof(SaveFailureVersion));
+        RaisePropertyChanged(nameof(HasSaveFailure));
+    }
 
     public void RestoreDraftAsUnsaved(DraftEntry entry)
     {

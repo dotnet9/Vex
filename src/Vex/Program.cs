@@ -18,6 +18,8 @@ namespace Vex;
 
 public static class Program
 {
+    internal static WorkbenchViewModel? WorkbenchVmRef;
+
     public static int Main(string[] args)
     {
         VexApplication.LaunchArgs = args;
@@ -38,7 +40,7 @@ public static class Program
         {
             return Vex.Cli.McpBridge.Run(args);
         }
-        if (args is ["git" or "convert" or "--git-run" or "--help" or "-h" or "--version", ..])
+        if (args is ["git" or "convert" or "wechat" or "--git-run" or "--help" or "-h" or "--version", ..])
         {
             return Vex.Cli.Commands.Run(args);
         }
@@ -69,6 +71,49 @@ public static class Program
             Directory.CreateDirectory(runtimeDirectory);
             File.WriteAllText(Path.Combine(runtimeDirectory, "verify-runtime.txt"), "NativeAOT runtime verification passed;");
             Console.WriteLine("NativeAOT runtime verification passed;");
+            return 0;
+        }
+        if (args.Contains(Vex.Core.Services.SingleInstance.NewWindowArgument) is false
+            && Vex.Core.Services.SingleInstance.TryAcquire(args, forwarded =>
+            {
+                var target = WorkbenchVmRef;
+                if (target is null) return;
+                foreach (var path in forwarded)
+                {
+                    if (File.Exists(path)) _ = target.OpenPathAsync(Path.GetFullPath(path));
+                    else if (Directory.Exists(path)) target.OpenFolder(Path.GetFullPath(path));
+                }
+            }) is false)
+        {
+            return 0;
+        }
+        if (args is ["open", .. var openTargets] && openTargets.Length > 0)
+        {
+            if (Vex.Core.Services.SingleInstance.TryForward(openTargets)) return 0;
+            args = openTargets;
+        }
+        else if (args is ["new"])
+        {
+            if (Vex.Core.Services.SingleInstance.TryForward([Vex.Core.Services.SingleInstance.NewDocumentArgument])) return 0;
+            args = [Vex.Core.Services.SingleInstance.NewDocumentArgument];
+        }
+        if (args.Contains(Vex.Core.Services.SingleInstance.NewWindowArgument) is false
+            && Vex.Core.Services.SingleInstance.TryAcquire(args, forwarded =>
+            {
+                var target = WorkbenchVmRef;
+                if (target is null) return;
+                foreach (var entry in forwarded)
+                {
+                    if (entry == Vex.Core.Services.SingleInstance.NewDocumentArgument)
+                    {
+                        target.NewDocument();
+                        continue;
+                    }
+                    if (File.Exists(entry)) _ = target.OpenPathAsync(Path.GetFullPath(entry));
+                    else if (Directory.Exists(entry)) target.OpenFolder(Path.GetFullPath(entry));
+                }
+            }) is false)
+        {
             return 0;
         }
         bool preferGpu = Array.IndexOf(args, "--software") < 0;
@@ -136,6 +181,7 @@ public sealed class VexApplication : Application
         LanguagePreferences.Apply(provider.GetRequiredService<I18nService>(), appSettings);
 
         var workbenchVm = provider.GetRequiredService<WorkbenchViewModel>();
+        Program.WorkbenchVmRef = workbenchVm;
         workbenchVm.SetLayout(savedSettings.Layout);
         workbenchVm.RestoreOutline(savedSettings.CollapsedOutlineSections);
         workbenchVm.SetFileSort(savedSettings.FileSortKey);
@@ -154,6 +200,8 @@ public sealed class VexApplication : Application
         {
             workbenchVm.SetMapStyle(mapStyle);
         }
+        workbenchVm.SetAlwaysOnTop(savedSettings.AlwaysOnTop);
+        workbenchVm.RegisterCommand("view.always-on-top", VexL.AlwaysOnTop, workbenchVm.ToggleAlwaysOnTop);
         if (savedSettings.IsFocusMode)
         {
             workbenchVm.ToggleFocusMode();
@@ -197,6 +245,10 @@ public sealed class VexApplication : Application
         if (fileArgument is not null && File.Exists(fileArgument))
         {
             _ = workbenchVm.OpenPathAsync(Path.GetFullPath(fileArgument));
+        }
+        if (LaunchArgs.Contains(Vex.Core.Services.SingleInstance.NewDocumentArgument))
+        {
+            workbenchVm.NewDocument();
         }
         workbenchVm.PropertyChanged += (_, e) =>
         {
@@ -282,9 +334,18 @@ public sealed class VexApplication : Application
                 {
                     mainWindow.WindowState = WindowState.Maximized;
                 }
+                mainWindow.Topmost = workbenchVm.IsAlwaysOnTop;
                 mainWindow.PositionChanged += SaveWindowBounds;
                 mainWindow.StateChanged += SaveWindowBounds;
                 mainWindow.Closed += SaveWindowBounds;
+                workbenchVm.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(WorkbenchViewModel.IsAlwaysOnTop))
+                    {
+                        mainWindow.Topmost = workbenchVm.IsAlwaysOnTop;
+                        appSettings.Update(s => s.AlwaysOnTop = workbenchVm.IsAlwaysOnTop);
+                    }
+                };
                 break;
             case SingleViewApplicationLifetime singleView:
                 singleView.MainView = new WorkbenchView

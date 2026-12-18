@@ -659,7 +659,6 @@
       "StatusColumn": "Col",
       "StatusWords": "Words",
       "StatusWordCount": "Words",
-
       "FindWrapped": "Search wrapped to the beginning",
       "GotoLine": "Go to Line",
       "StatusCharacters": "Chars",
@@ -1485,7 +1484,14 @@
       "SettingsMcpGenerateToken": "Generate Token",
       "SettingsMcpEnable": "Enable",
       "SettingsMcpDisable": "Disable",
-      "SettingsMcpTokenMissing": "Generate a token first"
+      "SettingsMcpTokenMissing": "Generate a token first",
+      "NoticeSaveFailedFormat": "Save failed: {0}",
+      "NoticeRetrySave": "Retry Save",
+      "NoticeDismiss": "Dismiss",
+      "NoticeExternalBody": "The file was changed externally on disk",
+      "NoticeExternalCompare": "Compare External Version",
+      "NoticeDraftsFormat": "{0} unrecovered drafts found",
+      "NoticeDraftsOpen": "Open Draft File"
     }
   }
 }

@@ -39,6 +39,12 @@ public sealed partial class FileTreeView
     private readonly State<bool> _menuIsFile = new(false);
     private readonly State<float> _menuX = new(0f);
     private readonly State<float> _menuY = new(0f);
+    private readonly State<bool> _previewVisible = new(false);
+    private readonly State<string> _previewName = new(string.Empty);
+    private readonly State<string> _previewText = new(string.Empty);
+    private readonly State<float> _previewX = new(0f);
+    private readonly State<float> _previewY = new(0f);
+    private readonly Dictionary<string, string> _previewCache = new(StringComparer.OrdinalIgnoreCase);
     private bool _dragMoved;
 
     protected override void OnMount()
@@ -366,6 +372,8 @@ public sealed partial class FileTreeView
                     BeginFileDrag(e, (string)item.Key);
                     ShowContextMenu(e, (string)item.Key, true);
                 },
+                OnPointerEnter = e => ShowPreview(e, (string)item.Key),
+                OnPointerLeave = _ => _previewVisible.Value = false,
                 Children =
                 [
                     new AwAUI.UI.Text(badge ?? string.Empty) { Class = badgeClass },
@@ -395,6 +403,36 @@ public sealed partial class FileTreeView
                 },
             ],
         };
+    }
+
+    private static bool IsPreviewable(string path) =>
+        Path.GetExtension(path) is ".md" or ".markdown" or ".mdown" or ".txt";
+
+    private void ShowPreview(PointerEvent e, string path)
+    {
+        if (!IsPreviewable(path) || !File.Exists(path)) return;
+        if (!_previewCache.TryGetValue(path, out var preview))
+        {
+            try
+            {
+                using var reader = new StreamReader(path);
+                var buffer = new char[1200];
+                var read = reader.Read(buffer, 0, buffer.Length);
+                preview = new string(buffer, 0, read);
+                if (_previewCache.Count > 64) _previewCache.Clear();
+                _previewCache[path] = preview;
+            }
+            catch (Exception error)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[FilePreview] {error}", error);
+                return;
+            }
+        }
+        _previewName.Value = Path.GetFileName(path);
+        _previewX.Value = e.Position.X + 16;
+        _previewY.Value = e.Position.Y + 22;
+        _previewText.Value = preview;
+        _previewVisible.Value = true;
     }
 
     private TreeViewItem MapNode(FileNode node)
