@@ -48,6 +48,26 @@ public sealed class ConsoleCommandsTests : IDisposable
     }
 
     [Fact]
+    public void CreatesAndExportsWithoutOverwritingOrAcceptingAmbiguousOptions()
+    {
+        var input = Path.Combine(_root.FullName, "new.md");
+        var output = Path.ChangeExtension(input, ".html");
+        Assert.Equal(0, Commands.Run(["version"]));
+        Assert.Equal(0, Commands.Run(["new", input]));
+        File.WriteAllText(input, "# Test");
+        Assert.Equal(1, Commands.Run(["new", input]));
+        Assert.Equal("# Test", File.ReadAllText(input));
+        Assert.Equal(2, Commands.Run(["export", input, "-o"]));
+        Assert.Equal(2, Commands.Run(["export", input, "-f", "-o", output]));
+        Assert.Equal(2, Commands.Run(["export", input, "-f", "pdf", "--format", "html"]));
+        Assert.Equal(2, Commands.Run(["export", input, "--format", "pdf", "-o", output]));
+        Assert.False(File.Exists(output));
+        Assert.Equal(0, Commands.Run(["export", input, "-f", "HTML", "--output", output]));
+        Assert.Contains("Test", File.ReadAllText(output));
+        Assert.Equal(0, Commands.Run(["export", input, "--force", "-o", output]));
+    }
+
+    [Fact]
     public void RejectsUnknownCommandsAndIncompleteArguments()
     {
         Assert.Equal(0, Commands.Run(["--help"]));

@@ -41,9 +41,11 @@ public static class GitCli
                 RunCommit(git, argument, pathsCsv, selectedPaths?.Select(p => RelativePath(root, p)).ToArray());
                 break;
             case "diff":
-                var path = RelativePath(root, argument ?? throw new ArgumentException(nameof(argument)));
-                if (git.TextDiff(path) is { } diff)
+                var paths = argument is null ? git.Changes().Select(change => change.Path) : [RelativePath(root, argument)];
+                foreach (var path in paths)
                 {
+                    if (argument is null) Console.WriteLine("GIT-DIFF " + path);
+                    if (git.TextDiff(path) is not { } diff) continue;
                     foreach (var hunk in diff.Hunks)
                     {
                         Console.WriteLine(hunk.Header);

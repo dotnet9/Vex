@@ -9,27 +9,28 @@ namespace Vex.Cli;
 public static class Commands
 {
     private const string Usage = """
-        vex --help | --version
-        vex git [-C <repo>] status | log [1..500] | diff <path>
+        vex --help | version | --version
+        vex git [-C <repo>] status | log [-n] [1..500] | diff [path]
         vex git [-C <repo>] commit -m <message> (--all | -- <path>...)
         vex git [-C <repo>] push [branch] | pull | branch [<name>]
-        vex git [-C <repo>] tag <name> | push-tag <name>
+        vex git [-C <repo>] tag <name> | push-tag <name> | push --tag <name>
         vex convert <input.md|.markdown|.mdown|.txt> <output.html|.docx|.png|.pdf> [--force]
         vex convert <input.html|.htm> <output.md|.markdown> [--force]
-        vex wechat <input.md> <output.html>
-        vex open <path> | new
+        vex export <input.md> [-f html|pdf|docx|png] [-o path] [--force]
+        vex wechat <input.md> [output.html | -o output.html]
+        vex open <path> | new [file.md]
         """;
 
     public static int Run(string[] args)
     {
         try
         {
-            if (args is [] or ["help" or "--help" or "-h"] or ["git" or "convert", "--help" or "-h"])
+            if (args is [] or ["help" or "--help" or "-h"] or ["git" or "convert" or "export" or "wechat" or "open" or "new", "--help" or "-h"])
             {
                 Console.WriteLine(Usage);
                 return 0;
             }
-            if (args is ["--version"])
+            if (args is ["--version" or "version"])
             {
                 Console.WriteLine(typeof(Commands).Assembly.GetName().Version);
                 return 0;
@@ -38,7 +39,20 @@ public static class Commands
             if (args is ["git", .. var git]) return RunGit(git);
             if (args is ["convert", _, _] or ["convert", _, _, "--force"])
                 return ConvertFile(args[1], args[2], args.Length == 4);
-            if (args is ["wechat", _, _]) return ExportWechat(args[1], args[2]);
+            if (args is ["export", var input, .. var options]) return Export(input, options);
+            if (args is ["wechat", var article]) return ExportWechat(article, Path.ChangeExtension(article, "wechat.html"));
+            if (args is ["wechat", _, "-o", _]) return ExportWechat(args[1], args[3]);
+            if (args is ["wechat", _, _] && args[2] != "-o") return ExportWechat(args[1], args[2]);
+            if (args is ["new", var name])
+            {
+                if (Path.GetExtension(name).ToLowerInvariant() is not (".md" or ".markdown" or ".mdown" or ".txt")) return Invalid();
+                var path = Path.GetFullPath(name);
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                using var created = File.Open(path, FileMode.CreateNew, FileAccess.Write);
+                Console.WriteLine("VEX-OUTPUT " + path);
+                return 0;
+            }
+            if (args is ["open", _] or ["new"]) return Launch(args);
             return Invalid();
         }
         catch (Exception error)
@@ -47,6 +61,45 @@ public static class Commands
             Console.Error.WriteLine("VEX-ERROR " + error.Message);
             return 1;
         }
+    }
+
+    private static int Launch(string[] args)
+    {
+        var target = args.Length == 1 ? Vex.Core.Services.SingleInstance.NewDocumentArgument : Path.GetFullPath(args[1]);
+        if (args.Length > 1 && !File.Exists(target)) throw new FileNotFoundException(null, target);
+        if (Vex.Core.Services.SingleInstance.TryForward([target])) return 0;
+        var desktop = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", OperatingSystem.IsWindows() ? "Vex.exe" : "Vex"));
+        if (!File.Exists(desktop)) throw new FileNotFoundException(null, desktop);
+        var start = new System.Diagnostics.ProcessStartInfo(desktop) { UseShellExecute = false };
+        start.ArgumentList.Add(args[0]);
+        if (args.Length > 1) start.ArgumentList.Add(target);
+        using var app = System.Diagnostics.Process.Start(start);
+        return app is null ? 1 : 0;
+    }
+
+    private static int Export(string input, string[] options)
+    {
+        string? format = null, output = null;
+        var overwrite = false;
+        for (var i = 0; i < options.Length; i++)
+        {
+            var option = options[i];
+            if (option == "--force" && !overwrite)
+            {
+                overwrite = true;
+                continue;
+            }
+            if (i + 1 >= options.Length || options[i + 1].StartsWith('-') || string.IsNullOrWhiteSpace(options[i + 1])) return Invalid();
+            var value = options[++i];
+            if (option is "-f" or "--format" && format is null) format = value.ToLowerInvariant();
+            else if (option is "-o" or "--output" && output is null) output = value;
+            else return Invalid();
+        }
+        format ??= output is null ? "html" : Path.GetExtension(output).TrimStart('.').ToLowerInvariant();
+        if (format is not ("html" or "pdf" or "docx" or "png")) return Invalid();
+        output ??= Path.ChangeExtension(input, format);
+        if (!string.Equals("." + format, Path.GetExtension(output), StringComparison.OrdinalIgnoreCase)) return Invalid();
+        return ConvertFile(input, output, overwrite);
     }
 
     private static int Invalid()
@@ -63,6 +116,9 @@ public static class Commands
             root = Path.GetFullPath(path);
             args = rest;
         }
+        if (args is ["log", "-n", var countValue]) args = ["log", countValue];
+        if (args is ["diff"]) return GitCli.Run(["--git-run", root, "diff"]);
+        if (args is ["push", "--tag", var tag]) args = ["push-tag", tag];
         if (args is ["commit", "-m", var message, "--", _, ..])
             return GitCli.Run(["--git-run", root, "commit", message], args[4..]);
         if (args is ["commit", "-m", var title, "--all"])
