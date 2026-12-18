@@ -89,8 +89,8 @@ jobs:
         with:
           name: release-${{ matrix.rid }}
           path: |
-            artifacts/release/*
-            temp_files/packages/*
+            artifacts/release/Vex-*
+            temp_files/packages/Vex-*
           if-no-files-found: error
 
   verify-and-release:
