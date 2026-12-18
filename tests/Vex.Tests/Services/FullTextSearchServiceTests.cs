@@ -75,5 +75,18 @@ public sealed class FullTextSearchServiceTests : IDisposable
         var results = await FullTextSearchService.SearchAsync(_root, "维刻", caseSensitive: false, maxHitsPerFile: 2);
         var hit = results.Single(r => r.FileName == "密集.md");
         Assert.Equal(2, hit.Hits.Count);
+        Assert.Equal(5, hit.MatchCount);
+    }
+
+    [Fact]
+    public async Task Search_UsesUnsavedTextAndPreservesTheOriginalColumn()
+    {
+        var file = Path.Combine(_root, "甲.md");
+        var result = Assert.Single(await FullTextSearchService.SearchFilesAsync([file], "test", false,
+            3, true, true, CancellationToken.None, file, "one\r\n  例 Test tail\r\n"));
+        var hit = Assert.Single(result.Hits);
+        Assert.Equal(file, hit.FilePath);
+        Assert.Equal((2, 5), (hit.Line, hit.Column));
+        Assert.Equal(("例 ", "Test", " tail"), (hit.Prefix, hit.Match, hit.Suffix));
     }
 }

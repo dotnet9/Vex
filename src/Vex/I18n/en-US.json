@@ -381,6 +381,7 @@
       "SpanForeground": "Text color",
       "SpanBackground": "Background color",
       "SpanClearStyles": "Clear styles",
+      "SpanSelectionRequired": "Select text before applying a style.",
       "InlineCode": "Inline code",
       "Link": "Link",
       "Image": "Image",

@@ -387,6 +387,7 @@ namespace Vex
         public static readonly string SpanForeground = "Vex.VexL.SpanForeground";
         public static readonly string SpanBackground = "Vex.VexL.SpanBackground";
         public static readonly string SpanClearStyles = "Vex.VexL.SpanClearStyles";
+        public static readonly string SpanSelectionRequired = "Vex.VexL.SpanSelectionRequired";
         public static readonly string InlineCode = "Vex.VexL.InlineCode";
         public static readonly string Link = "Vex.VexL.Link";
         public static readonly string Image = "Vex.VexL.Image";

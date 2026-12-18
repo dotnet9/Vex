@@ -109,6 +109,15 @@ public sealed class GitViewModelOperationsTests : IDisposable
         var vm = CreateViewModel();
 
         Assert.True(vm.CreateTagForCurrentRepo("v1.0"));
+        File.AppendAllText(file, "changes");
+        using (var service = new Vex.Git.GitService(_root)) service.CommitPaths([file], "changes");
+        vm.Refresh();
+        var first = vm.History[1].Sha;
+        Assert.Null(vm.CreateTag("v1.0.1", first));
+        using var repository = new LibGit2Sharp.Repository(_root);
+        Assert.Equal(repository.Head.Tip.Parents.Single().Sha, repository.Tags["v1.0.1"].Target.Sha);
+        Assert.NotNull(vm.CreateTag("v1.0.1", first));
+        Assert.NotNull(vm.CreateTag("bad..tag", first));
         var pushError = vm.PushTag("v1.0");
         Assert.NotNull(pushError);
     }

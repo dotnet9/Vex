@@ -543,7 +543,9 @@ public static class ChapterMapLayout
         return (item.Cx + vx * k, item.Cy + vy * k);
     }
 
-    public static int SeriesCount => 5;
+    private static readonly string[] Series = ["#7466e0", "#d9ad53", "#70a98b", "#c583b5", "#62a5c2"];
+    public static int SeriesCount => Series.Length;
+    public static string BranchColor(int index) => Series[index % SeriesCount];
 
     public static int BranchIndexOf(Item item)
     {
@@ -575,19 +577,26 @@ public static class ChapterMapLayout
             .Append(' ').Append(P(graph.Height + 24)).Append("\" width=\"64\" height=\"44\">");
         foreach (var link in graph.Links)
         {
+            var color = style == "colorful" && !link.IsSpine ? BranchColor(BranchIndexOf(link.Child)) : "currentColor";
             builder.Append("<path d=\"").Append(link.Path)
-                .Append("\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" opacity=\"")
+                .Append("\" fill=\"none\" stroke=\"").Append(color).Append("\" stroke-width=\"3\" opacity=\"")
                 .Append(style == "mono" ? "0.8" : "0.6").Append("\"/>");
         }
         foreach (var item in graph.Items)
         {
             var isRoot = item.Parent is null;
-            var fill = isRoot && style != "outline" && style != "underline" ? "currentColor" : "none";
-            var stroke = isRoot && style == "underline" ? "none" : "currentColor";
+            var stroke = !isRoot && style == "colorful" ? BranchColor(BranchIndexOf(item)) : "currentColor";
+            var fill = isRoot && style != "outline" || style == "colorful" ? stroke : "none";
+            if (!isRoot && style == "underline")
+            {
+                builder.Append("<path d=\"M").Append(P(item.X)).Append(' ').Append(P(item.Y + item.Height))
+                    .Append("h").Append(P(item.Width)).Append("\" stroke=\"currentColor\" stroke-width=\"4\"/>");
+                continue;
+            }
             var opacity = isRoot && fill == "none" ? "1" : "0.75";
             builder.Append("<rect x=\"").Append(P(item.X)).Append("\" y=\"").Append(P(item.Y))
                 .Append("\" width=\"").Append(P(item.Width)).Append("\" height=\"").Append(P(item.Height))
-                .Append("\" rx=\"4\" fill=\"").Append(fill).Append("\" stroke=\"").Append(stroke)
+                .Append("\" rx=\"").Append(style == "capsule" ? "20" : "4").Append("\" fill=\"").Append(fill).Append("\" stroke=\"").Append(stroke)
                 .Append("\" stroke-width=\"2\" opacity=\"").Append(opacity).Append("\"/>");
         }
         builder.Append("</svg>");

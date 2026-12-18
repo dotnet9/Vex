@@ -41,7 +41,7 @@ public static class Program
         {
             return Vex.Cli.McpBridge.Run(args);
         }
-        if (args is ["git" or "convert" or "wechat" or "--git-run" or "--help" or "-h" or "--version", ..])
+        if (args is ["git" or "convert" or "export" or "wechat" or "--git-run" or "--help" or "-h" or "--version" or "version", ..] or ["new", _])
         {
             return Vex.Cli.Commands.Run(args);
         }
@@ -192,11 +192,13 @@ public sealed class VexApplication : Application
         workbenchVm.SetTypography(savedSettings.Typography);
         workbenchVm.SetAutoSave(savedSettings.AutoSave, savedSettings.AutoSaveDelayMilliseconds);
         workbenchVm.SetMcpRequireConfirmation(savedSettings.McpRequireConfirmation);
+        workbenchVm.SetMcpAccess(savedSettings.McpAccessScope, savedSettings.McpAllowedWorkspacePath);
         workbenchVm.SetMapDisplay(
             savedSettings.MindMapSummaryLength,
             savedSettings.MindMapShowParagraphs,
             savedSettings.MindMapShowLists,
             savedSettings.MindMapShowBlocks);
+        if (savedSettings.MapLayout is { } layoutMode) workbenchVm.SetMapLayout(layoutMode);
         if (savedSettings.MapStyle is { } mapStyle)
         {
             workbenchVm.SetMapStyle(mapStyle);
@@ -212,6 +214,7 @@ public sealed class VexApplication : Application
             savedSettings.DefaultExportFormat,
             savedSettings.DefaultExportDirectory ?? string.Empty,
             savedSettings.ExportOpenAfter);
+        workbenchVm.SetPdfPage(savedSettings.PdfSize, savedSettings.PdfMargin);
         workbenchVm.SetImagePasteMode(savedSettings.ImagePasteMode);
         if (savedSettings.IsFocusMode)
         {
@@ -293,6 +296,14 @@ public sealed class VexApplication : Application
                     s.AutoSaveDelayMilliseconds = workbenchVm.AutoSaveDelayMilliseconds;
                 });
             }
+            if (e.PropertyName == nameof(WorkbenchViewModel.McpAccessScope))
+            {
+                appSettings.Update(s =>
+                {
+                    s.McpAccessScope = workbenchVm.McpAccessScope;
+                    s.McpAllowedWorkspacePath = workbenchVm.McpAllowedWorkspacePath;
+                });
+            }
             if (e.PropertyName == nameof(WorkbenchViewModel.McpRequireConfirmation))
             {
                 appSettings.Update(s => s.McpRequireConfirmation = workbenchVm.McpRequireConfirmation);
@@ -315,6 +326,8 @@ public sealed class VexApplication : Application
                     s.DefaultExportFormat = workbenchVm.DefaultExportFormat;
                     s.DefaultExportDirectory = workbenchVm.DefaultExportDirectory;
                     s.ExportOpenAfter = workbenchVm.ExportOpenAfter;
+                    s.PdfSize = workbenchVm.PdfSize;
+                    s.PdfMargin = workbenchVm.PdfMargin;
                     s.ImagePasteMode = workbenchVm.ImagePasteMode;
                 });
             }
@@ -329,6 +342,8 @@ public sealed class VexApplication : Application
                     s.ActiveWorkspaceRoot = workbenchVm.RootPath;
                 });
             }
+            if (e.PropertyName == nameof(WorkbenchViewModel.MapLayout))
+                appSettings.Update(s => s.MapLayout = workbenchVm.MapLayout);
             if (e.PropertyName == nameof(WorkbenchViewModel.MapSettingsVersion))
             {
                 appSettings.Update(s =>

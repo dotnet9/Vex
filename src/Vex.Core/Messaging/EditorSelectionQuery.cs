@@ -4,6 +4,7 @@ namespace Vex.Core.Messaging;
 
 public sealed class EditorSelectionQuery : Query<EditorSelectionInfo>
 {
+    public object? Owner { get; init; }
     public override EditorSelectionInfo Result { get; set; } = new(string.Empty, 0, 0);
 }
 

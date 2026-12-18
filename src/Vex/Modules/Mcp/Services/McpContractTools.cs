@@ -204,9 +204,8 @@ internal sealed class GetSelectionTool : ContractTool
 
     protected override string InvokeCore(JsonElement args)
     {
-        var request = new EditorSelectionQuery();
-        EventBus.Default.Query(request);
-        return Ok(new McpSelectionResult(request.Result.StartOffset, request.Result.Length, request.Result.Text));
+        var selection = Vm.EditorSelection();
+        return Ok(new McpSelectionResult(selection.StartOffset, selection.Length, selection.Text));
     }
 }
 
@@ -269,26 +268,15 @@ internal sealed class ListFilesTool : ContractTool
 
     protected override string InvokeCore(JsonElement args)
     {
-        var files = new List<string>();
-        Collect(Vm.TreeRoot, files);
-        return Ok(new FilesResult(files.Select(Path.GetFullPath).ToArray()));
-    }
-
-    private static void Collect(FileNode? node, List<string> files)
-    {
-        if (node is null)
+        if (Vm.McpDirectory is not { } directory)
+            return Ok(new FilesResult(Vm.FilePath is { } current && Vm.AllowsMcpDocument(current) ? [current] : []));
+        var options = new EnumerationOptions
         {
-            return;
-        }
-        if (node.IsDirectory is false)
-        {
-            files.Add(node.FullPath);
-            return;
-        }
-        foreach (var child in node.Children)
-        {
-            Collect(child, files);
-        }
+            RecurseSubdirectories = true,
+            AttributesToSkip = FileAttributes.ReparsePoint | FileAttributes.Hidden | FileAttributes.System
+        };
+        var files = Directory.EnumerateFiles(directory, "*", options).Where(Vm.AllowsMcpDocument);
+        return Ok(new FilesResult(files.ToArray()));
     }
 }
 
@@ -378,10 +366,7 @@ internal sealed class ReplaceSelectionTool : ContractTool
     protected override string InvokeCore(JsonElement args)
     {
         var text = ArgString(args, "text");
-        var request = new EditorSelectionQuery();
-        EventBus.Default.Query(request);
-        var start = request.Result.StartOffset;
-        var length = request.Result.Length;
+        var (_, start, length) = Vm.EditorSelection();
         var markdown = Vm.Markdown;
         if (start < 0 || start + length > markdown.Length)
         {
@@ -489,6 +474,7 @@ internal sealed class OpenDocumentTool : ContractTool
     protected override string InvokeCore(JsonElement args)
     {
         var path = ArgString(args, "path");
+        if (!Vm.AllowsMcpDocument(path)) return Fail("Document outside authorized scope.");
         if (!File.Exists(path))
         {
             return Fail("File not found: " + path);
@@ -515,7 +501,10 @@ internal sealed class CreateDocumentTool : ContractTool
 
     protected override string InvokeCore(JsonElement args)
     {
-        var path = Path.GetFullPath(ArgString(args, "path"));
+        var requested = ArgString(args, "path");
+        if (!Vm.AllowsMcpDocument(requested)) return Fail("Document outside authorized scope.");
+        if (Vm.IsDirty) return Fail("Current document has unsaved changes.");
+        var path = Path.GetFullPath(requested);
         var content = ArgString(args, "content");
         var overwrite = ArgBool(args, "overwrite");
         if (File.Exists(path) && overwrite is false)
@@ -527,7 +516,8 @@ internal sealed class CreateDocumentTool : ContractTool
         {
             Directory.CreateDirectory(directory);
         }
-        File.WriteAllText(path, content);
+        using (var stream = new FileStream(path, overwrite ? FileMode.Create : FileMode.CreateNew, FileAccess.Write))
+        using (var writer = new StreamWriter(stream)) writer.Write(content);
         Vm.OpenPathAsync(path).GetAwaiter().GetResult();
         return Ok(new CreatedResult(true, path));
     }
@@ -783,10 +773,7 @@ internal sealed class UiApplyEditorCommandTool : ContractTool
         {
             return Fail("Unknown editor command: " + command);
         }
-        var request = new EditorSelectionQuery();
-        EventBus.Default.Query(request);
-        var start = request.Result.StartOffset;
-        var length = request.Result.Length;
+        var (_, start, length) = Vm.EditorSelection();
         switch (command)
         {
             case "undo": Vm.Undo(); break;

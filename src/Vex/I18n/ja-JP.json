@@ -381,6 +381,7 @@
       "SpanForeground": "文字色",
       "SpanBackground": "背景色",
       "SpanClearStyles": "書式クリア",
+      "SpanSelectionRequired": "書式を設定するテキストを選択してください。",
       "InlineCode": "インラインコード",
       "Link": "リンク",
       "Image": "画像",

@@ -193,6 +193,16 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(PreferencesVersion));
     }
 
+    public string PdfSize { get; private set; } = "A4";
+    public double PdfMargin { get; private set; } = 10;
+    public void SetPdfPage(string size, double margin)
+    {
+        PdfSize = size is "Letter" or "A5" ? size : "A4";
+        PdfMargin = double.IsFinite(margin) ? Math.Clamp(Math.Round(margin), 10, 30) : 10;
+        PreferencesVersion++;
+        RaisePropertyChanged(nameof(PreferencesVersion));
+    }
+
     public void SetExportDefaults(string format, string directory, bool openAfter)
     {
         DefaultExportFormat = format is "html" or "pdf" or "png" or "docx" or "md" ? format : "html";
@@ -248,6 +258,18 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public bool IsGitVisible { get; private set; }
 
+    public event Action<string>? GitActionRequested;
+
+    public void RequestGitAction(string action)
+    {
+        if (!IsGitVisible)
+        {
+            ToggleGit();
+            if (action is "history" or "changes") Git.SetTab(action);
+        }
+        else GitActionRequested?.Invoke(action);
+    }
+
     public void ToggleGit()
     {
         IsGitVisible = !IsGitVisible;
@@ -284,7 +306,18 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         var document = new MarkdownExportDocument(Store.Markdown, Store.FilePath);
         var css = format == "html" ? _typographyService.BuildExportCss(TypographyKey, dark ?? ThemeService.Theme == "dark") : null;
-        return ExportService.ExportAsync(document, format, outputPath, css, MarkdownExportStyle.Resolve(TypographyKey, null));
+        var metrics = _typographyService.ReadingMetrics(TypographyKey, ThemeService.Density);
+        var accent = _typographyService.Decoration(TypographyKey, false);
+        var style = MarkdownExportStyle.Resolve(TypographyKey, ThemeService.Density) with
+        {
+            BodyFontSize = metrics.Size,
+            LineHeightRatio = metrics.Leading,
+            LinkColor = accent,
+            QuoteBorderColor = accent,
+            PdfSize = PdfSize,
+            PdfMargin = PdfMargin
+        };
+        return ExportService.ExportAsync(document, format, outputPath, css, style);
     }
 
     public async Task ExportAsync(string format, string outputPath, bool? dark = null)
@@ -396,7 +429,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return;
         }
-        var lineStart = markdown.LastIndexOf('\n', Math.Clamp(start - 1, 0, markdown.Length - 1)) + 1;
+        var lineStart = markdown.AsSpan(0, start).LastIndexOf('\n') + 1;
         var lineEnd = markdown.IndexOf('\n', start);
         if (lineEnd < 0)
         {
@@ -417,6 +450,39 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void ToggleTaskList(int start) => ToggleLinePrefix(start, "- [ ] ");
 
+    public EditorSelectionInfo EditorSelection()
+    {
+        var request = new EditorSelectionQuery { Owner = this };
+        EventBus.Default.Query(request);
+        return request.Result;
+    }
+
+    public event Action<int, int>? InlineStyleApplied;
+
+    public bool ApplyInlineStyle(EditorSelectionInfo selection, string property, string value)
+    {
+        var markdown = Markdown;
+        if (MarkdownInlineStyle.Change(markdown, selection, property, value) is not { } edit) return false;
+        var after = markdown[..edit.StartOffset] + edit.Text + markdown[(edit.StartOffset + edit.Length)..];
+        if (after == markdown) return false;
+        Store.CommitContent(after);
+        InlineStyleApplied?.Invoke(edit.StartOffset, edit.Text.Length);
+        return true;
+    }
+
+    public bool InsertTable(EditorSelectionInfo selection, TableDimensions size)
+    {
+        var markdown = Markdown;
+        var start = selection.StartOffset;
+        if (!size.IsValid || start < 0 || start > markdown.Length || selection.Length != selection.Text.Length
+            || !markdown.AsSpan(start).StartsWith(selection.Text, StringComparison.Ordinal)) return false;
+        var table = MarkdownTableInsertion.Create(size, number => T(VexL.TableColumnTitle, number));
+        var insert = MarkdownTableInsertion.AtSelection(markdown, start, selection.Length, table);
+        Store.CommitContent(markdown[..start] + insert + markdown[(start + selection.Length)..]);
+        EventBus.Default.Publish(new FindMatchNavigatedCommand(start + insert.IndexOf('|') + 2, T(VexL.TableColumnTitle, 1).Length));
+        return true;
+    }
+
     public void InsertAt(int offset, string snippet)
     {
         var markdown = Store.Markdown;
@@ -435,7 +501,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return;
         }
-        var lineStart = markdown.LastIndexOf('\n', Math.Clamp(start - 1, 0, markdown.Length - 1)) + 1;
+        var lineStart = markdown.AsSpan(0, start).LastIndexOf('\n') + 1;
         if (start < lineStart)
         {
             lineStart = start;
@@ -556,6 +622,47 @@ public sealed class WorkbenchViewModel : ObservableObject
     }
 
     public bool McpRequireConfirmation { get; private set; } = true;
+    public string McpAccessScope { get; private set; } = "CurrentDocument";
+    public string? McpAllowedWorkspacePath { get; private set; }
+
+    public void SetMcpAccess(string scope, string? folder = null)
+    {
+        if (scope == "CustomFolder" && !string.IsNullOrWhiteSpace(folder) && Path.IsPathFullyQualified(folder) && Directory.Exists(folder))
+        {
+            McpAllowedWorkspacePath = Path.GetFullPath(folder);
+            McpAccessScope = scope;
+        }
+        else
+        {
+            McpAllowedWorkspacePath = null;
+            McpAccessScope = scope == "CurrentFolder" ? scope : "CurrentDocument";
+        }
+        RaisePropertyChanged(nameof(McpAccessScope));
+    }
+
+    public string? McpDirectory => McpAccessScope switch
+    {
+        "CustomFolder" => McpAllowedWorkspacePath,
+        "CurrentFolder" => FilePath is { } path ? Path.GetDirectoryName(Path.GetFullPath(path)) : RootPath,
+        _ => null
+    };
+
+    public bool AllowsMcpDocument(string path)
+    {
+        if (!Path.IsPathFullyQualified(path) || !DocumentStore.IsMarkdownFile(path)) return false;
+        if (McpAccessScope == "CurrentDocument") return Store.IsCurrent(path);
+        if (McpDirectory is not { } folder || !Directory.Exists(folder)) return false;
+        var full = Path.GetFullPath(path);
+        var relative = Path.GetRelativePath(folder, full);
+        if (Path.IsPathRooted(relative) || relative is "." or ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal)) return false;
+        var current = folder;
+        foreach (var part in relative.Split(Path.DirectorySeparatorChar))
+        {
+            current = Path.Combine(current, part);
+            if (new FileInfo(current).LinkTarget is not null) return false;
+        }
+        return true;
+    }
 
     public void SetMcpRequireConfirmation(bool required)
     {
@@ -805,6 +912,8 @@ public sealed class WorkbenchViewModel : ObservableObject
     public IReadOnlyList<CommandEntry> FilteredCommands => _filteredCommands;
 
     public string PaletteQuery { get; private set; } = string.Empty;
+    public bool IsQuickOpen { get; private set; }
+    private string[] _quickFiles = [];
 
     public int PaletteVersion { get; private set; }
 
@@ -816,8 +925,14 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
     }
 
-    public void OpenPalette()
+    public void OpenPalette(bool files = false)
     {
+        IsQuickOpen = files;
+        _quickFiles = files ? RecentPaths.Where(File.Exists)
+            .Concat(MountedRoots.SelectMany(root => FullTextSearchService.Paths(root.Tree)))
+            .Concat(TreeRoot is { } tree ? FullTextSearchService.Paths(tree.Children) : [])
+            .Distinct(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal)
+            .ToArray() : [];
         _paletteQuery = string.Empty;
         PaletteQuery = string.Empty;
         RefreshFilteredCommands();
@@ -842,6 +957,12 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private void RefreshFilteredCommands()
     {
+        if (IsQuickOpen)
+        {
+            _filteredCommands = _quickFiles.Where(path => path.Contains(_paletteQuery, StringComparison.OrdinalIgnoreCase))
+                .Take(80).Select(path => new CommandEntry(path, Path.GetFileName(path), static () => { })).ToArray();
+            return;
+        }
         _filteredCommands = _commands.Select(c => c with { Title = T(c.Title) })
             .Where(c => string.IsNullOrWhiteSpace(_paletteQuery) ||
                 _i18n.FormatCulture.CompareInfo.IndexOf(c.Title, _paletteQuery, System.Globalization.CompareOptions.IgnoreCase) >= 0)
@@ -1432,6 +1553,8 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public FileSearchResult[] WorkspaceSearchResults { get; private set; } = [];
 
+    public WorkspaceSearchRow[] WorkspaceSearchRows { get; private set; } = [];
+
     public bool IsSearching { get; private set; }
 
     private CancellationTokenSource? _search;
@@ -1450,6 +1573,8 @@ public sealed class WorkbenchViewModel : ObservableObject
         WorkspaceSearchQuery = query;
         RaisePropertyChanged(nameof(WorkspaceSearchQuery));
         WorkspaceSearchResults = [];
+        WorkspaceSearchRows = [];
+        RaisePropertyChanged(nameof(WorkspaceSearchRows));
         RaisePropertyChanged(nameof(WorkspaceSearchResults));
         var term = query.Trim();
         if (term.Length == 0) return;
@@ -1463,14 +1588,21 @@ public sealed class WorkbenchViewModel : ObservableObject
             var token = request.Token;
             var roots = MountedRoots.ToArray();
             if (includeBody) await Task.Delay(200, token);
+            var activePath = FilePath;
+            var activeText = Markdown;
+            var folder = TreeRoot;
             var results = await Task.Run(() =>
             {
                 var files = roots.SelectMany(root => FullTextSearchService.Paths(root.Tree))
+                    .Concat(folder is null ? [] : FullTextSearchService.Paths(folder.Children))
                     .Distinct(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
-                return FullTextSearchService.SearchFilesAsync(files, term, false, 3, includeBody, true, token);
+                return FullTextSearchService.SearchFilesAsync(files, term, false, 3, includeBody, true, token, activePath, activeText);
             }, token);
             if (token.IsCancellationRequested) return;
             WorkspaceSearchResults = results;
+            WorkspaceSearchRows = results.SelectMany(file => file.Hits.Select(hit => new WorkspaceSearchRow(file, hit))
+                .Prepend(new WorkspaceSearchRow(file, null))).ToArray();
+            RaisePropertyChanged(nameof(WorkspaceSearchRows));
             RaisePropertyChanged(nameof(WorkspaceSearchResults));
         }
         catch (OperationCanceledException exception) when (request.IsCancellationRequested)
@@ -1991,14 +2123,17 @@ public sealed class WorkbenchViewModel : ObservableObject
         _drafts.ClearDraft(entry.FilePath);
     }
 
-    public async Task ReloadFromDiskAsync()
+    public async Task ReloadFromDiskAsync(string? reviewed = null)
     {
         if (Store.FilePath is null)
         {
             return;
         }
         var fileName = Path.GetFileName(Store.FilePath);
-        await OpenPathAsync(Store.FilePath);
+        await Store.OpenAsync(Store.FilePath, reload: true, reviewed: reviewed);
+        RaisePropertyChanged(nameof(Markdown));
+        RaisePropertyChanged(nameof(CanUndo));
+        RaisePropertyChanged(nameof(CanRedo));
         StatusText = T(VexL.StatusExternalFileReloadedFormat).Replace("{0}", fileName);
         RaisePropertyChanged(nameof(StatusText));
     }

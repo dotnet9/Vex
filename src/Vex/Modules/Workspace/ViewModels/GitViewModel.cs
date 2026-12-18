@@ -221,15 +221,28 @@ public sealed class GitViewModel : ObservableObject
         }
     }
 
-    public bool CreateTagForCurrentRepo(string name)
+    public bool CreateTagForCurrentRepo(string name) => CreateTag(name, null) is null;
+
+    public string? CreateTag(string name, string? sha)
     {
-        if (_git is null)
+        if (_git is null) return T(VexL.GitErrorNoRepository);
+        if (string.IsNullOrWhiteSpace(name) || name.StartsWith('.') || name.EndsWith('.') ||
+            name.Contains("..", StringComparison.Ordinal) || name.EndsWith(".lock", StringComparison.OrdinalIgnoreCase)
+            || name.Any(character => !char.IsLetterOrDigit(character) && character is not ('.' or '_' or '-')))
+            return T(VexL.GitTagNameInvalid);
+        try
         {
-            return false;
+            if (!_git.HasCommits()) return T(VexL.GitTagNoCommits);
+            if (sha is null) _git.CreateTag(name);
+            else _git.CreateTag(name, sha);
+            Refresh();
+            return null;
         }
-        _git.CreateTag(name);
-        Refresh();
-        return true;
+        catch (Exception exception)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
+            return exception.Message;
+        }
     }
 
     public string? PushTag(string name)
@@ -395,6 +408,28 @@ public sealed class GitViewModel : ObservableObject
         }
     }
 
+    public string? ApplyBranch(string action, string source, string name)
+    {
+        if (action is "create" or "rename" && string.IsNullOrWhiteSpace(name)) return T(VexL.GitBranchNameInvalid);
+        try
+        {
+            return action switch
+            {
+                "checkout" => CheckoutBranch(source),
+                "create" => CreateBranch(name),
+                "rename" => RenameBranch(source, name),
+                "delete" => DeleteBranch(source),
+                "merge" => MergeBranchInto(source),
+                _ => T(VexL.ErrorMessageActionFailed)
+            };
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Git.Branch] {error}", error);
+            return error is ArgumentException ? T(VexL.GitBranchNameInvalid) : error.Message;
+        }
+    }
+
     public string? CreateBranch(string name)
     {
         if (_git is null)
@@ -517,30 +552,22 @@ public sealed class GitViewModel : ObservableObject
         }
     }
 
-    public async Task SyncAsync()
+    public async Task SyncAsync(string? requested = null)
     {
-        if (_git is null)
+        if (_git is not { } repository)
         {
             return;
         }
         try
         {
-            var action = (AheadBy ?? 0) > 0 ? "push" : (BehindBy ?? 0) > 0 ? "pull" : "fetch";
-            var pat = Environment.GetEnvironmentVariable("VEX_GIT_PAT") ?? string.Empty;
-            if (action == "push")
-            {
-                await Task.Run(() => _git.Push(pat));
-            }
-            else if (action == "pull")
-            {
-                await Task.Run(() => _git.PullFastForward(pat));
-            }
-            else
-            {
-                await Task.Run(() => _git.Fetch(pat));
-            }
+            var action = requested ?? ((AheadBy ?? 0) > 0 ? "push" : (BehindBy ?? 0) > 0 ? "pull" : "fetch");
+            var pat = ResolvePat();
+            if (action == "push") await Task.Run(() => repository.Push(pat));
+            else if (action == "pull") await Task.Run(() => repository.PullFastForward(pat));
+            else await Task.Run(() => repository.Fetch(pat));
+            if (!ReferenceEquals(_git, repository)) return;
             _lastSync = DateTime.Now;
-            SyncMessage = T("Vex.VexL.GitSyncDone");
+            SyncMessage = T(action == "fetch" ? VexL.GitFetchDoneToast : VexL.GitSyncDone);
             Refresh();
         }
         catch (Exception exception)

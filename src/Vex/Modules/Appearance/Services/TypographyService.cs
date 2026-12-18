@@ -83,7 +83,46 @@ public sealed class TypographyService
 
     public static bool IsValidColor(string value)
     {
-        return value.StartsWith('#') && value.Length is 4 or 7;
+        return value.Length is 4 or 7 && value[0] == '#' && value.AsSpan(1).IndexOfAnyExcept("0123456789abcdefABCDEF") < 0;
+    }
+
+    public (double Size, double Leading) ReadingMetrics(string key, string density)
+    {
+        var (size, leading) = GetWritingMetrics(key);
+        return density switch
+        {
+            "compact" => (size - 2, leading),
+            "relaxed" => (size + 2, leading),
+            _ => (size, leading)
+        };
+    }
+
+    public string Decoration(string key, bool dark)
+    {
+        var theme = Find(key);
+        var decoration = dark ? theme?.DecorationDark : theme?.DecorationLight;
+        if (decoration is not null && IsValidColor(decoration)) return decoration;
+        return (dark ? theme?.DarkColor : theme?.LightColor) ?? (dark ? "#dddddd" : "#343b43");
+    }
+
+    public string HeadingStyle(string key) => _custom.Find(spec => spec.Key == key)?.HeadingStyle ?? string.Empty;
+
+    public StreamMark.AwAUI.Themes.StreamMarkTheme ReadingTheme(string key, bool dark)
+    {
+        var basis = dark ? StreamMark.AwAUI.Themes.StreamMarkTheme.Dark : StreamMark.AwAUI.Themes.StreamMarkTheme.Light;
+        var decoration = AwAUI.Color.Parse(Decoration(key, dark));
+        var theme = Find(key);
+        var hex = dark ? theme?.DarkColor : theme?.LightColor;
+        var accent = hex is not null && AwAUI.Color.TryParse(hex, out var parsed) ? parsed : decoration;
+        return basis with
+        {
+            LinkForeground = accent,
+            InlineCodeForeground = accent,
+            ListMarkerForeground = accent,
+            TableHeaderBackground = accent.WithAlpha(dark ? 0.20f : 0.09f),
+            QuoteBorder = decoration,
+            FontFamilies = key == "InkBlack" ? ["Noto Serif CJK SC", "SimSun", "serif"] : basis.FontFamilies
+        };
     }
 
     public TypographyTheme RegisterCustom(CustomTypographySpec spec)

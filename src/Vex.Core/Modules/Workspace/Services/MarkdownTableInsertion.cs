@@ -1,12 +1,19 @@
 namespace Vex.Modules.Workspace.Services;
 
-public sealed record TableDimensions(int Rows, int Columns);
+public sealed record TableDimensions(int Rows, int Columns)
+{
+    public bool IsValid => Rows is >= 1 and <= 100 && Columns is >= 1 and <= 20;
+
+    public static TableDimensions? Parse(string rows, string columns) =>
+        int.TryParse(rows, out var r) && int.TryParse(columns, out var c)
+            && new TableDimensions(r, c) is { IsValid: true } dimensions ? dimensions : null;
+}
 
 public static class MarkdownTableInsertion
 {
     public static string Create(TableDimensions size, Func<int, string> columnTitle)
     {
-        if (size.Rows is < 1 or > 100 || size.Columns is < 1 or > 20)
+        if (!size.IsValid)
             throw new ArgumentOutOfRangeException(nameof(size));
         var lines = new List<string>
         {

@@ -43,6 +43,8 @@ public sealed class AppSettings
     public int McpPort { get; set; } = 17891;
     public string McpToken { get; set; } = string.Empty;
     public bool McpRequireConfirmation { get; set; } = true;
+    public string McpAccessScope { get; set; } = "CurrentDocument";
+    public string? McpAllowedWorkspacePath { get; set; }
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }
     public double? WindowWidth { get; set; }
@@ -53,6 +55,7 @@ public sealed class AppSettings
     public bool? MindMapShowLists { get; set; }
     public bool? MindMapShowBlocks { get; set; }
     public string? MapStyle { get; set; }
+    public string? MapLayout { get; set; }
     public bool IsFocusMode { get; set; }
     public bool IsTypewriterMode { get; set; }
     public bool AlwaysOnTop { get; set; }
@@ -61,6 +64,8 @@ public sealed class AppSettings
     public string DefaultExportFormat { get; set; } = "html";
     public string? DefaultExportDirectory { get; set; }
     public bool ExportOpenAfter { get; set; }
+    public string PdfSize { get; set; } = "A4";
+    public double PdfMargin { get; set; } = 10;
     public string ImagePasteMode { get; set; } = "file";
     public bool GitAutoCommit { get; set; }
     public int GitAutoCommitIntervalMinutes { get; set; } = 10;

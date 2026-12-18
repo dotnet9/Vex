@@ -46,6 +46,20 @@ public sealed class DocumentStore
 
     public DateTime SavedAtUtc { get; private set; } = DateTime.MinValue;
 
+    public string? ExternalVersion()
+    {
+        if (!HasPath) return null;
+        try
+        {
+            return File.ReadAllText(FilePath!, Encoding);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Document.Review] {error.Message}", error);
+            return null;
+        }
+    }
+
     public bool HasExternalChanges()
     {
         if (!HasPath)
@@ -96,15 +110,16 @@ public sealed class DocumentStore
         return SupportedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
     }
 
-    public async Task<DocumentSnapshot> OpenAsync(string path)
+    public async Task<DocumentSnapshot> OpenAsync(string path, bool reload = false, string? reviewed = null)
     {
         var document = _documentId;
         var before = Markdown;
         await using var stream = File.OpenRead(path);
-        using var reader = new StreamReader(stream, new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true);
+        using var reader = new StreamReader(stream, reload ? Encoding : new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true);
         var markdown = await reader.ReadToEndAsync();
         if (document != _documentId || Markdown != before) throw new IOException(path);
-        return Apply(path, markdown, reader.CurrentEncoding, resetHistory: true);
+        if (reload && (!IsCurrent(path) || reviewed is not null && reviewed != markdown)) throw new DocumentConflictException(path);
+        return Apply(path, markdown, reader.CurrentEncoding, resetHistory: !reload);
     }
 
     public bool IsCurrent(string path) => FilePath is not null && string.Equals(Path.GetFullPath(FilePath),

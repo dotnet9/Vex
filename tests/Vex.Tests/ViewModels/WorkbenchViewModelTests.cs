@@ -41,6 +41,41 @@ public sealed class WorkbenchViewModelTests : IDisposable
     }
 
     [Fact]
+    public void SpanStylesMergeToggleUndoAndRejectStaleSelections()
+    {
+        var vm = CreateViewModel();
+        vm.SetMarkdown("前**中文**后");
+        var original = vm.Markdown;
+        var selection = new Vex.Core.Messaging.EditorSelectionInfo("**中文**", 1, 6);
+        Assert.False(vm.ApplyInlineStyle(selection, "color", "url(value)"));
+        Assert.True(vm.ApplyInlineStyle(selection, "color", "#D52515"));
+        var red = vm.Markdown;
+        Assert.False(vm.ApplyInlineStyle(selection, "font-size", "16px"));
+        var inner = selection with { StartOffset = red.IndexOf("**", StringComparison.Ordinal) };
+        Assert.True(vm.ApplyInlineStyle(inner, "font-size", "16px"));
+        Assert.Equal("前<span style=\"color:#D52515;font-size:16px\">**中文**</span>后", vm.Markdown);
+        vm.Undo();
+        Assert.Equal(red, vm.Markdown);
+        Assert.True(vm.ApplyInlineStyle(inner, "color", "#d52515"));
+        Assert.Equal(original, vm.Markdown);
+    }
+
+    [Fact]
+    public void TableReplacesSelectionAsSingleUndoAndRetainsNewlines()
+    {
+        var vm = CreateViewModel();
+        vm.SetMarkdown("标题\r\n\r\n占位\r\n\r\n后文");
+        var original = vm.Markdown;
+        var selection = new Vex.Core.Messaging.EditorSelectionInfo("占位", original.IndexOf("占位", StringComparison.Ordinal), 2);
+        Assert.False(vm.InsertTable(selection, new TableDimensions(101, 2)));
+        Assert.True(vm.InsertTable(selection, new TableDimensions(2, 2)));
+        Assert.Contains("| --- | --- |\r\n", vm.Markdown);
+        Assert.EndsWith("\r\n\r\n后文", vm.Markdown);
+        vm.Undo();
+        Assert.Equal(original, vm.Markdown);
+    }
+
+    [Fact]
     public async Task WorkspaceSearchCombinesRootsAndCancelsStaleQueries()
     {
         var vm = CreateViewModel();

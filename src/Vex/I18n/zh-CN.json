@@ -381,6 +381,7 @@
       "SpanForeground": "文字颜色",
       "SpanBackground": "背景颜色",
       "SpanClearStyles": "清除样式",
+      "SpanSelectionRequired": "请先选择要设置样式的文字。",
       "InlineCode": "行内代码",
       "Link": "链接",
       "Image": "图像",
