@@ -3,9 +3,10 @@
 .ws-root{font-family:var(--font);font-size:var(--fs-body)}
 .left-column{background-color:var(--sidebar)}
 
-.aw-button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:var(--font);font-size:var(--fs-caption);color:var(--fg);background:var(--panel);border:1px solid var(--border);border-radius:var(--vex-radius-md);padding:0 12px;min-height:28px;white-space:nowrap}
-.aw-button:hover{background:var(--hover)}
-.aw-button:active{background:var(--pressed)}
+.ws-root .aw-button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:var(--font);font-size:var(--fs-caption);color:var(--fg);background:var(--panel);border:1px solid var(--border);border-radius:var(--vex-radius-md);padding:0 12px;min-height:28px;white-space:nowrap}
+.ws-root .aw-button:hover{background:var(--hover)}
+.ws-root .aw-button:active{background:var(--pressed)}
+.ws-root .aw-button:disabled{cursor:not-allowed;opacity:.52}
 .aw-button:disabled{cursor:not-allowed;opacity:.52}
 .aw-button.danger{background:var(--danger);border-color:var(--danger);color:var(--on-accent)}
 .aw-button.danger:hover{filter:brightness(1.08)}
