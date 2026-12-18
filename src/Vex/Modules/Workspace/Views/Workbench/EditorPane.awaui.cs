@@ -1,11 +1,14 @@
 using System;
 using AwA.Arc;
 using AwA.Arc.Editor;
+using AwAUI;
+using AwAUI.UI;
 using AwAUI.Mvvm;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
+using TextSelection = AwA.Arc.Editor.TextSelection;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
 
@@ -16,6 +19,7 @@ public sealed partial class EditorPane
     private ObservableStateAdapter<int>? _prefs;
     private ObservableStateAdapter<int>? _focus;
     private CodeEditor? _editor;
+    private readonly State<bool> _selectionActive = new(false);
     private string[] _fonts = [];
     private int _version = -1;
 
@@ -58,11 +62,72 @@ public sealed partial class EditorPane
         return _fonts;
     }
 
-    private void OnReady(CodeEditor editor) => _editor = editor;
+    private void OnReady(CodeEditor editor)
+    {
+        _editor = editor;
+        editor.OnCursorSelectionChanged += args =>
+        {
+            var hasSelection = args.Selection.StartLineNumber != args.Selection.EndLineNumber
+                || args.Selection.StartColumn != args.Selection.EndColumn;
+            _selectionActive.Value = hasSelection;
+        };
+    }
 
     private void OnDraftInput(string value)
     {
         if (Vm.Markdown != value) Vm.Markdown = value;
+    }
+
+    private (int Start, int Length) CurrentSelection()
+    {
+        var request = new EditorSelectionQuery();
+        CodeWF.Toolkit.EventBus.EventBus.Default.Query(request);
+        return (request.Result.StartOffset, request.Result.Length);
+    }
+
+    private void WrapWith(string marker)
+    {
+        var (start, length) = CurrentSelection();
+        if (length > 0) Vm.WrapSelection(start, length, marker);
+    }
+
+    private void WrapBold() => WrapWith("**");
+    private void WrapItalic() => WrapWith("*");
+    private void WrapStrikethrough() => WrapWith("~~");
+    private void WrapInlineCode() => WrapWith("`");
+    private void SelectionUnorderedList() => SelectionList("ul");
+    private void SelectionOrderedList() => SelectionList("ol");
+    private void SelectionTaskList() => SelectionList("task");
+
+    private void SelectionHeading(int level)
+    {
+        var (start, length) = CurrentSelection();
+        Vm.ToggleHeading(start, Math.Max(length, 0), level);
+    }
+
+    private void SelectionList(string kind)
+    {
+        var (start, _) = CurrentSelection();
+        switch (kind)
+        {
+            case "ol": Vm.ToggleOrderedList(start); break;
+            case "task": Vm.ToggleTaskList(start); break;
+            default: Vm.ToggleUnorderedList(start); break;
+        }
+    }
+
+    private string T(string key) => Vm.T(key);
+
+    private void SelectionQuote()
+    {
+        var (start, _) = CurrentSelection();
+        Vm.ToggleQuote(start);
+    }
+
+    private void SelectionLink()
+    {
+        var (start, length) = CurrentSelection();
+        if (length > 0) Vm.WrapLink(start, length);
     }
 
     private void OnCursorChanged(CodeEditorCursorPositionChangedEventArgs args)

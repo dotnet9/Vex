@@ -2,6 +2,25 @@
 
 <div class="@PaneClass()">
     <CodeEditor Class="source-editor" LanguageId="markdown" Borderless="true" ShowLineNumbers="@Vm.Writing.LineNumbers" WordWrap="@Vm.Writing.Wrap" ShowMinimap="false" ShowIndentGuides="false" ShowCodeLens="false" StickyScroll="false" BracketPairColorizationEnabled="false" FontFamily="@Fonts()" FontSize="@Vm.EditorFontSize" LineHeightPx="@(Vm.EditorFontSize * 1.75)" Text="@(_draft?.State.Value ?? Vm.Markdown)" OnTextChanged="OnDraftInput" OnReady="OnReady" OnCursorPositionChanged="OnCursorChanged" />
+    @if (_selectionActive.Value && Vm.Layout is "source" or "source-render" or "source-map" or "three")
+    {
+        <div class="selection-toolbar" role="toolbar" aria-label="@T(VexL.Bold)">
+            <div class="selection-tool" role="button" aria-label="@T(VexL.Bold)" @onclick="WrapBold"><text>B</text></div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.Italic)" @onclick="WrapItalic"><text>I</text></div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.Strikethrough)" @onclick="WrapStrikethrough"><text>S</text></div>
+            <span class="selection-divider" />
+            <div class="selection-tool" role="button" aria-label="@T(VexL.InlineCode)" @onclick="WrapInlineCode"><text>‹›</text></div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.Link)" @onclick="SelectionLink"><text>🔗</text></div>
+            <span class="selection-divider" />
+            <div class="selection-tool" role="button" aria-label="@T(VexL.Heading1)" @onclick="() => SelectionHeading(1)"><text>H1</text></div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.Heading2)" @onclick="() => SelectionHeading(2)"><text>H2</text></div>
+            <span class="selection-divider" />
+            <div class="selection-tool" role="button" aria-label="@T(VexL.UnorderedList)" @onclick="SelectionUnorderedList"><text>•</text></div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.OrderedList)" @onclick="SelectionOrderedList"><text>1.</text></div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.TaskList)" @onclick="SelectionTaskList"><text>☑</text></div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.Quote)" @onclick="SelectionQuote"><text>❝</text></div>
+        </div>
+    }
 </div>
 
 <style global>
@@ -22,5 +41,46 @@
         margin-left: -3px;
         min-height: 0;
         background-color: var(--paper);
+    }
+
+    .editor-pane .selection-toolbar {
+        position: absolute;
+        top: 26px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background-color: var(--elevated);
+        box-shadow: var(--pop-shadow, 0 8px 24px rgba(0, 0, 0, 0.18));
+    }
+
+    .selection-tool {
+        width: 28px;
+        height: 26px;
+        min-height: 26px;
+        padding: 0;
+        border: none;
+        border-radius: 5px;
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .selection-tool:hover {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .selection-divider {
+        width: 1px;
+        height: 16px;
+        margin: 0 3px;
+        background-color: var(--line);
     }
 </style>

@@ -290,6 +290,19 @@ public sealed class WorkbenchViewModel : ObservableObject
         EventBus.Default.Publish(new FindMatchNavigatedCommand(offset, insert.Length));
     }
 
+    public void WrapLink(int start, int length)
+    {
+        var markdown = Store.Markdown;
+        if (start < 0 || length <= 0 || start + length > markdown.Length)
+        {
+            return;
+        }
+        var selected = markdown.Substring(start, length);
+        var replaced = "[" + selected + "](https://example.com)";
+        Store.CommitContent(markdown[..start] + replaced + markdown[(start + length)..]);
+        EventBus.Default.Publish(new FindMatchNavigatedCommand(start, replaced.Length));
+    }
+
     public void WrapSelection(int start, int length, string marker)
     {
         var markdown = Store.Markdown;
