@@ -126,4 +126,82 @@ public sealed class McpProtocolTests
         registry.Register(new EchoTool(() => { }));
         Assert.Single(registry.Tools);
     }
+
+    private sealed class StubGate : IMcpConfirmationGate
+    {
+        public string? AskedName;
+        public string? AskedArguments;
+        public bool Requires = true;
+        public bool Decision = true;
+        public int ConfirmCalls;
+
+        public bool RequiresConfirmation(string toolName) => Requires;
+
+        public bool Confirm(string toolName, string argumentsJson)
+        {
+            ConfirmCalls++;
+            AskedName = toolName;
+            AskedArguments = argumentsJson;
+            return Decision;
+        }
+    }
+
+    private static string CallTool(McpProtocol protocol, string name)
+    {
+        return protocol.Dispatch(
+            "{\"jsonrpc\":\"2.0\",\"id\":9,\"method\":\"tools/call\",\"params\":{\"name\":\"" + name +
+            "\",\"arguments\":{\"path\":\"demo.md\"}}}")!;
+    }
+
+    [Fact]
+    public void ToolsCall_DeniedConfirmationReturnsToolErrorWithoutInvoke()
+    {
+        var registry = new McpToolRegistry();
+        var counter = new Counter();
+        registry.Register(new EchoTool(() => counter.Value++));
+        var gate = new StubGate { Decision = false };
+        var protocol = new McpProtocol(registry, gate);
+        var response = JsonDocument.Parse(CallTool(protocol, "vex_echo"));
+        var result = response.RootElement.GetProperty("result");
+        Assert.True(result.GetProperty("isError").GetBoolean());
+        Assert.Contains("rejected", result.GetProperty("content")[0].GetProperty("text").GetString());
+        Assert.Equal(0, counter.Value);
+        Assert.Equal(1, gate.ConfirmCalls);
+        Assert.Equal("vex_echo", gate.AskedName);
+        Assert.Contains("demo.md", gate.AskedArguments);
+    }
+
+    [Fact]
+    public void ToolsCall_ApprovedConfirmationInvokesTool()
+    {
+        var registry = new McpToolRegistry();
+        var counter = new Counter();
+        registry.Register(new EchoTool(() => counter.Value++));
+        var gate = new StubGate { Decision = true };
+        var protocol = new McpProtocol(registry, gate);
+        var response = JsonDocument.Parse(CallTool(protocol, "vex_echo"));
+        Assert.False(response.RootElement.GetProperty("result").GetProperty("isError").GetBoolean());
+        Assert.Equal(1, counter.Value);
+    }
+
+    [Fact]
+    public void ToolsCall_GateNotRequiringSkipsConfirmation()
+    {
+        var registry = new McpToolRegistry();
+        var counter = new Counter();
+        registry.Register(new EchoTool(() => counter.Value++));
+        var gate = new StubGate { Requires = false };
+        var protocol = new McpProtocol(registry, gate);
+        JsonDocument.Parse(CallTool(protocol, "vex_echo"));
+        Assert.Equal(1, counter.Value);
+        Assert.Equal(0, gate.ConfirmCalls);
+    }
+
+    [Fact]
+    public void ToolsCall_WithoutGateInvokesDirectly()
+    {
+        var (protocol, _, counter) = CreateProtocol();
+        JsonDocument.Parse(CallTool(protocol, "vex_echo"));
+        Assert.Equal(1, counter.Value);
+    }
 }

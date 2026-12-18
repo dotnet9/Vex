@@ -7,6 +7,13 @@ namespace Vex.Core.Mcp;
 
 public sealed record McpToolResult(string Content, bool IsError = false);
 
+public interface IMcpConfirmationGate
+{
+    bool RequiresConfirmation(string toolName);
+
+    bool Confirm(string toolName, string argumentsJson);
+}
+
 public interface IMcpTool
 {
     string Name { get; }
@@ -44,10 +51,12 @@ public sealed class McpProtocol
     private const string ServerVersion = "0.1.0";
 
     private readonly McpToolRegistry _registry;
+    private readonly IMcpConfirmationGate? _confirmationGate;
 
-    public McpProtocol(McpToolRegistry registry)
+    public McpProtocol(McpToolRegistry registry, IMcpConfirmationGate? confirmationGate = null)
     {
         _registry = registry;
+        _confirmationGate = confirmationGate;
     }
 
     public string? Dispatch(string requestJson)
@@ -136,6 +145,10 @@ public sealed class McpProtocol
         var arguments = parameters.Value.TryGetProperty("arguments", out var args) && args.ValueKind == JsonValueKind.Object
             ? args.GetRawText()
             : "{}";
+        if (_confirmationGate is { } gate && gate.RequiresConfirmation(name) && gate.Confirm(name, arguments) is false)
+        {
+            return ToolError(id, "rejected: user denied MCP operation " + name);
+        }
         try
         {
             var content = tool.Invoke(arguments);
