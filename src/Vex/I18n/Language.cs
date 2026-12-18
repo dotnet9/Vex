@@ -149,7 +149,10 @@ namespace Vex
         public static readonly string GitCompareBranchLabel = "Vex.VexL.GitCompareBranchLabel";
         public static readonly string GitNoCommits = "Vex.VexL.GitNoCommits";
         public static readonly string GitDiffOptions = "Vex.VexL.GitDiffOptions";
+        public static readonly string GitHistoryLoadMore = "Vex.VexL.GitHistoryLoadMore";
         public static readonly string GitDiffMode = "Vex.VexL.GitDiffMode";
+        public static readonly string GitDiffUnified = "Vex.VexL.GitDiffUnified";
+        public static readonly string GitDiffSplit = "Vex.VexL.GitDiffSplit";
         public static readonly string GitWhitespace = "Vex.VexL.GitWhitespace";
         public static readonly string GitHideWhitespace = "Vex.VexL.GitHideWhitespace";
         public static readonly string GitHideWhitespaceNote = "Vex.VexL.GitHideWhitespaceNote";
@@ -329,6 +332,8 @@ namespace Vex
         public static readonly string RecentFolders = "Vex.VexL.RecentFolders";
         public static readonly string ReopenWithEncoding = "Vex.VexL.ReopenWithEncoding";
         public static readonly string CopyToWechat = "Vex.VexL.CopyToWechat";
+        public static readonly string WechatAuditSummaryFormat = "Vex.VexL.WechatAuditSummaryFormat";
+        public static readonly string WechatAuditClean = "Vex.VexL.WechatAuditClean";
         public static readonly string CopyToZhihu = "Vex.VexL.CopyToZhihu";
         public static readonly string CopyToJuejin = "Vex.VexL.CopyToJuejin";
         public static readonly string WechatFootnoteSectionTitle = "Vex.VexL.WechatFootnoteSectionTitle";
@@ -406,6 +411,14 @@ namespace Vex
         public static readonly string ThemeColor = "Vex.VexL.ThemeColor";
         public static readonly string ThemeLight = "Vex.VexL.ThemeLight";
         public static readonly string ThemeDark = "Vex.VexL.ThemeDark";
+        public static readonly string TypeDecorationLight = "Vex.VexL.TypeDecorationLight";
+        public static readonly string TypeDecorationDark = "Vex.VexL.TypeDecorationDark";
+        public static readonly string TypeLeading = "Vex.VexL.TypeLeading";
+        public static readonly string TypeHeadingStyle = "Vex.VexL.TypeHeadingStyle";
+        public static readonly string TypeHeadingBar = "Vex.VexL.TypeHeadingBar";
+        public static readonly string TypeHeadingUnderline = "Vex.VexL.TypeHeadingUnderline";
+        public static readonly string TypeHeadingBlock = "Vex.VexL.TypeHeadingBlock";
+        public static readonly string TypeHeadingNone = "Vex.VexL.TypeHeadingNone";
         public static readonly string ThemeSystem = "Vex.VexL.ThemeSystem";
         public static readonly string ContrastAuditInk = "Vex.VexL.ContrastAuditInk";
         public static readonly string ContrastAuditMuted = "Vex.VexL.ContrastAuditMuted";
