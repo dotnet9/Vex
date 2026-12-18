@@ -66,5 +66,15 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path "${{ runner.temp }}/temp_files" | Out-Null
-          src/Vex/bin/Debug/net11.0/Vex.exe --verify-bus "${{ runner.temp }}/temp_files/bus-result.json"
+          src/Vex/bin/Debug/net11.0/Vex.exe --verify-bus "${{ runner.temp }}/temp_files/bus-result.json" 2>&1 | Tee-Object -FilePath bus-verification.log
+          $code = $LASTEXITCODE
           Get-Content "${{ runner.temp }}/temp_files/bus-result.json"
+          exit $code
+
+      - name: Emit bus verification output
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path bus-verification.log) {
+            Get-Content bus-verification.log | Select-Object -First 40 | ForEach-Object { Write-Host "::error::$_" }
+          }
