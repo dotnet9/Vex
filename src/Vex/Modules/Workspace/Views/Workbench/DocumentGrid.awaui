@@ -11,16 +11,39 @@
         </div>
     }
     <div class="grid-lines">
-        @foreach (var row in Table.Rows)
+        @foreach (var rowIndex in Enumerable.Range(0, Table.Rows.Length))
         {
-            <div @key="row" class="@(row == Table.Rows[0] ? "grid-row grid-head" : "grid-row")">
+            var row = Table.Rows[rowIndex];
+            var rowNumber = rowIndex;
+            <div @key="rowIndex" class="@(rowNumber == 0 ? "grid-row grid-head" : "grid-row")">
                 @foreach (var column in Enumerable.Range(0, row.Length))
                 {
-                    <text @key="column" class="grid-cell" style="@Table.ColumnStyles[column]">@row[column]</text>
+                    <text @key="column" class="grid-cell" style="@Table.ColumnStyles[column]" @onpointerdown="e => OnCellPointerDown(e, rowNumber, column)">@row[column]</text>
                 }
             </div>
         }
     </div>
+    @if (_menuVisible.Value)
+    {
+        <div class="grid-menu-dismiss" @onclick="CloseCellMenu"></div>
+        <div class="grid-context-menu" style="position:fixed; left:@(_menuX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_menuY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="menu">
+            <div class="menu-item act-row-above" @onclick="() => Apply(TableAction.RowAbove)">@Vm.T(VexL.TableRowAbove)</div>
+            <div class="menu-item act-row-below" @onclick="() => Apply(TableAction.RowBelow)">@Vm.T(VexL.TableRowBelow)</div>
+            <div class="menu-item act-row-up" @onclick="() => Apply(TableAction.RowUp)">@Vm.T(VexL.TableRowUp)</div>
+            <div class="menu-item act-row-down" @onclick="() => Apply(TableAction.RowDown)">@Vm.T(VexL.TableRowDown)</div>
+            <div class="menu-item act-row-delete" @onclick="() => Apply(TableAction.RowDelete)">@Vm.T(VexL.TableRowDelete)</div>
+            <div class="menu-sep" role="separator"></div>
+            <div class="menu-item act-col-before" @onclick="() => Apply(TableAction.ColBefore)">@Vm.T(VexL.TableColumnBefore)</div>
+            <div class="menu-item act-col-after" @onclick="() => Apply(TableAction.ColAfter)">@Vm.T(VexL.TableColumnAfter)</div>
+            <div class="menu-item act-col-left" @onclick="() => Apply(TableAction.ColLeft)">@Vm.T(VexL.TableColumnLeft)</div>
+            <div class="menu-item act-col-right" @onclick="() => Apply(TableAction.ColRight)">@Vm.T(VexL.TableColumnRight)</div>
+            <div class="menu-item act-col-delete" @onclick="() => Apply(TableAction.ColDelete)">@Vm.T(VexL.TableColumnDelete)</div>
+            <div class="menu-sep" role="separator"></div>
+            <div class="menu-item act-align-left" @onclick="() => Apply(TableAction.AlignLeft)">@Vm.T(VexL.TableColumnAlignLeft)</div>
+            <div class="menu-item act-align-center" @onclick="() => Apply(TableAction.AlignCenter)">@Vm.T(VexL.TableColumnAlignCenter)</div>
+            <div class="menu-item act-align-right" @onclick="() => Apply(TableAction.AlignRight)">@Vm.T(VexL.TableColumnAlignRight)</div>
+        </div>
+    }
 </div>
 
 @code {
@@ -28,7 +51,36 @@
     public DocumentTable Table { get; set; } = null!;
     public bool Reader { get; set; }
     public Action<DocumentTable>? Preview { get; set; }
+    public Action<Vex.Modules.Workspace.ViewModels.InstantBlock, int, int, TableAction>? ApplyAction { get; set; }
+    public Vex.Modules.Workspace.ViewModels.InstantBlock? Block { get; set; }
     public int LanguageVersion { get; set; }
+
+    private readonly State<bool> _menuVisible = new(false);
+    private readonly State<int> _menuRow = new(0);
+    private readonly State<int> _menuColumn = new(0);
+    private readonly State<float> _menuX = new(0f);
+    private readonly State<float> _menuY = new(0f);
+
+    private void OnCellPointerDown(AwAUI.UI.PointerEvent e, int row, int column)
+    {
+        if (e.Button != AwAUI.Platform.PointerButtons.Right) return;
+        e.PreventDefault();
+        e.StopPropagation();
+        _menuRow.Value = row;
+        _menuColumn.Value = column;
+        _menuX.Value = e.Position.X;
+        _menuY.Value = e.Position.Y;
+        _menuVisible.Value = true;
+    }
+
+    private void CloseCellMenu() => _menuVisible.Value = false;
+
+    private void Apply(TableAction action)
+    {
+        _menuVisible.Value = false;
+        if (Block is null) return;
+        ApplyAction?.Invoke(Block, _menuRow.Peek(), _menuColumn.Peek(), action);
+    }
 
     private void Show() => Preview?.Invoke(Table);
 
@@ -139,5 +191,42 @@
 
     .reader .grid-cell {
         padding: 10px 14px;
+    }
+
+    .grid-menu-dismiss {
+        position: fixed;
+        inset: 0;
+        z-index: 240;
+    }
+
+    .grid-context-menu {
+        position: fixed;
+        z-index: 241;
+        min-width: 132px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background-color: var(--panel);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .grid-context-menu .menu-item {
+        min-height: 28px;
+        padding: 4px 12px;
+        border-radius: 6px;
+        color: var(--fg);
+        font-size: 13px;
+        line-height: 20px;
+    }
+
+    .grid-context-menu .menu-item:hover {
+        background-color: color-mix(in srgb, var(--accent) 6%, transparent);
+        color: var(--accent);
+    }
+
+    .grid-context-menu .menu-sep {
+        height: 1px;
+        margin: 4px 8px;
+        background-color: var(--line);
     }
 </style>

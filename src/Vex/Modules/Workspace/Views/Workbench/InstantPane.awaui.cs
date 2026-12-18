@@ -62,6 +62,99 @@ public sealed partial class InstantPane
     }
 
     private void PreviewTable(DocumentTable table) => _table.Value = table;
+
+    private readonly State<Vex.Modules.Workspace.ViewModels.InstantBlock?> _blockMenu = new((Vex.Modules.Workspace.ViewModels.InstantBlock?)null);
+    private readonly State<float> _blockMenuX = new(0f);
+    private readonly State<float> _blockMenuY = new(0f);
+
+    private void OnBlockPointerDown(PointerEvent e, Vex.Modules.Workspace.ViewModels.InstantBlock block)
+    {
+        if (e.Button != AwAUI.Platform.PointerButtons.Right) return;
+        e.PreventDefault();
+        e.StopPropagation();
+        _blockMenuX.Value = e.Position.X;
+        _blockMenuY.Value = e.Position.Y;
+        _blockMenu.Value = block;
+    }
+
+    private void CloseBlockMenu() => _blockMenu.Value = null;
+
+    private void ReplaceBlockRange(Vex.Modules.Workspace.ViewModels.InstantBlock block, string replacement)
+    {
+        var current = Vm.Markdown;
+        if (block.Start < 0 || block.End > current.Length || block.Start >= block.End) return;
+        Vm.Markdown = current[..block.Start] + replacement + current[block.End..];
+    }
+
+    private void ApplyTableAction(Vex.Modules.Workspace.ViewModels.InstantBlock block, int row, int column, TableAction action)
+    {
+        var gridBlock = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        if (gridBlock?.Table is not { } source) return;
+        var mutation = DocumentTableOperations.Apply(source, action, row, column);
+        if (mutation is null) return;
+        var serialized = DocumentTableOperations.Serialize(
+            new DocumentTable(source.Markdown, mutation.Rows, mutation.ColumnStyles));
+        ReplaceBlockRange(gridBlock, serialized);
+    }
+
+    private void ConvertBlock(Vex.Modules.Workspace.ViewModels.InstantBlock block, string kind)
+    {
+        CloseBlockMenu();
+        var fresh = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        if (fresh is null) return;
+        ReplaceBlockRange(fresh, ConvertBlockRaw(fresh, kind));
+    }
+
+    private static string ConvertBlockRaw(Vex.Modules.Workspace.ViewModels.InstantBlock block, string kind)
+    {
+        var lines = block.Raw.Replace("\r\n", "\n").Split('\n');
+        var content = lines.Select(line => System.Text.RegularExpressions.Regex
+            .Replace(line, "^\\s*(?:#{1,6}\\s+|>\\s?|(?:[-+*]|\\d+[.)])\\s+(?:\\[[ xX]\\]\\s*)?)", "")).ToArray();
+        if (kind.StartsWith("heading", StringComparison.Ordinal))
+        {
+            return new string('#', kind[^1] - '0') + " " + string.Join(" ", content).Trim();
+        }
+        if (kind == "paragraph")
+        {
+            return string.Join("\n", content);
+        }
+        return string.Join("\n", content.Select((line, index) => kind switch
+        {
+            "quote" => "> " + line,
+            "list" => "- " + line,
+            "ordered" => $"{index + 1}. " + line,
+            "task" => "- [ ] " + line,
+            _ => line,
+        }));
+    }
+
+    private async void CopyBlock(Vex.Modules.Workspace.ViewModels.InstantBlock block)
+    {
+        CloseBlockMenu();
+        if (Root?.Host?.Window.Clipboard is not { } clipboard) return;
+        try
+        {
+            await clipboard.SetTextAsync(block.Raw);
+            Vm.SetStatus(Vm.T(VexL.WorkbenchCopied));
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[InstantPane] {error}", error);
+        }
+    }
+
+    private void DeleteBlock(Vex.Modules.Workspace.ViewModels.InstantBlock block)
+    {
+        CloseBlockMenu();
+        var current = Vm.Markdown;
+        if (block.Start < 0 || block.End > current.Length || block.Start > block.End) return;
+        var replacement = string.Empty;
+        if (block.End < current.Length && current[block.End] == '\n')
+        {
+            replacement = "\n";
+        }
+        Vm.Markdown = current[..block.Start] + replacement + current[(block.End + 1)..];
+    }
     private void CloseTable() => _table.Value = null;
 
     [CodeWF.Toolkit.EventBus.EventHandler]
