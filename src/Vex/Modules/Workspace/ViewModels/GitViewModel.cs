@@ -14,7 +14,9 @@ public sealed class GitViewModel : ObservableObject
     private readonly I18nService _i18n;
     private GitService? _git;
     private string? _repoPath;
+    private readonly Vex.Git.ICredentialStore _credentials = Vex.Git.CredentialStoreFactory.Create();
     private readonly Dictionary<string, bool> _checkedByPath = new(StringComparer.Ordinal);
+    private int _historySkip;
 
     public GitViewModel(I18nService i18n)
     {
@@ -24,6 +26,8 @@ public sealed class GitViewModel : ObservableObject
     public bool HasRepo { get; private set; }
 
     public string? Folder { get; private set; }
+
+    public string? RepoRoot => _repoPath;
 
     public string? SetupError { get; private set; }
 
@@ -68,19 +72,131 @@ public sealed class GitViewModel : ObservableObject
 
     public int CheckedCount => Changes.Count(item => item.Checked);
 
+    public bool NeedsCredentials { get; private set; }
+
+    public string? CredentialHost { get; private set; }
+
+    public bool HasMoreHistory { get; private set; }
+
+    private string ResolvePat()
+    {
+        var host = RemoteHost();
+        if (host is { } stored)
+        {
+            var saved = _credentials.GetPat(stored);
+            if (string.IsNullOrWhiteSpace(saved) is false)
+            {
+                return saved;
+            }
+        }
+        return Environment.GetEnvironmentVariable("VEX_GIT_PAT") ?? string.Empty;
+    }
+
+    public string? RemoteHost()
+    {
+        var url = _git?.RemoteRawUrl();
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return null;
+        }
+        if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                return new Uri(url).Host;
+            }
+            catch (UriFormatException)
+            {
+                return null;
+            }
+        }
+        var at = url.LastIndexOf('@');
+        if (at >= 0)
+        {
+            var tail = url[(at + 1)..];
+            var colon = tail.IndexOf(':');
+            return colon > 0 ? tail[..colon] : tail;
+        }
+        return null;
+    }
+
+    private static bool IsAuthError(string message)
+    {
+        return message.Contains("401", StringComparison.Ordinal)
+            || message.Contains("403", StringComparison.Ordinal)
+            || message.Contains("authentication", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("unauthorized", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("could not read Username", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("credentials", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private bool ReportSyncFailure(Exception exception, string failedFormatKey)
+    {
+        CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
+        if (IsAuthError(exception.Message))
+        {
+            NeedsCredentials = true;
+            CredentialHost = RemoteHost();
+            RaisePropertyChanged(nameof(NeedsCredentials));
+            SyncMessage = T("Vex.VexL.GitPatTitle") + " · " + (CredentialHost ?? string.Empty);
+        }
+        else
+        {
+            SyncMessage = _i18n.T(failedFormatKey, exception.Message);
+        }
+        RaisePropertyChanged(nameof(SyncMessage));
+        return false;
+    }
+
+    public string? SaveCredential(string pat)
+    {
+        if (string.IsNullOrWhiteSpace(pat))
+        {
+            return T("Vex.VexL.GitPatTitle");
+        }
+        if (CredentialHost is { } host)
+        {
+            try
+            {
+                _credentials.SavePat(host, pat);
+            }
+            catch (Exception exception)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
+                return exception.Message;
+            }
+        }
+        NeedsCredentials = false;
+        RaisePropertyChanged(nameof(NeedsCredentials));
+        return null;
+    }
+
+    public void DismissCredentialPrompt()
+    {
+        NeedsCredentials = false;
+        RaisePropertyChanged(nameof(NeedsCredentials));
+    }
+
     public async Task<bool> PushAsync()
     {
         if (_git is null)
         {
             return false;
         }
-        var pat = Environment.GetEnvironmentVariable("VEX_GIT_PAT") ?? string.Empty;
-        await Task.Run(() => _git.Push(pat));
-        _lastSync = DateTime.Now;
-        Refresh();
-        SyncVersion++;
-        RaisePropertyChanged(nameof(SyncVersion));
-        return true;
+        try
+        {
+            var pat = ResolvePat();
+            await Task.Run(() => _git.Push(pat));
+            _lastSync = DateTime.Now;
+            Refresh();
+            SyncVersion++;
+            RaisePropertyChanged(nameof(SyncVersion));
+            return true;
+        }
+        catch (Exception exception)
+        {
+            return ReportSyncFailure(exception, "Vex.VexL.GitPushFailedFormat");
+        }
     }
 
     public async Task<bool> PullAsync()
@@ -89,13 +205,20 @@ public sealed class GitViewModel : ObservableObject
         {
             return false;
         }
-        var pat = Environment.GetEnvironmentVariable("VEX_GIT_PAT") ?? string.Empty;
-        await Task.Run(() => _git.PullFastForward(pat));
-        _lastSync = DateTime.Now;
-        Refresh();
-        SyncVersion++;
-        RaisePropertyChanged(nameof(SyncVersion));
-        return true;
+        try
+        {
+            var pat = ResolvePat();
+            await Task.Run(() => _git.PullFastForward(pat));
+            _lastSync = DateTime.Now;
+            Refresh();
+            SyncVersion++;
+            RaisePropertyChanged(nameof(SyncVersion));
+            return true;
+        }
+        catch (Exception exception)
+        {
+            return ReportSyncFailure(exception, "Vex.VexL.GitPullFailedFormat");
+        }
     }
 
     public bool CreateTagForCurrentRepo(string name)
@@ -107,6 +230,44 @@ public sealed class GitViewModel : ObservableObject
         _git.CreateTag(name);
         Refresh();
         return true;
+    }
+
+    public string? PushTag(string name)
+    {
+        if (_git is null)
+        {
+            return T("Vex.VexL.GitErrorNoRepository");
+        }
+        try
+        {
+            _git.Push(ResolvePat(), tag: name);
+            Refresh();
+            return null;
+        }
+        catch (Exception exception)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
+            return exception.Message;
+        }
+    }
+
+    public string? DiscardChange(string path)
+    {
+        if (_git is null)
+        {
+            return T("Vex.VexL.GitErrorNoRepository");
+        }
+        try
+        {
+            _git.Discard(path);
+            Refresh();
+            return null;
+        }
+        catch (Exception exception)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
+            return exception.Message;
+        }
     }
 
     public IReadOnlyList<GitService.LocalBranchInfo> LocalBranches()
@@ -308,6 +469,7 @@ public sealed class GitViewModel : ObservableObject
             _git = new GitService(root);
             _repoPath = root;
             RepoName = Path.GetFileName(root);
+            _historySkip = 0;
             Refresh();
         }
         catch (Exception error)
@@ -414,8 +576,27 @@ public sealed class GitViewModel : ObservableObject
         {
             _checkedByPath[row.Path] = row.Checked;
         }
-        History = _git.History(30).Select(item => new GitCommitRow(
+        History = _git.History(_historySkip, 30).Select(item => new GitCommitRow(
             item.Sha, item.Message.Split('\n')[0], item.Author, FormatTime(item.When), item.Tag)).ToList();
+        HasMoreHistory = History.Count == 30;
+        RaisePropertyChanged(nameof(HasMoreHistory));
+        RefreshFiltered();
+        Bump();
+        CodeWF.Toolkit.EventBus.EventBus.Default.Publish(new Vex.Core.Messaging.WorkspaceGitMutatedCommand(_repoPath));
+    }
+
+    public void LoadMoreHistory()
+    {
+        if (_git is null)
+        {
+            return;
+        }
+        _historySkip += 30;
+        var more = _git.History(_historySkip, 30).Select(item => new GitCommitRow(
+            item.Sha, item.Message.Split('\n')[0], item.Author, FormatTime(item.When), item.Tag)).ToList();
+        HasMoreHistory = more.Count == 30;
+        RaisePropertyChanged(nameof(HasMoreHistory));
+        History = History.Concat(more).ToList();
         RefreshFiltered();
         Bump();
     }
