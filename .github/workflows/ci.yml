@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: build & tests (windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build solution
+        run: dotnet build Vex.slnx -c Debug --nologo
+
+      - name: Core tests
+        run: dotnet run --project tests/Vex.Core.Tests -c Debug --no-build
+
+      - name: Workbench tests
+        run: dotnet run --project tests/Vex.Tests -c Debug --no-build
+
+      - name: Bus verification
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "${{ runner.temp }}/temp_files" | Out-Null
+          src/Vex/bin/Debug/net11.0/Vex.exe --verify-bus "${{ runner.temp }}/temp_files/bus-result.json"
+          Get-Content "${{ runner.temp }}/temp_files/bus-result.json"

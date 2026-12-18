@@ -1,0 +1,118 @@
+name: release
+
+# Pushing a v* tag publishes Vex installers for five RIDs:
+# win-x64 setup.exe via Inno Setup (NativeAOT trimmed),
+# linux-x64 / linux-arm64 debs, macOS dmg for x64 / arm64.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version without v prefix, e.g. 3.0.0.0'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  VERSION: ${{ github.event.inputs.version || (startsWith(github.ref, 'refs/tags/v') && github.ref_name || '0.0.0') }}
+
+jobs:
+  publish:
+    name: publish ${{ matrix.rid }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+          - rid: osx-x64
+            os: macos-15-intel
+          - rid: osx-arm64
+            os: macos-15-intel
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install NativeAOT prerequisites (linux)
+        if: startsWith(matrix.rid, 'linux')
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+
+      - name: Publish ${{ matrix.rid }}
+        shell: pwsh
+        run: ./scripts/publish.ps1 -Rid ${{ matrix.rid }}
+
+      - name: Package Windows installer
+        if: matrix.rid == 'win-x64'
+        shell: pwsh
+        run: ./scripts/package_windows.ps1 -Version '${{ env.VERSION }}'
+
+      - name: Package Linux deb
+        if: startsWith(matrix.rid, 'linux')
+        shell: pwsh
+        run: ./scripts/package-linux-deb.ps1 -Rid ${{ matrix.rid }} -Version '${{ env.VERSION }}'
+
+      - name: Package macOS dmg
+        if: startsWith(matrix.rid, 'osx')
+        shell: pwsh
+        run: ./scripts/package-macos.ps1 -Rid ${{ matrix.rid }} -Version '${{ env.VERSION }}'
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.rid }}
+          path: |
+            artifacts/release/*
+            temp_files/packages/*
+          if-no-files-found: error
+
+  verify-and-release:
+    name: verify installers & release
+    needs: publish
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Download release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded
+          pattern: release-*
+
+      - name: Flatten artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts/release | Out-Null
+          Get-ChildItem downloaded -Recurse -File | ForEach-Object { Copy-Item $_.FullName artifacts/release/ -Force }
+          Get-ChildItem artifacts/release
+
+      - name: Verify installer set
+        shell: pwsh
+        run: ./scripts/verify_release_installers.ps1 -Version '${{ env.VERSION }}'
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Vex ${{ env.VERSION }}
+          tag_name: ${{ github.event_name == 'push' && github.ref_name || format('v{0}', env.VERSION) }}
+          draft: true
+          fail_on_unmatched_files: true
+          files: |
+            artifacts/release/*
