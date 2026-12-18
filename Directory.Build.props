@@ -5,5 +5,6 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <IsAotCompatible>true</IsAotCompatible>
     <AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
+    <Version>0.1.0</Version>
   </PropertyGroup>
 </Project>
