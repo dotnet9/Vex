@@ -26,10 +26,22 @@ jobs:
         run: dotnet build Vex.slnx -c Debug --nologo
 
       - name: Core tests
-        run: dotnet run --project tests/Vex.Core.Tests -c Debug --no-build
+        run: dotnet run --project tests/Vex.Core.Tests -c Debug --no-build 2>&1 | Tee-Object -FilePath core-tests.log
+        shell: pwsh
 
       - name: Workbench tests
-        run: dotnet run --project tests/Vex.Tests -c Debug --no-build
+        run: dotnet run --project tests/Vex.Tests -c Debug --no-build 2>&1 | Tee-Object -FilePath workbench-tests.log
+        shell: pwsh
+
+      - name: Upload test logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs-${{ github.run_attempt }}
+          path: |
+            core-tests.log
+            workbench-tests.log
+          if-no-files-found: error
 
       - name: Bus verification
         shell: pwsh
