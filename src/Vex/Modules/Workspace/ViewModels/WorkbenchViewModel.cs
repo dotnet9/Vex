@@ -1432,6 +1432,13 @@ public sealed class WorkbenchViewModel : ObservableObject
         RefreshMatches();
     }
 
+    public void UpdateFindQueryDebounced(string query)
+    {
+        FindQuery = query;
+        RaisePropertyChanged(nameof(FindQuery));
+        RefreshMatchesDebounced();
+    }
+
     public void SetFindOption(bool? caseSensitive, bool? wholeWord, bool? useRegex)
     {
         FindCaseSensitive = caseSensitive ?? FindCaseSensitive;
@@ -1448,7 +1455,14 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void StepFind(bool backwards)
     {
-        if (CurrentMatch is { } hit) SeekMatch(backwards ? hit.Start : hit.Start + hit.Length, backwards);
+        if (CurrentMatch is { } hit)
+        {
+            SeekMatchWrapped(backwards ? hit.Start : hit.Start + hit.Length, backwards);
+        }
+        else
+        {
+            SeekMatch(0, backwards);
+        }
     }
 
     private int SeekMatch(int position, bool backwards)
@@ -1491,6 +1505,29 @@ public sealed class WorkbenchViewModel : ObservableObject
         FindError = error;
         RaisePropertyChanged(nameof(FindMatches));
         SeekMatch(position, false);
+    }
+
+    private System.Timers.Timer? _findDebounce;
+
+    private void RefreshMatchesDebounced()
+    {
+        _findDebounce ??= new System.Timers.Timer(200) { AutoReset = false };
+        _findDebounce.Stop();
+        _findDebounce.Elapsed += (_, _) => RefreshMatches(CurrentMatch?.Start ?? 0);
+        _findDebounce.Start();
+    }
+
+    private void SeekMatchWrapped(int position, bool backwards)
+    {
+        var before = FindCurrent;
+        SeekMatch(position, backwards);
+        if (FindCurrent >= 0 && FindMatches.Count > 1 && before >= 0)
+        {
+            var wrapped = backwards
+                ? FindMatches[FindCurrent].Start > position
+                : FindMatches[FindCurrent].Start < position;
+            if (wrapped) SetStatus(T(VexL.FindWrapped));
+        }
     }
     public FileNode? TreeRoot
     {

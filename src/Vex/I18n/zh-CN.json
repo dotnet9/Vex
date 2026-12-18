@@ -659,6 +659,9 @@
       "StatusColumn": "列",
       "StatusWords": "词数",
       "StatusWordCount": "字数",
+
+      "FindWrapped": "已从开头继续查找",
+      "GotoLine": "跳转到行",
       "StatusCharacters": "字符",
       "DocumentStateModified": "已修改",
       "DocumentStateSaved": "已保存",

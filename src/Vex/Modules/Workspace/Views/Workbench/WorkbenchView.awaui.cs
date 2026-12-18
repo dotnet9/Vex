@@ -35,6 +35,8 @@ public sealed partial class WorkbenchView
     private void ToggleOutline() => _outlineVisible.Value = !_outlineVisible.Peek();
     private readonly State<bool> _aboutVisible = new(false);
     private readonly State<bool> _renameVisible = new(false);
+    private readonly State<bool> _gotoVisible = new(false);
+    private readonly State<string> _gotoValue = new(string.Empty);
     private readonly State<string> _renameValue = new(string.Empty);
     private readonly State<string> _renameError = new(string.Empty);
     private readonly State<bool> _deleteVisible = new(false);
@@ -412,6 +414,7 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("view.find", VexL.WorkbenchFind, () => Vm.OpenFind(false));
         Vm.RegisterCommand("view.replace", VexL.FindBarReplace, () => Vm.OpenFind(true));
         Vm.RegisterCommand("view.present", VexL.PresentationStart, StartPresentation);
+        Vm.RegisterCommand("view.goto-line", VexL.GotoLine, OpenGotoLine);
         Vm.RegisterCommand("view.focus", VexL.WBFocusMode, ToggleFocus);
         Vm.RegisterCommand("view.typewriter", VexL.WBTypewriterMode, ToggleTypewriter);
         Vm.RegisterCommand("view.git", VexL.GitNavRepository, ToggleGit);
@@ -428,6 +431,7 @@ public sealed partial class WorkbenchView
     private static readonly KeyGesture PaletteGesture = KeyGesture.Parse("F1");
     private static readonly KeyGesture PaletteGestureAlt = KeyGesture.Parse("Ctrl+K");
     private static readonly KeyGesture PrintGesture = KeyGesture.Parse("Ctrl+Shift+P");
+    private static readonly KeyGesture GotoGesture = KeyGesture.Parse("Ctrl+G");
     private static readonly KeyGesture FindGesture = KeyGesture.Parse("Ctrl+F");
     private static readonly KeyGesture ReplaceGesture = KeyGesture.Parse("Ctrl+H");
     private static readonly KeyGesture EscapeGesture = KeyGesture.Parse("Escape");
@@ -498,6 +502,11 @@ public sealed partial class WorkbenchView
         else if (e.Matches(PaletteGesture) || e.Matches(PaletteGestureAlt))
         {
             TogglePalette();
+            e.PreventDefault();
+        }
+        else if (e.Matches(GotoGesture))
+        {
+            OpenGotoLine();
             e.PreventDefault();
         }
         else if (e.Matches(PrintGesture))
@@ -742,6 +751,26 @@ public sealed partial class WorkbenchView
     private void CancelRename()
     {
         _renameVisible.Value = false;
+    }
+
+    private void OpenGotoLine()
+    {
+        if (!Vm.HasPath) return;
+        _gotoValue.Value = string.Empty;
+        _gotoVisible.Value = true;
+    }
+
+    private void CancelGotoLine() => _gotoVisible.Value = false;
+
+    private void OnGotoInput(string value) => _gotoValue.Value = value;
+
+    private void ConfirmGotoLine()
+    {
+        if (int.TryParse(_gotoValue.Value.Trim(), out var line) && line >= 1)
+        {
+            EventBus.Default.Publish(new NavigateToLineCommand(line));
+        }
+        _gotoVisible.Value = false;
     }
 
     private async void ConfirmRenameAsync()

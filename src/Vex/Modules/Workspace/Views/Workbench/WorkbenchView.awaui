@@ -209,6 +209,25 @@
             </div>
         </div>
     }
+    @if (_gotoVisible.Value)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="dialog" aria-modal="true">
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@T(VexL.GotoLine)</text>
+                </div>
+                <div class="dlg-body">
+                    <text class="dlg-label">@T(VexL.GotoLine)</text>
+                    <TextBox Class="dlg-input" Text="@_gotoValue.Value" TextChanged="OnGotoInput" />
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn" @onclick="CancelGotoLine">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn primary" @onclick="ConfirmGotoLine">@T(VexL.GotoLine)</Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
     @if (_renameVisible?.Value ?? false)
     {
         <div class="overlay-layer">

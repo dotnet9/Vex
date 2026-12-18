@@ -659,6 +659,9 @@
       "StatusColumn": "Col",
       "StatusWords": "Words",
       "StatusWordCount": "Words",
+
+      "FindWrapped": "Search wrapped to the beginning",
+      "GotoLine": "Go to Line",
       "StatusCharacters": "Chars",
       "DocumentStateModified": "Modified",
       "DocumentStateSaved": "Saved",

@@ -17,7 +17,7 @@
     <div class="find-lines">
         <div class="find-row">
             <div class="find-field">
-                <TextBox Class="find-input" @ref="_query" Text="@Vm.FindQuery" TextChanged="Vm.UpdateFindQuery" AriaLabel="@T(VexL.FindBarFind)" Watermark="@T(VexL.FindBarPlaceholder)" />
+                <TextBox Class="find-input" @ref="_query" Text="@Vm.FindQuery" TextChanged="Vm.UpdateFindQueryDebounced" AriaLabel="@T(VexL.FindBarFind)" Watermark="@T(VexL.FindBarPlaceholder)" />
                 @if (Vm.FindQuery.Length > 0 && Vm.FindError is null)
                 {
                     <text class="find-count" role="status">@(Vm.FindCurrent + 1)/@Vm.FindMatches.Count</text>

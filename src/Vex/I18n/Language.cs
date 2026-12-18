@@ -665,6 +665,8 @@ namespace Vex
         public static readonly string StatusColumn = "Vex.VexL.StatusColumn";
         public static readonly string StatusWords = "Vex.VexL.StatusWords";
         public static readonly string StatusWordCount = "Vex.VexL.StatusWordCount";
+        public static readonly string FindWrapped = "Vex.VexL.FindWrapped";
+        public static readonly string GotoLine = "Vex.VexL.GotoLine";
         public static readonly string StatusCharacters = "Vex.VexL.StatusCharacters";
         public static readonly string DocumentStateModified = "Vex.VexL.DocumentStateModified";
         public static readonly string DocumentStateSaved = "Vex.VexL.DocumentStateSaved";
