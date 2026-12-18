@@ -55,6 +55,7 @@ public sealed partial class WorkbenchView
 
     private readonly State<bool> _noticeExternal = new(false);
     private readonly State<SpotRect?> _spotlight = new((SpotRect?)null);
+    private readonly State<bool> _kbdMode = new(false);
     private readonly State<IReadOnlyList<DraftEntry>> _noticeDrafts = new(Array.Empty<DraftEntry>());
     private long _seenDraftVersion;
     private bool _sidebarResizing;
@@ -511,6 +512,10 @@ public sealed partial class WorkbenchView
     private void OnGlobalKeyDown(KeyEvent e)
     {
         if (_templatesVisible.Peek() || _openGuardVisible.Peek()) return;
+        if (e.PhysicalKey == AwAUI.Platform.PhysicalKey.Tab && _kbdMode.Value is false)
+        {
+            _kbdMode.Value = true;
+        }
         if (e.Matches(SaveGesture))
         {
             SaveDocument();
@@ -867,6 +872,11 @@ public sealed partial class WorkbenchView
         _sidebarDragStartWidth = _sidebarWidth.Value;
         _sidebarColumn = column;
         column.SetPointerCapture(e.PointerId);
+    }
+
+    private void OnRootPointerDown(PointerEvent e)
+    {
+        if (_kbdMode.Value) _kbdMode.Value = false;
     }
 
     private void OnRootPointerMove(PointerEvent e)

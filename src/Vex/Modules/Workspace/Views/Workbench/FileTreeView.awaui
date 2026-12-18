@@ -11,6 +11,7 @@
     else
     {
         <div class="tree-empty">
+            <div class="tree-empty-dot" aria-hidden="true"></div>
             <text class="tree-empty-hint">@T(VexL.OpenFolder)</text>
         </div>
     }
@@ -234,7 +235,21 @@
 
 <style>
     .tree-empty {
-        padding: 24px 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        margin: 10px 4px;
+        padding: 22px 12px;
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+    }
+
+    .tree-empty-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background-color: var(--accent);
     }
 
     .tree-empty-hint {

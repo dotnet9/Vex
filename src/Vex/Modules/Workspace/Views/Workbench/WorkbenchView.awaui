@@ -1,4 +1,4 @@
-<div class="ws-root @(_gitVisible.Value ? "git-mode" : null)" data-theme="@_theme.Value" data-palette="@_palette.Value" style="@CustomColors.Value" @onkeydown="OnGlobalKeyDown" @onpointermove="OnRootPointerMove" @onpointerup="OnRootPointerUp">
+<div class="ws-root @(_gitVisible.Value ? "git-mode" : null)" data-theme="@_theme.Value" data-palette="@_palette.Value" data-kbd="@(_kbdMode.Value ? "1" : null)" style="@CustomColors.Value" @onkeydown="OnGlobalKeyDown" @onpointerdown="OnRootPointerDown" @onpointermove="OnRootPointerMove" @onpointerup="OnRootPointerUp">
     <TitleBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" FilesVisible="@FilesVisible" OutlineVisible="@OutlineVisible" ToggleFiles="ToggleFileList" ToggleOutline="ToggleOutline" OpenRecent="OpenRecent" />
     @if (_saveFailureVisible?.Value is true)
     {

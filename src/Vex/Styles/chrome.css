@@ -53,3 +53,16 @@
 
 .band-heading{height:26px;padding:0 6px;border:1px solid var(--control-border,var(--line));border-radius:var(--vex-radius-sm);background:transparent;color:var(--fg);font-size:var(--fs-caption)}
 .band-heading:hover{border-color:var(--accent);color:var(--accent)}
+
+.ws-root[data-kbd] .aw-button:focus-visible,
+.ws-root[data-kbd] .tb-item:focus-visible,
+.ws-root[data-kbd] .tb-menuitem:focus-visible,
+.ws-root[data-kbd] .menu-item:focus-visible,
+.ws-root[data-kbd] [role="button"]:focus-visible,
+.ws-root[data-kbd] [role="menuitem"]:focus-visible,
+.ws-root[data-kbd] [role="tab"]:focus-visible,
+.ws-root[data-kbd] [role="switch"]:focus-visible,
+.ws-root[data-kbd] [role="slider"]:focus-visible {
+    outline: 2px solid var(--focus-ring, var(--accent));
+    outline-offset: 1px;
+}
