@@ -46,6 +46,31 @@ public static class Program
         {
             return BusVerification.Run(busOutputFile);
         }
+        if (args is ["--verify-runtime", var runtimeDirectory])
+        {
+            if (System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)
+            {
+                throw new InvalidOperationException("Runtime verification requires a NativeAOT executable.");
+            }
+            foreach (var bundled in new[]
+                     {
+                         Path.Combine("docs", "更新日志.md"),
+                         Path.Combine("docs", "快速开始.md"),
+                         Path.Combine("docs", "鸣谢.md"),
+                         Path.Combine("Templates", "templates.json"),
+                         Path.Combine("Assets", "logo.png"),
+                     })
+            {
+                if (File.Exists(Path.Combine(AppContext.BaseDirectory, bundled)) is false)
+                {
+                    throw new FileNotFoundException("Published asset missing: " + bundled);
+                }
+            }
+            Directory.CreateDirectory(runtimeDirectory);
+            File.WriteAllText(Path.Combine(runtimeDirectory, "verify-runtime.txt"), "NativeAOT runtime verification passed;");
+            Console.WriteLine("NativeAOT runtime verification passed;");
+            return 0;
+        }
         bool preferGpu = Array.IndexOf(args, "--software") < 0;
         bool openDevTools = Array.IndexOf(args, "--devtools") >= 0;
 

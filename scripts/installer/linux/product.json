@@ -1,0 +1,16 @@
+{
+  "id": "com.codewf.vex",
+  "package": "vex",
+  "command": "vex",
+  "name": "Vex",
+  "chineseName": "维刻 Vex",
+  "summary": "Markdown writing and document structure",
+  "chineseSummary": "Markdown 写作与文章结构",
+  "description": "Write, read and organize your thoughts in one space. Keep your ideas in local Markdown files.",
+  "chineseDescription": "在同一个空间里写作、阅读与整理脉络。以本地 Markdown 文件保存你的想法。",
+  "categories": [
+    "Office",
+    "TextEditor"
+  ],
+  "homepage": "https://vex.codewf.com/"
+}

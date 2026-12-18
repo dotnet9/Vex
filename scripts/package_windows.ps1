@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [string] $Version = '',
+    [string] $WorkRoot = '',
     [string] $OutputDirectory = '',
     [string] $InnoSetupCompiler = ''
 )
@@ -13,6 +14,8 @@ if (-not $Version) {
     $Version = [string] $props.Project.PropertyGroup.Version
 }
 if ($Version -notmatch '^\d+\.\d+\.\d+(?:\.\d+)?$') { throw '安装包版本必须是三段或四段数字。' }
+if (-not $WorkRoot) { $WorkRoot = Join-Path $repositoryRoot '../../temp_files/vexnext-windows' }
+$WorkRoot = [IO.Path]::GetFullPath($WorkRoot)
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $repositoryRoot 'artifacts\release' }
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 
@@ -43,29 +46,53 @@ if (-not $InnoSetupCompiler -or -not (Test-Path -LiteralPath $InnoSetupCompiler 
 $InnoSetupCompiler = (Resolve-Path -LiteralPath $InnoSetupCompiler).Path
 if (-not (Get-Command dotnet -CommandType Application -ErrorAction SilentlyContinue)) { throw '需要 global.json 指定的 .NET SDK。' }
 
-$projectPath = Join-Path $repositoryRoot 'src\Vex\Vex.csproj'
+$runRoot = Join-Path $WorkRoot ('builds/' + [guid]::NewGuid().ToString('N'))
 $publishRoot = Join-Path $repositoryRoot 'artifacts\publish\win-x64\Vex'
 if (Test-Path -LiteralPath $publishRoot) {
-    Remove-Item -LiteralPath $publishRoot -Recurse -Force
+    $resolvedPublishRoot = (Resolve-Path -LiteralPath $publishRoot).Path
+    $expectedPublishRoot = [IO.Path]::GetFullPath((Join-Path $repositoryRoot 'artifacts/publish/win-x64/Vex'))
+    if ($resolvedPublishRoot -ne $expectedPublishRoot) { throw '发布目录解析结果与仓库固定路径不一致。' }
+    Remove-Item -LiteralPath $resolvedPublishRoot -Recurse -Force
 }
 
 Write-Host "==> NativeAOT publish win-x64 -> $publishRoot"
-dotnet publish $projectPath -c Release -r win-x64 -p:PublishAot=true -o $publishRoot
+dotnet publish (Join-Path $repositoryRoot 'src\Vex\Vex.csproj') -c Release -r win-x64 -p:PublishAot=true -o $publishRoot
 if ($LASTEXITCODE -ne 0) { throw 'publish 失败：win-x64' }
 
 $mainBinary = Join-Path $publishRoot 'Vex.exe'
 if (-not (Test-Path -LiteralPath $mainBinary -PathType Leaf)) { throw "发布产物缺失：$mainBinary" }
 
-Write-Host '==> 编译 Inno Setup 安装包'
-& $InnoSetupCompiler "/DAppVersion=$Version" (Join-Path $PSScriptRoot 'installer\VexNext.Setup.iss') | Out-Null
+Write-Host '==> 运行时自检（--verify-runtime）'
+$verificationRoot = Join-Path $runRoot 'runtime-verification'
+$verificationFile = Join-Path $verificationRoot 'verify-runtime.txt'
+& $mainBinary --verify-runtime $verificationRoot | Out-Null
+$deadline = (Get-Date).AddSeconds(60)
+while (-not (Test-Path -LiteralPath $verificationFile -PathType Leaf) -and (Get-Date) -lt $deadline) {
+    Start-Sleep -Milliseconds 200
+}
+if (-not (Test-Path -LiteralPath $verificationFile -PathType Leaf)) {
+    throw '运行时自检失败：未产出 verify-runtime.txt（超时或应用退出异常）。'
+}
+$verificationText = Get-Content -LiteralPath $verificationFile -Raw
+if ($verificationText -notlike '*passed*') {
+    throw "运行时自检失败：$verificationText"
+}
+Write-Host 'NativeAOT runtime verification passed;'
+
+Write-Host '==> 编译 Inno Setup 安装包（品牌化向导）'
+& $InnoSetupCompiler '/Q' (Join-Path $PSScriptRoot 'Vex.iss') "/DAppVersion=$Version" "/DSourceDir=$publishRoot" "/DOutputDir=$OutputDirectory"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup 编译失败：exit $LASTEXITCODE" }
 
-$installerPath = Join-Path $OutputDirectory ("VexNext-v$Version-win-x64-setup.exe")
+$installerPath = Join-Path $OutputDirectory ("Vex-v$Version-win-x64-setup.exe")
 if (-not (Test-Path -LiteralPath $installerPath -PathType Leaf)) { throw "安装包未生成：$installerPath" }
 
 Write-Host '==> 生成 SHA256'
 $hash = (Get-FileHash -LiteralPath $installerPath -Algorithm SHA256).Hash.ToLowerInvariant()
 Set-Content -Path "$installerPath.sha256" -Value "$hash  $(Split-Path $installerPath -Leaf)" -Encoding ascii
 Write-Host "SHA256: $hash"
+
+New-Item -ItemType Directory -Force -Path $runRoot | Out-Null
+$record = @{ version = $Version; installer = $installerPath; sha256 = $hash } | ConvertTo-Json -Compress
+Set-Content -Path (Join-Path $runRoot 'build-result.json') -Value $record -Encoding utf8
 
 Write-Host "==> 完成：$installerPath"

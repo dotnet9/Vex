@@ -1,27 +1,31 @@
+
+
+
 #ifndef AppVersion
-#define AppVersion "0.1.0"
+#define AppVersion "0.0.0"
 #endif
 
 #ifndef SourceDir
-#define SourceDir "..\..\artifacts\publish\win-x64\Vex"
+#define SourceDir "..\artifacts\publish\win-x64\Vex"
 #endif
 
 #ifndef OutputDir
-#define OutputDir "..\..\artifacts\release"
+#define OutputDir "..\artifacts\release"
 #endif
 
 [Setup]
-AppId={{7E4A2C51-93B8-4E76-9F2D-1A5C0B8D6E42}
+LicenseFile=..\LICENSE
+AppId={{8F8111FF-79BD-4B8A-91F3-C23FAF6906EE}
 AppName=Vex
 AppVersion={#AppVersion}
-AppPublisher=Dotnet9
-SetupIconFile=..\..\logo.ico
-AppSupportURL=https://github.com/dotnet9/Vex.Next/issues
-DefaultDirName={autopf}\VexNext
-DefaultGroupName=VexNext
+AppPublisher=CodeWF
+SetupIconFile=..\logo.ico
+AppSupportURL=https://github.com/dotnet9/Vex/issues
+DefaultDirName={autopf}\Vex
+DefaultGroupName=Vex
 DisableProgramGroupPage=yes
 OutputDir={#OutputDir}
-OutputBaseFilename=VexNext-v{#AppVersion}-win-x64-setup
+OutputBaseFilename=Vex-v{#AppVersion}-win-x64-setup
 Compression=lzma2/ultra64
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible
@@ -55,15 +59,15 @@ chinesesimplified.FileAssociations=文件关联：
 
 [Registry]
 
-Root: HKCU; Subkey: "Software\Classes\VexNext.Markdown"; ValueType: string; ValueName: ""; ValueData: "Markdown"; Flags: uninsdeletekey; Tasks: markdownassociation
-Root: HKCU; Subkey: "Software\Classes\VexNext.Markdown\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\Vex.exe"",0"; Tasks: markdownassociation
-Root: HKCU; Subkey: "Software\Classes\VexNext.Markdown\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Vex.exe"" ""%1"""; Tasks: markdownassociation
+Root: HKCU; Subkey: "Software\Classes\Vex.Markdown"; ValueType: string; ValueName: ""; ValueData: "Markdown"; Flags: uninsdeletekey; Tasks: markdownassociation
+Root: HKCU; Subkey: "Software\Classes\Vex.Markdown\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\Vex.exe"",0"; Tasks: markdownassociation
+Root: HKCU; Subkey: "Software\Classes\Vex.Markdown\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Vex.exe"" ""%1"""; Tasks: markdownassociation
 Root: HKCU; Subkey: "Software\Classes\Applications\Vex.exe"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Vex"; Flags: uninsdeletekey; Tasks: markdownassociation
 Root: HKCU; Subkey: "Software\Classes\Applications\Vex.exe\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\Vex.exe"",0"; Tasks: markdownassociation
 Root: HKCU; Subkey: "Software\Classes\Applications\Vex.exe\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Vex.exe"" ""%1"""; Tasks: markdownassociation
 #sub RegisterMarkdownExtension
 Root: HKCU; Subkey: "Software\Classes\Applications\Vex.exe\SupportedTypes"; ValueType: string; ValueName: "{#MarkdownExtension}"; ValueData: ""; Tasks: markdownassociation
-Root: HKCU; Subkey: "Software\Classes\{#MarkdownExtension}\OpenWithProgids"; ValueType: none; ValueName: "VexNext.Markdown"; Flags: uninsdeletevalue; Tasks: markdownassociation
+Root: HKCU; Subkey: "Software\Classes\{#MarkdownExtension}\OpenWithProgids"; ValueType: none; ValueName: "Vex.Markdown"; Flags: uninsdeletevalue; Tasks: markdownassociation
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\{#MarkdownExtension}\shell\OpenWithVex"; ValueType: string; ValueName: ""; ValueData: "{cm:OpenWithVex}"; Flags: uninsdeletekey; Tasks: markdownassociation
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\{#MarkdownExtension}\shell\OpenWithVex"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\Vex.exe"",0"; Tasks: markdownassociation
 Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\{#MarkdownExtension}\shell\OpenWithVex\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Vex.exe"" ""%1"""; Tasks: markdownassociation
@@ -74,8 +78,8 @@ Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\{#MarkdownExtension
 #emit RegisterMarkdownExtension
 #define MarkdownExtension ".mdown"
 #emit RegisterMarkdownExtension
-#define MarkdownExtension ".txt"
-#emit RegisterMarkdownExtension
+
+
 
 Root: HKCU; Subkey: "Software\Classes\Directory\Background\shell\OpenWithVex"; ValueType: string; ValueName: ""; ValueData: "{cm:OpenFolderWithVex}"; Flags: uninsdeletekey; Tasks: explorermenu
 Root: HKCU; Subkey: "Software\Classes\Directory\Background\shell\OpenWithVex"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\Vex.exe"",0"; Tasks: explorermenu
@@ -87,11 +91,18 @@ Name: "markdownassociation"; Description: "{cm:MarkdownAssociation}"; GroupDescr
 Name: "explorermenu"; Description: "{cm:ExplorerMenuTask}"; GroupDescription: "{cm:ShellIntegration}"
 
 [Files]
-Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,Vex.dll.config,Vex.exe.config"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+Source: "{#SourceDir}\Vex.dll.config"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall skipifsourcedoesntexist
 
 [Icons]
-Name: "{autoprograms}\VexNext"; Filename: "{app}\Vex.exe"; WorkingDir: "{app}"
-Name: "{autodesktop}\VexNext"; Filename: "{app}\Vex.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{autoprograms}\Vex"; Filename: "{app}\Vex.exe"; WorkingDir: "{app}"
+Name: "{autodesktop}\Vex"; Filename: "{app}\Vex.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
+
+
+
 Filename: "{app}\Vex.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,Vex}"; Flags: runasoriginaluser nowait postinstall skipifsilent
+
+#include "installer\Vex.Setup.iss"

@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "source": "CodeWF.Avalonia/scripts/installer",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "mode": "normalized-lf",
+      "sha256": "8deeb026f7c4f5711d81ca98a65b6f712c80f8d2efa01523fda6761c83fe4f17"
+    },
+    {
+      "path": "README.md",
+      "mode": "normalized-lf",
+      "sha256": "ccdc409c06a39f2d766984ed06b1a819b4bc1a359067573f7a2776b665197c3b"
+    },
+    {
+      "path": "generate_assets.py",
+      "mode": "normalized-lf",
+      "sha256": "a8547af881379ad53c04aafe600c6f37ec9fac4b3c323135c1c0101f8f4fe9d1"
+    },
+    {
+      "path": "CodeWF.Setup.iss",
+      "mode": "normalized-lf",
+      "sha256": "0b4eb3be2908f27c30c1813e46394ed45e934305ef93dceab09472c868bd035b"
+    },
+    {
+      "path": "CodeWF.Setup.Messages.iss",
+      "mode": "normalized-lf",
+      "sha256": "aedd4823040eca4565f26cbfd1d772d86ff22133db8d0df5251cca5418e5f81e"
+    },
+    {
+      "path": "CodeWF.Setup.Progress.iss",
+      "mode": "normalized-lf",
+      "sha256": "2887ac9c95210fbf03f83d6951ca36cd7fecbf941e2f1aca00838b4281c83ddf"
+    },
+    {
+      "path": "CodeWF.Setup.Maintenance.iss",
+      "mode": "normalized-lf",
+      "sha256": "2d88c4e5291914cc39495cbae68482b2cf17ad1adb19a2a2770fa5d5c066901e"
+    },
+    {
+      "path": "CodeWF.Setup.Uninstall.iss",
+      "mode": "normalized-lf",
+      "sha256": "b223820c56e222b5cb320972f8deea58332875d61bee48e558a6edd6c7e6ad04"
+    },
+    {
+      "path": "frame-dark.bmp",
+      "mode": "binary",
+      "sha256": "7f179ac023a7df21c9b4dedcdc980f0b3e07da6669693d52b7ab0ea9f5faf250"
+    },
+    {
+      "path": "frame-light.bmp",
+      "mode": "binary",
+      "sha256": "d77fe02192f4edd1e8a7ba6872584e20c0266ae90c66792b39f6d6a091e7f6cd"
+    },
+    {
+      "path": "reactor-dark.bmp",
+      "mode": "binary",
+      "sha256": "ca1a79090dd1a2a1f2a7b7fd9ec5f493ee20b441009595ffcee7f74b3dae2eb4"
+    },
+    {
+      "path": "reactor-light.bmp",
+      "mode": "binary",
+      "sha256": "ca1a79090dd1a2a1f2a7b7fd9ec5f493ee20b441009595ffcee7f74b3dae2eb4"
+    },
+    {
+      "path": "core-dark.bmp",
+      "mode": "binary",
+      "sha256": "18144b31461ecb6efe184eae734491ee36bbef92b1195a79847118d53150322e"
+    },
+    {
+      "path": "core-light.bmp",
+      "mode": "binary",
+      "sha256": "18144b31461ecb6efe184eae734491ee36bbef92b1195a79847118d53150322e"
+    }
+  ],
+  "local_design": "README.md documents Vex local overrides; shared installer engines and bitmaps retain their source hashes."
+}
