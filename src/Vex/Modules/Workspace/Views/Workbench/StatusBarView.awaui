@@ -18,9 +18,23 @@
     }
     @if (ShowCount)
     {
-        <text class="document-pill">@T(VexL.StatusWordCount) @(_words?.Value ?? 0)</text>
+        <div class="document-word-count" role="button" aria-label="@T(VexL.StatusWordCount)" @onclick="ToggleStats">
+            <text>@T(VexL.StatusWordCount) @(_words?.Value ?? 0)</text>
+        </div>
     }
 </div>
+@if (_statsVisible?.Value ?? false)
+{
+    <div class="stats-dismiss" @onclick="ToggleStats"></div>
+    <div class="stats-pop" role="dialog" aria-label="@T(VexL.StatusWordCount)">
+        <text class="stats-title">@T(VexL.StatusWordCount)</text>
+        <div class="stats-row"><text>@T(VexL.StatisticsParagraphs)</text><text>@(Stats()?.Paragraphs ?? 0)</text></div>
+        <div class="stats-row"><text>@T(VexL.StatisticsHeadings)</text><text>@(Stats()?.Headings ?? 0)</text></div>
+        <div class="stats-row"><text>@T(VexL.StatisticsReading)</text><text>@(Stats()?.ReadingMinutes ?? 0)</text></div>
+        <div class="stats-row"><text>@T(VexL.StatusCharacters)</text><text>@(Stats()?.Characters ?? 0)</text></div>
+        <div class="stats-row"><text>@T(VexL.StatisticsLines)</text><text>@(Stats()?.Lines ?? 0)</text></div>
+    </div>
+}
 
 <style global>
     .document-tools {
@@ -86,11 +100,53 @@
         border-radius: 12px;
     }
 
-    .document-pill {
-        padding: 3px 8px;
-        border-radius: 4px;
-        background-color: var(--paper);
+    .document-word-count {
+        padding: 3px 7px;
+        border-radius: var(--vex-radius-xs, 4px);
+        background-color: color-mix(in srgb, var(--vex-sheet, var(--paper)) 94%, transparent);
         font-size: 12px;
+        line-height: 20px;
+        color: var(--muted);
         white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .stats-pop {
+        position: fixed;
+        right: 12px;
+        bottom: 46px;
+        z-index: 220;
+        min-width: 190px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        background-color: var(--vex-pop, var(--panel));
+        border: 1px solid var(--line);
+        border-radius: var(--vex-radius-md);
+        box-shadow: var(--pop-shadow);
+        font-size: 12px;
+    }
+
+    .stats-title {
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .stats-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--muted);
+    }
+
+    .stats-row > text:last-child {
+        color: var(--fg);
+    }
+
+    .stats-dismiss {
+        position: fixed;
+        inset: 0;
+        z-index: 219;
     }
 </style>

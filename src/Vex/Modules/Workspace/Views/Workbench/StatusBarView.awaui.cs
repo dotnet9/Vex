@@ -15,8 +15,11 @@ public sealed partial class StatusBarView
     public string Layout { get; set; } = "instant";
     private ObservableStateAdapter<int>? _wordsAdapter;
     private ObservableStateAdapter<double>? _zoom;
+    private readonly State<bool> _statsVisible = new(false);
 
     private void ResetZoom() => Vm.SetReadingZoom(100);
+    private void ToggleStats() => _statsVisible.Value = !_statsVisible.Peek();
+    private Vex.Core.Models.MarkdownStatistics? Stats() => Vm.StatisticsFull;
     private State<string>? _status;
     private State<int>? _words;
 

@@ -650,6 +650,10 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public int CharacterCount { get; private set; }
 
+    private readonly Vex.Core.Services.MarkdownStatisticsService _statistics = new();
+    private Vex.Core.Models.MarkdownStatistics? _statisticsFull;
+    public Vex.Core.Models.MarkdownStatistics? StatisticsFull => _statisticsFull;
+
     public IReadOnlyList<OutlineItem> OutlineItems { get; private set; } = Array.Empty<OutlineItem>();
 
     public IReadOnlyList<FrontMatterEntry> FrontMatterEntries { get; private set; } = Array.Empty<FrontMatterEntry>();
@@ -2024,8 +2028,10 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(Markdown));
         RaisePropertyChanged(nameof(IsDirty));
         (WordCount, CharacterCount) = CountWordsAndChars(Store.Markdown);
+        _statisticsFull = _statistics.Count(Store.Markdown);
         RaisePropertyChanged(nameof(WordCount));
         RaisePropertyChanged(nameof(CharacterCount));
+        RaisePropertyChanged(nameof(StatisticsFull));
         OutlineItems = OutlineService.WithNumbers(OutlineService.Extract(Store.Markdown));
         if (SelectedChapterStart == -1) RefreshOutline();
         RaisePropertyChanged(nameof(OutlineItems));
