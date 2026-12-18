@@ -27,6 +27,7 @@ public static class MarkdownPngRenderer
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
         options ??= new MarkdownPngExportOptions();
+        var style = exportStyle ?? MarkdownExportStyle.Resolve(null, null);
         var width = Math.Clamp(options.Width, 1, MaxDimension);
         var height = Math.Clamp(options.Height, 1, MaxDimension);
         var scale = double.IsFinite(options.Scale) && options.Scale > 0 ? Math.Min(options.Scale, 4) : 1;
@@ -37,7 +38,10 @@ public static class MarkdownPngRenderer
         try
         {
             using var frame = RenderFrame(document, exportStyle, options, width, height, scale);
-            PngCodec.Save(frame, temporaryPath);
+            using var trimmed = options.TrimToContent
+                ? TrimBottomPadding(frame, options.DarkTheme ? "#202020" : style.PageBackgroundColor, (int)Math.Round(24 * scale))
+                : frame;
+            PngCodec.Save(trimmed, temporaryPath);
             File.Move(temporaryPath, fullPath, overwrite: true);
         }
         finally
@@ -142,6 +146,75 @@ public static class MarkdownPngRenderer
             bitmap.Dispose();
             throw;
         }
+    }
+
+    public static Bitmap TrimBottomPadding(Bitmap source, string backgroundColorHex, int keepPadding)
+    {
+        var background = ParseColor(backgroundColorHex);
+        var bgra = source.Format == PixelFormat.Bgra8888;
+        var bytesPerPixel = 4;
+        var tolerance = 6;
+        var lastContentRow = -1;
+        for (var y = source.Height - 1; y >= 0; y--)
+        {
+            if (!RowMatchesBackground(source.GetRow(y), background, bytesPerPixel, bgra, tolerance))
+            {
+                lastContentRow = y;
+                break;
+            }
+        }
+        if (lastContentRow < 0)
+        {
+            return source;
+        }
+        var trimmedHeight = Math.Min(source.Height, lastContentRow + 1 + Math.Max(0, keepPadding));
+        if (trimmedHeight >= source.Height)
+        {
+            return source;
+        }
+        var trimmed = new Bitmap(new AwAUI.PixelSize(source.Width, trimmedHeight), source.Format);
+        try
+        {
+            for (var y = 0; y < trimmedHeight; y++)
+            {
+                source.GetRow(y).CopyTo(trimmed.GetRow(y));
+            }
+            return trimmed;
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Export] {error}", error);
+            trimmed.Dispose();
+            throw;
+        }
+    }
+
+    private static bool RowMatchesBackground(Span<byte> row, (byte R, byte G, byte B) background, int bytesPerPixel, bool bgra, int tolerance)
+    {
+        for (var x = 0; x + bytesPerPixel <= row.Length; x += bytesPerPixel)
+        {
+            var r = bgra ? row[x + 2] : row[x];
+            var g = row[x + 1];
+            var b = bgra ? row[x] : row[x + 2];
+            if (Math.Abs(r - background.R) > tolerance
+                || Math.Abs(g - background.G) > tolerance
+                || Math.Abs(b - background.B) > tolerance)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static (byte R, byte G, byte B) ParseColor(string hex)
+    {
+        var value = hex.TrimStart('#');
+        if (value.Length == 3)
+        {
+            value = string.Concat(value[0].ToString(), value[0].ToString(), value[1].ToString(), value[1].ToString(), value[2].ToString(), value[2].ToString());
+        }
+        var number = Convert.ToInt32(value, 16);
+        return ((byte)((number >> 16) & 0xFF), (byte)((number >> 8) & 0xFF), (byte)(number & 0xFF));
     }
 
     private static TextEngine CreateTextEngine(MarkdownExportStyle style)
