@@ -33,6 +33,23 @@ jobs:
         run: dotnet run --project tests/Vex.Tests -c Debug --no-build 2>&1 | Tee-Object -FilePath workbench-tests.log
         shell: pwsh
 
+      - name: Emit failing test names
+        if: failure()
+        shell: pwsh
+        run: |
+          foreach ($log in @('core-tests.log', 'workbench-tests.log')) {
+            if (-not (Test-Path $log)) { continue }
+            $lines = Get-Content $log
+            for ($i = 0; $i -lt $lines.Count; $i++) {
+              if ($lines[$i] -match '\[FAIL\]') {
+                Write-Host "::error::$($lines[$i].Trim())"
+                for ($j = 1; $j -le 6 -and $i + $j -lt $lines.Count; $j++) {
+                  Write-Host "::error::$($lines[$i + $j].Trim())"
+                }
+              }
+            }
+          }
+
       - name: Upload test logs on failure
         if: failure()
         uses: actions/upload-artifact@v4
