@@ -195,6 +195,35 @@
                     <text class="pref-section">@T(VexL.GitPrefSyncHeading)</text>
                     <text class="pref-note">@T(VexL.GitPrefSyncNote)</text>
                     <Button @onclick='() => Run("view.git")'>@T(VexL.GitPrefCategory)</Button>
+                    <text class="pref-section">@T(VexL.GitPrefIdentityHeading)</text>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.GitPrefIdentityName)</text>
+                        <TextBox Class="pref-input" Text="@_gitName.Value" TextChanged="SetGitName" />
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.GitPrefIdentityEmail)</text>
+                        <TextBox Class="pref-input" Text="@_gitEmail.Value" TextChanged="SetGitEmail" />
+                    </div>
+                    <Button @onclick="SaveGitIdentity">@T(VexL.GitPrefIdentitySave)</Button>
+                    <text class="pref-section">@T(VexL.GitPrefAutoCommitHeading)</text>
+                    <text class="pref-note">@T(VexL.GitPrefAutoCommitNote)</text>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.GitPrefAutoCommit)</text>
+                        <Button Class="toggle-autocommit" @onclick="ToggleGitAutoCommit">@Switch(_gitAutoOn.Value)</Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.GitPrefAutoCommitInterval)</text>
+                        <TextBox Class="pref-input" Text="@_gitAutoMinutes.Value" TextChanged="SetGitAutoMinutes" />
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.GitPrefMessageTemplate)</text>
+                        <TextBox Class="pref-input" Text="@_gitAutoTemplate.Value" TextChanged="SetGitAutoTemplate" />
+                    </div>
+                    <Button @onclick="ApplyGitAutoCommit">@T(VexL.GitPrefAutoCommitSave)</Button>
+                    @if (_gitStatus.Value.Length > 0)
+                    {
+                        <text class="pref-note">@_gitStatus.Value</text>
+                    }
                 }
                 else
                 {

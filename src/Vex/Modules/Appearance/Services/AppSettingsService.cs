@@ -56,6 +56,9 @@ public sealed class AppSettings
     public bool IsFocusMode { get; set; }
     public bool IsTypewriterMode { get; set; }
     public bool AlwaysOnTop { get; set; }
+    public bool GitAutoCommit { get; set; }
+    public int GitAutoCommitIntervalMinutes { get; set; } = 10;
+    public string GitAutoCommitMessage { get; set; } = "chore: auto commit {date}";
     public List<string> ExpandedFolders { get; set; } = [];
     public string FileSortKey { get; set; } = "group";
     public List<string> CollapsedOutlineSections { get; set; } = [];

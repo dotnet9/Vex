@@ -1491,7 +1491,17 @@
       "NoticeExternalBody": "文件在磁盘上已被外部修改",
       "NoticeExternalCompare": "比较外部版本",
       "NoticeDraftsFormat": "发现 {0} 篇未恢复草稿",
-      "NoticeDraftsOpen": "打开草稿文件"
+      "NoticeDraftsOpen": "打开草稿文件",
+      "UpdateProgressFormat": "下载中 {0}",
+      "GitPrefIdentityHeading": "提交身份",
+      "GitPrefIdentityName": "用户名 (user.name)",
+      "GitPrefIdentityEmail": "邮箱 (user.email)",
+      "GitPrefIdentitySave": "保存身份",
+      "GitPrefIdentityInvalid": "用户名与邮箱均不能为空",
+      "GitPrefIdentitySaved": "Git 身份已保存",
+      "GitPrefAutoCommitInterval": "自动提交间隔（分钟）",
+      "GitPrefAutoCommitSave": "保存自动提交设置",
+      "GitPrefAutoCommitSaved": "自动提交设置已保存"
     }
   }
 }

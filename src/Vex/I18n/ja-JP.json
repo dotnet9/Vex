@@ -1491,7 +1491,17 @@
       "NoticeExternalBody": "ファイルがディスク上で外部変更されました",
       "NoticeExternalCompare": "外部バージョンと比較",
       "NoticeDraftsFormat": "未復元の下書きが{0}件あります",
-      "NoticeDraftsOpen": "下書きファイルを開く"
+      "NoticeDraftsOpen": "下書きファイルを開く",
+      "UpdateProgressFormat": "ダウンロード中 {0}",
+      "GitPrefIdentityHeading": "コミット識別",
+      "GitPrefIdentityName": "名前 (user.name)",
+      "GitPrefIdentityEmail": "メール (user.email)",
+      "GitPrefIdentitySave": "識別を保存",
+      "GitPrefIdentityInvalid": "名前とメールは空にできません",
+      "GitPrefIdentitySaved": "Git identity を保存しました",
+      "GitPrefAutoCommitInterval": "自動コミット間隔（分）",
+      "GitPrefAutoCommitSave": "自動コミット設定を保存",
+      "GitPrefAutoCommitSaved": "自動コミット設定を保存しました"
     }
   }
 }

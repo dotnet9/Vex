@@ -14,6 +14,8 @@ public sealed record UpdateAssetInfo(string Name, string DownloadUrl, long Size)
 
 public sealed record UpdateCheckResult(bool HasUpdate, string LatestVersion, string? CurrentVersion, UpdateAssetInfo? MatchedAsset, string? Error);
 
+public sealed record DownloadProgressReport(long ReceivedBytes, long? TotalBytes, double BytesPerSecond);
+
 public sealed class UpdateCheckService
 {
     private readonly string _owner;
@@ -65,6 +67,49 @@ public sealed class UpdateCheckService
         {
             return new UpdateCheckResult(false, string.Empty, currentVersion, null, exception.Message);
         }
+    }
+
+    public static async Task DownloadFileAsync(string url, string destination,
+        IProgress<DownloadProgressReport>? progress)
+    {
+        using var client = new HttpClient();
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Vex-Update-Check");
+        using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+        response.EnsureSuccessStatusCode();
+        var total = response.Content.Headers.ContentLength;
+        var stopwatch = Stopwatch.StartNew();
+        var received = 0L;
+        var lastReportedMilliseconds = 0L;
+        var buffer = new byte[81920];
+        await using var source = await response.Content.ReadAsStreamAsync();
+        await using var target = File.Create(destination);
+        int read;
+        while ((read = await source.ReadAsync(buffer)) > 0)
+        {
+            await target.WriteAsync(buffer.AsMemory(0, read));
+            received += read;
+            if (progress is not null && stopwatch.ElapsedMilliseconds - lastReportedMilliseconds >= 250)
+            {
+                lastReportedMilliseconds = stopwatch.ElapsedMilliseconds;
+                progress.Report(new DownloadProgressReport(
+                    received, total, received / Math.Max(0.001, stopwatch.Elapsed.TotalSeconds)));
+            }
+        }
+        progress?.Report(new DownloadProgressReport(
+            received, total, received / Math.Max(0.001, stopwatch.Elapsed.TotalSeconds)));
+    }
+
+    public static string FormatProgress(DownloadProgressReport report)
+    {
+        var percent = report.TotalBytes is { } total && total > 0
+            ? Math.Clamp((int)(report.ReceivedBytes * 100 / total), 0, 100) : 0;
+        var speed = report.BytesPerSecond switch
+        {
+            >= 1048576 => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{report.BytesPerSecond / 1048576:0.0} MB/s"),
+            >= 1024 => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{report.BytesPerSecond / 1024:0} KB/s"),
+            _ => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{report.BytesPerSecond:0} B/s"),
+        };
+        return percent + "%" + " · " + speed;
     }
 
     public static async Task<string?> TryFetchSha256Async(string downloadUrl)

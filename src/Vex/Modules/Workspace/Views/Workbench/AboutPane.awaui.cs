@@ -20,6 +20,8 @@ public sealed partial class AboutPane
 
     private State<string>? _updateStatus;
     private State<string?>? _downloadUrl;
+    private State<string>? _progressText;
+    private readonly WindowsUpdateInstaller _installer = new();
     private UpdateCheckService? _updateService;
     private string _currentVersion = "0.0.0";
 
@@ -31,6 +33,7 @@ public sealed partial class AboutPane
         _updateService = new UpdateCheckService("dotnet9", "Vex.Next", "vex-{version}-win-x64.exe");
         _updateStatus = new State<string>(Vm.UpdateStatusText);
         _downloadUrl = new State<string?>(Vm.UpdateDownloadUrl);
+        _progressText = new State<string>(string.Empty);
         Vm.PropertyChanged += OnUpdateChanged;
         Invalidate();
     }
@@ -95,9 +98,13 @@ public sealed partial class AboutPane
             {
                 return;
             }
-            using var client = new System.Net.Http.HttpClient();
-            var bytes = await client.GetByteArrayAsync(url);
-            await File.WriteAllBytesAsync(file.Path, bytes);
+            var progress = new Progress<DownloadProgressReport>(report =>
+            {
+                _progressText!.Value = Vm.T(VexL.UpdateProgressFormat, UpdateCheckService.FormatProgress(report));
+            });
+            _progressText!.Value = Vm.T(VexL.UpdateProgressFormat, "0% · 0 B/s");
+            await UpdateCheckService.DownloadFileAsync(url, file.Path, progress);
+            _progressText.Value = string.Empty;
             var expected = await UpdateCheckService.TryFetchSha256Async(url);
             if (expected is not null)
             {
@@ -123,8 +130,9 @@ public sealed partial class AboutPane
     private async Task RunInstallerAsync(string installerPath)
     {
         Vm.SetStatus(T(VexL.UpdateInstallingHint));
-        var ready = await UpdateCheckService.LaunchInstallerAndAwaitWindowAsync(installerPath);
-        if (ready)
+        new Vex.Core.Services.UpdateResumeMarker().Write();
+        var result = await _installer.InstallAsync(installerPath);
+        if (result.Kind == UpdateInstallKind.Launched)
         {
             Vm.SetStatus(T(VexL.UpdateInstallerReady));
             await Task.Delay(1200);

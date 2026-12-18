@@ -49,7 +49,12 @@ public sealed partial class WorkbenchView
     private State<long>? _draftDetection;
     private ObservableStateAdapter<bool>? _saveFailureAdapter;
     private State<bool>? _saveFailureVisible;
+    private sealed record SpotRect(float X, float Y, float Width, float Height);
+
+    private static readonly string[] GuideAnchorClasses = ["", "panel-head", "instant-pane-root", "find-bar", "format-toolbar", ""];
+
     private readonly State<bool> _noticeExternal = new(false);
+    private readonly State<SpotRect?> _spotlight = new((SpotRect?)null);
     private readonly State<IReadOnlyList<DraftEntry>> _noticeDrafts = new(Array.Empty<DraftEntry>());
     private long _seenDraftVersion;
     private bool _sidebarResizing;
@@ -889,6 +894,23 @@ public sealed partial class WorkbenchView
         AppSettingsService.CreateDefault().Update(settings => settings.SidebarWidth = final);
     }
 
+    private void RecomputeSpotlight()
+    {
+        if (!Vm.IsGuiding || Vm.GuideStep < 0 || Vm.GuideStep >= GuideAnchorClasses.Length || Root is null)
+        {
+            _spotlight.Value = null;
+            return;
+        }
+        var anchorClass = GuideAnchorClasses[Vm.GuideStep];
+        if (anchorClass.Length == 0 || FindByClass(Root.RootElement, anchorClass) is not { } anchor)
+        {
+            _spotlight.Value = null;
+            return;
+        }
+        var rect = anchor.GetBoundingClientRect();
+        _spotlight.Value = new SpotRect(rect.X - 8, rect.Y - 8, rect.Width + 16, rect.Height + 16);
+    }
+
     private static Element? FindByClass(Element element, string cls)
     {
         foreach (var tag in element.Classes)
@@ -1177,6 +1199,11 @@ public sealed partial class WorkbenchView
             or nameof(WorkbenchViewModel.IsGuiding) or nameof(WorkbenchViewModel.IsPresenting))
         {
             Invalidate();
+        }
+        if (e.PropertyName is nameof(WorkbenchViewModel.GuideStep) or nameof(WorkbenchViewModel.IsGuiding))
+        {
+            if (Vm.IsGuiding && Vm.GuideStep == 3 && !Vm.FindBarVisible) Vm.OpenFind(false);
+            RecomputeSpotlight();
         }
     }
 }

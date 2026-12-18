@@ -127,6 +127,10 @@
         {
             <PresentationBar Vm="@Vm" />
         }
+        @if (Vm.IsGuiding && _spotlight.Value is { } spot)
+        {
+            <div class="guide-spotlight" style="position:fixed; left:@(spot.X.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(spot.Y.ToString(System.Globalization.CultureInfo.InvariantCulture))px; width:@(spot.Width.ToString(System.Globalization.CultureInfo.InvariantCulture))px; height:@(spot.Height.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" aria-hidden="true"></div>
+        }
         @if (Vm.IsGuiding)
         {
             <GuideBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
@@ -344,6 +348,13 @@
 </style>
 
 <style global>
+    .guide-spotlight {
+        z-index: 69;
+        border-radius: 8px;
+        box-shadow: 0 0 0 9999px var(--scrim);
+        pointer-events: none;
+    }
+
     .notice-row {
         position: relative;
         z-index: 30;

@@ -26,6 +26,12 @@ public sealed partial class SettingsPane
     private readonly State<string> _httpConfig = new(string.Empty);
     private readonly State<string> _stdioConfig = new(string.Empty);
     private readonly State<string> _probeStatus = new(string.Empty);
+    private readonly State<string> _gitName = new(string.Empty);
+    private readonly State<string> _gitEmail = new(string.Empty);
+    private readonly State<bool> _gitAutoOn = new(false);
+    private readonly State<string> _gitAutoMinutes = new("10");
+    private readonly State<string> _gitAutoTemplate = new("chore: auto commit {date}");
+    private readonly State<string> _gitStatus = new(string.Empty);
     private Vex.Modules.Mcp.Services.McpAuditEntry[] _auditEntries = [];
     private static readonly int[] McpTabChoices = [0, 1, 2];
     private static readonly string[] McpTabKeys = [VexL.SettingsMcp, VexL.PrefMcpClients, VexL.McpTabAudit];
@@ -47,6 +53,11 @@ public sealed partial class SettingsPane
         UpdateLabels();
         _color.Value = Options.Color;
         _folder.Value = Options.AssetFolder;
+        _gitName.Value = Vm.Git.IdentityName;
+        _gitEmail.Value = Vm.Git.IdentityEmail;
+        _gitAutoOn.Value = Vm.Git.AutoCommitEnabled;
+        _gitAutoMinutes.Value = Vm.Git.AutoCommitIntervalMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        _gitAutoTemplate.Value = Vm.Git.AutoCommitMessage;
         _draftTemplate = RenderDraft;
         _drafts = Vm.ListDrafts().ToArray();
         Vm.PropertyChanged += OnPropertyChanged;
@@ -65,9 +76,41 @@ public sealed partial class SettingsPane
             UpdateLabels();
             Invalidate();
         }
+        if (e.PropertyName is nameof(WorkbenchViewModel.GitSettingsVersion) or nameof(WorkbenchViewModel.FileName))
+        {
+            _gitName.Value = Vm.Git.IdentityName;
+            _gitEmail.Value = Vm.Git.IdentityEmail;
+        }
         if (e.PropertyName is nameof(WorkbenchViewModel.Writing) or nameof(WorkbenchViewModel.EditorFontSize)
             or nameof(WorkbenchViewModel.AutoSaveDelayMilliseconds) or nameof(WorkbenchViewModel.TypographyKey)
             or nameof(WorkbenchViewModel.McpStatusText) or nameof(WorkbenchViewModel.McpRequireConfirmation)) Invalidate();
+    }
+
+    private void SetGitName(string value) => _gitName.Value = value;
+
+    private void SetGitEmail(string value) => _gitEmail.Value = value;
+
+    private void SaveGitIdentity()
+    {
+        var error = Vm.Git.SaveIdentity(_gitName.Value, _gitEmail.Value);
+        _gitStatus.Value = error ?? T(VexL.GitPrefIdentitySaved);
+    }
+
+    private void ToggleGitAutoCommit()
+    {
+        _gitAutoOn.Value = !_gitAutoOn.Value;
+        ApplyGitAutoCommit();
+    }
+
+    private void SetGitAutoMinutes(string value) => _gitAutoMinutes.Value = value;
+
+    private void SetGitAutoTemplate(string value) => _gitAutoTemplate.Value = value;
+
+    private void ApplyGitAutoCommit()
+    {
+        var minutes = int.TryParse(_gitAutoMinutes.Value, out var parsed) ? parsed : 10;
+        Vm.SetGitAutoCommit(_gitAutoOn.Value, minutes, _gitAutoTemplate.Value);
+        _gitStatus.Value = T(VexL.GitPrefAutoCommitSaved);
     }
 
     private string Active(int index) => _section.Value == index ? "pref-tab on" : "pref-tab";

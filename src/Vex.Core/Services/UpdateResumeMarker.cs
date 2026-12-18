@@ -1,4 +1,6 @@
+using System;
 using System.Globalization;
+using System.IO;
 
 namespace Vex.Core.Services;
 
@@ -13,7 +15,7 @@ public sealed class UpdateResumeMarker
         _directory = directory ?? DefaultDirectory();
     }
 
-        public void Write(DateTimeOffset? now = null)
+    public void Write(DateTimeOffset? now = null)
     {
         try
         {
@@ -25,11 +27,11 @@ public sealed class UpdateResumeMarker
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            
+            CodeWF.Toolkit.Logging.Logger.Warn($"[UpdateResume] {error}", error);
         }
     }
 
-        public bool TryConsume(DateTimeOffset? now = null)
+    public bool TryConsume(DateTimeOffset? now = null)
     {
         try
         {
@@ -37,7 +39,6 @@ public sealed class UpdateResumeMarker
             {
                 return false;
             }
-
             var text = File.ReadAllText(MarkerPath, System.Text.Encoding.ASCII).Trim();
             File.Delete(MarkerPath);
             return long.TryParse(text, CultureInfo.InvariantCulture, out var utcTicks)
@@ -45,6 +46,7 @@ public sealed class UpdateResumeMarker
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[UpdateResume] {error}", error);
             return false;
         }
     }
@@ -53,5 +55,5 @@ public sealed class UpdateResumeMarker
 
     private static string DefaultDirectory() => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "CodeWF", "Vex");
+        "VexNext");
 }

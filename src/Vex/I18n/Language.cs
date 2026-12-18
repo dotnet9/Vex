@@ -1498,6 +1498,16 @@ namespace Vex
         public static readonly string NoticeExternalCompare = "Vex.VexL.NoticeExternalCompare";
         public static readonly string NoticeDraftsFormat = "Vex.VexL.NoticeDraftsFormat";
         public static readonly string NoticeDraftsOpen = "Vex.VexL.NoticeDraftsOpen";
+        public static readonly string UpdateProgressFormat = "Vex.VexL.UpdateProgressFormat";
+        public static readonly string GitPrefIdentityHeading = "Vex.VexL.GitPrefIdentityHeading";
+        public static readonly string GitPrefIdentityName = "Vex.VexL.GitPrefIdentityName";
+        public static readonly string GitPrefIdentityEmail = "Vex.VexL.GitPrefIdentityEmail";
+        public static readonly string GitPrefIdentitySave = "Vex.VexL.GitPrefIdentitySave";
+        public static readonly string GitPrefIdentityInvalid = "Vex.VexL.GitPrefIdentityInvalid";
+        public static readonly string GitPrefIdentitySaved = "Vex.VexL.GitPrefIdentitySaved";
+        public static readonly string GitPrefAutoCommitInterval = "Vex.VexL.GitPrefAutoCommitInterval";
+        public static readonly string GitPrefAutoCommitSave = "Vex.VexL.GitPrefAutoCommitSave";
+        public static readonly string GitPrefAutoCommitSaved = "Vex.VexL.GitPrefAutoCommitSaved";
     }
 
 }

@@ -168,6 +168,15 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(FocusVersion));
     }
 
+    public int GitSettingsVersion { get; private set; }
+
+    public void SetGitAutoCommit(bool enabled, int intervalMinutes, string messageTemplate)
+    {
+        Git.SetAutoCommitSettings(enabled, intervalMinutes, messageTemplate);
+        GitSettingsVersion++;
+        RaisePropertyChanged(nameof(GitSettingsVersion));
+    }
+
     public void ToggleAlwaysOnTop() => SetAlwaysOnTop(!IsAlwaysOnTop);
 
     public void SetAlwaysOnTop(bool on)
@@ -511,6 +520,30 @@ public sealed class WorkbenchViewModel : ObservableObject
     public string? UpdateDownloadUrl { get; private set; }
 
     public string UpdateVersionText { get; private set; } = string.Empty;
+
+    public async Task CheckForUpdateSilentlyAsync()
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(8)).ConfigureAwait(false);
+            if (OperatingSystem.IsWindows() is false) return;
+            var service = new Vex.Modules.Help.Services.UpdateCheckService("dotnet9", "Vex.Next", "vex-{version}-win-x64.exe");
+            var version = typeof(WorkbenchViewModel).Assembly.GetName().Version;
+            var current = version is null ? "0.0.0" : $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
+            var result = await service.CheckAsync(current).ConfigureAwait(false);
+            if (result.HasUpdate && result.MatchedAsset is not null)
+            {
+                SetUpdateStatus(
+                    T(VexL.UpdateAvailableFormat).Replace("{0}", result.LatestVersion),
+                    result.MatchedAsset.DownloadUrl,
+                    result.LatestVersion);
+            }
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[UpdateCheck] {error}", error);
+        }
+    }
 
     public void SetUpdateStatus(string text, string? downloadUrl, string versionText)
     {

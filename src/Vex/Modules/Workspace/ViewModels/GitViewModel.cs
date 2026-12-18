@@ -270,6 +270,112 @@ public sealed class GitViewModel : ObservableObject
         }
     }
 
+    public bool AutoCommitEnabled => _autoCommitEnabled;
+
+    public int AutoCommitIntervalMinutes => _autoCommitIntervalMinutes;
+
+    public string AutoCommitMessage => _autoCommitMessage;
+
+    public string IdentityName { get; private set; } = string.Empty;
+
+    public string IdentityEmail { get; private set; } = string.Empty;
+
+    public int IdentityVersion { get; private set; }
+
+    public event Action<string>? AutoCommitCompleted;
+
+    private System.Threading.Timer? _autoCommitTimer;
+    private bool _autoCommitEnabled;
+    private int _autoCommitIntervalMinutes = 10;
+    private string _autoCommitMessage = "chore: auto commit {date}";
+
+    public void LoadIdentity()
+    {
+        if (_git is null)
+        {
+            IdentityName = string.Empty;
+            IdentityEmail = string.Empty;
+        }
+        else
+        {
+            try
+            {
+                var (name, email) = _git.Identity();
+                IdentityName = name;
+                IdentityEmail = email;
+            }
+            catch (Exception error)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[Git.Identity] {error}", error);
+                IdentityName = string.Empty;
+                IdentityEmail = string.Empty;
+            }
+        }
+        IdentityVersion++;
+        RaisePropertyChanged(nameof(IdentityName));
+        RaisePropertyChanged(nameof(IdentityEmail));
+        RaisePropertyChanged(nameof(IdentityVersion));
+    }
+
+    public string? SaveIdentity(string name, string email)
+    {
+        if (_git is null) return T(VexL.GitErrorNoRepository);
+        name = name.Trim();
+        email = email.Trim();
+        if (name.Length == 0 || email.Length == 0) return T(VexL.GitPrefIdentityInvalid);
+        try
+        {
+            _git.SetIdentity(name, email);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Git.Identity] {error}", error);
+            return error.Message;
+        }
+        LoadIdentity();
+        return null;
+    }
+
+    public void SetAutoCommitSettings(bool enabled, int intervalMinutes, string messageTemplate)
+    {
+        _autoCommitEnabled = enabled;
+        _autoCommitIntervalMinutes = Math.Max(1, intervalMinutes);
+        _autoCommitMessage = string.IsNullOrWhiteSpace(messageTemplate)
+            ? "chore: auto commit {date}" : messageTemplate.Trim();
+        RaisePropertyChanged(nameof(AutoCommitEnabled));
+        RaisePropertyChanged(nameof(AutoCommitIntervalMinutes));
+        RaisePropertyChanged(nameof(AutoCommitMessage));
+        SyncAutoCommitTimer();
+    }
+
+    private void SyncAutoCommitTimer()
+    {
+        _autoCommitTimer?.Dispose();
+        _autoCommitTimer = null;
+        if (!_autoCommitEnabled || !HasRepo) return;
+        var interval = TimeSpan.FromMinutes(_autoCommitIntervalMinutes);
+        _autoCommitTimer = new System.Threading.Timer(async _ => await AutoCommitTickAsync(), null, interval, interval);
+    }
+
+    public async Task AutoCommitTickAsync()
+    {
+        var git = _git;
+        if (git is null || !_autoCommitEnabled) return;
+        try
+        {
+            var hasChanges = await Task.Run(() => git.Changes().Count > 0);
+            if (!hasChanges) return;
+            var message = _autoCommitMessage.Replace("{date}", DateTime.Now.ToString("HH:mm"), StringComparison.Ordinal);
+            var commit = await Task.Run(() => git.CommitAll(message));
+            if (commit is null) return;
+            AutoCommitCompleted?.Invoke(T(VexL.GitAutoCommitToast) + " · " + commit.Message.Split('\n')[0]);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Git.AutoCommit] {error}", error);
+        }
+    }
+
     public IReadOnlyList<GitService.LocalBranchInfo> LocalBranches()
     {
         if (_git is null)
@@ -470,6 +576,8 @@ public sealed class GitViewModel : ObservableObject
             _repoPath = root;
             RepoName = Path.GetFileName(root);
             _historySkip = 0;
+            LoadIdentity();
+            SyncAutoCommitTimer();
             Refresh();
         }
         catch (Exception error)
@@ -524,6 +632,8 @@ public sealed class GitViewModel : ObservableObject
 
     public void Close()
     {
+        _autoCommitTimer?.Dispose();
+        _autoCommitTimer = null;
         _git?.Dispose();
         _git = null;
         _repoPath = null;

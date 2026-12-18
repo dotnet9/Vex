@@ -1491,7 +1491,17 @@
       "NoticeExternalBody": "The file was changed externally on disk",
       "NoticeExternalCompare": "Compare External Version",
       "NoticeDraftsFormat": "{0} unrecovered drafts found",
-      "NoticeDraftsOpen": "Open Draft File"
+      "NoticeDraftsOpen": "Open Draft File",
+      "UpdateProgressFormat": "Downloading {0}",
+      "GitPrefIdentityHeading": "Commit Identity",
+      "GitPrefIdentityName": "Name (user.name)",
+      "GitPrefIdentityEmail": "Email (user.email)",
+      "GitPrefIdentitySave": "Save Identity",
+      "GitPrefIdentityInvalid": "Name and email cannot be empty",
+      "GitPrefIdentitySaved": "Git identity saved",
+      "GitPrefAutoCommitInterval": "Auto commit interval (minutes)",
+      "GitPrefAutoCommitSave": "Save Auto Commit Settings",
+      "GitPrefAutoCommitSaved": "Auto commit settings saved"
     }
   }
 }

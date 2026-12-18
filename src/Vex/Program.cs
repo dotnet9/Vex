@@ -202,6 +202,10 @@ public sealed class VexApplication : Application
         }
         workbenchVm.SetAlwaysOnTop(savedSettings.AlwaysOnTop);
         workbenchVm.RegisterCommand("view.always-on-top", VexL.AlwaysOnTop, workbenchVm.ToggleAlwaysOnTop);
+        workbenchVm.Git.SetAutoCommitSettings(
+            savedSettings.GitAutoCommit,
+            savedSettings.GitAutoCommitIntervalMinutes,
+            savedSettings.GitAutoCommitMessage);
         if (savedSettings.IsFocusMode)
         {
             workbenchVm.ToggleFocusMode();
@@ -246,6 +250,15 @@ public sealed class VexApplication : Application
         {
             _ = workbenchVm.OpenPathAsync(Path.GetFullPath(fileArgument));
         }
+        if (folderArgument is null && fileArgument is null && new Vex.Core.Services.UpdateResumeMarker().TryConsume())
+        {
+            var recent = provider.GetRequiredService<RecentFilesService>().GetRecent().FirstOrDefault(File.Exists);
+            if (recent is not null)
+            {
+                _ = workbenchVm.OpenPathAsync(Path.GetFullPath(recent));
+            }
+        }
+        _ = workbenchVm.CheckForUpdateSilentlyAsync();
         if (LaunchArgs.Contains(Vex.Core.Services.SingleInstance.NewDocumentArgument))
         {
             workbenchVm.NewDocument();
@@ -276,6 +289,15 @@ public sealed class VexApplication : Application
             if (e.PropertyName == nameof(WorkbenchViewModel.McpRequireConfirmation))
             {
                 appSettings.Update(s => s.McpRequireConfirmation = workbenchVm.McpRequireConfirmation);
+            }
+            if (e.PropertyName == nameof(WorkbenchViewModel.GitSettingsVersion))
+            {
+                appSettings.Update(s =>
+                {
+                    s.GitAutoCommit = workbenchVm.Git.AutoCommitEnabled;
+                    s.GitAutoCommitIntervalMinutes = workbenchVm.Git.AutoCommitIntervalMinutes;
+                    s.GitAutoCommitMessage = workbenchVm.Git.AutoCommitMessage;
+                });
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.TypographyKey))
                 appSettings.Update(s => s.Typography = workbenchVm.TypographyKey);

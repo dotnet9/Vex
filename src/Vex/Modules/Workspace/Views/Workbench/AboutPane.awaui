@@ -11,6 +11,10 @@
                 <Button @onclick="() => _ = DownloadAsync(url)">@T(VexL.UpdateDownload)</Button>
             }
         </div>
+        @if (_progressText?.Value is { Length: > 0 } progress)
+        {
+            <text class="about-progress">@progress</text>
+        }
         <Button Class="about-close" @onclick="() => Closed?.Invoke()">@T(VexL.AboutClose)</Button>
     </div>
 </div>
@@ -68,6 +72,12 @@
     .about-actions {
         display: flex;
         gap: 8px;
+    }
+
+    .about-progress {
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
     }
 
     .about-close {
