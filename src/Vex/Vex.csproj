@@ -4,6 +4,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Vex</RootNamespace>
     <AssemblyName>Vex</AssemblyName>
+    <ApplicationIcon>..\..\logo.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup>
     <AwAUIDesktopRuntime Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</AwAUIDesktopRuntime>
@@ -29,6 +30,8 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="I18n\*.json" />
+    <None Include="..\..\logo.png" CopyToOutputDirectory="PreserveNewest" Link="Assets\logo.png" />
+    <None Include="..\..\logo.ico" CopyToOutputDirectory="PreserveNewest" Link="Assets\logo.ico" />
     <None Include="..\..\docs-bundle\**\*.md" CopyToOutputDirectory="PreserveNewest" LinkBase="docs" />
     <None Include="Styles\typography-themes.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Templates\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

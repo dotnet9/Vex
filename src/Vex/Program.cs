@@ -240,6 +240,7 @@ public sealed class VexApplication : Application
                     Title = "维刻 Vex",
                     Size = new Size(1180, 760),
                     Decorations = WindowDecorations.None,
+                    Icon = AppIcon.TryLoad(),
                 })
                 {
                     Content = new WorkbenchView

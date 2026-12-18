@@ -254,6 +254,7 @@ public sealed partial class FileTreeView
             {
                 Title = Path.GetFileName(path),
                 Size = new Size(880, 640),
+                Icon = AppIcon.TryLoad(),
             })
             {
                 Content = new DocumentWindowView { Path = Path.GetFullPath(path), Title = Path.GetFileName(path) },
