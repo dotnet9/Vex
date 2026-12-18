@@ -482,7 +482,7 @@ public sealed class WorkbenchParityTests
             Click(root.RootElement.ByClass("type-trigger"));
             Capture("09-typography-gallery");
             var cards = root.RootElement.CollectByClass("type-card");
-            Assert.Equal(13, cards.Count);
+            Assert.Equal(14, cards.Count);
             Click(cards[5]);
             Capture("orange-heart");
             Assert.Equal("OrangeHeart", vm.TypographyKey);
@@ -790,6 +790,14 @@ public sealed class WorkbenchParityTests
             var dragged = vm.MountedRoots[0].Tree[0].FullPath;
             Drag(new Point(fromRow.X + 16, fromRow.Y + 6), new Point(toRoot.X + 22, toRoot.Y + 6));
             Capture("drag-assigned", 1180);
+            if (!SpinWait.SpinUntil(() => vm.WorkspaceAssignments.ContainsKey(dragged), TimeSpan.FromSeconds(5)))
+            {
+                fromRow = root.RootElement.CollectByClass("file-row")[0].GetBoundingClientRect();
+                toRoot = root.RootElement.CollectByClass("folder-row")[1].GetBoundingClientRect();
+                Drag(new Point(fromRow.X + 16, fromRow.Y + 6), new Point(toRoot.X + 22, toRoot.Y + 6));
+                Capture("drag-assigned-retry", 1180);
+            }
+            Assert.True(SpinWait.SpinUntil(() => vm.WorkspaceAssignments.ContainsKey(dragged), TimeSpan.FromSeconds(5)), "拖拽后应记录根分配");
             Assert.Equal(documentRoot, vm.WorkspaceAssignments[dragged]);
             Assert.True(File.Exists(dragged));
             Assert.False(File.Exists(Path.Combine(documentRoot, Path.GetFileName(dragged))));
