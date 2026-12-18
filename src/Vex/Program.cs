@@ -116,8 +116,10 @@ public sealed class VexApplication : Application
         workbenchVm.SetFileSort(savedSettings.FileSortKey);
         workbenchVm.SetEditorPreferences(savedSettings.EditorFontSize, savedSettings.EditorFontFamily);
         workbenchVm.ConfigureWriting(savedSettings.Writing ?? new WritingPreferences());
+        provider.GetRequiredService<TypographyService>().RestoreCustom(savedSettings.CustomTypographies.Select(s => s.ToSpec()));
         workbenchVm.SetTypography(savedSettings.Typography);
         workbenchVm.SetAutoSave(savedSettings.AutoSave, savedSettings.AutoSaveDelayMilliseconds);
+        workbenchVm.SetMcpRequireConfirmation(savedSettings.McpRequireConfirmation);
         workbenchVm.SetMapDisplay(
             savedSettings.MindMapSummaryLength,
             savedSettings.MindMapShowParagraphs,
@@ -193,6 +195,10 @@ public sealed class VexApplication : Application
                     s.AutoSave = workbenchVm.AutoSaveEnabled;
                     s.AutoSaveDelayMilliseconds = workbenchVm.AutoSaveDelayMilliseconds;
                 });
+            }
+            if (e.PropertyName == nameof(WorkbenchViewModel.McpRequireConfirmation))
+            {
+                appSettings.Update(s => s.McpRequireConfirmation = workbenchVm.McpRequireConfirmation);
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.TypographyKey))
                 appSettings.Update(s => s.Typography = workbenchVm.TypographyKey);

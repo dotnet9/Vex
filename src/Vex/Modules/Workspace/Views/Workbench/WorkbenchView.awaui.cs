@@ -94,6 +94,11 @@ public sealed partial class WorkbenchView
     private Vex.Modules.Mcp.Services.McpHostService? _mcpHost;
     private readonly Vex.Modules.Mcp.Services.McpAuditService _mcpAudit =
         new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "mcp-audit.jsonl"));
+    private readonly State<bool> _mcpConfirmVisible = new(false);
+    private readonly State<string> _mcpConfirmTool = new(string.Empty);
+    private readonly State<string> _mcpConfirmArgs = new(string.Empty);
+    private readonly State<bool> _mcpConfirmRemember = new(false);
+    private TaskCompletionSource<Vex.Modules.Mcp.Services.McpConfirmationDecision>? _mcpConfirmTcs;
     private readonly State<string> _searchQuery = new(string.Empty);
     private readonly State<bool> _searchBody = new(false);
     private ObservableStateAdapter<FileSearchResult[]>? _searchResults;
@@ -104,6 +109,7 @@ public sealed partial class WorkbenchView
     private readonly State<string> _palette = new("graphite");
     private readonly State<string> _layout = new("instant");
     private readonly State<bool> _gitVisible = new(false);
+    private readonly State<bool> _mcpRunning = new(false);
     private ThemeService? _themeService;
     private IAppearancePreference? _appearance;
     private State<string>? _colorStyles;
@@ -190,6 +196,7 @@ public sealed partial class WorkbenchView
             Vm.Handle(command);
             if (WorkspaceRootsService.ContainsFile(command.RootPath, Vm.FilePath) && Vm.HasExternalChanges)
                 _conflictVisible.Value = true;
+            Vm.RefreshGitStatus();
         });
     }
 
@@ -390,6 +397,7 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("file.open-folder", VexL.OpenFolder, () => _ = OpenFolderAsync());
         Vm.RegisterCommand("file.save", VexL.WorkbenchSave, SaveDocument);
         Vm.RegisterCommand("file.save-as", VexL.WorkbenchSaveAs, SaveAs);
+        Vm.RegisterCommand("file.print", VexL.Print, () => _ = Vm.PrintDocumentAsync());
         Vm.RegisterCommand("file.rename", VexL.Rename, OpenRenameDialog);
         Vm.RegisterCommand("file.delete", VexL.MenuDeleteDocument, OpenDeleteDialog);
         RegisterExport("html", VexL.WorkbenchExportHtml);
@@ -417,7 +425,9 @@ public sealed partial class WorkbenchView
     private static readonly KeyGesture CloseDocumentGesture = KeyGesture.Parse("Ctrl+W");
     private static readonly KeyGesture OpenGesture = KeyGesture.Parse("Ctrl+O");
     private static readonly KeyGesture SaveAsGesture = KeyGesture.Parse("Ctrl+Shift+S");
-    private static readonly KeyGesture PaletteGesture = KeyGesture.Parse("Ctrl+Shift+P");
+    private static readonly KeyGesture PaletteGesture = KeyGesture.Parse("F1");
+    private static readonly KeyGesture PaletteGestureAlt = KeyGesture.Parse("Ctrl+K");
+    private static readonly KeyGesture PrintGesture = KeyGesture.Parse("Ctrl+Shift+P");
     private static readonly KeyGesture FindGesture = KeyGesture.Parse("Ctrl+F");
     private static readonly KeyGesture ReplaceGesture = KeyGesture.Parse("Ctrl+H");
     private static readonly KeyGesture EscapeGesture = KeyGesture.Parse("Escape");
@@ -485,9 +495,14 @@ public sealed partial class WorkbenchView
             SaveDocument();
             e.PreventDefault();
         }
-        else if (e.Matches(PaletteGesture))
+        else if (e.Matches(PaletteGesture) || e.Matches(PaletteGestureAlt))
         {
             TogglePalette();
+            e.PreventDefault();
+        }
+        else if (e.Matches(PrintGesture))
+        {
+            _ = Vm.PrintDocumentAsync();
             e.PreventDefault();
         }
         else if (Vm.FindBarVisible && e.Matches(EscapeGesture))
@@ -538,6 +553,8 @@ public sealed partial class WorkbenchView
         {
             running.Stop();
             _mcpHost = null;
+            SettlePendingMcpConfirmation();
+            _mcpRunning.Value = false;
             Vm.SetMcpState(false, Vm.McpPort, Vm.T(VexL.SettingsMcpOff));
             return;
         }
@@ -549,7 +566,10 @@ public sealed partial class WorkbenchView
         }
         var registry = new Vex.Core.Mcp.McpToolRegistry();
         new Vex.Modules.Mcp.Services.WorkbenchTools(Vm).RegisterAll(registry);
-        var protocol = new Vex.Core.Mcp.McpProtocol(registry);
+        var gate = new Vex.Modules.Mcp.Services.McpConfirmationGate(
+            () => Vm.McpRequireConfirmation,
+            ShowMcpConfirmationAsync);
+        var protocol = new Vex.Core.Mcp.McpProtocol(registry, gate);
         var host = new Vex.Modules.Mcp.Services.McpHostService(protocol, new Vex.Modules.Mcp.Services.McpHostOptions
         {
             Port = settings.McpPort,
@@ -567,7 +587,65 @@ public sealed partial class WorkbenchView
         host.Audited += detail => _mcpAudit.Append(
             new Vex.Modules.Mcp.Services.McpAuditEntry(DateTime.Now, "dispatch", 0, detail));
         _mcpHost = host;
+        _mcpRunning.Value = true;
         Vm.SetMcpState(true, settings.McpPort, Vm.T(VexL.SettingsMcpOn) + " " + host.Endpoint);
+    }
+
+    private Task<Vex.Modules.Mcp.Services.McpConfirmationDecision> ShowMcpConfirmationAsync(string toolName, string argumentsJson)
+    {
+        if (_mcpHost is null)
+        {
+            return Task.FromResult(new Vex.Modules.Mcp.Services.McpConfirmationDecision(false, false));
+        }
+        var completion = new TaskCompletionSource<Vex.Modules.Mcp.Services.McpConfirmationDecision>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        _mcpConfirmTcs = completion;
+        var dispatcher = Root?.Host?.Dispatcher;
+        if (dispatcher is null)
+        {
+            ApplyMcpConfirmationPrompt(completion, toolName, argumentsJson);
+            return completion.Task;
+        }
+        dispatcher.Post(() => ApplyMcpConfirmationPrompt(completion, toolName, argumentsJson));
+        return completion.Task;
+    }
+
+    private void ApplyMcpConfirmationPrompt(
+        TaskCompletionSource<Vex.Modules.Mcp.Services.McpConfirmationDecision> completion,
+        string toolName,
+        string argumentsJson)
+    {
+        if (_mcpConfirmTcs != completion)
+        {
+            return;
+        }
+        _mcpConfirmTool.Value = toolName;
+        _mcpConfirmArgs.Value = argumentsJson;
+        _mcpConfirmRemember.Value = false;
+        _mcpConfirmVisible.Value = true;
+    }
+
+    private void CompleteMcpConfirmation(bool approved)
+    {
+        _mcpConfirmVisible.Value = false;
+        var completion = _mcpConfirmTcs;
+        _mcpConfirmTcs = null;
+        completion?.TrySetResult(new Vex.Modules.Mcp.Services.McpConfirmationDecision(
+            approved, _mcpConfirmRemember.Peek()));
+        if (approved is false)
+        {
+            Vm.SetStatus(Vm.T(VexL.McpOperationRejected));
+        }
+    }
+
+    private void ToggleMcpRemember() => _mcpConfirmRemember.Value = !_mcpConfirmRemember.Peek();
+
+    private void SettlePendingMcpConfirmation()
+    {
+        var completion = _mcpConfirmTcs;
+        _mcpConfirmTcs = null;
+        _mcpConfirmVisible.Value = false;
+        completion?.TrySetResult(new Vex.Modules.Mcp.Services.McpConfirmationDecision(false, false));
     }
 
     private async Task TryPasteAsync(KeyEvent e)
@@ -716,6 +794,12 @@ public sealed partial class WorkbenchView
     {
         _deleteTargetPath = command.File.Path;
         _deleteVisible.Value = true;
+    }
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(Vex.Core.Messaging.WorkspaceGitMutatedCommand command)
+    {
+        Vm.RefreshGitStatus(force: true);
     }
 
     private void OnSidebarResizeStart(PointerEvent e)
@@ -956,7 +1040,14 @@ public sealed partial class WorkbenchView
                 ? await clipboard.SetTextAsync(Vm.Markdown)
                 : await clipboard.SetHtmlAsync(PlatformCopyService.BuildHtml(Vm.Markdown))))
             {
-                Vm.SetStatus(platform is null ? T(VexL.WorkbenchCopied) : Vm.T(VexL.StatusCopiedHtmlToPlatformFormat, T(platform)));
+                if (platform == VexL.CopyPlatformWechat)
+                {
+                    SetWechatAuditStatus();
+                }
+                else
+                {
+                    Vm.SetStatus(platform is null ? T(VexL.WorkbenchCopied) : Vm.T(VexL.StatusCopiedHtmlToPlatformFormat, T(platform)));
+                }
                 return;
             }
         }
@@ -965,6 +1056,14 @@ public sealed partial class WorkbenchView
             CodeWF.Toolkit.Logging.Logger.Warn($"[Clipboard] {error}", error);
         }
         Vm.SetStatus(T(VexL.StatusShareUnavailable));
+    }
+
+    private void SetWechatAuditStatus()
+    {
+        var report = Vex.Core.Export.WechatPublishAudit.Analyze(Vm.Markdown);
+        Vm.SetStatus(report.HasWarnings
+            ? Vm.T(VexL.WechatAuditSummaryFormat, report.ExternalLinks, report.RemoteImages, report.MermaidBlocks, report.MathBlocks, report.HtmlBlocks, report.WordCount)
+            : T(VexL.WechatAuditClean));
     }
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

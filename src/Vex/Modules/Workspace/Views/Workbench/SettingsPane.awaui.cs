@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using AwAUI;
@@ -16,10 +17,18 @@ public sealed partial class SettingsPane
     public Action<DraftEntry>? RestoreRequested { get; set; }
     public Action? GenerateTokenRequested { get; set; }
     public Action? McpToggleRequested { get; set; }
+    public Func<IReadOnlyList<Vex.Modules.Mcp.Services.McpAuditEntry>>? AuditProvider { get; set; }
     private readonly State<int> _section = new(0);
+    private readonly State<int> _mcpTab = new(0);
     private readonly State<bool> _editColor = new(false);
     private readonly State<string> _color = new(string.Empty);
     private readonly State<string> _folder = new(string.Empty);
+    private readonly State<string> _httpConfig = new(string.Empty);
+    private readonly State<string> _stdioConfig = new(string.Empty);
+    private readonly State<string> _probeStatus = new(string.Empty);
+    private Vex.Modules.Mcp.Services.McpAuditEntry[] _auditEntries = [];
+    private static readonly int[] McpTabChoices = [0, 1, 2];
+    private static readonly string[] McpTabKeys = [VexL.SettingsMcp, VexL.PrefMcpClients, VexL.McpTabAudit];
     private string[] _weights = [];
     private DraftEntry[] _drafts = [];
     private static readonly Func<object?, object> DraftKey = item => ((DraftEntry)item!).FilePath ?? string.Empty;
@@ -58,7 +67,7 @@ public sealed partial class SettingsPane
         }
         if (e.PropertyName is nameof(WorkbenchViewModel.Writing) or nameof(WorkbenchViewModel.EditorFontSize)
             or nameof(WorkbenchViewModel.AutoSaveDelayMilliseconds) or nameof(WorkbenchViewModel.TypographyKey)
-            or nameof(WorkbenchViewModel.McpStatusText)) Invalidate();
+            or nameof(WorkbenchViewModel.McpStatusText) or nameof(WorkbenchViewModel.McpRequireConfirmation)) Invalidate();
     }
 
     private string Active(int index) => _section.Value == index ? "pref-tab on" : "pref-tab";
@@ -89,6 +98,90 @@ public sealed partial class SettingsPane
     private void ChangeFontSize(double value) => Vm.SetEditorPreferences(Math.Round(value), Vm.EditorFontFamily);
     private void ToggleAutoSave() => Vm.SetAutoSave(!Vm.AutoSaveEnabled, Vm.AutoSaveDelayMilliseconds);
     private void SetDelay(double value) => Vm.SetAutoSave(Vm.AutoSaveEnabled, (int)Math.Round(value) * 1000);
+    private void ToggleMcpConfirmation() => Vm.SetMcpRequireConfirmation(!Vm.McpRequireConfirmation);
+    private string McpTabClass(int index) => _mcpTab.Value == index ? "pref-choice on" : "pref-choice";
+    private void SelectMcpTab(int index)
+    {
+        _mcpTab.Value = index;
+        if (index == 1)
+        {
+            RefreshClientConfigs();
+        }
+        if (index == 2)
+        {
+            RefreshAudit();
+        }
+    }
+
+    private void RefreshClientConfigs()
+    {
+        var settings = AppSettingsService.CreateDefault().Load();
+        _httpConfig.Value = Vex.Modules.Mcp.Services.McpClientConfigBuilder.BuildHttpConfig(Vm.McpEndpoint, settings.McpToken);
+        _stdioConfig.Value = Vex.Modules.Mcp.Services.McpClientConfigBuilder.BuildStdioConfig(
+            Vex.Modules.Mcp.Services.McpClientConfigBuilder.DefaultExecutable(), settings.McpToken);
+    }
+
+    private async void RunProbe()
+    {
+        var settings = AppSettingsService.CreateDefault().Load();
+        var result = await Vex.Modules.Mcp.Services.McpConnectionProbe.ProbeAsync(Vm.McpEndpoint, settings.McpToken);
+        SetProbeStatus(result.StatusKey, result.Detail);
+    }
+
+    private async void ReadDocumentViaMcp()
+    {
+        var settings = AppSettingsService.CreateDefault().Load();
+        var result = await Vex.Modules.Mcp.Services.McpConnectionProbe.CallToolAsync(Vm.McpEndpoint, settings.McpToken, "vex_get_current_document");
+        SetProbeStatus(result.StatusKey, result.Detail);
+    }
+
+    private void SetProbeStatus(string statusKey, string detail)
+    {
+        var text = T(statusKey) + (detail.Length > 0 ? " · " + detail : string.Empty);
+        RunOnUi(() => _probeStatus.Value = text);
+    }
+
+    private void RunOnUi(Action action)
+    {
+        var dispatcher = Root?.Host?.Dispatcher;
+        if (dispatcher is null)
+        {
+            action();
+            return;
+        }
+        dispatcher.Post(action);
+    }
+
+    private void CopyHttpConfig()
+    {
+        RefreshClientConfigs();
+        CopyToClipboard(_httpConfig.Peek());
+    }
+
+    private void CopyStdioConfig()
+    {
+        RefreshClientConfigs();
+        CopyToClipboard(_stdioConfig.Peek());
+    }
+
+    private void CopyToClipboard(string text)
+    {
+        var clipboard = Root?.Input?.Clipboard;
+        if (clipboard is null)
+        {
+            return;
+        }
+        _ = clipboard.SetTextAsync(text);
+        Vm.SetStatus(Vm.T(VexL.StatusBlockCopied));
+    }
+
+    private void RefreshAudit()
+    {
+        _auditEntries = AuditProvider is { } provider
+            ? [.. provider().Reverse()]
+            : [];
+        Invalidate();
+    }
     private Node RenderDraft(object? item) => new DraftRow
     {
         Vm = Vm, Draft = (DraftEntry)item!, Selected = SelectDraft, Restored = RestoreDraft, Deleted = DeleteDraft

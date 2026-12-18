@@ -31,6 +31,8 @@ public sealed class WorkbenchViewModel : ObservableObject
     private readonly TypographyService _typographyService;
     private readonly AttachmentService _attachmentService;
     private readonly ThemeService _themeService;
+    private readonly WorkspaceGitStatusService _gitStatusService;
+    private DateTime _gitStatusLastRefresh = DateTime.MinValue;
 
     private FileNode? _treeRoot;
     private string? _rootPath;
@@ -43,6 +45,24 @@ public sealed class WorkbenchViewModel : ObservableObject
     public bool IsWorkspaceRoot(string path) => _rootsService.IsMounted(path);
 
     public int RootsVersion { get; private set; }
+
+    public int GitStatusVersion { get; private set; }
+
+    public string? GitBadgeFor(string filePath) => _gitStatusService.BadgeFor(filePath);
+
+    public void RefreshGitStatus(bool force = false)
+    {
+        if (force is false && DateTime.UtcNow - _gitStatusLastRefresh < TimeSpan.FromSeconds(3))
+        {
+            return;
+        }
+        _gitStatusLastRefresh = DateTime.UtcNow;
+        Task.Run(() => _gitStatusService.Refresh(MountedRootPaths)).ContinueWith(_ =>
+        {
+            GitStatusVersion++;
+            RaisePropertyChanged(nameof(GitStatusVersion));
+        });
+    }
 
     public string? ActiveRoot => _rootsService.ActiveRootPath;
 
@@ -73,6 +93,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(MountedRoots));
         RaisePropertyChanged(nameof(ActiveRoot));
         RaisePropertyChanged(nameof(RootsVersion));
+        RefreshGitStatus(force: true);
     }
 
     public void RemoveRoot(string path, bool discardChanges = false)
@@ -109,7 +130,8 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public WorkbenchViewModel(DocumentStore store, FileTreeService fileTree, I18nService i18n,
         RecentFilesService recentFiles, AutoSaveDraftService drafts, ThemeService themeService,
-        WorkspaceRootsService rootsService, TypographyService typographyService, AttachmentService attachmentService)
+        WorkspaceRootsService rootsService, TypographyService typographyService, AttachmentService attachmentService,
+        WorkspaceGitStatusService? gitStatusService = null)
     {
         Store = store;
         _fileTree = fileTree;
@@ -120,6 +142,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         _rootsService = rootsService;
         _typographyService = typographyService;
         _attachmentService = attachmentService;
+        _gitStatusService = gitStatusService ?? new WorkspaceGitStatusService();
         Git = new GitViewModel(i18n);
         _statusText = T(VexL.WorkbenchReady);
         _titleText = BuildTitle();
@@ -196,6 +219,32 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         await WriteExportAsync(format, outputPath, dark);
         SetStatus(T(VexL.WorkbenchExportedFormat, Path.GetFileName(outputPath)));
+    }
+
+    public async Task PrintDocumentAsync()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "VexNext", "PrintPreview");
+        Directory.CreateDirectory(folder);
+        var stem = SanitizePrintFileName(Store.FilePath is null ? T(VexL.WorkbenchUntitledTitle) : Path.GetFileNameWithoutExtension(Store.FilePath));
+        var path = Path.Combine(folder, stem + "-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".html");
+        await WriteExportAsync("html", path, ThemeService.Theme == "dark");
+        if (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true }) is null)
+        {
+            SetStatus(T(VexL.ErrorMessageCannotPrintFormat, stem));
+            return;
+        }
+        SetStatus(T(VexL.Print));
+    }
+
+    private static string SanitizePrintFileName(string stem)
+    {
+        var builder = new System.Text.StringBuilder(stem.Length);
+        foreach (var character in stem.Trim())
+        {
+            builder.Append(Array.IndexOf(Path.GetInvalidFileNameChars(), character) >= 0 ? '_' : character);
+        }
+        var sanitized = builder.ToString();
+        return sanitized.Length == 0 ? "VexPrintPreview" : sanitized;
     }
 
     public void OpenBundledDocument(string fileName)
@@ -341,6 +390,8 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public IReadOnlyList<TypographyTheme> TypographyThemes => _typographyService.Themes;
 
+    public (double Size, double Leading) TypographyMetrics(string key) => _typographyService.GetWritingMetrics(key);
+
     public void SetTypography(string key)
     {
         if (_typographyService.Find(key) is not null)
@@ -348,6 +399,50 @@ public sealed class WorkbenchViewModel : ObservableObject
             TypographyKey = key;
             RaisePropertyChanged(nameof(TypographyKey));
         }
+    }
+
+    public string? SaveCustomTypography(CustomTypographySpec spec)
+    {
+        if (string.IsNullOrWhiteSpace(spec.Name))
+        {
+            return T(VexL.WBPaletteNameHint);
+        }
+        if (TypographyService.IsValidColor(spec.Light) is false || TypographyService.IsValidColor(spec.Dark) is false)
+        {
+            return T(VexL.GitTagNameInvalid);
+        }
+        _typographyService.RegisterCustom(spec);
+        PersistCustomTypographies();
+        RaisePropertyChanged(nameof(TypographyThemes));
+        return null;
+    }
+
+    public void DeleteCustomTypography(string key)
+    {
+        if (_typographyService.RemoveCustom(key))
+        {
+            PersistCustomTypographies();
+            RaisePropertyChanged(nameof(TypographyThemes));
+            if (TypographyKey == key)
+            {
+                SetTypography("Simple");
+            }
+        }
+    }
+
+    private void PersistCustomTypographies()
+    {
+        AppSettingsService.CreateDefault().Update(s => s.CustomTypographies = [.. _typographyService.CustomSpecs.Select(spec => new CustomTypographySetting
+        {
+            Key = spec.Key,
+            Name = spec.Name,
+            Light = spec.Light,
+            Dark = spec.Dark,
+            DecorationLight = spec.DecorationLight,
+            DecorationDark = spec.DecorationDark,
+            Leading = spec.Leading,
+            HeadingStyle = spec.HeadingStyle,
+        })]);
     }
 
     public string McpStatusText { get; private set; } = string.Empty;
@@ -368,6 +463,18 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(McpPort));
         RaisePropertyChanged(nameof(McpEndpoint));
         RaisePropertyChanged(nameof(McpStatusText));
+    }
+
+    public bool McpRequireConfirmation { get; private set; } = true;
+
+    public void SetMcpRequireConfirmation(bool required)
+    {
+        if (McpRequireConfirmation == required)
+        {
+            return;
+        }
+        McpRequireConfirmation = required;
+        RaisePropertyChanged(nameof(McpRequireConfirmation));
     }
 
     public string UpdateStatusText { get; private set; } = string.Empty;
@@ -1585,6 +1692,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         foreach (var root in _rootsService.Roots) EnsureWatcher(root.Path);
         if (FilePath is not null && !_rootsService.Roots.Any(root => WorkspaceRootsService.ContainsFile(root.Path, FilePath)))
             EnsureWatcher(Path.GetDirectoryName(Path.GetFullPath(FilePath))!);
+        RefreshGitStatus(force: true);
     }
 
     public void StopWatching()

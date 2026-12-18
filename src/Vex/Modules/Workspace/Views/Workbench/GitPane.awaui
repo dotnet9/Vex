@@ -108,7 +108,7 @@
                         <div class="git-list">
                             @foreach (var row in Vm.Git.FilteredChanges)
                             {
-                                <div @key="row.Path" class="@ChangeRowClass(row)" @onclick="() => SelectChange(row)">
+                                <div @key="row.Path" class="@ChangeRowClass(row)" @onclick="() => SelectChange(row)" @onpointerdown="e => ShowChangeContextMenu(e, row.Path)">
                                     <CheckBox IsChecked="@row.Checked" IsCheckedChanged="v => ToggleChecked(row)" />
                                     <span class="git-status @row.StatusClass" title="@StatusLabel(row.KindLabel)"></span>
                                     <span class="git-path"><span class="dir">@row.Directory</span>@row.Name</span>
@@ -140,7 +140,7 @@
                         {
                             @foreach (var commit in Vm.Git.History)
                             {
-                                <div @key="commit.Sha" class="@CommitRowClass(commit)" @onclick="() => SelectCommit(commit)">
+                                <div @key="commit.Sha" class="@CommitRowClass(commit)" @onclick="() => SelectCommit(commit)" @onpointerdown="e => ShowCommitContextMenu(e, commit.Sha)">
                                     <div class="commit-main">
                                         <div class="commit-subject">
                                             @commit.Subject
@@ -160,6 +160,10 @@
                                 <text>@T(VexL.GitNoCommits)</text>
                             </div>
                         }
+                        @if (Vm.Git.HasMoreHistory)
+                        {
+                            <Button Class="git-load-more" @onclick="LoadMoreHistory">@T(VexL.GitHistoryLoadMore)</Button>
+                        }
                     </div>
                 }
             </div>
@@ -175,8 +179,46 @@
                                 <span class="stat-add">+@(Vm.Git.CurrentDiffStats.Added)</span>
                                 <span class="stat-del">−@(Vm.Git.CurrentDiffStats.Deleted)</span>
                             </span>
+                            <Button Class="git-diff-options" AriaLabel="@T(VexL.GitDiffOptions)" @onclick="() => _diffOptionsOpen.Value = !_diffOptionsOpen.Peek()">⚙</Button>
+                            @if (_diffOptionsOpen.Value)
+                            {
+                                <div class="git-diff-menu">
+                                    <div class="pref-group">
+                                        <div @key="@ModeUnified" class="@DiffModeClassUnified()" role="button" @onclick="SetDiffModeUnified"><text>@T(VexL.GitDiffUnified)</text></div>
+                                        <div @key="@ModeSplit" class="@DiffModeClassSplit()" role="button" @onclick="SetDiffModeSplit"><text>@T(VexL.GitDiffSplit)</text></div>
+                                    </div>
+                                    <div class="git-diff-option-row">
+                                        <text>@T(VexL.GitHideWhitespace)</text>
+                                        <Button Class="git-hide-ws" @onclick="ToggleHideWhitespace">@(T(_hideWhitespace.Value ? VexL.SettingsOn : VexL.SettingsOff))</Button>
+                                    </div>
+                                </div>
+                            }
                         </div>
-                        <div class="git-diff">
+                        @if (IsImageChangeSelected())
+                        {
+                            <div class="git-image-diff">
+                                <div class="git-image-cols">
+                                    <div class="git-image-cell">
+                                        <text class="git-image-label">@T(VexL.GitImageDiffOld)</text>
+                                        @if (_imageDiffOld.Value.Length > 0)
+                                        {
+                                            <img src="@_imageDiffOld.Value" />
+                                        }
+                                    </div>
+                                    <div class="git-image-cell">
+                                        <text class="git-image-label">@T(VexL.GitImageDiffNew)</text>
+                                        @if (_imageDiffNew.Value.Length > 0)
+                                        {
+                                            <img src="@_imageDiffNew.Value" />
+                                        }
+                                    </div>
+                                </div>
+                                <text class="pref-note">@_imageDiffNote.Value</text>
+                            </div>
+                        }
+                        else
+                        {
+                        <div class="git-diff @(_diffMode.Value == "split" ? "split" : null)">
                             @foreach (var block in DiffBlocks())
                             {
                                 @if (block.Header is { } header)
@@ -185,15 +227,26 @@
                                 }
                                 else if (block.Row is { } row)
                                 {
-                                    <div @key="row.Left?.ToString() ?? row.Right?.ToString() ?? row.Text" class="@RowClass(row.Kind)">
-                                        <span class="lno">@(row.Left?.ToString() ?? "")</span>
-                                        <span class="lno">@(row.Right?.ToString() ?? "")</span>
-                                        <span class="sign">@(row.Kind == ' ' ? "" : row.Kind.ToString())</span>
-                                        <span class="text">@row.Text</span>
-                                    </div>
+                                    @if (row.IsSplit)
+                                    {
+                                        <div @key="@SplitRowKey(row)" class="git-split-row">
+                                            <span class="split-cell @CellClass(row.LeftKind)"><span class="lno">@(row.Left?.ToString() ?? "")</span><span class="text">@row.LeftText</span></span>
+                                            <span class="split-cell @CellClass(row.RightKind)"><span class="lno">@(row.Right?.ToString() ?? "")</span><span class="text">@row.RightText</span></span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div @key="@UnifiedRowKey(row)" class="@RowClass(row.Kind)">
+                                            <span class="lno">@(row.Left?.ToString() ?? "")</span>
+                                            <span class="lno">@(row.Right?.ToString() ?? "")</span>
+                                            <span class="sign">@(row.Kind == ' ' ? "" : row.Kind.ToString())</span>
+                                            <span class="text">@row.Text</span>
+                                        </div>
+                                    }
                                 }
                             }
                         </div>
+                        }
                     }
                     else
                     {
@@ -239,7 +292,7 @@
                                             <span class="stat-del">−@(Vm.Git.CurrentDiffStats.Deleted)</span>
                                         </span>
                                     </div>
-                                    <div class="git-diff">
+                                    <div class="git-diff @(_diffMode.Value == "split" ? "split" : null)">
                                         @foreach (var block in DiffBlocks())
                                         {
                                             @if (block.Header is { } header)
@@ -248,12 +301,22 @@
                                             }
                                             else if (block.Row is { } row)
                                             {
-                                                <div @key="row.Left?.ToString() ?? row.Right?.ToString() ?? row.Text" class="@RowClass(row.Kind)">
-                                                    <span class="lno">@(row.Left?.ToString() ?? "")</span>
-                                                    <span class="lno">@(row.Right?.ToString() ?? "")</span>
-                                                    <span class="sign">@(row.Kind == ' ' ? "" : row.Kind.ToString())</span>
-                                                    <span class="text">@row.Text</span>
-                                                </div>
+                                                @if (row.IsSplit)
+                                                {
+                                                    <div @key="@SplitRowKey(row)" class="git-split-row">
+                                                        <span class="split-cell @CellClass(row.LeftKind)"><span class="lno">@(row.Left?.ToString() ?? "")</span><span class="text">@row.LeftText</span></span>
+                                                        <span class="split-cell @CellClass(row.RightKind)"><span class="lno">@(row.Right?.ToString() ?? "")</span><span class="text">@row.RightText</span></span>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div @key="@UnifiedRowKey(row)" class="@RowClass(row.Kind)">
+                                                        <span class="lno">@(row.Left?.ToString() ?? "")</span>
+                                                        <span class="lno">@(row.Right?.ToString() ?? "")</span>
+                                                        <span class="sign">@(row.Kind == ' ' ? "" : row.Kind.ToString())</span>
+                                                        <span class="text">@row.Text</span>
+                                                    </div>
+                                                }
                                             }
                                         }
                                     </div>
@@ -274,6 +337,83 @@
                         </div>
                     }
                 }
+            </div>
+        </div>
+    }
+    @if (_changeMenuOpen.Value)
+    {
+        <div class="git-menu-dismiss" @onclick="CloseMenus"></div>
+        <div class="git-context-menu" style="position:fixed; left:@(_menuX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_menuY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="menu">
+            <div class="menu-item" @onclick="OpenChangeInExplorer">@T(VexL.GitOpenInExplorer)</div>
+            <div class="menu-item discard-item" @onclick="RequestDiscard">@T(VexL.GitDiscardMenu)</div>
+        </div>
+    }
+    @if (_commitMenuOpen.Value)
+    {
+        <div class="git-menu-dismiss" @onclick="CloseMenus"></div>
+        <div class="git-context-menu" style="position:fixed; left:@(_menuX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_menuY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="menu">
+            <div class="menu-item" @onclick="OpenTagDialog">@T(VexL.GitTagCreateMenu)</div>
+            <div class="menu-item" @onclick="OpenCommitInExplorer">@T(VexL.GitOpenInExplorer)</div>
+        </div>
+    }
+    @if (_discardVisible.Value)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="alertdialog" aria-modal="true">
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@T(VexL.GitDiscardMenu)</text>
+                </div>
+                <div class="dlg-body">
+                    <text class="dlg-msg">@Vm.T(VexL.GitDiscardConfirmFormat, _discardTargetPath.Value)</text>
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn" @onclick="CancelDiscard">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn danger" @onclick="ConfirmDiscard">@T(VexL.GitDiscardMenu)</Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (_tagVisible.Value)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="dialog" aria-modal="true">
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@T(VexL.GitTagCreate)</text>
+                </div>
+                <div class="dlg-body">
+                    <TextBox Class="dlg-input" Text="@_tagValue.Value" TextChanged="v => _tagValue.Value = v" Watermark="@T(VexL.GitTagNamePlaceholder)" />
+                    <div class="git-tag-push-row">
+                        <CheckBox IsChecked="@_tagPush.Value" IsCheckedChanged="v => ToggleTagPush()" />
+                        <text>@T(VexL.GitTagAlsoPush)</text>
+                    </div>
+                    @if (_tagError.Value.Length > 0)
+                    {
+                        <text class="dlg-error">@_tagError.Value</text>
+                    }
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn" @onclick="CancelTag">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn primary" @onclick="ConfirmTag">@T(VexL.GitTagCreate)</Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (_patVisible.Value)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="dialog" aria-modal="true">
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@T(VexL.GitPatTitle)</text>
+                </div>
+                <div class="dlg-body">
+                    <text class="dlg-msg">@T(VexL.GitPatNote)</text>
+                    <text class="dlg-path">@(Git.CredentialHost ?? string.Empty)</text>
+                    <TextBox Class="dlg-input" Text="@_patValue.Value" TextChanged="v => _patValue.Value = v" />
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn" @onclick="CancelPat">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn primary" @onclick="ConfirmPat">@T(VexL.Save)</Button>
+                    </div>
+                </div>
             </div>
         </div>
     }
@@ -794,6 +934,99 @@
         color: var(--danger);
     }
 
+    .git-menu-dismiss {
+        position: fixed;
+        inset: 0;
+        z-index: 319;
+    }
+
+    .git-context-menu {
+        position: fixed;
+        z-index: 320;
+        min-width: 148px;
+        padding: 5px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background-color: var(--panel);
+        box-shadow: var(--shadow, 0 12px 40px rgba(0, 0, 0, 0.22));
+        font-family: var(--font-ui, inherit);
+    }
+
+    .git-context-menu .menu-item {
+        padding: 6px 10px;
+        font-size: 12px;
+        color: var(--fg);
+        border-radius: 4px;
+    }
+
+    .git-context-menu .menu-item:hover {
+        background-color: var(--hover);
+    }
+
+    .git-context-menu .discard-item {
+        color: var(--danger);
+    }
+
+    .git-tag-push-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+    }
+
+    .git-load-more {
+        width: 100%;
+        margin: 6px 0;
+        height: 30px;
+        min-height: 30px;
+        font-size: 12.5px;
+        background-color: transparent;
+        border: 1px solid var(--line);
+        color: var(--muted);
+    }
+
+    .git-load-more:hover {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
+    .git-image-diff {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+        overflow: auto;
+    }
+
+    .git-image-cols {
+        display: flex;
+        gap: 14px;
+        min-height: 0;
+    }
+
+    .git-image-cell {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 8px;
+        overflow: hidden;
+    }
+
+    .git-image-label {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .git-image-cell img {
+        max-width: 100%;
+        max-height: 320px;
+        object-fit: contain;
+    }
+
     .git-diff {
         flex-grow: 1;
         flex-shrink: 1;
@@ -815,6 +1048,105 @@
         grid-template-columns: 38px 38px 18px minmax(0, 1fr);
         font-size: 11.5px;
         line-height: 1.7;
+    }
+
+    .git-diff-options {
+        flex: none;
+        width: 26px;
+        min-width: 26px;
+        height: 24px;
+        min-height: 24px;
+        padding: 0;
+        background-color: transparent;
+        border: none;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .git-diff-options:hover {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
+    .git-file-head {
+        position: relative;
+    }
+
+    .git-diff-menu {
+        position: fixed;
+        z-index: 40;
+        min-width: 210px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        background-color: var(--elevated);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: var(--pop-shadow);
+        font-family: var(--font-ui, inherit);
+        font-size: 13px;
+    }
+
+    .git-diff-menu .pref-group {
+        width: 100%;
+        height: 30px;
+    }
+
+    .git-diff-option-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .git-hide-ws {
+        min-width: 44px;
+        height: 26px;
+        min-height: 26px;
+        padding: 0 10px;
+    }
+
+    .git-split-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        font-size: 11.5px;
+        line-height: 1.7;
+    }
+
+    .git-split-row .split-cell {
+        display: flex;
+        min-width: 0;
+    }
+
+    .git-split-row .split-cell:first-child {
+        border-right: 1px solid var(--line);
+    }
+
+    .git-split-row .lno {
+        flex: none;
+        width: 38px;
+        text-align: right;
+        padding-right: 8px;
+        color: var(--muted);
+        opacity: 0.75;
+        background-color: var(--code-bg);
+    }
+
+    .git-split-row .text {
+        white-space: pre-wrap;
+        word-break: break-word;
+        padding-right: 10px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .git-split-row .split-cell.del {
+        background-color: color-mix(in srgb, var(--danger) 13%, transparent);
+    }
+
+    .git-split-row .split-cell.add {
+        background-color: color-mix(in srgb, var(--success) 13%, transparent);
     }
 
     .git-hunk-row {

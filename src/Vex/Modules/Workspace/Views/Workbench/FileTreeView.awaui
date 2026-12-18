@@ -1,4 +1,4 @@
-<div class="tree-pane" @onpointermove="OnTreePanePointerMove" @onpointerup="OnTreePanePointerUp">
+<div class="tree-pane" data-git-version="@_gitStatus?.Value" @onpointermove="OnTreePanePointerMove" @onpointerup="OnTreePanePointerUp">
     @if (_rootsView?.Value is { Count: > 0 } roots)
     {
         @foreach (var root in roots)
@@ -137,15 +137,36 @@
 
     .tree-pane .file-badge {
         flex-shrink: 0;
-        min-width: 16px;
+        width: 14px;
         height: 14px;
-        padding: 0 1px;
+        padding: 0;
         border-radius: 3px;
-        color: #38a5fb;
-        font-size: 8px;
+        color: transparent;
+        font-size: 9px;
         line-height: 14px;
         text-align: center;
-        font-weight: 600;
+        font-weight: 700;
+    }
+
+    .tree-pane .file-badge.git-m {
+        color: var(--warning, #b45309);
+    }
+
+    .tree-pane .file-badge.git-a {
+        color: var(--success, #15803d);
+    }
+
+    .tree-pane .file-badge.git-d {
+        color: var(--danger, #be123c);
+    }
+
+    .tree-pane .file-badge.git-r,
+    .tree-pane .file-badge.git-c {
+        color: var(--accent);
+    }
+
+    .tree-pane .file-badge.git-u {
+        color: var(--muted);
     }
 
     .tree-pane .file-row {

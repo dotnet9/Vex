@@ -198,10 +198,73 @@
                 }
                 else
                 {
-                    <text>@T(VexL.McpSettingsDescription)</text>
-                    <text class="pref-note">@Vm.McpStatusText</text>
-                    <Button @onclick="() => GenerateTokenRequested?.Invoke()">@T(VexL.SettingsMcpGenerateToken)</Button>
-                    <Button @onclick="() => McpToggleRequested?.Invoke()">@(Vm.McpRunning ? T(VexL.SettingsMcpDisable) : T(VexL.SettingsMcpEnable))</Button>
+                    <div @key="_mcpTab.Value" class="pref-group mcp-tabs">
+                        @foreach (var index in McpTabChoices)
+                        {
+                            <div @key="index" class="@McpTabClass(index)" role="button" @onclick="() => SelectMcpTab(index)">
+                                <text>@T(McpTabKeys[index])</text>
+                            </div>
+                        }
+                    </div>
+                    @if (_mcpTab.Value == 0)
+                    {
+                        <text>@T(VexL.McpSettingsDescription)</text>
+                        <text class="pref-note">@Vm.McpStatusText</text>
+                        <Button @onclick="() => GenerateTokenRequested?.Invoke()">@T(VexL.SettingsMcpGenerateToken)</Button>
+                        <Button @onclick="() => McpToggleRequested?.Invoke()">@(Vm.McpRunning ? T(VexL.SettingsMcpDisable) : T(VexL.SettingsMcpEnable))</Button>
+                        <div class="pref-row">
+                            <text class="pref-label">@T(VexL.McpRequireConfirmation)</text>
+                            <Button Class="switch-McpRequireConfirmation" @onclick="ToggleMcpConfirmation">@Switch(Vm.McpRequireConfirmation)</Button>
+                        </div>
+                    }
+                    else if (_mcpTab.Value == 1)
+                    {
+                        <text class="pref-section">@T(VexL.McpHttpConfig)</text>
+                        <text class="pref-note">@T(VexL.PrefMcpClientHint)</text>
+                        <text class="mcp-config-text">@_httpConfig.Value</text>
+                        <Button Class="mcp-copy-http" @onclick="CopyHttpConfig">@T(VexL.PrefMcpCopyConfig)</Button>
+                        <text class="pref-section">@T(VexL.McpStdioBridge)</text>
+                        <text class="mcp-config-text">@_stdioConfig.Value</text>
+                        <Button Class="mcp-copy-stdio" @onclick="CopyStdioConfig">@T(VexL.PrefMcpCopyConfig)</Button>
+                        <div class="pref-row">
+                            <text class="pref-label">@T(VexL.McpTestConnection)</text>
+                            <Button Class="mcp-run-probe" @onclick="RunProbe">@T(VexL.McpTestConnection)</Button>
+                        </div>
+                        <div class="pref-row">
+                            <text class="pref-label">@T(VexL.McpReadDocument)</text>
+                            <Button Class="mcp-read-document" @onclick="ReadDocumentViaMcp">@T(VexL.McpReadDocument)</Button>
+                        </div>
+                        <text class="pref-note">@(_probeStatus.Value)</text>
+                    }
+                    else
+                    {
+                        <div class="pref-row">
+                            <text class="pref-label">@T(VexL.McpAudit)</text>
+                            <Button Class="mcp-audit-refresh" @onclick="RefreshAudit">@T(VexL.McpAuditRefresh)</Button>
+                        </div>
+                        @if (_auditEntries.Length == 0)
+                        {
+                            <text class="pref-note">@T(VexL.McpAuditEmpty)</text>
+                        }
+                        else
+                        {
+                            <div class="mcp-audit-head">
+                                <text>@T(VexL.McpAuditTime)</text>
+                                <text>@T(VexL.McpAuditAction)</text>
+                                <text>@T(VexL.McpAuditResult)</text>
+                            </div>
+                            <div class="mcp-audit-list">
+                                @foreach (var entry in _auditEntries)
+                                {
+                                    <div @key="entry" class="mcp-audit-row">
+                                        <text>@entry.Timestamp.ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture)</text>
+                                        <text>@entry.Action</text>
+                                        <text>@entry.Detail</text>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
                 }
             </div>
         </div>
@@ -388,6 +451,59 @@
 
     .pref-row .pref-color.compact { width: 50px; }
     .pref-color .pref-chip { width: 100%; height: 12px; }
+
+    .pref-group.mcp-tabs {
+        width: 260px;
+        margin-bottom: 6px;
+        align-self: flex-start;
+    }
+
+    .mcp-config-text {
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background-color: var(--code-bg);
+        color: var(--editor-fg);
+        font-family: var(--mono, "Cascadia Code", Consolas, monospace);
+        font-size: 11px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 120px;
+        overflow-y: auto;
+    }
+
+    .mcp-audit-head {
+        display: flex;
+        gap: 10px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .mcp-audit-head > text:first-child { width: 64px; flex-shrink: 0; }
+    .mcp-audit-head > text:nth-child(2) { width: 88px; flex-shrink: 0; }
+
+    .mcp-audit-list {
+        display: flex;
+        flex-direction: column;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .mcp-audit-row {
+        display: flex;
+        gap: 10px;
+        padding: 5px 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .mcp-audit-row > text:first-child { width: 64px; flex-shrink: 0; color: var(--muted); }
+    .mcp-audit-row > text:nth-child(2) { width: 88px; flex-shrink: 0; }
+    .mcp-audit-row > text:last-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
     .pref-preview {
         height: 140px;

@@ -16,6 +16,70 @@
         {
             <div class="menu-dismiss" @onclick="Toggle"></div>
             <div class="type-gallery" @onkeydown="HandleKey">
+                @if (_editorVisible.Value)
+                {
+                    <div class="type-editor">
+                        <div class="type-editor-head">
+                            <text class="pref-section">@T(VexL.AddCustomTypography)</text>
+                            <Button Class="type-editor-close" @onclick="CloseEditor">×</Button>
+                        </div>
+                        <text class="pref-note">@T(VexL.AddCustomTypographyNote)</text>
+                        <div class="pref-row type-editor-row">
+                            <text class="pref-label">@T(VexL.WBPaletteNameHint)</text>
+                            <TextBox Class="pref-input" Text="@_name.Value" TextChanged="v => _name.Value = v" />
+                        </div>
+                        <div class="type-editor-grid">
+                            <div class="type-editor-field">
+                                <text>@T(VexL.WBPaletteGroupLight)</text>
+                                <TextBox Class="pref-input" Text="@_light.Value" TextChanged="v => _light.Value = v" Watermark="@T(VexL.WBPaletteColorPaper)" />
+                            </div>
+                            <div class="type-editor-field">
+                                <text>@T(VexL.ThemeDark)</text>
+                                <TextBox Class="pref-input" Text="@_dark.Value" TextChanged="v => _dark.Value = v" Watermark="#818CF8" />
+                            </div>
+                            <div class="type-editor-field">
+                                <text>@T(VexL.TypeDecorationLight)</text>
+                                <TextBox Class="pref-input" Text="@_decoLight.Value" TextChanged="v => _decoLight.Value = v" Watermark="#0F766E" />
+                            </div>
+                            <div class="type-editor-field">
+                                <text>@T(VexL.TypeDecorationDark)</text>
+                                <TextBox Class="pref-input" Text="@_decoDark.Value" TextChanged="v => _decoDark.Value = v" Watermark="#5EEAD4" />
+                            </div>
+                        </div>
+                        <div class="pref-row type-editor-row">
+                            <text class="pref-label">@T(VexL.TypeLeading)</text>
+                            <div class="pref-group">
+                                @foreach (var leading in Leadings)
+                                {
+                                    <div @key="leading" class="@LeadingClass(leading)" role="button" @onclick="() => SetLeading(leading)">
+                                        <text>@leading.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)</text>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="pref-row type-editor-row">
+                            <text class="pref-label">@T(VexL.TypeHeadingStyle)</text>
+                            <div class="pref-group type-heading-group">
+                                @foreach (var style in HeadingStyles)
+                                {
+                                    <div @key="style.Key" class="@HeadingClass(style.Key)" role="button" @onclick="() => _heading.Value = style.Key">
+                                        <text>@T(style.Label)</text>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        @if (_editorError.Value.Length > 0)
+                        {
+                            <text class="dlg-error">@_editorError.Value</text>
+                        }
+                        <div class="dlg-actions">
+                            <Button Class="dlg-btn" @onclick="CloseEditor">@T(VexL.Cancel)</Button>
+                            <Button Class="dlg-btn primary type-editor-save" @onclick="SaveEditor">@T(VexL.Save)</Button>
+                        </div>
+                    </div>
+                }
+                else
+                {
                 <div class="appearance-switch type-density">
                     @foreach (var density in Densities)
                     {
@@ -31,7 +95,14 @@
                             <text class="type-sample">@Label(theme.Key)</text>
                             <text class="type-purpose">@Purpose(theme.Key)</text>
                             <text class="type-quote">@Vm.T(VexL.AboutShortSlogan)</text>
-                            @if (Selected() == theme.Key || Recommended(theme.Key))
+                            @if (IsCustom(theme.Key))
+                            {
+                                <div class="type-custom-tools">
+                                    <Button Class="type-tool type-edit" AriaLabel="@T(VexL.EditCustomTypography)" @onclick="e => { e.StopPropagation(); OpenEditor(theme.Key); }">✎</Button>
+                                    <Button Class="type-tool type-delete" AriaLabel="@T(VexL.DeleteCustomTypography)" @onclick="e => { e.StopPropagation(); DeleteCustom(theme.Key); }">×</Button>
+                                </div>
+                            }
+                            else if (Selected() == theme.Key || Recommended(theme.Key))
                             {
                                 <div class="type-badge">
                                     @if (Selected() == theme.Key)
@@ -45,7 +116,13 @@
                             }
                         </div>
                     }
+                    <div @key="@AddCardKey" class="type-card type-add" role="button" @onclick="OpenNew">
+                        <text class="type-add-mark">＋</text>
+                        <text class="type-sample">@T(VexL.AddCustomTypography)</text>
+                        <text class="type-purpose">@T(VexL.AddCustomTypographyNote)</text>
+                    </div>
                 </div>
+                }
             </div>
         }
     </div>
@@ -55,7 +132,22 @@
     public WorkbenchViewModel Vm { get; set; } = null!;
     public int LanguageVersion { get; set; }
     private readonly State<bool> _open = new(false);
+    private readonly State<bool> _editorVisible = new(false);
+    private readonly State<string> _editKey = new(string.Empty);
+    private readonly State<string> _name = new(string.Empty);
+    private readonly State<string> _light = new("#4338CA");
+    private readonly State<string> _dark = new("#818CF8");
+    private readonly State<string> _decoLight = new(string.Empty);
+    private readonly State<string> _decoDark = new(string.Empty);
+    private readonly State<string> _leading = new("1.9");
+    private readonly State<string> _heading = new("bar");
+    private readonly State<string> _editorError = new(string.Empty);
     private ObservableStateAdapter<string>? _key;
+    private static readonly double[] Leadings = [1.7, 1.9, 2.1];
+    private static readonly (string Key, string Label)[] HeadingStyles =
+        [
+        ("bar", VexL.TypeHeadingBar), ("underline", VexL.TypeHeadingUnderline), ("block", VexL.TypeHeadingBlock), ("none", VexL.TypeHeadingNone)
+        ];
     private static readonly (string Key, string Label)[] Densities =
         [
         ("compact", VexL.DensityCompact), ("normal", VexL.DensityNormal), ("relaxed", VexL.DensityRelaxed)
@@ -109,8 +201,107 @@
             _ => (VexL.TypographySimple, VexL.TypographyPurposeSimple),
     };
 
-    private string Label(string key) => Vm.T(Keys(key).Label);
-    private string Purpose(string key) => Vm.T(Keys(key).Purpose);
+    private string Label(string key)
+    {
+        var theme = Vm.TypographyThemes.FirstOrDefault(candidate => candidate.Key == key);
+        return theme is { English: "Custom" } ? theme.Label : Vm.T(Keys(key).Label);
+    }
+
+    private string Purpose(string key)
+    {
+        var theme = Vm.TypographyThemes.FirstOrDefault(candidate => candidate.Key == key);
+        return theme is { English: "Custom" } ? T(VexL.AddCustomTypographyNote) : Vm.T(Keys(key).Purpose);
+    }
+
+    private const string AddCardKey = "add-card";
+
+    private void SetLeading(double leading) =>
+        _leading.Value = leading.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture);
+
+    private bool IsCustom(string key) =>
+        Vm.TypographyThemes.FirstOrDefault(candidate => candidate.Key == key) is { English: "Custom" };
+
+    private string T(string key) => Vm.T(key);
+    private string LeadingClass(double leading) => _leading.Value == leading.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) ? "pref-choice on" : "pref-choice";
+    private string HeadingClass(string style) => _heading.Value == style ? "pref-choice on" : "pref-choice";
+
+    private void OpenNew()
+    {
+        _editKey.Value = string.Empty;
+        _name.Value = string.Empty;
+        _light.Value = "#4338CA";
+        _dark.Value = "#818CF8";
+        _decoLight.Value = string.Empty;
+        _decoDark.Value = string.Empty;
+        _leading.Value = "1.9";
+        _heading.Value = "bar";
+        _editorError.Value = string.Empty;
+        _editorVisible.Value = true;
+    }
+
+    private void OpenEditor(string key)
+    {
+        var theme = Vm.TypographyThemes.FirstOrDefault(candidate => candidate.Key == key);
+        if (theme is null || theme.English != "Custom")
+        {
+            return;
+        }
+        _editKey.Value = key;
+        _name.Value = theme.Label;
+        _light.Value = theme.LightColor;
+        _dark.Value = theme.DarkColor;
+        _decoLight.Value = theme.DecorationLight;
+        _decoDark.Value = theme.DecorationDark;
+        _leading.Value = Vm.TypographyMetrics(key).Leading.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+        _heading.Value = DetectHeadingStyle(theme.Rules);
+        _editorError.Value = string.Empty;
+        _editorVisible.Value = true;
+    }
+
+    private static string DetectHeadingStyle(string rules)
+    {
+        if (rules.Contains("h2{color:var(--fg)}", StringComparison.Ordinal)) return "none";
+        if (rules.Contains("h2{background:", StringComparison.Ordinal)) return "block";
+        if (rules.Contains("h2{border-bottom:1.5px solid", StringComparison.Ordinal)) return "underline";
+        return "bar";
+    }
+
+    private void CloseEditor() => _editorVisible.Value = false;
+
+    private void SaveEditor()
+    {
+        var key = _editKey.Peek().Length > 0 ? _editKey.Peek() : "user-" + Guid.NewGuid().ToString("N").Substring(0, 10);
+        var light = NormalizeColor(_light.Peek());
+        var dark = NormalizeColor(_dark.Peek());
+        var decoLight = _decoLight.Peek().Trim();
+        var decoDark = _decoDark.Peek().Trim();
+        if (double.TryParse(_leading.Value, System.Globalization.CultureInfo.InvariantCulture, out var leading) is false)
+        {
+            leading = 1.9;
+        }
+        var error = Vm.SaveCustomTypography(new CustomTypographySpec(
+            key, _name.Peek().Trim(), light, dark, decoLight, decoDark, leading, _heading.Value));
+        if (error is not null)
+        {
+            _editorError.Value = error;
+            return;
+        }
+        _editorVisible.Value = false;
+        Select(key);
+    }
+
+    private static string NormalizeColor(string value)
+    {
+        var trimmed = value.Trim();
+        return trimmed.StartsWith('#') && trimmed.Length == 4
+            ? "#" + string.Concat(trimmed.Skip(1).Select(character => character.ToString() + character))
+            : trimmed;
+    }
+
+    private void DeleteCustom(string key)
+    {
+        Vm.DeleteCustomTypography(key);
+    }
 }
 
 <style global>
@@ -368,5 +559,109 @@
     .type-card[data-kind="LanQing"] .type-sample {
         padding-bottom: 7px;
         border-bottom: 2px solid var(--type-color);
+    }
+
+    .type-card.type-add {
+        border-style: dashed;
+        color: var(--muted);
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .type-card.type-add:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .type-add .type-add-mark {
+        font-size: 20px;
+        line-height: 1;
+    }
+
+    .type-custom-tools {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        display: flex;
+        gap: 2px;
+    }
+
+    .type-tool {
+        width: 22px;
+        height: 22px;
+        min-height: 22px;
+        padding: 0;
+        border: none;
+        border-radius: 4px;
+        background-color: color-mix(in srgb, var(--panel) 82%, transparent);
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .type-tool:hover {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
+    .type-tool.type-delete:hover {
+        color: var(--danger);
+    }
+
+    .type-editor {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 4px 2px;
+    }
+
+    .type-editor-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .type-editor-close {
+        width: 26px;
+        height: 26px;
+        min-height: 26px;
+        padding: 0;
+        background-color: transparent;
+        border: none;
+        font-size: 15px;
+        color: var(--muted);
+    }
+
+    .type-editor-close:hover {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
+    .type-editor-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .type-editor-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .type-editor-row {
+        min-height: 46px;
+        border-bottom: none;
+    }
+
+    .type-editor .pref-group {
+        width: 220px;
+        height: 30px;
+    }
+
+    .type-heading-group {
+        width: auto !important;
+        flex: 1;
     }
 </style>

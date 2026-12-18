@@ -1,7 +1,7 @@
 <div class="ws-root @(_gitVisible.Value ? "git-mode" : null)" data-theme="@_theme.Value" data-palette="@_palette.Value" style="@CustomColors.Value" @onkeydown="OnGlobalKeyDown" @onpointermove="OnRootPointerMove" @onpointerup="OnRootPointerUp">
     <TitleBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" FilesVisible="@FilesVisible" OutlineVisible="@OutlineVisible" ToggleFiles="ToggleFileList" ToggleOutline="ToggleOutline" OpenRecent="OpenRecent" />
     <div class="ws-frame" data-layout="@_layout.Value">
-        <NavigationRail Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" GitVisible="@_gitVisible.Value" FileListToggleRequested="ToggleFileList" GitToggleRequested="ToggleGit" SettingsRequested="ToggleSettings" />
+        <NavigationRail Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" GitVisible="@_gitVisible.Value" McpRunning="@_mcpRunning.Value" FileListToggleRequested="ToggleFileList" GitToggleRequested="ToggleGit" SettingsRequested="ToggleSettings" />
         @if (_gitVisible.Value)
         {
             <GitPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
@@ -118,7 +118,7 @@
     }
     @if (_settingsVisible?.Value ?? false)
     {
-        <SettingsPane Vm="@Vm" Closed="ToggleSettings" RestoreRequested="OpenDraft" GenerateTokenRequested="GenerateMcpToken" McpToggleRequested="ToggleMcp" />
+        <SettingsPane Vm="@Vm" Closed="ToggleSettings" RestoreRequested="OpenDraft" GenerateTokenRequested="GenerateMcpToken" McpToggleRequested="ToggleMcp" AuditProvider="@(new Func<IReadOnlyList<Vex.Modules.Mcp.Services.McpAuditEntry>>(() => _mcpAudit.MemoryEntries))" />
     }
     @if (_aboutVisible?.Value ?? false)
     {
@@ -181,6 +181,29 @@
                         <Button Class="dlg-btn conflict-cancel" @onclick="CancelConflict">@T(VexL.Cancel)</Button>
                         <Button Class="dlg-btn primary conflict-save-as" @onclick="SaveAs">@T(VexL.WorkbenchSaveAs)</Button>
                         <Button Class="dlg-btn danger conflict-load" @onclick="LoadExternalAsync">@T(VexL.ReviewLoad)</Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (_mcpConfirmVisible.Value)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="alertdialog" aria-modal="true">
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@T(VexL.McpOperationConfirmationTitle)</text>
+                </div>
+                <div class="dlg-body">
+                    <text class="dlg-msg">@T(VexL.McpOperationConfirmationMessage)</text>
+                    <text class="dlg-path">@_mcpConfirmTool.Value</text>
+                    <text class="dlg-preview mcp-args">@_mcpConfirmArgs.Value</text>
+                    <div class="mcp-remember-row">
+                        <text class="dlg-hint">@T(VexL.McpOperationRememberChoice)</text>
+                        <Button Class="dlg-btn mcp-confirm-remember" @onclick="ToggleMcpRemember">@T(_mcpConfirmRemember.Value ? VexL.SettingsOn : VexL.SettingsOff)</Button>
+                    </div>
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn danger mcp-confirm-deny" @onclick="() => CompleteMcpConfirmation(false)">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn primary mcp-confirm-approve" @onclick="() => CompleteMcpConfirmation(true)">@T(VexL.McpOperationConfirm)</Button>
                     </div>
                 </div>
             </div>
@@ -295,6 +318,22 @@
         font-size: 12px;
         line-height: 1.6;
         white-space: pre-wrap;
+    }
+
+    .dlg-preview.mcp-args {
+        max-height: 96px;
+    }
+
+    .mcp-remember-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .mcp-remember-row .mcp-confirm-remember {
+        min-width: 52px;
+        flex-shrink: 0;
     }
 
     .main-column {

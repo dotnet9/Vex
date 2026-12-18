@@ -47,6 +47,7 @@
                     <Button Class="tb-item export-pdf" @onclick='() => RunCommand("file.export-pdf")'>@T(VexL.ExportPdf)</Button>
                     <Button Class="tb-item export-png" @onclick='() => RunCommand("file.export-png")'>@T(VexL.MenuExportPng)</Button>
                     <Button Class="tb-item export-docx" @onclick='() => RunCommand("file.export-docx")'>@T(VexL.MenuExportWord)</Button>
+                    <Button Class="tb-item file-print" @onclick='() => RunCommand("file.print")'>@T(VexL.Print)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.copy-md")'>@T(VexL.TableCopyMarkdown)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.copy-wechat")'>@T(VexL.CopyToWechat)</Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("file.copy-zhihu")'>@T(VexL.CopyToZhihu)</Button>

@@ -30,6 +30,8 @@ public sealed partial class FileTreeView
     private State<FileNode?>? _tree;
     private ObservableStateAdapter<System.Collections.Generic.IReadOnlyList<WorkspaceRoot>>? _rootsViewAdapter;
     private State<System.Collections.Generic.IReadOnlyList<WorkspaceRoot>>? _rootsView;
+    private ObservableStateAdapter<int>? _gitStatusAdapter;
+    private State<int>? _gitStatus;
     private IReadOnlyCollection<object>? _expandedFolders;
     private int _expansionVersion = -1;
     private readonly State<bool> _menuVisible = new(false);
@@ -45,6 +47,8 @@ public sealed partial class FileTreeView
         _tree = _treeAdapter.State;
         _rootsViewAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.MountedRoots), x => x.MountedRoots);
         _rootsView = _rootsViewAdapter.State;
+        _gitStatusAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.GitStatusVersion), x => x.GitStatusVersion);
+        _gitStatus = _gitStatusAdapter.State;
         Invalidate();
     }
 
@@ -56,6 +60,9 @@ public sealed partial class FileTreeView
         _rootsViewAdapter?.Dispose();
         _rootsViewAdapter = null;
         _rootsView = null;
+        _gitStatusAdapter?.Dispose();
+        _gitStatusAdapter = null;
+        _gitStatus = null;
     }
 
     private string T(string key) => Vm.T(key);
@@ -342,6 +349,14 @@ public sealed partial class FileTreeView
     {
         if (item.HasChildren != true && item.Children is { Count: 0 })
         {
+            var badge = Vm.GitBadgeFor((string)item.Key);
+            var badgeClass = badge switch
+            {
+                null => "file-badge",
+                "?" => "file-badge git-u",
+                "!" => "file-badge git-c",
+                _ => "file-badge git-" + badge.ToLowerInvariant(),
+            };
             return new AwAUI.UI.Div
             {
                 Class = "file-row",
@@ -352,7 +367,7 @@ public sealed partial class FileTreeView
                 },
                 Children =
                 [
-                    new AwAUI.UI.Text("M↓") { Class = "file-badge" },
+                    new AwAUI.UI.Text(badge ?? string.Empty) { Class = badgeClass },
                     new AwAUI.UI.Text(item.Header) { Class = "file-name" },
                 ],
             };
