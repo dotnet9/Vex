@@ -1038,7 +1038,7 @@ public sealed partial class WorkbenchView
         {
             if (clipboard is not null && (platform is null
                 ? await clipboard.SetTextAsync(Vm.Markdown)
-                : await clipboard.SetHtmlAsync(PlatformCopyService.BuildHtml(Vm.Markdown))))
+                : await clipboard.SetHtmlAsync(BuildPlatformHtml(platform))))
             {
                 if (platform == VexL.CopyPlatformWechat)
                 {
@@ -1065,6 +1065,15 @@ public sealed partial class WorkbenchView
             ? Vm.T(VexL.WechatAuditSummaryFormat, report.ExternalLinks, report.RemoteImages, report.MermaidBlocks, report.MathBlocks, report.HtmlBlocks, report.WordCount)
             : T(VexL.WechatAuditClean));
     }
+
+    private string BuildPlatformHtml(string platform)
+    {
+        var profile = Vex.Core.Export.SocialCopyProfiles.Resolve(platform);
+        var metrics = Vm.TypographyMetrics(Vm.TypographyKey);
+        var accent = Vm.TypographyAccentColor(Vm.ThemeService.IsDark);
+        return Vex.Core.Export.PlatformCopyService.BuildHtml(Vm.Markdown, profile, metrics.Size, metrics.Leading, accent);
+    }
+
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(WorkbenchViewModel.Writing) or nameof(WorkbenchViewModel.FindBarVisible)) Invalidate();

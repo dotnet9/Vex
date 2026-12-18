@@ -392,6 +392,11 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public (double Size, double Leading) TypographyMetrics(string key) => _typographyService.GetWritingMetrics(key);
 
+    public string TypographyAccentColor(bool dark) =>
+        _typographyService.Find(TypographyKey) is { } theme
+            ? (dark ? theme.DarkColor : theme.LightColor)
+            : (dark ? "#818CF8" : "#4338CA");
+
     public void SetTypography(string key)
     {
         if (_typographyService.Find(key) is not null)

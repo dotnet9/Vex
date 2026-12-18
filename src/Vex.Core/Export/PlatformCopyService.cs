@@ -1,8 +1,52 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace Vex.Core.Export;
+
+public enum SocialCopyTarget
+{
+    Wechat,
+    Zhihu,
+    Juejin,
+}
+
+public sealed record SocialCopyProfile(
+    SocialCopyTarget Target,
+    string TargetName,
+    int ContentWidth,
+    bool AppendSuffix,
+    string SuffixLinkText,
+    string SuffixLinkUrl);
+
+public static class SocialCopyProfiles
+{
+    public static readonly SocialCopyProfile Wechat = new(
+        SocialCopyTarget.Wechat, "wechat", 760, false, "维刻 Vex", "https://github.com/dotnet9/Vex.Next");
+
+    public static readonly SocialCopyProfile Zhihu = new(
+        SocialCopyTarget.Zhihu, "zhihu", 740, false, "维刻 Vex", "https://github.com/dotnet9/Vex.Next");
+
+    public static readonly SocialCopyProfile Juejin = Zhihu with
+    {
+        Target = SocialCopyTarget.Juejin,
+        TargetName = "juejin",
+        ContentWidth = 820,
+        AppendSuffix = true,
+    };
+
+    public static SocialCopyProfile Resolve(string? targetName)
+    {
+        return targetName?.Trim().ToLowerInvariant() switch
+        {
+            "wechat" or "weixin" or "mp-weixin" or "微信公众号" => Wechat,
+            "juejin" or "稀土掘金" => Juejin,
+            _ => Zhihu,
+        };
+    }
+}
 
 public static class PlatformCopyService
 {
@@ -13,42 +57,34 @@ public static class PlatformCopyService
     private static readonly Regex UnsafeUrl = new("(href|src)\\s*=\\s*(\"|')\\s*(javascript|vbscript):[^\"']*(\"|')", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex OpeningTag = new("<(h[1-6]|p|blockquote|pre|code|table|th|td|a|img|ul|ol|li|hr|strong|em|del|section|figure|figcaption)(\\s[^>]*)?(/?)>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex AnyTag = new("<[^>]+>", RegexOptions.Compiled);
+    private static readonly Regex ExternalAnchor = new("<a\\s+[^>]*href=\"(https?://[^\"]+)\"[^>]*>([^<]*)</a>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-    private static readonly System.Collections.Generic.Dictionary<string, string> InlineStyles = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["section"] = "margin:0;max-width:100%;font-size:16px;line-height:1.9;color:#30343b;",
-        ["h1"] = "margin:24px 0 16px;font-size:24px;font-weight:600;line-height:1.4;color:#1f2328;",
-        ["h2"] = "margin:22px 0 14px;font-size:20px;font-weight:600;line-height:1.4;color:#1f2328;",
-        ["h3"] = "margin:20px 0 12px;font-size:17px;font-weight:600;line-height:1.4;color:#1f2328;",
-        ["h4"] = "margin:18px 0 10px;font-size:15px;font-weight:600;color:#1f2328;",
-        ["h5"] = "margin:16px 0 10px;font-size:14px;font-weight:600;color:#1f2328;",
-        ["h6"] = "margin:16px 0 10px;font-size:13px;font-weight:600;color:#1f2328;",
-        ["p"] = "margin:0 0 16px;",
-        ["blockquote"] = "margin:0 0 16px;padding:8px 16px;border-left:3px solid #d9dfe3;background:#f7f7f8;color:#6b7280;",
-        ["pre"] = "white-space:pre-wrap;background:#f5f6f7;padding:16px;border-radius:6px;overflow-wrap:anywhere;",
-        ["code"] = "font-family:Consolas,monospace;background:#f0f0f2;padding:2px 4px;border-radius:4px;",
-        ["table"] = "width:100%;border-collapse:collapse;margin:0 0 16px;",
-        ["th"] = "border:1px solid #d9dfe3;padding:8px 12px;background:#f7f7f8;text-align:left;",
-        ["td"] = "border:1px solid #d9dfe3;padding:8px 12px;",
-        ["a"] = "color:#24766b;text-decoration:none;",
-        ["img"] = "max-width:100%;height:auto;",
-        ["ul"] = "margin:0 0 16px;padding-left:24px;list-style-type:disc;",
-        ["ol"] = "margin:0 0 16px;padding-left:24px;list-style-type:decimal;",
-        ["li"] = "margin:0 0 6px;",
-        ["hr"] = "border:none;border-top:1px solid #d9dfe3;margin:24px 0;",
-        ["strong"] = "font-weight:600;",
-        ["em"] = "font-style:italic;",
-        ["del"] = "text-decoration:line-through;",
-        ["figure"] = "margin:0 0 16px;",
-        ["figcaption"] = "font-size:12px;color:#6b7280;text-align:center;",
-    };
+    private const string BodyColor = "#30343b";
+    private const string HeadingColor = "#1f2328";
+    private const string MutedColor = "#6b7280";
+    private const string BorderColor = "#d9dfe3";
+    private const string QuoteBackground = "#f7f7f8";
+    private const string CodeBackground = "#f5f6f7";
 
-    public static string BuildHtml(string markdown)
+    public static string BuildHtml(
+        string markdown,
+        SocialCopyProfile? profile = null,
+        double fontSize = 16,
+        double leading = 1.9,
+        string accent = "#24766b")
     {
+        var resolved = profile ?? SocialCopyProfiles.Wechat;
         var body = Sanitize(ExportService.RenderBodyHtml(markdown));
-        var inlined = InlineStyles.Aggregate(body, (current, style) =>
-            OpeningTag.Replace(current, match => ApplyStyle(match, style.Key, style.Value)));
-        return "<section style=\"margin:0;max-width:100%;font-size:16px;line-height:1.9;color:#30343b;\">" + inlined + "</section>";
+        body = InlineStyles(body, resolved, fontSize, leading, accent);
+        if (resolved.Target == SocialCopyTarget.Wechat)
+        {
+            body = CollectExternalLinksIntoFootnotes(body, fontSize, leading);
+        }
+        if (resolved.AppendSuffix)
+        {
+            body += "\n" + RenderSuffix(resolved, fontSize, leading, accent);
+        }
+        return RenderSection(body, resolved, fontSize, leading);
     }
 
     public static string BuildPlain(string markdown)
@@ -61,6 +97,88 @@ public static class PlatformCopyService
             .Replace("&amp;", "&")
             .Replace("&quot;", "\"");
         return Regex.Replace(text, @"\n{3,}", "\n\n").Trim();
+    }
+
+    private static string RenderSection(string body, SocialCopyProfile profile, double fontSize, double leading)
+    {
+        var lineHeight = FormatNumber(fontSize * (leading + 0.2)) + "px";
+        return "<section id=\"vex-markdown\" data-target=\"" + profile.TargetName + "\"" +
+               " style=\"margin:0 auto;max-width:" + profile.ContentWidth + "px;font-size:" + FormatNumber(fontSize) +
+               "px;line-height:" + lineHeight + ";color:" + BodyColor +
+               ";padding:25px 30px;word-break:break-word;word-wrap:break-word;text-align:justify;letter-spacing:0;\">" +
+               body + "</section>";
+    }
+
+    private static string InlineStyles(string body, SocialCopyProfile profile, double fontSize, double leading, string accent)
+    {
+        var paragraphLine = FormatNumber(fontSize * (leading + 0.2)) + "px";
+        var styles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["h1"] = "margin:30px 0 18px;font-size:" + FormatNumber(fontSize * 1.6) + "px;font-weight:700;line-height:1.4;text-align:center;color:" + accent + ";",
+            ["h2"] = "margin:26px 0 15px;font-size:" + FormatNumber(fontSize * 1.3) + "px;font-weight:700;line-height:1.4;color:" + accent + ";border-left:4px solid " + accent + ";padding-left:10px;",
+            ["h3"] = "margin:22px 0 12px;font-size:" + FormatNumber(fontSize * 1.15) + "px;font-weight:700;color:" + accent + ";",
+            ["h4"] = "margin:20px 0 10px;font-size:" + FormatNumber(fontSize) + "px;font-weight:700;color:" + HeadingColor + ";",
+            ["h5"] = "margin:18px 0 10px;font-size:" + FormatNumber(fontSize * 0.92) + "px;font-weight:600;color:" + HeadingColor + ";",
+            ["h6"] = "margin:18px 0 10px;font-size:" + FormatNumber(fontSize * 0.86) + "px;font-weight:600;color:" + MutedColor + ";",
+            ["p"] = "margin:0 0 " + paragraphLine + ";line-height:" + paragraphLine + ";letter-spacing:0;",
+            ["blockquote"] = "margin:0 0 16px;padding:10px 16px;border-left:3px solid " + accent + ";background:" + QuoteBackground + ";color:" + MutedColor + ";",
+            ["pre"] = "white-space:pre-wrap;background:" + CodeBackground + ";padding:14px 16px;border-radius:6px;overflow-wrap:anywhere;font-size:" + FormatNumber(fontSize * 0.86) + "px;line-height:1.6;",
+            ["code"] = "font-family:Consolas,monospace;background:#f0f0f2;padding:2px 5px;border-radius:4px;font-size:" + FormatNumber(fontSize * 0.86) + "px;",
+            ["table"] = "width:100%;border-collapse:collapse;margin:0 0 16px;font-size:" + FormatNumber(fontSize * 0.9) + "px;",
+            ["th"] = "border:1px solid " + BorderColor + ";padding:8px 12px;background:" + QuoteBackground + ";text-align:left;font-weight:600;",
+            ["td"] = "border:1px solid " + BorderColor + ";padding:8px 12px;",
+            ["a"] = "color:" + accent + ";text-decoration:none;font-weight:500;",
+            ["img"] = "max-width:100%;height:auto;border-radius:6px;display:block;margin:0 auto 16px;",
+            ["ul"] = "margin:0 0 16px;padding-left:26px;list-style-type:disc;",
+            ["ol"] = "margin:0 0 16px;padding-left:26px;list-style-type:decimal;",
+            ["li"] = "margin:0 0 6px;line-height:" + paragraphLine + ";",
+            ["hr"] = "border:none;border-top:1px solid " + BorderColor + ";margin:26px 0;",
+            ["strong"] = "font-weight:700;color:" + HeadingColor + ";",
+            ["em"] = "font-style:italic;",
+            ["del"] = "text-decoration:line-through;color:" + MutedColor + ";",
+            ["figure"] = "margin:0 0 16px;text-align:center;",
+            ["figcaption"] = "font-size:" + FormatNumber(fontSize * 0.75) + "px;color:" + MutedColor + ";text-align:center;",
+        };
+        return styles.Aggregate(body, (current, style) =>
+            OpeningTag.Replace(current, match => ApplyStyle(match, style.Key, style.Value)));
+    }
+
+    private static string CollectExternalLinksIntoFootnotes(string body, double fontSize, double leading)
+    {
+        var footnotes = new List<KeyValuePair<int, string>>();
+        var numbered = ExternalAnchor.Replace(body, match =>
+        {
+            var url = match.Groups[1].Value;
+            var text = match.Groups[2].Value;
+            if (text.Length == 0)
+            {
+                text = url;
+            }
+            footnotes.Add(new KeyValuePair<int, string>(footnotes.Count + 1, url));
+            return text + "<sup>[" + footnotes.Count + "]</sup>";
+        });
+        if (footnotes.Count == 0)
+        {
+            return numbered;
+        }
+        var items = footnotes.Select(pair =>
+            "<li style=\"margin:0 0 4px;font-size:" + FormatNumber(fontSize * 0.8) + "px;color:" + MutedColor + ";\">" +
+            System.Net.WebUtility.HtmlEncode(pair.Value) + "</li>");
+        return numbered + "\n<p style=\"margin:20px 0 8px;font-weight:700;color:" + HeadingColor +
+               ";\">参考链接</p>\n<ol style=\"margin:0;padding-left:22px;\">\n" + string.Join("\n", items) + "\n</ol>";
+    }
+
+    private static string RenderSuffix(SocialCopyProfile profile, double fontSize, double leading, string accent)
+    {
+        var line = FormatNumber(fontSize * (leading + 0.2)) + "px";
+        return "<p style=\"margin:20px 0 0;line-height:" + line + ";color:" + MutedColor + ";text-align:right;\">" +
+               "本文由 <a href=\"" + profile.SuffixLinkUrl + "\" style=\"color:" + accent + ";font-weight:700;text-decoration:none;\">" +
+               System.Net.WebUtility.HtmlEncode(profile.SuffixLinkText) + "</a> 排版发布</p>";
+    }
+
+    private static string FormatNumber(double value)
+    {
+        return value.ToString("0.##", CultureInfo.InvariantCulture);
     }
 
     private static string Sanitize(string html)

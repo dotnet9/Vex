@@ -1,4 +1,4 @@
-using System.Linq;
+using System.Text.RegularExpressions;
 using Vex.Core.Export;
 using Xunit;
 
@@ -6,47 +6,78 @@ namespace Vex.Core.Tests;
 
 public sealed class PlatformCopyServiceTests
 {
+    private const string Sample = "# 标题一\n\n## 小节\n\n正文段落，带 **加粗** 与 [链接](https://example.com/a)。\n\n> 引用\n\n```csharp\nvar x = 1;\n```\n\n| 列一 | 列二 |\n| --- | --- |\n| 甲 | 乙 |\n";
+
     [Fact]
-    public void BuildHtml_WrapsSectionWithInlineBase()
+    public void BuildHtml_WechatUsesNarrowCanvasAndFootnoteSection()
     {
-        var html = PlatformCopyService.BuildHtml("# 标题\n\n正文段落。");
-        Assert.StartsWith("<section style=", html, StringComparison.Ordinal);
-        Assert.Contains("max-width:100%", html, StringComparison.Ordinal);
-        Assert.Contains("正文段落。", html, StringComparison.Ordinal);
+        var html = PlatformCopyService.BuildHtml(Sample, SocialCopyProfiles.Wechat, 15, 1.9, "#789889");
+        Assert.Contains("max-width:760px", html);
+        Assert.Contains("参考链接", html);
+        Assert.Matches(new Regex("https://example\\.com/a"), html);
+        Assert.DoesNotContain("本文由", html);
     }
 
     [Fact]
-    public void BuildHtml_InlineStylesHeadingsAndParagraphs()
+    public void BuildHtml_JuejinAppendsSignatureAndWideCanvas()
     {
-        var html = PlatformCopyService.BuildHtml("## 小节\n\n段落");
-        Assert.Contains("<h2 style=\"", html, StringComparison.Ordinal);
-        Assert.Contains("font-weight:600", html, StringComparison.Ordinal);
-        Assert.Contains("<p style=\"margin:0 0 16px;\">", html, StringComparison.Ordinal);
+        var html = PlatformCopyService.BuildHtml(Sample, SocialCopyProfiles.Juejin, 16, 1.9, "#4338CA");
+        Assert.Contains("max-width:820px", html);
+        Assert.Contains("本文由", html);
+        Assert.Contains("维刻 Vex", html);
+        Assert.DoesNotContain("参考链接", html);
     }
 
     [Fact]
-    public void BuildHtml_InlineStylesTables()
+    public void BuildHtml_ZhihuKeepsCanvasWithoutFootnotesOrSuffix()
     {
-        var html = PlatformCopyService.BuildHtml("| 列一 | 列二 |\n| --- | --- |\n| 甲 | 乙 |");
-        Assert.Contains("<table style=\"width:100%;border-collapse:collapse;", html, StringComparison.Ordinal);
-        Assert.Contains("border:1px solid #d9dfe3;padding:8px 12px;", html, StringComparison.Ordinal);
-        Assert.Contains("甲", html, StringComparison.Ordinal);
+        var html = PlatformCopyService.BuildHtml(Sample, SocialCopyProfiles.Zhihu, 16, 1.9, "#4338CA");
+        Assert.Contains("max-width:740px", html);
+        Assert.DoesNotContain("本文由", html);
+        Assert.DoesNotContain("参考链接", html);
     }
 
     [Fact]
-    public void BuildHtml_StripsScriptAndHandlers()
+    public void BuildHtml_TypographyMetricsDriveRootStyle()
     {
-        var html = PlatformCopyService.BuildHtml("正文<script>alert(1)</script>");
-        Assert.DoesNotContain("<script", html, StringComparison.Ordinal);
+        var html = PlatformCopyService.BuildHtml(Sample, SocialCopyProfiles.Wechat, 17, 2.1, "#789889");
+        Assert.Contains("font-size:17px", html);
+        Assert.Contains("line-height:39.1px", html);
     }
 
     [Fact]
-    public void BuildPlain_StripsTagsAndDecodesEntities()
+    public void BuildHtml_HeadingsUseAccentAndCenteredH1()
     {
-        var plain = PlatformCopyService.BuildPlain("**加粗** 与 [链接](https://example.com)");
-        Assert.DoesNotContain('<', plain);
-        Assert.DoesNotContain('>', plain);
-        Assert.Contains("加粗", plain, StringComparison.Ordinal);
-        Assert.Contains("链接", plain, StringComparison.Ordinal);
+        var html = PlatformCopyService.BuildHtml(Sample, SocialCopyProfiles.Wechat, 15, 1.9, "#789889");
+        Assert.Contains("text-align:center", html);
+        Assert.Contains("color:#789889", html);
+        Assert.Contains("border-left:4px solid #789889", html);
+    }
+
+    [Fact]
+    public void BuildHtml_SanitizesScriptsAndUnsafeUrls()
+    {
+        var dirty = Sample + "\n\n<script>alert(1)</script>\n\n<a href=\"javascript:alert(2)\">坏链接</a>";
+        var html = PlatformCopyService.BuildHtml(dirty, SocialCopyProfiles.Wechat);
+        Assert.DoesNotContain("<script", html);
+        Assert.DoesNotContain("javascript:", html);
+    }
+
+    [Fact]
+    public void Resolve_MapsKnownAliasesAndDefaultsToZhihu()
+    {
+        Assert.Equal(SocialCopyTarget.Wechat, SocialCopyProfiles.Resolve("wechat").Target);
+        Assert.Equal(SocialCopyTarget.Wechat, SocialCopyProfiles.Resolve("微信公众号").Target);
+        Assert.Equal(SocialCopyTarget.Juejin, SocialCopyProfiles.Resolve("juejin").Target);
+        Assert.Equal(SocialCopyTarget.Zhihu, SocialCopyProfiles.Resolve("未知平台").Target);
+    }
+
+    [Fact]
+    public void BuildPlain_StripsAllMarkup()
+    {
+        var plain = PlatformCopyService.BuildPlain(Sample);
+        Assert.DoesNotContain("<", plain);
+        Assert.Contains("标题一", plain);
+        Assert.Contains("加粗", plain);
     }
 }
