@@ -1,0 +1,107 @@
+@using Vex.Modules.Workspace.Services
+@using Vex.Modules.Workspace.ViewModels
+
+<div class="git-image-diff">
+    @if (_left is not null && _right is not null)
+    {
+        <div class="git-image-toolbar">
+            <Button Class="@ModeClass("split")" @onclick='() => _mode.Value = "split"'>@Vm.T(VexL.GitImageDiffMode2Up)</Button>
+            <Button Class="@ModeClass("swipe")" @onclick='() => _mode.Value = "swipe"'>@Vm.T(VexL.GitImageDiffModeSwipe)</Button>
+            <Button Class="@ModeClass("onion")" @onclick='() => _mode.Value = "onion"'>@Vm.T(VexL.GitImageDiffModeOnion)</Button>
+            <Button Class="@ModeClass("difference")" @onclick='() => _mode.Value = "difference"'>@Vm.T(VexL.GitImageDiffModeDifference)</Button>
+        </div>
+    }
+    @if (_mode.Value == "split")
+    {
+        <div class="git-image-cols">
+            <div class="git-image-cell">
+                <text class="git-image-label">@Vm.T(VexL.GitImageDiffOld)</text>
+                @if (_left is not null)
+                {
+                    <Image Class="git-art" Source="@_left" Width="240" Height="180" />
+                }
+            </div>
+            <div class="git-image-cell">
+                <text class="git-image-label">@Vm.T(VexL.GitImageDiffNew)</text>
+                @if (_right is not null)
+                {
+                    <Image Class="git-art" Source="@_right" Width="240" Height="180" />
+                }
+            </div>
+        </div>
+    }
+    else if (_mode.Value == "difference")
+    {
+        <Image Class="git-art" Source="@_difference" Width="420" Height="280" />
+    }
+    else
+    {
+        <div class="git-image-stage">
+            <Image Class="git-art" Source="@_left" Width="420" Height="280" />
+            <div class="git-image-layer" style="@LayerStyle()">
+                <div class="git-image-full">
+                    <Image Class="git-art" Source="@_right" Width="420" Height="280" />
+                </div>
+            </div>
+        </div>
+        <div class="git-image-range">
+            <text>@Vm.T(VexL.GitImageDiffOld)</text>
+            <Slider Class="git-image-slider" Minimum="0" Maximum="100" Value="@_position.Value" ValueChanged="value => _position.Value = value" />
+            <text>@Vm.T(VexL.GitImageDiffNew)</text>
+        </div>
+    }
+    <text class="pref-note">@Vm.T(_note)</text>
+</div>
+
+@code {
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    public string Path { get; set; } = "";
+    public string? Commit { get; set; }
+    public int LanguageVersion { get; set; }
+    private GitImageComparison? _comparison;
+    private ImageSource? _left;
+    private ImageSource? _right;
+    private ImageSource? _difference;
+    private string _note = VexL.GitDocumentDiffFailedNote;
+    private readonly State<string> _mode = new("split");
+    private readonly State<double> _position = new(50);
+
+    protected override void OnMount()
+    {
+        if (Vm.Git.RepoRoot is not { } root) return;
+        try
+        {
+            _comparison = GitImageComparison.Load(root, Path, Commit);
+            if (_comparison.Before is { } before) _left = ImageSource.FromBitmap(before);
+            if (_comparison.After is { } after) _right = ImageSource.FromBitmap(after);
+            if (_comparison.Difference is { } delta) _difference = ImageSource.FromBitmap(delta);
+            _note = _left is null && _right is null ? VexL.GitBinaryFileNote
+                : _left is null ? VexL.GitImageDiffAdded : _right is null ? VexL.GitImageDiffDeleted
+                : _comparison.Identical ? VexL.GitImageDiffSamePixels : VexL.GitImageDiffChangedPixels;
+            Invalidate();
+        }
+        catch (System.Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitImage] {error}", error);
+        }
+    }
+
+    protected override void OnUnmount() => _comparison?.Dispose();
+
+    private string ModeClass(string mode) => _mode.Value == mode ? "git-image-mode on" : "git-image-mode";
+    private string LayerStyle() => _mode.Value == "swipe"
+        ? System.FormattableString.Invariant($"width:{_position.Value}%;border-right:2px solid var(--accent);")
+        : System.FormattableString.Invariant($"width:100%;opacity:{_position.Value / 100};");
+}
+
+<style global>
+    .git-image-toolbar, .git-image-range { display: flex; gap: 5px; align-items: center; margin: 8px 0 12px; }
+    .git-image-mode { border: 1px solid var(--line); padding: 4px 10px; border-radius: 6px; background-color: var(--panel); color: var(--muted); font-size: 12px; }
+    .git-image-mode.on { border-color: var(--accent); color: var(--accent); background-color: var(--accent-soft); }
+    .git-image-stage { position: relative; width: 420px; height: 280px; flex-shrink: 0; }
+    .git-image-layer { position: absolute; top: 0; left: 0; height: 280px; overflow: hidden; }
+    .git-image-full { width: 420px; min-width: 420px; height: 280px; flex-shrink: 0; }
+    .git-image-diff .git-art { flex-shrink: 0; object-fit: contain; }
+    .git-image-slider { flex: 1; }
+    .git-image-range { width: 420px; color: var(--muted); font-size: 12px; }
+</style>

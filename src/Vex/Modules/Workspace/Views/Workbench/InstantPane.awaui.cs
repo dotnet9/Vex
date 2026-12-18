@@ -29,7 +29,8 @@ public sealed partial class InstantPane
     {
         var theme = Vm.TypographyService.Find(Vm.TypographyKey);
         var accent = Vm.ThemeService.IsDark ? theme?.DarkColor : theme?.LightColor;
-        return FormattableString.Invariant($"font-size:{_size.Value}px;line-height:{_leading.Value}px;--type-decoration:{accent};--typography-accent:{accent};");
+        var decoration = Vm.TypographyService.Decoration(Vm.TypographyKey, Vm.ThemeService.IsDark);
+        return FormattableString.Invariant($"font-size:{_size.Value}px;line-height:{_leading.Value}px;--type-decoration:{decoration};--typography-accent:{accent};");
     }
     private MarkdownServices Services { get; } = new() { Plugins = [new MermaidPlugin()] };
     private readonly Ref<Element> _scroll = new();
@@ -47,8 +48,9 @@ public sealed partial class InstantPane
     {
         ApplyTypography();
         Vm.PropertyChanged += OnVmPropertyChanged;
-        Vm.ThemeService.ThemeChanged += Invalidate;
+        Vm.ThemeService.ThemeChanged += RefreshTypography;
         Vm.OutlineNavigated += ScrollToHeading;
+        Vm.InlineStyleApplied += SelectStyledText;
         EventBus.Default.Subscribe(this);
         Invalidate();
     }
@@ -56,8 +58,9 @@ public sealed partial class InstantPane
     protected override void OnUnmount()
     {
         Vm.PropertyChanged -= OnVmPropertyChanged;
-        Vm.ThemeService.ThemeChanged -= Invalidate;
+        Vm.ThemeService.ThemeChanged -= RefreshTypography;
         Vm.OutlineNavigated -= ScrollToHeading;
+        Vm.InlineStyleApplied -= SelectStyledText;
         EventBus.Default.Unsubscribe(this);
     }
 
@@ -168,12 +171,18 @@ public sealed partial class InstantPane
             if (end < 0) break;
             offset = end + 1;
         }
-        ScrollToHeading(offset);
+        RevealBlock(offset, ScrollAlignment.Nearest);
+    }
+
+    private void RefreshTypography()
+    {
+        ApplyTypography();
+        Invalidate();
     }
 
     private void ApplyTypography()
     {
-        var (size, leading) = Vm.TypographyService.GetWritingMetrics(Vm.TypographyKey);
+        var (size, leading) = Vm.TypographyService.ReadingMetrics(Vm.TypographyKey, Vm.ThemeService.Density);
         if (Reader) size *= Vm.ReadingZoom / 100;
         Reactive.Batch(() =>
         {
@@ -186,19 +195,19 @@ public sealed partial class InstantPane
     {
         if (markdown.View is { } view)
         {
-            view.Theme = Vm.ThemeService.IsDark
-                ? StreamMark.AwAUI.Themes.StreamMarkTheme.Dark
-                : StreamMark.AwAUI.Themes.StreamMarkTheme.Light;
+            view.Theme = Vm.TypographyService.ReadingTheme(Vm.TypographyKey, Vm.ThemeService.IsDark);
         }
     }
 
-    private void ScrollToHeading(int offset)
+    private void ScrollToHeading(int offset) => RevealBlock(offset, ScrollAlignment.Start);
+
+    private void RevealBlock(int offset, ScrollAlignment alignment)
     {
         if (_scroll.Current is not { } scroll) return;
         var heading = Blocks().FirstOrDefault(block => block.Start <= offset && block.End >= offset);
         if (heading is not null && heading.Index < scroll.Children.Count)
         {
-            _ = scroll.ScrollController.ScrollIntoView(scroll.Children[heading.Index], ScrollAlignment.Start);
+            _ = scroll.ScrollController.ScrollIntoView(scroll.Children[heading.Index], alignment);
         }
     }
 
@@ -206,7 +215,7 @@ public sealed partial class InstantPane
     {
         if (e.PropertyName == nameof(WorkbenchViewModel.CurrentMatch))
             Root?.RequestAfterLayout(RevealFindMatch);
-        if (e.PropertyName is nameof(WorkbenchViewModel.TypographyKey) or nameof(WorkbenchViewModel.ReadingZoom))
+        if (e.PropertyName is nameof(WorkbenchViewModel.TypographyKey) or nameof(WorkbenchViewModel.ReadingZoom) or nameof(WorkbenchViewModel.TypographyThemes))
         {
             ApplyTypography();
             Invalidate();
@@ -294,6 +303,20 @@ public sealed partial class InstantPane
 
     private void FocusDraft() => DraftInput()?.Focus();
 
+    private void SelectStyledText(int start, int length)
+    {
+        if (Reader) return;
+        var block = Blocks().FirstOrDefault(item => item.Start <= start && item.End >= start + length);
+        if (block is null || block.Index < 0) return;
+        StartEdit(block);
+        Root?.RequestAfterLayout(() =>
+        {
+            if (DraftInput() is not { } input || _edit?.Start != block.Start) return;
+            input.Focus();
+            input.SetSelectionRange(start - block.Start, start - block.Start + length);
+        });
+    }
+
     private InputElement? DraftInput()
     {
         if (Reader || _scroll.Current is not { } scroll) return null;
@@ -318,6 +341,7 @@ public sealed partial class InstantPane
     [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(EditorSelectionQuery query)
     {
+        if (query.Owner is not null && query.Owner != Vm) return;
         if (DraftInput() is not { } input) return;
         var start = (_edit?.Start ?? 0) + input.SelectionStart;
         query.Result = new EditorSelectionInfo(input.SelectedText, start, input.SelectionEnd - input.SelectionStart);

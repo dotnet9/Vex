@@ -29,7 +29,7 @@
                 <text>@T(VexL.WBMapSource)</text>
             </Button>
         </div>
-        <Button Class="toolbar-button" @onclick="CycleMapLayout">
+        <Button Class="toolbar-button map-appearance-trigger" AriaLabel="@T(VexL.WBMapStyleButton)" @onclick="ToggleAppearance">
             <svg class="map-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <rect x="2" y="8" width="6" height="8" rx="1.5" />
                 <rect x="16" y="2" width="6" height="6" rx="1.5" />
@@ -116,9 +116,14 @@
             </div>
         </div>
     </div>
+    @if (_settingsVisible.Value || _appearanceVisible.Value)
+    {
+        <div class="map-pop-dismiss" @onclick="ClosePopovers"></div>
+    }
     @if (_settingsVisible.Value)
     {
         <div class="map-settings-pop" role="dialog" aria-label="@T(VexL.WBMapDisplay)">
+            <DialogScope Cancel="ClosePopovers" />
             <div class="map-settings-head">
                 <text class="map-settings-title">@T(VexL.WBMapDisplay)</text>
                 <Button Class="inspector-close" @onclick="ToggleSettings" aria-label="@T(VexL.MapCloseSettings)">×</Button>
@@ -146,27 +151,39 @@
                     <text class="map-settings-label">@T(VexL.MapSummaryPreview)</text>
                     <text class="map-settings-example">@SummaryExample()</text>
                 </div>
-                <div class="map-settings-section">@T(VexL.MapStepLayout)</div>
+                <Button Class="map-settings-reset" @onclick="ResetSettings">@T(VexL.MapResetSettings)</Button>
+            </div>
+        </div>
+    }
+    @if (_appearanceVisible.Value)
+    {
+        <div class="map-settings-pop map-appearance-popover" role="dialog" aria-label="@T(VexL.WBMapStyleButton)">
+            <DialogScope Cancel="ClosePopovers" />
+            <div class="map-settings-head">
+                <text class="map-settings-title">@T(VexL.WBMapStyleButton)</text>
+                <Button Class="inspector-close map-appearance-close" @onclick="ClosePopovers" AriaLabel="@T(VexL.Close)">×</Button>
+            </div>
+            <div class="map-settings-body">
+                <div class="map-settings-section"><text class="map-step">1</text><text>@T(VexL.MapStepLayout)</text></div>
                 <div class="map-style-grid">
                     @foreach (var (mode, key, label) in ModeItems())
                     {
-                        <Button @key="key" Class="@ModeButtonClass(key)" @onclick="() => SetMode(key)">
-                            <Svg Document="@ModeMiniature(mode)" />
-                            <text class="map-choice-label">@label</text>
-                        </Button>
+                        <div @key="key" class="@ModeButtonClass(key)" tabindex="0" role="button" aria-label="@T(label)" aria-pressed="@(Vm.MapLayout == key ? "true" : "false")" @onclick="() => SetMode(key)" @onkeydown="e => SelectChoice(e, key, true)">
+                            <text class="map-choice-label">@T(label)</text>
+                            <Svg Class="map-miniature" Document="@ModeMiniature(mode)" />
+                        </div>
                     }
                 </div>
-                <div class="map-settings-section">@T(VexL.MapStepStyle)</div>
+                <div class="map-settings-section"><text class="map-step">2</text><text>@T(VexL.MapStepStyle)</text></div>
                 <div class="map-style-grid">
                     @foreach (var (key, label) in StyleItems())
                     {
-                        <Button @key="key" Class="@StyleButtonClass(key)" @onclick="() => SetStyle(key)">
-                            <Svg Document="@StyleMiniature(key)" />
-                            <text class="map-choice-label">@label</text>
-                        </Button>
+                        <div @key="key" class="@StyleButtonClass(key)" tabindex="0" role="button" aria-label="@T(label)" aria-pressed="@(Vm.MapStyle == key ? "true" : "false")" @onclick="() => SetStyle(key)" @onkeydown="e => SelectChoice(e, key, false)">
+                            <text class="map-choice-label">@T(label)</text>
+                            <Svg Class="map-miniature" Document="@StyleMiniature(key)" />
+                        </div>
                     }
                 </div>
-                <Button Class="map-settings-reset" @onclick="ResetSettings">@T(VexL.MapResetSettings)</Button>
             </div>
         </div>
     }
@@ -557,6 +574,12 @@
         height: 17px;
     }
 
+    .map-pop-dismiss {
+        position: fixed;
+        inset: 0;
+        z-index: 11;
+    }
+
     .map-settings-pop {
         position: absolute;
         top: 38px;
@@ -620,54 +643,77 @@
         color: var(--muted);
     }
 
+    .map-settings-pop.map-appearance-popover {
+        width: min(528px, calc(100% - 24px));
+        top: 42px;
+        right: 50px;
+        max-width: calc(100% - 58px);
+    }
+
     .map-settings-section {
+        display: flex;
+        align-items: center;
+        gap: 7px;
         font-size: 12px;
         font-weight: 600;
         color: var(--muted);
         margin-top: 4px;
     }
 
+    .map-step {
+        color: var(--accent);
+        background-color: var(--accent-soft);
+        width: 17px;
+        height: 17px;
+        text-align: center;
+        border-radius: 9px;
+    }
+
     .map-style-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 5px;
+        gap: 10px;
+        flex-shrink: 0;
     }
 
-    .map-style-grid Button {
-        font-size: 11px;
-        padding: 5px 4px;
+    .map-style-grid .map-choice {
+        padding: 7px 8px;
         border: 1px solid var(--line);
-        border-radius: 4px;
-        background-color: transparent;
-        color: var(--fg);
-        min-height: 26px;
+        border-radius: 8px;
+        background-color: var(--surface);
+        color: var(--accent);
+        min-width: 0;
+        height: 108px;
+        overflow: hidden;
+        cursor: pointer;
     }
 
-    .map-style-grid Button.on {
+    .map-style-grid .map-choice:hover, .map-style-grid .map-choice.on {
         border-color: var(--accent);
         color: var(--accent);
         background-color: var(--accent-soft);
     }
 
-    .map-style-grid Button {
+    .map-style-grid .map-choice {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 3px;
     }
 
-    .map-style-grid Button svg {
-        width: 64px;
-        height: 44px;
-        color: var(--accent);
+    .map-choice .map-miniature {
+        width: 100%;
+        height: 68px;
+        pointer-events: none;
     }
 
     .map-choice-label {
-        font-size: 10.5px;
-        color: var(--muted);
+        font-size: 13px;
+        color: var(--fg);
+        pointer-events: none;
     }
 
-    .map-style-grid Button.on .map-choice-label {
+    .map-style-grid .map-choice.on .map-choice-label {
         color: var(--accent);
     }
 
@@ -869,28 +915,28 @@
     }
 
     .map-scene[data-map-style="colorful"] .map-node.map-branch-0 {
-        border-left-color: var(--accent);
-        background-color: color-mix(in srgb, var(--accent) 13%, var(--surface));
+        --branch: #7466e0;
     }
 
     .map-scene[data-map-style="colorful"] .map-node.map-branch-1 {
-        border-left-color: color-mix(in srgb, var(--accent) 72%, var(--fg));
-        background-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 72%, var(--fg)) 13%, var(--surface));
+        --branch: #d9ad53;
     }
 
     .map-scene[data-map-style="colorful"] .map-node.map-branch-2 {
-        border-left-color: color-mix(in srgb, var(--accent) 55%, var(--muted));
-        background-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 55%, var(--muted)) 13%, var(--surface));
+        --branch: #70a98b;
     }
 
     .map-scene[data-map-style="colorful"] .map-node.map-branch-3 {
-        border-left-color: color-mix(in srgb, var(--accent) 40%, var(--fg));
-        background-color: color-mix(in srgb, color-mix(in srgb, var(--accent) 40%, var(--fg)) 13%, var(--surface));
+        --branch: #c583b5;
     }
 
     .map-scene[data-map-style="colorful"] .map-node.map-branch-4 {
-        border-left-color: var(--muted);
-        background-color: color-mix(in srgb, var(--muted) 13%, var(--surface));
+        --branch: #62a5c2;
+    }
+
+    .map-scene[data-map-style="colorful"] .map-node:not(.root) {
+        border-color: var(--branch);
+        background-color: color-mix(in srgb, var(--branch) 13%, var(--surface));
     }
 
     .map-scene[data-map-style="outline"] .map-node {

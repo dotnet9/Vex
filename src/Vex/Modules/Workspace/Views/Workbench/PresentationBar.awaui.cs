@@ -58,7 +58,7 @@ public sealed partial class PresentationBar
     private void OnMarkdownReady(AwA.Arc.Markdown markdown)
     {
         if (markdown.View is { } view)
-            view.Theme = Vm.ThemeService.IsDark ? StreamMark.AwAUI.Themes.StreamMarkTheme.Dark : StreamMark.AwAUI.Themes.StreamMarkTheme.Light;
+            view.Theme = Vm.TypographyService.ReadingTheme(Vm.TypographyKey, Vm.ThemeService.IsDark);
     }
 
     private string Progress() => FormattableString.Invariant($"width:{100d * (Vm.PresentationIndex + 1) / Math.Max(1, Vm.PresentationSections.Count)}%;");

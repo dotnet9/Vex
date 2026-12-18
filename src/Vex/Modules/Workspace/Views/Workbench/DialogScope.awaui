@@ -1,0 +1,71 @@
+<span class="dialog-marker" @ref="_marker" aria-hidden="true"></span>
+
+@code {
+    public System.Action? Cancel { get; set; }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<UIRoot, System.Collections.Generic.List<DialogScope>> Windows = new();
+    private readonly Ref<Element> _marker = new();
+    private Element? _previous;
+    private UIRoot? _window;
+
+    public static bool Active(UIRoot? window) =>
+        window is not null && Windows.TryGetValue(window, out var scopes) && scopes.Count > 0;
+
+    protected override void OnMount()
+    {
+        if (Root is not { } window) return;
+        _window = window;
+        _previous = window.FocusManager.FocusedElement;
+        var scopes = Windows.GetOrCreateValue(window);
+        scopes.Add(this);
+        window.Input.PreviewKeyDown += HandleKey;
+        window.RequestAfterLayout(() =>
+        {
+            if (scopes.Count == 0 || scopes[^1] != this || _marker.Current?.Parent is not { } panel) return;
+            var items = window.FocusManager.GetTabOrder(panel);
+            if (items.Count > 0) items[0].Focus();
+        });
+    }
+
+    protected override void OnUnmount()
+    {
+        if (_window is not { } window) return;
+        window.Input.PreviewKeyDown -= HandleKey;
+        var scopes = Windows.GetOrCreateValue(window);
+        var top = scopes.Count > 0 && scopes[^1] == this;
+        scopes.Remove(this);
+        if (top && _previous is { } previous && previous.Root == window) previous.Focus();
+        _window = null;
+    }
+
+    private void HandleKey(KeyEvent e)
+    {
+        if (_window is not { } window || _marker.Current?.Parent is not { } panel) return;
+        var scopes = Windows.GetOrCreateValue(window);
+        if (scopes.Count == 0 || scopes[^1] != this || e.DefaultPrevented) return;
+        if (e.Key == "Escape")
+        {
+            if (!e.IsRepeat) Cancel?.Invoke();
+        }
+        else if (e.Key == "Tab")
+        {
+            var items = window.FocusManager.GetTabOrder(panel);
+            var index = -1;
+            for (var i = 0; i < items.Count; i++)
+                if (items[i] == window.FocusManager.FocusedElement) index = i;
+            if (items.Count > 0)
+            {
+                var backwards = e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Shift);
+                items[index < 0 ? (backwards ? items.Count - 1 : 0) :
+                (index + (backwards ? -1 : 1) + items.Count) % items.Count].Focus();
+            }
+        }
+        else return;
+        e.StopPropagation();
+        e.PreventDefault();
+    }
+}
+
+<style>
+    .dialog-marker { display: none; }
+</style>

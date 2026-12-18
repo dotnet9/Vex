@@ -30,6 +30,8 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="I18n\*.json" />
+    <EmbeddedResource Include="..\..\design\assets\generated\file-icons\*.png" LogicalName="Vex.FileIcons.%(Filename)%(Extension)" />
+    <None Include="..\..\design\assets\generated\file-icons\LICENSE.material-icon-theme.txt" CopyToOutputDirectory="PreserveNewest" Link="Assets\LICENSE.material-icon-theme.txt" />
     <None Include="..\..\logo.png" CopyToOutputDirectory="PreserveNewest" Link="Assets\logo.png" />
     <None Include="..\..\logo.ico" CopyToOutputDirectory="PreserveNewest" Link="Assets\logo.ico" />
     <None Include="..\..\docs-bundle\**\*.md" CopyToOutputDirectory="PreserveNewest" LinkBase="docs" />

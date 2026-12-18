@@ -68,7 +68,7 @@
                 else if (_searchResults?.State.Value is { Length: > 0 } results)
                 {
                     <div class="search-results">
-                        <ItemsRepeater ItemsSource="@results" ItemHeight="@(_searchBody.Value ? 60 : 42)" ItemTemplate="@_searchTemplate" ItemKey="@SearchKey" Style="height:100%;max-height:100%;border:none;" />
+                        <ItemsRepeater ItemsSource="@results" ItemHeight="26" ItemTemplate="@_searchTemplate" ItemKey="@SearchKey" Style="height:100%;max-height:100%;border:none;" />
                     </div>
                 }
                 else
@@ -140,7 +140,7 @@
     </div>
     @if (_paletteVisible?.Value ?? false)
     {
-        <CommandPalette Vm="@Vm" />
+        <CommandPalette Vm="@Vm" Closed="ClosePalette" FileRequested="OpenSearchHit" />
     }
     @if (_templatesVisible.Value && _templates is not null)
     {
@@ -158,6 +158,7 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="alertdialog" aria-modal="true">
+                <DialogScope Cancel="CancelGuardOpen" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.StatusUnsavedChangesNeedDecision)</text>
                 </div>
@@ -177,6 +178,7 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="alertdialog" aria-modal="true">
+                <DialogScope Cancel="KeepCurrentVersion" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.ReviewRecoveryTitle)</text>
                 </div>
@@ -199,7 +201,8 @@
     @if (_conflictVisible?.Value ?? false)
     {
         <div class="overlay-layer">
-            <div class="app-dialog" role="alertdialog" aria-modal="true">
+            <div class="app-dialog review-dialog" role="alertdialog" aria-modal="true">
+                <DialogScope Cancel="CancelConflict" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.ReviewExternalTitle)</text>
                 </div>
@@ -207,10 +210,20 @@
                     <text class="dlg-msg">@T(VexL.WorkbenchExternalChanged)</text>
                     <text class="dlg-hint">@T(VexL.ReviewExternalHint)</text>
                     <text class="dlg-path">@Vm.FilePath</text>
+                    <div class="review-versions">
+                        <div class="review-column">
+                            <text>@T(VexL.ReviewCurrent)</text>
+                            <div class="review-body"><text>@Vm.Markdown</text></div>
+                        </div>
+                        <div class="review-column">
+                            <text>@T(VexL.ReviewExternal)</text>
+                            <div class="review-body"><text>@(_reviewed.Value ?? T(VexL.ErrorMessageCannotOpenFile))</text></div>
+                        </div>
+                    </div>
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn conflict-cancel" @onclick="CancelConflict">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn conflict-cancel" @onclick="CancelConflict">@T(VexL.ReviewKeep)</Button>
                         <Button Class="dlg-btn primary conflict-save-as" @onclick="SaveAs">@T(VexL.WorkbenchSaveAs)</Button>
-                        <Button Class="dlg-btn danger conflict-load" @onclick="LoadExternalAsync">@T(VexL.ReviewLoad)</Button>
+                        <Button Class="dlg-btn danger conflict-load" IsEnabled="@(_reviewed.Value is not null)" @onclick="LoadExternalAsync">@T(VexL.ReviewLoad)</Button>
                     </div>
                 </div>
             </div>
@@ -220,6 +233,7 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="alertdialog" aria-modal="true">
+                <DialogScope Cancel="() => CompleteMcpConfirmation(false)" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.McpOperationConfirmationTitle)</text>
                 </div>
@@ -243,12 +257,13 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="dialog" aria-modal="true">
+                <DialogScope Cancel="CancelGotoLine" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.GotoLine)</text>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-label">@T(VexL.GotoLine)</text>
-                    <TextBox Class="dlg-input" Text="@_gotoValue.Value" TextChanged="OnGotoInput" />
+                    <TextBox Class="dlg-input" Text="@_gotoValue.Value" TextChanged="OnGotoInput" OnSubmit="e => ConfirmGotoLine()" />
                     <div class="dlg-actions">
                         <Button Class="dlg-btn" @onclick="CancelGotoLine">@T(VexL.Cancel)</Button>
                         <Button Class="dlg-btn primary" @onclick="ConfirmGotoLine">@T(VexL.GotoLine)</Button>
@@ -262,6 +277,7 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="dialog" aria-modal="true">
+                <DialogScope Cancel="CancelRename" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.RenameFileTitle)</text>
                 </div>
@@ -286,6 +302,7 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="alertdialog" aria-modal="true">
+                <DialogScope Cancel="CancelDelete" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.DeleteConfirmationTitle)</text>
                 </div>
@@ -675,6 +692,37 @@
         align-items: center;
         padding: 0 14px;
         border-bottom: 1px solid var(--line);
+    }
+
+    .app-dialog.review-dialog {
+        width: min(860px, 92vw);
+        max-width: 92vw;
+    }
+
+    .review-versions {
+        display: flex;
+        gap: 12px;
+        height: 44vh;
+    }
+
+    .review-column {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .review-body {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background-color: var(--paper);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
     }
 
     .dlg-title {

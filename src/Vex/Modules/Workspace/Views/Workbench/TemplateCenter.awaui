@@ -3,6 +3,7 @@
 
 <div class="overlay-layer template-overlay">
     <div class="template-window" data-page="@Center.Page.ToString()" role="dialog" aria-label="@Title()" @ref="_dialog" tabindex="0" @onkeydown="HandleKey">
+        <DialogScope Cancel="Cancel" />
         <div class="template-header">
             <text>@Title()</text>
             <Button Class="template-close" AriaLabel="@T(VexL.Close)" @onclick="Close">×</Button>

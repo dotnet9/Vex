@@ -96,7 +96,8 @@ public sealed partial class SettingsPane
         }
         if (e.PropertyName is nameof(WorkbenchViewModel.Writing) or nameof(WorkbenchViewModel.EditorFontSize)
             or nameof(WorkbenchViewModel.AutoSaveDelayMilliseconds) or nameof(WorkbenchViewModel.TypographyKey)
-            or nameof(WorkbenchViewModel.McpStatusText) or nameof(WorkbenchViewModel.McpRequireConfirmation)) Invalidate();
+            or nameof(WorkbenchViewModel.McpStatusText) or nameof(WorkbenchViewModel.McpRequireConfirmation)
+            or nameof(WorkbenchViewModel.McpAccessScope) or nameof(WorkbenchViewModel.PreferencesVersion)) Invalidate();
     }
 
     private void SetEncoding(string value) => Vm.SetDocumentDefaults(value, Vm.DefaultNewline);
@@ -168,6 +169,21 @@ public sealed partial class SettingsPane
     private void ChangeFontSize(double value) => Vm.SetEditorPreferences(Math.Round(value), Vm.EditorFontFamily);
     private void ToggleAutoSave() => Vm.SetAutoSave(!Vm.AutoSaveEnabled, Vm.AutoSaveDelayMilliseconds);
     private void SetDelay(double value) => Vm.SetAutoSave(Vm.AutoSaveEnabled, (int)Math.Round(value) * 1000);
+    private async void ChooseMcpDirectory()
+    {
+        if (Root?.StorageProvider is not { } storage) return;
+        try
+        {
+            var folder = await storage.OpenFolderAsync(new AwAUI.Platform.FilePickerOptions { Title = T(VexL.McpAllowedFolder) });
+            if (folder is not null) Vm.SetMcpAccess("CustomFolder", folder.Path);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MCP.Scope] {error.Message}", error);
+            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenFolder));
+        }
+    }
+
     private void ToggleMcpConfirmation() => Vm.SetMcpRequireConfirmation(!Vm.McpRequireConfirmation);
     private string McpTabClass(int index) => _mcpTab.Value == index ? "pref-choice on" : "pref-choice";
     private void SelectMcpTab(int index)

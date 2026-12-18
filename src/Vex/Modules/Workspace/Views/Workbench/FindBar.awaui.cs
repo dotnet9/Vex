@@ -57,7 +57,7 @@ public sealed partial class FindBar
 
     private void OnKey(KeyEvent e)
     {
-        if (!Vm.FindBarVisible) return;
+        if (!Vm.FindBarVisible || DialogScope.Active(Root)) return;
         if (e.Key == "Escape") Close();
         else if (e.Key == "Enter" && e.Target == _query.Current) Vm.StepFind(e.Modifiers.HasFlag(KeyModifiers.Shift));
         else if (e.Key == "Enter" && e.Target == _replacement.Current) ReplaceOne();

@@ -18,6 +18,61 @@ public sealed partial class GitPane
     public int LanguageVersion { get; set; }
 
     private readonly State<string> _filter = new(string.Empty);
+    private readonly State<string> _chooser = new(string.Empty);
+    private readonly State<string> _branchSearch = new(string.Empty);
+    private readonly State<string> _branchName = new(string.Empty);
+    private readonly State<string> _branchError = new(string.Empty);
+    private string _sourceBranch = string.Empty;
+    private IReadOnlyList<GitService.LocalBranchInfo> _branches = [];
+
+    private void CloseChooser() => _chooser.Value = string.Empty;
+
+    private void OpenChooser(string mode, string source = "")
+    {
+        _sourceBranch = source;
+        if (mode == "branches") _branches = Git.LocalBranches();
+        Reactive.Batch(() =>
+        {
+            _branchSearch.Value = string.Empty;
+            _branchName.Value = mode == "rename" ? source : string.Empty;
+            _branchError.Value = string.Empty;
+            _chooser.Value = mode;
+        });
+    }
+
+    private void SelectRepo(string path)
+    {
+        CloseChooser();
+        Git.Open(path);
+    }
+
+    private void OpenAnotherFolder()
+    {
+        CloseChooser();
+        OpenFolder();
+    }
+
+    private void ApplyBranch(string action, string source)
+    {
+        var error = Git.ApplyBranch(action, source, _branchName.Peek());
+        if (error is not null)
+        {
+            _branchError.Value = error;
+            return;
+        }
+        CloseChooser();
+        Vm.RefreshGitStatus(force: true);
+    }
+
+    private string BranchLabel(string mode) => T(mode switch
+    {
+        "create" => VexL.GitBranchCreate,
+        "rename" => VexL.GitBranchRename,
+        "delete" => VexL.GitBranchDelete,
+        "merge" => VexL.GitMergeButton,
+        "repos" => VexL.GitOpenRepos,
+        _ => VexL.GitBranchManageMenu
+    });
     private readonly State<string> _summary = new(string.Empty);
     private readonly State<string> _description = new(string.Empty);
     private readonly State<string> _commitError = new(string.Empty);
@@ -39,23 +94,39 @@ public sealed partial class GitPane
     private readonly State<string> _tagValue = new(string.Empty);
     private readonly State<bool> _tagPush = new(false);
     private readonly State<string> _tagError = new(string.Empty);
+    private string? _createdTag;
     private readonly State<bool> _patVisible = new(false);
     private readonly State<string> _patValue = new(string.Empty);
-    private readonly State<string> _imageDiffOld = new(string.Empty);
-    private readonly State<string> _imageDiffNew = new(string.Empty);
-    private readonly State<string> _imageDiffNote = new(string.Empty);
-    private string? _imageDiffForPath;
     private string? _folder;
 
     protected override void OnMount()
     {
         _folder = Git.Folder;
         Vm.Git.PropertyChanged += OnGitPropertyChanged;
+        Vm.GitActionRequested += OnGitAction;
     }
 
     protected override void OnUnmount()
     {
         Vm.Git.PropertyChanged -= OnGitPropertyChanged;
+        Vm.GitActionRequested -= OnGitAction;
+    }
+
+    private void OnGitAction(string action)
+    {
+        CloseMenus();
+        switch (action)
+        {
+            case "changes" or "history": Git.SetTab(action); break;
+            case "create" or "branches": OpenChooser(action); break;
+            case "init": InitRepository(); break;
+            case "remote": ShowRemote(); break;
+            case "push" or "pull" or "fetch": SyncAction(action); break;
+            case "tag" or "push-tag":
+                _commitMenuSha.Value = string.Empty;
+                ShowTagDialog(action == "push-tag");
+                break;
+        }
     }
 
     private GitViewModel Git => Vm.Git;
@@ -127,8 +198,13 @@ public sealed partial class GitPane
         return T(VexL.GitNeverPulled);
     }
 
-    private async void Sync()
+    private string? _syncAction;
+
+    private void Sync() => SyncAction(null);
+
+    private async void SyncAction(string? action)
     {
+        _syncAction = action;
         if (Git.RemoteLabel is null)
         {
             ShowRemote();
@@ -139,7 +215,7 @@ public sealed partial class GitPane
             OpenPatDialog();
             return;
         }
-        await Git.SyncAsync();
+        await Git.SyncAsync(action);
         if (Git.NeedsCredentials)
         {
             OpenPatDialog();
@@ -176,7 +252,6 @@ public sealed partial class GitPane
     private void SelectChange(GitViewModel.GitChangeRow row)
     {
         Git.SelectChange(row.Path);
-        RefreshImageDiff();
     }
 
     private void ShowChangeContextMenu(PointerEvent e, string path)
@@ -257,9 +332,15 @@ public sealed partial class GitPane
         }
     }
 
-    private void OpenTagDialog()
+    private readonly State<bool> _pushOnly = new(false);
+
+    private void OpenTagDialog() => ShowTagDialog(false);
+
+    private void ShowTagDialog(bool pushOnly)
     {
         CloseMenus();
+        _pushOnly.Value = pushOnly;
+        _createdTag = null;
         _tagValue.Value = string.Empty;
         _tagError.Value = string.Empty;
         _tagPush.Value = false;
@@ -273,18 +354,19 @@ public sealed partial class GitPane
     private void ConfirmTag()
     {
         var name = _tagValue.Peek().Trim();
-        if (name.Length == 0 || name.Any(character => char.IsWhiteSpace(character)) ||
-            name.Any(character => character is '~' or '^' or ':' or '?' or '*' or '[' or '\\'))
+        if (name.Length == 0)
         {
             _tagError.Value = T(VexL.GitTagNameInvalid);
             return;
         }
-        if (Git.CreateTagForCurrentRepo(name) is false)
+        var sha = _commitMenuSha.Peek();
+        if (!_pushOnly.Peek() && _createdTag != name && Git.CreateTag(name, sha.Length > 0 ? sha : null) is { } createError)
         {
-            _tagError.Value = T(VexL.GitTagNoCommits);
+            _tagError.Value = createError;
             return;
         }
-        if (_tagPush.Peek())
+        _createdTag = name;
+        if (_pushOnly.Peek() || _tagPush.Peek())
         {
             var error = Git.PushTag(name);
             if (error is not null)
@@ -318,81 +400,12 @@ public sealed partial class GitPane
             return;
         }
         _patVisible.Value = false;
-        _ = Git.SyncAsync();
+        _ = Git.SyncAsync(_syncAction);
     }
 
     private void LoadMoreHistory() => Git.LoadMoreHistory();
 
-    private bool IsImageChangeSelected() =>
-        Git.SelectedChangePath is { } path
-        && Git.RepoRoot is { } root
-        && GitService.IsImageDiffPath(Path.Combine(root, path.Replace('/', System.IO.Path.DirectorySeparatorChar)));
-
-    private void RefreshImageDiff()
-    {
-        _imageDiffForPath = Git.SelectedChangePath;
-        _imageDiffOld.Value = string.Empty;
-        _imageDiffNew.Value = string.Empty;
-        _imageDiffNote.Value = string.Empty;
-        if (Git.SelectedChangePath is not { } changePath || Git.RepoRoot is not { } root)
-        {
-            return;
-        }
-        var absolute = Path.Combine(root, changePath.Replace('/', System.IO.Path.DirectorySeparatorChar));
-        if (GitService.IsImageDiffPath(absolute) is false)
-        {
-            return;
-        }
-        try
-        {
-            using var service = new Vex.Git.GitService(root);
-            var (oldStream, newStream) = service.OpenImageStreams(changePath);
-            var folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "VexNext", "GitImageDiff");
-            Directory.CreateDirectory(folder);
-            string? oldPath = null;
-            string? newPath = null;
-            try
-            {
-                if (oldStream is not null)
-                {
-                    oldPath = System.IO.Path.Combine(folder, "old-" + Guid.NewGuid().ToString("N") + System.IO.Path.GetExtension(absolute));
-                    using var oldOutput = File.Create(oldPath);
-                    oldStream.CopyTo(oldOutput);
-                }
-                if (newStream is not null)
-                {
-                    newPath = System.IO.Path.Combine(folder, "new-" + Guid.NewGuid().ToString("N") + System.IO.Path.GetExtension(absolute));
-                    using var newOutput = File.Create(newPath);
-                    newStream.CopyTo(newOutput);
-                }
-            }
-            finally
-            {
-                oldStream?.Dispose();
-                newStream?.Dispose();
-            }
-            if (oldPath is null && newPath is null)
-            {
-                _imageDiffNote.Value = T(VexL.GitBinaryFileNote);
-                return;
-            }
-            _imageDiffOld.Value = oldPath ?? string.Empty;
-            _imageDiffNew.Value = newPath ?? string.Empty;
-            _imageDiffNote.Value = oldPath is not null && newPath is not null && FilesEqual(oldPath, newPath)
-                ? T(VexL.GitImageDiffSamePixels)
-                : T(VexL.GitImageDiffChangedPixels);
-        }
-        catch (Exception exception)
-        {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[GitPane] {exception}", exception);
-            _imageDiffNote.Value = T(VexL.GitDocumentDiffFailedNote);
-        }
-    }
-
-    private static bool FilesEqual(string left, string right)
-    {
-        return File.ReadAllBytes(left).AsSpan().SequenceEqual(File.ReadAllBytes(right));
-    }
+    private string ImageKey(string path, string? commit) => $"{Git.RepoRoot}:{commit}:{path}:{Git.Version}";
 
     private void ToggleChecked(GitViewModel.GitChangeRow row) => Git.ToggleChecked(row.Path);
 

@@ -66,6 +66,7 @@ public sealed partial class WorkbenchView
     private string _renameTargetPath = string.Empty;
     private string _deleteTargetPath = string.Empty;
     private string _openTargetPath = string.Empty;
+    private SearchHit? _pendingHit;
     private bool _exitRequested;
     private bool _closeApproved;
     private bool _switching;
@@ -114,10 +115,14 @@ public sealed partial class WorkbenchView
     private TaskCompletionSource<Vex.Modules.Mcp.Services.McpConfirmationDecision>? _mcpConfirmTcs;
     private readonly State<string> _searchQuery = new(string.Empty);
     private readonly State<bool> _searchBody = new(false);
-    private ObservableStateAdapter<FileSearchResult[]>? _searchResults;
+    private ObservableStateAdapter<WorkspaceSearchRow[]>? _searchResults;
     private ObservableStateAdapter<bool>? _searchBusy;
     private Func<object?, Node> _searchTemplate = null!;
-    private static readonly Func<object?, object> SearchKey = value => ((FileSearchResult)value!).FilePath;
+    private static readonly Func<object?, object> SearchKey = value =>
+    {
+        var row = (WorkspaceSearchRow)value!;
+        return (row.File.FilePath, row.Hit?.Line ?? 0);
+    };
     private readonly State<string> _theme = new("light");
     private readonly State<string> _palette = new("graphite");
     private readonly State<string> _layout = new("instant");
@@ -137,7 +142,7 @@ public sealed partial class WorkbenchView
         {
             _sidebarWidth.Value = (float)Math.Clamp(width, 200, 560);
         }
-        _searchResults = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.WorkspaceSearchResults), x => x.WorkspaceSearchResults);
+        _searchResults = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.WorkspaceSearchRows), x => x.WorkspaceSearchRows);
         _searchBusy = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.IsSearching), x => x.IsSearching);
         _searchTemplate = RenderSearchResult;
         _draftDetectionAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.DraftDetectionVersion), x => x.DraftDetectionVersion);
@@ -214,7 +219,7 @@ public sealed partial class WorkbenchView
             if (Root is null) return;
             Vm.Handle(command);
             if (WorkspaceRootsService.ContainsFile(command.RootPath, Vm.FilePath) && Vm.HasExternalChanges)
-                _conflictVisible.Value = true;
+                ShowExternalConflict();
             Vm.RefreshGitStatus();
         });
     }
@@ -232,7 +237,13 @@ public sealed partial class WorkbenchView
         CancelGuardOpen();
         try
         {
-            await Vm.ReloadFromDiskAsync();
+            await Vm.ReloadFromDiskAsync(_reviewed.Value);
+            _noticeExternal.Value = false;
+        }
+        catch (DocumentConflictException error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Review] {error}", error);
+            ShowExternalConflict();
         }
         catch (Exception error)
         {
@@ -277,27 +288,48 @@ public sealed partial class WorkbenchView
 
     private Node RenderSearchResult(object? value)
     {
-        var file = (FileSearchResult)value!;
-        return new SearchResultRow { File = file, RootName = Vm.RootNameFor(file.FilePath), Open = OpenSearchHit };
+        var row = (WorkspaceSearchRow)value!;
+        return new SearchResultRow { Row = row, RootName = Vm.RootNameFor(row.File.FilePath), Open = OpenSearchRow };
     }
+
+    private void OpenSearchRow(WorkspaceSearchRow row) => _ = OpenDocumentGuardedAsync(row.File.FilePath, row.Hit);
 
     private void OpenSearchHit(string path)
     {
         _ = OpenDocumentGuardedAsync(path);
     }
 
-    private async Task OpenDocumentGuardedAsync(string path)
+    private void NavigateToHit(SearchHit? hit)
     {
-        if (string.Equals(Vm.FilePath, path, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)) return;
+        if (hit is null) return;
+        Root?.RequestAfterLayout(() =>
+        {
+            if (!string.Equals(Vm.FilePath, hit.FilePath, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)) return;
+            var offset = SourceCoordinates.Offset(Vm.Markdown, hit.Line, hit.Column);
+            EventBus.Default.Publish(new NavigateToLineCommand(hit.Line));
+            if (Vm.Markdown.AsSpan(offset).StartsWith(hit.Match, StringComparison.OrdinalIgnoreCase))
+                EventBus.Default.Publish(new FindMatchNavigatedCommand(offset, hit.Length));
+        });
+    }
+
+    private async Task OpenDocumentGuardedAsync(string path, SearchHit? hit = null)
+    {
+        if (string.Equals(Vm.FilePath, path, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+        {
+            NavigateToHit(hit);
+            return;
+        }
         if (Vm.IsDirty)
         {
             _openTargetPath = path;
+            _pendingHit = hit;
             _openGuardVisible.Value = true;
             return;
         }
         try
         {
             await Vm.OpenPathAsync(path);
+            NavigateToHit(hit);
         }
         catch (Exception error)
         {
@@ -341,6 +373,7 @@ public sealed partial class WorkbenchView
         _pendingTemplate = null;
         _pendingDraft = null;
         _pendingRemoval = null;
+        _pendingHit = null;
         _openGuardVisible.Value = false;
     }
 
@@ -378,6 +411,7 @@ public sealed partial class WorkbenchView
         var template = _pendingTemplate;
         var draft = _pendingDraft;
         var removal = _pendingRemoval;
+        var hit = _pendingHit;
         var path = _openTargetPath;
         try
         {
@@ -393,7 +427,11 @@ public sealed partial class WorkbenchView
             else if (template is not null) _templates!.Create(template);
             else if (draft is not null) Vm.RestoreDraftAsUnsaved(draft);
             else if (path.Length == 0) Vm.NewDocument();
-            else await Vm.OpenPathAsync(path);
+            else
+            {
+                await Vm.OpenPathAsync(path);
+                NavigateToHit(hit);
+            }
         }
         catch (Exception error)
         {
@@ -411,6 +449,10 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("file.new", VexL.WorkbenchNew, NewDocument);
         Vm.RegisterCommand("file.close", VexL.MenuCloseDocument, NewDocument);
         Vm.RegisterCommand("file.open", VexL.OpenFile, OpenFile);
+        Vm.RegisterCommand("file.quick-open", VexL.QuickOpen, QuickOpen);
+        Vm.RegisterCommand("view.lines", VexL.ShowLineNumbers, () => Vm.ConfigureWriting(Vm.Writing with { LineNumbers = !Vm.Writing.LineNumbers }));
+        Vm.RegisterCommand("view.watermark", VexL.MenuWatermark, () => Vm.ConfigureWriting(Vm.Writing with { ShowWatermark = !Vm.Writing.ShowWatermark }));
+        Vm.RegisterCommand("view.commands", VexL.CommandPaletteSearch, TogglePalette);
         Vm.RegisterCommand("file.clear-recent", VexL.ClearRecent, Vm.ClearRecent);
         Vm.RegisterCommand("file.templates", VexL.TemplateFromNewMenu, () => OpenTemplates(false));
         Vm.RegisterCommand("file.save-template", VexL.TemplateSaveAsMenu, () => OpenTemplates(true));
@@ -450,6 +492,8 @@ public sealed partial class WorkbenchView
     private static readonly KeyGesture PaletteGesture = KeyGesture.Parse("F1");
     private static readonly KeyGesture PaletteGestureAlt = KeyGesture.Parse("Ctrl+K");
     private static readonly KeyGesture PrintGesture = KeyGesture.Parse("Ctrl+Shift+P");
+    private static readonly KeyGesture QuickOpenGesture = KeyGesture.Parse("Ctrl+P");
+    private static readonly KeyGesture FocusGesture = KeyGesture.Parse("F8");
     private static readonly KeyGesture GotoGesture = KeyGesture.Parse("Ctrl+G");
     private static readonly KeyGesture FindGesture = KeyGesture.Parse("Ctrl+F");
     private static readonly KeyGesture ReplaceGesture = KeyGesture.Parse("Ctrl+H");
@@ -458,6 +502,18 @@ public sealed partial class WorkbenchView
 
     private void OnPresentationKey(KeyEvent e)
     {
+        if (DialogScope.Active(Root)) return;
+        if (!Vm.IsPresenting && (e.Matches(QuickOpenGesture) || e.Matches(FocusGesture)))
+        {
+            if (!e.IsRepeat)
+            {
+                if (e.Matches(QuickOpenGesture)) QuickOpen();
+                else ToggleFocus();
+            }
+            e.StopPropagation();
+            e.PreventDefault();
+            return;
+        }
         if (_openGuardVisible.Peek() || _conflictVisible.Peek())
         {
             if (e.Matches(EscapeGesture) && !_switching)
@@ -512,6 +568,7 @@ public sealed partial class WorkbenchView
 
     private void OnGlobalKeyDown(KeyEvent e)
     {
+        if (DialogScope.Active(Root) || e.DefaultPrevented) return;
         if (_templatesVisible.Peek() || _openGuardVisible.Peek()) return;
         if (e.PhysicalKey == AwAUI.Platform.PhysicalKey.Tab && _kbdMode.Value is false)
         {
@@ -732,9 +789,7 @@ public sealed partial class WorkbenchView
         {
             return false;
         }
-        var request = new EditorSelectionQuery();
-        EventBus.Default.Query(request);
-        Vm.InsertAt(request.Result.StartOffset, result.Markdown);
+        Vm.InsertAt(Vm.EditorSelection().StartOffset, result.Markdown);
         Vm.SetStatus(result.HasLoss
             ? Vm.T(VexL.WorkbenchPasteLossFormat, result.LostImages, result.LostColors)
             : Vm.T(VexL.WorkbenchPasteConverted));
@@ -977,6 +1032,14 @@ public sealed partial class WorkbenchView
         Vm.ToggleTypewriterMode();
     }
 
+    private void QuickOpen()
+    {
+        Vm.OpenPalette(true);
+        _paletteVisible.Value = true;
+    }
+
+    private void ClosePalette() => _paletteVisible.Value = false;
+
     private void TogglePalette()
     {
         if (_paletteVisible.Value is false)
@@ -1072,7 +1135,7 @@ public sealed partial class WorkbenchView
         catch (DocumentConflictException error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Save] {error}", error);
-            _conflictVisible.Value = true;
+            ShowExternalConflict();
         }
         catch (Exception error)
         {
@@ -1088,8 +1151,11 @@ public sealed partial class WorkbenchView
         _ = SaveCurrentAsync(saveAs: false);
     }
 
+    private readonly State<string?> _reviewed = new((string?)null);
+
     private void ShowExternalConflict()
     {
+        _reviewed.Value = Vm.Store.ExternalVersion();
         _conflictVisible.Value = true;
     }
 

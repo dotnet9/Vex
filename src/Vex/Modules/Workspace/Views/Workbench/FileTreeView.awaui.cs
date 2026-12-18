@@ -352,6 +352,32 @@ public sealed partial class FileTreeView
         return [new TreeViewItem(root.Path, root.Name + "  " + count, children, HasChildren: true)];
     }
 
+    private static readonly ImageSource MarkdownIcon = LoadIcon("markdown");
+    private static readonly ImageSource ReadmeIcon = LoadIcon("readme");
+
+    private static ImageSource LoadIcon(string name)
+    {
+        var key = $"Vex.FileIcons.{name}.png";
+        using var stream = typeof(FileTreeView).Assembly.GetManifestResourceStream(key)
+            ?? throw new FileNotFoundException(key);
+        using var bytes = new MemoryStream();
+        stream.CopyTo(bytes);
+        return ImageSource.FromBytes(bytes.ToArray(), key);
+    }
+
+    private static Node FileMarker(string name, string? badge, string badgeClass)
+    {
+        if (badge is not null || Path.GetExtension(name).ToLowerInvariant() is not (".md" or ".markdown" or ".mdown"))
+            return new AwAUI.UI.Text(badge ?? string.Empty) { Class = badgeClass };
+        return new AwAUI.UI.Image
+        {
+            Source = string.Equals(name, "readme.md", StringComparison.OrdinalIgnoreCase) ? ReadmeIcon : MarkdownIcon,
+            Width = 13,
+            Height = 13,
+            Class = "file-icon"
+        };
+    }
+
     private AwAUI.UI.Node RenderItem(TreeViewItem item)
     {
         if (item.HasChildren != true && item.Children is { Count: 0 })
@@ -376,7 +402,7 @@ public sealed partial class FileTreeView
                 OnPointerLeave = _ => _previewVisible.Value = false,
                 Children =
                 [
-                    new AwAUI.UI.Text(badge ?? string.Empty) { Class = badgeClass },
+                    FileMarker(item.Header, badge, badgeClass),
                     new AwAUI.UI.Text(item.Header) { Class = "file-name" },
                 ],
             };

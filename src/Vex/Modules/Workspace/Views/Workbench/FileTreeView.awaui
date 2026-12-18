@@ -218,9 +218,11 @@
         align-items: center;
         min-width: 0;
         width: 100%;
-        gap: 4px;
+        gap: 7px;
         padding: 0;
     }
+
+    .tree-pane .file-icon { flex-shrink: 0; }
 
     .file-row .file-name {
         font-size: 12.5px;

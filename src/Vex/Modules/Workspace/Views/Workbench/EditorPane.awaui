@@ -19,6 +19,8 @@
             <div class="selection-tool" role="button" aria-label="@T(VexL.OrderedList)" @onclick="SelectionOrderedList"><text>1.</text></div>
             <div class="selection-tool" role="button" aria-label="@T(VexL.TaskList)" @onclick="SelectionTaskList"><text>☑</text></div>
             <div class="selection-tool" role="button" aria-label="@T(VexL.Quote)" @onclick="SelectionQuote"><text>❝</text></div>
+            <span class="selection-divider" />
+            <SpanTools Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
         </div>
     }
 </div>

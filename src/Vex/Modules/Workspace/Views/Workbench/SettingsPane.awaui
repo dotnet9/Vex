@@ -2,6 +2,7 @@
 
 <div class="settings-root" data-language="@Vm.I18n.Culture">
     <div class="settings-box" role="dialog" aria-label="@T(VexL.PreferencesTitle)" @ref="_dialog" tabindex="0">
+        <DialogScope Cancel="Close" />
         <div class="settings-head">
             <text>@T(VexL.PreferencesTitle)</text>
             <Button Class="settings-close" AriaLabel="@T(VexL.Close)" @onclick="Close">×</Button>
@@ -216,6 +217,20 @@
                     <Button @onclick='() => Run("file.export-html")'>@T(VexL.WorkbenchExportHtml)</Button>
                     <Button @onclick='() => Run("file.export-md")'>@T(VexL.WorkbenchExportMd)</Button>
                     <text class="pref-section">@T(VexL.ExportDefaultsHeading)</text>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefPdfSize)</text>
+                        <div class="pref-group">
+                            @foreach (var paper in new[] { "A4", "A5", "Letter" })
+                            {
+                                <Button @key="paper" Class="pref-choice @(Vm.PdfSize == paper ? "on" : null)" @onclick="() => Vm.SetPdfPage(paper, Vm.PdfMargin)">@paper</Button>
+                            }
+                        </div>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefPdfMargin)</text>
+                        <Slider Class="pref-slider" Minimum="10" Maximum="30" SmallChange="1" Value="@Vm.PdfMargin" ValueChanged="value => Vm.SetPdfPage(Vm.PdfSize, value)" />
+                        <text class="pref-number">@Vm.PdfMargin mm</text>
+                    </div>
                     <div class="pref-row options">
                         <div class="pref-label">
                             <text>@T(VexL.ExportDefaultFormat)</text>
@@ -303,6 +318,16 @@
                     {
                         <text>@T(VexL.McpSettingsDescription)</text>
                         <text class="pref-note">@Vm.McpStatusText</text>
+                        <text class="pref-section">@T(VexL.McpAllowedWorkspace)</text>
+                        <div class="pref-row">
+                            <Button Class="pref-choice @(Vm.McpAccessScope == "CurrentDocument" ? "on" : null)" @onclick='() => Vm.SetMcpAccess("CurrentDocument")'>@T(VexL.McpScopeCurrentDocument)</Button>
+                            <Button Class="pref-choice @(Vm.McpAccessScope == "CurrentFolder" ? "on" : null)" @onclick='() => Vm.SetMcpAccess("CurrentFolder")'>@T(VexL.McpScopeCurrentFolder)</Button>
+                            <Button Class="pref-choice @(Vm.McpAccessScope == "CustomFolder" ? "on" : null)" @onclick="ChooseMcpDirectory">@T(VexL.McpScopeCustomFolder)</Button>
+                        </div>
+                        @if (Vm.McpDirectory is { } directory)
+                        {
+                            <text class="pref-note">@directory</text>
+                        }
                         <Button @onclick="() => GenerateTokenRequested?.Invoke()">@T(VexL.SettingsMcpGenerateToken)</Button>
                         <Button @onclick="() => McpToggleRequested?.Invoke()">@(Vm.McpRunning ? T(VexL.SettingsMcpDisable) : T(VexL.SettingsMcpEnable))</Button>
                         <div class="pref-row">

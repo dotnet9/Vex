@@ -42,15 +42,16 @@
     else
     {
         <div class="git-topbar">
-            <Button Class="git-repo git-open-folder" AriaLabel="@T(VexL.OpenFolder)" @onclick="OpenFolder">
+            <Button Class="git-repo git-open-repos" AriaLabel="@T(VexL.GitOpenRepos)" @onclick='() => OpenChooser("repos")'>
                 <svg class="git-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <circle cx="6" cy="18" r="3" />
                     <circle cx="18" cy="6" r="3" />
                     <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
                 </svg>
                 <text class="git-topname">@Git.RepoName</text>
+                <text>⌄</text>
             </Button>
-            <div class="git-branch">
+            <Button Class="git-branch" AriaLabel="@T(VexL.GitBranchManageMenu)" @onclick='() => OpenChooser("branches")'>
                 <svg class="git-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <circle cx="6" cy="18" r="3" />
                     <circle cx="18" cy="6" r="3" />
@@ -60,7 +61,8 @@
                     <text class="git-chip-name">@Git.Branch</text>
                     <text class="git-branch-sub">@T(VexL.GitCurrentBranch)</text>
                 </div>
-            </div>
+                <text>⌄</text>
+            </Button>
             @if (Vm.Git.RemoteLabel is { } remote)
             {
                 <span class="git-chip">@remote</span>
@@ -194,27 +196,9 @@
                                 </div>
                             }
                         </div>
-                        @if (IsImageChangeSelected())
+                        @if (Vex.Git.GitService.IsImageDiffPath(changePath))
                         {
-                            <div class="git-image-diff">
-                                <div class="git-image-cols">
-                                    <div class="git-image-cell">
-                                        <text class="git-image-label">@T(VexL.GitImageDiffOld)</text>
-                                        @if (_imageDiffOld.Value.Length > 0)
-                                        {
-                                            <img src="@_imageDiffOld.Value" />
-                                        }
-                                    </div>
-                                    <div class="git-image-cell">
-                                        <text class="git-image-label">@T(VexL.GitImageDiffNew)</text>
-                                        @if (_imageDiffNew.Value.Length > 0)
-                                        {
-                                            <img src="@_imageDiffNew.Value" />
-                                        }
-                                    </div>
-                                </div>
-                                <text class="pref-note">@_imageDiffNote.Value</text>
-                            </div>
+                            <GitImageDiff @key="ImageKey(changePath, null)" Vm="@Vm" Path="@changePath" LanguageVersion="@LanguageVersion" />
                         }
                         else
                         {
@@ -283,7 +267,11 @@
                                 }
                             </div>
                             <div class="git-diff-col">
-                                @if (Vm.Git.SelectedCommitFilePath is { } filePath && Vm.Git.CurrentDiff is { } diff)
+                                @if (Vm.Git.SelectedCommitFilePath is { } imagePath && Vex.Git.GitService.IsImageDiffPath(imagePath))
+                                {
+                                    <GitImageDiff @key="ImageKey(imagePath, sha)" Vm="@Vm" Path="@imagePath" Commit="@sha" LanguageVersion="@LanguageVersion" />
+                                }
+                                else if (Vm.Git.SelectedCommitFilePath is { } filePath && Vm.Git.CurrentDiff is { } diff)
                                 {
                                     <div class="git-file-head">
                                         <span class="git-file-path">@filePath</span>
@@ -340,6 +328,67 @@
             </div>
         </div>
     }
+    @if (_chooser.Value is { Length: > 0 } mode)
+    {
+        <div class="git-menu-dismiss" @onclick="CloseChooser"></div>
+        <div @key="mode" class="git-chooser" role="dialog" aria-label="@BranchLabel(mode)">
+            <DialogScope Cancel="CloseChooser" />
+            <div class="git-chooser-head">
+                <text class="dlg-title">@BranchLabel(mode)</text>
+                <Button Class="git-chooser-close" AriaLabel="@T(VexL.Close)" @onclick="CloseChooser">×</Button>
+            </div>
+            @if (mode == "repos")
+            {
+                @foreach (var root in Vm.MountedRoots)
+                {
+                    <Button @key="root.Path" Class="git-choose-repo" @onclick="() => SelectRepo(root.Path)">@root.Path</Button>
+                }
+                <Button Class="git-open-folder" @onclick="OpenAnotherFolder">@T(VexL.OpenFolder)</Button>
+            }
+            else if (mode == "branches")
+            {
+                <TextBox Class="git-branch-query" Text="@_branchSearch.Value" TextChanged="value => _branchSearch.Value = value" Watermark="@T(VexL.GitBranchFilter)" />
+                <Button Class="git-new-branch" @onclick='() => OpenChooser("create")'>@T(VexL.GitBranchNew)</Button>
+                <div class="git-branch-options">
+                    @foreach (var branch in _branches)
+                    {
+                        @if (branch.Name.Contains(_branchSearch.Value, System.StringComparison.OrdinalIgnoreCase))
+                        {
+                            <div @key="branch.Name" class="git-branch-option">
+                                <Button Class="git-checkout" IsEnabled="@(!branch.IsCurrent)" @onclick='() => ApplyBranch("checkout", branch.Name)'>@(branch.IsCurrent ? "✓ " + branch.Name : branch.Name)</Button>
+                                <Button Class="git-rename-branch" @onclick='() => OpenChooser("rename", branch.Name)'>@T(VexL.Rename)</Button>
+                                @if (!branch.IsCurrent)
+                                {
+                                    <Button Class="git-merge-branch" @onclick='() => OpenChooser("merge", branch.Name)'>@T(VexL.GitMergeButton)</Button>
+                                    <Button Class="git-delete-branch" @onclick='() => OpenChooser("delete", branch.Name)'>@T(VexL.GitBranchDelete)</Button>
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+            }
+            else
+            {
+                @if (mode is "create" or "rename")
+                {
+                    <text>@(mode == "create" ? T(VexL.GitBranchBaseNote) + Git.Branch : _sourceBranch)</text>
+                    <TextBox Class="git-branch-name" Text="@_branchName.Value" TextChanged="value => _branchName.Value = value" />
+                }
+                else
+                {
+                    <text>@(mode == "delete" ? Vm.T(VexL.GitBranchDeleteConfirmFormat, _sourceBranch) : Vm.T(VexL.GitMergeNoteFormat, _sourceBranch, Git.Branch))</text>
+                }
+                <div class="dlg-actions">
+                    <Button Class="dlg-btn" @onclick="CloseChooser">@T(VexL.Cancel)</Button>
+                    <Button Class="dlg-btn branch-confirm @(mode == "delete" ? "danger" : "primary")" @onclick="() => ApplyBranch(mode, _sourceBranch)">@BranchLabel(mode)</Button>
+                </div>
+            }
+            @if (_branchError.Value.Length > 0)
+            {
+                <text class="dlg-error">@_branchError.Value</text>
+            }
+        </div>
+    }
     @if (_changeMenuOpen.Value)
     {
         <div class="git-menu-dismiss" @onclick="CloseMenus"></div>
@@ -360,6 +409,7 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="alertdialog" aria-modal="true">
+                <DialogScope Cancel="CancelDiscard" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.GitDiscardMenu)</text>
                 </div>
@@ -377,22 +427,30 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="dialog" aria-modal="true">
+                <DialogScope Cancel="CancelTag" />
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(VexL.GitTagCreate)</text>
+                    <text class="dlg-title">@T(_pushOnly.Value ? VexL.GitTagPushMenu : VexL.GitTagCreate)</text>
                 </div>
                 <div class="dlg-body">
-                    <TextBox Class="dlg-input" Text="@_tagValue.Value" TextChanged="v => _tagValue.Value = v" Watermark="@T(VexL.GitTagNamePlaceholder)" />
-                    <div class="git-tag-push-row">
-                        <CheckBox IsChecked="@_tagPush.Value" IsCheckedChanged="v => ToggleTagPush()" />
-                        <text>@T(VexL.GitTagAlsoPush)</text>
-                    </div>
+                    @if (_commitMenuSha.Value.Length > 0)
+                    {
+                        <text class="dlg-label">@_commitMenuSha.Value</text>
+                    }
+                    <TextBox Class="dlg-input tag-name" Text="@_tagValue.Value" TextChanged="v => _tagValue.Value = v" Watermark="@T(VexL.GitTagNamePlaceholder)" OnSubmit="e => ConfirmTag()" />
+                    @if (!_pushOnly.Value)
+                    {
+                        <div class="git-tag-push-row">
+                            <CheckBox IsChecked="@_tagPush.Value" IsCheckedChanged="v => ToggleTagPush()" />
+                            <text>@T(VexL.GitTagAlsoPush)</text>
+                        </div>
+                    }
                     @if (_tagError.Value.Length > 0)
                     {
                         <text class="dlg-error">@_tagError.Value</text>
                     }
                     <div class="dlg-actions">
                         <Button Class="dlg-btn" @onclick="CancelTag">@T(VexL.Cancel)</Button>
-                        <Button Class="dlg-btn primary" @onclick="ConfirmTag">@T(VexL.GitTagCreate)</Button>
+                        <Button Class="dlg-btn primary" @onclick="ConfirmTag">@T(_pushOnly.Value ? VexL.GitTagPushMenu : VexL.GitTagCreate)</Button>
                     </div>
                 </div>
             </div>
@@ -402,6 +460,7 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="dialog" aria-modal="true">
+                <DialogScope Cancel="CancelPat" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.GitPatTitle)</text>
                 </div>
@@ -421,6 +480,7 @@
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="dialog" aria-modal="true">
+                <DialogScope Cancel="HideRemote" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.GitRemoteDialogTitle)</text>
                 </div>
@@ -480,6 +540,40 @@
 
     .git-repo.static {
         background-color: transparent;
+    }
+
+    .git-chooser {
+        position: absolute;
+        left: 12px;
+        top: 44px;
+        width: min(448px, 80vw);
+        max-height: calc(100% - 60px);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+        z-index: 320;
+        background-color: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: var(--pop-shadow);
+        overflow: auto;
+    }
+    .git-chooser-head, .git-branch-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+    }
+    .git-branch-options {
+        max-height: 294px;
+        overflow: auto;
+    }
+    .git-checkout {
+        flex: 1;
+        min-width: 0;
+        justify-content: flex-start;
+        overflow: hidden;
     }
 
     .git-symbol {

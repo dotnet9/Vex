@@ -52,6 +52,7 @@ public sealed partial class MapPane
     private long _lastClickTick;
     private int _lastClickStart = -2;
     private readonly State<bool> _settingsVisible = new(false);
+    private readonly State<bool> _appearanceVisible = new(false);
     private readonly State<string> _summaryLengthInput = new("30");
     private readonly State<string> _titleDraft = new(string.Empty);
     private readonly State<string> _bodyDraft = new(string.Empty);
@@ -296,7 +297,17 @@ public sealed partial class MapPane
         return T(VexL.MapModeRight);
     }
 
-    private void CycleMapLayout() => Vm.CycleMapLayout();
+    private void ToggleAppearance()
+    {
+        _settingsVisible.Value = false;
+        _appearanceVisible.Value = !_appearanceVisible.Peek();
+    }
+
+    private void ClosePopovers()
+    {
+        _settingsVisible.Value = false;
+        _appearanceVisible.Value = false;
+    }
 
     private static string MapModeKey(ChapterMapLayoutMode mode) => mode switch
     {
@@ -337,8 +348,11 @@ public sealed partial class MapPane
             .Append("\" viewBox=\"0 0 ").Append(F(graph.Width)).Append(' ').Append(F(graph.Height)).Append("\">");
         foreach (var link in graph.Links)
         {
+            var index = ChapterMapLayout.BranchIndexOf(link.Child);
+            var color = Vm.MapStyle == "colorful" && index >= 0
+                ? ChapterMapLayout.BranchColor(index) : "currentColor";
             builder.Append("<path d=\"").Append(link.Path)
-                .Append("\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/>");
+                .Append("\" fill=\"none\" stroke=\"").Append(color).Append("\" stroke-width=\"1.5\"/>");
         }
         builder.Append("</svg>");
         _links = SvgDocument.Parse(builder.ToString());
@@ -348,7 +362,8 @@ public sealed partial class MapPane
     private string LinksStyle(ChapterMapLayout.Graph graph)
     {
         return "position:absolute;left:0;top:0;width:" + F(graph.Width) + "px;height:" + F(graph.Height)
-            + "px;color:var(--accent);opacity:0.42;pointer-events:none;";
+            + (Vm.MapStyle == "mono" ? "px;color:var(--fg);opacity:0.7;pointer-events:none;" :
+                "px;color:var(--accent);opacity:0.55;pointer-events:none;");
     }
 
     private string NodeClass(ChapterMapLayout.Item item)
@@ -399,7 +414,11 @@ public sealed partial class MapPane
 
     private void ToggleMapSource() => Vm.ToggleMapSource();
 
-    private void ToggleSettings() => _settingsVisible.Value = !_settingsVisible.Value;
+    private void ToggleSettings()
+    {
+        _appearanceVisible.Value = false;
+        _settingsVisible.Value = !_settingsVisible.Peek();
+    }
 
     private string CollapseGlyph(ChapterMapLayout.Item item) => Vm.IsMapCollapsed(item.Node.Start) ? "+" : "\u2212";
 
@@ -449,7 +468,16 @@ public sealed partial class MapPane
         (ChapterMapLayoutMode.Fishbone, "fishbone", VexL.MapModeFishbone),
     ];
 
-    private string ModeButtonClass(string key) => Vm.MapLayout == key ? "on" : string.Empty;
+    private string ModeButtonClass(string key) => Vm.MapLayout == key ? "map-choice mode-choice on" : "map-choice mode-choice";
+
+    private void SelectChoice(KeyEvent e, string key, bool layout)
+    {
+        if (e.Key is not ("Enter" or " ")) return;
+        e.PreventDefault();
+        e.StopPropagation();
+        if (layout) SetMode(key);
+        else SetStyle(key);
+    }
 
     private void SetMode(string key) => Vm.SetMapLayout(key);
 
@@ -473,14 +501,13 @@ public sealed partial class MapPane
         return document;
     }
 
-    private string StyleButtonClass(string key) => Vm.MapStyle == key ? "on" : string.Empty;
+    private string StyleButtonClass(string key) => Vm.MapStyle == key ? "map-choice style-choice on" : "map-choice style-choice";
 
     private void SetStyle(string key) => Vm.SetMapStyle(key);
 
     private void ResetSettings()
     {
         Vm.SetMapDisplay(30, true, true, false);
-        Vm.SetMapStyle("quiet");
         _summaryLengthInput.Value = "30";
     }
 

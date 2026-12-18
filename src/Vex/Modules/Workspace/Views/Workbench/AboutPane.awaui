@@ -1,9 +1,10 @@
 <div class="about-root">
-    <div class="about-box">
-        <text class="about-brand">维刻 Vex</text>
+    <div class="about-box" role="dialog" aria-modal="true">
+        <DialogScope Cancel="() => Closed?.Invoke()" />
+        <text class="about-brand">@T(VexL.AppName)</text>
         <text class="about-version">@T(VexL.AboutVersion) @VersionText()</text>
         <text class="about-description">@T(VexL.AboutDescription)</text>
-        <text class="about-update">@(_updateStatus!.Value)</text>
+        <text class="about-update">@(_updateStatus?.Value ?? Vm.UpdateStatusText)</text>
         <div class="about-actions">
             <Button @onclick="() => _ = CheckUpdateAsync()">@T(VexL.UpdateCheck)</Button>
             @if (_downloadUrl?.Value is { Length: > 0 } url)

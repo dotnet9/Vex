@@ -1,18 +1,28 @@
-<div class="palette-root">
-    <div class="palette-box">
+<div class="palette-root" @onclick="Close">
+    <div class="palette-box" role="dialog" aria-modal="true" @onkeydown="Navigate" @onclick="e => e.StopPropagation()">
+        <DialogScope Cancel="Close" />
         <TextBox Class="palette-input"
-                 Text="@_query!.Value"
+                 Text="@Vm.PaletteQuery"
                  TextChanged="OnQueryChanged"
-                 OnSubmit="RunFirst"
-                 Watermark="@T(VexL.CommandPaletteHintClose)" />
-        <div class="palette-list">
-            @foreach (var command in _filtered!.Value)
+                 OnSubmit="RunSelected"
+                 Watermark="@T(Vm.IsQuickOpen ? VexL.QuickOpen : VexL.CommandPaletteSearch)" />
+        @if (Vm.IsQuickOpen && Vm.FilteredCommands.Count == 0)
+        {
+            <text class="palette-hints">@T(VexL.QuickOpenEmpty)</text>
+        }
+        <div class="palette-list" @ref="_list">
+            @foreach (var command in Vm.FilteredCommands)
             {
-                <div @key="command.Key" class="palette-row" @onclick="() => RunCommand(command.Key)">
+                <div @key="command.Key" class="@(command == Vm.FilteredCommands[_cursor.Value] ? "palette-row selected" : "palette-row")" @onclick="() => RunCommand(command.Key)">
                     <text class="palette-title">@command.Title</text>
                     <text class="palette-key">@command.Key</text>
                 </div>
             }
+        </div>
+        <div class="palette-hints">
+            <text>@T(VexL.CommandPaletteHintSelect)</text>
+            <text>@T(VexL.CommandPaletteHintExecute)</text>
+            <text>@T(VexL.CommandPaletteHintClose)</text>
         </div>
     </div>
 </div>
@@ -63,7 +73,16 @@
         border-radius: 6px;
     }
 
-    .palette-row:hover {
+    .palette-hints {
+        display: flex;
+        gap: 16px;
+        padding: 8px 14px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .palette-row.selected, .palette-row:hover {
         background-color: var(--hover);
     }
 
@@ -73,6 +92,10 @@
     }
 
     .palette-key {
+        max-width: 60%;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
         font-size: 11px;
         color: var(--muted);
     }

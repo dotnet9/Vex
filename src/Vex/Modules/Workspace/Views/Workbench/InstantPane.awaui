@@ -1,6 +1,6 @@
 @using AwA.Arc
 
-<div class="@(Reader ? "instant-pane-root reader" : "instant-pane-root")" data-typography="@Vm.TypographyKey">
+<div class="@(Reader ? "instant-pane-root reader" : "instant-pane-root")" data-typography="@Vm.TypographyKey" data-heading="@Vm.TypographyService.HeadingStyle(Vm.TypographyKey)">
     <div class="instant-blocks" @ref="_scroll" style="@BodyStyle()">
         @if (Blocks().Count == 0)
         {
@@ -74,7 +74,7 @@
             else
             {
                 <div @key="block.Index" class="@BlockClass(block)" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
-                    <Markdown @key="Vm.ThemeService.Theme" Text="@block.Raw" Services="@Services" FontSize="@_size.Value" LineHeight="@_leading.Value" OnReady="OnMarkdownReady" />
+                    <Markdown @key="(Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@block.Raw" Services="@Services" FontSize="@_size.Value" LineHeight="@_leading.Value" OnReady="OnMarkdownReady" />
                 </div>
             }
         }
@@ -292,7 +292,7 @@
     }
 
     .plain-quote .paragraph-text {
-        border-left: 3px solid #343b43;
+        border-left: 3px solid var(--type-decoration);
         padding: 8px 15px;
     }
 
@@ -365,6 +365,30 @@
     .reader .instant-heading[data-level="3"] {
         margin-top: 31px;
         padding-bottom: 3px;
+    }
+
+    .instant-pane-root[data-heading="bar"] .instant-heading[data-level="2"] .heading-label {
+        border-left-color: var(--type-decoration);
+    }
+
+    .instant-pane-root[data-heading="underline"] .instant-heading[data-level="2"] .heading-label {
+        border-left: none;
+        padding-left: 0;
+        border-bottom: 1.5px solid var(--type-decoration);
+        padding-bottom: .35em;
+    }
+
+    .instant-pane-root[data-heading="block"] .instant-heading[data-level="2"] .heading-label {
+        border-left: none;
+        background-color: color-mix(in srgb, var(--type-decoration) 16%, transparent);
+        padding: .2em .55em;
+        border-radius: 4px;
+    }
+
+    .instant-pane-root[data-heading="none"] .instant-heading[data-level="2"] .heading-label {
+        border-left: none;
+        padding-left: 0;
+        color: var(--fg);
     }
 
     .instant-pane-root[data-typography="SoftSage"] .instant-heading[data-level="2"] .heading-label {

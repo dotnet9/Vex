@@ -32,7 +32,6 @@
   var imageDiffMode = 'split', imageDiffPosition = 50;
 
   var query = new URLSearchParams(location.search);
-  if (!state.repo && (query.get('scenario') === 'git' || query.get('git') === '1')) initRepo(true);
 
                                   
   function seedChanges() {
@@ -1146,5 +1145,9 @@
   window.addEventListener('vex-language-changed', function () { ensureGitMenuButton(); renderPanelBranch(); if (!pane.hidden) render(); });
   ensureGitMenuButton();                                   
   renderPanelBranch();
+  if (query.get('scenario') === 'git' || query.get('git') === '1') {
+    if (!state.repo) initRepo(true);
+    setMode('git');
+  }
   window.VexGitPanel = { setMode: setMode, showPane: function () { setMode('git'); }, get state() { return state; } };
 })();

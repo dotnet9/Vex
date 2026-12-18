@@ -1,0 +1,14 @@
+<Button Class="@(Size ? "span-size-option" : "span-swatch")" AriaLabel="@Value" Style="@SwatchStyle()" @onclick="Select">
+    @if (Size)
+    {
+        <text>@Value</text>
+    }
+</Button>
+
+@code {
+    public string Value { get; set; } = "";
+    public bool Size { get; set; }
+    public System.Action<string> Selected { get; set; } = null!;
+    private string SwatchStyle() => Size ? "" : $"background-color: {Value};";
+    private void Select() => Selected(Size ? Value + "px" : Value);
+}

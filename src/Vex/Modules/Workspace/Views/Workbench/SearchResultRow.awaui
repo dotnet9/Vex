@@ -1,46 +1,64 @@
 @using Vex.Modules.Workspace.Services
 
-<Button Class="search-file" AriaLabel="@File.FilePath" @onclick="OpenResult">
-    <text class="search-file-name">@File.FileName</text>
-    <text class="search-file-root">@RootName</text>
-    @if (File.Hits.Count > 0)
-    {
-        <text class="search-hit">@File.Hits[0].LineText</text>
-    }
-</Button>
+@if (Row.Hit is { } hit)
+{
+    <Button Class="search-file search-hit" AriaLabel="@hit.LineText" @onclick="OpenResult">
+        <text class="search-file-root">@hit.Line</text>
+        <text class="hit-prefix">@hit.Prefix</text>
+        <text class="hit-match">@hit.Match</text>
+        <text class="hit-suffix">@hit.Suffix</text>
+    </Button>
+}
+else
+{
+    <Button Class="search-file" AriaLabel="@Row.File.FilePath" @onclick="OpenResult">
+        <text class="search-file-name">@Row.File.FileName</text>
+        <text class="search-file-root">@RootName</text>
+        @if (Row.File.MatchCount > 0)
+        {
+            <text class="search-total">@Row.File.MatchCount</text>
+        }
+    </Button>
+}
 
 @code {
-    public FileSearchResult File { get; set; } = null!;
+    public WorkspaceSearchRow Row { get; set; } = null!;
     public string RootName { get; set; } = string.Empty;
-    public System.Action<string> Open { get; set; } = null!;
+    public System.Action<WorkspaceSearchRow> Open { get; set; } = null!;
 
-    private void OpenResult() => Open(File.FilePath);
+    private void OpenResult() => Open(Row);
 }
 
 <style global>
     .search-results .search-file {
         display: flex;
-        flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
+        justify-content: flex-start;
         background-color: transparent;
         border: none;
         gap: 0;
-        padding: 2px 8px;
+        padding: 4px 10px;
         width: 100%;
         height: 100%;
         overflow: hidden;
+        color: var(--fg);
+        font-size: 12px;
     }
 
     .search-results .search-file:hover { background-color: var(--hover); }
+    .search-results .search-hit { padding-left: 30px; font-size: 11px; font-weight: 400; }
 
-    .search-file-name, .search-file-root, .search-hit {
-        max-width: 100%;
+    .search-file-name, .search-file-root, .hit-suffix, .hit-prefix, .hit-match {
+        min-width: 0;
         white-space: nowrap;
         text-overflow: ellipsis;
         overflow: hidden;
-        font-size: 12px;
         line-height: 18px;
     }
 
-    .search-file-root, .search-hit { font-weight: 400; color: var(--muted); }
+    .search-file-name { flex: 1; }
+    .search-file-root, .search-total { margin-right: 8px; font-weight: 400; color: var(--muted); }
+    .search-hit .search-file-root, .search-total { flex-shrink: 0; }
+    .hit-match { background-color: var(--accent-soft); color: var(--accent); border-radius: 3px; padding: 0 1px; }
+    .hit-suffix { flex: 1; }
 </style>

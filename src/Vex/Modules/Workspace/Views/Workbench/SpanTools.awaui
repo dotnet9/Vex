@@ -1,0 +1,140 @@
+@using Vex.Core.Messaging
+@using Vex.Modules.Workspace.Services
+@using Vex.Modules.Workspace.ViewModels
+
+<div class="span-tools" @ref="_anchor">
+    <Button Class="format-button span-size" AriaLabel="@Vm.T(VexL.SpanFontSize)" @onclick='() => Show("font-size")'>
+        <text class="span-glyph">A</text>
+        <text class="span-chevron">⌄</text>
+    </Button>
+    <Button Class="format-button span-fg" AriaLabel="@Vm.T(VexL.SpanForeground)" @onclick='() => Show("color")'>
+        <text class="span-glyph fg">A</text>
+        <text class="span-chevron">⌄</text>
+    </Button>
+    <Button Class="format-button span-bg" AriaLabel="@Vm.T(VexL.SpanBackground)" @onclick='() => Show("background-color")'>
+        <text class="span-glyph bg">A</text>
+        <text class="span-chevron">⌄</text>
+    </Button>
+</div>
+@if (_property.Value.Length > 0)
+{
+    <div class="span-dismiss" @onclick="Close"></div>
+    <div class="span-panel" style="@_position" role="dialog" aria-modal="true">
+        <DialogScope Cancel="Close" />
+        <text class="span-title">@Title()</text>
+        @if (_property.Value == "font-size")
+        {
+            <div class="span-grid">
+                @foreach (var size in Sizes)
+                {
+                    <SpanChoice @key="size" Size="true" Value="@size" Selected="Apply" />
+                }
+            </div>
+        }
+        else
+        {
+            <div class="span-grid">
+                @foreach (var shade in _property.Value == "color" ? Foreground : Background)
+                {
+                    <SpanChoice @key="shade" Value="@shade" Selected="Apply" />
+                }
+            </div>
+            <div class="span-color-entry">
+                <TextBox Class="span-hex" Text="@_color.Value" TextChanged="value => _color.Value = value" OnSubmit="e => ApplyHex()" AriaLabel="@Title()" />
+                <Button Class="dlg-btn" IsEnabled="@MarkdownInlineStyle.ValidColor(_color.Value)" @onclick="ApplyHex">@Vm.T(VexL.PrefDone)</Button>
+            </div>
+        }
+        <Button Class="span-clear" @onclick="Clear">@Vm.T(VexL.SpanClearStyles)</Button>
+    </div>
+}
+
+@code {
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    public int LanguageVersion { get; set; }
+    private readonly Ref<Element> _anchor = new();
+    private readonly State<string> _property = new("");
+    private readonly State<string> _color = new("");
+    private string _position = "";
+    private EditorSelectionInfo _selection = new("", 0, 0);
+    private static readonly string[] Sizes = ["12", "14", "16", "18", "22", "28"];
+    private static readonly string[] Foreground = [
+        "#FA664C", "#FDA633", "#F3C641", "#FBDA32", "#5AC262", "#2CB8C5", "#3295FB", "#885BD2", "#888D92",
+        "#F93920", "#FC8800", "#F0B114", "#FAC800", "#3BB346", "#05A4B6", "#0064FA", "#6A3AC7", "#6B7075",
+        "#D52515", "#D26700", "#C88A0F", "#D0AA00", "#30953B", "#038698", "#0062D6", "#572FB3", "#555B61",
+        "#B2140C", "#A84A00", "#A0660A", "#A78B00", "#25772F", "#016979", "#004FB3", "#46259E", "#41464C"];
+    private static readonly string[] Background = [
+        "#FEF2ED", "#FFF8EA", "#FEFBEB", "#FFFDEA", "#ECF7EC", "#E5F7F8", "#EAF5FF", "#F3EDF9", "#F9F9F9",
+        "#FEDDD2", "#FEEECC", "#FCF5CE", "#FEFBCB", "#D0F0D1", "#C2EFF0", "#CBE7FE", "#E2D1F4", "#E6E8EA",
+        "#FDB7A5", "#FED998", "#F9E89E", "#FDF398", "#A4E0A7", "#8ADDE2", "#98CDFD", "#C4A7E9", "#C6CACD",
+        "#FB9078", "#FDC165", "#F6D86F", "#FCE865", "#7DD182", "#58CBD3", "#65B2FC", "#A67FDD", "#A7ABB0"];
+
+    private string Title() => Vm.T(_property.Value switch
+    {
+        "color" => VexL.SpanForeground,
+            "font-size" => VexL.SpanFontSize,
+            _ => VexL.SpanBackground,
+    });
+
+    private void Show(string property)
+    {
+        if (_anchor.Current is not { } anchor || Root is null) return;
+        _selection = Vm.EditorSelection();
+        var rect = anchor.GetBoundingClientRect();
+        var x = System.Math.Max(6, System.Math.Min(rect.X, Root.RootElement.BoundingRect.Width - 266));
+        _position = System.FormattableString.Invariant($"left:{x}px;top:{rect.Bottom + 5}px;");
+        Reactive.Batch(() =>
+        {
+            _color.Value = property == "color" ? "#0064FA" : "#FFF3BF";
+            _property.Value = property;
+        });
+    }
+
+    private void ApplyHex()
+    {
+        if (MarkdownInlineStyle.ValidColor(_color.Peek())) Apply(_color.Peek());
+    }
+
+    private void Clear() => Commit("clear", "");
+    private void Apply(string value) => Commit(_property.Peek(), value);
+
+    private void Commit(string property, string value)
+    {
+        if (_selection.Length == 0) Vm.SetStatus(Vm.T(VexL.SpanSelectionRequired));
+        else Vm.ApplyInlineStyle(_selection, property, value);
+        Close();
+    }
+
+    private void Close() => _property.Value = "";
+}
+
+<style global>
+    .span-tools { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+    .span-tools .format-button { gap: 1px; }
+    .span-glyph { font-size: 13px; font-weight: 700; }
+    .span-chevron { font-size: 10px; }
+    .span-glyph.fg { color: var(--accent); text-decoration: underline; }
+    .span-glyph.bg { background-color: var(--accent-soft); color: var(--accent); border-radius: 3px; padding: 1px 3px; }
+    .span-dismiss { position: fixed; inset: 0; z-index: 310; }
+    .span-panel {
+        position: fixed;
+        z-index: 311;
+        width: 260px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background-color: var(--panel);
+        box-shadow: var(--pop-shadow);
+    }
+    .span-title { font-size: 12px; color: var(--muted); }
+    .span-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+    .span-panel .span-swatch { width: 22px; height: 22px; min-height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 5px; }
+    .span-swatch:hover, .span-swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .span-panel .span-size-option { width: 30px; height: 26px; min-height: 26px; padding: 0; font-size: 12px; border: none; background-color: transparent; }
+    .span-size-option:hover { background-color: var(--accent-soft); color: var(--accent); }
+    .span-color-entry { display: flex; align-items: center; gap: 8px; }
+    .span-hex { flex: 1; min-width: 0; }
+    .span-panel .span-clear { border: 1px solid var(--line); padding: 5px 8px; color: var(--muted); font-size: 12px; }
+</style>

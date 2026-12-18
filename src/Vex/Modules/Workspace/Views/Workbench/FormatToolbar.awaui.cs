@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using AwAUI.Mvvm;
 using AwAUI.UI;
-using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
 using Vex.Core.Mermaid;
+using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
@@ -83,7 +83,28 @@ public sealed partial class FormatToolbar
 
     private void InsertImageSnippet() => InsertSnippet($"![{T(VexL.SnippetImage)}](image.png)");
 
-    private void InsertTable() => InsertSnippet($"\n{T(VexL.SnippetTable)}\n");
+    private readonly State<EditorSelectionInfo?> _tableSelection = new((EditorSelectionInfo?)null);
+    private readonly State<string> _rows = new("3");
+    private readonly State<string> _columns = new("3");
+
+    private void InsertTable()
+    {
+        var selection = QuerySelection();
+        Reactive.Batch(() =>
+        {
+            _rows.Value = "3";
+            _columns.Value = "3";
+            _tableSelection.Value = selection;
+        });
+    }
+
+    private void CloseTable() => _tableSelection.Value = null;
+
+    private void ConfirmTable()
+    {
+        if (_tableSelection.Peek() is { } selection && TableDimensions.Parse(_rows.Peek(), _columns.Peek()) is { } size
+            && Vm.InsertTable(selection, size)) CloseTable();
+    }
 
     private void InsertCodeBlock() => InsertSnippet($"\n```\n{T(VexL.SnippetCode)}\n```\n");
 
@@ -140,12 +161,7 @@ public sealed partial class FormatToolbar
         _headingLevel!.Value = 0;
     }
 
-    private static EditorSelectionInfo QuerySelection()
-    {
-        var request = new EditorSelectionQuery();
-        EventBus.Default.Query(request);
-        return request.Result;
-    }
+    private EditorSelectionInfo QuerySelection() => Vm.EditorSelection();
 
     private string T(string key) => Vm.T(key);
 }

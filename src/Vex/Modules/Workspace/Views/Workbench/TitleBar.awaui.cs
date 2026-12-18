@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using AwAUI.Platform;
 using AwAUI.UI;
 using Vex.Modules.Workspace.ViewModels;
@@ -56,87 +57,117 @@ public sealed partial class TitleBar
         }
     }
 
-    private static readonly string[] MenuOrder = ["file", "view", "help"];
+    private static readonly string[] MenuOrder = ["file", "view", "git", "help"];
 
-    private System.Threading.Timer? _recentOpenTimer;
-    private System.Threading.Timer? _recentCloseTimer;
+    private void GitAction(string action)
+    {
+        CloseAllMenus();
+        Vm.RequestGitAction(action);
+    }
 
-    private void CloseAllMenus() => _menu.Value = string.Empty;
+    private readonly State<string> _submenu = new(string.Empty);
+    private readonly Ref<Element> _flyout = new();
+    private readonly Ref<Element> _nested = new();
+    private System.Threading.Timer? _submenuTimer;
+    private int _pending;
 
-    private void ToggleMenu(string name) => _menu.Value = _menu.Peek() == name ? string.Empty : name;
+    private void CloseAllMenus()
+    {
+        CloseSubmenu();
+        _menu.Value = string.Empty;
+    }
+
+    private void ToggleMenu(string name)
+    {
+        CloseSubmenu();
+        _menu.Value = _menu.Peek() == name ? string.Empty : name;
+    }
 
     private void HoverMenu(string name)
     {
         var current = _menu.Peek();
-        if (current.Length == 0 || current == name) return;
-        if (current is not ("file" or "view" or "help")) return;
-        CancelRecentTimers();
-        _menu.Value = name;
-    }
-
-    private void CycleMenu(int delta)
-    {
-        var current = _menu.Peek();
-        var index = Array.IndexOf(MenuOrder, current);
-        if (index < 0) return;
-        CancelRecentTimers();
-        _menu.Value = MenuOrder[(index + delta + MenuOrder.Length) % MenuOrder.Length];
+        if (current == name || Array.IndexOf(MenuOrder, current) < 0) return;
+        ToggleMenu(name);
     }
 
     private void OnMenuKey(KeyEvent e)
     {
-        if (_menu.Peek() is not ("file" or "view" or "help")) return;
+        var current = Array.IndexOf(MenuOrder, _menu.Peek());
+        if (current < 0 || Root is null) return;
+        var nested = _submenu.Peek().Length > 0;
+        var focus = Root.FocusManager.FocusedElement;
         switch (e.Key)
         {
-            case "ArrowRight":
-                CycleMenu(1);
-                e.PreventDefault();
-                e.StopPropagation();
+            case "ArrowRight" when !nested && focus?.Classes.Contains("file-export") == true:
+                ShowSubmenu("export");
                 break;
+            case "ArrowRight" when !nested && focus?.Classes.Contains("file-recent") == true:
+                ShowSubmenu("recent");
+                break;
+            case "Escape" when nested:
+            case "ArrowLeft" when nested:
+                CloseSubmenu();
+                break;
+            case "ArrowRight":
             case "ArrowLeft":
-                CycleMenu(-1);
-                e.PreventDefault();
-                e.StopPropagation();
+                ToggleMenu(MenuOrder[(current + (e.Key == "ArrowRight" ? 1 : -1) + MenuOrder.Length) % MenuOrder.Length]);
+                break;
+            case "ArrowUp":
+            case "ArrowDown":
+            case "Home":
+            case "End":
+                if ((nested ? _nested : _flyout).Current is not { } panel) return;
+                var items = Root.FocusManager.GetTabOrder(panel);
+                if (items.Count == 0) return;
+                var index = -1;
+                for (var i = 0; i < items.Count; i++) if (items[i] == focus) index = i;
+                var next = e.Key switch
+                {
+                    "Home" => 0,
+                    "End" => items.Count - 1,
+                    "ArrowUp" => index <= 0 ? items.Count - 1 : index - 1,
+                    _ => (index + 1) % items.Count
+                };
+                items[next].Focus();
+                _ = panel.ScrollController?.ScrollIntoView(items[next], ScrollAlignment.Nearest);
                 break;
             case "Escape":
                 CloseAllMenus();
-                e.PreventDefault();
                 break;
+            default: return;
         }
-    }
-
-    private void ScheduleRecentOpen()
-    {
-        CancelRecentTimers();
-        if (_menu.Peek() != "file") return;
-        _recentOpenTimer = new System.Threading.Timer(_ =>
-        {
-            if (_menu.Peek() == "file")
-            {
-                Root?.Host?.Dispatcher?.Post(() => _menu.Value = "recent");
-            }
-        }, null, 120, System.Threading.Timeout.Infinite);
-    }
-
-    private void ScheduleRecentClose()
-    {
-        CancelRecentTimers();
-        if (_menu.Peek() != "recent") return;
-        _recentCloseTimer = new System.Threading.Timer(_ =>
-        {
-            if (_menu.Peek() == "recent")
-            {
-                Root?.Host?.Dispatcher?.Post(() => _menu.Value = "file");
-            }
-        }, null, 220, System.Threading.Timeout.Infinite);
+        e.PreventDefault();
+        e.StopPropagation();
     }
 
     private void CancelRecentTimers()
     {
-        _recentOpenTimer?.Dispose();
-        _recentOpenTimer = null;
-        _recentCloseTimer?.Dispose();
-        _recentCloseTimer = null;
+        _pending++;
+        _submenuTimer?.Dispose();
+        _submenuTimer = null;
+    }
+
+    private void CloseSubmenu()
+    {
+        CancelRecentTimers();
+        _submenu.Value = string.Empty;
+    }
+
+    private void ShowSubmenu(string name)
+    {
+        CancelRecentTimers();
+        _submenu.Value = name;
+    }
+
+    private void ScheduleSubmenu(string name)
+    {
+        CancelRecentTimers();
+        var pending = _pending;
+        var dispatcher = Root?.Host?.Dispatcher;
+        _submenuTimer = new System.Threading.Timer(_ => dispatcher?.Post(() =>
+        {
+            if (pending == _pending && _menu.Peek() == "file") ShowSubmenu(name);
+        }), null, 120, System.Threading.Timeout.Infinite);
     }
 
     private void ToggleLanguage()

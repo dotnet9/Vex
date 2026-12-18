@@ -27,6 +27,7 @@ public sealed partial class EditorPane
     {
         EventBus.Default.Subscribe(this);
         Vm.OutlineNavigated += NavigateToHeading;
+        Vm.InlineStyleApplied += SelectStyledText;
         Vm.PropertyChanged += OnMatchChanged;
         _prefs = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.EditorPrefsVersion), x => x.EditorPrefsVersion);
         _focus = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.FocusVersion), x => x.FocusVersion);
@@ -38,6 +39,7 @@ public sealed partial class EditorPane
     {
         EventBus.Default.Unsubscribe(this);
         Vm.OutlineNavigated -= NavigateToHeading;
+        Vm.InlineStyleApplied -= SelectStyledText;
         Vm.PropertyChanged -= OnMatchChanged;
         _draft?.Dispose();
         _prefs?.Dispose();
@@ -80,9 +82,8 @@ public sealed partial class EditorPane
 
     private (int Start, int Length) CurrentSelection()
     {
-        var request = new EditorSelectionQuery();
-        CodeWF.Toolkit.EventBus.EventBus.Default.Query(request);
-        return (request.Result.StartOffset, request.Result.Length);
+        var selection = Vm.EditorSelection();
+        return (selection.StartOffset, selection.Length);
     }
 
     private void WrapWith(string marker)
@@ -138,12 +139,16 @@ public sealed partial class EditorPane
 
     private void NavigateToHeading(int offset) => SelectMatch(offset, 0);
 
+    private void SelectStyledText(int start, int length) =>
+        Root?.RequestAfterLayout(() => SelectMatch(start, length));
+
     [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(FindMatchNavigatedCommand command) => SelectMatch(command.Start, command.Length);
 
     [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(EditorSelectionQuery query)
     {
+        if (query.Owner is not null && query.Owner != Vm) return;
         if (_editor?.GetSelection() is not { } selection) return;
         var source = Vm.Markdown;
         var start = SourceCoordinates.Offset(source, selection.StartLineNumber, selection.StartColumn);

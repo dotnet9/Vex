@@ -33,7 +33,7 @@ public sealed partial class PreviewPane
         if (blocks.Count is 0 or > 100) return false;
         foreach (var block in blocks)
         {
-            if (block is { Kind: "frontmatter" } || block.IsPlainHeading || block.IsPlainParagraph ||
+            if (block.Kind is "frontmatter" or "code" or "math" || block.IsPlainHeading || block.IsPlainParagraph ||
                 block.IsPlainTask || block.IsPlainQuote || block.Table is not null) continue;
             return false;
         }
@@ -65,7 +65,7 @@ public sealed partial class PreviewPane
 
     private void RefreshWritingMetrics()
     {
-        var (size, leading) = Vm.TypographyService.GetWritingMetrics(Vm.TypographyKey);
+        var (size, leading) = Vm.TypographyService.ReadingMetrics(Vm.TypographyKey, Vm.ThemeService.Density);
         size *= Vm.ReadingZoom / 100;
         Reactive.Batch(() =>
         {
@@ -76,9 +76,9 @@ public sealed partial class PreviewPane
 
     private void OnVmPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(WorkbenchViewModel.TypographyKey) or nameof(WorkbenchViewModel.ReadingZoom))
+        if (e.PropertyName is nameof(WorkbenchViewModel.TypographyKey) or nameof(WorkbenchViewModel.ReadingZoom) or nameof(WorkbenchViewModel.TypographyThemes))
         {
-            RefreshWritingMetrics();
+            OnAppThemeChanged();
             Invalidate();
         }
     }
@@ -96,6 +96,7 @@ public sealed partial class PreviewPane
 
     private void OnAppThemeChanged()
     {
+        RefreshWritingMetrics();
         if (_view is not null)
         {
             _view.Theme = BuildTheme();
@@ -104,9 +105,7 @@ public sealed partial class PreviewPane
 
     private StreamMark.AwAUI.Themes.StreamMarkTheme BuildTheme()
     {
-        return Vm.ThemeService.IsDark
-            ? StreamMark.AwAUI.Themes.StreamMarkTheme.Dark
-            : StreamMark.AwAUI.Themes.StreamMarkTheme.Light;
+        return Vm.TypographyService.ReadingTheme(Vm.TypographyKey, Vm.ThemeService.IsDark);
     }
 
     private void OnMarkdownReady(Markdown markdown)
