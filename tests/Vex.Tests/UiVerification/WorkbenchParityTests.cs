@@ -221,7 +221,12 @@ public sealed class WorkbenchParityTests
             Assert.Equal(105, root.RootElement.ByClass("instant-pane-root").BoundingRect.Y);
             window.SendText("成都");
             Capture("find-query");
-            Assert.Equal(2, vm.FindMatches.Count);
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return vm.FindMatches.Count == 2;
+            }, TimeSpan.FromSeconds(5)), "find matches should refresh after debounce");
             window.TypeKey(PhysicalKey.Enter);
             Capture("find-next");
             Assert.Equal(1, vm.FindCurrent);
