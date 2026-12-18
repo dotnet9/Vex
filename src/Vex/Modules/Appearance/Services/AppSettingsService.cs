@@ -5,6 +5,21 @@ using System.Text.Json;
 
 namespace Vex.Modules.Appearance.Services;
 
+public sealed class CustomTypographySetting
+{
+    public string Key { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Light { get; set; } = "#4338CA";
+    public string Dark { get; set; } = "#818CF8";
+    public string DecorationLight { get; set; } = string.Empty;
+    public string DecorationDark { get; set; } = string.Empty;
+    public double Leading { get; set; } = 1.9;
+    public string HeadingStyle { get; set; } = "bar";
+
+    public Vex.Modules.Appearance.Services.CustomTypographySpec ToSpec() => new(
+        Key, Name, Light, Dark, DecorationLight, DecorationDark, Leading, HeadingStyle);
+}
+
 public sealed class AppSettings
 {
     public string Theme { get; set; } = "light";
@@ -13,6 +28,7 @@ public sealed class AppSettings
     public string Typography { get; set; } = "Simple";
     public string Palette { get; set; } = "graphite";
     public CustomPalette[] CustomPalettes { get; set; } = [];
+    public CustomTypographySetting[] CustomTypographies { get; set; } = [];
     public string Language { get; set; } = "zh-CN";
     public string Layout { get; set; } = "instant";
     public List<string> WorkspaceRoots { get; set; } = [];
@@ -25,6 +41,7 @@ public sealed class AppSettings
     public bool McpEnabled { get; set; }
     public int McpPort { get; set; } = 17891;
     public string McpToken { get; set; } = string.Empty;
+    public bool McpRequireConfirmation { get; set; } = true;
     public double? WindowLeft { get; set; }
     public double? WindowTop { get; set; }
     public double? WindowWidth { get; set; }

@@ -6,18 +6,35 @@ using System.Text.Json;
 
 namespace Vex.Modules.Appearance.Services;
 
-public sealed record TypographyTheme(string Key, string Label, string English, string Rules, string LightColor, string DarkColor)
+public sealed record TypographyTheme(string Key, string Label, string English, string Rules, string LightColor, string DarkColor,
+    string DecorationLight = "", string DecorationDark = "")
 {
     public string BuildCss(bool dark)
     {
         var accent = dark ? DarkColor : LightColor;
-        return "--typography-accent:" + accent + ";--type-decoration:" + accent + ";\n" + Rules;
+        var decoration = dark
+            ? (DecorationDark.Length > 0 ? DecorationDark : DarkColor)
+            : (DecorationLight.Length > 0 ? DecorationLight : LightColor);
+        return "--typography-accent:" + accent + ";--type-decoration:" + decoration + ";\n" + Rules;
     }
 }
 
+public sealed record CustomTypographySpec(
+    string Key,
+    string Name,
+    string Light,
+    string Dark,
+    string DecorationLight,
+    string DecorationDark,
+    double Leading,
+    string HeadingStyle);
+
 public sealed class TypographyService
 {
+    private const string BaseRules = "BODY{--type-size:15px;--type-leading:{leading}}BODY h1{border-bottom:1px solid color-mix(in srgb,var(--typography-accent) 45%,transparent);padding-bottom:.45em}BODY blockquote{border-left:3px solid var(--type-decoration);color:var(--muted)}";
+
     private readonly List<TypographyTheme> _themes = [];
+    private readonly List<CustomTypographySpec> _custom = [];
 
     public TypographyService(string catalogPath)
     {
@@ -35,6 +52,8 @@ public sealed class TypographyService
 
     public IReadOnlyList<TypographyTheme> Themes => _themes;
 
+    public IReadOnlyList<CustomTypographySpec> CustomSpecs => _custom;
+
     public TypographyTheme? Find(string key) =>
         _themes.FirstOrDefault(t => string.Equals(t.Key, key, StringComparison.OrdinalIgnoreCase));
 
@@ -42,6 +61,55 @@ public sealed class TypographyService
     {
         var theme = Find(key) ?? _themes.FirstOrDefault();
         return theme?.BuildCss(dark) ?? string.Empty;
+    }
+
+    public static string ComposeRules(double leading, string headingStyle)
+    {
+        var rules = BaseRules.Replace("{leading}", leading.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture));
+        return rules + "\n" + HeadingDecorationCss(headingStyle);
+    }
+
+    public static string HeadingDecorationCss(string headingStyle)
+    {
+        return headingStyle switch
+        {
+            "underline" => "BODY h2{border-bottom:1.5px solid var(--type-decoration);padding-bottom:.35em}",
+            "block" => "BODY h2{background:color-mix(in srgb,var(--type-decoration) 16%,transparent);padding:.2em .55em;border-radius:4px}",
+            "none" => "BODY h2{color:var(--fg)}",
+            _ => "BODY h2{border-left:3px solid var(--type-decoration);padding-left:.6em}",
+        };
+    }
+
+    public static bool IsValidColor(string value)
+    {
+        return value.StartsWith('#') && value.Length is 4 or 7;
+    }
+
+    public TypographyTheme RegisterCustom(CustomTypographySpec spec)
+    {
+        var theme = new TypographyTheme(
+            spec.Key, spec.Name, "Custom", ComposeRules(spec.Leading, spec.HeadingStyle),
+            spec.Light, spec.Dark, spec.DecorationLight, spec.DecorationDark);
+        _custom.RemoveAll(existing => existing.Key == spec.Key);
+        _custom.Add(spec);
+        _themes.RemoveAll(existing => existing.Key == spec.Key);
+        _themes.Add(theme);
+        return theme;
+    }
+
+    public bool RemoveCustom(string key)
+    {
+        var removed = _custom.RemoveAll(existing => existing.Key == key) > 0;
+        _themes.RemoveAll(existing => existing.Key == key);
+        return removed;
+    }
+
+    public void RestoreCustom(IEnumerable<CustomTypographySpec> specs)
+    {
+        foreach (var spec in specs)
+        {
+            RegisterCustom(spec);
+        }
     }
 
     public (double Size, double Leading) GetWritingMetrics(string key)
