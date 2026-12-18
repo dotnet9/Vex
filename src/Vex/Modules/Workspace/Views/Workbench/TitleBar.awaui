@@ -210,7 +210,7 @@
 <style global>
     .titlebar {
         flex-shrink: 0;
-        height: 34px;
+        height: 33px;
         display: flex;
         align-items: center;
         gap: 8px;
@@ -231,7 +231,7 @@
     }
 
     .tb-brand {
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 700;
         color: var(--fg);
     }
@@ -242,8 +242,8 @@
     }
 
     .tb-icon {
-        width: 16px;
-        height: 16px;
+        width: 14px;
+        height: 14px;
     }
 
     .tb-menu {
@@ -298,7 +298,12 @@
         color: var(--fg);
     }
 
-    .tb-menuitem.open, .titlebar .titlebar-toggle:hover {
+    .tb-menuitem.open {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .titlebar .titlebar-toggle:hover {
         background-color: var(--hover);
     }
 
@@ -312,10 +317,10 @@
         min-width: 186px;
         max-height: 86vh;
         overflow-y: auto;
-        padding: 5px;
+        padding: 6px;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background-color: var(--elevated);
+        background-color: var(--vex-pop, var(--elevated));
         box-shadow: var(--pop-shadow);
     }
 
@@ -419,7 +424,7 @@
 
     .doc-dot {
         font-size: 14px;
-        color: var(--danger);
+        color: var(--warning, var(--danger));
     }
 
     .titlebar .titlebar-toggle, .titlebar .caption-btn {

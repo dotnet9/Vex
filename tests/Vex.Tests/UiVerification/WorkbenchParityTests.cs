@@ -123,10 +123,10 @@ public sealed class WorkbenchParityTests
                 window.SendPointer(new RawPointerEvent(RawPointerEventType.Move, PointerType.Mouse, 1, end, PointerButtons.None, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
                 window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, end, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
             }
-            Assert.Equal(34, root.RootElement.ByClass("titlebar").BoundingRect.Height);
+            Assert.Equal(33, root.RootElement.ByClass("titlebar").BoundingRect.Height);
             Assert.Equal(36, root.RootElement.ByClass("ws-toolbar").BoundingRect.Height);
             Assert.Equal(36, root.RootElement.ByClass("edit-options").BoundingRect.Height);
-            Assert.Equal(106, root.RootElement.ByClass("instant-pane-root").BoundingRect.Y);
+            Assert.Equal(105, root.RootElement.ByClass("instant-pane-root").BoundingRect.Y);
             Assert.NotEmpty(root.RootElement.CollectByClass("instant-block"));
             Assert.Equal(12, root.RootElement.CollectByClass("file-row").Count);
             var beforeFind = vm.Markdown;
@@ -170,7 +170,7 @@ public sealed class WorkbenchParityTests
             window.TypeKey(PhysicalKey.KeyF, KeyModifiers.Control);
             Capture("12-find");
             Assert.True(vm.FindBarVisible);
-            Assert.Equal(106, root.RootElement.ByClass("instant-pane-root").BoundingRect.Y);
+            Assert.Equal(105, root.RootElement.ByClass("instant-pane-root").BoundingRect.Y);
             foreach (var (button, tip) in new[] { ("find-case", "区分大小写"), ("find-word", "查找整个单词"), ("find-regex", "正则表达式") })
             {
                 var option = root.RootElement.ByClass(button);
@@ -191,7 +191,7 @@ public sealed class WorkbenchParityTests
             Click(root.RootElement.ByClass("find-mode"));
             Capture("13-replace");
             Assert.True(vm.ReplaceVisible);
-            Assert.Equal(106, root.RootElement.ByClass("instant-pane-root").BoundingRect.Y);
+            Assert.Equal(105, root.RootElement.ByClass("instant-pane-root").BoundingRect.Y);
             window.SendText("成都");
             Capture("find-query");
             Assert.Equal(2, vm.FindMatches.Count);
@@ -334,7 +334,7 @@ public sealed class WorkbenchParityTests
             Click(root.RootElement.ByClass("toolbar-pin"));
             Capture("toolbar-unpinned");
             Assert.False(vm.Writing.ToolbarPinned);
-            Assert.Equal(70, root.RootElement.ByClass("instant-pane-root").BoundingRect.Y);
+            Assert.Equal(69, root.RootElement.ByClass("instant-pane-root").BoundingRect.Y);
             void MovePointer(float x, float y) => window.SendPointer(new RawPointerEvent(RawPointerEventType.Move,
                 PointerType.Mouse, 1, new Point(x, y), PointerButtons.None, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
             Click(root.RootElement.ByClass("instant-blocks"));

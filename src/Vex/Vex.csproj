@@ -39,6 +39,7 @@
     <AwAUIGlobalStylesheet Include="Styles/palettes.css" />
     <AwAUIGlobalStylesheet Include="Styles/density.css" />
     <AwAUIGlobalStylesheet Include="Styles/chrome.css" />
+    <AwAUIGlobalStylesheet Include="Styles/quality-pass.css" />
     <TrimmerRootDescriptor Include="Properties\Trimming\TrimmerRoots.xml" />
   </ItemGroup>
   <ItemGroup>

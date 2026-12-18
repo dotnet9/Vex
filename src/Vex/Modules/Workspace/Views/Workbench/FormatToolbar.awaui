@@ -2,43 +2,43 @@
     <div class="format-scroll">
         <div class="format-toolbar">
             <Button Class="format-button" IsEnabled="@(_canUndo?.Value ?? false)" AriaLabel="@T(VexL.Undo)" @onclick="() => Vm.Undo()">
-                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="M9 14 4 9l5-5" />
                     <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
                 </svg>
             </Button>
             <Button Class="format-button" IsEnabled="@(_canRedo?.Value ?? false)" AriaLabel="@T(VexL.Redo)" @onclick="() => Vm.Redo()">
-                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="m15 14 5-5-5-5" />
                     <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13" />
                 </svg>
             </Button>
             <span class="format-divider"></span>
             <Button Class="format-button" AriaLabel="@T(VexL.Bold)" @onclick="() => WrapBold()">
-                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="M6 4h7a4 4 0 0 1 0 8H6zm0 8h8a4 4 0 0 1 0 8H6z" />
                 </svg>
             </Button>
             <Button Class="format-button" AriaLabel="@T(VexL.Italic)" @onclick="() => WrapItalic()">
-                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="M10 4h8M6 20h8M14 4 10 20" />
                 </svg>
             </Button>
             <Button Class="format-button" AriaLabel="@T(VexL.Strikethrough)" @onclick="() => WrapStrike()">
-                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="M16 4H9a3 3 0 0 0-2.83 4" />
                     <path d="M14 12a4 4 0 0 1 0 8H6" />
                     <line x1="4" y1="12" x2="20" y2="12" />
                 </svg>
             </Button>
             <Button Class="format-button" AriaLabel="@T(VexL.Highlight)" @onclick="() => WrapHighlight()">
-                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="m9 11-6 6v3h9l3-3" />
                     <path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4l8 8Z" />
                 </svg>
             </Button>
             <Button Class="format-button" AriaLabel="@T(VexL.InlineCode)" @onclick="() => WrapCode()">
-                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="m8 8-4 4 4 4m8-8 4 4-4 4M10 12h4" />
                 </svg>
             </Button>
@@ -51,12 +51,12 @@
             <span class="format-divider"></span>
             <ComboBox Class="band-heading" ItemsSource="@HeadingItems()" SelectedIndex="@(_headingLevel?.Value ?? 0)" SelectedIndexChanged="OnHeadingLevelChanged" AriaLabel="@T(VexL.BandHeadingLabel)" />
             <Button Class="format-button" AriaLabel="@T(VexL.Quote)" @onclick="() => QuoteLine()">
-                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="M5 11h5v8H5zm9 0h5v8h-5zM5 11a5 5 0 0 1 5-5M14 11a5 5 0 0 1 5-5" />
                 </svg>
             </Button>
             <Button Class="format-button" AriaLabel="@T(VexL.UnorderedList)" @onclick="() => ListLine()">
-                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <line x1="8" y1="6" x2="21" y2="6" />
                     <line x1="8" y1="12" x2="21" y2="12" />
                     <line x1="8" y1="18" x2="21" y2="18" />
@@ -66,12 +66,12 @@
                 </svg>
             </Button>
             <Button Class="format-button" AriaLabel="@T(VexL.OrderedList)" @onclick="() => OrderedListLine()">
-                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="M9 6h12M9 12h12M9 18h12M3 5h2v3M3 11h2l-2 3h2M3 17h2l-2 3h2" />
                 </svg>
             </Button>
             <Button Class="format-button" AriaLabel="@T(VexL.TaskList)" @onclick="() => TaskLine()">
-                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                     <polyline points="22 4 12 14.01 9 11.01" />
                 </svg>
@@ -147,7 +147,7 @@
     @if (Layout is "source-render" or "three")
     {
         <div class="preview-tools" @ref="PreviewTools" @key="Layout">
-            <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                 <circle cx="12" cy="12" r="3" />
             </svg>
@@ -167,7 +167,7 @@
         flex-shrink: 0;
         display: flex;
         align-items: center;
-        gap: 0;
+        gap: 8px;
         padding: 0;
         min-width: 0;
         overflow-x: auto;
@@ -265,12 +265,12 @@
         display: flex;
         align-items: center;
         flex-shrink: 0;
-        gap: 5px;
+        gap: 3px;
     }
 
     .format-button {
-        width: 28px;
-        min-height: 28px;
+        width: 30px;
+        min-height: 30px;
         padding: 0;
         border: none;
         border-radius: 6px;
@@ -281,15 +281,19 @@
     }
 
     .format-button:hover {
-        background-color: var(--hover);
+        background-color: var(--accent-soft);
         color: var(--accent);
+    }
+
+    .format-button:active:not(:disabled) {
+        transform: translateY(1px);
     }
 
     .format-divider {
         width: 1px;
         height: 18px;
         background-color: var(--line);
-        margin: 0 4px;
+        margin: 0 5px;
     }
 
     .format-button .format-icon {

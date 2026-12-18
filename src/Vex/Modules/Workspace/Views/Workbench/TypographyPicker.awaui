@@ -322,8 +322,8 @@
         color: var(--muted);
         background-color: transparent;
         border: none;
-        height: 26px;
-        min-height: 26px;
+        height: 30px;
+        min-height: 30px;
     }
 
     .typography-picker .type-trigger.active {

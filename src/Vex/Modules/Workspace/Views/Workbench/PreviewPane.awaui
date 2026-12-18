@@ -49,16 +49,18 @@
 
     .preview-body {
         width: 100%;
+        max-width: 780px;
+        margin: 0 auto;
         flex-grow: 1;
         min-height: 0px;
         overflow-y: auto;
         padding-top: 22px;
         padding-bottom: 64px;
-        padding-inline-start: max(22px, calc(50% - 363px));
-        padding-inline-end: max(22px, calc(50% - 353px));
+        padding-inline-start: clamp(20px, 3.2vw, 48px);
+        padding-inline-end: clamp(20px, 3.2vw, 48px);
         font-family: Georgia, "Noto Serif SC", "Songti SC", SimSun, serif;
         font-size: 16px;
-        line-height: 1.92;
+        line-height: 1.82;
         background-color: var(--editor-bg);
     }
 

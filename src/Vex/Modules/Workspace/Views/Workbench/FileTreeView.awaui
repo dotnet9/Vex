@@ -73,9 +73,9 @@
 
     .tree-pane .aw-tree-view [part="row"][data-selected="true"] {
         border: none;
-        border-left: 2px solid var(--accent);
+        border-left: 3px solid var(--accent);
         background-color: var(--accent-soft);
-        color: var(--fg);
+        color: var(--accent);
         font-weight: 600;
     }
 
@@ -114,9 +114,13 @@
 
     .folder-count {
         color: var(--muted);
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 400;
         margin-left: 12px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background-color: var(--hover);
+        line-height: 14px;
     }
 
     .tree-pane .folder-row .folder-more {
@@ -179,7 +183,7 @@
     }
 
     .file-row .file-name {
-        font-size: 13px;
+        font-size: 12.5px;
         min-width: 0;
         white-space: nowrap;
         overflow: hidden;
