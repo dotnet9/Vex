@@ -95,4 +95,12 @@ New-Item -ItemType Directory -Force -Path $runRoot | Out-Null
 $record = @{ version = $Version; installer = $installerPath; sha256 = $hash } | ConvertTo-Json -Compress
 Set-Content -Path (Join-Path $runRoot 'build-result.json') -Value $record -Encoding utf8
 
+
+Write-Host '==> 打包绿色版压缩包'
+$portableZip = Join-Path $OutputDirectory ("Vex-v$Version-win-x64.zip")
+Compress-Archive -Path (Join-Path $publishRoot '*') -DestinationPath $portableZip -Force
+$zipHash = (Get-FileHash -LiteralPath $portableZip -Algorithm SHA256).Hash.ToLowerInvariant()
+Set-Content -Path "$portableZip.sha256" -Value "$zipHash  $(Split-Path $portableZip -Leaf)" -Encoding ascii
+Write-Host "SHA256: $zipHash"
+
 Write-Host "==> 完成：$installerPath"

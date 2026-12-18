@@ -44,4 +44,14 @@ $hash = (Get-FileHash -LiteralPath $debOutput -Algorithm SHA256).Hash.ToLowerInv
 Set-Content -Path "$debOutput.sha256" -Value "$hash  $(Split-Path $debOutput -Leaf)" -Encoding ascii
 Write-Host "SHA256: $hash"
 
+
+Write-Host '==> 打包绿色版压缩包'
+$publishSource = Join-Path $publishDirectory $Rid
+$portableTar = Join-Path $outputDirectory ("Vex-v$Version-$Rid.tar.gz")
+tar -czf $portableTar -C $publishSource .
+if ($LASTEXITCODE -ne 0) { throw "tar 打包失败：$Rid" }
+$tarHash = (Get-FileHash -LiteralPath $portableTar -Algorithm SHA256).Hash.ToLowerInvariant()
+Set-Content -Path "$portableTar.sha256" -Value "$tarHash  $(Split-Path $portableTar -Leaf)" -Encoding ascii
+Write-Host "SHA256: $tarHash"
+
 Write-Host "==> 完成：$debOutput"

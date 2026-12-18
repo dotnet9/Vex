@@ -35,4 +35,13 @@ $hash = (Get-FileHash -LiteralPath $dmgOutput -Algorithm SHA256).Hash.ToLowerInv
 Set-Content -Path "$dmgOutput.sha256" -Value "$hash  $(Split-Path $dmgOutput -Leaf)" -Encoding ascii
 Write-Host "SHA256: $hash"
 
+
+Write-Host '==> 打包绿色版压缩包'
+$publishSource = Join-Path $publishDirectory $Rid
+$portableZip = Join-Path $outputDirectory ("Vex-$Version-$Rid.zip")
+Compress-Archive -Path (Join-Path $publishSource "*") -DestinationPath $portableZip -Force
+$zipHash = (Get-FileHash -LiteralPath $portableZip -Algorithm SHA256).Hash.ToLowerInvariant()
+Set-Content -Path "$portableZip.sha256" -Value "$zipHash  $(Split-Path $portableZip -Leaf)" -Encoding ascii
+Write-Host "SHA256: $zipHash"
+
 Write-Host "==> 完成：$dmgOutput"
