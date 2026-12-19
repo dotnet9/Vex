@@ -41,12 +41,39 @@ public sealed partial class TitleBar
 
     private string T(string key) => Vm.T(key);
 
-    protected override void OnMount() => Vm.PropertyChanged += OnDocumentChanged;
+    protected override void OnMount()
+    {
+        Vm.PropertyChanged += OnDocumentChanged;
+        if (Root is not null) Root.Input.PreviewKeyDown += OnAcceleratorKey;
+    }
 
     protected override void OnUnmount()
     {
+        if (Root is not null) Root.Input.PreviewKeyDown -= OnAcceleratorKey;
         Vm.PropertyChanged -= OnDocumentChanged;
         CancelRecentTimers();
+    }
+
+    private void OnAcceleratorKey(KeyEvent e)
+    {
+        if (!e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Alt) || e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control)) return;
+        var name = e.Key.ToLowerInvariant() switch
+        {
+            "f" => "file",
+            "v" => "view",
+            "g" => "git",
+            "h" => "help",
+            _ => null,
+        };
+        if (name is null || (name == "git" && !Vm.IsGitVisible) || Array.IndexOf(MenuOrder, name) < 0) return;
+        e.PreventDefault();
+        if (_menu.Peek() == name) CloseAllMenus();
+        else
+        {
+            CancelRecentTimers();
+            _menu.Value = name;
+            Invalidate();
+        }
     }
 
     private void OnDocumentChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

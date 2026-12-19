@@ -685,6 +685,11 @@ public sealed partial class WorkbenchView
             Vm.CloseFind();
             e.PreventDefault();
         }
+        else if (OutlineVisible)
+        {
+            ToggleOutline();
+            e.PreventDefault();
+        }
         else if (Vm.FindBarVisible) return;
         else if (e.Matches(PasteGesture))
         {
@@ -1583,6 +1588,12 @@ public sealed partial class WorkbenchView
         if (e.PropertyName == nameof(WorkbenchViewModel.Layout))
         {
             _layout.Value = Vm.Layout;
+            if (_layout.Value == "three" && FilesVisible && !_gitVisible.Peek()
+                && (HostWindow?.ClientSize.Width ?? float.MaxValue) < 1250)
+            {
+                ToggleFileList();
+                ShowToast(T(VexL.ToastFileNavCollapsed));
+            }
         }
         if (e.PropertyName == nameof(WorkbenchViewModel.IsGitVisible))
         {
