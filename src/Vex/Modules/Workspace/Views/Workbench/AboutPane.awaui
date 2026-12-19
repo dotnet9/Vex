@@ -23,15 +23,13 @@
 <style global>
     .about-root {
         position: fixed;
-        left: 0;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 180;
+        inset: 34px 0 0;
+        z-index: 2500;
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: color-mix(in srgb, var(--scrim-hue) 26%, transparent);
+        background-color: var(--scrim);
+        backdrop-filter: blur(3px);
     }
 
     .about-box {

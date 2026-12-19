@@ -557,8 +557,8 @@
     }
 
     .titlebar .caption-btn.close:hover {
-        background-color: #e81123;
-        color: #ffffff;
+        background-color: var(--danger);
+        color: var(--on-accent);
     }
 
     @keyframes tb-menu-in {

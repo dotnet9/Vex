@@ -116,13 +116,7 @@
         </div>
     </div>
 </div>
-
 <style global>
-    .overlay-layer.template-overlay {
-        top: 34px;
-        z-index: 360;
-        background-color: rgba(0, 0, 0, 0.4);
-    }
     .template-window {
         display: flex;
         flex-direction: column;
@@ -130,11 +124,12 @@
         max-width: 94vw;
         height: 680px;
         max-height: 86vh;
-        border-radius: 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--vex-radius-lg);
         overflow: hidden;
-        background-color: var(--panel);
+        background-color: var(--bg);
         color: var(--fg);
-        box-shadow: var(--shadow);
+        box-shadow: var(--shadow-window);
         font-size: 12px;
     }
     .template-header, .template-footer {

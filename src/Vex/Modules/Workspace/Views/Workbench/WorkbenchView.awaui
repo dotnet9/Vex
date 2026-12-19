@@ -161,6 +161,7 @@
                 <DialogScope Cancel="CancelGuardOpen" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.StatusUnsavedChangesNeedDecision)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="CancelGuardOpen">×</Button>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-msg">@(_pendingRemoval is not null ? Vm.T(VexL.RemoveRootUnsavedConfirmFormat, System.IO.Path.GetFileName(_pendingRemoval)) : _openTargetPath.Length == 0 ? T(_exitRequested ? VexL.DialogExitHint : VexL.DialogSwitchHint) : Vm.T(VexL.OpenGuardMessageFormat, System.IO.Path.GetFileName(_openTargetPath)))</text>
@@ -181,6 +182,7 @@
                 <DialogScope Cancel="KeepCurrentVersion" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.ReviewRecoveryTitle)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="KeepCurrentVersion">×</Button>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-msg">@T(VexL.ReviewRecoveryHint)</text>
@@ -205,6 +207,7 @@
                 <DialogScope Cancel="CancelConflict" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.ReviewExternalTitle)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="CancelConflict">×</Button>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-msg">@T(VexL.WorkbenchExternalChanged)</text>
@@ -236,6 +239,7 @@
                 <DialogScope Cancel="() => CompleteMcpConfirmation(false)" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.McpOperationConfirmationTitle)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="() => CompleteMcpConfirmation(false)">×</Button>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-msg">@T(VexL.McpOperationConfirmationMessage)</text>
@@ -260,6 +264,7 @@
                 <DialogScope Cancel="CancelGotoLine" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.GotoLine)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="CancelGotoLine">×</Button>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-label">@T(VexL.GotoLine)</text>
@@ -280,6 +285,7 @@
                 <DialogScope Cancel="CancelRename" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.RenameFileTitle)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="() => CancelRename()">×</Button>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-label">@T(VexL.RenameFileNameLabel)</text>
@@ -305,6 +311,7 @@
                 <DialogScope Cancel="CancelDelete" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(VexL.DeleteConfirmationTitle)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="() => CancelDelete()">×</Button>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-msg">@string.Format(T(VexL.DeleteConfirmFileFormat), System.IO.Path.GetFileName(_deleteTargetPath))</text>
@@ -668,30 +675,54 @@
 <style global>
     .overlay-layer {
         position: fixed;
-        inset: 0;
-        z-index: 300;
+        inset: 34px 0 0;
+        z-index: 2500;
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: rgba(0, 0, 0, 0.35);
+        background-color: var(--scrim);
+        backdrop-filter: blur(3px);
     }
 
     .app-dialog {
-        min-width: 340px;
-        max-width: 460px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        background-color: var(--panel);
-        box-shadow: var(--shadow, 0 12px 40px rgba(0, 0, 0, 0.22));
+        width: 480px;
+        min-width: 0;
+        max-width: calc(100vw - 48px);
+        border: 1px solid var(--border);
+        border-radius: var(--vex-radius-lg);
+        background-color: var(--bg);
+        color: var(--fg);
+        box-shadow: var(--shadow-window);
         overflow: hidden;
     }
 
     .dlg-titlebar {
-        height: 34px;
+        height: 36px;
+        min-height: 36px;
         display: flex;
         align-items: center;
-        padding: 0 14px;
-        border-bottom: 1px solid var(--line);
+        padding: 0 0 0 16px;
+        border-bottom: 1px solid var(--border);
+        background-color: var(--panel);
+    }
+
+    .dlg-close {
+        margin-left: auto;
+        align-self: stretch;
+        width: 44px;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1;
+    }
+
+    .dlg-close:hover {
+        background-color: var(--hover);
+        color: var(--fg);
     }
 
     .app-dialog.review-dialog {
@@ -726,7 +757,7 @@
     }
 
     .dlg-title {
-        font-size: 12px;
+        font-size: var(--fs-body);
         font-weight: 600;
         color: var(--fg);
     }
@@ -735,66 +766,49 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
-        padding: 14px;
+        padding: 22px;
     }
 
     .dlg-label {
-        font-size: 11px;
+        font-size: 12px;
         color: var(--muted);
     }
 
     .dlg-input {
-        height: 30px;
+        height: 32px;
         font-size: 13px;
     }
 
     .dlg-error {
-        font-size: 11px;
-        color: #d9534f;
+        font-size: 12px;
+        color: var(--danger);
     }
 
     .dlg-hint {
-        font-size: 11px;
+        font-size: 12px;
         color: var(--muted);
     }
 
     .dlg-path {
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--vex-radius-md);
+        background-color: var(--code-bg);
+        font-family: var(--mono, "Cascadia Code", Consolas, monospace);
         font-size: 11px;
         color: var(--muted);
-        font-family: ui-monospace, Consolas, "Courier New", monospace;
+        overflow-wrap: anywhere;
     }
 
     .dlg-msg {
-        font-size: 13px;
-        color: var(--fg);
+        font-size: 12px;
+        color: var(--muted);
     }
 
     .dlg-actions {
         display: flex;
         justify-content: flex-end;
         gap: 8px;
-        margin-top: 8px;
-    }
-
-    .dlg-btn {
-        height: 28px;
-        padding: 0 14px;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        background-color: transparent;
-        color: var(--fg);
-        font-size: 12px;
-    }
-
-    .dlg-btn.primary {
-        background-color: var(--accent);
-        border-color: var(--accent);
-        color: #ffffff;
-    }
-
-    .dlg-btn.danger {
-        background-color: #d9534f;
-        border-color: #d9534f;
-        color: #ffffff;
+        margin-top: 18px;
     }
 </style>

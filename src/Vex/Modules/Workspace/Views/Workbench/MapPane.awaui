@@ -862,11 +862,12 @@
     .chapter-delete-overlay {
         position: fixed;
         inset: 0;
-        z-index: 350;
+        z-index: 2500;
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: color-mix(in srgb, var(--scrim-hue) var(--scrim-alpha), transparent);
+        background-color: var(--vex-scrim);
+        backdrop-filter: blur(2px);
     }
 
     .chapter-delete-dialog {

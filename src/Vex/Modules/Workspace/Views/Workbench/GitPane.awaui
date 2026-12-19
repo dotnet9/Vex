@@ -1350,7 +1350,7 @@
     .git-empty-actions .git-action.primary {
         background-color: var(--accent);
         border-color: var(--accent);
-        color: white;
+        color: var(--on-accent);
     }
 
     .git-filter .git-filter-input {
