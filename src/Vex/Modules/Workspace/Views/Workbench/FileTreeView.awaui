@@ -120,7 +120,7 @@
     }
 
     .tree-pane .aw-tree-view [part="group"] {
-        padding-inline-start: 0;
+        padding-inline-start: 16px;
     }
 
     .tree-pane .aw-tree-view [part="indicator"]:not([data-state]) {
