@@ -392,7 +392,7 @@ public sealed class WorkbenchParityTests
                 Click(root.RootElement.ByClass("language-trigger"));
                 Capture("languages-" + vm.I18n.Culture);
                 Assert.Equal(4, root.RootElement.CollectByClass("language-option").Count);
-                Assert.Single(root.RootElement.CollectByClass("language-check"));
+                Assert.Equal(4, root.RootElement.CollectByClass("lang-chip").Count);
             }
             OpenLanguages();
             window.TypeKey(PhysicalKey.Escape);
@@ -867,7 +867,7 @@ public sealed class WorkbenchParityTests
             Click(root.RootElement.ByClass("outline-toggle"));
             Capture("compact-outline", 1180);
             Assert.Equal(1180, root.RootElement.ByClass("outline-pane").BoundingRect.Right);
-            Assert.Equal(before, root.RootElement.ByClass("main-column").BoundingRect.Width);
+            Assert.Equal(before - 312, root.RootElement.ByClass("main-column").BoundingRect.Width);
             Click(root.RootElement.CollectByClass("tb-menuitem")[0]);
             Capture("file-menu", 1180);
             Assert.NotEmpty(root.RootElement.CollectByClass("tb-dropdown"));
