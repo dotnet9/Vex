@@ -1,0 +1,52 @@
+name: quality-gates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'design/**'
+      - 'docs-bundle/**'
+      - 'scripts/installer/**'
+      - 'Directory.Build.props'
+      - 'Directory.Packages.props'
+      - '.github/workflows/quality-gates.yml'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Design prototype sync and asset checks
+        shell: bash
+        run: node design/scripts/verify.cjs
+      - name: Installer changelog embed consistency
+        shell: bash
+        run: |
+          python scripts/installer/embed_changelog.py
+          git diff --exit-code -- scripts/installer/Vex.Setup.iss || throw 'embedded changelog is out of date; run scripts/installer/embed_changelog.py --regen and commit'
+      - name: Version matches changelog head section
+        shell: pwsh
+        run: |
+          $version = ([regex]::Match((Get-Content Directory.Build.props -Raw), '<Version>([^<]+)</Version>')).Groups[1].Value
+          if (-not $version) { throw 'Directory.Build.props is missing <Version>' }
+          $changelog = (Get-Content docs-bundle/更新日志.md -Raw) -replace '^﻿', ''
+          $pattern = '^## V' + [regex]::Escape($version) + '（[^）]+）'
+          if ($changelog -notmatch "(?m)$pattern") { throw "docs-bundle/更新日志.md has no section for version $version" }
+          Write-Output "version $version has a changelog section"
+      - name: Bundle documents exist
+        shell: pwsh
+        run: |
+          foreach ($file in @('docs-bundle/快速开始.md', 'docs-bundle/更新日志.md', 'docs-bundle/鸣谢.md')) {
+            if (-not (Test-Path $file)) { throw "bundle document missing: $file" }
+          }
+          $samples = Get-ChildItem 'docs-bundle/演示文档' -Filter *.md
+          if ($samples.Count -lt 8) { throw "demo documents missing: only $($samples.Count) found" }
+          if (-not (Test-Path 'docs-bundle/演示文档/图片/dotnet-avalonia-pipeline.svg')) { throw 'demo images missing' }
