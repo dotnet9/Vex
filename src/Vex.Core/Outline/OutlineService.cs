@@ -9,6 +9,8 @@ namespace Vex.Core.Outline;
 public sealed record OutlineItem(int Level, string Title, int Line, int SourceOffset)
 {
     public string Number { get; init; } = string.Empty;
+    public int Chars { get; init; }
+    public int Minutes { get; init; }
 }
 
 public static class OutlineService
@@ -46,7 +48,27 @@ public static class OutlineService
                 line,
                 heading.Range.Start));
         }
-        return items;
+        var lengths = new int[items.Count];
+        for (var i = 0; i < items.Count; i++)
+        {
+            var end = source.Length;
+            for (var next = i + 1; next < items.Count; next++)
+            {
+                if (items[next].Level <= items[i].Level)
+                {
+                    end = items[next].SourceOffset;
+                    break;
+                }
+            }
+            lengths[i] = Math.Max(0, end - items[i].SourceOffset);
+        }
+        var results = new List<OutlineItem>(items.Count);
+        for (var i = 0; i < items.Count; i++)
+        {
+            var chars = lengths[i];
+            results.Add(items[i] with { Chars = chars, Minutes = (int)Math.Round(chars / 400.0) });
+        }
+        return results;
     }
 
     private static int FrontMatterEndOffset(string source)

@@ -26,6 +26,7 @@
     <Button Class="outline-row" AriaLabel="@Row.Item.Title" @onclick="Navigate">
         <text class="outline-number">@Row.Item.Number</text>
         <text class="outline-text">@Row.Item.Title</text>
+        <text class="outline-meta">@Row.Item.Chars 字@(Row.Item.Minutes >= 1 ? $" · {Row.Item.Minutes} 分钟" : "")</text>
     </Button>
 </div>
 
@@ -77,5 +78,18 @@
     }
 
     .outline-number { color: var(--muted); font-size: 11px; }
+
+    .outline-meta {
+        margin-left: auto;
+        flex: none;
+        font-size: 10.5px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .outline-line:hover .outline-meta, .outline-line.on .outline-meta {
+        color: var(--accent);
+        opacity: 0.85;
+    }
     .outline-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

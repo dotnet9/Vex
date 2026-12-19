@@ -343,6 +343,7 @@
 <style>
     .ws-root {
         height: 100vh;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
         background-color: var(--bg);
@@ -706,27 +707,6 @@
         font-weight: 400;
     }
 
-    @media (max-width: 1233px) {
-        .ws-frame .outline-pane {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            right: 0;
-            z-index: 60;
-            box-shadow: var(--pop-shadow);
-        }
-    }
-
-    @media (max-width: 1399px) {
-        .ws-frame[data-layout="three"] .outline-pane {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            right: 0;
-            z-index: 60;
-            box-shadow: var(--pop-shadow);
-        }
-    }
 </style>
 
 <style global>

@@ -20,6 +20,7 @@
                     <Button @key="option.Key" Class="layout-preset @(_layout?.State.Value == option.Key ? "on" : null)" role="menuitemradio" aria-checked="@(_layout?.State.Value == option.Key)" @onclick="option.Select">
                         <span class="layout-miniature">@Miniature(option.Key)</span>
                         <text class="layout-name">@T(option.Label)</text>
+                        <span class="preset-check">✓</span>
                     </Button>
                 }
             </div>
@@ -61,10 +62,10 @@
         width: 548px;
         max-width: calc(100vw - 24px);
         display: flex;
-        padding: 14px;
+        padding: 18px;
         border: 1px solid var(--border);
         border-radius: 12px;
-        background-color: var(--surface);
+        background-color: var(--panel);
         box-shadow: 0 16px 42px rgba(31, 49, 38, .15);
     }
 
@@ -87,9 +88,9 @@
         color: var(--fg);
     }
 
-    .layout-preset:hover {
-        border-color: var(--accent);
-        background-color: var(--accent-soft);
+    .layout-preset:hover:not(.on) {
+        border-color: var(--border);
+        background-color: var(--hover);
     }
 
     .ws-toolbar .layout-trigger.on {
@@ -153,6 +154,28 @@
         font-size: 12px;
         line-height: 16px;
         font-weight: 400;
+    }
+
+    .preset-check {
+        display: none;
+        position: absolute;
+        top: 3px;
+        right: 5px;
+        color: var(--accent);
+        font-size: 10px;
+    }
+
+    .layout-preset.on .preset-check {
+        display: block;
+    }
+
+    .layout-preset.on .layout-name {
+        color: var(--accent);
+        font-weight: 650;
+    }
+
+    .layout-preset.on .layout-miniature {
+        border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
     }
 
     .menu-dismiss {

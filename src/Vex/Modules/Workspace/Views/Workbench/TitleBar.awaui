@@ -279,13 +279,8 @@
                     @foreach (var index in System.Linq.Enumerable.Range(0, Vm.I18n.Cultures.Count))
                     {
                         <div @key="Vm.I18n.Cultures[index]" class="@(index == _highlighted.Value ? "language-option highlighted" : "language-option")" role="menuitem" aria-checked="@(index == Vm.I18n.SelectedIndex ? "true" : "false")" @onclick="() => SelectLanguage(index)">
+                            <div class="lang-chip">@(index == 0 ? "中" : index == 1 ? "繁" : index == 2 ? "EN" : "日")</div>
                             <text>@Vm.I18n.LanguageNames[index]</text>
-                            @if (index == Vm.I18n.SelectedIndex)
-                            {
-                                <svg class="language-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
-                                    <path d="m3 8 3 3 7-7" />
-                                </svg>
-                            }
                         </div>
                     }
                 </div>
@@ -591,7 +586,7 @@
         position: absolute;
         right: 0;
         top: 36px;
-        width: 148px;
+        width: 248px;
         padding: 6px;
         z-index: 150;
         border: 1px solid var(--line);
@@ -603,9 +598,11 @@
     .language-option {
         display: flex;
         align-items: center;
-        height: 36px;
+        gap: 10px;
+        min-height: 36px;
+        height: auto;
         padding: 6px 10px;
-        border-radius: 8px;
+        border-radius: var(--vex-radius-lg);
         color: var(--fg);
         font-size: 12px;
         cursor: pointer;
@@ -620,11 +617,29 @@
         background-color: var(--accent-soft);
     }
 
-    .language-check {
-        width: 14px;
-        height: 14px;
+    .language-option[aria-checked="true"]::after {
+        content: '✓';
         margin-left: auto;
-        color: var(--accent);
+        font-weight: 600;
+    }
+
+    .lang-chip {
+        width: 24px;
+        height: 24px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: var(--vex-radius-sm);
+        background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+        color: var(--accent-ink);
+        font-size: 11px;
+        font-weight: 600;
+        font-style: normal;
+    }
+
+    .language-option[aria-checked="true"] .lang-chip {
+        background-color: var(--accent);
+        color: var(--on-accent, #fff);
     }
 
     .tb-subwrap {

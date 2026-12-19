@@ -23,7 +23,7 @@
     @if (_rows?.State.Value is { Length: > 0 } rows)
     {
         <div class="structure-list">
-            <ItemsRepeater ItemsSource="@rows" ItemHeight="28" ScrollController="@_scroll" ItemTemplate="@_template" ItemKey="@RowKey" Style="height:100%;max-height:100%;border:none;" />
+            <ItemsRepeater ItemsSource="@rows" ItemHeight="32" ScrollController="@_scroll" ItemTemplate="@_template" ItemKey="@RowKey" Style="height:100%;max-height:100%;border:none;" />
         </div>
     }
     else
@@ -40,7 +40,7 @@
         width: 312px;
         min-height: 0;
         border-left: 1px solid var(--line);
-        background-color: var(--panel);
+        background-color: var(--sidebar, var(--panel));
     }
 
     .structure-list {
