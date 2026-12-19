@@ -1,12 +1,36 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
+using Microsoft.Win32;
 
 namespace Vex.Core.Services;
 
 public sealed record DetectedEditor(string Name, string ExecutablePath);
 
+internal sealed record EditorDescriptor(
+    string Name,
+    string[] UninstallPatterns,
+    string? UninstallExcludePattern,
+    string? ProtocolScheme,
+    string PathProbeName,
+    string[] InstallExeNames);
+
 public sealed class ExternalEditorDetector
 {
     private const int ScanTimeoutMilliseconds = 3000;
+
+    private static readonly EditorDescriptor[] Catalog =
+    [
+        new("VS Code", ["Microsoft Visual Studio Code"], null, "vscode", "code", ["Code.exe"]),
+        new("VS Code Insiders", ["Visual Studio Code Insiders"], null, "vscode-insiders", "code-insiders", ["Code - Insiders.exe"]),
+        new("Trae CN", ["Trae CN"], null, "trae-cn", "trae-cn", ["Trae CN.exe"]),
+        new("Trae", ["Trae"], "Trae CN", "trae", "trae", ["Trae.exe"]),
+        new("Visual Studio", ["Microsoft Visual Studio", "Visual Studio"], null, null, "", ["Common7\\IDE\\devenv.exe"]),
+        new("IntelliJ IDEA", ["IntelliJ IDEA"], null, null, "idea64", ["bin\\idea64.exe"]),
+        new("PyCharm", ["PyCharm"], null, null, "pycharm64", ["bin\\pycharm64.exe"]),
+        new("WebStorm", ["WebStorm"], null, null, "webstorm64", ["bin\\webstorm64.exe"]),
+        new("Rider", ["Rider"], null, null, "rider64", ["bin\\rider64.exe"]),
+        new("GoLand", ["GoLand"], null, null, "goland64", ["bin\\goland64.exe"]),
+    ];
 
     private IReadOnlyList<DetectedEditor>? _cache;
     private readonly object _syncRoot = new();
@@ -40,82 +64,207 @@ public sealed class ExternalEditorDetector
     private static IReadOnlyList<DetectedEditor> Scan()
     {
         var editors = new List<DetectedEditor>();
-        void Add(string name, string? path)
+        foreach (var descriptor in Catalog)
         {
-            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return;
-            if (editors.Any(e => PathsEqual(e.ExecutablePath, path))) return;
-            editors.Add(new DetectedEditor(name, path));
-        }
-
-        var code = FirstExisting(Expand("%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe"),
-            Expand("%ProgramFiles%\\Microsoft VS Code\\Code.exe"),
-            Expand("%ProgramFiles(x86)%\\Microsoft VS Code\\Code.exe")) ?? FindOnPath("Code.exe")
-            ?? ResolveWrapperSibling(FindOnPath("code.cmd")) ?? FindOnPath("code");
-        Add("VS Code", code);
-        var insiders = FirstExisting(Expand("%LOCALAPPDATA%\\Programs\\Microsoft VS Code Insiders\\Code - Insiders.exe")) ?? FindOnPath("Code - Insiders.exe");
-        Add("VS Code Insiders", insiders);
-
-        var trae = FirstExisting(Expand("%LOCALAPPDATA%\\Programs\\Trae\\Trae.exe"),
-            Expand("%LOCALAPPDATA%\\Programs\\Trae CN\\Trae.exe"),
-            Expand("%LOCALAPPDATA%\\Programs\\Trae\\bin\\Trae.exe"),
-            Expand("%ProgramFiles%\\Trae\\Trae.exe")) ?? FindOnPath("Trae.exe")
-            ?? ResolveWrapperSibling(FindOnPath("trae.cmd")) ?? FindOnPath("trae");
-        Add("Trae", trae);
-
-        Add("Visual Studio", LocateVisualStudio());
-
-        var idea = FindOnPath("idea64.exe") ?? FindOnPath("idea.cmd") ?? FindOnPath("idea")
-            ?? FirstExisting(Glob(Expand("%ProgramFiles%\\JetBrains"), "IntelliJ*", "idea64.exe"))
-            ?? FirstExisting(Glob(Expand("%LOCALAPPDATA%\\Programs"), "IntelliJ*", "idea64.exe"))
-            ?? FirstExisting(Glob(Expand("%APPDATA%\\JetBrains\\Toolbox\\apps"), "*", "idea64.exe", searchDepth: 4));
-        Add("IntelliJ IDEA", idea);
-
-        foreach (var (pattern, name) in new[]
-                 {
-                     ("pycharm64.exe", "PyCharm"),
-                     ("webstorm64.exe", "WebStorm"),
-                     ("rider64.exe", "Rider"),
-                     ("goland64.exe", "GoLand"),
-                 })
-        {
-            var tool = FirstExisting(Glob(Expand("%LOCALAPPDATA%\\JetBrains\\Toolbox\\apps"), "*", pattern, searchDepth: 4))
-                ?? FirstExisting(Glob(Expand("%ProgramFiles%\\JetBrains"), "*", pattern));
-            Add(name, tool);
+            var executable = ScanDescriptor(descriptor);
+            if (executable is null) continue;
+            if (editors.Any(editor => PathsEqual(editor.ExecutablePath, executable))) continue;
+            editors.Add(new DetectedEditor(descriptor.Name, executable));
         }
 
         return editors;
     }
 
-    private static string? LocateVisualStudio()
+    private static string? ScanDescriptor(EditorDescriptor descriptor)
     {
-        if (!OperatingSystem.IsWindows()) return null;
-        var vswhere = Expand("%ProgramFiles(x86)%\\Microsoft Visual Studio\\Installer\\vswhere.exe");
-        if (!File.Exists(vswhere)) return null;
-        try
+        if (OperatingSystem.IsWindows())
         {
-            using var process = Process.Start(new ProcessStartInfo
+            if (descriptor.ProtocolScheme is { } scheme
+                && TryParseCommandExe(FindProtocolHandlerCommand(scheme), out var protocolExe)
+                && File.Exists(protocolExe))
             {
-                FileName = vswhere,
-                Arguments = "-latest -products * -requires Microsoft.VisualStudio.Shell -property installationPath",
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                CreateNoWindow = true,
-            });
-            if (process is null) return null;
-            var read = process.StandardOutput.ReadToEndAsync();
-            if (!read.Wait(ScanTimeoutMilliseconds)) { try { process.Kill(); } catch { } return null; }
-            process.WaitForExit(ScanTimeoutMilliseconds);
-            var output = read.Result;
-            if (string.IsNullOrWhiteSpace(output)) return null;
-            var root = output.Trim().Split('\n').FirstOrDefault(line => !string.IsNullOrWhiteSpace(line));
-            if (string.IsNullOrWhiteSpace(root)) return null;
-            var devenv = Path.Combine(root.Trim(), "Common7", "IDE", "devenv.exe");
-            return File.Exists(devenv) ? devenv : null;
+                return protocolExe;
+            }
+
+            if (FindUninstallExecutable(descriptor) is { } uninstallExe) return uninstallExe;
+
+            if (descriptor.PathProbeName.Length > 0
+                && TryParseDisplayIcon(FindAppPathsTarget(descriptor.PathProbeName + ".exe"), out var appPathsExe)
+                && File.Exists(appPathsExe))
+            {
+                return appPathsExe;
+            }
         }
-        catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException)
+
+        if (descriptor.PathProbeName.Length == 0) return null;
+        return FirstExisting(FindOnPath(descriptor.PathProbeName + ".exe"),
+            ResolveWrapperSibling(FindOnPath(descriptor.PathProbeName + ".cmd")),
+            FindOnPath(descriptor.PathProbeName));
+    }
+
+    private static string? FindProtocolHandlerCommand(string scheme)
+    {
+        foreach (var classesRoot in new[] { Registry.ClassesRoot, Registry.CurrentUser.OpenSubKey("Software\\Classes"), Registry.LocalMachine.OpenSubKey("SOFTWARE\\Classes") })
+        {
+            if (classesRoot is null) continue;
+            try
+            {
+                using var command = classesRoot.OpenSubKey(scheme + "\\shell\\open\\command");
+                if (command?.GetValue(null) is string value && value.Trim().Length > 0) return value;
+            }
+            catch (Exception ex) when (ex is System.Security.SecurityException or IOException or ObjectDisposedException)
+            {
+            }
+        }
+
+        return null;
+    }
+
+    private static string? FindUninstallExecutable(EditorDescriptor descriptor)
+    {
+        foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
+        {
+            foreach (var relative in new[]
+                     {
+                         "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall",
+                         "Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall",
+                     })
+            {
+                using var uninstall = root.OpenSubKey(relative);
+                if (uninstall is null) continue;
+                foreach (var keyName in uninstall.GetSubKeyNames())
+                {
+                    using var entry = uninstall.OpenSubKey(keyName);
+                    if (entry is null) continue;
+                    if (entry.GetValue("DisplayName") is not string displayName) continue;
+                    if (!MatchesDescriptor(descriptor, displayName)) continue;
+                    if (ProbeEntryExecutable(entry, descriptor) is { } executable) return executable;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static bool MatchesDescriptor(EditorDescriptor descriptor, string displayName)
+    {
+        if (descriptor.UninstallExcludePattern is { } exclude
+            && displayName.Contains(exclude, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        return descriptor.UninstallPatterns.Any(pattern =>
+            displayName.StartsWith(pattern, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static string? ProbeEntryExecutable(RegistryKey entry, EditorDescriptor descriptor)
+    {
+        var displayIcon = entry.GetValue("DisplayIcon") as string;
+        if (TryParseDisplayIcon(displayIcon, out var iconExe)
+            && BelongsToDescriptor(iconExe, descriptor)
+            && File.Exists(iconExe))
+        {
+            return iconExe;
+        }
+
+        if (entry.GetValue("InstallLocation") is not string installLocation
+            || string.IsNullOrWhiteSpace(installLocation))
         {
             return null;
         }
+
+        foreach (var relative in descriptor.InstallExeNames)
+        {
+            try
+            {
+                var candidate = Path.Combine(installLocation.Trim(), relative);
+                if (File.Exists(candidate)) return candidate;
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
+            {
+            }
+        }
+
+        return null;
+    }
+
+    private static bool BelongsToDescriptor(string executable, EditorDescriptor descriptor)
+    {
+        try
+        {
+            var fileName = Path.GetFileName(executable);
+            return descriptor.InstallExeNames.Any(name =>
+                string.Equals(Path.GetFileName(name), fileName,
+                    OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal));
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    private static string? FindAppPathsTarget(string executableName)
+    {
+        foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
+        {
+            try
+            {
+                using var key = root.OpenSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\" + executableName);
+                if (key?.GetValue(null) is string value && value.Trim().Length > 0) return value;
+            }
+            catch (Exception ex) when (ex is System.Security.SecurityException or IOException or ObjectDisposedException)
+            {
+            }
+        }
+
+        return null;
+    }
+
+    public static bool TryParseCommandExe(string? command, [NotNullWhen(true)] out string? executable)
+    {
+        executable = null;
+        var trimmed = command?.Trim();
+        if (string.IsNullOrWhiteSpace(trimmed)) return false;
+        var token = trimmed.StartsWith('"')
+            ? trimmed.IndexOf('"', 1) is > 1 and var closing ? trimmed[1..closing] : null
+            : ExtractUnquotedExecutable(trimmed);
+        return token is not null && TryNormalizeExecutable(token, out executable);
+    }
+
+    public static bool TryParseDisplayIcon(string? displayIcon, [NotNullWhen(true)] out string? executable)
+    {
+        executable = null;
+        var trimmed = displayIcon?.Trim();
+        if (string.IsNullOrWhiteSpace(trimmed)) return false;
+        var token = trimmed.StartsWith('"')
+            ? trimmed.IndexOf('"', 1) is > 1 and var closing ? trimmed[1..closing] : null
+            : trimmed.LastIndexOf(',') is > 0 and var comma ? trimmed[..comma] : trimmed;
+        return token is not null && TryNormalizeExecutable(token, out executable);
+    }
+
+    private static string? ExtractUnquotedExecutable(string command)
+    {
+        for (var index = command.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+             index >= 0;
+             index = command.IndexOf(".exe", index + 1, StringComparison.OrdinalIgnoreCase))
+        {
+            var end = index + 4;
+            if (end >= command.Length) return command;
+            if (command[end] is ' ' or '\t' or '"') return command[..end];
+        }
+
+        return null;
+    }
+
+    private static bool TryNormalizeExecutable(string token, [NotNullWhen(true)] out string? executable)
+    {
+        executable = null;
+        var trimmed = token.Trim().Trim('"');
+        if (trimmed.Length == 0 || trimmed.Contains('%')) return false;
+        if (!trimmed.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return false;
+        executable = trimmed;
+        return true;
     }
 
     private static string? FirstExisting(params string?[] paths)
@@ -123,39 +272,6 @@ public sealed class ExternalEditorDetector
         foreach (var path in paths)
         {
             if (!string.IsNullOrWhiteSpace(path) && File.Exists(path)) return path;
-        }
-
-        return null;
-    }
-
-    private static string Expand(string path) => Environment.ExpandEnvironmentVariables(path);
-
-    private static string? Glob(string? root, string patternDirs, string fileName, int searchDepth = 2)
-    {
-        if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) return null;
-        try
-        {
-            foreach (var dir in Directory.GetDirectories(root, patternDirs))
-            {
-                var candidate = Path.Combine(dir, fileName);
-                if (File.Exists(candidate)) return candidate;
-                if (searchDepth <= 1) continue;
-                foreach (var sub in Directory.GetDirectories(dir))
-                {
-                    candidate = Path.Combine(sub, fileName);
-                    if (File.Exists(candidate)) return candidate;
-                    if (searchDepth <= 2) continue;
-                    foreach (var sub2 in Directory.GetDirectories(sub))
-                    {
-                        candidate = Path.Combine(sub2, fileName);
-                        if (File.Exists(candidate)) return candidate;
-                    }
-                }
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return null;
         }
 
         return null;
