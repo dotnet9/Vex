@@ -50,6 +50,8 @@ public interface IMarkdownRenderContext
 
         void RaiseLinkClicked(MarkdownLinkClickEventArgs args);
 
+        void RaiseLinkContextRequested(MarkdownLinkContextEventArgs args);
+
         void RaiseTocEntryClicked(int line);
 
         bool IsCodeBlockFolded(int blockKey);

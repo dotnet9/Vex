@@ -43,6 +43,12 @@ public sealed class ShellOverlayService(IUpdateService updates, IAppLocalizer lo
         return confirmed;
     }
 
+    public Task<bool> ConfirmOpenLinkAsync(string url) =>
+        OverlayDialog.ShowCustomAsync<bool>(
+            new ShellLinkConfirmationOverlayView(),
+            new ShellLinkConfirmationModel(localizer.Get(VexL.LinkConfirmText), url),
+            options: CreateOptions());
+
 
 
     public async Task ShowAboutAsync()

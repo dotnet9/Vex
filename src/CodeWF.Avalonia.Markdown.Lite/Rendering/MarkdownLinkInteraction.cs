@@ -1,3 +1,4 @@
+using global::Avalonia;
 using global::Avalonia.Controls;
 using global::Avalonia.Input;
 using global::Avalonia.Media;
@@ -123,11 +124,12 @@ internal static class MarkdownLinkInteraction
 
         segment.LinkActivated += (_, args) =>
         {
-            
-            
-            
+
+
+
             context.RaiseLinkClicked(args);
         };
+        segment.LinkContextRequested += (_, args) => context.RaiseLinkContextRequested(args);
     }
 
     public static void AttachLinkInteraction(
@@ -158,7 +160,7 @@ internal static class MarkdownLinkInteraction
                 return;
             }
 
-            
+
             var linkText = TryGetLinkSpan(textBlock, url)?.Text;
             var args = new MarkdownLinkClickEventArgs
             {
@@ -172,6 +174,20 @@ internal static class MarkdownLinkInteraction
                 UrlHelper.Open(url!);
             }
 
+            e.Handled = true;
+        };
+        textBlock.ContextRequested += (_, e) =>
+        {
+            if (!e.TryGetPosition(textBlock, out var position)) return;
+            if (!TryGetLinkAt(textBlock, position, out var url)) return;
+            var linkText = TryGetLinkSpan(textBlock, url)?.Text;
+            context.RaiseLinkContextRequested(new MarkdownLinkContextEventArgs
+            {
+                Url = url!,
+                LinkText = linkText,
+                Source = textBlock,
+                Position = position,
+            });
             e.Handled = true;
         };
     }
@@ -194,7 +210,10 @@ internal static class MarkdownLinkInteraction
         return null;
     }
 
-    public static bool TryGetLinkAtPointer(SelectableTextBlock textBlock, PointerEventArgs e, out string? url)
+    public static bool TryGetLinkAtPointer(SelectableTextBlock textBlock, PointerEventArgs e, out string? url) =>
+        TryGetLinkAt(textBlock, e.GetPosition(textBlock), out url);
+
+    public static bool TryGetLinkAt(SelectableTextBlock textBlock, Point position, out string? url)
     {
         url = null;
         if (textBlock.Tag is not IReadOnlyList<MarkdownLinkSpan> links || links.Count == 0)
@@ -202,7 +221,7 @@ internal static class MarkdownLinkInteraction
             return false;
         }
 
-        var hit = textBlock.TextLayout.HitTestPoint(e.GetPosition(textBlock));
+        var hit = textBlock.TextLayout.HitTestPoint(position);
         if (!hit.IsInside)
         {
             return false;

@@ -2470,6 +2470,11 @@ public partial class MarkdownViewer : TemplatedControl, Rendering.IMarkdownRende
     void Rendering.IMarkdownRenderContext.RaiseLinkClicked(MarkdownLinkClickEventArgs args) =>
         LinkClicked?.Invoke(this, args);
 
+        public event EventHandler<MarkdownLinkContextEventArgs>? LinkContextRequested;
+
+    void Rendering.IMarkdownRenderContext.RaiseLinkContextRequested(MarkdownLinkContextEventArgs args) =>
+        LinkContextRequested?.Invoke(this, args);
+
         public event EventHandler<int>? TocEntryClicked;
 
     void Rendering.IMarkdownRenderContext.RaiseTocEntryClicked(int line) =>

@@ -117,6 +117,10 @@ public sealed record AppSettings
     public bool? ImageCopy { get; init; }
     public bool? ImageRelative { get; init; }
     public string? ImageFolder { get; init; }
+
+    public string? LinkFileAction { get; init; }
+    public string? LinkDirectoryAction { get; init; }
+    public string? LinkExternalEditorPath { get; init; }
     public bool? WordCountVisible { get; init; }
     public bool? PinEditorToolbar { get; init; }
     public bool? PinReadingToolbar { get; init; }

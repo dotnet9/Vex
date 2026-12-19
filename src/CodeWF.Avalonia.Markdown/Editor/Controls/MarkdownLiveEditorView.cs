@@ -215,6 +215,8 @@ public partial class MarkdownLiveEditorView : UserControl
 
         public event EventHandler<string>? MarkdownChanged;
 
+        public event EventHandler<Shared.Rendering.MarkdownLinkClickEventArgs>? LinkActivated;
+
         public event EventHandler<MarkdownCaretEventArgs>? SelectionChanged;
 
         public event EventHandler<MarkdownEditorAction>? ActionRequested;
@@ -1342,7 +1344,8 @@ public partial class MarkdownLiveEditorView : UserControl
             MergeRequested = direction => MergeBlock(CurrentIndexOf(model), direction),
             IndentRequested = delta => ChangeIndent(delta),
             EditingStarted = _ => ActivateModel(model),
-            SplitRequested = SplitBlock
+            SplitRequested = SplitBlock,
+            LinkActivated = args => LinkActivated?.Invoke(this, args)
         };
         AttachAutoPair(view);
         view.Classes.Set("MdBeforeHeading", beforeHeading);

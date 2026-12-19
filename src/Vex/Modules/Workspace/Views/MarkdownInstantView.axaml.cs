@@ -66,6 +66,12 @@ public sealed partial class MarkdownInstantView : UserControl
             var indicator = this.FindControl<Border>("InstantLoadIndicator");
             if (indicator is not null) indicator.IsVisible = false;
         };
+        Editor.LinkActivated += (_, args) =>
+        {
+            args.Cancel = true;
+            _ = App.Services.GetRequiredService<Vex.Modules.Workspace.Services.MarkdownLinkService>()
+                .OpenAsync(args.Url, args.RequiresConfirmation);
+        };
         
         
         var htmlPasteConverter = App.Services.GetService<IMarkdownHtmlPasteConverter>();

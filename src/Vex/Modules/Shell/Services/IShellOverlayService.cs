@@ -9,6 +9,8 @@ public interface IShellOverlayService
 
         Task<bool> ConfirmDeleteAsync(string confirmationText, string warningText, string deletePath);
 
+    Task<bool> ConfirmOpenLinkAsync(string url);
+
 
 
     Task ShowAboutAsync();

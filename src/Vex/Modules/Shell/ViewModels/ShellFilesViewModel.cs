@@ -353,7 +353,7 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
             Avalonia.Threading.Dispatcher.UIThread.Post(() => ApplyDocumentFileSelectionChanged(command));
             return;
         }
-        
+
         _currentDocumentFile = command.SelectedFile;
         if (_workspaceFiles is not null)
         {
@@ -362,6 +362,23 @@ public sealed partial class ShellFilesViewModel : ReactiveObject, IRegionTabItem
             return;
         }
         SelectDocumentFileSilently(FindDocumentFileNode(DocumentFileNodes, command.SelectedFile));
+    }
+
+    [EventHandler]
+    public void ApplyDocumentPathRevealRequested(DocumentPathRevealRequestedCommand command)
+    {
+        var path = command.Path;
+        if (_workspaceFiles is not null && !Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
+        {
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => ApplyDocumentPathRevealRequested(command));
+            return;
+        }
+
+        var name = System.IO.Path.GetFileName(path.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar));
+        if (string.IsNullOrEmpty(name)) return;
+        var file = new DocumentFile(path, name,
+            System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path)) ?? string.Empty, string.Empty, string.Empty);
+        _ = RevealDocumentAsync(file);
     }
 
     private void SelectDocumentFileSilently(DocumentFileNode? documentFileNode)

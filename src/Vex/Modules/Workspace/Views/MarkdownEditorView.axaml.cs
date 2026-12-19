@@ -43,6 +43,8 @@ public partial class MarkdownEditorView : UserControl
                 new EditorSearchResultCommand(result.Message, result.CurrentIndex, result.TotalCount));
         MarkdownEditor.Navigated += (_, caret) =>
             ViewModel?.PublishSelectionChanged(caret.Line, caret.Column, caret.LineCount);
+        MarkdownEditor.LinkActivated += url =>
+            _ = App.Services.GetRequiredService<Vex.Modules.Workspace.Services.MarkdownLinkService>().OpenAsync(url);
         EventBus.Default.Subscribe<MarkdownDocumentSwitchedCommand>(OnDocumentSwitched);
     }
 

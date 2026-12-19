@@ -78,6 +78,7 @@ public partial class App : Application
         services.AddSingleton<IUpdateService, VexUpdateService>();
         services.AddSingleton<IAppSettingsStore, AppSettingsStore>();
         services.AddSingleton<EditorPreferences>();
+        services.AddSingleton<ExternalEditorDetector>();
         services.AddSingleton<ShellPreferencesViewModel>();
         services.AddSingleton<IAppLocalizer, AppLocalizer>();
         services.AddSingleton<IDocumentFileFactory, DocumentFileFactory>();
@@ -141,6 +142,7 @@ public partial class App : Application
         services.AddSingleton<McpSettingsViewModel>();
         services.AddSingleton<MarkdownEditorViewModel>();
         services.AddSingleton<MarkdownPreviewViewModel>();
+        services.AddSingleton<MarkdownLinkService>();
         services.AddSingleton<ShellActionCoordinator>();
         services.AddSingleton<MainWindowViewModel>();
 

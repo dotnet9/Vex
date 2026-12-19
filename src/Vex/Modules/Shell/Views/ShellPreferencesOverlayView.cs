@@ -10,6 +10,7 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using CodeWF.Avalonia.Controls.Controls;
 using CodeWF.Avalonia.Markdown.Controls;
+using Microsoft.Extensions.DependencyInjection;
 using Vex.Controls;
 using Vex.Core.Motion;
 using Vex.Core.Services;
@@ -35,7 +36,7 @@ public sealed class ShellPreferencesOverlayView : UserControl
     private int _mcpTab;
     private readonly (string Id, string Key)[] _categories =
     [ ("general", VexL.PrefGeneral), ("editor", VexL.PrefEditor),
-      ("images", VexL.PrefImages), ("appearance", VexL.PrefAppearance), ("export", VexL.Export), ("git", VexL.GitPrefCategory), ("mcp", "MCP") ];
+      ("images", VexL.PrefImages), ("links", VexL.PrefLinks), ("appearance", VexL.PrefAppearance), ("export", VexL.Export), ("git", VexL.GitPrefCategory), ("mcp", "MCP") ];
 
     public ShellPreferencesOverlayView(ShellPreferencesViewModel model, IAppLocalizer localizer, string category)
     {
@@ -120,7 +121,7 @@ public sealed class ShellPreferencesOverlayView : UserControl
         _openDataFolderLabel.Text = L(VexL.PrefOpenDataFolder);
         Avalonia.Automation.AutomationProperties.SetName(_openDataFolder, L(VexL.PrefOpenDataFolder));
         
-        string[] icons = ["M7 2H15L20 7V22H4V2Z M14 2V8H20", "M12 4H4V20H20V12 M18 2L22 6L12 16L8 17L9 13Z", "M3 5H21V19H3Z M8 11A1.5 1.5 0 1 0 8 11.01 M5 17L10 12L13 15L16 12L19 15", "M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 0-4H12a2 2 0 0 1 0-4h3.5a5.5 5.5 0 0 0 0-11H12Z M7.5 9h.1 M11 6.5h.1 M16 7.5h.1", "M21 15V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V15 M17 8L12 3L7 8 M12 3V15", "M6 3V15 M18 9A3 3 0 1 0 18 3A3 3 0 0 0 18 9 M6 21A3 3 0 1 0 6 15A3 3 0 0 0 6 21 M18 9A9 9 0 0 1 9 18", "M5 7L10 12L5 17 M13 17H20"];
+        string[] icons = ["M7 2H15L20 7V22H4V2Z M14 2V8H20", "M12 4H4V20H20V12 M18 2L22 6L12 16L8 17L9 13Z", "M3 5H21V19H3Z M8 11A1.5 1.5 0 1 0 8 11.01 M5 17L10 12L13 15L16 12L19 15", "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7", "M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 0-4H12a2 2 0 0 1 0-4h3.5a5.5 5.5 0 0 0 0-11H12Z M7.5 9h.1 M11 6.5h.1 M16 7.5h.1", "M21 15V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V15 M17 8L12 3L7 8 M12 3V15", "M6 3V15 M18 9A3 3 0 1 0 18 3A3 3 0 0 0 18 9 M6 21A3 3 0 1 0 6 15A3 3 0 0 0 6 21 M18 9A9 9 0 0 1 9 18", "M5 7L10 12L5 17 M13 17H20"];
         _navigation.ItemsSource = _categories.Select((c, i) =>
         {
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("17,*"), ColumnSpacing = 10 };
@@ -242,6 +243,13 @@ public sealed class ShellPreferencesOverlayView : UserControl
             case "images":
                 Toggle(page, VexL.PrefImageCopy, p, nameof(p.ImageCopy)); Toggle(page, VexL.PrefImageRelative, p, nameof(p.ImageRelative));
                 FolderRow(page, VexL.PrefImageFolder, p, nameof(p.ImageFolder));
+                break;
+            case "links":
+                Choice(page, VexL.PrefLinkFileOpen, p, nameof(p.LinkFileAction),
+                    [(L(VexL.PrefLinkActionInApp), "inapp"), (L(VexL.PrefLinkActionExplorer), "explorer"), (L(VexL.PrefLinkActionEditor), "editor")]);
+                Choice(page, VexL.PrefLinkDirOpen, p, nameof(p.LinkDirectoryAction),
+                    [(L(VexL.PrefLinkActionExplorer), "explorer"), (L(VexL.PrefLinkActionRevealTree), "tree"), (L(VexL.PrefLinkActionEditor), "editor")]);
+                BuildExternalEditorRows(page, p);
                 break;
             case "appearance":
                 
@@ -494,6 +502,84 @@ public sealed class ShellPreferencesOverlayView : UserControl
         var panel = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
         panel.Children.Add(text); Grid.SetColumn(browse, 1); panel.Children.Add(browse);
         Row(page, label, panel, fill: true);
+    }
+
+    private sealed record ExternalEditorOption(string Label, string? Path);
+
+    private void BuildExternalEditorRows(StackPanel page, Vex.Core.Services.EditorPreferences p)
+    {
+        var detector = App.Services.GetRequiredService<Vex.Core.Services.ExternalEditorDetector>();
+        var options = new List<ExternalEditorOption>();
+        var combo = new ComboBox { Name = "LinkExternalEditor", Classes = { "pref-field" }, MinWidth = 220 };
+        var rescan = new Button { Classes = { "pref-browse" }, Content = "⟳" };
+        ToolTipHelper.SetText(rescan, L(VexL.PrefLinkEditorScan));
+        var picker = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        picker.Children.Add(combo); picker.Children.Add(rescan);
+        Row(page, VexL.PrefLinkActionEditor, picker, VexL.PrefLinkEditorNote);
+
+        var text = new TextBox { Name = "LinkExternalEditorPath", Classes = { "pref-field-fill" } };
+        text.Bind(TextBox.TextProperty, new Binding(nameof(Vex.Core.Services.EditorPreferences.LinkExternalEditorPath)) { Source = p, Mode = BindingMode.TwoWay });
+        var browse = new Button { Content = "…", Classes = { "pref-browse" } };
+        browse.Click += async (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(this) is not { } owner) return;
+            var files = await owner.StorageProvider.OpenFilePickerAsync(new Avalonia.Platform.Storage.FilePickerOpenOptions
+            {
+                AllowMultiple = false,
+                Title = L(VexL.PrefLinkEditorPath),
+                FileTypeFilter = [new Avalonia.Platform.Storage.FilePickerFileType("exe") { Patterns = ["*.exe", "*.cmd", "*.bat"] }],
+            });
+            if (files.FirstOrDefault() is { } selected && Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(selected) is { } file)
+                p.LinkExternalEditorPath = file;
+        };
+        var pathPanel = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
+        pathPanel.Children.Add(text); Grid.SetColumn(browse, 1); pathPanel.Children.Add(browse);
+        Row(page, VexL.PrefLinkEditorPath, pathPanel, fill: true);
+
+        var status = new TextBlock { FontSize = 12, LineHeight = 18, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
+        BindResource(status, TextBlock.ForegroundProperty, "VexMutedBrush");
+        page.Children.Add(status);
+
+        void SyncSelection()
+        {
+            var current = p.LinkExternalEditorPath;
+            var index = options.FindIndex(o => o.Path is not null && string.Equals(o.Path, current, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal));
+            combo.SelectedIndex = index >= 0 ? index : options.Count - 1;
+        }
+
+        void ApplyItems(IReadOnlyList<Vex.Core.Services.DetectedEditor> editors)
+        {
+            options.Clear();
+            options.AddRange(editors.Select(e => new ExternalEditorOption(e.Name, e.ExecutablePath)));
+            options.Add(new ExternalEditorOption(L(VexL.PrefLinkEditorCustom), null));
+            combo.ItemsSource = options.Select(o => o.Label).ToArray();
+            SyncSelection();
+            status.Text = editors.Count == 0 ? L(VexL.PrefLinkEditorEmpty) : string.Empty;
+        }
+
+        combo.SelectionChanged += (_, _) =>
+        {
+            if (combo.SelectedIndex < 0 || combo.SelectedIndex >= options.Count) return;
+            if (options[combo.SelectedIndex].Path is { } path) p.LinkExternalEditorPath = path;
+        };
+
+        void OnPreferenceChanged(object? sender, PropertyChangedEventArgs args)
+        {
+            if (args.PropertyName == nameof(Vex.Core.Services.EditorPreferences.LinkExternalEditorPath)) SyncSelection();
+        }
+
+        async void StartScan()
+        {
+            status.Text = L(VexL.PrefLinkEditorScanning);
+            rescan.IsEnabled = false;
+            var editors = await detector.DetectAsync();
+            ApplyItems(editors);
+            rescan.IsEnabled = true;
+        }
+
+        rescan.Click += (_, _) => { detector.Invalidate(); StartScan(); };
+        combo.AttachedToVisualTree += (_, _) => { p.PropertyChanged += OnPreferenceChanged; StartScan(); };
+        combo.DetachedFromVisualTree += (_, _) => p.PropertyChanged -= OnPreferenceChanged;
     }
     private Border Frame(Control child, Thickness border)
     {

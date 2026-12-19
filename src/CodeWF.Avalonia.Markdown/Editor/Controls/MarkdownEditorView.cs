@@ -51,6 +51,8 @@ public partial class MarkdownEditorView : UserControl
     private string _lastText = string.Empty;
     private bool _autoPairEnabled = true;
 
+    public Action<string>? LinkActivated { get; set; }
+
     static MarkdownEditorView()
     {
         HeaderTextProperty.Changed.AddClassHandler<MarkdownEditorView>((view, _) => view.UpdatePaneHead());
@@ -70,6 +72,33 @@ public partial class MarkdownEditorView : UserControl
     public MarkdownEditorView()
         : this(new MarkdownEditorOptions(), null, null, null)
     {
+    }
+
+    private void OnEditorAreaPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if ((e.KeyModifiers & KeyModifiers.Control) == 0
+            || !e.GetCurrentPoint(_editor.TextArea).Properties.IsLeftButtonPressed
+            || _editor.Document is not { } document)
+        {
+            return;
+        }
+
+        var offset = GetOffsetFromMouse(e.GetPosition(_editor.TextArea.TextView));
+        if (offset is null || offset < 0 || offset > document.TextLength) return;
+        var line = document.GetLineByOffset(offset.Value);
+        var url = MarkdownLinkLocator.FindLinkAtColumn(document.GetText(line), offset.Value - line.Offset);
+        if (url is null) return;
+        LinkActivated?.Invoke(url);
+        e.Handled = true;
+    }
+
+    private int? GetOffsetFromMouse(Point positionRelativeToTextView)
+    {
+        var textView = _editor.TextArea.TextView;
+        var position = positionRelativeToTextView + textView.ScrollOffset;
+        if (textView.GetVisualLineFromVisualTop(position.Y) is not { } visualLine || visualLine.TextLines is null) return null;
+        var visualColumn = visualLine.GetVisualColumn(position);
+        return visualLine.GetRelativeOffset(visualColumn) + visualLine.FirstDocumentLine.Offset;
     }
 
     public MarkdownEditorView(
@@ -105,6 +134,7 @@ public partial class MarkdownEditorView : UserControl
         _editor.TextArea.TextEntering += OnTextEntering;
         _editor.TextChanged += (_, _) => RaiseMarkdownChanged();
         _editor.TextArea.Caret.PositionChanged += (_, _) => RaiseSelectionChanged();
+        _editor.TextArea.PointerPressed += OnEditorAreaPointerPressed;
         _editor.AddHandler(KeyDownEvent, OnEditorKeyDown, RoutingStrategies.Tunnel);
         InitializeSelectionToolbar();
 

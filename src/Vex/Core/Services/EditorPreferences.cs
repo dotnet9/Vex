@@ -42,6 +42,9 @@ public sealed class EditorPreferences(IAppSettingsStore settings) : ReactiveObje
     public bool ImageCopy { get => settings.Current.ImageCopy ?? true; set => Set(s => s with { ImageCopy = value }); }
     public bool ImageRelative { get => settings.Current.ImageRelative ?? true; set => Set(s => s with { ImageRelative = value }); }
     public string ImageFolder { get => settings.Current.ImageFolder ?? "assets"; set => Set(s => s with { ImageFolder = value ?? "" }); }
+    public string LinkFileAction { get => settings.Current.LinkFileAction ?? "inapp"; set => Set(s => s with { LinkFileAction = value ?? "" }); }
+    public string LinkDirectoryAction { get => settings.Current.LinkDirectoryAction ?? "explorer"; set => Set(s => s with { LinkDirectoryAction = value ?? "" }); }
+    public string LinkExternalEditorPath { get => settings.Current.LinkExternalEditorPath ?? ""; set => Set(s => s with { LinkExternalEditorPath = value ?? "" }); }
     public bool WordCountVisible { get => settings.Current.WordCountVisible ?? true; set => Set(s => s with { WordCountVisible = value }); }
     public bool PinEditorToolbar { get => settings.Current.PinEditorToolbar ?? true; set => Set(s => s with { PinEditorToolbar = value }); }
     public bool PinReadingToolbar { get => settings.Current.PinReadingToolbar ?? true; set => Set(s => s with { PinReadingToolbar = value }); }

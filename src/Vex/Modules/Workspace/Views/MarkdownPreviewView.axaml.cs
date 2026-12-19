@@ -5,8 +5,10 @@ using Avalonia.Interactivity;
 using Avalonia.Input;
 using Avalonia.Threading;
 using CodeWF.Avalonia.Markdown.Controls;
+using CodeWF.Avalonia.Markdown.Shared.Rendering;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
+using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -177,6 +179,8 @@ public partial class MarkdownPreviewView : UserControl
         };
         DetachedFromVisualTree += (_, _) => PreviewMarkdownViewer.TaskWriteBackRequested -= OnTaskWriteBackRequested;
         DetachedFromVisualTree += (_, _) => PreviewMarkdownViewer.TocEntryClicked -= OnTocEntryClicked;
+        DetachedFromVisualTree += (_, _) => PreviewMarkdownViewer.LinkClicked -= OnPreviewLinkClicked;
+        DetachedFromVisualTree += (_, _) => PreviewMarkdownViewer.LinkContextRequested -= OnPreviewLinkContextRequested;
         
         DetachedFromVisualTree += (_, _) =>
         {
@@ -206,6 +210,10 @@ public partial class MarkdownPreviewView : UserControl
         PreviewMarkdownViewer.TaskWriteBackRequested += OnTaskWriteBackRequested;
         PreviewMarkdownViewer.TocEntryClicked -= OnTocEntryClicked;
         PreviewMarkdownViewer.TocEntryClicked += OnTocEntryClicked;
+        PreviewMarkdownViewer.LinkClicked -= OnPreviewLinkClicked;
+        PreviewMarkdownViewer.LinkClicked += OnPreviewLinkClicked;
+        PreviewMarkdownViewer.LinkContextRequested -= OnPreviewLinkContextRequested;
+        PreviewMarkdownViewer.LinkContextRequested += OnPreviewLinkContextRequested;
         CodeWF.Avalonia.Markdown.Controls.WindowedStackPanel.OscillatingEntry -= OnOscillatingEntry;
         CodeWF.Avalonia.Markdown.Controls.WindowedStackPanel.OscillatingEntry += OnOscillatingEntry;
         
@@ -274,6 +282,15 @@ public partial class MarkdownPreviewView : UserControl
 
     
     
+    private void OnPreviewLinkClicked(object? sender, MarkdownLinkClickEventArgs args)
+    {
+        args.Cancel = true;
+        _ = App.Services.GetRequiredService<MarkdownLinkService>().OpenAsync(args.Url, args.RequiresConfirmation);
+    }
+
+    private void OnPreviewLinkContextRequested(object? sender, MarkdownLinkContextEventArgs args) =>
+        MarkdownLinkContextMenu.Show(PreviewMarkdownViewer, args.Url, args.LinkText);
+
     private void OnTocEntryClicked(object? sender, int line) =>
         CodeWF.Toolkit.EventBus.EventBus.Default.Publish(
             new Vex.Core.Messaging.NavigateToLineCommand(line));

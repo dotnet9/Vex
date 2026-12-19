@@ -371,6 +371,8 @@ internal sealed class MarkdownBlockView : UserControl
 
         public Action<MarkdownBlockView, int>? SplitRequested { get; set; }
 
+    public Action<Shared.Rendering.MarkdownLinkClickEventArgs>? LinkActivated { get; set; }
+
     public MarkdownBlockModel Model { get; }
 
     private bool _renderQuoteAsParagraph;
@@ -618,10 +620,17 @@ internal sealed class MarkdownBlockView : UserControl
         var url = MarkdownTextRunParser.Parse(ModelText)
             .Where(run => run.LinkUrl is not null
                 && offset >= run.SourceStart && offset < run.SourceStart + run.Text.Length)
-            .Select(run => run.LinkUrl)
+            .Select(run => (Url: run.LinkUrl, Text: run.Text))
             .FirstOrDefault();
-        if (url is null) return;
-        Shared.Rendering.MarkdownUrlPolicy.Open(url);
+        if (url.Url is null) return;
+        var args = new Shared.Rendering.MarkdownLinkClickEventArgs
+        {
+            Url = url.Url,
+            LinkText = url.Text,
+            RequiresConfirmation = Shared.Rendering.MarkdownUrlPolicy.IsMisleadingLinkText(url.Text, url.Url),
+        };
+        LinkActivated?.Invoke(args);
+        if (!args.Cancel) Shared.Rendering.MarkdownUrlPolicy.Open(args.Url);
         e.Handled = true;
     }
 

@@ -90,6 +90,9 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private const string ImageCopy = nameof(AppSettings.ImageCopy);
     private const string ImageRelative = nameof(AppSettings.ImageRelative);
     private const string ImageFolder = nameof(AppSettings.ImageFolder);
+    private const string LinkFileAction = nameof(AppSettings.LinkFileAction);
+    private const string LinkDirectoryAction = nameof(AppSettings.LinkDirectoryAction);
+    private const string LinkExternalEditorPath = nameof(AppSettings.LinkExternalEditorPath);
     private const string WordCountVisible = nameof(AppSettings.WordCountVisible);
     private const string ContentZoom = nameof(AppSettings.ContentZoom);
     private const string MapZoom = nameof(AppSettings.MapZoom);
@@ -204,6 +207,9 @@ public sealed class AppSettingsStore : IAppSettingsStore
             ImageCopy = Get<bool?>(configuration, ImageCopy),
             ImageRelative = Get<bool?>(configuration, ImageRelative),
             ImageFolder = Get<string>(configuration, ImageFolder) ?? "assets",
+            LinkFileAction = Choice(configuration, LinkFileAction, "inapp", "inapp", "explorer", "editor"),
+            LinkDirectoryAction = Choice(configuration, LinkDirectoryAction, "explorer", "explorer", "tree", "editor"),
+            LinkExternalEditorPath = Get<string>(configuration, LinkExternalEditorPath),
             WordCountVisible = Get<bool?>(configuration, WordCountVisible),
             ContentZoom = Get<double?>(configuration, ContentZoom),
             MapZoom = Get<double?>(configuration, MapZoom),
@@ -313,6 +319,9 @@ public sealed class AppSettingsStore : IAppSettingsStore
                 [ImageCopy] = settings.ImageCopy,
                 [ImageRelative] = settings.ImageRelative,
                 [ImageFolder] = settings.ImageFolder,
+                [LinkFileAction] = settings.LinkFileAction,
+                [LinkDirectoryAction] = settings.LinkDirectoryAction,
+                [LinkExternalEditorPath] = settings.LinkExternalEditorPath,
                 [WordCountVisible] = settings.WordCountVisible,
                 [ContentZoom] = settings.ContentZoom,
                 [MapZoom] = settings.MapZoom,

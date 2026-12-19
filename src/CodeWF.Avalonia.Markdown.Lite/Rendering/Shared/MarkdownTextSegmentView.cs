@@ -55,6 +55,8 @@ public sealed class MarkdownTextSegmentView : Control, IMarkdownTextSelectionVis
 
 		public event EventHandler<MarkdownLinkClickEventArgs>? LinkActivated;
 
+		public event EventHandler<MarkdownLinkContextEventArgs>? LinkContextRequested;
+
 	private MarkdownSegmentContent? _content;
 	private IReadOnlyList<MarkdownLinkSpan> _links = [];
 	private readonly List<(string Text, GenericTextRunProperties Props)> _runs = [];
@@ -72,6 +74,28 @@ public sealed class MarkdownTextSegmentView : Control, IMarkdownTextSelectionVis
 	{
 		get => GetValue(ContentProperty);
 		set => SetValue(ContentProperty, value);
+	}
+
+	internal MarkdownTextSegmentView()
+	{
+		ContextRequested += (_, e) =>
+		{
+			if (!e.TryGetPosition(this, out var position)) return;
+			var link = HitTestLink(position);
+			if (link is null)
+			{
+				return;
+			}
+
+			LinkContextRequested?.Invoke(this, new MarkdownLinkContextEventArgs
+			{
+				Url = link.Url,
+				LinkText = link.Text,
+				Source = this,
+				Position = position,
+			});
+			e.Handled = true;
+		};
 	}
 
 	public IBrush? Foreground
