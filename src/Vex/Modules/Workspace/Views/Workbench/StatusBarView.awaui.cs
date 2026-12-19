@@ -53,7 +53,7 @@ public sealed partial class StatusBarView
         }
         return Layout switch
         {
-            "instant" or "instant-map" => T(VexL.WBInstantHint),
+            "instant" or "instant-map" => string.Empty,
             "read" or "map" or "three" or "source-render" or "source-map" => string.Empty,
             _ => T(VexL.SourcePaneHint),
         };

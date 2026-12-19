@@ -41,8 +41,8 @@
     .outline-line {
         display: flex;
         align-items: center;
-        border-radius: 6px;
-        height: 28px;
+        border-radius: var(--vex-radius-xs);
+        min-height: 32px;
         min-width: 0;
     }
 
@@ -52,8 +52,8 @@
     .outline-line[data-level="5"] { padding-left: 48px; }
     .outline-line[data-level="6"] { padding-left: 60px; }
 
-    .outline-line:hover { background-color: var(--hover); }
-    .outline-line.on { background-color: var(--accent-soft); }
+    .outline-line:hover { background-color: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
+    .outline-line.on { background-color: var(--selected); }
 
     .outline-line .outline-row, .outline-line .outline-chevron {
         background-color: transparent;

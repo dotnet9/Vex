@@ -1,4 +1,4 @@
-<div class="outline-pane">
+<div class="outline-pane" data-numbers="@(Vm.OutlineNumbersVisible ? "on" : "off")">
     <div class="panel-head">
         <text class="panel-title">@Vm.T(VexL.OutlineTitle)</text>
         <Button Class="panel-close" AriaLabel="@Vm.T(VexL.NavOutlineCollapse)" @onclick="() => Closed?.Invoke()">
@@ -53,5 +53,9 @@
         font-size: 12px;
         color: var(--muted);
         padding: 22px 12px;
+    }
+
+    .outline-pane[data-numbers="off"] .outline-number {
+        display: none;
     }
 </style>

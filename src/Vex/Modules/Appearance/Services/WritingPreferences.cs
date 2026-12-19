@@ -14,6 +14,7 @@ public sealed record WritingPreferences
     public bool MapToolbarPinned { get; init; } = true;
     public bool Wrap { get; init; }
     public bool ShowCount { get; init; } = true;
+    public bool OutlineNumbers { get; init; }
     public bool ShowWatermark { get; init; }
     public string? Watermark { get; init; }
     public int Size { get; init; } = 21;

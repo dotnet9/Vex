@@ -26,7 +26,6 @@
                     </div>
                 }
                     <TextBox Class="instant-editor" Text="@_draft.Value" TextChanged="OnDraftInput" AcceptsReturn="true" />
-                    <text class="instant-hint">@T(VexL.InstantHint)</text>
                 </div>
             }
             else if (IsFrontMatterBlock(block))
@@ -79,6 +78,10 @@
             }
         }
     </div>
+    @if (!Reader)
+    {
+        <text class="instant-hint">@T(VexL.WBInstantHint)</text>
+    }
     @if (_blockMenu?.Value is { } menuBlock)
     {
         <div class="block-menu-dismiss" @onclick="CloseBlockMenu"></div>
@@ -227,46 +230,47 @@
         color: var(--fg);
         margin-top: 27px;
         margin-bottom: 6px;
+        font-size: 1.125em;
     }
 
     .instant-heading .heading-label {
-        font-size: 1.125em;
         font-weight: 650;
-        line-height: 1.6;
     }
 
     .instant-heading[data-level="1"] {
         margin-top: 0;
         margin-bottom: 1px;
+        font-size: 2em;
     }
 
     .instant-heading[data-level="1"] .heading-label {
-        padding-bottom: 18px;
-        font-size: 2em;
-        line-height: 1.4;
+        padding-bottom: 14px;
+        line-height: 1.45;
         border-bottom: 1px solid var(--line);
+    }
+
+    .instant-heading[data-level="2"] {
+        font-size: 1.4em;
     }
 
     .instant-heading[data-level="2"] .heading-label {
         border-left: 3px solid var(--accent);
-        padding-left: 14px;
-        font-size: 1.375em;
-        line-height: 1.8;
+        padding: 2px 0 2px 14px;
+        line-height: 1.6;
     }
 
     .instant-heading[data-level="3"] {
         margin-top: 12px;
         margin-bottom: 0;
-        padding-bottom: 0;
+        font-size: 1.15em;
+    }
+
+    .instant-heading[data-level="3"] .heading-label {
+        line-height: 1.65;
     }
 
     .instant-heading[data-level="3"] + .plain-paragraph {
         padding-top: 0;
-    }
-
-    .instant-pane-root:not(.reader) .instant-heading[data-level="2"] {
-        padding-top: 3px;
-        padding-bottom: 4px;
     }
 
     .instant-pane-root:not(.reader) .plain-quote {
@@ -534,8 +538,12 @@
     }
 
     .instant-hint {
-        font-size: 10px;
+        flex: none;
+        font-size: 11px;
         color: var(--muted);
+        padding: 9px 20px;
+        border-top: 1px solid var(--border);
+        background-color: var(--panel);
     }
 
 </style>

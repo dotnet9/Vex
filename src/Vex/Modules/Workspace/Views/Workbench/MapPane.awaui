@@ -360,7 +360,7 @@
         display: flex;
         align-items: stretch;
         gap: 6px;
-        border-radius: 6px;
+        border-radius: 10px;
         border: 1.5px solid var(--accent);
         background-color: var(--accent-soft);
         color: var(--fg);
@@ -391,6 +391,7 @@
 
     .map-node.selected {
         border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 17%, transparent), 0 7px 18px rgba(42, 62, 49, .08);
     }
 
     .map-node-button {
@@ -399,7 +400,7 @@
         gap: 8px;
         width: 100%;
         min-width: 0px;
-        padding: 10px 12px;
+        padding: 11px 13px;
         border: none;
         background-color: transparent;
         color: inherit;
@@ -413,9 +414,9 @@
         flex: 1;
         display: block;
         min-width: 0px;
-        font-size: 13px;
-        font-weight: 600;
-        line-height: 1.55;
+        font-size: 14px;
+        font-weight: 650;
+        line-height: 1.58;
         overflow-wrap: anywhere;
     }
 

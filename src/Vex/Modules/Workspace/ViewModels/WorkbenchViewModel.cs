@@ -2233,6 +2233,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public int EditorPrefsVersion { get; private set; }
     public WritingPreferences Writing { get; private set; } = new();
+    public bool OutlineNumbersVisible => Writing.OutlineNumbers;
     public string WatermarkText => Writing.Watermark ?? $"{T(VexL.ChineseName)} {T(VexL.AppName)}";
 
     public void ConfigureWriting(WritingPreferences options)
@@ -2252,6 +2253,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         _attachmentService.SetDirectory(Writing.AssetFolder);
         EditorPrefsVersion++;
         RaisePropertyChanged(nameof(Writing));
+        RaisePropertyChanged(nameof(OutlineNumbersVisible));
         RaisePropertyChanged(nameof(EditorPrefsVersion));
     }
 

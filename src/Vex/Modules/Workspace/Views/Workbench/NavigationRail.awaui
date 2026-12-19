@@ -74,7 +74,7 @@
     }
 
     .rail-item.on {
-        background-color: var(--accent-soft);
+        background-color: var(--selected);
         color: var(--accent);
     }
 

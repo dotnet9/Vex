@@ -512,13 +512,14 @@
 
     .splitter-pill {
         width: 3px;
-        height: 44px;
+        height: 36px;
         border-radius: 999px;
-        background-color: var(--border);
+        background-color: transparent;
     }
 
-    .sidebar-splitter:hover .splitter-pill {
-        background-color: var(--accent);
+    .sidebar-splitter:hover .splitter-pill,
+    .sidebar-splitter:focus-visible .splitter-pill {
+        background-color: color-mix(in srgb, var(--fg) 24%, transparent);
     }
 
     .panel-head {

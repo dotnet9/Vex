@@ -45,8 +45,6 @@
 .root-retry:hover{color:var(--accent);background:var(--accent-soft)}
 
 .aw-tree-view{background:transparent;border:none}
-.sidebar-splitter{width:1px;background:var(--line)}
-.sidebar-splitter:hover{width:5px;background:var(--accent-soft,var(--hover))}
 
 .sort-cycle{min-height:24px;border-color:transparent;background:transparent;color:var(--muted)}
 .sort-cycle:hover{color:var(--accent);background:var(--hover)}

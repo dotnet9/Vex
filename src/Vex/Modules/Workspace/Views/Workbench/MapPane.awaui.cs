@@ -272,7 +272,7 @@ public sealed partial class MapPane
             }
             used += advance;
         }
-        return (width, (node.IsHeading || node.IsRoot ? 26f : 22f) + rows * 20f);
+        return (width, 22f + rows * 20f);
     }
 
     private string MapTitle()
@@ -352,7 +352,8 @@ public sealed partial class MapPane
             var color = Vm.MapStyle == "colorful" && index >= 0
                 ? ChapterMapLayout.BranchColor(index) : "currentColor";
             builder.Append("<path d=\"").Append(link.Path)
-                .Append("\" fill=\"none\" stroke=\"").Append(color).Append("\" stroke-width=\"1.5\"/>");
+                .Append("\" fill=\"none\" stroke=\"").Append(color)
+                .Append("\" stroke-width=\"1.8\" vector-effect=\"non-scaling-stroke\"/>");
         }
         builder.Append("</svg>");
         _links = SvgDocument.Parse(builder.ToString());
@@ -362,8 +363,7 @@ public sealed partial class MapPane
     private string LinksStyle(ChapterMapLayout.Graph graph)
     {
         return "position:absolute;left:0;top:0;width:" + F(graph.Width) + "px;height:" + F(graph.Height)
-            + (Vm.MapStyle == "mono" ? "px;color:var(--fg);opacity:0.7;pointer-events:none;" :
-                "px;color:var(--accent);opacity:0.55;pointer-events:none;");
+            + "px;color:color-mix(in srgb,var(--accent) 58%,var(--border));opacity:0.68;pointer-events:none;";
     }
 
     private string NodeClass(ChapterMapLayout.Item item)

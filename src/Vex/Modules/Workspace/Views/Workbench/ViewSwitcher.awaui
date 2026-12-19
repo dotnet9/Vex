@@ -56,8 +56,20 @@
     }
 
     .view-switch .switch-btn.on {
-        background-color: var(--accent-soft);
-        border-bottom: 2px solid var(--accent);
+        position: relative;
+        background-color: var(--selected);
+        border-bottom: none;
         color: var(--fg);
+    }
+
+    .view-switch .switch-btn.on::after {
+        content: "";
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        bottom: 0;
+        height: 2px;
+        border-radius: 1px;
+        background-color: var(--accent);
     }
 </style>
