@@ -6,6 +6,7 @@ using AwAUI.UI;
 using StreamMark.AwAUI;
 using StreamMark.AwAUI.Extensions;
 using StreamMark.Mermaid;
+using Vex.Modules.Workspace.Services;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
 
@@ -15,15 +16,13 @@ public sealed partial class DocumentWindowView
 
     public string Title { get; set; } = string.Empty;
 
-    public MarkdownServices Services { get; } = new()
-    {
-        Plugins = [new MermaidPlugin()],
-    };
+    private DocumentMarkdownPipeline Pipeline { get; } = new();
 
     private State<string>? _text;
 
     protected override void OnMount()
     {
+        Pipeline.Update(Path);
         try
         {
             _text = new State<string>(File.ReadAllText(Path));
@@ -38,5 +37,6 @@ public sealed partial class DocumentWindowView
     protected override void OnUnmount()
     {
         _text = null;
+        Pipeline.Dispose();
     }
 }

@@ -4,6 +4,7 @@ using AwAUI;
 using AwAUI.UI;
 using StreamMark.AwAUI.Extensions;
 using StreamMark.Mermaid;
+using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
@@ -16,19 +17,24 @@ public sealed partial class PresentationBar
     private readonly State<bool> _outline = new(true);
     private readonly State<bool> _map = new(false);
     private readonly State<double> _scale = new(150);
-    private readonly MarkdownServices _services = new() { Plugins = [new MermaidPlugin()] };
+    private readonly DocumentMarkdownPipeline _pipeline = new();
     private static readonly Func<object?, object> SlideKey = value => ((PresentationSlide)value!).Index;
     private Func<object?, Node>? _template;
 
     protected override void OnMount()
     {
         _template = RenderSlide;
+        _pipeline.Update(Vm.FilePath);
         Vm.PropertyChanged += OnChanged;
         Root?.RequestAfterLayout(FocusDeck);
         Invalidate();
     }
 
-    protected override void OnUnmount() => Vm.PropertyChanged -= OnChanged;
+    protected override void OnUnmount()
+    {
+        Vm.PropertyChanged -= OnChanged;
+        _pipeline.Dispose();
+    }
 
     private void FocusDeck() => _deck.Current?.Focus();
 

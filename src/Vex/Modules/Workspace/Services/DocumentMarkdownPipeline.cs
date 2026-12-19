@@ -1,0 +1,63 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using AwA.Arc;
+using StreamMark.AwAUI;
+using StreamMark.AwAUI.Extensions;
+using StreamMark.AwAUI.Images;
+using StreamMark.AwAUI.Plugins;
+using StreamMark.Mermaid;
+
+namespace Vex.Modules.Workspace.Services;
+
+public sealed class DocumentMarkdownPipeline : IDisposable
+{
+    private string? _root;
+    private ImagePipeline? _images;
+
+    public MarkdownServices Services { get; private set; } = CreateServices(null);
+
+    public string? ImageBaseUri { get; private set; }
+
+    public void Update(string? documentPath)
+    {
+        if (string.IsNullOrEmpty(documentPath))
+        {
+            if (_root is null) return;
+            _root = null;
+        }
+        else
+        {
+            var full = Path.GetFullPath(documentPath);
+            var root = Path.GetDirectoryName(full);
+            if (string.Equals(_root, root, StringComparison.OrdinalIgnoreCase)) return;
+            _root = root;
+            _images?.Dispose();
+            _images = new ImagePipeline(new ImagePipelineOptions
+            {
+                Policy = new ImagePolicy { AllowedFileRoots = [root!] },
+            });
+            ImageBaseUri = new Uri(new Uri(full), ".").AbsoluteUri;
+            Services = CreateServices(_images);
+            return;
+        }
+        _images?.Dispose();
+        _images = null;
+        ImageBaseUri = null;
+        Services = CreateServices(null);
+    }
+
+    private static MarkdownServices CreateServices(ImagePipeline? images)
+    {
+        IReadOnlyList<IMarkdownPlugin> plugins = [new MermaidPlugin(), new MarkdownHighlightPlugin()];
+        return images is null
+            ? new MarkdownServices { Plugins = plugins }
+            : new MarkdownServices { Plugins = plugins, Images = images };
+    }
+
+    public void Dispose()
+    {
+        _images?.Dispose();
+        _images = null;
+    }
+}

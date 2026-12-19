@@ -8,6 +8,7 @@ using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
 using StreamMark.AwAUI.Extensions;
 using StreamMark.Mermaid;
+using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
@@ -40,10 +41,7 @@ public sealed partial class PreviewPane
         return true;
     }
 
-    public MarkdownServices Services { get; } = new()
-    {
-        Plugins = [new MermaidPlugin()],
-    };
+    public DocumentMarkdownPipeline Pipeline { get; } = new();
 
     private ObservableStateAdapter<string>? _previewAdapter;
     private State<string>? _preview;
@@ -56,6 +54,7 @@ public sealed partial class PreviewPane
     {
         _previewAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.PreviewMarkdown), x => x.PreviewMarkdown);
         _preview = _previewAdapter.State;
+        Pipeline.Update(Vm.FilePath);
         Vm.ThemeService.ThemeChanged += OnAppThemeChanged;
         Vm.PropertyChanged += OnVmPropertyChanged;
         EventBus.Default.Subscribe(this);
@@ -81,12 +80,18 @@ public sealed partial class PreviewPane
             OnAppThemeChanged();
             Invalidate();
         }
+        if (e.PropertyName == nameof(WorkbenchViewModel.FilePath))
+        {
+            Pipeline.Update(Vm.FilePath);
+            Invalidate();
+        }
     }
 
     protected override void OnUnmount()
     {
         Vm.ThemeService.ThemeChanged -= OnAppThemeChanged;
         Vm.PropertyChanged -= OnVmPropertyChanged;
+        Pipeline.Dispose();
         EventBus.Default.Unsubscribe(this);
         _previewAdapter?.Dispose();
         _previewAdapter = null;

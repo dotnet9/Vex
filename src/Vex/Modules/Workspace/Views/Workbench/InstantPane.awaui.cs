@@ -32,7 +32,7 @@ public sealed partial class InstantPane
         var decoration = Vm.TypographyService.Decoration(Vm.TypographyKey, Vm.ThemeService.IsDark);
         return FormattableString.Invariant($"font-size:{_size.Value}px;line-height:{_leading.Value}px;--type-decoration:{decoration};--typography-accent:{accent};");
     }
-    private MarkdownServices Services { get; } = new() { Plugins = [new MermaidPlugin()] };
+    private DocumentMarkdownPipeline Pipeline { get; } = new();
     private readonly Ref<Element> _scroll = new();
     private readonly State<double> _size = new(16);
     private readonly State<double> _leading = new(30);
@@ -47,6 +47,7 @@ public sealed partial class InstantPane
     protected override void OnMount()
     {
         ApplyTypography();
+        Pipeline.Update(Vm.FilePath);
         Vm.PropertyChanged += OnVmPropertyChanged;
         Vm.ThemeService.ThemeChanged += RefreshTypography;
         Vm.OutlineNavigated += ScrollToHeading;
@@ -61,6 +62,7 @@ public sealed partial class InstantPane
         Vm.ThemeService.ThemeChanged -= RefreshTypography;
         Vm.OutlineNavigated -= ScrollToHeading;
         Vm.InlineStyleApplied -= SelectStyledText;
+        Pipeline.Dispose();
         EventBus.Default.Unsubscribe(this);
     }
 
@@ -215,6 +217,11 @@ public sealed partial class InstantPane
     {
         if (e.PropertyName == nameof(WorkbenchViewModel.CurrentMatch))
             Root?.RequestAfterLayout(RevealFindMatch);
+        if (e.PropertyName == nameof(WorkbenchViewModel.FilePath))
+        {
+            Pipeline.Update(Vm.FilePath);
+            Invalidate();
+        }
         if (e.PropertyName is nameof(WorkbenchViewModel.TypographyKey) or nameof(WorkbenchViewModel.ReadingZoom) or nameof(WorkbenchViewModel.TypographyThemes))
         {
             ApplyTypography();

@@ -17,7 +17,7 @@
                         {
                             <text class="deck-title" style="@TitleSize()">@slide.Title</text>
                         }
-                        <AwA.Arc.Markdown Text="@slide.Content" FontSize="@(_scale.Value * 0.15)" LineHeight="@(_scale.Value * 0.285)" Services="@_services" OnReady="OnMarkdownReady" />
+                        <AwA.Arc.Markdown Text="@slide.Content" FontSize="@(_scale.Value * 0.15)" LineHeight="@(_scale.Value * 0.285)" Services="@_pipeline.Services" ImageBaseUri="@_pipeline.ImageBaseUri" OnReady="OnMarkdownReady" />
                     </div>
                 </div>
                 <DocumentWatermark Vm="@Vm" />
