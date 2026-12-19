@@ -3,7 +3,6 @@
     {
         <div class="menu-dismiss" @onclick="ToggleRoots"></div>
         <div class="roots-menu">
-            <Button Class="sort-cycle" AriaLabel="@T(VexL.SortFiles)" @onclick="CycleSort">@Vm.FileSortLabel</Button>
             @if (_roots?.Value is { Count: > 0 } roots)
             {
                 @foreach (var path in roots)
@@ -24,6 +23,24 @@
             <path d="M12 5v14M5 12h14" />
         </svg>
         <text>@T(VexL.WorkspaceAddRoot)</text>
+    </Button>
+    @if (_showSort.Value)
+    {
+        <div class="menu-dismiss" @onclick="ToggleSort"></div>
+        <div class="files-sort-menu" role="menu" aria-label="@T(VexL.SortFiles)">
+            @foreach (var (key, label) in SortChoices)
+            {
+                <div @key="key" class="files-sort-item @(Vm.FileSortKey == key ? "checked" : null)" role="menuitem" aria-checked="@(Vm.FileSortKey == key)" @onclick='() => ChooseSort(key)'>
+                    <text>@T(label)</text>
+                    <text class="sort-check">@(Vm.FileSortKey == key ? "✓" : "")</text>
+                </div>
+            }
+        </div>
+    }
+    <Button Class="roots-more files-sort" AriaLabel="@T(VexL.SortFiles)" @onclick="ToggleSort">
+        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M3 6h18M6 12h12M10 18h4" />
+        </svg>
     </Button>
     <Button Class="roots-more" AriaLabel="@T(VexL.StatusViewMore)" @onclick="ToggleRoots">
         <svg class="panel-icon" viewBox="0 0 24 24" fill="currentColor">
@@ -106,6 +123,51 @@
     }
 
     .root-retry:hover {
+        color: var(--accent);
+    }
+
+    .files-sort-menu {
+        position: absolute;
+        right: 8px;
+        bottom: 40px;
+        z-index: 152;
+        display: flex;
+        flex-direction: column;
+        min-width: 200px;
+        padding: 6px;
+        border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+        border-radius: var(--vex-radius-md);
+        background-color: var(--vex-pop, var(--elevated));
+        box-shadow: var(--shadow-pop);
+    }
+
+    .files-sort-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 32px;
+        padding: 5px 10px;
+        border-radius: var(--vex-radius-xs);
+        font-size: 14px;
+        color: var(--fg);
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .files-sort-item:hover {
+        background-color: color-mix(in srgb, var(--accent) 6%, var(--panel));
+    }
+
+    .files-sort-item.checked {
+        color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
+    .sort-check {
+        width: 16px;
+        text-align: center;
+        font-size: 13px;
         color: var(--accent);
     }
 

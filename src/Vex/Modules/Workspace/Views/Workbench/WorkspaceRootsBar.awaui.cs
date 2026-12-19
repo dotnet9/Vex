@@ -16,10 +16,21 @@ public sealed partial class WorkspaceRootsBar
 
     private void ToggleRoots() => _showRoots.Value = !_showRoots.Peek();
 
-    private void CycleSort()
+    private readonly State<bool> _showSort = new(false);
+    private static readonly (string Key, string Label)[] SortChoices =
+    [
+        ("group", VexL.SortByFolderGroup),
+        ("alpha-asc", VexL.SortNameAscending),
+        ("alpha-desc", VexL.SortNaturalDescending),
+    ];
+
+    private void ToggleSort() => _showSort.Value = !_showSort.Peek();
+
+    private void ChooseSort(string key)
     {
-        Vm.CycleFileSort();
-        Vex.Modules.Appearance.Services.AppSettingsService.CreateDefault().Update(settings => settings.FileSortKey = Vm.FileSortKey);
+        Vm.SetFileSort(key);
+        Vex.Modules.Appearance.Services.AppSettingsService.CreateDefault().Update(settings => settings.FileSortKey = key);
+        _showSort.Value = false;
         Invalidate();
     }
 
