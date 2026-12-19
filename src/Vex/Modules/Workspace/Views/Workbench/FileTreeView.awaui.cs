@@ -116,6 +116,7 @@ public sealed partial class FileTreeView
     private bool _draggingFile;
     private long _dragPointerId;
     private string _dragFilePath = string.Empty;
+    private readonly State<string> _dropTarget = new(string.Empty);
     private Point _dragStartPoint;
 
     private Element? _dragCaptureElement;
@@ -140,6 +141,11 @@ public sealed partial class FileTreeView
         var deltaX = Math.Abs(e.Position.X - _dragStartPoint.X);
         var deltaY = Math.Abs(e.Position.Y - _dragStartPoint.Y);
         if (deltaX > 6 || deltaY > 6) _dragMoved = true;
+        if (_draggingFile && _dragMoved)
+        {
+            var hover = FindRootAt(e.Position)?.Path ?? string.Empty;
+            if (_dropTarget.Peek() != hover) _dropTarget.Value = hover;
+        }
     }
 
     private void OnTreePanePointerUp(PointerEvent e)
@@ -151,6 +157,7 @@ public sealed partial class FileTreeView
         var wasDrag = _dragMoved;
         _draggingFile = false;
         _dragMoved = false;
+        if (_dropTarget.Peek().Length > 0) _dropTarget.Value = string.Empty;
         _dragCaptureElement?.ReleasePointerCapture(e.PointerId);
         _dragCaptureElement = null;
         if (!wasDrag)
@@ -408,9 +415,10 @@ public sealed partial class FileTreeView
             };
         }
         var separator = item.Header.LastIndexOf("  ", StringComparison.Ordinal);
+        var isDropTarget = _dropTarget.Value == (string)item.Key;
         return new AwAUI.UI.Div
         {
-            Class = "folder-row",
+            Class = isDropTarget ? "folder-row drop-target" : "folder-row",
             OnPointerDown = e => ShowContextMenu(e, (string)item.Key, false),
             Children =
             [
