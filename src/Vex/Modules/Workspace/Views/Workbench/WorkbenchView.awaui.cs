@@ -10,6 +10,7 @@ using AwAUI.UI;
 using AwAUI.Platform;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Export;
+using Vex.Core.Import;
 using Vex.Core.Messaging;
 using Vex.Core.Paste;
 using Vex.Modules.Appearance.Services;
@@ -521,8 +522,8 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("file.open-samples", VexL.MenuDemoDocument, OpenSampleDocument);
         Vm.RegisterCommand("file.open-location", VexL.MenuOpenFileLocation, OpenFileLocation);
         Vm.RegisterCommand("file.import-html", VexL.MenuImportHtml, () => _ = ImportHtml());
-        Vm.RegisterCommand("file.import-pdf", VexL.MenuImportPdf, () => Vm.SetStatus(T(VexL.StatusImportUnsupported)));
-        Vm.RegisterCommand("file.import-word", VexL.MenuImportWord, () => Vm.SetStatus(T(VexL.StatusImportUnsupported)));
+        Vm.RegisterCommand("file.import-pdf", VexL.MenuImportPdf, () => _ = ImportConvertedAsync(VexL.MenuImportPdf, "PDF", "*.pdf", DocumentImportConverter.FromPdf));
+        Vm.RegisterCommand("file.import-word", VexL.MenuImportWord, () => _ = ImportConvertedAsync(VexL.MenuImportWord, "Word", "*.docx", DocumentImportConverter.FromWord));
         Vm.RegisterCommand("file.remove-root", VexL.MenuRemoveFromWorkspace, RemoveCurrentRoot);
         Vm.RegisterCommand("file.reopen-utf8", "UTF-8", () => _ = ReopenWithEncodingAsync(new System.Text.UTF8Encoding(false)));
         Vm.RegisterCommand("file.reopen-utf8-bom", "UTF-8 BOM", () => _ = ReopenWithEncodingAsync(new System.Text.UTF8Encoding(true)));
@@ -1534,6 +1535,43 @@ public sealed partial class WorkbenchView
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[ImportHtml] {error}", error);
+            Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
+        }
+    }
+
+    private async Task ImportConvertedAsync(string title, string filterName, string pattern, Func<Stream, string> convert)
+    {
+        if (Root?.StorageProvider is not { } storage) return;
+        try
+        {
+            var file = await storage.OpenFileAsync(new FilePickerOptions
+            {
+                Title = title,
+                FileTypes = { new FilePickerFileType(filterName) { Patterns = { pattern } } }
+            });
+            if (file is null) return;
+            await using var stream = await file.OpenReadAsync();
+            var markdown = convert(stream);
+            if (string.IsNullOrWhiteSpace(markdown))
+            {
+                Vm.SetStatus(T(VexL.ImportEmptyResult));
+                return;
+            }
+            if (!Vm.IsDirty)
+            {
+                Vm.Store.LoadNew(markdown);
+                Vm.SetStatus(T(VexL.ImportDone));
+            }
+            else
+            {
+                _pendingSample = markdown;
+                _openTargetPath = "";
+                _openGuardVisible.Value = true;
+            }
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ImportConverted] {error}", error);
             Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
         }
     }

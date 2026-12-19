@@ -9,6 +9,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AwAUI.Arc.StreamMark" />
+    <PackageReference Include="PdfPig" />
     <PackageReference Include="ReverseMarkdown" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
   </ItemGroup>
