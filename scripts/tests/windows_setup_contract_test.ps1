@@ -97,9 +97,9 @@ Copy-Item -LiteralPath $installerPath -Destination $isolatedScripts -Recurse
 Copy-Item -LiteralPath $languagePath -Destination $isolatedScripts -Recurse
 Copy-Item -LiteralPath $license -Destination $isolated
 Copy-Item -LiteralPath (Join-Path $repositoryRoot 'logo.ico') -Destination $isolated
-New-Item -ItemType Directory -Path (Join-Path $isolated 'docs') -Force | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $isolated 'docs-bundle') -Force | Out-Null
                                            
-Copy-Item -LiteralPath (Join-Path $repositoryRoot 'docs\更新日志.md') -Destination (Join-Path $isolated 'docs')
+Copy-Item -LiteralPath (Join-Path $repositoryRoot 'docs-bundle\更新日志.md') -Destination (Join-Path $isolated 'docs-bundle')
 if ($content -notmatch 'Filename: "\{app\}\\([^"\\]+)"') { throw '安装入口未声明目标程序。' }
                             
 [IO.File]::WriteAllText((Join-Path $payload $Matches[1]), 'MZ controlled compile fixture only')

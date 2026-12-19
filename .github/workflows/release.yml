@@ -1,8 +1,5 @@
 name: release
 
-# Pushing a v* tag publishes Vex installers for five RIDs:
-# win-x64 setup.exe via Inno Setup (NativeAOT trimmed),
-# linux-x64 / linux-arm64 debs, macOS dmg for x64 / arm64.
 on:
   push:
     tags:
@@ -10,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version without v prefix, e.g. 3.0.0.0'
+        description: 'Version without v prefix, e.g. 3.0.0.5'
         required: true
         type: string
 
@@ -24,18 +21,49 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
     steps:
+      - uses: actions/checkout@v4
+
       - id: v
         shell: bash
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
+            version='${{ github.event.inputs.version }}'
           else
-            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+            version="${GITHUB_REF_NAME#v}"
           fi
+          expected="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)"
+          if [ -z "$expected" ] || [ "$version" != "$expected" ]; then
+            echo "::error::release version '$version' must match Directory.Build.props <Version> '$expected'"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  windows-installer-contract:
+    name: Windows installer contract
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate embedded changelog
+        shell: pwsh
+        run: |
+          python scripts/installer/embed_changelog.py
+          if ($LASTEXITCODE) { throw 'Embedded installer changelog is out of sync.' }
+
+      - name: Compile installer contract
+        shell: pwsh
+        run: ./scripts/tests/windows_setup_contract_test.ps1 -Compile
+
+      - name: Verify installer migration logic
+        shell: pwsh
+        run: |
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
+          python scripts/installer/tests/verify_vex_migration.py --compiler $compiler --output '${{ runner.temp }}/vex-migration'
+          if ($LASTEXITCODE) { throw 'Vex migration verification failed' }
 
   publish:
     name: publish ${{ matrix.rid }}
-    needs: version
+    needs: [version, windows-installer-contract]
     env:
       VERSION: ${{ needs.version.outputs.version }}
     strategy:
@@ -102,11 +130,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install .NET SDK
-        uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: global.json
-
       - name: Download release artifacts
         uses: actions/download-artifact@v4
         with:
@@ -135,12 +158,17 @@ jobs:
           }
           Get-ChildItem artifacts/release -File | ForEach-Object { Write-Host "::error::file: $($_.Name)" }
 
+      - name: Prepare release notes
+        shell: pwsh
+        run: ./scripts/prepare_release_notes.ps1 -Version '${{ env.VERSION }}' -OutputPath artifacts/release-body.md
+
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          name: Vex ${{ env.VERSION }}
-          tag_name: v${{ needs.version.outputs.version }}
-          draft: true
+          name: Vex v${{ env.VERSION }}
+          tag_name: v${{ env.VERSION }}
+          body_path: artifacts/release-body.md
+          generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
             artifacts/release/*
