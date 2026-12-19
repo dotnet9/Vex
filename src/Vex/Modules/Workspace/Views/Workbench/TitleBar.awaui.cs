@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using AwAUI.Platform;
 using AwAUI.UI;
@@ -27,6 +28,41 @@ public sealed partial class TitleBar
     private readonly Ref<Element> _languageList = new();
     private readonly State<int> _highlighted = new(-1);
     private readonly State<string> _dismissedUpdate = new(string.Empty);
+
+    private readonly State<bool> _updatePopOpen = new(false);
+    private Vex.Core.Services.UpdateChangelogSection? _changelog;
+
+    private void ToggleUpdatePop()
+    {
+        _updatePopOpen.Value = !_updatePopOpen.Peek();
+        if (_updatePopOpen.Peek())
+        {
+            _changelog = Vex.Core.Services.UpdateChangelog.Parse(Vex.Core.Services.UpdateChangelog.LoadInstalled(), Vm.UpdateVersionText);
+        }
+        Invalidate();
+    }
+
+    private static (string Key, string Title, IReadOnlyList<Vex.Core.Services.UpdateChangelogEntry> Entries)[] UpdateGroups(Vex.Core.Services.UpdateChangelogSection section)
+    {
+        (string, string)[] titles =
+        [
+            ("new", VexL.UpdateGroupNew),
+            ("opt", VexL.UpdateGroupOpt),
+            ("fix", VexL.UpdateGroupFix),
+            ("rm", VexL.UpdateGroupRm),
+        ];
+        var list = new List<(string Key, string Title, IReadOnlyList<Vex.Core.Services.UpdateChangelogEntry> Entries)>();
+        foreach (var (key, title) in titles)
+        {
+            var entries = new List<Vex.Core.Services.UpdateChangelogEntry>();
+            foreach (var entry in section.Entries)
+            {
+                if (entry.Group == key) entries.Add(entry);
+            }
+            if (entries.Count > 0) list.Add((key, title, entries));
+        }
+        return list.ToArray();
+    }
 
     private void ShowUpdate()
     {

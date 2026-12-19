@@ -266,6 +266,10 @@ namespace Vex
         public static readonly string UpdatePillReadyTip = "Vex.VexL.UpdatePillReadyTip";
         public static readonly string UpdateBubbleTitleFormat = "Vex.VexL.UpdateBubbleTitleFormat";
         public static readonly string UpdateBubbleFullLog = "Vex.VexL.UpdateBubbleFullLog";
+        public static readonly string UpdateGroupNew = "Vex.VexL.UpdateGroupNew";
+        public static readonly string UpdateGroupOpt = "Vex.VexL.UpdateGroupOpt";
+        public static readonly string UpdateGroupFix = "Vex.VexL.UpdateGroupFix";
+        public static readonly string UpdateGroupRm = "Vex.VexL.UpdateGroupRm";
         public static readonly string UpdateBubbleGo = "Vex.VexL.UpdateBubbleGo";
         public static readonly string UpdateBubbleOthers = "Vex.VexL.UpdateBubbleOthers";
         public static readonly string UpdateBackgroundToast = "Vex.VexL.UpdateBackgroundToast";
