@@ -147,10 +147,14 @@ public sealed partial class WorkbenchView
     {
         if (Root is not null) Root.Input.PreviewKeyDown += OnPresentationKey;
         RegisterShellCommands();
-        var savedSidebarWidth = AppSettingsService.CreateDefault().Load().SidebarWidth;
-        if (savedSidebarWidth is { } width)
+        var savedSettings = AppSettingsService.CreateDefault().Load();
+        if (savedSettings.SidebarWidth is { } width)
         {
             _sidebarWidth.Value = (float)Math.Clamp(width, 200, 560);
+        }
+        if (savedSettings.FileListKey is "list")
+        {
+            _fileListMode.Value = "list";
         }
         _searchResults = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.WorkspaceSearchRows), x => x.WorkspaceSearchRows);
         _searchBusy = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.IsSearching), x => x.IsSearching);
@@ -295,6 +299,15 @@ public sealed partial class WorkbenchView
     {
         _searchBody.Value = !_searchBody.Peek();
         _ = Vm.SearchWorkspaceAsync(_searchQuery.Peek(), _searchBody.Peek());
+    }
+
+    private readonly State<string> _fileListMode = new("tree");
+
+    private void ToggleFileListMode()
+    {
+        var mode = _fileListMode.Peek() == "list" ? "tree" : "list";
+        _fileListMode.Value = mode;
+        AppSettingsService.CreateDefault().Update(settings => settings.FileListKey = mode);
     }
 
     private Node RenderSearchResult(object? value)

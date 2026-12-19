@@ -60,10 +60,25 @@
                             <path d="m12 15 4 4" />
                         </svg>
                     </Button>
+                    <Button Class="panel-close files-toggle" AriaLabel="@T(_fileListMode.Value == "list" ? VexL.SwitchToTreeView : VexL.SwitchToListView)" @onclick="ToggleFileListMode">
+                        @if (_fileListMode.Value == "list")
+                        {
+                            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                            </svg>
+                        }
+                        else
+                        {
+                            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <path d="M8 6h13M8 12h13M8 18h13" />
+                                <path d="M3 6h.01M3 12h.01M3 18h.01" />
+                            </svg>
+                        }
+                    </Button>
                 </div>
                 @if (string.IsNullOrWhiteSpace(_searchQuery.Value))
                 {
-                    <FileTreeView Vm="@Vm" SelectedPath="@Vm.FilePath" LanguageVersion="@Vm.LanguageVersion" RemoveRequested="RequestRemoveRoot" />
+                    <FileTreeView Vm="@Vm" SelectedPath="@Vm.FilePath" LanguageVersion="@Vm.LanguageVersion" ListMode="@_fileListMode.Value" RemoveRequested="RequestRemoveRoot" />
                 }
                 else if (_searchResults?.State.Value is { Length: > 0 } results)
                 {
@@ -653,6 +668,12 @@
     .panel-tools .panel-close.on {
         color: var(--accent);
         background-color: var(--accent-soft);
+    }
+
+    .panel-tools .files-toggle {
+        width: 26px;
+        height: 26px;
+        min-height: 26px;
     }
 
     .sidebar-search .filter-text {

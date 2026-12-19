@@ -1276,6 +1276,8 @@ namespace Vex
         public static readonly string SortCreatedAscending = "Vex.VexL.SortCreatedAscending";
         public static readonly string FileListOverflowHint = "Vex.VexL.FileListOverflowHint";
         public static readonly string ToggleTreeList = "Vex.VexL.ToggleTreeList";
+        public static readonly string SwitchToListView = "Vex.VexL.SwitchToListView";
+        public static readonly string SwitchToTreeView = "Vex.VexL.SwitchToTreeView";
         public static readonly string UntitledDocument = "Vex.VexL.UntitledDocument";
         public static readonly string WBSaveAndApply = "Vex.VexL.WBSaveAndApply";
         public static readonly string CustomDefaultName = "Vex.VexL.CustomDefaultName";

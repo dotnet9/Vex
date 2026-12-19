@@ -1270,6 +1270,8 @@
       "SortCreatedAscending": "Sort by created time (ascending)",
       "FileListOverflowHint": "This folder contains many files. Switch to the tree view for a better experience.",
       "ToggleTreeList": "Toggle tree/list",
+      "SwitchToListView": "Switch to list view",
+      "SwitchToTreeView": "Switch to tree view",
       "UntitledDocument": "Untitled document",
       "WBSaveAndApply": "Save and apply",
       "CustomDefaultName": "Custom",

@@ -1270,6 +1270,8 @@
       "SortCreatedAscending": "作成順（昇順）",
       "FileListOverflowHint": "このフォルダのファイルが多いため、ツリー表示に切り替えると快適に使用できます。",
       "ToggleTreeList": "ツリー/リスト切替",
+      "SwitchToListView": "リスト表示に切替",
+      "SwitchToTreeView": "ツリー表示に切替",
       "UntitledDocument": "無題の文書",
       "WBSaveAndApply": "保存して適用",
       "CustomDefaultName": "カスタム",

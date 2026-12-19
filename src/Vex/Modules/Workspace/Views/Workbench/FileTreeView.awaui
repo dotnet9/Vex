@@ -1,11 +1,20 @@
-<div class="tree-pane" data-git-version="@_gitStatus?.Value" @onpointermove="OnTreePanePointerMove" @onpointerup="OnTreePanePointerUp">
+<div class="tree-pane @(ListMode == "list" ? "list-mode" : null)" data-git-version="@_gitStatus?.Value" @onpointermove="OnTreePanePointerMove" @onpointerup="OnTreePanePointerUp">
     @if (_rootsView?.Value is { Count: > 0 } roots)
     {
-        @foreach (var root in roots)
+        @if (ListMode == "list")
         {
-            <div @key="root.Path" class="tree-root-group" data-root="@root.Path" role="group" aria-label="@root.Name">
-                <TreeView Items="@MapRootGroup(root)" ItemTemplate="RenderItem" SelectedKey="@SelectedPath" IsSelectionControlled="true" SelectedKeyChanged="OnTreeSelected" ExpandedKeys="@ExpandedFolders()" ExpandedKeysChanged="OnExpandedKeysChanged" />
+            <div class="file-list">
+                <ItemsRepeater ItemsSource="@FlattenFiles(roots).ToArray()" ItemHeight="28" ItemTemplate="@_listTemplate" ItemKey="@ListRowKey" Style="height:100%;max-height:100%;border:none;" />
             </div>
+        }
+        else
+        {
+            @foreach (var root in roots)
+            {
+                <div @key="root.Path" class="tree-root-group" data-root="@root.Path" role="group" aria-label="@root.Name">
+                    <TreeView Items="@MapRootGroup(root)" ItemTemplate="RenderItem" SelectedKey="@SelectedPath" IsSelectionControlled="true" SelectedKeyChanged="OnTreeSelected" ExpandedKeys="@ExpandedFolders()" ExpandedKeysChanged="OnExpandedKeysChanged" />
+                </div>
+            }
         }
     }
     else
@@ -241,6 +250,49 @@
         overflow: hidden;
         text-overflow: ellipsis;
         color: var(--fg);
+    }
+
+    .tree-pane.list-mode {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tree-pane .file-list {
+        flex-grow: 1;
+        flex-shrink: 1;
+        flex-basis: 0px;
+        min-height: 0px;
+    }
+
+    .tree-pane .file-list-row {
+        height: 28px;
+        min-height: 28px;
+        margin-bottom: 1px;
+        padding: 0 7px;
+        border-radius: 6px;
+        color: var(--fg);
+    }
+
+    .tree-pane .file-list-row.selected {
+        border-left: 3px solid var(--accent);
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+    }
+
+    .tree-pane .file-list-path {
+        margin-left: auto;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 10px;
+        font-weight: 400;
+        color: var(--muted);
+    }
+
+    .tree-pane .file-list-row.selected .file-list-path {
+        color: var(--accent);
     }
 
 </style>

@@ -1271,6 +1271,8 @@
       "SortCreatedAscending": "按创建时间排序（升序）",
       "FileListOverflowHint": "当前文件夹文件较多，请切换至树形视图以获得更佳的使用体验。",
       "ToggleTreeList": "切换树形/列表",
+      "SwitchToListView": "切换列表视图",
+      "SwitchToTreeView": "切换树形视图",
       "UntitledDocument": "未命名文档",
       "WBSaveAndApply": "保存并应用",
       "CustomDefaultName": "自定义",

@@ -21,10 +21,16 @@ public sealed partial class FileTreeView
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
     public string? SelectedPath { get; set; }
+    public string ListMode { get; set; } = "tree";
     public Action<string>? RemoveRequested { get; set; }
     public int LanguageVersion { get; set; }
 
     private readonly FileTreeService _fileTree = new(new DocumentStore());
+
+    private Func<object?, Node> _listTemplate = null!;
+    private static readonly Func<object?, object> ListRowKey = value => ((FileListRow)value!).Path;
+
+    private sealed record FileListRow(string Path, string Name, string Folder);
 
     private ObservableStateAdapter<FileNode?>? _treeAdapter;
     private State<FileNode?>? _tree;
@@ -49,6 +55,7 @@ public sealed partial class FileTreeView
 
     protected override void OnMount()
     {
+        _listTemplate = RenderListRow;
         _treeAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.TreeRoot), x => x.TreeRoot);
         _tree = _treeAdapter.State;
         _rootsViewAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.MountedRoots), x => x.MountedRoots);
@@ -389,14 +396,7 @@ public sealed partial class FileTreeView
     {
         if (item.HasChildren != true && item.Children is { Count: 0 })
         {
-            var badge = Vm.GitBadgeFor((string)item.Key);
-            var badgeClass = badge switch
-            {
-                null => "file-badge",
-                "?" => "file-badge git-u",
-                "!" => "file-badge git-c",
-                _ => "file-badge git-" + badge.ToLowerInvariant(),
-            };
+            var (badge, badgeClass) = ResolveBadge((string)item.Key);
             return new AwAUI.UI.Div
             {
                 Class = "file-row",
@@ -482,5 +482,85 @@ public sealed partial class FileTreeView
             return new TreeViewItem(node.FullPath, node.Name + "  " + count, children, HasChildren: true);
         }
         return new TreeViewItem(node.FullPath, node.Name, Array.Empty<TreeViewItem>());
+    }
+
+    private (string? Badge, string Class) ResolveBadge(string path)
+    {
+        var badge = Vm.GitBadgeFor(path);
+        return badge switch
+        {
+            null => (null, "file-badge"),
+            "?" => (badge, "file-badge git-u"),
+            "!" => (badge, "file-badge git-c"),
+            _ => (badge, "file-badge git-" + badge.ToLowerInvariant()),
+        };
+    }
+
+    private System.Collections.Generic.IReadOnlyList<FileListRow> FlattenFiles(IReadOnlyList<WorkspaceRoot> roots)
+    {
+        var multiRoot = roots.Count > 1;
+        var rows = new List<FileListRow>();
+        foreach (var root in roots)
+        {
+            foreach (var node in root.Tree)
+            {
+                CollectFiles(root, node, multiRoot, rows);
+            }
+        }
+        return [.. rows];
+    }
+
+    private static void CollectFiles(WorkspaceRoot root, FileNode node, bool multiRoot, List<FileListRow> rows)
+    {
+        if (node.IsDirectory)
+        {
+            foreach (var child in node.Children)
+            {
+                CollectFiles(root, child, multiRoot, rows);
+            }
+            return;
+        }
+        var relative = Path.GetRelativePath(root.Path, node.FullPath);
+        var folder = Path.GetDirectoryName(relative)?.Replace('\\', '/') ?? string.Empty;
+        if (multiRoot)
+        {
+            folder = folder.Length == 0 ? root.Name : root.Name + "/" + folder;
+        }
+        rows.Add(new FileListRow(node.FullPath, node.Name, folder));
+    }
+
+    private Node RenderListRow(object? value)
+    {
+        var row = (FileListRow)value!;
+        var (badge, badgeClass) = ResolveBadge(row.Path);
+        AwAUI.UI.NodeList children = new AwAUI.UI.NodeList
+        {
+            FileMarker(row.Name, badge, badgeClass),
+            new AwAUI.UI.Text(row.Name) { Class = "file-name" },
+        };
+        if (row.Folder.Length > 0)
+        {
+            children.Add(new AwAUI.UI.Text(row.Folder) { Class = "file-list-path" });
+        }
+        return new AwAUI.UI.Div
+        {
+            Class = "file-row file-list-row" + (string.Equals(SelectedPath, row.Path, StringComparison.OrdinalIgnoreCase) ? " selected" : string.Empty),
+            OnPointerDown = e =>
+            {
+                BeginFileDrag(e, row.Path);
+                ShowContextMenu(e, row.Path, true);
+            },
+            OnPointerUp = e =>
+            {
+                if (_dragMoved || e.Button != PointerButtons.Left)
+                {
+                    return;
+                }
+                OnTreeSelected(row.Path);
+            },
+            OnPointerEnter = e => ShowPreview(e, row.Path),
+            OnPointerLeave = _ => _previewVisible.Value = false,
+            Children = children,
+        };
     }
 }
