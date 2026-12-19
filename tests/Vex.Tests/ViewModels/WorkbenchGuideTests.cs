@@ -48,6 +48,7 @@ public sealed class WorkbenchGuideTests : IDisposable
 
         Assert.True(vm.IsGuiding);
         Assert.Equal(0, vm.GuideStep);
+        Assert.Equal("intro", vm.GuideMode);
         Assert.Equal(6, vm.GuideStepCount);
         Assert.Contains("引导", vm.Markdown);
         Assert.NotEqual(before, vm.Markdown);
@@ -60,12 +61,22 @@ public sealed class WorkbenchGuideTests : IDisposable
         vm.NewDocument();
         vm.Markdown = "正文";
         vm.StartGuide();
+        Assert.Equal("intro", vm.GuideMode);
 
-        for (var i = 0; i < 5; i++)
+        vm.NextGuideStep();
+        Assert.Equal("live", vm.GuideMode);
+        Assert.Equal(0, vm.GuideStep);
+
+        for (var i = 0; i < 10; i++)
         {
             vm.NextGuideStep();
         }
         Assert.Equal(5, vm.GuideStep);
+        Assert.Equal("live", vm.GuideMode);
+        Assert.True(vm.IsGuiding);
+
+        vm.NextGuideStep();
+        Assert.Equal("final", vm.GuideMode);
         Assert.True(vm.IsGuiding);
 
         vm.NextGuideStep();

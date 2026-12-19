@@ -960,6 +960,14 @@ namespace Vex
         public static readonly string GuideGateTypography = "Vex.VexL.GuideGateTypography";
         public static readonly string GuideGateWrongFormat = "Vex.VexL.GuideGateWrongFormat";
         public static readonly string GuideRunning = "Vex.VexL.GuideRunning";
+        public static readonly string GuideContinue = "Vex.VexL.GuideContinue";
+        public static readonly string GuideFinishTour = "Vex.VexL.GuideFinishTour";
+        public static readonly string GuideFindTitle = "Vex.VexL.GuideFindTitle";
+        public static readonly string GuideFindDescription = "Vex.VexL.GuideFindDescription";
+        public static readonly string GuideStepFilesSummary = "Vex.VexL.GuideStepFilesSummary";
+        public static readonly string GuideStepEditorSummary = "Vex.VexL.GuideStepEditorSummary";
+        public static readonly string GuideStepFindSummary = "Vex.VexL.GuideStepFindSummary";
+        public static readonly string GuideStepFormatSummary = "Vex.VexL.GuideStepFormatSummary";
         public static readonly string WBFormatting = "Vex.VexL.WBFormatting";
         public static readonly string WBHeadings = "Vex.VexL.WBHeadings";
         public static readonly string WBMoreFormatting = "Vex.VexL.WBMoreFormatting";

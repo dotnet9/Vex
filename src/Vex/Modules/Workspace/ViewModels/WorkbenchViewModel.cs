@@ -911,12 +911,19 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public int GuideStepCount => GuideSteps.Length;
 
+    public string GuideMode { get; private set; } = "intro";
+
     private string? _guideSavedMarkdown;
     private string? _guideSavedStatus;
 
-    public static readonly string[] GuideSteps =
+    public static readonly string[][] GuideSteps =
     [
-        "guide.welcome", "guide.new", "guide.edit", "guide.find", "guide.export", "guide.done",
+        [VexL.GuideIntroTitle, VexL.GuideIntroDescription, VexL.GuideFinishDescription],
+        [VexL.GuideSidebarFilesTitle, VexL.GuideSidebarFilesDescription, VexL.GuideStepFilesSummary],
+        [VexL.GuideEditorTitle, VexL.GuideEditorDescription, VexL.GuideStepEditorSummary],
+        [VexL.GuideFindTitle, VexL.GuideFindDescription, VexL.GuideStepFindSummary],
+        [VexL.GuideFormatMenuTitle, VexL.GuideFormatMenuDescription, VexL.GuideStepFormatSummary],
+        [VexL.GuideFinishTitle, VexL.GuideFinishDescription, VexL.GuideHelpMenuDescription],
     ];
 
     public sealed record CommandEntry(string Key, string Title, string Group, string Gesture, Action Run);
@@ -1034,21 +1041,65 @@ public sealed class WorkbenchViewModel : ObservableObject
         _guideSavedStatus = StatusText;
         IsGuiding = true;
         GuideStep = 0;
+        GuideMode = "intro";
         Store.LoadNew(T(VexL.GuideTemporaryDocument));
         RaisePropertyChanged(nameof(IsGuiding));
         RaisePropertyChanged(nameof(GuideStep));
+        RaisePropertyChanged(nameof(GuideMode));
         RaisePropertyChanged(nameof(GuideStepCount));
+    }
+
+    public void BeginGuide()
+    {
+        if (IsGuiding is false)
+        {
+            return;
+        }
+        GuideStep = Math.Max(0, GuideStep);
+        GuideMode = "live";
+        RaisePropertyChanged(nameof(GuideStep));
+        RaisePropertyChanged(nameof(GuideMode));
     }
 
     public void NextGuideStep()
     {
-        if (IsGuiding is false || GuideStep >= GuideSteps.Length - 1)
+        if (IsGuiding is false)
+        {
+            return;
+        }
+        if (GuideMode is "intro")
+        {
+            BeginGuide();
+            return;
+        }
+        if (GuideMode is "live")
+        {
+            GuideMode = GuideStep >= GuideSteps.Length - 1 ? "final" : "result";
+        }
+        else if (GuideStep >= GuideSteps.Length - 1)
         {
             ExitGuide();
             return;
         }
-        GuideStep++;
+        else
+        {
+            GuideStep++;
+            GuideMode = "live";
+        }
+        RaisePropertyChanged(nameof(GuideMode));
         RaisePropertyChanged(nameof(GuideStep));
+    }
+
+    public void PreviousGuideStep()
+    {
+        if (IsGuiding is false || GuideStep <= 0)
+        {
+            return;
+        }
+        GuideStep--;
+        GuideMode = "live";
+        RaisePropertyChanged(nameof(GuideStep));
+        RaisePropertyChanged(nameof(GuideMode));
     }
 
     public void ExitGuide()
@@ -1059,12 +1110,14 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
         IsGuiding = false;
         GuideStep = -1;
+        GuideMode = "intro";
         Store.CommitContent(_guideSavedMarkdown ?? string.Empty);
         StatusText = _guideSavedStatus ?? T(VexL.WorkbenchReady);
         _guideSavedMarkdown = null;
         _guideSavedStatus = null;
         RaisePropertyChanged(nameof(IsGuiding));
         RaisePropertyChanged(nameof(GuideStep));
+        RaisePropertyChanged(nameof(GuideMode));
     }
 
     public PresentationSlide[] Slides { get; private set; } = [];

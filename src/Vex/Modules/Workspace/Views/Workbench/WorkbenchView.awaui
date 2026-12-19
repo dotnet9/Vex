@@ -129,13 +129,19 @@
         {
             <PresentationBar Vm="@Vm" />
         }
-        @if (Vm.IsGuiding && _spotlight.Value is { } spot)
-        {
-            <div class="guide-spotlight" style="position:fixed; left:@(spot.X.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(spot.Y.ToString(System.Globalization.CultureInfo.InvariantCulture))px; width:@(spot.Width.ToString(System.Globalization.CultureInfo.InvariantCulture))px; height:@(spot.Height.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" aria-hidden="true"></div>
-        }
         @if (Vm.IsGuiding)
         {
-            <GuideBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
+            <div class="guide-layer" data-mode="@Vm.GuideMode" aria-hidden="true">
+                @foreach (var piece in _guideScrim.Value)
+                {
+                    <div @key="piece" class="guide-piece" style="left:@(piece.X.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(piece.Y.ToString(System.Globalization.CultureInfo.InvariantCulture))px; width:@(piece.Width.ToString(System.Globalization.CultureInfo.InvariantCulture))px; height:@(piece.Height.ToString(System.Globalization.CultureInfo.InvariantCulture))px;"></div>
+                }
+                @foreach (var hole in _spotlight.Value)
+                {
+                    <div @key="hole" class="guide-ring" style="left:@(hole.X.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(hole.Y.ToString(System.Globalization.CultureInfo.InvariantCulture))px; width:@(hole.Width.ToString(System.Globalization.CultureInfo.InvariantCulture))px; height:@(hole.Height.ToString(System.Globalization.CultureInfo.InvariantCulture))px;"></div>
+                }
+            </div>
+            <GuideBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" Spot="@_guideCard.Value" />
         }
         <WorkspaceLeaf />
     </div>
@@ -382,11 +388,32 @@
 </style>
 
 <style global>
-    .guide-spotlight {
+    .guide-layer {
+        position: fixed;
+        inset: 0;
         z-index: 69;
-        border-radius: 8px;
-        box-shadow: 0 0 0 9999px var(--scrim);
         pointer-events: none;
+    }
+
+    .guide-piece {
+        position: absolute;
+        background-color: var(--scrim);
+    }
+
+    .guide-layer[data-mode="intro"] .guide-piece {
+        background-color: color-mix(in srgb, var(--scrim) 68%, transparent);
+    }
+
+    .guide-layer[data-mode="result"] .guide-piece,
+    .guide-layer[data-mode="final"] .guide-piece {
+        background-color: color-mix(in srgb, var(--scrim) 84%, transparent);
+    }
+
+    .guide-ring {
+        position: absolute;
+        border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
+        border-radius: 7px;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 9%, transparent);
     }
 
     .notice-row {

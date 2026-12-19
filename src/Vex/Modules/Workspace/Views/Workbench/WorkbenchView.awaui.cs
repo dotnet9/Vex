@@ -54,10 +54,12 @@ public sealed partial class WorkbenchView
     private State<bool>? _saveFailureVisible;
     private sealed record SpotRect(float X, float Y, float Width, float Height);
 
-    private static readonly string[] GuideAnchorClasses = ["", "panel-head", "instant-pane-root", "find-bar", "format-toolbar", ""];
+    private static readonly string[][] GuideAnchorClasses = [[], ["panel-head"], ["instant-pane-root"], ["find-bar"], ["format-toolbar"], []];
 
     private readonly State<bool> _noticeExternal = new(false);
-    private readonly State<SpotRect?> _spotlight = new((SpotRect?)null);
+    private readonly State<IReadOnlyList<SpotRect>> _spotlight = new(Array.Empty<SpotRect>());
+    private readonly State<IReadOnlyList<SpotRect>> _guideScrim = new(Array.Empty<SpotRect>());
+    private readonly State<GuideBar.GuideCardSpot?> _guideCard = new((GuideBar.GuideCardSpot?)null);
     private readonly State<bool> _kbdMode = new(false);
     private readonly State<IReadOnlyList<DraftEntry>> _noticeDrafts = new(Array.Empty<DraftEntry>());
     private long _seenDraftVersion;
@@ -695,6 +697,14 @@ public sealed partial class WorkbenchView
         {
             _ = TryPasteAsync(e);
         }
+        else if (e.Key == "/" && e.Modifiers == AwAUI.Platform.KeyModifiers.None
+            && !Vm.FindBarVisible && !Vm.IsPresenting && !_paletteVisible.Peek() && !_settingsVisible.Peek()
+            && Root?.FocusManager.FocusedElement is not InputElement)
+        {
+            if (!FilesVisible) ToggleFileList();
+            FocusFileFilter();
+            e.PreventDefault();
+        }
         else if (e.Matches(EscapeGesture))
         {
             if (_paletteVisible.Value)
@@ -1053,19 +1063,97 @@ public sealed partial class WorkbenchView
 
     private void RecomputeSpotlight()
     {
-        if (!Vm.IsGuiding || Vm.GuideStep < 0 || Vm.GuideStep >= GuideAnchorClasses.Length || Root is null)
+        var holes = new List<SpotRect>();
+        var card = default(GuideBar.GuideCardSpot?);
+        if (Vm.IsGuiding && Vm.GuideStep >= 0 && Vm.GuideStep < GuideAnchorClasses.Length && Root is not null)
         {
-            _spotlight.Value = null;
-            return;
+            var frame = Root.RootElement.GetBoundingClientRect();
+            foreach (var anchorClass in GuideAnchorClasses[Vm.GuideStep])
+            {
+                if (FindByClass(Root.RootElement, anchorClass) is not { } anchor) continue;
+                var rect = anchor.GetBoundingClientRect();
+                if (rect.Width <= 0 || rect.Height <= 0) continue;
+                var x = Math.Max(frame.X + 4, rect.X - 8);
+                var y = Math.Max(frame.Y + 4, rect.Y - 8);
+                var right = Math.Min(frame.X + frame.Width - 4, rect.X + rect.Width + 8);
+                var bottom = Math.Min(frame.Y + frame.Height - 4, rect.Y + rect.Height + 8);
+                if (right > x && bottom > y) holes.Add(new SpotRect(x, y, right - x, bottom - y));
+            }
+            if (holes.Count > 0)
+            {
+                card = GuideCardSpotFor(holes[0], frame.X, frame.Y, frame.Width, frame.Height);
+            }
         }
-        var anchorClass = GuideAnchorClasses[Vm.GuideStep];
-        if (anchorClass.Length == 0 || FindByClass(Root.RootElement, anchorClass) is not { } anchor)
+        var scrim = new List<SpotRect>();
+        if (Vm.IsGuiding && Root is not null)
         {
-            _spotlight.Value = null;
-            return;
+            var frame = Root.RootElement.GetBoundingClientRect();
+            if (holes.Count == 0)
+            {
+                scrim.Add(new SpotRect(frame.X, frame.Y, frame.Width, frame.Height));
+            }
+            else
+            {
+                BuildScrimPieces(scrim, holes, frame.X, frame.Y, frame.Width, frame.Height);
+            }
         }
-        var rect = anchor.GetBoundingClientRect();
-        _spotlight.Value = new SpotRect(rect.X - 8, rect.Y - 8, rect.Width + 16, rect.Height + 16);
+        _spotlight.Value = holes;
+        _guideScrim.Value = scrim;
+        _guideCard.Value = card;
+    }
+
+    private static void BuildScrimPieces(List<SpotRect> pieces, List<SpotRect> holes, float x, float y, float width, float height)
+    {
+        for (var i = 1; i < holes.Count; i++)
+        {
+            var current = holes[i];
+            var j = i - 1;
+            while (j >= 0 && holes[j].X > current.X)
+            {
+                holes[j + 1] = holes[j];
+                j--;
+            }
+            holes[j + 1] = current;
+        }
+        var cursor = x;
+        foreach (var hole in holes)
+        {
+            if (hole.X > cursor) pieces.Add(new SpotRect(cursor, y, hole.X - cursor, height));
+            pieces.Add(new SpotRect(hole.X, y, hole.Width, hole.Y - y));
+            pieces.Add(new SpotRect(hole.X, hole.Y + hole.Height, hole.Width, y + height - hole.Y - hole.Height));
+            cursor = hole.X + hole.Width;
+        }
+        if (cursor < x + width) pieces.Add(new SpotRect(cursor, y, x + width - cursor, height));
+    }
+
+    private static GuideBar.GuideCardSpot GuideCardSpotFor(SpotRect hole, float fx, float fy, float fw, float fh)
+    {
+        const float cardWidth = 376f;
+        const float cardHeight = 240f;
+        const float margin = 16f;
+        float ClampY(float value) => Math.Clamp(value, fy + margin, Math.Max(fy + margin, fy + fh - margin - cardHeight));
+        var right = hole.X + hole.Width + 14;
+        if (right + cardWidth <= fx + fw - margin)
+        {
+            return new GuideBar.GuideCardSpot(right, ClampY(hole.Y + hole.Height / 2 - cardHeight / 2));
+        }
+        var left = hole.X - 14 - cardWidth;
+        if (left >= fx + margin)
+        {
+            return new GuideBar.GuideCardSpot(left, ClampY(hole.Y + hole.Height / 2 - cardHeight / 2));
+        }
+        var centeredX = Math.Clamp(hole.X + hole.Width / 2 - cardWidth / 2, fx + margin, Math.Max(fx + margin, fx + fw - margin - cardWidth));
+        var below = hole.Y + hole.Height + 14;
+        if (below + cardHeight <= fy + fh - margin)
+        {
+            return new GuideBar.GuideCardSpot(centeredX, below);
+        }
+        var above = hole.Y - 14 - cardHeight;
+        if (above >= fy + margin)
+        {
+            return new GuideBar.GuideCardSpot(centeredX, above);
+        }
+        return new GuideBar.GuideCardSpot(centeredX, ClampY(below));
     }
 
     private static Element? FindByClass(Element element, string cls)
@@ -1086,6 +1174,17 @@ public sealed partial class WorkbenchView
             }
         }
         return null;
+    }
+
+    private void FocusFileFilter()
+    {
+        if (Root is null) return;
+        var root = Root;
+        root.RequestAfterLayout(() =>
+        {
+            if (FindByClass(root.RootElement, "filter-text") is not InputElement input) return;
+            input.Focus();
+        });
     }
 
     private void ToggleFileList()
@@ -1608,10 +1707,11 @@ public sealed partial class WorkbenchView
         {
             Invalidate();
         }
-        if (e.PropertyName is nameof(WorkbenchViewModel.GuideStep) or nameof(WorkbenchViewModel.IsGuiding))
+        if (e.PropertyName is nameof(WorkbenchViewModel.GuideStep) or nameof(WorkbenchViewModel.GuideMode) or nameof(WorkbenchViewModel.IsGuiding))
         {
-            if (Vm.IsGuiding && Vm.GuideStep == 3 && !Vm.FindBarVisible) Vm.OpenFind(false);
-            RecomputeSpotlight();
+            Invalidate();
+            if (Vm.IsGuiding && Vm.GuideStep == 3 && Vm.GuideMode is "live" && !Vm.FindBarVisible) Vm.OpenFind(false);
+            Root?.RequestAfterLayout(RecomputeSpotlight);
         }
     }
 }

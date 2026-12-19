@@ -1,28 +1,191 @@
-<div class="guide-bar">
-    <text class="guide-title">@T(VexL.GuideTitleFormat.Replace("{0}", (Vm.GuideStep + 1).ToString()).Replace("{1}", Vm.GuideStepCount.ToString()))</text>
-    <Button @onclick="() => Vm.NextGuideStep()">@T(VexL.GuideNext)</Button>
-    <Button @onclick="() => Vm.ExitGuide()">@T(VexL.GuideExit)</Button>
+<div class="guide-card @(Spot is null ? "guide-center" : null)" data-mode="@Vm.GuideMode" role="dialog" aria-modal="true" aria-label="@T(TitleKey)" style="@(Spot is { } spot ? $"left:{spot.X.ToString(System.Globalization.CultureInfo.InvariantCulture)}px; top:{spot.Y.ToString(System.Globalization.CultureInfo.InvariantCulture)}px;" : null)">
+    <div class="guide-meta">
+        <text class="guide-titlebar">@T(TitleKey)</text>
+        <Button Class="guide-close" AriaLabel="@T(VexL.GuideExit)" @onclick="() => Vm.ExitGuide()">×</Button>
+    </div>
+    <text class="guide-desc">@T(DescriptionKey)</text>
+    <div class="guide-actions">
+        <div class="story-dots" aria-hidden="true">
+            @foreach (var i in DotIndexes)
+            {
+                <span @key="i" class="story-dot @(Vm.GuideMode is "intro" ? null : Vm.GuideStep == i ? "current" : Vm.GuideStep > i ? "passed" : null)"></span>
+            }
+        </div>
+        <div class="story-flex" aria-hidden="true"></div>
+        @if (Vm.GuideMode is "intro")
+        {
+            <Button Class="guide-btn guide-ghost" @onclick="() => Vm.ExitGuide()">@T(VexL.GuideIntroSkip)</Button>
+            <Button Class="guide-btn guide-primary" @onclick="() => Vm.BeginGuide()">@T(VexL.GuideIntroStart)</Button>
+        }
+        else
+        {
+            @if (Vm.GuideStep > 0)
+            {
+                <Button Class="guide-btn guide-ghost" @onclick="() => Vm.PreviousGuideStep()">@T(VexL.GuidePrevious)</Button>
+            }
+            @if (Vm.GuideMode is "result" or "final" && Vm.GuideStep >= Vm.GuideStepCount - 1)
+            {
+                <Button Class="guide-btn guide-primary" @onclick="() => Vm.ExitGuide()">@T(VexL.GuideFinishTour)</Button>
+            }
+            else
+            {
+                <Button Class="guide-btn guide-primary" @onclick="() => Vm.NextGuideStep()">@T(VexL.GuideNext)</Button>
+            }
+        }
+    </div>
 </div>
 
 <style global>
-    .guide-bar {
-        position: absolute;
-        top: 41px;
-        left: 50%;
-        transform: translateX(-50%);
+    .guide-card {
+        position: fixed;
         z-index: 70;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 6px 14px;
-        border-radius: 999px;
-        background-color: var(--accent);
-        color: var(--on-accent);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+        box-sizing: border-box;
+        overflow: hidden;
+        width: 376px;
+        max-width: calc(100vw - 32px);
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: var(--vex-radius-lg);
+        background-color: var(--panel);
+        color: var(--fg);
+        box-shadow: var(--shadow-pop);
     }
 
-    .guide-title {
+    .guide-card[data-mode="intro"],
+    .guide-card[data-mode="result"],
+    .guide-card[data-mode="final"] {
+        width: 408px;
+    }
+
+    .guide-card.guide-center {
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .guide-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 28px;
+    }
+
+    .guide-titlebar {
+        min-width: 0;
+        color: var(--fg);
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+    }
+
+    .guide-close {
+        flex: 0 0 28px;
+        width: 28px;
+        min-width: 28px;
+        height: 28px;
+        min-height: 28px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1;
+    }
+
+    .guide-close:hover {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .guide-desc {
+        display: block;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.75;
+    }
+
+    .guide-card[data-mode="live"] .guide-desc {
+        color: var(--fg);
+    }
+
+    .guide-actions {
+        position: relative;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+    }
+
+    .story-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-right: auto;
+    }
+
+    .story-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background-color: var(--border);
+    }
+
+    .story-dot.passed {
+        background-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    }
+
+    .story-dot.current {
+        width: 18px;
+        background-color: var(--accent);
+    }
+
+    .story-flex {
+        flex: 1 1 auto;
+    }
+
+    .guide-actions .guide-btn {
+        min-height: 32px;
+        padding: 5px 14px;
+        border-radius: 999px;
         font-size: 12px;
-        color: var(--on-accent);
+    }
+
+    .guide-actions .guide-primary {
+        border: 1px solid var(--accent);
+        background-color: var(--accent);
+        color: var(--accent-fg);
+        font-weight: 600;
+    }
+
+    .guide-actions .guide-primary:hover {
+        background-color: var(--accent-hover);
+        border-color: var(--accent-hover);
+    }
+
+    .guide-actions .guide-ghost {
+        border: 1px solid var(--border);
+        background-color: var(--panel);
+        color: var(--muted);
+    }
+
+    .guide-actions .guide-ghost:hover {
+        border-color: var(--accent);
+        color: var(--fg);
+    }
+
+    @media (max-width: 760px) {
+        .guide-card,
+        .guide-card[data-mode="intro"],
+        .guide-card[data-mode="result"],
+        .guide-card[data-mode="final"] {
+            width: calc(100% - 32px);
+        }
     }
 </style>
