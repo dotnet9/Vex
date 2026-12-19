@@ -230,6 +230,14 @@ public sealed class WindowChromeTests
         Assert.Contains(".ws-root .aw-button:disabled", css);
     }
 
+    [Fact]
+    public void WindowChromeWiring_DoesNotReenterHitTestChain()
+    {
+        Assert.True(TryFindRepoRoot(out var root), "repository root not found");
+        var source = File.ReadAllText(Path.Combine(root, "src", "Vex", "Program.cs"));
+        Assert.DoesNotContain("HitTestWindowRegion", source);
+    }
+
     private static bool TryFindRepoRoot(out string root)
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

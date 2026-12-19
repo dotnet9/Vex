@@ -6,8 +6,8 @@ namespace Vex.Core.Services;
 
 public static class SingleInstance
 {
-    private const string DefaultMutexName = @"Local\VexNext.SingleInstance.Mutex";
-    private const string DefaultPipeName = "VexNext.SingleInstance.Pipe";
+    private const string DefaultMutexName = @"Local\VexNext.SingleInstance.Mutex.2";
+    private const string DefaultPipeName = "VexNext.SingleInstance.Pipe.2";
     private const int ForwardConnectTimeoutMilliseconds = 400;
     private const int AcknowledgementTimeoutMilliseconds = 2000;
     private const int OwnershipWaitTimeoutMilliseconds = 2000;

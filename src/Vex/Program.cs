@@ -463,17 +463,7 @@ public static class AppWindowFactory
     public static void AttachWindowChrome(Window window)
     {
         window.NonClientHitTest = point =>
-        {
-            var host = window.Host;
-            var declared = host?.HitTestWindowRegion(point) ?? WindowHitTestKind.Default;
-            if (declared is WindowHitTestKind.MinimizeButton or WindowHitTestKind.MaximizeButton
-                or WindowHitTestKind.CloseButton or WindowHitTestKind.SystemMenu)
-            {
-                return declared;
-            }
-            var corner = Vex.Services.CornerHitResolver.Resolve(
+            Vex.Services.CornerHitResolver.Resolve(
                 point.X, point.Y, window.ClientSize.Width, window.ClientSize.Height);
-            return corner != WindowHitTestKind.Default ? corner : declared;
-        };
     }
 }
