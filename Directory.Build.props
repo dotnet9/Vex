@@ -14,7 +14,7 @@
     <ArtifactsPath Condition="'$(CI)' != 'true'">$(MSBuildThisFileDirectory)..\..\temp_files\vex-build\</ArtifactsPath>
     <ArtifactsPath Condition="'$(CI)' == 'true'">$(MSBuildThisFileDirectory)artifacts\</ArtifactsPath>
     <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts\packages\</PackageOutputPath>
-    <Version>2.4.2.0</Version>
+    <Version>2.4.2.1</Version>
     <LibrariesVersion>12.2.0.6</LibrariesVersion>
     
 
