@@ -253,14 +253,14 @@
         z-index: 15;
     }
 
-    .edit-options.floating {
+    .edit-options.floating:not(:hover):not(:focus-within) {
         height: 5px;
         overflow: hidden;
         background-color: transparent;
         border: none;
     }
 
-    .edit-options.floating > * {
+    .edit-options.floating:not(:hover):not(:focus-within) > * {
         visibility: hidden;
     }
 
