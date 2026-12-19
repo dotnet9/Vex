@@ -201,4 +201,43 @@ public sealed class WindowChromeTests
             directory.Delete(true);
         }
     }
+
+    [Fact]
+    public void WorkbenchWindowOptions_UseExtendClientArea()
+    {
+        Assert.Equal(WindowDecorations.ExtendClientArea, AppWindowFactory.CreateWorkbenchOptions().Decorations);
+    }
+
+    [Fact]
+    public void CornerHitResolver_MapsCornersAndDefaultsElsewhere()
+    {
+        Assert.Equal(WindowHitTestKind.ResizeNorthWest, CornerHitResolver.Resolve(4, 4, 1440, 900));
+        Assert.Equal(WindowHitTestKind.ResizeNorthEast, CornerHitResolver.Resolve(1436, 4, 1440, 900));
+        Assert.Equal(WindowHitTestKind.ResizeSouthWest, CornerHitResolver.Resolve(4, 896, 1440, 900));
+        Assert.Equal(WindowHitTestKind.ResizeSouthEast, CornerHitResolver.Resolve(1436, 896, 1440, 900));
+        Assert.Equal(WindowHitTestKind.Default, CornerHitResolver.Resolve(720, 4, 1440, 900));
+        Assert.Equal(WindowHitTestKind.Default, CornerHitResolver.Resolve(4, 450, 1440, 900));
+        Assert.Equal(WindowHitTestKind.Default, CornerHitResolver.Resolve(720, 450, 1440, 900));
+        Assert.Equal(WindowHitTestKind.Default, CornerHitResolver.Resolve(20, 20, 1440, 900));
+    }
+
+    [Fact]
+    public void DisabledButtonStyle_HasNoDashedBorder()
+    {
+        Assert.True(TryFindRepoRoot(out var root), "repository root not found");
+        var css = File.ReadAllText(Path.Combine(root, "src", "Vex", "Styles", "chrome.css"));
+        Assert.DoesNotContain("border-style:dashed", css);
+        Assert.Contains(".ws-root .aw-button:disabled", css);
+    }
+
+    private static bool TryFindRepoRoot(out string root)
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "src")))
+        {
+            directory = directory.Parent;
+        }
+        root = directory?.FullName ?? string.Empty;
+        return directory is not null;
+    }
 }

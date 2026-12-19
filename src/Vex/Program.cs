@@ -19,6 +19,8 @@ namespace Vex;
 public static class Program
 {
     internal static WorkbenchViewModel? WorkbenchVmRef;
+    internal static Action<Action>? UiPost;
+    internal static Action? ActivateMainWindow;
 
     public static int Main(string[] args)
     {
@@ -74,48 +76,20 @@ public static class Program
             Console.WriteLine("NativeAOT runtime verification passed;");
             return 0;
         }
+        var launchCommands = Vex.Core.Services.SingleInstance.ToCommands(args);
         if (args.Contains(Vex.Core.Services.SingleInstance.NewWindowArgument) is false
-            && Vex.Core.Services.SingleInstance.TryAcquire(args, forwarded =>
-            {
-                var target = WorkbenchVmRef;
-                if (target is null) return;
-                foreach (var path in forwarded)
-                {
-                    if (File.Exists(path)) _ = target.OpenPathAsync(Path.GetFullPath(path));
-                    else if (Directory.Exists(path)) target.OpenFolder(Path.GetFullPath(path));
-                }
-            }) is false)
+            && Vex.Core.Services.SingleInstance.TryAcquire(launchCommands, ForwardLaunchCommands) is false)
         {
             return 0;
         }
-        if (args is ["open", .. var openTargets] && openTargets.Length > 0)
+        if (args.Length > 0 && args[0] == "open")
         {
-            if (Vex.Core.Services.SingleInstance.TryForward(openTargets)) return 0;
-            args = openTargets;
+            VexApplication.LaunchArgs = args.Skip(1).ToArray();
         }
-        else if (args is ["new"])
+        if (launchCommands.Any(command => command.Verb == Vex.Core.Services.ForwardVerb.NewDocument)
+            && VexApplication.LaunchArgs.Contains(Vex.Core.Services.SingleInstance.NewDocumentArgument) is false)
         {
-            if (Vex.Core.Services.SingleInstance.TryForward([Vex.Core.Services.SingleInstance.NewDocumentArgument])) return 0;
-            args = [Vex.Core.Services.SingleInstance.NewDocumentArgument];
-        }
-        if (args.Contains(Vex.Core.Services.SingleInstance.NewWindowArgument) is false
-            && Vex.Core.Services.SingleInstance.TryAcquire(args, forwarded =>
-            {
-                var target = WorkbenchVmRef;
-                if (target is null) return;
-                foreach (var entry in forwarded)
-                {
-                    if (entry == Vex.Core.Services.SingleInstance.NewDocumentArgument)
-                    {
-                        target.NewDocument();
-                        continue;
-                    }
-                    if (File.Exists(entry)) _ = target.OpenPathAsync(Path.GetFullPath(entry));
-                    else if (Directory.Exists(entry)) target.OpenFolder(Path.GetFullPath(entry));
-                }
-            }) is false)
-        {
-            return 0;
+            VexApplication.LaunchArgs = [.. VexApplication.LaunchArgs, Vex.Core.Services.SingleInstance.NewDocumentArgument];
         }
         bool preferGpu = Array.IndexOf(args, "--software") < 0;
         bool openDevTools = Array.IndexOf(args, "--devtools") >= 0;
@@ -129,10 +103,43 @@ public static class Program
             {
                 host.UseFluentTheme();
                 AwA.Arc.ArcTheme.Attach(host.Root);
+                Program.UiPost = action => host.Dispatcher.Post(action);
                 var panel = DevToolsPanel.Attach(host, ctx.Platform, ctx.Renderer, ctx.TextEngine);
                 if (openDevTools) panel.Open();
             })
             .Run<VexApplication>(args);
+    }
+
+    private static void ForwardLaunchCommands(Vex.Core.Services.ForwardCommand[] commands)
+    {
+        void Apply()
+        {
+            var target = WorkbenchVmRef;
+            if (target is null) return;
+            foreach (var command in commands)
+            {
+                switch (command.Verb)
+                {
+                    case Vex.Core.Services.ForwardVerb.NewDocument:
+                        target.NewDocument();
+                        break;
+                    case Vex.Core.Services.ForwardVerb.OpenFolder:
+                        target.OpenFolder(command.FullPath);
+                        break;
+                    default:
+                        _ = target.OpenPathAsync(command.FullPath);
+                        break;
+                }
+            }
+            ActivateMainWindow?.Invoke();
+        }
+        var post = UiPost;
+        if (post is null)
+        {
+            Apply();
+            return;
+        }
+        post(Apply);
     }
 }
 
@@ -376,6 +383,7 @@ public sealed class VexApplication : Application
                     },
                 };
                 var mainWindow = desktop.MainWindow;
+                AppWindowFactory.AttachWindowChrome(mainWindow);
                 if (savedSettings.WindowWidth is { } w && savedSettings.WindowHeight is { } h && w > 0 && h > 0)
                 {
                     mainWindow.Resize(new Size((float)w, (float)h));
@@ -385,6 +393,14 @@ public sealed class VexApplication : Application
                     mainWindow.WindowState = WindowState.Maximized;
                 }
                 mainWindow.Topmost = workbenchVm.IsAlwaysOnTop;
+                Program.ActivateMainWindow = () =>
+                {
+                    if (mainWindow.WindowState == WindowState.Minimized)
+                    {
+                        mainWindow.WindowState = WindowState.Normal;
+                    }
+                    mainWindow.BringToFront();
+                };
                 mainWindow.PositionChanged += SaveWindowBounds;
                 mainWindow.StateChanged += SaveWindowBounds;
                 mainWindow.Closed += SaveWindowBounds;
@@ -435,4 +451,29 @@ public static class AppWindowFactory
         Decorations = WindowDecorations.ExtendClientArea,
         Icon = AppIcon.TryLoad(),
     };
+
+    public static WindowOptions CreateWorkbenchOptions() => new()
+    {
+        Title = "维刻 Vex",
+        Size = new AwAUI.Size(1180, 760),
+        Decorations = WindowDecorations.ExtendClientArea,
+        Icon = AppIcon.TryLoad(),
+    };
+
+    public static void AttachWindowChrome(Window window)
+    {
+        window.NonClientHitTest = point =>
+        {
+            var host = window.Host;
+            var declared = host?.HitTestWindowRegion(point) ?? WindowHitTestKind.Default;
+            if (declared is WindowHitTestKind.MinimizeButton or WindowHitTestKind.MaximizeButton
+                or WindowHitTestKind.CloseButton or WindowHitTestKind.SystemMenu)
+            {
+                return declared;
+            }
+            var corner = Vex.Services.CornerHitResolver.Resolve(
+                point.X, point.Y, window.ClientSize.Width, window.ClientSize.Height);
+            return corner != WindowHitTestKind.Default ? corner : declared;
+        };
+    }
 }

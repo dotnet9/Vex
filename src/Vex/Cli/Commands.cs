@@ -67,7 +67,10 @@ public static class Commands
     {
         var target = args.Length == 1 ? Vex.Core.Services.SingleInstance.NewDocumentArgument : Path.GetFullPath(args[1]);
         if (args.Length > 1 && !File.Exists(target)) throw new FileNotFoundException(null, target);
-        if (Vex.Core.Services.SingleInstance.TryForward([target])) return 0;
+        var command = args.Length == 1
+            ? new Vex.Core.Services.ForwardCommand(Vex.Core.Services.ForwardVerb.NewDocument, target)
+            : new Vex.Core.Services.ForwardCommand(Vex.Core.Services.ForwardVerb.Open, target);
+        if (Vex.Core.Services.SingleInstance.TryForward([command])) return 0;
         var desktop = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", OperatingSystem.IsWindows() ? "Vex.exe" : "Vex"));
         if (!File.Exists(desktop)) throw new FileNotFoundException(null, desktop);
         var start = new System.Diagnostics.ProcessStartInfo(desktop) { UseShellExecute = false };

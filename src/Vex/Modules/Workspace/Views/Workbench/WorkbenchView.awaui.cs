@@ -1443,12 +1443,8 @@ public sealed partial class WorkbenchView
         manager.OpenOrActivate(key, () =>
         {
             var store = new DocumentStore();
-            var window = new Window(new WindowOptions
-            {
-                Title = "维刻 Vex",
-                Size = new Size(1180, 760),
-                Decorations = WindowDecorations.None,
-            });
+            var window = new Window(AppWindowFactory.CreateWorkbenchOptions());
+            AppWindowFactory.AttachWindowChrome(window);
             window.Content = new WorkbenchView
             {
                 Vm = new WorkbenchViewModel(

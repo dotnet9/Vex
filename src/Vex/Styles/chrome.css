@@ -6,7 +6,7 @@
 .ws-root .aw-button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font);font-size:var(--fs-caption);line-height:1.4;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:var(--vex-radius-pill);padding:5px 16px;min-height:32px;white-space:nowrap}
 .ws-root .aw-button:hover{background:var(--panel)}
 .ws-root .aw-button:active{filter:brightness(.95)}
-.ws-root .aw-button:disabled{cursor:not-allowed;color:var(--fg-disabled);background:var(--panel);border-style:dashed;opacity:1}
+.ws-root .aw-button:disabled{cursor:not-allowed;color:var(--fg-disabled);background:var(--panel);border-color:transparent;opacity:1}
 .aw-button:disabled{cursor:not-allowed;opacity:.52}
 .aw-button.danger{background:var(--panel);border-color:color-mix(in srgb,var(--danger) 45%,transparent);color:var(--danger)}
 .aw-button.danger:hover{background:var(--danger-hover-bg);border-color:var(--danger-hover-fg);color:var(--danger-hover-fg)}
