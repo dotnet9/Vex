@@ -152,4 +152,11 @@
         inset: 0;
         z-index: 219;
     }
+
+    @media (max-width: 900px) {
+        .reader-zoom .reader-slider {
+            width: 48px;
+            min-width: 48px;
+        }
+    }
 </style>

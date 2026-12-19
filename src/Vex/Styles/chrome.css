@@ -68,3 +68,5 @@
     outline: 2px solid var(--focus-ring, var(--accent));
     outline-offset: 1px;
 }
+@media (max-width:900px){.overlay-layer .app-dialog .dlg-body{padding:18px}}
+@media (max-height:620px){.overlay-layer .app-dialog{display:flex;flex-direction:column;min-height:0;max-height:calc(100vh - 20px)}.overlay-layer .app-dialog .dlg-body{flex:1 1 auto;min-height:0;max-height:calc(100vh - 76px);overflow:auto;overscroll-behavior:contain}.overlay-layer .app-dialog .dlg-actions{position:sticky;bottom:0;z-index:2;padding:10px 0;background:var(--panel);box-shadow:0 -8px 14px color-mix(in srgb,var(--fg) 5%,transparent)}}
