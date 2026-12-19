@@ -90,8 +90,8 @@ public sealed partial class FileTreeView
         {
             _menuPath.Value = path;
             _menuIsFile.Value = isFile;
-            _menuX.Value = point.X;
-            _menuY.Value = point.Y;
+            _menuX.Value = Math.Max(8f, Math.Min(point.X, Root?.ViewportSize.Width ?? point.X) - 168f);
+            _menuY.Value = Math.Max(8f, point.Y - 100f);
             _menuVisible.Value = true;
         });
     }

@@ -77,8 +77,8 @@ public sealed partial class InstantPane
         if (e.Button != AwAUI.Platform.PointerButtons.Right) return;
         e.PreventDefault();
         e.StopPropagation();
-        _blockMenuX.Value = e.Position.X;
-        _blockMenuY.Value = e.Position.Y;
+        _blockMenuX.Value = Math.Max(8f, Math.Min(e.Position.X, Root?.ViewportSize.Width ?? e.Position.X) - 220f);
+        _blockMenuY.Value = Math.Max(8f, e.Position.Y - 100f);
         _blockMenu.Value = block;
     }
 

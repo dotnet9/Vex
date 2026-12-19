@@ -68,8 +68,8 @@
         e.StopPropagation();
         _menuRow.Value = row;
         _menuColumn.Value = column;
-        _menuX.Value = e.Position.X;
-        _menuY.Value = e.Position.Y;
+        _menuX.Value = Math.Max(8f, Math.Min(e.Position.X, Root?.ViewportSize.Width ?? e.Position.X) - 152f);
+        _menuY.Value = Math.Max(8f, e.Position.Y - 100f);
         _menuVisible.Value = true;
     }
 

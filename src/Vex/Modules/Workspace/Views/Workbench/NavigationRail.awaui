@@ -34,7 +34,7 @@
         flex-direction: column;
         align-items: center;
         gap: 4px;
-        padding: 10px 0 0;
+        padding: 10px 0 6px;
         background-color: var(--panel);
         border-right: 1px solid var(--line);
     }

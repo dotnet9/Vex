@@ -1171,7 +1171,9 @@
     }
 
     .git-diff-menu {
-        position: fixed;
+        position: absolute;
+        top: 40px;
+        right: 12px;
         z-index: 40;
         min-width: 210px;
         padding: 12px;

@@ -261,8 +261,8 @@ public sealed partial class GitPane
             return;
         }
         _changeMenuPath.Value = path;
-        _menuX.Value = e.Position.X;
-        _menuY.Value = e.Position.Y;
+        _menuX.Value = Math.Max(8f, Math.Min(e.Position.X, Root?.ViewportSize.Width ?? e.Position.X) - 170f);
+        _menuY.Value = Math.Max(8f, e.Position.Y - 100f);
         _changeMenuOpen.Value = true;
         e.StopPropagation();
         e.PreventDefault();
@@ -316,8 +316,8 @@ public sealed partial class GitPane
             return;
         }
         _commitMenuSha.Value = sha;
-        _menuX.Value = e.Position.X;
-        _menuY.Value = e.Position.Y;
+        _menuX.Value = Math.Max(8f, Math.Min(e.Position.X, Root?.ViewportSize.Width ?? e.Position.X) - 170f);
+        _menuY.Value = Math.Max(8f, e.Position.Y - 100f);
         _commitMenuOpen.Value = true;
         e.StopPropagation();
         e.PreventDefault();
