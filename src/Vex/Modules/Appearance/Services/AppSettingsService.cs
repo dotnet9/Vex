@@ -16,9 +16,10 @@ public sealed class CustomTypographySetting
     public string DecorationDark { get; set; } = string.Empty;
     public double Leading { get; set; } = 1.9;
     public string HeadingStyle { get; set; } = "bar";
+    public string FontFamily { get; set; } = "sans";
 
     public Vex.Modules.Appearance.Services.CustomTypographySpec ToSpec() => new(
-        Key, Name, Light, Dark, DecorationLight, DecorationDark, Leading, HeadingStyle);
+        Key, Name, Light, Dark, DecorationLight, DecorationDark, Leading, HeadingStyle, FontFamily);
 }
 
 public sealed class AppSettings
@@ -72,6 +73,7 @@ public sealed class AppSettings
     public string GitAutoCommitMessage { get; set; } = "chore: auto commit {date}";
     public List<string> ExpandedFolders { get; set; } = [];
     public string FileSortKey { get; set; } = "group";
+    public string FileListKey { get; set; } = "tree";
     public List<string> CollapsedOutlineSections { get; set; } = [];
     public double? SidebarWidth { get; set; }
 }

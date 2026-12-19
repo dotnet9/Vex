@@ -367,8 +367,7 @@
         _dark.Value = theme.DarkColor;
         _decoLight.Value = theme.DecorationLight;
         _decoDark.Value = theme.DecorationDark;
-        _font.Value = theme.Rules.Contains("var(--serif", StringComparison.Ordinal) ? "serif"
-            : theme.Rules.Contains("var(--mono", StringComparison.Ordinal) ? "mono" : "sans";
+        _font.Value = Vm.TypographyService.FontFor(key);
         _leading.Value = Vm.TypographyMetrics(key).Leading.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
         _heading.Value = DetectHeadingStyle(theme.Rules);
         _editorError.Value = string.Empty;
@@ -399,7 +398,8 @@
             leading = 1.9;
         }
         var error = Vm.SaveCustomTypography(new CustomTypographySpec(
-            key, name, light, dark, decoLight, decoDark, leading, _heading.Value));
+            key, name, light, dark, decoLight, decoDark, leading, _heading.Value,
+            TypographyService.NormalizeFontFamily(_font.Peek())));
         if (error is not null)
         {
             _editorError.Value = error;

@@ -614,6 +614,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             DecorationDark = spec.DecorationDark,
             Leading = spec.Leading,
             HeadingStyle = spec.HeadingStyle,
+            FontFamily = spec.FontFamily,
         })]);
     }
 

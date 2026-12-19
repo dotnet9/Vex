@@ -29,7 +29,8 @@ public sealed record CustomTypographySpec(
     string DecorationLight,
     string DecorationDark,
     double Leading,
-    string HeadingStyle);
+    string HeadingStyle,
+    string FontFamily = "sans");
 
 public sealed class TypographyService
 {
@@ -64,11 +65,24 @@ public sealed class TypographyService
         return theme?.BuildCss(dark) ?? string.Empty;
     }
 
-    public static string ComposeRules(double leading, string headingStyle)
+    public static string ComposeRules(double leading, string headingStyle, string fontFamily = "sans")
     {
         var rules = BaseRules.Replace("{leading}", leading.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture));
-        return rules + "\n" + HeadingDecorationCss(headingStyle);
+        return "BODY{font-family:" + FontStack(fontFamily) + "}\n" + rules + "\n" + HeadingDecorationCss(headingStyle);
     }
+
+    public static string NormalizeFontFamily(string? fontFamily) =>
+        fontFamily is "serif" or "mono" ? fontFamily : "sans";
+
+    public static string FontStack(string fontFamily) => NormalizeFontFamily(fontFamily) switch
+    {
+        "serif" => "var(--serif)",
+        "mono" => "var(--mono)",
+        _ => "var(--font)"
+    };
+
+    public string FontFor(string key) =>
+        _custom.Find(spec => spec.Key == key)?.FontFamily ?? "sans";
 
     public static string HeadingDecorationCss(string headingStyle)
     {
@@ -114,6 +128,7 @@ public sealed class TypographyService
         var theme = Find(key);
         var hex = dark ? theme?.DarkColor : theme?.LightColor;
         var accent = hex is not null && AwAUI.Color.TryParse(hex, out var parsed) ? parsed : decoration;
+        var font = FontFor(key);
         return basis with
         {
             LinkForeground = accent,
@@ -121,14 +136,18 @@ public sealed class TypographyService
             ListMarkerForeground = accent,
             TableHeaderBackground = accent.WithAlpha(dark ? 0.20f : 0.09f),
             QuoteBorder = decoration,
-            FontFamilies = key == "InkBlack" ? ["Noto Serif CJK SC", "SimSun", "serif"] : basis.FontFamilies
+            FontFamilies = key == "InkBlack" ? ["Noto Serif CJK SC", "SimSun", "serif"]
+                : font == "serif" ? ["Iowan Old Style", "Noto Serif SC", "Songti SC", "SimSun", "serif"]
+                : font == "mono" ? ["Cascadia Code", "SFMono-Regular", "Consolas", "monospace"]
+                : basis.FontFamilies
         };
     }
 
     public TypographyTheme RegisterCustom(CustomTypographySpec spec)
     {
+        spec = spec with { FontFamily = NormalizeFontFamily(spec.FontFamily) };
         var theme = new TypographyTheme(
-            spec.Key, spec.Name, "Custom", ComposeRules(spec.Leading, spec.HeadingStyle),
+            spec.Key, spec.Name, "Custom", ComposeRules(spec.Leading, spec.HeadingStyle, spec.FontFamily),
             spec.Light, spec.Dark, spec.DecorationLight, spec.DecorationDark);
         _custom.RemoveAll(existing => existing.Key == spec.Key);
         _custom.Add(spec);
