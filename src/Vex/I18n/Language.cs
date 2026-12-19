@@ -539,6 +539,7 @@ namespace Vex
         public static readonly string StatusViewMap = "Vex.VexL.StatusViewMap";
         public static readonly string StatusViewInstant = "Vex.VexL.StatusViewInstant";
         public static readonly string CommandPaletteSearch = "Vex.VexL.CommandPaletteSearch";
+        public static readonly string CommandPaletteEmpty = "Vex.VexL.CommandPaletteEmpty";
         public static readonly string CommandPaletteHintSelect = "Vex.VexL.CommandPaletteHintSelect";
         public static readonly string CommandPaletteHintExecute = "Vex.VexL.CommandPaletteHintExecute";
         public static readonly string CommandPaletteHintClose = "Vex.VexL.CommandPaletteHintClose";

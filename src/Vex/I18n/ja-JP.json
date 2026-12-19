@@ -532,6 +532,7 @@
       "StatusViewRead": "閲読",
       "StatusViewMap": "マップ",
       "StatusViewInstant": "即時",
+      "CommandPaletteEmpty": "一致するコマンドがありません",
       "CommandPaletteSearch": "コマンドを検索…",
       "CommandPaletteHintSelect": "↑↓ 移動",
       "CommandPaletteHintExecute": "Enter 実行",

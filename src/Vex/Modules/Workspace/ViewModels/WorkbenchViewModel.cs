@@ -903,7 +903,34 @@ public sealed class WorkbenchViewModel : ObservableObject
         "guide.welcome", "guide.new", "guide.edit", "guide.find", "guide.export", "guide.done",
     ];
 
-    public sealed record CommandEntry(string Key, string Title, Action Run);
+    public sealed record CommandEntry(string Key, string Title, string Group, string Gesture, Action Run);
+
+    private static readonly Dictionary<string, string> CommandGestures = new()
+    {
+        ["file.new"] = "Ctrl+N",
+        ["file.open"] = "Ctrl+O",
+        ["file.quick-open"] = "Ctrl+P",
+        ["file.save"] = "Ctrl+S",
+        ["file.save-as"] = "Ctrl+Shift+S",
+        ["file.print"] = "Ctrl+Shift+P",
+        ["file.close"] = "Ctrl+W",
+        ["view.commands"] = "F1",
+        ["view.find"] = "Ctrl+F",
+        ["view.replace"] = "Ctrl+H",
+        ["view.goto-line"] = "Ctrl+G",
+        ["view.present"] = "F6",
+        ["view.focus"] = "F8",
+    };
+
+    private static string CommandGroupKey(string key) => key.Split('.')[0] switch
+    {
+        "file" => VexL.MenuFile,
+        "view" => VexL.MenuView,
+        "help" => VexL.MenuHelp,
+        "tools" => VexL.SettingsTitle,
+        "git" => VexL.GitPrefCategory,
+        _ => string.Empty,
+    };
 
     private readonly List<CommandEntry> _commands = [];
     private IReadOnlyList<CommandEntry> _filteredCommands = Array.Empty<CommandEntry>();
@@ -921,7 +948,8 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         if (_commands.Any(c => c.Key == key) is false)
         {
-            _commands.Add(new CommandEntry(key, title, run));
+            CommandGestures.TryGetValue(key, out var gesture);
+            _commands.Add(new CommandEntry(key, title, T(CommandGroupKey(key)), gesture ?? string.Empty, run));
         }
     }
 
@@ -960,12 +988,13 @@ public sealed class WorkbenchViewModel : ObservableObject
         if (IsQuickOpen)
         {
             _filteredCommands = _quickFiles.Where(path => path.Contains(_paletteQuery, StringComparison.OrdinalIgnoreCase))
-                .Take(80).Select(path => new CommandEntry(path, Path.GetFileName(path), static () => { })).ToArray();
+                .Take(80).Select(path => new CommandEntry(path, Path.GetFileName(path), string.Empty, string.Empty, static () => { })).ToArray();
             return;
         }
         _filteredCommands = _commands.Select(c => c with { Title = T(c.Title) })
             .Where(c => string.IsNullOrWhiteSpace(_paletteQuery) ||
                 _i18n.FormatCulture.CompareInfo.IndexOf(c.Title, _paletteQuery, System.Globalization.CompareOptions.IgnoreCase) >= 0)
+            .Take(40)
             .ToArray();
     }
 

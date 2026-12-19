@@ -14,11 +14,15 @@
     {
         <div class="menu-dismiss" @onclick="ToggleLayouts"></div>
         <div class="layout-picker" role="menu">
-            <text class="layout-heading">@T(VexL.WSLayoutTitle)</text>
-            @foreach (var option in Layouts)
-            {
-                <Button @key="option.Key" Class="layout-choice @(_layout?.State.Value == option.Key ? "on" : null)" @onclick="option.Select">@T(option.Label)</Button>
-            }
+            <div class="layout-preset-grid">
+                @foreach (var option in Layouts)
+                {
+                    <Button @key="option.Key" Class="layout-preset @(_layout?.State.Value == option.Key ? "on" : null)" role="menuitemradio" aria-checked="@(_layout?.State.Value == option.Key)" @onclick="option.Select">
+                        <span class="layout-miniature">@Miniature(option.Key)</span>
+                        <text class="layout-name">@T(option.Label)</text>
+                    </Button>
+                }
+            </div>
         </div>
     }
 </div>
@@ -36,8 +40,7 @@
         position: relative;
     }
 
-    .ws-toolbar .layout-trigger,
-    .layout-picker .layout-choice {
+    .ws-toolbar .layout-trigger {
         background-color: transparent;
         border: none;
         padding: 0 8px;
@@ -46,41 +49,110 @@
         color: var(--fg);
     }
 
-    .ws-toolbar .layout-trigger:hover,
-    .layout-picker .layout-choice:hover {
+    .ws-toolbar .layout-trigger:hover {
         background-color: var(--hover);
     }
 
     .layout-picker {
         position: absolute;
-        top: 35px;
-        right: 10px;
+        top: 38px;
+        right: 8px;
         z-index: 152;
-        width: 224px;
+        width: 548px;
+        max-width: calc(100vw - 24px);
+        display: flex;
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background-color: var(--surface);
+        box-shadow: 0 16px 42px rgba(31, 49, 38, .15);
+    }
+
+    .layout-preset-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .layout-preset {
+        position: relative;
         display: flex;
         flex-direction: column;
-        gap: 2px;
-        padding: 8px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        background-color: var(--elevated);
-        box-shadow: var(--pop-shadow);
+        text-align: left;
+        gap: 5px;
+        padding: 11px 9px 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--vex-radius-sm);
+        background-color: var(--bg);
+        color: var(--fg);
     }
 
-    .layout-heading {
-        padding: 6px 8px;
-        font-size: 13px;
-        font-weight: 600;
+    .layout-preset:hover {
+        border-color: var(--accent);
+        background-color: var(--accent-soft);
     }
 
-    .layout-picker .layout-choice {
-        justify-content: flex-start;
-        height: 30px;
-    }
-
-    .ws-toolbar .layout-trigger.on, .layout-picker .layout-choice.on {
+    .ws-toolbar .layout-trigger.on {
         color: var(--accent);
         background-color: var(--accent-soft);
+    }
+
+    .layout-preset.on {
+        border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .layout-miniature {
+        display: flex;
+        width: 100%;
+        height: 47px;
+        padding: 5px;
+        border: 1px solid var(--border);
+        border-radius: var(--vex-radius-xs);
+        background-color: var(--panel);
+        margin-bottom: 3px;
+    }
+
+    .mini-split {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        gap: 3px;
+    }
+
+    .mini-vertical { flex-direction: column; }
+    .mini-horizontal { flex-direction: row; }
+
+    .mini-pane {
+        display: block;
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        border-radius: var(--vex-radius-2xs);
+        position: relative;
+        background-color: var(--accent-soft);
+        border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+    }
+
+    .mini-render {
+        background-color: var(--code-bg);
+    }
+
+    .mini-map::after {
+        content: '';
+        position: absolute;
+        width: 30%;
+        height: 35%;
+        border: 1px solid var(--accent);
+        border-radius: var(--vex-radius-2xs);
+        left: 35%;
+        top: 30%;
+    }
+
+    .layout-name {
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 400;
     }
 
     .menu-dismiss {

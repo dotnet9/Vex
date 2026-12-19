@@ -445,7 +445,7 @@ public sealed class WorkbenchParityTests
             vm.SelectChapter(-1);
             Click(root.RootElement.ByClass("layout-trigger"));
             Capture("layouts");
-            var choices = root.RootElement.CollectByClass("layout-choice");
+            var choices = root.RootElement.CollectByClass("layout-preset");
             Assert.Equal(8, choices.Count);
             Click(choices.OrderBy(button => button.BoundingRect.Y).ElementAt(1));
             Capture("02-source");

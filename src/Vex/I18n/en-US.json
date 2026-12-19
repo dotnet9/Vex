@@ -532,6 +532,7 @@
       "StatusViewRead": "Read",
       "StatusViewMap": "Map",
       "StatusViewInstant": "Instant",
+      "CommandPaletteEmpty": "No matching commands",
       "CommandPaletteSearch": "Search commands…",
       "CommandPaletteHintSelect": "↑↓ Navigate",
       "CommandPaletteHintExecute": "Enter Run",

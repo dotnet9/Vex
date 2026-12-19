@@ -48,4 +48,18 @@ public sealed partial class WorkbenchToolbar
         "three" => VexL.WSThree,
         _ => VexL.WSInstant,
     };
+
+    private static Node Pane(string kind) => new Div { Class = "mini-pane mini-" + kind };
+
+    private static Node Split(string kind, Node first, Node second) => new Div { Class = "mini-split mini-" + kind, Children = [first, second] };
+
+    private static Node Miniature(string layout) => layout switch
+    {
+        "source-render" => Split("horizontal", Pane("editor"), Pane("render")),
+        "source-map" or "instant-map" => Split("horizontal", Pane("editor"), Pane("map")),
+        "three" => Split("vertical", Split("horizontal", Pane("editor"), Pane("render")), Pane("map")),
+        "read" => Pane("render"),
+        "map" => Pane("map"),
+        _ => Pane("editor"),
+    };
 }

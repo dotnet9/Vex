@@ -10,12 +10,23 @@
         {
             <text class="palette-hints">@T(VexL.QuickOpenEmpty)</text>
         }
+        else if (Vm.FilteredCommands.Count == 0)
+        {
+            <text class="palette-empty">@T(VexL.CommandPaletteEmpty)</text>
+        }
         <div class="palette-list" @ref="_list">
             @foreach (var command in Vm.FilteredCommands)
             {
                 <div @key="command.Key" class="@(command == Vm.FilteredCommands[_cursor.Value] ? "palette-row selected" : "palette-row")" @onclick="() => RunCommand(command.Key)">
                     <text class="palette-title">@command.Title</text>
-                    <text class="palette-key">@command.Key</text>
+                    @if (command.Group.Length > 0)
+                    {
+                        <text class="palette-group">@command.Group</text>
+                    }
+                    @if (command.Gesture.Length > 0)
+                    {
+                        <text class="palette-gesture">@command.Gesture</text>
+                    }
                 </div>
             }
         </div>
@@ -83,7 +94,8 @@
     }
 
     .palette-row.selected, .palette-row:hover {
-        background-color: var(--hover);
+        background-color: var(--accent-soft);
+        color: var(--accent);
     }
 
     .palette-title {
@@ -91,12 +103,27 @@
         color: var(--fg);
     }
 
-    .palette-key {
-        max-width: 60%;
-        text-overflow: ellipsis;
-        overflow: hidden;
-        white-space: nowrap;
-        font-size: 11px;
+    .palette-row.selected .palette-title, .palette-row:hover .palette-title {
+        color: var(--accent);
+    }
+
+    .palette-group {
+        margin-left: auto;
+        padding-left: 20px;
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .palette-gesture {
+        padding-left: 20px;
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .palette-empty {
+        padding: 22px 14px;
+        font-size: 12px;
         color: var(--muted);
     }
 </style>

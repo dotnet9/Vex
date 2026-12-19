@@ -94,13 +94,13 @@
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
                 <div class="tb-dropdown view-flyout" role="menu" @ref="_flyout">
-                    <Button Class="tb-item lines" @onclick='() => RunCommand("view.lines")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.Writing.LineNumbers ? "✓" : "")</text><text class="tb-label">@T(VexL.ShowLineNumbers)</text></Button>
-                    <Button Class="tb-item watermark-toggle" @onclick='() => RunCommand("view.watermark")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.Writing.ShowWatermark ? "✓" : "")</text><text class="tb-label">@T(VexL.MenuWatermark)</text></Button>
+                    <Button Class="tb-item lines" role="menuitemcheckbox" aria-checked="@(Vm.Writing.LineNumbers ? "true" : "false")" @onclick='() => RunCommand("view.lines")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.Writing.LineNumbers ? "✓" : "")</text><text class="tb-label">@T(VexL.ShowLineNumbers)</text></Button>
+                    <Button Class="tb-item watermark-toggle" role="menuitemcheckbox" aria-checked="@(Vm.Writing.ShowWatermark ? "true" : "false")" @onclick='() => RunCommand("view.watermark")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.Writing.ShowWatermark ? "✓" : "")</text><text class="tb-label">@T(VexL.MenuWatermark)</text></Button>
                     <span class="tb-sep"></span>
                     <Button Class="tb-item present" @onclick='() => RunCommand("view.present")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.PresentationStart)</text><text class="tb-gesture">F6</text></Button>
-                    <Button Class="tb-item focus" @onclick='() => RunCommand("view.focus")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.IsFocusMode ? "✓" : "")</text><text class="tb-label">@T(VexL.WBFocusMode)</text><text class="tb-gesture">F8</text></Button>
-                    <Button Class="tb-item typewriter" @onclick='() => RunCommand("view.typewriter")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.IsTypewriterMode ? "✓" : "")</text><text class="tb-label">@T(VexL.WBTypewriterMode)</text></Button>
-                    <Button Class="tb-item pinned" @onclick='() => RunCommand("view.always-on-top")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.IsAlwaysOnTop ? "✓" : "")</text><text class="tb-label">@T(VexL.AlwaysOnTop)</text></Button>
+                    <Button Class="tb-item focus" role="menuitemcheckbox" aria-checked="@(Vm.IsFocusMode ? "true" : "false")" @onclick='() => RunCommand("view.focus")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.IsFocusMode ? "✓" : "")</text><text class="tb-label">@T(VexL.WBFocusMode)</text><text class="tb-gesture">F8</text></Button>
+                    <Button Class="tb-item typewriter" role="menuitemcheckbox" aria-checked="@(Vm.IsTypewriterMode ? "true" : "false")" @onclick='() => RunCommand("view.typewriter")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.IsTypewriterMode ? "✓" : "")</text><text class="tb-label">@T(VexL.WBTypewriterMode)</text></Button>
+                    <Button Class="tb-item pinned" role="menuitemcheckbox" aria-checked="@(Vm.IsAlwaysOnTop ? "true" : "false")" @onclick='() => RunCommand("view.always-on-top")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.IsAlwaysOnTop ? "✓" : "")</text><text class="tb-label">@T(VexL.AlwaysOnTop)</text></Button>
                     <span class="tb-sep"></span>
                     <Button Class="tb-item find-cmd" @onclick='() => RunCommand("view.find")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.WorkbenchFind)</text><text class="tb-gesture">Ctrl+F</text></Button>
                     <Button Class="tb-item replace-cmd" @onclick='() => RunCommand("view.replace")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.FindBarReplace)</text><text class="tb-gesture">Ctrl+H</text></Button>
@@ -503,6 +503,15 @@
 
     .tb-dropdown .tb-item.danger {
         color: var(--danger);
+    }
+
+    .tb-dropdown .tb-item.danger:hover {
+        background-color: var(--danger-soft);
+    }
+
+    .tb-dropdown .tb-item[aria-checked="true"] {
+        color: var(--accent);
+        background-color: var(--accent-soft);
     }
 
     .tb-dropdown .tb-item {

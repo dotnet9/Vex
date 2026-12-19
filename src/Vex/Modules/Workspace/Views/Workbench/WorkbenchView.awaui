@@ -488,6 +488,10 @@
         z-index: 6;
     }
 
+    .ws-frame .document-tools .document-word-count {
+        pointer-events: auto;
+    }
+
     .view-area > * {
         flex-grow: 1;
         flex-shrink: 1;
