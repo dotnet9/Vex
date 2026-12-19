@@ -666,21 +666,21 @@
     .mcp-audit-row > text:last-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
     .pref-preview {
-        height: 140px;
+        min-height: 140px;
         margin-top: 18px;
-        padding: 20px;
+        padding: 26px 20px;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: 8px;
-        border: 1px solid var(--line);
-        border-radius: 4px;
+        gap: 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--vex-radius-xs);
         background-color: var(--paper);
         overflow: hidden;
         position: relative;
     }
 
-    .pref-slogan { font-size: 17px; }
+    .pref-slogan { font-size: 17px; font-weight: 500; }
     .pref-preview .watermark-text { position: absolute; top: 74px; transform: rotate(-24deg); }
     .first-mark { left: 96px; }
     .second-mark { right: 22px; }
