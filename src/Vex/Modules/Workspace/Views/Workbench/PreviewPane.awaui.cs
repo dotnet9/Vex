@@ -113,6 +113,14 @@ public sealed partial class PreviewPane
         return Vm.TypographyService.ReadingTheme(Vm.TypographyKey, Vm.ThemeService.IsDark);
     }
 
+    private string AccentStyle()
+    {
+        var theme = Vm.TypographyService.Find(Vm.TypographyKey);
+        var accent = Vm.ThemeService.IsDark ? theme?.DarkColor : theme?.LightColor;
+        var decoration = Vm.TypographyService.Decoration(Vm.TypographyKey, Vm.ThemeService.IsDark);
+        return FormattableString.Invariant($"--typography-accent:{accent};--type-decoration:{decoration};");
+    }
+
     private void OnMarkdownReady(Markdown markdown)
     {
         _view = markdown.View;

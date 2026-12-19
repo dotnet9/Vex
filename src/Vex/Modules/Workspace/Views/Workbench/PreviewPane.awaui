@@ -1,6 +1,6 @@
 @using AwA.Arc
 
-<div class="preview-pane">
+<div class="preview-pane" data-typography="@Vm.TypographyKey" data-heading="@Vm.TypographyService.HeadingStyle(Vm.TypographyKey)" style="@AccentStyle()">
     @if (UseDocumentBlocks())
     {
         <InstantPane Vm="@Vm" Reader="true" LanguageVersion="@LanguageVersion" />
@@ -104,5 +104,16 @@
     .preview-empty {
         font-size: 13px;
         color: var(--muted);
+    }
+</style>
+
+<style global>
+    .preview-body .md-body h1 {
+        border-bottom: 1px solid color-mix(in srgb, var(--typography-accent) 45%, transparent);
+        padding-bottom: 0.45em;
+    }
+
+    .preview-body .md-body blockquote {
+        border-left: 3px solid var(--type-decoration);
     }
 </style>
