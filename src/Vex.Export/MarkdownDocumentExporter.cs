@@ -68,7 +68,8 @@ public static class MarkdownDocumentExporter
         MarkdownExportDocument document,
         ExportKind kind,
         string savePath,
-        MarkdownExportStyle? style = null)
+        MarkdownExportStyle? style = null,
+        MarkdownWatermarkOptions? watermark = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(savePath);
@@ -76,13 +77,13 @@ public static class MarkdownDocumentExporter
         switch (kind)
         {
             case ExportKind.Png:
-                ExportPng(document, savePath, style);
+                ExportPng(document, savePath, style, null, watermark);
                 break;
             case ExportKind.Word:
                 ExportWord(document, savePath, style);
                 break;
             case ExportKind.Pdf:
-                MarkdownPdfRenderer.Render(document, savePath, style);
+                MarkdownPdfRenderer.Render(document, savePath, style, watermark);
                 break;
             case ExportKind.Html:
                 throw new NotSupportedException($"Export kind {kind} is not available in Vex.Export.");
@@ -105,12 +106,13 @@ public static class MarkdownDocumentExporter
         MarkdownExportDocument document,
         string path,
         MarkdownExportStyle? style = null,
-        MarkdownPngExportOptions? options = null)
+        MarkdownPngExportOptions? options = null,
+        MarkdownWatermarkOptions? watermark = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
-        MarkdownPngRenderer.Render(document, path, style, options);
+        MarkdownPngRenderer.Render(document, path, style, options, watermark);
     }
 
     public static void ExportWord(MarkdownExportDocument document, string path, MarkdownExportStyle? style = null)

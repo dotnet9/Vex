@@ -31,7 +31,7 @@ public static class ExportService
         ExportAsync(new MarkdownExportDocument(markdown), "html", outputPath);
 
     public static Task ExportAsync(MarkdownExportDocument document, string format, string outputPath,
-        string? css = null, MarkdownExportStyle? style = null)
+        string? css = null, MarkdownExportStyle? style = null, MarkdownWatermarkOptions? watermark = null)
     {
         var destination = Path.GetFullPath(outputPath);
         if (document.FilePath is { } path && string.Equals(Path.GetFullPath(path), destination,
@@ -46,7 +46,7 @@ public static class ExportService
             {
                 var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
                 var body = RenderBlocks(blocks, url => RebaseImage(url, document.FilePath, destination));
-                await WriteAtomicallyAsync(destination, BuildHtmlDocument(result, body, css)).ConfigureAwait(false);
+                await WriteAtomicallyAsync(destination, BuildHtmlDocument(result, body, css, watermark)).ConfigureAwait(false);
                 return;
             }
             var kind = format switch
@@ -65,7 +65,7 @@ public static class ExportService
                 header.Append('\n').Append(result.Body);
                 document = new MarkdownExportDocument(header.ToString(), document.FilePath, document.FileName);
             }
-            MarkdownDocumentExporter.Export(document, kind, destination, style);
+            MarkdownDocumentExporter.Export(document, kind, destination, style, watermark);
         });
     }
 
@@ -298,7 +298,7 @@ public static class ExportService
         builder.Append(inner);
     }
 
-    private static string BuildHtmlDocument(FrontMatterResult frontMatter, string body, string? cssContent = null)
+    private static string BuildHtmlDocument(FrontMatterResult frontMatter, string body, string? cssContent = null, MarkdownWatermarkOptions? watermark = null)
     {
         var builder = new StringBuilder();
         builder.Append("<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n");
@@ -320,6 +320,7 @@ public static class ExportService
             builder.Append("<style>").Append(cssContent).Append("</style>\n");
         }
         builder.Append("</head>\n<body>\n");
+        AppendWatermark(builder, watermark);
         if (frontMatter.HasFrontMatter && frontMatter.Entries.Count > 0)
         {
             builder.Append("<div class=\"front-matter\">\n");
@@ -335,6 +336,26 @@ public static class ExportService
     }
 
     public const string DefaultCss = "body{max-width:820px;margin:40px auto;padding:0 24px;font-family:sans-serif;line-height:1.7;color:#1f2328}pre{background:#f3f3f3;padding:12px;border-radius:8px;overflow:auto}code{font-family:monospace}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}blockquote{border-left:3px solid #ccc;margin:0;padding-left:14px;color:#555}";
+
+    private const int WatermarkTileCount = 64;
+
+    private const string WatermarkCss = ".vex-watermark{position:fixed;inset:0;overflow:hidden;pointer-events:none;display:flex;flex-wrap:wrap;align-content:flex-start;z-index:9}" +
+        ".vex-watermark>div{height:180px;width:280px;display:flex;justify-content:center;align-items:center}" +
+        ".vex-watermark>div>span{transform:rotate(-24deg);max-width:270px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}";
+
+    private static void AppendWatermark(StringBuilder builder, MarkdownWatermarkOptions? watermark)
+    {
+        if (watermark is not { Enabled: true }) return;
+        var style = watermark.TextStyle();
+        var text = Escape(watermark.Text!);
+        builder.Append("<style>").Append(WatermarkCss).Append("</style>\n");
+        builder.Append("<div class=\"vex-watermark\" aria-hidden=\"true\">");
+        for (var i = 0; i < WatermarkTileCount; i++)
+        {
+            builder.Append("<div><span style=\"").Append(style).Append("\">").Append(text).Append("</span></div>");
+        }
+        builder.Append("</div>\n");
+    }
 
     private static string Escape(string value)
     {

@@ -317,8 +317,13 @@ public sealed class WorkbenchViewModel : ObservableObject
             PdfSize = PdfSize,
             PdfMargin = PdfMargin
         };
-        return ExportService.ExportAsync(document, format, outputPath, css, style);
+        return ExportService.ExportAsync(document, format, outputPath, css, style, WatermarkExport());
     }
+
+    private MarkdownWatermarkOptions? WatermarkExport() =>
+        Writing.ShowWatermark
+            ? new MarkdownWatermarkOptions(WatermarkText, Writing.Opacity, Writing.Size, Writing.Weight, Writing.Color)
+            : null;
 
     public async Task ExportAsync(string format, string outputPath, bool? dark = null)
     {

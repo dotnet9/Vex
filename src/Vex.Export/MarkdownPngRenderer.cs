@@ -21,7 +21,8 @@ public static class MarkdownPngRenderer
         MarkdownExportDocument document,
         string path,
         MarkdownExportStyle? exportStyle = null,
-        MarkdownPngExportOptions? options = null)
+        MarkdownPngExportOptions? options = null,
+        MarkdownWatermarkOptions? watermark = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -37,7 +38,7 @@ public static class MarkdownPngRenderer
         var temporaryPath = $"{fullPath}.{Guid.NewGuid():N}.tmp";
         try
         {
-            using var frame = RenderFrame(document, exportStyle, options, width, height, scale);
+            using var frame = RenderFrame(document, exportStyle, options, width, height, scale, watermark: watermark);
             using var trimmed = options.TrimToContent
                 ? TrimBottomPadding(frame, options.DarkTheme ? "#202020" : style.PageBackgroundColor, (int)Math.Round(24 * scale))
                 : frame;
@@ -60,7 +61,8 @@ public static class MarkdownPngRenderer
         int width,
         int height,
         double scale,
-        PdfTextLayer? textLayer = null)
+        PdfTextLayer? textLayer = null,
+        MarkdownWatermarkOptions? watermark = null)
     {
         var style = exportStyle ?? MarkdownExportStyle.Resolve(null, null);
         if (Math.Ceiling(width * scale) * Math.Ceiling(height * scale) > 64_000_000)
@@ -104,13 +106,21 @@ public static class MarkdownPngRenderer
             }
         };
         var viewport = new Ref<Element>();
-        host.Mount(new Div
+        var scroller = new Div
         {
             Ref = viewport,
             Style = "width:100%;height:100%;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none;padding:24px;background-color:" +
                 (options.DarkTheme ? "#202020" : style.PageBackgroundColor) + ";",
             Children = [markdown]
-        });
+        };
+        var root = watermark is { Enabled: true }
+            ? new Div
+            {
+                Style = "width:100%;height:100%;position:relative;",
+                Children = [scroller, BuildWatermarkLayer(watermark, width, height)]
+            }
+            : scroller;
+        host.Mount(root);
         window.Show();
         host.RequestFrame();
         void Draw()
@@ -221,6 +231,37 @@ public static class MarkdownPngRenderer
         }
         var number = Convert.ToInt32(value, 16);
         return ((byte)((number >> 16) & 0xFF), (byte)((number >> 8) & 0xFF), (byte)(number & 0xFF));
+    }
+
+    private const int WatermarkTileWidth = 280;
+    private const int WatermarkTileHeight = 180;
+    private const int MaxWatermarkTileColumns = 24;
+    private const int MaxWatermarkTileRows = 40;
+
+    private static Div BuildWatermarkLayer(MarkdownWatermarkOptions watermark, int width, int height)
+    {
+        var columns = Math.Min((width + WatermarkTileWidth - 1) / WatermarkTileWidth, MaxWatermarkTileColumns);
+        var tileWidth = (width + columns - 1) / columns;
+        var rows = Math.Min((height + WatermarkTileHeight - 1) / WatermarkTileHeight, MaxWatermarkTileRows);
+        var tiles = new Div[columns * rows];
+        for (var i = 0; i < tiles.Length; i++)
+        {
+            tiles[i] = new Div
+            {
+                Style = FormattableString.Invariant(
+                    $"height:{WatermarkTileHeight}px;width:{tileWidth}px;display:flex;justify-content:center;align-items:center;flex-shrink:0;"),
+                Children = [new AwAUI.UI.Text(watermark.Text!)
+                {
+                    Style = watermark.TextStyle() + FormattableString.Invariant(
+                        $"max-width:{tileWidth - 10}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:rotate(-24deg);")
+                }]
+            };
+        }
+        return new Div
+        {
+            Style = "position:absolute;inset:0;overflow:hidden;pointer-events:none;display:flex;flex-wrap:wrap;align-content:flex-start;",
+            Children = [.. tiles]
+        };
     }
 
     private static TextEngine CreateTextEngine(MarkdownExportStyle style)
