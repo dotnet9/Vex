@@ -164,6 +164,7 @@
                             <Button Class="tb-item" @onclick='() => GitAction("fetch")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitFetchOrigin)</text></Button>
                             <span class="tb-sep"></span>
                             <Button Class="tb-item top-create-branch" @onclick='() => GitAction("create")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitBranchNew)</text></Button>
+                            <Button Class="tb-item top-merge" @onclick='() => GitAction("merge")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitBranchMergeMenu)</text></Button>
                             <Button Class="tb-item top-branches" @onclick='() => GitAction("branches")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitBranchManageMenu)</text></Button>
                             <Button Class="tb-item top-tag" @onclick='() => GitAction("tag")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitTagCreateMenu)</text></Button>
                             <Button Class="tb-item" @onclick='() => GitAction("push-tag")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitTagPushMenu)</text></Button>

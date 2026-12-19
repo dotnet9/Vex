@@ -118,7 +118,7 @@ public sealed partial class GitPane
         switch (action)
         {
             case "changes" or "history": Git.SetTab(action); break;
-            case "create" or "branches": OpenChooser(action); break;
+            case "create" or "branches" or "merge": OpenChooser(action); break;
             case "init": InitRepository(); break;
             case "remote": ShowRemote(); break;
             case "push" or "pull" or "fetch": SyncAction(action); break;

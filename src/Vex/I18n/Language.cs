@@ -74,6 +74,7 @@ namespace Vex
         public static readonly string GitBranchTagMenu = "Vex.VexL.GitBranchTagMenu";
         public static readonly string GitBranchPushTagMenu = "Vex.VexL.GitBranchPushTagMenu";
         public static readonly string GitBranchManageMenu = "Vex.VexL.GitBranchManageMenu";
+        public static readonly string GitBranchMergeMenu = "Vex.VexL.GitBranchMergeMenu";
         public static readonly string GitIdentitySection = "Vex.VexL.GitIdentitySection";
         public static readonly string GitIdentityName = "Vex.VexL.GitIdentityName";
         public static readonly string GitIdentityEmail = "Vex.VexL.GitIdentityEmail";

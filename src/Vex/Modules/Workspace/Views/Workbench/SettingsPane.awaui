@@ -62,12 +62,39 @@
                     <text class="pref-section">@T(VexL.PrefSaveRecovery)</text>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefAutoSave)</text>
-                        <Button Class="toggle-save" @onclick="ToggleAutoSave">@Switch(Vm.AutoSaveEnabled)</Button>
+                        <Button Class="@(Vm.AutoSaveEnabled ? "pref-switch on toggle-save" : "pref-switch toggle-save")" @onclick="ToggleAutoSave"><span class="switch-knob"></span></Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefSaveDelay)</text>
                         <Slider Class="pref-slider" Minimum="1" Maximum="60" SmallChange="1" Value="@(Vm.AutoSaveDelayMilliseconds / 1000)" ValueChanged="SetDelay" />
                         <text class="pref-number">@(Vm.AutoSaveDelayMilliseconds / 1000) @T(VexL.PrefSeconds)</text>
+                    </div>
+                    <text class="pref-section">@T(VexL.PrefNewDefaults)</text>
+                    <div class="pref-row">
+                        <div class="pref-label">
+                            <text>@T(VexL.SettingsEncoding)</text>
+                        </div>
+                        <div class="pref-group">
+                            @foreach (var index in EncodingChoices)
+                            {
+                                <div @key="index" class="@Choice(Vm.DefaultEncoding == EncodingKeys[index])" role="button" @onclick="() => SetEncoding(EncodingKeys[index])">
+                                    <text>@T(EncodingLabelKeys[index])</text>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="pref-row">
+                        <div class="pref-label">
+                            <text>@T(VexL.SettingsNewline)</text>
+                        </div>
+                        <div class="pref-group">
+                            @foreach (var index in NewlineChoices)
+                            {
+                                <div @key="index" class="@Choice(Vm.DefaultNewline == NewlineKeys[index])" role="button" @onclick="() => SetNewline(NewlineKeys[index])">
+                                    <text>@T(NewlineLabelKeys[index])</text>
+                                </div>
+                            }
+                        </div>
                     </div>
                     <text class="pref-section">@T(VexL.DraftsSectionTitle)</text>
                     @if (_drafts.Length == 0)
@@ -93,19 +120,19 @@
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefSourceLineNumbers)</text>
-                        <Button Class="switch-LineNumbers" @onclick="() => Apply(Options with { LineNumbers = !Options.LineNumbers })">@Switch(Options.LineNumbers)</Button>
+                        <Button Class="@(Options.LineNumbers ? "pref-switch on switch-LineNumbers" : "pref-switch switch-LineNumbers")" @onclick="() => Apply(Options with { LineNumbers = !Options.LineNumbers })"><span class="switch-knob"></span></Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefWrap)</text>
-                        <Button Class="switch-Wrap" @onclick="() => Apply(Options with { Wrap = !Options.Wrap })">@Switch(Options.Wrap)</Button>
+                        <Button Class="@(Options.Wrap ? "pref-switch on switch-Wrap" : "pref-switch switch-Wrap")" @onclick="() => Apply(Options with { Wrap = !Options.Wrap })"><span class="switch-knob"></span></Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefWordCount)</text>
-                        <Button Class="switch-ShowCount" @onclick="() => Apply(Options with { ShowCount = !Options.ShowCount })">@Switch(Options.ShowCount)</Button>
+                        <Button Class="@(Options.ShowCount ? "pref-switch on switch-ShowCount" : "pref-switch switch-ShowCount")" @onclick="() => Apply(Options with { ShowCount = !Options.ShowCount })"><span class="switch-knob"></span></Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefWatermarkPreview)</text>
-                        <Button Class="switch-ShowWatermark" @onclick="() => Apply(Options with { ShowWatermark = !Options.ShowWatermark })">@Switch(Options.ShowWatermark)</Button>
+                        <Button Class="@(Options.ShowWatermark ? "pref-switch on switch-ShowWatermark" : "pref-switch switch-ShowWatermark")" @onclick="() => Apply(Options with { ShowWatermark = !Options.ShowWatermark })"><span class="switch-knob"></span></Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.SettingsTypography)</text>
@@ -178,32 +205,6 @@
                         <text class="pref-label">@T(VexL.PrefWatermarkOpacity)</text>
                         <Slider Class="pref-slider" Minimum="0" Maximum="50" SmallChange="1" Value="@(Options.Opacity)" ValueChanged="ChangeOpacity" />
                         <text class="pref-number">@(Options.Opacity)%</text>
-                    </div>
-                    <div class="pref-row options">
-                        <div class="pref-label">
-                            <text>@T(VexL.SettingsEncoding)</text>
-                        </div>
-                        <div class="pref-group">
-                            @foreach (var index in EncodingChoices)
-                            {
-                                <div @key="index" class="@Choice(Vm.DefaultEncoding == EncodingKeys[index])" role="button" @onclick="() => SetEncoding(EncodingKeys[index])">
-                                    <text>@T(EncodingLabelKeys[index])</text>
-                                </div>
-                            }
-                        </div>
-                    </div>
-                    <div class="pref-row options">
-                        <div class="pref-label">
-                            <text>@T(VexL.SettingsNewline)</text>
-                        </div>
-                        <div class="pref-group">
-                            @foreach (var index in NewlineChoices)
-                            {
-                                <div @key="index" class="@Choice(Vm.DefaultNewline == NewlineKeys[index])" role="button" @onclick="() => SetNewline(NewlineKeys[index])">
-                                    <text>@T(NewlineLabelKeys[index])</text>
-                                </div>
-                            }
-                        </div>
                     </div>
                     <div class="pref-preview">
                         <text class="pref-slogan">@T(VexL.AboutShortSlogan)</text>
@@ -288,7 +289,7 @@
                     <text class="pref-note">@T(VexL.GitPrefAutoCommitNote)</text>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.GitPrefAutoCommit)</text>
-                        <Button Class="toggle-autocommit" @onclick="ToggleGitAutoCommit">@Switch(_gitAutoOn.Value)</Button>
+                        <Button Class="@(_gitAutoOn.Value ? "pref-switch on toggle-autocommit" : "pref-switch toggle-autocommit")" @onclick="ToggleGitAutoCommit"><span class="switch-knob"></span></Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.GitPrefAutoCommitInterval)</text>
@@ -332,7 +333,7 @@
                         <Button @onclick="() => McpToggleRequested?.Invoke()">@(Vm.McpRunning ? T(VexL.SettingsMcpDisable) : T(VexL.SettingsMcpEnable))</Button>
                         <div class="pref-row">
                             <text class="pref-label">@T(VexL.McpRequireConfirmation)</text>
-                            <Button Class="switch-McpRequireConfirmation" @onclick="ToggleMcpConfirmation">@Switch(Vm.McpRequireConfirmation)</Button>
+                            <Button Class="@(Vm.McpRequireConfirmation ? "pref-switch on switch-McpRequireConfirmation" : "pref-switch switch-McpRequireConfirmation")" @onclick="ToggleMcpConfirmation"><span class="switch-knob"></span></Button>
                         </div>
                     }
                     else if (_mcpTab.Value == 1)
@@ -503,6 +504,41 @@
 
     .pref-page > * { flex-shrink: 0; }
     .pref-section { font-weight: 600; margin: 12px 0; }
+
+    .pref-row .pref-switch {
+        width: 36px;
+        height: 20px;
+        min-width: 36px;
+        min-height: 20px;
+        padding: 0;
+        border: none;
+        border-radius: var(--vex-radius-pill);
+        background-color: var(--border);
+        position: relative;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-start;
+    }
+
+    .pref-row .pref-switch.on {
+        background-color: var(--accent);
+    }
+
+    .switch-knob {
+        position: absolute;
+        left: 2px;
+        top: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        background-color: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .pref-row .pref-switch.on .switch-knob {
+        transform: translateX(16px);
+    }
 
     .pref-row {
         min-height: 53px;
