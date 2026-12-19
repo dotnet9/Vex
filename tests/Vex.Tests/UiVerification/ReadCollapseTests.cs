@@ -173,7 +173,27 @@ public sealed class ReadCollapseTests
         }
         finally
         {
-            directory.Delete(true);
+            DeleteWithRetry(directory);
+        }
+    }
+
+    private static void DeleteWithRetry(DirectoryInfo directory)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                directory.Delete(true);
+                return;
+            }
+            catch (IOException) when (attempt < 9)
+            {
+                System.Threading.Thread.Sleep(200 * (attempt + 1));
+            }
+            catch (UnauthorizedAccessException) when (attempt < 9)
+            {
+                System.Threading.Thread.Sleep(200 * (attempt + 1));
+            }
         }
     }
 }
