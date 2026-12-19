@@ -518,7 +518,11 @@ public sealed class ShellPreferencesOverlayView : UserControl
         Row(page, VexL.PrefLinkActionEditor, picker, VexL.PrefLinkEditorNote);
 
         var text = new TextBox { Name = "LinkExternalEditorPath", Classes = { "pref-field-fill" } };
-        text.Bind(TextBox.TextProperty, new Binding(nameof(Vex.Core.Services.EditorPreferences.LinkExternalEditorPath)) { Source = p, Mode = BindingMode.TwoWay });
+        text.TextChanged += (_, _) =>
+        {
+            var value = text.Text ?? string.Empty;
+            if (!string.Equals(p.LinkExternalEditorPath, value, StringComparison.Ordinal)) p.LinkExternalEditorPath = value;
+        };
         var browse = new Button { Content = "…", Classes = { "pref-browse" } };
         browse.Click += async (_, _) =>
         {
@@ -563,9 +567,18 @@ public sealed class ShellPreferencesOverlayView : UserControl
             if (options[combo.SelectedIndex].Path is { } path) p.LinkExternalEditorPath = path;
         };
 
+        void SyncText()
+        {
+            if (!string.Equals(text.Text, p.LinkExternalEditorPath, StringComparison.Ordinal)) text.Text = p.LinkExternalEditorPath;
+        }
+
         void OnPreferenceChanged(object? sender, PropertyChangedEventArgs args)
         {
-            if (args.PropertyName == nameof(Vex.Core.Services.EditorPreferences.LinkExternalEditorPath)) SyncSelection();
+            if (args.PropertyName == nameof(Vex.Core.Services.EditorPreferences.LinkExternalEditorPath))
+            {
+                SyncSelection();
+                SyncText();
+            }
         }
 
         async void StartScan()
@@ -578,7 +591,7 @@ public sealed class ShellPreferencesOverlayView : UserControl
         }
 
         rescan.Click += (_, _) => { detector.Invalidate(); StartScan(); };
-        combo.AttachedToVisualTree += (_, _) => { p.PropertyChanged += OnPreferenceChanged; StartScan(); };
+        combo.AttachedToVisualTree += (_, _) => { SyncText(); p.PropertyChanged += OnPreferenceChanged; StartScan(); };
         combo.DetachedFromVisualTree += (_, _) => p.PropertyChanged -= OnPreferenceChanged;
     }
     private Border Frame(Control child, Thickness border)
