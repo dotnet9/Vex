@@ -130,6 +130,17 @@ public sealed class WorkbenchParityTests
                 Assert.Equal(headingHomeY, root.RootElement.CollectByClass("instant-heading")[0].GetBoundingClientRect().Y);
             }
 
+            void CancelCloseGuard()
+            {
+                var trigger = root.RootElement.ByClass("type-trigger");
+                if (root.RootElement.CollectByClass("type-gallery").Count > 0) Click(trigger);
+                for (var frame = 0; frame < 4; frame++)
+                {
+                    clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                }
+            }
+
             void ScrollElementIntoView(Element element)
             {
                 const float windowBottom = 900f;
@@ -602,9 +613,11 @@ public sealed class WorkbenchParityTests
             var cards = root.RootElement.CollectByClass("type-card");
             Assert.Equal(14, cards.Count);
             Click(cards[5]);
+            CancelCloseGuard();
             Capture("orange-heart");
             Assert.Equal("OrangeHeart", vm.TypographyKey);
             vm.SetTypography("Simple");
+            CancelCloseGuard();
             Capture("reset-typography");
             var beforeDeck = vm.Markdown;
             Click(root.RootElement.CollectByClass("instant-heading")[0]);
