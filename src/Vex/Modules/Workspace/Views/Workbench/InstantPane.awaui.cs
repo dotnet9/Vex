@@ -11,6 +11,7 @@ using AwAUI.Mvvm;
 using AwAUI.UI;
 using Vex.Modules.Workspace.ViewModels;
 using Vex.Modules.Workspace.Services;
+using StreamMark.AwAUI.Rendering;
 using StreamMark.Mermaid;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Messaging;
@@ -191,6 +192,13 @@ public sealed partial class InstantPane
             _size.Value = size;
             _leading.Value = size * leading;
         });
+    }
+
+    private void OnBlockLinkClicked(LinkClickedEventArgs args)
+    {
+        if (string.IsNullOrWhiteSpace(args.Url)) return;
+        args.Handled = true;
+        Vm.OpenMarkdownLink(args.Url);
     }
 
     private void OnMarkdownReady(Markdown markdown)

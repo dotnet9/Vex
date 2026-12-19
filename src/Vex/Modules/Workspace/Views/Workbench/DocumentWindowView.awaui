@@ -5,7 +5,7 @@
         <text class="doc-window-title">@Title</text>
     </div>
     <div class="doc-window-body">
-        <Markdown Text="@(_text?.Value ?? string.Empty)" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" />
+        <Markdown Text="@(_text?.Value ?? string.Empty)" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" OnLinkClicked="OnDocLinkClicked" />
     </div>
 </div>
 

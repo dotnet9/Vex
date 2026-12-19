@@ -546,6 +546,13 @@ namespace Vex
         public static readonly string CommandPaletteSearch = "Vex.VexL.CommandPaletteSearch";
         public static readonly string CommandPaletteEmpty = "Vex.VexL.CommandPaletteEmpty";
         public static readonly string MenuNewWindow = "Vex.VexL.MenuNewWindow";
+        public static readonly string PrefLinkOpenMode = "Vex.VexL.PrefLinkOpenMode";
+        public static readonly string LinkOpenInApp = "Vex.VexL.LinkOpenInApp";
+        public static readonly string LinkOpenExplorer = "Vex.VexL.LinkOpenExplorer";
+        public static readonly string LinkOpenEditor = "Vex.VexL.LinkOpenEditor";
+        public static readonly string PrefExternalEditor = "Vex.VexL.PrefExternalEditor";
+        public static readonly string PrefBrowse = "Vex.VexL.PrefBrowse";
+        public static readonly string SettingsCustom = "Vex.VexL.SettingsCustom";
         public static readonly string MenuDemoDocument = "Vex.VexL.MenuDemoDocument";
         public static readonly string MenuOpenFileLocation = "Vex.VexL.MenuOpenFileLocation";
         public static readonly string MenuReopenWithEncoding = "Vex.VexL.MenuReopenWithEncoding";

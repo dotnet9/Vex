@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Linq;
 using AwAUI;
 using AwAUI.UI;
+using AwAUI.Platform;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
@@ -60,8 +61,20 @@ public sealed partial class SettingsPane
     private static readonly string[] ImagePasteModeKeys = ["file", "base64", "skip"];
     private static readonly string[] ImagePasteLabelKeys = [VexL.ImagePasteFile, VexL.ImagePasteBase64, VexL.ImagePasteSkip];
 
+    private readonly State<string> _linkOpenMode = new("app");
+    private readonly State<string[]> _editorNames = new([]);
+    private readonly List<string> _editorPaths = [];
+    private string _externalEditorPath = string.Empty;
+    private static readonly (string Key, string Label)[] LinkOpenModes =
+    [
+        ("app", VexL.LinkOpenInApp),
+        ("explorer", VexL.LinkOpenExplorer),
+        ("editor", VexL.LinkOpenEditor),
+    ];
+
     protected override void OnMount()
     {
+        LoadLinkSettings();
         UpdateLabels();
         _color.Value = Options.Color;
         _folder.Value = Options.AssetFolder;
@@ -167,6 +180,80 @@ public sealed partial class SettingsPane
     }
 
     private void ChangeFontSize(double value) => Vm.SetEditorPreferences(Math.Round(value), Vm.EditorFontFamily);
+    private void LoadLinkSettings()
+    {
+        var settings = AppSettingsService.CreateDefault().Load();
+        _linkOpenMode.Value = string.IsNullOrWhiteSpace(settings.LinkOpenMode) ? "app" : settings.LinkOpenMode;
+        _externalEditorPath = settings.ExternalEditorPath ?? string.Empty;
+        var scanned = Vex.Core.Services.ExternalEditorScanner.Scan();
+        var names = scanned.Select(pair => pair.Name).ToList();
+        var paths = scanned.Select(pair => pair.Path).ToList();
+        if (!string.IsNullOrWhiteSpace(_externalEditorPath) && !paths.Contains(_externalEditorPath, StringComparer.OrdinalIgnoreCase))
+        {
+            names.Insert(0, T(VexL.SettingsCustom));
+            paths.Insert(0, _externalEditorPath);
+        }
+        _editorPaths.Clear();
+        _editorPaths.AddRange(paths);
+        _editorNames.Value = names.ToArray();
+        Invalidate();
+    }
+
+    private int SelectedEditorIndex()
+    {
+        if (string.IsNullOrWhiteSpace(_externalEditorPath)) return -1;
+        for (var i = 0; i < _editorPaths.Count; i++)
+        {
+            if (string.Equals(_editorPaths[i], _externalEditorPath, StringComparison.OrdinalIgnoreCase)) return i;
+        }
+        return -1;
+    }
+
+    private void SetLinkOpenMode(string key)
+    {
+        _linkOpenMode.Value = key;
+        AppSettingsService.CreateDefault().Update(s => s.LinkOpenMode = key);
+        Invalidate();
+    }
+
+    private void SetExternalEditor(int index)
+    {
+        if (index < 0 || index >= _editorPaths.Count) return;
+        _externalEditorPath = _editorPaths[index];
+        AppSettingsService.CreateDefault().Update(s => s.ExternalEditorPath = _externalEditorPath);
+        Invalidate();
+    }
+
+    private void BrowseExternalEditor()
+    {
+        if (Root?.StorageProvider is not { } storage)
+        {
+            return;
+        }
+        _ = BrowseExternalEditorAsync();
+    }
+
+    private async System.Threading.Tasks.Task BrowseExternalEditorAsync()
+    {
+        try
+        {
+            if (Root?.StorageProvider is not { } storage) return;
+            var file = await storage.OpenFileAsync(new FilePickerOptions
+            {
+                Title = T(VexL.PrefExternalEditor),
+                FileTypes = { new FilePickerFileType("exe") { Patterns = { "*.exe" } } },
+            });
+            if (file is null) return;
+            _externalEditorPath = file.Path;
+            AppSettingsService.CreateDefault().Update(s => s.ExternalEditorPath = _externalEditorPath);
+            LoadLinkSettings();
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Settings] {error}", error);
+        }
+    }
+
     private void ToggleAutoSave() => Vm.SetAutoSave(!Vm.AutoSaveEnabled, Vm.AutoSaveDelayMilliseconds);
     private void SetDelay(double value) => Vm.SetAutoSave(Vm.AutoSaveEnabled, (int)Math.Round(value) * 1000);
     private async void ChooseMcpDirectory()

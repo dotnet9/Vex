@@ -5,6 +5,7 @@ using AwAUI.Mvvm;
 using AwAUI.UI;
 using StreamMark.AwAUI;
 using StreamMark.AwAUI.Extensions;
+using StreamMark.AwAUI.Rendering;
 using StreamMark.Mermaid;
 using Vex.Modules.Workspace.Services;
 
@@ -19,6 +20,30 @@ public sealed partial class DocumentWindowView
     private DocumentMarkdownPipeline Pipeline { get; } = new();
 
     private State<string>? _text;
+
+    private void OnDocLinkClicked(LinkClickedEventArgs args)
+    {
+        if (string.IsNullOrWhiteSpace(args.Url)) return;
+        args.Handled = true;
+        var resolved = Vex.Core.Services.LinkResolver.Resolve(args.Url, Path);
+        try
+        {
+            switch (resolved.Kind)
+            {
+                case Vex.Core.Services.ResolvedLinkKind.Web:
+                case Vex.Core.Services.ResolvedLinkKind.File:
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(resolved.Path) { UseShellExecute = true });
+                    return;
+                case Vex.Core.Services.ResolvedLinkKind.Directory:
+                    System.Diagnostics.Process.Start("explorer.exe", $"\"{resolved.Path}\"");
+                    return;
+            }
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[DocWindow] {error}", error);
+        }
+    }
 
     protected override void OnMount()
     {

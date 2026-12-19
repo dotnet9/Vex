@@ -59,6 +59,24 @@
                         <text class="pref-label">@T(VexL.PrefLanguage)</text>
                         <ComboBox Class="pref-input pref-language" ItemsSource="@Vm.I18n.LanguageNames" SelectedIndex="@Vm.I18n.SelectedIndex" SelectedIndexChanged="Vm.I18n.Select" />
                     </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefLinkOpenMode)</text>
+                        <div class="pref-group">
+                            @foreach (var (key, label) in LinkOpenModes)
+                            {
+                                <div @key="key" class="@Choice(_linkOpenMode.Value == key)" role="button" @onclick="() => SetLinkOpenMode(key)">
+                                    <text>@T(label)</text>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefExternalEditor)</text>
+                        <div class="pref-editor-row">
+                            <ComboBox Class="pref-input" ItemsSource="@_editorNames.Value" SelectedIndex="@SelectedEditorIndex()" SelectedIndexChanged="SetExternalEditor" />
+                            <Button Class="pref-browse" @onclick="BrowseExternalEditor">@T(VexL.PrefBrowse)</Button>
+                        </div>
+                    </div>
                     <text class="pref-section">@T(VexL.PrefSaveRecovery)</text>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefAutoSave)</text>
@@ -598,6 +616,16 @@
     }
 
     .pref-row .pref-slider { width: 135px; }
+
+    .pref-editor-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .pref-editor-row .pref-input { min-width: 0; }
+    .pref-browse { flex: none; }
     .pref-row .pref-input, .pref-row .pref-color {
         width: 180px;
         height: 32px;

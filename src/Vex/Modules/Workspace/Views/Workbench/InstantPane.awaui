@@ -73,7 +73,7 @@
             else
             {
                 <div @key="block.Index" class="@BlockClass(block)" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
-                    <Markdown @key="(Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@block.Raw" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" LineHeight="@_leading.Value" OnReady="OnMarkdownReady" />
+                    <Markdown @key="(Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@block.Raw" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" LineHeight="@_leading.Value" OnLinkClicked="OnBlockLinkClicked" OnReady="OnMarkdownReady" />
                 </div>
             }
         }

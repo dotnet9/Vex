@@ -50,9 +50,10 @@ public sealed class DocumentMarkdownPipeline : IDisposable
     private static MarkdownServices CreateServices(ImagePipeline? images)
     {
         IReadOnlyList<IMarkdownPlugin> plugins = [new MermaidPlugin(), new MarkdownHighlightPlugin()];
+        var links = new LinkPolicy { AllowedSchemes = ["https", "http", "mailto", "file"] };
         return images is null
-            ? new MarkdownServices { Plugins = plugins }
-            : new MarkdownServices { Plugins = plugins, Images = images };
+            ? new MarkdownServices { Plugins = plugins, Links = links }
+            : new MarkdownServices { Plugins = plugins, Links = links, Images = images };
     }
 
     public void Dispose()

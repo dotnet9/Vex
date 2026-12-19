@@ -494,6 +494,54 @@ public sealed class WorkbenchViewModel : ObservableObject
         return true;
     }
 
+    public void OpenMarkdownLink(string url)
+    {
+        var resolved = Vex.Core.Services.LinkResolver.Resolve(url, Store.FilePath);
+        var settings = Vex.Modules.Appearance.Services.AppSettingsService.CreateDefault().Load();
+        var editor = settings.ExternalEditorPath;
+        try
+        {
+            switch (resolved.Kind)
+            {
+                case Vex.Core.Services.ResolvedLinkKind.Web:
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(resolved.Path) { UseShellExecute = true });
+                    return;
+                case Vex.Core.Services.ResolvedLinkKind.OpenInApp when settings.LinkOpenMode != "editor":
+                    _ = OpenPathAsync(resolved.Path);
+                    return;
+                case Vex.Core.Services.ResolvedLinkKind.Directory:
+                    if (settings.LinkOpenMode == "explorer" || string.IsNullOrWhiteSpace(editor))
+                    {
+                        System.Diagnostics.Process.Start("explorer.exe", $"\"{resolved.Path}\"");
+                        return;
+                    }
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(editor) { UseShellExecute = true, Arguments = $"\"{resolved.Path}\"" });
+                    return;
+                case Vex.Core.Services.ResolvedLinkKind.File:
+                    if (settings.LinkOpenMode == "editor" && !string.IsNullOrWhiteSpace(editor))
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(editor) { UseShellExecute = true, Arguments = $"\"{resolved.Path}\"" });
+                        return;
+                    }
+                    if (settings.LinkOpenMode == "explorer")
+                    {
+                        System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{resolved.Path}\"");
+                        return;
+                    }
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(resolved.Path) { UseShellExecute = true });
+                    return;
+                default:
+                    SetStatus(T(VexL.ErrorMessageCannotOpenLocationFormat));
+                    break;
+            }
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Link] {error}", error);
+            SetStatus(T(VexL.ErrorMessageActionFailed));
+        }
+    }
+
     public void InsertLinkAtSelection()
     {
         var selection = EditorSelection();

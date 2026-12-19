@@ -74,6 +74,8 @@ public sealed class AppSettings
     public List<string> ExpandedFolders { get; set; } = [];
     public string FileSortKey { get; set; } = "group";
     public string FileListKey { get; set; } = "tree";
+    public string LinkOpenMode { get; set; } = "app";
+    public string ExternalEditorPath { get; set; } = string.Empty;
     public List<string> CollapsedOutlineSections { get; set; } = [];
     public double? SidebarWidth { get; set; }
 }

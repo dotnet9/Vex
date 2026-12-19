@@ -141,17 +141,8 @@ public sealed partial class PreviewPane
     private void OnLinkClicked(LinkClickedEventArgs args)
     {
         if (string.IsNullOrWhiteSpace(args.Url)) return;
-        try
-        {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(args.Url)
-            {
-                UseShellExecute = true,
-            });
-        }
-        catch (Exception error)
-        {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[Preview] {error}", error);
-        }
+        args.Handled = true;
+        Vm.OpenMarkdownLink(args.Url);
     }
 
     private void OnTaskToggle(StreamMark.AwAUI.TaskToggleRequestedEventArgs request)
