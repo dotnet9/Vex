@@ -52,7 +52,7 @@ public static class OutlineService
     private static int FrontMatterEndOffset(string source)
     {
         var lines = source.Split('\n');
-        if (lines.Length < 2 || lines[0].TrimEnd() != "---")
+        if (lines.Length < 2 || lines[0].TrimEnd().TrimStart('\uFEFF') != "---")
         {
             return 0;
         }
