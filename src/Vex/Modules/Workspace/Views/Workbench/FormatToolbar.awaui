@@ -1,6 +1,6 @@
 @using Vex.Modules.Workspace.Services
 
-<div class="@(Pinned ? "edit-options" : "edit-options floating")" @ref="_editOptions">
+<div class="@(Pinned ? "edit-options" : EditClass())" @ref="_editOptions" @onpointerenter="Reveal" @onpointerleave="Hide">
     <div class="format-scroll">
         <div class="format-toolbar" @ref="_toolbar" @onkeydown="e => MoveFormatFocus(e, _toolbar.Current)">
             <Button Class="format-button" IsEnabled="@(_canUndo?.Value ?? false)" AriaLabel="@T(VexL.Undo)" @onclick="() => Vm.Undo()">
@@ -253,15 +253,23 @@
         z-index: 15;
     }
 
-    .edit-options.floating:not(:hover):not(:focus-within) {
+    .edit-options.floating.hidden-bar {
         height: 5px;
         overflow: hidden;
         background-color: transparent;
         border: none;
     }
 
-    .edit-options.floating:not(:hover):not(:focus-within) > * {
+    .edit-options.floating.hidden-bar > * {
         visibility: hidden;
+    }
+
+    .edit-options.floating.hidden-bar.revealed-bar {
+        height: 36px;
+    }
+
+    .edit-options.floating.hidden-bar.revealed-bar > * {
+        visibility: visible;
     }
 
     .edit-options .toolbar-pin {

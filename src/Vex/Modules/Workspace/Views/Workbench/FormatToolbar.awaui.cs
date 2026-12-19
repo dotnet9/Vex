@@ -26,6 +26,32 @@ public sealed partial class FormatToolbar
     public bool Pinned { get; set; } = true;
     public Ref<Element> PreviewTools { get; set; } = new();
 
+    private readonly State<bool> _revealed = new(false);
+
+    private string EditClass()
+    {
+        var revealed = _revealed.Peek();
+        return Pinned ? "edit-options" : revealed ? "edit-options floating revealed-bar" : "edit-options floating hidden-bar";
+    }
+
+    private void Reveal()
+    {
+        if (!_revealed.Peek())
+        {
+            _revealed.Value = true;
+            Invalidate();
+        }
+    }
+
+    private void Hide()
+    {
+        if (_revealed.Peek())
+        {
+            _revealed.Value = false;
+            Invalidate();
+        }
+    }
+
     private void TogglePin() => Vm.ConfigureWriting(Vm.Writing with { ToolbarPinned = !Pinned });
 
     private State<int>? _headingLevel;
