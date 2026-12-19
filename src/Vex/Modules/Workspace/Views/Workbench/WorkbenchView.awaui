@@ -1,4 +1,4 @@
-<div class="ws-root @(_gitVisible.Value ? "git-mode" : null)" data-theme="@_theme.Value" data-palette="@_palette.Value" data-kbd="@(_kbdMode.Value ? "1" : null)" style="@CustomColors.Value" @onkeydown="OnGlobalKeyDown" @onpointerdown="OnRootPointerDown" @onpointermove="OnRootPointerMove" @onpointerup="OnRootPointerUp">
+<div class="ws-root @(_gitVisible.Value ? "git-mode" : null)" data-theme="@_theme.Value" data-palette="@_palette.Value" data-kbd="@(_kbdMode.Value ? "1" : null)" style="@CustomColors.Value" @onkeydown="OnGlobalKeyDown" @onpointerdown="OnRootPointerDown" @onpointermove="OnRootPointerMove" @onpointerup="OnRootPointerUp" @ondragenter="OnRootDragEnter" @ondragover="OnRootDragOver" @ondragleave="OnRootDragLeave" @ondrop="OnRootDrop">
     <TitleBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" FilesVisible="@FilesVisible" OutlineVisible="@OutlineVisible" ToggleFiles="ToggleFileList" ToggleOutline="ToggleOutline" OpenRecent="OpenRecent" />
     @if (_saveFailureVisible?.Value is true)
     {
@@ -164,6 +164,10 @@
         }
         <WorkspaceLeaf />
     </div>
+    @if (_dropHover.Value)
+    {
+        <div class="drop-hint" aria-hidden="true"></div>
+    }
     @if (_toast.Value.Length > 0)
     {
         <div class="proto-toast" role="status">
@@ -536,6 +540,15 @@
 
     .main-column {
         position: relative;
+    }
+
+    .drop-hint {
+        position: fixed;
+        inset: 6px;
+        z-index: 2400;
+        pointer-events: none;
+        border: 2px dashed color-mix(in srgb, var(--accent) 62%, transparent);
+        border-radius: var(--vex-radius-lg);
     }
 
     .proto-toast {

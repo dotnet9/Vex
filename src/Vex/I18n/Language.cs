@@ -1,4 +1,4 @@
-                                                                                
+﻿                                                                                
                    
                   
                               
@@ -39,6 +39,7 @@ namespace Vex
         public static readonly string GitBranchGroupOther = "Vex.VexL.GitBranchGroupOther";
         public static readonly string GitBranchCurrent = "Vex.VexL.GitBranchCurrent";
         public static readonly string GitOpenRepos = "Vex.VexL.GitOpenRepos";
+        public static readonly string GitRecentRepos = "Vex.VexL.GitRecentRepos";
         public static readonly string GitBranchNew = "Vex.VexL.GitBranchNew";
         public static readonly string GitBranchCreate = "Vex.VexL.GitBranchCreate";
         public static readonly string GitBranchRename = "Vex.VexL.GitBranchRename";
@@ -543,7 +544,6 @@ namespace Vex
         public static readonly string StatusViewRead = "Vex.VexL.StatusViewRead";
         public static readonly string StatusViewMap = "Vex.VexL.StatusViewMap";
         public static readonly string StatusViewInstant = "Vex.VexL.StatusViewInstant";
-        public static readonly string CommandPaletteSearch = "Vex.VexL.CommandPaletteSearch";
         public static readonly string CommandPaletteEmpty = "Vex.VexL.CommandPaletteEmpty";
         public static readonly string MenuNewWindow = "Vex.VexL.MenuNewWindow";
         public static readonly string PrefLinkOpenMode = "Vex.VexL.PrefLinkOpenMode";
@@ -561,6 +561,7 @@ namespace Vex
         public static readonly string MenuInterfaceMotion = "Vex.VexL.MenuInterfaceMotion";
         public static readonly string MenuFullScreen = "Vex.VexL.MenuFullScreen";
         public static readonly string StatusImportUnsupported = "Vex.VexL.StatusImportUnsupported";
+        public static readonly string CommandPaletteSearch = "Vex.VexL.CommandPaletteSearch";
         public static readonly string CommandPaletteHintSelect = "Vex.VexL.CommandPaletteHintSelect";
         public static readonly string CommandPaletteHintExecute = "Vex.VexL.CommandPaletteHintExecute";
         public static readonly string CommandPaletteHintClose = "Vex.VexL.CommandPaletteHintClose";
@@ -1065,6 +1066,7 @@ namespace Vex
         public static readonly string PrefCodeSize = "Vex.VexL.PrefCodeSize";
         public static readonly string PrefIndent = "Vex.VexL.PrefIndent";
         public static readonly string PrefWrap = "Vex.VexL.PrefWrap";
+        public static readonly string PrefSyntaxHighlight = "Vex.VexL.PrefSyntaxHighlight";
         public static readonly string PrefOpenDataFolder = "Vex.VexL.PrefOpenDataFolder";
         public static readonly string PrefMath = "Vex.VexL.PrefMath";
         public static readonly string PrefChemistry = "Vex.VexL.PrefChemistry";
@@ -1282,6 +1284,7 @@ namespace Vex
         public static readonly string GroupByFolder = "Vex.VexL.GroupByFolder";
         public static readonly string SortByFolderGroup = "Vex.VexL.SortByFolderGroup";
         public static readonly string SortNaturalDescending = "Vex.VexL.SortNaturalDescending";
+        public static readonly string SortNaturalAscending = "Vex.VexL.SortNaturalAscending";
         public static readonly string SortNameAscending = "Vex.VexL.SortNameAscending";
         public static readonly string SortModifiedAscending = "Vex.VexL.SortModifiedAscending";
         public static readonly string SortCreatedAscending = "Vex.VexL.SortCreatedAscending";

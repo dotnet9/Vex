@@ -1,7 +1,7 @@
 @using AwA.Arc
 
-<div class="@(Reader ? "instant-pane-root reader" : "instant-pane-root")" data-typography="@Vm.TypographyKey" data-heading="@Vm.TypographyService.HeadingStyle(Vm.TypographyKey)">
-    <div class="instant-blocks" @ref="_scroll" style="@BodyStyle()">
+<div class="@(Reader ? "instant-pane-root reader" : "instant-pane-root")" data-typography="@Vm.TypographyKey" data-heading="@Vm.TypographyService.HeadingStyle(Vm.TypographyKey)" data-editing="@(_activeIndex.Value >= 0 ? "true" : "false")" data-dragging="@(_dragVisible.Value ? "true" : "false")">
+    <div class="instant-blocks" @ref="_scroll" style="@BodyStyle()" @onpointerdown="e => RecordPress(e)" @onpointermove="OnContainerPointerMove" @onpointerup="OnContainerPointerUp" @onkeydown="OnDragKeyDown">
         @if (Blocks().Count == 0)
         {
             <div class="instant-block empty-block" @onkeydown="OnEditorKeyDown">
@@ -45,34 +45,96 @@
             }
             else if (block.IsPlainHeading)
             {
-                <div @key="block.Index" class="instant-block instant-heading" data-level="@block.Level" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
-                    <text class="heading-label">@block.Plain</text>
+                <div @key="block.Index" class="@DropClass("instant-block instant-heading", block.Index)" data-level="@block.Level" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
+                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()"><svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6" /><path d="M2 7h6" /><path d="M2 11h6" /></svg></div>
+                    @if (PlainSegments(block, out var headingSelected) is { } headingSegments)
+                    {
+                        <text class="heading-label">
+                            @foreach (var segment in headingSegments)
+                            {
+                                if (segment.Hit)
+                                {
+                                    <span @key="segment.Start" class="@SegmentClass(block.Index, segment, headingSelected)">@segment.Text</span>
+                                }
+                                else
+                                {
+                                    @segment.Text
+                                }
+                            }
+                        </text>
+                    }
+                    else
+                    {
+                        <text class="heading-label">@block.Plain</text>
+                    }
                 </div>
             }
             else if (block.IsPlainTask)
             {
-                <div @key="block.Index" class="instant-block task-line">
+                <div @key="block.Index" class="@DropClass("instant-block task-line", block.Index)">
+                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()"><svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6" /><path d="M2 7h6" /><path d="M2 11h6" /></svg></div>
                     <div class="@(block.Checked == true ? "task-mark checked" : "task-mark")" role="checkbox" aria-checked="@(block.Checked == true ? "true" : "false")" aria-label="@block.Plain" @onclick="() => Vm.ToggleDocumentTask(block)">
                         <div class="task-dot"></div>
                     </div>
-                    <text class="paragraph-text" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">@block.Plain</text>
+                    @if (PlainSegments(block, out var taskSelected) is { } taskSegments)
+                    {
+                        <text class="paragraph-text" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
+                            @foreach (var segment in taskSegments)
+                            {
+                                if (segment.Hit)
+                                {
+                                    <span @key="segment.Start" class="@SegmentClass(block.Index, segment, taskSelected)">@segment.Text</span>
+                                }
+                                else
+                                {
+                                    @segment.Text
+                                }
+                            }
+                        </text>
+                    }
+                    else
+                    {
+                        <text class="paragraph-text" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">@block.Plain</text>
+                    }
                 </div>
             }
             else if (block.IsPlainQuote || block.IsPlainParagraph)
             {
-                <div @key="block.Index" class="@(block.IsPlainQuote ? "instant-block plain-quote" : "instant-block plain-paragraph")" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
-                    <text class="paragraph-text">@block.Plain</text>
+                <div @key="block.Index" class="@DropClass(block.IsPlainQuote ? "instant-block plain-quote" : "instant-block plain-paragraph", block.Index)" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
+                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()"><svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6" /><path d="M2 7h6" /><path d="M2 11h6" /></svg></div>
+                    @if (PlainSegments(block, out var paragraphSelected) is { } paragraphSegments)
+                    {
+                        <text class="paragraph-text">
+                            @foreach (var segment in paragraphSegments)
+                            {
+                                if (segment.Hit)
+                                {
+                                    <span @key="segment.Start" class="@SegmentClass(block.Index, segment, paragraphSelected)">@segment.Text</span>
+                                }
+                                else
+                                {
+                                    @segment.Text
+                                }
+                            }
+                        </text>
+                    }
+                    else
+                    {
+                        <text class="paragraph-text">@block.Plain</text>
+                    }
                 </div>
             }
             else if (block.Table is { } table)
             {
-                <div @key="block.Index" class="instant-block plain-table" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
+                <div @key="block.Index" class="@DropClass("instant-block plain-table", block.Index)" data-selected="@(IsBlockInRange(block) ? "true" : null)" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
+                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()"><svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6" /><path d="M2 7h6" /><path d="M2 11h6" /></svg></div>
                     <DocumentGrid Vm="@Vm" Table="@table" Reader="@Reader" Preview="PreviewTable" Block="@block" ApplyAction="ApplyTableAction" LanguageVersion="@LanguageVersion" />
                 </div>
             }
             else
             {
-                <div @key="block.Index" class="@BlockClass(block)" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
+                <div @key="block.Index" class="@DropClass(BlockClass(block), block.Index)" data-selected="@(IsBlockInRange(block) ? "true" : null)" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
+                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()"><svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6" /><path d="M2 7h6" /><path d="M2 11h6" /></svg></div>
                     <Markdown @key="(Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@block.Raw" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" LineHeight="@_leading.Value" OnLinkClicked="OnBlockLinkClicked" OnReady="OnMarkdownReady" />
                 </div>
             }
@@ -158,21 +220,6 @@
         color: var(--fg);
     }
 
-    .instant-block .md-body {
-        max-width: none;
-        margin: 0;
-        padding: 0;
-        font-size: 15px;
-        line-height: 1.75;
-    }
-
-    .instant-block .md-body > *:first-child {
-        margin-top: 0;
-    }
-
-    .instant-block .md-body > *:last-child {
-        margin-bottom: 0;
-    }
     .instant-pane-root {
         position: relative;
         flex-grow: 1;
@@ -200,6 +247,7 @@
     }
 
     .instant-block {
+        position: relative;
         width: 100%;
         max-width: 626px;
         flex-shrink: 0;
@@ -210,6 +258,19 @@
 
     .instant-block[data-located="true"] {
         background-color: var(--accent-soft);
+    }
+
+    .instant-sel{background:color-mix(in srgb,var(--accent) 32%,transparent);border-radius:2px;}
+    .instant-block[data-selected="true"]{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:4px;}
+    .instant-hit {
+        background-color: color-mix(in srgb, var(--accent) 18%, transparent);
+        border-radius: 3px;
+        padding: 0 1px;
+    }
+
+    .instant-hit-current {
+        background-color: var(--accent);
+        color: var(--on-accent);
     }
 
     .instant-block:hover {
@@ -224,6 +285,52 @@
         flex-direction: column;
         gap: 6px;
         padding: 8px 10px;
+    }
+
+    .block-handle {
+        position: absolute;
+        left: -24px;
+        top: 3px;
+        width: 18px;
+        height: 20px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        cursor: grab;
+        color: var(--muted);
+    }
+
+    .block-handle:hover {
+        background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+        color: var(--fg);
+    }
+
+    .block-handle:active {
+        cursor: grabbing;
+    }
+
+    .block-handle .handle-grip {
+        width: 10px;
+        height: 14px;
+        display: block;
+    }
+
+    .instant-pane-root:not(.reader):not([data-editing="true"]):not([data-dragging="true"]) .instant-block:hover .block-handle,
+    .instant-pane-root:not(.reader):not([data-editing="true"]):not([data-dragging="true"]) .block-handle:hover {
+        display: flex;
+    }
+
+    .instant-pane-root[data-dragging="true"] .instant-block .block-handle {
+        display: flex;
+    }
+
+    .instant-block.drop-before {
+        box-shadow: 0 -2px 0 0 var(--accent);
+    }
+
+    .instant-block.drop-after {
+        box-shadow: 0 2px 0 0 var(--accent);
     }
 
     .instant-heading {
@@ -395,89 +502,56 @@
         color: var(--fg);
     }
 
+    .instant-pane-root[data-typography="SoftSage"] .instant-heading[data-level="1"] {
+        font-size: 1.9em;
+    }
+
+    .instant-pane-root[data-typography="SoftSage"] .instant-heading[data-level="1"] .heading-label {
+        text-align: center;
+        font-weight: 700;
+        border-bottom: 1.5px solid color-mix(in srgb, var(--typography-accent) 35%, transparent);
+        padding-bottom: .5em;
+    }
+
+    .instant-pane-root[data-typography="SoftSage"] .instant-heading[data-level="2"] {
+        font-size: 1.35em;
+    }
+
     .instant-pane-root[data-typography="SoftSage"] .instant-heading[data-level="2"] .heading-label {
         border: none;
         padding: 0;
         text-align: center;
-        font-size: 1.35em;
         font-weight: 650;
         background-color: color-mix(in srgb,var(--typography-accent) 10%,transparent);
         border-radius: 6px;
         padding: .5em 0;
     }
 
-    .instant-pane-root[data-typography="GeekBlack"] .instant-heading[data-level="2"] .heading-label {
-        border: none;
-        padding: 0;
-        font-size: 1.625em;
-        color: var(--typography-accent);
-        font-family: var(--mono);
-        border-bottom: 1px dashed var(--type-decoration);
-        padding-bottom: .35em;
+    .instant-pane-root[data-typography="SoftSage"] .instant-heading[data-level="3"] {
+        font-size: 1.12em;
     }
 
-    .instant-pane-root[data-typography="OrangeHeart"] .instant-heading[data-level="2"] .heading-label {
-        border: none;
-        padding: 0;
-        font-size: 1.625em;
-        color: var(--typography-accent);
-        border-left: 4px solid var(--type-decoration);
-        padding: .3em .7em;
+    .instant-pane-root[data-typography="SoftSage"] .instant-heading[data-level="3"] .heading-label {
+        color: var(--fg);
+        font-weight: 650;
     }
 
-    .instant-pane-root[data-typography="RedScarlet"] .instant-heading[data-level="2"] .heading-label {
-        border: none;
-        padding: 0;
-        font-size: 1.625em;
-        color: var(--typography-accent);
-        border-bottom: 2px solid var(--type-decoration);
-        padding-bottom: .35em;
+    .instant-pane-root[data-typography="SoftSage"] .plain-quote .paragraph-text {
+        border-left: 3px solid var(--typography-accent);
+        background-color: color-mix(in srgb, var(--typography-accent) 8%, transparent);
+        border-radius: 0 8px 8px 0;
+        color: var(--fg);
+        padding: .7em 1.1em;
     }
 
-    .instant-pane-root[data-typography="ColorfulPurple"] .instant-heading[data-level="2"] .heading-label {
-        border: none;
-        padding: 0;
-        font-size: 1.625em;
-        color: var(--typography-accent);
-        background-color: color-mix(in srgb,var(--type-decoration) 10%,transparent);
-        padding: .4em .7em;
-        border-radius: 4px;
+    .instant-pane-root[data-typography="Basic"] .instant-heading[data-level="1"] .heading-label {
+        border-bottom: 1px solid var(--border);
     }
 
-    .instant-pane-root[data-typography="Yamabuki"] .instant-heading[data-level="2"] .heading-label {
-        border: none;
-        padding: 0;
-        font-size: 1.625em;
-        color: var(--typography-accent);
-        background-color: color-mix(in srgb,var(--type-decoration) 10%,transparent);
-        padding: .4em .7em;
-        border-radius: 4px;
-    }
-
-    .instant-pane-root[data-typography="LanQing"] .instant-heading[data-level="2"] .heading-label {
-        border: none;
-        padding: 0;
-        font-size: 1.625em;
-        color: var(--typography-accent);
-        border-bottom: 2px solid var(--type-decoration);
-        padding-bottom: .35em;
-    }
-
-    .instant-pane-root[data-typography="TenderGreen"] .instant-heading[data-level="2"] .heading-label {
-        border: none;
-        padding: 0;
-        font-size: 1.625em;
-        color: var(--typography-accent);
-    }
-
-    .instant-pane-root[data-typography="WeChatFormat"] .instant-heading[data-level="2"] .heading-label {
-        border: none;
-        padding: 0;
-        text-align: center;
-        font-size: 1.25em;
-        border-top: 1px solid var(--type-decoration);
-        border-bottom: 1px solid var(--type-decoration);
-        padding: .35em 0;
+    .instant-pane-root[data-typography="Basic"] .instant-heading[data-level="2"] .heading-label {
+        border-left: none;
+        border-bottom: 1px solid var(--border);
+        padding: 0 0 .45em;
     }
 
     .instant-pane-root[data-typography="InkBlack"] .heading-label,
@@ -485,25 +559,248 @@
         font-family: "Noto Serif SC", SimSun, serif;
     }
 
-    .instant-pane-root[data-typography="InkBlack"] .plain-paragraph {
-        padding-left: 44px;
+    .instant-pane-root[data-typography="InkBlack"] .instant-heading[data-level="1"] {
+        font-size: 2.15em;
     }
 
-    .instant-pane-root[data-typography="Basic"] .instant-heading[data-level="2"] .heading-label {
-        border-left: none;
-        border-bottom: 1px solid var(--line);
-        padding: 0 0 9px;
+    .instant-pane-root[data-typography="InkBlack"] .instant-heading[data-level="1"] .heading-label {
+        font-weight: 600;
+    }
+
+    .instant-pane-root[data-typography="InkBlack"] .instant-heading[data-level="2"] {
+        font-size: 1.45em;
+        margin-top: 1.6em;
+    }
+
+    .instant-pane-root[data-typography="InkBlack"] .instant-heading[data-level="2"] .heading-label {
+        border: none;
+        padding: 0;
+        font-weight: 600;
+        color: var(--fg);
+    }
+
+    .instant-pane-root[data-typography="InkBlack"] .instant-heading[data-level="3"] .heading-label {
+        color: var(--fg);
+        font-weight: 600;
+    }
+
+    .instant-pane-root[data-typography="InkBlack"] .plain-paragraph {
+        padding-left: 44px;
+        text-align: justify;
+    }
+
+    .instant-pane-root[data-typography="InkBlack"] .plain-quote .paragraph-text {
+        border-left: 1px solid var(--type-decoration);
+        padding: 0 1.2em;
+    }
+
+    .instant-pane-root[data-typography="GeekBlack"] .instant-heading[data-level="1"] {
+        font-size: 1.875em;
+    }
+
+    .instant-pane-root[data-typography="GeekBlack"] .instant-heading[data-level="1"] .heading-label,
+    .instant-pane-root[data-typography="GeekBlack"] .instant-heading[data-level="3"] .heading-label {
+        font-family: var(--mono);
+    }
+
+    .instant-pane-root[data-typography="GeekBlack"] .instant-heading[data-level="2"] {
+        font-size: 1.625em;
+    }
+
+    .instant-pane-root[data-typography="GeekBlack"] .instant-heading[data-level="2"] .heading-label {
+        border: none;
+        padding: 0;
+        color: var(--typography-accent);
+        font-family: var(--mono);
+        border-bottom: 1px dashed var(--type-decoration);
+        padding-bottom: .35em;
+    }
+
+    .instant-pane-root[data-typography="GeekBlack"] .instant-heading[data-level="3"] {
+        font-size: 1.375em;
+    }
+
+    .instant-pane-root[data-typography="OrangeHeart"] .instant-heading[data-level="1"] {
+        font-size: 1.875em;
+    }
+
+    .instant-pane-root[data-typography="OrangeHeart"] .instant-heading[data-level="2"] {
+        font-size: 1.625em;
+    }
+
+    .instant-pane-root[data-typography="OrangeHeart"] .instant-heading[data-level="2"] .heading-label {
+        border: none;
+        padding: 0;
+        color: var(--typography-accent);
+        border-left: 4px solid var(--type-decoration);
+        padding: .3em .7em;
+    }
+
+    .instant-pane-root[data-typography="OrangeHeart"] .instant-heading[data-level="3"] {
+        font-size: 1.375em;
+    }
+
+    .instant-pane-root[data-typography="RedScarlet"] .instant-heading[data-level="1"] {
+        font-size: 1.9375em;
+    }
+
+    .instant-pane-root[data-typography="RedScarlet"] .instant-heading[data-level="2"] {
+        font-size: 1.625em;
+    }
+
+    .instant-pane-root[data-typography="RedScarlet"] .instant-heading[data-level="2"] .heading-label {
+        border: none;
+        padding: 0;
+        color: var(--typography-accent);
+        border-bottom: 2px solid var(--type-decoration);
+        padding-bottom: .35em;
+    }
+
+    .instant-pane-root[data-typography="RedScarlet"] .instant-heading[data-level="3"] {
+        font-size: 1.375em;
+    }
+
+    .instant-pane-root[data-typography="ColorfulPurple"] .instant-heading[data-level="1"] {
+        font-size: 2em;
+    }
+
+    .instant-pane-root[data-typography="ColorfulPurple"] .instant-heading[data-level="2"] {
+        font-size: 1.625em;
+    }
+
+    .instant-pane-root[data-typography="ColorfulPurple"] .instant-heading[data-level="2"] .heading-label {
+        border: none;
+        padding: 0;
+        color: var(--typography-accent);
+        background-color: color-mix(in srgb,var(--type-decoration) 10%,transparent);
+        padding: .4em .7em;
+        border-radius: 4px;
+    }
+
+    .instant-pane-root[data-typography="ColorfulPurple"] .instant-heading[data-level="3"] {
+        font-size: 1.375em;
+    }
+
+    .instant-pane-root[data-typography="Yamabuki"] .instant-heading[data-level="1"] {
+        font-size: 1.9375em;
+    }
+
+    .instant-pane-root[data-typography="Yamabuki"] .instant-heading[data-level="2"] {
+        font-size: 1.625em;
+    }
+
+    .instant-pane-root[data-typography="Yamabuki"] .instant-heading[data-level="2"] .heading-label {
+        border: none;
+        padding: 0;
+        color: var(--typography-accent);
+        background-color: color-mix(in srgb,var(--type-decoration) 10%,transparent);
+        padding: .4em .7em;
+        border-radius: 4px;
+    }
+
+    .instant-pane-root[data-typography="Yamabuki"] .instant-heading[data-level="3"] {
+        font-size: 1.375em;
+    }
+
+    .instant-pane-root[data-typography="LanQing"] .instant-heading[data-level="1"] {
+        font-size: 1.875em;
+    }
+
+    .instant-pane-root[data-typography="LanQing"] .instant-heading[data-level="2"] {
+        font-size: 1.625em;
+    }
+
+    .instant-pane-root[data-typography="LanQing"] .instant-heading[data-level="2"] .heading-label {
+        border: none;
+        padding: 0;
+        color: var(--typography-accent);
+        border-bottom: 2px solid var(--type-decoration);
+        padding-bottom: .35em;
+    }
+
+    .instant-pane-root[data-typography="LanQing"] .instant-heading[data-level="3"] {
+        font-size: 1.375em;
+    }
+
+    .instant-pane-root[data-typography="TenderGreen"] .instant-heading[data-level="1"] {
+        font-size: 1.875em;
+    }
+
+    .instant-pane-root[data-typography="TenderGreen"] .instant-heading[data-level="2"] {
+        font-size: 1.625em;
+    }
+
+    .instant-pane-root[data-typography="TenderGreen"] .instant-heading[data-level="2"] .heading-label {
+        border: none;
+        padding: 0;
+        color: var(--typography-accent);
+    }
+
+    .instant-pane-root[data-typography="TenderGreen"] .instant-heading[data-level="3"] {
+        font-size: 1.375em;
+    }
+
+    .instant-pane-root[data-typography="TechnologyBlue"] .instant-heading[data-level="1"] {
+        font-size: 1.9em;
+    }
+
+    .instant-pane-root[data-typography="TechnologyBlue"] .instant-heading[data-level="1"] .heading-label {
+        border-bottom: 1px solid var(--border);
+    }
+
+    .instant-pane-root[data-typography="TechnologyBlue"] .instant-heading[data-level="2"] {
+        font-size: 1.3em;
     }
 
     .instant-pane-root[data-typography="TechnologyBlue"] .instant-heading[data-level="2"] .heading-label {
-        color: #376c9a;
-        background-color: color-mix(in srgb, #376c9a 9%, var(--paper));
-        padding: 9px 14px;
-        font-size: 19.5px;
+        color: var(--typography-accent);
+        background-color: color-mix(in srgb, var(--typography-accent) 9%, transparent);
+        border-left: 3px solid var(--type-decoration);
+        padding: .45em .7em;
+        border-radius: 0 4px 4px 0;
+    }
+
+    .instant-pane-root[data-typography="TechnologyBlue"] .instant-heading[data-level="3"] {
+        font-size: 1.12em;
     }
 
     .instant-pane-root[data-typography="WeChatFormat"] .heading-label {
         text-align: center;
+    }
+
+    .instant-pane-root[data-typography="WeChatFormat"] .instant-heading[data-level="1"] {
+        font-size: 2em;
+        margin-bottom: .7em;
+    }
+
+    .instant-pane-root[data-typography="WeChatFormat"] .instant-heading[data-level="2"] {
+        font-size: 1.25em;
+    }
+
+    .instant-pane-root[data-typography="WeChatFormat"] .instant-heading[data-level="2"] .heading-label {
+        border: none;
+        padding: 0;
+        border-top: 1px solid var(--type-decoration);
+        border-bottom: 1px solid var(--type-decoration);
+        padding: .35em 0;
+    }
+
+    .instant-pane-root[data-typography="WeChatFormat"] .instant-heading[data-level="3"] {
+        font-size: 1.1em;
+    }
+
+    .instant-pane-root[data-typography="WeChatFormat"] .instant-heading[data-level="3"] .heading-label {
+        color: var(--fg);
+    }
+
+    .instant-pane-root[data-typography="WeChatFormat"] .plain-paragraph .paragraph-text {
+        text-align: justify;
+    }
+
+    .instant-pane-root[data-typography="WeChatFormat"] .plain-quote .paragraph-text {
+        border-left: none;
+        text-align: center;
+        padding: .8em 1.3em;
     }
 
     .table-preview {
@@ -552,144 +849,6 @@
     .ws-frame[data-layout="three"] .reader .instant-blocks,
     .ws-frame[data-layout="source-render"] .reader .instant-blocks {
         padding: 19px 35px 48px 19px;
-    }
-
-    .ws-root[data-theme="dark"] .instant-pane-root .plain-quote .paragraph-text {
-        border-left-color: #dfe3e8;
-    }
-
-    .ws-root[data-theme="dark"] .instant-pane-root[data-typography="TechnologyBlue"] .instant-heading[data-level="2"] .heading-label {
-        color: #97bde0;
-    }
-
-    .preview-pane[data-heading="bar"] .md-body h2 {
-        border-left-color: var(--type-decoration);
-    }
-
-    .preview-pane[data-heading="underline"] .md-body h2 {
-        border-left: none;
-        padding-left: 0;
-        border-bottom: 1.5px solid var(--type-decoration);
-        padding-bottom: .35em;
-    }
-
-    .preview-pane[data-heading="block"] .md-body h2 {
-        border-left: none;
-        background-color: color-mix(in srgb, var(--type-decoration) 16%, transparent);
-        padding: .2em .55em;
-        border-radius: 4px;
-    }
-
-    .preview-pane[data-heading="none"] .md-body h2 {
-        border-left: none;
-        padding-left: 0;
-        color: var(--fg);
-    }
-
-    .preview-pane[data-typography="SoftSage"] .md-body h2 {
-        border: none;
-        padding: 0;
-        text-align: center;
-        font-size: 1.35em;
-        font-weight: 650;
-        background-color: color-mix(in srgb,var(--typography-accent) 10%,transparent);
-        border-radius: 6px;
-        padding: .5em 0;
-    }
-
-    .preview-pane[data-typography="GeekBlack"] .md-body h2 {
-        border: none;
-        padding: 0;
-        font-size: 1.625em;
-        color: var(--typography-accent);
-        font-family: var(--mono);
-        border-bottom: 1px dashed var(--type-decoration);
-        padding-bottom: .35em;
-    }
-
-    .preview-pane[data-typography="OrangeHeart"] .md-body h2 {
-        border: none;
-        padding: 0;
-        font-size: 1.625em;
-        color: var(--typography-accent);
-        border-left: 4px solid var(--type-decoration);
-        padding: .3em .7em;
-    }
-
-    .preview-pane[data-typography="RedScarlet"] .md-body h2 {
-        border: none;
-        padding: 0;
-        font-size: 1.625em;
-        color: var(--typography-accent);
-        border-bottom: 2px solid var(--type-decoration);
-        padding-bottom: .35em;
-    }
-
-    .preview-pane[data-typography="ColorfulPurple"] .md-body h2 {
-        border: none;
-        padding: 0;
-        font-size: 1.625em;
-        color: var(--typography-accent);
-        background-color: color-mix(in srgb,var(--type-decoration) 10%,transparent);
-        padding: .4em .7em;
-        border-radius: 4px;
-    }
-
-    .preview-pane[data-typography="Yamabuki"] .md-body h2 {
-        border: none;
-        padding: 0;
-        font-size: 1.625em;
-        color: var(--typography-accent);
-        background-color: color-mix(in srgb,var(--type-decoration) 10%,transparent);
-        padding: .4em .7em;
-        border-radius: 4px;
-    }
-
-    .preview-pane[data-typography="LanQing"] .md-body h2 {
-        border: none;
-        padding: 0;
-        font-size: 1.625em;
-        color: var(--typography-accent);
-        border-bottom: 2px solid var(--type-decoration);
-        padding-bottom: .35em;
-    }
-
-    .preview-pane[data-typography="TenderGreen"] .md-body h2 {
-        border: none;
-        padding: 0;
-        font-size: 1.625em;
-        color: var(--typography-accent);
-    }
-
-    .preview-pane[data-typography="WeChatFormat"] .md-body h2 {
-        border: none;
-        padding: 0;
-        text-align: center;
-        font-size: 1.25em;
-        border-top: 1px solid var(--type-decoration);
-        border-bottom: 1px solid var(--type-decoration);
-        padding: .35em 0;
-    }
-
-    .preview-pane[data-typography="Basic"] .md-body h2 {
-        border-left: none;
-        border-bottom: 1px solid var(--line);
-        padding: 0 0 9px;
-    }
-
-    .preview-pane[data-typography="TechnologyBlue"] .md-body h2 {
-        color: #376c9a;
-        background-color: color-mix(in srgb, #376c9a 9%, var(--paper));
-        padding: 9px 14px;
-        font-size: 19.5px;
-    }
-
-    .ws-root[data-theme="dark"] .preview-pane[data-typography="TechnologyBlue"] .md-body h2 {
-        color: #97bde0;
-    }
-
-    .ws-root[data-theme="dark"] .preview-pane .md-body blockquote {
-        border-left-color: #dfe3e8;
     }
 
     .empty-block .empty-editor {

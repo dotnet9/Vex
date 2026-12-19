@@ -7,7 +7,7 @@
     }
     else
     {
-        <div class="preview-body">
+        <div class="preview-body" @onpointerdown="e => RecordPress(e)">
             @if (string.IsNullOrEmpty((_preview?.Value ?? string.Empty)))
             {
                 <text class="preview-empty">@T(VexL.WorkbenchPreviewEmpty)</text>
@@ -27,7 +27,7 @@
                         }
                     </div>
                 }
-                <Markdown Text="@(_preview?.Value ?? string.Empty)" IsTaskInteractionEnabled="true" BlockSpacing="18" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_typeSize.Value" LineHeight="@_typeLeading.Value" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" OnLinkClicked="OnLinkClicked" />
+                <Markdown @key="(Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@(_preview?.Value ?? string.Empty)" IsTaskInteractionEnabled="true" BlockSpacing="18" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_typeSize.Value" LineHeight="@_typeLeading.Value" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" OnLinkClicked="OnLinkClicked" />
             }
         </div>
         <DocumentWatermark Vm="@Vm" />
@@ -104,16 +104,5 @@
     .preview-empty {
         font-size: 13px;
         color: var(--muted);
-    }
-</style>
-
-<style global>
-    .preview-body .md-body h1 {
-        border-bottom: 1px solid color-mix(in srgb, var(--typography-accent) 45%, transparent);
-        padding-bottom: 0.45em;
-    }
-
-    .preview-body .md-body blockquote {
-        border-left: 3px solid var(--type-decoration);
     }
 </style>

@@ -13,7 +13,13 @@ public sealed class WorkbenchContentTests
         var table = DocumentTable.TryParse("| 城市 | 备注 |\r\n|---|---|\r\n| 成都 | =SUM(1,2) |\r\n| 武汉 | a,\"b\" |");
         Assert.NotNull(table);
         Assert.Equal("\"城市\",\"备注\"\r\n\"成都\",\"'=SUM(1,2)\"\r\n\"武汉\",\"a,\"\"b\"\"\"", table.ToCsv());
-        Assert.Null(DocumentTable.TryParse("| **标题** |\n|---|\n| 文本 |"));
+        var bold = DocumentTable.TryParse("| **标题** |\n|---|\n| 文本 |");
+        Assert.NotNull(bold);
+        Assert.Equal("**标题**", bold!.Rows[0][0]);
+        Assert.Equal("标题", bold.Plain![0][0]);
+        Assert.Contains("**标题**", DocumentTableOperations.Serialize(bold));
+        Assert.Contains("\"**标题**\"", bold.ToCsv());
+        Assert.Equal("**标题**", DocumentTable.TryParse(DocumentTableOperations.Serialize(bold))!.Rows[0][0]);
     }
 
     [Fact]

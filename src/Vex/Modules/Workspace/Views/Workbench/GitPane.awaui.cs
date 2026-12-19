@@ -44,7 +44,20 @@ public sealed partial class GitPane
     {
         CloseChooser();
         Git.Open(path);
+        if (Git.HasRepo)
+        {
+            Vm.SetStatus(Vm.T(VexL.GitRepoSwitchedFormat, Path.GetFileName(path)));
+        }
     }
+
+    private bool IsCurrentRepo(string path) =>
+        string.Equals(Git.RepoRoot, path, StringComparison.OrdinalIgnoreCase);
+
+    private string RepoOptionClass(string path) =>
+        IsCurrentRepo(path) ? "git-choose-repo current" : "git-choose-repo";
+
+    private string RepoOptionLabel(string path) =>
+        IsCurrentRepo(path) ? "✓ " + Path.GetFileName(path) : Path.GetFileName(path);
 
     private void OpenAnotherFolder()
     {
@@ -70,7 +83,7 @@ public sealed partial class GitPane
         "rename" => VexL.GitBranchRename,
         "delete" => VexL.GitBranchDelete,
         "merge" => VexL.GitMergeButton,
-        "repos" => VexL.GitOpenRepos,
+        "repos" => VexL.GitRecentRepos,
         _ => VexL.GitBranchManageMenu
     });
     private readonly State<string> _summary = new(string.Empty);

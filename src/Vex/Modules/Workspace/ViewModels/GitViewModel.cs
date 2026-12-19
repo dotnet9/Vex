@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using AwAUI.Mvvm;
+using Vex.Core.Services;
 using Vex.Git;
 using Vex.Services;
 
@@ -17,10 +18,15 @@ public sealed class GitViewModel : ObservableObject
     private readonly Vex.Git.ICredentialStore _credentials = Vex.Git.CredentialStoreFactory.Create();
     private readonly Dictionary<string, bool> _checkedByPath = new(StringComparer.Ordinal);
     private int _historySkip;
+    private readonly IAppSettingsStore _settings;
+    private List<string> _recentRepos = [];
+    private const int MaxRecentRepos = 5;
 
-    public GitViewModel(I18nService i18n)
+    public GitViewModel(I18nService i18n, IAppSettingsStore? settings = null)
     {
         _i18n = i18n;
+        _settings = settings ?? new AppSettingsStore();
+        _recentRepos = _settings.Current.GitRecentRepos is { } stored ? [.. stored] : [];
     }
 
     public bool HasRepo { get; private set; }
@@ -77,6 +83,12 @@ public sealed class GitViewModel : ObservableObject
     public string? CredentialHost { get; private set; }
 
     public bool HasMoreHistory { get; private set; }
+
+    public IReadOnlyList<string> RecentRepos => _recentRepos;
+
+    public bool HasRecentRepos => _recentRepos.Count > 0;
+
+    public Func<string, bool> RecentRepoPersistFilter { get; set; } = static path => !IsEphemeralPath(path);
 
     private string ResolvePat()
     {
@@ -603,6 +615,7 @@ public sealed class GitViewModel : ObservableObject
             _repoPath = root;
             RepoName = Path.GetFileName(root);
             _historySkip = 0;
+            RecordRecentRepo(root);
             LoadIdentity();
             SyncAutoCommitTimer();
             Refresh();
@@ -871,6 +884,8 @@ public sealed class GitViewModel : ObservableObject
         RaisePropertyChanged(nameof(Version));
         RaisePropertyChanged(nameof(HasRepo));
         RaisePropertyChanged(nameof(RepoName));
+        RaisePropertyChanged(nameof(RecentRepos));
+        RaisePropertyChanged(nameof(HasRecentRepos));
         RaisePropertyChanged(nameof(Branch));
         RaisePropertyChanged(nameof(RemoteLabel));
         RaisePropertyChanged(nameof(Changes));
@@ -886,6 +901,35 @@ public sealed class GitViewModel : ObservableObject
         RaisePropertyChanged(nameof(CheckedCount));
         RaisePropertyChanged(nameof(CommitTotals));
         RaisePropertyChanged(nameof(CurrentDiffStats));
+    }
+
+    private void RecordRecentRepo(string root)
+    {
+        _recentRepos.RemoveAll(item => !Directory.Exists(item));
+        _recentRepos.RemoveAll(item => string.Equals(item, root, StringComparison.OrdinalIgnoreCase));
+        _recentRepos.Insert(0, root);
+        if (_recentRepos.Count > MaxRecentRepos)
+        {
+            _recentRepos.RemoveRange(MaxRecentRepos, _recentRepos.Count - MaxRecentRepos);
+        }
+        if (!RecentRepoPersistFilter(root))
+        {
+            return;
+        }
+        try
+        {
+            _settings.Update(settings => settings with { GitRecentRepos = [.. _recentRepos] });
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Git.RecentRepos] {error}", error);
+        }
+    }
+
+    private static bool IsEphemeralPath(string path)
+    {
+        var temp = Path.TrimEndingDirectorySeparator(Path.GetTempPath());
+        return Path.TrimEndingDirectorySeparator(path).StartsWith(temp, StringComparison.OrdinalIgnoreCase);
     }
 
     private string T(string key) => _i18n.T(key);

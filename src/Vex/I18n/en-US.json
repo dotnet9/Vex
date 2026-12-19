@@ -1,4 +1,4 @@
-{
+﻿{
   "language": "English",
   "description": "English",
   "cultureName": "en-US",
@@ -33,6 +33,7 @@
       "GitBranchGroupOther": "Other branches",
       "GitBranchCurrent": "Current branch",
       "GitOpenRepos": "Open repositories",
+      "GitRecentRepos": "Recent repositories",
       "GitBranchNew": "New branch",
       "GitBranchCreate": "Create branch",
       "GitBranchRename": "Rename branch",
@@ -1059,6 +1060,7 @@
       "PrefCodeSize": "Code font size",
       "PrefIndent": "Indent",
       "PrefWrap": "Wrap code lines",
+      "PrefSyntaxHighlight": "Syntax highlighting",
       "PrefOpenDataFolder": "Open app data folder",
       "PrefMath": "Math expressions",
       "PrefChemistry": "Chemical expressions",
@@ -1276,6 +1278,7 @@
       "GroupByFolder": "Group by folder",
       "SortByFolderGroup": "Group by folder",
       "SortNaturalDescending": "Natural order (descending)",
+      "SortNaturalAscending": "Natural order (ascending)",
       "SortNameAscending": "Sort by name (ascending)",
       "SortModifiedAscending": "Sort by modified time (ascending)",
       "SortCreatedAscending": "Sort by created time (ascending)",

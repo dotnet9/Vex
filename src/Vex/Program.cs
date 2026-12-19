@@ -25,6 +25,7 @@ public static class Program
     public static int Main(string[] args)
     {
         System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+        Vex.Core.Services.CrashLog.Install();
         VexApplication.LaunchArgs = args;
         CodeWF.Toolkit.Logging.Logger.Initialize(new CodeWF.Toolkit.Logging.LoggerOptions
         {
@@ -50,6 +51,21 @@ public static class Program
         if (args is ["--verify-bus", var busOutputFile])
         {
             return BusVerification.Run(busOutputFile);
+        }
+        if (args is ["--verify-ui", var uiDirectory])
+        {
+            Vex.RuntimeVerification.RunUi(uiDirectory);
+            return 0;
+        }
+        if (args is ["--verify-layout", var layoutDirectory])
+        {
+            Vex.RuntimeVerification.RunLayout(layoutDirectory);
+            return 0;
+        }
+        if (args is ["--verify-git", var gitRepository])
+        {
+            Vex.RuntimeVerification.RunGit(gitRepository);
+            return 0;
         }
         if (args is ["--verify-runtime", var runtimeDirectory])
         {

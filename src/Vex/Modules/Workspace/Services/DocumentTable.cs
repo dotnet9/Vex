@@ -1,37 +1,131 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace Vex.Modules.Workspace.Services;
 
-public sealed record DocumentTable(string Markdown, string[][] Rows, string[] ColumnStyles)
+public sealed record DocumentTable(string Markdown, string[][] Rows, string[] ColumnStyles, string[][]? Plain = null)
 {
+    private const string RichCharacters = "*_`[]<>$\\~";
+    private const int MaxLines = 100;
+    private const int MaxColumns = 24;
+    private static readonly Regex InlineImage = new(@"!\[([^\]]*)\]\([^)]*\)", RegexOptions.Compiled);
+    private static readonly Regex InlineLink = new(@"\[([^\]]*)\]\(([^)]*)\)", RegexOptions.Compiled);
+    private static readonly Regex InlineCode = new(@"(`+)([^`]*?)\1", RegexOptions.Compiled);
+    private static readonly Regex InlineMath = new(@"\$\$?(.+?)\$\$?", RegexOptions.Compiled);
+    private static readonly Regex Bold = new(@"(?<![\*_\w])(\*\*|__)([^*_]+?)\1(?![\*_\w])", RegexOptions.Compiled);
+    private static readonly Regex Italic = new(@"(?<![\*_\w])([\*_])([^*_]+?)\1(?![\*_\w])", RegexOptions.Compiled);
+    private static readonly Regex Strikethrough = new(@"~~([^~]+?)~~", RegexOptions.Compiled);
+    private static readonly Regex HtmlTag = new(@"<[^<>]*>", RegexOptions.Compiled);
+    private static readonly Regex EscapeSequence = new(@"\\(.)", RegexOptions.Compiled);
+
     public static DocumentTable? TryParse(string raw)
     {
-        if (raw.AsSpan().IndexOfAny("*_`[]<>$\\~") >= 0) return null;
         var lines = raw.ReplaceLineEndings("\n").Split('\n');
-        if (lines.Length is < 2 or > 100 || lines[1].Contains(':')) return null;
-        var rows = lines.Where((_, index) => index != 1)
-            .Select(line => StripEdges(line.Trim()).Split('|', StringSplitOptions.TrimEntries))
+        if (lines.Length is < 2 or > MaxLines) return null;
+        var head = SplitCells(lines[0]);
+        var columns = head.Count;
+        if (columns is < 1 or > MaxColumns) return null;
+        var separators = SplitCells(lines[1]);
+        if (separators.Count != columns || separators.Any(cell => !IsSeparator(cell))) return null;
+        var alignments = separators.Select(Alignment).ToArray();
+        var rows = new[] { head.ToArray() }
+            .Concat(lines.Skip(2).Select(line => PaddedCells(SplitCells(line), columns)))
             .ToArray();
-        var columns = rows[0].Length;
-        if (columns is < 1 or > 24 || rows.Any(row => row.Length != columns)) return null;
         var weights = Enumerable.Range(0, columns)
             .Select(i => Math.Max(4, rows.Max(row => row[i].Sum(c => c > 255 ? 2 : 1))) + 4)
             .ToArray();
         var sum = weights.Sum();
-        return new DocumentTable(raw, rows, weights.Select(w =>
-            "width:" + (100d * w / sum).ToString("0.####", CultureInfo.InvariantCulture) + "%;").ToArray());
+        var styles = weights.Select((weight, index) => "width:"
+                + (100d * weight / sum).ToString("0.####", CultureInfo.InvariantCulture) + "%;"
+                + (alignments[index].Length == 0 ? "" : "text-align:" + alignments[index] + ";"))
+            .ToArray();
+        var plain = rows.Select(row => row.Select(ToPlain).ToArray()).ToArray();
+        return new DocumentTable(raw, rows, styles, plain);
     }
 
-    private static string StripEdges(string line)
+    private static List<string> SplitCells(string line)
     {
-        if (line.StartsWith('|')) line = line[1..];
-        if (line.EndsWith('|')) line = line[..^1];
-        return line;
+        var cells = new List<string>();
+        var value = new StringBuilder();
+        var ticks = 0;
+        var math = 0;
+        for (var i = 0; i < line.Length; i++)
+        {
+            var current = line[i];
+            if (current == '\\' && i + 1 < line.Length)
+            {
+                value.Append(current).Append(line[++i]);
+                continue;
+            }
+            if (current == '`')
+            {
+                var count = 1;
+                while (i + count < line.Length && line[i + count] == '`') count++;
+                if (ticks == 0) ticks = count;
+                else if (ticks == count) ticks = 0;
+                value.Append('`', count);
+                i += count - 1;
+                continue;
+            }
+            if (current == '$')
+            {
+                var count = 1;
+                while (i + count < line.Length && line[i + count] == '$') count++;
+                if (math == 0) math = count;
+                else if (math == count) math = 0;
+                value.Append('$', count);
+                i += count - 1;
+                continue;
+            }
+            if (current == '|' && ticks == 0 && math == 0)
+            {
+                cells.Add(value.ToString().Trim());
+                value.Clear();
+                continue;
+            }
+            value.Append(current);
+        }
+        cells.Add(value.ToString().Trim());
+        var trimmed = line.Trim();
+        if (trimmed.StartsWith('|') && cells.Count > 0) cells.RemoveAt(0);
+        if (trimmed.EndsWith('|') && cells.Count > 0 && cells[^1].Length == 0) cells.RemoveAt(cells.Count - 1);
+        return cells;
+    }
+
+    private static string[] PaddedCells(List<string> cells, int columns) =>
+        Enumerable.Range(0, columns).Select(index => index < cells.Count ? cells[index] : string.Empty).ToArray();
+
+    private static bool IsSeparator(string cell)
+    {
+        if (cell.Length == 0) return false;
+        var start = cell[0] == ':' ? 1 : 0;
+        var end = cell.Length - (cell[^1] == ':' ? 1 : 0);
+        return end > start && cell[start..end].All(current => current == '-');
+    }
+
+    private static string Alignment(string cell) => cell[0] == ':'
+        ? cell[^1] == ':' ? "center" : "left"
+        : cell[^1] == ':' ? "right" : string.Empty;
+
+    private static string ToPlain(string cell)
+    {
+        if (cell.AsSpan().IndexOfAny(RichCharacters) < 0) return cell;
+        var text = InlineCode.Replace(cell, "$2");
+        text = InlineImage.Replace(text, "$1");
+        text = InlineLink.Replace(text, "$1");
+        text = InlineMath.Replace(text, "$1");
+        text = Bold.Replace(text, "$2");
+        text = Italic.Replace(text, "$2");
+        text = Strikethrough.Replace(text, "$1");
+        text = HtmlTag.Replace(text, string.Empty);
+        text = EscapeSequence.Replace(text, "$1");
+        return text.Trim();
     }
 
     public Task ExportAsync(string path) => File.WriteAllTextAsync(path, ToCsv(), new UTF8Encoding(true));

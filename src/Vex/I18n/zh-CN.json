@@ -1,4 +1,4 @@
-{
+﻿{
   "language": "简体中文",
   "description": "中文（简体）",
   "cultureName": "zh-CN",
@@ -33,6 +33,7 @@
       "GitBranchGroupOther": "其他分支",
       "GitBranchCurrent": "当前分支",
       "GitOpenRepos": "已打开的仓库",
+      "GitRecentRepos": "最近仓库",
       "GitBranchNew": "新建分支…",
       "GitBranchCreate": "创建分支",
       "GitBranchRename": "重命名分支",
@@ -1059,6 +1060,7 @@
       "PrefCodeSize": "代码字号",
       "PrefIndent": "缩进",
       "PrefWrap": "代码自动换行",
+      "PrefSyntaxHighlight": "语法高亮",
       "PrefOpenDataFolder": "打开应用数据目录",
       "PrefMath": "数学公式",
       "PrefChemistry": "化学表达式",
@@ -1277,6 +1279,7 @@
       "GroupByFolder": "按文件夹分类",
       "SortByFolderGroup": "按文件夹分组",
       "SortNaturalDescending": "自然排序（降序）",
+      "SortNaturalAscending": "自然排序（升序）",
       "SortNameAscending": "按文件名排序（升序）",
       "SortModifiedAscending": "按修改时间排序（升序）",
       "SortCreatedAscending": "按创建时间排序（升序）",

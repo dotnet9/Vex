@@ -42,15 +42,18 @@
     else
     {
         <div class="git-topbar">
-            <Button Class="git-repo git-open-repos" AriaLabel="@T(VexL.GitOpenRepos)" @onclick='() => OpenChooser("repos")'>
-                <svg class="git-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                    <circle cx="6" cy="18" r="3" />
-                    <circle cx="18" cy="6" r="3" />
-                    <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
-                </svg>
-                <text class="git-topname">@Git.RepoName</text>
-                <text>⌄</text>
-            </Button>
+            @if (Git.HasRecentRepos)
+            {
+                <Button Class="git-repo git-open-repos" AriaLabel="@T(VexL.GitRecentRepos)" @onclick='() => OpenChooser("repos")'>
+                    <svg class="git-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <circle cx="6" cy="18" r="3" />
+                        <circle cx="18" cy="6" r="3" />
+                        <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+                    </svg>
+                    <text class="git-topname">@Git.RepoName</text>
+                    <text>⌄</text>
+                </Button>
+            }
             <Button Class="git-branch" AriaLabel="@T(VexL.GitBranchManageMenu)" @onclick='() => OpenChooser("branches")'>
                 <svg class="git-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <circle cx="6" cy="18" r="3" />
@@ -339,9 +342,9 @@
             </div>
             @if (mode == "repos")
             {
-                @foreach (var root in Vm.MountedRoots)
+                @foreach (var root in Git.RecentRepos)
                 {
-                    <Button @key="root.Path" Class="git-choose-repo" @onclick="() => SelectRepo(root.Path)">@root.Path</Button>
+                    <Button @key="root" Class="@RepoOptionClass(root)" @onclick="() => SelectRepo(root)">@RepoOptionLabel(root)</Button>
                 }
                 <Button Class="git-open-folder" @onclick="OpenAnotherFolder">@T(VexL.OpenFolder)</Button>
             }
@@ -564,6 +567,14 @@
         align-items: center;
         justify-content: space-between;
         gap: 4px;
+    }
+    .git-chooser .git-choose-repo {
+        justify-content: flex-start;
+        overflow: hidden;
+    }
+    .git-chooser .git-choose-repo.current {
+        color: var(--accent);
+        font-weight: 600;
     }
     .git-branch-options {
         max-height: 294px;

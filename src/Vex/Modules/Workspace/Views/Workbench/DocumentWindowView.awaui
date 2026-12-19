@@ -4,8 +4,8 @@
     <div class="doc-window-head">
         <text class="doc-window-title">@Title</text>
     </div>
-    <div class="doc-window-body">
-        <Markdown Text="@(_text?.Value ?? string.Empty)" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" OnLinkClicked="OnDocLinkClicked" />
+    <div class="doc-window-body" @onpointerdown="e => RecordPress(e)">
+        <Markdown Text="@(_text?.Value ?? string.Empty)" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" OnLinkClicked="OnDocLinkClicked" OnReady="OnDocMarkdownReady" />
     </div>
 </div>
 

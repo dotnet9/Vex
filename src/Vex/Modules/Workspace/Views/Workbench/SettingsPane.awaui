@@ -145,6 +145,10 @@
                         <Button Class="@(Options.Wrap ? "pref-switch on switch-Wrap" : "pref-switch switch-Wrap")" @onclick="() => Apply(Options with { Wrap = !Options.Wrap })"><span class="switch-knob"></span></Button>
                     </div>
                     <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefSyntaxHighlight)</text>
+                        <Button Class="@(Options.SyntaxHighlight ? "pref-switch on switch-SyntaxHighlight" : "pref-switch switch-SyntaxHighlight")" @onclick="() => Apply(Options with { SyntaxHighlight = !Options.SyntaxHighlight })"><span class="switch-knob"></span></Button>
+                    </div>
+                    <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefWordCount)</text>
                         <Button Class="@(Options.ShowCount ? "pref-switch on switch-ShowCount" : "pref-switch switch-ShowCount")" @onclick="() => Apply(Options with { ShowCount = !Options.ShowCount })"><span class="switch-knob"></span></Button>
                     </div>

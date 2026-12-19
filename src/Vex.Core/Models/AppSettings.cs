@@ -149,4 +149,6 @@ public sealed record AppSettings
         public int? GitAutoCommitInterval { get; init; }
 
         public string? GitAutoCommitMessage { get; init; }
+
+    public IReadOnlyList<string>? GitRecentRepos { get; init; }
 }

@@ -124,6 +124,151 @@ public sealed class DocumentHistoryTests
     }
 
     [Fact]
+    public void Record_CoalescesAt650msBoundary_WithinCharBudget()
+    {
+        var history = CreateClock(out var clock);
+        history.Reset("A");
+        history.Record("AB");
+        clock.Advance(TimeSpan.FromMilliseconds(650));
+        history.Record("ABC");
+        Assert.Equal("A", history.TryUndo());
+    }
+
+    [Fact]
+    public void Record_SplitsPast650msWindow()
+    {
+        var history = CreateClock(out var clock);
+        history.Reset("A");
+        history.Record("AB");
+        clock.Advance(TimeSpan.FromMilliseconds(651));
+        history.Record("ABC");
+        Assert.Equal("AB", history.TryUndo());
+        Assert.Equal("A", history.TryUndo());
+    }
+
+    [Fact]
+    public void Record_CoalescesAt32CharDeltaBoundary()
+    {
+        var history = CreateClock(out _);
+        history.Reset("A");
+        history.Record("AB");
+        history.Record("AB" + new string('x', 32));
+        Assert.Equal("A", history.TryUndo());
+    }
+
+    [Fact]
+    public void Record_SplitsPast32CharDeltaBoundary()
+    {
+        var history = CreateClock(out _);
+        history.Reset("A");
+        history.Record("AB");
+        history.Record("AB" + new string('x', 33));
+        Assert.Equal("AB", history.TryUndo());
+        Assert.True(history.CanRedo);
+        Assert.Equal("AB" + new string('x', 33), history.TryRedo());
+    }
+
+    [Fact]
+    public void Record_SelectionMetadata_RoundTripsThroughUndoRedo()
+    {
+        var history = CreateClock(out var clock);
+        DocumentHistory.TakePendingRestore();
+        DocumentHistory.SelectionProbe = _ => (2, 1);
+        try
+        {
+            history.Reset("一");
+            clock.Advance(TimeSpan.FromSeconds(2));
+            history.Record("一二三");
+            clock.Advance(TimeSpan.FromSeconds(2));
+            history.Record("一二三四五");
+
+            Assert.Equal("一二三", history.TryUndo());
+            var undoRestore = DocumentHistory.TakePendingRestore();
+            Assert.Equal("一二三", undoRestore!.Value.Markdown);
+            Assert.Equal(2, undoRestore.Value.Start);
+            Assert.Equal(1, undoRestore.Value.Length);
+            Assert.Null(DocumentHistory.TakePendingRestore());
+
+            Assert.Equal("一二三四五", history.TryRedo());
+            var redoRestore = DocumentHistory.TakePendingRestore();
+            Assert.Equal("一二三四五", redoRestore!.Value.Markdown);
+            Assert.Equal(2, redoRestore.Value.Start);
+            Assert.Equal(1, redoRestore.Value.Length);
+        }
+        finally
+        {
+            DocumentHistory.SelectionProbe = null;
+        }
+    }
+
+    [Fact]
+    public void Record_Coalesce_RefreshesSelectionMetadata()
+    {
+        var history = CreateClock(out _);
+        DocumentHistory.TakePendingRestore();
+        var selection = (2, 1);
+        DocumentHistory.SelectionProbe = _ => selection;
+        try
+        {
+            history.Reset("ab");
+            history.Record("abc");
+            selection = (1, 2);
+            history.Record("abcd");
+            Assert.Equal("ab", history.TryUndo());
+            Assert.Null(DocumentHistory.TakePendingRestore());
+            Assert.Equal("abcd", history.TryRedo());
+            var redoRestore = DocumentHistory.TakePendingRestore();
+            Assert.Equal(1, redoRestore!.Value.Start);
+            Assert.Equal(2, redoRestore.Value.Length);
+        }
+        finally
+        {
+            DocumentHistory.SelectionProbe = null;
+        }
+    }
+
+    [Fact]
+    public void Record_DropsSelectionMetadata_OutOfRange()
+    {
+        var history = CreateClock(out var clock);
+        DocumentHistory.TakePendingRestore();
+        DocumentHistory.SelectionProbe = _ => (99, 4);
+        try
+        {
+            history.Reset("一二三");
+            clock.Advance(TimeSpan.FromSeconds(2));
+            history.Record("一二三四五");
+            Assert.Equal("一二三", history.TryUndo());
+            Assert.Null(DocumentHistory.TakePendingRestore());
+        }
+        finally
+        {
+            DocumentHistory.SelectionProbe = null;
+        }
+    }
+
+    [Fact]
+    public void Record_SurvivesSelectionProbeFailure()
+    {
+        var history = CreateClock(out var clock);
+        DocumentHistory.TakePendingRestore();
+        DocumentHistory.SelectionProbe = _ => throw new InvalidOperationException("probe");
+        try
+        {
+            history.Reset("一");
+            clock.Advance(TimeSpan.FromSeconds(2));
+            history.Record("一二");
+            Assert.True(history.CanUndo);
+            Assert.Equal("一", history.TryUndo());
+            Assert.Null(DocumentHistory.TakePendingRestore());
+        }
+        finally
+        {
+            DocumentHistory.SelectionProbe = null;
+        }
+    }
+
+    [Fact]
     public void LocateChange_FindsReplacedMiddle()
     {
         var change = DocumentHistory.LocateChange("前言旧词后记", "前言新词后记");
@@ -192,6 +337,29 @@ public sealed class DocumentStoreHistoryTests : IDisposable
         store.LoadNew("正文");
         store.UpdateContent("正文");
         Assert.False(store.CanUndo);
+    }
+
+    [Fact]
+    public void Undo_ExposesSnapshotSelectionMetadata()
+    {
+        var store = new DocumentStore();
+        DocumentHistory.TakePendingRestore();
+        DocumentHistory.SelectionProbe = _ => (1, 1);
+        try
+        {
+            store.LoadNew("初稿");
+            store.UpdateContent("初稿二");
+            store.CommitContent("初稿二三");
+            Assert.NotNull(store.TryUndo());
+            var restore = DocumentHistory.TakePendingRestore();
+            Assert.Equal("初稿二", restore!.Value.Markdown);
+            Assert.Equal(1, restore.Value.Start);
+            Assert.Equal(1, restore.Value.Length);
+        }
+        finally
+        {
+            DocumentHistory.SelectionProbe = null;
+        }
     }
 
     [Fact]

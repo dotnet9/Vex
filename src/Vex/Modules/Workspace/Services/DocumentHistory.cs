@@ -8,10 +8,15 @@ public sealed record ContentChange(string Markdown, int Offset, int Length);
 public sealed class DocumentHistory
 {
     public const int MaxStates = 200;
-    private static readonly TimeSpan CoalesceWindow = TimeSpan.FromMilliseconds(500);
+    public const int MaxCoalesceChars = 32;
+    private static readonly TimeSpan CoalesceWindow = TimeSpan.FromMilliseconds(650);
+
+    public static Func<string, (int Start, int Length)>? SelectionProbe { get; set; }
+
+    private static (string Markdown, int Start, int Length)? _pendingRestore;
 
     private readonly TimeProvider _clock;
-    private readonly List<string> _states = [];
+    private readonly List<(string Markdown, (int Start, int Length)? Selection)> _states = [];
     private int _index;
     private DateTimeOffset _lastRecordUtc = DateTimeOffset.MinValue;
 
@@ -27,26 +32,30 @@ public sealed class DocumentHistory
     public void Reset(string markdown)
     {
         _states.Clear();
-        _states.Add(markdown);
+        _states.Add((markdown, null));
         _index = 0;
         _lastRecordUtc = DateTimeOffset.MinValue;
+        _pendingRestore = null;
     }
 
     public void Record(string markdown, bool coalesceWithPrevious = true)
     {
         var now = _clock.GetUtcNow();
+        var selection = CaptureSelection(markdown);
         if (_states.Count == 0)
         {
             Reset(markdown);
+            _states[0] = (markdown, selection);
             _lastRecordUtc = now;
             return;
         }
         var coalesce = coalesceWithPrevious
             && _index == _states.Count - 1
-            && now - _lastRecordUtc <= CoalesceWindow;
+            && now - _lastRecordUtc <= CoalesceWindow
+            && Math.Abs(markdown.Length - _states[^1].Markdown.Length) <= MaxCoalesceChars;
         if (coalesce)
         {
-            _states[^1] = markdown;
+            _states[^1] = (markdown, selection);
             _lastRecordUtc = now;
             return;
         }
@@ -54,7 +63,7 @@ public sealed class DocumentHistory
         {
             _states.RemoveRange(_index + 1, _states.Count - _index - 1);
         }
-        _states.Add(markdown);
+        _states.Add((markdown, selection));
         if (_states.Count > MaxStates)
         {
             _states.RemoveAt(0);
@@ -71,7 +80,7 @@ public sealed class DocumentHistory
         }
         _index--;
         _lastRecordUtc = DateTimeOffset.MinValue;
-        return _states[_index];
+        return Activate(_states[_index]);
     }
 
     public string? TryRedo()
@@ -82,7 +91,46 @@ public sealed class DocumentHistory
         }
         _index++;
         _lastRecordUtc = DateTimeOffset.MinValue;
-        return _states[_index];
+        return Activate(_states[_index]);
+    }
+
+    public static (string Markdown, int Start, int Length)? PeekPendingRestore() => _pendingRestore;
+
+    public static (string Markdown, int Start, int Length)? TakePendingRestore()
+    {
+        var pending = _pendingRestore;
+        _pendingRestore = null;
+        return pending;
+    }
+
+    private string Activate((string Markdown, (int Start, int Length)? Selection) entry)
+    {
+        _pendingRestore = entry.Selection is { } selection ? (entry.Markdown, selection.Start, selection.Length) : null;
+        return entry.Markdown;
+    }
+
+    private static (int Start, int Length)? CaptureSelection(string markdown)
+    {
+        var probe = SelectionProbe;
+        if (probe is null)
+        {
+            return null;
+        }
+        (int Start, int Length) selection;
+        try
+        {
+            selection = probe(markdown);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[DocumentHistory.Selection] {error.Message}", error);
+            return null;
+        }
+        if (selection.Start < 0 || selection.Length < 0 || selection.Start > markdown.Length - selection.Length)
+        {
+            return null;
+        }
+        return selection;
     }
 
     public static ContentChange LocateChange(string before, string after)

@@ -20,6 +20,8 @@ public sealed partial class EditorPane
     private ObservableStateAdapter<int>? _focus;
     private CodeEditor? _editor;
     private readonly State<bool> _selectionActive = new(false);
+    private Func<string, (int Start, int Length)>? _probe;
+    private bool _skipNavigationOnce;
     private string[] _fonts = [];
     private int _version = -1;
 
@@ -44,6 +46,11 @@ public sealed partial class EditorPane
         _draft?.Dispose();
         _prefs?.Dispose();
         _focus?.Dispose();
+        if (ReferenceEquals(DocumentHistory.SelectionProbe, _probe))
+        {
+            DocumentHistory.SelectionProbe = null;
+        }
+        _probe = null;
         _editor = null;
     }
 
@@ -52,6 +59,8 @@ public sealed partial class EditorPane
         _ = _focus?.State.Value;
         return Vm.IsTypewriterMode ? "editor-pane typewriter" : "editor-pane";
     }
+
+    private string EditorLanguageId => Vm.Writing.SyntaxHighlight ? "markdown" : "plaintext";
 
     private string[] Fonts()
     {
@@ -67,11 +76,14 @@ public sealed partial class EditorPane
     private void OnReady(CodeEditor editor)
     {
         _editor = editor;
+        _probe = CaptureSelection;
+        DocumentHistory.SelectionProbe = _probe;
         editor.OnCursorSelectionChanged += args =>
         {
             var hasSelection = args.Selection.StartLineNumber != args.Selection.EndLineNumber
                 || args.Selection.StartColumn != args.Selection.EndColumn;
             _selectionActive.Value = hasSelection;
+            DocumentHistory.SelectionProbe = _probe;
         };
     }
 
@@ -143,7 +155,18 @@ public sealed partial class EditorPane
         Root?.RequestAfterLayout(() => SelectMatch(start, length));
 
     [CodeWF.Toolkit.EventBus.EventHandler]
-    private void Handle(FindMatchNavigatedCommand command) => SelectMatch(command.Start, command.Length);
+    private void Handle(MarkdownTextChangedCommand command) => TryRestoreSelection();
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(FindMatchNavigatedCommand command)
+    {
+        if (_skipNavigationOnce)
+        {
+            _skipNavigationOnce = false;
+            return;
+        }
+        SelectMatch(command.Start, command.Length);
+    }
 
     [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(EditorSelectionQuery query)
@@ -163,6 +186,31 @@ public sealed partial class EditorPane
             {
                 if (Vm.FindBarVisible && Vm.CurrentMatch is { } match) SelectMatch(match.Start, match.Length, false);
             });
+    }
+
+    private (int Start, int Length) CaptureSelection(string source)
+    {
+        if (_editor?.GetSelection() is not { } selection) return (-1, -1);
+        var start = SourceCoordinates.Offset(source, selection.StartLineNumber, selection.StartColumn);
+        var end = SourceCoordinates.Offset(source, selection.EndLineNumber, selection.EndColumn);
+        return (start, end - start);
+    }
+
+    private void TryRestoreSelection()
+    {
+        if (DocumentHistory.PeekPendingRestore() is not { } restore) return;
+        if (!string.Equals(Vm.Markdown, restore.Markdown, StringComparison.Ordinal)) return;
+        DocumentHistory.TakePendingRestore();
+        var target = restore;
+        _skipNavigationOnce = true;
+        if (Root is not null)
+        {
+            Root.RequestAfterLayout(() => SelectMatch(target.Start, target.Length, false));
+        }
+        else
+        {
+            SelectMatch(target.Start, target.Length, false);
+        }
     }
 
     public void SelectMatch(int start, int length, bool focus = true)

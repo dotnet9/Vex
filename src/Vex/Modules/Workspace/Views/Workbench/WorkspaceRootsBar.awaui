@@ -24,6 +24,28 @@
         </svg>
         <text>@T(VexL.WorkspaceAddRoot)</text>
     </Button>
+    @if (_showRecentFolders.Value && Vm.RecentFolderPaths is { Count: > 0 } recentFolders)
+    {
+        <div class="menu-dismiss" @onclick="ToggleRecentFolders"></div>
+        <div class="recent-folders-menu" role="menu" aria-label="@T(VexL.RecentFolders)">
+            @foreach (var path in recentFolders)
+            {
+                <div @key="path" class="recent-folder-item" role="menuitem" @onclick="() => ChooseRecentFolder(path)">
+                    <text class="recent-folder-name">@System.IO.Path.GetFileName(path)</text>
+                    <text class="recent-folder-path">@path</text>
+                </div>
+            }
+        </div>
+    }
+    @if (Vm.RecentFolderPaths is { Count: > 0 })
+    {
+        <Button Class="roots-more recent-folders" AriaLabel="@T(VexL.RecentFolders)" @onclick="ToggleRecentFolders">
+            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+            </svg>
+        </Button>
+    }
     @if (_showSort.Value)
     {
         <div class="menu-dismiss" @onclick="ToggleSort"></div>
@@ -169,6 +191,48 @@
         text-align: center;
         font-size: 13px;
         color: var(--accent);
+    }
+
+    .recent-folders-menu {
+        position: absolute;
+        right: 8px;
+        bottom: 40px;
+        z-index: 152;
+        display: flex;
+        flex-direction: column;
+        min-width: 260px;
+        max-height: 280px;
+        overflow-y: auto;
+        padding: 6px;
+        border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+        border-radius: var(--vex-radius-md);
+        background-color: var(--vex-pop, var(--elevated));
+        box-shadow: var(--shadow-pop);
+    }
+
+    .recent-folder-item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 5px 10px;
+        border-radius: var(--vex-radius-xs);
+        cursor: pointer;
+    }
+
+    .recent-folder-item:hover {
+        background-color: color-mix(in srgb, var(--accent) 6%, var(--panel));
+    }
+
+    .recent-folder-name {
+        font-size: 13px;
+        color: var(--fg);
+        white-space: nowrap;
+    }
+
+    .recent-folder-path {
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
     }
 
     .roots-bar .root-add {

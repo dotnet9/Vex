@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.ComponentModel;
@@ -66,10 +67,15 @@ public sealed partial class WorkbenchView
     private bool? _guideSavedSingleView;
     private bool? _guideSavedOutline;
     private string? _guideSavedLayout;
+    private bool? _readSavedFiles;
     private readonly State<bool> _kbdMode = new(false);
     private readonly State<IReadOnlyList<DraftEntry>> _noticeDrafts = new(Array.Empty<DraftEntry>());
     private long _seenDraftVersion;
     private readonly State<string> _toast = new(string.Empty);
+    private readonly State<bool> _dropHover = new(false);
+    private IDisposable? _dropLeaveGate;
+    private static readonly HashSet<string> MarkdownDropExtensions = new(StringComparer.OrdinalIgnoreCase) { ".md", ".markdown" };
+    private static readonly HashSet<string> ImageDropExtensions = new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg", ".avif" };
     private readonly State<bool> _fullScreen = new(false);
     private string? _pendingSample;
     private System.Threading.Timer? _toastTimer;
@@ -935,6 +941,136 @@ public sealed partial class WorkbenchView
         }
     }
 
+    private void OnRootDragEnter(DragEvent e) => TrackFileDrag(e);
+
+    private void OnRootDragOver(DragEvent e) => TrackFileDrag(e);
+
+    private void TrackFileDrag(DragEvent e)
+    {
+        if (!HasDroppableFiles(e.Data))
+        {
+            _dropHover.Value = false;
+            return;
+        }
+        _dropLeaveGate?.Dispose();
+        _dropLeaveGate = null;
+        e.Effect = DragDropEffects.Copy;
+        _dropHover.Value = true;
+    }
+
+    private void OnRootDragLeave(DragEvent e)
+    {
+        if (Root?.Clock is null)
+        {
+            _dropHover.Value = false;
+            return;
+        }
+        _dropLeaveGate?.Dispose();
+        _dropLeaveGate = Root.Clock.Schedule(TimeSpan.FromMilliseconds(32), () =>
+        {
+            _dropLeaveGate = null;
+            _dropHover.Value = false;
+        });
+    }
+
+    private void OnRootDrop(DragEvent e)
+    {
+        _dropLeaveGate?.Dispose();
+        _dropLeaveGate = null;
+        _dropHover.Value = false;
+        var paths = ExtractDroppedPaths(e.Data);
+        if (paths.Length == 0) return;
+        e.Effect = DragDropEffects.Copy;
+        _ = HandleDroppedPathsAsync(paths);
+    }
+
+    private async Task HandleDroppedPathsAsync(string[] paths)
+    {
+        var document = paths.FirstOrDefault(IsMarkdownPath);
+        if (document is not null)
+        {
+            await OpenDocumentGuardedAsync(document);
+            return;
+        }
+        foreach (var path in paths)
+        {
+            if (IsImagePath(path)) await AttachDroppedImageAsync(path);
+        }
+    }
+
+    private async Task AttachDroppedImageAsync(string path)
+    {
+        if (Vm.ImagePasteMode == "skip") return;
+        try
+        {
+            var bytes = await File.ReadAllBytesAsync(path);
+            if (Vm.ImagePasteMode == "file" && Vm.HasPath)
+            {
+                var relative = await Vm.SaveImageAsync(bytes, Path.GetFileName(path));
+                if (relative is not null)
+                {
+                    Vm.InsertImage(relative);
+                    return;
+                }
+            }
+            var embed = "![](data:" + ImageMimeOf(path) + ";base64," + Convert.ToBase64String(bytes) + ")";
+            Vm.InsertAt(Vm.Markdown.Length, "\n\n" + embed + "\n");
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[DropImage] {error}", error);
+            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenFile));
+        }
+    }
+
+    private static string[] ExtractDroppedPaths(DataTransfer data)
+    {
+        var paths = new List<string>(data.Files.Count);
+        foreach (var file in data.Files)
+        {
+            var path = file.Path;
+            if (!string.IsNullOrWhiteSpace(path) && File.Exists(path)) paths.Add(path);
+        }
+        return paths.ToArray();
+    }
+
+    private DataTransfer? _dropCheckedData;
+    private bool _dropCheckResult;
+
+    private bool HasDroppableFiles(DataTransfer data)
+    {
+        if (!ReferenceEquals(_dropCheckedData, data))
+        {
+            _dropCheckedData = data;
+            _dropCheckResult = ContainsDroppableFiles(data);
+        }
+        return _dropCheckResult;
+    }
+
+    private static bool ContainsDroppableFiles(DataTransfer data)
+    {
+        foreach (var path in ExtractDroppedPaths(data))
+        {
+            if (IsMarkdownPath(path) || IsImagePath(path)) return true;
+        }
+        return false;
+    }
+
+    private static bool IsMarkdownPath(string path) => MarkdownDropExtensions.Contains(Path.GetExtension(path));
+
+    private static bool IsImagePath(string path) => ImageDropExtensions.Contains(Path.GetExtension(path));
+
+    private static string ImageMimeOf(string path) => Path.GetExtension(path).ToLowerInvariant() switch
+    {
+        ".jpg" or ".jpeg" => "image/jpeg",
+        ".gif" => "image/gif",
+        ".webp" => "image/webp",
+        ".bmp" => "image/bmp",
+        ".svg" => "image/svg+xml",
+        ".avif" => "image/avif",
+        _ => "image/png",
+    };
+
     private void OpenRenameDialog()
     {
         if (!Vm.HasPath)
@@ -1464,24 +1600,21 @@ public sealed partial class WorkbenchView
 
     private void OpenSampleDocument()
     {
-        if (_switching || _openGuardVisible.Peek()) return;
-        var sample = LoadSampleDocument();
-        if (!Vm.IsDirty)
+        var folder = Vex.Core.Services.BundledDocuments.SamplesFolder;
+        try
         {
-            Vm.Store.LoadNew(sample);
-            return;
+            if (!Directory.Exists(folder))
+            {
+                Vm.SetStatus(T(VexL.HelpDetailDocumentNotFound));
+                return;
+            }
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(folder) { UseShellExecute = true });
         }
-        _pendingSample = sample;
-        _openTargetPath = "";
-        _openGuardVisible.Value = true;
-    }
-
-    private string LoadSampleDocument()
-    {
-        using var stream = typeof(WorkbenchView).Assembly.GetManifestResourceStream("Vex.SampleDoc.md")
-            ?? throw new FileNotFoundException("Vex.SampleDoc.md");
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[WorkbenchView] {error}", error);
+            Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
+        }
     }
 
     private void OpenFileLocation()
@@ -1783,12 +1916,24 @@ public sealed partial class WorkbenchView
         }
         if (e.PropertyName == nameof(WorkbenchViewModel.Layout))
         {
+            var previousLayout = _layout.Peek();
             _layout.Value = Vm.Layout;
+            if (previousLayout == "read" && _layout.Value != "read" && _readSavedFiles is { } savedFiles)
+            {
+                _readSavedFiles = null;
+                _fileListVisible.Value = savedFiles;
+            }
             if (_layout.Value == "three" && FilesVisible && !_gitVisible.Peek()
                 && (HostWindow?.ClientSize.Width ?? float.MaxValue) < 1250)
             {
                 ToggleFileList();
                 ShowToast(T(VexL.ToastFileNavCollapsed));
+            }
+            if (_layout.Value == "read" && previousLayout != "read" && _singleViewFiles.Peek())
+            {
+                _readSavedFiles = _fileListVisible.Peek();
+                _singleViewFiles.Value = false;
+                if (!_gitVisible.Peek() && !Vm.IsFocusMode) ShowToast(T(VexL.ToastFileNavCollapsed));
             }
         }
         if (e.PropertyName == nameof(WorkbenchViewModel.IsGitVisible))

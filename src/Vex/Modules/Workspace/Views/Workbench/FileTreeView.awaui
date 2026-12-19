@@ -142,6 +142,11 @@
         padding-inline-start: 0;
     }
 
+    .tree-pane .aw-tree-view [part="indicator"] {
+        width: 8px;
+        color: var(--muted);
+    }
+
     .tree-pane .aw-tree-view [part="indicator"]:not([data-state]) {
         display: none;
     }
@@ -157,11 +162,19 @@
         align-items: center;
         width: 100%;
         min-width: 0;
-        padding-left: 4px;
-        padding-bottom: 2px;
+        height: 24px;
+        padding-left: 8px;
         font-weight: 600;
         font-size: 12px;
-        color: var(--fg);
+        color: var(--muted);
+    }
+
+    .tree-pane .folder-ico {
+        flex-shrink: 0;
+        width: 12px;
+        height: 12px;
+        margin-right: 6px;
+        color: var(--muted);
     }
 
     .folder-title {
@@ -176,10 +189,11 @@
         font-size: 10px;
         font-weight: 400;
         margin-left: 12px;
-        padding: 0 6px;
+        padding: 0 7px;
         border-radius: 999px;
         background-color: var(--hover);
-        line-height: 14px;
+        line-height: 16px;
+        font-variant-numeric: tabular-nums;
     }
 
     .tree-pane .folder-row .folder-more {

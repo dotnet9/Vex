@@ -11,6 +11,7 @@ using Vex.Core.Messaging;
 using Vex.Core.Export;
 using Vex.Core.FrontMatter;
 using Vex.Core.Outline;
+using Vex.Core.Services;
 using Vex.Export;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
@@ -26,6 +27,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     private readonly FileTreeService _fileTree;
     private readonly I18nService _i18n;
     private readonly RecentFilesService _recentFiles;
+    private readonly RecentFolderStore _recentFolders;
     private readonly AutoSaveDraftService _drafts;
     private readonly WorkspaceRootsService _rootsService;
     private readonly TypographyService _typographyService;
@@ -131,12 +133,13 @@ public sealed class WorkbenchViewModel : ObservableObject
     public WorkbenchViewModel(DocumentStore store, FileTreeService fileTree, I18nService i18n,
         RecentFilesService recentFiles, AutoSaveDraftService drafts, ThemeService themeService,
         WorkspaceRootsService rootsService, TypographyService typographyService, AttachmentService attachmentService,
-        WorkspaceGitStatusService? gitStatusService = null)
+        WorkspaceGitStatusService? gitStatusService = null, RecentFolderStore? recentFolders = null)
     {
         Store = store;
         _fileTree = fileTree;
         _i18n = i18n;
         _recentFiles = recentFiles;
+        _recentFolders = recentFolders ?? new RecentFolderStore();
         _drafts = drafts;
         _themeService = themeService;
         _rootsService = rootsService;
@@ -1408,6 +1411,55 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public IReadOnlyList<InstantBlock> InstantBlocks() => InstantEditing.Slice(Store.Markdown);
 
+    public void MoveInstantBlock(int fromIndex, int toIndex)
+    {
+        var markdown = Store.Markdown;
+        var blocks = InstantEditing.Slice(markdown);
+        var count = blocks.Count;
+        if (fromIndex < 0 || fromIndex >= count || toIndex < 0 || toIndex >= count || fromIndex == toIndex)
+        {
+            return;
+        }
+        var frontMatter = count > 0 && FrontMatterEntries.Count > 0
+            && blocks[0].Raw.TrimStart().StartsWith("---", StringComparison.Ordinal);
+        if (frontMatter && (fromIndex == 0 || toIndex == 0))
+        {
+            return;
+        }
+        var raws = new string[count];
+        var gaps = new string[count - 1];
+        for (var i = 0; i < count; i++)
+        {
+            raws[i] = markdown[blocks[i].Start..blocks[i].End];
+            if (i < count - 1)
+            {
+                gaps[i] = markdown[blocks[i].End..blocks[i + 1].Start];
+            }
+        }
+        var tail = markdown[blocks[count - 1].End..];
+        var seam = gaps[fromIndex < count - 1 ? fromIndex : fromIndex - 1];
+        var order = new List<int>(count);
+        for (var i = 0; i < count; i++)
+        {
+            if (i != fromIndex)
+            {
+                order.Add(i);
+            }
+        }
+        order.Insert(toIndex, fromIndex);
+        var builder = new StringBuilder();
+        for (var k = 0; k < order.Count; k++)
+        {
+            builder.Append(raws[order[k]]);
+            if (k + 1 < order.Count)
+            {
+                builder.Append(order[k + 1] == order[k] + 1 ? gaps[order[k]] : seam);
+            }
+        }
+        builder.Append(order[^1] == count - 1 ? tail : seam);
+        SetMarkdown(builder.ToString());
+    }
+
     public void ToggleDocumentTask(InstantBlock block)
     {
         if (!block.IsPlainTask || block.End > Markdown.Length ||
@@ -1966,6 +2018,8 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public IReadOnlyList<string> RecentPaths => _recentFiles.GetRecent();
 
+    public IReadOnlyList<string> RecentFolderPaths => _recentFolders.GetRecent();
+
     public void ClearRecent()
     {
         SetStatus(T(_recentFiles.Clear() ? VexL.StatusRecentFilesCleared : VexL.ErrorMessageActionFailed));
@@ -1976,10 +2030,14 @@ public sealed class WorkbenchViewModel : ObservableObject
         if (Directory.Exists(path))
         {
             OpenFolder(path);
-            _recentFiles.Record(path);
             return true;
         }
         if (File.Exists(path)) return false;
+        if (_recentFolders.Remove(path))
+        {
+            SetStatus(T(VexL.StatusRecentFolderRemovedMissing));
+            return true;
+        }
         _recentFiles.Remove(path);
         SetStatus(T(VexL.StatusRecentFileRemovedMissing));
         return true;
@@ -2151,6 +2209,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         path = WorkspaceRootsService.Normalize(path);
         MountRoot(path);
+        _recentFolders.Record(path);
         _rootsService.SetActive(path);
         RootPath = path;
         TreeRoot = _fileTree.LoadTree(path);
@@ -2320,6 +2379,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         "alpha-asc" => T(VexL.SortNameAscending),
         "alpha-desc" => T(VexL.SortNaturalDescending),
+        "natural" => T(VexL.SortNaturalAscending),
         _ => T(VexL.SortByFolderGroup),
     };
 
@@ -2329,6 +2389,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             "group" => "alpha-asc",
             "alpha-asc" => "alpha-desc",
+            "alpha-desc" => "natural",
             _ => "group",
         };
         _rootsService.ReloadTrees();

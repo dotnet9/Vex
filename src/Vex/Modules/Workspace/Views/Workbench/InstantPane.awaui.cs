@@ -20,6 +20,8 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 
 public sealed partial class InstantPane
 {
+    private PointerEvent? _press;
+    private readonly List<MarkdownView> _blockViews = new();
     public WorkbenchViewModel Vm { get; set; } = null!;
 
     public bool Reader { get; set; }
@@ -44,9 +46,20 @@ public sealed partial class InstantPane
     private bool _typing;
     private IReadOnlyList<InstantBlock> _blocks = Array.Empty<InstantBlock>();
     private int _blocksVersion = -1;
+    private static readonly IReadOnlyDictionary<int, IReadOnlyList<InstantHitSegment>> EmptyFindSegments =
+        new Dictionary<int, IReadOnlyList<InstantHitSegment>>();
+    private readonly State<IReadOnlyDictionary<int, IReadOnlyList<InstantHitSegment>>> _findSegments = new(EmptyFindSegments);
+    private readonly State<long> _currentHit = new(-1);
 
     protected override void OnMount()
     {
+        ReaderSelectionCopyQuery = () => CopySelectionText();
+        Root.Input.PreviewKeyDown += OnReaderKeyDown;
+        ReaderSelectionSelectAll = () =>
+        {
+            if (Reader) SelectAllReader();
+        };
+        ReaderSelectionClear = ClearReaderSelection;
         ApplyTypography();
         Pipeline.Update(Vm.FilePath);
         Vm.PropertyChanged += OnVmPropertyChanged;
@@ -54,11 +67,18 @@ public sealed partial class InstantPane
         Vm.OutlineNavigated += ScrollToHeading;
         Vm.InlineStyleApplied += SelectStyledText;
         EventBus.Default.Subscribe(this);
+        RefreshFindHighlights();
         Invalidate();
     }
 
     protected override void OnUnmount()
     {
+        Root.Input.PreviewKeyDown -= OnReaderKeyDown;
+        ReaderSelectionCopyQuery = null;
+        ReaderSelectionSelectAll = null;
+        ReaderSelectionClear = null;
+        ClearReaderSelection();
+        _blockViews.Clear();
         Vm.PropertyChanged -= OnVmPropertyChanged;
         Vm.ThemeService.ThemeChanged -= RefreshTypography;
         Vm.OutlineNavigated -= ScrollToHeading;
@@ -72,6 +92,123 @@ public sealed partial class InstantPane
     private readonly State<Vex.Modules.Workspace.ViewModels.InstantBlock?> _blockMenu = new((Vex.Modules.Workspace.ViewModels.InstantBlock?)null);
     private readonly State<float> _blockMenuX = new(0f);
     private readonly State<float> _blockMenuY = new(0f);
+
+    private readonly State<int> _dropIndex = new(-1);
+    private readonly State<bool> _dragVisible = new(false);
+    private bool _blockDragPending;
+    private bool _blockDragActive;
+    private bool _suppressClick;
+    private long _dragPointerId;
+    private int _dragFromIndex = -1;
+    private float _dragStartX;
+    private float _dragStartY;
+    private Element? _dragHandle;
+
+    private void BeginBlockDrag(PointerEvent e, InstantBlock block)
+    {
+        if (e.Button != AwAUI.Platform.PointerButtons.Left || Reader || _activeIndex.Peek() >= 0) return;
+        _blockDragPending = true;
+        _dragPointerId = e.PointerId;
+        _dragFromIndex = block.Index;
+        _dragStartX = e.Position.X;
+        _dragStartY = e.Position.Y;
+        _dragHandle = e.CurrentTarget ?? e.Target;
+        _dragHandle?.SetPointerCapture(e.PointerId);
+    }
+
+    private void OnBlockDragMove(PointerEvent e)
+    {
+        if (_dragFromIndex < 0 || e.PointerId != _dragPointerId) return;
+        if (_blockDragPending)
+        {
+            var dx = MathF.Abs(e.Position.X - _dragStartX);
+            var dy = MathF.Abs(e.Position.Y - _dragStartY);
+            if (dx <= 3f && dy <= 3f) return;
+            _blockDragPending = false;
+            _blockDragActive = true;
+            _dragVisible.Value = true;
+            _dragHandle?.Focus();
+        }
+        if (!_blockDragActive) return;
+        var slot = ComputeDropSlot(e.Position.Y);
+        if (_dropIndex.Peek() != slot) _dropIndex.Value = slot;
+    }
+
+    private void OnBlockDragUp(PointerEvent e)
+    {
+        if (_dragFromIndex < 0 || e.PointerId != _dragPointerId) return;
+        _dragHandle?.ReleasePointerCapture(e.PointerId);
+        _dragHandle = null;
+        var active = _blockDragActive;
+        _blockDragPending = false;
+        _blockDragActive = false;
+        var from = _dragFromIndex;
+        _dragFromIndex = -1;
+        var slot = _dropIndex.Peek();
+        if (active)
+        {
+            _suppressClick = true;
+            _dropIndex.Value = -1;
+            _dragVisible.Value = false;
+        }
+        if (!active || slot < 0) return;
+        var to = slot > from ? slot - 1 : slot;
+        if (to != from) Vm.MoveInstantBlock(from, to);
+    }
+
+    private void OnDragKeyDown(KeyEvent e)
+    {
+        if (e.Key != "Escape" || (!_blockDragActive && !_blockDragPending)) return;
+        e.PreventDefault();
+        e.StopPropagation();
+        CancelBlockDrag();
+    }
+
+    private void CancelBlockDrag()
+    {
+        _dragHandle?.ReleasePointerCapture(_dragPointerId);
+        _dragHandle = null;
+        _blockDragPending = false;
+        _blockDragActive = false;
+        _dragFromIndex = -1;
+        Reactive.Batch(() =>
+        {
+            _dropIndex.Value = -1;
+            _dragVisible.Value = false;
+        });
+    }
+
+    private int ComputeDropSlot(float y)
+    {
+        if (_scroll.Current is not { } scroll) return -1;
+        var blocks = Blocks();
+        if (blocks.Count == 0 || scroll.Children.Count < blocks.Count) return -1;
+        var slot = blocks.Count;
+        for (var i = 0; i < blocks.Count; i++)
+        {
+            var rect = scroll.Children[i].GetBoundingClientRect();
+            if (y < rect.Y + rect.Height / 2f)
+            {
+                slot = i;
+                break;
+            }
+        }
+        if (slot == 0 && HasFrontMatterBlock()) return -1;
+        if (slot == _dragFromIndex || slot == _dragFromIndex + 1) return -1;
+        return slot;
+    }
+
+    private bool HasFrontMatterBlock() => Blocks() is { Count: > 0 } blocks && IsFrontMatterBlock(blocks[0]);
+
+    private string DropClass(string css, int index)
+    {
+        var drop = _dropIndex.Value;
+        if (drop < 0) return css;
+        var count = Blocks().Count;
+        if (drop == index) return css + " drop-before";
+        if (drop == count && index == count - 1) return css + " drop-after";
+        return css;
+    }
 
     private void OnBlockPointerDown(PointerEvent e, Vex.Modules.Workspace.ViewModels.InstantBlock block)
     {
@@ -194,10 +331,279 @@ public sealed partial class InstantPane
         });
     }
 
+    private readonly State<(int Block, int Offset)?> _selectionAnchor = new(default((int Block, int Offset)?));
+    private readonly State<(int Block, int Offset)?> _selectionFocus = new(default((int Block, int Offset)?));
+    private long _selectionPointerId = -1;
+    private bool _selectionPending;
+    private bool _selectionDragging;
+    private float _selectionStartX;
+    private float _selectionStartY;
+    private Element? _selectionSurface;
+
+    private void RecordPress(PointerEvent press)
+    {
+        _suppressClick = false;
+        _press = press;
+        BeginSelection(press);
+    }
+
+    private void BeginSelection(PointerEvent e)
+    {
+if (!Reader || _edit is not null || _activeIndex.Peek() >= 0 || _blockDragActive || _blockDragPending) return;
+        if (e.Button != AwAUI.Platform.PointerButtons.Left) return;
+        var caret = CaretAt(e.Position.X, e.Position.Y);
+        if (caret is null) return;
+        _selectionPointerId = e.PointerId;
+        _selectionPending = true;
+        _selectionDragging = false;
+        _selectionStartX = e.Position.X;
+        _selectionStartY = e.Position.Y;
+        _selectionSurface = _scroll.Current;
+        if (e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Shift) && _selectionAnchor.Value is { } extendAnchor)
+        {
+            if (_selectionFocus.Value != caret) _selectionFocus.Value = caret;
+            if (_selectionAnchor.Value == caret) ClearReaderSelection();
+            _selectionPending = false;
+            return;
+        }
+        if (_selectionAnchor.Value != caret || _selectionFocus.Value != caret)
+        {
+            Reactive.Batch(() =>
+            {
+                _selectionAnchor.Value = caret;
+                _selectionFocus.Value = caret;
+            });
+        }
+    }
+
+    private void OnSelectionPointerMove(PointerEvent e)
+    {
+        if ((!_selectionPending && !_selectionDragging) || e.PointerId != _selectionPointerId) return;
+        if (_selectionPending)
+        {
+            var dx = MathF.Abs(e.Position.X - _selectionStartX);
+            var dy = MathF.Abs(e.Position.Y - _selectionStartY);
+            if (dx <= 3f && dy <= 3f) return;
+            _selectionPending = false;
+            _selectionDragging = true;
+            _selectionSurface?.SetPointerCapture(e.PointerId);
+            if (_selectionAnchor.Value is null)
+            {
+                _selectionAnchor.Value = CaretAt(_selectionStartX, _selectionStartY);
+            }
+        }
+        if (!_selectionDragging) return;
+        var focus = CaretAt(e.Position.X, e.Position.Y);
+        if (focus is not null && _selectionFocus.Value != focus) _selectionFocus.Value = focus;
+    }
+
+    private void OnSelectionPointerUp(PointerEvent e)
+    {
+        if (e.PointerId != _selectionPointerId) return;
+        _selectionSurface?.ReleasePointerCapture(e.PointerId);
+        _selectionSurface = null;
+        _selectionPointerId = -1;
+        if (_selectionPending)
+        {
+            _selectionPending = false;
+            ClearReaderSelection();
+            return;
+        }
+        _selectionDragging = false;
+    }
+
+    private void ClearReaderSelection()
+    {
+        if (_selectionAnchor.Value is null && _selectionFocus.Value is null) return;
+        Reactive.Batch(() =>
+        {
+            _selectionAnchor.Value = null;
+            _selectionFocus.Value = null;
+        });
+    }
+
+    private bool HasReaderSelection =>
+        _selectionAnchor.Value is { } anchor && _selectionFocus.Value is { } focus && anchor != focus;
+
+    public void SelectAllReader()
+    {
+        var blocks = Blocks().Where(IsHighlightable).ToList();
+        if (blocks.Count == 0) return;
+        Reactive.Batch(() =>
+        {
+            _selectionAnchor.Value = (blocks[0].Index, 0);
+            _selectionFocus.Value = (blocks[^1].Index, blocks[^1].Plain.Length);
+        });
+    }
+
+    public string? CopySelectionText()
+    {
+        if (OrderedSelection() is not { } range) return null;
+        var blocks = Blocks();
+        var parts = new List<string>();
+        for (var index = range.StartBlock; index <= range.EndBlock; index++)
+        {
+            var block = blocks.FirstOrDefault(candidate => candidate.Index == index);
+            if (block is null) continue;
+            if (!IsHighlightable(block))
+            {
+                if (IsBlockInRange(block)) parts.Add(block.Raw);
+                continue;
+            }
+            var from = index == range.StartBlock ? range.StartOffset : 0;
+            var to = index == range.EndBlock ? range.EndOffset : block.Plain.Length;
+            if (to > from) parts.Add(block.Plain[from..to]);
+        }
+        return parts.Count == 0 ? null : string.Join("\n\n", parts);
+    }
+
+    private void OnReaderKeyDown(KeyEvent e)
+    {
+if (!Reader) return;
+        if (e.Matches(ReaderCopyGesture))
+        {
+            if (CopySelectionText() is not { } text) return;
+            e.StopPropagation();
+            e.PreventDefault();
+            _ = CopySelectionToClipboardAsync(text);
+            return;
+        }
+        if (e.Matches(ReaderSelectAllGesture))
+        {
+            SelectAllReader();
+            e.StopPropagation();
+            e.PreventDefault();
+            return;
+        }
+        if (e.Matches(ReaderEscapeGesture) && HasReaderSelection)
+        {
+            ClearReaderSelection();
+            e.StopPropagation();
+            e.PreventDefault();
+        }
+    }
+
+    private async Task CopySelectionToClipboardAsync(string text)
+    {
+        try
+        {
+            var clipboard = Root?.Host?.Window.Clipboard;
+            if (clipboard is null) return;
+            await clipboard.SetTextAsync(text);
+            Vm.SetStatus(T(VexL.WorkbenchCopied));
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn("[ReaderSelection] " + error.Message, error);
+        }
+    }
+
+    private (int StartBlock, int StartOffset, int EndBlock, int EndOffset)? OrderedSelection()
+    {
+        var anchor = _selectionAnchor.Value;
+        var focus = _selectionFocus.Value;
+        if (anchor is null || focus is null || anchor == focus) return null;
+        var first = (Block: anchor.Value.Block, Offset: anchor.Value.Offset);
+        var second = (Block: focus.Value.Block, Offset: focus.Value.Offset);
+        if (second.Block < first.Block || (second.Block == first.Block && second.Offset < first.Offset))
+        {
+            (first, second) = (second, first);
+        }
+        return (first.Block, first.Offset, second.Block, second.Offset);
+    }
+
+    private InstantBlock? BlockAt(float y)
+    {
+        if (_scroll.Current is not { } scroll) return null;
+        var blocks = Blocks();
+        if (blocks.Count == 0 || scroll.Children.Count < blocks.Count) return null;
+        InstantBlock? best = null;
+        var bestDistance = float.MaxValue;
+        for (var i = 0; i < blocks.Count; i++)
+        {
+            var block = blocks[i];
+            if (!IsHighlightable(block) || block.Index >= scroll.Children.Count) continue;
+            var rect = scroll.Children[block.Index].GetBoundingClientRect();
+            var distance = y < rect.Y ? rect.Y - y : y >= rect.Y + rect.Height ? y - (rect.Y + rect.Height) : 0f;
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                best = block;
+            }
+        }
+        return best;
+    }
+
+    private (int Block, int Offset)? CaretAt(float x, float y)
+    {
+        if (_scroll.Current is null) return null;
+        var block = BlockAt(y);
+        if (block is null || block.Index >= _scroll.Current.Children.Count) return null;
+        var rect = _scroll.Current.Children[block.Index].GetBoundingClientRect();
+        var relativeY = Math.Clamp(y - rect.Y, 0f, MathF.Max(0f, rect.Height));
+        var relativeX = Math.Clamp(x - rect.X, 0f, MathF.Max(1f, rect.Width));
+        var size = MathF.Max(4f, (float)_size.Value);
+        var leading = MathF.Max(1f, (float)_leading.Value);
+        var charsPerLine = MathF.Max(1f, rect.Width / (size * 0.9f));
+        var totalLines = MathF.Max(1f, (int)MathF.Ceiling(MathF.Max(1f, block.Plain.Length) / charsPerLine));
+        var line = Math.Clamp((int)(relativeY / leading), 0, (int)totalLines - 1);
+        var offset = (int)(line * charsPerLine + relativeX / MathF.Max(1f, rect.Width) * charsPerLine);
+        return (block.Index, Math.Clamp(offset, 0, block.Plain.Length));
+    }
+
+    private bool IsBlockInRange(InstantBlock block)
+    {
+        if (OrderedSelection() is not { } range) return false;
+        var blocks = Blocks();
+        var startBlock = blocks.FirstOrDefault(candidate => candidate.Index == range.StartBlock);
+        var endBlock = blocks.FirstOrDefault(candidate => candidate.Index == range.EndBlock);
+        if (startBlock is null || endBlock is null) return false;
+        var start = startBlock.Start + Math.Max(0, startBlock.Raw.LastIndexOf(startBlock.Plain, StringComparison.Ordinal)) + range.StartOffset;
+        var end = endBlock.Start + Math.Max(0, endBlock.Raw.LastIndexOf(endBlock.Plain, StringComparison.Ordinal)) + range.EndOffset;
+        return block.End > start && block.Start < end;
+    }
+
+    private IReadOnlyList<InstantHitSegment>? SelectionSegments(InstantBlock block)
+    {
+        if (OrderedSelection() is not { } range) return null;
+        var blocks = Blocks();
+        var startBlock = blocks.FirstOrDefault(candidate => candidate.Index == range.StartBlock);
+        var endBlock = blocks.FirstOrDefault(candidate => candidate.Index == range.EndBlock);
+        if (startBlock is null || endBlock is null) return null;
+        var start = startBlock.Start + Math.Max(0, startBlock.Raw.LastIndexOf(startBlock.Plain, StringComparison.Ordinal)) + range.StartOffset;
+        var end = endBlock.Start + Math.Max(0, endBlock.Raw.LastIndexOf(endBlock.Plain, StringComparison.Ordinal)) + range.EndOffset;
+        if (end <= start) return null;
+        if (!IsHighlightable(block)) return null;
+        var origin = block.Raw.LastIndexOf(block.Plain, StringComparison.Ordinal);
+        if (origin < 0) return null;
+        var plainStart = block.Start + origin;
+        var plainEnd = plainStart + block.Plain.Length;
+        if (plainEnd <= start || plainStart >= end) return null;
+        var from = Math.Max(0, start - plainStart);
+        var to = Math.Min(block.Plain.Length, end - plainStart);
+        var segments = new List<InstantHitSegment>();
+        if (from > 0) segments.Add(new InstantHitSegment(0, block.Plain[..from], false));
+        segments.Add(new InstantHitSegment(from, block.Plain[from..to], true));
+        if (to < block.Plain.Length) segments.Add(new InstantHitSegment(to, block.Plain[to..], false));
+        return segments;
+    }
+
+    private static readonly KeyGesture ReaderCopyGesture = KeyGesture.Parse("Ctrl+C");
+    private static readonly KeyGesture ReaderSelectAllGesture = KeyGesture.Parse("Ctrl+A");
+    private static readonly KeyGesture ReaderEscapeGesture = KeyGesture.Parse("Escape");
+
+    public static Func<string?>? ReaderSelectionCopyQuery;
+    public static Action? ReaderSelectionSelectAll;
+    public static Action? ReaderSelectionClear;
+
     private void OnBlockLinkClicked(LinkClickedEventArgs args)
     {
         if (string.IsNullOrWhiteSpace(args.Url)) return;
         args.Handled = true;
+        foreach (var view in _blockViews)
+        {
+            Vex.Services.MarkdownSelectionInterop.EndStalePress(view, _press);
+        }
         Vm.OpenMarkdownLink(args.Url);
     }
 
@@ -206,6 +612,10 @@ public sealed partial class InstantPane
         if (markdown.View is { } view)
         {
             view.Theme = Vm.TypographyService.ReadingTheme(Vm.TypographyKey, Vm.ThemeService.IsDark);
+            if (_blockViews.Contains(view) is false)
+            {
+                _blockViews.Add(view);
+            }
         }
     }
 
@@ -224,7 +634,15 @@ public sealed partial class InstantPane
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(WorkbenchViewModel.CurrentMatch))
+        {
+            UpdateCurrentHit();
             Root?.RequestAfterLayout(RevealFindMatch);
+        }
+        if (e.PropertyName == nameof(WorkbenchViewModel.FindMatches)
+            && !_typing && _edit is null && _blocksVersion == Vm.MapVersion)
+        {
+            RefreshFindHighlights();
+        }
         if (e.PropertyName == nameof(WorkbenchViewModel.FilePath))
         {
             Pipeline.Update(Vm.FilePath);
@@ -238,9 +656,14 @@ public sealed partial class InstantPane
         if (!_typing && e.PropertyName == nameof(WorkbenchViewModel.MapVersion))
         {
             _table.Value = null;
+            ClearReaderSelection();
             if (_edit is not null || _activeIndex.Peek() >= 0)
             {
                 ResetEditor();
+            }
+            else
+            {
+                RefreshFindHighlights();
             }
             Invalidate();
         }
@@ -259,6 +682,110 @@ public sealed partial class InstantPane
         _located.SetAttributeOverride("data-located", "true");
         _ = scroll.ScrollController.ScrollIntoView(_located, ScrollAlignment.Center);
     }
+
+    private void RefreshFindHighlights()
+    {
+        if (Root is null)
+        {
+            ApplyFindHighlights();
+        }
+        else
+        {
+            Root.RequestAfterLayout(ApplyFindHighlights);
+        }
+    }
+
+    private void ApplyFindHighlights() => Reactive.Batch(() =>
+    {
+        _findSegments.Value = BuildFindSegments();
+        _currentHit.Value = CurrentHitKey();
+    });
+
+    private void UpdateCurrentHit() => _currentHit.Value = CurrentHitKey();
+
+    private IReadOnlyDictionary<int, IReadOnlyList<InstantHitSegment>> BuildFindSegments()
+    {
+        if (Vm.FindQuery.Length == 0 || Vm.FindMatches.Count == 0) return EmptyFindSegments;
+        var matches = Vm.FindMatches;
+        var blocks = Blocks();
+        var result = new Dictionary<int, IReadOnlyList<InstantHitSegment>>(blocks.Count);
+        var cursor = 0;
+        foreach (var block in blocks)
+        {
+            if (!IsHighlightable(block)) continue;
+            var origin = block.Raw.LastIndexOf(block.Plain, StringComparison.Ordinal);
+            if (origin < 0) continue;
+            var plainStart = block.Start + origin;
+            var plainEnd = plainStart + block.Plain.Length;
+            var segments = new List<InstantHitSegment>();
+            var position = 0;
+            while (cursor < matches.Count && matches[cursor].Start + matches[cursor].Length <= plainStart) cursor++;
+            for (var i = cursor; i < matches.Count; i++)
+            {
+                var match = matches[i];
+                if (match.Start >= plainEnd) break;
+                var from = Math.Max(position, match.Start - plainStart);
+                var to = Math.Min(block.Plain.Length, match.Start + match.Length - plainStart);
+                if (to <= from) continue;
+                if (from > position) segments.Add(new InstantHitSegment(position, block.Plain[position..from], false));
+                segments.Add(new InstantHitSegment(from, block.Plain[from..to], true));
+                position = to;
+            }
+            if (segments.Count == 0) continue;
+            if (position < block.Plain.Length) segments.Add(new InstantHitSegment(position, block.Plain[position..], false));
+            result[block.Index] = segments;
+        }
+        return result;
+    }
+
+    private long CurrentHitKey()
+    {
+        if (Vm.CurrentMatch is not { } match) return -1;
+        var block = Blocks().FirstOrDefault(item => item.Start <= match.Start && item.End >= match.Start);
+        if (block is null || !IsHighlightable(block)) return -1;
+        var origin = block.Raw.LastIndexOf(block.Plain, StringComparison.Ordinal);
+        if (origin < 0) return -1;
+        var start = match.Start - block.Start - origin;
+        if (start < 0 || start >= block.Plain.Length) return -1;
+        return PackHit(block.Index, start);
+    }
+
+    private bool IsHighlightable(InstantBlock block) =>
+        block.IsPlainHeading || block.IsPlainTask || block.IsPlainQuote || block.IsPlainParagraph;
+
+    private void OnContainerPointerMove(PointerEvent e)
+    {
+        OnBlockDragMove(e);
+        OnSelectionPointerMove(e);
+    }
+
+    private void OnContainerPointerUp(PointerEvent e)
+    {
+        OnBlockDragUp(e);
+        OnSelectionPointerUp(e);
+    }
+
+    private IReadOnlyList<InstantHitSegment>? PlainSegments(InstantBlock block, out bool selected)
+    {
+        if (SelectionSegments(block) is { } selection)
+        {
+            selected = true;
+            return selection;
+        }
+        selected = false;
+        return FindSegments(block);
+    }
+
+    private string SegmentClass(int blockIndex, InstantHitSegment segment, bool selected) =>
+        selected ? "instant-sel" : HitClass(blockIndex, segment);
+
+    private IReadOnlyList<InstantHitSegment>? FindSegments(InstantBlock block) =>
+        _findSegments.Value.TryGetValue(block.Index, out var segments) ? segments : null;
+
+    private string HitClass(int blockIndex, InstantHitSegment segment) =>
+        PackHit(blockIndex, segment.Start) == _currentHit.Value ? "instant-hit instant-hit-current" : "instant-hit";
+
+    private static long PackHit(int blockIndex, int start) => (long)blockIndex << 32 | (uint)start;
 
     private IReadOnlyList<InstantBlock> Blocks()
     {
@@ -292,11 +819,17 @@ public sealed partial class InstantPane
             _activeIndex.Value = -1;
             _draft.Value = string.Empty;
         });
+        RefreshFindHighlights();
     }
 
     private void StartEdit(InstantBlock block)
     {
         if (Reader) return;
+        if (_suppressClick)
+        {
+            _suppressClick = false;
+            return;
+        }
         if (_activeIndex.Peek() == block.Index) return;
         var start = _edit?.Translate(block.Start, Vm.Markdown.Length) ?? block.Start;
         _blocksVersion = -1;
@@ -313,6 +846,7 @@ public sealed partial class InstantPane
             _draft.Value = current.Raw;
             _activeIndex.Value = current.Index;
         });
+        RefreshFindHighlights();
         Root?.RequestAfterLayout(FocusDraft);
     }
 
@@ -527,3 +1061,5 @@ public sealed partial class InstantPane
             : Vex.Core.Paste.SlashMenuItems.Default.Where(item => item.Label.Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
     }
 }
+
+internal sealed record InstantHitSegment(int Start, string Text, bool Hit);

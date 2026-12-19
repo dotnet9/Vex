@@ -20,11 +20,24 @@ public sealed partial class DocumentWindowView
     private DocumentMarkdownPipeline Pipeline { get; } = new();
 
     private State<string>? _text;
+    private MarkdownView? _docView;
+    private PointerEvent? _press;
+
+    private void OnDocMarkdownReady(Markdown markdown)
+    {
+        _docView = markdown.View;
+    }
+
+    private void RecordPress(PointerEvent press)
+    {
+        _press = press;
+    }
 
     private void OnDocLinkClicked(LinkClickedEventArgs args)
     {
         if (string.IsNullOrWhiteSpace(args.Url)) return;
         args.Handled = true;
+        Vex.Services.MarkdownSelectionInterop.EndStalePress(_docView, _press);
         var resolved = Vex.Core.Services.LinkResolver.Resolve(args.Url, Path);
         try
         {

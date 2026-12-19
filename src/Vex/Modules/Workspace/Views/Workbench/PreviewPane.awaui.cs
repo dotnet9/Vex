@@ -34,8 +34,8 @@ public sealed partial class PreviewPane
         if (blocks.Count is 0 or > 100) return false;
         foreach (var block in blocks)
         {
-            if (block.Kind is "frontmatter" or "code" or "math" || block.IsPlainHeading || block.IsPlainParagraph ||
-                block.IsPlainTask || block.IsPlainQuote || block.Table is not null) continue;
+            if (block.Kind is "frontmatter" or "code" or "math" or "heading" or "paragraph" or "quote" or
+                "alert" or "rule" or "list" || block.Table is not null) continue;
             return false;
         }
         return true;
@@ -46,6 +46,7 @@ public sealed partial class PreviewPane
     private ObservableStateAdapter<string>? _previewAdapter;
     private State<string>? _preview;
     private MarkdownView? _view;
+    private PointerEvent? _press;
     private string? _lastBody;
     private readonly State<double> _typeSize = new(16);
     private readonly State<double> _typeLeading = new(30.4);
@@ -138,10 +139,16 @@ public sealed partial class PreviewPane
         }
     }
 
+    private void RecordPress(PointerEvent press)
+    {
+        _press = press;
+    }
+
     private void OnLinkClicked(LinkClickedEventArgs args)
     {
         if (string.IsNullOrWhiteSpace(args.Url)) return;
         args.Handled = true;
+        Vex.Services.MarkdownSelectionInterop.EndStalePress(_view, _press);
         Vm.OpenMarkdownLink(args.Url);
     }
 

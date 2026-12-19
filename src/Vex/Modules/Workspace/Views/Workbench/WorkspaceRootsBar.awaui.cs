@@ -22,9 +22,21 @@ public sealed partial class WorkspaceRootsBar
         ("group", VexL.SortByFolderGroup),
         ("alpha-asc", VexL.SortNameAscending),
         ("alpha-desc", VexL.SortNaturalDescending),
+        ("natural", VexL.SortNaturalAscending),
     ];
 
     private void ToggleSort() => _showSort.Value = !_showSort.Peek();
+
+    private readonly State<bool> _showRecentFolders = new(false);
+
+    private void ToggleRecentFolders() => _showRecentFolders.Value = !_showRecentFolders.Peek();
+
+    private void ChooseRecentFolder(string path)
+    {
+        _showRecentFolders.Value = false;
+        Vm.TryOpenRecentFolder(path);
+        Invalidate();
+    }
 
     private void ChooseSort(string key)
     {

@@ -1,4 +1,4 @@
-{
+﻿{
   "language": "日本語",
   "description": "日本語",
   "cultureName": "ja-JP",
@@ -33,6 +33,7 @@
       "GitBranchGroupOther": "その他のブランチ",
       "GitBranchCurrent": "現在のブランチ",
       "GitOpenRepos": "開いているリポジトリ",
+      "GitRecentRepos": "最近のリポジトリ",
       "GitBranchNew": "新規ブランチ",
       "GitBranchCreate": "ブランチを作成",
       "GitBranchRename": "ブランチ名を変更",
@@ -1059,6 +1060,7 @@
       "PrefCodeSize": "コードサイズ",
       "PrefIndent": "インデント",
       "PrefWrap": "コードの折り返し",
+      "PrefSyntaxHighlight": "シンタックスハイライト",
       "PrefOpenDataFolder": "アプリデータフォルダーを開く",
       "PrefMath": "数式",
       "PrefChemistry": "化学式",
@@ -1276,6 +1278,7 @@
       "GroupByFolder": "フォルダ別に分類",
       "SortByFolderGroup": "フォルダごとにグループ化",
       "SortNaturalDescending": "自然順（降順）",
+      "SortNaturalAscending": "自然順（昇順）",
       "SortNameAscending": "名前順（昇順）",
       "SortModifiedAscending": "更新順（昇順）",
       "SortCreatedAscending": "作成順（昇順）",

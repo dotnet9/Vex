@@ -23,6 +23,9 @@ public sealed class FileTreeService
 
     private readonly DocumentStore _documentStore;
 
+    public static readonly IComparer<string> NaturalComparer =
+        Comparer<string>.Create((x, y) => CompareNatural(x, y));
+
     public string SortKey { get; set; } = "group";
 
     public FileTreeService(DocumentStore documentStore)
@@ -125,11 +128,54 @@ public sealed class FileTreeService
         {
             "alpha-asc" => entries.OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList(),
             "alpha-desc" => entries.OrderByDescending(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+            "natural" => entries.OrderBy(entry => entry.Name, NaturalComparer).ToList(),
             _ => entries
                 .OrderByDescending(entry => entry.IsDirectory)
                 .ThenBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList(),
         };
+    }
+
+    public static int CompareNatural(string? x, string? y)
+    {
+        if (ReferenceEquals(x, y)) return 0;
+        if (x is null) return -1;
+        if (y is null) return 1;
+        var xi = 0;
+        var yi = 0;
+        while (xi < x.Length && yi < y.Length)
+        {
+            if (char.IsDigit(x[xi]) && char.IsDigit(y[yi]))
+            {
+                var xStart = xi;
+                var yStart = yi;
+                while (xi < x.Length && char.IsDigit(x[xi])) xi++;
+                while (yi < y.Length && char.IsDigit(y[yi])) yi++;
+                var xValue = x.AsSpan(xStart, xi - xStart).TrimStart('0');
+                var yValue = y.AsSpan(yStart, yi - yStart).TrimStart('0');
+                if (xValue.Length != yValue.Length)
+                {
+                    return xValue.Length.CompareTo(yValue.Length);
+                }
+                var numeric = xValue.SequenceCompareTo(yValue);
+                if (numeric != 0)
+                {
+                    return numeric;
+                }
+            }
+            else
+            {
+                var xUpper = char.ToUpperInvariant(x[xi]);
+                var yUpper = char.ToUpperInvariant(y[yi]);
+                if (xUpper != yUpper)
+                {
+                    return xUpper.CompareTo(yUpper);
+                }
+                xi++;
+                yi++;
+            }
+        }
+        return (x.Length - xi).CompareTo(y.Length - yi);
     }
 
     private static bool IsSkippedPath(string path)
