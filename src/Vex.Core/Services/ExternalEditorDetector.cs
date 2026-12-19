@@ -49,7 +49,8 @@ public sealed class ExternalEditorDetector
 
         var code = FirstExisting(Expand("%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe"),
             Expand("%ProgramFiles%\\Microsoft VS Code\\Code.exe"),
-            Expand("%ProgramFiles(x86)%\\Microsoft VS Code\\Code.exe")) ?? FindOnPath("Code.exe") ?? FindOnPath("code.cmd") ?? FindOnPath("code");
+            Expand("%ProgramFiles(x86)%\\Microsoft VS Code\\Code.exe")) ?? FindOnPath("Code.exe")
+            ?? ResolveWrapperSibling(FindOnPath("code.cmd")) ?? FindOnPath("code");
         Add("VS Code", code);
         var insiders = FirstExisting(Expand("%LOCALAPPDATA%\\Programs\\Microsoft VS Code Insiders\\Code - Insiders.exe")) ?? FindOnPath("Code - Insiders.exe");
         Add("VS Code Insiders", insiders);
@@ -57,7 +58,8 @@ public sealed class ExternalEditorDetector
         var trae = FirstExisting(Expand("%LOCALAPPDATA%\\Programs\\Trae\\Trae.exe"),
             Expand("%LOCALAPPDATA%\\Programs\\Trae CN\\Trae.exe"),
             Expand("%LOCALAPPDATA%\\Programs\\Trae\\bin\\Trae.exe"),
-            Expand("%ProgramFiles%\\Trae\\Trae.exe")) ?? FindOnPath("Trae.exe") ?? FindOnPath("trae.cmd") ?? FindOnPath("trae");
+            Expand("%ProgramFiles%\\Trae\\Trae.exe")) ?? FindOnPath("Trae.exe")
+            ?? ResolveWrapperSibling(FindOnPath("trae.cmd")) ?? FindOnPath("trae");
         Add("Trae", trae);
 
         Add("Visual Studio", LocateVisualStudio());
@@ -173,6 +175,25 @@ public sealed class ExternalEditorDetector
             catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
             {
             }
+        }
+
+        return null;
+    }
+
+    private static string? ResolveWrapperSibling(string? wrapper)
+    {
+        if (string.IsNullOrWhiteSpace(wrapper)) return null;
+        var directory = Path.GetDirectoryName(wrapper);
+        if (directory is null) return null;
+        var stem = Path.GetFileNameWithoutExtension(wrapper);
+        var parent = Path.GetDirectoryName(directory);
+        foreach (var candidate in new[]
+                 {
+                     Path.Combine(directory, stem + ".exe"),
+                     parent is null ? null : Path.Combine(parent, stem + ".exe"),
+                 })
+        {
+            if (!string.IsNullOrWhiteSpace(candidate) && File.Exists(candidate)) return candidate;
         }
 
         return null;

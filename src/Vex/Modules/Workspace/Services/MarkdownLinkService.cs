@@ -119,6 +119,19 @@ public sealed class MarkdownLinkService(
 
         try
         {
+            var extension = Path.GetExtension(editor);
+            if (extension is ".cmd" or ".bat")
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "cmd.exe",
+                    Arguments = $"/c \"\"{editor}\" \"{path}\"\"",
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                });
+                return true;
+            }
+
             Process.Start(new ProcessStartInfo(editor) { ArgumentList = { path }, UseShellExecute = true });
             return true;
         }
