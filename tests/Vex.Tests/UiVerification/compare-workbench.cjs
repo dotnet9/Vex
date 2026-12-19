@@ -17,7 +17,9 @@ const views = [
     ['10-presentation', '演示'],
     ['11-templates', '模板中心'],
     ['12-find', '查找'],
-    ['13-replace', '替换']
+    ['13-replace', '替换'],
+    ['14-file-menu', '文件菜单'],
+    ['15-view-menu', '视图菜单']
 ]
 const image = (dir, name) => 'data:image/png;base64,' + fs.readFileSync(path.join(dir, name + '.png')).toString('base64')
 

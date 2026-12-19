@@ -688,6 +688,12 @@ public sealed class WorkbenchParityTests
             vm.ConfigureWriting(new WritingPreferences());
             Capture("reset-prefs");
             ScrollHome();
+            Click(root.RootElement.CollectByClass("tb-menuitem")[0]);
+            Capture("14-file-menu");
+            Click(root.RootElement.CollectByClass("tb-menuitem")[1]);
+            Capture("15-view-menu");
+            window.TypeKey(PhysicalKey.Escape);
+            ScrollHome();
             Click(root.RootElement.ByClass("appearance-trigger"));
             Capture("07-appearance-menu");
             var swatches = root.RootElement.CollectByClass("swatch");

@@ -31,14 +31,14 @@ public sealed class ThemeServiceTests
     public void CyclePalette_RotatesNinePalettes()
     {
         var service = new ThemeService();
-        Assert.Equal("graphite", service.Palette);
+        Assert.Equal("teal", service.Palette);
         service.CyclePalette();
-        Assert.Equal("indigo", service.Palette);
+        Assert.Equal("pine", service.Palette);
         for (var index = 0; index < 8; index++)
         {
             service.CyclePalette();
         }
-        Assert.Equal("graphite", service.Palette);
+        Assert.Equal("teal", service.Palette);
     }
 
     [Fact]

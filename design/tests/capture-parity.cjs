@@ -68,6 +68,14 @@ const SAMPLE = fs.readFileSync(path.join(__dirname, 'fixtures/parity-sample.md')
   await segment('map');               await shot('04-map');
   await layoutMenu('source-render');  await shot('05-source-render');
   await layoutMenu('three');          await shot('06-three');
+
+  await layoutMenu('instant');
+  await page.evaluate(() => document.querySelectorAll('.tb-menuitem')[0].click());
+  await shot('14-file-menu');
+  await page.evaluate(() => document.querySelectorAll('.tb-menuitem')[1].click());
+  await shot('15-view-menu');
+  await page.keyboard.press('Escape');
+  await page.mouse.move(0, 0);
                        
   await layoutMenu('instant');
   await page.evaluate(() => document.querySelector('#vex-appearance-menu > summary').click());

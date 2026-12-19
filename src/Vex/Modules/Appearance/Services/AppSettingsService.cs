@@ -27,7 +27,7 @@ public sealed class AppSettings
     public string Density { get; set; } = "normal";
     public WritingPreferences Writing { get; set; } = new();
     public string Typography { get; set; } = "Simple";
-    public string Palette { get; set; } = "graphite";
+    public string Palette { get; set; } = "teal";
     public CustomPalette[] CustomPalettes { get; set; } = [];
     public CustomTypographySetting[] CustomTypographies { get; set; } = [];
     public string Language { get; set; } = "zh-CN";

@@ -23,7 +23,7 @@ public sealed class AppSettingsServiceTests : IDisposable
     {
         var settings = new AppSettingsService(_storePath).Load();
         Assert.Equal("light", settings.Theme);
-        Assert.Equal("graphite", settings.Palette);
+        Assert.Equal("teal", settings.Palette);
         Assert.False(settings.WindowMaximized);
     }
 

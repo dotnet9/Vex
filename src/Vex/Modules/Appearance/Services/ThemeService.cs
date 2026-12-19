@@ -25,7 +25,7 @@ public sealed class ThemeService : ObservableObject
     };
 
     private string _theme = "light";
-    private string _palette = "graphite";
+    private string _palette = "teal";
     private bool _systemDark;
 
     public string Mode { get; private set; } = "light";
