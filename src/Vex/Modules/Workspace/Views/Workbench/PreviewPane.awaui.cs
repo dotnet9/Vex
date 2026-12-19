@@ -80,6 +80,14 @@ public sealed partial class PreviewPane
             OnAppThemeChanged();
             Invalidate();
         }
+        if (e.PropertyName == nameof(WorkbenchViewModel.CurrentMatch) && _view is not null)
+        {
+            if (Vm.CurrentMatch is { } match)
+            {
+                _view.ScrollToSourceOffset(match.Start);
+            }
+            Invalidate();
+        }
         if (e.PropertyName == nameof(WorkbenchViewModel.FilePath))
         {
             Pipeline.Update(Vm.FilePath);

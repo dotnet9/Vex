@@ -284,14 +284,6 @@ public sealed partial class TitleBar
         Vm.RunCommand(key);
     }
 
-    private void OnDragStart(PointerEvent e)
-    {
-        if (e.Button == PointerButtons.Left)
-        {
-            CurrentWindow?.BeginDragMove();
-        }
-    }
-
     private void Minimize() => CurrentWindow?.Minimize();
 
     private void ToggleMaximize() => CurrentWindow?.ToggleMaximize();

@@ -245,7 +245,7 @@
             </div>
         }
     }
-    <div class="tb-drag" @onpointerdown="OnDragStart">
+    <div class="tb-drag" data-window-region="drag">
         <text class="tb-document">@(Vm.FileName ?? T(VexL.WorkbenchUntitledTitle))</text>
         @if (Vm.IsDirty)
         {

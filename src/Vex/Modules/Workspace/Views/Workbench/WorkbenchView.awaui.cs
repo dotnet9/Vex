@@ -711,7 +711,7 @@ public sealed partial class WorkbenchView
             Vm.ExitGuide();
             e.PreventDefault();
         }
-        else if (OutlineVisible)
+        else if (e.Matches(EscapeGesture) && OutlineVisible)
         {
             ToggleOutline();
             e.PreventDefault();
