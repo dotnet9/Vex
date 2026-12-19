@@ -35,7 +35,7 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
 
     private DocumentTemplate[] _all = [];
     private DocumentTemplate? _confirmed;
-    private string T(string key) => workbench.T(key);
+    public string T(string key) => workbench.T(key);
 
     private string Update(string old, string next)
     {
@@ -101,6 +101,14 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
         if (!Tags.Contains(ActiveTag)) ActiveTag = "";
         Items = ActiveTag.Length == 0 ? filtered : filtered.Where(item => item.Tags.Contains(ActiveTag)).ToArray();
         Select(Items.FirstOrDefault(item => item.Id == Selected?.Id) ?? Items.FirstOrDefault());
+    }
+
+    public void MoveSelection(int delta)
+    {
+        if (Items.Length == 0) return;
+        var index = Selected is null ? 0 : Array.IndexOf(Items, Selected);
+        index = Math.Clamp(index + delta, 0, Items.Length - 1);
+        Select(Items[index]);
     }
 
     public void Select(DocumentTemplate? item)

@@ -1,12 +1,19 @@
 @using Vex.Modules.Workspace.Services
 @using Vex.Modules.Workspace.ViewModels
 
-<div class="@(Center.Selected == Item ? "template-item selected" : "template-item")" role="button" @onclick="Choose">
+<div class="@(Center.Selected == Item ? "template-item selected" : "template-item")" role="option" aria-selected="@(Center.Selected == Item)" tabindex="0" @onclick="Choose" @onkeydown="HandleKey">
     <div class="t-head">
         <text class="t-name">@Item.Name</text>
         @if (Item.Metadata.Standard is { Length: > 0 } standard)
         {
             <text class="t-standard">@standard.Split('-')[0]</text>
+        }
+        @if (!Item.BuiltIn)
+        {
+            <div class="t-actions">
+                <Button Class="t-act" AriaLabel="@T(VexL.TemplateEditTitle)" @onclick='() => EditRequested?.Invoke()'>✎</Button>
+                <Button Class="t-act t-delete" AriaLabel="@T(VexL.TemplateDeleteBtn)" @onclick='() => DeleteRequested?.Invoke()'>🗑</Button>
+            </div>
         }
     </div>
     <text class="t-desc">@Item.Summary</text>
@@ -21,13 +28,37 @@
 @code {
     public DocumentTemplate Item { get; set; } = null!;
     public TemplateCenterViewModel Center { get; set; } = null!;
+    public Action? EditRequested { get; set; }
+    public Action? DeleteRequested { get; set; }
     protected override void OnMount() => Center.Changed += Invalidate;
     protected override void OnUnmount() => Center.Changed -= Invalidate;
     private void Choose() => Center.Select(Item);
+    private string T(string key) => Center.T(key);
+
+    private void HandleKey(AwAUI.UI.KeyEvent e)
+    {
+        if (e.Key == "Enter" || e.Key == " ")
+        {
+            Choose();
+            e.PreventDefault();
+            return;
+        }
+        if (e.Key == "ArrowDown")
+        {
+            Center.MoveSelection(1);
+            e.PreventDefault();
+        }
+        else if (e.Key == "ArrowUp")
+        {
+            Center.MoveSelection(-1);
+            e.PreventDefault();
+        }
+    }
 }
 
 <style global>
     .template-item {
+        position: relative;
         height: 83px;
         width: 100%;
         padding: 10px 12px 9px 15px;
@@ -35,8 +66,9 @@
         display: flex;
         flex-direction: column;
         border: 1px solid transparent;
-        border-radius: 7px;
+        border-radius: var(--vex-radius-md);
         cursor: pointer;
+        overflow: hidden;
     }
 
     .template-item:hover {
@@ -48,6 +80,17 @@
         border-color: color-mix(in srgb, var(--accent) 26%, transparent);
         border-left: 3px solid var(--accent);
         padding-left: 13px;
+    }
+
+    .template-item.selected::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 9px;
+        bottom: 9px;
+        width: 3px;
+        border-radius: 2px;
+        background-color: var(--accent);
     }
 
     .t-head, .t-tags {
@@ -66,6 +109,37 @@
         overflow: hidden;
         text-overflow: ellipsis;
         min-width: 0;
+    }
+
+    .t-actions {
+        display: none;
+        margin-left: auto;
+        flex-shrink: 0;
+    }
+
+    .template-item:hover .t-actions, .template-item.selected .t-actions {
+        display: inline-flex;
+    }
+
+    .template-item.selected .t-standard {
+        display: none;
+    }
+
+    .t-act {
+        min-width: 0;
+        min-height: 0;
+        padding: 3px;
+        border: none;
+        border-radius: var(--vex-radius-md);
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1;
+    }
+
+    .t-act:hover {
+        color: var(--accent);
+        background-color: var(--accent-soft);
     }
 
     .t-desc {

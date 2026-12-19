@@ -18,7 +18,17 @@
                             <div @key="index" class="@(Center.Group == index ? "template-group active" : "template-group")" role="button" @onclick="() => Center.SelectGroup(index)">@T(Groups[index])</div>
                         }
                     </div>
-                    <TextBox Class="template-search" Watermark="@T(VexL.TemplateFilterPlaceholder)" Text="@Center.Query" TextChanged="Center.Filter" />
+                    <div class="template-searchbox">
+                        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <circle cx="10" cy="10" r="6" />
+                            <path d="m15 15 5 5" />
+                        </svg>
+                        <TextBox Class="template-search" Watermark="@T(VexL.TemplateFilterPlaceholder)" Text="@Center.Query" TextChanged="Center.Filter" />
+                        @if (Center.Query.Length > 0)
+                        {
+                            <Button Class="clear-search" AriaLabel="@T(VexL.ClearSearch)" @onclick='() => Center.Filter("")'>×</Button>
+                        }
+                    </div>
                     <div class="template-tags">
                         @foreach (var tag in Center.Tags)
                         {
@@ -183,12 +193,14 @@
     .template-groups {
         height: 26px;
         margin: 0 14px 10px;
-        border-radius: 14px;
+        border-radius: var(--vex-radius-pill);
+        padding: 3px;
+        gap: 10px;
         background-color: var(--segmented-track);
     }
     .template-group, .template-tag {
         flex-shrink: 0;
-        padding: 3px 8px;
+        padding: 0 6px;
         white-space: nowrap;
         cursor: pointer;
     }
@@ -210,14 +222,43 @@
         color: var(--accent);
         font-weight: 600;
     }
-    .template-column .template-search {
+    .template-searchbox {
         height: 28px;
         margin: 0 14px 8px;
-        border-radius: 14px;
-        padding: 0 12px;
+        border-radius: var(--vex-radius-pill);
+        border: 1px solid var(--control-border);
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+    .template-searchbox .panel-icon { width: 13px; height: 13px; color: var(--muted); flex-shrink: 0; }
+    .template-column .template-search {
+        height: 26px;
+        min-height: 26px;
+        border: none;
+        padding: 0;
         background-color: transparent;
         font-size: 12px;
+        flex: 1;
+        min-width: 0;
     }
+    .template-searchbox .clear-search {
+        width: 18px;
+        height: 18px;
+        min-width: 18px;
+        min-height: 18px;
+        padding: 0;
+        border: none;
+        border-radius: 999px;
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1;
+        flex-shrink: 0;
+    }
+    .template-searchbox .clear-search:hover { color: var(--fg); background-color: var(--hover); }
     .template-preview-col { flex: 1; }
     .template-column .aw-items-repeater [part="item"] {
         padding: 0;

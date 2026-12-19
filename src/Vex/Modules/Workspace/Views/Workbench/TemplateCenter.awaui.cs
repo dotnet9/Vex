@@ -26,7 +26,13 @@ public sealed partial class TemplateCenter
 
     protected override void OnUnmount() => Center.Changed -= Invalidate;
 
-    private Node Row(object? item) => new TemplateRow { Item = (DocumentTemplate)item!, Center = Center };
+    private Node Row(object? item) => new TemplateRow
+    {
+        Item = (DocumentTemplate)item!,
+        Center = Center,
+        EditRequested = () => Center.Begin(TemplateCenterViewModel.Mode.Edit),
+        DeleteRequested = () => Center.Begin(TemplateCenterViewModel.Mode.Delete),
+    };
     private string T(string key) => Vm.T(key);
     private void Close() => Closed?.Invoke();
     private void Cancel()
