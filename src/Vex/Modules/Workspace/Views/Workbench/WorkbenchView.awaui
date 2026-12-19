@@ -137,7 +137,15 @@
         {
             <GuideBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
         }
+        <WorkspaceLeaf />
     </div>
+    @if (_toast.Value.Length > 0)
+    {
+        <div class="proto-toast" role="status">
+            <text class="proto-toast-text">@_toast.Value</text>
+            <Button Class="proto-toast-close" AriaLabel="@T(VexL.NoticeDismiss)" @onclick="DismissToast">×</Button>
+        </div>
+    }
     @if (_paletteVisible?.Value ?? false)
     {
         <CommandPalette Vm="@Vm" Closed="ClosePalette" FileRequested="OpenSearchHit" />
@@ -468,28 +476,45 @@
         position: relative;
     }
 
-    .ws-frame[data-layout="map"] .document-tools,
-    .ws-frame[data-layout="read"] .document-tools,
-    .ws-frame[data-layout="three"] .document-tools,
-    .ws-frame[data-layout="source-render"] .document-tools,
-    .ws-frame[data-layout="source-map"] .document-tools,
-    .ws-frame[data-layout="instant-map"] .document-tools {
-        position: absolute;
-        right: 0;
-        bottom: 0;
+    .proto-toast {
+        position: fixed;
+        right: 16px;
+        bottom: 30px;
+        z-index: 1200;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        max-width: min(420px, calc(100vw - 32px));
+        padding: 8px 12px 8px 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--vex-radius-md);
+        background-color: var(--panel);
+        box-shadow: var(--shadow-pop);
+        font-size: 12px;
+        color: var(--fg);
+    }
+
+    .proto-toast-text {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .proto-toast-close {
+        flex: none;
+        min-width: 0;
+        min-height: 0;
+        padding: 2px 4px;
         border: none;
+        border-radius: var(--vex-radius-xs);
         background-color: transparent;
-        pointer-events: none;
+        color: inherit;
+        opacity: 0.6;
+        font-size: 14px;
+        line-height: 1;
     }
 
-    .ws-frame[data-layout="read"] .document-tools.reading-tools,
-    .ws-frame[data-layout="source-render"] .document-tools.reading-tools {
-        pointer-events: auto;
-        z-index: 6;
-    }
-
-    .ws-frame .document-tools .document-word-count {
-        pointer-events: auto;
+    .proto-toast-close:hover {
+        opacity: 1;
     }
 
     .view-area > * {

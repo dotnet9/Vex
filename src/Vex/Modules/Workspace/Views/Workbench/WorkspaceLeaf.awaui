@@ -1,0 +1,33 @@
+@using System.IO
+@using AwAUI.Imaging
+@using AwAUI.UI
+
+<Image Class="sage-leaf" Source="@Leaf" Width="190" Height="258" />
+
+@code {
+    private static readonly ImageSource Leaf = Load();
+
+    private static ImageSource Load()
+    {
+        using var stream = typeof(WorkspaceLeaf).Assembly.GetManifestResourceStream("Vex.SageLeaf.png")
+            ?? throw new FileNotFoundException("Vex.SageLeaf.png");
+        using var buffer = new MemoryStream();
+        stream.CopyTo(buffer);
+        return ImageSource.FromBytes(buffer.ToArray(), "vex-sage-leaf.png");
+    }
+}
+
+<style global>
+    .sage-leaf {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        z-index: 2;
+        pointer-events: none;
+        opacity: 0.28;
+    }
+
+    .ws-root[data-theme="dark"] .sage-leaf {
+        opacity: 0.1;
+    }
+</style>

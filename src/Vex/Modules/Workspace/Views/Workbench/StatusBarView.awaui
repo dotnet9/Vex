@@ -1,5 +1,4 @@
 <div class="@(Layout is "source-render" or "read" ? "document-tools reading-tools" : "document-tools")">
-    <text class="status-lead">@Message()</text>
     @if (Layout is not ("map" or "three" or "source-map" or "instant-map"))
     {
         <text class="document-mode">@ModeLabel()</text>
@@ -38,47 +37,46 @@
 
 <style global>
     .document-tools {
-        height: 38px;
-        flex-shrink: 0;
+        position: absolute;
+        right: 12px;
+        bottom: 8px;
+        z-index: 40;
         display: flex;
         align-items: center;
-        border-top: 1px solid var(--line);
-        background-color: var(--statusbar-bg);
-        padding: 0 12px 0 20px;
-        gap: 16px;
+        gap: 8px;
+        pointer-events: none;
         color: var(--muted);
         font-size: 11px;
     }
 
-    .document-tools.reading-tools {
-        gap: 8px;
-        background-color: var(--paper);
-        border-top: none;
+    .document-tools > * {
+        pointer-events: auto;
     }
 
     .reader-zoom {
-        height: 32px;
+        height: 28px;
         padding: 0 5px;
         display: flex;
         align-items: center;
         gap: 6px;
-        border-radius: var(--vex-radius-pill);
-        border: 1px solid var(--border);
-        background-color: var(--panel);
-        box-shadow: var(--shadow-pop);
+        border-radius: var(--vex-radius-sm);
+        border: 1px solid var(--line);
+        background-color: var(--paper);
+        box-shadow: none;
+        color: var(--muted);
     }
 
     .reader-zoom .reader-slider {
-        width: 60px;
-        min-width: 60px;
+        width: 72px;
+        min-width: 72px;
     }
 
     .reader-zoom .reader-reset {
         min-width: 0;
         min-height: 0;
-        height: 23px;
-        padding: 2px 7px;
-        border-radius: var(--vex-radius-pill);
+        height: 22px;
+        padding: 0 5px;
+        border-radius: var(--vex-radius-xs);
         background-color: transparent;
         border: none;
         color: inherit;
@@ -99,16 +97,18 @@
 
     .document-mode {
         padding: 3px 8px;
-        border: 1px solid var(--line);
-        border-radius: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--vex-radius-pill);
+        background-color: var(--panel);
     }
 
     .document-word-count {
         padding: 3px 7px;
-        border-radius: var(--vex-radius-xs, 4px);
-        background-color: color-mix(in srgb, var(--vex-sheet, var(--paper)) 94%, transparent);
+        border-radius: var(--vex-radius-xs);
+        background-color: color-mix(in srgb, var(--paper) 94%, transparent);
         font-size: 12px;
         line-height: 20px;
+        font-variant-numeric: tabular-nums;
         color: var(--muted);
         white-space: nowrap;
         cursor: pointer;

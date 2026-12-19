@@ -58,6 +58,9 @@ public sealed partial class WorkbenchView
     private readonly State<bool> _kbdMode = new(false);
     private readonly State<IReadOnlyList<DraftEntry>> _noticeDrafts = new(Array.Empty<DraftEntry>());
     private long _seenDraftVersion;
+    private readonly State<string> _toast = new(string.Empty);
+    private System.Threading.Timer? _toastTimer;
+    private int _toastEpoch;
     private bool _sidebarResizing;
     private float _sidebarDragStartX;
     private float _sidebarDragStartWidth;
@@ -181,6 +184,7 @@ public sealed partial class WorkbenchView
             if (_appearance is not null) _appearance.PrefersDarkChanged -= theme.SetSystemDark;
         }
         Vm.PropertyChanged -= OnVmPropertyChanged;
+        _toastTimer?.Dispose();
         CodeWF.Toolkit.EventBus.EventBus.Default.Unsubscribe(this);
         Vm.StopWatching();
         _searchResults?.Dispose();
@@ -1159,6 +1163,37 @@ public sealed partial class WorkbenchView
         _conflictVisible.Value = true;
     }
 
+    private void ShowToast(string message)
+    {
+        if (string.IsNullOrWhiteSpace(message) || message == Vm.T(VexL.WorkbenchReady)) return;
+        _toast.Value = message;
+        _toastEpoch++;
+        var epoch = _toastEpoch;
+        var dispatcher = Root?.Host?.Dispatcher;
+        _toastTimer?.Dispose();
+        _toastTimer = new System.Threading.Timer(_ => dispatcher?.Post(() =>
+        {
+            if (epoch == _toastEpoch && _toast.Peek().Length > 0)
+            {
+                _toast.Value = string.Empty;
+                Invalidate();
+            }
+        }), null, 1900, System.Threading.Timeout.Infinite);
+        Invalidate();
+    }
+
+    private void DismissToast()
+    {
+        _toastEpoch++;
+        _toastTimer?.Dispose();
+        _toastTimer = null;
+        if (_toast.Peek().Length > 0)
+        {
+            _toast.Value = string.Empty;
+            Invalidate();
+        }
+    }
+
     private void DismissExternalNotice()
     {
         _noticeExternal.Value = false;
@@ -1292,6 +1327,10 @@ public sealed partial class WorkbenchView
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(WorkbenchViewModel.Writing) or nameof(WorkbenchViewModel.FindBarVisible)) Invalidate();
+        if (e.PropertyName == nameof(WorkbenchViewModel.StatusText))
+        {
+            ShowToast(Vm.StatusText);
+        }
         if (Vm.FindBarVisible && e.PropertyName is nameof(WorkbenchViewModel.IsGitVisible) or nameof(WorkbenchViewModel.IsPresenting)
             or nameof(WorkbenchViewModel.Layout) or nameof(WorkbenchViewModel.FilePath)) Vm.CloseFind();
         if (e.PropertyName == nameof(WorkbenchViewModel.TitleText)

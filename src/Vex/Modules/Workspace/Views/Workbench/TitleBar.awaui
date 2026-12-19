@@ -370,7 +370,7 @@
 
     .update-toast {
         position: fixed;
-        bottom: 30px;
+        bottom: 78px;
         right: 16px;
         z-index: 1200;
         display: flex;
