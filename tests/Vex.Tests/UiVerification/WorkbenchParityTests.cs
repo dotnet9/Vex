@@ -896,6 +896,13 @@ public sealed class WorkbenchParityTests
                 {
                     Click(root.RootElement.CollectByClass("tb-menuitem")[0]);
                     Capture("copy-menu", 1180);
+                    Click(root.RootElement.ByClass("file-export"));
+                    for (var frame = 0; frame < 4; frame++)
+                    {
+                        clock.Advance(platform.FrameInterval);
+                        platform.RunFrame();
+                    }
+                    ScrollElementIntoView(root.RootElement.ByClass("copy-juejin"));
                     Click(root.RootElement.ByClass("copy-juejin"));
                 }
                 else vm.RunCommand("file.copy-" + target);

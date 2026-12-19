@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Threading.Tasks;
 using System.ComponentModel;
+using AwAUI;
 using AwAUI.Mvvm;
 using AwAUI.UI;
 using AwAUI.Platform;
@@ -13,6 +15,7 @@ using Vex.Core.Paste;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
+using Vex.Services;
 
 namespace Vex.Modules.Workspace.Views.Workbench;
 
@@ -59,6 +62,8 @@ public sealed partial class WorkbenchView
     private readonly State<IReadOnlyList<DraftEntry>> _noticeDrafts = new(Array.Empty<DraftEntry>());
     private long _seenDraftVersion;
     private readonly State<string> _toast = new(string.Empty);
+    private readonly State<bool> _fullScreen = new(false);
+    private string? _pendingSample;
     private System.Threading.Timer? _toastTimer;
     private int _toastEpoch;
     private bool _sidebarResizing;
@@ -430,6 +435,11 @@ public sealed partial class WorkbenchView
             else if (removal is not null) Vm.RemoveRoot(removal, discardChanges: !save);
             else if (template is not null) _templates!.Create(template);
             else if (draft is not null) Vm.RestoreDraftAsUnsaved(draft);
+            else if (path.Length == 0 && _pendingSample is { } sample)
+            {
+                _pendingSample = null;
+                Vm.Store.LoadNew(sample);
+            }
             else if (path.Length == 0) Vm.NewDocument();
             else
             {
@@ -486,6 +496,20 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("tools.settings", VexL.SettingsTitle, ToggleSettings);
         Vm.RegisterCommand("help.about", VexL.AboutTitle, ToggleAbout);
         Vm.RegisterCommand("help.guide", VexL.OnboardingGuide, StartGuide);
+        Vm.RegisterCommand("file.new-window", VexL.MenuNewWindow, OpenNewWindow);
+        Vm.RegisterCommand("file.open-samples", VexL.MenuDemoDocument, OpenSampleDocument);
+        Vm.RegisterCommand("file.open-location", VexL.MenuOpenFileLocation, OpenFileLocation);
+        Vm.RegisterCommand("file.import-html", VexL.MenuImportHtml, () => _ = ImportHtml());
+        Vm.RegisterCommand("file.import-pdf", VexL.MenuImportPdf, () => Vm.SetStatus(T(VexL.StatusImportUnsupported)));
+        Vm.RegisterCommand("file.import-word", VexL.MenuImportWord, () => Vm.SetStatus(T(VexL.StatusImportUnsupported)));
+        Vm.RegisterCommand("file.remove-root", VexL.MenuRemoveFromWorkspace, RemoveCurrentRoot);
+        Vm.RegisterCommand("file.reopen-utf8", "UTF-8", () => _ = ReopenWithEncodingAsync(new System.Text.UTF8Encoding(false)));
+        Vm.RegisterCommand("file.reopen-utf8-bom", "UTF-8 BOM", () => _ = ReopenWithEncodingAsync(new System.Text.UTF8Encoding(true)));
+        Vm.RegisterCommand("file.reopen-gb18030", "GB18030", () => _ = ReopenWithEncodingAsync(System.Text.Encoding.GetEncoding("GB18030")));
+        Vm.RegisterCommand("file.reopen-big5", "Big5", () => _ = ReopenWithEncodingAsync(System.Text.Encoding.GetEncoding("big5")));
+        Vm.RegisterCommand("view.word-count", VexL.MenuShowWordCount, () => Vm.ConfigureWriting(Vm.Writing with { ShowCount = !Vm.Writing.ShowCount }));
+        Vm.RegisterCommand("view.motion", VexL.MenuInterfaceMotion, () => Vm.ConfigureWriting(Vm.Writing with { Motion = Vm.Writing.Motion == 0 ? 2 : 0 }));
+        Vm.RegisterCommand("view.fullscreen", VexL.MenuFullScreen, ToggleFullScreen);
     }
 
     private static readonly KeyGesture SaveGesture = KeyGesture.Parse("Ctrl+S");
@@ -498,6 +522,8 @@ public sealed partial class WorkbenchView
     private static readonly KeyGesture PrintGesture = KeyGesture.Parse("Ctrl+Shift+P");
     private static readonly KeyGesture QuickOpenGesture = KeyGesture.Parse("Ctrl+P");
     private static readonly KeyGesture FocusGesture = KeyGesture.Parse("F8");
+    private static readonly KeyGesture FullScreenGesture = KeyGesture.Parse("F11");
+    private static readonly KeyGesture NewWindowGesture = KeyGesture.Parse("Ctrl+Shift+N");
     private static readonly KeyGesture GotoGesture = KeyGesture.Parse("Ctrl+G");
     private static readonly KeyGesture FindGesture = KeyGesture.Parse("Ctrl+F");
     private static readonly KeyGesture ReplaceGesture = KeyGesture.Parse("Ctrl+H");
@@ -586,6 +612,16 @@ public sealed partial class WorkbenchView
         else if (e.Matches(PaletteGesture) || e.Matches(PaletteGestureAlt))
         {
             TogglePalette();
+            e.PreventDefault();
+        }
+        else if (e.Matches(NewWindowGesture))
+        {
+            OpenNewWindow();
+            e.PreventDefault();
+        }
+        else if (e.Matches(FullScreenGesture))
+        {
+            ToggleFullScreen();
             e.PreventDefault();
         }
         else if (e.Matches(GotoGesture))
@@ -1179,6 +1215,162 @@ public sealed partial class WorkbenchView
                 Invalidate();
             }
         }), null, 1900, System.Threading.Timeout.Infinite);
+        Invalidate();
+    }
+
+    private void OpenNewWindow()
+    {
+        if (WindowManager is not { SupportsMultipleWindows: true } manager)
+        {
+            Vm.SetStatus(T(VexL.OpenInNewWindow) + " · " + T(VexL.ErrorMessageCannotOpenLocationFormat));
+            return;
+        }
+        var key = "app-window:" + Guid.NewGuid().ToString("N");
+        manager.OpenOrActivate(key, () =>
+        {
+            var store = new DocumentStore();
+            var window = new Window(new WindowOptions
+            {
+                Title = "维刻 Vex",
+                Size = new Size(1180, 760),
+                Decorations = WindowDecorations.None,
+            });
+            window.Content = new WorkbenchView
+            {
+                Vm = new WorkbenchViewModel(
+                    store,
+                    new FileTreeService(store),
+                    new I18nService(),
+                    new RecentFilesService(Path.Combine(AppContext.BaseDirectory, "recent.json")),
+                    new AutoSaveDraftService(Path.Combine(AppContext.BaseDirectory, "drafts")),
+                    new ThemeService(),
+                    new WorkspaceRootsService(new FileTreeService(store)),
+                    new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
+                    new AttachmentService()),
+            };
+            return window;
+        }, HostWindow);
+    }
+
+    private void OpenSampleDocument()
+    {
+        if (_switching || _openGuardVisible.Peek()) return;
+        var sample = LoadSampleDocument();
+        if (!Vm.IsDirty)
+        {
+            Vm.Store.LoadNew(sample);
+            return;
+        }
+        _pendingSample = sample;
+        _openTargetPath = "";
+        _openGuardVisible.Value = true;
+    }
+
+    private string LoadSampleDocument()
+    {
+        using var stream = typeof(WorkbenchView).Assembly.GetManifestResourceStream("Vex.SampleDoc.md")
+            ?? throw new FileNotFoundException("Vex.SampleDoc.md");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    private void OpenFileLocation()
+    {
+        if (Vm.FilePath is not { Length: > 0 } path)
+        {
+            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenLocationFormat));
+            return;
+        }
+        try
+        {
+            System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + path + "\"");
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[WorkbenchView] {error}", error);
+            Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
+        }
+    }
+
+    private async Task ImportHtml()
+    {
+        if (Root?.StorageProvider is not { } storage) return;
+        try
+        {
+            var file = await storage.OpenFileAsync(new FilePickerOptions
+            {
+                Title = T(VexL.MenuImportHtml),
+                FileTypes = { new FilePickerFileType("HTML") { Patterns = { "*.html", "*.htm" } } }
+            });
+            if (file is null) return;
+            await using var stream = await file.OpenReadAsync();
+            using var reader = new StreamReader(stream);
+            var html = await reader.ReadToEndAsync();
+            var markdown = _pasteConverter.Convert(html);
+            if (!Vm.IsDirty)
+            {
+                Vm.Store.LoadNew(markdown);
+            }
+            else
+            {
+                _pendingSample = markdown;
+                _openTargetPath = "";
+                _openGuardVisible.Value = true;
+            }
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ImportHtml] {error}", error);
+            Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
+        }
+    }
+
+    private async Task ReopenWithEncodingAsync(Encoding encoding)
+    {
+        if (Vm.FilePath is not { Length: > 0 } path)
+        {
+            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenLocationFormat));
+            return;
+        }
+        try
+        {
+            Vm.Store.UseEncoding(encoding);
+            await Vm.Store.OpenAsync(path, reload: true);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ReopenEncoding] {error}", error);
+            Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
+        }
+    }
+
+    private void RemoveCurrentRoot()
+    {
+        var path = Vm.FilePath ?? string.Empty;
+        string? root = null;
+        foreach (var candidate in Vm.MountedRoots)
+        {
+            var candidatePath = candidate.Path;
+            if (path.StartsWith(candidatePath, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)
+                && (root is null || candidatePath.Length > root.Length))
+            {
+                root = candidatePath;
+            }
+        }
+        if (root is not { Length: > 0 })
+        {
+            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenLocationFormat));
+            return;
+        }
+        RequestRemoveRoot(root);
+    }
+
+    private void ToggleFullScreen()
+    {
+        if (HostWindow is not { } window) return;
+        var fullScreen = window.WindowState != WindowState.FullScreen;
+        window.WindowState = fullScreen ? WindowState.FullScreen : WindowState.Normal;
+        _fullScreen.Value = fullScreen;
         Invalidate();
     }
 

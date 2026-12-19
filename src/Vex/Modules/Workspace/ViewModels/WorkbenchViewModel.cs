@@ -920,6 +920,8 @@ public sealed class WorkbenchViewModel : ObservableObject
         ["view.goto-line"] = "Ctrl+G",
         ["view.present"] = "F6",
         ["view.focus"] = "F8",
+        ["file.new-window"] = "Ctrl+Shift+N",
+        ["view.fullscreen"] = "F11",
     };
 
     private static string CommandGroupKey(string key) => key.Split('.')[0] switch

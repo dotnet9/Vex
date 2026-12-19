@@ -37,6 +37,7 @@ public sealed partial class TitleBar
     private void DismissUpdate() => _dismissedUpdate.Value = Vm.UpdateVersionText;
 
     private Window? CurrentWindow => Root?.Host?.TopLevel;
+    private bool IsFullScreen => CurrentWindow?.WindowState == WindowState.FullScreen;
 
     private string T(string key) => Vm.T(key);
 

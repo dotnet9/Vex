@@ -125,6 +125,11 @@ public sealed class DocumentStore
     public bool IsCurrent(string path) => FilePath is not null && string.Equals(Path.GetFullPath(FilePath),
         Path.GetFullPath(path), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
+    public void UseEncoding(Encoding encoding)
+    {
+        Encoding = encoding;
+    }
+
     public void Relocate(string path)
     {
         _documentId++;

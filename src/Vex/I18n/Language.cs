@@ -540,6 +540,15 @@ namespace Vex
         public static readonly string StatusViewInstant = "Vex.VexL.StatusViewInstant";
         public static readonly string CommandPaletteSearch = "Vex.VexL.CommandPaletteSearch";
         public static readonly string CommandPaletteEmpty = "Vex.VexL.CommandPaletteEmpty";
+        public static readonly string MenuNewWindow = "Vex.VexL.MenuNewWindow";
+        public static readonly string MenuDemoDocument = "Vex.VexL.MenuDemoDocument";
+        public static readonly string MenuOpenFileLocation = "Vex.VexL.MenuOpenFileLocation";
+        public static readonly string MenuReopenWithEncoding = "Vex.VexL.MenuReopenWithEncoding";
+        public static readonly string MenuRemoveFromWorkspace = "Vex.VexL.MenuRemoveFromWorkspace";
+        public static readonly string MenuShowWordCount = "Vex.VexL.MenuShowWordCount";
+        public static readonly string MenuInterfaceMotion = "Vex.VexL.MenuInterfaceMotion";
+        public static readonly string MenuFullScreen = "Vex.VexL.MenuFullScreen";
+        public static readonly string StatusImportUnsupported = "Vex.VexL.StatusImportUnsupported";
         public static readonly string CommandPaletteHintSelect = "Vex.VexL.CommandPaletteHintSelect";
         public static readonly string CommandPaletteHintExecute = "Vex.VexL.CommandPaletteHintExecute";
         public static readonly string CommandPaletteHintClose = "Vex.VexL.CommandPaletteHintClose";
