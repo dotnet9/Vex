@@ -155,6 +155,10 @@
                 {
                     <div @key="hole" class="guide-ring" style="left:@(hole.X.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(hole.Y.ToString(System.Globalization.CultureInfo.InvariantCulture))px; width:@(hole.Width.ToString(System.Globalization.CultureInfo.InvariantCulture))px; height:@(hole.Height.ToString(System.Globalization.CultureInfo.InvariantCulture))px;"></div>
                 }
+                @if (Vm.GuideMode is "live" && _spotlight.Value.Count > 0 && _spotlight.Value[0] is { } cursorHole)
+                {
+                    <div class="guide-cursor" aria-hidden="true" style="left:@((cursorHole.X + cursorHole.Width - 10f).ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@((cursorHole.Y - 10f).ToString(System.Globalization.CultureInfo.InvariantCulture))px;">↗</div>
+                }
             </div>
             <GuideBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" Spot="@_guideCard.Value" />
         }
@@ -430,6 +434,21 @@
         border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
         border-radius: 7px;
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 9%, transparent);
+    }
+
+    .guide-cursor {
+        position: absolute;
+        z-index: 3;
+        display: grid;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background-color: var(--accent);
+        color: var(--accent-fg);
+        font-size: 12px;
+        line-height: 1;
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent), 0 5px 16px rgba(0, 0, 0, 0.25);
     }
 
     .notice-row {

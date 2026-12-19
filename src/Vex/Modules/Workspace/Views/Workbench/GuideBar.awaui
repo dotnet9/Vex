@@ -27,6 +27,10 @@
             {
                 <Button Class="guide-btn guide-primary" @onclick="() => Vm.ExitGuide()">@T(VexL.GuideFinishTour)</Button>
             }
+            else if (Vm.GuideMode is "live")
+            {
+                <Button Class="guide-btn guide-primary" IsEnabled="@Vm.GuideGateReady" @onclick="() => Vm.NextGuideStep()">@(Vm.GuideGateReady ? T(VexL.GuideContinue) : T(VexL.GuideNext))</Button>
+            }
             else
             {
                 <Button Class="guide-btn guide-primary" @onclick="() => Vm.NextGuideStep()">@T(VexL.GuideNext)</Button>

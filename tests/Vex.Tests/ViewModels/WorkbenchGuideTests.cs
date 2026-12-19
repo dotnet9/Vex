@@ -69,12 +69,14 @@ public sealed class WorkbenchGuideTests : IDisposable
 
         for (var i = 0; i < 10; i++)
         {
+            vm.SetGuideGateReady(true);
             vm.NextGuideStep();
         }
         Assert.Equal(5, vm.GuideStep);
         Assert.Equal("live", vm.GuideMode);
         Assert.True(vm.IsGuiding);
 
+        vm.SetGuideGateReady(true);
         vm.NextGuideStep();
         Assert.Equal("final", vm.GuideMode);
         Assert.True(vm.IsGuiding);

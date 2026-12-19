@@ -914,6 +914,18 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public string GuideMode { get; private set; } = "intro";
 
+    public bool GuideGateReady { get; private set; }
+
+    public void SetGuideGateReady(bool ready)
+    {
+        if (GuideGateReady == ready)
+        {
+            return;
+        }
+        GuideGateReady = ready;
+        RaisePropertyChanged(nameof(GuideGateReady));
+    }
+
     private string? _guideSavedMarkdown;
     private string? _guideSavedStatus;
 
@@ -1043,6 +1055,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         IsGuiding = true;
         GuideStep = 0;
         GuideMode = "intro";
+        SetGuideGateReady(false);
         Store.LoadNew(T(VexL.GuideTemporaryDocument));
         RaisePropertyChanged(nameof(IsGuiding));
         RaisePropertyChanged(nameof(GuideStep));
@@ -1058,6 +1071,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
         GuideStep = Math.Max(0, GuideStep);
         GuideMode = "live";
+        SetGuideGateReady(false);
         RaisePropertyChanged(nameof(GuideStep));
         RaisePropertyChanged(nameof(GuideMode));
     }
@@ -1075,7 +1089,12 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
         if (GuideMode is "live")
         {
+            if (GuideGateReady is false)
+            {
+                return;
+            }
             GuideMode = GuideStep >= GuideSteps.Length - 1 ? "final" : "result";
+            SetGuideGateReady(false);
         }
         else if (GuideStep >= GuideSteps.Length - 1)
         {
@@ -1086,6 +1105,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             GuideStep++;
             GuideMode = "live";
+            SetGuideGateReady(false);
         }
         RaisePropertyChanged(nameof(GuideMode));
         RaisePropertyChanged(nameof(GuideStep));
@@ -1099,6 +1119,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
         GuideStep--;
         GuideMode = "live";
+        SetGuideGateReady(false);
         RaisePropertyChanged(nameof(GuideStep));
         RaisePropertyChanged(nameof(GuideMode));
     }
@@ -1112,6 +1133,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         IsGuiding = false;
         GuideStep = -1;
         GuideMode = "intro";
+        SetGuideGateReady(false);
         Store.CommitContent(_guideSavedMarkdown ?? string.Empty);
         StatusText = _guideSavedStatus ?? T(VexL.WorkbenchReady);
         _guideSavedMarkdown = null;

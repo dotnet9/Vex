@@ -60,6 +60,11 @@ public sealed partial class WorkbenchView
     private readonly State<IReadOnlyList<SpotRect>> _spotlight = new(Array.Empty<SpotRect>());
     private readonly State<IReadOnlyList<SpotRect>> _guideScrim = new(Array.Empty<SpotRect>());
     private readonly State<GuideBar.GuideCardSpot?> _guideCard = new((GuideBar.GuideCardSpot?)null);
+    private IDisposable? _guideGateTimer;
+    private bool? _guideSavedFiles;
+    private bool? _guideSavedSingleView;
+    private bool? _guideSavedOutline;
+    private string? _guideSavedLayout;
     private readonly State<bool> _kbdMode = new(false);
     private readonly State<IReadOnlyList<DraftEntry>> _noticeDrafts = new(Array.Empty<DraftEntry>());
     private long _seenDraftVersion;
@@ -195,6 +200,7 @@ public sealed partial class WorkbenchView
             if (_appearance is not null) _appearance.PrefersDarkChanged -= theme.SetSystemDark;
         }
         Vm.PropertyChanged -= OnVmPropertyChanged;
+        _guideGateTimer?.Dispose();
         _toastTimer?.Dispose();
         CodeWF.Toolkit.EventBus.EventBus.Default.Unsubscribe(this);
         Vm.StopWatching();
@@ -700,6 +706,11 @@ public sealed partial class WorkbenchView
             Vm.CloseFind();
             e.PreventDefault();
         }
+        else if (Vm.IsGuiding && e.Matches(EscapeGesture))
+        {
+            Vm.ExitGuide();
+            e.PreventDefault();
+        }
         else if (OutlineVisible)
         {
             ToggleOutline();
@@ -1095,6 +1106,7 @@ public sealed partial class WorkbenchView
             if (holes.Count > 0)
             {
                 card = GuideCardSpotFor(holes[0], frame.X, frame.Y, frame.Width, frame.Height);
+                if (Vm.GuideMode is "live") Vm.SetGuideGateReady(true);
             }
         }
         var scrim = new List<SpotRect>();
@@ -1264,7 +1276,45 @@ public sealed partial class WorkbenchView
 
     private void StartGuide()
     {
+        if (Vm.IsGuiding) return;
+        _guideSavedFiles = _fileListVisible.Peek();
+        _guideSavedSingleView = _singleViewFiles.Peek();
+        _guideSavedOutline = _outlineVisible.Peek();
+        _guideSavedLayout = Vm.Layout;
         Vm.StartGuide();
+    }
+
+    private void RunGuideStepDemo()
+    {
+        _guideGateTimer?.Dispose();
+        _guideGateTimer = null;
+        Vm.SetGuideGateReady(false);
+        if (Root?.Clock is null) return;
+        Root.Clock.Schedule(TimeSpan.FromMilliseconds(440), () =>
+        {
+            if (Vm.IsGuiding is false || Vm.GuideMode is not "live") return;
+            if (Vm.GuideStep == 1 && !FilesVisible) ToggleFileList();
+        });
+        _guideGateTimer = Root.Clock.Schedule(TimeSpan.FromSeconds(1.2), () =>
+        {
+            _guideGateTimer = null;
+            if (Vm.IsGuiding && Vm.GuideMode is "live") Vm.SetGuideGateReady(true);
+        });
+    }
+
+    private void RestoreGuideSession()
+    {
+        _guideGateTimer?.Dispose();
+        _guideGateTimer = null;
+        if (Vm.FindBarVisible) Vm.CloseFind();
+        if (_guideSavedFiles is { } files) _fileListVisible.Value = files;
+        if (_guideSavedSingleView is { } single) _singleViewFiles.Value = single;
+        if (_guideSavedOutline is { } outline) _outlineVisible.Value = outline;
+        if (_guideSavedLayout is { } layout && layout != Vm.Layout) Vm.SetLayout(layout);
+        _guideSavedFiles = null;
+        _guideSavedSingleView = null;
+        _guideSavedOutline = null;
+        _guideSavedLayout = null;
     }
 
     private void CycleLayout()
@@ -1723,6 +1773,13 @@ public sealed partial class WorkbenchView
         if (e.PropertyName is nameof(WorkbenchViewModel.GuideStep) or nameof(WorkbenchViewModel.GuideMode) or nameof(WorkbenchViewModel.IsGuiding))
         {
             Invalidate();
+            if (Vm.IsGuiding is false) RestoreGuideSession();
+            else if (Vm.GuideMode is "live") RunGuideStepDemo();
+            else
+            {
+                _guideGateTimer?.Dispose();
+                _guideGateTimer = null;
+            }
             if (Vm.IsGuiding && Vm.GuideStep == 3 && Vm.GuideMode is "live" && !Vm.FindBarVisible) Vm.OpenFind(false);
             Root?.RequestAfterLayout(RecomputeSpotlight);
         }
