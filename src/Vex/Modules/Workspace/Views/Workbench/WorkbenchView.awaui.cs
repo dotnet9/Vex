@@ -518,7 +518,13 @@ public sealed partial class WorkbenchView
     private static readonly KeyGesture OpenGesture = KeyGesture.Parse("Ctrl+O");
     private static readonly KeyGesture SaveAsGesture = KeyGesture.Parse("Ctrl+Shift+S");
     private static readonly KeyGesture PaletteGesture = KeyGesture.Parse("F1");
-    private static readonly KeyGesture PaletteGestureAlt = KeyGesture.Parse("Ctrl+K");
+    private static readonly KeyGesture LinkGesture = KeyGesture.Parse("Ctrl+K");
+    private static readonly KeyGesture UndoGesture = KeyGesture.Parse("Ctrl+Z");
+    private static readonly KeyGesture RedoGesture = KeyGesture.Parse("Ctrl+Y");
+    private static readonly KeyGesture StrikeGesture = KeyGesture.Parse("Ctrl+Shift+5");
+    private static readonly KeyGesture HighlightGesture = KeyGesture.Parse("Ctrl+Shift+H");
+    private static readonly KeyGesture SuperscriptGesture = KeyGesture.Parse("Ctrl+Shift+=");
+    private static readonly KeyGesture SubscriptGesture = KeyGesture.Parse("Ctrl+Shift+-");
     private static readonly KeyGesture PrintGesture = KeyGesture.Parse("Ctrl+Shift+P");
     private static readonly KeyGesture QuickOpenGesture = KeyGesture.Parse("Ctrl+P");
     private static readonly KeyGesture FocusGesture = KeyGesture.Parse("F8");
@@ -609,9 +615,49 @@ public sealed partial class WorkbenchView
             SaveDocument();
             e.PreventDefault();
         }
-        else if (e.Matches(PaletteGesture) || e.Matches(PaletteGestureAlt))
+        else if (e.Matches(PaletteGesture))
         {
             TogglePalette();
+            e.PreventDefault();
+        }
+        else if (e.Matches(LinkGesture))
+        {
+            Vm.InsertLinkAtSelection();
+            e.PreventDefault();
+        }
+        else if (e.Matches(UndoGesture))
+        {
+            Vm.Undo();
+            e.PreventDefault();
+        }
+        else if (e.Matches(RedoGesture))
+        {
+            Vm.Redo();
+            e.PreventDefault();
+        }
+        else if (e.Key == "`" && e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control) && e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Shift))
+        {
+            Vm.WrapAtSelection("`");
+            e.PreventDefault();
+        }
+        else if (e.Matches(StrikeGesture))
+        {
+            Vm.WrapAtSelection("~~");
+            e.PreventDefault();
+        }
+        else if (e.Matches(HighlightGesture))
+        {
+            Vm.WrapAtSelection("==");
+            e.PreventDefault();
+        }
+        else if (e.Matches(SuperscriptGesture))
+        {
+            Vm.WrapAtSelection("^");
+            e.PreventDefault();
+        }
+        else if (e.Matches(SubscriptGesture))
+        {
+            Vm.WrapAtSelection("~");
             e.PreventDefault();
         }
         else if (e.Matches(NewWindowGesture))

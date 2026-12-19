@@ -408,6 +408,12 @@ public sealed class WorkbenchViewModel : ObservableObject
         EventBus.Default.Publish(new FindMatchNavigatedCommand(start, replaced.Length));
     }
 
+    public void WrapAtSelection(string marker)
+    {
+        var selection = EditorSelection();
+        WrapSelection(selection.StartOffset, selection.Length, marker);
+    }
+
     public void WrapSelection(int start, int length, string marker)
     {
         var markdown = Store.Markdown;
@@ -481,6 +487,16 @@ public sealed class WorkbenchViewModel : ObservableObject
         Store.CommitContent(markdown[..start] + insert + markdown[(start + selection.Length)..]);
         EventBus.Default.Publish(new FindMatchNavigatedCommand(start + insert.IndexOf('|') + 2, T(VexL.TableColumnTitle, 1).Length));
         return true;
+    }
+
+    public void InsertLinkAtSelection()
+    {
+        var selection = EditorSelection();
+        var start = selection.StartOffset;
+        var selected = selection.Length > 0 ? Markdown.Substring(start, selection.Length) : T(VexL.SnippetLink);
+        var insert = $"[{selected}](https://example.com)";
+        Store.CommitContent(Markdown[..start] + insert + Markdown[(start + selection.Length)..]);
+        InlineStyleApplied?.Invoke(start, insert.Length);
     }
 
     public void InsertAt(int offset, string snippet)
