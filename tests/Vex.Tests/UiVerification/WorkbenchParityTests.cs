@@ -110,10 +110,24 @@ public sealed class WorkbenchParityTests
 
             Capture("01-instant");
             Assert.NotNull(root);
+            var headingHomeY = root.RootElement.CollectByClass("instant-heading")[0].GetBoundingClientRect().Y;
             void WheelAt(Point point, float deltaY)
             {
                 window.SendPointer(RawPointerEvent.CreateWheel(point, 0, deltaY, WheelDeltaMode.Line, false,
                     AwAUI.Platform.ScrollPhase.None, AwAUI.Platform.ScrollPhase.None, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+            }
+
+            void ScrollHome()
+            {
+                var pane = root.RootElement.ByClass("instant-pane-root").BoundingRect;
+                var point = new Point(pane.X + pane.Width / 2, pane.Y + pane.Height / 2);
+                for (var attempt = 0; attempt < 8; attempt++)
+                {
+                    WheelAt(point, 240);
+                    for (var frame = 0; frame < 4; frame++) clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                }
+                Assert.Equal(headingHomeY, root.RootElement.CollectByClass("instant-heading")[0].GetBoundingClientRect().Y);
             }
 
             void ScrollElementIntoView(Element element)
@@ -295,6 +309,7 @@ public sealed class WorkbenchParityTests
                 Click(root.RootElement.ByClass("open-templates"));
                 Capture(capture);
             }
+            ScrollHome();
             OpenTemplates("11-templates");
             Assert.Equal(1080, root.RootElement.ByClass("template-window").BoundingRect.Width);
             Assert.Equal(16, templates.Load().Length);
@@ -672,6 +687,7 @@ public sealed class WorkbenchParityTests
             Assert.NotEmpty(root.RootElement.CollectByClass("watermark-layer"));
             vm.ConfigureWriting(new WritingPreferences());
             Capture("reset-prefs");
+            ScrollHome();
             Click(root.RootElement.ByClass("appearance-trigger"));
             Capture("07-appearance-menu");
             var swatches = root.RootElement.CollectByClass("swatch");
