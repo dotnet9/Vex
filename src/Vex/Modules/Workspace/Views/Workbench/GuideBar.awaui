@@ -1,3 +1,7 @@
+@if (_tipVisible.Value)
+{
+    <div class="guide-light-tip" data-tip="@Vm.GuideStep" data-placed="@(_tipSpot.Value is null ? "false" : "true")" role="status" aria-live="polite" style="@TipStyle()">@T(TipKey)</div>
+}
 <div class="guide-card @(Spot is null ? "guide-center" : null)" data-mode="@Vm.GuideMode" role="dialog" aria-modal="true" aria-label="@T(TitleKey)" style="@(Spot is { } spot ? $"left:{spot.X.ToString(System.Globalization.CultureInfo.InvariantCulture)}px; top:{spot.Y.ToString(System.Globalization.CultureInfo.InvariantCulture)}px;" : null)">
     <div class="guide-meta">
         <text class="guide-titlebar">@T(TitleKey)</text>
@@ -40,6 +44,27 @@
 </div>
 
 <style global>
+    .guide-light-tip {
+        position: fixed;
+        z-index: 70;
+        box-sizing: border-box;
+        max-width: min(360px, calc(100vw - 24px));
+        padding: 7px 11px;
+        border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+        border-radius: 999px;
+        color: var(--fg);
+        background-color: color-mix(in srgb, var(--panel) 94%, var(--accent) 6%);
+        box-shadow: var(--shadow-pop);
+        font-size: 12px;
+        line-height: 1.45;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    .guide-light-tip[data-placed="false"] {
+        visibility: hidden;
+    }
+
     .guide-card {
         position: fixed;
         z-index: 70;

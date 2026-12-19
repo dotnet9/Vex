@@ -969,6 +969,10 @@ namespace Vex
         public static readonly string GuideRunning = "Vex.VexL.GuideRunning";
         public static readonly string GuideContinue = "Vex.VexL.GuideContinue";
         public static readonly string GuideFinishTour = "Vex.VexL.GuideFinishTour";
+        public static readonly string GuideLiveTipFiles = "Vex.VexL.GuideLiveTipFiles";
+        public static readonly string GuideLiveTipEditor = "Vex.VexL.GuideLiveTipEditor";
+        public static readonly string GuideLiveTipFind = "Vex.VexL.GuideLiveTipFind";
+        public static readonly string GuideLiveTipFormat = "Vex.VexL.GuideLiveTipFormat";
         public static readonly string GuideFindTitle = "Vex.VexL.GuideFindTitle";
         public static readonly string GuideFindDescription = "Vex.VexL.GuideFindDescription";
         public static readonly string GuideStepFilesSummary = "Vex.VexL.GuideStepFilesSummary";
