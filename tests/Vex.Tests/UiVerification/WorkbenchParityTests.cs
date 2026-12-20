@@ -22,6 +22,11 @@ namespace Vex.Tests.UiVerification;
 [Collection("VexSequential")]
 public sealed class WorkbenchParityTests
 {
+    public WorkbenchParityTests()
+    {
+        SettingsIsolation.Begin();
+    }
+
     private sealed class Preview(WorkbenchViewModel vm, DocumentTemplates templates) : Application
     {
         public override void OnFrameworkInitializationCompleted()
@@ -204,6 +209,21 @@ public sealed class WorkbenchParityTests
             platform.HeadlessStorageProvider.EnqueueSaveFile(HeadlessStorageFile.FromTempPath(beforeExportPath));
             vm.RunCommand("file.export-png");
             Assert.Equal(vm.T(VexL.ErrorMessageCannotExportFormat, Path.GetFileName(beforeExportPath)), vm.StatusText);
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return root.RootElement.CollectByClass("detail-box").Count > 0;
+            }, TimeSpan.FromSeconds(5)));
+            var errorButtons = root.RootElement.CollectByClass("dlg-btn");
+            Click(errorButtons[errorButtons.Count - 1]);
+            Capture("export-error-dismissed");
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return root.RootElement.CollectByClass("detail-box").Count == 0;
+            }, TimeSpan.FromSeconds(5)));
             foreach (var extension in new[] { "pdf", "png", "docx" })
             {
                 var target = Path.Combine(directory.FullName, $"导出.{extension}");

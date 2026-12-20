@@ -123,6 +123,7 @@ public sealed class GitRecentReposTests : IDisposable
     {
         var directory = Path.Combine(_root, "settings-store");
         var file = Path.Combine(directory, "settings.json");
+        var previousOverride = AppSettingsStore.ConfigFilePathOverride;
         SetConfigOverride(file);
         try
         {
@@ -135,7 +136,8 @@ public sealed class GitRecentReposTests : IDisposable
         }
         finally
         {
-            SetConfigOverride(string.Empty);
+            SetConfigOverride(previousOverride);
+            AppSettingsStore.ResetForTests();
         }
     }
 
