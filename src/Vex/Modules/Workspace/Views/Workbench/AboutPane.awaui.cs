@@ -30,7 +30,10 @@ public sealed partial class AboutPane
         _currentVersion = Assembly.GetExecutingAssembly().GetName().Version is { } v
             ? $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}"
             : "0.0.0";
-        _updateService = new UpdateCheckService("dotnet9", "Vex.Next", "vex-{version}-win-x64.exe");
+        _updateService = new UpdateCheckService(
+            UpdateCheckService.UpdateOwner,
+            UpdateCheckService.UpdateRepository,
+            UpdateCheckService.UpdateAssetTemplate);
         _updateStatus = new State<string>(Vm.UpdateStatusText);
         _downloadUrl = new State<string?>(Vm.UpdateDownloadUrl);
         _progressText = new State<string>(string.Empty);

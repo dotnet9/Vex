@@ -18,6 +18,10 @@ public sealed record DownloadProgressReport(long ReceivedBytes, long? TotalBytes
 
 public sealed class UpdateCheckService
 {
+    public const string UpdateOwner = "dotnet9";
+    public const string UpdateRepository = "Vex";
+    public const string UpdateAssetTemplate = "Vex-v{version}-win-x64-setup.exe";
+
     private readonly string _owner;
     private readonly string _repository;
     private readonly string _assetNameTemplate;
@@ -143,11 +147,16 @@ public sealed class UpdateCheckService
 
     private bool AssetMatches(string assetName, string currentVersion)
     {
+        return AssetMatches(_assetNameTemplate, assetName, currentVersion);
+    }
+
+    public static bool AssetMatches(string assetNameTemplate, string assetName, string currentVersion)
+    {
         if (assetName.Contains(currentVersion, StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
-        var pattern = _assetNameTemplate
+        var pattern = assetNameTemplate
             .Replace("{version}", "*")
             .Replace("{rid}", "*");
         return System.Text.RegularExpressions.Regex.IsMatch(
