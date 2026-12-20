@@ -17,6 +17,8 @@ public sealed partial class AboutPane
     public WorkbenchViewModel Vm { get; set; } = null!;
 
     public Action? Closed { get; set; }
+    public Func<Func<Task<bool>>, Task>? InstallRequested { get; set; }
+    private bool _downloading;
 
     private State<string>? _updateStatus;
     private State<string?>? _downloadUrl;
@@ -33,7 +35,7 @@ public sealed partial class AboutPane
         _updateService = new UpdateCheckService(
             UpdateCheckService.UpdateOwner,
             UpdateCheckService.UpdateRepository,
-            UpdateCheckService.UpdateAssetTemplate);
+            UpdateCheckService.CurrentAssetTemplate);
         _updateStatus = new State<string>(Vm.UpdateStatusText);
         _downloadUrl = new State<string?>(Vm.UpdateDownloadUrl);
         _progressText = new State<string>(string.Empty);
@@ -108,6 +110,8 @@ public sealed partial class AboutPane
 
     private async Task DownloadAsync(string url)
     {
+        if (_downloading) return;
+        _downloading = true;
         try
         {
             var storage = Root?.Host?.Window.StorageProvider;
@@ -130,22 +134,13 @@ public sealed partial class AboutPane
                 _progressText!.Value = Vm.T(VexL.UpdateProgressFormat, UpdateCheckService.FormatProgress(report));
             });
             _progressText!.Value = Vm.T(VexL.UpdateProgressFormat, "0% · 0 B/s");
-            await UpdateCheckService.DownloadFileAsync(url, file.Path, progress);
-            _progressText.Value = string.Empty;
-            var expected = await UpdateCheckService.TryFetchSha256Async(url);
-            if (expected is not null)
-            {
-                if (await UpdateCheckService.VerifySha256Async(file.Path, expected) is false)
-                {
-                    File.Delete(file.Path);
-                    Vm.SetStatus(T(VexL.UpdateDownloadFailed));
-                    return;
-                }
-            }
+            var expected = await UpdateCheckService.DownloadVerifiedAsync(url, file.Path, progress);
             Vm.SetStatus(T(VexL.UpdateDownloaded));
-            if (file.Path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+            var extension = Path.GetExtension(UpdateCheckService.CurrentAssetTemplate);
+            if (extension.Length > 0 && Path.GetExtension(file.Path).Equals(extension, StringComparison.OrdinalIgnoreCase)
+                && Root is not null && InstallRequested is { } request)
             {
-                await RunInstallerAsync(file.Path);
+                await request(() => RunInstallerAsync(file.Path, expected));
             }
         }
         catch (Exception error)
@@ -153,23 +148,43 @@ public sealed partial class AboutPane
             CodeWF.Toolkit.Logging.Logger.Warn($"[UpdateDownload] {error}", error);
             Vm.SetStatus(T(VexL.UpdateDownloadFailed));
         }
+        finally
+        {
+            _downloading = false;
+            _progressText!.Value = string.Empty;
+        }
     }
 
-    private async Task RunInstallerAsync(string installerPath)
+    private async Task<bool> RunInstallerAsync(string installerPath, string expected)
     {
-        Vm.SetStatus(T(VexL.UpdateInstallingHint));
-        new Vex.Core.Services.UpdateResumeMarker().Write();
-        var result = await _installer.InstallAsync(installerPath);
-        if (result.Kind == UpdateInstallKind.Launched)
+        if (!await UpdateCheckService.VerifySha256Async(installerPath, expected))
         {
-            Vm.SetStatus(T(VexL.UpdateInstallerReady));
-            await Task.Delay(1200);
-            Root?.Host?.Window.Close();
+            Vm.SetStatus(T(VexL.UpdateDownloadFailed));
+            return false;
         }
-        else
+        if (!OperatingSystem.IsWindows())
+        {
+            var opener = OperatingSystem.IsMacOS() ? "/usr/bin/open" : "xdg-open";
+            using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(opener)
+            {
+                UseShellExecute = false,
+                ArgumentList = { Path.GetFullPath(installerPath) }
+            });
+            if (process is null) throw new IOException(installerPath);
+            await process.WaitForExitAsync();
+            if (process.ExitCode != 0) Vm.SetStatus(T(VexL.UpdateDownloadFailed));
+            return false;
+        }
+        Vm.SetStatus(T(VexL.UpdateInstallingHint));
+        var result = await _installer.InstallAsync(installerPath);
+        if (!result.ShouldExitApplication)
         {
             Vm.SetStatus(T(VexL.UpdateInstallerNotReady).Replace("{0}", installerPath));
+            return false;
         }
+        new Vex.Core.Services.UpdateResumeMarker().Write();
+        Vm.SetStatus(T(VexL.UpdateInstallerReady));
+        return true;
     }
 
     private string VersionText()

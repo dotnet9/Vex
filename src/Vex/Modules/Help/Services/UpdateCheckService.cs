@@ -5,6 +5,8 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Security.Cryptography;
+using System.Runtime.InteropServices;
+using CodeWF.Toolkit.Logging;
 using System.Text.Json;
 using System.Threading.Tasks;
 
@@ -21,6 +23,16 @@ public sealed class UpdateCheckService
     public const string UpdateOwner = "dotnet9";
     public const string UpdateRepository = "Vex";
     public const string UpdateAssetTemplate = "Vex-v{version}-win-x64-setup.exe";
+
+    public static string CurrentAssetTemplate => AssetTemplateFor(RuntimeInformation.RuntimeIdentifier) ?? string.Empty;
+
+    public static string? AssetTemplateFor(string rid) => rid switch
+    {
+        "win-x64" => UpdateAssetTemplate,
+        "linux-x64" or "linux-arm64" => "Vex-v{version}-" + rid + ".deb",
+        "osx-x64" or "osx-arm64" => "Vex-{version}-" + rid + ".dmg",
+        _ => null
+    };
 
     private readonly string _owner;
     private readonly string _repository;
@@ -55,7 +67,8 @@ public sealed class UpdateCheckService
                 foreach (var asset in assets.EnumerateArray())
                 {
                     var name = asset.GetProperty("name").GetString() ?? string.Empty;
-                    if (AssetMatches(name, currentVersion))
+                    if (_assetNameTemplate.Length > 0 && Version.TryParse(cleanLatest, out _)
+                        && name == _assetNameTemplate.Replace("{version}", cleanLatest, StringComparison.Ordinal))
                     {
                         matched = new UpdateAssetInfo(
                             name,
@@ -67,17 +80,42 @@ public sealed class UpdateCheckService
             }
             return new UpdateCheckResult(hasUpdate, cleanLatest, currentVersion, matched, null);
         }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException or InvalidOperationException)
         {
+            Logger.Warn($"[Update.Check] {exception.Message}", exception);
             return new UpdateCheckResult(false, string.Empty, currentVersion, null, exception.Message);
         }
     }
 
-    public static async Task DownloadFileAsync(string url, string destination,
+    public static async Task<string> DownloadVerifiedAsync(string url, string destination,
+        IProgress<DownloadProgressReport>? progress = null, HttpClient? transport = null)
+    {
+        using var owned = transport is null ? new HttpClient() : null;
+        if (owned is not null) owned.DefaultRequestHeaders.UserAgent.ParseAdd("Vex-Update-Check");
+        var client = transport ?? owned!;
+        var checksum = await client.GetStringAsync(url + ".sha256");
+        var fields = checksum.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var asset = Path.GetFileName(new Uri(url).LocalPath);
+        if (fields.Length != 2 || fields[1].TrimStart('*') != asset || fields[0].Length != 64 || !fields[0].All(Uri.IsHexDigit))
+            throw new InvalidDataException();
+        var expected = fields[0];
+        var temporary = destination + "." + Guid.NewGuid().ToString("N") + ".partial";
+        try
+        {
+            await DownloadFileAsync(client, url, temporary, progress);
+            if (!await VerifySha256Async(temporary, expected)) throw new InvalidDataException();
+            File.Move(temporary, destination, overwrite: true);
+            return expected;
+        }
+        finally
+        {
+            if (File.Exists(temporary)) File.Delete(temporary);
+        }
+    }
+
+    private static async Task DownloadFileAsync(HttpClient client, string url, string destination,
         IProgress<DownloadProgressReport>? progress)
     {
-        using var client = new HttpClient();
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Vex-Update-Check");
         using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
         response.EnsureSuccessStatusCode();
         var total = response.Content.Headers.ContentLength;
@@ -99,6 +137,7 @@ public sealed class UpdateCheckService
                     received, total, received / Math.Max(0.001, stopwatch.Elapsed.TotalSeconds)));
             }
         }
+        if (received == 0 || total.HasValue && received != total) throw new InvalidDataException();
         progress?.Report(new DownloadProgressReport(
             received, total, received / Math.Max(0.001, stopwatch.Elapsed.TotalSeconds)));
     }
@@ -116,27 +155,6 @@ public sealed class UpdateCheckService
         return percent + "%" + " · " + speed;
     }
 
-    public static async Task<string?> TryFetchSha256Async(string downloadUrl)
-    {
-        try
-        {
-            using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("Vex-Update-Check");
-            var shaUrl = downloadUrl + ".sha256";
-            var text = await client.GetStringAsync(shaUrl);
-            var token = text.Trim().Split(new[] { ' ', '\t', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
-            return token is { Length: 64 } ? token.ToLowerInvariant() : null;
-        }
-        catch (HttpRequestException)
-        {
-            return null;
-        }
-        catch (System.Text.RegularExpressions.RegexMatchTimeoutException)
-        {
-            return null;
-        }
-    }
-
     public static async Task<bool> VerifySha256Async(string filePath, string expectedSha256)
     {
         await using var stream = File.OpenRead(filePath);
@@ -145,24 +163,14 @@ public sealed class UpdateCheckService
         return string.Equals(actual, expectedSha256.ToLowerInvariant(), StringComparison.Ordinal);
     }
 
-    private bool AssetMatches(string assetName, string currentVersion)
-    {
-        return AssetMatches(_assetNameTemplate, assetName, currentVersion);
-    }
-
     public static bool AssetMatches(string assetNameTemplate, string assetName, string currentVersion)
     {
-        if (assetName.Contains(currentVersion, StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-        var pattern = assetNameTemplate
-            .Replace("{version}", "*")
-            .Replace("{rid}", "*");
-        return System.Text.RegularExpressions.Regex.IsMatch(
-            assetName,
-            "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace("\\*", "[^ ]*") + "$",
-            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        var parts = assetNameTemplate.Split("{version}");
+        if (parts.Length != 2 || !assetName.StartsWith(parts[0], StringComparison.Ordinal)
+            || !assetName.EndsWith(parts[1], StringComparison.Ordinal)
+            || assetName.Length <= parts[0].Length + parts[1].Length) return false;
+        var version = assetName[parts[0].Length..^parts[1].Length];
+        return Version.TryParse(version, out _) && CompareVersions(version, currentVersion) > 0;
     }
 
     public static int CompareVersions(string left, string right)
@@ -242,8 +250,9 @@ public sealed class UpdateCheckService
             }
             File.AppendAllLines(logPath, lines);
         }
-        catch (IOException)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
+            Logger.Warn($"[Update.Log] {error.Message}", error);
         }
     }
 }
