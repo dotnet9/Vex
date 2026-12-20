@@ -94,7 +94,6 @@
                         }
                     </div>
                     <Button Class="tb-item file-print" @onclick='() => RunCommand("file.print")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.Print)</text><text class="tb-gesture">Ctrl+Shift+P</text></Button>
-                    <Button Class="tb-item" @onclick='() => RunCommand("file.copy-md")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.TableCopyMarkdown)</text></Button>
                     <span class="tb-sep"></span>
                     <Button Class="tb-item file-open-location" @onclick='() => RunCommand("file.open-location")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.MenuOpenFileLocation)</text></Button>
                     <div class="tb-subwrap">
@@ -246,12 +245,35 @@
         }
     }
     <div class="tb-drag" data-window-region="drag">
-        <text class="tb-document">@(Vm.FileName ?? T(VexL.WorkbenchUntitledTitle))</text>
+        <text class="tb-document" role="button" @onclick="ToggleSaveDetails">@(Vm.FileName ?? T(VexL.WorkbenchUntitledTitle))</text>
         @if (Vm.IsDirty)
         {
             <text class="doc-dot">*</text>
         }
     </div>
+    @if (_saveDetailsOpen.Value)
+    {
+        <div class="menu-dismiss" @onclick="CloseSaveDetails"></div>
+        <div class="save-details" role="dialog" aria-label="@T(VexL.SaveDetailsTitle)">
+            <div class="save-details-head">
+                <text class="save-details-title">@T(VexL.SaveDetailsTitle)</text>
+                <Button Class="save-details-close" AriaLabel="@T(VexL.Close)" @onclick="CloseSaveDetails">×</Button>
+            </div>
+            <div class="save-details-body">
+                <text class="save-details-label">@T(VexL.SaveDetailsFileLabel)</text>
+                <text class="save-details-value">@(Vm.FileName ?? T(VexL.WorkbenchUntitledTitle))</text>
+                <text class="save-details-label">@T(VexL.SaveDetailsLocationLabel)</text>
+                <text class="save-details-value">@(Vm.HasPath ? Vm.FilePath : T(VexL.SaveDetailsLocationNew))</text>
+                <text class="save-details-label">@T(VexL.SaveDetailsStatusLabel)</text>
+                <text class="save-details-value">@(Vm.HasSaveFailure ? T(VexL.SaveDetailsStatusFailed) : Vm.Store.IsDirty ? T(VexL.SaveDetailsStatusDirty) : T(VexL.SaveDetailsStatusSaved))</text>
+                <text class="save-details-label">@T(VexL.SaveDetailsLastSaveLabel)</text>
+                <text class="save-details-value">@SaveDetailsLastSave()</text>
+                <text class="save-details-label">@T(VexL.SaveDetailsDraftLabel)</text>
+                <text class="save-details-value">@(Vm.HasDetectedDraft ? T(VexL.SaveDetailsDraftRecovered) : T(VexL.SaveDetailsDraftNone))</text>
+            </div>
+            <Button Class="save-details-action" @onclick='() => RunCommand("file.save")'>@T(VexL.WorkbenchSave)</Button>
+        </div>
+    }
     <div class="tb-actions">
         @if (_menu.Value == "appearance")
         {
@@ -326,6 +348,7 @@
 
 <style global>
     .titlebar {
+        position: relative;
         flex-shrink: 0;
         height: 34px;
         display: flex;
@@ -431,7 +454,7 @@
 
     .update-toast {
         position: fixed;
-        bottom: 78px;
+        bottom: 60px;
         right: 16px;
         z-index: 1200;
         display: flex;
@@ -749,6 +772,79 @@
         text-overflow: ellipsis;
         overflow: hidden;
         min-width: 0;
+        cursor: pointer;
+    }
+
+    .save-details {
+        position: absolute;
+        left: 16px;
+        top: 40px;
+        z-index: 160;
+        width: 366px;
+        max-width: calc(100vw - 32px);
+        display: flex;
+        flex-direction: column;
+        padding: 14px;
+        border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+        border-radius: var(--vex-radius-md);
+        background-color: var(--vex-pop, var(--surface));
+        box-shadow: var(--shadow-pop);
+        font-size: 12px;
+        color: var(--fg);
+        animation: tb-menu-in 140ms ease-out both;
+    }
+
+    .save-details-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .save-details-title {
+        font-size: var(--fs-body);
+        font-weight: 600;
+        color: var(--fg);
+    }
+
+    .save-details-close {
+        width: 24px;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        border-radius: var(--vex-radius-xs);
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1;
+    }
+
+    .save-details-close:hover {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
+    .save-details-body {
+        display: flex;
+        flex-direction: column;
+        margin-top: 6px;
+    }
+
+    .save-details-label {
+        margin-top: 10px;
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    .save-details-value {
+        margin-top: 2px;
+        line-height: 1.6;
+        color: var(--fg);
+        overflow-wrap: anywhere;
+    }
+
+    .save-details-action {
+        margin-top: 14px;
+        align-self: flex-end;
     }
 
     .doc-dot {

@@ -1559,7 +1559,24 @@
       "ImagePasteHeading": "Image Paste",
       "ImagePasteFile": "Save as File",
       "ImagePasteBase64": "Embed Base64",
-      "ImagePasteSkip": "Skip Images"
+      "ImagePasteSkip": "Skip Images",
+      "ExportFailedTitleFormat": "Export {0} failed",
+      "ExportFailedMessageFormat": "Writing {0} failed. Expand the error details to see why.",
+      "ExportErrorDetailToggle": "Error details (click to expand / collapse)",
+      "ExportErrorCopyDetail": "Copy details",
+      "SaveDetailsTitle": "Document & save status",
+      "SaveDetailsFileLabel": "Current file",
+      "SaveDetailsLocationLabel": "Save location",
+      "SaveDetailsLocationNew": "New document, not saved to disk yet",
+      "SaveDetailsStatusLabel": "Save status",
+      "SaveDetailsStatusSaved": "Saved",
+      "SaveDetailsStatusDirty": "Unsaved changes",
+      "SaveDetailsStatusFailed": "Save failed",
+      "SaveDetailsLastSaveLabel": "Last saved",
+      "SaveDetailsNeverSaved": "Not saved yet",
+      "SaveDetailsDraftLabel": "Recovered draft",
+      "SaveDetailsDraftRecovered": "Draft restored; not saved yet, please save a copy",
+      "SaveDetailsDraftNone": "No recovered draft loaded"
     }
   }
 }

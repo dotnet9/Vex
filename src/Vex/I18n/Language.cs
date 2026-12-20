@@ -1566,6 +1566,23 @@ namespace Vex
         public static readonly string ImagePasteFile = "Vex.VexL.ImagePasteFile";
         public static readonly string ImagePasteBase64 = "Vex.VexL.ImagePasteBase64";
         public static readonly string ImagePasteSkip = "Vex.VexL.ImagePasteSkip";
+        public static readonly string ExportFailedTitleFormat = "Vex.VexL.ExportFailedTitleFormat";
+        public static readonly string ExportFailedMessageFormat = "Vex.VexL.ExportFailedMessageFormat";
+        public static readonly string ExportErrorDetailToggle = "Vex.VexL.ExportErrorDetailToggle";
+        public static readonly string ExportErrorCopyDetail = "Vex.VexL.ExportErrorCopyDetail";
+        public static readonly string SaveDetailsTitle = "Vex.VexL.SaveDetailsTitle";
+        public static readonly string SaveDetailsFileLabel = "Vex.VexL.SaveDetailsFileLabel";
+        public static readonly string SaveDetailsLocationLabel = "Vex.VexL.SaveDetailsLocationLabel";
+        public static readonly string SaveDetailsLocationNew = "Vex.VexL.SaveDetailsLocationNew";
+        public static readonly string SaveDetailsStatusLabel = "Vex.VexL.SaveDetailsStatusLabel";
+        public static readonly string SaveDetailsStatusSaved = "Vex.VexL.SaveDetailsStatusSaved";
+        public static readonly string SaveDetailsStatusDirty = "Vex.VexL.SaveDetailsStatusDirty";
+        public static readonly string SaveDetailsStatusFailed = "Vex.VexL.SaveDetailsStatusFailed";
+        public static readonly string SaveDetailsLastSaveLabel = "Vex.VexL.SaveDetailsLastSaveLabel";
+        public static readonly string SaveDetailsNeverSaved = "Vex.VexL.SaveDetailsNeverSaved";
+        public static readonly string SaveDetailsDraftLabel = "Vex.VexL.SaveDetailsDraftLabel";
+        public static readonly string SaveDetailsDraftRecovered = "Vex.VexL.SaveDetailsDraftRecovered";
+        public static readonly string SaveDetailsDraftNone = "Vex.VexL.SaveDetailsDraftNone";
     }
 
 }

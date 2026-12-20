@@ -1559,7 +1559,24 @@
       "ImagePasteHeading": "图片粘贴",
       "ImagePasteFile": "保存为文件",
       "ImagePasteBase64": "内嵌 Base64",
-      "ImagePasteSkip": "跳过图片"
+      "ImagePasteSkip": "跳过图片",
+      "ExportFailedTitleFormat": "导出 {0} 失败",
+      "ExportFailedMessageFormat": "写入 {0} 时失败。可展开错误详情查看原因。",
+      "ExportErrorDetailToggle": "错误详情（点击展开 / 收起）",
+      "ExportErrorCopyDetail": "复制详情",
+      "SaveDetailsTitle": "文档与保存状态",
+      "SaveDetailsFileLabel": "当前文件",
+      "SaveDetailsLocationLabel": "保存位置",
+      "SaveDetailsLocationNew": "新建文档，尚未保存到磁盘",
+      "SaveDetailsStatusLabel": "保存状态",
+      "SaveDetailsStatusSaved": "已保存",
+      "SaveDetailsStatusDirty": "有未保存修改",
+      "SaveDetailsStatusFailed": "保存失败",
+      "SaveDetailsLastSaveLabel": "最近保存",
+      "SaveDetailsNeverSaved": "尚未保存",
+      "SaveDetailsDraftLabel": "恢复草稿",
+      "SaveDetailsDraftRecovered": "已恢复草稿；尚未保存，请另存",
+      "SaveDetailsDraftNone": "当前没有载入恢复草稿"
     }
   }
 }

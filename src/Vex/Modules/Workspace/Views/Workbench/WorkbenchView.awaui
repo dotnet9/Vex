@@ -361,6 +361,32 @@
             </div>
         </div>
     }
+    @if (_exportError?.Value is not null)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="alertdialog" aria-modal="true">
+                <DialogScope Cancel="CloseExportError" />
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@string.Format(T(VexL.ExportFailedTitleFormat), _exportErrorTarget.Value)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="() => CloseExportError()">×</Button>
+                </div>
+                <div class="dlg-body">
+                    <text class="dlg-msg">@string.Format(T(VexL.ExportFailedMessageFormat), _exportErrorTarget.Value)</text>
+                    <div class="detail-box">
+                        <text class="toggle-label" role="button" @onclick="() => ToggleExportDetail()">@(_exportDetailExpanded.Value ? "▾ " : "▸ ")@T(VexL.ExportErrorDetailToggle)</text>
+                        @if (_exportDetailExpanded.Value)
+                        {
+                            <text class="err-detail">@_exportError.Value</text>
+                        }
+                    </div>
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn" @onclick="() => CopyExportErrorAsync()">@T(VexL.ExportErrorCopyDetail)</Button>
+                        <Button Class="dlg-btn primary" @onclick="() => CloseExportError()">@T(VexL.Close)</Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 <style>
@@ -900,5 +926,32 @@
         justify-content: flex-end;
         gap: 8px;
         margin-top: 18px;
+    }
+
+    .detail-box {
+        margin-top: 14px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--vex-radius-md);
+        background-color: var(--code-bg);
+    }
+
+    .toggle-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+    }
+
+    .err-detail {
+        display: block;
+        margin-top: 8px;
+        max-height: 150px;
+        overflow: auto;
+        font-family: var(--mono, "Cascadia Code", Consolas, monospace);
+        font-size: 11px;
+        line-height: 1.65;
+        color: var(--muted);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
     }
 </style>

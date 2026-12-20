@@ -1559,7 +1559,24 @@
       "ImagePasteHeading": "圖片貼上",
       "ImagePasteFile": "存為檔案",
       "ImagePasteBase64": "內嵌 Base64",
-      "ImagePasteSkip": "略過圖片"
+      "ImagePasteSkip": "略過圖片",
+      "ExportFailedTitleFormat": "匯出 {0} 失敗",
+      "ExportFailedMessageFormat": "寫入 {0} 時失敗。可展開錯誤詳情查看原因。",
+      "ExportErrorDetailToggle": "錯誤詳情（點擊展開 / 收起）",
+      "ExportErrorCopyDetail": "複製詳情",
+      "SaveDetailsTitle": "文件與儲存狀態",
+      "SaveDetailsFileLabel": "目前檔案",
+      "SaveDetailsLocationLabel": "儲存位置",
+      "SaveDetailsLocationNew": "新文件，尚未儲存到磁碟",
+      "SaveDetailsStatusLabel": "儲存狀態",
+      "SaveDetailsStatusSaved": "已儲存",
+      "SaveDetailsStatusDirty": "有未儲存修改",
+      "SaveDetailsStatusFailed": "儲存失敗",
+      "SaveDetailsLastSaveLabel": "最近儲存",
+      "SaveDetailsNeverSaved": "尚未儲存",
+      "SaveDetailsDraftLabel": "復原草稿",
+      "SaveDetailsDraftRecovered": "已復原草稿；尚未儲存，請另存",
+      "SaveDetailsDraftNone": "目前沒有載入復原草稿"
     }
   }
 }

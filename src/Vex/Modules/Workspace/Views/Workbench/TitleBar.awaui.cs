@@ -31,6 +31,23 @@ public sealed partial class TitleBar
 
     private readonly State<bool> _updatePopOpen = new(false);
     private Vex.Core.Services.UpdateChangelogSection? _changelog;
+    private readonly State<bool> _saveDetailsOpen = new(false);
+
+    private void ToggleSaveDetails()
+    {
+        _saveDetailsOpen.Value = !_saveDetailsOpen.Peek();
+        Invalidate();
+    }
+
+    private void CloseSaveDetails()
+    {
+        _saveDetailsOpen.Value = false;
+        Invalidate();
+    }
+
+    private string SaveDetailsLastSave() => Vm.Store.SavedAtUtc == DateTime.MinValue
+        ? T(VexL.SaveDetailsNeverSaved)
+        : Vm.Store.SavedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
 
     private void ToggleUpdatePop()
     {

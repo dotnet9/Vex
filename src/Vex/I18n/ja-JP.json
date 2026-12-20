@@ -1559,7 +1559,24 @@
       "ImagePasteHeading": "画像ペースト",
       "ImagePasteFile": "ファイルに保存",
       "ImagePasteBase64": "Base64 埋め込み",
-      "ImagePasteSkip": "画像をスキップ"
+      "ImagePasteSkip": "画像をスキップ",
+      "ExportFailedTitleFormat": "{0} のエクスポートに失敗しました",
+      "ExportFailedMessageFormat": "{0} の書き込みに失敗しました。エラー詳細を展開して原因をご確認ください。",
+      "ExportErrorDetailToggle": "エラー詳細（クリックで展開 / 折りたたみ）",
+      "ExportErrorCopyDetail": "詳細をコピー",
+      "SaveDetailsTitle": "ドキュメントと保存状態",
+      "SaveDetailsFileLabel": "現在のファイル",
+      "SaveDetailsLocationLabel": "保存場所",
+      "SaveDetailsLocationNew": "新規ドキュメント。まだディスクに保存されていません",
+      "SaveDetailsStatusLabel": "保存状態",
+      "SaveDetailsStatusSaved": "保存済み",
+      "SaveDetailsStatusDirty": "未保存の変更があります",
+      "SaveDetailsStatusFailed": "保存に失敗しました",
+      "SaveDetailsLastSaveLabel": "最終保存",
+      "SaveDetailsNeverSaved": "まだ保存されていません",
+      "SaveDetailsDraftLabel": "復元ドラフト",
+      "SaveDetailsDraftRecovered": "ドラフトを復元済み。未保存のため別名保存してください",
+      "SaveDetailsDraftNone": "復元ドラフトは読み込まれていません"
     }
   }
 }

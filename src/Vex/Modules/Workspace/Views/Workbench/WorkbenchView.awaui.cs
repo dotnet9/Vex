@@ -46,6 +46,9 @@ public sealed partial class WorkbenchView
     private readonly State<string> _renameValue = new(string.Empty);
     private readonly State<string> _renameError = new(string.Empty);
     private readonly State<bool> _deleteVisible = new(false);
+    private readonly State<string?> _exportError = new((string?)null);
+    private readonly State<string> _exportErrorTarget = new(string.Empty);
+    private readonly State<bool> _exportDetailExpanded = new(false);
     private readonly State<float> _sidebarWidth = new(226f);
     private readonly State<bool> _conflictVisible = new(false);
     private readonly State<bool> _openGuardVisible = new(false);
@@ -1806,7 +1809,7 @@ public sealed partial class WorkbenchView
             }
             catch (Exception error)
             {
-                CodeWF.Toolkit.Logging.Logger.Warn($"[Export] {error}", error);
+                ShowExportError(name, error);
                 Vm.SetStatus(Vm.T(VexL.ErrorMessageCannotExportFormat, name));
                 return;
             }
@@ -1849,8 +1852,40 @@ public sealed partial class WorkbenchView
         }
         catch (Exception error)
         {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[Export] {error}", error);
+            ShowExportError(name, error);
             Vm.SetStatus(Vm.T(VexL.ErrorMessageCannotExportFormat, name));
+        }
+    }
+
+    private void ShowExportError(string target, Exception error)
+    {
+        CodeWF.Toolkit.Logging.Logger.Warn($"[Export] {error}", error);
+        var apply = new Action(() =>
+        {
+            _exportError.Value = error.ToString();
+            _exportErrorTarget.Value = target;
+            _exportDetailExpanded.Value = false;
+        });
+        if (Root?.Host?.Dispatcher is { } dispatcher) dispatcher.Post(apply);
+        else apply();
+    }
+
+    private void CloseExportError() => _exportError.Value = null;
+
+    private void ToggleExportDetail() => _exportDetailExpanded.Value = !_exportDetailExpanded.Peek();
+
+    private async Task CopyExportErrorAsync()
+    {
+        if (_exportError.Value is not { } detail) return;
+        var clipboard = Root?.Host?.Window.Clipboard;
+        if (clipboard is null) return;
+        try
+        {
+            if (await clipboard.SetTextAsync(detail)) Vm.SetStatus(T(VexL.WorkbenchCopied));
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Clipboard] {error}", error);
         }
     }
 
