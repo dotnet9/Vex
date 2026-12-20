@@ -148,8 +148,9 @@ public sealed partial class AboutPane
                 await RunInstallerAsync(file.Path);
             }
         }
-        catch (Exception)
+        catch (Exception error)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[UpdateDownload] {error}", error);
             Vm.SetStatus(T(VexL.UpdateDownloadFailed));
         }
     }

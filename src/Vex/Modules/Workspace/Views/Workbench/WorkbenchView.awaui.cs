@@ -815,9 +815,10 @@ public sealed partial class WorkbenchView
         {
             host.Start();
         }
-        catch (Exception)
+        catch (Exception error)
         {
-            Vm.SetStatus("MCP port busy: " + port);
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Mcp] port {port} unavailable: {error}", error);
+            Vm.SetStatus(Vm.T(VexL.McpStatusPortBusy) + " · " + port);
             return;
         }
         host.Audited += detail => _mcpAudit.Append(

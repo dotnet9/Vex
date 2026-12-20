@@ -1601,8 +1601,9 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             (text, newStart) = document.Add(chapter, child, T(VexL.WSNewChapter));
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException error)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Chapter] {error}", error);
             StatusText = T(VexL.ChapterMaxLevel);
             RaisePropertyChanged(nameof(StatusText));
             return;
@@ -1648,8 +1649,9 @@ public sealed class WorkbenchViewModel : ObservableObject
             StatusText = T(VexL.ChapterMoved);
             RaisePropertyChanged(nameof(StatusText));
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException error)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Chapter] {error}", error);
             StatusText = T(VexL.ChapterMaxLevel);
             RaisePropertyChanged(nameof(StatusText));
         }
