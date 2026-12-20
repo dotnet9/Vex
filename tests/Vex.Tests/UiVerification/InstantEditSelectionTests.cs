@@ -47,8 +47,9 @@ public sealed class InstantEditSelectionTests : IDisposable
         {
             Directory.Delete(_workspaceRoot, recursive: true);
         }
-        catch
+        catch (Exception error)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[EditSelectionCleanup] {error}", error);
         }
     }
 
