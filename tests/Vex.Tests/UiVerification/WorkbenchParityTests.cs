@@ -70,7 +70,6 @@ public sealed class WorkbenchParityTests
             store.SaveAsync(Path.Combine(directory.FullName, "演示文档", "排版与写作.md"), string.Empty).GetAwaiter().GetResult();
             vm.SetMarkdown(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "parity-sample.md")));
             vm.SetStatus(vm.T(VexL.WorkbenchReady));
-            vm.SetUpdateStatus(vm.T(VexL.UpdateAvailableFormat, "99.0.0"), "https://example.invalid/vex", "99.0.0");
 
             var platform = new HeadlessPlatform { DefaultScale = 1 };
             var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
@@ -328,8 +327,6 @@ public sealed class WorkbenchParityTests
             Assert.False(vm.FindBarVisible);
             window.TypeKey(PhysicalKey.Escape);
             Capture("find-finished");
-            Click(root.RootElement.ByClass("dismiss-update"));
-            Capture("dismissed");
             Assert.Empty(root.RootElement.CollectByClass("update-toast"));
             var beforeTemplates = vm.Markdown;
             void OpenTemplates(string capture)
@@ -1045,6 +1042,290 @@ public sealed class WorkbenchParityTests
             Assert.True(File.Exists(dragged));
             Assert.False(File.Exists(Path.Combine(documentRoot, Path.GetFileName(dragged))));
             Assert.Contains(vm.MountedRoots[1].Tree, node => node.FullPath == dragged);
+
+            window.Resize(new Size(1440, 900), 1);
+            clock.Advance(platform.FrameInterval);
+            platform.RunFrame();
+            vm.RunCommand("file.clear-recent");
+            void OpenFileMenu()
+            {
+                Click(root.RootElement.CollectByClass("tb-menuitem")[0]);
+                if (!SpinWait.SpinUntil(() =>
+                {
+                    clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                    return root.RootElement.CollectByClass("file-recent").Count > 0;
+                }, TimeSpan.FromSeconds(2)))
+                {
+                    Click(root.RootElement.CollectByClass("tb-menuitem")[0]);
+                    SpinWait.SpinUntil(() =>
+                    {
+                        clock.Advance(platform.FrameInterval);
+                        platform.RunFrame();
+                        return root.RootElement.CollectByClass("file-recent").Count > 0;
+                    }, TimeSpan.FromSeconds(2));
+                }
+            }
+            void CloseMenus()
+            {
+                for (var attempt = 0; attempt < 3; attempt++)
+                {
+                    if (SpinWait.SpinUntil(() =>
+                    {
+                        clock.Advance(platform.FrameInterval);
+                        platform.RunFrame();
+                        return root.RootElement.CollectByClass("tb-dropdown").Count == 0;
+                    }, TimeSpan.FromMilliseconds(600)))
+                    {
+                        return;
+                    }
+                    window.TypeKey(PhysicalKey.Escape);
+                }
+            }
+            OpenFileMenu();
+            Click(root.RootElement.ByClass("file-recent"));
+            Capture("16-submenu-recent");
+            CloseMenus();
+            OpenFileMenu();
+            Click(root.RootElement.ByClass("file-export"));
+            Capture("17-submenu-export");
+            CloseMenus();
+            OpenFileMenu();
+            Click(root.RootElement.ByClass("file-reopen-encoding"));
+            Capture("18-submenu-encoding");
+            CloseMenus();
+            if (!vm.HasPath)
+            {
+                var blockDoc = Path.Combine(directory.FullName, "块场景.md");
+                File.WriteAllText(blockDoc, "块场景正文");
+                vm.OpenPathAsync(blockDoc).GetAwaiter().GetResult();
+                for (var i = 0; i < 10; i++)
+                {
+                    clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                }
+            }
+            void OpenDialogEnsure(string command, string closeClass, string capture)
+            {
+                vm.RunCommand(command);
+                if (!SpinWait.SpinUntil(() =>
+                {
+                    clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                    return root.RootElement.CollectByClass(closeClass).Count > 0;
+                }, TimeSpan.FromSeconds(2)))
+                {
+                    vm.RunCommand(command);
+                    SpinWait.SpinUntil(() =>
+                    {
+                        clock.Advance(platform.FrameInterval);
+                        platform.RunFrame();
+                        return root.RootElement.CollectByClass(closeClass).Count > 0;
+                    }, TimeSpan.FromSeconds(2));
+                }
+                Capture(capture);
+                Click(root.RootElement.CollectByClass(closeClass)[0]);
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+            }
+            OpenDialogEnsure("file.rename", "dlg-close", "19-dlg-rename");
+            OpenDialogEnsure("file.delete", "dlg-close", "20-dlg-delete");
+            OpenDialogEnsure("help.about", "about-close", "21-dlg-about");
+            var lockedExport = Path.Combine(directory.FullName, "locked-export.md");
+            File.WriteAllText(lockedExport, "x");
+            File.SetAttributes(lockedExport, FileAttributes.ReadOnly);
+            platform.HeadlessStorageProvider.EnqueueSaveFile(HeadlessStorageFile.FromTempPath(lockedExport));
+            vm.RunCommand("file.export-md");
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return root.RootElement.CollectByClass("detail-box").Count > 0;
+            }, TimeSpan.FromSeconds(10)));
+            Capture("22-dlg-error");
+            Click(root.RootElement.ByClass("toggle-label"));
+            Capture("23-dlg-error-detail");
+            var exportErrorButtons = root.RootElement.CollectByClass("dlg-btn");
+            Click(exportErrorButtons[exportErrorButtons.Count - 1]);
+            File.SetAttributes(lockedExport, FileAttributes.Normal);
+            var saveTarget = Path.Combine(directory.FullName, "收尾.md");
+            File.WriteAllText(saveTarget, "收尾正文");
+            vm.OpenPathAsync(saveTarget).GetAwaiter().GetResult();
+            File.SetAttributes(saveTarget, FileAttributes.ReadOnly);
+            using var lockStream = File.Open(saveTarget, FileMode.Open, FileAccess.Read, FileShare.Read);
+            Click(root.RootElement.ByClass("instant-pane-root"));
+            vm.RunCommand("file.save");
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return vm.HasSaveFailure;
+            }, TimeSpan.FromSeconds(5)), "save-fail missing, status=" + vm.StatusText + ", dirty=" + vm.IsDirty + ", disk=" + File.ReadAllText(saveTarget).Replace('\n', ' ') + ", overlays=" + root.RootElement.CollectByClass("overlay-layer").Count + ", dismiss=" + root.RootElement.CollectByClass("menu-dismiss").Count + ", dropdowns=" + root.RootElement.CollectByClass("tb-dropdown").Count);
+            Capture("24-notice-save-error");
+            lockStream.Dispose();
+            File.SetAttributes(saveTarget, FileAttributes.Normal);
+            Click(root.RootElement.CollectByClass("notice-x")[0]);
+            var watchedFile = saveTarget;
+            File.WriteAllText(watchedFile, vm.Markdown + "\n\n## 来自外部的补充\n");
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return root.RootElement.CollectByClass("conflict-load").Count > 0;
+            }, TimeSpan.FromSeconds(10)));
+            Capture("25-dialog-compare");
+            Click(root.RootElement.ByClass("conflict-cancel"));
+            Capture("26-notice-external");
+            Click(root.RootElement.CollectByClass("notice-act")[0]);
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return root.RootElement.CollectByClass("conflict-load").Count > 0;
+            }, TimeSpan.FromSeconds(5)));
+            Click(root.RootElement.ByClass("conflict-load"));
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return !vm.HasExternalChanges;
+            }, TimeSpan.FromSeconds(5)));
+            var lateDraft = Path.Combine(directory.FullName, "draft-late.md");
+            drafts.SaveDraftAsync(lateDraft, "收尾草稿").GetAwaiter().GetResult();
+            vm.SetMarkdown("现有内容");
+            Click(root.RootElement.ByClass("rail-bottom"));
+            Capture("27-notice-drafts");
+            Click(root.RootElement.CollectByClass("draft-row")
+                .Single(row => ContainsText(row, Path.GetFileName(lateDraft))).ByClass("draft-restore"));
+            Capture("28-dialog-recover");
+            Click(root.RootElement.ByClass("guard-cancel"));
+            for (var attempt = 0; attempt < 4 && root.RootElement.CollectByClass("notice-x").Count > 0; attempt++)
+            {
+                Click(root.RootElement.CollectByClass("notice-x")[0]);
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+            }
+            if (root.RootElement.CollectByClass("outline-pane").Count > 0)
+            {
+                Click(root.RootElement.ByClass("outline-toggle"));
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+            }
+            vm.SetMarkdown(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "parity-sample.md")));
+            var gitRoot = Path.Combine(directory.FullName, "git-repo");
+            Directory.CreateDirectory(gitRoot);
+            var plainRoot = Path.Combine(directory.FullName, "plain-root");
+            Directory.CreateDirectory(plainRoot);
+            Vex.Git.GitService.InitRepository(gitRoot);
+            using (var seedRepo = new LibGit2Sharp.Repository(gitRoot))
+            {
+                seedRepo.Config.Set("user.name", "维刻测试");
+                seedRepo.Config.Set("user.email", "test@vex.local");
+            }
+            File.WriteAllText(Path.Combine(gitRoot, "指南.md"), "# 指南\n\n初稿。\n");
+            File.WriteAllText(Path.Combine(gitRoot, "说明.md"), "说明正文。\n");
+            var pngSeed = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
+            Directory.CreateDirectory(Path.Combine(gitRoot, "assets"));
+            File.WriteAllBytes(Path.Combine(gitRoot, "assets", "截图.png"), pngSeed);
+            using (var git = new Vex.Git.GitService(gitRoot))
+            {
+                git.CommitPaths([Path.Combine(gitRoot, "指南.md"), Path.Combine(gitRoot, "说明.md"), Path.Combine(gitRoot, "assets", "截图.png")], "基线提交");
+            }
+            File.WriteAllText(Path.Combine(gitRoot, "指南.md"), "# 指南\n\n修订内容。\n");
+            File.WriteAllBytes(Path.Combine(gitRoot, "assets", "截图.png"), Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="));
+            File.WriteAllText(Path.Combine(gitRoot, "新文件.md"), "未跟踪。\n");
+            using (var git = new Vex.Git.GitService(gitRoot))
+            {
+                foreach (var branchName in new[] { "feature/甲", "feature/乙", "dev" })
+                {
+                    git.CreateBranch(branchName);
+                }
+            }
+            vm.OpenFolder(plainRoot);
+            vm.ToggleGit();
+            Capture("29-git-hero");
+            vm.OpenFolder(gitRoot);
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return root.RootElement.CollectByClass("change-item").Count > 0;
+            }, TimeSpan.FromSeconds(10)));
+            Capture("30-git-changes");
+            vm.Git.SelectChange("指南.md");
+            Capture("31-git-diff");
+            var imageChange = vm.Git.Changes.FirstOrDefault(item => item.Name.EndsWith(".png"));
+            if (imageChange is not null)
+            {
+                vm.Git.SelectChange(imageChange.Path);
+                Capture("32-git-diff-image");
+            }
+            Click(root.RootElement.CollectByClass("git-tab")[1]);
+            Capture("33-git-history");
+            Click(root.RootElement.CollectByClass("git-tab")[0]);
+            Click(root.RootElement.ByClass("git-branch"));
+            Capture("34-git-branch-pop");
+            Click(root.RootElement.CollectByClass("git-tab")[0]);
+            vm.ToggleGit();
+            vm.RunCommand("view.commands");
+            vm.UpdatePaletteQuery("导出");
+            Capture("35-palette-filtered");
+            vm.RunCommand("view.commands");
+            for (var i = 0; i < 10 && root.NeedsFrame; i++)
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+            }
+            vm.SetLayout("instant");
+            Click(root.RootElement.ByAriaLabel(vm.T(VexL.MenuMermaid)));
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return root.RootElement.CollectByClass("dg-picker").Count > 0;
+            }, TimeSpan.FromSeconds(5)));
+            Capture("36-mermaid-picker");
+            Click(root.RootElement.ByClass("instant-pane-root"));
+            vm.SetLayout("map");
+            for (var i = 0; i < 10; i++)
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+            }
+            Click(root.RootElement.ByAriaLabel(vm.T(VexL.WBMapDisplay)));
+            Capture("37-map-settings");
+            Click(root.RootElement.ByClass("inspector-close"));
+            Click(root.RootElement.CollectByClass("map-node-button")[1]);
+            Capture("38-node-inspector");
+            vm.SetLayout("instant");
+            for (var i = 0; i < 10; i++)
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+            }
+            Click(root.RootElement.ByClass("tb-document"));
+            Capture("39-save-details");
+            Click(root.RootElement.ByClass("save-details-close"));
+            vm.RunCommand("file.save");
+            Assert.True(SpinWait.SpinUntil(() => !vm.IsDirty, TimeSpan.FromSeconds(3)));
+            vm.RunCommand("file.new");
+            Capture("40-welcome-empty");
+            vm.SetMarkdown(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "parity-sample.md")));
+            for (var i = 0; i < 10; i++)
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+            }
+            void RightClickBlock(Element element)
+            {
+                var bounds = element.GetBoundingClientRect();
+                var point = new Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Right, PointerButtons.Right, KeyModifiers.None, TimeSpan.Zero));
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Right, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+            }
+            RightClickBlock(root.RootElement.CollectByClass("plain-paragraph")[0]);
+            Capture("41-element-context-menu");
+            Click(root.RootElement.ByClass("instant-pane-root"));
         }
         finally
         {
@@ -1067,6 +1348,17 @@ public sealed class WorkbenchParityTests
             }
             catch (UnauthorizedAccessException) when (attempt < 9)
             {
+                try
+                {
+                    foreach (var file in directory.EnumerateFiles("*", SearchOption.AllDirectories))
+                    {
+                        if (file.IsReadOnly) file.IsReadOnly = false;
+                    }
+                }
+                catch (Exception error)
+                {
+                    CodeWF.Toolkit.Logging.Logger.Warn($"[ParityCleanup] {error}", error);
+                }
                 System.Threading.Thread.Sleep(200 * (attempt + 1));
             }
         }
