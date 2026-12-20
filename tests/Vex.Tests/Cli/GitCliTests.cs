@@ -22,7 +22,7 @@ public sealed class GitCliTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        TestDirectory.Delete(_root);
     }
 
     private static (int Exit, string Output) Run(params string[] args)
@@ -150,7 +150,7 @@ public sealed class GitCliTests : IDisposable
         }
         finally
         {
-            try { Directory.Delete(plain, recursive: true); } catch { }
+            TestDirectory.Delete(plain);
         }
     }
 }

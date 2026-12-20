@@ -22,6 +22,7 @@ public sealed class HeadlessGitPaneTests : IDisposable
     private const float ViewportHeight = 760;
 
     private readonly string _root;
+    private UIRoot? _mounted;
 
     public HeadlessGitPaneTests()
     {
@@ -40,7 +41,8 @@ public sealed class HeadlessGitPaneTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        _mounted?.Unmount();
+        TestDirectory.Delete(_root);
     }
 
     private static string[] StyleSources()
@@ -75,6 +77,7 @@ public sealed class HeadlessGitPaneTests : IDisposable
         vm.OpenFolder(_root);
 
         root.Mount(new WorkbenchView { Vm = vm });
+        _mounted = root;
         for (var i = 0; i < 10 && root.NeedsFrame; i++)
         {
             root.RunFrame();
@@ -161,7 +164,9 @@ public sealed class HeadlessGitPaneTests : IDisposable
         }
         finally
         {
-            try { Directory.Delete(plain, recursive: true); } catch { }
+            _mounted?.Unmount();
+            _mounted = null;
+            TestDirectory.Delete(plain);
         }
     }
 

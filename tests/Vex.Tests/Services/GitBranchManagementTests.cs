@@ -27,7 +27,7 @@ public sealed class GitBranchManagementTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        TestDirectory.Delete(_root);
     }
 
     private (GitViewModel Vm, string RepoRoot) CreateViewModel()

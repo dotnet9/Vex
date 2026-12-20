@@ -44,7 +44,8 @@ public static class TextConvResolver
         }
         finally
         {
-            try { File.Delete(tempFile); } catch {  }
+            try { File.Delete(tempFile); }
+            catch (Exception error) { CodeWF.Toolkit.Logging.Logger.Warn($"[TextConv.Cleanup] {error.Message}", error); }
         }
     }
 

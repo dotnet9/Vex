@@ -22,7 +22,7 @@ public sealed class GitViewModelOperationsTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        TestDirectory.Delete(_root);
     }
 
     private static void Run(params string[] args)

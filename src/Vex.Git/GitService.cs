@@ -579,7 +579,7 @@ public sealed class GitService : IDisposable
             return;
         }
         try { repo.Index.Remove(path); }
-        catch (ArgumentException) {  }
+        catch (ArgumentException error) { CodeWF.Toolkit.Logging.Logger.Warn($"[GitService] {error.Message}", error); }
         var full = System.IO.Path.Combine(_repoRoot, path.Replace('/', System.IO.Path.DirectorySeparatorChar));
         if (File.Exists(full)) File.Delete(full);
     }

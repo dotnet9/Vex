@@ -23,7 +23,7 @@ public sealed class GitPanelTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        TestDirectory.Delete(_root);
     }
 
     private GitViewModel CreateViewModel() => new(new I18nService());
@@ -48,7 +48,7 @@ public sealed class GitPanelTests : IDisposable
         }
         finally
         {
-            try { Directory.Delete(plain, recursive: true); } catch { }
+            TestDirectory.Delete(plain);
         }
         vm.Open(_root);
         Assert.True(vm.HasRepo);

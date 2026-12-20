@@ -72,7 +72,7 @@ public sealed class GitWorkspaceFlowTests
                     platform.RunFrame();
                 }
                 Assert.Empty(diagnostics);
-                if (name is not null && Environment.GetEnvironmentVariable("VEX_PARITY_OUTPUT") is { Length: > 0 } output)
+                if (name is not null && Environment.GetEnvironmentVariable("VEX_INTERACTION_OUTPUT") is { Length: > 0 } output)
                 {
                     Directory.CreateDirectory(output);
                     PngCodec.Save(window.Framebuffer!, Path.Combine(output, name + ".png"));

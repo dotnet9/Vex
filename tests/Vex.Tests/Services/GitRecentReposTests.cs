@@ -21,7 +21,7 @@ public sealed class GitRecentReposTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        TestDirectory.Delete(_root);
     }
 
     private sealed class MemorySettings : IAppSettingsStore
