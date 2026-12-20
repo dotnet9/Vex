@@ -143,6 +143,87 @@ public sealed class TypographyService
         };
     }
 
+    public bool IsBuiltIn(string key) => _themes.Find(theme => string.Equals(theme.Key, key, StringComparison.OrdinalIgnoreCase)) is not null
+        && _custom.Find(spec => spec.Key == key) is null;
+
+    public string BuildBlockCss(string key)
+    {
+        var theme = Find(key);
+        if (theme is null) return string.Empty;
+        var scope = "[data-typography=\"" + key + "\"]";
+        var pieces = new List<string>();
+        var bodyFontFamily = string.Empty;
+        foreach (var (selectorGroup, declarations) in ParseRuleBlocks(theme.Rules))
+        foreach (var selector in selectorGroup.Split(','))
+        {
+            var name = selector.Trim();
+            var level = name.Length == 7 && name.StartsWith("BODY h", StringComparison.Ordinal) && char.IsAsciiDigit(name[6])
+                ? name[6]
+                : default(char?);
+            if (level is { } headingLevel)
+            {
+                var container = new List<string>();
+                var label = new List<string>();
+                foreach (var (property, value) in ParseDeclarations(declarations))
+                {
+                    if (property is "font-size" or "margin-top" or "margin-bottom") container.Add(property + ":" + value);
+                    else label.Add(NormalizeDeclaration(property, value));
+                }
+                if (container.Count > 0) pieces.Add(scope + " .instant-heading[data-level=\"" + headingLevel + "\"]{" + string.Join(";", container) + "}");
+                if (label.Count > 0) pieces.Add(scope + " .instant-heading[data-level=\"" + headingLevel + "\"] .heading-label{" + string.Join(";", label) + "}");
+            }
+            else if (name == "BODY blockquote")
+            {
+                pieces.Add(scope + " .plain-quote .paragraph-text{" + NormalizeDeclarations(declarations) + "}");
+            }
+            else if (name == "BODY p")
+            {
+                pieces.Add(scope + " .plain-paragraph{" + NormalizeDeclarations(declarations) + "}");
+            }
+            else if (name == "BODY")
+            {
+                var fontFamily = ExtractDeclaration(declarations, "font-family");
+                if (fontFamily.Length > 0) bodyFontFamily = fontFamily;
+            }
+        }
+        if (bodyFontFamily.Length > 0)
+        {
+            pieces.Add(scope + " .heading-label," + scope + " .paragraph-text," + scope + " .preview-body{font-family:" + bodyFontFamily + "}");
+        }
+        return string.Join("\n", pieces);
+    }
+
+    private static IEnumerable<(string Selectors, string Declarations)> ParseRuleBlocks(string rules)
+    {
+        foreach (System.Text.RegularExpressions.Match match
+            in System.Text.RegularExpressions.Regex.Matches(rules, "([^{}]+)\\{([^{}]*)\\}"))
+        {
+            yield return (match.Groups[1].Value, match.Groups[2].Value);
+        }
+    }
+
+    private static IEnumerable<(string Property, string Value)> ParseDeclarations(string declarations) =>
+        declarations.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(declaration =>
+            {
+                var separator = declaration.IndexOf(':');
+                return separator <= 0
+                    ? (string.Empty, string.Empty)
+                    : (declaration[..separator].Trim(), declaration[(separator + 1)..].Trim());
+            })
+            .Where(pair => pair.Item1.Length > 0)
+            .Select(pair => (pair.Item1, pair.Item2));
+
+    private static string NormalizeDeclarations(string declarations) => string.Join(";", ParseDeclarations(declarations)
+        .Select(pair => NormalizeProperty(pair.Property) + ":" + pair.Value));
+
+    private static string NormalizeDeclaration(string property, string value) => NormalizeProperty(property) + ":" + value;
+
+    private static string NormalizeProperty(string property) => property == "background" ? "background-color" : property;
+
+    private static string ExtractDeclaration(string declarations, string property) =>
+        ParseDeclarations(declarations).FirstOrDefault(pair => pair.Property == property).Value ?? string.Empty;
+
     public TypographyTheme RegisterCustom(CustomTypographySpec spec)
     {
         spec = spec with { FontFamily = NormalizeFontFamily(spec.FontFamily) };

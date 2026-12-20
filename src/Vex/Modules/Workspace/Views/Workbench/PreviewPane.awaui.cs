@@ -47,6 +47,7 @@ public sealed partial class PreviewPane
     private State<string>? _preview;
     private MarkdownView? _view;
     private PointerEvent? _press;
+    private AwAUI.Css.Cascade.CascadeStyleSheet? _typographySheet;
     private readonly State<double> _typeSize = new(16);
     private readonly State<double> _typeLeading = new(30.4);
 
@@ -65,7 +66,22 @@ public sealed partial class PreviewPane
             root.Input.PreviewKeyDown += ReaderKeyDown;
         }
         RefreshWritingMetrics();
+        ApplyTypographyStylesheet();
         Invalidate();
+    }
+
+    private void ApplyTypographyStylesheet()
+    {
+        var pipeline = Root?.Pipeline as RenderPipeline;
+        if (pipeline is null) return;
+        if (_typographySheet is not null)
+        {
+            pipeline.RemoveStyleSheet(_typographySheet);
+            _typographySheet = null;
+        }
+        var css = Vm.TypographyService.BuildBlockCss(Vm.TypographyKey);
+        if (css.Length == 0) return;
+        _typographySheet = pipeline.AddStyleSheet(css, "vex-preview-typography-" + Vm.TypographyKey);
     }
 
     private void RefreshWritingMetrics()
@@ -107,6 +123,11 @@ public sealed partial class PreviewPane
             root.Input.PreviewKeyDown -= ReaderKeyDown;
         }
         _readers.Clear();
+        if (_typographySheet is not null && Root?.Pipeline is RenderPipeline pipeline)
+        {
+            pipeline.RemoveStyleSheet(_typographySheet);
+            _typographySheet = null;
+        }
         Vm.ThemeService.ThemeChanged -= OnAppThemeChanged;
         Vm.PropertyChanged -= OnVmPropertyChanged;
         Pipeline.Dispose();
@@ -120,6 +141,7 @@ public sealed partial class PreviewPane
     private void OnAppThemeChanged()
     {
         RefreshWritingMetrics();
+        ApplyTypographyStylesheet();
         if (_view is not null)
         {
             _view.Theme = BuildTheme();

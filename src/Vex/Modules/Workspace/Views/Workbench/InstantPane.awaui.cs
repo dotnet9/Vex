@@ -22,6 +22,7 @@ public sealed partial class InstantPane
 {
     private PointerEvent? _press;
     private readonly List<MarkdownView> _blockViews = new();
+    private AwAUI.Css.Cascade.CascadeStyleSheet? _typographySheet;
     public WorkbenchViewModel Vm { get; set; } = null!;
 
     public bool Reader { get; set; }
@@ -55,13 +56,14 @@ public sealed partial class InstantPane
     protected override void OnMount()
     {
         ReaderSelectionCopyQuery = () => CopySelectionText();
-        Root.Input.PreviewKeyDown += OnReaderKeyDown;
+        Root!.Input.PreviewKeyDown += OnReaderKeyDown;
         ReaderSelectionSelectAll = () =>
         {
             if (Reader) SelectAllReader();
         };
         ReaderSelectionClear = ClearReaderSelection;
         ApplyTypography();
+        ApplyTypographyStylesheet();
         Pipeline.Configure(Vm.Writing.Markdown);
         Pipeline.Update(Vm.FilePath);
         Vm.PropertyChanged += OnVmPropertyChanged;
@@ -75,12 +77,17 @@ public sealed partial class InstantPane
 
     protected override void OnUnmount()
     {
-        Root.Input.PreviewKeyDown -= OnReaderKeyDown;
+        Root!.Input.PreviewKeyDown -= OnReaderKeyDown;
         ReaderSelectionCopyQuery = null;
         ReaderSelectionSelectAll = null;
         ReaderSelectionClear = null;
         ClearReaderSelection();
         _blockViews.Clear();
+        if (_typographySheet is not null && Root?.Pipeline is RenderPipeline pipeline)
+        {
+            pipeline.RemoveStyleSheet(_typographySheet);
+            _typographySheet = null;
+        }
         Vm.PropertyChanged -= OnVmPropertyChanged;
         Vm.ThemeService.ThemeChanged -= RefreshTypography;
         Vm.OutlineNavigated -= ScrollToHeading;
@@ -180,8 +187,25 @@ public sealed partial class InstantPane
         });
     }
 
+    private bool _geometryPending;
+
+    private void MarkGeometryPending()
+    {
+        _geometryPending = true;
+        Root?.RequestAfterLayout(() => _geometryPending = false);
+    }
+
+    private void SweepStalePresses()
+    {
+        foreach (var view in _blockViews)
+        {
+            Vex.Services.MarkdownSelectionInterop.EndStalePress(view, _press);
+        }
+    }
+
     private int ComputeDropSlot(float y)
     {
+        if (_geometryPending) return -1;
         if (_scroll.Current is not { } scroll) return -1;
         var blocks = Blocks();
         if (blocks.Count == 0 || scroll.Children.Count < blocks.Count) return -1;
@@ -326,6 +350,23 @@ public sealed partial class InstantPane
     {
         ApplyTypography();
         Invalidate();
+    }
+
+    private void ApplyTypographyStylesheet()
+    {
+        SweepStalePresses();
+        MarkGeometryPending();
+        var pipeline = Root?.Pipeline as RenderPipeline;
+        if (pipeline is null) return;
+        if (_typographySheet is not null)
+        {
+            pipeline.RemoveStyleSheet(_typographySheet);
+            _typographySheet = null;
+        }
+        if (Vm.TypographyService.IsBuiltIn(Vm.TypographyKey)) return;
+        var css = Vm.TypographyService.BuildBlockCss(Vm.TypographyKey);
+        if (css.Length == 0) return;
+        _typographySheet = pipeline.AddStyleSheet(css, "vex-typography-" + Vm.TypographyKey);
     }
 
     private void ApplyTypography()
@@ -527,6 +568,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
 
     private InstantBlock? BlockAt(float y)
     {
+        if (_geometryPending) return null;
         if (_scroll.Current is not { } scroll) return null;
         var blocks = Blocks();
         if (blocks.Count == 0 || scroll.Children.Count < blocks.Count) return null;
@@ -549,6 +591,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
 
     private (int Block, int Offset)? CaretAt(float x, float y)
     {
+        if (_geometryPending) return null;
         if (_scroll.Current is null) return null;
         var block = BlockAt(y);
         if (block is null || block.Index >= _scroll.Current.Children.Count) return null;
@@ -629,6 +672,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
             if (_blockViews.Contains(view) is false)
             {
                 _blockViews.Add(view);
+                MarkGeometryPending();
                 if (Reader) ReaderReady?.Invoke(view);
                 if (Vm.FindMatches.Count > 0) Root?.RequestAfterLayout(HighlightRenderedBlocks);
             }
@@ -668,6 +712,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         if (e.PropertyName is nameof(WorkbenchViewModel.TypographyKey) or nameof(WorkbenchViewModel.ReadingZoom) or nameof(WorkbenchViewModel.TypographyThemes))
         {
             ApplyTypography();
+            ApplyTypographyStylesheet();
             Invalidate();
         }
         if (!_typing && e.PropertyName == nameof(WorkbenchViewModel.MapVersion))
@@ -1096,7 +1141,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         var value = _draft.Value;
         var caret = Math.Min(_slashInsertOffset, value.Length);
         _draft.Value = value[..caret] + insert + value[caret..];
-        Vm.Markdown = _edit.Update(_draft.Value);
+        Vm.Markdown = _edit!.Update(_draft.Value);
     }
 
     private int _slashIndex;
