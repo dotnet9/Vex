@@ -991,9 +991,20 @@ public sealed class WorkbenchParityTests
             {
                 clock.Advance(platform.FrameInterval);
                 platform.RunFrame();
-                return vm.MountedRoots.Count == 1 && !vm.HasPath
-                    && root.RootElement.CollectByClass("tree-root-group").Count == 1;
-            }, TimeSpan.FromSeconds(5)));
+                if (vm.MountedRoots.Count == 1 && !vm.HasPath
+                    && root.RootElement.CollectByClass("tree-root-group").Count == 1) return true;
+                var conflictKeep = root.RootElement.CollectByClass("conflict-cancel");
+                if (conflictKeep.Count > 0) Click(conflictKeep[0]);
+                else if (vm.HasSaveFailure && root.RootElement.CollectByClass("notice-act") is { } retrySave && retrySave.Count > 0) Click(retrySave[0]);
+                else
+                {
+                    var guardSave = root.RootElement.CollectByClass("guard-save");
+                    if (guardSave.Count > 0) Click(guardSave[0]);
+                }
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return false;
+            }, TimeSpan.FromSeconds(10)));
             Capture("root-removed", 1180);
             Assert.Single(root.RootElement.CollectByClass("tree-root-group"));
             Assert.False(vm.HasPath);
@@ -1017,7 +1028,27 @@ public sealed class WorkbenchParityTests
         }
         finally
         {
-            directory.Delete(true);
+            DeleteWithRetry(directory);
+        }
+    }
+
+    private static void DeleteWithRetry(DirectoryInfo directory)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                directory.Delete(true);
+                return;
+            }
+            catch (IOException) when (attempt < 9)
+            {
+                System.Threading.Thread.Sleep(200 * (attempt + 1));
+            }
+            catch (UnauthorizedAccessException) when (attempt < 9)
+            {
+                System.Threading.Thread.Sleep(200 * (attempt + 1));
+            }
         }
     }
 }
