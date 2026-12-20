@@ -273,6 +273,47 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(PreferencesVersion));
     }
 
+    public void SetFileListMode(string mode)
+    {
+        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with { FileListKey = mode });
+    }
+
+    public void SetSidebarWidth(float width)
+    {
+        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with { SidebarWidth = width });
+    }
+
+    public string GenerateMcpToken()
+    {
+        var token = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N").Substring(0, 16);
+        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { McpAuthorizationToken = token });
+        return token;
+    }
+
+    public void PersistExpansion(IReadOnlyCollection<string> folders)
+    {
+        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with
+        {
+            ExpandedFolders = folders.ToList(),
+            WorkspaceRoots = MountedRootPaths.ToList(),
+        });
+    }
+
+    public void SetLinkOpenMode(string key)
+    {
+        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { LinkOpenMode = key });
+    }
+
+    public void SetLinkDirectoryAction(string key)
+    {
+        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { LinkDirectoryAction = key });
+    }
+
+    public void SetExternalEditorPath(string path)
+    {
+        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { ExternalEditorPath = path });
+    }
+
     public void SetExportDefaults(string format, string directory, bool openAfter)
     {
         DefaultExportFormat = format is "html" or "pdf" or "png" or "docx" or "md" ? format : "html";

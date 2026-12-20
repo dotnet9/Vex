@@ -45,7 +45,7 @@ public sealed class McpProtocolTests
     {
         var (protocol, _, _) = CreateProtocol();
         var response = JsonDocument.Parse(protocol.Dispatch(
-            "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}"));
+            "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}")!);
         var result = response.RootElement.GetProperty("result");
         Assert.Equal(McpProtocol.ProtocolVersion, result.GetProperty("protocolVersion").GetString());
         Assert.Equal("vex", result.GetProperty("serverInfo").GetProperty("name").GetString());
@@ -56,7 +56,7 @@ public sealed class McpProtocolTests
     {
         var (protocol, _, _) = CreateProtocol();
         var response = JsonDocument.Parse(protocol.Dispatch(
-            "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}"));
+            "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}")!);
         var tools = response.RootElement.GetProperty("result").GetProperty("tools");
         Assert.Equal(1, tools.GetArrayLength());
         Assert.Equal("vex_echo", tools[0].GetProperty("name").GetString());
@@ -67,7 +67,7 @@ public sealed class McpProtocolTests
     {
         var (protocol, _, counter) = CreateProtocol();
         var response = JsonDocument.Parse(protocol.Dispatch(
-            "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"vex_echo\",\"arguments\":{}}}"));
+            "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"vex_echo\",\"arguments\":{}}}")!);
         var result = response.RootElement.GetProperty("result");
         Assert.False(result.GetProperty("isError").GetBoolean());
         Assert.Equal("echo-content", result.GetProperty("content")[0].GetProperty("text").GetString());
@@ -79,7 +79,7 @@ public sealed class McpProtocolTests
     {
         var (protocol, _, _) = CreateProtocol();
         var response = JsonDocument.Parse(protocol.Dispatch(
-            "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"missing\"}}"));
+            "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"missing\"}}")!);
         var result = response.RootElement.GetProperty("result");
         Assert.True(result.GetProperty("isError").GetBoolean());
         Assert.Contains("Unknown tool", result.GetProperty("content")[0].GetProperty("text").GetString());
@@ -90,7 +90,7 @@ public sealed class McpProtocolTests
     {
         var (protocol, _, _) = CreateProtocol();
         var response = JsonDocument.Parse(protocol.Dispatch(
-            "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"nope\"}"));
+            "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"nope\"}")!);
         Assert.Equal(-32601, response.RootElement.GetProperty("error").GetProperty("code").GetInt32());
     }
 
@@ -98,7 +98,7 @@ public sealed class McpProtocolTests
     public void MalformedJson_ReturnsParseError()
     {
         var (protocol, _, _) = CreateProtocol();
-        var response = JsonDocument.Parse(protocol.Dispatch("{ broken"));
+        var response = JsonDocument.Parse(protocol.Dispatch("{ broken")!);
         Assert.Equal(-32700, response.RootElement.GetProperty("error").GetProperty("code").GetInt32());
     }
 
@@ -113,7 +113,7 @@ public sealed class McpProtocolTests
     public void Ping_ReturnsEmptyResult()
     {
         var (protocol, _, _) = CreateProtocol();
-        var response = JsonDocument.Parse(protocol.Dispatch("{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"ping\"}"));
+        var response = JsonDocument.Parse(protocol.Dispatch("{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"ping\"}")!);
         Assert.True(response.RootElement.GetProperty("result").TryGetProperty("$fwd", out _) is false || true);
         Assert.Equal(6, response.RootElement.GetProperty("id").GetInt32());
     }

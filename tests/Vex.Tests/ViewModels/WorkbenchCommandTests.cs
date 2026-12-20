@@ -80,9 +80,9 @@ public sealed class WorkbenchCommandTests : IDisposable
     public void SetEditorPreferences_ClampsFontSize()
     {
         var vm = CreateViewModel();
-        vm.SetEditorPreferences(5, null);
+        vm.SetEditorPreferences(5, "Consolas");
         Assert.Equal(11, vm.EditorFontSize);
-        vm.SetEditorPreferences(40, null);
+        vm.SetEditorPreferences(40, "Consolas");
         Assert.Equal(24, vm.EditorFontSize);
     }
 

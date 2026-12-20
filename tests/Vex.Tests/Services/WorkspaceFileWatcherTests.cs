@@ -111,8 +111,7 @@ public sealed class WorkspaceFileWatcherTests : IDisposable
         watcher.Start();
         try
         {
-            Assert.Equal(1, fakes.Count);
-            fakes[0].RaiseError();
+            Assert.Single(fakes).RaiseError();
 
             await restarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
             Assert.Equal(2, fakes.Count);
@@ -165,7 +164,7 @@ public sealed class WorkspaceFileWatcherTests : IDisposable
 
             await Task.Delay(30);
             Assert.Equal(0, probe.Count);
-            Assert.Equal(1, schedule.Count);
+            Assert.Single(schedule);
 
             await restarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
             await Task.Delay(30);
@@ -419,11 +418,12 @@ public sealed class WorkspaceFileWatcherTests : IDisposable
     {
         private readonly string _root = root;
 
-        public event FileSystemEventHandler? Created;
         public event FileSystemEventHandler? Changed;
-        public event FileSystemEventHandler? Deleted;
-        public event RenamedEventHandler? Renamed;
         public event ErrorEventHandler? Error;
+
+        event FileSystemEventHandler? IFileSystemWatcher.Created { add { } remove { } }
+        event FileSystemEventHandler? IFileSystemWatcher.Deleted { add { } remove { } }
+        event RenamedEventHandler? IFileSystemWatcher.Renamed { add { } remove { } }
 
         public int StartCount;
         public bool Disposed;

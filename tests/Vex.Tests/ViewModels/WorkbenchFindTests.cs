@@ -133,7 +133,7 @@ public sealed class WorkbenchFindTests : IDisposable
         vm.ReplaceCurrent("丙");
 
         Assert.Equal("丙乙甲", vm.Markdown);
-        Assert.Equal(1, vm.FindMatches.Count);
+        Assert.Single(vm.FindMatches);
     }
 
     [Fact]

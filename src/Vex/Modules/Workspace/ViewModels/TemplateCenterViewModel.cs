@@ -181,9 +181,9 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
 
     public bool Apply()
     {
-        if (!CanApply || Preview is not { } preview) return false;
+        if (!CanApply || Preview is not { } preview || Selected is not { } selected) return false;
         workbench.SetMarkdown(preview.Body);
-        workbench.SetStatus(workbench.T(VexL.TemplateAppliedToast, Selected.Name));
+        workbench.SetStatus(workbench.T(VexL.TemplateAppliedToast, selected.Name));
         return true;
     }
 

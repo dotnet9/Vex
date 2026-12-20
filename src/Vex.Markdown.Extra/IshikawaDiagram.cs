@@ -31,7 +31,6 @@ internal static class IshikawaDiagram
                 leftNeed = Math.Max(leftNeed, branchDx + need + 24);
             }
 
-        const float spineMargin = 130;
         var spineUsable = Math.Max(340, categories.Count * 120);
         var width = leftNeed + spineUsable + headWidth + 48;
         var height = branchLength * 2 + 96;

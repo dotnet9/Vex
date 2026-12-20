@@ -54,7 +54,7 @@ public sealed class StreamMarkSpikeTests
     }
 
     [Fact]
-    public void LoadNow_FiftyThousandChars_ParsesWithinBudget()
+    public async Task LoadNow_FiftyThousandChars_ParsesWithinBudget()
     {
         var markdown = BuildLargeDocument(50_000);
         Assert.True(markdown.Length >= 50_000);
@@ -62,7 +62,7 @@ public sealed class StreamMarkSpikeTests
         var clock = Stopwatch.StartNew();
 
         document.LoadNow(markdown);
-        document.WhenIdle().GetAwaiter().GetResult();
+        await document.WhenIdle();
 
         clock.Stop();
         Console.WriteLine($"[SPIKE] LoadNow {markdown.Length} chars = {clock.ElapsedMilliseconds} ms");
@@ -70,7 +70,7 @@ public sealed class StreamMarkSpikeTests
     }
 
     [Fact]
-    public void AppendStreaming_FiftyThousandChars_InHundredChunks_CompletesWithinBudget()
+    public async Task AppendStreaming_FiftyThousandChars_InHundredChunks_CompletesWithinBudget()
     {
         var markdown = BuildLargeDocument(50_000);
         var document = new StreamingDocument();
@@ -82,7 +82,7 @@ public sealed class StreamMarkSpikeTests
             document.Append(markdown.Substring(offset, Math.Min(chunkSize, markdown.Length - offset)));
         }
         document.Complete();
-        document.WhenIdle().GetAwaiter().GetResult();
+        await document.WhenIdle();
 
         clock.Stop();
         Console.WriteLine($"[SPIKE] Stream 100 chunks {markdown.Length} chars = {clock.ElapsedMilliseconds} ms");
@@ -90,18 +90,18 @@ public sealed class StreamMarkSpikeTests
     }
 
     [Fact]
-    public void IncrementalEdit_AfterLoad_CompletesWithinBudget()
+    public async Task IncrementalEdit_AfterLoad_CompletesWithinBudget()
     {
         var markdown = BuildLargeDocument(50_000);
         var document = new StreamingDocument();
         document.LoadNow(markdown);
-        document.WhenIdle().GetAwaiter().GetResult();
+        await document.WhenIdle();
 
         var edited = markdown.Insert(markdown.Length / 2, "\n\n## 插入的新章节\n\n插入正文内容。\n");
         var clock = Stopwatch.StartNew();
 
         document.LoadNow(edited);
-        document.WhenIdle().GetAwaiter().GetResult();
+        await document.WhenIdle();
 
         clock.Stop();
         Console.WriteLine($"[SPIKE] Reload after insert {edited.Length} chars = {clock.ElapsedMilliseconds} ms");

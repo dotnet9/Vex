@@ -8,12 +8,12 @@ namespace Vex.Tests.Spike;
 public sealed class StreamingRemendTests
 {
     [Fact]
-    public void Streaming_UnclosedCodeFence_RendersGracefully()
+    public async Task Streaming_UnclosedCodeFence_RendersGracefully()
     {
         var document = new StreamingDocument();
         document.Append("# 标题\n\n```csharp\nclass A\n");
         document.Complete();
-        document.WhenIdle().GetAwaiter().GetResult();
+        await document.WhenIdle();
 
         var snapshot = document.Latest;
         Assert.NotNull(snapshot);
@@ -21,25 +21,25 @@ public sealed class StreamingRemendTests
     }
 
     [Fact]
-    public void Streaming_IncompleteBold_DoesNotCrash()
+    public async Task Streaming_IncompleteBold_DoesNotCrash()
     {
         var document = new StreamingDocument();
         document.Append("正常文本 **未闭合");
         document.Complete();
-        document.WhenIdle().GetAwaiter().GetResult();
+        await document.WhenIdle();
 
         Assert.NotNull(document.Latest);
     }
 
     [Fact]
-    public void Streaming_PartialTable_GrowsIncrementally()
+    public async Task Streaming_PartialTable_GrowsIncrementally()
     {
         var document = new StreamingDocument();
         document.Append("| 列一 |\n| --- |\n");
         document.Append("| 甲 |\n");
         document.Append("| 乙 |\n");
         document.Complete();
-        document.WhenIdle().GetAwaiter().GetResult();
+        await document.WhenIdle();
 
         var table = document.Latest.Blocks.OfType<StreamMark.Core.Model.TableBlock>().SingleOrDefault();
         Assert.NotNull(table);
@@ -47,15 +47,15 @@ public sealed class StreamingRemendTests
     }
 
     [Fact]
-    public void Streaming_ResetClearsContent()
+    public async Task Streaming_ResetClearsContent()
     {
         var document = new StreamingDocument();
         document.Append("# 旧内容\n");
         document.Complete();
-        document.WhenIdle().GetAwaiter().GetResult();
+        await document.WhenIdle();
 
         document.Reset("新内容");
-        document.WhenIdle().GetAwaiter().GetResult();
+        await document.WhenIdle();
 
         Assert.True(document.Latest.Blocks.Any());
     }

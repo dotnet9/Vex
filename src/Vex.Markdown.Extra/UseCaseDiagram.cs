@@ -26,7 +26,7 @@ internal static class UseCaseDiagram
         var palette = ExtraPalette.From(options);
         var svg = new ExtraSvgBuilder();
 
-        const float actorW = 64, actorH = 74, caseW = 172, caseH = 54;
+        const float actorW = 64, actorH = 74, caseW = 172;
         var horizontal = model.Horizontal;
 
         var sizes = new Dictionary<string, (float W, float H)>(StringComparer.Ordinal);

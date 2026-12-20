@@ -224,7 +224,7 @@ public sealed class DocumentRenameDeleteTests : IDisposable
 
         vm.RemoveRoot(root);
 
-        Assert.False(vm.MountedRootPaths.Contains(root, StringComparer.OrdinalIgnoreCase));
+        Assert.DoesNotContain(root, vm.MountedRootPaths, StringComparer.OrdinalIgnoreCase);
         Assert.True(Directory.Exists(root));
     }
 

@@ -3,7 +3,9 @@
     @if (_saveFailureVisible?.Value is true)
     {
         <div class="notice-row" data-kind="error" role="alert">
-            <div class="notice-msg"><text class="notice-strong">@Vm.T(VexL.NoticeSaveFailedFormat, Vm.SaveFailurePath ?? string.Empty)</text></div>
+            <div class="notice-msg">
+                <text class="notice-strong">@Vm.T(VexL.NoticeSaveFailedFormat, Vm.SaveFailurePath ?? string.Empty)</text>
+            </div>
             <Button Class="notice-act" @onclick="RetrySave">@T(VexL.NoticeRetrySave)</Button>
             <Button Class="notice-x" AriaLabel="@T(VexL.NoticeDismiss)" @onclick="() => Vm.ClearSaveFailure()">×</Button>
         </div>
@@ -11,14 +13,19 @@
     @if (Vm.DraftWriteFailed)
     {
         <div class="notice-row" data-kind="error" role="alert">
-            <div class="notice-msg"><text class="notice-strong">@Vm.T(VexL.NoticeSaveFailedFormat, T(VexL.SaveDetailsDraftLabel))</text></div>
+            <div class="notice-msg">
+                <text class="notice-strong">@Vm.T(VexL.NoticeSaveFailedFormat, T(VexL.SaveDetailsDraftLabel))</text>
+            </div>
             <Button Class="notice-act" @onclick="Vm.RetryDraft">@T(VexL.NoticeRetrySave)</Button>
         </div>
     }
     @if (_noticeExternal.Value)
     {
         <div class="notice-row" role="status">
-            <div class="notice-msg"><text class="notice-strong">@T(VexL.ReviewExternalTitle)</text><text>@T(VexL.NoticeExternalBody)</text></div>
+            <div class="notice-msg">
+                <text class="notice-strong">@T(VexL.ReviewExternalTitle)</text>
+                <text>@T(VexL.NoticeExternalBody)</text>
+            </div>
             <Button Class="notice-act" @onclick="ShowExternalConflict">@T(VexL.NoticeExternalCompare)</Button>
             <Button Class="notice-x" AriaLabel="@T(VexL.NoticeDismiss)" @onclick="DismissExternalNotice">×</Button>
         </div>
@@ -26,7 +33,10 @@
     @if (_noticeDrafts.Value is { Count: > 0 } pendingDrafts)
     {
         <div class="notice-row" role="status">
-            <div class="notice-msg"><text class="notice-strong">@Vm.T(VexL.NoticeDraftsFormat, pendingDrafts.Count)</text><text>@T(VexL.DraftHint)</text></div>
+            <div class="notice-msg">
+                <text class="notice-strong">@Vm.T(VexL.NoticeDraftsFormat, pendingDrafts.Count)</text>
+                <text>@T(VexL.DraftHint)</text>
+            </div>
             <Button Class="notice-act primary" @onclick="() => OpenDraftFile(pendingDrafts[0])">@T(VexL.NoticeDraftsOpen)</Button>
             <Button Class="notice-act" @onclick="DismissDraftNotice">@T(VexL.DraftLater)</Button>
         </div>
@@ -236,7 +246,7 @@
             </div>
         </div>
     }
-    @if (!_openGuardVisible.Value && !Vm.IsGuiding && (_draftDetection?.Value ?? 0) > 0 && Vm.DetectedDraft is { } draft)
+    @if (!(_openGuardVisible?.Value ?? false) && !Vm.IsGuiding && (_draftDetection?.Value ?? 0) > 0 && Vm.DetectedDraft is { } draft)
     {
         <div class="overlay-layer review-layer">
             <div class="app-dialog review-dialog" role="alertdialog" aria-modal="true">
@@ -290,8 +300,12 @@
                         @if (_fullComparison.Value)
                         {
                             <div class="review-versions">
-                                <div class="review-body"><text>@_reviewCurrent</text></div>
-                                <div class="review-body"><text>@_reviewed.Value</text></div>
+                                <div class="review-body">
+                                    <text>@_reviewCurrent</text>
+                                </div>
+                                <div class="review-body">
+                                    <text>@_reviewed.Value</text>
+                                </div>
                             </div>
                         }
                     }
@@ -375,7 +389,6 @@
             </div>
         </div>
     }
-
     @if (_renameVisible?.Value ?? false)
     {
         <div class="overlay-layer">

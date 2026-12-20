@@ -339,11 +339,7 @@ public sealed partial class FileTreeView
     private void OnExpandedKeysChanged(IReadOnlyCollection<object> keys)
     {
         _expandedFolders = keys;
-        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with
-        {
-            ExpandedFolders = keys.OfType<string>().ToList(),
-            WorkspaceRoots = Vm.MountedRootPaths.ToList(),
-        });
+        Vm.PersistExpansion(keys.OfType<string>().ToList());
         Invalidate();
     }
 

@@ -137,7 +137,7 @@ public sealed class HeadlessMountTests : IDisposable
     {
         var (root, _) = MountWorkbench("light");
         var tree = root.RootElement.ByClass("tree-pane");
-        var column = tree.Parent;
+        var column = tree.Parent!;
         var frame = root.RootElement.ByClass("ws-frame");
         Assert.Equal(226, tree.BoundingRect.Width);
         Assert.Equal(frame.BoundingRect.Height, column.BoundingRect.Height);

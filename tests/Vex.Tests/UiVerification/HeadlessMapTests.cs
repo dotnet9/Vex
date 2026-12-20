@@ -112,7 +112,7 @@ public sealed class HeadlessMapTests : IDisposable
         var nodes = root.RootElement.CollectByClass("map-node");
         Assert.Equal(6, nodes.Count);
         Assert.Equal(3, nodes.Count(node => node.MapHas("content")));
-        Assert.Single(nodes.Where(node => node.MapHas("root")));
+        Assert.Single(nodes, node => node.MapHas("root"));
         var rootText = string.Join("", CollectTexts(nodes.First(node => node.MapHas("root"))));
         Assert.Contains("计划", rootText);
         var all = string.Join("", CollectTexts(root.RootElement.ByClass("map-scene")));

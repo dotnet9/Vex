@@ -50,8 +50,6 @@ public static class McpClientConfigBuilder
 
     public static string DefaultExecutable()
     {
-        return typeof(McpClientConfigBuilder).Assembly.Location is { Length: > 0 } assemblyPath
-            ? System.IO.Path.ChangeExtension(assemblyPath, ".exe")
-            : "Vex.exe";
+        return System.IO.Path.Combine(AppContext.BaseDirectory, "Vex.exe");
     }
 }

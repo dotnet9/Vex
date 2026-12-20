@@ -1,6 +1,5 @@
 @using System.IO
 @using AwAUI.Imaging
-@using AwAUI.UI
 
 <Image Class="sage-leaf" Source="@Leaf" Width="190" Height="258" />
 

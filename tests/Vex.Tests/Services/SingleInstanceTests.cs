@@ -155,7 +155,7 @@ public sealed class SingleInstanceTests : IDisposable
         var commands = new[] { new ForwardCommand(ForwardVerb.Open, @"D:\docs\a.md") };
         var callbackInvoked = false;
         var acquire = Task.Run(() => SingleInstance.TryAcquire(commands, _ => callbackInvoked = true));
-        Assert.False(acquire.WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult());
+        Assert.False(await acquire.WaitAsync(TimeSpan.FromSeconds(5)));
         await accepted.Task.WaitAsync(TimeSpan.FromSeconds(5));
         await acknowledged.Task.WaitAsync(TimeSpan.FromSeconds(5));
         await primaryTask.WaitAsync(TimeSpan.FromSeconds(5));

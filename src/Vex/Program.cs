@@ -101,7 +101,7 @@ public static class Program
             {
                 host.UseFluentTheme();
                 AwA.Arc.ArcTheme.Attach(host.Root);
-                Program.UiPost = action => host.Dispatcher.Post(action);
+                Program.UiPost = action => host.Dispatcher!.Post(action);
                 var panel = DevToolsPanel.Attach(host, ctx.Platform, ctx.Renderer, ctx.TextEngine);
                 if (openDevTools) panel.Open();
             })

@@ -363,7 +363,7 @@ public sealed partial class WorkbenchView
     {
         var mode = _fileListMode.Peek() == "list" ? "tree" : "list";
         _fileListMode.Value = mode;
-        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with { FileListKey = mode });
+        Vm.SetFileListMode(mode);
     }
 
     private Node RenderSearchResult(object? value)
@@ -831,8 +831,7 @@ public sealed partial class WorkbenchView
 
     private void GenerateMcpToken()
     {
-        var token = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N").Substring(0, 16);
-        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { McpAuthorizationToken = token });
+        Vm.GenerateMcpToken();
         Vm.SetStatus("MCP token generated");
     }
 
@@ -1007,8 +1006,9 @@ public sealed partial class WorkbenchView
         {
             return AwAUI.Imaging.PngCodec.Encode(image);
         }
-        catch (Exception)
+        catch (Exception error)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[EncodeImage] {error}", error);
             return null;
         }
     }
@@ -1038,7 +1038,7 @@ public sealed partial class WorkbenchView
             return;
         }
         _dropLeaveGate?.Dispose();
-        _dropLeaveGate = Root.Clock.Schedule(TimeSpan.FromMilliseconds(32), () =>
+        _dropLeaveGate = Root!.Clock!.Schedule(TimeSpan.FromMilliseconds(32), () =>
         {
             _dropLeaveGate = null;
             _dropHover.Value = false;
@@ -1292,7 +1292,7 @@ public sealed partial class WorkbenchView
         _sidebarColumn?.SetStyleOverride("width", null);
         _sidebarColumn = null;
         _sidebarWidth.Value = final;
-        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with { SidebarWidth = final });
+        Vm.SetSidebarWidth(final);
     }
 
     private void RecomputeSpotlight()
@@ -1533,7 +1533,7 @@ public sealed partial class WorkbenchView
             case 4: RunActPresentation(); return;
             case 5: RunActSaveShare(); return;
         }
-        _guideGateTimer = Root.Clock.Schedule(TimeSpan.FromSeconds(1.2), () =>
+        _guideGateTimer = Root!.Clock!.Schedule(TimeSpan.FromSeconds(1.2), () =>
         {
             _guideGateTimer = null;
             if (Vm.IsGuiding && Vm.GuideMode is "live") Vm.SetGuideGateReady(true);
@@ -1556,9 +1556,9 @@ public sealed partial class WorkbenchView
             }
             _guideActLength++;
             Vm.Markdown = text[.._guideActLength];
-            _guideActTimer = Root.Clock.Schedule(TimeSpan.FromMilliseconds(intervalMilliseconds), Tick);
+            _guideActTimer = Root!.Clock!.Schedule(TimeSpan.FromMilliseconds(intervalMilliseconds), Tick);
         }
-        _guideActTimer = Root.Clock.Schedule(TimeSpan.FromMilliseconds(intervalMilliseconds), Tick);
+        _guideActTimer = Root!.Clock!.Schedule(TimeSpan.FromMilliseconds(intervalMilliseconds), Tick);
     }
 
     private void GuideSet(string text)
@@ -1604,7 +1604,7 @@ public sealed partial class WorkbenchView
                 onOpened();
                 return;
             }
-            _guideActTimer = Root.Clock.Schedule(TimeSpan.FromMilliseconds(60), Tick);
+            _guideActTimer = Root!.Clock!.Schedule(TimeSpan.FromMilliseconds(60), Tick);
         }
         _guideActTimer = Root!.Clock!.Schedule(TimeSpan.FromMilliseconds(60), Tick);
     }
@@ -1846,18 +1846,13 @@ public sealed partial class WorkbenchView
     private void OpenSampleDocument()
     {
         var folder = Vex.Core.Services.BundledDocuments.SamplesFolder;
-        try
+        if (!Directory.Exists(folder))
         {
-            if (!Directory.Exists(folder))
-            {
-                Vm.SetStatus(T(VexL.HelpDetailDocumentNotFound));
-                return;
-            }
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(folder) { UseShellExecute = true });
+            Vm.SetStatus(T(VexL.HelpDetailDocumentNotFound));
+            return;
         }
-        catch (Exception error)
+        if (!Vex.Core.Shell.ShellOpenService.Open(folder))
         {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[WorkbenchView] {error}", error);
             Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
         }
     }
@@ -2026,16 +2021,9 @@ public sealed partial class WorkbenchView
 
     private void FinishExport(string target)
     {
-        if (Vm.ExportOpenAfter)
+        if (Vm.ExportOpenAfter && !Vex.Core.Shell.ShellOpenService.Open(target))
         {
-            try
-            {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(target) { UseShellExecute = true });
-            }
-            catch (Exception error)
-            {
-                CodeWF.Toolkit.Logging.Logger.Warn($"[Export.Open] {error}", error);
-            }
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Export.Open] 无法打开导出文件：{target}");
         }
     }
 
@@ -2145,13 +2133,8 @@ public sealed partial class WorkbenchView
 
     private void OpenHelpUrl(string url)
     {
-        try
+        if (!Vex.Core.Shell.ShellOpenService.Open(url))
         {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
-        }
-        catch (Exception error)
-        {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[HelpLink] {error}", error);
             Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
         }
     }

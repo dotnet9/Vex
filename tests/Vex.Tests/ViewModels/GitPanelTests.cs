@@ -109,8 +109,7 @@ public sealed class GitPanelTests : IDisposable
         Assert.True(vm.TryCommit("只提交甲", "正文说明", out var error));
         Assert.Equal(string.Empty, error);
         Assert.Equal("只提交甲", vm.History[0].Subject);
-        Assert.Equal(1, vm.Changes.Count);
-        Assert.Equal("乙.md", vm.Changes[0].Name);
+        Assert.Equal("乙.md", Assert.Single(vm.Changes).Name);
         Assert.False(vm.Changes[0].Checked);
     }
 

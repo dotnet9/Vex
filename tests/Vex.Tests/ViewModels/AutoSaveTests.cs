@@ -41,7 +41,6 @@ public sealed class AutoSaveTests : IDisposable
     private static (TaskCompletionSource Signal, IDisposable Attach) WatchSave(WorkbenchViewModel vm)
     {
         var signal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        System.CodeDom.Compiler.IndentedTextWriter _ = null!;
         IDisposable subscription = new SaveWatcher(vm, signal);
         return (signal, subscription);
     }

@@ -1,5 +1,4 @@
 @using Vex.Modules.Workspace.ViewModels
-@using System.Linq
 
 <div class="overlay-layer template-overlay">
     <div class="template-window" data-page="@Center.Page.ToString()" role="dialog" aria-label="@Title()" @ref="_dialog" tabindex="0" @onkeydown="HandleKey">
@@ -126,6 +125,7 @@
         </div>
     </div>
 </div>
+
 <style global>
     .template-window {
         display: flex;

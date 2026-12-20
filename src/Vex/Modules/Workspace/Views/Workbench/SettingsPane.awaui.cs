@@ -240,7 +240,7 @@ public sealed partial class SettingsPane
         if (index < 0 || index >= LinkOpenModes.Length) return;
         var key = LinkOpenModes[index].Key;
         _linkOpenMode.Value = key;
-        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { LinkOpenMode = key });
+        Vm.SetLinkOpenMode(key);
         Invalidate();
     }
 
@@ -249,14 +249,14 @@ public sealed partial class SettingsPane
         if (index < 0 || index >= DirectoryActions.Length) return;
         var key = DirectoryActions[index].Key;
         _directoryAction.Value = key;
-        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { LinkDirectoryAction = key });
+        Vm.SetLinkDirectoryAction(key);
     }
 
     private void SetExternalEditor(int index)
     {
         if (index < 0 || index >= _editorPaths.Count) return;
         _externalEditorPath = _editorPaths[index];
-        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { ExternalEditorPath = _externalEditorPath });
+        Vm.SetExternalEditorPath(_externalEditorPath);
         Invalidate();
     }
 
@@ -281,7 +281,7 @@ public sealed partial class SettingsPane
             });
             if (file is null) return;
             _externalEditorPath = file.Path;
-            Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { ExternalEditorPath = _externalEditorPath });
+            Vm.SetExternalEditorPath(_externalEditorPath);
             LoadLinkSettings();
         }
         catch (Exception error)
@@ -325,22 +325,22 @@ public sealed partial class SettingsPane
     private void RefreshClientConfigs()
     {
         var settings = Vex.Core.Services.AppSettingsStore.Shared.Current;
-        _httpConfig.Value = Vex.Modules.Mcp.Services.McpClientConfigBuilder.BuildHttpConfig(Vm.McpEndpoint, settings.McpAuthorizationToken);
+        _httpConfig.Value = Vex.Modules.Mcp.Services.McpClientConfigBuilder.BuildHttpConfig(Vm.McpEndpoint, settings.McpAuthorizationToken ?? string.Empty);
         _stdioConfig.Value = Vex.Modules.Mcp.Services.McpClientConfigBuilder.BuildStdioConfig(
-            Vex.Modules.Mcp.Services.McpClientConfigBuilder.DefaultExecutable(), settings.McpAuthorizationToken);
+            Vex.Modules.Mcp.Services.McpClientConfigBuilder.DefaultExecutable(), settings.McpAuthorizationToken ?? string.Empty);
     }
 
     private async void RunProbe()
     {
         var settings = Vex.Core.Services.AppSettingsStore.Shared.Current;
-        var result = await Vex.Modules.Mcp.Services.McpConnectionProbe.ProbeAsync(Vm.McpEndpoint, settings.McpAuthorizationToken);
+        var result = await Vex.Modules.Mcp.Services.McpConnectionProbe.ProbeAsync(Vm.McpEndpoint, settings.McpAuthorizationToken ?? string.Empty);
         SetProbeStatus(result.StatusKey, result.Detail);
     }
 
     private async void ReadDocumentViaMcp()
     {
         var settings = Vex.Core.Services.AppSettingsStore.Shared.Current;
-        var result = await Vex.Modules.Mcp.Services.McpConnectionProbe.CallToolAsync(Vm.McpEndpoint, settings.McpAuthorizationToken, "vex_get_current_document");
+        var result = await Vex.Modules.Mcp.Services.McpConnectionProbe.CallToolAsync(Vm.McpEndpoint, settings.McpAuthorizationToken ?? string.Empty, "vex_get_current_document");
         SetProbeStatus(result.StatusKey, result.Detail);
     }
 

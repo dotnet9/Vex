@@ -91,7 +91,7 @@ public sealed class OutlineOpenPathProbeTests
             }
             Assert.Equal(3, vm.OutlineItems.Count);
             Assert.True(vm.OutlineRows.Length >= 3, $"rows={vm.OutlineRows.Length}");
-            var toggle = root.RootElement.ByClass("outline-toggle");
+            var toggle = root!.RootElement.ByClass("outline-toggle");
             Assert.True(toggle is not null, "outline toggle missing");
             var bounds = toggle.BoundingRect;
             var point = new Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);

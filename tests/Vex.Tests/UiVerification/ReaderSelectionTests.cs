@@ -189,7 +189,7 @@ public sealed class ReaderSelectionTests : IDisposable
         PumpAll(platform, clock, root);
         var readers = (List<ISelectionHost>)typeof(PreviewPane).GetField("_readers",
             System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(preview)!;
-        var host = Assert.Single(readers.Where(reader => reader.Root == root));
+        var host = Assert.Single(readers, reader => reader.Root == root);
         var segment = host.RealizedSegments().First(item => item.Text.Contains("site.example"));
         var highlights = host.Selection.GetHighlights(segment.Key, segment.Text.Length).ToList();
         Assert.Equal(2, highlights.Count);

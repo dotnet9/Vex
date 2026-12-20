@@ -64,20 +64,13 @@ public sealed partial class AboutPane
 
     private void OpenUrl(string url)
     {
-        try
-        {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
-        }
-        catch (Exception error)
-        {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[About] {error}", error);
-        }
+        Vex.Core.Shell.ShellOpenService.Open(url);
     }
 
     private string CompileTimeText()
     {
-        var location = Assembly.GetExecutingAssembly().Location;
-        return location.Length > 0 ? File.GetLastWriteTime(location).ToString("yyyy-MM-dd HH:mm") : string.Empty;
+        var path = Environment.ProcessPath;
+        return path is { Length: > 0 } ? File.GetLastWriteTime(path).ToString("yyyy-MM-dd HH:mm") : string.Empty;
     }
 
     private async Task CheckUpdateAsync()

@@ -373,7 +373,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             window.SendText("旅行，成都");
             Click(root.RootElement.ByClass("template-confirm"));
             Capture("saved-template");
-            var custom = Assert.Single(templates.Load().Where(item => !item.BuiltIn));
+            var custom = Assert.Single(templates.Load(), item => !item.BuiltIn);
             Assert.Equal(beforeTemplates, custom.Body);
             Assert.Equal(["旅行", "成都"], custom.Tags);
             Click(root.RootElement.ByClass("template-save"));
@@ -381,7 +381,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             Click(root.RootElement.ByClass("template-confirm"));
             Capture("template-overwrite-warning");
             Assert.NotNull(root.RootElement.ByClass("template-message"));
-            Assert.Equal(["旅行", "成都"], Assert.Single(templates.Load().Where(item => !item.BuiltIn)).Tags);
+            Assert.Equal(["旅行", "成都"], Assert.Single(templates.Load(), item => !item.BuiltIn).Tags);
             Click(root.RootElement.ByClass("template-keywords"));
             window.SendText("城市");
             Click(root.RootElement.ByClass("template-confirm"));
@@ -389,7 +389,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             Assert.NotNull(root.RootElement.ByClass("template-message"));
             Click(root.RootElement.ByClass("template-confirm"));
             Capture("template-overwritten");
-            Assert.Equal(["城市"], Assert.Single(templates.Load().Where(item => !item.BuiltIn)).Tags);
+            Assert.Equal(["城市"], Assert.Single(templates.Load(), item => !item.BuiltIn).Tags);
             Click(root.RootElement.ByClass("template-edit"));
             Capture("edit-template");
             Click(root.RootElement.ByClass("template-name"));
@@ -397,7 +397,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             window.SendText("旅行日记");
             Click(root.RootElement.ByClass("template-confirm"));
             Capture("renamed-template");
-            Assert.Equal("旅行日记", Assert.Single(templates.Load().Where(item => !item.BuiltIn)).Name);
+            Assert.Equal("旅行日记", Assert.Single(templates.Load(), item => !item.BuiltIn).Name);
             Click(root.RootElement.ByClass("template-delete"));
             Capture("confirm-template-delete");
             Click(root.RootElement.ByClass("template-confirm"));

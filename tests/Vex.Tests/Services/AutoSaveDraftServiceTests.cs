@@ -87,8 +87,7 @@ public sealed class AutoSaveDraftServiceTests : IDisposable
         await service.SaveDraftAsync(path, "第二版");
 
         var entries = service.ListDrafts();
-        Assert.Equal(1, entries.Count);
-        Assert.Equal("第二版", entries[0].Markdown);
+        Assert.Equal("第二版", Assert.Single(entries).Markdown);
     }
 
     [Fact]
@@ -110,8 +109,7 @@ public sealed class AutoSaveDraftServiceTests : IDisposable
 
         var entries = service.ListDrafts();
 
-        Assert.Equal(1, entries.Count);
-        Assert.Equal("正文", entries[0].Markdown);
+        Assert.Equal("正文", Assert.Single(entries).Markdown);
         var entry = service.TryReadDraft(path);
         Assert.NotNull(entry);
         Assert.Equal("正文", entry!.Markdown);

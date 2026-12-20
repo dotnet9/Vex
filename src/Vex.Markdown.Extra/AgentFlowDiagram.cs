@@ -26,7 +26,7 @@ internal static class AgentFlowDiagram
 
         const float nodeW = 178, nodeH = 46, diamondH = 76;
         const float containerPad = 18, containerHeader = 34;
-        const float nodeGap = 26, containerGap = 44;
+        const float nodeGap = 26;
         var margin = 26f + (model.Title is null ? 0 : 40f);
 
         

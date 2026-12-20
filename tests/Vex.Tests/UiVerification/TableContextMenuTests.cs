@@ -180,7 +180,7 @@ public sealed class TableContextMenuTests : IDisposable
         Pump(root, clock, platform);
         LeftClick(window, Center(root.RootElement.ByClass("act-block-delete")));
         Pump(root, clock, platform);
-        Assert.False(vm.Markdown.Contains("第一段"));
-        Assert.True(vm.Markdown.Contains("第二段"));
+        Assert.DoesNotContain("第一段", vm.Markdown);
+        Assert.Contains("第二段", vm.Markdown);
     }
 }

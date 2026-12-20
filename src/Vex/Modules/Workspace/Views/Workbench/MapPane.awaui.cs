@@ -34,7 +34,6 @@ public sealed partial class MapPane
     private int _graphLayoutVersion = -1;
     private int _graphSettingsVersion = -1;
     private int _graphCollapsedVersion = -1;
-    private int _renameObservedVersion = -1;
     private SvgDocument? _links;
     private float _zoom = 1f;
     private float _panX;

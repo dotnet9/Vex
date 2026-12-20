@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using AwAUI;
 using AwAUI.Controls;
-using AwAUI;
 using AwAUI.Text.Testing;
 using AwAUI.UI;
 using Xunit;
@@ -49,11 +48,11 @@ public sealed class EditorFillLayoutTests
             ".pane { display: flex; flex-direction: column; height: 300px; } "
             + ".editor { display: flex; flex-direction: column; flex-grow: 1; flex-shrink: 1; flex-basis: 0px; } "
             + ".editor textarea { flex-grow: 1; flex-shrink: 1; flex-basis: 0px; min-height: 0px; width: 100%; }");
-        var wrapper = editor.Parent;
+        var wrapper = editor.Parent!;
         Console.WriteLine("[EDITFILL] flex wrapper=" + wrapper.BoundingRect.ToString()
             + " tag=" + wrapper.Tag + " classes=" + string.Join(",", wrapper.Classes) 
             + " textarea-classes=" + string.Join(",", editor.Classes));
-        Console.WriteLine("[EDITFILL] pane=" + wrapper.Parent.BoundingRect.ToString());
+        Console.WriteLine("[EDITFILL] pane=" + wrapper.Parent!.BoundingRect.ToString());
         Assert.Equal(300, wrapper.BoundingRect.Height);
         Assert.Equal(300, editor.BoundingRect.Height);
     }

@@ -6,6 +6,7 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsAotCompatible>false</IsAotCompatible>
+    <NoWarn>$(NoWarn);xUnit1051;xUnit1031</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="AwAUI.Arc.StreamMark" />

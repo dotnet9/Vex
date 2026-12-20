@@ -70,8 +70,7 @@ public sealed class RecentFilesServiceTests : IDisposable
         service.Remove(@"C:\docs\gone.md");
 
         var recent = service.GetRecent();
-        Assert.Equal(1, recent.Count);
-        Assert.Equal(@"C:\docs\stay.md", recent[0]);
+        Assert.Equal(@"C:\docs\stay.md", Assert.Single(recent));
     }
 
     [Fact]

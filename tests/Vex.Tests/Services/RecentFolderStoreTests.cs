@@ -53,8 +53,7 @@ public sealed class RecentFolderStoreTests : IDisposable
         service.Record(@"C:\work\alpha");
 
         var recent = service.GetRecent();
-        Assert.Equal(1, recent.Count);
-        Assert.Equal(@"C:\work\alpha", recent[0]);
+        Assert.Equal(@"C:\work\alpha", Assert.Single(recent));
     }
 
     [Fact]
@@ -114,8 +113,7 @@ public sealed class RecentFolderStoreTests : IDisposable
         Assert.True(service.Remove(@"C:\work\gone"));
 
         var recent = service.GetRecent();
-        Assert.Equal(1, recent.Count);
-        Assert.Equal(@"C:\work\stay", recent[0]);
+        Assert.Equal(@"C:\work\stay", Assert.Single(recent));
     }
 
     [Fact]
