@@ -93,8 +93,9 @@ public static class McpConnectionProbe
                 return message.GetString() ?? string.Empty;
             }
         }
-        catch (System.Text.Json.JsonException)
+        catch (System.Text.Json.JsonException error)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[McpProbe.Json] {error.GetType().Name}");
         }
         return string.Empty;
     }

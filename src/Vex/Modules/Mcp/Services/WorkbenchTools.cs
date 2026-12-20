@@ -14,7 +14,7 @@ public sealed class WorkbenchTools
         _vm = vm;
     }
 
-    public void RegisterAll(McpToolRegistry registry)
+    public void RegisterAll(McpToolRegistry registry, Action<Action>? post = null)
     {
         registry.Register(new GitStatusTool(_vm));
         registry.Register(new GitCommitTool(_vm));
@@ -50,5 +50,8 @@ public sealed class WorkbenchTools
         registry.Register(new UiApplyEditorCommandTool(_vm));
         registry.Register(new UiExportTool(_vm));
         registry.Register(new UiCopyRenderedHtmlTool(_vm));
+        if (post is not null)
+            foreach (var tool in registry.Tools)
+                if (tool is ContractTool contract) contract.Post = post;
     }
 }

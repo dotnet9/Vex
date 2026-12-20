@@ -39,7 +39,7 @@ public sealed class McpConfirmationFlowTests : IDisposable
 
     public void Dispose()
     {
-        try { File.Delete(SettingsPath); } catch (IOException) { }
+        File.Delete(SettingsPath);
         SettingsIsolation.Begin();
     }
 

@@ -22,7 +22,7 @@ public sealed class WorkbenchToolsTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        Directory.Delete(_root, recursive: true);
     }
 
     private WorkbenchViewModel CreateViewModel()
@@ -37,6 +37,39 @@ public sealed class WorkbenchToolsTests : IDisposable
             new WorkspaceRootsService(new FileTreeService(new DocumentStore())),
             new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
             new AttachmentService());
+    }
+
+    [Fact]
+    public async Task SelectedRootsUsePhysicalOwnershipAndRevokeOnUnmount()
+    {
+        var vm = CreateViewModel();
+        var child = Directory.CreateDirectory(Path.Combine(_root, "nested")).FullName;
+        var first = Path.Combine(_root, "allowed.md");
+        var second = Path.Combine(child, "private.md");
+        File.WriteAllText(first, "a");
+        File.WriteAllText(second, "private-content");
+        try
+        {
+            vm.MountRoot(_root);
+            vm.MountRoot(child);
+            vm.SetMcpRoots([_root]);
+            Assert.Null(vm.AssignFileToRoot(second, _root));
+            Assert.True(vm.AllowsMcpDocument(first));
+            Assert.False(vm.AllowsMcpDocument(second));
+            var list = Call(vm, "vex_list_files", "{}");
+            Assert.Contains("allowed.md", list);
+            Assert.DoesNotContain("private.md", list);
+            await vm.OpenPathAsync(second);
+            Assert.DoesNotContain("private-content", Call(vm, "vex_get_current_document", "{}"));
+            vm.ToggleMcpRoot(child);
+            Assert.Contains("private-content", Call(vm, "vex_get_current_document", "{}"));
+            vm.RemoveRoot(child);
+            vm.MountRoot(child);
+            Assert.False(vm.AllowsMcpDocument(second));
+            vm.SetMcpRoots([]);
+            Assert.False(vm.AllowsMcpDocument(first));
+        }
+        finally { vm.StopWatching(); }
     }
 
     private static string Call(WorkbenchViewModel vm, string name, string argumentsJson)
@@ -61,6 +94,45 @@ public sealed class WorkbenchToolsTests : IDisposable
     private static JsonElement ResultOf(string response)
     {
         return JsonDocument.Parse(response).RootElement.GetProperty("result");
+    }
+
+    [Fact]
+    public void LayoutThemeAndReplaceChangeWorkBenchState()
+    {
+        var vm = CreateViewModel();
+        var layout = PayloadOf(Call(vm, "vex_ui_set_layout",
+            """{"statusBarVisible":false,"lineNumbersVisible":false,"compactLayout":true,"previewVisible":true,"sourceMode":true}"""));
+        Assert.True(layout.GetProperty("applied").GetBoolean());
+        Assert.False(vm.StatusBarVisible);
+        Assert.False(vm.Writing.LineNumbers);
+        Assert.Equal("compact", vm.ThemeService.Density);
+        Assert.Equal("source-render", vm.Layout);
+        vm.ThemeService.SetSystemDark(true);
+        PayloadOf(Call(vm, "vex_ui_set_theme", """{"themeKey":"system"}"""));
+        Assert.Equal("system", vm.ThemeService.Mode);
+        Assert.True(vm.ThemeService.IsDark);
+        PayloadOf(Call(vm, "vex_ui_open_panel", """{"panel":"replace"}"""));
+        Assert.True(vm.FindBarVisible);
+        Assert.True(vm.ReplaceVisible);
+        Assert.True(ResultOf(Call(vm, "vex_ui_show_sidebar_tab", """{"tab":"files"}""")).GetProperty("isError").GetBoolean());
+        Assert.True(ResultOf(Call(vm, "vex_ui_open_panel", """{"panel":"wordCount"}""")).GetProperty("isError").GetBoolean());
+        Assert.True(ResultOf(Call(vm, "vex_ui_copy_rendered_html", """{"target":"wechat"}""")).GetProperty("isError").GetBoolean());
+    }
+
+    [Fact]
+    public async Task WorkerWaitsForUiDispatchBeforeReportingCompletion()
+    {
+        var vm = CreateViewModel();
+        var registry = new McpToolRegistry();
+        var callback = new TaskCompletionSource<Action>(TaskCreationOptions.RunContinuationsAsynchronously);
+        new WorkbenchTools(vm).RegisterAll(registry, callback.SetResult);
+        var call = Task.Run(() => registry.Find("vex_ui_set_layout")!.Invoke("""{"lineNumbersVisible":false}"""));
+        var apply = await callback.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(call.IsCompleted);
+        Assert.True(vm.Writing.LineNumbers);
+        apply();
+        await call.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(vm.Writing.LineNumbers);
     }
 
     [Fact]

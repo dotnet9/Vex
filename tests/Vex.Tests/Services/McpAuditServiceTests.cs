@@ -15,7 +15,7 @@ public sealed class McpAuditServiceTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(Path.GetDirectoryName(_storePath)!, recursive: true); } catch { }
+        TestDirectory.Delete(Path.GetDirectoryName(_storePath)!);
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public sealed class McpAuditServiceTests : IDisposable
         finally
         {
             File.SetAttributes(blockedRoot, FileAttributes.Normal);
-            try { Directory.Delete(blockedRoot, recursive: true); } catch { }
+            TestDirectory.Delete(blockedRoot);
         }
     }
 

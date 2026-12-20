@@ -78,8 +78,9 @@ public sealed class McpHostService : IDisposable
                 _listener?.Stop();
                 _listener?.Close();
             }
-            catch (ObjectDisposedException)
+            catch (ObjectDisposedException error)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[McpHost.Stop] {error.Message}", error);
             }
             _listener = null;
             _cts = null;
@@ -137,14 +138,16 @@ public sealed class McpHostService : IDisposable
             Audited?.Invoke("dispatch: " + Math.Min(body.Length, 64) + " bytes");
             await WriteAsync(response, 200, payload);
         }
-        catch (Exception)
+        catch (Exception error)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Mcp.Request] {error.Message}", error);
             try
             {
                 await WriteAsync(response, 500, "{\"error\":\"internal\"}");
             }
-            catch
+            catch (Exception writeError)
             {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[Mcp.Response] {writeError.Message}", writeError);
             }
         }
         finally

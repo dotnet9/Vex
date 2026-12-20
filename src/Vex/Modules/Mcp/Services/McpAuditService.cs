@@ -74,11 +74,9 @@ public sealed class McpAuditService
             }
             File.AppendAllText(_storePath, entry.ToJsonLine() + "\n", new UTF8Encoding(false));
         }
-        catch (IOException)
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-        }
-        catch (UnauthorizedAccessException)
-        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[McpAudit] {error.Message}", error);
         }
     }
 }

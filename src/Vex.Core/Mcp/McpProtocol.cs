@@ -154,6 +154,7 @@ public sealed class McpProtocol
         }
         catch (Exception exception)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Mcp.Tool] {name}: {exception.GetType().Name}", exception);
             return ToolErrorRaw(idRaw, exception.Message);
         }
     }

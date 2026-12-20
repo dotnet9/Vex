@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Threading.Tasks;
 using CodeWF.Toolkit.EventBus;
 using Vex.Core.Export;
 using Vex.Core.FrontMatter;
@@ -31,14 +32,32 @@ internal abstract class ContractTool : IMcpTool
 
     public virtual string InputSchema => "{\"type\":\"object\",\"properties\":{},\"required\":[]}";
 
+    internal Action<Action>? Post { get; set; }
+
     public string Invoke(string argumentsJson)
     {
-        using var document = JsonDocument.Parse(
-            string.IsNullOrWhiteSpace(argumentsJson) ? "{}" : argumentsJson);
-        return InvokeCore(document.RootElement);
+        if (Post is not { } post) return ExecuteAsync(argumentsJson).GetAwaiter().GetResult();
+        var started = new TaskCompletionSource<Task<string>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        post(() => started.TrySetResult(ExecuteAsync(argumentsJson)));
+        return started.Task.Unwrap().GetAwaiter().GetResult();
     }
 
-    protected abstract string InvokeCore(JsonElement args);
+    private async Task<string> ExecuteAsync(string argumentsJson)
+    {
+        if (Vm.IsGuiding) return Fail("Guide is active.");
+        if (Vm.McpAccessScope == "SelectedRoots" && Name is not ("vex_list_files" or "vex_open_document" or "vex_create_document"))
+        {
+            var allowed = Name.StartsWith("vex_git_", StringComparison.Ordinal)
+                ? Vm.Git.Folder is { } folder && Vm.AllowsMcpRootPath(folder)
+                : Vm.FilePath is { } file && Vm.AllowsMcpDocument(file);
+            if (!allowed) return Fail("Current document or workspace outside authorized roots.");
+        }
+        using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(argumentsJson) ? "{}" : argumentsJson);
+        return await InvokeAsync(document.RootElement);
+    }
+
+    protected virtual Task<string> InvokeAsync(JsonElement args) => Task.FromResult(InvokeCore(args));
+    protected virtual string InvokeCore(JsonElement args) => throw new NotSupportedException();
 
     protected static string ArgString(JsonElement args, string name, string? fallback = null)
     {
@@ -116,9 +135,9 @@ internal sealed class GitPushTool : ContractTool
 
     public override string Description => "Push the current branch to its remote.";
 
-    protected override string InvokeCore(JsonElement args)
+    protected override async Task<string> InvokeAsync(JsonElement args)
     {
-        var pushed = Vm.Git.PushAsync().GetAwaiter().GetResult();
+        var pushed = await Vm.Git.PushAsync();
         return pushed ? Ok(new PushedResult(true)) : Fail("No repository is open.");
     }
 }
@@ -134,7 +153,7 @@ internal sealed class GitTagTool : ContractTool
     public override string InputSchema =>
         "{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"push\":{\"type\":\"boolean\"}},\"required\":[\"name\"]}";
 
-    protected override string InvokeCore(JsonElement args)
+    protected override async Task<string> InvokeAsync(JsonElement args)
     {
         var name = ArgString(args, "name");
         if (string.IsNullOrWhiteSpace(name))
@@ -146,7 +165,7 @@ internal sealed class GitTagTool : ContractTool
         {
             return Fail("No repository is open.");
         }
-        var pushed = ArgBool(args, "push") && Vm.Git.PushAsync().GetAwaiter().GetResult();
+        var pushed = ArgBool(args, "push") && await Vm.Git.PushAsync();
         return Ok(new TagCreatedResult(true, pushed));
     }
 }
@@ -159,9 +178,9 @@ internal sealed class GitPullTool : ContractTool
 
     public override string Description => "Pull and fast-forward the current branch from its remote.";
 
-    protected override string InvokeCore(JsonElement args)
+    protected override async Task<string> InvokeAsync(JsonElement args)
     {
-        var pulled = Vm.Git.PullAsync().GetAwaiter().GetResult();
+        var pulled = await Vm.Git.PullAsync();
         return pulled ? Ok(new PulledResult(true)) : Fail("No repository is open.");
     }
 }
@@ -268,14 +287,18 @@ internal sealed class ListFilesTool : ContractTool
 
     protected override string InvokeCore(JsonElement args)
     {
-        if (Vm.McpDirectory is not { } directory)
+        if (Vm.McpAccessScope == "CurrentDocument")
             return Ok(new FilesResult(Vm.FilePath is { } current && Vm.AllowsMcpDocument(current) ? [current] : []));
+        string[] directories = Vm.McpAccessScope == "SelectedRoots"
+            ? Vm.McpAllowedRoots.Where(Vm.AllowsMcpRootPath).ToArray()
+            : Vm.McpDirectory is { } directory ? [directory] : [];
         var options = new EnumerationOptions
         {
             RecurseSubdirectories = true,
             AttributesToSkip = FileAttributes.ReparsePoint | FileAttributes.Hidden | FileAttributes.System
         };
-        var files = Directory.EnumerateFiles(directory, "*", options).Where(Vm.AllowsMcpDocument);
+        var files = directories.Where(Directory.Exists).SelectMany(root => Directory.EnumerateFiles(root, "*", options))
+            .Where(Vm.AllowsMcpDocument).Distinct(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
         return Ok(new FilesResult(files.ToArray()));
     }
 }
@@ -471,7 +494,7 @@ internal sealed class OpenDocumentTool : ContractTool
     public override string InputSchema =>
         "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\"},\"encodingName\":{\"type\":\"string\"}},\"required\":[\"path\"]}";
 
-    protected override string InvokeCore(JsonElement args)
+    protected override async Task<string> InvokeAsync(JsonElement args)
     {
         var path = ArgString(args, "path");
         if (!Vm.AllowsMcpDocument(path)) return Fail("Document outside authorized scope.");
@@ -483,8 +506,11 @@ internal sealed class OpenDocumentTool : ContractTool
         {
             return Fail("Current document has unsaved changes; save or discard first.");
         }
-        Vm.OpenPathAsync(Path.GetFullPath(path)).GetAwaiter().GetResult();
-        return Ok(new OpenedResult(true, Vm.FilePath));
+        var encodingName = ArgString(args, "encodingName");
+        var encoding = encodingName.Length == 0 ? null : System.Text.Encoding.GetEncoding(encodingName);
+        await Vm.OpenPathAsync(Path.GetFullPath(path), selectedEncoding: encoding);
+        if (!Vm.Store.IsCurrent(path)) return Fail("Document changed.");
+        return Ok(new OpenedResult(true, Vm.FilePath!));
     }
 }
 
@@ -499,7 +525,7 @@ internal sealed class CreateDocumentTool : ContractTool
     public override string InputSchema =>
         "{\"type\":\"object\",\"properties\":{\"path\":{\"type\":\"string\"},\"content\":{\"type\":\"string\"},\"overwrite\":{\"type\":\"boolean\"},\"reason\":{\"type\":\"string\"}},\"required\":[\"path\",\"content\"]}";
 
-    protected override string InvokeCore(JsonElement args)
+    protected override async Task<string> InvokeAsync(JsonElement args)
     {
         var requested = ArgString(args, "path");
         if (!Vm.AllowsMcpDocument(requested)) return Fail("Document outside authorized scope.");
@@ -518,7 +544,8 @@ internal sealed class CreateDocumentTool : ContractTool
         }
         using (var stream = new FileStream(path, overwrite ? FileMode.Create : FileMode.CreateNew, FileAccess.Write))
         using (var writer = new StreamWriter(stream)) writer.Write(content);
-        Vm.OpenPathAsync(path).GetAwaiter().GetResult();
+        await Vm.OpenPathAsync(path);
+        if (!Vm.Store.IsCurrent(path)) return Fail("Document changed.");
         return Ok(new CreatedResult(true, path));
     }
 }
@@ -531,14 +558,16 @@ internal sealed class SaveCurrentDocumentTool : ContractTool
 
     public override string Description => "Save the current document to its file.";
 
-    protected override string InvokeCore(JsonElement args)
+    protected override async Task<string> InvokeAsync(JsonElement args)
     {
         if (!Vm.HasPath)
         {
             return Fail("Current document has no file path; open or create one first.");
         }
-        Vm.SaveAsync().GetAwaiter().GetResult();
-        return Ok(new SavedResult(true, Vm.FilePath));
+        var path = Vm.FilePath!;
+        await Vm.SaveAsync();
+        if (Vm.IsDirty || !Vm.Store.IsCurrent(path)) return Fail("Document changed.");
+        return Ok(new SavedResult(true, path));
     }
 }
 
@@ -577,7 +606,7 @@ internal sealed class UiSetThemeTool : ContractTool
 
     public override string Name => "vex_ui_set_theme";
 
-    public override string Description => "Set the theme. themeKey: light or dark (system is mapped to light).";
+    public override string Description => "Set the theme to light, dark or system.";
 
     public override string InputSchema =>
         "{\"type\":\"object\",\"properties\":{\"themeKey\":{\"type\":\"string\",\"enum\":[\"system\",\"light\",\"dark\"]}},\"required\":[\"themeKey\"]}";
@@ -589,8 +618,8 @@ internal sealed class UiSetThemeTool : ContractTool
         {
             return Fail("themeKey must be system, light or dark.");
         }
-        Vm.ThemeService.Set(themeKey == "dark" ? "dark" : "light");
-        return Ok(new ThemeResult(Vm.ThemeService.Theme));
+        Vm.ThemeService.Set(themeKey);
+        return Ok(new ThemeResult(Vm.ThemeService.Mode));
     }
 }
 
@@ -644,25 +673,37 @@ internal sealed class UiSetLayoutTool : ContractTool
 
     public override string Name => "vex_ui_set_layout";
 
-    public override string Description => "Legacy boolean layout switches. sourceMode switches instant/source; previewVisible toggles preview.";
+    public override string Description => "Set sidebar, status bar, preview, source mode, line numbers and compact layout.";
 
     public override string InputSchema =>
         "{\"type\":\"object\",\"properties\":{\"sidebarVisible\":{\"type\":\"boolean\"},\"statusBarVisible\":{\"type\":\"boolean\"},\"previewVisible\":{\"type\":\"boolean\"},\"sourceMode\":{\"type\":\"boolean\"},\"lineNumbersVisible\":{\"type\":\"boolean\"},\"compactLayout\":{\"type\":\"boolean\"}}}";
 
     protected override string InvokeCore(JsonElement args)
     {
-        if (args.TryGetProperty("sourceMode", out var sourceMode) && sourceMode.ValueKind is JsonValueKind.True or JsonValueKind.False)
+        foreach (var option in args.EnumerateObject())
         {
-            Vm.SetLayout(sourceMode.GetBoolean() ? "source" : "instant");
+            if (option.Name is not ("sourceMode" or "previewVisible" or "sidebarVisible" or "statusBarVisible" or "lineNumbersVisible" or "compactLayout")
+                || option.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                return Fail("Invalid layout option: " + option.Name);
         }
-        if (args.TryGetProperty("previewVisible", out var previewVisible) && previewVisible.ValueKind is JsonValueKind.True or JsonValueKind.False)
+        if (args.TryGetProperty("sidebarVisible", out _) && Vm.ChangeSidebar is null) return Fail("Sidebar unavailable.");
+        if (args.TryGetProperty("sourceMode", out _) || args.TryGetProperty("previewVisible", out _))
         {
-            var previewVisibleNow = Vm.ShowPreview;
-            if (previewVisible.GetBoolean() != previewVisibleNow)
+            var source = ArgBool(args, "sourceMode", Vm.Layout is "source" or "source-render" or "source-map" or "three");
+            var preview = ArgBool(args, "previewVisible", Vm.ShowPreview);
+            Vm.SetLayout((source, preview) switch
             {
-                Vm.TogglePreview();
-            }
+                (true, true) => "source-render",
+                (true, false) => "source",
+                (false, true) => "read",
+                _ => "instant"
+            });
         }
+        if (args.TryGetProperty("sidebarVisible", out var sidebar)
+            && Vm.ChangeSidebar!(sidebar.GetBoolean() ? "files" : "hidden") is false) return Fail("Sidebar unavailable.");
+        if (args.TryGetProperty("statusBarVisible", out var status)) Vm.SetStatusBarVisible(status.GetBoolean());
+        if (args.TryGetProperty("lineNumbersVisible", out var lines)) Vm.ConfigureWriting(Vm.Writing with { LineNumbers = lines.GetBoolean() });
+        if (args.TryGetProperty("compactLayout", out var compact)) Vm.ThemeService.SetDensity(compact.GetBoolean() ? "compact" : "normal");
         return Ok(new LayoutResult(true, Vm.Layout));
     }
 }
@@ -673,7 +714,7 @@ internal sealed class UiShowSidebarTabTool : ContractTool
 
     public override string Name => "vex_ui_show_sidebar_tab";
 
-    public override string Description => "Select the sidebar tab: files or outline (both panes are always mounted in this build).";
+    public override string Description => "Show the files or outline pane.";
 
     public override string InputSchema =>
         "{\"type\":\"object\",\"properties\":{\"tab\":{\"type\":\"string\",\"enum\":[\"files\",\"outline\"]}},\"required\":[\"tab\"]}";
@@ -681,9 +722,9 @@ internal sealed class UiShowSidebarTabTool : ContractTool
     protected override string InvokeCore(JsonElement args)
     {
         var tab = ArgString(args, "tab");
-        return tab is "files" or "outline"
-            ? Ok(new TabResult(tab, false, "Both sidebar panes are always visible in this build."))
-            : Fail("tab must be files or outline.");
+        if (tab is not ("files" or "outline")) return Fail("tab must be files or outline.");
+        if (Vm.ChangeSidebar?.Invoke(tab) != true) return Fail("Sidebar unavailable.");
+        return Ok(new TabResult(tab, true, string.Empty));
     }
 }
 
@@ -710,24 +751,7 @@ internal sealed class UiOpenPanelTool : ContractTool
         {
             return Fail("Unknown panel: " + panel);
         }
-        switch (panel)
-        {
-            case "find" or "replace":
-                Vm.RunCommand("view.find");
-                break;
-            case "mcpSettings":
-                Vm.RunCommand("tools.settings");
-                break;
-            case "changelog":
-                Vm.RunCommand("help.changelog");
-                break;
-            case "thanks":
-                Vm.RunCommand("help.credits");
-                break;
-            case "about":
-                Vm.RunCommand("help.about");
-                break;
-        }
+        if (!Vm.TryOpenPanel(panel)) return Fail("Panel unavailable: " + panel);
         return Ok(new PanelResult(panel, true));
     }
 }
@@ -812,7 +836,7 @@ internal sealed class UiExportTool : ContractTool
     public override string InputSchema =>
         "{\"type\":\"object\",\"properties\":{\"format\":{\"type\":\"string\",\"enum\":[\"HTML\",\"PDF\",\"PNG\",\"Word\"]}},\"required\":[\"format\"]}";
 
-    protected override string InvokeCore(JsonElement args)
+    protected override async Task<string> InvokeAsync(JsonElement args)
     {
         var format = ArgString(args, "format");
         if (Vm.HasPath is false)
@@ -833,7 +857,7 @@ internal sealed class UiExportTool : ContractTool
         var target = Path.Combine(
             Path.GetDirectoryName(Path.GetFullPath(Vm.FilePath!)) ?? ".",
             Path.ChangeExtension(Path.GetFileName(Vm.FilePath!), extension));
-        Vm.WriteExportAsync(extension[1..], target).GetAwaiter().GetResult();
+        await Vm.WriteExportAsync(extension[1..], target);
         return Ok(new ExportedResult(true, target));
     }
 }
@@ -844,22 +868,21 @@ internal sealed class UiCopyRenderedHtmlTool : ContractTool
 
     public override string Name => "vex_ui_copy_rendered_html";
 
-    public override string Description => "Build rich HTML without front matter for wechat, zhihu or juejin. For juejin also return Markdown text.";
+    public override string Description => "Copy rendered HTML to the clipboard for wechat, zhihu or juejin. For juejin also return Markdown text.";
 
     public override string InputSchema =>
         "{\"type\":\"object\",\"properties\":{\"target\":{\"type\":\"string\",\"enum\":[\"wechat\",\"zhihu\",\"juejin\"]}},\"required\":[\"target\"]}";
 
-    protected override string InvokeCore(JsonElement args)
+    protected override async Task<string> InvokeAsync(JsonElement args)
     {
         var target = ArgString(args, "target");
         if (target is not ("wechat" or "zhihu" or "juejin"))
         {
             return Fail("target must be wechat, zhihu or juejin.");
         }
-        if (target == "juejin")
-        {
-            return Ok(new CopyTextResult(target, FrontMatterService.Parse(Vm.Markdown).Body, PlatformCopyService.BuildHtml(Vm.Markdown)));
-        }
-        return Ok(new CopyHtmlResult(target, PlatformCopyService.BuildHtml(Vm.Markdown)));
+        var text = FrontMatterService.Parse(Vm.Markdown).Body;
+        var html = Vm.BuildPlatformHtml(SocialCopyProfiles.Resolve(target).Target);
+        if (Vm.WriteClipboardHtml is not { } write || !await write(html)) return Fail("Clipboard unavailable.");
+        return target == "juejin" ? Ok(new CopyTextResult(target, text, html)) : Ok(new CopyHtmlResult(target, html));
     }
 }
