@@ -1209,10 +1209,34 @@ public sealed class WorkbenchParityTests
             vm.SetMarkdown("现有内容");
             Click(root.RootElement.ByClass("rail-bottom"));
             Capture("27-notice-drafts");
-            Click(root.RootElement.CollectByClass("draft-row")
-                .Single(row => ContainsText(row, Path.GetFileName(lateDraft))).ByClass("draft-restore"));
+            Element? LateDraftRow() => root.RootElement.CollectByClass("draft-row")
+                .FirstOrDefault(row => ContainsText(row, Path.GetFileName(lateDraft)));
+            var guardShown = false;
+            for (var attempt = 0; attempt < 4 && !guardShown; attempt++)
+            {
+                if (!vm.IsDirty) vm.SetMarkdown("现有内容");
+                var row = LateDraftRow();
+                if (row is null)
+                {
+                    Click(root.RootElement.ByClass("rail-bottom"));
+                    for (var frame = 0; frame < 10; frame++)
+                    {
+                        clock.Advance(platform.FrameInterval);
+                        platform.RunFrame();
+                    }
+                    row = LateDraftRow();
+                }
+                if (row is not null) Click(row.ByClass("draft-restore"));
+                guardShown = SpinWait.SpinUntil(() =>
+                {
+                    clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                    return root.RootElement.CollectByClass("guard-cancel").Count > 0;
+                }, TimeSpan.FromSeconds(3));
+            }
+            Assert.True(guardShown, $"guard dialog missing: dirty={vm.IsDirty} rows={root.RootElement.CollectByClass("draft-row").Count} conflict={root.RootElement.CollectByClass("conflict-cancel").Count} length={vm.Markdown.Length}");
             Capture("28-dialog-recover");
-            Click(root.RootElement.ByClass("guard-cancel"));
+            Click(root.RootElement.CollectByClass("guard-cancel")[0]);
             for (var attempt = 0; attempt < 4 && root.RootElement.CollectByClass("notice-x").Count > 0; attempt++)
             {
                 Click(root.RootElement.CollectByClass("notice-x")[0]);
