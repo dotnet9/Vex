@@ -91,7 +91,8 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/workbench/samples.js'
 assert.ok(Array.isArray(sandbox.window.VexSamples), 'Samples data is generated');
 for (const sample of sandbox.window.VexSamples) {
   const file = path.resolve(root, sample.path);
-  const text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replaceAll('(图片/', '(../docs/演示文档/图片/');
+  const sampleDir = sample.path.slice(0, sample.path.lastIndexOf('/') + 1);
+  const text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replaceAll('(图片/', '(' + sampleDir + '图片/');
   assert.equal(sample.text, text, 'Prototype and packaged sample stay in sync: '+sample.name);
   for (const image of sample.text.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g))
     assert.ok(fs.existsSync(path.resolve(root, image[1])), 'Local sample image exists');
