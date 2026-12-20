@@ -9,7 +9,7 @@ public static class CrashLog
     private static bool _installed;
 
     public static string Directory { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "crash");
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "crash");
 
     public static void Install()
     {

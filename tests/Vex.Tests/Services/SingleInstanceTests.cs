@@ -98,8 +98,8 @@ public sealed class SingleInstanceTests : IDisposable
     [Fact]
     public async Task TryAcquireBecomesPrimaryAndReceivesForwardedCommands()
     {
-        SingleInstance.MutexName = $@"Local\VexNext.Test.{Guid.NewGuid():N}.Mutex";
-        SingleInstance.PipeName = $"VexNext.Test.{Guid.NewGuid():N}.Pipe";
+        SingleInstance.MutexName = $@"Local\Vex.Test.{Guid.NewGuid():N}.Mutex";
+        SingleInstance.PipeName = $"Vex.Test.{Guid.NewGuid():N}.Pipe";
         var commands = new[]
         {
             new ForwardCommand(ForwardVerb.Open, @"D:\docs\中文 笔记.md"),
@@ -117,16 +117,16 @@ public sealed class SingleInstanceTests : IDisposable
     [Fact]
     public void TryForwardFailsWithoutRunningInstance()
     {
-        SingleInstance.MutexName = $@"Local\VexNext.Test.{Guid.NewGuid():N}.Mutex";
-        SingleInstance.PipeName = $"VexNext.Test.{Guid.NewGuid():N}.Pipe";
+        SingleInstance.MutexName = $@"Local\Vex.Test.{Guid.NewGuid():N}.Mutex";
+        SingleInstance.PipeName = $"Vex.Test.{Guid.NewGuid():N}.Pipe";
         Assert.False(SingleInstance.TryForward([new ForwardCommand(ForwardVerb.Open, @"D:\x.md")]));
     }
 
     [Fact]
     public async Task TryAcquireReturnsFalseWhenPrimaryAcceptsForward()
     {
-        var mutexName = $@"Local\VexNext.Test.{Guid.NewGuid():N}.Mutex";
-        var pipeName = $"VexNext.Test.{Guid.NewGuid():N}.Pipe";
+        var mutexName = $@"Local\Vex.Test.{Guid.NewGuid():N}.Mutex";
+        var pipeName = $"Vex.Test.{Guid.NewGuid():N}.Pipe";
         SingleInstance.MutexName = mutexName;
         SingleInstance.PipeName = pipeName;
         using var lifetime = new CancellationTokenSource(TimeSpan.FromSeconds(10));

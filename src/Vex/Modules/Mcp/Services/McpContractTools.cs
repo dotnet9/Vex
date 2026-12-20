@@ -248,7 +248,7 @@ internal sealed class GetOperationAuditTool : ContractTool
     protected override string InvokeCore(JsonElement args)
     {
         var logPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "mcp-audit.jsonl");
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "mcp-audit.jsonl");
         if (!File.Exists(logPath))
         {
             return Ok(new AuditEntriesResult(Array.Empty<string>(), logPath));

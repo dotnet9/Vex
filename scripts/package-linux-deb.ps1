@@ -26,7 +26,7 @@ if (Test-Path $shaFile) { Copy-Item $shaFile (Join-Path $installRoot 'Vex.sha256
 
 Write-Host "==> 写 control"
 $architecture = if ($Rid -eq 'linux-x64') { 'amd64' } else { 'arm64' }
-$control = "Package: vex`nVersion: $Version`nSection: editors`nPriority: optional`nArchitecture: $architecture`nMaintainer: Dotnet9 <dotnet9@dotnet9.com>`nDescription: 维刻 Vex - 围绕本地 Markdown 的写作工作区（AwAUI 线）`nHomepage: https://github.com/dotnet9/Vex.Next`n"
+$control = "Package: vex`nVersion: $Version`nSection: editors`nPriority: optional`nArchitecture: $architecture`nMaintainer: Dotnet9 <dotnet9@dotnet9.com>`nDescription: 维刻 Vex - 围绕本地 Markdown 的写作工作区（AwAUI 线）`nHomepage: https://github.com/dotnet9/Vex`n"
 Set-Content -Path (Join-Path $debRoot 'control') -Value $control -Encoding utf8
 
 Write-Host "==> 写 desktop 入口"

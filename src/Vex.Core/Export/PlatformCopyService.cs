@@ -24,10 +24,10 @@ public sealed record SocialCopyProfile(
 public static class SocialCopyProfiles
 {
     public static readonly SocialCopyProfile Wechat = new(
-        SocialCopyTarget.Wechat, "wechat", 760, false, "维刻 Vex", "https://github.com/dotnet9/Vex.Next");
+        SocialCopyTarget.Wechat, "wechat", 760, false, "维刻 Vex", "https://github.com/dotnet9/Vex");
 
     public static readonly SocialCopyProfile Zhihu = new(
-        SocialCopyTarget.Zhihu, "zhihu", 740, false, "维刻 Vex", "https://github.com/dotnet9/Vex.Next");
+        SocialCopyTarget.Zhihu, "zhihu", 740, false, "维刻 Vex", "https://github.com/dotnet9/Vex");
 
     public static readonly SocialCopyProfile Juejin = Zhihu with
     {

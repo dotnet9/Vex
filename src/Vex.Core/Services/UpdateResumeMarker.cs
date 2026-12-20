@@ -55,5 +55,5 @@ public sealed class UpdateResumeMarker
 
     private static string DefaultDirectory() => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "VexNext");
+        "Vex");
 }
