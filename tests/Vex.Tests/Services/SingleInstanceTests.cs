@@ -81,7 +81,7 @@ public sealed class SingleInstanceTests : IDisposable
         }
         finally
         {
-            try { root.Delete(true); } catch { }
+            TestDirectory.Delete(root);
         }
     }
 

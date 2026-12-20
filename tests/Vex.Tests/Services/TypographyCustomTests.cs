@@ -21,7 +21,7 @@ public sealed class TypographyCustomTests : IDisposable
 
     public void Dispose()
     {
-        try { File.Delete(_catalogPath); } catch { }
+        File.Delete(_catalogPath);
     }
 
     [Fact]

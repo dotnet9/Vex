@@ -50,6 +50,7 @@ public sealed class HeadlessMountTests : IDisposable
     private const float ViewportHeight = 760;
 
     private readonly string _workspaceRoot;
+    private readonly List<UIRoot> _mounted = [];
 
     public HeadlessMountTests()
     {
@@ -61,7 +62,9 @@ public sealed class HeadlessMountTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_workspaceRoot, recursive: true); } catch { }
+        foreach (var root in _mounted) root.Unmount();
+        SettingsIsolation.End();
+        TestDirectory.Delete(_workspaceRoot);
     }
 
     private static string[] StyleSources()
@@ -98,6 +101,7 @@ public sealed class HeadlessMountTests : IDisposable
         vm.ThemeService.Set(theme);
 
         root.Mount(new WorkbenchView { Vm = vm });
+        _mounted.Add(root);
         for (var i = 0; i < 10 && root.NeedsFrame; i++)
         {
             root.RunFrame();

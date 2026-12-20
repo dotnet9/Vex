@@ -7,6 +7,7 @@ using AwAUI.Render;
 using AwAUI.Text;
 using AwAUI.Themes.Fluent;
 using AwAUI.UI;
+using StreamMark.AwAUI.Selection;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
@@ -21,11 +22,11 @@ public sealed class ReaderSelectionTests : IDisposable
 {
     private const string Sample = "甲乙丙丁\n\n戊己庚辛壬癸\n\n子丑寅卯";
 
-    private sealed class Probe(WorkbenchViewModel vm, DocumentTemplates templates) : Application
+    private sealed class Probe(WorkbenchViewModel vm, DocumentTemplates templates, PreviewPane? preview) : Application
     {
         public override void OnFrameworkInitializationCompleted()
         {
-            ((SingleViewApplicationLifetime)Lifetime!).MainView = new WorkbenchView { Vm = vm, Templates = templates };
+            ((SingleViewApplicationLifetime)Lifetime!).MainView = preview is null ? new WorkbenchView { Vm = vm, Templates = templates } : preview;
         }
     }
 
@@ -46,12 +47,13 @@ public sealed class ReaderSelectionTests : IDisposable
         {
             Directory.Delete(_workspaceRoot, recursive: true);
         }
-        catch
+        catch (Exception error)
         {
+            Console.Error.WriteLine(error);
         }
     }
 
-    private (UIRoot Root, WorkbenchViewModel Vm, HeadlessWindow Window, ManualUIClock Clock, HeadlessPlatform Platform) Mount(string theme = "light")
+    private (UIRoot Root, WorkbenchViewModel Vm, HeadlessWindow Window, ManualUIClock Clock, HeadlessPlatform Platform) Mount(string theme = "light", PreviewPane? preview = null)
     {
         var vm = CreateViewModel();
         vm.ThemeService.Set(theme);
@@ -72,7 +74,8 @@ public sealed class ReaderSelectionTests : IDisposable
                 AwA.Arc.ArcTheme.Attach(host.Root);
             }
         };
-        _lifetimeSession = lifetime.Attach(new Probe(vm, templates), []);
+        if (preview is not null) preview.Vm = vm;
+        _lifetimeSession = lifetime.Attach(new Probe(vm, templates, preview), []);
         Pump(platform, clock, 12);
         return (root!, vm, window, clock, platform);
     }
@@ -169,6 +172,49 @@ public sealed class ReaderSelectionTests : IDisposable
 
         Assert.Equal(Sample, InstantPane.ReaderSelectionCopyQuery?.Invoke());
         Assert.Equal(3, root.RootElement.CollectByClass("instant-sel").Count);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReaderHighlightsRenderedMatchesAndOffersLinkActions(bool longDocument)
+    {
+        var preview = new PreviewPane();
+        var (root, vm, window, clock, platform) = Mount(preview: preview);
+        var source = "前言 **alpha** [site.example](https://target.example/alpha) alpha";
+        vm.SetMarkdown(longDocument ? "---\r\ntitle: alpha\r\n---\r\n" + source + "\r\n\r\n" + new string('文', 25000) : source);
+        PumpAll(platform, clock, root);
+        vm.OpenFind(false);
+        vm.UpdateFindQuery("alpha");
+        PumpAll(platform, clock, root);
+        var readers = (List<ISelectionHost>)typeof(PreviewPane).GetField("_readers",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(preview)!;
+        var host = Assert.Single(readers.Where(reader => reader.Root == root));
+        var segment = host.RealizedSegments().First(item => item.Text.Contains("site.example"));
+        var highlights = host.Selection.GetHighlights(segment.Key, segment.Text.Length).ToList();
+        Assert.Equal(2, highlights.Count);
+        Assert.All(highlights, hit => Assert.Equal("alpha", segment.Text[hit.Start..hit.End]));
+        Assert.Equal(!longDocument, highlights[0].Current);
+        vm.CloseFind();
+        PumpAll(platform, clock, root);
+        Assert.Empty(host.Selection.GetHighlights(segment.Key, segment.Text.Length));
+        var bounds = segment.Element!.GetBoundingClientRect();
+        var glyph = segment.GetCharacterBounds(segment.Text.IndexOf("site.example", StringComparison.Ordinal) + 2);
+        var point = new Point(bounds.X + glyph.X + 1, bounds.Y + glyph.Y + glyph.Height / 2);
+        SendPointer(window, RawPointerEventType.Down, point, PointerButtons.Right, PointerButtons.Right);
+        SendPointer(window, RawPointerEventType.Up, point, PointerButtons.Right, PointerButtons.None);
+        PumpAll(platform, clock, root);
+        Assert.Single(root.RootElement.CollectByClass("reader-copy"));
+        Assert.Empty(root.RootElement.CollectByClass("act-block-delete"));
+        string? requested = null;
+        vm.LinkConfirmationRequested += (_, url) => requested = url;
+        var button = root.RootElement.ByClass("reader-open").GetBoundingClientRect();
+        var click = new Point(button.X + 12, button.Y + 12);
+        SendPointer(window, RawPointerEventType.Down, click, PointerButtons.Left, PointerButtons.Left);
+        SendPointer(window, RawPointerEventType.Up, click, PointerButtons.Left, PointerButtons.None);
+        PumpAll(platform, clock, root);
+        Assert.Equal("https://target.example/alpha", requested);
+        Assert.Empty(root.RootElement.CollectByClass("reader-link-menu"));
     }
 
     [Fact]

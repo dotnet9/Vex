@@ -49,7 +49,7 @@ public sealed class HeadlessMapTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_workspaceRoot, recursive: true); } catch { }
+        TestDirectory.Delete(_workspaceRoot);
     }
 
     private static string[] StyleSources()

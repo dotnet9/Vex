@@ -19,7 +19,7 @@ public sealed class WorkspaceFileWatcherTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        TestDirectory.Delete(_root);
     }
 
     [Fact]

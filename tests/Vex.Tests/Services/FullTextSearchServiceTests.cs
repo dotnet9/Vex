@@ -22,7 +22,7 @@ public sealed class FullTextSearchServiceTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        TestDirectory.Delete(_root);
     }
 
     [Fact]

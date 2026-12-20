@@ -33,7 +33,7 @@ public sealed class BlockDragTests : IDisposable
     public void Dispose()
     {
         _session?.Dispose();
-        try { _directory.Delete(recursive: true); } catch { }
+        TestDirectory.Delete(_directory);
     }
 
     private sealed class Preview(WorkbenchViewModel vm, DocumentTemplates templates) : Application

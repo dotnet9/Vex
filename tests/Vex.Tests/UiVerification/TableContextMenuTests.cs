@@ -34,7 +34,7 @@ public sealed class TableContextMenuTests : IDisposable
     public void Dispose()
     {
         _session?.Dispose();
-        try { _directory.Delete(recursive: true); } catch { }
+        TestDirectory.Delete(_directory);
     }
 
     private sealed class Preview(WorkbenchViewModel vm, DocumentTemplates templates) : Application
@@ -109,6 +109,26 @@ public sealed class TableContextMenuTests : IDisposable
     {
         var rect = element.GetBoundingClientRect();
         return new Point(rect.X + rect.Width / 2, rect.Y + rect.Height / 2);
+    }
+
+    [Fact]
+    public void CellEditCommitsEscapedPipesAndTabKeepsGridNavigation()
+    {
+        var (root, vm, window, clock, platform) = Mount("| A | B |\n| --- | --- |\n| 1 | 2 |");
+        LeftClick(window, Center(root.RootElement.CollectByClass("grid-cell")[2]));
+        Pump(root, clock, platform);
+        Assert.Single(root.RootElement.CollectByClass("grid-editing"));
+        window.SendText("a|b");
+        window.TypeKey(PhysicalKey.Tab);
+        Pump(root, clock, platform);
+        Assert.Contains(@"a\|b", vm.Markdown);
+        Assert.Single(root.RootElement.CollectByClass("grid-editing"));
+        window.SendText("取消");
+        window.TypeKey(PhysicalKey.Escape);
+        Pump(root, clock, platform);
+        Assert.Empty(root.RootElement.CollectByClass("grid-editing"));
+        Assert.DoesNotContain("取消", vm.Markdown);
+        Assert.Contains("2 |", vm.Markdown);
     }
 
     [Fact]

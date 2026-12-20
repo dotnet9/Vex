@@ -34,7 +34,7 @@ public sealed class FileTreeTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_workspaceRoot, recursive: true); } catch { }
+        TestDirectory.Delete(_workspaceRoot);
     }
 
     private sealed class Probe(WorkbenchViewModel vm, DocumentTemplates templates) : Application

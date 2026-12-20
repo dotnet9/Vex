@@ -90,6 +90,9 @@ public sealed class GuideBarTests
             Assert.Equal(0, vm.GuideStep);
             Pump(platform, clock, 8);
             var typed = vm.Markdown;
+            Assert.False(vm.GuideGateReady);
+            vm.NextGuideStep();
+            Assert.Equal("live", vm.GuideMode);
             Assert.True(typed.Length > 0, "typing should have started within a few frames");
             Assert.True(typed.Length < target.Length);
             Assert.Equal(target[..typed.Length], typed);
@@ -105,18 +108,70 @@ public sealed class GuideBarTests
             }
             Assert.Equal(target, vm.Markdown);
             Assert.NotEmpty(root.RootElement.CollectByClass("heading-label"));
-            vm.SetGuideGateReady(true);
-            vm.NextGuideStep();
-            Pump(platform, clock, 2);
-            vm.NextGuideStep();
-            Pump(platform, clock, 4);
-            Assert.Equal("live", vm.GuideMode);
-            Assert.Equal(1, vm.GuideStep);
-            vm.SetGuideGateReady(true);
-            vm.NextGuideStep();
-            Pump(platform, clock, 2);
-            vm.NextGuideStep();
-            Assert.Equal(2, vm.GuideStep);
+            void Click(string selector, int count = 12)
+            {
+                var targets = root.RootElement.CollectByClass(selector);
+                Assert.True(targets.Count > 0, $"step={vm.GuideStep} missing={selector} hint={root.RootElement.ByClass("guide-desc").TextContent}");
+                var bounds = targets[0].GetBoundingClientRect();
+                var point = new Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+                Pump(platform, clock, count);
+            }
+            void Complete(int step)
+            {
+                for (var i = 0; i < 160 && !vm.GuideGateReady; i++)
+                {
+                    clock.Advance(TimeSpan.FromMilliseconds(100));
+                    platform.RunFrame();
+                }
+                Assert.True(vm.GuideGateReady, $"step={step} layout={vm.Layout} hint={root.RootElement.ByClass("guide-desc").TextContent}");
+                Pump(platform, clock, 4);
+                Click("guide-primary");
+                Assert.True(vm.GuideMode is "result" or "final");
+                Click("guide-primary");
+                if (step < 5)
+                {
+                    Assert.Equal(step + 1, vm.GuideStep);
+                    Assert.False(vm.GuideGateReady);
+                }
+            }
+            Pump(platform, clock, 8);
+            Click("guide-map");
+            Assert.Equal("instant", vm.Layout);
+            Assert.False(vm.GuideGateReady);
+            window.TypeKey(PhysicalKey.Tab);
+            Assert.NotNull(root.FocusManager.FocusedElement);
+            Click("layout-trigger");
+            Click("preset-map");
+            Assert.Equal("instant", vm.Layout);
+            Click("preset-source");
+            Assert.Equal("source", vm.Layout);
+            Click("layout-trigger");
+            Click("preset-instant");
+            Complete(0);
+            Click("outline-toggle");
+            Click("guide-map");
+            Complete(1);
+            Click("type-trigger");
+            Click("type-card", 60);
+            Click("appearance-trigger");
+            Complete(2);
+            Click("layout-trigger");
+            Click("preset-source-render");
+            Complete(3);
+            Click("guide-view");
+            Click("present");
+            Assert.True(vm.IsPresenting);
+            Click("deck-exit");
+            Complete(4);
+            Click("guide-file");
+            Click("file-export");
+            Complete(5);
+            Assert.False(vm.IsGuiding);
+            Assert.False(vm.IsPresenting);
+            Assert.Equal("草稿正文", vm.Markdown);
+            Assert.True(vm.IsDirty);
         }
         finally
         {

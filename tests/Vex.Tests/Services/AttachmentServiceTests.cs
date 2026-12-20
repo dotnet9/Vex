@@ -18,7 +18,7 @@ public sealed class AttachmentServiceTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        TestDirectory.Delete(_root);
     }
 
     private string DocumentPath => Path.Combine(_root, "doc.md");

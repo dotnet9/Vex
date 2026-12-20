@@ -33,7 +33,7 @@ public sealed class ExportErrorDialogTests : IDisposable
     public void Dispose()
     {
         _session?.Dispose();
-        try { _directory.Delete(recursive: true); } catch { }
+        TestDirectory.Delete(_directory);
     }
 
     private sealed class Preview(WorkbenchViewModel vm, DocumentTemplates templates) : Application
@@ -161,5 +161,15 @@ public sealed class ExportErrorDialogTests : IDisposable
 
         ExportViaMenu(root, vm, window, clock, platform, target);
         Assert.Equal("# 标题\n\n正文内容", vm.Markdown);
+        var retry = Path.Combine(_directory.FullName, "retried.md");
+        platform.HeadlessStorageProvider.EnqueueSaveFile(HeadlessStorageFile.FromTempPath(retry));
+        LeftClick(window, Center(root.RootElement.ByClass("export-retry")));
+        Assert.True(SpinWait.SpinUntil(() =>
+        {
+            Pump(root, clock, platform);
+            return File.Exists(retry) && root.RootElement.CollectByClass("detail-box").Count == 0;
+        }, TimeSpan.FromSeconds(5)));
+        Assert.Equal(vm.Markdown, File.ReadAllText(retry));
+        Assert.Equal("occupied", File.ReadAllText(target));
     }
 }
