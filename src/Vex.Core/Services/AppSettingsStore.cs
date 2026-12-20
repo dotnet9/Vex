@@ -117,6 +117,20 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private const string CustomTypographies = nameof(AppSettings.CustomTypographies);
     private const string PdfSize = nameof(AppSettings.PdfSize);
     private const string PdfMargin = nameof(AppSettings.PdfMargin);
+    private const string EditorFontFamily = nameof(AppSettings.EditorFontFamily);
+    private const string WorkbenchLayout = nameof(AppSettings.WorkbenchLayout);
+    private const string WorkspaceRoots = nameof(AppSettings.WorkspaceRoots);
+    private const string WorkspaceAssignments = nameof(AppSettings.WorkspaceAssignments);
+    private const string ExpandedFolders = nameof(AppSettings.ExpandedFolders);
+    private const string FileListKey = nameof(AppSettings.FileListKey);
+    private const string LinkOpenMode = nameof(AppSettings.LinkOpenMode);
+    private const string ExternalEditorPath = nameof(AppSettings.ExternalEditorPath);
+    private const string ImagePasteMode = nameof(AppSettings.ImagePasteMode);
+    private const string MindMapShowBlocks = nameof(AppSettings.MindMapShowBlocks);
+
+    public static AppSettingsStore Shared { get; } = new();
+
+    internal static void ResetForTests() => Shared._settings = null;
 
     private readonly object _syncRoot = new();
     private AppSettings? _settings;
@@ -262,6 +276,16 @@ public sealed class AppSettingsStore : IAppSettingsStore
             McpAccessScope = Get<string>(configuration, McpAccessScope),
             McpAllowedWorkspacePath = Get<string>(configuration, McpAllowedWorkspacePath),
             McpRequireConfirmation = Get<bool?>(configuration, McpRequireConfirmation),
+            EditorFontFamily = Get<string>(configuration, EditorFontFamily),
+            WorkbenchLayout = Get<string>(configuration, WorkbenchLayout),
+            WorkspaceRoots = GetList<string>(configuration, WorkspaceRoots),
+            WorkspaceAssignments = Get<string>(configuration, WorkspaceAssignments),
+            ExpandedFolders = GetList<string>(configuration, ExpandedFolders),
+            FileListKey = Get<string>(configuration, FileListKey),
+            LinkOpenMode = Get<string>(configuration, LinkOpenMode),
+            ExternalEditorPath = Get<string>(configuration, ExternalEditorPath),
+            ImagePasteMode = Get<string>(configuration, ImagePasteMode),
+            MindMapShowBlocks = Get<bool?>(configuration, MindMapShowBlocks),
             WorkbenchView = Get<string>(configuration, WorkbenchView),
             WorkspaceLayout = Get<string>(configuration, WorkspaceLayout),
             EditMode = Get<string>(configuration, EditMode),
@@ -372,6 +396,16 @@ public sealed class AppSettingsStore : IAppSettingsStore
                 [McpAccessScope] = settings.McpAccessScope,
                 [McpAllowedWorkspacePath] = settings.McpAllowedWorkspacePath,
                 [McpRequireConfirmation] = settings.McpRequireConfirmation,
+                [EditorFontFamily] = settings.EditorFontFamily,
+                [WorkbenchLayout] = settings.WorkbenchLayout,
+                [WorkspaceRoots] = settings.WorkspaceRoots is { } roots ? string.Join(";", roots) : null,
+                [WorkspaceAssignments] = settings.WorkspaceAssignments,
+                [ExpandedFolders] = settings.ExpandedFolders is { } folders ? string.Join(";", folders) : null,
+                [FileListKey] = settings.FileListKey,
+                [LinkOpenMode] = settings.LinkOpenMode,
+                [ExternalEditorPath] = settings.ExternalEditorPath,
+                [ImagePasteMode] = settings.ImagePasteMode,
+                [MindMapShowBlocks] = settings.MindMapShowBlocks,
                 [WorkbenchView] = settings.WorkbenchView,
                 [WorkspaceLayout] = settings.WorkspaceLayout,
                 [EditMode] = settings.EditMode,

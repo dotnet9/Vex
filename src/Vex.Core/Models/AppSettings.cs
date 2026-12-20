@@ -86,6 +86,26 @@ public sealed record AppSettings
 
     public bool? McpRequireConfirmation { get; init; }
 
+    public string? EditorFontFamily { get; init; }
+
+    public string? WorkbenchLayout { get; init; }
+
+    public IReadOnlyList<string>? WorkspaceRoots { get; init; }
+
+    public string? WorkspaceAssignments { get; init; }
+
+    public IReadOnlyList<string>? ExpandedFolders { get; init; }
+
+    public string? FileListKey { get; init; }
+
+    public string? LinkOpenMode { get; init; }
+
+    public string? ExternalEditorPath { get; init; }
+
+    public string? ImagePasteMode { get; init; }
+
+    public bool? MindMapShowBlocks { get; init; }
+
         public string? MotionMode { get; init; }
 
         public string? RadiusMode { get; init; }
