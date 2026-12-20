@@ -330,4 +330,68 @@ public sealed class DraftRecoveryTests : IDisposable
 
         Assert.Equal(2, draftsList.Count);
     }
+
+    [Fact]
+    public async Task TwoWindowSessionsRecoverTheirOwnUntitledDraftsIndependently()
+    {
+        var (vm, drafts) = CreateVm();
+        var firstWindow = vm.CreateWindowSession();
+        _sessions.Add(firstWindow);
+        var secondWindow = vm.CreateWindowSession();
+        _sessions.Add(secondWindow);
+        firstWindow.NewDocument();
+        firstWindow.SetMarkdown("甲的编辑");
+        secondWindow.NewDocument();
+        secondWindow.SetMarkdown("乙的编辑");
+        await Task.WhenAll(firstWindow.FlushDraftNow(), secondWindow.FlushDraftNow());
+        Assert.Equal(2, drafts.ListDrafts().Count);
+
+        var restoredFirst = vm.CreateWindowSession();
+        _sessions.Add(restoredFirst);
+        var restoredSecond = vm.CreateWindowSession();
+        _sessions.Add(restoredSecond);
+        var entries = restoredFirst.ListDrafts();
+        Assert.Equal(2, entries.Count);
+        restoredFirst.RestoreDraftAsUnsaved(entries.Single(entry => entry.Markdown == "甲的编辑"));
+        restoredSecond.RestoreDraftAsUnsaved(entries.Single(entry => entry.Markdown == "乙的编辑"));
+        Assert.Equal("甲的编辑", restoredFirst.Markdown);
+        Assert.True(restoredFirst.IsDirty);
+        Assert.False(restoredFirst.HasPath);
+        Assert.Equal("乙的编辑", restoredSecond.Markdown);
+        Assert.Equal(2, drafts.ListDrafts().Count);
+
+        var savedPath = TempPath("甲的成稿.md");
+        await restoredFirst.SaveAsAsync(savedPath);
+        Assert.Equal("甲的编辑", await File.ReadAllTextAsync(savedPath, TestContext.Current.CancellationToken));
+        Assert.Equal("乙的编辑", Assert.Single(drafts.ListDrafts()).Markdown);
+
+        var restoredAgain = vm.CreateWindowSession();
+        _sessions.Add(restoredAgain);
+        restoredAgain.RestoreDraftAsUnsaved(restoredAgain.ListDrafts().Single());
+        Assert.Equal("乙的编辑", restoredAgain.Markdown);
+        Assert.True(restoredAgain.IsDirty);
+    }
+
+    [Fact]
+    public async Task RestoredDraftSurvivesImmediateWindowCloseAndRestoresAgain()
+    {
+        var (vm, drafts) = CreateVm();
+        var path = TempPath("来源.md");
+        await File.WriteAllTextAsync(path, "磁盘内容", TestContext.Current.CancellationToken);
+        await drafts.SaveDraftAsync(path, "待恢复正文");
+        await vm.OpenPathAsync(path);
+        vm.RestoreDetectedDraft();
+        Assert.Equal("待恢复正文", vm.Markdown);
+
+        vm.EndWindowSession();
+
+        Assert.Equal("待恢复正文", drafts.TryReadDraft(path)?.Markdown);
+        var (reopened, reopenedDrafts) = CreateVm();
+        var entry = reopenedDrafts.ListDrafts().Single(draft => draft.Markdown == "待恢复正文");
+        reopened.RestoreDraftAsUnsaved(entry);
+        Assert.Equal("待恢复正文", reopened.Markdown);
+        Assert.True(reopened.IsDirty);
+        Assert.False(reopened.HasPath);
+        Assert.NotNull(reopenedDrafts.TryReadDraft(path));
+    }
 }

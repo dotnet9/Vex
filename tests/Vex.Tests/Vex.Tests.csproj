@@ -15,6 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Vex/Vex.csproj" />
+    <ProjectReference Include="../Vex.CommitProbe/Vex.CommitProbe.csproj" />
     <None Include="../../src/Vex/Styles/*.css" Link="Styles/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../design/tests/fixtures/parity-sample.md" Link="parity-sample.md" CopyToOutputDirectory="PreserveNewest" />
     <None Update="UiVerification/Fixtures/git-*.png" CopyToOutputDirectory="PreserveNewest" />

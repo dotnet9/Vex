@@ -425,3 +425,6 @@ FodyWeavers.xsd
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
 temp_files/
+
+# Local AI assistant working state (kept out of the repository)
+.zcode/

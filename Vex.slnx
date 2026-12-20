@@ -23,5 +23,6 @@
     <Project Path="tests/Vex.Tests/Vex.Tests.csproj" />
     <Project Path="tests/Vex.Core.Tests/Vex.Core.Tests.csproj" />
     <Project Path="tests/Vex.Export.Tests/Vex.Export.Tests.csproj" />
+    <Project Path="tests/Vex.CommitProbe/Vex.CommitProbe.csproj" />
   </Folder>
 </Solution>

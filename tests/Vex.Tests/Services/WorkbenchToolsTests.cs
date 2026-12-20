@@ -246,4 +246,290 @@ public sealed class WorkbenchToolsTests : IDisposable
         var result = ResultOf(Call(vm, "vex_ui_set_theme", "{\"themeKey\":\"neon\"}"));
         Assert.True(result.GetProperty("isError").GetBoolean());
     }
+
+    [Fact]
+    public void GetSelectionAndReplaceSelectionUseEditorDefaults()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.SetMarkdown("前后");
+
+        var selection = PayloadOf(Call(vm, "vex_get_selection", "{}"));
+        Assert.Equal(0, selection.GetProperty("startOffset").GetInt32());
+        Assert.Equal(0, selection.GetProperty("length").GetInt32());
+        Assert.Equal(string.Empty, selection.GetProperty("text").GetString());
+
+        var payload = PayloadOf(Call(vm, "vex_replace_selection", "{\"text\":\"中\"}"));
+        Assert.True(payload.GetProperty("replaced").GetBoolean());
+        Assert.Equal(0, payload.GetProperty("offset").GetInt32());
+        Assert.Equal("中前后", vm.Markdown);
+        vm.Undo();
+        Assert.Equal("前后", vm.Markdown);
+    }
+
+    [Fact]
+    public void GetRenderedHtmlReturnsBodyHtml()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.SetMarkdown("# 标题\n\n正文段落");
+
+        var payload = PayloadOf(Call(vm, "vex_get_rendered_html", "{}"));
+        var html = payload.GetProperty("html").GetString();
+        Assert.Contains("<h1", html);
+        Assert.Contains("标题", html);
+        Assert.Contains("正文段落", html);
+    }
+
+    [Fact]
+    public void GetOperationAuditReportsEntriesWithinContract()
+    {
+        var vm = CreateViewModel();
+        var payload = PayloadOf(Call(vm, "vex_get_operation_audit", "{}"));
+        var entries = payload.GetProperty("entries");
+        Assert.True(entries.GetArrayLength() <= 50);
+        Assert.EndsWith("mcp-audit.jsonl", payload.GetProperty("logPath").GetString());
+        for (var i = 0; i < entries.GetArrayLength(); i++)
+        {
+            Assert.False(entries[i].GetString() is null or "");
+        }
+    }
+
+    [Fact]
+    public void RefreshPreviewToolsPublishPreviewCommand()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.SetMarkdown("# 预览正文");
+        var probe = new PreviewRefreshProbe();
+        CodeWF.Toolkit.EventBus.EventBus.Default.Subscribe(probe);
+        try
+        {
+            var direct = PayloadOf(Call(vm, "vex_refresh_preview", "{}"));
+            Assert.True(direct.GetProperty("refreshed").GetBoolean());
+            Assert.Equal("# 预览正文", probe.Last?.Markdown);
+
+            var uiChannel = PayloadOf(Call(vm, "vex_ui_refresh_preview", "{}"));
+            Assert.True(uiChannel.GetProperty("refreshed").GetBoolean());
+            Assert.Equal("# 预览正文", probe.Last?.Markdown);
+        }
+        finally
+        {
+            CodeWF.Toolkit.EventBus.EventBus.Default.Unsubscribe(probe);
+        }
+    }
+
+    [Fact]
+    public void UiGetStateReportsModesAndCounters()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.SetMarkdown("你好 hello");
+        vm.ToggleFocusMode();
+
+        var payload = PayloadOf(Call(vm, "vex_ui_get_state", "{}"));
+        Assert.Equal("instant", payload.GetProperty("layout").GetString());
+        Assert.True(payload.GetProperty("isFocusMode").GetBoolean());
+        Assert.False(payload.GetProperty("isTypewriterMode").GetBoolean());
+        Assert.False(payload.GetProperty("isGitVisible").GetBoolean());
+        Assert.Equal(3, payload.GetProperty("wordCount").GetInt32());
+    }
+
+    [Fact]
+    public void UiSetTypographyAppliesKnownKeyAndRejectsUnknown()
+    {
+        var vm = CreateViewModel();
+        var payload = PayloadOf(Call(vm, "vex_ui_set_typography", "{\"typographyKey\":\"Simple\"}"));
+        Assert.Equal("Simple", payload.GetProperty("typography").GetString());
+        Assert.Equal("Simple", vm.TypographyKey);
+
+        var result = ResultOf(Call(vm, "vex_ui_set_typography", "{\"typographyKey\":\"不存在的排版\"}"));
+        Assert.True(result.GetProperty("isError").GetBoolean());
+    }
+
+    [Fact]
+    public void UiSetLanguageSwitchesAllFourCultures()
+    {
+        var vm = CreateViewModel();
+        foreach (var culture in new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP" })
+        {
+            var payload = PayloadOf(Call(vm, "vex_ui_set_language", "{\"cultureName\":\"" + culture + "\"}"));
+            Assert.Equal(culture, payload.GetProperty("language").GetString());
+            Assert.Equal(culture, vm.I18n.Culture);
+        }
+        var result = ResultOf(Call(vm, "vex_ui_set_language", "{\"cultureName\":\"fr-FR\"}"));
+        Assert.True(result.GetProperty("isError").GetBoolean());
+    }
+
+    [Fact]
+    public void UiApplyEditorCommandInsertsSnippetAndRejectsUnknown()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.SetMarkdown("起点");
+
+        var payload = PayloadOf(Call(vm, "vex_ui_apply_editor_command", "{\"command\":\"insert_rule\"}"));
+        Assert.Equal("insert_rule", payload.GetProperty("command").GetString());
+        Assert.True(payload.GetProperty("applied").GetBoolean());
+        Assert.Contains("---", vm.Markdown);
+        vm.Undo();
+        Assert.Equal("起点", vm.Markdown);
+
+        var result = ResultOf(Call(vm, "vex_ui_apply_editor_command", "{\"command\":\"format_disk\"}"));
+        Assert.True(result.GetProperty("isError").GetBoolean());
+    }
+
+    [Fact]
+    public void ReplaceTextCountsSingleAndAllOccurrences()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.SetMarkdown("甲乙丙");
+
+        var single = PayloadOf(Call(vm, "vex_replace_text", "{\"find\":\"甲\",\"replacement\":\"丁\"}"));
+        Assert.Equal(1, single.GetProperty("replaced").GetInt32());
+        Assert.Equal("丁乙丙", vm.Markdown);
+
+        vm.SetMarkdown("甲甲乙");
+        var all = PayloadOf(Call(vm, "vex_replace_text", "{\"find\":\"甲\",\"replacement\":\"丙\",\"replace_all\":true}"));
+        Assert.Equal(2, all.GetProperty("replaced").GetInt32());
+        Assert.Equal("丙丙乙", vm.Markdown);
+
+        var missing = ResultOf(Call(vm, "vex_replace_text", "{\"find\":\"不存在\",\"replacement\":\"x\"}"));
+        Assert.True(missing.GetProperty("isError").GetBoolean());
+    }
+
+    [Fact]
+    public void ShowSidebarTabInvokesViewCallback()
+    {
+        var vm = CreateViewModel();
+        string? received = null;
+        vm.ChangeSidebar = tab => { received = tab; return true; };
+        try
+        {
+            var payload = PayloadOf(Call(vm, "vex_ui_show_sidebar_tab", "{\"tab\":\"outline\"}"));
+            Assert.Equal("outline", payload.GetProperty("tab").GetString());
+            Assert.True(payload.GetProperty("applied").GetBoolean());
+            Assert.Equal("outline", received);
+
+            vm.ChangeSidebar = _ => false;
+            var rejected = ResultOf(Call(vm, "vex_ui_show_sidebar_tab", "{\"tab\":\"files\"}"));
+            Assert.True(rejected.GetProperty("isError").GetBoolean());
+        }
+        finally
+        {
+            vm.ChangeSidebar = null;
+        }
+    }
+
+    [Fact]
+    public async Task CopyRenderedHtmlStripsFrontMatterAndReturnsPlatformHtml()
+    {
+        var vm = CreateViewModel();
+        vm.NewDocument();
+        vm.SetMarkdown("---\nmeta唯一键: 元数据值\n---\n\n# 正文标题");
+        string? captured = null;
+        vm.WriteClipboardHtml = html => { captured = html; return Task.FromResult(true); };
+        try
+        {
+            var wechat = PayloadOf(Call(vm, "vex_ui_copy_rendered_html", "{\"target\":\"wechat\"}"));
+            Assert.Equal("wechat", wechat.GetProperty("target").GetString());
+            Assert.Equal(captured, wechat.GetProperty("html").GetString());
+            Assert.Contains("正文标题", captured);
+            Assert.DoesNotContain("meta唯一键", captured);
+
+            var juejin = PayloadOf(Call(vm, "vex_ui_copy_rendered_html", "{\"target\":\"juejin\"}"));
+            Assert.Equal("juejin", juejin.GetProperty("target").GetString());
+            Assert.Contains("# 正文标题", juejin.GetProperty("text").GetString());
+            Assert.DoesNotContain("meta唯一键", juejin.GetProperty("text").GetString());
+
+            vm.WriteClipboardHtml = _ => Task.FromResult(false);
+            var failed = ResultOf(Call(vm, "vex_ui_copy_rendered_html", "{\"target\":\"wechat\"}"));
+            Assert.True(failed.GetProperty("isError").GetBoolean());
+        }
+        finally
+        {
+            vm.WriteClipboardHtml = null;
+        }
+    }
+
+    [Fact]
+    public void OpenDocumentHonorsScopeDirtyAndMissingPaths()
+    {
+        var vm = CreateViewModel();
+        var inside = Path.Combine(_root, "scope.md");
+        var outside = Path.Combine(Path.GetTempPath(), "vex-mcp-outside.md");
+        File.WriteAllText(inside, "范围内内容");
+        File.WriteAllText(outside, "范围外内容");
+        try
+        {
+            vm.MountRoot(_root);
+            vm.SetMcpRoots([_root]);
+
+            var outsideResult = ResultOf(Call(vm, "vex_open_document", "{\"path\":\"" + outside.Replace("\\", "\\\\") + "\"}"));
+            Assert.True(outsideResult.GetProperty("isError").GetBoolean());
+
+            var missing = ResultOf(Call(vm, "vex_open_document", "{\"path\":\"" + _root.Replace("\\", "\\\\") + "\\\\缺失.md\"}"));
+            Assert.True(missing.GetProperty("isError").GetBoolean());
+
+            vm.NewDocument();
+            vm.SetMarkdown("未保存");
+            var dirty = ResultOf(Call(vm, "vex_open_document", "{\"path\":\"" + inside.Replace("\\", "\\\\") + "\"}"));
+            Assert.True(dirty.GetProperty("isError").GetBoolean());
+            Assert.Equal("未保存", vm.Markdown);
+
+            vm.SetMarkdown("");
+            var payload = PayloadOf(Call(vm, "vex_open_document", "{\"path\":\"" + inside.Replace("\\", "\\\\") + "\"}"));
+            Assert.True(payload.GetProperty("opened").GetBoolean());
+            Assert.Equal(inside, payload.GetProperty("filePath").GetString());
+            Assert.Equal("范围内内容", vm.Markdown);
+        }
+        finally
+        {
+            vm.StopWatching();
+            File.Delete(outside);
+        }
+    }
+
+    [Fact]
+    public async Task CreateDocumentWritesFileAndRequiresOverwriteFlag()
+    {
+        var vm = CreateViewModel();
+        var target = Path.Combine(_root, "created.md");
+        try
+        {
+            vm.MountRoot(_root);
+            vm.SetMcpRoots([_root]);
+            vm.NewDocument();
+
+            var payload = PayloadOf(Call(vm, "vex_create_document",
+                "{\"path\":\"" + target.Replace("\\", "\\\\") + "\",\"content\":\"# 创建内容\"}"));
+            Assert.True(payload.GetProperty("created").GetBoolean());
+            Assert.Equal(target, payload.GetProperty("filePath").GetString());
+            Assert.Equal("# 创建内容", await File.ReadAllTextAsync(target, TestContext.Current.CancellationToken));
+            Assert.Equal("# 创建内容", vm.Markdown);
+
+            var duplicate = ResultOf(Call(vm, "vex_create_document",
+                "{\"path\":\"" + target.Replace("\\", "\\\\") + "\",\"content\":\"覆盖\"}"));
+            Assert.True(duplicate.GetProperty("isError").GetBoolean());
+            Assert.Equal("# 创建内容", await File.ReadAllTextAsync(target, TestContext.Current.CancellationToken));
+
+            vm.SetMarkdown("# 创建内容");
+            var overwritten = PayloadOf(Call(vm, "vex_create_document",
+                "{\"path\":\"" + target.Replace("\\", "\\\\") + "\",\"content\":\"# 覆盖后\",\"overwrite\":true}"));
+            Assert.True(overwritten.GetProperty("created").GetBoolean());
+            Assert.Equal("# 覆盖后", await File.ReadAllTextAsync(target, TestContext.Current.CancellationToken));
+        }
+        finally
+        {
+            vm.StopWatching();
+        }
+    }
+
+    private sealed class PreviewRefreshProbe
+    {
+        public Vex.Core.Messaging.MarkdownPreviewRefreshCommand? Last;
+        [CodeWF.Toolkit.EventBus.EventHandler]
+        public void Handle(Vex.Core.Messaging.MarkdownPreviewRefreshCommand command) => Last = command;
+    }
 }

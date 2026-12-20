@@ -77,6 +77,30 @@ public sealed class DocumentStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Gb18030FilesOpenDecodeAndResaveWithoutTranscoding()
+    {
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+        var encoding = System.Text.Encoding.GetEncoding("GB18030");
+        var path = TempPath("legacy-encoding.md");
+        var text = "# 标题\n\n中文正文。\r\n第二行 CRLF";
+        await File.WriteAllBytesAsync(path, encoding.GetBytes(text), TestContext.Current.CancellationToken);
+        var store = new DocumentStore();
+
+        await store.OpenAsync(path, selectedEncoding: encoding);
+
+        Assert.Equal(text, store.Markdown);
+        Assert.Equal(encoding.CodePage, store.Encoding.CodePage);
+        Assert.False(store.HasExternalChanges());
+        store.UpdateContent(text + "\r\n追加一行");
+        await store.SaveAsync(store.FilePath!, store.Markdown);
+        Assert.Equal(encoding.GetBytes(store.Markdown), await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
+        Assert.False(store.HasExternalChanges());
+        await Assert.ThrowsAsync<System.Text.DecoderFallbackException>(
+            () => new DocumentStore().OpenAsync(path, selectedEncoding: System.Text.Encoding.ASCII));
+        Assert.Equal(encoding.GetBytes(store.Markdown), await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task InvalidUtf8CanBeInspectedButNeverSilentlyReencoded()
     {
         var path = TempPath("invalid.md");

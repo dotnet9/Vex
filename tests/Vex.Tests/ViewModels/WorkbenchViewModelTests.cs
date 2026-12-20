@@ -261,4 +261,40 @@ public sealed class WorkbenchViewModelTests : IDisposable
         vm.I18n.SetCulture("en-US");
         Assert.Equal("Untitled", vm.T("Vex.VexL.WorkbenchUntitledTitle"));
     }
+
+    [Fact]
+    public async Task SwitchingDocumentWhileSaveIsInFlightKeepsBothDocumentsIntact()
+    {
+        var vm = CreateViewModel();
+        var path = Path.Combine(_root, "长文.md");
+        var body = string.Concat(Enumerable.Repeat("段落内容，用于拉长写入窗口。", 20000));
+        await File.WriteAllTextAsync(path, body, TestContext.Current.CancellationToken);
+        await vm.OpenPathAsync(path);
+        vm.SetMarkdown(body + "\r\n\r\n新结尾");
+        var saving = vm.SaveAsync();
+        while (!vm.Store.Saving && !saving.IsCompleted)
+        {
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+        }
+        var otherPath = Path.Combine(_root, "第二份.md");
+        await File.WriteAllTextAsync(otherPath, "第二份", TestContext.Current.CancellationToken);
+
+        await vm.OpenPathAsync(otherPath);
+        await saving;
+
+        Assert.False(vm.Store.Saving);
+        Assert.Equal("第二份", vm.Markdown);
+        Assert.Equal(otherPath, vm.FilePath);
+        var final = await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken);
+        Assert.True(final == body || final == body + "\r\n\r\n新结尾",
+            $"partial write detected, length={final.Length}");
+        Assert.Empty(Directory.GetFiles(_root, "*.tmp", SearchOption.AllDirectories));
+        if (final == body)
+        {
+            var draft = vm.ListDrafts().FirstOrDefault(draft => draft.FilePath is not null
+                && string.Equals(Path.GetFullPath(draft.FilePath), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase));
+            Assert.NotNull(draft);
+            Assert.EndsWith("新结尾", draft!.Markdown, StringComparison.Ordinal);
+        }
+    }
 }
