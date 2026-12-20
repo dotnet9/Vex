@@ -20,7 +20,7 @@
                 <TextBox Class="find-input" @ref="_query" Text="@Vm.FindQuery" TextChanged="Vm.UpdateFindQueryDebounced" AriaLabel="@T(VexL.FindBarFind)" Watermark="@T(VexL.FindBarPlaceholder)" />
                 @if (Vm.FindQuery.Length > 0 && Vm.FindError is null)
                 {
-                    <text class="find-count" role="status">@(Vm.FindCurrent + 1)/@Vm.FindMatches.Count</text>
+                    <text class="find-count" role="status">@(Vm.FindMatches.Count == 0 ? T(VexL.FindCountNone) : string.Format(T(VexL.FindCountMatches), Vm.FindMatches.Count))</text>
                 }
                 <ToolTip Content="@T(VexL.FindBarMatchCase)" Side="AwAUI.Controls.Primitives.Side.Bottom">
                     <AwAUI.UI.Button class="aw-button find-option find-case @(Vm.FindCaseSensitive ? "on" : null)" aria-pressed="@(Vm.FindCaseSensitive ? "true" : "false")" aria-label="@T(VexL.FindBarMatchCase)" @onclick="() => Vm.SetFindOption(!Vm.FindCaseSensitive, null, null)">Aa</AwAUI.UI.Button>
@@ -54,7 +54,7 @@
                 </Button>
             </div>
         </div>
-        @if (Vm.ReplaceVisible)
+        @if (Vm.ReplaceVisible && Vm.Layout is not ("read" or "map"))
         {
             <div class="find-row">
                 <div class="find-field">

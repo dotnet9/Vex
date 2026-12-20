@@ -982,12 +982,12 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public static readonly string[][] GuideSteps =
     [
-        [VexL.GuideIntroTitle, VexL.GuideIntroDescription, VexL.GuideFinishDescription],
-        [VexL.GuideSidebarFilesTitle, VexL.GuideSidebarFilesDescription, VexL.GuideStepFilesSummary],
-        [VexL.GuideEditorTitle, VexL.GuideEditorDescription, VexL.GuideStepEditorSummary],
-        [VexL.GuideFindTitle, VexL.GuideFindDescription, VexL.GuideStepFindSummary],
-        [VexL.GuideFormatMenuTitle, VexL.GuideFormatMenuDescription, VexL.GuideStepFormatSummary],
-        [VexL.GuideFinishTitle, VexL.GuideFinishDescription, VexL.GuideHelpMenuDescription],
+        [VexL.GuideTitle1, VexL.GuideAct1Step1, VexL.GuideAct1Summary],
+        [VexL.GuideTitle2, VexL.GuideAct2Step1, VexL.GuideAct2Summary],
+        [VexL.GuideTitle3, VexL.GuideGateTypography, VexL.GuideAct3Summary],
+        [VexL.GuideTitle4, VexL.GuideAct4Step1, VexL.GuideAct4Summary],
+        [VexL.GuideTitle5, VexL.GuideAct5Step1, VexL.GuideAct5Summary],
+        [VexL.GuideTitle6, VexL.GuideAct6Step1, VexL.GuideAct6Summary],
     ];
 
     public sealed record CommandEntry(string Key, string Title, string Group, string Gesture, Action Run);
@@ -1966,12 +1966,22 @@ public sealed class WorkbenchViewModel : ObservableObject
     }
 
     private System.Timers.Timer? _findDebounce;
+    private SynchronizationContext? _findContext;
 
     private void RefreshMatchesDebounced()
     {
-        _findDebounce ??= new System.Timers.Timer(200) { AutoReset = false };
+        _findContext ??= SynchronizationContext.Current;
+        if (_findDebounce is null)
+        {
+            _findDebounce = new System.Timers.Timer(200) { AutoReset = false };
+            _findDebounce.Elapsed += (_, _) =>
+            {
+                var context = _findContext;
+                if (context is not null) context.Post(_ => RefreshMatches(CurrentMatch?.Start ?? 0), null);
+                else RefreshMatches(CurrentMatch?.Start ?? 0);
+            };
+        }
         _findDebounce.Stop();
-        _findDebounce.Elapsed += (_, _) => RefreshMatches(CurrentMatch?.Start ?? 0);
         _findDebounce.Start();
     }
 
