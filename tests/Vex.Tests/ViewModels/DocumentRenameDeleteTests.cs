@@ -255,9 +255,10 @@ public sealed class DocumentRenameDeleteTests : IDisposable
         var restored = CreateVm();
         restored.MountRoot(rootA);
         restored.MountRoot(rootB);
-        var settings = new AppSettingsService(Path.Combine(_root, "workspace.json"));
-        settings.Update(config => config.WorkspaceAssignments = vm.WorkspaceAssignments);
-        restored.RestoreAssignments(settings.Load().WorkspaceAssignments);
+        var assignments = System.Text.Json.JsonSerializer.Serialize(
+            vm.WorkspaceAssignments, Vex.Serialization.VexJsonContext.Default.DictionaryStringString);
+        restored.RestoreAssignments(
+            System.Text.Json.JsonSerializer.Deserialize(assignments, Vex.Serialization.VexJsonContext.Default.DictionaryStringString)!);
         restored.RetryWatcher(rootA);
         Assert.Equal("根乙", restored.RootNameFor(path));
         Assert.Empty(restored.MountedRoots[0].Tree);

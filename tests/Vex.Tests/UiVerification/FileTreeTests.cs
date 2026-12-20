@@ -25,6 +25,7 @@ public sealed class FileTreeTests : IDisposable
 
     public FileTreeTests()
     {
+        SettingsIsolation.Begin();
         Directory.CreateDirectory(Path.Combine(_workspaceRoot, "notes", "deep"));
         File.WriteAllText(Path.Combine(_workspaceRoot, "alpha.md"), "# Alpha\n\n顶层文档。\n");
         File.WriteAllText(Path.Combine(_workspaceRoot, "notes", "first.md"), "# First\n\n第一层文档。\n");
@@ -95,14 +96,14 @@ public sealed class FileTreeTests : IDisposable
 
     private TreeSession Mount(bool expandNotes = false, bool expandDeep = false)
     {
-        AppSettingsService.CreateDefault().Update(settings =>
+        var expanded = new List<string>();
+        if (expandNotes) expanded.Add(Path.Combine(_workspaceRoot, "notes"));
+        if (expandDeep) expanded.Add(Path.Combine(_workspaceRoot, "notes", "deep"));
+        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with
         {
-            settings.FileListKey = "tree";
-            settings.WorkspaceRoots = [];
-            var expanded = new List<string>();
-            if (expandNotes) expanded.Add(Path.Combine(_workspaceRoot, "notes"));
-            if (expandDeep) expanded.Add(Path.Combine(_workspaceRoot, "notes", "deep"));
-            settings.ExpandedFolders = expanded;
+            FileListKey = "tree",
+            WorkspaceRoots = Array.Empty<string>(),
+            ExpandedFolders = expanded,
         });
         var vm = CreateViewModel(_workspaceRoot);
         var platform = new HeadlessPlatform { DefaultScale = 1 };

@@ -26,33 +26,21 @@ public sealed class McpConfirmationFlowTests : IDisposable
 {
     private const int Port = 17931;
     private const string Token = "vex-test-mcp-token-0123456789abcdef";
-    private static readonly string SettingsPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "settings.json");
 
-    private readonly byte[]? _originalSettings;
-    private readonly bool _hadOriginalSettings;
+    private static string SettingsPath => SettingsIsolation.StorePath;
+
     private readonly ManualUIClock _clock = new();
 
     public McpConfirmationFlowTests()
     {
-        if (File.Exists(SettingsPath))
-        {
-            _originalSettings = File.ReadAllBytes(SettingsPath);
-            _hadOriginalSettings = true;
-        }
+        SettingsIsolation.Begin();
         WriteSettings();
     }
 
     public void Dispose()
     {
-        if (_hadOriginalSettings)
-        {
-            File.WriteAllBytes(SettingsPath, _originalSettings!);
-        }
-        else if (File.Exists(SettingsPath))
-        {
-            File.Delete(SettingsPath);
-        }
+        try { File.Delete(SettingsPath); } catch (IOException) { }
+        SettingsIsolation.Begin();
     }
 
     private static void WriteSettings()
@@ -68,16 +56,16 @@ public sealed class McpConfirmationFlowTests : IDisposable
             {
                 foreach (var property in root.EnumerateObject())
                 {
-                    if (property.Name is "McpToken" or "McpPort" or "McpRequireConfirmation")
+                    if (property.Name is "McpAuthorizationToken" or "McpServerPort" or "McpRequireConfirmation")
                     {
                         continue;
                     }
                     property.WriteTo(writer);
                 }
             }
-            writer.WriteString("McpToken", Token);
-            writer.WriteNumber("McpPort", Port);
-            writer.WriteBoolean("McpRequireConfirmation", true);
+            writer.WriteString("McpAuthorizationToken", Token);
+            writer.WriteString("McpServerPort", Port.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            writer.WriteString("McpRequireConfirmation", "true");
             writer.WriteEndObject();
         }
         Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
@@ -139,7 +127,7 @@ public sealed class McpConfirmationFlowTests : IDisposable
             Assert.NotNull(enableButton);
             Click(window, enableButton!);
             Pump(platform, appRoot!, 8);
-            Assert.True(vm.McpRunning, "启用后 MCP 服务应处于运行状态");
+            Assert.True(vm.McpRunning, "启用后 MCP 服务应处于运行状态 status=" + vm.StatusText);
 
             using var http = new HttpClient();
             http.DefaultRequestHeaders.ConnectionClose = true;

@@ -53,29 +53,28 @@ public sealed class I18nServiceTests
     [Fact]
     public void LanguagePreferenceSurvivesReopeningSettings()
     {
-        var folder = Directory.CreateTempSubdirectory("vex-language-");
-        try
+        var settings = new MemorySettings();
+        settings.Update(s => s with { CultureName = "unknown" });
+        var service = new I18nService();
+        LanguagePreferences.Apply(service, settings);
+        Assert.Equal(I18nService.DefaultCulture, service.Culture);
+        Assert.Equal(["简体中文", "繁體中文", "English", "日本語"], service.LanguageNames);
+        foreach (var index in new[] { 1, 2, 3, 0 })
         {
-            var path = Path.Combine(folder.FullName, "settings.json");
-            var settings = new AppSettingsService(path);
-            settings.Update(s => s.Language = "unknown");
-            var service = new I18nService();
-            LanguagePreferences.Apply(service, settings);
-            Assert.Equal(I18nService.DefaultCulture, service.Culture);
-            Assert.Equal(["简体中文", "繁體中文", "English", "日本語"], service.LanguageNames);
-            foreach (var index in new[] { 1, 2, 3, 0 })
-            {
-                service.Select(index);
-                var reopened = new I18nService();
-                LanguagePreferences.Apply(reopened, new AppSettingsService(path));
-                Assert.Equal(index, reopened.SelectedIndex);
-                Assert.Equal(service.LanguageNames[index], reopened.DisplayName);
-            }
+            service.Select(index);
+            var reopened = new I18nService();
+            LanguagePreferences.Apply(reopened, settings);
+            Assert.Equal(index, reopened.SelectedIndex);
+            Assert.Equal(service.LanguageNames[index], reopened.DisplayName);
         }
-        finally
-        {
-            folder.Delete(true);
-        }
+    }
+
+    private sealed class MemorySettings : Vex.Core.Services.IAppSettingsStore
+    {
+        public Vex.Core.Models.AppSettings Current { get; private set; } = new();
+
+        public Vex.Core.Models.AppSettings Update(Func<Vex.Core.Models.AppSettings, Vex.Core.Models.AppSettings> update)
+            => Current = update(Current);
     }
 
     [Theory]

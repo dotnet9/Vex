@@ -46,11 +46,10 @@ public sealed class WorkbenchContentTests
         var custom = new CustomPalette(Guid.NewGuid().ToString("N"), "测试", colors, colors);
         Assert.False(theme.SavePalette(custom with { Light = colors with { Accent = "red;--fg:black" } }));
         Assert.True(theme.SavePalette(custom));
-        var json = System.Text.Json.JsonSerializer.Serialize(new AppSettings { Palette = theme.Palette, CustomPalettes = theme.CustomPalettes });
-        var restored = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(json)!;
+        var persisted = new Vex.Core.Models.AppSettings { PaletteKey = theme.Palette, CustomPalettes = theme.CustomPalettesBlob };
         var other = new ThemeService();
-        other.RestorePalettes(restored.CustomPalettes);
-        other.SetPalette(restored.Palette);
+        other.LoadCustomPalettes(persisted.CustomPalettes);
+        other.SetPalette(persisted.PaletteKey!);
         Assert.Equal(custom, other.CurrentCustom);
         other.RemoveCustom(custom.Key);
         Assert.Null(other.CurrentCustom);

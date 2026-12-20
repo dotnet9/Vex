@@ -53,6 +53,7 @@ public sealed class HeadlessMountTests : IDisposable
 
     public HeadlessMountTests()
     {
+        SettingsIsolation.Begin();
         _workspaceRoot = Path.Combine(Path.GetTempPath(), "vex-headless-ws", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path.Combine(_workspaceRoot, "章节"));
         File.WriteAllText(Path.Combine(_workspaceRoot, "欢迎.md"), "# 欢迎\n\n这是无头挂载验证的样例文档。\n");
