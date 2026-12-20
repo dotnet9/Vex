@@ -171,6 +171,24 @@ public sealed class TypographyService
         }
     }
 
+    public void LoadCustomBlob(string? persisted)
+    {
+        if (string.IsNullOrWhiteSpace(persisted)) return;
+        foreach (var record in persisted.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var fields = record.Split('|');
+            if (fields.Length is not (8 or 9)) continue;
+            if (!double.TryParse(fields[7], System.Globalization.CultureInfo.InvariantCulture, out var leading)) continue;
+            RegisterCustom(new CustomTypographySpec(
+                fields[0], fields[1], fields[2], fields[3], fields[4], fields[5],
+                leading, fields.Length == 9 ? fields[8] : "none", fields[6]));
+        }
+    }
+
+    public string CustomBlob => string.Join(';', CustomSpecs.Select(spec => string.Join('|',
+        spec.Key, spec.Name, spec.Light, spec.Dark, spec.DecorationLight, spec.DecorationDark,
+        spec.FontFamily, spec.Leading.ToString(System.Globalization.CultureInfo.InvariantCulture), spec.HeadingStyle)));
+
     public (double Size, double Leading) GetWritingMetrics(string key)
     {
         var rules = Find(key)?.Rules ?? string.Empty;

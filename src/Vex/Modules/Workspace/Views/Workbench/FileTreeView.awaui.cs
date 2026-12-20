@@ -332,8 +332,8 @@ public sealed partial class FileTreeView
     {
         if (_expandedFolders is null || _expansionVersion != Vm.RootsVersion)
         {
-            var settings = AppSettingsService.CreateDefault().Load();
-            _expandedFolders = WorkspaceRootsService.RestoreExpansion(Vm.MountedRootPaths, settings.WorkspaceRoots, settings.ExpandedFolders);
+            var settings = Vex.Core.Services.AppSettingsStore.Shared.Current;
+            _expandedFolders = WorkspaceRootsService.RestoreExpansion(Vm.MountedRootPaths, settings.WorkspaceRoots ?? [], settings.ExpandedFolders ?? []);
             _expansionVersion = Vm.RootsVersion;
         }
         return _expandedFolders;
@@ -342,10 +342,10 @@ public sealed partial class FileTreeView
     private void OnExpandedKeysChanged(IReadOnlyCollection<object> keys)
     {
         _expandedFolders = keys;
-        AppSettingsService.CreateDefault().Update(settings =>
+        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with
         {
-            settings.ExpandedFolders = keys.OfType<string>().ToList();
-            settings.WorkspaceRoots = Vm.MountedRootPaths.ToList();
+            ExpandedFolders = keys.OfType<string>().ToList(),
+            WorkspaceRoots = Vm.MountedRootPaths.ToList(),
         });
         Invalidate();
     }

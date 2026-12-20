@@ -38,6 +38,27 @@ public sealed class ThemeService : ObservableObject
         CustomPalettes = palettes?.Where(p => p?.IsValid == true).DistinctBy(p => p.Key).ToArray() ?? [];
     }
 
+    public void LoadCustomPalettes(string? persisted)
+    {
+        if (string.IsNullOrWhiteSpace(persisted)) return;
+        var palettes = new System.Collections.Generic.List<CustomPalette>();
+        foreach (var record in persisted.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var fields = record.Split('|');
+            if (fields.Length != 11) continue;
+            var palette = new CustomPalette(fields[0], fields[1],
+                new PaletteColors(fields[3], fields[4], fields[5], fields[6]),
+                new PaletteColors(fields[7], fields[8], fields[9], fields[10]));
+            if (palette.IsValid) palettes.Add(palette);
+        }
+        CustomPalettes = palettes.DistinctBy(p => p.Key).ToArray();
+    }
+
+    public string CustomPalettesBlob => string.Join(';', CustomPalettes.Select(palette => string.Join('|',
+        palette.Key, palette.Name, string.Empty,
+        palette.Light.Paper, palette.Light.Surface, palette.Light.Ink, palette.Light.Accent,
+        palette.Dark.Paper, palette.Dark.Surface, palette.Dark.Ink, palette.Dark.Accent)));
+
     public bool SavePalette(CustomPalette palette)
     {
         if (!palette.IsValid) return false;

@@ -48,4 +48,58 @@ public sealed record WritingPreferences
         var rgb = int.Parse(Color.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
         return FormattableString.Invariant($"color:rgba({rgb >> 16},{rgb >> 8 & 255},{rgb & 255},{Opacity / 100d});font-size:{Size}px;font-weight:{Weight};");
     }
+
+    public static WritingPreferences From(Vex.Core.Models.AppSettings settings) => new WritingPreferences
+    {
+        Motion = MotionFrom(settings.MotionMode),
+        Radius = RadiusFrom(settings.RadiusMode),
+        LineNumbers = settings.ShowLineNumbers ?? true,
+        SyntaxHighlight = settings.SyntaxHighlight ?? true,
+        ToolbarPinned = settings.PinEditorToolbar ?? true,
+        MapToolbarPinned = settings.PinMapToolbar ?? true,
+        Wrap = settings.CodeWrap ?? false,
+        ShowCount = settings.WordCountVisible ?? true,
+        OutlineNumbers = settings.ShowOutlineNumbers ?? false,
+        ShowWatermark = settings.WatermarkPreview ?? false,
+        Watermark = settings.WatermarkText,
+        Size = (int)Math.Clamp(settings.WatermarkFontSize ?? 21, 12, 36),
+        Opacity = (int)Math.Clamp(settings.WatermarkOpacity ?? 12, 0, 50),
+        Weight = settings.WatermarkWeight is 300 or 700 ? settings.WatermarkWeight.Value : 400,
+        Color = ValidColor(settings.WatermarkColor) ? settings.WatermarkColor! : "#24766B",
+        AssetFolder = ValidFolder(settings.ImageFolder) ? settings.ImageFolder! : "assets",
+    }.Normalize();
+
+    public Vex.Core.Models.AppSettings Apply(Vex.Core.Models.AppSettings settings) => settings with
+    {
+        MotionMode = Motion switch { 1 => "reduced", 2 => "off", _ => "full" },
+        RadiusMode = Radius switch { 1 => "compact", 0 => "square", _ => "standard" },
+        ShowLineNumbers = LineNumbers,
+        SyntaxHighlight = SyntaxHighlight,
+        PinEditorToolbar = ToolbarPinned,
+        PinMapToolbar = MapToolbarPinned,
+        CodeWrap = Wrap,
+        WordCountVisible = ShowCount,
+        ShowOutlineNumbers = OutlineNumbers,
+        WatermarkPreview = ShowWatermark,
+        WatermarkText = Watermark,
+        WatermarkFontSize = Size,
+        WatermarkOpacity = Opacity,
+        WatermarkWeight = Weight,
+        WatermarkColor = Color,
+        ImageFolder = AssetFolder,
+    };
+
+    private static int MotionFrom(string? mode) => mode switch
+    {
+        "reduced" => 1,
+        "off" => 2,
+        _ => 0,
+    };
+
+    private static int RadiusFrom(string? mode) => mode switch
+    {
+        "compact" => 1,
+        "square" => 0,
+        _ => 2,
+    };
 }

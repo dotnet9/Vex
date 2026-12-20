@@ -336,7 +336,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public async Task PrintDocumentAsync()
     {
-        var folder = Path.Combine(Path.GetTempPath(), "VexNext", "PrintPreview");
+        var folder = Path.Combine(Path.GetTempPath(), "Vex", "PrintPreview");
         Directory.CreateDirectory(folder);
         var stem = SanitizePrintFileName(Store.FilePath is null ? T(VexL.WorkbenchUntitledTitle) : Path.GetFileNameWithoutExtension(Store.FilePath));
         var path = Path.Combine(folder, stem + "-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".html");
@@ -500,7 +500,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     public void OpenMarkdownLink(string url)
     {
         var resolved = Vex.Core.Services.LinkResolver.Resolve(url, Store.FilePath);
-        var settings = Vex.Modules.Appearance.Services.AppSettingsService.CreateDefault().Load();
+        var settings = Vex.Core.Services.AppSettingsStore.Shared.Current;
         var editor = settings.ExternalEditorPath;
         try
         {
@@ -660,18 +660,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private void PersistCustomTypographies()
     {
-        AppSettingsService.CreateDefault().Update(s => s.CustomTypographies = [.. _typographyService.CustomSpecs.Select(spec => new CustomTypographySetting
-        {
-            Key = spec.Key,
-            Name = spec.Name,
-            Light = spec.Light,
-            Dark = spec.Dark,
-            DecorationLight = spec.DecorationLight,
-            DecorationDark = spec.DecorationDark,
-            Leading = spec.Leading,
-            HeadingStyle = spec.HeadingStyle,
-            FontFamily = spec.FontFamily,
-        })]);
+        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { CustomTypographies = _typographyService.CustomBlob });
     }
 
     public string McpStatusText { get; private set; } = string.Empty;
@@ -759,7 +748,10 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             await Task.Delay(TimeSpan.FromSeconds(8)).ConfigureAwait(false);
             if (OperatingSystem.IsWindows() is false) return;
-            var service = new Vex.Modules.Help.Services.UpdateCheckService("dotnet9", "Vex.Next", "vex-{version}-win-x64.exe");
+            var service = new Vex.Modules.Help.Services.UpdateCheckService(
+                Vex.Modules.Help.Services.UpdateCheckService.UpdateOwner,
+                Vex.Modules.Help.Services.UpdateCheckService.UpdateRepository,
+                Vex.Modules.Help.Services.UpdateCheckService.UpdateAssetTemplate);
             var version = typeof(WorkbenchViewModel).Assembly.GetName().Version;
             var current = version is null ? "0.0.0" : $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
             var result = await service.CheckAsync(current).ConfigureAwait(false);
@@ -848,7 +840,10 @@ public sealed class WorkbenchViewModel : ObservableObject
     public void ToggleSection(OutlineItem item)
     {
         if (!_collapsedSections.Add(item.Number)) _collapsedSections.Remove(item.Number);
-        AppSettingsService.CreateDefault().Update(settings => settings.CollapsedOutlineSections = [.. _collapsedSections]);
+        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with
+        {
+            CollapsedOutlineSections = string.Join('\n', _collapsedSections.Order(StringComparer.Ordinal)),
+        });
         RefreshOutline();
     }
 

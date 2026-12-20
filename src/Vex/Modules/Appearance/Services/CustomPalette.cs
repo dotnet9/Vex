@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text.Json.Serialization;
 
 namespace Vex.Modules.Appearance.Services;
@@ -24,8 +25,12 @@ public sealed record PaletteColors(string Paper, string Surface, string Ink, str
 public sealed record CustomPalette(string Key, string Name, PaletteColors Light, PaletteColors Dark)
 {
     [JsonIgnore]
-    public bool IsValid => Guid.TryParseExact(Key, "N", out _) && !string.IsNullOrWhiteSpace(Name)
+    public bool IsValid => KeyIsValid(Key) && !string.IsNullOrWhiteSpace(Name)
         && Light?.IsValid == true && Dark?.IsValid == true;
+
+    public static bool KeyIsValid(string? key) => key is not null && (
+        Guid.TryParseExact(key, "N", out _)
+        || (key.StartsWith("user:", StringComparison.Ordinal) && key[5..].All(char.IsAsciiHexDigit)));
 
     public PaletteColors Colors(bool dark) => dark ? Dark : Light;
 }

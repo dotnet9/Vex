@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using AwAUI;
@@ -34,7 +35,7 @@ public static class Program
             File = new CodeWF.Toolkit.Logging.FileLogOptions
             {
                 DirectoryPath = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex.Next", "logs"),
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "logs"),
                 RetentionDays = 30,
                 MaxFileSizeBytes = 100L * 1024 * 1024,
                 FileNameTemplate = "{Date}.log",
@@ -165,7 +166,7 @@ public sealed class VexApplication : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        var dataRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext");
+        var dataRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex");
         var services = new ServiceCollection();
         services.AddSingleton<I18nService>();
         services.AddSingleton<DocumentStore>();
@@ -174,18 +175,18 @@ public sealed class VexApplication : Application
         services.AddSingleton(new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")));
         services.AddSingleton<AttachmentService>();
         services.AddSingleton<ThemeService>();
-        services.AddSingleton(new AppSettingsService(Path.Combine(dataRoot, "settings.json")));
+        services.AddSingleton<Vex.Core.Services.IAppSettingsStore>(Vex.Core.Services.AppSettingsStore.Shared);
         services.AddSingleton(new RecentFilesService(Path.Combine(dataRoot, "recent-files.json")));
         services.AddSingleton(new AutoSaveDraftService(Path.Combine(dataRoot, "Drafts")));
         services.AddSingleton<WorkbenchViewModel>();
         var provider = services.BuildServiceProvider();
         var themeService = provider.GetRequiredService<ThemeService>();
-        var appSettings = provider.GetRequiredService<AppSettingsService>();
-        var savedSettings = appSettings.Load();
-        themeService.Set(savedSettings.Theme);
-        themeService.SetDensity(savedSettings.Density);
-        themeService.RestorePalettes(savedSettings.CustomPalettes);
-        themeService.SetPalette(savedSettings.Palette);
+        var appSettings = Vex.Core.Services.AppSettingsStore.Shared;
+        var savedSettings = appSettings.Current;
+        themeService.Set(savedSettings.ThemeKey is "light" or "dark" or "system" ? savedSettings.ThemeKey : "light");
+        themeService.SetDensity(savedSettings.UiDensity ?? "normal");
+        themeService.LoadCustomPalettes(savedSettings.CustomPalettes);
+        themeService.SetPalette(savedSettings.PaletteKey ?? "teal");
         var themeIndex = Array.IndexOf(LaunchArgs, "--theme");
         if (themeIndex >= 0 && themeIndex + 1 < LaunchArgs.Length)
         {
@@ -195,55 +196,58 @@ public sealed class VexApplication : Application
                 themeService.Set(requestedTheme);
             }
         }
-        themeService.ThemeChanged += () => appSettings.Update(s =>
+        themeService.ThemeChanged += () => appSettings.Update(s => s with
         {
-            s.Theme = themeService.Mode;
-            s.Density = themeService.Density;
-            s.Palette = themeService.Palette;
-            s.CustomPalettes = themeService.CustomPalettes;
+            ThemeKey = themeService.Mode,
+            UiDensity = themeService.Density,
+            PaletteKey = themeService.Palette,
+            CustomPalettes = themeService.CustomPalettesBlob,
         });
         LanguagePreferences.Apply(provider.GetRequiredService<I18nService>(), appSettings);
+        LegacyRecentImporter.Import(
+            provider.GetRequiredService<RecentFilesService>(),
+            new Vex.Core.Services.RecentFolderStore());
 
         var workbenchVm = provider.GetRequiredService<WorkbenchViewModel>();
         Program.WorkbenchVmRef = workbenchVm;
-        workbenchVm.SetLayout(savedSettings.Layout);
-        workbenchVm.RestoreOutline(savedSettings.CollapsedOutlineSections);
+        workbenchVm.SetLayout(savedSettings.WorkbenchLayout ?? "instant");
+        workbenchVm.RestoreOutline(SplitCollapsedSections(savedSettings.CollapsedOutlineSections));
         workbenchVm.SetFileSort(savedSettings.FileSortKey);
-        workbenchVm.SetEditorPreferences(savedSettings.EditorFontSize, savedSettings.EditorFontFamily);
-        workbenchVm.ConfigureWriting(savedSettings.Writing ?? new WritingPreferences());
-        provider.GetRequiredService<TypographyService>().RestoreCustom(savedSettings.CustomTypographies.Select(s => s.ToSpec()));
-        workbenchVm.SetTypography(savedSettings.Typography);
-        workbenchVm.SetAutoSave(savedSettings.AutoSave, savedSettings.AutoSaveDelayMilliseconds);
-        workbenchVm.SetMcpRequireConfirmation(savedSettings.McpRequireConfirmation);
-        workbenchVm.SetMcpAccess(savedSettings.McpAccessScope, savedSettings.McpAllowedWorkspacePath);
+        workbenchVm.SetEditorPreferences(savedSettings.BodyFontSize ?? 15, savedSettings.EditorFontFamily ?? string.Empty);
+        workbenchVm.ConfigureWriting(WritingPreferences.From(savedSettings));
+        provider.GetRequiredService<TypographyService>().LoadCustomBlob(savedSettings.CustomTypographies);
+        workbenchVm.SetTypography(savedSettings.TypographyKey ?? "Simple");
+        workbenchVm.SetAutoSave(savedSettings.AutoSave ?? false, savedSettings.AutoSaveDelay ?? 2000);
+        workbenchVm.SetMcpRequireConfirmation(savedSettings.McpRequireConfirmation ?? true);
+        workbenchVm.SetMcpAccess(savedSettings.McpAccessScope ?? "CurrentDocument", savedSettings.McpAllowedWorkspacePath);
         workbenchVm.SetMapDisplay(
             savedSettings.MindMapSummaryLength,
             savedSettings.MindMapShowParagraphs,
             savedSettings.MindMapShowLists,
             savedSettings.MindMapShowBlocks);
-        if (savedSettings.MapLayout is { } layoutMode) workbenchVm.SetMapLayout(layoutMode);
-        if (savedSettings.MapStyle is { } mapStyle)
+        if (savedSettings.MindMapLayout is { } layoutMode) workbenchVm.SetMapLayout(layoutMode);
+        if (savedSettings.MindMapStyle is { } mapStyle)
         {
             workbenchVm.SetMapStyle(mapStyle);
         }
-        workbenchVm.SetAlwaysOnTop(savedSettings.AlwaysOnTop);
+        workbenchVm.SetAlwaysOnTop(savedSettings.IsAlwaysOnTop ?? false);
         workbenchVm.RegisterCommand("view.always-on-top", VexL.AlwaysOnTop, workbenchVm.ToggleAlwaysOnTop);
         workbenchVm.Git.SetAutoCommitSettings(
-            savedSettings.GitAutoCommit,
-            savedSettings.GitAutoCommitIntervalMinutes,
-            savedSettings.GitAutoCommitMessage);
-        workbenchVm.SetDocumentDefaults(savedSettings.DefaultEncoding, savedSettings.DefaultNewline);
+            savedSettings.GitAutoCommit ?? false,
+            savedSettings.GitAutoCommitInterval ?? 10,
+            savedSettings.GitAutoCommitMessage ?? "chore: auto commit {date}");
+        workbenchVm.SetDocumentDefaults(savedSettings.DefaultEncoding ?? "utf-8", savedSettings.DefaultNewline ?? "system");
         workbenchVm.SetExportDefaults(
-            savedSettings.DefaultExportFormat,
-            savedSettings.DefaultExportDirectory ?? string.Empty,
-            savedSettings.ExportOpenAfter);
-        workbenchVm.SetPdfPage(savedSettings.PdfSize, savedSettings.PdfMargin);
-        workbenchVm.SetImagePasteMode(savedSettings.ImagePasteMode);
-        if (savedSettings.IsFocusMode)
+            ExportFormatFrom(savedSettings.ExportFormat),
+            savedSettings.ExportFolder ?? string.Empty,
+            savedSettings.ExportOpen ?? false);
+        workbenchVm.SetPdfPage(savedSettings.PdfSize ?? "A4", savedSettings.PdfMargin ?? 10);
+        workbenchVm.SetImagePasteMode(savedSettings.ImagePasteMode ?? "file");
+        if (savedSettings.IsFocusMode == true)
         {
             workbenchVm.ToggleFocusMode();
         }
-        if (savedSettings.IsTypewriterMode)
+        if (savedSettings.IsTypewriterMode == true)
         {
             workbenchVm.ToggleTypewriterMode();
         }
@@ -259,15 +263,15 @@ public sealed class VexApplication : Application
         workbenchVm.RegisterCommand("help.quickstart", VexL.HelpQuickStart, () => workbenchVm.OpenBundledDocument("快速开始.md"));
         workbenchVm.RegisterCommand("help.changelog", VexL.HelpChangelog, () => workbenchVm.OpenBundledDocument("更新日志.md"));
         workbenchVm.RegisterCommand("help.credits", VexL.HelpCredits, () => workbenchVm.OpenBundledDocument("鸣谢.md"));
-        foreach (var rootPath in savedSettings.WorkspaceRoots)
+        foreach (var rootPath in savedSettings.WorkspaceRoots ?? [])
         {
             if (Directory.Exists(rootPath))
             {
                 workbenchVm.MountRoot(rootPath);
             }
         }
-        workbenchVm.RestoreAssignments(savedSettings.WorkspaceAssignments);
-        if (savedSettings.ActiveWorkspaceRoot is { } active && Directory.Exists(active))
+        workbenchVm.RestoreAssignments(DeserializeAssignments(savedSettings.WorkspaceAssignments));
+        if (savedSettings.LastWorkspaceFolderPath is { } active && Directory.Exists(active))
         {
             workbenchVm.OpenFolder(active);
         }
@@ -300,90 +304,89 @@ public sealed class VexApplication : Application
         {
             if (e.PropertyName == nameof(WorkbenchViewModel.Layout))
             {
-                appSettings.Update(s => s.Layout = workbenchVm.Layout);
+                appSettings.Update(s => s with { WorkbenchLayout = workbenchVm.Layout });
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.EditorPrefsVersion))
             {
-                appSettings.Update(s =>
+                appSettings.Update(s => workbenchVm.Writing.Apply(s with
                 {
-                    s.EditorFontSize = workbenchVm.EditorFontSize;
-                    s.EditorFontFamily = workbenchVm.EditorFontFamily;
-                    s.Writing = workbenchVm.Writing;
-                });
+                    BodyFontSize = workbenchVm.EditorFontSize,
+                    EditorFontFamily = workbenchVm.EditorFontFamily,
+                }));
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.AutoSaveDelayMilliseconds))
             {
-                appSettings.Update(s =>
+                appSettings.Update(s => s with
                 {
-                    s.AutoSave = workbenchVm.AutoSaveEnabled;
-                    s.AutoSaveDelayMilliseconds = workbenchVm.AutoSaveDelayMilliseconds;
+                    AutoSave = workbenchVm.AutoSaveEnabled,
+                    AutoSaveDelay = workbenchVm.AutoSaveDelayMilliseconds,
                 });
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.McpAccessScope))
             {
-                appSettings.Update(s =>
+                appSettings.Update(s => s with
                 {
-                    s.McpAccessScope = workbenchVm.McpAccessScope;
-                    s.McpAllowedWorkspacePath = workbenchVm.McpAllowedWorkspacePath;
+                    McpAccessScope = workbenchVm.McpAccessScope,
+                    McpAllowedWorkspacePath = workbenchVm.McpAllowedWorkspacePath,
                 });
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.McpRequireConfirmation))
             {
-                appSettings.Update(s => s.McpRequireConfirmation = workbenchVm.McpRequireConfirmation);
+                appSettings.Update(s => s with { McpRequireConfirmation = workbenchVm.McpRequireConfirmation });
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.GitSettingsVersion))
             {
-                appSettings.Update(s =>
+                appSettings.Update(s => s with
                 {
-                    s.GitAutoCommit = workbenchVm.Git.AutoCommitEnabled;
-                    s.GitAutoCommitIntervalMinutes = workbenchVm.Git.AutoCommitIntervalMinutes;
-                    s.GitAutoCommitMessage = workbenchVm.Git.AutoCommitMessage;
+                    GitAutoCommit = workbenchVm.Git.AutoCommitEnabled,
+                    GitAutoCommitInterval = workbenchVm.Git.AutoCommitIntervalMinutes,
+                    GitAutoCommitMessage = workbenchVm.Git.AutoCommitMessage,
                 });
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.PreferencesVersion))
             {
-                appSettings.Update(s =>
+                appSettings.Update(s => s with
                 {
-                    s.DefaultEncoding = workbenchVm.DefaultEncoding;
-                    s.DefaultNewline = workbenchVm.DefaultNewline;
-                    s.DefaultExportFormat = workbenchVm.DefaultExportFormat;
-                    s.DefaultExportDirectory = workbenchVm.DefaultExportDirectory;
-                    s.ExportOpenAfter = workbenchVm.ExportOpenAfter;
-                    s.PdfSize = workbenchVm.PdfSize;
-                    s.PdfMargin = workbenchVm.PdfMargin;
-                    s.ImagePasteMode = workbenchVm.ImagePasteMode;
+                    DefaultEncoding = workbenchVm.DefaultEncoding,
+                    DefaultNewline = workbenchVm.DefaultNewline,
+                    ExportFormat = ExportFormatTo(workbenchVm.DefaultExportFormat),
+                    ExportFolder = workbenchVm.DefaultExportDirectory,
+                    ExportOpen = workbenchVm.ExportOpenAfter,
+                    PdfSize = workbenchVm.PdfSize,
+                    PdfMargin = workbenchVm.PdfMargin,
+                    ImagePasteMode = workbenchVm.ImagePasteMode,
                 });
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.TypographyKey))
-                appSettings.Update(s => s.Typography = workbenchVm.TypographyKey);
+                appSettings.Update(s => s with { TypographyKey = workbenchVm.TypographyKey });
             if (e.PropertyName is nameof(WorkbenchViewModel.RootsVersion) or nameof(WorkbenchViewModel.WorkspaceAssignments) or nameof(WorkbenchViewModel.RootPath))
             {
-                appSettings.Update(s =>
+                appSettings.Update(s => s with
                 {
-                    s.WorkspaceRoots = workbenchVm.MountedRootPaths.ToList();
-                    s.WorkspaceAssignments = workbenchVm.WorkspaceAssignments;
-                    s.ActiveWorkspaceRoot = workbenchVm.RootPath;
+                    WorkspaceRoots = workbenchVm.MountedRootPaths.ToList(),
+                    WorkspaceAssignments = SerializeAssignments(workbenchVm.WorkspaceAssignments),
+                    LastWorkspaceFolderPath = workbenchVm.RootPath,
                 });
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.MapLayout))
-                appSettings.Update(s => s.MapLayout = workbenchVm.MapLayout);
+                appSettings.Update(s => s with { MindMapLayout = workbenchVm.MapLayout });
             if (e.PropertyName == nameof(WorkbenchViewModel.MapSettingsVersion))
             {
-                appSettings.Update(s =>
+                appSettings.Update(s => s with
                 {
-                    s.MindMapSummaryLength = workbenchVm.MapSummaryLength;
-                    s.MindMapShowParagraphs = workbenchVm.MapShowParagraphs;
-                    s.MindMapShowLists = workbenchVm.MapShowLists;
-                    s.MindMapShowBlocks = workbenchVm.MapShowBlocks;
-                    s.MapStyle = workbenchVm.MapStyle;
+                    MindMapSummaryLength = workbenchVm.MapSummaryLength,
+                    MindMapShowParagraphs = workbenchVm.MapShowParagraphs,
+                    MindMapShowLists = workbenchVm.MapShowLists,
+                    MindMapShowBlocks = workbenchVm.MapShowBlocks,
+                    MindMapStyle = workbenchVm.MapStyle,
                 });
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.FocusVersion))
             {
-                appSettings.Update(s =>
+                appSettings.Update(s => s with
                 {
-                    s.IsFocusMode = workbenchVm.IsFocusMode;
-                    s.IsTypewriterMode = workbenchVm.IsTypewriterMode;
+                    IsFocusMode = workbenchVm.IsFocusMode,
+                    IsTypewriterMode = workbenchVm.IsTypewriterMode,
                 });
             }
         };
@@ -404,7 +407,7 @@ public sealed class VexApplication : Application
                 {
                     mainWindow.Resize(new Size((float)w, (float)h));
                 }
-                if (savedSettings.WindowMaximized)
+                if (savedSettings.IsWindowMaximized == true)
                 {
                     mainWindow.WindowState = WindowState.Maximized;
                 }
@@ -425,7 +428,7 @@ public sealed class VexApplication : Application
                     if (e.PropertyName == nameof(WorkbenchViewModel.IsAlwaysOnTop))
                     {
                         mainWindow.Topmost = workbenchVm.IsAlwaysOnTop;
-                        appSettings.Update(s => s.AlwaysOnTop = workbenchVm.IsAlwaysOnTop);
+                        appSettings.Update(s => s with { IsAlwaysOnTop = workbenchVm.IsAlwaysOnTop });
                     }
                 };
                 break;
@@ -442,19 +445,60 @@ public sealed class VexApplication : Application
     {
         try
         {
-            AppSettingsService.CreateDefault().Update(settings =>
+            Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with
             {
-                settings.WindowLeft = window.Position.X;
-                settings.WindowTop = window.Position.Y;
-                settings.WindowWidth = window.ClientSize.Width;
-                settings.WindowHeight = window.ClientSize.Height;
-                settings.WindowMaximized = window.WindowState == WindowState.Maximized;
+                WindowX = window.Position.X,
+                WindowY = window.Position.Y,
+                WindowWidth = window.ClientSize.Width,
+                WindowHeight = window.ClientSize.Height,
+                IsWindowMaximized = window.WindowState == WindowState.Maximized,
             });
         }
-        catch (Exception)
+        catch (Exception error)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[WindowBounds] {error}", error);
         }
     }
+
+    private static string ExportFormatFrom(string? format) => format switch
+    {
+        "PDF" => "pdf",
+        "PNG" => "png",
+        "Markdown" => "md",
+        "Word" => "docx",
+        "HTML" => "html",
+        _ => "html",
+    };
+
+    private static string ExportFormatTo(string format) => format switch
+    {
+        "pdf" => "PDF",
+        "png" => "PNG",
+        "md" => "Markdown",
+        "docx" => "Word",
+        _ => "HTML",
+    };
+
+    private static System.Collections.Generic.Dictionary<string, string> DeserializeAssignments(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return [];
+        try
+        {
+            return System.Text.Json.JsonSerializer.Deserialize(json, Vex.Serialization.VexJsonContext.Default.DictionaryStringString)
+                ?? [];
+        }
+        catch (System.Text.Json.JsonException error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Assignments] {error}", error);
+            return [];
+        }
+    }
+
+    private static string SerializeAssignments(IReadOnlyDictionary<string, string> assignments) =>
+        System.Text.Json.JsonSerializer.Serialize(assignments, Vex.Serialization.VexJsonContext.Default.DictionaryStringString);
+
+    private static System.Collections.Generic.List<string> SplitCollapsedSections(string? persisted) =>
+        [.. (persisted ?? string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries)];
 }
 
 

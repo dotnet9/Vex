@@ -103,7 +103,7 @@ public sealed partial class WorkbenchView
     {
         _templates ??= new TemplateCenterViewModel(Vm, Templates ?? new DocumentTemplates(
             Path.Combine(AppContext.BaseDirectory, "Templates"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "Templates")));
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "Templates")));
         _templates.Open(save);
         _paletteVisible.Value = false;
         _templatesVisible.Value = true;
@@ -129,7 +129,7 @@ public sealed partial class WorkbenchView
         (100 * (1 - ratio)).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) + "%");
     private Vex.Modules.Mcp.Services.McpHostService? _mcpHost;
     private readonly Vex.Modules.Mcp.Services.McpAuditService _mcpAudit =
-        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "mcp-audit.jsonl"));
+        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "mcp-audit.jsonl"));
     private readonly State<bool> _mcpConfirmVisible = new(false);
     private readonly State<string> _mcpConfirmTool = new(string.Empty);
     private readonly State<string> _mcpConfirmArgs = new(string.Empty);
@@ -159,7 +159,7 @@ public sealed partial class WorkbenchView
     {
         if (Root is not null) Root.Input.PreviewKeyDown += OnPresentationKey;
         RegisterShellCommands();
-        var savedSettings = AppSettingsService.CreateDefault().Load();
+        var savedSettings = Vex.Core.Services.AppSettingsStore.Shared.Current;
         if (savedSettings.SidebarWidth is { } width)
         {
             _sidebarWidth.Value = (float)Math.Clamp(width, 200, 560);
@@ -320,7 +320,7 @@ public sealed partial class WorkbenchView
     {
         var mode = _fileListMode.Peek() == "list" ? "tree" : "list";
         _fileListMode.Value = mode;
-        AppSettingsService.CreateDefault().Update(settings => settings.FileListKey = mode);
+        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with { FileListKey = mode });
     }
 
     private Node RenderSearchResult(object? value)
@@ -758,13 +758,13 @@ public sealed partial class WorkbenchView
 
     private string McpToken()
     {
-        return Vex.Modules.Appearance.Services.AppSettingsService.CreateDefault().Load().McpToken;
+        return Vex.Core.Services.AppSettingsStore.Shared.Current.McpAuthorizationToken ?? string.Empty;
     }
 
     private void GenerateMcpToken()
     {
         var token = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N").Substring(0, 16);
-        Vex.Modules.Appearance.Services.AppSettingsService.CreateDefault().Update(s => s.McpToken = token);
+        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { McpAuthorizationToken = token });
         Vm.SetStatus("MCP token generated");
     }
 
@@ -779,8 +779,8 @@ public sealed partial class WorkbenchView
             Vm.SetMcpState(false, Vm.McpPort, Vm.T(VexL.SettingsMcpOff));
             return;
         }
-        var settings = Vex.Modules.Appearance.Services.AppSettingsService.CreateDefault().Load();
-        if (string.IsNullOrWhiteSpace(settings.McpToken))
+        var settings = Vex.Core.Services.AppSettingsStore.Shared.Current;
+        if (string.IsNullOrWhiteSpace(settings.McpAuthorizationToken))
         {
             Vm.SetStatus(Vm.T(VexL.SettingsMcpTokenMissing));
             return;
@@ -791,10 +791,11 @@ public sealed partial class WorkbenchView
             () => Vm.McpRequireConfirmation,
             ShowMcpConfirmationAsync);
         var protocol = new Vex.Core.Mcp.McpProtocol(registry, gate);
+        var port = settings.McpServerPort ?? 17891;
         var host = new Vex.Modules.Mcp.Services.McpHostService(protocol, new Vex.Modules.Mcp.Services.McpHostOptions
         {
-            Port = settings.McpPort,
-            Token = settings.McpToken,
+            Port = port,
+            Token = settings.McpAuthorizationToken,
         });
         try
         {
@@ -802,14 +803,14 @@ public sealed partial class WorkbenchView
         }
         catch (Exception)
         {
-            Vm.SetStatus("MCP port busy: " + settings.McpPort);
+            Vm.SetStatus("MCP port busy: " + port);
             return;
         }
         host.Audited += detail => _mcpAudit.Append(
             new Vex.Modules.Mcp.Services.McpAuditEntry(DateTime.Now, "dispatch", 0, detail));
         _mcpHost = host;
         _mcpRunning.Value = true;
-        Vm.SetMcpState(true, settings.McpPort, Vm.T(VexL.SettingsMcpOn) + " " + host.Endpoint);
+        Vm.SetMcpState(true, port, Vm.T(VexL.SettingsMcpOn) + " " + host.Endpoint);
     }
 
     private Task<Vex.Modules.Mcp.Services.McpConfirmationDecision> ShowMcpConfirmationAsync(string toolName, string argumentsJson)
@@ -1219,7 +1220,7 @@ public sealed partial class WorkbenchView
         _sidebarColumn?.SetStyleOverride("width", null);
         _sidebarColumn = null;
         _sidebarWidth.Value = final;
-        AppSettingsService.CreateDefault().Update(settings => settings.SidebarWidth = final);
+        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with { SidebarWidth = final });
     }
 
     private void RecomputeSpotlight()

@@ -66,6 +66,27 @@ public sealed class RecentFilesService
         lock (_gate) return WriteEntries([]);
     }
 
+    public void SeedNewestFirstIfEmpty(IEnumerable<string> entries)
+    {
+        var seeded = entries
+            .Where(item => !string.IsNullOrWhiteSpace(item))
+            .Distinct(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal)
+            .Take(MaxEntries)
+            .ToList();
+        if (seeded.Count == 0)
+        {
+            return;
+        }
+        lock (_gate)
+        {
+            if (ReadEntries().Count > 0)
+            {
+                return;
+            }
+            WriteEntries(seeded);
+        }
+    }
+
     private List<string> ReadEntries()
     {
         try

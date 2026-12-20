@@ -25,7 +25,7 @@ public sealed class GitViewModel : ObservableObject
     public GitViewModel(I18nService i18n, IAppSettingsStore? settings = null)
     {
         _i18n = i18n;
-        _settings = settings ?? new AppSettingsStore();
+        _settings = settings ?? AppSettingsStore.Shared;
         _recentRepos = _settings.Current.GitRecentRepos is { } stored ? [.. stored] : [];
     }
 

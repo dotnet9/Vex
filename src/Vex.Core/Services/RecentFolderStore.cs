@@ -18,7 +18,7 @@ public sealed class RecentFolderStore
     private readonly object _gate = new();
 
     public RecentFolderStore()
-        : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VexNext", "recent-folders.json"))
+        : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "recent-folders.json"))
     {
     }
 
@@ -64,6 +64,27 @@ public sealed class RecentFolderStore
                 return false;
             }
             return WriteEntries(entries);
+        }
+    }
+
+    public void SeedNewestFirstIfEmpty(IEnumerable<string> entries)
+    {
+        var seeded = entries
+            .Where(item => !string.IsNullOrWhiteSpace(item))
+            .Distinct(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal)
+            .Take(MaxEntries)
+            .ToList();
+        if (seeded.Count == 0)
+        {
+            return;
+        }
+        lock (_gate)
+        {
+            if (ReadEntries().Count > 0)
+            {
+                return;
+            }
+            WriteEntries(seeded);
         }
     }
 
