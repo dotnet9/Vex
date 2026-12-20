@@ -1,6 +1,14 @@
-# Vex.Next
+# Vex
 
-维刻 Vex 的 AwAUI 引擎重写线。工程与命名空间仍为 `Vex.*`，本仓成熟后整体转正。
+维刻 Vex，基于 AwAUI 引擎的本地 Markdown 写作工作区。
+
+## 从 2.x（Avalonia 版）升级
+
+应用内自动更新会收到 3.x 安装包并原地覆盖升级（同一安装目录）。升级后：
+
+- 设置文件 `%LOCALAPPDATA%\Vex\settings.json` 文件名、格式、路径不变，主题、语言、排版、窗口、Git、MCP 配置自动生效；
+- 最近文件与最近文件夹从 `%LOCALAPPDATA%\CodeWF\Vex\` 只读导入一次，旧文件保留不动；
+- 其余数据（草稿、日志、崩溃记录、模板）统一存放于 `%LOCALAPPDATA%\Vex\`。
 
 - 需求：[docs/需求文档.md](docs/需求文档.md)
 - 概要设计：[docs/概要设计.md](docs/概要设计.md)
