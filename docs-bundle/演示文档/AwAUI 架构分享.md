@@ -1,6 +1,6 @@
 # AwAUI 架构分享：纯 C# 自绘引擎的取舍与性能模型
 
-本文基于框架源码克隆（`D:\github\third_libs\AwAUI`）与官方 agent 文档写成，所有性能守则与机制描述均可回到一手出处核对。
+本文基于框架源码与官方文档，性能守则与机制描述可对照原始资料核查。
 
 ## 是什么：定位与设计取舍
 
@@ -163,7 +163,7 @@ flowchart LR
 - AwAUI 任务级规则索引：<https://awaui.com/llms.txt>
 - Arc 生态 agent 文档与组件目录：<https://awaui.com/arc/llms.txt> · <https://awaui.com/arc/catalog.json>
 - awaui CLI 文档：<https://awaui.com/docs/cli>
-- 框架与 Arc 生态源码本机克隆：`D:\github\third_libs\AwAUI` · `D:\github\third_libs\TKCode.Arc`
+- [AwAUI 框架文档](https://awaui.com/docs/cli) · [Arc 组件文档](https://awaui.com/arc/llms.txt)
 - Microsoft Learn《WM_NCHITTEST message》：<https://learn.microsoft.com/windows/win32/inputdev/wm-nchittest>
 - Monaco Editor（MIT）：<https://github.com/microsoft/monaco-editor> · Monarch 文档：<https://microsoft.github.io/monaco-editor/monarch-docs.html>
 - TKCode.Arc 仓库与文档：<https://github.com/AIDotNet/TKCode.Arc> · <https://docs.tkcode.si/>
