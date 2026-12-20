@@ -44,6 +44,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private const string McpAuthorizationToken = nameof(AppSettings.McpAuthorizationToken);
     private const string McpAccessScope = nameof(AppSettings.McpAccessScope);
     private const string McpAllowedWorkspacePath = nameof(AppSettings.McpAllowedWorkspacePath);
+    private const string McpAllowedRoots = nameof(AppSettings.McpAllowedRoots);
     private const string McpRequireConfirmation = nameof(AppSettings.McpRequireConfirmation);
     private const string WorkbenchView = nameof(AppSettings.WorkbenchView);
     private const string WorkspaceLayout = nameof(AppSettings.WorkspaceLayout);
@@ -85,6 +86,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private const string SyntaxDiagrams = nameof(AppSettings.SyntaxDiagrams);
     private const string SyntaxSubscript = nameof(AppSettings.SyntaxSubscript);
     private const string SyntaxHighlight = nameof(AppSettings.SyntaxHighlight);
+    private const string SourceHighlight = nameof(AppSettings.SourceHighlight);
     private const string SyntaxAutoLinks = nameof(AppSettings.SyntaxAutoLinks);
     private const string SyntaxSoftBreaks = nameof(AppSettings.SyntaxSoftBreaks);
     private const string ImageCopy = nameof(AppSettings.ImageCopy);
@@ -121,9 +123,11 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private const string WorkbenchLayout = nameof(AppSettings.WorkbenchLayout);
     private const string WorkspaceRoots = nameof(AppSettings.WorkspaceRoots);
     private const string WorkspaceAssignments = nameof(AppSettings.WorkspaceAssignments);
+    private const string WorkspaceSorts = nameof(AppSettings.WorkspaceSorts);
     private const string ExpandedFolders = nameof(AppSettings.ExpandedFolders);
     private const string FileListKey = nameof(AppSettings.FileListKey);
     private const string LinkOpenMode = nameof(AppSettings.LinkOpenMode);
+    private const string LinkDirectoryAction = nameof(AppSettings.LinkDirectoryAction);
     private const string ExternalEditorPath = nameof(AppSettings.ExternalEditorPath);
     private const string ImagePasteMode = nameof(AppSettings.ImagePasteMode);
     private const string MindMapShowBlocks = nameof(AppSettings.MindMapShowBlocks);
@@ -202,8 +206,8 @@ public sealed class AppSettingsStore : IAppSettingsStore
             AutoSave = Get<bool?>(configuration, AutoSave),
             AutoSaveDelay = Get<int?>(configuration, AutoSaveDelay),
             RecoveryDrafts = Get<bool?>(configuration, RecoveryDrafts),
-            DefaultEncoding = Choice(configuration, DefaultEncoding, "utf-8", "utf-8-bom", "GB18030"),
-            DefaultNewline = Choice(configuration, DefaultNewline, "system", "LF", "CRLF"),
+            DefaultEncoding = Choice(configuration, DefaultEncoding, "utf-8", "utf-8-bom", "GB18030", "gbk"),
+            DefaultNewline = Choice(configuration, DefaultNewline, "system", "LF", "CRLF", "lf", "crlf"),
             BodyFontSize = Get<double?>(configuration, BodyFontSize),
             CodeFontSize = Get<double?>(configuration, CodeFontSize),
             IndentSize = Get<int?>(configuration, IndentSize),
@@ -214,6 +218,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
             SyntaxDiagrams = Get<bool?>(configuration, SyntaxDiagrams),
             SyntaxSubscript = Get<bool?>(configuration, SyntaxSubscript),
             SyntaxHighlight = Get<bool?>(configuration, SyntaxHighlight),
+            SourceHighlight = Get<bool?>(configuration, SourceHighlight),
             SyntaxAutoLinks = Get<bool?>(configuration, SyntaxAutoLinks),
             SyntaxSoftBreaks = Get<bool?>(configuration, SyntaxSoftBreaks),
             ImageCopy = Get<bool?>(configuration, ImageCopy),
@@ -275,15 +280,22 @@ public sealed class AppSettingsStore : IAppSettingsStore
             McpAuthorizationToken = LoadSecret(Get<string>(configuration, McpAuthorizationToken)),
             McpAccessScope = Get<string>(configuration, McpAccessScope),
             McpAllowedWorkspacePath = Get<string>(configuration, McpAllowedWorkspacePath),
+            McpAllowedRoots = Get<string>(configuration, McpAllowedRoots),
             McpRequireConfirmation = Get<bool?>(configuration, McpRequireConfirmation),
             EditorFontFamily = Get<string>(configuration, EditorFontFamily),
             WorkbenchLayout = Get<string>(configuration, WorkbenchLayout),
             WorkspaceRoots = GetList<string>(configuration, WorkspaceRoots),
             WorkspaceAssignments = Get<string>(configuration, WorkspaceAssignments),
+            WorkspaceSorts = Get<string>(configuration, WorkspaceSorts),
             ExpandedFolders = GetList<string>(configuration, ExpandedFolders),
             FileListKey = Get<string>(configuration, FileListKey),
-            LinkOpenMode = Get<string>(configuration, LinkOpenMode),
-            ExternalEditorPath = Get<string>(configuration, ExternalEditorPath),
+            LinkOpenMode = Get<string>(configuration, LinkOpenMode) ?? Get<string>(configuration, "LinkFileAction") switch
+            {
+                "inapp" => "app",
+                var mode => mode
+            },
+            LinkDirectoryAction = Get<string>(configuration, LinkDirectoryAction),
+            ExternalEditorPath = Get<string>(configuration, ExternalEditorPath) ?? Get<string>(configuration, "LinkExternalEditorPath"),
             ImagePasteMode = Get<string>(configuration, ImagePasteMode),
             MindMapShowBlocks = Get<bool?>(configuration, MindMapShowBlocks),
             WorkbenchView = Get<string>(configuration, WorkbenchView),
@@ -334,6 +346,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
                 [SyntaxDiagrams] = settings.SyntaxDiagrams,
                 [SyntaxSubscript] = settings.SyntaxSubscript,
                 [SyntaxHighlight] = settings.SyntaxHighlight,
+                [SourceHighlight] = settings.SourceHighlight,
                 [SyntaxAutoLinks] = settings.SyntaxAutoLinks,
                 [SyntaxSoftBreaks] = settings.SyntaxSoftBreaks,
                 [ImageCopy] = settings.ImageCopy,
@@ -395,14 +408,17 @@ public sealed class AppSettingsStore : IAppSettingsStore
                 [McpAuthorizationToken] = SaveSecret(settings.McpAuthorizationToken),
                 [McpAccessScope] = settings.McpAccessScope,
                 [McpAllowedWorkspacePath] = settings.McpAllowedWorkspacePath,
+                [McpAllowedRoots] = settings.McpAllowedRoots,
                 [McpRequireConfirmation] = settings.McpRequireConfirmation,
                 [EditorFontFamily] = settings.EditorFontFamily,
                 [WorkbenchLayout] = settings.WorkbenchLayout,
                 [WorkspaceRoots] = settings.WorkspaceRoots is { } roots ? string.Join(";", roots) : null,
                 [WorkspaceAssignments] = settings.WorkspaceAssignments,
+                [WorkspaceSorts] = settings.WorkspaceSorts,
                 [ExpandedFolders] = settings.ExpandedFolders is { } folders ? string.Join(";", folders) : null,
                 [FileListKey] = settings.FileListKey,
                 [LinkOpenMode] = settings.LinkOpenMode,
+                [LinkDirectoryAction] = settings.LinkDirectoryAction,
                 [ExternalEditorPath] = settings.ExternalEditorPath,
                 [ImagePasteMode] = settings.ImagePasteMode,
                 [MindMapShowBlocks] = settings.MindMapShowBlocks,
@@ -424,7 +440,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
         {
-            
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Settings.Save] {ex.Message}", ex);
         }
     }
 

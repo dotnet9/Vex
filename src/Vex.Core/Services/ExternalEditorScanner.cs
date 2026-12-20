@@ -9,6 +9,17 @@ public static class ExternalEditorScanner
 {
     public static IReadOnlyList<(string Name, string Path)> Scan()
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            var folders = OperatingSystem.IsMacOS()
+                ? new[] { "/Applications", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Applications") }
+                : new[] { "/usr/bin", "/usr/local/bin", "/snap/bin" };
+            (string Name, string File)[] names = OperatingSystem.IsMacOS()
+                ? [("VS Code", "Visual Studio Code.app/Contents/MacOS/Electron"), ("Cursor", "Cursor.app/Contents/MacOS/Cursor"), ("Sublime Text", "Sublime Text.app/Contents/MacOS/sublime_text")]
+                : [("VS Code", "code"), ("Cursor", "cursor"), ("Sublime Text", "subl"), ("Kate", "kate"), ("Gedit", "gedit")];
+            return folders.SelectMany(folder => names.Select(item => (item.Name, Path: Path.Combine(folder, item.File))))
+                .Where(pair => File.Exists(pair.Path)).ToArray();
+        }
         var home = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         var programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
@@ -20,6 +31,11 @@ public static class ExternalEditorScanner
         var candidates = new List<(string Name, string Path)>
         {
             ("VS Code", Path.Combine(home, "Programs", "Microsoft VS Code", "Code.exe")),
+            ("VS Code", Path.Combine(programFiles, "Microsoft VS Code", "Code.exe")),
+            ("VS Code Insiders", Path.Combine(home, "Programs", "Microsoft VS Code Insiders", "Code - Insiders.exe")),
+            ("Cursor", Path.Combine(home, "Programs", "cursor", "Cursor.exe")),
+            ("Sublime Text", Path.Combine(programFiles, "Sublime Text", "sublime_text.exe")),
+            ("Notepad++", Path.Combine(programFiles, "Notepad++", "notepad++.exe")),
             ("Trae", Path.Combine(home, "Programs", "Trae", "Trae.exe")),
             ("Trae CN", Path.Combine(home, "Programs", "Trae CN", "Trae.exe")),
             ("Visual Studio", Path.Combine(programFilesX86, "Microsoft Visual Studio", "Installer", "vswhere.exe")),
@@ -30,7 +46,7 @@ public static class ExternalEditorScanner
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var candidate in candidates)
         {
-            if (!File.Exists(candidate.Path) || !seen.Add(candidate.Path)) continue;
+            if (!Path.IsPathFullyQualified(candidate.Path) || !File.Exists(candidate.Path) || seen.Contains(candidate.Path)) continue;
             var resolved = candidate.Name == "Visual Studio" ? ResolveVisualStudio(candidate.Path) : candidate.Path;
             if (resolved is not null && File.Exists(resolved) && seen.Add(resolved))
             {
@@ -42,8 +58,8 @@ public static class ExternalEditorScanner
 
     private static IEnumerable<(string Name, string Path)> IdeaCandidates(string baseDirectory)
     {
-        if (!Directory.Exists(baseDirectory)) yield break;
-        foreach (var directory in Directory.GetDirectories(baseDirectory, "*", SearchOption.AllDirectories))
+        if (!Path.IsPathFullyQualified(baseDirectory) || !Directory.Exists(baseDirectory)) yield break;
+        foreach (var directory in Directory.EnumerateDirectories(baseDirectory, "bin", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, MaxRecursionDepth = 5, AttributesToSkip = FileAttributes.ReparsePoint }))
         {
             if (!directory.EndsWith("bin", StringComparison.OrdinalIgnoreCase)) continue;
             var idea = Path.Combine(directory, "idea64.exe");
@@ -63,13 +79,15 @@ public static class ExternalEditorScanner
             };
             using var process = System.Diagnostics.Process.Start(start);
             if (process is null) return null;
-            var output = process.StandardOutput.ReadToEnd().Trim();
-            process.WaitForExit(5000);
+            var outputTask = process.StandardOutput.ReadToEndAsync();
+            if (!process.WaitForExit(2000) || !outputTask.IsCompletedSuccessfully) return null;
+            var output = outputTask.Result.Trim();
             var devenv = string.IsNullOrEmpty(output) ? null : Path.Combine(output.Split('\n')[0].Trim(), "Common7", "IDE", "devenv.exe");
             return devenv;
         }
-        catch (Exception)
+        catch (Exception error)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Editor.Scan] {error.Message}", error);
             return null;
         }
     }

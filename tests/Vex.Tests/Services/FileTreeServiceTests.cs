@@ -30,7 +30,7 @@ public sealed class FileTreeServiceTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        TestDirectory.Delete(_root);
     }
 
     private FileTreeService CreateService()

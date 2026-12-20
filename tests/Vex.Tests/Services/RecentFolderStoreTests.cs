@@ -17,7 +17,7 @@ public sealed class RecentFolderStoreTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(Path.GetDirectoryName(_storePath)!, recursive: true); } catch { }
+        TestDirectory.Delete(Path.GetDirectoryName(_storePath)!);
     }
 
     private RecentFolderStore CreateService()

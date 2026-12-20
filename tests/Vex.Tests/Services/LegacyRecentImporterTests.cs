@@ -20,8 +20,8 @@ public sealed class LegacyRecentImporterTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(Directory.GetParent(Path.GetDirectoryName(_root)!).FullName, recursive: true); } catch (IOException) { }
-        try { Directory.Delete(_storeDir, recursive: true); } catch (IOException) { }
+        TestDirectory.Delete(new DirectoryInfo(_root).Parent!.Parent!);
+        TestDirectory.Delete(_storeDir);
     }
 
     [Fact]

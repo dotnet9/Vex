@@ -9,9 +9,23 @@ public sealed record WorkspaceRoot(string Path, string Name, IReadOnlyList<FileN
 
 public sealed class WorkspaceRootsService
 {
+    private static readonly StringComparison PathComparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+    private static readonly StringComparer PathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
     private readonly FileTreeService _fileTree;
     private readonly List<WorkspaceRoot> _roots = [];
-    private readonly Dictionary<string, string> _assignments = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> _sorts = new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+
+    public IReadOnlyDictionary<string, string> Sorts => _sorts;
+    public string SortFor(string? root) => root is null ? _fileTree.SortKey : _sorts.GetValueOrDefault(Normalize(root), _fileTree.SortKey);
+
+    public void SetSort(string path, string sort)
+    {
+        if (!IsMounted(path) || sort is not ("group" or "alpha-asc" or "alpha-desc" or "natural")) return;
+        path = Normalize(path);
+        _sorts[path] = sort;
+        ReloadTree(path);
+    }
+    private readonly Dictionary<string, string> _assignments = new(PathComparer);
     private string? _activeRootPath;
 
     public event Action? RootsChanged;
@@ -23,17 +37,17 @@ public sealed class WorkspaceRootsService
 
     public IReadOnlyList<WorkspaceRoot> Roots => _roots;
 
-    public Dictionary<string, string> Assignments => new(_assignments, StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, string> Assignments => new(_assignments, PathComparer);
 
     public WorkspaceRoot? OwnerOf(string path)
     {
         var fullPath = Path.GetFullPath(path);
         if (_assignments.TryGetValue(fullPath, out var target))
-            return _roots.FirstOrDefault(root => string.Equals(root.Path, target, StringComparison.OrdinalIgnoreCase));
+            return _roots.FirstOrDefault(root => string.Equals(root.Path, target, PathComparison));
         return PhysicalRoot(fullPath);
     }
 
-    private WorkspaceRoot? PhysicalRoot(string file) => _roots
+    public WorkspaceRoot? PhysicalRoot(string file) => _roots
         .Where(root => ContainsFile(root.Path, file)).MaxBy(root => root.Path.Length);
 
     public bool Assign(string file, string target)
@@ -42,7 +56,7 @@ public sealed class WorkspaceRootsService
         var root = PhysicalRoot(path);
         if (root is null || !IsMounted(target) || !DocumentStore.IsMarkdownFile(path) || !File.Exists(path)) return false;
         var destination = Normalize(target);
-        if (string.Equals(root.Path, destination, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(root.Path, destination, PathComparison))
             _assignments.Remove(path);
         else
             _assignments[path] = destination;
@@ -59,7 +73,7 @@ public sealed class WorkspaceRootsService
     public IReadOnlyList<WorkspaceRoot> WorkspaceTrees()
     {
         if (_assignments.Count == 0) return _roots.ToArray();
-        var files = new Dictionary<string, FileNode>(StringComparer.OrdinalIgnoreCase);
+        var files = new Dictionary<string, FileNode>(PathComparer);
         IReadOnlyList<FileNode> Filter(IReadOnlyList<FileNode> children)
         {
             var result = new List<FileNode>(children.Count);
@@ -77,8 +91,8 @@ public sealed class WorkspaceRootsService
         for (var i = 0; i < roots.Length; i++)
         {
             var root = roots[i];
-            var assigned = files.Values.Where(file => string.Equals(_assignments[file.FullPath], root.Path, StringComparison.OrdinalIgnoreCase));
-            roots[i] = root with { Tree = _fileTree.SortNodes(root.Tree.Concat(assigned)) };
+            var assigned = files.Values.Where(file => string.Equals(_assignments[file.FullPath], root.Path, PathComparison));
+            roots[i] = root with { Tree = _fileTree.SortNodes(root.Tree.Concat(assigned), SortFor(root.Path)) };
         }
         return roots;
     }
@@ -108,14 +122,14 @@ public sealed class WorkspaceRootsService
     }
 
     public bool IsMounted(string path) =>
-        _roots.Any(r => string.Equals(r.Path, Normalize(path), StringComparison.OrdinalIgnoreCase));
+        _roots.Any(r => string.Equals(r.Path, Normalize(path), PathComparison));
 
     public WorkspaceRoot Mount(string path)
     {
         path = Normalize(path);
         if (IsMounted(path))
         {
-            return _roots.First(r => string.Equals(r.Path, path, StringComparison.OrdinalIgnoreCase));
+            return _roots.First(r => string.Equals(r.Path, path, PathComparison));
         }
         var tree = _fileTree.LoadTree(path)
             ?? throw new DirectoryNotFoundException("文件夹不存在：" + path);
@@ -130,9 +144,10 @@ public sealed class WorkspaceRootsService
     public bool Remove(string path)
     {
         path = Normalize(path);
-        var removed = _roots.RemoveAll(r => string.Equals(r.Path, path, StringComparison.OrdinalIgnoreCase)) > 0;
+        var removed = _roots.RemoveAll(r => string.Equals(r.Path, path, PathComparison)) > 0;
         if (removed)
         {
+            _sorts.Remove(path);
             foreach (var (file, destination) in _assignments.ToArray())
                 if (!IsMounted(destination) || PhysicalRoot(file) is null) _assignments.Remove(file);
             if (_activeRootPath == path || (_activeRootPath is not null && IsMounted(_activeRootPath) is false))
@@ -149,7 +164,7 @@ public sealed class WorkspaceRootsService
         for (var i = 0; i < _roots.Count; i++)
         {
             _roots[i] = _roots[i] with { Path = Normalize(_roots[i].Path) };
-            var tree = _fileTree.LoadTree(_roots[i].Path);
+            var tree = _fileTree.LoadTree(_roots[i].Path, SortFor(_roots[i].Path));
             if (tree is not null)
             {
                 _roots[i] = _roots[i] with { Tree = tree.Children };
@@ -160,9 +175,9 @@ public sealed class WorkspaceRootsService
 
     public FileNode? ReloadTree(string path)
     {
-        var index = _roots.FindIndex(root => string.Equals(root.Path, path, StringComparison.OrdinalIgnoreCase));
+        var index = _roots.FindIndex(root => string.Equals(root.Path, path, PathComparison));
         if (index < 0) return null;
-        var tree = _fileTree.LoadTree(path);
+        var tree = _fileTree.LoadTree(path, SortFor(path));
         if (tree is null) return null;
         _roots[index] = _roots[index] with { Tree = tree.Children };
         RootsChanged?.Invoke();
@@ -181,7 +196,7 @@ public sealed class WorkspaceRootsService
     public WorkspaceRoot? ActiveRoot() =>
         _activeRootPath is null
             ? null
-            : _roots.FirstOrDefault(r => string.Equals(r.Path, _activeRootPath, StringComparison.OrdinalIgnoreCase));
+            : _roots.FirstOrDefault(r => string.Equals(r.Path, _activeRootPath, PathComparison));
 
     public IReadOnlyList<FileSearchResult> SearchAll(string query, bool caseSensitive, int maxHitsPerFile)
     {

@@ -47,13 +47,13 @@ public sealed class FileTreeService
         return total;
     }
 
-    public FileNode? LoadTree(string rootPath)
+    public FileNode? LoadTree(string rootPath, string? sort = null)
     {
         if (!Directory.Exists(rootPath))
         {
             return null;
         }
-        return BuildDirectory(new DirectoryInfo(rootPath), isRoot: true);
+        return BuildDirectory(new DirectoryInfo(rootPath), sort ?? SortKey);
     }
 
     public IReadOnlyList<string> ListMarkdownFiles(string rootPath)
@@ -68,7 +68,7 @@ public sealed class FileTreeService
             .ToList();
     }
 
-    private FileNode BuildDirectory(DirectoryInfo directory, bool isRoot)
+    private FileNode BuildDirectory(DirectoryInfo directory, string sort)
     {
         var entries = new List<(string Name, bool IsDirectory, FileSystemInfo Info)>();
         foreach (var sub in directory.EnumerateDirectories())
@@ -100,7 +100,7 @@ public sealed class FileTreeService
         {
             if (entry.IsDirectory)
             {
-                children.Add(BuildDirectory((DirectoryInfo)entry.Info, isRoot: false));
+                children.Add(BuildDirectory((DirectoryInfo)entry.Info, sort));
             }
             else
             {
@@ -118,13 +118,13 @@ public sealed class FileTreeService
             Name = directory.Name,
             FullPath = directory.FullName,
             IsDirectory = true,
-            Children = SortNodes(children),
+            Children = SortNodes(children, sort),
         };
     }
 
-    public IReadOnlyList<FileNode> SortNodes(IEnumerable<FileNode> entries)
+    public IReadOnlyList<FileNode> SortNodes(IEnumerable<FileNode> entries, string? sort = null)
     {
-        return SortKey switch
+        return (sort ?? SortKey) switch
         {
             "alpha-asc" => entries.OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList(),
             "alpha-desc" => entries.OrderByDescending(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList(),

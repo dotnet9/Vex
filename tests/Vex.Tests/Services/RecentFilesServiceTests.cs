@@ -15,7 +15,7 @@ public sealed class RecentFilesServiceTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(Path.GetDirectoryName(_storePath)!, recursive: true); } catch { }
+        TestDirectory.Delete(Path.GetDirectoryName(_storePath)!);
     }
 
     private RecentFilesService CreateService()

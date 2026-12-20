@@ -19,7 +19,8 @@ public sealed class AppSettingsStoreCompatTests : IDisposable
     public void Dispose()
     {
         AppSettingsStore.ConfigFilePathOverride = string.Empty;
-        try { Directory.Delete(Path.GetDirectoryName(_storePath)!, recursive: true); } catch (IOException) { }
+        var directory = Path.GetDirectoryName(_storePath)!;
+        if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
     }
 
     [Fact]

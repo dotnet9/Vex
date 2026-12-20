@@ -30,8 +30,23 @@ public sealed class WorkspaceRootsServiceTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(Path.GetDirectoryName(_rootA)!, recursive: true); } catch { }
-        try { Directory.Delete(Path.GetDirectoryName(_rootB)!, recursive: true); } catch { }
+        Directory.Delete(_rootA, recursive: true);
+        Directory.Delete(_rootB, recursive: true);
+    }
+
+    [Fact]
+    public void EachRootKeepsItsOwnOrderWhenReloaded()
+    {
+        File.WriteAllText(Path.Combine(_rootA, "z.md"), "z");
+        File.WriteAllText(Path.Combine(_rootB, "a.md"), "a");
+        var service = CreateService();
+        service.Mount(_rootA);
+        service.Mount(_rootB);
+        service.SetSort(_rootA, "alpha-desc");
+        service.SetSort(_rootB, "alpha-asc");
+        service.ReloadTree(_rootA);
+        Assert.Equal("z.md", service.WorkspaceTrees()[0].Tree[0].Name);
+        Assert.Equal("a.md", service.WorkspaceTrees()[1].Tree[0].Name);
     }
 
     private WorkspaceRootsService CreateService()

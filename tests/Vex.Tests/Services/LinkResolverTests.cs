@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Vex.Tests.Services;
 
-public sealed class LinkResolverTests
+public sealed class LinkResolverTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "vex-link-tests", Guid.NewGuid().ToString("N"));
 
@@ -70,8 +70,41 @@ public sealed class LinkResolverTests
         Directory.CreateDirectory(_root);
     }
 
-    ~LinkResolverTests()
+    public void Dispose() => Directory.Delete(_root, true);
+
+    [Fact]
+    public void EditorCandidatesAreNotRemovedAsTheirOwnDuplicates()
     {
-        try { Directory.Delete(_root, true); } catch { }
+        var code = Path.Combine(_root, "Programs", "Microsoft VS Code", "Code.exe");
+        Touch(code);
+        Assert.Contains(("VS Code", code), ExternalEditorScanner.ScanIn(_root, _root, _root));
+    }
+
+    [Fact]
+    public void EscapedFilePathsAndAnchorsUseTheOriginalDocumentFolder()
+    {
+        var path = Path.Combine(_root, "docs", "file name.markdown");
+        Touch(path);
+        Assert.Equal(new ResolvedLink(ResolvedLinkKind.OpenInApp, path), LinkResolver.Resolve("file%20name.markdown#one", Doc()));
+        Assert.Equal(path, LinkResolver.Resolve(new Uri(path).AbsoluteUri, Doc()).Path);
+        Assert.Equal(ResolvedLinkKind.NotFound, LinkResolver.Resolve("javascript:void(0)", Doc()).Kind);
+    }
+
+    [Theory]
+    [InlineData("example.org", true)]
+    [InlineData("https://example.com.other.org", true)]
+    [InlineData("https://EXAMPLE.com/about", false)]
+    [InlineData("查看文档", false)]
+    public void DisplayedDomainMustMatchDestination(string label, bool mismatch) =>
+        Assert.Equal(mismatch, LinkResolver.DomainMismatch(label, "https://example.com"));
+
+    [Fact]
+    public void CaretResolvesOnlyTheClickedMarkdownLink()
+    {
+        var line = "前文\n[one](a.md) [two](notes(1).md) ![image](img.png)";
+        var hit = LinkResolver.AtOffset(line, line.IndexOf("two", StringComparison.Ordinal));
+        Assert.Equal(("two", "notes(1).md"), hit);
+        Assert.Null(LinkResolver.AtOffset(line, 0));
+        Assert.Null(LinkResolver.AtOffset(line, line.IndexOf("image", StringComparison.Ordinal)));
     }
 }

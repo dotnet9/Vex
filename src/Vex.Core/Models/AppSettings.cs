@@ -83,6 +83,7 @@ public sealed record AppSettings
     public string? McpAccessScope { get; init; }
 
     public string? McpAllowedWorkspacePath { get; init; }
+    public string? McpAllowedRoots { get; init; }
 
     public bool? McpRequireConfirmation { get; init; }
 
@@ -93,12 +94,14 @@ public sealed record AppSettings
     public IReadOnlyList<string>? WorkspaceRoots { get; init; }
 
     public string? WorkspaceAssignments { get; init; }
+    public string? WorkspaceSorts { get; init; }
 
     public IReadOnlyList<string>? ExpandedFolders { get; init; }
 
     public string? FileListKey { get; init; }
 
     public string? LinkOpenMode { get; init; }
+    public string? LinkDirectoryAction { get; init; }
 
     public string? ExternalEditorPath { get; init; }
 
@@ -131,6 +134,7 @@ public sealed record AppSettings
     public bool? SyntaxDiagrams { get; init; }
     public bool? SyntaxSubscript { get; init; }
     public bool? SyntaxHighlight { get; init; }
+    public bool? SourceHighlight { get; init; }
     public bool? SyntaxAutoLinks { get; init; }
     public bool? SyntaxSoftBreaks { get; init; }
 
