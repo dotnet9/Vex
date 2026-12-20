@@ -121,6 +121,7 @@ public sealed class AutoSaveDraftService
             {
             }
         }
+        entries.Sort((left, right) => right.SavedAt.CompareTo(left.SavedAt));
         return entries;
     }
 

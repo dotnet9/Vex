@@ -112,4 +112,17 @@ public sealed class AutoSaveDraftServiceTests : IDisposable
         Assert.Contains(entries, e => e.Markdown == "甲");
         Assert.Contains(entries, e => e.Markdown == "乙");
     }
+
+    [Fact]
+    public async Task ListDrafts_OrdersNewestFirst()
+    {
+        var service = new AutoSaveDraftService(_drafts);
+
+        await service.SaveDraftAsync(Path.Combine(_drafts, "a.md"), "较早");
+        await Task.Delay(50);
+        await service.SaveDraftAsync(Path.Combine(_drafts, "b.md"), "较新");
+
+        var entries = service.ListDrafts();
+        Assert.Equal(["较新", "较早"], entries.Select(e => e.Markdown).ToArray());
+    }
 }
