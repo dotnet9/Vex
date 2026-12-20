@@ -77,7 +77,9 @@
                     <text class="pref-section">@T(VexL.PrefSaveRecovery)</text>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefAutoSave)</text>
-                        <Button Class="@(Vm.AutoSaveEnabled ? "pref-switch on toggle-save" : "pref-switch toggle-save")" @onclick="ToggleAutoSave"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Vm.AutoSaveEnabled ? "pref-switch on toggle-save" : "pref-switch toggle-save")" @onclick="ToggleAutoSave">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefSaveDelay)</text>
@@ -113,11 +115,15 @@
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefRestore)</text>
-                        <Button Class="@(Vm.RestoreWorkspace ? "pref-switch on" : "pref-switch")" @onclick="() => Vm.SetRestoreWorkspace(!Vm.RestoreWorkspace)"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Vm.RestoreWorkspace ? "pref-switch on" : "pref-switch")" @onclick="() => Vm.SetRestoreWorkspace(!Vm.RestoreWorkspace)">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefRecovery)</text>
-                        <Button Class="@(Vm.RecoveryDrafts ? "pref-switch on" : "pref-switch")" @onclick="() => Vm.SetRecoveryDrafts(!Vm.RecoveryDrafts)"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Vm.RecoveryDrafts ? "pref-switch on" : "pref-switch")" @onclick="() => Vm.SetRecoveryDrafts(!Vm.RecoveryDrafts)">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <text class="pref-section">@T(VexL.DraftsSectionTitle)</text>
                     @if (_drafts.Length == 0)
@@ -143,23 +149,33 @@
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefSourceLineNumbers)</text>
-                        <Button Class="@(Options.LineNumbers ? "pref-switch on switch-LineNumbers" : "pref-switch switch-LineNumbers")" @onclick="() => Apply(Options with { LineNumbers = !Options.LineNumbers })"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Options.LineNumbers ? "pref-switch on switch-LineNumbers" : "pref-switch switch-LineNumbers")" @onclick="() => Apply(Options with { LineNumbers = !Options.LineNumbers })">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefWrap)</text>
-                        <Button Class="@(Options.Wrap ? "pref-switch on switch-Wrap" : "pref-switch switch-Wrap")" @onclick="() => Apply(Options with { Wrap = !Options.Wrap })"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Options.Wrap ? "pref-switch on switch-Wrap" : "pref-switch switch-Wrap")" @onclick="() => Apply(Options with { Wrap = !Options.Wrap })">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefSyntaxHighlight)</text>
-                        <Button Class="@(Options.SyntaxHighlight ? "pref-switch on switch-SyntaxHighlight" : "pref-switch switch-SyntaxHighlight")" @onclick="() => Apply(Options with { SyntaxHighlight = !Options.SyntaxHighlight })"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Options.SyntaxHighlight ? "pref-switch on switch-SyntaxHighlight" : "pref-switch switch-SyntaxHighlight")" @onclick="() => Apply(Options with { SyntaxHighlight = !Options.SyntaxHighlight })">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefWordCount)</text>
-                        <Button Class="@(Options.ShowCount ? "pref-switch on switch-ShowCount" : "pref-switch switch-ShowCount")" @onclick="() => Apply(Options with { ShowCount = !Options.ShowCount })"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Options.ShowCount ? "pref-switch on switch-ShowCount" : "pref-switch switch-ShowCount")" @onclick="() => Apply(Options with { ShowCount = !Options.ShowCount })">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefWatermarkPreview)</text>
-                        <Button Class="@(Options.ShowWatermark ? "pref-switch on switch-ShowWatermark" : "pref-switch switch-ShowWatermark")" @onclick="() => Apply(Options with { ShowWatermark = !Options.ShowWatermark })"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Options.ShowWatermark ? "pref-switch on switch-ShowWatermark" : "pref-switch switch-ShowWatermark")" @onclick="() => Apply(Options with { ShowWatermark = !Options.ShowWatermark })">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.SettingsTypography)</text>
@@ -172,35 +188,51 @@
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefAutoPair)</text>
-                        <Button Class="@(Options.AutoPair ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { AutoPair = !Options.AutoPair })"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Options.AutoPair ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { AutoPair = !Options.AutoPair })">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefMath)</text>
-                        <Button Class="@(Options.Markdown.Math ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Math = !Options.Markdown.Math } })"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Options.Markdown.Math ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Math = !Options.Markdown.Math } })">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefChemistry)</text>
-                        <Button Class="@(Options.Markdown.Chemistry ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Chemistry = !Options.Markdown.Chemistry } })"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Options.Markdown.Chemistry ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Chemistry = !Options.Markdown.Chemistry } })">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefDiagrams)</text>
-                        <Button Class="@(Options.Markdown.Diagrams ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Diagrams = !Options.Markdown.Diagrams } })"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Options.Markdown.Diagrams ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Diagrams = !Options.Markdown.Diagrams } })">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefSubscript)</text>
-                        <Button Class="@(Options.Markdown.Subscript ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Subscript = !Options.Markdown.Subscript } })"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Options.Markdown.Subscript ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Subscript = !Options.Markdown.Subscript } })">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefHighlight)</text>
-                        <Button Class="@(Options.Markdown.Highlight ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Highlight = !Options.Markdown.Highlight } })"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Options.Markdown.Highlight ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Highlight = !Options.Markdown.Highlight } })">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefAutoLinks)</text>
-                        <Button Class="@(Options.Markdown.AutoLinks ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { AutoLinks = !Options.Markdown.AutoLinks } })"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Options.Markdown.AutoLinks ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { AutoLinks = !Options.Markdown.AutoLinks } })">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefSoftBreaks)</text>
-                        <Button Class="@(Options.Markdown.SoftBreaks ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { SoftBreaks = !Options.Markdown.SoftBreaks } })"><span class="switch-knob"></span></Button>
+                        <Button Class="@(Options.Markdown.SoftBreaks ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { SoftBreaks = !Options.Markdown.SoftBreaks } })">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                 }
                 else if (_section.Value == 2)
@@ -353,7 +385,9 @@
                     <text class="pref-note">@T(VexL.GitPrefAutoCommitNote)</text>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.GitPrefAutoCommit)</text>
-                        <Button Class="@(_gitAutoOn.Value ? "pref-switch on toggle-autocommit" : "pref-switch toggle-autocommit")" @onclick="ToggleGitAutoCommit"><span class="switch-knob"></span></Button>
+                        <Button Class="@(_gitAutoOn.Value ? "pref-switch on toggle-autocommit" : "pref-switch toggle-autocommit")" @onclick="ToggleGitAutoCommit">
+                            <span class="switch-knob"></span>
+                        </Button>
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.GitPrefAutoCommitInterval)</text>
@@ -393,7 +427,9 @@
                         {
                             <div @key="root" class="pref-row">
                                 <text class="pref-label">@root</text>
-                                <Button Class="@(Vm.McpRootAllowed(root) ? "pref-switch on" : "pref-switch")" AriaLabel="@root" @onclick="() => Vm.ToggleMcpRoot(root)"><span class="switch-knob"></span></Button>
+                                <Button Class="@(Vm.McpRootAllowed(root) ? "pref-switch on" : "pref-switch")" AriaLabel="@root" @onclick="() => Vm.ToggleMcpRoot(root)">
+                                    <span class="switch-knob"></span>
+                                </Button>
                             </div>
                         }
                         @if (Vm.McpDirectory is { } directory)
@@ -404,7 +440,9 @@
                         <Button @onclick="() => McpToggleRequested?.Invoke()">@(Vm.McpRunning ? T(VexL.SettingsMcpDisable) : T(VexL.SettingsMcpEnable))</Button>
                         <div class="pref-row">
                             <text class="pref-label">@T(VexL.McpRequireConfirmation)</text>
-                            <Button Class="@(Vm.McpRequireConfirmation ? "pref-switch on switch-McpRequireConfirmation" : "pref-switch switch-McpRequireConfirmation")" @onclick="ToggleMcpConfirmation"><span class="switch-knob"></span></Button>
+                            <Button Class="@(Vm.McpRequireConfirmation ? "pref-switch on switch-McpRequireConfirmation" : "pref-switch switch-McpRequireConfirmation")" @onclick="ToggleMcpConfirmation">
+                                <span class="switch-knob"></span>
+                            </Button>
                         </div>
                     }
                     else if (_mcpTab.Value == 1)

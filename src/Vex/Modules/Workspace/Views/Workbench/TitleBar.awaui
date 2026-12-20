@@ -31,16 +31,45 @@
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
                 <div class="tb-dropdown file-flyout" role="menu" @ref="_flyout">
-                    <Button Class="tb-item file-new" @onclick='() => RunCommand("file.new")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.WorkbenchNew)</text><text class="tb-gesture">Ctrl+N</text></Button>
-                    <Button Class="tb-item open-templates" @onclick='() => RunCommand("file.templates")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.TemplateFromNewMenu)</text></Button>
-                    <Button Class="tb-item file-new-window" @onclick='() => RunCommand("file.new-window")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.MenuNewWindow)</text><text class="tb-gesture">Ctrl+Shift+N</text></Button>
+                    <Button Class="tb-item file-new" @onclick='() => RunCommand("file.new")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.WorkbenchNew)</text>
+                        <text class="tb-gesture">Ctrl+N</text>
+                    </Button>
+                    <Button Class="tb-item open-templates" @onclick='() => RunCommand("file.templates")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.TemplateFromNewMenu)</text>
+                    </Button>
+                    <Button Class="tb-item file-new-window" @onclick='() => RunCommand("file.new-window")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.MenuNewWindow)</text>
+                        <text class="tb-gesture">Ctrl+Shift+N</text>
+                    </Button>
                     <span class="tb-sep"></span>
-                    <Button Class="tb-item file-open" @onclick='() => RunCommand("file.open")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.OpenFile)</text><text class="tb-gesture">Ctrl+O</text></Button>
-                    <Button Class="tb-item" @onclick='() => RunCommand("file.open-folder")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.OpenFolder)</text></Button>
-                    <Button Class="tb-item file-open-samples" @onclick='() => RunCommand("file.open-samples")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.MenuDemoDocument)</text></Button>
-                    <Button Class="tb-item quick-open" @onclick='() => RunCommand("file.quick-open")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.QuickOpen)</text><text class="tb-gesture">Ctrl+P</text></Button>
+                    <Button Class="tb-item file-open" @onclick='() => RunCommand("file.open")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.OpenFile)</text>
+                        <text class="tb-gesture">Ctrl+O</text>
+                    </Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("file.open-folder")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.OpenFolder)</text>
+                    </Button>
+                    <Button Class="tb-item file-open-samples" @onclick='() => RunCommand("file.open-samples")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.MenuDemoDocument)</text>
+                    </Button>
+                    <Button Class="tb-item quick-open" @onclick='() => RunCommand("file.quick-open")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.QuickOpen)</text>
+                        <text class="tb-gesture">Ctrl+P</text>
+                    </Button>
                     <div class="tb-subwrap">
-                        <Button Class="tb-item file-recent" @onclick='() => ShowSubmenu("recent")' @onpointerenter='() => ScheduleSubmenu("recent")' @onpointerleave="CancelRecentTimers"><text class="tb-tick"></text><text class="tb-label">@T(VexL.OpenRecent)</text><text class="tb-gesture">›</text></Button>
+                        <Button Class="tb-item file-recent" @onclick='() => ShowSubmenu("recent")' @onpointerenter='() => ScheduleSubmenu("recent")' @onpointerleave="CancelRecentTimers">
+                            <text class="tb-tick"></text>
+                            <text class="tb-label">@T(VexL.OpenRecent)</text>
+                            <text class="tb-gesture">›</text>
+                        </Button>
                         @if (_submenu.Value == "recent")
                         {
                             <div class="tb-dropdown tb-nested recent-list" role="menu" @ref="_nested">
@@ -61,13 +90,31 @@
                         }
                     </div>
                     <span class="tb-sep"></span>
-                    <Button Class="tb-item file-save" @onclick='() => RunCommand("file.save")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.WorkbenchSave)</text><text class="tb-gesture">Ctrl+S</text></Button>
-                    <Button Class="tb-item file-save-as" @onclick='() => RunCommand("file.save-as")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.WorkbenchSaveAs)</text><text class="tb-gesture">Ctrl+Shift+S</text></Button>
-                    <Button Class="tb-item save-template" @onclick='() => RunCommand("file.save-template")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.TemplateSaveAsMenu)</text></Button>
-                    <Button Class="tb-item file-rename" IsEnabled="@Vm.HasPath" @onclick='() => RunCommand("file.rename")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.Rename)</text></Button>
+                    <Button Class="tb-item file-save" @onclick='() => RunCommand("file.save")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.WorkbenchSave)</text>
+                        <text class="tb-gesture">Ctrl+S</text>
+                    </Button>
+                    <Button Class="tb-item file-save-as" @onclick='() => RunCommand("file.save-as")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.WorkbenchSaveAs)</text>
+                        <text class="tb-gesture">Ctrl+Shift+S</text>
+                    </Button>
+                    <Button Class="tb-item save-template" @onclick='() => RunCommand("file.save-template")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.TemplateSaveAsMenu)</text>
+                    </Button>
+                    <Button Class="tb-item file-rename" IsEnabled="@Vm.HasPath" @onclick='() => RunCommand("file.rename")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.Rename)</text>
+                    </Button>
                     <span class="tb-sep"></span>
                     <div class="tb-subwrap">
-                        <Button Class="tb-item file-export" @onclick='() => ShowSubmenu("export")' @onpointerenter='() => ScheduleSubmenu("export")' @onpointerleave="CancelRecentTimers"><text class="tb-tick"></text><text class="tb-label">@T(VexL.Export)</text><text class="tb-gesture">›</text></Button>
+                        <Button Class="tb-item file-export" @onclick='() => ShowSubmenu("export")' @onpointerenter='() => ScheduleSubmenu("export")' @onpointerleave="CancelRecentTimers">
+                            <text class="tb-tick"></text>
+                            <text class="tb-label">@T(VexL.Export)</text>
+                            <text class="tb-gesture">›</text>
+                        </Button>
                         @if (_submenu.Value == "export")
                         {
                             <div class="tb-dropdown tb-nested export-list" role="menu" @ref="_nested">
@@ -84,7 +131,11 @@
                         }
                     </div>
                     <div class="tb-subwrap">
-                        <Button Class="tb-item file-import" @onclick='() => ShowSubmenu("import")' @onpointerenter='() => ScheduleSubmenu("import")' @onpointerleave="CancelRecentTimers"><text class="tb-tick"></text><text class="tb-label">@T(VexL.MenuImport)</text><text class="tb-gesture">›</text></Button>
+                        <Button Class="tb-item file-import" @onclick='() => ShowSubmenu("import")' @onpointerenter='() => ScheduleSubmenu("import")' @onpointerleave="CancelRecentTimers">
+                            <text class="tb-tick"></text>
+                            <text class="tb-label">@T(VexL.MenuImport)</text>
+                            <text class="tb-gesture">›</text>
+                        </Button>
                         @if (_submenu.Value == "import")
                         {
                             <div class="tb-dropdown tb-nested import-list" role="menu" @ref="_nested">
@@ -94,11 +145,22 @@
                             </div>
                         }
                     </div>
-                    <Button Class="tb-item file-print" @onclick='() => RunCommand("file.print")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.Print)</text><text class="tb-gesture">Ctrl+Shift+P</text></Button>
+                    <Button Class="tb-item file-print" @onclick='() => RunCommand("file.print")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.Print)</text>
+                        <text class="tb-gesture">Ctrl+Shift+P</text>
+                    </Button>
                     <span class="tb-sep"></span>
-                    <Button Class="tb-item file-open-location" @onclick='() => RunCommand("file.open-location")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.MenuOpenFileLocation)</text></Button>
+                    <Button Class="tb-item file-open-location" @onclick='() => RunCommand("file.open-location")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.MenuOpenFileLocation)</text>
+                    </Button>
                     <div class="tb-subwrap">
-                        <Button Class="tb-item file-reopen-encoding" @onclick='() => ShowSubmenu("encoding")' @onpointerenter='() => ScheduleSubmenu("encoding")' @onpointerleave="CancelRecentTimers"><text class="tb-tick"></text><text class="tb-label">@T(VexL.MenuReopenWithEncoding)</text><text class="tb-gesture">›</text></Button>
+                        <Button Class="tb-item file-reopen-encoding" @onclick='() => ShowSubmenu("encoding")' @onpointerenter='() => ScheduleSubmenu("encoding")' @onpointerleave="CancelRecentTimers">
+                            <text class="tb-tick"></text>
+                            <text class="tb-label">@T(VexL.MenuReopenWithEncoding)</text>
+                            <text class="tb-gesture">›</text>
+                        </Button>
                         @if (_submenu.Value == "encoding")
                         {
                             <div class="tb-dropdown tb-nested encoding-list" role="menu" @ref="_nested">
@@ -110,9 +172,19 @@
                         }
                     </div>
                     <span class="tb-sep"></span>
-                    <Button Class="tb-item file-remove-root danger" IsEnabled="@Vm.HasPath" @onclick='() => RunCommand("file.remove-root")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.MenuRemoveFromWorkspace)</text></Button>
-                    <Button Class="tb-item danger" IsEnabled="@Vm.HasPath" @onclick='() => RunCommand("file.delete")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.MenuDeleteDocument)</text></Button>
-                    <Button Class="tb-item file-close" @onclick='() => RunCommand("file.close")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.MenuCloseDocument)</text><text class="tb-gesture">Ctrl+W</text></Button>
+                    <Button Class="tb-item file-remove-root danger" IsEnabled="@Vm.HasPath" @onclick='() => RunCommand("file.remove-root")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.MenuRemoveFromWorkspace)</text>
+                    </Button>
+                    <Button Class="tb-item danger" IsEnabled="@Vm.HasPath" @onclick='() => RunCommand("file.delete")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.MenuDeleteDocument)</text>
+                    </Button>
+                    <Button Class="tb-item file-close" @onclick='() => RunCommand("file.close")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.MenuCloseDocument)</text>
+                        <text class="tb-gesture">Ctrl+W</text>
+                    </Button>
                 </div>
             }
         </div>
@@ -122,27 +194,87 @@
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
                 <div class="tb-dropdown view-flyout" role="menu" @ref="_flyout">
-                    <Button Class="tb-item lines" role="menuitemcheckbox" aria-checked="@(Vm.Writing.LineNumbers ? "true" : "false")" @onclick='() => RunCommand("view.lines")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.Writing.LineNumbers ? "✓" : "")</text><text class="tb-label">@T(VexL.ShowLineNumbers)</text></Button>
-                    <Button Class="tb-item word-count-toggle" role="menuitemcheckbox" aria-checked="@(Vm.Writing.ShowCount ? "true" : "false")" @onclick='() => RunCommand("view.word-count")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.Writing.ShowCount ? "✓" : "")</text><text class="tb-label">@T(VexL.MenuShowWordCount)</text></Button>
-                    <Button Class="tb-item watermark-toggle" role="menuitemcheckbox" aria-checked="@(Vm.Writing.ShowWatermark ? "true" : "false")" @onclick='() => RunCommand("view.watermark")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.Writing.ShowWatermark ? "✓" : "")</text><text class="tb-label">@T(VexL.MenuWatermark)</text></Button>
-                    <Button Class="tb-item motion-toggle" role="menuitemcheckbox" aria-checked="@(Vm.Writing.Motion != 0 ? "true" : "false")" @onclick='() => RunCommand("view.motion")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.Writing.Motion != 0 ? "✓" : "")</text><text class="tb-label">@T(VexL.MenuInterfaceMotion)</text></Button>
+                    <Button Class="tb-item lines" role="menuitemcheckbox" aria-checked="@(Vm.Writing.LineNumbers ? "true" : "false")" @onclick='() => RunCommand("view.lines")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick">@(Vm.Writing.LineNumbers ? "✓" : "")</text>
+                        <text class="tb-label">@T(VexL.ShowLineNumbers)</text>
+                    </Button>
+                    <Button Class="tb-item word-count-toggle" role="menuitemcheckbox" aria-checked="@(Vm.Writing.ShowCount ? "true" : "false")" @onclick='() => RunCommand("view.word-count")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick">@(Vm.Writing.ShowCount ? "✓" : "")</text>
+                        <text class="tb-label">@T(VexL.MenuShowWordCount)</text>
+                    </Button>
+                    <Button Class="tb-item watermark-toggle" role="menuitemcheckbox" aria-checked="@(Vm.Writing.ShowWatermark ? "true" : "false")" @onclick='() => RunCommand("view.watermark")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick">@(Vm.Writing.ShowWatermark ? "✓" : "")</text>
+                        <text class="tb-label">@T(VexL.MenuWatermark)</text>
+                    </Button>
+                    <Button Class="tb-item motion-toggle" role="menuitemcheckbox" aria-checked="@(Vm.Writing.Motion != 0 ? "true" : "false")" @onclick='() => RunCommand("view.motion")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick">@(Vm.Writing.Motion != 0 ? "✓" : "")</text>
+                        <text class="tb-label">@T(VexL.MenuInterfaceMotion)</text>
+                    </Button>
                     <span class="tb-sep"></span>
-                    <Button Class="tb-item present" @onclick='() => RunCommand("view.present")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.PresentationStart)</text><text class="tb-gesture">F6</text></Button>
-                    <Button Class="tb-item focus" role="menuitemcheckbox" aria-checked="@(Vm.IsFocusMode ? "true" : "false")" @onclick='() => RunCommand("view.focus")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.IsFocusMode ? "✓" : "")</text><text class="tb-label">@T(VexL.WBFocusMode)</text><text class="tb-gesture">F8</text></Button>
-                    <Button Class="tb-item typewriter" role="menuitemcheckbox" aria-checked="@(Vm.IsTypewriterMode ? "true" : "false")" @onclick='() => RunCommand("view.typewriter")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.IsTypewriterMode ? "✓" : "")</text><text class="tb-label">@T(VexL.WBTypewriterMode)</text></Button>
-                    <Button Class="tb-item fullscreen-toggle" @onclick='() => RunCommand("view.fullscreen")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(IsFullScreen ? "✓" : "")</text><text class="tb-label">@T(VexL.MenuFullScreen)</text><text class="tb-gesture">F11</text></Button>
-                    <Button Class="tb-item pinned" role="menuitemcheckbox" aria-checked="@(Vm.IsAlwaysOnTop ? "true" : "false")" @onclick='() => RunCommand("view.always-on-top")' @onpointerenter="CloseSubmenu"><text class="tb-tick">@(Vm.IsAlwaysOnTop ? "✓" : "")</text><text class="tb-label">@T(VexL.AlwaysOnTop)</text></Button>
+                    <Button Class="tb-item present" @onclick='() => RunCommand("view.present")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.PresentationStart)</text>
+                        <text class="tb-gesture">F6</text>
+                    </Button>
+                    <Button Class="tb-item focus" role="menuitemcheckbox" aria-checked="@(Vm.IsFocusMode ? "true" : "false")" @onclick='() => RunCommand("view.focus")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick">@(Vm.IsFocusMode ? "✓" : "")</text>
+                        <text class="tb-label">@T(VexL.WBFocusMode)</text>
+                        <text class="tb-gesture">F8</text>
+                    </Button>
+                    <Button Class="tb-item typewriter" role="menuitemcheckbox" aria-checked="@(Vm.IsTypewriterMode ? "true" : "false")" @onclick='() => RunCommand("view.typewriter")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick">@(Vm.IsTypewriterMode ? "✓" : "")</text>
+                        <text class="tb-label">@T(VexL.WBTypewriterMode)</text>
+                    </Button>
+                    <Button Class="tb-item fullscreen-toggle" @onclick='() => RunCommand("view.fullscreen")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick">@(IsFullScreen ? "✓" : "")</text>
+                        <text class="tb-label">@T(VexL.MenuFullScreen)</text>
+                        <text class="tb-gesture">F11</text>
+                    </Button>
+                    <Button Class="tb-item pinned" role="menuitemcheckbox" aria-checked="@(Vm.IsAlwaysOnTop ? "true" : "false")" @onclick='() => RunCommand("view.always-on-top")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick">@(Vm.IsAlwaysOnTop ? "✓" : "")</text>
+                        <text class="tb-label">@T(VexL.AlwaysOnTop)</text>
+                    </Button>
                     <span class="tb-sep"></span>
-                    <Button Class="tb-item find-cmd" @onclick='() => RunCommand("view.find")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.WorkbenchFind)</text><text class="tb-gesture">Ctrl+F</text></Button>
-                    <Button Class="tb-item replace-cmd" @onclick='() => RunCommand("view.replace")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.FindBarReplace)</text><text class="tb-gesture">Ctrl+H</text></Button>
-                    <Button Class="tb-item go-line" @onclick='() => RunCommand("view.goto-line")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.GotoLine)</text><text class="tb-gesture">Ctrl+G</text></Button>
+                    <Button Class="tb-item find-cmd" @onclick='() => RunCommand("view.find")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.WorkbenchFind)</text>
+                        <text class="tb-gesture">Ctrl+F</text>
+                    </Button>
+                    <Button Class="tb-item replace-cmd" @onclick='() => RunCommand("view.replace")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.FindBarReplace)</text>
+                        <text class="tb-gesture">Ctrl+H</text>
+                    </Button>
+                    <Button Class="tb-item go-line" @onclick='() => RunCommand("view.goto-line")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.GotoLine)</text>
+                        <text class="tb-gesture">Ctrl+G</text>
+                    </Button>
                     <span class="tb-sep"></span>
-                    <Button Class="tb-item" @onclick='() => RunCommand("view.layout-cycle")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.WorkbenchLayout)</text></Button>
-                    <Button Class="tb-item" @onclick='() => RunCommand("view.preview-toggle")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.PreviewPaneTitle)</text></Button>
-                    <Button Class="tb-item" @onclick='() => RunCommand("view.theme")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.MenuTheme)</text></Button>
-                    <Button Class="tb-item" @onclick='() => RunCommand("view.palette-cycle")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.WorkbenchPalette)</text></Button>
-                    <Button Class="tb-item" @onclick='() => ToggleLanguage()' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.WorkbenchLanguage)</text></Button>
-                    <Button Class="tb-item" @onclick='() => RunCommand("tools.settings")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.SettingsTitle)</text></Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("view.layout-cycle")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.WorkbenchLayout)</text>
+                    </Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("view.preview-toggle")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.PreviewPaneTitle)</text>
+                    </Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("view.theme")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.MenuTheme)</text>
+                    </Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("view.palette-cycle")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.WorkbenchPalette)</text>
+                    </Button>
+                    <Button Class="tb-item" @onclick='() => ToggleLanguage()' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.WorkbenchLanguage)</text>
+                    </Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("tools.settings")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.SettingsTitle)</text>
+                    </Button>
                 </div>
             }
         </div>
@@ -154,26 +286,62 @@
                 {
                     <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
                     <div class="tb-dropdown git-flyout" role="menu" @ref="_flyout">
-                        <Button Class="tb-item top-changes" @onclick='() => GitAction("changes")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitTabChanges)</text></Button>
-                        <Button Class="tb-item top-history" @onclick='() => GitAction("history")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitTabHistory)</text></Button>
+                        <Button Class="tb-item top-changes" @onclick='() => GitAction("changes")'>
+                            <text class="tb-tick"></text>
+                            <text class="tb-label">@T(VexL.GitTabChanges)</text>
+                        </Button>
+                        <Button Class="tb-item top-history" @onclick='() => GitAction("history")'>
+                            <text class="tb-tick"></text>
+                            <text class="tb-label">@T(VexL.GitTabHistory)</text>
+                        </Button>
                         @if (Vm.Git.HasRepo)
                         {
                             <span class="tb-sep"></span>
-                            <Button Class="tb-item" @onclick='() => GitAction("pull")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitPull)</text></Button>
-                            <Button Class="tb-item" @onclick='() => GitAction("push")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitPush)</text></Button>
-                            <Button Class="tb-item" @onclick='() => GitAction("fetch")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitFetchOrigin)</text></Button>
+                            <Button Class="tb-item" @onclick='() => GitAction("pull")'>
+                                <text class="tb-tick"></text>
+                                <text class="tb-label">@T(VexL.GitPull)</text>
+                            </Button>
+                            <Button Class="tb-item" @onclick='() => GitAction("push")'>
+                                <text class="tb-tick"></text>
+                                <text class="tb-label">@T(VexL.GitPush)</text>
+                            </Button>
+                            <Button Class="tb-item" @onclick='() => GitAction("fetch")'>
+                                <text class="tb-tick"></text>
+                                <text class="tb-label">@T(VexL.GitFetchOrigin)</text>
+                            </Button>
                             <span class="tb-sep"></span>
-                            <Button Class="tb-item top-create-branch" @onclick='() => GitAction("create")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitBranchNew)</text></Button>
-                            <Button Class="tb-item top-merge" @onclick='() => GitAction("merge")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitBranchMergeMenu)</text></Button>
-                            <Button Class="tb-item top-branches" @onclick='() => GitAction("branches")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitBranchManageMenu)</text></Button>
-                            <Button Class="tb-item top-tag" @onclick='() => GitAction("tag")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitTagCreateMenu)</text></Button>
-                            <Button Class="tb-item" @onclick='() => GitAction("push-tag")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitTagPushMenu)</text></Button>
+                            <Button Class="tb-item top-create-branch" @onclick='() => GitAction("create")'>
+                                <text class="tb-tick"></text>
+                                <text class="tb-label">@T(VexL.GitBranchNew)</text>
+                            </Button>
+                            <Button Class="tb-item top-merge" @onclick='() => GitAction("merge")'>
+                                <text class="tb-tick"></text>
+                                <text class="tb-label">@T(VexL.GitBranchMergeMenu)</text>
+                            </Button>
+                            <Button Class="tb-item top-branches" @onclick='() => GitAction("branches")'>
+                                <text class="tb-tick"></text>
+                                <text class="tb-label">@T(VexL.GitBranchManageMenu)</text>
+                            </Button>
+                            <Button Class="tb-item top-tag" @onclick='() => GitAction("tag")'>
+                                <text class="tb-tick"></text>
+                                <text class="tb-label">@T(VexL.GitTagCreateMenu)</text>
+                            </Button>
+                            <Button Class="tb-item" @onclick='() => GitAction("push-tag")'>
+                                <text class="tb-tick"></text>
+                                <text class="tb-label">@T(VexL.GitTagPushMenu)</text>
+                            </Button>
                             <span class="tb-sep"></span>
-                            <Button Class="tb-item top-remote" @onclick='() => GitAction("remote")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitRemoteSettings)</text></Button>
+                            <Button Class="tb-item top-remote" @onclick='() => GitAction("remote")'>
+                                <text class="tb-tick"></text>
+                                <text class="tb-label">@T(VexL.GitRemoteSettings)</text>
+                            </Button>
                         }
                         else if (Vm.Git.Folder is not null)
                         {
-                            <Button Class="tb-item" @onclick='() => GitAction("init")'><text class="tb-tick"></text><text class="tb-label">@T(VexL.GitInitButton)</text></Button>
+                            <Button Class="tb-item" @onclick='() => GitAction("init")'>
+                                <text class="tb-tick"></text>
+                                <text class="tb-label">@T(VexL.GitInitButton)</text>
+                            </Button>
                         }
                     </div>
                 }
@@ -185,18 +353,46 @@
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
                 <div class="tb-dropdown help-flyout" role="menu" @ref="_flyout">
-                    <Button Class="tb-item palette-command" @onclick='() => RunCommand("view.commands")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.CommandPaletteSearch)</text><text class="tb-gesture">F1</text></Button>
-                    <Button Class="tb-item" @onclick='() => RunCommand("help.guide")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.OnboardingGuide)</text></Button>
-                    <Button Class="tb-item" @onclick='() => RunCommand("help.quickstart")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.HelpQuickStart)</text></Button>
+                    <Button Class="tb-item palette-command" @onclick='() => RunCommand("view.commands")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.CommandPaletteSearch)</text>
+                        <text class="tb-gesture">F1</text>
+                    </Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("help.guide")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.OnboardingGuide)</text>
+                    </Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("help.quickstart")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.HelpQuickStart)</text>
+                    </Button>
                     <span class="tb-sep"></span>
-                    <Button Class="tb-item" @onclick='() => RunCommand("help.changelog")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.HelpChangelog)</text></Button>
-                    <Button Class="tb-item" @onclick='() => RunCommand("help.credits")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.HelpCredits)</text></Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("help.changelog")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.HelpChangelog)</text>
+                    </Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("help.credits")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.HelpCredits)</text>
+                    </Button>
                     <span class="tb-sep"></span>
-                    <Button Class="tb-item help-website" @onclick='() => RunCommand("help.website")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.Website)</text></Button>
-                    <Button Class="tb-item help-feedback" @onclick='() => RunCommand("help.feedback")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.Feedback)</text></Button>
-                    <Button Class="tb-item help-check-update" @onclick='() => RunCommand("help.check-update")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.UpdateCheck)</text></Button>
+                    <Button Class="tb-item help-website" @onclick='() => RunCommand("help.website")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.Website)</text>
+                    </Button>
+                    <Button Class="tb-item help-feedback" @onclick='() => RunCommand("help.feedback")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.Feedback)</text>
+                    </Button>
+                    <Button Class="tb-item help-check-update" @onclick='() => RunCommand("help.check-update")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.UpdateCheck)</text>
+                    </Button>
                     <span class="tb-sep"></span>
-                    <Button Class="tb-item" @onclick='() => RunCommand("help.about")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.AboutTitle)</text></Button>
+                    <Button Class="tb-item" @onclick='() => RunCommand("help.about")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.AboutTitle)</text>
+                    </Button>
                 </div>
             }
         </div>

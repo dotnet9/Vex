@@ -5,20 +5,42 @@
     @if (_selectionActive.Value && Vm.Layout is "source" or "source-render" or "source-map" or "three")
     {
         <div class="selection-toolbar" role="toolbar" aria-label="@T(VexL.Bold)">
-            <div class="selection-tool" role="button" aria-label="@T(VexL.Bold)" @onclick="WrapBold"><text>B</text></div>
-            <div class="selection-tool" role="button" aria-label="@T(VexL.Italic)" @onclick="WrapItalic"><text>I</text></div>
-            <div class="selection-tool" role="button" aria-label="@T(VexL.Strikethrough)" @onclick="WrapStrikethrough"><text>S</text></div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.Bold)" @onclick="WrapBold">
+                <text>B</text>
+            </div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.Italic)" @onclick="WrapItalic">
+                <text>I</text>
+            </div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.Strikethrough)" @onclick="WrapStrikethrough">
+                <text>S</text>
+            </div>
             <span class="selection-divider" />
-            <div class="selection-tool" role="button" aria-label="@T(VexL.InlineCode)" @onclick="WrapInlineCode"><text>‹›</text></div>
-            <div class="selection-tool" role="button" aria-label="@T(VexL.Link)" @onclick="SelectionLink"><text>🔗</text></div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.InlineCode)" @onclick="WrapInlineCode">
+                <text>‹›</text>
+            </div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.Link)" @onclick="SelectionLink">
+                <text>🔗</text>
+            </div>
             <span class="selection-divider" />
-            <div class="selection-tool" role="button" aria-label="@T(VexL.Heading1)" @onclick="() => SelectionHeading(1)"><text>H1</text></div>
-            <div class="selection-tool" role="button" aria-label="@T(VexL.Heading2)" @onclick="() => SelectionHeading(2)"><text>H2</text></div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.Heading1)" @onclick="() => SelectionHeading(1)">
+                <text>H1</text>
+            </div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.Heading2)" @onclick="() => SelectionHeading(2)">
+                <text>H2</text>
+            </div>
             <span class="selection-divider" />
-            <div class="selection-tool" role="button" aria-label="@T(VexL.UnorderedList)" @onclick="SelectionUnorderedList"><text>•</text></div>
-            <div class="selection-tool" role="button" aria-label="@T(VexL.OrderedList)" @onclick="SelectionOrderedList"><text>1.</text></div>
-            <div class="selection-tool" role="button" aria-label="@T(VexL.TaskList)" @onclick="SelectionTaskList"><text>☑</text></div>
-            <div class="selection-tool" role="button" aria-label="@T(VexL.Quote)" @onclick="SelectionQuote"><text>❝</text></div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.UnorderedList)" @onclick="SelectionUnorderedList">
+                <text>•</text>
+            </div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.OrderedList)" @onclick="SelectionOrderedList">
+                <text>1.</text>
+            </div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.TaskList)" @onclick="SelectionTaskList">
+                <text>☑</text>
+            </div>
+            <div class="selection-tool" role="button" aria-label="@T(VexL.Quote)" @onclick="SelectionQuote">
+                <text>❝</text>
+            </div>
             <span class="selection-divider" />
             <SpanTools Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
         </div>

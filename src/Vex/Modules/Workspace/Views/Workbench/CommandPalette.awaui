@@ -1,11 +1,7 @@
 <div class="palette-root" @onclick="Close">
     <div class="palette-box" role="dialog" aria-modal="true" @onkeydown="Navigate" @onclick="e => e.StopPropagation()">
         <DialogScope Cancel="Close" />
-        <TextBox Class="palette-input"
-                 Text="@Vm.PaletteQuery"
-                 TextChanged="OnQueryChanged"
-                 OnSubmit="RunSelected"
-                 Watermark="@T(Vm.IsQuickOpen ? VexL.QuickOpen : VexL.CommandPaletteSearch)" />
+        <TextBox Class="palette-input" Text="@Vm.PaletteQuery" TextChanged="OnQueryChanged" OnSubmit="RunSelected" Watermark="@T(Vm.IsQuickOpen ? VexL.QuickOpen : VexL.CommandPaletteSearch)" />
         @if (Vm.IsQuickOpen && Vm.FilteredCommands.Count == 0)
         {
             <text class="palette-hints">@T(VexL.QuickOpenEmpty)</text>

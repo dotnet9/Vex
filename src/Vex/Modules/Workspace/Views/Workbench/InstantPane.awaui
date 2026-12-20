@@ -13,18 +13,18 @@
             if (_activeIndex.Value == block.Index)
             {
                 <div @key="block.Index" class="instant-block editing" @onkeydown="OnEditorKeyDown">
-                @if (_slashVisible?.Value ?? false)
-                {
-                    <div class="slash-menu" role="listbox" aria-label="slash">
-                        @foreach (var (item, index) in FilteredSlashItems().Select((item, index) => (item, index)))
-                        {
-                            var localIndex = index;
-                            <div @key="item.Label" class="@(localIndex == _slashIndex ? "slash-item on" : "slash-item")" role="option" aria-selected="@(localIndex == _slashIndex)" @onclick="() => { _slashIndex = localIndex; ApplySlash(); }">
-                                <text>@item.Label</text>
-                            </div>
-                        }
-                    </div>
-                }
+                    @if (_slashVisible?.Value ?? false)
+                    {
+                        <div class="slash-menu" role="listbox" aria-label="slash">
+                            @foreach (var (item, index) in FilteredSlashItems().Select((item, index) => (item, index)))
+                            {
+                                var localIndex = index;
+                                <div @key="item.Label" class="@(localIndex == _slashIndex ? "slash-item on" : "slash-item")" role="option" aria-selected="@(localIndex == _slashIndex)" @onclick="() => { _slashIndex = localIndex; ApplySlash(); }">
+                                    <text>@item.Label</text>
+                                </div>
+                            }
+                        </div>
+                    }
                     <TextBox Class="instant-editor" Text="@_draft.Value" TextChanged="OnDraftInput" AcceptsReturn="true" />
                 </div>
             }
@@ -46,7 +46,13 @@
             else if (block.IsPlainHeading)
             {
                 <div @key="block.Index" class="@DropClass("instant-block instant-heading", block.Index)" data-level="@block.Level" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
-                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()"><svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6" /><path d="M2 7h6" /><path d="M2 11h6" /></svg></div>
+                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()">
+                        <svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M2 3h6" />
+                            <path d="M2 7h6" />
+                            <path d="M2 11h6" />
+                        </svg>
+                    </div>
                     @if (PlainSegments(block, out var headingSelected) is { } headingSegments)
                     {
                         <text class="heading-label">
@@ -72,7 +78,13 @@
             else if (block.IsPlainTask)
             {
                 <div @key="block.Index" class="@DropClass("instant-block task-line", block.Index)">
-                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()"><svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6" /><path d="M2 7h6" /><path d="M2 11h6" /></svg></div>
+                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()">
+                        <svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M2 3h6" />
+                            <path d="M2 7h6" />
+                            <path d="M2 11h6" />
+                        </svg>
+                    </div>
                     <div class="@(block.Checked == true ? "task-mark checked" : "task-mark")" role="checkbox" aria-checked="@(block.Checked == true ? "true" : "false")" aria-label="@block.Plain" @onclick="() => Vm.ToggleDocumentTask(block)">
                         <div class="task-dot"></div>
                     </div>
@@ -101,7 +113,13 @@
             else if (block.IsPlainQuote || block.IsPlainParagraph)
             {
                 <div @key="block.Index" class="@DropClass(block.IsPlainQuote ? "instant-block plain-quote" : "instant-block plain-paragraph", block.Index)" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
-                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()"><svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6" /><path d="M2 7h6" /><path d="M2 11h6" /></svg></div>
+                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()">
+                        <svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M2 3h6" />
+                            <path d="M2 7h6" />
+                            <path d="M2 11h6" />
+                        </svg>
+                    </div>
                     @if (PlainSegments(block, out var paragraphSelected) is { } paragraphSegments)
                     {
                         <text class="paragraph-text">
@@ -127,14 +145,26 @@
             else if (block.Table is { } table)
             {
                 <div @key="block.Index" class="@DropClass("instant-block plain-table", block.Index)" data-selected="@(IsBlockInRange(block) ? "true" : null)" @onpointerdown="e => OnBlockPointerDown(e, block)">
-                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()"><svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6" /><path d="M2 7h6" /><path d="M2 11h6" /></svg></div>
+                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()">
+                        <svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M2 3h6" />
+                            <path d="M2 7h6" />
+                            <path d="M2 11h6" />
+                        </svg>
+                    </div>
                     <DocumentGrid Vm="@Vm" Table="@table" Reader="@Reader" Preview="PreviewTable" Block="@block" ApplyAction="ApplyTableAction" LanguageVersion="@LanguageVersion" />
                 </div>
             }
             else
             {
                 <div @key="block.Index" class="@DropClass(BlockClass(block), block.Index)" data-selected="@(IsBlockInRange(block) ? "true" : null)" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
-                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()"><svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6" /><path d="M2 7h6" /><path d="M2 11h6" /></svg></div>
+                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()">
+                        <svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M2 3h6" />
+                            <path d="M2 7h6" />
+                            <path d="M2 11h6" />
+                        </svg>
+                    </div>
                     <Markdown @key="(Pipeline.Services, Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@block.Raw" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" LineHeight="@_leading.Value" OnLinkClicked="OnBlockLinkClicked" OnReady="OnMarkdownReady" />
                 </div>
             }

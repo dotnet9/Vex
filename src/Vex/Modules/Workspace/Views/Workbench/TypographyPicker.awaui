@@ -91,47 +91,47 @@
                 }
                 else
                 {
-                <div class="appearance-switch type-density">
-                    @foreach (var density in Densities)
-                    {
-                        <div @key="density.Key" class="@(Vm.ThemeService.MarkdownDensity == density.Key ? "appearance-option active" : "appearance-option")" role="button" @onclick="() => SetDensity(density.Key)">
-                            <text>@Vm.T(density.Label)</text>
-                        </div>
-                    }
-                </div>
-                <div class="type-cards">
-                    @foreach (var theme in Vm.TypographyThemes)
-                    {
-                        <div @key="theme.Key" class="@CardClass(theme.Key)" data-kind="@theme.Key" style="@Colors(theme)" role="button" @onclick="() => Select(theme.Key)">
-                            <text class="type-sample">@Label(theme.Key)</text>
-                            <text class="type-purpose">@Purpose(theme.Key)</text>
-                            <text class="type-quote">@Vm.T(VexL.AboutShortSlogan)</text>
-                            @if (IsCustom(theme.Key))
-                            {
-                                <div class="type-custom-tools">
-                                    <Button Class="type-tool type-edit" AriaLabel="@T(VexL.EditCustomTypography)" @onclick="e => { e.StopPropagation(); OpenEditor(theme.Key); }">✎</Button>
-                                    <Button Class="type-tool type-delete" AriaLabel="@T(VexL.DeleteCustomTypography)" @onclick="e => { e.StopPropagation(); DeleteCustom(theme.Key); }">×</Button>
-                                </div>
-                            }
-                            else if (Selected() == theme.Key || Recommended(theme.Key))
-                            {
-                                <div class="type-badge">
-                                    @if (Selected() == theme.Key)
-                                    {
-                                        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
-                                            <path d="M1 6l4 4 6-8" />
-                                        </svg>
-                                    }
-                                    <text>@Vm.T(Selected() == theme.Key ? VexL.ChoiceCurrent : VexL.ChoiceRecommended)</text>
-                                </div>
-                            }
-                        </div>
-                    }
-                    <div @key="@AddCardKey" class="type-card type-add" role="button" @onclick="OpenNew">
-                        <text class="type-add-mark">＋</text>
-                        <text class="type-add-label">@T(VexL.AddCustomTypography)</text>
+                    <div class="appearance-switch type-density">
+                        @foreach (var density in Densities)
+                        {
+                            <div @key="density.Key" class="@(Vm.ThemeService.MarkdownDensity == density.Key ? "appearance-option active" : "appearance-option")" role="button" @onclick="() => SetDensity(density.Key)">
+                                <text>@Vm.T(density.Label)</text>
+                            </div>
+                        }
                     </div>
-                </div>
+                    <div class="type-cards">
+                        @foreach (var theme in Vm.TypographyThemes)
+                        {
+                            <div @key="theme.Key" class="@CardClass(theme.Key)" data-kind="@theme.Key" style="@Colors(theme)" role="button" @onclick="() => Select(theme.Key)">
+                                <text class="type-sample">@Label(theme.Key)</text>
+                                <text class="type-purpose">@Purpose(theme.Key)</text>
+                                <text class="type-quote">@Vm.T(VexL.AboutShortSlogan)</text>
+                                @if (IsCustom(theme.Key))
+                                {
+                                    <div class="type-custom-tools">
+                                        <Button Class="type-tool type-edit" AriaLabel="@T(VexL.EditCustomTypography)" @onclick="e => { e.StopPropagation(); OpenEditor(theme.Key); }">✎</Button>
+                                        <Button Class="type-tool type-delete" AriaLabel="@T(VexL.DeleteCustomTypography)" @onclick="e => { e.StopPropagation(); DeleteCustom(theme.Key); }">×</Button>
+                                    </div>
+                                }
+                                else if (Selected() == theme.Key || Recommended(theme.Key))
+                                {
+                                    <div class="type-badge">
+                                        @if (Selected() == theme.Key)
+                                        {
+                                            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
+                                                <path d="M1 6l4 4 6-8" />
+                                            </svg>
+                                        }
+                                        <text>@Vm.T(Selected() == theme.Key ? VexL.ChoiceCurrent : VexL.ChoiceRecommended)</text>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        <div @key="@AddCardKey" class="type-card type-add" role="button" @onclick="OpenNew">
+                            <text class="type-add-mark">＋</text>
+                            <text class="type-add-label">@T(VexL.AddCustomTypography)</text>
+                        </div>
+                    </div>
                 }
             </div>
         }
@@ -206,30 +206,30 @@
         switch (e.Key)
         {
             case "Escape":
-                CancelClose();
-                _open.Value = false;
-                break;
+            CancelClose();
+            _open.Value = false;
+            break;
             case "ArrowLeft":
-                MoveCursor(-1, count);
-                break;
+            MoveCursor(-1, count);
+            break;
             case "ArrowRight":
-                MoveCursor(1, count);
-                break;
+            MoveCursor(1, count);
+            break;
             case "ArrowUp":
-                MoveCursor(-3, count);
-                break;
+            MoveCursor(-3, count);
+            break;
             case "ArrowDown":
-                MoveCursor(3, count);
-                break;
+            MoveCursor(3, count);
+            break;
             case "Home":
-                SetCursor(0);
-                break;
+            SetCursor(0);
+            break;
             case "End":
-                SetCursor(count - 1);
-                break;
+            SetCursor(count - 1);
+            break;
             case "Enter":
-                if (_cursor.Peek() is >= 0 && _cursor.Peek() < count) Select(Vm.TypographyThemes[_cursor.Peek()].Key);
-                break;
+            if (_cursor.Peek() is >= 0 && _cursor.Peek() < count) Select(Vm.TypographyThemes[_cursor.Peek()].Key);
+            break;
         }
     }
 

@@ -27,11 +27,26 @@
     <div class="stats-dismiss" @onclick="ToggleStats"></div>
     <div class="stats-pop" role="dialog" aria-label="@T(VexL.StatusWordCount)">
         <text class="stats-title">@T(VexL.StatusWordCount)</text>
-        <div class="stats-row"><text>@T(VexL.StatisticsParagraphs)</text><text>@(Stats()?.Paragraphs ?? 0)</text></div>
-        <div class="stats-row"><text>@T(VexL.StatisticsHeadings)</text><text>@(Stats()?.Headings ?? 0)</text></div>
-        <div class="stats-row"><text>@T(VexL.StatisticsReading)</text><text>@(Stats()?.ReadingMinutes ?? 0)</text></div>
-        <div class="stats-row"><text>@T(VexL.StatusCharacters)</text><text>@(Stats()?.Characters ?? 0)</text></div>
-        <div class="stats-row"><text>@T(VexL.StatisticsLines)</text><text>@(Stats()?.Lines ?? 0)</text></div>
+        <div class="stats-row">
+            <text>@T(VexL.StatisticsParagraphs)</text>
+            <text>@(Stats()?.Paragraphs ?? 0)</text>
+        </div>
+        <div class="stats-row">
+            <text>@T(VexL.StatisticsHeadings)</text>
+            <text>@(Stats()?.Headings ?? 0)</text>
+        </div>
+        <div class="stats-row">
+            <text>@T(VexL.StatisticsReading)</text>
+            <text>@(Stats()?.ReadingMinutes ?? 0)</text>
+        </div>
+        <div class="stats-row">
+            <text>@T(VexL.StatusCharacters)</text>
+            <text>@(Stats()?.Characters ?? 0)</text>
+        </div>
+        <div class="stats-row">
+            <text>@T(VexL.StatisticsLines)</text>
+            <text>@(Stats()?.Lines ?? 0)</text>
+        </div>
     </div>
 }
 

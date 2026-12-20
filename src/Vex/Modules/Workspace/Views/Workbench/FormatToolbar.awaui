@@ -218,7 +218,6 @@
         <TypographyPicker Vm="@Vm" LanguageVersion="@LanguageVersion" />
     }
 </div>
-
 @if (_overflowOpen?.Value ?? false)
 {
     <div class="format-overflow-dismiss" @onclick="e => CloseOverflow(false)"></div>
@@ -463,7 +462,9 @@
     <div class="overlay-layer">
         <div class="app-dialog table-dimensions" role="dialog" aria-modal="true">
             <DialogScope Cancel="CloseTable" />
-            <div class="dlg-titlebar"><text class="dlg-title">@T(VexL.InsertTable)</text></div>
+            <div class="dlg-titlebar">
+                <text class="dlg-title">@T(VexL.InsertTable)</text>
+            </div>
             <div class="dlg-body">
                 <text class="dlg-label">@T(VexL.TableRows)</text>
                 <TextBox Class="dlg-input table-rows" AriaLabel="@T(VexL.TableRows)" Text="@_rows.Value" TextChanged="value => _rows.Value = value" OnSubmit="e => ConfirmTable()" />
@@ -478,7 +479,6 @@
         </div>
     </div>
 }
-
 @if (_pickerVisible?.Value ?? false)
 {
     <div class="dg-dismiss" @onclick="CancelMermaidPicker"></div>

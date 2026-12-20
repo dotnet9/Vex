@@ -189,8 +189,12 @@
                             {
                                 <div class="git-diff-menu">
                                     <div class="pref-group">
-                                        <div @key="@ModeUnified" class="@DiffModeClassUnified()" role="button" @onclick="SetDiffModeUnified"><text>@T(VexL.GitDiffUnified)</text></div>
-                                        <div @key="@ModeSplit" class="@DiffModeClassSplit()" role="button" @onclick="SetDiffModeSplit"><text>@T(VexL.GitDiffSplit)</text></div>
+                                        <div @key="@ModeUnified" class="@DiffModeClassUnified()" role="button" @onclick="SetDiffModeUnified">
+                                            <text>@T(VexL.GitDiffUnified)</text>
+                                        </div>
+                                        <div @key="@ModeSplit" class="@DiffModeClassSplit()" role="button" @onclick="SetDiffModeSplit">
+                                            <text>@T(VexL.GitDiffSplit)</text>
+                                        </div>
                                     </div>
                                     <div class="git-diff-option-row">
                                         <text>@T(VexL.GitHideWhitespace)</text>
@@ -205,34 +209,40 @@
                         }
                         else
                         {
-                        <div class="git-diff @(_diffMode.Value == "split" ? "split" : null)">
-                            @foreach (var block in DiffBlocks())
-                            {
-                                @if (block.Header is { } header)
+                            <div class="git-diff @(_diffMode.Value == "split" ? "split" : null)">
+                                @foreach (var block in DiffBlocks())
                                 {
-                                    <div @key="header" class="git-hunk-row git-hunk-head">@header</div>
-                                }
-                                else if (block.Row is { } row)
-                                {
-                                    @if (row.IsSplit)
+                                    @if (block.Header is { } header)
                                     {
-                                        <div @key="@SplitRowKey(row)" class="git-split-row">
-                                            <span class="split-cell @CellClass(row.LeftKind)"><span class="lno">@(row.Left?.ToString() ?? "")</span><span class="text">@row.LeftText</span></span>
-                                            <span class="split-cell @CellClass(row.RightKind)"><span class="lno">@(row.Right?.ToString() ?? "")</span><span class="text">@row.RightText</span></span>
-                                        </div>
+                                        <div @key="header" class="git-hunk-row git-hunk-head">@header</div>
                                     }
-                                    else
+                                    else if (block.Row is { } row)
                                     {
-                                        <div @key="@UnifiedRowKey(row)" class="@RowClass(row.Kind)">
-                                            <span class="lno">@(row.Left?.ToString() ?? "")</span>
-                                            <span class="lno">@(row.Right?.ToString() ?? "")</span>
-                                            <span class="sign">@(row.Kind == ' ' ? "" : row.Kind.ToString())</span>
-                                            <span class="text">@row.Text</span>
-                                        </div>
+                                        @if (row.IsSplit)
+                                        {
+                                            <div @key="@SplitRowKey(row)" class="git-split-row">
+                                                <span class="split-cell @CellClass(row.LeftKind)">
+                                                    <span class="lno">@(row.Left?.ToString() ?? "")</span>
+                                                    <span class="text">@row.LeftText</span>
+                                                </span>
+                                                <span class="split-cell @CellClass(row.RightKind)">
+                                                    <span class="lno">@(row.Right?.ToString() ?? "")</span>
+                                                    <span class="text">@row.RightText</span>
+                                                </span>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div @key="@UnifiedRowKey(row)" class="@RowClass(row.Kind)">
+                                                <span class="lno">@(row.Left?.ToString() ?? "")</span>
+                                                <span class="lno">@(row.Right?.ToString() ?? "")</span>
+                                                <span class="sign">@(row.Kind == ' ' ? "" : row.Kind.ToString())</span>
+                                                <span class="text">@row.Text</span>
+                                            </div>
+                                        }
                                     }
                                 }
-                            }
-                        </div>
+                            </div>
                         }
                     }
                     else
@@ -295,8 +305,14 @@
                                                 @if (row.IsSplit)
                                                 {
                                                     <div @key="@SplitRowKey(row)" class="git-split-row">
-                                                        <span class="split-cell @CellClass(row.LeftKind)"><span class="lno">@(row.Left?.ToString() ?? "")</span><span class="text">@row.LeftText</span></span>
-                                                        <span class="split-cell @CellClass(row.RightKind)"><span class="lno">@(row.Right?.ToString() ?? "")</span><span class="text">@row.RightText</span></span>
+                                                        <span class="split-cell @CellClass(row.LeftKind)">
+                                                            <span class="lno">@(row.Left?.ToString() ?? "")</span>
+                                                            <span class="text">@row.LeftText</span>
+                                                        </span>
+                                                        <span class="split-cell @CellClass(row.RightKind)">
+                                                            <span class="lno">@(row.Right?.ToString() ?? "")</span>
+                                                            <span class="text">@row.RightText</span>
+                                                        </span>
                                                     </div>
                                                 }
                                                 else

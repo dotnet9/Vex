@@ -164,7 +164,10 @@
                 <Button Class="inspector-close map-appearance-close" @onclick="ClosePopovers" AriaLabel="@T(VexL.Close)">×</Button>
             </div>
             <div class="map-settings-body">
-                <div class="map-settings-section"><text class="map-step">1</text><text>@T(VexL.MapStepLayout)</text></div>
+                <div class="map-settings-section">
+                    <text class="map-step">1</text>
+                    <text>@T(VexL.MapStepLayout)</text>
+                </div>
                 <div class="map-style-grid">
                     @foreach (var (mode, key, label) in ModeItems())
                     {
@@ -174,7 +177,10 @@
                         </div>
                     }
                 </div>
-                <div class="map-settings-section"><text class="map-step">2</text><text>@T(VexL.MapStepStyle)</text></div>
+                <div class="map-settings-section">
+                    <text class="map-step">2</text>
+                    <text>@T(VexL.MapStepStyle)</text>
+                </div>
                 <div class="map-style-grid">
                     @foreach (var (key, label) in StyleItems())
                     {
