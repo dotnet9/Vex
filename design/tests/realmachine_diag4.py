@@ -1,11 +1,10 @@
 """真机诊断 v4：剪贴板内容 + 光标闪烁连拍。"""
 import sys, time, ctypes
 import ctypes.wintypes as wt
-sys.path.insert(0, r'E:\github\Apps\Vex\design\tests')
-from realmachine import find_vex, print_shot
+from realmachine import capture_directory, find_vex, print_shot
 
 u = ctypes.windll.user32
-out = r'E:\github\Apps\Vex\artifacts\realmachine'
+out = capture_directory()
 WM_KEYDOWN, WM_KEYUP = 0x0100, 0x0101
 
 wins = find_vex(); hwnd, title = wins[0]

@@ -2,7 +2,7 @@
                                                                       
                                                                   
 const { chromium } = require('playwright');
-const OUT = 'E:/github/Apps/Vex/src/Vex/Assets/MermaidGallery';
+const OUT = process.env.VEX_GALLERY_DIR || require('node:path').resolve(__dirname, '../../src/Vex/Assets/MermaidGallery');
 
 (async () => {
   const browser = await chromium.launch();

@@ -60,6 +60,6 @@ const base = process.env.VEX_PREVIEW_URL || 'http://127.0.0.1:4317/design/';
     console.log(JSON.stringify(data));
     await page.waitForTimeout(400);
   }
-  await page.screenshot({path: process.env.VEX_DIAGRAM_SHOT || 'D:/github/temp_files/zoom-shots/proto-diagram-200.png'});
+  await page.screenshot({path: process.env.VEX_DIAGRAM_SHOT || require('node:path').join(require('node:os').tmpdir(), 'proto-diagram-200.png')});
   await browser.close();
 })().catch(e => { console.error(e); process.exit(1); });

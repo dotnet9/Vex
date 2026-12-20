@@ -3,10 +3,17 @@ import ctypes
 import ctypes.wintypes as wt
 import time
 import sys
+import os
+import tempfile
 from PIL import Image
 
 u = ctypes.windll.user32
 g = ctypes.windll.gdi32
+
+def capture_directory():
+    path = os.environ.get('VEX_CAPTURE_DIR') or os.path.join(tempfile.gettempdir(), 'vex-realmachine')
+    os.makedirs(path, exist_ok=True)
+    return path
 
 def find_vex():
     result = []
@@ -78,5 +85,5 @@ if __name__ == '__main__':
     hwnd, title = wins[0]
     ok = foreground(hwnd)
     print('foreground ok:', ok)
-    print_shot(r'E:\github\Apps\Vex\artifacts\realmachine\20-initial.png', hwnd)
+    print_shot(os.path.join(capture_directory(), '20-initial.png'), hwnd)
     print('saved')

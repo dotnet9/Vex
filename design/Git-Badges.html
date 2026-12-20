@@ -401,7 +401,7 @@
   ① 修 busy 通知缺失：CommitAsync/PushTagAsync 的 busy 置位/复位补 Raise CanPush（两行）；② CanPush 语义改为 HasRemote 加 非 busy（去掉 Ahead&gt;0 硬门槛），按钮文案/动作随 Ahead/Behind 切换：推送（↑n）/拉取（↓n）/拉取远端（同步）；③ 无 upstream 首推可点（Push 内部已有Ahead==0 提示分支需同步调整）；④ 副文案固定为 LastSyncText；⑤ 测试：提交后 CanPush 立即为真、各状态按钮文案断言。
 </div>
 <div class="note">
-  <b>素材与来源：</b>lock-16 / plus-16 / check-16 / alert-16 / diff-* 全部逐字取自 primer/octicons 16（MIT，© GitHub）；配色沿用已实现五刷（灰锁用 VexMutedBrush 口径）。中间素材在 <span class="mono">E:\github\temp_files\vex-git-badge\</span>。
+  <b>素材与来源：</b>lock-16 / plus-16 / check-16 / alert-16 / diff-* 全部逐字取自 primer/octicons 16（MIT，© GitHub）；配色沿用已实现五刷（灰锁用 VexMutedBrush 口径）。
 </div>
 
 </body>

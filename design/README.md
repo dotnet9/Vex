@@ -49,7 +49,7 @@ node design/scripts/verify.cjs     # 静态检查：脚本可解析、引用文�
 ```powershell
 npm ci --prefix design/tests   # 仓内锁定 playwright 1.62.1，不借用其他仓库
 $env:VEX_PREVIEW_URL = 'http://127.0.0.1:4317/design/'   # 可省，默认即此
-$env:VEX_CAPTURE_DIR = 'E:/github/temp_files/vex-learning/prototype'  # 显式指定截图目录
+$env:VEX_CAPTURE_DIR = Join-Path ([IO.Path]::GetTempPath()) 'vex-learning/prototype'  # 显式指定截图目录
 node design/tests/browser-resource-review.cjs
 node design/tests/browser-workspace-chrome.cjs
 node design/tests/browser-design-principles.cjs

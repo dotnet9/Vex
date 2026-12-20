@@ -1,11 +1,10 @@
 """真机验证：块首标记转换族 + 列表聚焦源码化（无叠影）。"""
 import sys, time, ctypes
 import ctypes.wintypes as wt
-sys.path.insert(0, r'E:\github\Apps\Vex\design\tests')
-from realmachine import find_vex, print_shot
+from realmachine import capture_directory, find_vex, print_shot
 
 u = ctypes.windll.user32
-out = r'E:\github\Apps\Vex\artifacts\realmachine'
+out = capture_directory()
 WM_KEYDOWN, WM_KEYUP = 0x0100, 0x0101
 WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP = 0x0200, 0x0201, 0x0202
 

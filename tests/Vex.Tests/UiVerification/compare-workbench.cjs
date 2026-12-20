@@ -49,7 +49,29 @@ const views = [
 ]
 const image = (dir, name) => 'data:image/png;base64,' + fs.readFileSync(path.join(dir, name + '.png')).toString('base64')
 
-async function compare([reference, candidate, read]) {
+const controls = {
+    '12-find': [856, 80, 568, 130],
+    '13-replace': [856, 80, 568, 175],
+    '16-submenu-recent': [80, 34, 620, 475],
+    '17-submenu-export': [80, 34, 620, 595],
+    '18-submenu-encoding': [80, 34, 620, 595],
+    '23-dlg-error-detail': [420, 280, 600, 340],
+    '24-notice-save-error': [0, 34, 1440, 62],
+    '25-dialog-compare': [410, 228, 620, 444],
+    '26-notice-external': [0, 34, 1440, 62],
+    '27-notice-drafts': [0, 34, 1440, 62],
+    '28-dialog-recover': [410, 355, 620, 190],
+    '32-git-diff-image': [584, 127, 856, 514],
+    '35-palette-filtered': [440, 96, 560, 175],
+    '36-mermaid-picker': [764, 104, 676, 432],
+    '37-map-settings': [998, 100, 442, 440],
+    '38-node-inspector': [1128, 100, 312, 550],
+    '39-save-details': [0, 34, 395, 466],
+    '40-welcome-empty': [635, 300, 452, 310],
+    '41-element-context-menu': [755, 244, 370, 401]
+}
+
+async function compare([reference, candidate, read, control]) {
     async function load(url) {
         const img = new Image()
         img.src = url
@@ -73,6 +95,10 @@ async function compare([reference, candidate, read]) {
     const top = read ? 70 : 106
     const regions = {full: [0, 0], title: [0, 0], navigation: [0, 0], toolbar: [0, 0], body: [0, 0], footer: [0, 0]}
     let exact = 0
+    let near = 0
+    let local = 0
+    const similar = (i, j) => Math.abs(a[i] - b[j]) <= 16 && Math.abs(a[i+1] - b[j+1]) <= 16 &&
+        Math.abs(a[i+2] - b[j+2]) <= 16 && Math.abs(a[i+3] - b[j+3]) <= 16
     for (let i = 0; i < a.length; i += 4) {
         const x = i / 4 % 1440
         const y = Math.floor(i / 4 / 1440)
@@ -84,6 +110,20 @@ async function compare([reference, candidate, read]) {
         if (d <= 16) {
             regions.full[0]++
             regions[part][0]++
+            near++
+            if (control && x >= control[0] && x < control[0] + control[2] &&
+                y >= control[1] && y < control[1] + control[3]) local++
+        } else {
+            search: for (let dy = -1; dy <= 1; dy++) {
+                if (y + dy < 0 || y + dy >= 900) continue
+                for (let dx = -1; dx <= 1; dx++) {
+                    if (x + dx < 0 || x + dx >= 1440) continue
+                    if (similar(i, i + 4 * (dy * 1440 + dx))) {
+                        near++
+                        break search
+                    }
+                }
+            }
         }
         pixels.data[i] = d > 16 ? 208 : 247
         pixels.data[i+1] = d > 16 ? 41 : 248
@@ -93,6 +133,8 @@ async function compare([reference, candidate, read]) {
     ctx.putImageData(pixels, 0, 0)
     const percent = (n, total) => +(100 * n / total).toFixed(2)
     const metrics = Object.fromEntries(Object.entries(regions).map(([k, pair]) => [k, percent(...pair)]))
+    metrics.near1px = percent(near, regions.full[1])
+    metrics.control = control ? percent(local, control[2] * control[3]) : null
     metrics.exact = percent(exact, regions.full[1])
     return {metrics, diff: diff.toDataURL()}
 }
@@ -107,7 +149,7 @@ async function main() {
         for (const [id, name] of views) {
             const a = image(prototype, id)
             const b = image(native, id)
-            const {metrics, diff} = await page.evaluate(compare, [a, b, id === '03-read'])
+            const {metrics, diff} = await page.evaluate(compare, [a, b, id === '03-read', controls[id]])
             rows.push({name, ...metrics})
             images.push([a, b, diff])
         }
@@ -115,12 +157,13 @@ async function main() {
         fs.writeFileSync(path.join(output, 'metrics.json'), JSON.stringify(rows, null, 2))
         const table = rows.map(({name, ...scores}, index) =>
             '<tr><td><button onclick="show(' + index + ')">' + name + '</button></td>' +
-            Object.values(scores).map(n => '<td>' + n.toFixed(2) + '%</td>').join('') + '</tr>').join('')
+            Object.values(scores).map(n => '<td>' + (n == null ? '—' : n.toFixed(2) + '%') + '</td>').join('') + '</tr>').join('')
         const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Vex 工作台对照</title>
 <style>body{margin:24px auto;padding:0 20px;max-width:1440px;color:#1b1d2e;font:14px/1.6 system-ui}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:4px 10px;text-align:right;border-bottom:1px solid #e2e2e4}td:first-child,th:first-child{text-align:left}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:4px 10px;border-radius:5px}button:hover,tr.on{background:#eae9f8}button.on{background:#4338ca;color:white}nav{display:flex;gap:8px;align-items:center;margin:16px 0}img{width:100%;outline:1px solid #e2e2e4}p{color:#55576b}</style>
 <h1>Vex 工作台对照</h1><p>1440 × 900 · 简体中文 · 浅色 · 靛蓝 · 简约 · 成都，慢慢走</p>
 <p>逐像素比较原型与 AwAUI 无头渲染。每个通道差值均不超过 16（取值范围 0–255）计为匹配，最后一列要求完全相同。全图包含所有空白、文字、滚动条和更新提示。红色标出超过容差的像素。分区按原型坐标统计，截图不衡量交互或动效。</p>
-<table><thead><tr><th>布局</th><th>全图</th><th>标题栏</th><th>导航区</th><th>工具栏</th><th>正文区</th><th>底部</th><th>全图零容差</th></tr></thead><tbody>${table}</tbody></table>
+<p>1px 容差允许在原型像素对应的 3×3 邻域内匹配。控件区按原型固定矩形统计，不放宽位置，未指定的场景显示横线。</p>
+<table><thead><tr><th>布局</th><th>全图</th><th>标题栏</th><th>导航区</th><th>工具栏</th><th>正文区</th><th>底部</th><th>1px 容差</th><th>控件区</th><th>全图零容差</th></tr></thead><tbody>${table}</tbody></table>
 <nav><strong id="name"></strong><button onclick="mode(0)">原型</button><button onclick="mode(1)">AwAUI</button><button onclick="mode(2)">差异</button></nav>
 <img alt="工作台截图">
 <script>

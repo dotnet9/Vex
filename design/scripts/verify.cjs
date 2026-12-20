@@ -87,6 +87,13 @@ for (const [key, file] of [['thanks','docs-bundle/鸣谢.md'], ['changelog','doc
   assert.equal(sandbox.window.VexDocuments[key].text, fs.readFileSync(path.join(root, '..', file), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'));
 }
 const changelog = sandbox.window.VexDocuments.changelog.text;
+const quickStart = path.resolve(root, '../docs-bundle/快速开始.md');
+const media = [...fs.readFileSync(quickStart, 'utf8').matchAll(/!\[[^\]]*\]\((图片\/[^)]+)\)/g)];
+assert.ok(media.length >= 12, 'Quick start illustrates the supported workflows');
+for (const [, file] of media) {
+  const content = fs.readFileSync(path.resolve(path.dirname(quickStart), file));
+  assert.ok(file.endsWith('.gif') ? content.toString('ascii', 0, 3) === 'GIF' : content.readUInt32BE(0) === 0x89504e47, file);
+}
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/workbench/samples.js'), 'utf8'), sandbox);
 assert.ok(Array.isArray(sandbox.window.VexSamples), 'Samples data is generated');
 for (const sample of sandbox.window.VexSamples) {

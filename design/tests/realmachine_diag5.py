@@ -1,12 +1,11 @@
 """真机诊断 v5：TOPMOST+全屏截图对照 + 草稿内容。"""
 import sys, time, glob, os, ctypes
 import ctypes.wintypes as wt
-sys.path.insert(0, r'E:\github\Apps\Vex\design\tests')
-from realmachine import find_vex
+from realmachine import capture_directory, find_vex
 from PIL import ImageGrab
 
 u = ctypes.windll.user32
-out = r'E:\github\Apps\Vex\artifacts\realmachine'
+out = capture_directory()
 
 wins = find_vex(); hwnd, title = wins[0]
 SWP = 0x0001 | 0x0040

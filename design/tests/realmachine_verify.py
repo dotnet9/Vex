@@ -1,11 +1,10 @@
 """真机验证 v2：TOPMOST 点击 + PrintWindow 截图。"""
 import sys, time, ctypes
 import ctypes.wintypes as wt
-sys.path.insert(0, r'E:\github\Apps\Vex\design\tests')
-from realmachine import find_vex, foreground, print_shot, click, key
+from realmachine import capture_directory, find_vex, foreground, print_shot, click, key
 
 u = ctypes.windll.user32
-out = r'E:\github\Apps\Vex\artifacts\realmachine'
+out = capture_directory()
 
 wins = find_vex(); hwnd, title = wins[0]
 print('title:', title)

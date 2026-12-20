@@ -2090,7 +2090,15 @@
     $('saveas-ok').addEventListener('click', performSaveAs);
   }
                                                  
-  if ($('err-toggle')) $('err-toggle').onclick = function () { $('err-detail').style.display = $('err-detail').style.display === 'none' ? '' : 'none'; };
+  if ($('err-toggle')) $('err-toggle').onclick = function () {
+    const hidden = $('err-detail').classList.toggle('is-hidden');
+    this.setAttribute('aria-expanded', String(!hidden));
+    this.textContent = (hidden ? '▸' : '▾') + this.textContent.slice(1);
+  };
+  if ($('err-retry')) $('err-retry').onclick = function () {
+    $('layer-error').querySelector('[data-close]').click();
+    VexProto.handleAction('export-pdf');
+  };
   document.addEventListener('keydown', function (event) {
     if (event.key === 'F6' && !event.isComposing) { event.preventDefault(); startPresentation(); return; }
     if (event.key === 'Escape') {

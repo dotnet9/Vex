@@ -8,6 +8,7 @@
     '保持窗口在最前':'AlwaysOnTop','全屏':'ToggleFullScreen','图片':'Image','行内代码':'InlineCode','打印预览':'Print','查看排版样式…':'WBTypographyTitle'
   };
   const extra = {
+    '重试导出':['重试导出','重試匯出','Retry export','エクスポートを再試行'],
     '段落结构':['段落结构','段落結構','Paragraph structure','段落構造'],
     '写作工具带':['写作工具带','寫作工具帶','Writing band','執筆ツールバー'],
     '删除线 (Ctrl+Shift+5)':['删除线 (Ctrl+Shift+5)','刪除線 (Ctrl+Shift+5)','Strikethrough (Ctrl+Shift+5)','取り消し線 (Ctrl+Shift+5)'],

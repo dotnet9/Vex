@@ -21,8 +21,7 @@ function rulesDoc(explicit, envName, candidates) {
   return found;
 }
 const rulesPath = rulesDoc(flag('--rules') >= 0 ? args[flag('--rules') + 1] : null, 'VEX_RULES_DOC', [
-  path.resolve(root, '../../../Libs/CodeWF.Avalonia/docs/配色与排版令牌规则.md'),
-  'D:/github/libs/CodeWF.Avalonia/docs/配色与排版令牌规则.md'
+  path.resolve(root, '../../../Libs/CodeWF.Avalonia/docs/配色与排版令牌规则.md')
 ]);
 const libRoot = path.dirname(path.dirname(rulesPath));
 
