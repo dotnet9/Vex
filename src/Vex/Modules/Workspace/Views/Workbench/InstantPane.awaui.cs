@@ -349,7 +349,7 @@ public sealed partial class InstantPane
 
     private void BeginSelection(PointerEvent e)
     {
-if (!Reader || _edit is not null || _activeIndex.Peek() >= 0 || _blockDragActive || _blockDragPending) return;
+if (_edit is not null || _activeIndex.Peek() >= 0 || _blockDragActive || _blockDragPending) return;
         if (e.Button != AwAUI.Platform.PointerButtons.Left) return;
         var caret = CaretAt(e.Position.X, e.Position.Y);
         if (caret is null) return;
@@ -409,7 +409,11 @@ if (!Reader || _edit is not null || _activeIndex.Peek() >= 0 || _blockDragActive
             ClearReaderSelection();
             return;
         }
-        _selectionDragging = false;
+        if (_selectionDragging)
+        {
+            _selectionDragging = false;
+            _suppressClick = true;
+        }
     }
 
     private void ClearReaderSelection()
@@ -459,7 +463,8 @@ if (!Reader || _edit is not null || _activeIndex.Peek() >= 0 || _blockDragActive
 
     private void OnReaderKeyDown(KeyEvent e)
     {
-if (!Reader) return;
+if (!Reader && !HasReaderSelection) return;
+if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         if (e.Matches(ReaderCopyGesture))
         {
             if (CopySelectionText() is not { } text) return;
