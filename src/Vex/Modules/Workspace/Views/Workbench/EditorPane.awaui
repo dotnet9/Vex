@@ -1,7 +1,7 @@
 @using AwA.Arc
 
-<div class="@PaneClass()">
-    <CodeEditor Class="source-editor" LanguageId="@EditorLanguageId" Borderless="true" ShowLineNumbers="@Vm.Writing.LineNumbers" WordWrap="@Vm.Writing.Wrap" ShowMinimap="false" ShowIndentGuides="false" ShowCodeLens="false" StickyScroll="false" BracketPairColorizationEnabled="false" FontFamily="@Fonts()" FontSize="@Vm.EditorFontSize" LineHeightPx="@(Vm.EditorFontSize * 1.75)" Text="@(_draft?.State.Value ?? Vm.Markdown)" OnTextChanged="OnDraftInput" OnReady="OnReady" OnCursorPositionChanged="OnCursorChanged" />
+<div class="@PaneClass()" @onpointerup="OnSourcePointerUp">
+    <CodeEditor Class="source-editor" TabSize="@Vm.Writing.IndentSize" InsertSpaces="true" LanguageId="@EditorLanguageId" Borderless="true" ShowLineNumbers="@Vm.Writing.LineNumbers" WordWrap="@Vm.Writing.Wrap" ShowMinimap="false" ShowIndentGuides="false" ShowCodeLens="false" StickyScroll="false" BracketPairColorizationEnabled="false" FontFamily="@Fonts()" FontSize="@Vm.EditorFontSize" LineHeightPx="@(Vm.EditorFontSize * 1.75)" Text="@(_draft?.State.Value ?? Vm.Markdown)" OnTextChanged="OnDraftInput" OnReady="OnReady" OnCursorPositionChanged="OnCursorChanged" />
     @if (_selectionActive.Value && Vm.Layout is "source" or "source-render" or "source-map" or "three")
     {
         <div class="selection-toolbar" role="toolbar" aria-label="@T(VexL.Bold)">

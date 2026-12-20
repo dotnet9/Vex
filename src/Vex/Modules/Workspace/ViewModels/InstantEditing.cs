@@ -13,10 +13,10 @@ public sealed record InstantBlock(int Index, int Start, int End, string Kind, st
     public bool IsPlainQuote => Kind == "quote" && Raw.TrimStart().TrimStart('>').Trim() == Plain && IsPlainText;
     public bool IsPlainTask => Checked.HasValue && Raw.Contains('[') && Raw.TrimEnd().EndsWith("] " + Plain, StringComparison.Ordinal) && IsPlainText;
     public bool IsPlainParagraph => Kind == "paragraph" && Raw == Plain && IsPlainText;
-    private bool IsPlainText => Plain.AsSpan().IndexOfAny("*_~`[]<>$\\&") < 0;
+    private bool IsPlainText => Plain.AsSpan().IndexOfAny("*_~`[]<>$\\&^=") < 0;
     public bool IsPlainHeading => Kind == "heading" && Level is >= 1 and <= 3
         && Raw.TrimStart('#').Trim() == Plain
-        && Plain.AsSpan().IndexOfAny("*_~`[]<>$\\") < 0;
+        && Plain.AsSpan().IndexOfAny("*_~`[]<>$\\^=") < 0;
 }
 
 public sealed class InstantEditSession(string original, int start, int end)

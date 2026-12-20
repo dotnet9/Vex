@@ -8,9 +8,6 @@ using AwAUI.Controls;
 using AwAUI.Mvvm;
 using AwAUI.Platform;
 using AwAUI.UI;
-using CodeWF.Toolkit.EventBus;
-using Vex.Core.Messaging;
-using Vex.Core.Models;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
@@ -23,6 +20,8 @@ public sealed partial class FileTreeView
     public string? SelectedPath { get; set; }
     public string ListMode { get; set; } = "tree";
     public Action<string>? RemoveRequested { get; set; }
+    public Action<string>? RenameRequested { get; set; }
+    public Action<string>? DeleteRequested { get; set; }
     public int LanguageVersion { get; set; }
 
     private readonly FileTreeService _fileTree = new(new DocumentStore());
@@ -240,7 +239,7 @@ public sealed partial class FileTreeView
         CloseContextMenu();
         if (path.Length > 0)
         {
-            EventBus.Default.Publish(new DocumentFileRenameRequestedCommand(new DocumentFile(path, Path.GetFileName(path), string.Empty, string.Empty, string.Empty)));
+            RenameRequested?.Invoke(path);
         }
     }
 
@@ -250,7 +249,7 @@ public sealed partial class FileTreeView
         CloseContextMenu();
         if (path.Length > 0)
         {
-            EventBus.Default.Publish(new DocumentFileDeleteRequestedCommand(new DocumentFile(path, Path.GetFileName(path), string.Empty, string.Empty, string.Empty)));
+            DeleteRequested?.Invoke(path);
         }
     }
 
@@ -277,7 +276,7 @@ public sealed partial class FileTreeView
                 Icon = AppIcon.TryLoad(),
             })
             {
-                Content = new DocumentWindowView { Path = Path.GetFullPath(path), Title = Path.GetFileName(path) },
+                Content = new DocumentWindowView { Owner = Vm, Path = Path.GetFullPath(path), Title = Path.GetFileName(path) },
             };
             window.Key = key;
             return window;
@@ -322,9 +321,7 @@ public sealed partial class FileTreeView
     {
         if (key is string path && File.Exists(path) && DocumentStore.IsMarkdownFile(path))
         {
-            EventBus.Default.Publish(new DocumentFileOpenRequestedCommand(
-                new DocumentFile(path, Path.GetFileName(path), string.Empty, string.Empty, string.Empty),
-                null));
+            Vm.RequestOpen(path);
         }
     }
 

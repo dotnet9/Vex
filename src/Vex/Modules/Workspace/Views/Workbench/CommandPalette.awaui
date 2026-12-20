@@ -45,7 +45,7 @@
         top: 0;
         right: 0;
         bottom: 0;
-        z-index: 2500;
+        z-index: 2400;
         display: flex;
         justify-content: center;
         align-items: flex-start;
@@ -58,14 +58,15 @@
         display: flex;
         flex-direction: column;
         border: 1px solid var(--line);
-        border-radius: 10px;
-        background-color: var(--panel);
-        box-shadow: var(--shadow);
+        border-radius: var(--vex-radius-lg, 12px);
+        background-color: var(--surface);
+        box-shadow: 0 16px 42px rgba(0, 0, 0, .18);
         overflow: hidden;
     }
 
     .palette-input {
-        min-height: 38px;
+        min-height: 46px;
+        font-size: 14px;
         border: none;
         border-bottom: 1px solid var(--line);
     }
@@ -73,15 +74,15 @@
     .palette-list {
         max-height: 320px;
         overflow-y: auto;
-        padding: 4px;
+        padding: 6px;
     }
 
     .palette-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 6px 10px;
-        border-radius: 6px;
+        padding: 8px 10px;
+        border-radius: var(--vex-radius-xs, 6px);
     }
 
     .palette-hints {
@@ -109,15 +110,15 @@
 
     .palette-group {
         margin-left: auto;
-        padding-left: 20px;
-        font-size: 12px;
+        padding-left: 8px;
+        font-size: 11px;
         color: var(--muted);
     }
 
     .palette-gesture {
-        padding-left: 20px;
+        padding-left: 8px;
         font-variant-numeric: tabular-nums;
-        font-size: 12px;
+        font-size: 11px;
         color: var(--muted);
     }
 

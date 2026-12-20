@@ -23,6 +23,7 @@ public sealed partial class StatusBarView
 
     protected override void OnMount()
     {
+        Vm.ShowStatistics = () => _statsVisible.Value = true;
         _wordsAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.WordCount), x => x.WordCount);
         _words = _wordsAdapter.State;
         _zoom = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.ReadingZoom), vm => vm.ReadingZoom);
@@ -31,6 +32,7 @@ public sealed partial class StatusBarView
 
     protected override void OnUnmount()
     {
+        Vm.ShowStatistics = null;
         _wordsAdapter?.Dispose();
         _zoom?.Dispose();
         _wordsAdapter = null;

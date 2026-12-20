@@ -126,7 +126,7 @@
             }
             else if (block.Table is { } table)
             {
-                <div @key="block.Index" class="@DropClass("instant-block plain-table", block.Index)" data-selected="@(IsBlockInRange(block) ? "true" : null)" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
+                <div @key="block.Index" class="@DropClass("instant-block plain-table", block.Index)" data-selected="@(IsBlockInRange(block) ? "true" : null)" @onpointerdown="e => OnBlockPointerDown(e, block)">
                     <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()"><svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6" /><path d="M2 7h6" /><path d="M2 11h6" /></svg></div>
                     <DocumentGrid Vm="@Vm" Table="@table" Reader="@Reader" Preview="PreviewTable" Block="@block" ApplyAction="ApplyTableAction" LanguageVersion="@LanguageVersion" />
                 </div>
@@ -135,7 +135,7 @@
             {
                 <div @key="block.Index" class="@DropClass(BlockClass(block), block.Index)" data-selected="@(IsBlockInRange(block) ? "true" : null)" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
                     <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()"><svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6" /><path d="M2 7h6" /><path d="M2 11h6" /></svg></div>
-                    <Markdown @key="(Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@block.Raw" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" LineHeight="@_leading.Value" OnLinkClicked="OnBlockLinkClicked" OnReady="OnMarkdownReady" />
+                    <Markdown @key="(Pipeline.Services, Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@block.Raw" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" LineHeight="@_leading.Value" OnLinkClicked="OnBlockLinkClicked" OnReady="OnMarkdownReady" />
                 </div>
             }
         }
@@ -846,6 +846,58 @@
 </style>
 
 <style global>
+    .block-menu-dismiss {
+        position: fixed;
+        inset: 0;
+        z-index: 1099;
+    }
+
+    .block-context-menu {
+        width: 254px;
+        max-width: calc(100vw - 16px);
+        max-height: calc(100vh - 16px);
+        overflow-y: auto;
+        padding: 6px;
+        background: var(--surface);
+        color: var(--fg);
+        border: 1px solid var(--line);
+        border-radius: var(--vex-radius-md);
+        box-shadow: var(--vex-pop-shadow);
+        z-index: 1100;
+    }
+
+    .block-context-menu > .menu-item {
+        height: 32px;
+        flex-shrink: 0;
+        justify-content: center;
+        padding: 5px 10px;
+        border-radius: var(--vex-radius-xs);
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .block-context-menu > .menu-group-label {
+        height: 28px;
+        padding: 5px 10px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .block-context-menu > .menu-sep {
+        height: 1px;
+        margin: 5px 4px;
+        background: var(--line);
+    }
+
+    .block-context-menu > .menu-item:hover {
+        background: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .block-context-menu > .act-block-delete {
+        color: var(--danger);
+    }
+
     .ws-frame[data-layout="three"] .reader .instant-blocks,
     .ws-frame[data-layout="source-render"] .reader .instant-blocks {
         padding: 19px 35px 48px 19px;

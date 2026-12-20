@@ -17,7 +17,7 @@
             <div class="layout-preset-grid">
                 @foreach (var option in Layouts)
                 {
-                    <Button @key="option.Key" Class="layout-preset @(_layout?.State.Value == option.Key ? "on" : null)" role="menuitemradio" aria-checked="@(_layout?.State.Value == option.Key)" @onclick="option.Select">
+                    <Button @key="option.Key" Class="layout-preset preset-@option.Key @(_layout?.State.Value == option.Key ? "on" : null)" role="menuitemradio" aria-checked="@(_layout?.State.Value == option.Key)" @onclick="option.Select">
                         <span class="layout-miniature">@Miniature(option.Key)</span>
                         <text class="layout-name">@T(option.Label)</text>
                         <span class="preset-check">✓</span>

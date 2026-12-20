@@ -489,7 +489,7 @@
                 <Button @key="tab.Group" Class="@(_activeGroup?.Value == tab.Group ? "dg-tab on" : "dg-tab")" AriaLabel="@tab.Label" @onclick="() => SelectGroup(tab.Group)">@tab.Label</Button>
             }
         </div>
-        <div class="dg-grid">
+        <div class="dg-grid" @key="_thumbVersion?.Value ?? 0">
             @foreach (var item in ActiveGroupItems())
             {
                 <Button @key="item.Key" Class="dg-card" @onclick="() => InsertDiagram(item.Key)">

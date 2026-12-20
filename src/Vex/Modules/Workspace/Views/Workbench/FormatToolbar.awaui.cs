@@ -408,7 +408,7 @@ public sealed partial class FormatToolbar
             {
                 if (run != _thumbRun || _thumbVersion is null || _thumbs.ContainsKey(item.Key)) return;
                 _thumbs[item.Key] = captured;
-                _thumbVersion.Value++;
+                if (item.Group == _activeGroup?.Peek()) _thumbVersion.Value++;
             });
         }
     }

@@ -67,6 +67,12 @@ public sealed class WorkbenchViewModel : ObservableObject
     }
 
     public string? ActiveRoot => _rootsService.ActiveRootPath;
+    public IReadOnlyDictionary<string, string> WorkspaceSorts => _rootsService.Sorts;
+    public void RestoreSorts(IReadOnlyDictionary<string, string> sorts)
+    {
+        foreach (var path in MountedRootPaths)
+            if (sorts.TryGetValue(path, out var sort)) _rootsService.SetSort(path, sort);
+    }
 
     public IReadOnlyList<string> MountedRootPaths => _rootsService.Roots.Select(r => r.Path).ToList();
 
@@ -106,17 +112,42 @@ public sealed class WorkbenchViewModel : ObservableObject
             && !_rootsService.Roots.Any(other => !string.Equals(other.Path, path, StringComparison.OrdinalIgnoreCase)
                 && WorkspaceRootsService.ContainsFile(other.Path, FilePath));
         if (!_rootsService.Remove(path)) return;
+        if (_mcpRoots.Remove(path)) RaisePropertyChanged(nameof(McpAccessScope));
         if (_watchers.Remove(path, out var watcher)) watcher.Dispose();
         if (close) NewDocument();
         if (string.Equals(path, RootPath, StringComparison.OrdinalIgnoreCase))
         {
             RootPath = _rootsService.ActiveRootPath;
-            TreeRoot = RootPath is null ? null : _fileTree.LoadTree(RootPath);
+            TreeRoot = RootPath is null ? null : _fileTree.LoadTree(RootPath, _rootsService.SortFor(RootPath));
         }
         NotifyRootsChanged();
     }
 
     public void ActivateWorkspaceRoot(string path) => OpenFolder(path);
+
+    public void RequestFolder(string path)
+    {
+        if (FolderRequested is { } handler) handler(path);
+        else ReplaceWorkspace(path);
+    }
+
+    public event Action<string>? FolderRequested;
+
+    public bool WouldCloseDocument(string path) => Store.HasPath && !WorkspaceRootsService.ContainsFile(path, FilePath);
+
+    public void ReplaceWorkspace(string path, bool discardChanges = false)
+    {
+        if (IsGuiding || WouldCloseDocument(path) && IsDirty && !discardChanges) return;
+        var target = WorkspaceRootsService.Normalize(path);
+        if (!Directory.Exists(target)) throw new DirectoryNotFoundException(path);
+        MountRoot(target);
+        if (WouldCloseDocument(target))
+            NewDocument();
+        foreach (var root in MountedRootPaths)
+            if (!string.Equals(root, target, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+                RemoveRoot(root, true);
+        OpenFolder(target);
+    }
 
     public void MountWorkspaceFolder(string path)
     {
@@ -155,6 +186,32 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public GitViewModel Git { get; }
 
+    public WorkbenchViewModel CreateWindowSession()
+    {
+        var store = new DocumentStore();
+        var files = new FileTreeService(store);
+        var child = new WorkbenchViewModel(store, files, _i18n, _recentFiles, _drafts.CreateSession(),
+            _themeService, new WorkspaceRootsService(files), _typographyService, new AttachmentService(),
+            recentFolders: _recentFolders);
+        child.SetEditorPreferences(EditorFontSize, EditorFontFamily);
+        child.ConfigureWriting(Writing);
+        child.SetDocumentDefaults(DefaultEncoding, DefaultNewline);
+        child.SetAutoSave(AutoSaveEnabled, AutoSaveDelayMilliseconds);
+        child.SetRecoveryDrafts(RecoveryDrafts);
+        child.SetTypography(TypographyKey);
+        child.SetImagePasteMode(ImagePasteMode);
+        child.SetExportDefaults(DefaultExportFormat, DefaultExportDirectory, ExportOpenAfter);
+        child.SetPdfPage(PdfSize, PdfMargin);
+        return child;
+    }
+
+    internal void EndWindowSession()
+    {
+        StopWatching();
+        _i18n.LanguageChanged -= OnLanguageChanged;
+        EventBus.Default.Unsubscribe(this);
+    }
+
     public bool IsFocusMode { get; private set; }
 
     public bool IsTypewriterMode { get; private set; }
@@ -187,8 +244,18 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void SetDocumentDefaults(string encoding, string newline)
     {
-        DefaultEncoding = encoding is "utf-8" or "utf-8-bom" or "gbk" ? encoding : "utf-8";
-        DefaultNewline = newline is "lf" or "crlf" or "system" ? newline : "system";
+        DefaultEncoding = encoding switch
+        {
+            "utf-8-bom" => encoding,
+            "gbk" or "GB18030" => "GB18030",
+            _ => "utf-8",
+        };
+        DefaultNewline = newline.ToLowerInvariant() switch
+        {
+            "lf" => "lf",
+            "crlf" => "crlf",
+            _ => "system",
+        };
         Store.NewlineMode = DefaultNewline;
         PreferencesVersion++;
         RaisePropertyChanged(nameof(DefaultEncoding));
@@ -229,7 +296,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     public Encoding ResolveSaveEncoding() => DefaultEncoding switch
     {
         "utf-8-bom" => new UTF8Encoding(true),
-        "gbk" => Encoding.GetEncoding("gbk"),
+        "GB18030" => Encoding.GetEncoding("GB18030"),
         _ => new UTF8Encoding(false),
     };
 
@@ -309,9 +376,9 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         var document = new MarkdownExportDocument(Store.Markdown, Store.FilePath);
         var css = format == "html" ? _typographyService.BuildExportCss(TypographyKey, dark ?? ThemeService.Theme == "dark") : null;
-        var metrics = _typographyService.ReadingMetrics(TypographyKey, ThemeService.Density);
+        var metrics = _typographyService.ReadingMetrics(TypographyKey, ThemeService.MarkdownDensity);
         var accent = _typographyService.Decoration(TypographyKey, false);
-        var style = MarkdownExportStyle.Resolve(TypographyKey, ThemeService.Density) with
+        var style = MarkdownExportStyle.Resolve(TypographyKey, ThemeService.MarkdownDensity) with
         {
             BodyFontSize = metrics.Size,
             LineHeightRatio = metrics.Leading,
@@ -400,7 +467,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         var insert = "\n\n![" + (altText ?? T(VexL.PasteLossImage)) + "](" + relativePath + ")\n";
         var offset = markdown.Length;
         Store.CommitContent(markdown + insert);
-        EventBus.Default.Publish(new FindMatchNavigatedCommand(offset, insert.Length));
+        SelectEditorRange(offset, insert.Length);
     }
 
     public void WrapLink(int start, int length)
@@ -413,7 +480,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         var selected = markdown.Substring(start, length);
         var replaced = "[" + selected + "](https://example.com)";
         Store.CommitContent(markdown[..start] + replaced + markdown[(start + length)..]);
-        EventBus.Default.Publish(new FindMatchNavigatedCommand(start, replaced.Length));
+        SelectEditorRange(start, replaced.Length);
     }
 
     public void WrapAtSelection(string marker)
@@ -433,7 +500,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         var already = selected.StartsWith(marker) && selected.EndsWith(marker) && selected.Length >= marker.Length * 2;
         var replaced = already ? selected[marker.Length..^marker.Length] : marker + selected + marker;
         Store.CommitContent(markdown[..start] + replaced + markdown[(start + length)..]);
-        EventBus.Default.Publish(new FindMatchNavigatedCommand(start, replaced.Length));
+        SelectEditorRange(start, replaced.Length);
     }
 
     public void ToggleHeading(int start, int length, int level)
@@ -453,7 +520,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         var stripped = line.TrimStart('#').TrimStart();
         var updated = level <= 0 ? stripped : new string('#', level) + " " + stripped;
         Store.CommitContent(markdown[..lineStart] + updated + markdown[lineEnd..]);
-        EventBus.Default.Publish(new FindMatchNavigatedCommand(lineStart, updated.Length));
+        SelectEditorRange(lineStart, updated.Length);
     }
 
     public void ToggleQuote(int start) => ToggleLinePrefix(start, "> ");
@@ -484,6 +551,17 @@ public sealed class WorkbenchViewModel : ObservableObject
         return true;
     }
 
+    public bool EditTableCell(InstantBlock block, int row, int column, string value)
+    {
+        var source = Markdown;
+        if (block.Table is not { } table || block.Start < 0 || block.End > source.Length
+            || !source.AsSpan(block.Start, block.End - block.Start).SequenceEqual(block.Raw)) return false;
+        var next = DocumentTableOperations.EditCell(table, row, column, value);
+        if (next is null) return false;
+        Store.CommitContent(source[..block.Start] + next + source[block.End..]);
+        return true;
+    }
+
     public bool InsertTable(EditorSelectionInfo selection, TableDimensions size)
     {
         var markdown = Markdown;
@@ -493,45 +571,46 @@ public sealed class WorkbenchViewModel : ObservableObject
         var table = MarkdownTableInsertion.Create(size, number => T(VexL.TableColumnTitle, number));
         var insert = MarkdownTableInsertion.AtSelection(markdown, start, selection.Length, table);
         Store.CommitContent(markdown[..start] + insert + markdown[(start + selection.Length)..]);
-        EventBus.Default.Publish(new FindMatchNavigatedCommand(start + insert.IndexOf('|') + 2, T(VexL.TableColumnTitle, 1).Length));
+        SelectEditorRange(start + insert.IndexOf('|') + 2, T(VexL.TableColumnTitle, 1).Length);
         return true;
     }
 
-    public void OpenMarkdownLink(string url)
+    public event Action<string, string>? LinkConfirmationRequested;
+
+    public bool OpenLinkAt(int offset)
     {
-        var resolved = Vex.Core.Services.LinkResolver.Resolve(url, Store.FilePath);
-        var settings = Vex.Core.Services.AppSettingsStore.Shared.Current;
-        var editor = settings.ExternalEditorPath;
+        if (LinkResolver.AtOffset(Markdown, offset) is not { } link) return false;
+        OpenMarkdownLink(link.Url, link.Label);
+        return true;
+    }
+
+    public void OpenMarkdownLink(string url, string? label = null, bool requiresConfirmation = false, string? documentPath = null)
+    {
+        if (IsGuiding) return;
+        var resolved = LinkResolver.Resolve(url, documentPath ?? Store.FilePath);
+        var settings = AppSettingsStore.Shared.Current;
         try
         {
             switch (resolved.Kind)
             {
-                case Vex.Core.Services.ResolvedLinkKind.Web:
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(resolved.Path) { UseShellExecute = true });
+                case ResolvedLinkKind.Web:
+                    if (requiresConfirmation || LinkResolver.DomainMismatch(label, resolved.Path))
+                        LinkConfirmationRequested?.Invoke(label ?? string.Empty, resolved.Path);
+                    else LinkLauncher.Open(resolved.Path);
                     return;
-                case Vex.Core.Services.ResolvedLinkKind.OpenInApp when settings.LinkOpenMode != "editor":
-                    _ = OpenPathAsync(resolved.Path);
+                case ResolvedLinkKind.Directory:
+                    if (settings.LinkDirectoryAction == "tree") MountWorkspaceFolder(resolved.Path);
+                    else if (settings.LinkDirectoryAction == "editor") LinkLauncher.OpenEditor(settings.ExternalEditorPath, resolved.Path);
+                    else LinkLauncher.Reveal(resolved.Path);
                     return;
-                case Vex.Core.Services.ResolvedLinkKind.Directory:
-                    if (settings.LinkOpenMode == "explorer" || string.IsNullOrWhiteSpace(editor))
-                    {
-                        System.Diagnostics.Process.Start("explorer.exe", $"\"{resolved.Path}\"");
-                        return;
-                    }
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(editor) { UseShellExecute = true, Arguments = $"\"{resolved.Path}\"" });
-                    return;
-                case Vex.Core.Services.ResolvedLinkKind.File:
-                    if (settings.LinkOpenMode == "editor" && !string.IsNullOrWhiteSpace(editor))
-                    {
-                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(editor) { UseShellExecute = true, Arguments = $"\"{resolved.Path}\"" });
-                        return;
-                    }
-                    if (settings.LinkOpenMode == "explorer")
-                    {
-                        System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{resolved.Path}\"");
-                        return;
-                    }
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(resolved.Path) { UseShellExecute = true });
+                case ResolvedLinkKind.OpenInApp:
+                case ResolvedLinkKind.File:
+                    if (settings.LinkOpenMode == "editor") LinkLauncher.OpenEditor(settings.ExternalEditorPath, resolved.Path);
+                    else if (settings.LinkOpenMode == "explorer") LinkLauncher.Reveal(resolved.Path);
+                    else if (resolved.Kind == ResolvedLinkKind.OpenInApp) RequestOpen(resolved.Path);
+                    else if (Path.GetExtension(resolved.Path).ToLowerInvariant() is ".pdf" or ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".docx")
+                        LinkLauncher.Open(resolved.Path);
+                    else LinkLauncher.Reveal(resolved.Path);
                     return;
                 default:
                     SetStatus(T(VexL.ErrorMessageCannotOpenLocationFormat));
@@ -563,7 +642,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             return;
         }
         Store.CommitContent(markdown[..offset] + snippet + markdown[offset..]);
-        EventBus.Default.Publish(new FindMatchNavigatedCommand(offset, snippet.Length));
+        SelectEditorRange(offset, snippet.Length);
     }
 
     private void ToggleLinePrefix(int start, string prefix)
@@ -586,7 +665,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         var line = markdown[lineStart..lineEnd];
         var updated = line.StartsWith(prefix, StringComparison.Ordinal) ? line[prefix.Length..] : prefix + line;
         Store.CommitContent(markdown[..lineStart] + updated + markdown[lineEnd..]);
-        EventBus.Default.Publish(new FindMatchNavigatedCommand(lineStart, updated.Length));
+        SelectEditorRange(lineStart, updated.Length);
     }
 
     public void SetStatus(string text)
@@ -687,8 +766,36 @@ public sealed class WorkbenchViewModel : ObservableObject
     public string McpAccessScope { get; private set; } = "CurrentDocument";
     public string? McpAllowedWorkspacePath { get; private set; }
 
+    private readonly HashSet<string> _mcpRoots = new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+
+    public string[] McpAllowedRoots => _mcpRoots.ToArray();
+    public bool McpRootAllowed(string path) => McpAccessScope == "SelectedRoots" && _mcpRoots.Contains(path);
+
+    public void SetMcpRoots(IEnumerable<string> paths)
+    {
+        var requested = paths.ToHashSet(_mcpRoots.Comparer);
+        _mcpRoots.Clear();
+        foreach (var path in MountedRootPaths)
+            if (requested.Contains(path) && Directory.Exists(path) && new DirectoryInfo(path).LinkTarget is null)
+                _mcpRoots.Add(path);
+        McpAccessScope = "SelectedRoots";
+        McpAllowedWorkspacePath = null;
+        RaisePropertyChanged(nameof(McpAccessScope));
+    }
+
+    public void ToggleMcpRoot(string path)
+    {
+        if (!IsWorkspaceRoot(path)) return;
+        SetMcpRoots(McpRootAllowed(path) ? _mcpRoots.Where(item => !_mcpRoots.Comparer.Equals(item, path)) : _mcpRoots.Append(path));
+    }
+
+    public bool AllowsMcpRootPath(string path) =>
+        _rootsService.PhysicalRoot(path) is { } root && McpRootAllowed(root.Path)
+        && Directory.Exists(root.Path) && new DirectoryInfo(root.Path).LinkTarget is null;
+
     public void SetMcpAccess(string scope, string? folder = null)
     {
+        _mcpRoots.Clear();
         if (scope == "CustomFolder" && !string.IsNullOrWhiteSpace(folder) && Path.IsPathFullyQualified(folder) && Directory.Exists(folder))
         {
             McpAllowedWorkspacePath = Path.GetFullPath(folder);
@@ -713,7 +820,13 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         if (!Path.IsPathFullyQualified(path) || !DocumentStore.IsMarkdownFile(path)) return false;
         if (McpAccessScope == "CurrentDocument") return Store.IsCurrent(path);
-        if (McpDirectory is not { } folder || !Directory.Exists(folder)) return false;
+        var folder = McpDirectory;
+        if (McpAccessScope == "SelectedRoots")
+        {
+            if (!AllowsMcpRootPath(path)) return false;
+            folder = _rootsService.PhysicalRoot(path)?.Path;
+        }
+        if (folder is null || !Directory.Exists(folder)) return false;
         var full = Path.GetFullPath(path);
         var relative = Path.GetRelativePath(folder, full);
         if (Path.IsPathRooted(relative) || relative is "." or ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal)) return false;
@@ -746,15 +859,14 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         try
         {
-            await Task.Delay(TimeSpan.FromSeconds(8)).ConfigureAwait(false);
-            if (OperatingSystem.IsWindows() is false) return;
+            await Task.Delay(TimeSpan.FromSeconds(8));
             var service = new Vex.Modules.Help.Services.UpdateCheckService(
                 Vex.Modules.Help.Services.UpdateCheckService.UpdateOwner,
                 Vex.Modules.Help.Services.UpdateCheckService.UpdateRepository,
-                Vex.Modules.Help.Services.UpdateCheckService.UpdateAssetTemplate);
+                Vex.Modules.Help.Services.UpdateCheckService.CurrentAssetTemplate);
             var version = typeof(WorkbenchViewModel).Assembly.GetName().Version;
             var current = version is null ? "0.0.0" : $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
-            var result = await service.CheckAsync(current).ConfigureAwait(false);
+            var result = await service.CheckAsync(current);
             if (result.HasUpdate && result.MatchedAsset is not null)
             {
                 SetUpdateStatus(
@@ -857,7 +969,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         SelectChapter(item.SourceOffset);
         OutlineNavigated?.Invoke(item.SourceOffset);
-        EventBus.Default.Publish(new NavigateToLineCommand(item.Line));
+        NavigateToLine(item.Line);
     }
 
     public void CycleLanguage()
@@ -913,7 +1025,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(Markdown));
         RaisePropertyChanged(nameof(CanUndo));
         RaisePropertyChanged(nameof(CanRedo));
-        EventBus.Default.Publish(new FindMatchNavigatedCommand(change.Offset, change.Length));
+        SelectEditorRange(change.Offset, change.Length);
     }
 
     public string? FilePath => Store.FilePath;
@@ -977,7 +1089,9 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(GuideGateReady));
     }
 
-    private string? _guideSavedMarkdown;
+    private DocumentStore.Session? _guideSession;
+    private string? _guideTypography;
+    private string? _guideLayout;
     private string? _guideSavedStatus;
 
     public static readonly string[][] GuideSteps =
@@ -1066,6 +1180,48 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(PaletteVersion));
     }
 
+    public bool StatusBarVisible { get; private set; } = true;
+    internal Func<string, bool>? ChangeSidebar { get; set; }
+    internal Func<string, Task<bool>>? WriteClipboardHtml { get; set; }
+    internal Action? ShowStatistics { get; set; }
+    internal Action? ShowDocumentDetails { get; set; }
+    internal Action? ShowMcpSettings { get; set; }
+    internal bool McpSettingsRequested { get; set; }
+    internal Action? SelectMcpSettings { get; set; }
+    internal Action? ShowAbout { get; set; }
+
+    internal void SetStatusBarVisible(bool visible)
+    {
+        StatusBarVisible = visible;
+        RaisePropertyChanged(nameof(StatusBarVisible));
+    }
+
+    internal string BuildPlatformHtml(Vex.Core.Export.SocialCopyTarget target)
+    {
+        var metrics = TypographyMetrics(TypographyKey);
+        return Vex.Core.Export.PlatformCopyService.BuildHtml(Markdown, Vex.Core.Export.SocialCopyProfiles.Resolve(target),
+            metrics.Size, metrics.Leading, TypographyAccentColor(ThemeService.IsDark));
+    }
+
+    internal bool TryOpenPanel(string panel)
+    {
+        Action? show = panel switch
+        {
+            "find" => () => OpenFind(false),
+            "replace" => () => OpenFind(true),
+            "properties" => ShowDocumentDetails,
+            "wordCount" => ShowStatistics,
+            "mcpSettings" => ShowMcpSettings,
+            "changelog" => _commands.FirstOrDefault(c => c.Key == "help.changelog")?.Run,
+            "thanks" => _commands.FirstOrDefault(c => c.Key == "help.credits")?.Run,
+            "about" => ShowAbout,
+            _ => null
+        };
+        if (show is null || IsGuiding || IsPresenting) return false;
+        show();
+        return true;
+    }
+
     public void RunCommand(string key)
     {
         var command = _commands.FirstOrDefault(c => c.Key == key);
@@ -1097,11 +1253,11 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void StartGuide()
     {
-        if (IsGuiding)
-        {
-            return;
-        }
-        _guideSavedMarkdown = Store.Markdown;
+        if (IsGuiding || Store.Saving) return;
+        CancelScheduledWrites();
+        _guideSession = Store.CaptureSession();
+        _guideTypography = TypographyKey;
+        _guideLayout = Layout;
         _guideSavedStatus = StatusText;
         IsGuiding = true;
         GuideStep = 0;
@@ -1181,13 +1337,17 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return;
         }
+        if (IsPresenting) ExitPresentation();
         IsGuiding = false;
         GuideStep = -1;
         GuideMode = "intro";
         SetGuideGateReady(false);
-        Store.CommitContent(_guideSavedMarkdown ?? string.Empty);
+        Store.RestoreSession(_guideSession!);
+        _guideSession = null;
+        if (_guideTypography is { } typography && TypographyKey != typography) SetTypography(typography);
+        if (_guideLayout is { } layout && Layout != layout) SetLayout(layout);
         StatusText = _guideSavedStatus ?? T(VexL.WorkbenchReady);
-        _guideSavedMarkdown = null;
+        if (Store.IsDirty) ScheduleDraft();
         _guideSavedStatus = null;
         RaisePropertyChanged(nameof(IsGuiding));
         RaisePropertyChanged(nameof(GuideStep));
@@ -1228,6 +1388,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return;
         }
+        var lastSection = CurrentSection;
         IsPresenting = false;
         Slides = [];
         PresentationIndex = -1;
@@ -1237,6 +1398,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(PresentationSections));
         RaisePropertyChanged(nameof(PresentationIndex));
         RaisePropertyChanged(nameof(CurrentSection));
+        if (!IsGuiding && lastSection is not null) NavigateToOutline(lastSection);
     }
 
     public void NextSection()
@@ -1259,7 +1421,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         if (Slides.Length == 0 && CurrentSection is { } section)
         {
-            EventBus.Default.Publish(new NavigateToLineCommand(section.Line));
+            NavigateToLine(section.Line);
         }
     }
 
@@ -2025,6 +2187,14 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public IReadOnlyList<string> RecentPaths => _recentFiles.GetRecent();
 
+    public static string RecentLabel(string path, IReadOnlyList<string> paths)
+    {
+        var name = Path.GetFileName(Path.TrimEndingDirectorySeparator(path));
+        if (name.Length == 0) return path;
+        return paths.Any(other => other != path && string.Equals(Path.GetFileName(Path.TrimEndingDirectorySeparator(other)),
+            name, StringComparison.OrdinalIgnoreCase)) ? path : name;
+    }
+
     public IReadOnlyList<string> RecentFolderPaths => _recentFolders.GetRecent();
 
     public void ClearRecent()
@@ -2036,7 +2206,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         if (Directory.Exists(path))
         {
-            OpenFolder(path);
+            RequestFolder(path);
             return true;
         }
         if (File.Exists(path)) return false;
@@ -2050,15 +2220,33 @@ public sealed class WorkbenchViewModel : ObservableObject
         return true;
     }
 
-    public async Task OpenPathAsync(string path)
+    public event Action<string?>? DocumentRequested;
+
+    internal void NavigateToLine(int line) =>
+        EventBus.Default.Publish(new NavigateToLineCommand(line) { DocumentSource = Store.SourceId });
+
+    internal void SelectEditorRange(int offset, int length) =>
+        EventBus.Default.Publish(new FindMatchNavigatedCommand(offset, length) { DocumentSource = Store.SourceId });
+
+    public void RequestOpen(string? path)
     {
-        await FlushDraftNow();
-        var draft = _drafts.TryReadDraft(path);
-        await Store.OpenAsync(path);
+        if (DocumentRequested is { } request) request(path);
+        else if (!IsDirty && !IsGuiding && path is null) NewDocument();
+    }
+
+    public async Task OpenPathAsync(string path, bool discardChanges = false, Encoding? selectedEncoding = null)
+    {
+        if (IsGuiding) return;
+        var id = Store.DocumentId;
+        var content = Store.Markdown;
+        if (!discardChanges) await FlushDraftNow();
+        if (Store.DocumentId != id || Store.Markdown != content || IsGuiding) return;
+        await Store.OpenAsync(path, selectedEncoding: selectedEncoding);
+        CancelScheduledWrites();
+        _restoring = null;
         RaisePropertyChanged(nameof(Markdown));
-        var draftDiffers = draft is not null
-            && !string.Equals(draft.Markdown, Store.Markdown, StringComparison.Ordinal);
-        if (draftDiffers)
+        var draft = RecoveryDrafts ? _drafts.TryReadDraft(path, Store.Markdown) : null;
+        if (draft is not null)
         {
             DetectedDraft = draft;
             DraftDetectionVersion++;
@@ -2068,7 +2256,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         else
         {
             DetectedDraft = null;
-            _drafts.ClearDraft(path);
+            if (RecoveryDrafts) _drafts.ClearDraft(path);
         }
         _recentFiles.Record(path);
         var documentDirectory = Path.GetDirectoryName(Path.GetFullPath(path));
@@ -2090,7 +2278,8 @@ public sealed class WorkbenchViewModel : ObservableObject
     public async Task SaveAsAsync(string path)
     {
         var previous = Store.FilePath;
-        await Store.SaveAsync(path, Store.Markdown, ResolveSaveEncoding());
+        if (IsGuiding) return;
+        await Store.SaveAsync(path, Store.Markdown, Store.HasPath ? Store.Encoding : ResolveSaveEncoding());
         ClearSaveFailure();
         if (!Store.IsCurrent(path)) return;
         if (!_rootsService.Roots.Any(root => WorkspaceRootsService.ContainsFile(root.Path, path)))
@@ -2100,6 +2289,9 @@ public sealed class WorkbenchViewModel : ObservableObject
         try
         {
             if (!Store.IsCurrent(path) || Store.IsDirty) return;
+            CompleteRecovery();
+            if (DetectedDraft is not null) DismissDetectedDraft();
+            SetDraftFailure(false);
             _drafts.ClearDraft(previous);
             if (previous != path) _drafts.ClearDraft(path);
         }
@@ -2163,7 +2355,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             Store.Relocate(target);
             _recentFiles.Record(target);
-            if (Store.IsDirty) await _drafts.SaveDraftAsync(target, Store.Markdown);
+            if (Store.IsDirty && RecoveryDrafts) await FlushDraftNow();
             _drafts.ClearDraft(path);
         }
         _rootsService.ReloadTrees();
@@ -2189,8 +2381,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         File.Delete(path);
         if (_rootsService.UpdateAssignment(path, null)) RaisePropertyChanged(nameof(WorkspaceAssignments));
         _recentFiles.Remove(path);
-        var currentPath = Store.FilePath;
-        if (currentPath is not null && string.Equals(Path.GetFullPath(currentPath), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
+        if (Store.IsCurrent(path))
         {
             NewDocument();
         }
@@ -2205,11 +2396,55 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(MountedRoots));
         return null;
     }
+    private bool _welcome;
+    public bool IsWelcome => _welcome && !IsGuiding;
+
+    public void ShowWelcome()
+    {
+        if (IsGuiding || HasPath || IsDirty || Store.Markdown.Length > 0 || MountedRoots.Count != 0) return;
+        _welcome = true;
+        RaisePropertyChanged(nameof(IsWelcome));
+        RefreshIdentity();
+    }
+
+    private void LeaveWelcome()
+    {
+        if (!_welcome) return;
+        _welcome = false;
+        RaisePropertyChanged(nameof(IsWelcome));
+    }
+
     public void NewDocument()
     {
+        if (IsGuiding) return;
+        LeaveWelcome();
+        CancelScheduledWrites();
+        _drafts.NextUntitled();
+        _restoring = null;
         DetectedDraft = null;
         Store.LoadNew();
         StatusText = T(VexL.WorkbenchReady);
+    }
+
+    public void ImportDocument(string markdown)
+    {
+        if (IsGuiding) return;
+        if (string.IsNullOrWhiteSpace(markdown))
+        {
+            SetStatus(T(VexL.ImportEmptyResult));
+            return;
+        }
+        NewDocument();
+        SetMarkdown(markdown);
+        SetStatus(T(VexL.ImportDone));
+    }
+
+    public async Task ReopenAsync(string path, Encoding encoding)
+    {
+        if (IsGuiding || !Store.IsCurrent(path)) return;
+        await Store.OpenAsync(path, reload: true, selectedEncoding: encoding);
+        CancelScheduledWrites();
+        _drafts.ClearDraft(path);
     }
 
     public void OpenFolder(string path)
@@ -2219,7 +2454,9 @@ public sealed class WorkbenchViewModel : ObservableObject
         _recentFolders.Record(path);
         _rootsService.SetActive(path);
         RootPath = path;
-        TreeRoot = _fileTree.LoadTree(path);
+        TreeRoot = _fileTree.LoadTree(path, _rootsService.SortFor(path));
+        RaisePropertyChanged(nameof(FileSortKey));
+        RaisePropertyChanged(nameof(FileSortLabel));
         if (IsGitVisible) Git.Open(path);
         RaisePropertyChanged(nameof(ActiveRoot));
     }
@@ -2236,6 +2473,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         foreach (var watcher in _watchers.Values) watcher.Dispose();
         _watchers.Clear();
+        CancelScheduledWrites();
     }
 
     private bool EnsureWatcher(string directory)
@@ -2290,6 +2528,22 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public bool HasDetectedDraft => DetectedDraft is not null;
 
+    public void PreviewDraft(DraftEntry entry)
+    {
+        DetectedDraft = entry;
+        DraftDetectionVersion++;
+        RaisePropertyChanged(nameof(DetectedDraft));
+        RaisePropertyChanged(nameof(DraftDetectionVersion));
+    }
+
+    public void DismissDetectedDraft()
+    {
+        DetectedDraft = null;
+        DraftDetectionVersion++;
+        RaisePropertyChanged(nameof(DetectedDraft));
+        RaisePropertyChanged(nameof(DraftDetectionVersion));
+    }
+
     public void RestoreDetectedDraft()
     {
         if (DetectedDraft is null)
@@ -2310,7 +2564,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             return;
         }
-        _drafts.ClearDraft(DetectedDraft.FilePath);
+        _drafts.DeleteEntry(DetectedDraft);
         DetectedDraft = null;
         DraftDetectionVersion++;
         RaisePropertyChanged(nameof(DetectedDraft));
@@ -2319,7 +2573,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public IReadOnlyList<DraftEntry> ListDrafts() => _drafts.ListDrafts();
 
-    public IReadOnlyList<DraftEntry> OtherDrafts => _drafts.ListDrafts()
+    public IReadOnlyList<DraftEntry> OtherDrafts => !RecoveryDrafts ? [] : _drafts.ListDrafts()
         .Where(draft => draft.FilePath is null
             || !Store.HasPath
             || !string.Equals(Path.GetFullPath(draft.FilePath), Store.FilePath, StringComparison.OrdinalIgnoreCase))
@@ -2353,17 +2607,24 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void RestoreDraftAsUnsaved(DraftEntry entry)
     {
-        Store.LoadNew();
+        if (IsGuiding) return;
+        NewDocument();
+        _restoring = entry;
         SetMarkdown(entry.Markdown);
-        _drafts.ClearDraft(entry.FilePath);
         StatusText = T(VexL.StatusRecoveredAutoSaveDraft);
         RaisePropertyChanged(nameof(StatusText));
     }
 
-    public void DeleteDraft(DraftEntry entry)
+    private DraftEntry? _restoring;
+
+    private void CompleteRecovery()
     {
-        _drafts.ClearDraft(entry.FilePath);
+        if (_restoring is not { } restored) return;
+        _drafts.DeleteEntry(restored);
+        _restoring = null;
     }
+
+    public void DeleteDraft(DraftEntry entry) => _drafts.DeleteEntry(entry);
 
     public async Task ReloadFromDiskAsync(string? reviewed = null)
     {
@@ -2380,9 +2641,9 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(StatusText));
     }
 
-    public string FileSortKey => _fileTree.SortKey;
+    public string FileSortKey => _rootsService.SortFor(ActiveRoot);
 
-    public string FileSortLabel => _fileTree.SortKey switch
+    public string FileSortLabel => FileSortKey switch
     {
         "alpha-asc" => T(VexL.SortNameAscending),
         "alpha-desc" => T(VexL.SortNaturalDescending),
@@ -2390,44 +2651,88 @@ public sealed class WorkbenchViewModel : ObservableObject
         _ => T(VexL.SortByFolderGroup),
     };
 
-    public void CycleFileSort()
+    public void CycleFileSort() => SetFileSort(FileSortKey switch
     {
-        _fileTree.SortKey = _fileTree.SortKey switch
-        {
-            "group" => "alpha-asc",
-            "alpha-asc" => "alpha-desc",
-            "alpha-desc" => "natural",
-            _ => "group",
-        };
-        _rootsService.ReloadTrees();
-        RaisePropertyChanged(nameof(MountedRoots));
-        RaisePropertyChanged(nameof(FileSortKey));
-        RaisePropertyChanged(nameof(FileSortLabel));
-        if (RootPath is not null)
-        {
-            TreeRoot = _fileTree.LoadTree(RootPath);
-        }
-    }
+        "group" => "alpha-asc",
+        "alpha-asc" => "alpha-desc",
+        "alpha-desc" => "natural",
+        _ => "group",
+    });
 
     public void SetFileSort(string sortKey)
     {
-        _fileTree.SortKey = sortKey;
-        _rootsService.ReloadTrees();
+        if (ActiveRoot is { } root)
+        {
+            _rootsService.SetSort(root, sortKey);
+            RaisePropertyChanged(nameof(WorkspaceSorts));
+        }
+        else _fileTree.SortKey = sortKey;
         RaisePropertyChanged(nameof(MountedRoots));
         RaisePropertyChanged(nameof(FileSortKey));
         RaisePropertyChanged(nameof(FileSortLabel));
-        if (RootPath is not null)
+        if (RootPath is not null) TreeRoot = _fileTree.LoadTree(RootPath, _rootsService.SortFor(RootPath));
+    }
+
+    public bool RestoreWorkspace { get; private set; } = true;
+
+    public void SetRestoreWorkspace(bool enabled)
+    {
+        RestoreWorkspace = enabled;
+        RaisePropertyChanged(nameof(RestoreWorkspace));
+    }
+
+    public bool RecoveryDrafts { get; private set; } = true;
+    public bool DraftWriteFailed { get; private set; }
+    private CancellationTokenSource? _draftDelay;
+
+    public void SetRecoveryDrafts(bool enabled)
+    {
+        RecoveryDrafts = enabled;
+        if (!enabled)
         {
-            TreeRoot = _fileTree.LoadTree(RootPath);
+            _draftDelay?.Cancel();
+            SetDraftFailure(false);
         }
+        else if (IsDirty) ScheduleDraft();
+        RaisePropertyChanged(nameof(RecoveryDrafts));
+    }
+
+    private void SetDraftFailure(bool failed)
+    {
+        if (DraftWriteFailed == failed) return;
+        DraftWriteFailed = failed;
+        RaisePropertyChanged(nameof(DraftWriteFailed));
+    }
+
+    private void CancelScheduledWrites()
+    {
+        _autoSaveDelay?.Cancel();
+        _draftDelay?.Cancel();
+        SetDraftFailure(false);
     }
 
     public async Task FlushDraftNow()
     {
+        if (IsGuiding || !RecoveryDrafts || !Store.IsDirty) return;
+        var id = Store.DocumentId;
         await _draftGate.WaitAsync();
         try
         {
-            if (Store.IsDirty) await _drafts.SaveDraftAsync(Store.FilePath, Store.Markdown);
+            if (IsGuiding || !RecoveryDrafts || !Store.IsDirty || id != Store.DocumentId) return;
+            await _drafts.SaveDraftAsync(Store.FilePath, Store.Markdown);
+            if (id != Store.DocumentId) return;
+            CompleteRecovery();
+            SetDraftFailure(false);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Draft.Write] {error.Message}", error);
+            if (id == Store.DocumentId && RecoveryDrafts && !IsGuiding && Store.IsDirty)
+            {
+                SetDraftFailure(true);
+                DelayDraft(10000);
+            }
+            throw;
         }
         finally
         {
@@ -2438,6 +2743,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(MarkdownTextChangedCommand command)
     {
+        if (command.DocumentSource is { } source && source != Store.SourceId) return;
         RecountContent();
         RefreshIdentity();
         ScheduleDraft();
@@ -2447,22 +2753,39 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private void ScheduleDraft()
     {
+        if (IsGuiding) return;
         ScheduleAutoSave();
-        _draftTimer?.Dispose();
-        _draftTimer = new Timer(async _ =>
-        {
-            try
-            {
-                await FlushDraftNow();
-            }
-            catch (Exception exception)
-            {
-                CodeWF.Toolkit.Logging.Logger.Warn($"[WorkbenchViewModel] 草稿写入失败 {exception}", exception);
-            }
-        }, null, DraftDelayMilliseconds, Timeout.Infinite);
+        if (RecoveryDrafts) DelayDraft(DraftDelayMilliseconds);
     }
 
-    private Timer? _draftTimer;
+    public void RetryDraft() => DelayDraft(0);
+
+    private void DelayDraft(int milliseconds)
+    {
+        _draftDelay?.Cancel();
+        _draftDelay = new CancellationTokenSource();
+        _ = WriteDraftAfterDelayAsync(milliseconds, _draftDelay);
+    }
+
+    private async Task WriteDraftAfterDelayAsync(int milliseconds, CancellationTokenSource delay)
+    {
+        try
+        {
+            await Task.Delay(milliseconds, delay.Token)
+                .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+            if (!delay.IsCancellationRequested) await FlushDraftNow();
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Draft.Retry] {error.Message}", error);
+        }
+        finally
+        {
+            if (_draftDelay == delay) _draftDelay = null;
+            delay.Dispose();
+        }
+    }
+
     private const int DraftDelayMilliseconds = 1500;
 
     public bool AutoSaveEnabled { get; private set; }
@@ -2540,7 +2863,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             await Task.Delay(AutoSaveDelayMilliseconds, delay.Token)
                 .ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
-            if (!delay.IsCancellationRequested && AutoSaveEnabled && Store.IsCurrent(path) && Store.IsDirty)
+            if (!delay.IsCancellationRequested && !IsGuiding && AutoSaveEnabled && Store.IsCurrent(path) && Store.IsDirty)
                 await SaveAsync();
         }
         catch (Exception error)
@@ -2559,6 +2882,9 @@ public sealed class WorkbenchViewModel : ObservableObject
     [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(MarkdownDocumentChangedCommand command)
     {
+        if (command.DocumentSource is { } source && source != Store.SourceId) return;
+        RaisePropertyChanged(nameof(CanUndo));
+        RaisePropertyChanged(nameof(CanRedo));
         RecountContent();
         RefreshIdentity();
         RaisePropertyChanged(nameof(FilePath));
@@ -2569,6 +2895,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(DocumentSavedCommand command)
     {
+        if (command.DocumentSource is { } source && source != Store.SourceId) return;
         RefreshIdentity();
         RaisePropertyChanged(nameof(IsDirty));
         StatusText = T(VexL.WorkbenchSavedFormat, DateTime.Now.ToString("t", _i18n.FormatCulture));
@@ -2577,6 +2904,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private void RecountContent()
     {
+        if (!IsGuiding && (Store.HasPath || Store.Markdown.Length > 0)) LeaveWelcome();
         _mapCollapsed.Clear();
         if (FindBarVisible && Store.Markdown != _findSource) RefreshMatches();
         RaisePropertyChanged(nameof(Markdown));
@@ -2605,7 +2933,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private string BuildTitle()
     {
-        return BrandName + " - " + (FileName ?? T(VexL.WorkbenchUntitledTitle)) + (IsDirty ? " *" : string.Empty);
+        return BrandName + " - " + (FileName ?? T(IsWelcome ? VexL.WelcomeEmpty : VexL.WorkbenchUntitledTitle)) + (IsDirty ? " *" : string.Empty);
     }
 
     private static (int Words, int Chars) CountWordsAndChars(string text)

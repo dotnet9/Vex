@@ -234,8 +234,7 @@ public sealed partial class MapPane
 
     private void LocateSource()
     {
-        CodeWF.Toolkit.EventBus.EventBus.Default.Publish(
-            new Vex.Core.Messaging.NavigateToLineCommand(Vm.ChapterLine(Vm.SelectedChapterStart)));
+        Vm.NavigateToLine(Vm.ChapterLine(Vm.SelectedChapterStart));
     }
 
     private ChapterMapLayout.Graph? Graph()

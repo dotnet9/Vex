@@ -8,10 +8,17 @@
             <Button Class="notice-x" AriaLabel="@T(VexL.NoticeDismiss)" @onclick="() => Vm.ClearSaveFailure()">×</Button>
         </div>
     }
+    @if (Vm.DraftWriteFailed)
+    {
+        <div class="notice-row" data-kind="error" role="alert">
+            <div class="notice-msg"><text class="notice-strong">@Vm.T(VexL.NoticeSaveFailedFormat, T(VexL.SaveDetailsDraftLabel))</text></div>
+            <Button Class="notice-act" @onclick="Vm.RetryDraft">@T(VexL.NoticeRetrySave)</Button>
+        </div>
+    }
     @if (_noticeExternal.Value)
     {
         <div class="notice-row" role="status">
-            <div class="notice-msg"><text class="notice-strong">@T(VexL.NoticeExternalBody)</text></div>
+            <div class="notice-msg"><text class="notice-strong">@T(VexL.ReviewExternalTitle)</text><text>@T(VexL.NoticeExternalBody)</text></div>
             <Button Class="notice-act" @onclick="ShowExternalConflict">@T(VexL.NoticeExternalCompare)</Button>
             <Button Class="notice-x" AriaLabel="@T(VexL.NoticeDismiss)" @onclick="DismissExternalNotice">×</Button>
         </div>
@@ -19,9 +26,9 @@
     @if (_noticeDrafts.Value is { Count: > 0 } pendingDrafts)
     {
         <div class="notice-row" role="status">
-            <div class="notice-msg"><text class="notice-strong">@Vm.T(VexL.NoticeDraftsFormat, pendingDrafts.Count)</text></div>
-            <Button Class="notice-act" @onclick="() => OpenDraftFile(pendingDrafts[0])">@T(VexL.NoticeDraftsOpen)</Button>
-            <Button Class="notice-x" AriaLabel="@T(VexL.NoticeDismiss)" @onclick="DismissDraftNotice">×</Button>
+            <div class="notice-msg"><text class="notice-strong">@Vm.T(VexL.NoticeDraftsFormat, pendingDrafts.Count)</text><text>@T(VexL.DraftHint)</text></div>
+            <Button Class="notice-act primary" @onclick="() => OpenDraftFile(pendingDrafts[0])">@T(VexL.NoticeDraftsOpen)</Button>
+            <Button Class="notice-act" @onclick="DismissDraftNotice">@T(VexL.DraftLater)</Button>
         </div>
     }
     <div class="ws-frame" data-layout="@_layout.Value">
@@ -78,7 +85,7 @@
                 </div>
                 @if (string.IsNullOrWhiteSpace(_searchQuery.Value))
                 {
-                    <FileTreeView Vm="@Vm" SelectedPath="@Vm.FilePath" LanguageVersion="@Vm.LanguageVersion" ListMode="@_fileListMode.Value" RemoveRequested="RequestRemoveRoot" />
+                    <FileTreeView Vm="@Vm" SelectedPath="@Vm.FilePath" LanguageVersion="@Vm.LanguageVersion" ListMode="@_fileListMode.Value" RemoveRequested="RequestRemoveRoot" RenameRequested="RequestRename" DeleteRequested="RequestDelete" />
                 }
                 else if (_searchResults?.State.Value is { Length: > 0 } results)
                 {
@@ -100,37 +107,54 @@
         {
             <div class="main-column">
                 <WorkbenchToolbar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
-                @if (Vm.ShowEditor)
+                @if (Vm.ShowEditor && !Vm.IsWelcome)
                 {
                     <FormatToolbar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" Layout="@_layout.Value" Pinned="@Vm.Writing.ToolbarPinned" PreviewTools="@_previewTools" />
                 }
-                <div class="view-area">
-                    @if (_layout.Value == "instant")
-                    {
-                        <InstantPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
-                    }
-                    @if (_layout.Value is "three" or "source-render" or "source-map" or "instant-map")
-                    {
-                        <SplitWorkspace @key="_layout.Value" Vm="@Vm" Layout="@_layout.Value" LanguageVersion="@Vm.LanguageVersion" PreviewResized="ResizePreviewTools" />
-                    }
-                    @if (_layout.Value == "source")
-                    {
-                        <EditorPane Vm="@Vm" />
-                    }
-                    @if (_layout.Value == "read")
-                    {
-                        <PreviewPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
-                    }
-                    @if (_layout.Value == "map")
-                    {
-                        <MapPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
-                    }
-                </div>
-                @if (Vm.FindBarVisible)
+                @if (Vm.IsWelcome)
+                {
+                    <div class="workspace-welcome">
+                        <text class="welcome-kicker">@T(VexL.WelcomeKicker)</text>
+                        <text class="welcome-heading">@T(VexL.WelcomeHeading)</text>
+                        <text class="welcome-note">@T(VexL.WelcomeOpen)</text>
+                        <text class="welcome-note">@T(VexL.WelcomeOutline)</text>
+                        <div class="welcome-actions">
+                            <Button Class="dlg-btn primary welcome-new" @onclick="NewDocument">@T(VexL.TemplateUseNewDocument)</Button>
+                            <Button Class="dlg-btn welcome-open" @onclick="OpenFile">@T(VexL.WelcomeOpenFile)</Button>
+                            <Button Class="dlg-btn welcome-folder" @onclick='() => Vm.RunCommand("file.open-folder")'>@T(VexL.OpenFolder)</Button>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="view-area">
+                        @if (_layout.Value == "instant")
+                        {
+                            <InstantPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
+                        }
+                        @if (_layout.Value is "three" or "source-render" or "source-map" or "instant-map")
+                        {
+                            <SplitWorkspace @key="_layout.Value" Vm="@Vm" Layout="@_layout.Value" LanguageVersion="@Vm.LanguageVersion" PreviewResized="ResizePreviewTools" />
+                        }
+                        @if (_layout.Value == "source")
+                        {
+                            <EditorPane Vm="@Vm" />
+                        }
+                        @if (_layout.Value == "read")
+                        {
+                            <PreviewPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
+                        }
+                        @if (_layout.Value == "map")
+                        {
+                            <MapPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
+                        }
+                    </div>
+                }
+                @if (Vm.FindBarVisible && !Vm.IsWelcome)
                 {
                     <FindBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
                 }
-                @if (!Vm.IsFocusMode)
+                @if (!Vm.IsFocusMode && Vm.StatusBarVisible)
                 {
                     <StatusBarView Vm="@Vm" Layout="@_layout.Value" LanguageVersion="@Vm.LanguageVersion" ShowCount="@Vm.Writing.ShowCount" />
                 }
@@ -153,14 +177,14 @@
                 }
                 @foreach (var hole in _spotlight.Value)
                 {
-                    <div @key="hole" class="guide-ring" style="left:@(hole.X.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(hole.Y.ToString(System.Globalization.CultureInfo.InvariantCulture))px; width:@(hole.Width.ToString(System.Globalization.CultureInfo.InvariantCulture))px; height:@(hole.Height.ToString(System.Globalization.CultureInfo.InvariantCulture))px;"></div>
+                    <div @key="hole" class="guide-ring" data-kind="@_guideKind.Value" style="left:@(hole.X.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(hole.Y.ToString(System.Globalization.CultureInfo.InvariantCulture))px; width:@(hole.Width.ToString(System.Globalization.CultureInfo.InvariantCulture))px; height:@(hole.Height.ToString(System.Globalization.CultureInfo.InvariantCulture))px;"></div>
                 }
                 @if (Vm.GuideMode is "live" && _spotlight.Value.Count > 0 && _spotlight.Value[0] is { } cursorHole)
                 {
                     <div class="guide-cursor" aria-hidden="true" style="left:@((cursorHole.X + cursorHole.Width - 10f).ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@((cursorHole.Y - 10f).ToString(System.Globalization.CultureInfo.InvariantCulture))px;">↗</div>
                 }
             </div>
-            <GuideBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" Spot="@_guideCard.Value" />
+            <GuideBar Hint="@_guideHint.Value" Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" Spot="@_guideCard.Value" />
         }
         <WorkspaceLeaf />
     </div>
@@ -189,7 +213,7 @@
     }
     @if (_aboutVisible?.Value ?? false)
     {
-        <AboutPane Vm="@Vm" Closed="ToggleAbout" />
+        <AboutPane Vm="@Vm" Closed="ToggleAbout" InstallRequested="InstallUpdateAsync" />
     }
     @if (_openGuardVisible?.Value ?? false)
     {
@@ -201,7 +225,7 @@
                     <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="CancelGuardOpen">×</Button>
                 </div>
                 <div class="dlg-body">
-                    <text class="dlg-msg">@(_pendingRemoval is not null ? Vm.T(VexL.RemoveRootUnsavedConfirmFormat, System.IO.Path.GetFileName(_pendingRemoval)) : _openTargetPath.Length == 0 ? T(_exitRequested ? VexL.DialogExitHint : VexL.DialogSwitchHint) : Vm.T(VexL.OpenGuardMessageFormat, System.IO.Path.GetFileName(_openTargetPath)))</text>
+                    <text class="dlg-msg">@_guardMessage</text>
                     <text class="dlg-path">@Vm.FilePath</text>
                     <div class="dlg-actions">
                         <Button Class="dlg-btn guard-cancel" @onclick="CancelGuardOpen">@T(VexL.Cancel)</Button>
@@ -212,58 +236,95 @@
             </div>
         </div>
     }
-    @if ((_draftDetection?.Value ?? 0) > _seenDraftVersion && Vm.HasDetectedDraft)
+    @if (!_openGuardVisible.Value && !Vm.IsGuiding && (_draftDetection?.Value ?? 0) > 0 && Vm.DetectedDraft is { } draft)
     {
-        <div class="overlay-layer">
-            <div class="app-dialog" role="alertdialog" aria-modal="true">
-                <DialogScope Cancel="KeepCurrentVersion" />
-                <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(VexL.ReviewRecoveryTitle)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="KeepCurrentVersion">×</Button>
-                </div>
+        <div class="overlay-layer review-layer">
+            <div class="app-dialog review-dialog" role="alertdialog" aria-modal="true">
+                <DialogScope Cancel="Vm.DismissDetectedDraft" />
                 <div class="dlg-body">
+                    <text class="dlg-title">@T(VexL.DraftsSectionTitle)</text>
                     <text class="dlg-msg">@T(VexL.ReviewRecoveryHint)</text>
+                    <Button Class="review-toggle draft-toggle" @onclick="ToggleDraftPreview">
+                        <text>@(_draftPreviewVisible.Value ? "▾" : "▸") @(draft.FilePath is null ? T(VexL.WorkbenchUntitledTitle) : System.IO.Path.GetFileName(draft.FilePath))</text>
+                    </Button>
                     @if (_draftPreviewVisible.Value)
                     {
-                        <text class="dlg-preview">@Vm.DetectedDraft.Markdown</text>
+                        <text class="dlg-preview">@draft.Markdown</text>
                     }
-                    <text class="dlg-path">@Vm.DetectedDraft.FilePath</text>
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn" @onclick="() => KeepCurrentVersion()">@T(VexL.ReviewKeep)</Button>
-                        <Button Class="dlg-btn" @onclick="() => ToggleDraftPreview()">@T(VexL.ReviewDraft)</Button>
-                        <Button Class="dlg-btn primary" @onclick="() => LoadDetectedDraft()">@T(VexL.ReviewLoad)</Button>
+                        <Button Class="dlg-btn" @onclick="Vm.DismissDetectedDraft">@T(VexL.DraftLater)</Button>
+                        <Button Class="dlg-btn primary" @onclick="LoadDetectedDraft">@T(VexL.ReviewRecover)</Button>
                     </div>
                 </div>
             </div>
         </div>
     }
-    @if (_conflictVisible?.Value ?? false)
+    @if (_conflictVisible.Value)
     {
-        <div class="overlay-layer">
+        <div class="overlay-layer review-layer">
             <div class="app-dialog review-dialog" role="alertdialog" aria-modal="true">
                 <DialogScope Cancel="CancelConflict" />
+                <div class="dlg-body">
+                    <text class="dlg-title">@Vm.T(VexL.CompareDocument, Vm.FileName ?? T(VexL.WorkbenchUntitledTitle))</text>
+                    <text class="dlg-msg">@T(VexL.ReviewExternalHint)</text>
+                    @if (_comparison is { } comparison)
+                    {
+                        <text class="dlg-msg">@(comparison.FirstDifference == 0 ? T(VexL.CompareSame) : Vm.T(VexL.CompareFirstLine, comparison.FirstDifference))</text>
+                        <div class="review-versions">
+                            <div class="review-column">
+                                <text>@T(VexL.ReviewCurrent)</text>
+                                <div class="review-body">
+                                    <text>@comparison.Context</text>
+                                    <text class="review-change">@(comparison.Current.Length == 0 ? T(VexL.CompareEnd) : comparison.Current)</text>
+                                </div>
+                            </div>
+                            <div class="review-column">
+                                <text>@T(VexL.ReviewExternal)</text>
+                                <div class="review-body">
+                                    <text>@comparison.Context</text>
+                                    <text class="review-change">@(comparison.External.Length == 0 ? T(VexL.CompareEnd) : comparison.External)</text>
+                                </div>
+                            </div>
+                        </div>
+                        <Button Class="review-toggle" @onclick="() => _fullComparison.Value = !_fullComparison.Peek()">@T(VexL.CompareFull)</Button>
+                        @if (_fullComparison.Value)
+                        {
+                            <div class="review-versions">
+                                <div class="review-body"><text>@_reviewCurrent</text></div>
+                                <div class="review-body"><text>@_reviewed.Value</text></div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <text class="dlg-error">@T(VexL.ErrorMessageCannotOpenFile)</text>
+                    }
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn conflict-cancel" @onclick="CancelConflict">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn conflict-keep" @onclick="KeepCurrentVersion">@T(VexL.ReviewKeep)</Button>
+                        <Button Class="dlg-btn conflict-save-as" @onclick="SaveConflictCopy">@T(VexL.ReviewCopy)</Button>
+                        <Button Class="dlg-btn primary conflict-load" IsEnabled="@(_reviewed.Value is not null)" @onclick="LoadExternalAsync">@T(VexL.ReviewLoad)</Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (_pendingLink.Value.Length > 0)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="alertdialog" aria-modal="true">
+                <DialogScope Cancel="CancelLink" />
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(VexL.ReviewExternalTitle)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="CancelConflict">×</Button>
+                    <text class="dlg-title">@T(VexL.LinkCheckTitle)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="CancelLink">×</Button>
                 </div>
                 <div class="dlg-body">
-                    <text class="dlg-msg">@T(VexL.WorkbenchExternalChanged)</text>
-                    <text class="dlg-hint">@T(VexL.ReviewExternalHint)</text>
-                    <text class="dlg-path">@Vm.FilePath</text>
-                    <div class="review-versions">
-                        <div class="review-column">
-                            <text>@T(VexL.ReviewCurrent)</text>
-                            <div class="review-body"><text>@Vm.Markdown</text></div>
-                        </div>
-                        <div class="review-column">
-                            <text>@T(VexL.ReviewExternal)</text>
-                            <div class="review-body"><text>@(_reviewed.Value ?? T(VexL.ErrorMessageCannotOpenFile))</text></div>
-                        </div>
-                    </div>
+                    <text class="dlg-msg">@T(VexL.LinkCheckMessage)</text>
+                    <text class="dlg-preview">@_linkLabel</text>
+                    <text class="dlg-path">@_pendingLink.Value</text>
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn conflict-cancel" @onclick="CancelConflict">@T(VexL.ReviewKeep)</Button>
-                        <Button Class="dlg-btn primary conflict-save-as" @onclick="SaveAs">@T(VexL.WorkbenchSaveAs)</Button>
-                        <Button Class="dlg-btn danger conflict-load" IsEnabled="@(_reviewed.Value is not null)" @onclick="LoadExternalAsync">@T(VexL.ReviewLoad)</Button>
+                        <Button Class="dlg-btn link-cancel" @onclick="CancelLink">@T(VexL.Cancel)</Button>
+                        <Button Class="dlg-btn primary link-open" @onclick="FollowLink">@T(VexL.LinkProceed)</Button>
                     </div>
                 </div>
             </div>
@@ -380,7 +441,8 @@
                         }
                     </div>
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn" @onclick="() => CopyExportErrorAsync()">@T(VexL.ExportErrorCopyDetail)</Button>
+                        <Button Class="dlg-btn" @onclick="() => _ = CopyExportErrorAsync()">@T(VexL.ExportErrorCopyDetail)</Button>
+                        <Button Class="dlg-btn export-retry" @onclick="() => _ = RetryExport()">@T(VexL.RetryExport)</Button>
                         <Button Class="dlg-btn primary" @onclick="() => CloseExportError()">@T(VexL.Close)</Button>
                     </div>
                 </div>
@@ -427,6 +489,23 @@
         display: flex;
     }
 
+    .workspace-welcome {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        align-items: center;
+        justify-content: center;
+        padding: 32px;
+        text-align: center;
+        background-color: var(--bg);
+    }
+
+    .welcome-kicker { font-size: 12px; color: var(--accent); }
+    .welcome-heading { font-size: 27px; font-weight: 700; margin: 14px 0; }
+    .welcome-note { font-size: 15px; line-height: 1.9; color: var(--muted); }
+    .welcome-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+
     .left-column {
         align-self: stretch;
         overflow: hidden;
@@ -441,7 +520,7 @@
     .guide-layer {
         position: fixed;
         inset: 0;
-        z-index: 69;
+        z-index: 2000;
         pointer-events: none;
     }
 
@@ -464,6 +543,19 @@
         border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
         border-radius: 7px;
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 9%, transparent);
+    }
+
+    .guide-ring[data-kind="text"] {
+        border: 0;
+        border-left: 3px solid var(--accent);
+        border-radius: 0;
+        box-shadow: none;
+        background-color: color-mix(in srgb, var(--accent) 3%, transparent);
+    }
+
+    .guide-ring[data-kind="area"] {
+        border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+        box-shadow: none;
     }
 
     .guide-cursor {
@@ -841,15 +933,46 @@
         color: var(--fg);
     }
 
+    .overlay-layer.review-layer {
+        inset: 0;
+        backdrop-filter: none;
+    }
+
     .app-dialog.review-dialog {
-        width: min(860px, 92vw);
+        width: 620px;
         max-width: 92vw;
+        max-height: 92vh;
+        overflow-y: auto;
+        background: var(--surface);
+    }
+
+    .review-dialog .dlg-body {
+        gap: 12px;
+    }
+
+    .review-dialog .dlg-title {
+        font-size: 18px;
+    }
+
+    .review-dialog .review-toggle {
+        align-self: flex-start;
+        font-size: 13px;
+        color: var(--accent);
+        border: none;
+        background: transparent;
+        padding: 0;
+    }
+
+    .review-change {
+        background: var(--accent-soft);
+        border-left: 2px solid var(--accent);
+        padding-left: 8px;
     }
 
     .review-versions {
         display: flex;
         gap: 12px;
-        height: 44vh;
+        height: min(190px, 29vh);
     }
 
     .review-column {
@@ -863,11 +986,13 @@
     .review-body {
         flex: 1;
         min-height: 0;
+        min-width: 0;
         overflow: auto;
-        padding: 10px;
+        padding: 12px;
+        gap: 12px;
         border: 1px solid var(--line);
         border-radius: 6px;
-        background-color: var(--paper);
+        background-color: var(--code-bg);
         white-space: pre-wrap;
         overflow-wrap: anywhere;
     }

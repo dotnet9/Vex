@@ -39,7 +39,7 @@ public sealed partial class SettingsPane
     private static readonly string[] McpTabKeys = [VexL.SettingsMcp, VexL.PrefMcpClients, VexL.McpTabAudit];
     private string[] _weights = [];
     private DraftEntry[] _drafts = [];
-    private static readonly Func<object?, object> DraftKey = item => ((DraftEntry)item!).FilePath ?? string.Empty;
+    private static readonly Func<object?, object> DraftKey = item => ((DraftEntry)item!).StorageName ?? item!;
     private Func<object?, Node>? _draftTemplate;
     private DraftEntry? _selectedDraft;
     private readonly Ref<Element> _dialog = new();
@@ -50,8 +50,8 @@ public sealed partial class SettingsPane
     private static readonly string[] RadiusKeys = [VexL.RadiusSquare, VexL.RadiusCompact, VexL.RadiusStandard];
     private static readonly int[] Choices = [0, 1, 2];
     private static readonly int[] EncodingChoices = [0, 1, 2];
-    private static readonly string[] EncodingKeys = ["utf-8", "utf-8-bom", "gbk"];
-    private static readonly string[] EncodingLabelKeys = [VexL.EncodingUtf8, VexL.EncodingUtf8Bom, VexL.EncodingGbk];
+    private static readonly string[] EncodingKeys = ["utf-8", "utf-8-bom", "GB18030"];
+    private static readonly string[] EncodingLabelKeys = [VexL.EncodingUtf8, VexL.EncodingUtf8Bom, VexL.EncodingGb18030];
     private static readonly int[] NewlineChoices = [0, 1, 2];
     private static readonly string[] NewlineKeys = ["system", "lf", "crlf"];
     private static readonly string[] NewlineLabelKeys = [VexL.NewlineSystem, VexL.NewlineLf, VexL.NewlineCrlf];
@@ -62,6 +62,13 @@ public sealed partial class SettingsPane
     private static readonly string[] ImagePasteLabelKeys = [VexL.ImagePasteFile, VexL.ImagePasteBase64, VexL.ImagePasteSkip];
 
     private readonly State<string> _linkOpenMode = new("app");
+    private readonly State<string> _directoryAction = new("explorer");
+    private static readonly (string Key, string Label)[] DirectoryActions =
+    [
+        ("tree", VexL.LinkAddToTree),
+        ("explorer", VexL.LinkOpenExplorer),
+        ("editor", VexL.LinkOpenEditor)
+    ];
     private readonly State<string[]> _editorNames = new([]);
     private readonly List<string> _editorPaths = [];
     private string _externalEditorPath = string.Empty;
@@ -74,6 +81,9 @@ public sealed partial class SettingsPane
 
     protected override void OnMount()
     {
+        if (Vm.McpSettingsRequested) Select(6);
+        Vm.McpSettingsRequested = false;
+        Vm.SelectMcpSettings = () => Select(6);
         LoadLinkSettings();
         UpdateLabels();
         _color.Value = Options.Color;
@@ -91,12 +101,25 @@ public sealed partial class SettingsPane
         Invalidate();
     }
 
-    protected override void OnUnmount() => Vm.PropertyChanged -= OnPropertyChanged;
-    private void UpdateLabels() => _weights = [T(VexL.PrefWeightLight), T(VexL.PrefWeightRegular), T(VexL.PrefWeightBold)];
+    protected override void OnUnmount()
+    {
+        Vm.SelectMcpSettings = null;
+        Vm.PropertyChanged -= OnPropertyChanged;
+    }
+    private string[] _fileActions = [];
+    private string[] _folderActions = [];
+
+    private void UpdateLabels()
+    {
+        _weights = [T(VexL.PrefWeightLight), T(VexL.PrefWeightRegular), T(VexL.PrefWeightBold)];
+        _fileActions = LinkOpenModes.Select(option => T(option.Label)).ToArray();
+        _folderActions = DirectoryActions.Select(option => T(option.Label)).ToArray();
+    }
     private void FocusDialog() => _dialog.Current?.Focus();
 
     private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName is nameof(WorkbenchViewModel.RecoveryDrafts) or nameof(WorkbenchViewModel.RestoreWorkspace)) Invalidate();
         if (e.PropertyName == nameof(WorkbenchViewModel.LanguageVersion))
         {
             UpdateLabels();
@@ -179,11 +202,14 @@ public sealed partial class SettingsPane
         if (WritingPreferences.ValidFolder(_folder.Peek())) Apply(Options with { AssetFolder = _folder.Peek() });
     }
 
+    private void SetIndentSize(double value) => Apply(Options with { IndentSize = (int)Math.Round(value) });
+
     private void ChangeFontSize(double value) => Vm.SetEditorPreferences(Math.Round(value), Vm.EditorFontFamily);
     private void LoadLinkSettings()
     {
         var settings = Vex.Core.Services.AppSettingsStore.Shared.Current;
         _linkOpenMode.Value = string.IsNullOrWhiteSpace(settings.LinkOpenMode) ? "app" : settings.LinkOpenMode;
+        _directoryAction.Value = settings.LinkDirectoryAction ?? "explorer";
         _externalEditorPath = settings.ExternalEditorPath ?? string.Empty;
         var scanned = Vex.Core.Services.ExternalEditorScanner.Scan();
         var names = scanned.Select(pair => pair.Name).ToList();
@@ -209,11 +235,21 @@ public sealed partial class SettingsPane
         return -1;
     }
 
-    private void SetLinkOpenMode(string key)
+    private void SelectLinkAction(int index)
     {
+        if (index < 0 || index >= LinkOpenModes.Length) return;
+        var key = LinkOpenModes[index].Key;
         _linkOpenMode.Value = key;
         Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { LinkOpenMode = key });
         Invalidate();
+    }
+
+    private void SelectDirectoryAction(int index)
+    {
+        if (index < 0 || index >= DirectoryActions.Length) return;
+        var key = DirectoryActions[index].Key;
+        _directoryAction.Value = key;
+        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { LinkDirectoryAction = key });
     }
 
     private void SetExternalEditor(int index)
@@ -241,7 +277,7 @@ public sealed partial class SettingsPane
             var file = await storage.OpenFileAsync(new FilePickerOptions
             {
                 Title = T(VexL.PrefExternalEditor),
-                FileTypes = { new FilePickerFileType("exe") { Patterns = { "*.exe" } } },
+                FileTypes = { new FilePickerFileType(T(VexL.PrefExternalEditor)) { Patterns = { OperatingSystem.IsWindows() ? "*.exe" : "*" } } },
             });
             if (file is null) return;
             _externalEditorPath = file.Path;

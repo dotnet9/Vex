@@ -25,6 +25,7 @@ public sealed partial class InstantPane
     public WorkbenchViewModel Vm { get; set; } = null!;
 
     public bool Reader { get; set; }
+    public Action<MarkdownView>? ReaderReady { get; set; }
     public int LanguageVersion { get; set; }
     private readonly State<DocumentTable?> _table = new((DocumentTable?)null);
 
@@ -61,6 +62,7 @@ public sealed partial class InstantPane
         };
         ReaderSelectionClear = ClearReaderSelection;
         ApplyTypography();
+        Pipeline.Configure(Vm.Writing.Markdown);
         Pipeline.Update(Vm.FilePath);
         Vm.PropertyChanged += OnVmPropertyChanged;
         Vm.ThemeService.ThemeChanged += RefreshTypography;
@@ -212,12 +214,17 @@ public sealed partial class InstantPane
 
     private void OnBlockPointerDown(PointerEvent e, Vex.Modules.Workspace.ViewModels.InstantBlock block)
     {
-        if (e.Button != AwAUI.Platform.PointerButtons.Right) return;
+        if (Reader || e.Button != AwAUI.Platform.PointerButtons.Right) return;
         e.PreventDefault();
         e.StopPropagation();
-        _blockMenuX.Value = Math.Max(8f, Math.Min(e.Position.X, Root?.ViewportSize.Width ?? e.Position.X) - 220f);
-        _blockMenuY.Value = Math.Max(8f, e.Position.Y - 100f);
-        _blockMenu.Value = block;
+        var width = Root?.ViewportSize.Width ?? e.Position.X + 262;
+        var height = Root?.ViewportSize.Height ?? e.Position.Y + 392;
+        Reactive.Batch(() =>
+        {
+            _blockMenuX.Value = Math.Clamp(e.Position.X, 8, Math.Max(8, width - 262));
+            _blockMenuY.Value = Math.Clamp(e.Position.Y, 8, Math.Max(8, height - (block.Kind == "table" ? 86 : 392)));
+            _blockMenu.Value = block;
+        });
     }
 
     private void CloseBlockMenu() => _blockMenu.Value = null;
@@ -303,6 +310,7 @@ public sealed partial class InstantPane
     [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(NavigateToLineCommand command)
     {
+        if (command.DocumentSource is { } source && source != Vm.Store.SourceId) return;
         var text = Vm.Markdown;
         var offset = 0;
         for (var i = 1; i < command.Line; i++)
@@ -322,7 +330,7 @@ public sealed partial class InstantPane
 
     private void ApplyTypography()
     {
-        var (size, leading) = Vm.TypographyService.ReadingMetrics(Vm.TypographyKey, Vm.ThemeService.Density);
+        var (size, leading) = Vm.TypographyService.ReadingMetrics(Vm.TypographyKey, Vm.ThemeService.MarkdownDensity);
         if (Reader) size *= Vm.ReadingZoom / 100;
         Reactive.Batch(() =>
         {
@@ -605,11 +613,12 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
     {
         if (string.IsNullOrWhiteSpace(args.Url)) return;
         args.Handled = true;
+        if (!Reader && _press?.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control) != true) return;
         foreach (var view in _blockViews)
         {
             Vex.Services.MarkdownSelectionInterop.EndStalePress(view, _press);
         }
-        Vm.OpenMarkdownLink(args.Url);
+        Vm.OpenMarkdownLink(args.Url, args.Text, args.RequiresConfirmation);
     }
 
     private void OnMarkdownReady(Markdown markdown)
@@ -620,6 +629,8 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
             if (_blockViews.Contains(view) is false)
             {
                 _blockViews.Add(view);
+                if (Reader) ReaderReady?.Invoke(view);
+                if (Vm.FindMatches.Count > 0) Root?.RequestAfterLayout(HighlightRenderedBlocks);
             }
         }
     }
@@ -648,8 +659,9 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         {
             RefreshFindHighlights();
         }
-        if (e.PropertyName == nameof(WorkbenchViewModel.FilePath))
+        if (e.PropertyName is nameof(WorkbenchViewModel.FilePath) or nameof(WorkbenchViewModel.Writing))
         {
+            Pipeline.Configure(Vm.Writing.Markdown);
             Pipeline.Update(Vm.FilePath);
             Invalidate();
         }
@@ -704,9 +716,36 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
     {
         _findSegments.Value = BuildFindSegments();
         _currentHit.Value = CurrentHitKey();
+        HighlightRenderedBlocks();
     });
 
-    private void UpdateCurrentHit() => _currentHit.Value = CurrentHitKey();
+    private void UpdateCurrentHit()
+    {
+        _currentHit.Value = CurrentHitKey();
+        Root?.RequestAfterLayout(HighlightRenderedBlocks);
+    }
+
+    private void HighlightRenderedBlocks()
+    {
+        if (_scroll.Current is not { } scroll) return;
+        var blocks = Blocks();
+        for (var i = _blockViews.Count - 1; i >= 0; i--)
+        {
+            var view = _blockViews[i];
+            var node = ((StreamMark.AwAUI.Selection.ISelectionHost)view).HostElement;
+            while (node is not null && node.Parent != scroll) node = node.Parent;
+            if (node is null)
+            {
+                _blockViews.RemoveAt(i);
+                continue;
+            }
+            var index = 0;
+            while (index < scroll.Children.Count && scroll.Children[index] != node) index++;
+            if (index >= blocks.Count) continue;
+            var block = blocks[index];
+            RenderedFindHighlights.Apply(view, block.Raw, block.Start, Vm.FindMatches, Vm.CurrentMatch);
+        }
+    }
 
     private IReadOnlyDictionary<int, IReadOnlyList<InstantHitSegment>> BuildFindSegments()
     {
@@ -768,6 +807,10 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
     {
         OnBlockDragUp(e);
         OnSelectionPointerUp(e);
+        if (e.Button == AwAUI.Platform.PointerButtons.Left && e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control)
+            && _edit is { } edit && DraftInput() is { } input && input.SelectionStart == input.SelectionEnd
+            && input.GetBoundingClientRect().Contains(e.Position)
+            && Vm.OpenLinkAt(edit.Start + input.SelectionStart)) e.PreventDefault();
     }
 
     private IReadOnlyList<InstantHitSegment>? PlainSegments(InstantBlock block, out bool selected)
@@ -907,13 +950,24 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         _typing = true;
         try
         {
+            if (Vm.Writing.AutoPair && DraftInput() is { IsComposing: false } input
+                && MarkdownTyping.Pair(_draft.Peek(), value, input.SelectionStart) is { } pair)
+            {
+                value = pair.Text;
+                Invalidate();
+                Root?.RequestAfterLayout(() =>
+                {
+                    if (_draft.Peek() == pair.Text && DraftInput() == input) input.SetSelectionRange(pair.Caret, pair.Caret);
+                });
+            }
             if (value.Length > 0 && value[^1] == '/' && (value.Length == 1 || char.IsWhiteSpace(value[^2])))
             {
                 OpenSlashMenu(value.Length);
             }
             else if (_slashVisible.Peek())
             {
-                _slashQuery.Value = value[_slashInsertOffset..];
+                if (_slashInsertOffset > value.Length) CloseSlashMenu();
+                else _slashQuery.Value = value[_slashInsertOffset..];
             }
             _draft.Value = value;
             Vm.Markdown = _edit.Update(value);
@@ -969,20 +1023,17 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         {
             _ = HandleImagePasteAsync();
         }
-        if (_slashVisible.Peek())
+        if (e.Key == "Tab" && e.Modifiers == AwAUI.Platform.KeyModifiers.None && DraftInput() is { IsComposing: false } indent)
         {
-            if (e.Key == "Escape")
-            {
-                CloseSlashMenu();
-                e.PreventDefault();
-                return;
-            }
-            if (e.Key == "Enter" && !e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control))
-            {
-                ApplySlash();
-                e.PreventDefault();
-                return;
-            }
+            var text = _draft.Peek();
+            var caret = indent.SelectionStart;
+            var column = caret == 0 ? 0 : caret - text.LastIndexOf('\n', caret - 1) - 1;
+            var spaces = Vm.Writing.IndentSize - column % Vm.Writing.IndentSize;
+            OnDraftInput(text[..caret] + new string(' ', spaces) + text[indent.SelectionEnd..]);
+            Root?.RequestAfterLayout(() => indent.SetSelectionRange(caret + spaces, caret + spaces));
+            e.PreventDefault();
+            e.StopPropagation();
+            return;
         }
         if (_slashVisible.Peek())
         {

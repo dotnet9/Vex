@@ -14,8 +14,6 @@ public sealed partial class GuideBar
 
     public sealed record GuideTipSpot(float X, float Y);
 
-    private const int DemoEditorStep = 0;
-    private static readonly TimeSpan TypeInterval = TimeSpan.FromMilliseconds(28);
     private static readonly TimeSpan TipDelay = TimeSpan.FromMilliseconds(1500);
 
     public WorkbenchViewModel Vm { get; set; } = null!;
@@ -24,12 +22,8 @@ public sealed partial class GuideBar
 
     private readonly State<bool> _tipVisible = new(false);
     private readonly State<GuideTipSpot?> _tipSpot = new((GuideTipSpot?)null);
-    private IDisposable? _typeTimer;
     private IDisposable? _tipTimer;
-    private string _demoTarget = string.Empty;
-    private int _demoLength;
-    private int _demoRun;
-    private bool _demoActive;
+    public string? Hint { get; set; }
 
     protected override void OnMount()
     {
@@ -41,7 +35,7 @@ public sealed partial class GuideBar
     {
         Vm.PropertyChanged -= OnGuidePropertyChanged;
         CancelTimers();
-        _demoActive = false;
+        _tipVisible.Value = false;
     }
 
     private int[] DotIndexes => Enumerable.Range(0, Math.Max(0, Vm.GuideStepCount)).ToArray();
@@ -56,7 +50,7 @@ public sealed partial class GuideBar
     {
         "intro" => VexL.GuideIntroText,
         "result" or "final" => WorkbenchViewModel.GuideSteps[Math.Max(0, Math.Min(Vm.GuideStep, Vm.GuideStepCount - 1))][2],
-        _ => WorkbenchViewModel.GuideSteps[Math.Max(0, Math.Min(Vm.GuideStep, Vm.GuideStepCount - 1))][1],
+        _ => Hint ?? WorkbenchViewModel.GuideSteps[Math.Max(0, Math.Min(Vm.GuideStep, Vm.GuideStepCount - 1))][1],
     };
 
     private string TipKey => Vm.GuideStep switch
@@ -75,6 +69,12 @@ public sealed partial class GuideBar
 
     private void OnGuidePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(WorkbenchViewModel.GuideGateReady))
+        {
+            Invalidate();
+            if (Vm.GuideGateReady) DismissTip();
+            return;
+        }
         if (e.PropertyName is not (nameof(WorkbenchViewModel.GuideStep) or nameof(WorkbenchViewModel.GuideMode) or nameof(WorkbenchViewModel.IsGuiding))) return;
         SyncDemo();
     }
@@ -82,62 +82,9 @@ public sealed partial class GuideBar
     private void SyncDemo()
     {
         var live = Vm.IsGuiding && Vm.GuideMode is "live" && Root?.Clock is not null;
-        var typing = live && Vm.GuideStep == DemoEditorStep;
-        if (typing && _demoActive) return;
-        if (typing)
-        {
-            _demoActive = true;
-            StartTyping();
-        }
-        else
-        {
-            _demoActive = false;
-            FinishTyping();
-        }
+        Invalidate();
         if (live) ArmTip();
         else DismissTip();
-    }
-
-    private void StartTyping()
-    {
-        CancelTyping();
-        _demoRun++;
-        var run = _demoRun;
-        _demoTarget = Vm.Markdown;
-        _demoLength = 0;
-        if (_demoTarget.Length == 0 || Root?.Clock is null) return;
-        Vm.Markdown = string.Empty;
-        _typeTimer = Root.Clock.Schedule(TypeInterval, () => TypeTick(run));
-    }
-
-    private void TypeTick(int run)
-    {
-        _typeTimer = null;
-        if (run != _demoRun || _demoTarget.Length == 0 || Root is null) return;
-        if (Vm.IsGuiding is false || Vm.GuideMode is not "live" || Vm.GuideStep != DemoEditorStep) return;
-        if (_demoLength >= _demoTarget.Length) return;
-        _demoLength++;
-        Vm.Markdown = _demoTarget[.._demoLength];
-        if (_demoLength < _demoTarget.Length) _typeTimer = Root.Clock.Schedule(TypeInterval, () => TypeTick(run));
-    }
-
-    private void FinishTyping()
-    {
-        CancelTyping();
-        _demoRun++;
-        if (_demoTarget.Length == 0) return;
-        if (_demoLength < _demoTarget.Length && Vm.IsGuiding && Vm.Markdown.Length < _demoTarget.Length)
-        {
-            Vm.Markdown = _demoTarget;
-        }
-        _demoTarget = string.Empty;
-        _demoLength = 0;
-    }
-
-    private void CancelTyping()
-    {
-        _typeTimer?.Dispose();
-        _typeTimer = null;
     }
 
     private void ArmTip()
@@ -192,7 +139,6 @@ public sealed partial class GuideBar
 
     private void CancelTimers()
     {
-        CancelTyping();
         _tipTimer?.Dispose();
         _tipTimer = null;
     }

@@ -3,7 +3,7 @@
 <div class="preview-pane" data-typography="@Vm.TypographyKey" data-heading="@Vm.TypographyService.HeadingStyle(Vm.TypographyKey)" style="@AccentStyle()">
     @if (UseDocumentBlocks())
     {
-        <InstantPane Vm="@Vm" Reader="true" LanguageVersion="@LanguageVersion" />
+        <InstantPane Vm="@Vm" Reader="true" ReaderReady="RegisterReader" LanguageVersion="@LanguageVersion" />
     }
     else
     {
@@ -27,10 +27,18 @@
                         }
                     </div>
                 }
-                <Markdown @key="(Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@(_preview?.Value ?? string.Empty)" IsTaskInteractionEnabled="true" BlockSpacing="18" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_typeSize.Value" LineHeight="@_typeLeading.Value" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" OnLinkClicked="OnLinkClicked" />
+                <Markdown @key="(Pipeline.Services, Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@(_preview?.Value ?? string.Empty)" IsTaskInteractionEnabled="true" BlockSpacing="18" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_typeSize.Value" LineHeight="@_typeLeading.Value" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" OnLinkClicked="OnLinkClicked" />
             }
         </div>
         <DocumentWatermark Vm="@Vm" />
+    }
+    @if (_linkMenu.Value is { } link)
+    {
+        <div class="block-menu-dismiss" @onclick="CloseReaderMenu"></div>
+        <div class="block-context-menu reader-link-menu" style="@link.Position" role="menu">
+            <div class="menu-item reader-open" role="menuitem" @onclick="OpenReaderLink">@T(VexL.LinkProceed)</div>
+            <div class="menu-item reader-copy" role="menuitem" @onclick="CopyReaderLink">@T(VexL.LinkCopyAddress)</div>
+        </div>
     }
 </div>
 

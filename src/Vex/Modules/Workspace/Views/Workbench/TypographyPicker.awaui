@@ -94,7 +94,7 @@
                 <div class="appearance-switch type-density">
                     @foreach (var density in Densities)
                     {
-                        <div @key="density.Key" class="@(Vm.ThemeService.Density == density.Key ? "appearance-option active" : "appearance-option")" role="button" @onclick="() => SetDensity(density.Key)">
+                        <div @key="density.Key" class="@(Vm.ThemeService.MarkdownDensity == density.Key ? "appearance-option active" : "appearance-option")" role="button" @onclick="() => SetDensity(density.Key)">
                             <text>@Vm.T(density.Label)</text>
                         </div>
                     }
@@ -274,7 +274,7 @@
     private void SetDensity(string key)
     {
         CancelClose();
-        Vm.ThemeService.SetDensity(key);
+        Vm.ThemeService.SetMarkdownDensity(key);
     }
 
     private string CardClass(string key)

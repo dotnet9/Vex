@@ -18,7 +18,16 @@
             <div @key="rowIndex" class="@(rowNumber == 0 ? "grid-row grid-head" : "grid-row")">
                 @foreach (var column in Enumerable.Range(0, row.Length))
                 {
-                    <text @key="column" class="grid-cell" style="@Table.ColumnStyles[column]" @onpointerdown="e => OnCellPointerDown(e, rowNumber, column)">@row[column]</text>
+                    @if (!Reader && _editing.Value == (rowNumber, column))
+                    {
+                        <div @key="column" class="grid-cell grid-editing" style="@Table.ColumnStyles[column]" @ref="_cell" @onfocusout="OnCellBlur">
+                            <TextBox Class="cell-input" Text="@_value.Value" TextChanged="OnCellInput" OnSubmit="OnCellSubmit" />
+                        </div>
+                    }
+                    else
+                    {
+                        <text @key="column" class="grid-cell" style="@Table.ColumnStyles[column]" @onpointerdown="e => OnCellPointerDown(e, rowNumber, column)" @onclick="() => BeginCell(rowNumber, column)">@row[column]</text>
+                    }
                 }
             </div>
         }
@@ -55,6 +64,71 @@
     public Vex.Modules.Workspace.ViewModels.InstantBlock? Block { get; set; }
     public int LanguageVersion { get; set; }
 
+    private readonly State<(int Row, int Column)> _editing = new((-1, -1));
+    private readonly State<string> _value = new(string.Empty);
+    private readonly Ref<Element> _cell = new();
+    private InstantBlock? _editingBlock;
+
+    private void BeginCell(int row, int column)
+    {
+        if (Reader || Block is null || _menuVisible.Peek()) return;
+        if (_editingBlock is null) Root!.Input.PreviewKeyDown += OnCellKey;
+        _editingBlock = Block;
+        _value.Value = Table.Rows[row][column];
+        _editing.Value = (row, column);
+        Root?.RequestAfterLayout(() =>
+        {
+            if (_cell.Current is { } cell && FindInput(cell) is { } input)
+            {
+                input.Focus();
+                input.SelectAll();
+            }
+        });
+    }
+
+    private static InputElement? FindInput(Element element)
+    {
+        if (element is InputElement input) return input;
+        foreach (var child in element.Children)
+            if (FindInput(child) is { } nested) return nested;
+        return null;
+    }
+
+    private void OnCellInput(string value) => _value.Value = value;
+    private void OnCellBlur(FocusEvent e) => EndCell(true);
+    private void OnCellSubmit(SubmitEvent e) => EndCell(true);
+
+    private void EndCell(bool save)
+    {
+        if (_editingBlock is not { } block) return;
+        var (row, column) = _editing.Peek();
+        Root!.Input.PreviewKeyDown -= OnCellKey;
+        _editingBlock = null;
+        _editing.Value = (-1, -1);
+        if (save && !Vm.EditTableCell(block, row, column, _value.Peek()))
+            Vm.SetStatus(Vm.T(VexL.ErrorMessageActionFailed));
+    }
+
+    protected override void OnUnmount()
+    {
+        if (_editingBlock is not null) Root!.Input.PreviewKeyDown -= OnCellKey;
+        _editingBlock = null;
+    }
+
+    private void OnCellKey(KeyEvent e)
+    {
+        if (e.Key is not ("Tab" or "Escape" or "Enter")) return;
+        if (_cell.Current is { } cell && FindInput(cell) is { IsComposing: true }) return;
+        var (row, col) = _editing.Peek();
+        var columns = Table.ColumnStyles.Length;
+        var next = row * columns + col + (e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Shift) ? -1 : 1);
+        EndCell(e.Key != "Escape");
+        if (e.Key == "Tab" && next >= 0 && next < Table.Rows.Length * columns)
+            Root?.RequestAfterLayout(() => BeginCell(next / columns, next % columns));
+        e.PreventDefault();
+        e.StopPropagation();
+    }
+
     private readonly State<bool> _menuVisible = new(false);
     private readonly State<int> _menuRow = new(0);
     private readonly State<int> _menuColumn = new(0);
@@ -63,7 +137,7 @@
 
     private void OnCellPointerDown(AwAUI.UI.PointerEvent e, int row, int column)
     {
-        if (e.Button != AwAUI.Platform.PointerButtons.Right) return;
+        if (Reader || e.Button != AwAUI.Platform.PointerButtons.Right) return;
         e.PreventDefault();
         e.StopPropagation();
         _menuRow.Value = row;

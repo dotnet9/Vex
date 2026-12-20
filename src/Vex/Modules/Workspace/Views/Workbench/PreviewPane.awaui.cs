@@ -47,7 +47,6 @@ public sealed partial class PreviewPane
     private State<string>? _preview;
     private MarkdownView? _view;
     private PointerEvent? _press;
-    private string? _lastBody;
     private readonly State<double> _typeSize = new(16);
     private readonly State<double> _typeLeading = new(30.4);
 
@@ -55,17 +54,23 @@ public sealed partial class PreviewPane
     {
         _previewAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.PreviewMarkdown), x => x.PreviewMarkdown);
         _preview = _previewAdapter.State;
+        Pipeline.Configure(Vm.Writing.Markdown);
         Pipeline.Update(Vm.FilePath);
         Vm.ThemeService.ThemeChanged += OnAppThemeChanged;
         Vm.PropertyChanged += OnVmPropertyChanged;
         EventBus.Default.Subscribe(this);
+        if (Root is { } root)
+        {
+            root.Input.PreviewPointerDown += ReaderPointerDown;
+            root.Input.PreviewKeyDown += ReaderKeyDown;
+        }
         RefreshWritingMetrics();
         Invalidate();
     }
 
     private void RefreshWritingMetrics()
     {
-        var (size, leading) = Vm.TypographyService.ReadingMetrics(Vm.TypographyKey, Vm.ThemeService.Density);
+        var (size, leading) = Vm.TypographyService.ReadingMetrics(Vm.TypographyKey, Vm.ThemeService.MarkdownDensity);
         size *= Vm.ReadingZoom / 100;
         Reactive.Batch(() =>
         {
@@ -81,16 +86,14 @@ public sealed partial class PreviewPane
             OnAppThemeChanged();
             Invalidate();
         }
-        if (e.PropertyName == nameof(WorkbenchViewModel.CurrentMatch) && _view is not null)
+        if (e.PropertyName is nameof(WorkbenchViewModel.FindMatches) or nameof(WorkbenchViewModel.CurrentMatch) or nameof(WorkbenchViewModel.PreviewMarkdown)
+            && _view is not null)
         {
-            if (Vm.CurrentMatch is { } match)
-            {
-                _view.ScrollToSourceOffset(match.Start);
-            }
-            Invalidate();
+            Root?.RequestAfterLayout(HighlightPreview);
         }
-        if (e.PropertyName == nameof(WorkbenchViewModel.FilePath))
+        if (e.PropertyName is nameof(WorkbenchViewModel.FilePath) or nameof(WorkbenchViewModel.Writing))
         {
+            Pipeline.Configure(Vm.Writing.Markdown);
             Pipeline.Update(Vm.FilePath);
             Invalidate();
         }
@@ -98,6 +101,12 @@ public sealed partial class PreviewPane
 
     protected override void OnUnmount()
     {
+        if (Root is { } root)
+        {
+            root.Input.PreviewPointerDown -= ReaderPointerDown;
+            root.Input.PreviewKeyDown -= ReaderKeyDown;
+        }
+        _readers.Clear();
         Vm.ThemeService.ThemeChanged -= OnAppThemeChanged;
         Vm.PropertyChanged -= OnVmPropertyChanged;
         Pipeline.Dispose();
@@ -136,7 +145,19 @@ public sealed partial class PreviewPane
         if (_view is not null)
         {
             _view.Theme = BuildTheme();
+            RegisterReader(_view);
+            Root?.RequestAfterLayout(HighlightPreview);
         }
+    }
+
+    private void HighlightPreview()
+    {
+        if (_view is null || _useBlocks || _preview is null) return;
+        var body = _preview.Peek();
+        var origin = Vm.Markdown.Length - body.Length;
+        RenderedFindHighlights.Apply(_view, body, origin, Vm.FindMatches, Vm.CurrentMatch);
+        if (Vm.CurrentMatch is { } match && match.Start >= origin)
+            _view.ScrollToSourceOffset(match.Start - origin);
     }
 
     private void RecordPress(PointerEvent press)
@@ -149,7 +170,7 @@ public sealed partial class PreviewPane
         if (string.IsNullOrWhiteSpace(args.Url)) return;
         args.Handled = true;
         Vex.Services.MarkdownSelectionInterop.EndStalePress(_view, _press);
-        Vm.OpenMarkdownLink(args.Url);
+        Vm.OpenMarkdownLink(args.Url, args.Text, args.RequiresConfirmation);
     }
 
     private void OnTaskToggle(StreamMark.AwAUI.TaskToggleRequestedEventArgs request)
@@ -164,6 +185,7 @@ public sealed partial class PreviewPane
     [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(NavigateToLineCommand command)
     {
+        if (command.DocumentSource is { } source && source != Vm.Store.SourceId) return;
         if (_view is null)
         {
             return;

@@ -26,7 +26,7 @@
     </Button>
     <div class="tb-menu">
         <div class="tb-menu-wrap">
-            <Button Class="tb-menuitem @(_menu.Value == "file" ? "open" : null)" @onclick='() => ToggleMenu("file")' @onpointerenter='() => HoverMenu("file")'>@T(VexL.MenuFile)</Button>
+            <Button Class="tb-menuitem guide-file @(_menu.Value == "file" ? "open" : null)" @onclick='() => ToggleMenu("file")' @onpointerenter='() => HoverMenu("file")'>@T(VexL.MenuFile)</Button>
             @if (_menu.Value == "file")
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
@@ -48,8 +48,9 @@
                                 {
                                     @foreach (var path in paths)
                                     {
-                                        <Button @key="path" Class="tb-item recent-path" @onclick="() => ChooseRecent(path)">@path</Button>
+                                        <Button @key="path" Class="tb-item recent-path" AriaLabel="@path" @onclick="() => ChooseRecent(path)">@Vex.Modules.Workspace.ViewModels.WorkbenchViewModel.RecentLabel(path, paths)</Button>
                                     }
+                                    <span class="tb-sep"></span>
                                     <Button Class="tb-item clear-recent" @onclick='() => RunCommand("file.clear-recent")'>@T(VexL.ClearRecent)</Button>
                                 }
                                 else
@@ -116,7 +117,7 @@
             }
         </div>
         <div class="tb-menu-wrap">
-            <Button Class="tb-menuitem @(_menu.Value == "view" ? "open" : null)" @onclick='() => ToggleMenu("view")' @onpointerenter='() => HoverMenu("view")'>@T(VexL.MenuView)</Button>
+            <Button Class="tb-menuitem guide-view @(_menu.Value == "view" ? "open" : null)" @onclick='() => ToggleMenu("view")' @onpointerenter='() => HoverMenu("view")'>@T(VexL.MenuView)</Button>
             @if (_menu.Value == "view")
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
@@ -223,7 +224,7 @@
                                     <text class="upd-group-title">@T(group.Title)</text>
                                     @foreach (var entry in group.Entries)
                                     {
-                                        <text class="upd-group-item">@entry.Text</text>
+                                        <text @key="entry" class="upd-group-item">@entry.Text</text>
                                     }
                                 </div>
                             }
@@ -249,7 +250,7 @@
         }
     }
     <div class="tb-drag" data-window-region="drag">
-        <text class="tb-document" role="button" @onclick="ToggleSaveDetails">@(Vm.FileName ?? T(VexL.WorkbenchUntitledTitle))</text>
+        <text class="tb-document" role="button" @onclick="ToggleSaveDetails">@(Vm.FileName ?? T(Vm.IsWelcome ? VexL.WelcomeEmpty : VexL.WorkbenchUntitledTitle))</text>
         @if (Vm.IsDirty)
         {
             <text class="doc-dot">*</text>
@@ -737,7 +738,7 @@
     }
 
     .tb-dropdown.recent-list {
-        width: 420px;
+        width: 176px;
         max-height: calc(100vh - 120px);
         overflow-y: auto;
     }

@@ -96,12 +96,14 @@ public sealed partial class TitleBar
 
     protected override void OnMount()
     {
+        Vm.ShowDocumentDetails = () => _saveDetailsOpen.Value = true;
         Vm.PropertyChanged += OnDocumentChanged;
         if (Root is not null) Root.Input.PreviewKeyDown += OnAcceleratorKey;
     }
 
     protected override void OnUnmount()
     {
+        Vm.ShowDocumentDetails = null;
         if (Root is not null) Root.Input.PreviewKeyDown -= OnAcceleratorKey;
         Vm.PropertyChanged -= OnDocumentChanged;
         CancelRecentTimers();
@@ -131,8 +133,10 @@ public sealed partial class TitleBar
 
     private void OnDocumentChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        if (e.PropertyName is nameof(WorkbenchViewModel.IsGuiding) or nameof(WorkbenchViewModel.GuideMode) or nameof(WorkbenchViewModel.GuideStep))
+            CloseAllMenus();
         if (e.PropertyName is nameof(WorkbenchViewModel.FileName) or nameof(WorkbenchViewModel.IsDirty)
-            or nameof(WorkbenchViewModel.UpdateVersionText))
+            or nameof(WorkbenchViewModel.IsWelcome) or nameof(WorkbenchViewModel.UpdateVersionText))
         {
             Invalidate();
         }
@@ -166,6 +170,7 @@ public sealed partial class TitleBar
 
     private void HoverMenu(string name)
     {
+        if (Vm.IsGuiding) return;
         var current = _menu.Peek();
         if (current == name || Array.IndexOf(MenuOrder, current) < 0) return;
         ToggleMenu(name);

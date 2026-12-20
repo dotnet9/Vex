@@ -61,14 +61,11 @@
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefLinkOpenMode)</text>
-                        <div class="pref-group">
-                            @foreach (var (key, label) in LinkOpenModes)
-                            {
-                                <div @key="key" class="@Choice(_linkOpenMode.Value == key)" role="button" @onclick="() => SetLinkOpenMode(key)">
-                                    <text>@T(label)</text>
-                                </div>
-                            }
-                        </div>
+                        <ComboBox Class="pref-input" ItemsSource="@_fileActions" SelectedIndex="@Array.FindIndex(LinkOpenModes, option => option.Key == _linkOpenMode.Value)" SelectedIndexChanged="SelectLinkAction" />
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefDirectoryLinks)</text>
+                        <ComboBox Class="pref-input" ItemsSource="@_folderActions" SelectedIndex="@Array.FindIndex(DirectoryActions, option => option.Key == _directoryAction.Value)" SelectedIndexChanged="SelectDirectoryAction" />
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefExternalEditor)</text>
@@ -113,6 +110,14 @@
                                 </div>
                             }
                         </div>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefRestore)</text>
+                        <Button Class="@(Vm.RestoreWorkspace ? "pref-switch on" : "pref-switch")" @onclick="() => Vm.SetRestoreWorkspace(!Vm.RestoreWorkspace)"><span class="switch-knob"></span></Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefRecovery)</text>
+                        <Button Class="@(Vm.RecoveryDrafts ? "pref-switch on" : "pref-switch")" @onclick="() => Vm.SetRecoveryDrafts(!Vm.RecoveryDrafts)"><span class="switch-knob"></span></Button>
                     </div>
                     <text class="pref-section">@T(VexL.DraftsSectionTitle)</text>
                     @if (_drafts.Length == 0)
@@ -159,6 +164,43 @@
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.SettingsTypography)</text>
                         <TypographyPicker Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefIndent)</text>
+                        <Slider Class="pref-slider" Minimum="2" Maximum="8" SmallChange="1" Value="@Options.IndentSize" ValueChanged="SetIndentSize" />
+                        <text class="pref-number">@Options.IndentSize</text>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefAutoPair)</text>
+                        <Button Class="@(Options.AutoPair ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { AutoPair = !Options.AutoPair })"><span class="switch-knob"></span></Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefMath)</text>
+                        <Button Class="@(Options.Markdown.Math ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Math = !Options.Markdown.Math } })"><span class="switch-knob"></span></Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefChemistry)</text>
+                        <Button Class="@(Options.Markdown.Chemistry ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Chemistry = !Options.Markdown.Chemistry } })"><span class="switch-knob"></span></Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefDiagrams)</text>
+                        <Button Class="@(Options.Markdown.Diagrams ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Diagrams = !Options.Markdown.Diagrams } })"><span class="switch-knob"></span></Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefSubscript)</text>
+                        <Button Class="@(Options.Markdown.Subscript ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Subscript = !Options.Markdown.Subscript } })"><span class="switch-knob"></span></Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefHighlight)</text>
+                        <Button Class="@(Options.Markdown.Highlight ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Highlight = !Options.Markdown.Highlight } })"><span class="switch-knob"></span></Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefAutoLinks)</text>
+                        <Button Class="@(Options.Markdown.AutoLinks ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { AutoLinks = !Options.Markdown.AutoLinks } })"><span class="switch-knob"></span></Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefSoftBreaks)</text>
+                        <Button Class="@(Options.Markdown.SoftBreaks ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { SoftBreaks = !Options.Markdown.SoftBreaks } })"><span class="switch-knob"></span></Button>
                     </div>
                 }
                 else if (_section.Value == 2)
@@ -347,6 +389,13 @@
                             <Button Class="pref-choice @(Vm.McpAccessScope == "CurrentFolder" ? "on" : null)" @onclick='() => Vm.SetMcpAccess("CurrentFolder")'>@T(VexL.McpScopeCurrentFolder)</Button>
                             <Button Class="pref-choice @(Vm.McpAccessScope == "CustomFolder" ? "on" : null)" @onclick="ChooseMcpDirectory">@T(VexL.McpScopeCustomFolder)</Button>
                         </div>
+                        @foreach (var root in Vm.MountedRootPaths)
+                        {
+                            <div @key="root" class="pref-row">
+                                <text class="pref-label">@root</text>
+                                <Button Class="@(Vm.McpRootAllowed(root) ? "pref-switch on" : "pref-switch")" AriaLabel="@root" @onclick="() => Vm.ToggleMcpRoot(root)"><span class="switch-knob"></span></Button>
+                            </div>
+                        }
                         @if (Vm.McpDirectory is { } directory)
                         {
                             <text class="pref-note">@directory</text>

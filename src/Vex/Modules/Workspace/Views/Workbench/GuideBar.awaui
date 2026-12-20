@@ -47,7 +47,7 @@
 <style global>
     .guide-light-tip {
         position: fixed;
-        z-index: 70;
+        z-index: 2001;
         box-sizing: border-box;
         max-width: min(360px, calc(100vw - 24px));
         padding: 7px 11px;
@@ -68,7 +68,7 @@
 
     .guide-card {
         position: fixed;
-        z-index: 70;
+        z-index: 2002;
         box-sizing: border-box;
         overflow: hidden;
         width: 376px;

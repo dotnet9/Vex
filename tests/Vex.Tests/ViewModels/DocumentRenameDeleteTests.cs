@@ -10,6 +10,7 @@ namespace Vex.Tests.ViewModels;
 public sealed class DocumentRenameDeleteTests : IDisposable
 {
     private readonly string _root;
+    private WorkbenchViewModel? _vm;
 
     public DocumentRenameDeleteTests()
     {
@@ -19,14 +20,15 @@ public sealed class DocumentRenameDeleteTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        _vm?.StopWatching();
+        TestDirectory.Delete(_root);
     }
 
     private string TempPath(string name) => Path.Combine(_root, name);
 
     private WorkbenchViewModel CreateVm()
     {
-        return new WorkbenchViewModel(
+        return _vm = new WorkbenchViewModel(
             new DocumentStore(),
             new FileTreeService(new DocumentStore()),
             new I18nService(),

@@ -12,6 +12,7 @@ namespace Vex.Tests.ViewModels;
 public sealed class WorkbenchViewModelTests : IDisposable
 {
     private readonly string _root;
+    private readonly List<WorkbenchViewModel> _sessions = [];
 
     public WorkbenchViewModelTests()
     {
@@ -23,12 +24,13 @@ public sealed class WorkbenchViewModelTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_root, recursive: true); } catch { }
+        foreach (var vm in _sessions) vm.StopWatching();
+        TestDirectory.Delete(_root);
     }
 
     private WorkbenchViewModel CreateViewModel()
     {
-        return new WorkbenchViewModel(
+        var vm = new WorkbenchViewModel(
             new DocumentStore(),
             new FileTreeService(new DocumentStore()),
             new I18nService(),
@@ -38,6 +40,8 @@ public sealed class WorkbenchViewModelTests : IDisposable
             new WorkspaceRootsService(new FileTreeService(new DocumentStore())),
             new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
             new AttachmentService());
+        _sessions.Add(vm);
+        return vm;
     }
 
     [Fact]
@@ -189,6 +193,31 @@ public sealed class WorkbenchViewModelTests : IDisposable
         await vm.SaveAsync();
 
         Assert.False(vm.HasPath);
+    }
+
+    [Fact]
+    public async Task ReplacingRootsProtectsOnlyDocumentsThatWouldClose()
+    {
+        var vm = CreateViewModel();
+        var other = Path.Combine(_root, "章节");
+        try
+        {
+            vm.SetMarkdown("未命名");
+            vm.ReplaceWorkspace(_root);
+            Assert.Equal("未命名", vm.Markdown);
+            vm.MountWorkspaceFolder(other);
+            Assert.Equal(2, vm.MountedRootPaths.Count);
+            vm.NewDocument();
+            await vm.OpenPathAsync(Path.Combine(_root, "主文档.md"));
+            vm.SetMarkdown("未保存");
+            vm.ReplaceWorkspace(other);
+            Assert.Equal(2, vm.MountedRootPaths.Count);
+            Assert.Equal("未保存", vm.Markdown);
+            vm.ReplaceWorkspace(other, true);
+            Assert.Equal(other, Assert.Single(vm.MountedRootPaths));
+            Assert.False(vm.HasPath);
+        }
+        finally { vm.StopWatching(); }
     }
 
     [Fact]

@@ -46,9 +46,9 @@ public sealed partial class EditorPane
         _draft?.Dispose();
         _prefs?.Dispose();
         _focus?.Dispose();
-        if (ReferenceEquals(DocumentHistory.SelectionProbe, _probe))
+        if (ReferenceEquals(Vm.Store.History.SelectionProbe, _probe))
         {
-            DocumentHistory.SelectionProbe = null;
+            Vm.Store.History.SelectionProbe = null;
         }
         _probe = null;
         _editor = null;
@@ -77,19 +77,39 @@ public sealed partial class EditorPane
     {
         _editor = editor;
         _probe = CaptureSelection;
-        DocumentHistory.SelectionProbe = _probe;
+        Vm.Store.History.SelectionProbe = _probe;
         editor.OnCursorSelectionChanged += args =>
         {
             var hasSelection = args.Selection.StartLineNumber != args.Selection.EndLineNumber
                 || args.Selection.StartColumn != args.Selection.EndColumn;
             _selectionActive.Value = hasSelection;
-            DocumentHistory.SelectionProbe = _probe;
+            Vm.Store.History.SelectionProbe = _probe;
         };
+    }
+
+    private void OnSourcePointerUp(PointerEvent e)
+    {
+        if (e.Button != AwAUI.Platform.PointerButtons.Left || !e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control)) return;
+        var (start, length) = CaptureSelection(Vm.Markdown);
+        if (start >= 0 && length == 0 && Vm.OpenLinkAt(start)) e.PreventDefault();
     }
 
     private void OnDraftInput(string value)
     {
-        if (Vm.Markdown != value) Vm.Markdown = value;
+        if (Vm.Markdown == value) return;
+        if (Vm.Writing.AutoPair && _editor is { IsImeComposing: false } && value.Length == Vm.Markdown.Length + 1
+            && CaptureSelection(value) is var (start, length) && length == 0
+            && MarkdownTyping.Pair(Vm.Markdown, value, start) is { } edit)
+        {
+            Vm.Markdown = edit.Text;
+            Invalidate();
+            Root?.RequestAfterLayout(() =>
+            {
+                if (Vm.Markdown == edit.Text) SelectMatch(edit.Caret, 0, false);
+            });
+            return;
+        }
+        Vm.Markdown = value;
     }
 
     private (int Start, int Length) CurrentSelection()
@@ -155,11 +175,16 @@ public sealed partial class EditorPane
         Root?.RequestAfterLayout(() => SelectMatch(start, length));
 
     [CodeWF.Toolkit.EventBus.EventHandler]
-    private void Handle(MarkdownTextChangedCommand command) => TryRestoreSelection();
+    private void Handle(MarkdownTextChangedCommand command)
+    {
+        if (command.DocumentSource is { } source && source != Vm.Store.SourceId) return;
+        TryRestoreSelection();
+    }
 
     [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(FindMatchNavigatedCommand command)
     {
+        if (command.DocumentSource is { } source && source != Vm.Store.SourceId) return;
         if (_skipNavigationOnce)
         {
             _skipNavigationOnce = false;
@@ -198,9 +223,9 @@ public sealed partial class EditorPane
 
     private void TryRestoreSelection()
     {
-        if (DocumentHistory.PeekPendingRestore() is not { } restore) return;
+        if (Vm.Store.History.PeekPendingRestore() is not { } restore) return;
         if (!string.Equals(Vm.Markdown, restore.Markdown, StringComparison.Ordinal)) return;
-        DocumentHistory.TakePendingRestore();
+        Vm.Store.History.TakePendingRestore();
         var target = restore;
         _skipNavigationOnce = true;
         if (Root is not null)

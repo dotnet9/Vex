@@ -16,6 +16,7 @@ public sealed partial class DocumentWindowView
     public string Path { get; set; } = string.Empty;
 
     public string Title { get; set; } = string.Empty;
+    public ViewModels.WorkbenchViewModel Owner { get; set; } = null!;
 
     private DocumentMarkdownPipeline Pipeline { get; } = new();
 
@@ -38,42 +39,40 @@ public sealed partial class DocumentWindowView
         if (string.IsNullOrWhiteSpace(args.Url)) return;
         args.Handled = true;
         Vex.Services.MarkdownSelectionInterop.EndStalePress(_docView, _press);
-        var resolved = Vex.Core.Services.LinkResolver.Resolve(args.Url, Path);
-        try
+        Owner.OpenMarkdownLink(args.Url, args.Text, args.RequiresConfirmation, Path);
+    }
+
+    private void OnDocumentChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(Owner.Writing))
         {
-            switch (resolved.Kind)
-            {
-                case Vex.Core.Services.ResolvedLinkKind.Web:
-                case Vex.Core.Services.ResolvedLinkKind.File:
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(resolved.Path) { UseShellExecute = true });
-                    return;
-                case Vex.Core.Services.ResolvedLinkKind.Directory:
-                    System.Diagnostics.Process.Start("explorer.exe", $"\"{resolved.Path}\"");
-                    return;
-            }
+            Pipeline.Configure(Owner.Writing.Markdown);
+            Invalidate();
         }
-        catch (Exception error)
-        {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[DocWindow] {error}", error);
-        }
+        if (args.PropertyName is not (nameof(Owner.Markdown) or nameof(Owner.FilePath) or nameof(Owner.IsGuiding))) return;
+        if (_text is not null && !Owner.IsGuiding && Owner.Store.IsCurrent(Path)) _text.Value = Owner.Markdown;
     }
 
     protected override void OnMount()
     {
+        Pipeline.Configure(Owner.Writing.Markdown);
         Pipeline.Update(Path);
+        Owner.PropertyChanged += OnDocumentChanged;
         try
         {
-            _text = new State<string>(File.ReadAllText(Path));
+            _text = new State<string>(Owner.Store.IsCurrent(Path) ? Owner.Markdown : File.ReadAllText(Path));
         }
-        catch (Exception)
+        catch (Exception error)
         {
-            _text = new State<string>(string.Empty);
+            CodeWF.Toolkit.Logging.Logger.Warn($"[DocWindow.Read] {error.Message}", error);
+            _text = new State<string>(Owner.T(VexL.ErrorMessageCannotOpenFile));
         }
         Invalidate();
     }
 
     protected override void OnUnmount()
     {
+        Owner.PropertyChanged -= OnDocumentChanged;
         _text = null;
         Pipeline.Dispose();
     }

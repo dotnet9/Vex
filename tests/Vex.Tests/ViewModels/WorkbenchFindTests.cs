@@ -10,6 +10,7 @@ namespace Vex.Tests.ViewModels;
 public sealed class WorkbenchFindTests : IDisposable
 {
     private readonly string _root;
+    private WorkbenchViewModel? _vm;
 
     public WorkbenchFindTests()
     {
@@ -19,12 +20,13 @@ public sealed class WorkbenchFindTests : IDisposable
 
     public void Dispose()
     {
-        Directory.Delete(_root, recursive: true);
+        _vm?.StopWatching();
+        TestDirectory.Delete(_root);
     }
 
     private WorkbenchViewModel CreateViewModel()
     {
-        return new WorkbenchViewModel(
+        return _vm = new WorkbenchViewModel(
             new DocumentStore(),
             new FileTreeService(new DocumentStore()),
             new I18nService(),

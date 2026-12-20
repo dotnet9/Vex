@@ -15,17 +15,15 @@
     {
         <div class="git-image-cols">
             <div class="git-image-cell">
-                <text class="git-image-label">@Vm.T(VexL.GitImageDiffOld)</text>
                 @if (_left is not null)
                 {
-                    <Image Class="git-art" Source="@_left" Width="240" Height="180" />
+                    <Image Class="git-art" Source="@_left" Width="444" Height="386" />
                 }
             </div>
             <div class="git-image-cell">
-                <text class="git-image-label">@Vm.T(VexL.GitImageDiffNew)</text>
                 @if (_right is not null)
                 {
-                    <Image Class="git-art" Source="@_right" Width="240" Height="180" />
+                    <Image Class="git-art" Source="@_right" Width="444" Height="386" />
                 }
             </div>
         </div>
@@ -44,9 +42,12 @@
                 </div>
             </div>
         </div>
+    }
+    @if (_mode.Value != "difference" && _left is not null && _right is not null)
+    {
         <div class="git-image-range">
             <text>@Vm.T(VexL.GitImageDiffOld)</text>
-            <Slider Class="git-image-slider" Minimum="0" Maximum="100" Value="@_position.Value" ValueChanged="value => _position.Value = value" />
+            <Slider Class="git-image-slider" Minimum="0" Maximum="100" Value="@_position.Value" ValueChanged="MoveDivider" />
             <text>@Vm.T(VexL.GitImageDiffNew)</text>
         </div>
     }
@@ -89,6 +90,14 @@
     protected override void OnUnmount() => _comparison?.Dispose();
 
     private string ModeClass(string mode) => _mode.Value == mode ? "git-image-mode on" : "git-image-mode";
+    private void MoveDivider(double position)
+    {
+        Reactive.Batch(() =>
+        {
+            if (_mode.Peek() == "split") _mode.Value = "swipe";
+            _position.Value = position;
+        });
+    }
     private string LayerStyle() => _mode.Value == "swipe"
         ? System.FormattableString.Invariant($"width:{_position.Value}%;border-right:2px solid var(--accent);")
         : System.FormattableString.Invariant($"width:100%;opacity:{_position.Value / 100};");
@@ -103,5 +112,8 @@
     .git-image-full { width: 420px; min-width: 420px; height: 280px; flex-shrink: 0; }
     .git-image-diff .git-art { flex-shrink: 0; object-fit: contain; }
     .git-image-slider { flex: 1; }
-    .git-image-range { width: 420px; color: var(--muted); font-size: 12px; }
+    .git-image-range { width: 460px; max-width: 100%; align-self: center; color: var(--muted); font-size: 10px; }
+    .git-image-diff > .git-image-cols { height: min(56vh, 460px); min-height: 250px; flex-shrink: 0; gap: 2%; padding: 0 5%; align-items: center; background-color: var(--sidebar); border: 1px solid var(--line); border-radius: 7px; }
+    .git-image-cols > .git-image-cell { height: 84%; padding: 0; border: none; align-items: center; justify-content: center; border-radius: 4px; box-shadow: 0 5px 22px #0002; }
+    .git-image-cols .git-image-cell .git-art { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
 </style>

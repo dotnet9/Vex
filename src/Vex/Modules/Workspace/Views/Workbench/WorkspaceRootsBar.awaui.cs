@@ -41,7 +41,6 @@ public sealed partial class WorkspaceRootsBar
     private void ChooseSort(string key)
     {
         Vm.SetFileSort(key);
-        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with { FileSortKey = key });
         _showSort.Value = false;
         Invalidate();
     }
