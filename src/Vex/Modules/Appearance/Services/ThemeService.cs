@@ -30,6 +30,14 @@ public sealed class ThemeService : ObservableObject
 
     public string Mode { get; private set; } = "light";
     public string Density { get; private set; } = "normal";
+    public string MarkdownDensity { get; private set; } = "normal";
+
+    public void SetMarkdownDensity(string density)
+    {
+        if (density == MarkdownDensity || density is not ("compact" or "normal" or "relaxed")) return;
+        MarkdownDensity = density;
+        ThemeChanged?.Invoke();
+    }
     public CustomPalette[] CustomPalettes { get; private set; } = [];
     public CustomPalette? CurrentCustom => CustomPalettes.FirstOrDefault(p => p.Key == Palette);
 

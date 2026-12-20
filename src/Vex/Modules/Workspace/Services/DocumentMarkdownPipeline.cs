@@ -7,6 +7,7 @@ using StreamMark.AwAUI.Extensions;
 using StreamMark.AwAUI.Images;
 using StreamMark.AwAUI.Plugins;
 using StreamMark.Mermaid;
+using Vex.Modules.Appearance.Services;
 
 namespace Vex.Modules.Workspace.Services;
 
@@ -15,7 +16,15 @@ public sealed class DocumentMarkdownPipeline : IDisposable
     private string? _root;
     private ImagePipeline? _images;
 
-    public MarkdownServices Services { get; private set; } = CreateServices(null);
+    private MarkdownPreferences _options = new();
+    public MarkdownServices Services { get; private set; } = CreateServices(null, new());
+
+    public void Configure(MarkdownPreferences options)
+    {
+        if (_options == options) return;
+        _options = options;
+        Services = CreateServices(_images, options);
+    }
 
     public string? ImageBaseUri { get; private set; }
 
@@ -38,18 +47,19 @@ public sealed class DocumentMarkdownPipeline : IDisposable
                 Policy = new ImagePolicy { AllowedFileRoots = [root!] },
             });
             ImageBaseUri = new Uri(new Uri(full), ".").AbsoluteUri;
-            Services = CreateServices(_images);
+            Services = CreateServices(_images, _options);
             return;
         }
         _images?.Dispose();
         _images = null;
         ImageBaseUri = null;
-        Services = CreateServices(null);
+        Services = CreateServices(null, _options);
     }
 
-    private static MarkdownServices CreateServices(ImagePipeline? images)
+    private static MarkdownServices CreateServices(ImagePipeline? images, MarkdownPreferences options)
     {
-        IReadOnlyList<IMarkdownPlugin> plugins = [new MermaidPlugin(), new MarkdownHighlightPlugin()];
+        var plugins = new List<IMarkdownPlugin> { new MarkdownSyntaxPlugin(options), new MarkdownHighlightPlugin() };
+        if (options.Diagrams) plugins.Add(new MermaidPlugin());
         var links = new LinkPolicy { AllowedSchemes = ["https", "http", "mailto", "file"] };
         return images is null
             ? new MarkdownServices { Plugins = plugins, Links = links }

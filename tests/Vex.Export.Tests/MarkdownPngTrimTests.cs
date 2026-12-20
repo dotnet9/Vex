@@ -17,7 +17,7 @@ public sealed class MarkdownPngTrimTests : IDisposable
 
     public void Dispose()
     {
-        try { File.Delete(_path); } catch { }
+        File.Delete(_path);
     }
 
     private static Bitmap CreateSolid(int width, int height)

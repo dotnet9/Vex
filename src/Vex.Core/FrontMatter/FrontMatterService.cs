@@ -51,15 +51,14 @@ public static class FrontMatterService
             var value = line[(separator + 1)..].Trim();
             entries.Add(new FrontMatterEntry(key, value));
         }
-        var bodyStart = normalized.IndexOf('\n', normalized.IndexOf("---", StringComparison.Ordinal)) ;
         var bodyOffset = 0;
         for (var i = 0; i <= closingIndex; i++)
         {
-            bodyOffset += lines[i].Length + 1;
+            var end = markdown.IndexOf('\n', bodyOffset);
+            bodyOffset = end < 0 ? markdown.Length : end + 1;
         }
-        var body = normalized.Length >= bodyOffset ? normalized[bodyOffset..] : string.Empty;
-        var rawEnd = bodyOffset > 0 ? Math.Min(bodyOffset, normalized.Length) : 0;
-        var raw = normalized[..rawEnd].TrimEnd('\n');
+        var body = markdown[bodyOffset..];
+        var raw = markdown[..bodyOffset].TrimEnd('\r', '\n').Replace("\r\n", "\n");
         return new FrontMatterResult(true, raw, entries, body);
     }
 }

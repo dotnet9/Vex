@@ -33,6 +33,31 @@ public sealed record TableMutation(string[][] Rows, string[] ColumnStyles, int R
 
 public static class DocumentTableOperations
 {
+    public static string? EditCell(DocumentTable table, int row, int column, string value)
+    {
+        if (row < 0 || row >= table.Rows.Length || column < 0 || column >= table.ColumnStyles.Length) return null;
+        var replacement = value.ReplaceLineEndings("<br>");
+        if (table.Rows[row][column] == replacement) return table.Markdown;
+        var escaped = new System.Text.StringBuilder();
+        var slash = false;
+        foreach (var character in replacement)
+        {
+            if (character == '|' && !slash) escaped.Append('\\');
+            escaped.Append(character);
+            slash = character == '\\' && !slash;
+        }
+        if (slash) escaped.Append('\\');
+        var newline = table.Markdown.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        var lines = table.Markdown.ReplaceLineEndings("\n").Split('\n');
+        var cells = table.Rows[row].ToArray();
+        cells[column] = escaped.ToString();
+        var index = row == 0 ? 0 : row + 1;
+        lines[index] = "| " + string.Join(" | ", cells) + " |";
+        var output = string.Join(newline, lines);
+        if (DocumentTable.TryParse(output) is not { } parsed || !parsed.Rows[row].SequenceEqual(cells)) return null;
+        return output;
+    }
+
     public static TableMutation? Apply(DocumentTable table, TableAction action, int row, int column)
     {
         var rows = table.Rows.Select(current => current.ToArray()).ToArray();

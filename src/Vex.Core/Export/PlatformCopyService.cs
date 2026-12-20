@@ -37,6 +37,14 @@ public static class SocialCopyProfiles
         AppendSuffix = true,
     };
 
+    public static SocialCopyProfile Resolve(SocialCopyTarget target) => target switch
+    {
+        SocialCopyTarget.Wechat => Wechat,
+        SocialCopyTarget.Zhihu => Zhihu,
+        SocialCopyTarget.Juejin => Juejin,
+        _ => throw new ArgumentOutOfRangeException(nameof(target)),
+    };
+
     public static SocialCopyProfile Resolve(string? targetName)
     {
         return targetName?.Trim().ToLowerInvariant() switch

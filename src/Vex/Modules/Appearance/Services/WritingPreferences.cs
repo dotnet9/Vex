@@ -5,11 +5,17 @@ using System.Text;
 
 namespace Vex.Modules.Appearance.Services;
 
+public sealed record MarkdownPreferences(bool Math = true, bool Chemistry = true, bool Diagrams = true,
+    bool Subscript = true, bool Highlight = true, bool AutoLinks = true, bool SoftBreaks = true);
+
 public sealed record WritingPreferences
 {
     public int Motion { get; init; }
     public int Radius { get; init; } = 2;
     public bool LineNumbers { get; init; } = true;
+    public bool AutoPair { get; init; } = true;
+    public int IndentSize { get; init; } = 2;
+    public MarkdownPreferences Markdown { get; init; } = new();
     public bool SyntaxHighlight { get; init; } = true;
     public bool ToolbarPinned { get; init; } = true;
     public bool MapToolbarPinned { get; init; } = true;
@@ -34,6 +40,7 @@ public sealed record WritingPreferences
     public WritingPreferences Normalize() => this with
     {
         Motion = Math.Clamp(Motion, 0, 2),
+        IndentSize = Math.Clamp(IndentSize, 2, 8),
         Radius = Math.Clamp(Radius, 0, 2),
         Size = Math.Clamp(Size, 12, 36),
         Opacity = Math.Clamp(Opacity, 0, 50),
@@ -54,7 +61,12 @@ public sealed record WritingPreferences
         Motion = MotionFrom(settings.MotionMode),
         Radius = RadiusFrom(settings.RadiusMode),
         LineNumbers = settings.ShowLineNumbers ?? true,
-        SyntaxHighlight = settings.SyntaxHighlight ?? true,
+        AutoPair = settings.EnableAutoPair ?? true,
+        IndentSize = settings.IndentSize ?? 2,
+        SyntaxHighlight = settings.SourceHighlight ?? settings.SyntaxHighlight ?? true,
+        Markdown = new MarkdownPreferences(settings.SyntaxMath ?? true, settings.SyntaxChemistry ?? true,
+            settings.SyntaxDiagrams ?? true, settings.SyntaxSubscript ?? true, settings.SyntaxHighlight ?? true,
+            settings.SyntaxAutoLinks ?? true, settings.SyntaxSoftBreaks ?? true),
         ToolbarPinned = settings.PinEditorToolbar ?? true,
         MapToolbarPinned = settings.PinMapToolbar ?? true,
         Wrap = settings.CodeWrap ?? false,
@@ -74,7 +86,16 @@ public sealed record WritingPreferences
         MotionMode = Motion switch { 1 => "reduced", 2 => "off", _ => "full" },
         RadiusMode = Radius switch { 1 => "compact", 0 => "square", _ => "standard" },
         ShowLineNumbers = LineNumbers,
-        SyntaxHighlight = SyntaxHighlight,
+        EnableAutoPair = AutoPair,
+        IndentSize = IndentSize,
+        SourceHighlight = SyntaxHighlight,
+        SyntaxMath = Markdown.Math,
+        SyntaxChemistry = Markdown.Chemistry,
+        SyntaxDiagrams = Markdown.Diagrams,
+        SyntaxSubscript = Markdown.Subscript,
+        SyntaxHighlight = Markdown.Highlight,
+        SyntaxAutoLinks = Markdown.AutoLinks,
+        SyntaxSoftBreaks = Markdown.SoftBreaks,
         PinEditorToolbar = ToolbarPinned,
         PinMapToolbar = MapToolbarPinned,
         CodeWrap = Wrap,
