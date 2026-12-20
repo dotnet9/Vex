@@ -191,6 +191,10 @@
                     <Button Class="tb-item" @onclick='() => RunCommand("help.changelog")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.HelpChangelog)</text></Button>
                     <Button Class="tb-item" @onclick='() => RunCommand("help.credits")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.HelpCredits)</text></Button>
                     <span class="tb-sep"></span>
+                    <Button Class="tb-item help-website" @onclick='() => RunCommand("help.website")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.Website)</text></Button>
+                    <Button Class="tb-item help-feedback" @onclick='() => RunCommand("help.feedback")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.Feedback)</text></Button>
+                    <Button Class="tb-item help-check-update" @onclick='() => RunCommand("help.check-update")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.UpdateCheck)</text></Button>
+                    <span class="tb-sep"></span>
                     <Button Class="tb-item" @onclick='() => RunCommand("help.about")' @onpointerenter="CloseSubmenu"><text class="tb-tick"></text><text class="tb-label">@T(VexL.AboutTitle)</text></Button>
                 </div>
             }

@@ -54,6 +54,30 @@ public sealed partial class AboutPane
 
     private string T(string key) => Vm.T(key);
 
+    private void OpenRelease() => OpenUrl($"https://github.com/dotnet9/Vex/releases/tag/v{VersionText()}");
+
+    private void OpenRepository() => OpenUrl("https://github.com/dotnet9/Vex");
+
+    private void OpenFeedback() => OpenUrl("https://github.com/dotnet9/Vex/issues");
+
+    private void OpenUrl(string url)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[About] {error}", error);
+        }
+    }
+
+    private string CompileTimeText()
+    {
+        var location = Assembly.GetExecutingAssembly().Location;
+        return location.Length > 0 ? File.GetLastWriteTime(location).ToString("yyyy-MM-dd HH:mm") : string.Empty;
+    }
+
     private async Task CheckUpdateAsync()
     {
         if (_updateService is null)
@@ -63,7 +87,7 @@ public sealed partial class AboutPane
         var result = await _updateService.CheckAsync(_currentVersion);
         if (result.Error is not null)
         {
-            Vm.SetUpdateStatus(T(VexL.UpdateError) .Replace("{0}", result.Error), null, string.Empty);
+            Vm.SetUpdateStatus(T(VexL.UpdateError).Replace("{0}", result.Error), null, string.Empty);
         }
         else if (result.HasUpdate is false)
         {

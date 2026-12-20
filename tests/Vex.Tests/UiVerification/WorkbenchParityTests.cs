@@ -1130,7 +1130,21 @@ public sealed class WorkbenchParityTests
             }
             OpenDialogEnsure("file.rename", "dlg-close", "19-dlg-rename");
             OpenDialogEnsure("file.delete", "dlg-close", "20-dlg-delete");
-            OpenDialogEnsure("help.about", "about-close", "21-dlg-about");
+            vm.RunCommand("help.about");
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return root.RootElement.CollectByClass("about-box").Count > 0;
+            }, TimeSpan.FromSeconds(2)));
+            var aboutBox = root.RootElement.ByClass("about-box");
+            Assert.Contains(vm.T(VexL.AboutFullName), aboutBox.TextContent);
+            Assert.Contains(vm.T(VexL.AboutShortSlogan), aboutBox.TextContent);
+            Assert.Contains(vm.T(VexL.AboutLicenseValue), aboutBox.TextContent);
+            Assert.Contains(vm.T(VexL.AboutCopyrightValue), aboutBox.TextContent);
+            Assert.NotNull(aboutBox.ByClass("about-version-badge"));
+            Capture("21-dlg-about");
+            Click(root.RootElement.CollectByClass("about-close")[0]);
             var lockedExport = Path.Combine(directory.FullName, "locked-export.md");
             File.WriteAllText(lockedExport, "x");
             File.SetAttributes(lockedExport, FileAttributes.ReadOnly);

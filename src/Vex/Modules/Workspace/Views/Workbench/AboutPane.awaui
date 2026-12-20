@@ -1,22 +1,63 @@
 <div class="about-root">
     <div class="about-box" role="dialog" aria-modal="true">
         <DialogScope Cancel="() => Closed?.Invoke()" />
-        <text class="about-brand">@T(VexL.AppName)</text>
-        <text class="about-version">@T(VexL.AboutVersion) @VersionText()</text>
-        <text class="about-description">@T(VexL.AboutDescription)</text>
-        <text class="about-update">@(_updateStatus?.Value ?? Vm.UpdateStatusText)</text>
-        <div class="about-actions">
-            <Button @onclick="() => _ = CheckUpdateAsync()">@T(VexL.UpdateCheck)</Button>
-            @if (_downloadUrl?.Value is { Length: > 0 } url)
+        <div class="about-titlebar">
+            <text class="about-title">@T(VexL.AboutDialogTitle)</text>
+            <Button Class="about-close" AriaLabel="@T(VexL.Close)" @onclick="() => Closed?.Invoke()">×</Button>
+        </div>
+        <div class="about-body">
+            <div class="about-hero">
+                <svg class="about-logo" viewBox="0 0 256 256" aria-hidden="true">
+                    <rect width="256" height="256" rx="56" ry="56" fill="#24766B" />
+                    <path d="M64 62 L128 198 L192 62" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <div class="about-id">
+                    <text class="about-name">@T(VexL.AboutFullName)</text>
+                    <text class="about-slogan">@T(VexL.AboutShortSlogan)</text>
+                </div>
+            </div>
+            <div class="about-rows">
+                <div class="about-row">
+                    <text class="about-label">@T(VexL.AboutVersionLabel)</text>
+                    <div class="about-version-cell">
+                        <Button Class="about-version-badge" AriaLabel="@T(VexL.AboutOpenRelease)" @onclick="OpenRelease">v@(VersionText())</Button>
+                        @if (CompileTimeText() is { Length: > 0 } compiled)
+                        {
+                            <text class="about-value">@compiled</text>
+                        }
+                    </div>
+                </div>
+                <div class="about-row">
+                    <text class="about-label">@T(VexL.AboutLicense)</text>
+                    <text class="about-value">@T(VexL.AboutLicenseValue)</text>
+                </div>
+                <div class="about-row">
+                    <text class="about-label">@T(VexL.AboutWebsiteLabel)</text>
+                    <div class="about-links">
+                        <Button Class="about-link" @onclick="OpenRepository">@T(VexL.AboutRepositoryLabel)</Button>
+                        <text class="about-sep">·</text>
+                        <Button Class="about-link" @onclick="OpenFeedback">@T(VexL.Feedback)</Button>
+                    </div>
+                </div>
+            </div>
+            <text class="about-description">@T(VexL.AboutDescription)</text>
+            <text class="about-update">@(_updateStatus?.Value ?? Vm.UpdateStatusText)</text>
+            <div class="about-actions">
+                <Button Class="about-act" @onclick="() => _ = CheckUpdateAsync()">@T(VexL.UpdateCheck)</Button>
+                @if (_downloadUrl?.Value is { Length: > 0 } url)
+                {
+                    <Button Class="about-act" @onclick="() => _ = DownloadAsync(url)">@T(VexL.UpdateDownload)</Button>
+                }
+            </div>
+            @if (_progressText?.Value is { Length: > 0 } progress)
             {
-                <Button @onclick="() => _ = DownloadAsync(url)">@T(VexL.UpdateDownload)</Button>
+                <text class="about-progress">@progress</text>
             }
         </div>
-        @if (_progressText?.Value is { Length: > 0 } progress)
-        {
-            <text class="about-progress">@progress</text>
-        }
-        <Button Class="about-close" @onclick="() => Closed?.Invoke()">@T(VexL.AboutClose)</Button>
+        <div class="about-footer">
+            <text>@T(VexL.AboutCopyrightValue)</text>
+            <text>@T(VexL.AboutFramework)</text>
+        </div>
     </div>
 </div>
 
@@ -33,33 +74,156 @@
     }
 
     .about-box {
-        width: min(360px, calc(100% - 32px));
+        width: min(480px, calc(100% - 32px));
+        max-height: calc(100% - 48px);
         display: flex;
         flex-direction: column;
-        align-items: center;
-        gap: 10px;
-        padding: 24px;
         border: 1px solid var(--line);
-        border-radius: 12px;
+        border-radius: var(--vex-radius-lg);
         background-color: var(--panel);
         box-shadow: var(--shadow);
+        overflow: hidden;
     }
 
-    .about-brand {
-        font-size: 22px;
+    .about-titlebar {
+        height: 36px;
+        min-height: 36px;
+        display: flex;
+        align-items: center;
+        padding: 0 0 0 16px;
+        border-bottom: 1px solid var(--line);
+        background-color: var(--panel);
+    }
+
+    .about-title {
+        font-size: var(--fs-body);
         font-weight: 600;
         color: var(--fg);
     }
 
-    .about-version {
+    .about-close {
+        margin-left: auto;
+        align-self: stretch;
+        width: 44px;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1;
+    }
+
+    .about-close:hover {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
+    .about-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 20px;
+        overflow: auto;
+    }
+
+    .about-hero {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .about-logo {
+        width: 64px;
+        height: 64px;
+        flex-shrink: 0;
+    }
+
+    .about-id {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .about-name {
+        font-size: 23px;
+        font-weight: 700;
+        color: var(--fg);
+    }
+
+    .about-slogan {
         font-size: 12px;
+        color: var(--muted);
+    }
+
+    .about-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 6px;
+    }
+
+    .about-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .about-label {
+        font-size: 13px;
+        color: var(--muted);
+    }
+
+    .about-value {
+        font-size: 12px;
+        color: var(--fg);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .about-version-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .about-version-badge {
+        padding: 2px 12px;
+        border-radius: 999px;
+        border: 0;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .about-links {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .about-link {
+        border: 0;
+        padding: 2px 4px;
+        background-color: transparent;
+        color: var(--accent);
+        font-size: 12px;
+    }
+
+    .about-link:hover {
+        opacity: 0.7;
+    }
+
+    .about-sep {
         color: var(--muted);
     }
 
     .about-description {
         font-size: 12px;
         color: var(--muted);
-        text-align: center;
     }
 
     .about-update {
@@ -73,14 +237,24 @@
         gap: 8px;
     }
 
+    .about-act {
+        min-height: 28px;
+        padding: 2px 12px;
+    }
+
     .about-progress {
         font-size: 12px;
         color: var(--muted);
         font-variant-numeric: tabular-nums;
     }
 
-    .about-close {
-        margin-top: 6px;
-        min-width: 96px;
+    .about-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 20px;
+        border-top: 1px solid var(--line);
+        font-size: 11px;
+        color: var(--muted);
     }
 </style>

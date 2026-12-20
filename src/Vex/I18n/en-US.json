@@ -1576,7 +1576,12 @@
       "SaveDetailsNeverSaved": "Not saved yet",
       "SaveDetailsDraftLabel": "Recovered draft",
       "SaveDetailsDraftRecovered": "Draft restored; not saved yet, please save a copy",
-      "SaveDetailsDraftNone": "No recovered draft loaded"
+      "SaveDetailsDraftNone": "No recovered draft loaded",
+      "AboutFullName": "Vex",
+      "AboutLicenseValue": "MIT License",
+      "AboutFramework": "AwAUI / .NET",
+      "AboutCopyrightValue": "Copyright © 2026 CodeWF · Vex",
+      "GuideAct6Menu": "Save, export and publishing platforms all live in this menu."
     }
   }
 }

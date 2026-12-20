@@ -1576,7 +1576,12 @@
       "SaveDetailsNeverSaved": "まだ保存されていません",
       "SaveDetailsDraftLabel": "復元ドラフト",
       "SaveDetailsDraftRecovered": "ドラフトを復元済み。未保存のため別名保存してください",
-      "SaveDetailsDraftNone": "復元ドラフトは読み込まれていません"
+      "SaveDetailsDraftNone": "復元ドラフトは読み込まれていません",
+      "AboutFullName": "維刻 Vex",
+      "AboutLicenseValue": "MIT License",
+      "AboutFramework": "AwAUI / .NET",
+      "AboutCopyrightValue": "Copyright © 2026 CodeWF · 維刻 Vex",
+      "GuideAct6Menu": "保存・エクスポート・公開プラットフォームはすべてこのメニューにあります。"
     }
   }
 }

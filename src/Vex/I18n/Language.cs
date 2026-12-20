@@ -280,6 +280,11 @@ namespace Vex
         public static readonly string AboutLicense = "Vex.VexL.AboutLicense";
         public static readonly string AboutDialogTitle = "Vex.VexL.AboutDialogTitle";
         public static readonly string AboutShortSlogan = "Vex.VexL.AboutShortSlogan";
+        public static readonly string AboutFullName = "Vex.VexL.AboutFullName";
+        public static readonly string AboutLicenseValue = "Vex.VexL.AboutLicenseValue";
+        public static readonly string AboutFramework = "Vex.VexL.AboutFramework";
+        public static readonly string AboutCopyrightValue = "Vex.VexL.AboutCopyrightValue";
+        public static readonly string GuideAct6Menu = "Vex.VexL.GuideAct6Menu";
         public static readonly string RenameOriginalPath = "Vex.VexL.RenameOriginalPath";
         public static readonly string PrefDone = "Vex.VexL.PrefDone";
         public static readonly string PrefStartup = "Vex.VexL.PrefStartup";
