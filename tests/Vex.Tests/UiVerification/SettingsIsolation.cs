@@ -16,6 +16,7 @@ internal static class SettingsIsolation
     {
         Vex.Core.Services.AppSettingsStore.ConfigFilePathOverride = string.Empty;
         Vex.Core.Services.AppSettingsStore.ResetForTests();
-        try { Directory.Delete(Path.GetDirectoryName(StorePath)!, recursive: true); } catch (IOException) { }
+        var folder = new DirectoryInfo(Path.GetDirectoryName(StorePath)!);
+        TestDirectory.Delete(folder);
     }
 }

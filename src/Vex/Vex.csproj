@@ -19,7 +19,6 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AwAUI" />
-    <PackageReference Include="AwAUI.Headless" />
     <PackageReference Include="AwAUI.Markup" />
     <PackageReference Include="AwAUI.DevTools" />
     <PackageReference Include="AwAUI.Mvvm" />
@@ -37,6 +36,7 @@
     <None Include="..\..\logo.png" CopyToOutputDirectory="PreserveNewest" Link="Assets\logo.png" />
     <None Include="..\..\logo.ico" CopyToOutputDirectory="PreserveNewest" Link="Assets\logo.ico" />
     <None Include="..\..\docs-bundle\*.md" CopyToOutputDirectory="PreserveNewest" LinkBase="docs" />
+    <Content Include="..\..\docs-bundle\图片\**\*" Link="docs\图片\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\docs-bundle\演示文档\**\*" Link="docs\演示文档\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="Styles\typography-themes.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Templates\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

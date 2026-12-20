@@ -49,25 +49,6 @@ public static class Program
         {
             return Vex.Cli.Commands.Run(args);
         }
-        if (args is ["--verify-bus", var busOutputFile])
-        {
-            return BusVerification.Run(busOutputFile);
-        }
-        if (args is ["--verify-ui", var uiDirectory])
-        {
-            Vex.RuntimeVerification.RunUi(uiDirectory);
-            return 0;
-        }
-        if (args is ["--verify-layout", var layoutDirectory])
-        {
-            Vex.RuntimeVerification.RunLayout(layoutDirectory);
-            return 0;
-        }
-        if (args is ["--verify-git", var gitRepository])
-        {
-            Vex.RuntimeVerification.RunGit(gitRepository);
-            return 0;
-        }
         if (args is ["--verify-runtime", var runtimeDirectory])
         {
             if (System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)
@@ -138,13 +119,13 @@ public static class Program
                 switch (command.Verb)
                 {
                     case Vex.Core.Services.ForwardVerb.NewDocument:
-                        target.NewDocument();
+                        target.RequestOpen(null);
                         break;
                     case Vex.Core.Services.ForwardVerb.OpenFolder:
-                        target.OpenFolder(command.FullPath);
+                        target.RequestFolder(command.FullPath);
                         break;
                     default:
-                        _ = target.OpenPathAsync(command.FullPath);
+                        target.RequestOpen(command.FullPath);
                         break;
                 }
             }
@@ -184,7 +165,8 @@ public sealed class VexApplication : Application
         var appSettings = Vex.Core.Services.AppSettingsStore.Shared;
         var savedSettings = appSettings.Current;
         themeService.Set(savedSettings.ThemeKey is "light" or "dark" or "system" ? savedSettings.ThemeKey : "light");
-        themeService.SetDensity(savedSettings.UiDensity ?? "normal");
+        themeService.SetDensity(savedSettings.UiDensity ?? (savedSettings.IsCompactLayout == true ? "compact" : "normal"));
+        themeService.SetMarkdownDensity(savedSettings.MdSize ?? "normal");
         themeService.LoadCustomPalettes(savedSettings.CustomPalettes);
         themeService.SetPalette(savedSettings.PaletteKey ?? "teal");
         var themeIndex = Array.IndexOf(LaunchArgs, "--theme");
@@ -200,6 +182,7 @@ public sealed class VexApplication : Application
         {
             ThemeKey = themeService.Mode,
             UiDensity = themeService.Density,
+            MdSize = themeService.MarkdownDensity,
             PaletteKey = themeService.Palette,
             CustomPalettes = themeService.CustomPalettesBlob,
         });
@@ -210,7 +193,9 @@ public sealed class VexApplication : Application
 
         var workbenchVm = provider.GetRequiredService<WorkbenchViewModel>();
         Program.WorkbenchVmRef = workbenchVm;
-        workbenchVm.SetLayout(savedSettings.WorkbenchLayout ?? "instant");
+        workbenchVm.SetLayout(savedSettings.WorkbenchLayout ?? (savedSettings.IsSourceMode == true
+            ? savedSettings.IsPreviewVisible == true ? "source-render" : "source"
+            : savedSettings.IsPreviewVisible == true ? "read" : "instant"));
         workbenchVm.RestoreOutline(SplitCollapsedSections(savedSettings.CollapsedOutlineSections));
         workbenchVm.SetFileSort(savedSettings.FileSortKey);
         workbenchVm.SetEditorPreferences(savedSettings.BodyFontSize ?? 15, savedSettings.EditorFontFamily ?? string.Empty);
@@ -236,6 +221,8 @@ public sealed class VexApplication : Application
             savedSettings.GitAutoCommit ?? false,
             savedSettings.GitAutoCommitInterval ?? 10,
             savedSettings.GitAutoCommitMessage ?? "chore: auto commit {date}");
+        workbenchVm.SetRestoreWorkspace(savedSettings.RestoreWorkspace ?? true);
+        workbenchVm.SetRecoveryDrafts(savedSettings.RecoveryDrafts ?? true);
         workbenchVm.SetDocumentDefaults(savedSettings.DefaultEncoding ?? "utf-8", savedSettings.DefaultNewline ?? "system");
         workbenchVm.SetExportDefaults(
             ExportFormatFrom(savedSettings.ExportFormat),
@@ -263,23 +250,24 @@ public sealed class VexApplication : Application
         workbenchVm.RegisterCommand("help.quickstart", VexL.HelpQuickStart, () => workbenchVm.OpenBundledDocument("快速开始.md"));
         workbenchVm.RegisterCommand("help.changelog", VexL.HelpChangelog, () => workbenchVm.OpenBundledDocument("更新日志.md"));
         workbenchVm.RegisterCommand("help.credits", VexL.HelpCredits, () => workbenchVm.OpenBundledDocument("鸣谢.md"));
-        foreach (var rootPath in savedSettings.WorkspaceRoots ?? [])
+        if (savedSettings.RestoreWorkspace != false)
         {
-            if (Directory.Exists(rootPath))
+            foreach (var rootPath in savedSettings.WorkspaceRoots ?? [])
             {
-                workbenchVm.MountRoot(rootPath);
+                if (Directory.Exists(rootPath)) workbenchVm.MountRoot(rootPath);
             }
-        }
-        workbenchVm.RestoreAssignments(DeserializeAssignments(savedSettings.WorkspaceAssignments));
-        if (savedSettings.LastWorkspaceFolderPath is { } active && Directory.Exists(active))
-        {
-            workbenchVm.OpenFolder(active);
+            workbenchVm.RestoreSorts(DeserializeAssignments(savedSettings.WorkspaceSorts));
+            workbenchVm.RestoreAssignments(DeserializeAssignments(savedSettings.WorkspaceAssignments));
+            if (savedSettings.LastWorkspaceFolderPath is { } active && Directory.Exists(active))
+                workbenchVm.OpenFolder(active);
         }
         var folderArgument = LaunchArgs.FirstOrDefault(arg => !arg.StartsWith("--") && Directory.Exists(arg));
         if (folderArgument is not null)
         {
-            workbenchVm.OpenFolder(Path.GetFullPath(folderArgument));
+            workbenchVm.ReplaceWorkspace(Path.GetFullPath(folderArgument));
         }
+        if (savedSettings.McpAccessScope == "SelectedRoots")
+            workbenchVm.SetMcpRoots(DeserializeAssignments(savedSettings.McpAllowedRoots).Where(pair => pair.Value == "allow").Select(pair => pair.Key));
         var fileIndex = Array.IndexOf(LaunchArgs, "--file");
         var fileArgument = fileIndex >= 0 && fileIndex + 1 < LaunchArgs.Length
             ? LaunchArgs[fileIndex + 1] : LaunchArgs.FirstOrDefault(arg => !arg.StartsWith("--") && File.Exists(arg) && DocumentStore.IsMarkdownFile(arg));
@@ -300,8 +288,17 @@ public sealed class VexApplication : Application
         {
             workbenchVm.NewDocument();
         }
+        else if (fileArgument is null && folderArgument is null)
+        {
+            workbenchVm.ShowWelcome();
+        }
         workbenchVm.PropertyChanged += (_, e) =>
         {
+            if (workbenchVm.IsGuiding) return;
+            if (e.PropertyName == nameof(WorkbenchViewModel.RestoreWorkspace))
+                appSettings.Update(s => s with { RestoreWorkspace = workbenchVm.RestoreWorkspace });
+            if (e.PropertyName == nameof(WorkbenchViewModel.RecoveryDrafts))
+                appSettings.Update(s => s with { RecoveryDrafts = workbenchVm.RecoveryDrafts });
             if (e.PropertyName == nameof(WorkbenchViewModel.Layout))
             {
                 appSettings.Update(s => s with { WorkbenchLayout = workbenchVm.Layout });
@@ -328,6 +325,7 @@ public sealed class VexApplication : Application
                 {
                     McpAccessScope = workbenchVm.McpAccessScope,
                     McpAllowedWorkspacePath = workbenchVm.McpAllowedWorkspacePath,
+                    McpAllowedRoots = SerializeAssignments(workbenchVm.McpAllowedRoots.ToDictionary(path => path, _ => "allow")),
                 });
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.McpRequireConfirmation))
@@ -359,12 +357,14 @@ public sealed class VexApplication : Application
             }
             if (e.PropertyName == nameof(WorkbenchViewModel.TypographyKey))
                 appSettings.Update(s => s with { TypographyKey = workbenchVm.TypographyKey });
-            if (e.PropertyName is nameof(WorkbenchViewModel.RootsVersion) or nameof(WorkbenchViewModel.WorkspaceAssignments) or nameof(WorkbenchViewModel.RootPath))
+            if (e.PropertyName is nameof(WorkbenchViewModel.RootsVersion) or nameof(WorkbenchViewModel.WorkspaceAssignments)
+                or nameof(WorkbenchViewModel.RootPath) or nameof(WorkbenchViewModel.WorkspaceSorts))
             {
                 appSettings.Update(s => s with
                 {
                     WorkspaceRoots = workbenchVm.MountedRootPaths.ToList(),
                     WorkspaceAssignments = SerializeAssignments(workbenchVm.WorkspaceAssignments),
+                    WorkspaceSorts = SerializeAssignments(workbenchVm.WorkspaceSorts),
                     LastWorkspaceFolderPath = workbenchVm.RootPath,
                 });
             }
@@ -403,9 +403,14 @@ public sealed class VexApplication : Application
                 };
                 var mainWindow = desktop.MainWindow;
                 AppWindowFactory.AttachWindowChrome(mainWindow);
-                if (savedSettings.WindowWidth is { } w && savedSettings.WindowHeight is { } h && w > 0 && h > 0)
+                if (savedSettings.WindowWidth is > 0 and < 100000 and var w && savedSettings.WindowHeight is > 0 and < 100000 and var h)
                 {
                     mainWindow.Resize(new Size((float)w, (float)h));
+                }
+                if (savedSettings.WindowX is > -100000 and < 100000 and var x && savedSettings.WindowY is > -100000 and < 100000 and var y)
+                {
+                    mainWindow.ApplyPlacement(new WindowPlacement(new Point((float)x, (float)y), mainWindow.ClientSize, WindowState.Normal));
+                    mainWindow.Opened += window => window.EnsureOnScreen();
                 }
                 if (savedSettings.IsWindowMaximized == true)
                 {
@@ -445,13 +450,15 @@ public sealed class VexApplication : Application
     {
         try
         {
+            var placement = window.GetPlacement();
+            if (placement.State == WindowState.Minimized || placement.Size.Width <= 0 || placement.Size.Height <= 0) return;
             Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with
             {
-                WindowX = window.Position.X,
-                WindowY = window.Position.Y,
-                WindowWidth = window.ClientSize.Width,
-                WindowHeight = window.ClientSize.Height,
-                IsWindowMaximized = window.WindowState == WindowState.Maximized,
+                WindowX = placement.Position.X,
+                WindowY = placement.Position.Y,
+                WindowWidth = placement.Size.Width,
+                WindowHeight = placement.Size.Height,
+                IsWindowMaximized = placement.State == WindowState.Maximized,
             });
         }
         catch (Exception error)

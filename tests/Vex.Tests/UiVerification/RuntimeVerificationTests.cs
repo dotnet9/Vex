@@ -9,17 +9,32 @@ using AwAUI.Render;
 using AwAUI.Text;
 using AwAUI.Themes.Fluent;
 using AwAUI.UI;
-using Vex.Core.Services;
+using Xunit;
 using Vex.Services;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
 using Vex.Modules.Workspace.Views.Workbench;
 
-namespace Vex;
+namespace Vex.Tests.UiVerification;
 
-internal static class RuntimeVerification
+[Collection("VexSequential")]
+public sealed class RuntimeVerificationTests : IDisposable
 {
+    private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("vex-runtime-");
+
+    public RuntimeVerificationTests()
+    {
+        SettingsIsolation.Begin();
+        AwA.Arc.ArcTheme.Register();
+    }
+
+    public void Dispose()
+    {
+        SettingsIsolation.End();
+        TestDirectory.Delete(_directory);
+    }
+
     private sealed class Probe(WorkbenchViewModel vm, DocumentTemplates templates) : Application
     {
         public override void OnFrameworkInitializationCompleted()
@@ -36,6 +51,7 @@ internal static class RuntimeVerification
         public required HeadlessWindow Window { get; init; }
         public required SoftwareRenderBackend Renderer { get; init; }
         public required I18nService I18n { get; init; }
+        public required IDisposable Host { get; init; }
 
         public void Pump(int frames = 8)
         {
@@ -48,6 +64,8 @@ internal static class RuntimeVerification
 
         public void Dispose()
         {
+            Host.Dispose();
+            Vm.StopWatching();
             Renderer.Dispose();
         }
     }
@@ -83,8 +101,8 @@ internal static class RuntimeVerification
             new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
             new AttachmentService());
         var templates = new DocumentTemplates(Path.Combine(AppContext.BaseDirectory, "Templates"), Path.Combine(directory, "templates"));
-        lifetime.Attach(new Probe(vm, templates), []);
-        var session = new Session { Vm = vm, Platform = platform, Clock = clock, Window = window, Renderer = renderer, I18n = i18n };
+        var host = lifetime.Attach(new Probe(vm, templates), []);
+        var session = new Session { Vm = vm, Platform = platform, Clock = clock, Window = window, Renderer = renderer, I18n = i18n, Host = host };
         session.Pump(12);
         return session;
     }
@@ -123,8 +141,10 @@ internal static class RuntimeVerification
         " A --> B",
         "```");
 
-    public static void RunUi(string directory)
+    [Fact]
+    public void RenderLanguagesThemesAndLayouts()
     {
+        var directory = _directory.FullName;
         using var session = Mount(directory);
         var sample = Path.Combine(directory, "ui-smoke.md");
         File.WriteAllText(sample, SampleMarkdown());
@@ -154,8 +174,10 @@ internal static class RuntimeVerification
         Console.WriteLine(result);
     }
 
-    public static void RunLayout(string directory)
+    [Fact]
+    public void SwitchLayoutsAndDocuments()
     {
+        var directory = _directory.FullName;
         using var session = Mount(directory);
         var sections = new StringBuilder();
         for (var section = 1; section <= 40; section++)
@@ -182,9 +204,46 @@ internal static class RuntimeVerification
         Console.WriteLine(result);
     }
 
-    public static void RunGit(string repositoryPath)
+    [Fact]
+    public void LongDocumentRetainsTypedTextAcrossLayouts()
     {
-        using var session = Mount(Path.Combine(Path.GetTempPath(), "vex-verify-git"));
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        using var session = Mount(_directory.FullName);
+        var mount = timer.Elapsed.TotalMilliseconds;
+        var vm = session.Vm;
+        vm.SetLayout("source");
+        var source = string.Concat(Enumerable.Range(1, 50).Select(i => $"## 第 {i} 章\n\n{new string('文', 1000)}\n\n"));
+        vm.SetMarkdown(source);
+        session.Pump(10);
+        var timings = new List<double>();
+        for (var i = 0; i < 50; i++)
+        {
+            timer.Restart();
+            vm.SetMarkdown(vm.Markdown + "字");
+            session.Pump(1);
+            timings.Add(timer.Elapsed.TotalMilliseconds);
+        }
+        timings.Sort();
+        var result = new StringBuilder(FormattableString.Invariant($"UTF16={source.Length} mount12frames={mount:F1}ms edits=50 p50={timings[24]:F1}ms p95={timings[47]:F1}ms"));
+        foreach (var layout in Layouts)
+        {
+            timer.Restart();
+            vm.SetLayout(layout);
+            session.Pump(10);
+            result.Append(FormattableString.Invariant($" {layout}10frames={timer.Elapsed.TotalMilliseconds:F1}ms"));
+            Assert.Equal(layout, vm.Layout);
+            Assert.Equal(source + new string('字', 50), vm.Markdown);
+        }
+        Assert.Equal(50, vm.OutlineItems.Count());
+        if (Environment.GetEnvironmentVariable("VEX_PERF_REPORT") is { Length: > 0 } report)
+            File.WriteAllText(report, result.ToString());
+    }
+
+    [Fact]
+    public void GitPanelReadsLocalHistory()
+    {
+        var repositoryPath = WorkbenchParityTests.PrepareRepository(_directory, 33);
+        using var session = Mount(_directory.FullName);
         session.Vm.OpenFolder(repositoryPath);
         session.Pump(10);
         var git = session.Vm.Git;
@@ -199,6 +258,7 @@ internal static class RuntimeVerification
             if (i >= 4) break;
         }
         Console.WriteLine(result);
-        Console.WriteLine("GIT-VERIFY PASS");
+        Assert.NotEmpty(git.History);
+        Assert.NotEmpty(git.Changes);
     }
 }

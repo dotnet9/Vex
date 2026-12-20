@@ -1,0 +1,367 @@
+using AwAUI;
+using AwAUI.Headless;
+using AwAUI.Imaging;
+using AwAUI.Platform;
+using AwAUI.Render;
+using AwAUI.Text;
+using AwAUI.Themes.Fluent;
+using AwAUI.UI;
+using CodeWF.Toolkit.EventBus;
+using Vex.Core.Messaging;
+using Vex.Core.Mcp;
+using Vex.Modules.Mcp.Services;
+using Vex.Modules.Appearance.Services;
+using Vex.Modules.Workspace.Services;
+using Vex.Modules.Workspace.ViewModels;
+using Vex.Modules.Workspace.Views.Workbench;
+using Vex.Services;
+using Xunit;
+
+namespace Vex.Tests.UiVerification;
+
+public sealed partial class WorkbenchParityTests
+{
+    [Theory]
+    [InlineData("01-instant")]
+    [InlineData("02-source")]
+    [InlineData("03-read")]
+    [InlineData("04-map")]
+    [InlineData("05-source-render")]
+    [InlineData("06-three")]
+    [InlineData("07-appearance-menu")]
+    [InlineData("08-preferences")]
+    [InlineData("09-typography-gallery")]
+    [InlineData("10-presentation")]
+    [InlineData("11-templates")]
+    [InlineData("12-find")]
+    [InlineData("13-replace")]
+    [InlineData("14-file-menu")]
+    [InlineData("15-view-menu")]
+    [InlineData("16-submenu-recent")]
+    [InlineData("17-submenu-export")]
+    [InlineData("18-submenu-encoding")]
+    [InlineData("19-dlg-rename")]
+    [InlineData("20-dlg-delete")]
+    [InlineData("21-dlg-about")]
+    [InlineData("22-dlg-error")]
+    [InlineData("23-dlg-error-detail")]
+    [InlineData("24-notice-save-error")]
+    [InlineData("25-dialog-compare")]
+    [InlineData("26-notice-external")]
+    [InlineData("27-notice-drafts")]
+    [InlineData("28-dialog-recover")]
+    [InlineData("29-git-hero")]
+    [InlineData("30-git-changes")]
+    [InlineData("31-git-diff")]
+    [InlineData("32-git-diff-image")]
+    [InlineData("33-git-history")]
+    [InlineData("34-git-branch-pop")]
+    [InlineData("35-palette-filtered")]
+    [InlineData("36-mermaid-picker")]
+    [InlineData("37-map-settings")]
+    [InlineData("38-node-inspector")]
+    [InlineData("39-save-details")]
+    [InlineData("40-welcome-empty")]
+    [InlineData("41-element-context-menu")]
+    public void CaptureIsolatedScene(string scene)
+    {
+        var output = Environment.GetEnvironmentVariable("VEX_PARITY_OUTPUT");
+        var directory = Directory.CreateTempSubdirectory("vex-scene-");
+        var number = int.Parse(scene[..2], System.Globalization.CultureInfo.InvariantCulture);
+        try
+        {
+            AwA.Arc.ArcTheme.Register();
+            var store = new DocumentStore();
+            var files = new FileTreeService(store);
+            var theme = new ThemeService();
+            var drafts = new AutoSaveDraftService(Path.Combine(directory.FullName, "drafts"));
+            theme.SetPalette("indigo");
+            var recent = new RecentFilesService(Path.Combine(directory.FullName, "recent.json"));
+            var vm = new WorkbenchViewModel(store, files, new I18nService(),
+                recent,
+                drafts,
+                theme, new WorkspaceRootsService(files),
+                new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
+                new AttachmentService());
+
+            void AddRoot(string name, string[] filenames)
+            {
+                var folder = directory.CreateSubdirectory(name);
+                foreach (var filename in filenames)
+                {
+                    File.WriteAllText(Path.Combine(folder.FullName, filename + ".md"), string.Empty);
+                }
+                vm.MountRoot(folder.FullName);
+            }
+
+            if (number == 40) vm.ShowWelcome();
+            else
+            {
+                AddRoot("演示文档", [".NET 历史与版本关系", "Avalonia 跨平台之道", "C# 语言之美", "Mermaid 图表图鉴", "主题设计笔记", "图文与链接", "排版与写作", "数学与化学"]);
+                AddRoot("写作项目", ["写作路线图", "发布与元数据", "素材清单", "访谈纪要"]);
+            }
+            var sample = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "parity-sample.md"));
+            var filePath = Path.Combine(directory.FullName, "演示文档", "排版与写作.md");
+            if (number != 40) store.SaveAsync(filePath, sample).GetAwaiter().GetResult();
+            if (number == 16)
+            {
+                recent.Record(Path.Combine(directory.FullName, "演示文档", "数学与化学.md"));
+                recent.Record(Path.Combine(directory.FullName, "演示文档", "图文与链接.md"));
+                recent.Record(filePath);
+            }
+            if (number is 27 or 28)
+                drafts.SaveDraftAsync(Path.Combine(directory.FullName, "昨日写作手记.md"), "# 昨日写作手记\n\n草稿正文。").GetAwaiter().GetResult();
+            vm.SetRecoveryDrafts(number is 27 or 28);
+            vm.SetStatus(vm.T(VexL.WorkbenchReady));
+            vm.SetLayout(number switch
+            {
+                2 => "source", 3 => "read", 4 or 37 or 38 => "map",
+                5 => "source-render", 6 => "three", _ => "instant"
+            });
+            var platform = new HeadlessPlatform { DefaultScale = 1 };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
+            using var renderer = new SoftwareRenderBackend();
+            var clock = new ManualUIClock();
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            var errors = new List<string>();
+            UIRoot? root = null;
+            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    root = host.Root;
+                    root.Clock = clock;
+                    root.Diagnostic += d =>
+                    {
+                        if (d.Severity == DiagnosticSeverity.Error) errors.Add(d.ToString());
+                    };
+                    host.UseFluentTheme();
+                    AwA.Arc.ArcTheme.Attach(host.Root);
+                }
+            };
+            var templates = new DocumentTemplates(Path.Combine(AppContext.BaseDirectory, "Templates"), Path.Combine(directory.FullName, "templates"));
+            using var session = lifetime.Attach(new Preview(vm, templates), []);
+            Assert.NotNull(root);
+            void Pump()
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+            }
+            Element WaitFor(string name)
+            {
+                Assert.True(SpinWait.SpinUntil(() =>
+                {
+                    Pump();
+                    return root.RootElement.CollectByClass(name).Count > 0;
+                }, TimeSpan.FromSeconds(7)), scene + " missing " + name);
+                return root.RootElement.ByClass(name);
+            }
+            void Click(Element element, PointerButtons button = PointerButtons.Left)
+            {
+                var rect = element.GetBoundingClientRect();
+                var point = new Point(rect.X + rect.Width / 2, rect.Y + rect.Height / 2);
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, button, button, KeyModifiers.None, TimeSpan.Zero));
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, button, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+                Pump();
+            }
+            for (var i = 0; i < 10; i++) Pump();
+            switch (number)
+            {
+                case 7: Click(WaitFor("appearance-trigger")); break;
+                case 8:
+                    vm.RunCommand("tools.settings");
+                    WaitFor("pref-tab");
+                    Click(root.RootElement.CollectByClass("pref-tab")[3]);
+                    break;
+                case 9: Click(WaitFor("type-trigger")); break;
+                case 10: window.TypeKey(PhysicalKey.F6); break;
+                case 11: vm.RunCommand("file.templates"); break;
+                case 12: vm.OpenFind(false); break;
+                case 13: vm.OpenFind(true); break;
+                case >= 14 and <= 18:
+                    Click(root.RootElement.CollectByClass("tb-menuitem")[number == 15 ? 1 : 0]);
+                    if (number >= 16) Click(WaitFor(number switch
+                    {
+                        16 => "file-recent", 17 => "file-export", _ => "file-reopen-encoding"
+                    }));
+                    break;
+                case 19: vm.RunCommand("file.rename"); break;
+                case 20: vm.RunCommand("file.delete"); break;
+                case 21: vm.RunCommand("help.about"); break;
+                case 22 or 23:
+                    var locked = Path.Combine(directory.FullName, "export.md");
+                    File.WriteAllText(locked, "locked");
+                    using (File.Open(locked, FileMode.Open, FileAccess.Read, FileShare.Read))
+                    {
+                        File.SetAttributes(locked, FileAttributes.ReadOnly);
+                        platform.HeadlessStorageProvider.EnqueueSaveFile(HeadlessStorageFile.FromTempPath(locked));
+                        vm.RunCommand("file.export-md");
+                        WaitFor("detail-box");
+                    }
+                    File.SetAttributes(locked, FileAttributes.Normal);
+                    if (number == 23) Click(WaitFor("toggle-label"));
+                    break;
+                case 24: vm.NotifySaveFailure(filePath); break;
+                case 25 or 26:
+                    File.WriteAllText(filePath, sample + "\n\n## 来自外部的补充\n");
+                    var cancel = WaitFor("conflict-cancel");
+                    if (number == 26) Click(cancel);
+                    break;
+                case 28: Click(WaitFor("notice-act")); break;
+                case >= 29 and <= 34:
+                    vm.OpenFolder(PrepareRepository(directory, number));
+                    vm.ToggleGit();
+                    if (number > 29) WaitFor("change-item");
+                    if (number == 31) vm.Git.SelectChange("指南.md");
+                    if (number == 32) vm.Git.SelectChange(vm.Git.Changes.Single(item => item.Name.EndsWith(".png")).Path);
+                    if (number == 33) Click(root.RootElement.CollectByClass("git-tab")[1]);
+                    if (number == 34) Click(WaitFor("git-branch"));
+                    break;
+                case 35:
+                    vm.RunCommand("view.commands");
+                    Click(WaitFor("palette-input"));
+                    window.SendText("导出");
+                    Pump();
+                    Assert.Equal("导出", vm.PaletteQuery);
+                    break;
+                case 36:
+                    Click(root.RootElement.ByAriaLabel(vm.T(VexL.MenuMermaid)));
+                    WaitFor("dg-card");
+                    Assert.True(SpinWait.SpinUntil(() =>
+                    {
+                        Pump();
+                        return root.RootElement.CollectByClass("dg-thumb-svg").Count == root.RootElement.CollectByClass("dg-card").Count;
+                    }, TimeSpan.FromSeconds(10)), $"Mermaid thumbnails {root.RootElement.CollectByClass("dg-thumb-svg").Count}/{root.RootElement.CollectByClass("dg-card").Count}");
+                    break;
+                case 37: Click(root.RootElement.ByAriaLabel(vm.T(VexL.WBMapDisplay))); break;
+                case 38:
+                    var heading = root.RootElement.CollectByClass("map-node")
+                        .First(node => !node.Classes.Contains("root") && !node.Classes.Contains("content"));
+                    Click(heading.ByClass("map-node-button"));
+                    break;
+                case 39: Click(WaitFor("tb-document")); break;
+                case 41: Click(WaitFor("plain-paragraph"), PointerButtons.Right); break;
+            }
+            var control = WaitFor(number switch
+            {
+                1 => "instant-pane-root", 2 => "editor-pane", 3 => "preview-pane", 4 => "map-viewport",
+                5 => "preview-pane", 6 => "map-pane", 7 => "appearance-popup", 8 => "settings-box",
+                9 => "type-card", 10 => "deck-item", 11 => "template-window", 12 or 13 => "find-bar",
+                14 => "file-flyout", 15 => "view-flyout", 16 => "recent-list", 17 => "export-list", 18 => "encoding-list",
+                19 => "dlg-input", 20 => "dlg-msg", 21 => "about-box", 22 => "detail-box", 23 => "err-detail",
+                24 or 26 or 27 => "notice-row", 25 => "conflict-load", 28 => "draft-toggle",
+                29 => "git-empty-hero", 30 => "change-item", 31 => "git-diff", 32 => "git-image-toolbar",
+                33 => "commit-main", 34 => "git-branch-options", 35 => "palette-list", 36 => "dg-thumb-svg",
+                37 => "map-settings-pop", 38 => "node-inspector", 39 => "save-details", 40 => "workspace-welcome",
+                41 => "block-context-menu", _ => throw new ArgumentOutOfRangeException(nameof(scene))
+            });
+            for (var frame = 0; frame < 10; frame++) Pump();
+            Assert.True(control.GetBoundingClientRect().Width > 0, scene);
+            Assert.Empty(root.RootElement.CollectByClass("guard-cancel"));
+            Assert.Equal(number == 40 ? "" : sample, vm.Markdown);
+            Assert.Empty(errors);
+            if (number == 16)
+            {
+                var items = root.RootElement.CollectByClass("recent-path");
+                Assert.Equal(3, items.Count);
+                Assert.Contains("排版与写作.md", items[0].TextContent);
+                Assert.DoesNotContain(directory.Name, items[0].TextContent);
+            }
+            if (number == 38)
+            {
+                Assert.True(vm.SelectedChapterStart >= 0);
+                Assert.StartsWith("## 出发清单", vm.Markdown[vm.SelectedChapterStart..]);
+                Assert.Single(root.RootElement.CollectByClass("chapter-body-input"));
+            }
+            if (number == 35)
+            {
+                var titles = root.RootElement.CollectByClass("palette-title");
+                Assert.NotEmpty(titles);
+                Assert.All(titles, title => Assert.Contains("导出", title.TextContent));
+            }
+            if (number == 32) Assert.Equal(2, root.RootElement.CollectByClass("git-art").Count);
+            if (number == 41) Assert.Equal(254, control.GetBoundingClientRect().Width);
+            if (number == 28) Assert.Contains("昨日写作手记", control.TextContent);
+            if (!string.IsNullOrWhiteSpace(output))
+            {
+                Directory.CreateDirectory(output);
+                PngCodec.Save(window.Framebuffer!, Path.Combine(output, scene + ".png"));
+            }
+            if (number == 1 && Environment.GetEnvironmentVariable("VEX_GUIDE_ASSETS") is { Length: > 0 } assets)
+            {
+                Directory.CreateDirectory(assets);
+                Click(WaitFor("outline-toggle"));
+                WaitFor("outline-row");
+                void SaveGuideFrame(string name)
+                {
+                    for (var frame = 0; frame < 15; frame++) Pump();
+                    PngCodec.Save(window.Framebuffer!, Path.Combine(assets, name + ".png"));
+                }
+                SaveGuideFrame("workspace");
+                vm.SetLayout("read");
+                vm.SetMarkdown(sample + string.Concat(Enumerable.Repeat("\n\n" + sample, 2)));
+                SaveGuideFrame("chapter0");
+                foreach (var index in new[] { 4, 8, 0 })
+                {
+                    Click(root.RootElement.CollectByClass("outline-row")[index]);
+                    SaveGuideFrame("chapter" + (index + 1));
+                    Assert.Equal(vm.OutlineItems[index].SourceOffset, vm.SelectedChapterStart);
+                }
+            }
+            if (number == 28)
+            {
+                Click(control);
+                Assert.Contains("草稿正文", WaitFor("dlg-preview").TextContent);
+                window.TypeKey(PhysicalKey.Escape);
+                Pump();
+                Assert.Single(drafts.ListDrafts());
+                Assert.Equal(sample, vm.Markdown);
+            }
+            if (number == 25)
+            {
+                Click(WaitFor("review-toggle"));
+                Assert.Equal(2, root.RootElement.CollectByClass("review-versions").Count);
+            }
+            if (number == 40)
+            {
+                Assert.Contains("写下第一个想法", control.TextContent);
+                Assert.Single(root.RootElement.CollectByClass("welcome-folder"));
+                Assert.Single(root.RootElement.CollectByClass("welcome-open"));
+                Click(WaitFor("welcome-new"));
+                WaitFor("empty-block");
+                Assert.False(vm.IsWelcome);
+                Assert.False(vm.IsDirty);
+                Assert.Empty(root.RootElement.CollectByClass("workspace-welcome"));
+            }
+        }
+        finally
+        {
+            TestDirectory.Delete(directory);
+        }
+    }
+
+    internal static string PrepareRepository(DirectoryInfo directory, int number)
+    {
+        if (number == 29) return directory.CreateSubdirectory("plain-root").FullName;
+        var gitRoot = directory.CreateSubdirectory("git-repo").FullName;
+        Vex.Git.GitService.InitRepository(gitRoot);
+        using (var seed = new LibGit2Sharp.Repository(gitRoot))
+        {
+            seed.Config.Set("user.name", "维刻测试");
+            seed.Config.Set("user.email", "test@vex.local");
+        }
+        var picture = Path.Combine(gitRoot, "assets", "截图.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(picture)!);
+        var fixtures = Path.Combine(AppContext.BaseDirectory, "UiVerification", "Fixtures");
+        File.Copy(Path.Combine(fixtures, "git-old.png"), picture);
+        File.WriteAllText(Path.Combine(gitRoot, "指南.md"), "# 指南\n\n初稿。\n");
+        File.WriteAllText(Path.Combine(gitRoot, "说明.md"), "说明正文。\n");
+        using var git = new Vex.Git.GitService(gitRoot);
+        git.CommitPaths([Path.Combine(gitRoot, "指南.md"), Path.Combine(gitRoot, "说明.md"), picture], "基线提交");
+        File.Copy(Path.Combine(fixtures, "git-new.png"), picture, overwrite: true);
+        File.WriteAllText(Path.Combine(gitRoot, "指南.md"), "# 指南\n\n修订内容。\n");
+        File.WriteAllText(Path.Combine(gitRoot, "新文件.md"), "未跟踪。\n");
+        foreach (var branchName in new[] { "feature/甲", "feature/乙", "dev" }) git.CreateBranch(branchName);
+        return gitRoot;
+    }
+}
