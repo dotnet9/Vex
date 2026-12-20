@@ -14,7 +14,7 @@ public sealed partial class GuideBar
 
     public sealed record GuideTipSpot(float X, float Y);
 
-    private const int DemoEditorStep = 2;
+    private const int DemoEditorStep = 0;
     private static readonly TimeSpan TypeInterval = TimeSpan.FromMilliseconds(28);
     private static readonly TimeSpan TipDelay = TimeSpan.FromMilliseconds(1500);
 
@@ -61,10 +61,11 @@ public sealed partial class GuideBar
 
     private string TipKey => Vm.GuideStep switch
     {
-        1 => VexL.GuideLiveTipFiles,
-        2 => VexL.GuideLiveTipEditor,
-        3 => VexL.GuideLiveTipFind,
-        4 => VexL.GuideLiveTipFormat,
+        0 => VexL.GuideGateLayout,
+        1 => VexL.GuideGateOutline,
+        2 => VexL.GuideGateTypography,
+        4 => VexL.GuideAct5Step2,
+        5 => VexL.GuideAct6Menu,
         _ => string.Empty,
     };
 

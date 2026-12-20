@@ -82,22 +82,12 @@ public sealed class GuideBarTests
             Pump(platform, clock, 10);
             vm.StartGuide();
             Pump(platform, clock, 4);
-            var target = vm.Markdown;
+            var target = GuideScript.Stage0;
             Assert.NotEqual("草稿正文", target);
             vm.BeginGuide();
             Pump(platform, clock, 4);
-            vm.SetGuideGateReady(true);
-            vm.NextGuideStep();
-            Pump(platform, clock, 2);
-            vm.NextGuideStep();
-            Pump(platform, clock, 2);
-            vm.SetGuideGateReady(true);
-            vm.NextGuideStep();
-            Pump(platform, clock, 2);
-            vm.NextGuideStep();
             Assert.Equal("live", vm.GuideMode);
-            Assert.Equal(2, vm.GuideStep);
-            Assert.Equal(string.Empty, vm.Markdown);
+            Assert.Equal(0, vm.GuideStep);
             Pump(platform, clock, 8);
             var typed = vm.Markdown;
             Assert.True(typed.Length > 0, "typing should have started within a few frames");
@@ -115,8 +105,18 @@ public sealed class GuideBarTests
             }
             Assert.Equal(target, vm.Markdown);
             Assert.NotEmpty(root.RootElement.CollectByClass("heading-label"));
-            Pump(platform, clock, 24);
-            Assert.Equal(target, vm.Markdown);
+            vm.SetGuideGateReady(true);
+            vm.NextGuideStep();
+            Pump(platform, clock, 2);
+            vm.NextGuideStep();
+            Pump(platform, clock, 4);
+            Assert.Equal("live", vm.GuideMode);
+            Assert.Equal(1, vm.GuideStep);
+            vm.SetGuideGateReady(true);
+            vm.NextGuideStep();
+            Pump(platform, clock, 2);
+            vm.NextGuideStep();
+            Assert.Equal(2, vm.GuideStep);
         }
         finally
         {

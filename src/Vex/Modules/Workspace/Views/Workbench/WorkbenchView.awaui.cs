@@ -59,7 +59,15 @@ public sealed partial class WorkbenchView
     private State<bool>? _saveFailureVisible;
     private sealed record SpotRect(float X, float Y, float Width, float Height);
 
-    private static readonly string[][] GuideAnchorClasses = [[], ["panel-head"], ["instant-pane-root"], ["find-bar"], ["format-toolbar"], []];
+    private static readonly string[][] GuideAnchorClasses =
+    [
+        ["instant-pane-root"],
+        ["outline-pane", "outline-toggle"],
+        ["format-toolbar"],
+        ["instant-pane-root"],
+        ["instant-pane-root"],
+        ["tb-menuitem"],
+    ];
 
     private readonly State<bool> _noticeExternal = new(false);
     private readonly State<IReadOnlyList<SpotRect>> _spotlight = new(Array.Empty<SpotRect>());
@@ -526,6 +534,9 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("view.git", VexL.GitNavRepository, ToggleGit);
         Vm.RegisterCommand("tools.settings", VexL.SettingsTitle, ToggleSettings);
         Vm.RegisterCommand("help.about", VexL.AboutTitle, ToggleAbout);
+        Vm.RegisterCommand("help.check-update", VexL.UpdateCheck, ToggleAbout);
+        Vm.RegisterCommand("help.website", VexL.Website, () => OpenHelpUrl("https://codewf.com"));
+        Vm.RegisterCommand("help.feedback", VexL.Feedback, () => OpenHelpUrl("https://github.com/dotnet9/Vex/issues"));
         Vm.RegisterCommand("help.guide", VexL.OnboardingGuide, StartGuide);
         Vm.RegisterCommand("file.new-window", VexL.MenuNewWindow, OpenNewWindow);
         Vm.RegisterCommand("file.open-samples", VexL.MenuDemoDocument, OpenSampleDocument);
@@ -1425,17 +1436,27 @@ public sealed partial class WorkbenchView
         Vm.StartGuide();
     }
 
+    private IDisposable? _guideActTimer;
+    private int _guideActRun;
+    private string _guideActText = string.Empty;
+    private int _guideActLength;
+
     private void RunGuideStepDemo()
     {
         _guideGateTimer?.Dispose();
         _guideGateTimer = null;
         Vm.SetGuideGateReady(false);
         if (Root?.Clock is null) return;
-        Root.Clock.Schedule(TimeSpan.FromMilliseconds(440), () =>
+        var act = Math.Clamp(Vm.GuideStep, 0, WorkbenchViewModel.GuideSteps.Length - 1);
+        switch (act)
         {
-            if (Vm.IsGuiding is false || Vm.GuideMode is not "live") return;
-            if (Vm.GuideStep == 1 && !FilesVisible) ToggleFileList();
-        });
+            case 0: RunActInstantSource(); return;
+            case 1: RunActOutlineMap(); return;
+            case 2: RunActTypography(); return;
+            case 3: RunActMermaid(); return;
+            case 4: RunActPresentation(); return;
+            case 5: RunActSaveShare(); return;
+        }
         _guideGateTimer = Root.Clock.Schedule(TimeSpan.FromSeconds(1.2), () =>
         {
             _guideGateTimer = null;
@@ -1443,8 +1464,145 @@ public sealed partial class WorkbenchView
         });
     }
 
+    private void GuideType(string text, int intervalMilliseconds, Action done)
+    {
+        var run = ++_guideActRun;
+        _guideActText = text;
+        _guideActLength = 0;
+        Vm.Markdown = string.Empty;
+        void Tick()
+        {
+            if (_guideActRun != run || Root?.Clock is null) return;
+            if (_guideActLength >= text.Length)
+            {
+                done();
+                return;
+            }
+            _guideActLength++;
+            Vm.Markdown = text[.._guideActLength];
+            _guideActTimer = Root.Clock.Schedule(TimeSpan.FromMilliseconds(intervalMilliseconds), Tick);
+        }
+        _guideActTimer = Root.Clock.Schedule(TimeSpan.FromMilliseconds(intervalMilliseconds), Tick);
+    }
+
+    private void GuideSet(string text)
+    {
+        _guideActRun++;
+        _guideActTimer?.Dispose();
+        _guideActTimer = null;
+        Vm.Markdown = text;
+    }
+
+    private static bool HasClass(Element element, string cls)
+    {
+        foreach (var tag in element.Classes)
+        {
+            if (string.Equals(tag, cls, StringComparison.Ordinal)) return true;
+        }
+        foreach (var child in element.Children)
+        {
+            if (HasClass(child, cls)) return true;
+        }
+        return false;
+    }
+
+    private void GuideGate(Func<bool> open, Action? onOpened)
+    {
+        var run = ++_guideActRun;
+        void Tick()
+        {
+            if (_guideActRun != run || Root?.Clock is null) return;
+            if (open())
+            {
+                onOpened?.Invoke();
+                Vm.SetGuideGateReady(true);
+                return;
+            }
+            _guideActTimer = Root.Clock.Schedule(TimeSpan.FromMilliseconds(250), Tick);
+        }
+        _guideActTimer = Root.Clock.Schedule(TimeSpan.FromMilliseconds(250), Tick);
+    }
+
+    private void RunActInstantSource()
+    {
+        GuideType(GuideScript.Stage0, 28, () =>
+            GuideGate(
+                () => Vm.Layout == "source",
+                () =>
+                {
+                    GuideSet(GuideScript.Stage1);
+                    GuideGate(
+                        () => Vm.Layout == "instant",
+                        () => GuideType(GuideScript.Stage1WithEnding, 24, () => Vm.SetGuideGateReady(true)));
+                }));
+    }
+
+    private void RunActOutlineMap()
+    {
+        GuideGate(
+            () => _outlineVisible.Peek(),
+            () => GuideGate(() => Vm.Layout == "map", () => Vm.SetGuideGateReady(true)));
+    }
+
+    private void RunActTypography()
+    {
+        GuideGate(
+            () => HasClass(Root!.RootElement, "type-cards"),
+            () =>
+            {
+                GuideCycleTypography(["InkBlack", "GeekBlack", "WeChatFormat"], 0, () =>
+                    GuideGate(
+                        () => HasClass(Root!.RootElement, "appearance-popup"),
+                        () => Vm.SetGuideGateReady(true)));
+            });
+    }
+
+    private void GuideCycleTypography(string[] keys, int index, Action done)
+    {
+        if (index >= keys.Length)
+        {
+            done();
+            return;
+        }
+        Vm.SetTypography(keys[index]);
+        _guideActTimer = Root!.Clock!.Schedule(TimeSpan.FromSeconds(1.2), () => GuideCycleTypography(keys, index + 1, done));
+    }
+
+    private void RunActMermaid()
+    {
+        GuideSet(GuideScript.Stage1WithEnding);
+        GuideGate(
+            () => Vm.Layout == "source-render",
+            () =>
+            {
+                GuideSet(GuideScript.Stage2);
+                _guideActTimer = Root!.Clock!.Schedule(TimeSpan.FromSeconds(1.8), () =>
+                {
+                    GuideSet(GuideScript.RouteEdited);
+                    Vm.SetGuideGateReady(true);
+                });
+            });
+    }
+
+    private void RunActPresentation()
+    {
+        GuideGate(() => Vm.IsPresenting, () => Vm.SetGuideGateReady(true));
+    }
+
+    private void RunActSaveShare()
+    {
+        GuideGate(
+            () => HasClass(Root!.RootElement, "file-flyout"),
+            () => GuideGate(
+                () => HasClass(Root!.RootElement, "export-list"),
+                () => Vm.SetGuideGateReady(true)));
+    }
+
     private void RestoreGuideSession()
     {
+        _guideActRun++;
+        _guideActTimer?.Dispose();
+        _guideActTimer = null;
         _guideGateTimer?.Dispose();
         _guideGateTimer = null;
         if (Vm.FindBarVisible) Vm.CloseFind();
@@ -1932,6 +2090,19 @@ public sealed partial class WorkbenchView
         return Vex.Core.Export.PlatformCopyService.BuildHtml(Vm.Markdown, profile, metrics.Size, metrics.Leading, accent);
     }
 
+    private void OpenHelpUrl(string url)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[HelpLink] {error}", error);
+            Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
+        }
+    }
+
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(WorkbenchViewModel.Writing) or nameof(WorkbenchViewModel.FindBarVisible)) Invalidate();
@@ -1995,7 +2166,6 @@ public sealed partial class WorkbenchView
                 _guideGateTimer?.Dispose();
                 _guideGateTimer = null;
             }
-            if (Vm.IsGuiding && Vm.GuideStep == 3 && Vm.GuideMode is "live" && !Vm.FindBarVisible) Vm.OpenFind(false);
             Root?.RequestAfterLayout(RecomputeSpotlight);
         }
     }

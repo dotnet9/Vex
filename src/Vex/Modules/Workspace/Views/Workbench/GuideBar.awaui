@@ -15,6 +15,7 @@
                 <span @key="i" class="story-dot @(Vm.GuideMode is "intro" ? null : Vm.GuideStep == i ? "current" : Vm.GuideStep > i ? "passed" : null)"></span>
             }
         </div>
+        <text class="story-count">@string.Format(System.Globalization.CultureInfo.InvariantCulture, T(VexL.GuideStepFormat), Vm.GuideStep + 1)</text>
         <div class="story-flex" aria-hidden="true"></div>
         @if (Vm.GuideMode is "intro")
         {
@@ -173,6 +174,12 @@
     .story-dot.current {
         width: 18px;
         background-color: var(--accent);
+    }
+
+    .story-count {
+        font-size: 11px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
     }
 
     .story-flex {
