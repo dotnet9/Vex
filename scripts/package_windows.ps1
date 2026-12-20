@@ -47,17 +47,10 @@ $InnoSetupCompiler = (Resolve-Path -LiteralPath $InnoSetupCompiler).Path
 if (-not (Get-Command dotnet -CommandType Application -ErrorAction SilentlyContinue)) { throw '需要 global.json 指定的 .NET SDK。' }
 
 $runRoot = Join-Path $WorkRoot ('builds/' + [guid]::NewGuid().ToString('N'))
-$publishRoot = Join-Path $repositoryRoot 'artifacts\publish\win-x64\Vex'
-if (Test-Path -LiteralPath $publishRoot) {
-    $resolvedPublishRoot = (Resolve-Path -LiteralPath $publishRoot).Path
-    $expectedPublishRoot = [IO.Path]::GetFullPath((Join-Path $repositoryRoot 'artifacts/publish/win-x64/Vex'))
-    if ($resolvedPublishRoot -ne $expectedPublishRoot) { throw '发布目录解析结果与仓库固定路径不一致。' }
-    Remove-Item -LiteralPath $resolvedPublishRoot -Recurse -Force
-}
-
-Write-Host "==> NativeAOT publish win-x64 -> $publishRoot"
-dotnet publish (Join-Path $repositoryRoot 'src\Vex\Vex.csproj') -c Release -r win-x64 -p:PublishAot=true -o $publishRoot
-if ($LASTEXITCODE -ne 0) { throw 'publish 失败：win-x64' }
+$publishRoot = Join-Path $runRoot 'publish/win-x64'
+& (Join-Path $PSScriptRoot 'publish.ps1') -Rid win-x64 -OutputDirectory $publishRoot
+if (-not (Test-Path -LiteralPath (Join-Path $publishRoot 'cli/vex.exe') -PathType Leaf)) { throw '安装包缺少 cli/vex.exe' }
+New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 
 $mainBinary = Join-Path $publishRoot 'Vex.exe'
 if (-not (Test-Path -LiteralPath $mainBinary -PathType Leaf)) { throw "发布产物缺失：$mainBinary" }
@@ -99,6 +92,13 @@ Set-Content -Path (Join-Path $runRoot 'build-result.json') -Value $record -Encod
 Write-Host '==> 打包绿色版压缩包'
 $portableZip = Join-Path $OutputDirectory ("Vex-v$Version-win-x64.zip")
 Compress-Archive -Path (Join-Path $publishRoot '*') -DestinationPath $portableZip -Force
+$archive = [IO.Compression.ZipFile]::OpenRead($portableZip)
+try {
+    $entries = $archive.Entries | ForEach-Object { $_.FullName.Replace('\', '/') }
+    if ($entries -cnotcontains 'Vex.exe' -or $entries -cnotcontains 'cli/vex.exe') { throw '绿色版缺少主程序或 CLI' }
+} finally {
+    $archive.Dispose()
+}
 $zipHash = (Get-FileHash -LiteralPath $portableZip -Algorithm SHA256).Hash.ToLowerInvariant()
 Set-Content -Path "$portableZip.sha256" -Value "$zipHash  $(Split-Path $portableZip -Leaf)" -Encoding ascii
 Write-Host "SHA256: $zipHash"

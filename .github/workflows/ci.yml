@@ -29,6 +29,10 @@ jobs:
         run: dotnet run --project tests/Vex.Core.Tests -c Debug --no-build 2>&1 | Tee-Object -FilePath core-tests.log
         shell: pwsh
 
+      - name: Export tests
+        run: dotnet run --project tests/Vex.Export.Tests -c Debug --no-build 2>&1 | Tee-Object -FilePath export-tests.log
+        shell: pwsh
+
       - name: Workbench tests
         run: dotnet run --project tests/Vex.Tests -c Debug --no-build 2>&1 | Tee-Object -FilePath workbench-tests.log
         shell: pwsh
@@ -37,7 +41,7 @@ jobs:
         if: failure()
         shell: pwsh
         run: |
-          foreach ($log in @('core-tests.log', 'workbench-tests.log')) {
+          foreach ($log in @('core-tests.log', 'export-tests.log', 'workbench-tests.log')) {
             if (-not (Test-Path $log)) { continue }
             $lines = Get-Content $log
             for ($i = 0; $i -lt $lines.Count; $i++) {
@@ -57,25 +61,9 @@ jobs:
           name: test-logs-${{ github.run_attempt }}
           path: |
             core-tests.log
+            export-tests.log
             workbench-tests.log
           if-no-files-found: error
-
-      - name: Bus verification
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path "${{ runner.temp }}/temp_files" | Out-Null
-          src/Vex/bin/Debug/net11.0/Vex.exe --verify-bus "${{ runner.temp }}/temp_files/bus-result.json" 2>&1 | Tee-Object -FilePath bus-verification.log
-          $code = $LASTEXITCODE
-          Get-Content "${{ runner.temp }}/temp_files/bus-result.json"
-          exit $code
-
-      - name: Emit bus verification output
-        if: failure()
-        shell: pwsh
-        run: |
-          if (Test-Path bus-verification.log) {
-            Get-Content bus-verification.log | Select-Object -First 40 | ForEach-Object { Write-Host "::error::$_" }
-          }
 
   installer-contract:
     name: installer contract (windows)

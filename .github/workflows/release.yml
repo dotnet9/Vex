@@ -97,6 +97,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
 
       - name: Publish ${{ matrix.rid }}
+        if: matrix.rid != 'win-x64'
         shell: pwsh
         run: ./scripts/publish.ps1 -Rid ${{ matrix.rid }}
 
