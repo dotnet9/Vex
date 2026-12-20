@@ -10,6 +10,8 @@ public sealed class MarkdownDocumentChangedCommand : Command
         FilePath = filePath;
     }
 
+    public Guid? DocumentSource { get; init; }
+
     public string Markdown { get; }
 
     public string? FilePath { get; }

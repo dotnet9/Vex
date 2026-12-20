@@ -14,5 +14,7 @@ public sealed class NavigateToLineCommand : Command
 
     public int Line { get; }
 
-        public int Sequence { get; }
+    public int Sequence { get; }
+
+    public Guid? DocumentSource { get; init; }
 }

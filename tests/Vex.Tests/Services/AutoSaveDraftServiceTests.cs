@@ -15,7 +15,40 @@ public sealed class AutoSaveDraftServiceTests : IDisposable
 
     public void Dispose()
     {
-        try { Directory.Delete(_drafts, recursive: true); } catch { }
+        if (Directory.Exists(_drafts)) Directory.Delete(_drafts, recursive: true);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("same.md")]
+    public async Task SessionsDoNotOverwriteOrClearEachOther(string? name)
+    {
+        var first = new AutoSaveDraftService(_drafts);
+        var second = new AutoSaveDraftService(_drafts);
+        var path = name is null ? null : Path.Combine(_drafts, name);
+        await Task.WhenAll(first.SaveDraftAsync(path, "one"), second.SaveDraftAsync(path, "two"));
+        Assert.Equal(2, first.ListDrafts().Count);
+        Assert.Equal("one", first.TryReadDraft(path)?.Markdown);
+        var stale = second.TryReadDraft(path)!;
+        await second.SaveDraftAsync(path, "updated");
+        first.DeleteEntry(stale);
+        first.ClearDraft(path);
+        Assert.Equal("updated", Assert.Single(second.ListDrafts()).Markdown);
+    }
+
+    [Fact]
+    public async Task LegacyUntitledDraftSurvivesAnotherSessionsSave()
+    {
+        Directory.CreateDirectory(_drafts);
+        var service = new AutoSaveDraftService(_drafts);
+        var old = Path.Combine(_drafts, "old.draft.json");
+        await File.WriteAllTextAsync(old, """{"SessionId":"old","FilePath":"","Markdown":"legacy","SavedAtTicks":1}""");
+        var entry = service.TryReadDraft(null)!;
+        Assert.Equal("legacy", entry.Markdown);
+        await service.SaveDraftAsync(null, "now");
+        service.DeleteEntry(entry);
+        Assert.False(File.Exists(old));
+        Assert.Equal("now", Assert.Single(service.ListDrafts()).Markdown);
     }
 
     [Fact]

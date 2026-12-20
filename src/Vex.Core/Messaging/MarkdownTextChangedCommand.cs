@@ -17,6 +17,8 @@ public sealed class MarkdownTextChangedCommand : Command
         LineCount = Math.Max(1, lineCount);
     }
 
+    public Guid? DocumentSource { get; init; }
+
     public string Markdown { get; }
 
     public int CaretLine { get; }

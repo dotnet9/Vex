@@ -98,7 +98,7 @@ public sealed class WorkspaceFileMonitor : IDisposable
                     var write = File.GetLastWriteTimeUtc(path).Ticks;
                     if (write > latestWrite) latestWrite = write;
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { CodeWF.Toolkit.Logging.Logger.Warn($"[FileMonitor.Read] {ex.Message}", ex); }
             }
             return $"{count}:{latestWrite}";
         }
@@ -167,7 +167,7 @@ public sealed class WorkspaceFileMonitor : IDisposable
                 Directory.CreateDirectory(dir);
                 File.WriteAllText(Path.Combine(dir, "monitor-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".log"), dump);
             }
-            catch { }
+            catch (Exception writeError) { CodeWF.Toolkit.Logging.Logger.Warn($"[FileMonitor.Dump] {writeError.Message}", writeError); }
             throw;
         }
     }
@@ -199,7 +199,7 @@ public sealed class WorkspaceFileMonitor : IDisposable
                 Directory.CreateDirectory(dir);
                 File.WriteAllText(Path.Combine(dir, "monitor-queue-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".log"), dump);
             }
-            catch { }
+            catch (Exception writeError) { CodeWF.Toolkit.Logging.Logger.Warn($"[FileMonitor.Queue] {writeError.Message}", writeError); }
             throw;
         }
     }
@@ -247,7 +247,7 @@ public sealed class WorkspaceFileMonitor : IDisposable
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                
+                CodeWF.Toolkit.Logging.Logger.Warn($"[FileMonitor.Path] {ex.Message}", ex);
             }
         }
         return false;

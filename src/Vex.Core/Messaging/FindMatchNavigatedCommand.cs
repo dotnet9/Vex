@@ -13,4 +13,6 @@ public sealed class FindMatchNavigatedCommand : Command
     public int Start { get; }
 
     public int Length { get; }
+
+    public Guid? DocumentSource { get; init; }
 }

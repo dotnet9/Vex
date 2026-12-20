@@ -44,6 +44,54 @@ public sealed class DocumentStoreTests : IDisposable
 
     private string TempPath(string name) => Path.Combine(_root, name);
 
+    [Fact]
+    public async Task TwoWindowsCannotBothCommitChangesAgainstTheSameVersion()
+    {
+        var path = TempPath("shared.md");
+        await File.WriteAllTextAsync(path, "original", TestContext.Current.CancellationToken);
+        var left = new DocumentStore();
+        var right = new DocumentStore();
+        await Task.WhenAll(left.OpenAsync(path), right.OpenAsync(path));
+        left.UpdateContent("left");
+        right.UpdateContent("right");
+        var writes = Task.WhenAll(left.SaveAsync(path, left.Markdown), right.SaveAsync(path, right.Markdown));
+        await Assert.ThrowsAsync<DocumentConflictException>(() => writes);
+        Assert.NotEqual(left.IsDirty, right.IsDirty);
+        Assert.Equal(left.IsDirty ? "right" : "left", await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken));
+        Assert.Empty(Directory.GetFiles(_root, "*.tmp"));
+    }
+
+    [Fact]
+    public async Task EncodingOnlyExternalChangeRequiresReviewAndReloadDetectsRemovedBom()
+    {
+        var path = TempPath("encoding.md");
+        await File.WriteAllTextAsync(path, "same", new UTF8Encoding(true), TestContext.Current.CancellationToken);
+        var store = new DocumentStore();
+        await store.OpenAsync(path);
+        await File.WriteAllTextAsync(path, "same", new UTF8Encoding(false), TestContext.Current.CancellationToken);
+        Assert.True(store.HasExternalChanges());
+        await Assert.ThrowsAsync<DocumentConflictException>(() => store.SaveAsync(path, "changed"));
+        await store.OpenAsync(path, reload: true, reviewed: "same");
+        await store.SaveAsync(path, "changed");
+        Assert.Equal("changed"u8.ToArray(), await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task InvalidUtf8CanBeInspectedButNeverSilentlyReencoded()
+    {
+        var path = TempPath("invalid.md");
+        byte[] bytes = [0x41, 0xc0, 0x42];
+        await File.WriteAllBytesAsync(path, bytes, TestContext.Current.CancellationToken);
+        var store = new DocumentStore();
+        await store.OpenAsync(path);
+        store.UpdateContent(store.Markdown + " edit");
+        await Assert.ThrowsAsync<InvalidDataException>(() => store.SaveAsync(path, store.Markdown));
+        await Assert.ThrowsAsync<DecoderFallbackException>(() => store.OpenAsync(path, reload: true, selectedEncoding: new UTF8Encoding(false)));
+        Assert.Equal(bytes, await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
+        Assert.EndsWith(" edit", store.Markdown);
+        Assert.True(store.IsDirty);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

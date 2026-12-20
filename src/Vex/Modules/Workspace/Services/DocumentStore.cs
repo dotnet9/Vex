@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using CodeWF.Toolkit.EventBus;
@@ -22,8 +23,35 @@ public sealed class DocumentStore
     private static readonly string[] SupportedExtensions = [".md", ".markdown", ".mdown", ".txt"];
 
     private readonly DocumentHistory _history = new();
+    private static readonly object CommitLock = new();
     private readonly System.Threading.SemaphoreSlim _writes = new(1, 1);
     private int _documentId;
+    private DiskState? _diskBaseline;
+    public DocumentHistory History => _history;
+    public Guid SourceId { get; } = Guid.NewGuid();
+    internal int DocumentId => _documentId;
+    internal bool Saving => _writes.CurrentCount == 0;
+
+    internal sealed record DiskState(byte[] Digest, bool Lossy);
+    internal sealed record Session(string? Path, string Markdown, string Baseline, DiskState? DiskBaseline, Encoding Encoding,
+        string NewlineMode, DateTime SavedAt, DocumentHistory.Snapshot History);
+
+    internal Session CaptureSession() => new(FilePath, Markdown, SavedBaseline, _diskBaseline, Encoding, NewlineMode,
+        SavedAtUtc, _history.Capture(Markdown));
+
+    internal void RestoreSession(Session session)
+    {
+        _documentId++;
+        FilePath = session.Path;
+        Markdown = session.Markdown;
+        SavedBaseline = session.Baseline;
+        _diskBaseline = session.DiskBaseline;
+        Encoding = session.Encoding;
+        NewlineMode = session.NewlineMode;
+        SavedAtUtc = session.SavedAt;
+        _history.Restore(session.History);
+        NotifyDocument();
+    }
 
     public DocumentStore()
     {
@@ -68,9 +96,9 @@ public sealed class DocumentStore
         }
         try
         {
-            if (!File.Exists(FilePath)) return true;
-            var current = File.ReadAllText(FilePath!, Encoding);
-            return !string.Equals(current, ConvertNewline(SavedBaseline), StringComparison.Ordinal);
+            if (_diskBaseline is null || !File.Exists(FilePath)) return true;
+            using var current = File.OpenRead(FilePath!);
+            return !SHA256.HashData(current).AsSpan().SequenceEqual(_diskBaseline.Digest);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
@@ -100,7 +128,7 @@ public sealed class DocumentStore
         var change = DocumentHistory.LocateChange(Markdown, target);
         Markdown = change.Markdown;
         EventBus.Default.Publish(new MarkdownTextChangedCommand(
-            Markdown, 1, 1, Markdown.Count(c => c == '\n') + 1));
+            Markdown, 1, 1, Markdown.Count(c => c == '\n') + 1) { DocumentSource = SourceId });
         return change;
     }
 
@@ -110,32 +138,48 @@ public sealed class DocumentStore
         return SupportedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
     }
 
-    public async Task<DocumentSnapshot> OpenAsync(string path, bool reload = false, string? reviewed = null)
+    public async Task<DocumentSnapshot> OpenAsync(string path, bool reload = false, string? reviewed = null,
+        Encoding? selectedEncoding = null)
     {
         var document = _documentId;
         var before = Markdown;
-        await using var stream = File.OpenRead(path);
-        using var reader = new StreamReader(stream, reload ? Encoding : new UTF8Encoding(false), detectEncodingFromByteOrderMarks: true);
-        var markdown = await reader.ReadToEndAsync();
+        var bytes = await File.ReadAllBytesAsync(path);
+        var fallback = reload && Encoding.CodePage is not (65001 or 1200 or 1201 or 12000 or 12001)
+            ? Encoding : new UTF8Encoding(false);
+        var requested = selectedEncoding ?? fallback;
+        using var reader = new StreamReader(new MemoryStream(bytes, writable: false), requested,
+            detectEncodingFromByteOrderMarks: selectedEncoding is null || requested.CodePage == 65001);
+        var markdown = reader.ReadToEnd();
+        var decoded = reader.CurrentEncoding;
+        var lossy = false;
+        if (markdown.Contains('\uFFFD') || selectedEncoding is not null)
+        {
+            var strict = (Encoding)decoded.Clone();
+            strict.DecoderFallback = DecoderFallback.ExceptionFallback;
+            try
+            {
+                strict.GetCharCount(bytes);
+            }
+            catch (DecoderFallbackException error) when (selectedEncoding is null)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[Document.Encoding] {error.Message}", error);
+                lossy = true;
+            }
+        }
         if (document != _documentId || Markdown != before) throw new IOException(path);
         if (reload && (!IsCurrent(path) || reviewed is not null && reviewed != markdown)) throw new DocumentConflictException(path);
-        return Apply(path, markdown, reader.CurrentEncoding, resetHistory: !reload);
+        return Apply(path, markdown, selectedEncoding ?? decoded, resetHistory: !reload, new DiskState(SHA256.HashData(bytes), lossy));
     }
 
     public bool IsCurrent(string path) => FilePath is not null && string.Equals(Path.GetFullPath(FilePath),
         Path.GetFullPath(path), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
-
-    public void UseEncoding(Encoding encoding)
-    {
-        Encoding = encoding;
-    }
 
     public void Relocate(string path)
     {
         _documentId++;
         FilePath = path;
         SavedAtUtc = File.GetLastWriteTimeUtc(path);
-        EventBus.Default.Publish(new MarkdownDocumentChangedCommand(Markdown, path));
+        NotifyDocument();
     }
 
     public DocumentSnapshot LoadNew(string markdown = "")
@@ -153,11 +197,14 @@ public sealed class DocumentStore
         try
         {
             if (document != _documentId) return;
-            await WriteAtomicallyAsync(path, markdown, encoding, document);
-            if (document != _documentId) return;
+            var diskText = ConvertNewline(markdown);
+            if (IsCurrent(path) && _diskBaseline is { Lossy: true }) throw new InvalidDataException(path);
+            var baseline = await WriteAtomicallyAsync(path, diskText, encoding, document);
+            if (document != _documentId || baseline is null) return;
+            _diskBaseline = baseline;
             if (before == Markdown)
             {
-                Apply(path, markdown, encoding, resetHistory: false);
+                Apply(path, markdown, encoding, resetHistory: false, baseline);
             }
             else
             {
@@ -165,9 +212,9 @@ public sealed class DocumentStore
                 SavedBaseline = markdown;
                 Encoding = encoding;
                 SavedAtUtc = File.GetLastWriteTimeUtc(path);
-                EventBus.Default.Publish(new MarkdownDocumentChangedCommand(Markdown, path));
+                NotifyDocument();
             }
-            EventBus.Default.Publish(new DocumentSavedCommand(path));
+            EventBus.Default.Publish(new DocumentSavedCommand(path) { DocumentSource = SourceId });
         }
         finally
         {
@@ -193,17 +240,21 @@ public sealed class DocumentStore
         }
         _history.Record(markdown, coalesce);
         Markdown = markdown;
-        EventBus.Default.Publish(new MarkdownTextChangedCommand(markdown, 1, 1, markdown.Count(c => c == '\n') + 1));
+        EventBus.Default.Publish(new MarkdownTextChangedCommand(markdown, 1, 1, markdown.Count(c => c == '\n') + 1) { DocumentSource = SourceId });
     }
 
-    private DocumentSnapshot Apply(string? path, string markdown, Encoding encoding, bool resetHistory)
+    private void NotifyDocument() => EventBus.Default.Publish(
+        new MarkdownDocumentChangedCommand(Markdown, FilePath) { DocumentSource = SourceId });
+
+    private DocumentSnapshot Apply(string? path, string markdown, Encoding encoding, bool resetHistory, DiskState? baseline = null)
     {
         var unchanged = string.Equals(Markdown, markdown, StringComparison.Ordinal);
         FilePath = string.IsNullOrEmpty(path) ? null : path;
         Markdown = markdown;
         SavedBaseline = markdown;
+        _diskBaseline = baseline;
         Encoding = encoding;
-        SavedAtUtc = File.Exists(FilePath!) ? File.GetLastWriteTimeUtc(FilePath!) : DateTime.MinValue;
+        SavedAtUtc = File.Exists(path) ? File.GetLastWriteTimeUtc(path) : DateTime.MinValue;
         if (resetHistory)
         {
             _documentId++;
@@ -213,27 +264,35 @@ public sealed class DocumentStore
         {
             _history.Record(markdown, coalesceWithPrevious: false);
         }
-        EventBus.Default.Publish(new MarkdownDocumentChangedCommand(markdown, FilePath));
+        NotifyDocument();
         return new DocumentSnapshot { FilePath = path ?? string.Empty, Markdown = markdown, Encoding = encoding };
     }
 
     private string ConvertNewline(string markdown) => NewlineMode switch
-{
+    {
         "lf" => markdown.Replace("\r\n", "\n"),
         "crlf" => markdown.Replace("\r\n", "\n").Replace("\n", "\r\n"),
         _ => markdown,
     };
 
-    private async Task WriteAtomicallyAsync(string path, string markdown, Encoding encoding, int document)
+    private async Task<DiskState?> WriteAtomicallyAsync(string path, string markdown, Encoding encoding, int document)
     {
         var directory = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
         var temporary = Path.Combine(directory, "." + Path.GetFileName(path) + "." + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
-            await File.WriteAllTextAsync(temporary, ConvertNewline(markdown), encoding);
-            if (document != _documentId) return;
-            if (IsCurrent(path) && HasExternalChanges()) throw new DocumentConflictException(path);
-            File.Move(temporary, path, overwrite: true);
+            var strict = (Encoding)encoding.Clone();
+            strict.EncoderFallback = EncoderFallback.ExceptionFallback;
+            await File.WriteAllTextAsync(temporary, markdown, strict);
+            byte[] digest;
+            using (var stream = File.OpenRead(temporary)) digest = SHA256.HashData(stream);
+            lock (CommitLock)
+            {
+                if (document != _documentId) return null;
+                if (IsCurrent(path) && HasExternalChanges()) throw new DocumentConflictException(path);
+                File.Move(temporary, path, overwrite: true);
+            }
+            return new DiskState(digest, false);
         }
         finally
         {

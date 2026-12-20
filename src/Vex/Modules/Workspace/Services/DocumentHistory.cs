@@ -11,9 +11,29 @@ public sealed class DocumentHistory
     public const int MaxCoalesceChars = 32;
     private static readonly TimeSpan CoalesceWindow = TimeSpan.FromMilliseconds(650);
 
-    public static Func<string, (int Start, int Length)>? SelectionProbe { get; set; }
+    public Func<string, (int Start, int Length)>? SelectionProbe { get; set; }
 
-    private static (string Markdown, int Start, int Length)? _pendingRestore;
+    private (string Markdown, int Start, int Length)? _pendingRestore;
+
+    internal sealed record Snapshot(
+        (string Markdown, (int Start, int Length)? Selection)[] States, int Index,
+        DateTimeOffset LastRecord, (string Markdown, int Start, int Length)? Pending);
+
+    internal Snapshot Capture(string markdown)
+    {
+        var pending = CaptureSelection(markdown) is { } selection
+            ? (markdown, selection.Start, selection.Length) : _pendingRestore;
+        return new([.. _states], _index, _lastRecordUtc, pending);
+    }
+
+    internal void Restore(Snapshot snapshot)
+    {
+        _states.Clear();
+        _states.AddRange(snapshot.States);
+        _index = snapshot.Index;
+        _lastRecordUtc = snapshot.LastRecord;
+        _pendingRestore = snapshot.Pending;
+    }
 
     private readonly TimeProvider _clock;
     private readonly List<(string Markdown, (int Start, int Length)? Selection)> _states = [];
@@ -94,9 +114,9 @@ public sealed class DocumentHistory
         return Activate(_states[_index]);
     }
 
-    public static (string Markdown, int Start, int Length)? PeekPendingRestore() => _pendingRestore;
+    public (string Markdown, int Start, int Length)? PeekPendingRestore() => _pendingRestore;
 
-    public static (string Markdown, int Start, int Length)? TakePendingRestore()
+    public (string Markdown, int Start, int Length)? TakePendingRestore()
     {
         var pending = _pendingRestore;
         _pendingRestore = null;
@@ -109,7 +129,7 @@ public sealed class DocumentHistory
         return entry.Markdown;
     }
 
-    private static (int Start, int Length)? CaptureSelection(string markdown)
+    private (int Start, int Length)? CaptureSelection(string markdown)
     {
         var probe = SelectionProbe;
         if (probe is null)

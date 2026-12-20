@@ -201,6 +201,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
                         }
                         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
                         {
+                            CodeWF.Toolkit.Logging.Logger.Warn($"[WorkspaceFile.Read] {exception.Message}", exception);
                         }
                     }
                     return result.OrderByDescending(entry => entry.IsDirectory)
@@ -487,7 +488,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
                 }
             }
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException canceled) { System.Diagnostics.Trace.TraceInformation("[WorkspaceFile] {0}", canceled.Message); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Publish(session, [], [path], false, ex);
