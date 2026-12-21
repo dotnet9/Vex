@@ -876,7 +876,7 @@ public sealed partial class WorkbenchView
     private void GenerateMcpToken()
     {
         Vm.GenerateMcpToken();
-        Vm.SetStatus("MCP token generated");
+        Vm.SetStatus(T(VexL.SettingsMcpTokenGenerated));
     }
 
     private void ToggleMcp()

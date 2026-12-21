@@ -1551,6 +1551,7 @@ namespace Vex
         public static readonly string SettingsMcpGenerateToken = "Vex.VexL.SettingsMcpGenerateToken";
         public static readonly string SettingsMcpEnable = "Vex.VexL.SettingsMcpEnable";
         public static readonly string SettingsMcpDisable = "Vex.VexL.SettingsMcpDisable";
+        public static readonly string SettingsMcpTokenGenerated = "Vex.VexL.SettingsMcpTokenGenerated";
         public static readonly string SettingsMcpTokenMissing = "Vex.VexL.SettingsMcpTokenMissing";
         public static readonly string NoticeSaveFailedFormat = "Vex.VexL.NoticeSaveFailedFormat";
         public static readonly string NoticeRetrySave = "Vex.VexL.NoticeRetrySave";
