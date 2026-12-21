@@ -143,6 +143,188 @@ public sealed class TypographyService
         };
     }
 
+    /// <summary>把主题 rules 文本解析为 StreamMark 单实例渲染的全量样式；仅取标题/引用/段落/字体属性，颜色依赖 accent/decoration 解析。</summary>
+    public StreamMark.AwAUI.Rendering.MarkdownStyle BuildMarkdownStyle(string key, bool dark, double size, double leading)
+    {
+        var theme = Find(key);
+        var accent = dark ? theme?.DarkColor : theme?.LightColor;
+        var decoration = Decoration(key, dark);
+        var baseForeground = ReadingTheme(key, dark).Foreground;
+        var neutralBorder = dark ? "#3D444D" : "#D0D7DE";
+        var headingRules = new Dictionary<int, StreamMark.AwAUI.Rendering.MarkdownStyle.HeadingRule>();
+        double? paragraphIndent = null;
+        AwAUI.Color? quoteBackground = null;
+        float? quoteRadius = null;
+        if (theme is not null)
+        {
+            foreach (var (selectorGroup, declarations) in ParseRuleBlocks(theme.Rules))
+            foreach (var selector in selectorGroup.Split(','))
+            {
+                var name = selector.Trim();
+                var level = name.Length == 7 && name.StartsWith("BODY h", StringComparison.Ordinal) && char.IsAsciiDigit(name[6])
+                    ? name[6] - '0'
+                    : default(int?);
+                if (level is { } headingLevel)
+                {
+                    var rule = BuildHeadingRule(declarations, headingLevel, size, accent, decoration, neutralBorder, dark, baseForeground);
+                    if (headingRules.TryGetValue(headingLevel, out var existing))
+                    {
+                        existing.FontSizeScale ??= rule.FontSizeScale;
+                        existing.FontWeight ??= rule.FontWeight;
+                        existing.Alignment ??= rule.Alignment;
+                        existing.Foreground ??= rule.Foreground;
+                        existing.BorderColor ??= rule.BorderColor;
+                        existing.BorderThickness ??= rule.BorderThickness;
+                        existing.BorderBottomPadding ??= rule.BorderBottomPadding;
+                        existing.TopMargin ??= rule.TopMargin;
+                        existing.BackgroundColor ??= rule.BackgroundColor;
+                        existing.BackgroundPaddingX ??= rule.BackgroundPaddingX;
+                        existing.BackgroundPaddingY ??= rule.BackgroundPaddingY;
+                        existing.BackgroundCornerRadius ??= rule.BackgroundCornerRadius;
+                    }
+                    else
+                    {
+                        headingRules[headingLevel] = rule;
+                    }
+                }
+                else if (name == "BODY blockquote" && quoteBackground is null)
+                {
+                    foreach (var (property, value) in ParseDeclarations(declarations))
+                    {
+                        if (property == "background" || property == "background-color")
+                        {
+                            if (ResolveColor(value, accent, decoration, dark) is { } color) quoteBackground = color;
+                        }
+                        else if (property == "border-radius" && float.TryParse(value.TrimEnd("px"), System.Globalization.CultureInfo.InvariantCulture, out var radius))
+                        {
+                            quoteRadius = radius;
+                        }
+                    }
+                }
+                else if (name == "BODY p" && paragraphIndent is null)
+                {
+                    var indent = ExtractDeclaration(declarations, "text-indent");
+                    if (indent.EndsWith("em") && double.TryParse(indent[..^2], System.Globalization.CultureInfo.InvariantCulture, out var ems))
+                        paragraphIndent = ems * size;
+                    else if (indent.EndsWith("px") && double.TryParse(indent[..^2], System.Globalization.CultureInfo.InvariantCulture, out var px))
+                        paragraphIndent = px;
+                }
+            }
+        }
+        var basis = ReadingTheme(key, dark) with
+        {
+            FontSize = (float)size,
+            LineHeight = (float)(size * leading),
+            Leading = leading,
+        };
+        return basis.ToMarkdownStyle(
+            headingRules.Count > 0 ? headingRules : null,
+            quoteBackground,
+            quoteRadius,
+            paragraphIndent);
+    }
+
+    private static StreamMark.AwAUI.Rendering.MarkdownStyle.HeadingRule BuildHeadingRule(
+        string declarations, int level, double size, string? accent, string decoration, string neutralBorder,
+        bool dark, AwAUI.Color baseForeground)
+    {
+        var rule = new StreamMark.AwAUI.Rendering.MarkdownStyle.HeadingRule();
+        foreach (var (property, value) in ParseDeclarations(declarations))
+        {
+            if (property == "font-size" && value.EndsWith("em")
+                && double.TryParse(value[..^2], System.Globalization.CultureInfo.InvariantCulture, out var scale))
+            {
+                rule.FontSizeScale = scale;
+            }
+        }
+        var emSize = (rule.FontSizeScale ?? 1.0) * size;
+        foreach (var (property, value) in ParseDeclarations(declarations))
+        {
+            double? em = null;
+            if (value.EndsWith("em")
+                && double.TryParse(value[..^2], System.Globalization.CultureInfo.InvariantCulture, out var emValue))
+            {
+                em = emValue * emSize;
+            }
+            switch (property)
+            {
+                case "font-weight":
+                    if (int.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var weight)) rule.FontWeight = weight;
+                    break;
+                case "color":
+                    rule.Foreground = value == "var(--typography-accent)" && AwAUI.Color.TryParse(accent, out var accentColor) ? accentColor
+                        : value == "var(--type-decoration)" && AwAUI.Color.TryParse(decoration, out var decorationColor) ? decorationColor
+                        : value == "var(--fg)" ? baseForeground
+                        : AwAUI.Color.TryParse(value, out var directColor) ? directColor
+                        : (AwAUI.Color?)null;
+                    break;
+                case "text-align":
+                    rule.Alignment = value switch
+                    {
+                        "center" => AwAUI.Text.TextAlign.Center,
+                        "right" => AwAUI.Text.TextAlign.Right,
+                        _ => AwAUI.Text.TextAlign.Left,
+                    };
+                    break;
+                case "border-bottom" or "border-left":
+                    var borderParts = value.Split(' ', 3);
+                    if (borderParts.Length == 3
+                        && double.TryParse(borderParts[0].TrimEnd("px"), System.Globalization.CultureInfo.InvariantCulture, out var thickness))
+                    {
+                        rule.BorderThickness = thickness;
+                        rule.BorderColor = ResolveColor(borderParts[2], accent, decoration, dark)
+                            ?? (borderParts[2] == "var(--border)" ? AwAUI.Color.Parse(neutralBorder) : null);
+                        if (property == "border-bottom") rule.BorderBottomPadding = em;
+                    }
+                    break;
+                case "background" or "background-color":
+                    if (ResolveColor(value, accent, decoration, dark) is { } backgroundColor)
+                    {
+                        rule.BackgroundColor = backgroundColor;
+                        var padding = ExtractDeclaration(declarations, "padding");
+                        if (padding.Length > 0)
+                        {
+                            var parts = padding.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                            var vertical = parts[0].EndsWith("em") && double.TryParse(parts[0][..^2], System.Globalization.CultureInfo.InvariantCulture, out var vEm) ? vEm * emSize : 0;
+                            var horizontal = parts.Length > 1 && parts[1].EndsWith("em") && double.TryParse(parts[1][..^2], System.Globalization.CultureInfo.InvariantCulture, out var hEm) ? hEm * emSize : vertical;
+                            rule.BackgroundPaddingY = vertical;
+                            rule.BackgroundPaddingX = horizontal;
+                        }
+                    }
+                    break;
+                case "margin-top":
+                    rule.TopMargin = em ?? 0;
+                    break;
+            }
+        }
+        return rule;
+    }
+
+    internal static AwAUI.Color? ResolveColor(string value, string? accent, string decoration, bool dark)
+    {
+        var token = value.Trim();
+        if (token.StartsWith("color-mix("))
+        {
+            var open = token.IndexOf('(');
+            var close = token.LastIndexOf(')');
+            var inner = token[(open + 1)..close];
+            var parts = inner.Split(',');
+            var sourceToken = parts.Length > 1 ? parts[1].Trim() : string.Empty;
+            var separator = sourceToken.LastIndexOf(' ');
+            if (separator <= 0) return null;
+            var source = sourceToken[..separator].Trim();
+            var percentText = sourceToken[(separator + 1)..].Trim().TrimEnd('%');
+            if (!double.TryParse(percentText, System.Globalization.CultureInfo.InvariantCulture, out var percent)) return null;
+            var baseColor = source == "var(--typography-accent)" ? accent
+                : source == "var(--type-decoration)" ? decoration
+                : null;
+            if (baseColor is null || !AwAUI.Color.TryParse(baseColor, out var parsed)) return null;
+            return parsed.WithAlpha((float)(percent / 100.0));
+        }
+        if (token.StartsWith("var(")) return null;
+        return AwAUI.Color.TryParse(token, out var direct) ? direct : null;
+    }
+
     public bool IsBuiltIn(string key) => _themes.Find(theme => string.Equals(theme.Key, key, StringComparison.OrdinalIgnoreCase)) is not null
         && _custom.Find(spec => spec.Key == key) is null;
 

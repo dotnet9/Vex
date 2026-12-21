@@ -1,37 +1,30 @@
 @using AwA.Arc
 
 <div class="preview-pane" data-typography="@Vm.TypographyKey" data-heading="@Vm.TypographyService.HeadingStyle(Vm.TypographyKey)" style="@AccentStyle()">
-    @if (UseDocumentBlocks())
-    {
-        <InstantPane Vm="@Vm" Reader="true" ReaderReady="RegisterReader" LanguageVersion="@LanguageVersion" />
-    }
-    else
-    {
-        <div class="preview-body" @onpointerdown="e => RecordPress(e)">
-            @if (string.IsNullOrEmpty((_preview?.Value ?? string.Empty)))
+    <div class="preview-body" @onpointerdown="e => RecordPress(e)" @onwheel="OnPreviewWheel">
+        @if (string.IsNullOrEmpty((_preview?.Value ?? string.Empty)))
+        {
+            <text class="preview-empty">@T(VexL.WorkbenchPreviewEmpty)</text>
+        }
+        else
+        {
+            @if (Vm.FrontMatterEntries is { Count: > 0 } entries)
             {
-                <text class="preview-empty">@T(VexL.WorkbenchPreviewEmpty)</text>
+                <div class="md-frontmatter">
+                    <text class="fm-title">@T(VexL.FrontMatterTitle)</text>
+                    @foreach (var entry in entries)
+                    {
+                        <div @key="entry.Key" class="fm-row">
+                            <text class="fm-key">@entry.Key</text>
+                            <text class="fm-value">@entry.Value</text>
+                        </div>
+                    }
+                </div>
             }
-            else
-            {
-                @if (Vm.FrontMatterEntries is { Count: > 0 } entries)
-                {
-                    <div class="md-frontmatter">
-                        <text class="fm-title">@T(VexL.FrontMatterTitle)</text>
-                        @foreach (var entry in entries)
-                        {
-                            <div @key="entry.Key" class="fm-row">
-                                <text class="fm-key">@entry.Key</text>
-                                <text class="fm-value">@entry.Value</text>
-                            </div>
-                        }
-                    </div>
-                }
-                <Markdown @key="(Pipeline.Services, Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@(_preview?.Value ?? string.Empty)" IsTaskInteractionEnabled="true" BlockSpacing="18" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_typeSize.Value" LineHeight="@_typeLeading.Value" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" OnLinkClicked="OnLinkClicked" />
-            }
-        </div>
-        <DocumentWatermark Vm="@Vm" />
-    }
+            <Markdown @key="(Pipeline.Services, Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@(_preview?.Value ?? string.Empty)" IsTaskInteractionEnabled="true" BlockSpacing="18" StyleOverride="@BuildMarkdownStyle()" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_typeSize.Value" LineHeight="@_typeLeading.Value" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" OnLinkClicked="OnLinkClicked" />
+        }
+    </div>
+    <DocumentWatermark Vm="@Vm" />
     @if (_linkMenu.Value is { } link)
     {
         <div class="block-menu-dismiss" @onclick="CloseReaderMenu"></div>

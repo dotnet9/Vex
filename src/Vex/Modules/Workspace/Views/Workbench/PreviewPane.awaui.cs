@@ -17,29 +17,6 @@ public sealed partial class PreviewPane
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
     public int LanguageVersion { get; set; }
-    private string? _checkedBody;
-    private bool _useBlocks;
-
-    private bool UseDocumentBlocks()
-    {
-        var body = _preview?.Value;
-        if (_checkedBody == body) return _useBlocks;
-        _checkedBody = body;
-        _useBlocks = !string.IsNullOrWhiteSpace(body) && body.Length <= 24000 && CanRender(Vm.InstantBlocks());
-        return _useBlocks;
-    }
-
-    private static bool CanRender(System.Collections.Generic.IReadOnlyList<InstantBlock> blocks)
-    {
-        if (blocks.Count is 0 or > 100) return false;
-        foreach (var block in blocks)
-        {
-            if (block.Kind is "frontmatter" or "code" or "math" or "heading" or "paragraph" or "quote" or
-                "alert" or "rule" or "list" || block.Table is not null) continue;
-            return false;
-        }
-        return true;
-    }
 
     public DocumentMarkdownPipeline Pipeline { get; } = new();
 
@@ -136,21 +113,14 @@ public sealed partial class PreviewPane
         _previewAdapter = null;
         _preview = null;
         _view = null;
+        ReaderSelectionCopyQuery = null;
     }
 
     private void OnAppThemeChanged()
     {
         RefreshWritingMetrics();
         ApplyTypographyStylesheet();
-        if (_view is not null)
-        {
-            _view.Theme = BuildTheme();
-        }
-    }
-
-    private StreamMark.AwAUI.Themes.StreamMarkTheme BuildTheme()
-    {
-        return Vm.TypographyService.ReadingTheme(Vm.TypographyKey, Vm.ThemeService.IsDark);
+        Invalidate();
     }
 
     private string AccentStyle()
@@ -161,20 +131,32 @@ public sealed partial class PreviewPane
         return FormattableString.Invariant($"--typography-accent:{accent};--type-decoration:{decoration};");
     }
 
+    private StreamMark.AwAUI.Themes.StreamMarkTheme BuildTheme()
+    {
+        return Vm.TypographyService.ReadingTheme(Vm.TypographyKey, Vm.ThemeService.IsDark);
+    }
+
+    private StreamMark.AwAUI.Rendering.MarkdownStyle BuildMarkdownStyle()
+    {
+        var (size, leading) = Vm.TypographyService.ReadingMetrics(Vm.TypographyKey, Vm.ThemeService.MarkdownDensity);
+        size *= Vm.ReadingZoom / 100;
+        return Vm.TypographyService.BuildMarkdownStyle(Vm.TypographyKey, Vm.ThemeService.IsDark, size, leading);
+    }
+
     private void OnMarkdownReady(Markdown markdown)
     {
         _view = markdown.View;
         if (_view is not null)
         {
-            _view.Theme = BuildTheme();
             RegisterReader(_view);
+            ReaderSelectionCopyQuery = () => _view?.SelectionController.GetSelectedText();
             Root?.RequestAfterLayout(HighlightPreview);
         }
     }
 
     private void HighlightPreview()
     {
-        if (_view is null || _useBlocks || _preview is null) return;
+        if (_view is null || _preview is null) return;
         var body = _preview.Peek();
         var origin = Vm.Markdown.Length - body.Length;
         RenderedFindHighlights.Apply(_view, body, origin, Vm.FindMatches, Vm.CurrentMatch);
@@ -185,6 +167,15 @@ public sealed partial class PreviewPane
     private void RecordPress(PointerEvent press)
     {
         _press = press;
+    }
+
+    private void OnPreviewWheel(WheelEvent e)
+    {
+        if (!e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control)) return;
+        e.PreventDefault();
+        var step = e.DeltaY < 0 ? 10 : -10;
+        var next = Math.Clamp(Vm.ReadingZoom + step, 50, 200);
+        if (next != Vm.ReadingZoom) Vm.SetReadingZoom(next);
     }
 
     private void OnLinkClicked(LinkClickedEventArgs args)

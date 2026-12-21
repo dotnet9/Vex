@@ -85,26 +85,20 @@ public sealed class ReadingTypographyTests : IDisposable
     }
 
     [Fact]
-    public void MixedDocument_ReaderPath_CarriesThemeScopeMarkers()
+    public void ReaderView_UsesSingleInstanceAndCarriesScope()
     {
         var (root, vm) = MountWorkbench("light");
         vm.SetMarkdown(Sample);
         vm.SetLayout("read");
         PumpAll(root);
 
-        var pane = root.RootElement.ByClass("instant-pane-root");
-        Assert.True(pane.HasClass("reader"));
-        Assert.Equal(vm.TypographyKey, pane.GetAttribute("data-typography"));
-        Assert.Empty(root.RootElement.CollectByClass("preview-body"));
-        Assert.Equal(8, root.RootElement.CollectByClass("instant-block").Count);
-        Assert.Equal(3, root.RootElement.CollectByClass("heading-label").Count);
-        Assert.Single(root.RootElement.CollectByClass("plain-quote"));
-        Assert.Single(root.RootElement.CollectByClass("plain-paragraph"));
-        Assert.Equal(2, root.RootElement.CollectByClass("paragraph-text").Count);
+        Assert.NotNull(root.RootElement.ByClass("preview-body"));
+        Assert.Empty(root.RootElement.CollectByClass("instant-pane-root"));
+        Assert.Equal(vm.TypographyKey, root.RootElement.ByClass("preview-pane").GetAttribute("data-typography"));
     }
 
     [Fact]
-    public void ReaderThemeSwitch_UpdatesScopeMarkerAndKeepsBlocks()
+    public void ReaderThemeSwitch_UpdatesScopeMarkerOnSingleInstance()
     {
         var (root, vm) = MountWorkbench("light");
         vm.SetMarkdown(Sample);
@@ -112,14 +106,13 @@ public sealed class ReadingTypographyTests : IDisposable
         PumpAll(root);
         vm.SetTypography("GeekBlack");
         PumpAll(root);
-        Assert.Equal("GeekBlack", root.RootElement.ByClass("instant-pane-root").GetAttribute("data-typography"));
-        Assert.Equal(3, root.RootElement.CollectByClass("heading-label").Count);
+        Assert.Equal("GeekBlack", root.RootElement.ByClass("preview-pane").GetAttribute("data-typography"));
+        Assert.NotEmpty(root.RootElement.CollectByClass("preview-body"));
 
         vm.SetTypography("InkBlack");
         PumpAll(root);
-        Assert.Equal("InkBlack", root.RootElement.ByClass("instant-pane-root").GetAttribute("data-typography"));
-        Assert.True(root.RootElement.ByClass("instant-pane-root").HasClass("reader"));
-        Assert.Single(root.RootElement.CollectByClass("plain-quote"));
+        Assert.Equal("InkBlack", root.RootElement.ByClass("preview-pane").GetAttribute("data-typography"));
+        Assert.NotNull(root.RootElement.ByClass("preview-body"));
     }
 
     [Fact]
@@ -136,7 +129,7 @@ public sealed class ReadingTypographyTests : IDisposable
     }
 
     [Fact]
-    public void LinkTableDocument_RendersThroughThemedReaderPath()
+    public void LinkTableDocument_RendersThroughSingleInstance()
     {
         const string document =
             "# 链接测试\n\n普通段落。\n\n| 类型 | 链接 |\n| --- | --- |\n| 网页 | [example](https://example.com) |\n| 文档 | [子文档](./子文档.md) |\n";
@@ -146,9 +139,8 @@ public sealed class ReadingTypographyTests : IDisposable
         vm.SetLayout("read");
         PumpAll(root);
 
-        var reader = root.RootElement.ByClass("instant-pane-root");
-        Assert.True(reader.HasClass("reader"));
-        Assert.Equal("GeekBlack", reader.GetAttribute("data-typography"));
-        Assert.NotEmpty(root.RootElement.CollectByClass("heading-label"));
+        Assert.Equal("GeekBlack", root.RootElement.ByClass("preview-pane").GetAttribute("data-typography"));
+        Assert.NotNull(root.RootElement.ByClass("preview-body"));
+        Assert.Empty(root.RootElement.CollectByClass("instant-pane-root"));
     }
 }

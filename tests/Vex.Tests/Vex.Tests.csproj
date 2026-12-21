@@ -9,7 +9,7 @@
     <NoWarn>$(NoWarn);xUnit1051;xUnit1031</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="AwAUI.Arc.StreamMark" />
+    <ProjectReference Include="../../src/AwA.Arc.StreamMark/AwA.Arc.StreamMark.csproj" />
     <PackageReference Include="AwAUI.Headless" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" />

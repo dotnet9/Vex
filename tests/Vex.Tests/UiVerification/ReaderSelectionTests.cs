@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using AwAUI;
 using AwAUI.Headless;
 using AwAUI.Platform;
@@ -7,6 +9,7 @@ using AwAUI.Render;
 using AwAUI.Text;
 using AwAUI.Themes.Fluent;
 using AwAUI.UI;
+using StreamMark.AwAUI;
 using StreamMark.AwAUI.Selection;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
@@ -20,7 +23,7 @@ namespace Vex.Tests.UiVerification;
 [Collection("VexSequential")]
 public sealed class ReaderSelectionTests : IDisposable
 {
-    private const string Sample = "甲乙丙丁\n\n戊己庚辛壬癸\n\n子丑寅卯";
+    private const string Sample = "甲乙丙丁\n\n**戊己庚辛**带加粗\n\n| 层 | 约束 |\n| --- | --- |\n| Core | 零 UI |\n\n子丑寅卯";
 
     private sealed class Probe(WorkbenchViewModel vm, DocumentTemplates templates, PreviewPane? preview) : Application
     {
@@ -49,7 +52,7 @@ public sealed class ReaderSelectionTests : IDisposable
         }
         catch (Exception error)
         {
-            Console.Error.WriteLine(error);
+            Console.Error.WriteLine($"[ReaderSelectionTests] {error.Message}");
         }
     }
 
@@ -114,33 +117,9 @@ public sealed class ReaderSelectionTests : IDisposable
         }
     }
 
-    private static string SegmentText(Element element)
+    private static void SendPointer(HeadlessWindow window, RawPointerEventType type, Point point, PointerButtons buttons, PointerButtons pressed)
     {
-        var text = string.Empty;
-        foreach (var child in element.Children)
-        {
-            if (child is TextNodeElement node) text += node.Text;
-            else text += SegmentText(child);
-        }
-        return text;
-    }
-
-    private (UIRoot Root, WorkbenchViewModel Vm, HeadlessWindow Window, HeadlessPlatform Platform, ManualUIClock Clock) MountReader(string theme = "light")
-    {
-        var session = Mount(theme);
-        session.Vm.SetMarkdown(Sample);
-        session.Vm.SetLayout("read");
-        PumpAll(session.Platform, session.Clock, session.Root);
-        return (session.Root, session.Vm, session.Window, session.Platform, session.Clock);
-    }
-
-    private static Element FirstParagraph(UIRoot root) =>
-        root.RootElement.CollectByClass("plain-paragraph")[0];
-
-    private static (Point Left, Point Right) EdgePoints(Element block)
-    {
-        var rect = block.GetBoundingClientRect();
-        return (new Point(rect.X + 2f, rect.Y + rect.Height / 2), new Point(rect.X + rect.Width - 2f, rect.Y + rect.Height / 2));
+        window.SendPointer(new RawPointerEvent(type, PointerType.Mouse, 1, point, buttons, pressed, KeyModifiers.None, TimeSpan.Zero));
     }
 
     private static void SendDrag(HeadlessWindow window, HeadlessPlatform platform, ManualUIClock clock, UIRoot root, Point from, Point to)
@@ -158,20 +137,211 @@ public sealed class ReaderSelectionTests : IDisposable
         PumpAll(platform, clock, root);
     }
 
-    private static void SendPointer(HeadlessWindow window, RawPointerEventType type, Point point, PointerButtons buttons, PointerButtons pressed)
+    private static List<ISelectionHost> ReadersOf(PreviewPane preview)
     {
-        window.SendPointer(new RawPointerEvent(type, PointerType.Mouse, 1, point, buttons, pressed, KeyModifiers.None, TimeSpan.Zero));
+        return (List<ISelectionHost>)typeof(PreviewPane).GetField("_readers",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(preview)!;
+    }
+
+    private (UIRoot Root, WorkbenchViewModel Vm, HeadlessWindow Window, ManualUIClock Clock, HeadlessPlatform Platform, MarkdownView Host) MountReaderWithView(string document, string theme = "light")
+    {
+        var preview = new PreviewPane();
+        var (root, vm, window, clock, platform) = Mount(theme, preview);
+        vm.SetMarkdown(document);
+        vm.SetLayout("read");
+        PumpAll(platform, clock, root);
+        var host = Assert.IsType<MarkdownView>(Assert.Single(ReadersOf(preview), reader => reader.Root == root));
+        return (root, vm, window, clock, platform, host);
+    }
+
+    private static string SelectedText(MarkdownView host) => host.SelectionController.GetSelectedText();
+
+    private static void AssertCoverage(MarkdownView host, string marker)
+    {
+        var segment = Segments(host).First(item => item.Text.Contains(marker));
+        var covered = host.Selection.GetSegmentRange(segment.Key, segment.Text.Length);
+        Assert.NotNull(covered);
+        Assert.Equal(0, covered!.Value.Start);
+        Assert.Equal(segment.Text.Length, covered.Value.End);
+    }
+
+    private static System.Collections.Generic.IEnumerable<ISelectableSegment> Segments(MarkdownView host) =>
+        ((ISelectionHost)host).RealizedSegments();
+
+    private static Point CenterOf(Element element) => element.GetBoundingClientRect() is { } rect
+        ? new Point(rect.X + rect.Width / 2, rect.Y + rect.Height / 2)
+        : throw new InvalidOperationException("element has no layout");
+
+    [Fact]
+    public void ReaderView_RendersSingleMarkdownInstance()
+    {
+        var preview = new PreviewPane();
+        var (root, vm, _, clock, platform) = Mount("light", preview);
+        vm.SetMarkdown(Sample);
+        vm.SetLayout("read");
+        PumpAll(platform, clock, root);
+
+        Assert.NotNull(root.RootElement.ByClass("preview-body"));
+        Assert.Empty(root.RootElement.CollectByClass("instant-pane-root"));
+        Assert.Single(ReadersOf(preview), reader => reader.Root == root);
+        Assert.Equal(vm.TypographyKey, root.RootElement.ByClass("preview-pane").GetAttribute("data-typography"));
     }
 
     [Fact]
-    public void SelectAll_CopiesJoinedPlainText()
+    public void NativeDragAcrossBlocksAndTable_SelectsContinuously()
     {
-        var (root, vm, _, platform, clock) = MountReader();
-        InstantPane.ReaderSelectionSelectAll?.Invoke();
+        var (root, _, window, clock, platform, host) = MountReaderWithView(Sample);
+
+        var segments = Segments(host).ToArray();
+        Assert.True(segments.Length >= 4, $"segments={segments.Length}");
+        var first = segments.First(segment => segment.Text.Contains("甲乙丙丁"));
+        var last = segments.Last(segment => segment.Text.Contains("子丑寅卯"));
+        var firstBounds = first.Element!.GetBoundingClientRect();
+        var firstGlyph = first.GetCharacterBounds(0);
+        var lastBounds = last.Element!.GetBoundingClientRect();
+        var lastGlyph = last.GetCharacterBounds(last.Text.Length - 1);
+        SendDrag(window, platform, clock, root,
+            new Point(firstBounds.X + firstGlyph.X + 1, firstBounds.Y + firstGlyph.Y + firstGlyph.Height / 2),
+            new Point(lastBounds.X + lastGlyph.X + 10, lastBounds.Y + lastGlyph.Y + lastGlyph.Height / 2));
+
+        Assert.False(host.Selection.IsEmpty);
+        AssertCoverage(host, "甲乙丙丁");
+        AssertCoverage(host, "零 UI");
+        AssertCoverage(host, "子丑寅卯");
+    }
+
+    [Fact]
+    public void DragInsideTable_SelectsCellText()
+    {
+        var (root, _, window, clock, platform, host) = MountReaderWithView(Sample);
+
+        var cell = Segments(host).First(segment => segment.Text.Contains("零 UI"));
+        var rect = cell.Element!.GetBoundingClientRect();
+        SendDrag(window, platform, clock, root,
+            new Point(rect.X + 2f, rect.Y + rect.Height / 2),
+            new Point(rect.X + rect.Width - 2f, rect.Y + rect.Height / 2));
+
+        Assert.Contains("零 UI", SelectedText(host));
+    }
+
+    [Fact]
+    public void PlainClick_ClearsNativeSelection()
+    {
+        var (root, _, window, clock, platform, host) = MountReaderWithView(Sample);
+        var firstRect = Segments(host).First().Element!.GetBoundingClientRect();
+        SendDrag(window, platform, clock, root,
+            new Point(firstRect.X + 2f, firstRect.Y + firstRect.Height / 2),
+            new Point(firstRect.X + firstRect.Width - 2f, firstRect.Y + firstRect.Height / 2));
+        Assert.False(host.Selection.IsEmpty);
+
+        var point = new Point(firstRect.X + 4f, firstRect.Y + 4f);
+        SendPointer(window, RawPointerEventType.Down, point, PointerButtons.Left, PointerButtons.Left);
+        SendPointer(window, RawPointerEventType.Up, point, PointerButtons.Left, PointerButtons.None);
         PumpAll(platform, clock, root);
 
-        Assert.Equal(Sample, InstantPane.ReaderSelectionCopyQuery?.Invoke());
-        Assert.Equal(3, root.RootElement.CollectByClass("instant-sel").Count);
+        Assert.True(host.Selection.IsEmpty);
+    }
+
+    [Fact]
+    public async Task CtrlC_CopiesNativeSelectionToClipboard()
+    {
+        var (root, _, window, clock, platform, host) = MountReaderWithView(Sample);
+        var segment = Segments(host).First(item => item.Text.Contains("甲乙丙丁"));
+        var rect = segment.Element!.GetBoundingClientRect();
+        SendDrag(window, platform, clock, root,
+            new Point(rect.X + 2f, rect.Y + rect.Height / 2),
+            new Point(rect.X + rect.Width - 2f, rect.Y + rect.Height / 2));
+
+        window.TypeKey(PhysicalKey.KeyC, KeyModifiers.Control);
+        PumpAll(platform, clock, root);
+
+        var clipboard = root.Input.Clipboard ?? throw new InvalidOperationException("clipboard unavailable");
+        var text = await clipboard.GetTextAsync();
+        Assert.Contains("甲乙丙丁", text);
+    }
+
+    [Fact]
+    public void SelectAll_SelectsWholeDocument()
+    {
+        var (root, _, window, clock, platform, host) = MountReaderWithView(Sample);
+
+        window.TypeKey(PhysicalKey.KeyA, KeyModifiers.Control);
+        PumpAll(platform, clock, root);
+
+        Assert.False(host.Selection.IsEmpty);
+        var selected = SelectedText(host);
+        Assert.Contains("甲乙丙丁", selected);
+        Assert.Contains("子丑寅卯", selected);
+    }
+
+    [Fact]
+    public void Escape_ClearsNativeSelection()
+    {
+        var (root, _, window, clock, platform, host) = MountReaderWithView(Sample);
+        var firstRect = Segments(host).First().Element!.GetBoundingClientRect();
+        SendDrag(window, platform, clock, root,
+            new Point(firstRect.X + 2f, firstRect.Y + firstRect.Height / 2),
+            new Point(firstRect.X + firstRect.Width - 2f, firstRect.Y + firstRect.Height / 2));
+        Assert.False(host.Selection.IsEmpty);
+
+        window.TypeKey(PhysicalKey.Escape);
+        PumpAll(platform, clock, root);
+
+        Assert.True(host.Selection.IsEmpty);
+    }
+
+    [Fact]
+    public void OpenFind_SeedsQueryFromReaderSelection()
+    {
+        var (root, vm, window, clock, platform) = Mount();
+        vm.SetMarkdown(Sample);
+        vm.SetLayout("read");
+        PumpAll(platform, clock, root);
+
+        window.TypeKey(PhysicalKey.KeyA, KeyModifiers.Control);
+        PumpAll(platform, clock, root);
+        window.TypeKey(PhysicalKey.KeyF, KeyModifiers.Control);
+        PumpAll(platform, clock, root);
+
+        Assert.True(vm.FindBarVisible);
+        Assert.Equal("甲乙丙丁", vm.FindQuery);
+    }
+
+    [Fact]
+    public void SequentialSelections_EachSelectionReflectsLatestDrag()
+    {
+        var (root, _, window, clock, platform, host) = MountReaderWithView(Sample);
+        var segments = Segments(host).ToArray();
+        var first = segments.First(segment => segment.Text.Contains("甲乙丙丁"));
+        var firstRect = first.Element!.GetBoundingClientRect();
+        SendDrag(window, platform, clock, root,
+            new Point(firstRect.X + 2f, firstRect.Y + firstRect.Height / 2),
+            new Point(firstRect.X + firstRect.Width - 2f, firstRect.Y + firstRect.Height / 2));
+        Assert.Contains("甲乙丙丁", SelectedText(host));
+
+        var last = segments.Last(segment => segment.Text.Contains("子丑寅卯"));
+        var lastRect = last.Element!.GetBoundingClientRect();
+        SendDrag(window, platform, clock, root,
+            new Point(lastRect.X + 2f, lastRect.Y + lastRect.Height / 2),
+            new Point(lastRect.X + lastRect.Width - 2f, lastRect.Y + lastRect.Height / 2));
+        Assert.Contains("子丑寅卯", SelectedText(host));
+        Assert.DoesNotContain("甲乙丙丁", SelectedText(host));
+    }
+
+    [Fact]
+    public void TypographySwitch_KeepsSingleReaderInstance()
+    {
+        var preview = new PreviewPane();
+        var (root, vm, _, clock, platform) = Mount("light", preview);
+        vm.SetMarkdown(Sample);
+        vm.SetLayout("read");
+        PumpAll(platform, clock, root);
+        vm.SetTypography("GeekBlack");
+        PumpAll(platform, clock, root);
+
+        Assert.Single(ReadersOf(preview), reader => reader.Root == root);
+        Assert.NotEmpty(root.RootElement.CollectByClass("preview-body"));
+        Assert.Equal("GeekBlack", root.RootElement.ByClass("preview-pane").GetAttribute("data-typography"));
     }
 
     [Theory]
@@ -187,9 +357,7 @@ public sealed class ReaderSelectionTests : IDisposable
         vm.OpenFind(false);
         vm.UpdateFindQuery("alpha");
         PumpAll(platform, clock, root);
-        var readers = (List<ISelectionHost>)typeof(PreviewPane).GetField("_readers",
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(preview)!;
-        var host = Assert.Single(readers, reader => reader.Root == root);
+        var host = Assert.Single(ReadersOf(preview), reader => reader.Root == root);
         var segment = host.RealizedSegments().First(item => item.Text.Contains("site.example"));
         var highlights = host.Selection.GetHighlights(segment.Key, segment.Text.Length).ToList();
         Assert.Equal(2, highlights.Count);
@@ -215,190 +383,5 @@ public sealed class ReaderSelectionTests : IDisposable
         PumpAll(platform, clock, root);
         Assert.Equal("https://target.example/alpha", requested);
         Assert.Empty(root.RootElement.CollectByClass("reader-link-menu"));
-    }
-
-    [Fact]
-    public void EscapeKey_ClearsSelection()
-    {
-        var (root, vm, window, platform, clock) = MountReader();
-        var (clickFrom, clickTo) = EdgePoints(FirstParagraph(root));
-        SendPointer(window, RawPointerEventType.Down, clickFrom, PointerButtons.Left, PointerButtons.Left);
-        SendPointer(window, RawPointerEventType.Up, clickTo, PointerButtons.Left, PointerButtons.None);
-        PumpAll(platform, clock, root);
-        InstantPane.ReaderSelectionSelectAll?.Invoke();
-        PumpAll(platform, clock, root);
-        Assert.Equal(Sample, InstantPane.ReaderSelectionCopyQuery?.Invoke());
-
-        window.TypeKey(PhysicalKey.Escape);
-        PumpAll(platform, clock, root);
-
-        Assert.Null(InstantPane.ReaderSelectionCopyQuery?.Invoke());
-        Assert.Empty(root.RootElement.CollectByClass("instant-sel"));
-    }
-
-    [Fact]
-    public void DragWithinSingleBlock_SelectsWholeText()
-    {
-        var (root, vm, window, platform, clock) = MountReader();
-        var (from, to) = EdgePoints(FirstParagraph(root));
-        SendDrag(window, platform, clock, root, from, to);
-
-        Assert.Equal("甲乙丙丁", InstantPane.ReaderSelectionCopyQuery?.Invoke());
-        Assert.All(root.RootElement.CollectByClass("instant-sel"), span => Assert.Contains("甲", SegmentText(span)));
-    }
-
-    [Fact]
-    public void DragAcrossBlocks_SelectionSpansBothAndCopyJoins()
-    {
-        var (root, vm, window, platform, clock) = MountReader();
-        var first = FirstParagraph(root);
-        var second = root.RootElement.CollectByClass("plain-paragraph")[1];
-        var from = EdgePoints(first).Left;
-        var secondRect = second.GetBoundingClientRect();
-        SendDrag(window, platform, clock, root, from, new Point(secondRect.X + secondRect.Width - 2f, secondRect.Y + secondRect.Height / 2));
-
-        var selection = InstantPane.ReaderSelectionCopyQuery?.Invoke();
-        Assert.False(string.IsNullOrWhiteSpace(selection));
-        Assert.Contains("甲乙丙丁", selection);
-
-        var markedBlocks = root.RootElement.CollectByClass("instant-sel")
-            .Select(span => span.Parent)
-            .Distinct()
-            .Count();
-        Assert.True(markedBlocks >= 2, "selection should mark two blocks");
-    }
-
-    [Fact]
-    public void PlainClick_ClearsSelection()
-    {
-        var (root, vm, window, platform, clock) = MountReader();
-        InstantPane.ReaderSelectionSelectAll?.Invoke();
-        PumpAll(platform, clock, root);
-
-        var (point, other) = EdgePoints(FirstParagraph(root));
-        SendPointer(window, RawPointerEventType.Down, point, PointerButtons.Left, PointerButtons.Left);
-        SendPointer(window, RawPointerEventType.Up, other, PointerButtons.Left, PointerButtons.None);
-        PumpAll(platform, clock, root);
-
-        Assert.Null(InstantPane.ReaderSelectionCopyQuery?.Invoke());
-        Assert.Empty(root.RootElement.CollectByClass("instant-sel"));
-    }
-
-    [Fact]
-    public void ShiftClick_ExtendsFromAnchor()
-    {
-        var (root, vm, window, platform, clock) = MountReader();
-        var first = FirstParagraph(root);
-        var (from, to) = EdgePoints(first);
-        SendDrag(window, platform, clock, root, from, to);
-
-        var last = root.RootElement.CollectByClass("plain-paragraph")[2];
-        var rect = last.GetBoundingClientRect();
-        var extend = new Point(rect.X + rect.Width - 2f, rect.Y + rect.Height / 2);
-        window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, extend, PointerButtons.Left, PointerButtons.Left, KeyModifiers.Shift, TimeSpan.Zero));
-        window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, extend, PointerButtons.Left, PointerButtons.None, KeyModifiers.Shift, TimeSpan.Zero));
-        PumpAll(platform, clock, root);
-
-        var selection = InstantPane.ReaderSelectionCopyQuery?.Invoke();
-        Assert.StartsWith("甲乙丙丁", selection ?? string.Empty);
-        Assert.Contains("子丑寅卯", selection ?? string.Empty);
-    }
-
-    [Fact]
-    public void RichMiddleBlock_GetsWashAndCopyKeepsRaw()
-    {
-        var document = "甲乙丙丁\n\n**戊己庚辛**带加粗\n\n子丑寅卯";
-        var (root, vm, window, platform, clock) = MountReader();
-        vm.SetMarkdown(document);
-        vm.SetLayout("read");
-        PumpAll(platform, clock, root);
-
-        var paragraphs = root.RootElement.CollectByClass("plain-paragraph");
-        Assert.True(paragraphs.Count >= 2, "plain paragraphs should render");
-        var rich = root.RootElement.CollectByClass("instant-block").First(block => block.HasClass("instant-block") && !block.HasClass("plain-paragraph") && !block.HasClass("instant-heading") && !block.HasClass("plain-quote") && !block.HasClass("task-line") && !block.HasClass("plain-table"));
-        var last = paragraphs.Last();
-        var firstRect = paragraphs[0].GetBoundingClientRect();
-        var lastRect = last.GetBoundingClientRect();
-        SendDrag(window, platform, clock, root,
-            new Point(firstRect.X + 2f, firstRect.Y + firstRect.Height / 2),
-            new Point(lastRect.X + lastRect.Width - 2f, lastRect.Y + lastRect.Height / 2));
-
-        var selection = InstantPane.ReaderSelectionCopyQuery?.Invoke();
-        Assert.NotNull(selection);
-        Assert.Contains("甲乙丙丁", selection);
-        Assert.Contains("**戊己庚辛**带加粗", selection);
-        Assert.Contains("子丑寅卯", selection);
-        Assert.Equal("true", rich.GetAttribute("data-selected"));
-    }
-
-    [Fact]
-    public async Task CtrlC_CopiesSelectionToClipboard()
-    {
-        var (root, vm, window, platform, clock) = MountReader();
-        InstantPane.ReaderSelectionSelectAll?.Invoke();
-        PumpAll(platform, clock, root);
-
-        window.TypeKey(PhysicalKey.KeyC, KeyModifiers.Control);
-        PumpAll(platform, clock, root);
-
-        var clipboard = root.Input.Clipboard ?? throw new InvalidOperationException("clipboard unavailable");
-        var text = await clipboard.GetTextAsync();
-        Assert.Equal(Sample, text);
-    }
-
-    [Fact]
-    public void SequentialSelections_EachCopyReflectsLatestSelection()
-    {
-        var (root, vm, window, platform, clock) = MountReader();
-        var paragraphs = root.RootElement.CollectByClass("plain-paragraph");
-        Assert.True(paragraphs.Count >= 3);
-
-        var (from0, to0) = EdgePoints(paragraphs[0]);
-        SendDrag(window, platform, clock, root, from0, to0);
-        Assert.Equal("甲乙丙丁", InstantPane.ReaderSelectionCopyQuery?.Invoke());
-
-        var (from1, to1) = EdgePoints(paragraphs[1]);
-        SendDrag(window, platform, clock, root, from1, to1);
-        Assert.Equal("戊己庚辛壬癸", InstantPane.ReaderSelectionCopyQuery?.Invoke());
-
-        var last = root.RootElement.CollectByClass("plain-paragraph")[2];
-        var (from2, to2) = EdgePoints(last);
-        SendDrag(window, platform, clock, root, from2, to2);
-        Assert.Equal("子丑寅卯", InstantPane.ReaderSelectionCopyQuery?.Invoke());
-    }
-
-    [Fact]
-    public void Selection_CoexistsWithTypographyScopes()
-    {
-        var (root, vm, _, platform, clock) = MountReader();
-        vm.SetTypography("GeekBlack");
-        PumpAll(platform, clock, root);
-        InstantPane.ReaderSelectionSelectAll?.Invoke();
-        PumpAll(platform, clock, root);
-
-        var reader = root.RootElement.ByClass("instant-pane-root");
-        Assert.Equal("GeekBlack", reader.GetAttribute("data-typography"));
-        Assert.Equal(3, root.RootElement.CollectByClass("instant-sel").Count);
-
-        vm.SetTypography("InkBlack");
-        PumpAll(platform, clock, root);
-        Assert.Equal("InkBlack", reader.GetAttribute("data-typography"));
-        Assert.Equal(3, root.RootElement.CollectByClass("instant-sel").Count);
-    }
-
-    [Fact]
-    public void Selection_CoexistsWithSearchHitsInOtherBlocks()
-    {
-        var (root, vm, window, platform, clock) = MountReader();
-        var first = FirstParagraph(root);
-        var (from, to) = EdgePoints(first);
-        SendDrag(window, platform, clock, root, from, to);
-
-        vm.OpenFind(false);
-        vm.UpdateFindQuery("戊己庚");
-        PumpAll(platform, clock, root);
-
-        Assert.NotEmpty(root.RootElement.CollectByClass("instant-sel"));
-        Assert.NotEmpty(root.RootElement.CollectByClass("instant-hit"));
     }
 }

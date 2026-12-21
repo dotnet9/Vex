@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using AwAUI.Mvvm;
 using AwAUI.Platform;
 using AwAUI.UI;
@@ -14,6 +16,10 @@ public sealed partial class PreviewPane
     private sealed record ReaderLink(string Url, string Text, string Position);
     private readonly State<ReaderLink?> _linkMenu = new((ReaderLink?)null);
     private readonly List<ISelectionHost> _readers = [];
+    private static readonly KeyGesture ReaderCopyGesture = KeyGesture.Parse("Ctrl+C");
+    private static readonly KeyGesture ReaderSelectAllGesture = KeyGesture.Parse("Ctrl+A");
+
+    public static Func<string?>? ReaderSelectionCopyQuery;
 
     private void RegisterReader(MarkdownView view)
     {
@@ -39,10 +45,50 @@ public sealed partial class PreviewPane
 
     private void ReaderKeyDown(KeyEvent e)
     {
-        if (e.Key != "Escape" || _linkMenu.Peek() is null) return;
-        e.StopPropagation();
-        e.PreventDefault();
-        CloseReaderMenu();
+        if (_linkMenu.Peek() is not null && e.Key == "Escape")
+        {
+            e.StopPropagation();
+            e.PreventDefault();
+            CloseReaderMenu();
+            return;
+        }
+        if (!Vm.IsGuiding && _readers.Any(reader => reader.Root == Root))
+        {
+            if (e.Matches(ReaderCopyGesture))
+            {
+                if (_view?.SelectionController.GetSelectedText() is not { Length: > 0 } text) return;
+                e.StopPropagation();
+                e.PreventDefault();
+                _ = CopyReaderSelectionAsync(text);
+                return;
+            }
+            if (e.Matches(ReaderSelectAllGesture))
+            {
+                e.StopPropagation();
+                e.PreventDefault();
+                RenderedSelectionHighlights.Apply(_view!, true);
+                return;
+            }
+            if (e.Key == "Escape" && _view is { } view && !view.Selection.IsEmpty)
+            {
+                e.StopPropagation();
+                e.PreventDefault();
+                RenderedSelectionHighlights.Apply(view, false);
+            }
+        }
+    }
+
+    private async Task CopyReaderSelectionAsync(string text)
+    {
+        try
+        {
+            if (Root?.Host?.Window.Clipboard is { } clipboard && await clipboard.SetTextAsync(text))
+                Vm.SetStatus(T(VexL.WorkbenchCopied));
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Reader.Copy] {error.Message}", error);
+        }
     }
 
     private void CloseReaderMenu() => _linkMenu.Value = null;

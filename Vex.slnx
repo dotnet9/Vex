@@ -17,6 +17,9 @@
     <Project Path="src/Vex.Generators/Vex.Generators.csproj" />
     <Project Path="src/Vex.Markdown.Core/Vex.Markdown.Core.csproj" />
     <Project Path="src/Vex.Markdown.Extra/Vex.Markdown.Extra.csproj" />
+    <Project Path="src/AwA.Arc.StreamMark/AwA.Arc.StreamMark.csproj" />
+    <Project Path="src/AwA.Arc.Markdown/AwA.Arc.Markdown.csproj" />
+    <Project Path="src/AwA.Arc.StreamMark.Mermaid/AwA.Arc.StreamMark.Mermaid.csproj" />
     <Project Path="src/Vex.Export/Vex.Export.csproj" />
   </Folder>
   <Folder Name="/tests/">

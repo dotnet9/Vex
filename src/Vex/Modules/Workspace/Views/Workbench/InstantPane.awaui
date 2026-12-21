@@ -292,6 +292,7 @@
 
     .instant-sel{background:color-mix(in srgb,var(--accent) 32%,transparent);border-radius:2px;}
     .instant-block[data-selected="true"]{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:4px;}
+    .instant-pane-root.reader{user-select:none;}
     .instant-hit {
         background-color: color-mix(in srgb, var(--accent) 18%, transparent);
         border-radius: 3px;

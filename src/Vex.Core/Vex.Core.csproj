@@ -8,7 +8,7 @@
     <ProjectReference Include="..\Vex.Export\Vex.Export.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="AwAUI.Arc.StreamMark" />
+    <ProjectReference Include="../AwA.Arc.StreamMark/AwA.Arc.StreamMark.csproj" />
     <PackageReference Include="PdfPig" />
     <PackageReference Include="ReverseMarkdown" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />

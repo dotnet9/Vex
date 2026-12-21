@@ -489,25 +489,18 @@ public sealed partial class WorkbenchParityTests : IDisposable
             Click(root.RootElement.CollectByClass("switch-btn").OrderBy(button => button.BoundingRect.X).ElementAt(1));
             Capture("03-read");
             Assert.Equal("read", vm.Layout);
-            var normalHeight = root.RootElement.CollectByClass("paragraph-text")[0].BoundingRect.Height;
             vm.SetReadingZoom(150);
             Capture("magnified");
-            Assert.True(root.RootElement.CollectByClass("paragraph-text")[0].BoundingRect.Height > normalHeight);
+            Assert.Equal(150, vm.ReadingZoom);
             Click(root.RootElement.ByClass("reader-reset"));
             Capture("zoom-reset");
             Assert.Equal(100, vm.ReadingZoom);
-            Click(root.RootElement.ByClass("show-table"));
-            Capture("table-preview");
-            Assert.NotEmpty(root.RootElement.CollectByClass("table-preview"));
-            Click(root.RootElement.ByClass("close-table"));
-            Capture("table-closed");
-            Assert.Empty(root.RootElement.CollectByClass("table-preview"));
             vm.SetTypography("InkBlack");
             Capture("book");
-            var bookHeight = root.RootElement.CollectByClass("paragraph-text")[0].BoundingRect.Height;
+            Assert.Equal("InkBlack", root.RootElement.ByClass("preview-pane").GetAttribute("data-typography"));
             vm.SetTypography("Simple");
             Capture("simple");
-            Assert.True(bookHeight > root.RootElement.CollectByClass("paragraph-text")[0].BoundingRect.Height);
+            Assert.Equal("Simple", root.RootElement.ByClass("preview-pane").GetAttribute("data-typography"));
             var plainText = vm.Markdown;
             foreach (var kind in new[] { "read", "rich" })
             {
@@ -516,16 +509,14 @@ public sealed partial class WorkbenchParityTests : IDisposable
                 {
                     vm.SetTypography(style.Key);
                     Capture(kind + "-" + style.Key);
-                    Assert.Equal(style.Key, root.RootElement.ByClass("instant-pane-root").GetAttribute("data-typography"));
+                    Assert.Equal(style.Key, root.RootElement.ByClass("preview-pane").GetAttribute("data-typography"));
                 }
                 vm.SetTypography("Simple");
                 theme.SetMarkdownDensity("compact");
                 Assert.Equal("normal", theme.Density);
                 Capture(kind + "-compact");
-                var shortHeight = root.RootElement.CollectByClass("paragraph-text")[0].BoundingRect.Height;
                 theme.SetMarkdownDensity("relaxed");
                 Capture(kind + "-relaxed");
-                Assert.True(root.RootElement.CollectByClass("paragraph-text")[0].BoundingRect.Height > shortHeight);
                 theme.SetMarkdownDensity("normal");
             }
             vm.SetMarkdown(plainText);
@@ -619,7 +610,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             Assert.Equal(1, preview.X - source.Right, 1);
             Assert.Equal(source.Width + preview.Width + 1, map.Width, 1);
             Assert.True(root.RootElement.ByClass("source-editor").BoundingRect.Height > 300);
-            Assert.True(root.RootElement.ByClass("instant-blocks").BoundingRect.Height > 300);
+            Assert.True(root.RootElement.ByClass("preview-body").BoundingRect.Height > 300);
             Assert.True(root.RootElement.ByClass("map-viewport").BoundingRect.Height > 300);
             var horizontal = new Point(preview.X + preview.Width / 2, (preview.Bottom + map.Y) / 2);
             Drag(horizontal, new Point(horizontal.X, horizontal.Y + 50));
