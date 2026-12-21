@@ -42,6 +42,8 @@ public enum InlineObjectKind : byte
     TaskCheckbox,
     /// <summary>自闭合的行内组件（如 <c>&lt;Citation id="1" /&gt;</c>），<see cref="InlineObject.Value"/> 为组件名。</summary>
     Component,
+    /// <summary>注音（<c>{正文|注音}</c>），<see cref="InlineObject.Value"/> 为正文、<see cref="InlineObject.Alt"/> 为注音。</summary>
+    Ruby,
 }
 
 /// <summary>组件属性（保持源码顺序，名称不区分大小写）。</summary>

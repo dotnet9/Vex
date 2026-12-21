@@ -23,6 +23,20 @@ public sealed class ReadingEnhancementTests
     }
 
     [Fact]
+    public void RubyAnnotation_ParsesAsInlineObject()
+    {
+        var markdown = "这是{维刻|wéikè}写作应用。" + Environment.NewLine;
+        using var pipeline = new Vex.Modules.Workspace.Services.DocumentMarkdownPipeline();
+        var blocks = MarkdownParser.Parse(markdown, pipeline.Services.Profile);
+        var paragraph = blocks.OfType<ParagraphBlock>().Single();
+        Assert.Equal(1, paragraph.Content.Objects.Length);
+        Assert.Equal(InlineObjectKind.Ruby, paragraph.Content.Objects[0].Kind);
+        var ruby = paragraph.Content.Objects.Single(obj => obj.Kind == InlineObjectKind.Ruby);
+        Assert.Equal("维刻", ruby.Value);
+        Assert.Equal("wéikè", ruby.Alt);
+    }
+
+    [Fact]
     public void MarkdownPreferences_MediaZoom_DefaultsTrueAndRoundsTrip()
     {
         Assert.True(new MarkdownPreferences().MediaZoom);

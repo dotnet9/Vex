@@ -9,7 +9,7 @@ namespace Vex.Modules.Workspace.Services;
 internal sealed class MarkdownSyntaxPlugin(MarkdownPreferences options) : IMarkdownPlugin, IInlineSyntaxRule
 {
     public string Name => "Vex.Markdown";
-    public string OpeningCharacters => "=~^$";
+    public string OpeningCharacters => "=~^${";
 
     public void Configure(MarkdownPluginBuilder builder)
     {
@@ -24,6 +24,7 @@ internal sealed class MarkdownSyntaxPlugin(MarkdownPreferences options) : IMarkd
         consumed = 0;
         if (text.Length < 3 || (context.Style & InlineStyle.Code) != 0) return false;
         if (text[0] == '$') return TryChemistry(text, context, out consumed);
+        if (text[0] == '{') return TryRuby(text, context, out consumed);
         if (text[0] == '~' && text[1] == '~') return false;
         var style = text[0] switch
         {
@@ -40,6 +41,21 @@ internal sealed class MarkdownSyntaxPlugin(MarkdownPreferences options) : IMarkd
             || char.IsWhiteSpace(inner[end - 1]) || size == 1 && inner[..end].Contains(' ')) return false;
         context.ParseInlines(inner[..end], style);
         consumed = end + size * 2;
+        return true;
+    }
+
+    private bool TryRuby(ReadOnlySpan<char> text, InlineSyntaxContext context, out int consumed)
+    {
+        consumed = 0;
+        var sep = text.IndexOf('|');
+        var close = text.IndexOf('}');
+        if (sep < 2 || close <= sep) return false;
+        var body = text[1..sep];
+        var ruby = text[(sep + 1)..close];
+        if (body.IsWhiteSpace() || ruby.IsWhiteSpace()
+            || body.IndexOfAny('\n', '\r', '|') >= 0 || ruby.IndexOfAny('\n', '\r', '|') >= 0) return false;
+        consumed = close + 1;
+        context.AppendObject(InlineObjectKind.Ruby, body.ToString(), null, ruby.ToString());
         return true;
     }
 

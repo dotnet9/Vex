@@ -881,6 +881,8 @@ public sealed class TextSegmentView : ISelectableSegment
                 slot.Ensure(ctx.Services.Images, resolved, decodeW);
                 return new ImageInlineDrawable(slot, obj.Alt ?? "", ctx.Style, maxWidth, ctx.ImageMaxSize, isStandalone,
                     ParseDimensionAttr(obj.Attributes["width"]), ParseDimensionAttr(obj.Attributes["height"]));
+            case InlineObjectKind.Ruby:
+                return new RubyInlineDrawable(engine, obj.Value, obj.Alt ?? "", (float)_fontSize, _foreground ?? ctx.Style.ForegroundColor);
             case InlineObjectKind.Component:
                 if (ctx.Plugins.FindInlineComponent(obj.Value) is { } renderer)
                 {
