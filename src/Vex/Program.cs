@@ -204,6 +204,7 @@ public sealed class VexApplication : Application
         workbenchVm.RestoreOutline(SplitCollapsedSections(savedSettings.CollapsedOutlineSections));
         workbenchVm.SetFileSort(savedSettings.FileSortKey);
         workbenchVm.SetEditorPreferences(savedSettings.BodyFontSize ?? 15, savedSettings.EditorFontFamily ?? string.Empty);
+        workbenchVm.SetFileListFontSize(savedSettings.FileListFontSize ?? 13);
         workbenchVm.ConfigureWriting(WritingPreferences.From(savedSettings));
         provider.GetRequiredService<TypographyService>().LoadCustomBlob(savedSettings.CustomTypographies);
         workbenchVm.SetTypography(savedSettings.TypographyKey ?? "Simple");

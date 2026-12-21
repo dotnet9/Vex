@@ -225,6 +225,7 @@ public sealed partial class SettingsPane
     private void SetIndentSize(double value) => Apply(Options with { IndentSize = (int)Math.Round(value) });
 
     private void ChangeFontSize(double value) => Vm.SetEditorPreferences(Math.Round(value), Vm.EditorFontFamily);
+    private void ChangeFileListFontSize(double size) => Vm.SetFileListFontSize(Math.Round(size));
     private void LoadLinkSettings()
     {
         var settings = Vex.Core.Services.AppSettingsStore.Shared.Current;

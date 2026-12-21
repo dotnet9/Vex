@@ -2892,6 +2892,16 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(EditorPrefsVersion));
     }
 
+    public double FileListFontSize { get; private set; } = 13;
+
+    public void SetFileListFontSize(double fontSize)
+    {
+        var next = Math.Clamp(fontSize, 11, 20);
+        if (FileListFontSize == next) return;
+        FileListFontSize = next;
+        RaisePropertyChanged(nameof(FileListFontSize));
+    }
+
     public void SetEditorPreferences(double fontSize, string fontFamily)
     {
         EditorFontSize = Math.Clamp(fontSize, 11, 24);

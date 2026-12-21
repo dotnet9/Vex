@@ -17,6 +17,9 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 public sealed partial class FileTreeView
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
+
+    private string TreeFontStyle() => FormattableString.Invariant(
+        $"font-size:{Vm.FileListFontSize:F1}px;--vex-filelist-font:{Vm.FileListFontSize:F1}px;");
     public string? SelectedPath { get; set; }
     public string ListMode { get; set; } = "tree";
     public Action<string>? RemoveRequested { get; set; }

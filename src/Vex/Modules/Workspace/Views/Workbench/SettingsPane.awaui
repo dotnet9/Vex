@@ -148,6 +148,11 @@
                         <text class="pref-number">@(Vm.EditorFontSize) px</text>
                     </div>
                     <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefFileListFontSize)</text>
+                        <Slider Class="pref-slider" Minimum="11" Maximum="20" SmallChange="1" Value="@(Vm.FileListFontSize)" ValueChanged="ChangeFileListFontSize" />
+                        <text class="pref-number">@(Vm.FileListFontSize) px</text>
+                    </div>
+                    <div class="pref-row">
                         <text class="pref-label">@T(VexL.PrefSourceLineNumbers)</text>
                         <Button Class="@(Options.LineNumbers ? "pref-switch on switch-LineNumbers" : "pref-switch switch-LineNumbers")" @onclick="() => Apply(Options with { LineNumbers = !Options.LineNumbers })">
                             <span class="switch-knob"></span>

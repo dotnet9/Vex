@@ -1,4 +1,4 @@
-<div class="tree-pane @(ListMode == "list" ? "list-mode" : null)" data-git-version="@_gitStatus?.Value" @onpointermove="OnTreePanePointerMove" @onpointerup="OnTreePanePointerUp">
+<div class="tree-pane @(ListMode == "list" ? "list-mode" : null)" style="@TreeFontStyle()" data-git-version="@_gitStatus?.Value" @onpointermove="OnTreePanePointerMove" @onpointerup="OnTreePanePointerUp">
     @if (_rootsView?.Value is { Count: > 0 } roots)
     {
         @if (ListMode == "list")
