@@ -38,6 +38,21 @@ public sealed class AlertsParsingTests
     }
 
     [Fact]
+    public void Parser_LegacyInfoAlertMapsToNote()
+    {
+        var markdown = "> [!INFO]\n> 旧版备注写法。\n";
+        var blocks = MarkdownParser.Parse(markdown);
+        var alert = blocks.OfType<AlertBlock>().SingleOrDefault();
+        Assert.NotNull(alert);
+        Assert.Equal("NOTE", alert!.Kind);
+        Assert.Contains("旧版备注写法。", alert!.Children.SelectMany(c => c switch
+        {
+            ParagraphBlock p => new[] { p.Content.Text },
+            _ => Array.Empty<string>(),
+        }));
+    }
+
+    [Fact]
     public void Parser_TaskListCheckboxDetected()
     {
         var markdown = "- [x] 已完成项\n- [ ] 待办项\n";

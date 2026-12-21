@@ -437,7 +437,7 @@ internal static class BlockMatchers
             return false;
         }
         var inner = trimmed.Slice(2, trimmed.Length - 3);
-        if (inner.Equals("NOTE", StringComparison.OrdinalIgnoreCase))
+        if (inner.Equals("NOTE", StringComparison.OrdinalIgnoreCase) || inner.Equals("INFO", StringComparison.OrdinalIgnoreCase))
         {
             kind = "NOTE";
             return true;
