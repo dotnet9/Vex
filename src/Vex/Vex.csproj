@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="../AwA.Arc.Markdown/AwA.Arc.Markdown.csproj" />
     <ProjectReference Include="../AwA.Arc.StreamMark.Mermaid/AwA.Arc.StreamMark.Mermaid.csproj" />
+    <ProjectReference Include="../Vex.Markdown.Extra/Vex.Markdown.Extra.csproj" />
     <ProjectReference Include="..\Vex.Core\Vex.Core.csproj" />
     <ProjectReference Include="..\Vex.Export\Vex.Export.csproj" />
     <ProjectReference Include="..\Vex.Git\Vex.Git.csproj" />
@@ -25,6 +26,7 @@
     <PackageReference Include="AwAUI.DevTools" />
     <PackageReference Include="AwAUI.Mvvm" />
     <PackageReference Include="AwAUI.Arc.Editor.Controls" />
+    <PackageReference Include="AwAUI.Arc.Highlighting" />
     <PackageReference Include="CSharpMath" />
     <PackageReference Include="CSharpMath.Rendering" />
 

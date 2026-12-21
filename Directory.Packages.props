@@ -29,6 +29,7 @@
     <PackageVersion Include="AwAUI.Desktop.macOS" Version="0.2.26" />
     <PackageVersion Include="AwAUI.Desktop.Linux" Version="0.2.26" />
     <PackageVersion Include="AwAUI.Arc.StreamMark" Version="0.1.17" />
+    <PackageVersion Include="AwAUI.Arc.Highlighting" Version="0.1.17" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="AwAUI.Headless" Version="0.2.26" />

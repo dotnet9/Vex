@@ -21,9 +21,27 @@ public sealed class MarkdownCodeHighlighter : ISyntaxHighlighter
     public IHighlightSession CreateSession(string language, HighlightThemeKind theme)
     {
         var session = CodeBlockHighlighter.CreateSession(language);
-        return session is null
-            ? EmptySession.Instance
-            : new SessionAdapter(session, theme == HighlightThemeKind.Dark ? s_darkPalette.Value : s_lightPalette.Value);
+        if (session is null)
+        {
+            WarnProviderMissing();
+            return EmptySession.Instance;
+        }
+        return new SessionAdapter(session, theme == HighlightThemeKind.Dark ? s_darkPalette.Value : s_lightPalette.Value);
+    }
+
+    private static readonly object WarnGate = new();
+    private static bool _warned;
+
+    private static void WarnProviderMissing()
+    {
+        if (CodeBlockHighlighter.SupportsLanguage("csharp")) return;
+        lock (WarnGate)
+        {
+            if (_warned) return;
+            _warned = true;
+            System.Diagnostics.Trace.TraceWarning(
+                "Arc highlighting provider is not installed; fenced code blocks fall back to plain text.");
+        }
     }
 
     public (uint Foreground, uint Background) GetThemeColors(HighlightThemeKind theme)

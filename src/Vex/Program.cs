@@ -93,6 +93,9 @@ public static class Program
         bool openDevTools = Array.IndexOf(args, "--devtools") >= 0;
 
         AwA.Arc.ArcTheme.Register();
+        AwA.Arc.ArcHighlighting.Enable();
+        _ = AwA.Arc.ArcHighlighting.PrewarmAsync(
+            ["csharp", "javascript", "typescript", "json", "xml", "html", "css", "bash", "powershell", "yaml", "markdown", "python", "sql", "diff"]);
         return AwAppBuilder.Create()
             .UsePlatformDetect()
             .UseGpuRenderer(preferGpu)
@@ -193,6 +196,8 @@ public sealed class VexApplication : Application
 
         var workbenchVm = provider.GetRequiredService<WorkbenchViewModel>();
         Program.WorkbenchVmRef = workbenchVm;
+        var i18n = provider.GetRequiredService<I18nService>();
+        StreamMark.AwAUI.Rendering.FrontMatterBlockView.TitleProvider = () => i18n.T(VexL.FrontMatterTitle);
         workbenchVm.SetLayout(savedSettings.WorkbenchLayout ?? (savedSettings.IsSourceMode == true
             ? savedSettings.IsPreviewVisible == true ? "source-render" : "source"
             : savedSettings.IsPreviewVisible == true ? "read" : "instant"));
