@@ -23,6 +23,33 @@ public sealed partial class PreviewPane
     private ObservableStateAdapter<string>? _previewAdapter;
     private State<string>? _preview;
     private MarkdownView? _view;
+
+    public void RefreshRemoteImages() => _view?.RefreshRemoteImages();
+
+    private void OnRemoteImagesRefresh() => RefreshRemoteImages();
+
+    private bool OnDiagramSourceEdit(StreamMark.Core.Model.CodeBlock code, string newSource)
+    {
+        var markdown = Vm.Markdown;
+        var fenceTag = "```mermaid";
+        var index = 0;
+        while ((index = markdown.IndexOf(fenceTag, index, System.StringComparison.Ordinal)) >= 0)
+        {
+            var bodyStart = markdown.IndexOf('\n', index);
+            if (bodyStart < 0) break;
+            var bodyEnd = markdown.IndexOf("\n```", bodyStart, System.StringComparison.Ordinal);
+            if (bodyEnd < 0) break;
+            var body = markdown[(bodyStart + 1)..bodyEnd].TrimEnd('\r');
+            if (body == code.Code.TrimEnd('\r'))
+            {
+                Vm.Markdown = markdown[..(bodyStart + 1)] + newSource.TrimEnd('\r', '\n') + markdown[bodyEnd..];
+                return true;
+            }
+            index = bodyEnd;
+        }
+        return false;
+    }
+
     private PointerEvent? _press;
     private AwAUI.Css.Cascade.CascadeStyleSheet? _typographySheet;
     private readonly State<double> _typeSize = new(16);
@@ -36,6 +63,7 @@ public sealed partial class PreviewPane
         Pipeline.Update(Vm.FilePath);
         Vm.ThemeService.ThemeChanged += OnAppThemeChanged;
         Vm.PropertyChanged += OnVmPropertyChanged;
+        Vm.RemoteImagesRefreshRequested += OnRemoteImagesRefresh;
         EventBus.Default.Subscribe(this);
         if (Root is { } root)
         {
@@ -107,6 +135,7 @@ public sealed partial class PreviewPane
         }
         Vm.ThemeService.ThemeChanged -= OnAppThemeChanged;
         Vm.PropertyChanged -= OnVmPropertyChanged;
+        Vm.RemoteImagesRefreshRequested -= OnRemoteImagesRefresh;
         Pipeline.Dispose();
         EventBus.Default.Unsubscribe(this);
         _previewAdapter?.Dispose();

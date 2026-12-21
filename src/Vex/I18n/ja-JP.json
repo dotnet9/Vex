@@ -1083,6 +1083,8 @@
       "PrefSoftBreaks": "単一改行を改行として表示",
       "PrefImageCopy": "挿入画像をコピー",
       "PrefImageRelative": "相対パスを使用",
+      "PrefMediaZoom": "クリックで画像を拡大",
+      "RefreshRemoteImages": "リモート画像を更新",
       "PrefImageFolder": "素材フォルダー",
       "PrefZoom": "表示倍率",
       "ZoomRestoreFont": "フォントサイズを戻す",

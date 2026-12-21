@@ -75,6 +75,9 @@ public class MarkdownView : Component, ISelectionHost
     public Action<ImageClickedEventArgs>? OnImageClicked { get; set; }
     public Action<ComponentClickedEventArgs>? OnComponentClicked { get; set; }
     public Action<TaskToggleRequestedEventArgs>? OnTaskToggleRequested { get; set; }
+
+    /// <summary>图表源码编辑回写：返回 true 表示宿主已接受修改。</summary>
+    public Func<StreamMark.Core.Model.CodeBlock, string, bool>? OnDiagramSourceEdit { get; set; }
     public Action? OnFindRequested { get; set; }
 
     public event EventHandler<LinkClickedEventArgs>? LinkClicked;
@@ -374,6 +377,8 @@ public class MarkdownView : Component, ISelectionHost
                 ? DocumentNavigation.Outline(snapshot, 0, services.Registry)
                 : [],
             OnTocEntryClicked = point => ScrollToPoint(point),
+            OnFootnoteBacklink = offset => ScrollToSourceOffset(offset),
+            OnDiagramSourceEdit = (code, source) => OnDiagramSourceEdit?.Invoke(code, source) ?? false,
         };
     }
 
@@ -438,6 +443,18 @@ public class MarkdownView : Component, ISelectionHost
     }
 
     public bool ScrollToBlock(int blockKey) => ScrollToPoint(new TextPoint(0, blockKey, 0, 0));
+
+    /// <summary>清空内存图片缓存并重新拉取全部远程图片（外部改图/远端更新后调用）。</summary>
+    public void RefreshRemoteImages()
+    {
+        foreach (var selectable in ((ISelectionHost)this).RealizedSegments())
+        {
+            if (selectable is TextSegmentView segment) segment.RefreshRemoteImages();
+        }
+        EffectiveImagePipeline?.Memory.Clear();
+    }
+
+    private StreamMark.AwAUI.Images.ImagePipeline? EffectiveImagePipeline => _presenter.Context?.Services.Images;
 
     public SourceNavigationResult ScrollToSourceOffset(int offset)
     {

@@ -251,7 +251,7 @@ public sealed record HtmlBoxBlock(string Tag, HtmlBoxStyle Box, HtmlTextStyle Te
     }
 }
 
-public sealed record FootnoteDefinition(string Label, int Order, ImmutableArray<MarkdownBlock> Children);
+public sealed record FootnoteDefinition(string Label, int Order, ImmutableArray<MarkdownBlock> Children, ImmutableArray<int> BackLinks = default);
 
 /// <summary>文末脚注组。</summary>
 public sealed record FootnotesBlock(ImmutableArray<FootnoteDefinition> Footnotes) : MarkdownBlock
@@ -263,6 +263,10 @@ public sealed record FootnotesBlock(ImmutableArray<FootnoteDefinition> Footnotes
         {
             fp.Add(footnote.Label);
             fp.Add(footnote.Order);
+            foreach (var backLink in footnote.BackLinks)
+            {
+                fp.Add(backLink);
+            }
             AddChildren(ref fp, footnote.Children);
         }
     }

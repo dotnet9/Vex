@@ -6,7 +6,7 @@ using System.Text;
 namespace Vex.Modules.Appearance.Services;
 
 public sealed record MarkdownPreferences(bool Math = true, bool Chemistry = true, bool Diagrams = true,
-    bool Subscript = true, bool Highlight = true, bool AutoLinks = true, bool SoftBreaks = true);
+    bool Subscript = true, bool Highlight = true, bool AutoLinks = true, bool SoftBreaks = true, bool MediaZoom = true);
 
 public sealed record WritingPreferences
 {
@@ -31,6 +31,7 @@ public sealed record WritingPreferences
     public string AssetFolder { get; init; } = "assets";
     public bool ImageCopy { get; init; } = true;
     public bool ImageRelative { get; init; } = true;
+    public bool MediaZoom { get; init; } = true;
 
     public static bool ValidFolder(string? name) =>
         !string.IsNullOrWhiteSpace(name) && name.Length <= 80 && name.Trim() == name &&
@@ -68,7 +69,7 @@ public sealed record WritingPreferences
         SyntaxHighlight = settings.SourceHighlight ?? settings.SyntaxHighlight ?? true,
         Markdown = new MarkdownPreferences(settings.SyntaxMath ?? true, settings.SyntaxChemistry ?? true,
             settings.SyntaxDiagrams ?? true, settings.SyntaxSubscript ?? true, settings.SyntaxHighlight ?? true,
-            settings.SyntaxAutoLinks ?? true, settings.SyntaxSoftBreaks ?? true),
+            settings.SyntaxAutoLinks ?? true, settings.SyntaxSoftBreaks ?? true, settings.MediaZoom ?? true),
         ToolbarPinned = settings.PinEditorToolbar ?? true,
         MapToolbarPinned = settings.PinMapToolbar ?? true,
         Wrap = settings.CodeWrap ?? false,
@@ -83,6 +84,7 @@ public sealed record WritingPreferences
         AssetFolder = ValidFolder(settings.ImageFolder) ? settings.ImageFolder! : "assets",
         ImageCopy = settings.ImageCopy ?? true,
         ImageRelative = settings.ImageRelative ?? true,
+        MediaZoom = settings.MediaZoom ?? true,
     }.Normalize();
 
     public Vex.Core.Models.AppSettings Apply(Vex.Core.Models.AppSettings settings) => settings with
@@ -114,6 +116,7 @@ public sealed record WritingPreferences
         ImageFolder = AssetFolder,
         ImageCopy = ImageCopy,
         ImageRelative = ImageRelative,
+        MediaZoom = MediaZoom,
     };
 
     private static int MotionFrom(string? mode) => mode switch

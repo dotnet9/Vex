@@ -1083,6 +1083,8 @@
       "PrefSoftBreaks": "單次換行顯示為換行",
       "PrefImageCopy": "插入時複製圖片",
       "PrefImageRelative": "使用相對路徑",
+      "PrefMediaZoom": "點擊圖片放大檢視",
+      "RefreshRemoteImages": "重新整理遠端圖片",
       "PrefImageFolder": "資源目錄",
       "PrefZoom": "內容縮放",
       "ZoomRestoreFont": "還原字號",

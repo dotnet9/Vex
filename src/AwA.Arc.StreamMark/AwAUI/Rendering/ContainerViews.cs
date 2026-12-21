@@ -348,14 +348,20 @@ public sealed class FootnotesBlockView : BlockView
         public void UpdateDefinition(RenderContext context, FootnoteDefinition fn, int topKey, ref int segment)
         {
             Order = fn.Order;
+            var backLink = fn.BackLinks is { Length: > 0 } links ? links[0] : (int?)null;
             _body.UpdateBlocks(context, fn.Children, topKey, ref segment);
-            if (_renderedOrder != Order || !ReferenceEquals(_renderedContext, context))
+            if (_renderedOrder != Order || _renderedBackLink != backLink || !ReferenceEquals(_renderedContext, context))
             {
                 _renderedOrder = Order;
+                _renderedBackLink = backLink;
                 _renderedContext = context;
                 InvalidateStructure();
             }
         }
+
+        internal int? BackLinkOffset { get; private set; }
+
+        private int? _renderedBackLink;
 
         protected override void OnUpdate(RenderContext context, MarkdownBlock? previous, MarkdownBlock block, int topKey, ref int segment, bool contextChanged) { }
 
@@ -363,12 +369,27 @@ public sealed class FootnotesBlockView : BlockView
         {
             var style = Context?.Style ?? MarkdownStyle.DefaultLight;
             var muted = MarkdownStyle.ToCss(style.SecondaryForegroundColor);
+            var accent = MarkdownStyle.ToCss(style.LinkForegroundColor);
+            Node marker = BackLinkOffset is { } offset
+                ? new Button
+                {
+                    AriaLabel = $"Back to reference {Order}",
+                    Style = FormattableString.Invariant(
+                        $"display:inline-flex;border:none;background:transparent;cursor:pointer;padding:0;font-size:{style.FontSize * 0.88:F1}px;color:{accent};flex-shrink:0;line-height:{style.LineHeight:F1}px;"),
+                    OnClick = e =>
+                    {
+                        e.StopPropagation();
+                        Context?.OnFootnoteBacklink?.Invoke(offset);
+                    },
+                    Children = [new Text($"[{Order}] ↩")],
+                }
+                : new Text($"[{Order}]") { Style = FormattableString.Invariant($"font-size:{style.FontSize * 0.88:F1}px;color:{muted};flex-shrink:0;line-height:{style.LineHeight:F1}px;") };
             return new Div
             {
                 Style = "display:flex;flex-direction:row;align-items:flex-start;gap:8px;width:100%;",
                 Children =
                 [
-                    new Text($"[{Order}]") { Style = FormattableString.Invariant($"font-size:{style.FontSize * 0.88:F1}px;color:{muted};flex-shrink:0;line-height:{style.LineHeight:F1}px;") },
+                    marker,
                     new Div { Style = "flex:1;min-width:0;", Children = [new BlockViewHost { Key = _body.ViewId, View = _body, Generation = _body.StructureGeneration }] },
                 ],
             };

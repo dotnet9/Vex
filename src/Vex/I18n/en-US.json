@@ -1083,6 +1083,8 @@
       "PrefSoftBreaks": "Display soft breaks as new lines",
       "PrefImageCopy": "Copy inserted images",
       "PrefImageRelative": "Use relative paths",
+      "PrefMediaZoom": "Zoom images on click",
+      "RefreshRemoteImages": "Refresh remote images",
       "PrefImageFolder": "Assets folder",
       "PrefZoom": "Content zoom",
       "ZoomRestoreFont": "Restore font size",

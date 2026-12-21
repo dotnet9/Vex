@@ -18,6 +18,8 @@ internal sealed class FootnoteEntry(string rawLabel, string normalizedLabel, int
     public SourceRange Range { get; set; }
 
     public ImmutableArray<MarkdownBlock> Children { get; set; } = [];
+
+    public List<int> ReferenceOffsets { get; } = [];
 }
 
 /// <summary>
@@ -208,7 +210,10 @@ internal sealed class ReferenceRegistry
             }
             // 与 Markdig 保持兼容：标签带 "^"（如 "^1"），链接为 "#fn:^1"
             var label = entry.RawLabel.StartsWith('^') ? entry.RawLabel : "^" + entry.RawLabel;
-            builder.Add(new FootnoteDefinition(label, entry.Order, entry.Children));
+            var backLinks = entry.ReferenceOffsets.Count == 0
+                ? ImmutableArray<int>.Empty
+                : entry.ReferenceOffsets.Distinct().OrderBy(offset => offset).ToImmutableArray();
+            builder.Add(new FootnoteDefinition(label, entry.Order, entry.Children, backLinks));
         }
         var range = minStart == int.MaxValue ? default : new SourceRange(minStart, Math.Max(0, maxEnd - minStart));
         _cachedFootnotes = new FootnotesBlock(builder.MoveToImmutable()) { Range = range };

@@ -48,6 +48,18 @@ public sealed class TextSegmentView : ISelectableSegment
     private readonly List<InlineBoxRecord> _inlineBoxes = [];
     private readonly List<PlaceholderRecord> _placeholders = [];
     private readonly Dictionary<string, ImageSlot> _imageSlots = new(StringComparer.Ordinal);
+
+    internal void RefreshRemoteImages()
+    {
+        foreach (var slot in _imageSlots.Values)
+        {
+            if (slot.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                || slot.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                slot.ForceReload();
+            }
+        }
+    }
     private readonly List<LineFragment> _fragScratch = [];
     private readonly List<Rect> _rectScratch = [];
     private readonly List<int> _boundaryScratch = [];
@@ -998,7 +1010,7 @@ public sealed class TextSegmentView : ISelectableSegment
                 {
                     var args = new ImageClickedEventArgs(imgDraw.Slot.Url, pr.Object.Alt);
                     _context.OnImageClicked?.Invoke(args);
-                    if (!args.Handled && imgDraw.Slot.Pipeline is { } pipeline)
+                    if (!args.Handled && _context.Services.MediaZoom && imgDraw.Slot.Pipeline is { } pipeline)
                     {
                         var initial = imgDraw.Slot.AcquireLease();
                         _context.SetOverlay?.Invoke(new ImageViewer

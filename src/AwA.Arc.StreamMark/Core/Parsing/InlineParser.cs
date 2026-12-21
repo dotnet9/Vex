@@ -664,6 +664,7 @@ internal sealed class InlineParser
                 var linkIdx = _pendingLinks.Count;
                 var labelWithCaret = fnEntry.RawLabel.StartsWith('^') ? fnEntry.RawLabel : "^" + fnEntry.RawLabel;
                 _pendingLinks.Add(new LinkTarget("#fn:" + labelWithCaret, null, IsAutoLink: false));
+                fnEntry.ReferenceOffsets.Add(entry.SourcePosition);
                 var (s, l) = _tape.StoreText(fnEntry.Order.ToString().AsSpan());
                 _tape.Nodes[entry.NodeIndex].Kind = InlineNodeKind.FootnoteRef;
                 _tape.Nodes[entry.NodeIndex].Start = s;

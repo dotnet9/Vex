@@ -1089,6 +1089,8 @@ namespace Vex
         public static readonly string PrefSoftBreaks = "Vex.VexL.PrefSoftBreaks";
         public static readonly string PrefImageCopy = "Vex.VexL.PrefImageCopy";
         public static readonly string PrefImageRelative = "Vex.VexL.PrefImageRelative";
+        public static readonly string PrefMediaZoom = "Vex.VexL.PrefMediaZoom";
+        public static readonly string RefreshRemoteImages = "Vex.VexL.RefreshRemoteImages";
         public static readonly string PrefImageFolder = "Vex.VexL.PrefImageFolder";
         public static readonly string PrefZoom = "Vex.VexL.PrefZoom";
         public static readonly string ZoomRestoreFont = "Vex.VexL.ZoomRestoreFont";

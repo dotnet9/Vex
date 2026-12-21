@@ -91,6 +91,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private const string SyntaxSoftBreaks = nameof(AppSettings.SyntaxSoftBreaks);
     private const string ImageCopy = nameof(AppSettings.ImageCopy);
     private const string ImageRelative = nameof(AppSettings.ImageRelative);
+    private const string MediaZoom = nameof(AppSettings.MediaZoom);
     private const string ImageFolder = nameof(AppSettings.ImageFolder);
     private const string WordCountVisible = nameof(AppSettings.WordCountVisible);
     private const string ContentZoom = nameof(AppSettings.ContentZoom);
@@ -223,6 +224,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
             SyntaxSoftBreaks = Get<bool?>(configuration, SyntaxSoftBreaks),
             ImageCopy = Get<bool?>(configuration, ImageCopy),
             ImageRelative = Get<bool?>(configuration, ImageRelative),
+            MediaZoom = Get<bool?>(configuration, MediaZoom),
             ImageFolder = Get<string>(configuration, ImageFolder) ?? "assets",
             WordCountVisible = Get<bool?>(configuration, WordCountVisible),
             ContentZoom = Get<double?>(configuration, ContentZoom),
@@ -351,6 +353,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
                 [SyntaxSoftBreaks] = settings.SyntaxSoftBreaks,
                 [ImageCopy] = settings.ImageCopy,
                 [ImageRelative] = settings.ImageRelative,
+                [MediaZoom] = settings.MediaZoom,
                 [ImageFolder] = settings.ImageFolder,
                 [WordCountVisible] = settings.WordCountVisible,
                 [ContentZoom] = settings.ContentZoom,

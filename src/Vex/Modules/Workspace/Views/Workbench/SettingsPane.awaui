@@ -373,6 +373,10 @@
                         <text class="pref-label">@T(VexL.PrefImageRelative)</text>
                         <Button Class="@(Options.ImageRelative ? "pref-switch on switch-ImageRelative" : "pref-switch switch-ImageRelative")" @onclick="() => Apply(Options with { ImageRelative = !Options.ImageRelative })">@Switch(Options.ImageRelative)</Button>
                     </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefMediaZoom)</text>
+                        <Button Class="@(Options.MediaZoom ? "pref-switch on switch-MediaZoom" : "pref-switch switch-MediaZoom")" @onclick="() => Apply(Options with { MediaZoom = !Options.MediaZoom })">@Switch(Options.MediaZoom)</Button>
+                    </div>
                 }
                 else if (_section.Value == 5)
                 {

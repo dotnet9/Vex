@@ -603,6 +603,10 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public event Action<int, int>? InlineStyleApplied;
 
+    public event Action? RemoteImagesRefreshRequested;
+
+    public void RequestRemoteImagesRefresh() => RemoteImagesRefreshRequested?.Invoke();
+
     public bool ApplyInlineStyle(EditorSelectionInfo selection, string property, string value)
     {
         var markdown = Markdown;

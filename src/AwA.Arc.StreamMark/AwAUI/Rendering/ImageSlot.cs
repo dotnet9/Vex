@@ -100,6 +100,19 @@ internal sealed class ImageSlot : IDisposable
         _changed();
     }
 
+    public void ForceReload()
+    {
+        if (_pipeline is null || Url.Length == 0) return;
+        _pipeline.ForgetFailure(Url);
+        Release();
+        Status = null;
+        Host = null;
+        Reason = null;
+        PixelSize = _pipeline.TryGetPixelSize(Url, out var size) ? size : null;
+        Load(_bucket);
+        _changed();
+    }
+
     public void Approve()
     {
         if (_pipeline is null || Host is null) return;

@@ -140,6 +140,7 @@ public sealed record AppSettings
 
     public bool? ImageCopy { get; init; }
     public bool? ImageRelative { get; init; }
+    public bool? MediaZoom { get; init; }
     public string? ImageFolder { get; init; }
     public bool? WordCountVisible { get; init; }
     public bool? PinEditorToolbar { get; init; }
