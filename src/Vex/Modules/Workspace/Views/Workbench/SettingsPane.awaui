@@ -365,6 +365,14 @@
                             }
                         </div>
                     </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefImageCopy)</text>
+                        <Button Class="@(Options.ImageCopy ? "pref-switch on switch-ImageCopy" : "pref-switch switch-ImageCopy")" @onclick="() => Apply(Options with { ImageCopy = !Options.ImageCopy })">@Switch(Options.ImageCopy)</Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefImageRelative)</text>
+                        <Button Class="@(Options.ImageRelative ? "pref-switch on switch-ImageRelative" : "pref-switch switch-ImageRelative")" @onclick="() => Apply(Options with { ImageRelative = !Options.ImageRelative })">@Switch(Options.ImageRelative)</Button>
+                    </div>
                 }
                 else if (_section.Value == 5)
                 {

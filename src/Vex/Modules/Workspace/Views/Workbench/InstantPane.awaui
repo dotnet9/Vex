@@ -1,7 +1,7 @@
 @using AwA.Arc
 
 <div class="@(Reader ? "instant-pane-root reader" : "instant-pane-root")" data-typography="@Vm.TypographyKey" data-heading="@Vm.TypographyService.HeadingStyle(Vm.TypographyKey)" data-editing="@(_activeIndex.Value >= 0 ? "true" : "false")" data-dragging="@(_dragVisible.Value ? "true" : "false")">
-    <div class="instant-blocks" @ref="_scroll" style="@BodyStyle()" @onpointerdown="e => RecordPress(e)" @onpointermove="OnContainerPointerMove" @onpointerup="OnContainerPointerUp" @onkeydown="OnDragKeyDown">
+    <div class="instant-blocks" @ref="_scroll" style="@BodyStyle()" @onpointerdown="e => RecordPress(e)" @onpointermove="OnContainerPointerMove" @onpointerup="OnContainerPointerUp" @onkeydown="OnDragKeyDown" @ondragover="OnImageDragOver" @ondrop="OnImageDrop">
         @if (Blocks().Count == 0)
         {
             <div class="instant-block empty-block" @onkeydown="OnEditorKeyDown">

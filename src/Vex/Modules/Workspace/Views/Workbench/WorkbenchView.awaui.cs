@@ -83,7 +83,6 @@ public sealed partial class WorkbenchView
     private readonly State<bool> _dropHover = new(false);
     private IDisposable? _dropLeaveGate;
     private static readonly HashSet<string> MarkdownDropExtensions = new(StringComparer.OrdinalIgnoreCase) { ".md", ".markdown" };
-    private static readonly HashSet<string> ImageDropExtensions = new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg", ".avif" };
     private readonly State<bool> _fullScreen = new(false);
     private Func<bool, Task>? _pendingTransition;
     private System.Threading.Timer? _toastTimer;
@@ -1126,18 +1125,22 @@ public sealed partial class WorkbenchView
         if (Vm.ImagePasteMode == "skip") return;
         try
         {
-            var bytes = await File.ReadAllBytesAsync(path);
-            if (Vm.ImagePasteMode == "file" && Vm.HasPath)
+            if (Vm.ImagePasteMode == "base64")
             {
-                var relative = await Vm.SaveImageAsync(bytes, Path.GetFileName(path));
-                if (relative is not null)
-                {
-                    Vm.InsertImage(relative);
-                    return;
-                }
+                var bytes = await File.ReadAllBytesAsync(path);
+                var embed = "![](data:" + ImageMimeOf(path) + ";base64," + Convert.ToBase64String(bytes) + ")";
+                Vm.InsertAt(Vm.Markdown.Length, "\n\n" + embed + "\n");
+                return;
             }
-            var embed = "![](data:" + ImageMimeOf(path) + ";base64," + Convert.ToBase64String(bytes) + ")";
-            Vm.InsertAt(Vm.Markdown.Length, "\n\n" + embed + "\n");
+            var reference = await Vm.SaveImageReferenceAsync(path);
+            var snippet = "![](" + reference + ")";
+            var selection = Vm.EditorSelection();
+            if (_layout.Value != "read" && (selection.StartOffset > 0 || selection.Length > 0))
+            {
+                Vm.InsertAt(selection.StartOffset, snippet);
+                return;
+            }
+            Vm.InsertImage(reference);
         }
         catch (Exception error)
         {
@@ -1181,7 +1184,7 @@ public sealed partial class WorkbenchView
 
     private static bool IsMarkdownPath(string path) => MarkdownDropExtensions.Contains(Path.GetExtension(path));
 
-    private static bool IsImagePath(string path) => ImageDropExtensions.Contains(Path.GetExtension(path));
+    private static bool IsImagePath(string path) => Vex.Core.Paste.ImageFiles.IsImage(path);
 
     private static string ImageMimeOf(string path) => Path.GetExtension(path).ToLowerInvariant() switch
     {

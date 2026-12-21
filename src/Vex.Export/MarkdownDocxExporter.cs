@@ -314,6 +314,9 @@ public static class MarkdownDocxExporter
             case HtmlBlock html:
                 body.Add(CreateParagraph(html.Html));
                 break;
+            case FrontMatterBlock:
+            case TocBlock:
+                break;
         }
     }
 
@@ -1348,6 +1351,6 @@ public static class MarkdownDocxExporter
                                 new XElement(v + "textpath",
                                     new XAttribute("style", FormattableString.Invariant(
                                         $"font-family:&quot;Microsoft YaHei&quot;;font-size:{Math.Clamp(watermark.Size, 12, 36) * 2:F0}pt")),
-                                    new XAttribute("string", watermark.Text))))))));
+                                    new XAttribute("string", watermark.Text ?? string.Empty))))))));
     }
 }

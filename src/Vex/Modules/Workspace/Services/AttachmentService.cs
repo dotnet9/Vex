@@ -84,6 +84,55 @@ public sealed class AttachmentService
         return Convert.ToHexString(SHA256.HashData(bytes))[..8].ToLowerInvariant();
     }
 
+    public async Task<string> CopyImageFileAsync(string documentPath, string sourceImagePath)
+    {
+        var assetsDirectory = ResolveRelativeDirectory(documentPath);
+        Directory.CreateDirectory(assetsDirectory);
+        var fileName = Path.GetFileName(sourceImagePath);
+        var baseName = Path.GetFileNameWithoutExtension(fileName);
+        var extension = Path.GetExtension(fileName);
+        var target = Path.Combine(assetsDirectory, fileName);
+        if (File.Exists(target))
+        {
+            if (await SameFileAsync(target, sourceImagePath))
+            {
+                return BuildRelativePath(documentPath, fileName);
+            }
+            var suffix = 1;
+            while (true)
+            {
+                var candidate = Path.Combine(assetsDirectory, baseName + "-" + suffix + extension);
+                if (!File.Exists(candidate))
+                {
+                    target = candidate;
+                    break;
+                }
+                if (await SameFileAsync(candidate, sourceImagePath))
+                {
+                    return BuildRelativePath(documentPath, Path.GetFileName(candidate));
+                }
+                suffix++;
+            }
+        }
+        File.Copy(sourceImagePath, target, overwrite: false);
+        return BuildRelativePath(documentPath, Path.GetFileName(target));
+    }
+
+    private static async Task<bool> SameFileAsync(string left, string right)
+    {
+        if (string.Equals(Path.GetFullPath(left), Path.GetFullPath(right), StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+        var leftInfo = new FileInfo(left);
+        var rightInfo = new FileInfo(right);
+        if (leftInfo.Length != rightInfo.Length)
+        {
+            return false;
+        }
+        return HasSameContent(await File.ReadAllBytesAsync(left), await File.ReadAllBytesAsync(right));
+    }
+
     private static async Task WriteAtomicallyAsync(string path, byte[] bytes)
     {
         var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";

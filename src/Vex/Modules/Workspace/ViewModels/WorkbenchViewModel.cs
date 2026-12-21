@@ -507,6 +507,23 @@ public sealed class WorkbenchViewModel : ObservableObject
         return relative;
     }
 
+    public async Task<string> SaveImageReferenceAsync(string sourceImagePath)
+    {
+        if (!Store.HasPath || !Writing.ImageCopy)
+        {
+            return new Uri(Path.GetFullPath(sourceImagePath)).AbsoluteUri;
+        }
+        var relative = await _attachmentService.CopyImageFileAsync(Store.FilePath!, sourceImagePath);
+        if (!Writing.ImageRelative)
+        {
+            var full = Path.Combine(
+                Path.GetDirectoryName(Path.GetFullPath(Store.FilePath!))!,
+                relative.Replace('/', Path.DirectorySeparatorChar));
+            return new Uri(full).AbsoluteUri;
+        }
+        return Vex.Core.Paste.ImageFiles.EscapeRelativePath(relative);
+    }
+
     public void InsertImage(string relativePath, string? altText = null)
     {
         var markdown = Store.Markdown;

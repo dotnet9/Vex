@@ -1055,6 +1055,106 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
     private readonly State<string> _slashQuery = new(string.Empty);
     private int _slashInsertOffset;
 
+    private void OnImageDragOver(AwAUI.UI.DragEvent e)
+    {
+        if (Reader || Vm.ImagePasteMode == "skip") return;
+        if (FirstDroppedImagePath(e.Data) is null) return;
+        e.Effect = AwAUI.Platform.DragDropEffects.Copy;
+    }
+
+    private void OnImageDrop(AwAUI.UI.DragEvent e)
+    {
+        if (Reader || Vm.ImagePasteMode == "skip") return;
+        var path = FirstDroppedImagePath(e.Data);
+        if (path is null) return;
+        e.Effect = AwAUI.Platform.DragDropEffects.Copy;
+        e.StopPropagation();
+        _ = DropImageFileAsync(path, e.Position.Y);
+    }
+
+    internal static string? FirstDroppedImagePath(AwAUI.Platform.DataTransfer data)
+    {
+        foreach (var file in data.Files)
+        {
+            var path = file.Path;
+            if (!string.IsNullOrWhiteSpace(path) && System.IO.File.Exists(path)
+                && Vex.Core.Paste.ImageFiles.IsImage(path)) return path;
+        }
+        return null;
+    }
+
+    private async Task DropImageFileAsync(string imagePath, float y)
+    {
+        try
+        {
+            var reference = await Vm.SaveImageReferenceAsync(imagePath);
+            var snippet = "![](" + reference + ")";
+            var blocks = Blocks();
+            var blockIndex = NearestBlockIndex(y);
+            while (blockIndex >= 0 && blockIndex < blocks.Count && IsFrontMatterBlock(blocks[blockIndex]))
+            {
+                blockIndex++;
+            }
+            if (blockIndex >= 0 && blockIndex < blocks.Count)
+            {
+                var block = blocks[blockIndex];
+                if (block.Index == _activeIndex.Peek())
+                {
+                    InsertIntoActiveDraft(snippet);
+                    return;
+                }
+                Vm.InsertAt(block.End, "\n\n" + snippet);
+                return;
+            }
+            AppendToDocument(snippet);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[DropImage] {error}", error);
+            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenFile));
+        }
+    }
+
+    private int NearestBlockIndex(float y)
+    {
+        if (_geometryPending) return -1;
+        if (_scroll.Current is not { } scroll) return -1;
+        var blocks = Blocks();
+        if (blocks.Count == 0 || scroll.Children.Count < blocks.Count) return -1;
+        for (var i = 0; i < blocks.Count; i++)
+        {
+            var rect = scroll.Children[i].GetBoundingClientRect();
+            if (y < rect.Bottom) return i;
+        }
+        return blocks.Count - 1;
+    }
+
+    private void InsertIntoActiveDraft(string snippet)
+    {
+        if (_edit is null) return;
+        var input = DraftInput();
+        var caret = input is null ? _draft.Value.Length : Math.Min(input.SelectionStart, _draft.Value.Length);
+        var value = _draft.Value;
+        _draft.Value = value[..caret] + snippet + value[caret..];
+        Vm.Markdown = _edit.Update(_draft.Value);
+        if (input is not null)
+        {
+            Root?.RequestAfterLayout(() =>
+            {
+                if (_draft.Peek().Length >= caret + snippet.Length && DraftInput() == input)
+                {
+                    input.SetSelectionRange(caret + snippet.Length, caret + snippet.Length);
+                }
+            });
+        }
+    }
+
+    private void AppendToDocument(string markdown)
+    {
+        var current = Vm.Markdown;
+        Vm.Markdown = current.Length == 0 ? markdown : current.TrimEnd() + "\n\n" + markdown + "\n";
+    }
+
     private async Task HandleImagePasteAsync()
     {
         if (Vm.ImagePasteMode == "skip") return;
@@ -1082,12 +1182,6 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[ImagePaste] {error}", error);
         }
-    }
-
-    private void AppendToDocument(string markdown)
-    {
-        var current = Vm.Markdown;
-        Vm.Markdown = current.Length == 0 ? markdown : current.TrimEnd() + "\n\n" + markdown + "\n";
     }
 
     private void OnEditorKeyDown(KeyEvent e)

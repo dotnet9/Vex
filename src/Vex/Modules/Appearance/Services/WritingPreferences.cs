@@ -29,6 +29,8 @@ public sealed record WritingPreferences
     public int Weight { get; init; } = 400;
     public string Color { get; init; } = "#24766B";
     public string AssetFolder { get; init; } = "assets";
+    public bool ImageCopy { get; init; } = true;
+    public bool ImageRelative { get; init; } = true;
 
     public static bool ValidFolder(string? name) =>
         !string.IsNullOrWhiteSpace(name) && name.Length <= 80 && name.Trim() == name &&
@@ -79,6 +81,8 @@ public sealed record WritingPreferences
         Weight = settings.WatermarkWeight is 300 or 700 ? settings.WatermarkWeight.Value : 400,
         Color = ValidColor(settings.WatermarkColor) ? settings.WatermarkColor! : "#24766B",
         AssetFolder = ValidFolder(settings.ImageFolder) ? settings.ImageFolder! : "assets",
+        ImageCopy = settings.ImageCopy ?? true,
+        ImageRelative = settings.ImageRelative ?? true,
     }.Normalize();
 
     public Vex.Core.Models.AppSettings Apply(Vex.Core.Models.AppSettings settings) => settings with
@@ -108,6 +112,8 @@ public sealed record WritingPreferences
         WatermarkWeight = Weight,
         WatermarkColor = Color,
         ImageFolder = AssetFolder,
+        ImageCopy = ImageCopy,
+        ImageRelative = ImageRelative,
     };
 
     private static int MotionFrom(string? mode) => mode switch
