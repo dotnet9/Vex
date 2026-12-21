@@ -27,6 +27,10 @@ public sealed partial class MapPane
 
     private ChapterMapLayout.Graph? _graph;
     private readonly Ref<Element> _viewport = new();
+    private readonly Ref<Element> _minimap = new();
+    private readonly Ref<Element> _minimapHost = new();
+    private Point _minimapDragLast;
+    private bool _minimapDragging;
     private readonly Ref<Element> _scene = new();
     private readonly Ref<Element> _grid = new();
     private readonly Ref<Element> _titleHost = new();
@@ -660,6 +664,7 @@ public sealed partial class MapPane
         _panX += dx;
         _panY += dy;
         _scene.Current?.SetVisualOverride(new VisualProps { TranslateX = _panX - _panOrigin.X, TranslateY = _panY - _panOrigin.Y });
+        BumpMinimap();
     }
 
     private void OnViewportPointerUp(PointerEvent e)
@@ -785,6 +790,89 @@ public sealed partial class MapPane
         ApplyZoom(next, anchor);
     }
 
+    private int _minimapVersion;
+
+    private void BumpMinimap()
+    {
+        _minimapVersion++;
+        Invalidate();
+    }
+
+    private (float Scale, float OffsetX, float OffsetY) MinimapTransform(ChapterMapLayout.Graph graph)
+    {
+        var width = _minimapHost.Current?.BoundingRect.Width ?? 168f;
+        var height = _minimapHost.Current?.BoundingRect.Height ?? 116f;
+        var scale = Math.Clamp(MathF.Min((width - 12f) / MathF.Max(1f, graph.Width),
+            (height - 12f) / MathF.Max(1f, graph.Height)), 0.001f, 1f);
+        return (scale, (width - graph.Width * scale) / 2f, (height - graph.Height * scale) / 2f);
+    }
+
+    private void DrawMinimap(AwAUI.Graphics.DrawingContext dc, Rect area)
+    {
+        if (Graph() is not { } graph || _graph is null) return;
+        var (scale, offsetX, offsetY) = MinimapTransform(graph);
+        var surface = _minimapHost.Current?.ComputedStyle;
+        var tint = surface is not null && surface.Color is { } baseColor ? baseColor.Value : AwAUI.Color.Parse("#8A9196");
+        var background = tint.WithAlpha(0.10f);
+        dc.FillRoundRect(new RoundRect(new Rect(0, 0, area.Width, area.Height), 8f), background);
+        var worldRect = new Rect(offsetX, offsetY, graph.Width * scale, graph.Height * scale);
+        dc.FillRoundRect(new RoundRect(worldRect, 4f), tint.WithAlpha(0.08f));
+        foreach (var item in graph.Items)
+        {
+            var point = new Point(offsetX + (item.X + item.Width / 2f) * scale, offsetY + (item.Y + item.Height / 2f) * scale);
+            var radius = item.Node.Kind == "root" ? 2.6f : 1.6f;
+            dc.FillCircle(point, radius, item.Node.Kind == "root" ? tint : tint.WithAlpha(0.55f));
+        }
+        var viewportRect = _viewport.Current?.BoundingRect ?? default;
+        var viewX = offsetX + (-_panX / _zoom) * scale;
+        var viewY = offsetY + (-_panY / _zoom) * scale;
+        var viewW = MathF.Max(6f, viewportRect.Width / _zoom * scale);
+        var viewH = MathF.Max(6f, viewportRect.Height / _zoom * scale);
+        dc.StrokeRoundRect(new RoundRect(new Rect(viewX, viewY, viewW, viewH), 3f), tint, new AwAUI.Graphics.Stroke(1.2f));
+    }
+
+    private Point MinimapWorldPoint(PointerEvent e)
+    {
+        if (Graph() is not { } graph) return default;
+        var (scale, offsetX, offsetY) = MinimapTransform(graph);
+        var bounds = _minimapHost.Current?.BoundingRect ?? default;
+        return new Point((e.Position.X - bounds.X - offsetX) / scale, (e.Position.Y - bounds.Y - offsetY) / scale);
+    }
+
+    private void CenterOnWorld(Point world)
+    {
+        var (width, height) = ViewportSize();
+        _panX = width / 2f - world.X * _zoom;
+        _panY = height / 2f - world.Y * _zoom;
+        _scene.Current?.SetVisualOverride(new VisualProps { TranslateX = _panX - _panOrigin.X, TranslateY = _panY - _panOrigin.Y });
+        BumpMinimap();
+    }
+
+    private void OnMinimapPointerDown(PointerEvent e)
+    {
+        if (e.Button != PointerButtons.Left) return;
+        _minimapDragging = true;
+        _minimapDragLast = e.Position;
+        _minimapHost.Current?.SetPointerCapture(e.PointerId);
+        CenterOnWorld(MinimapWorldPoint(e));
+    }
+
+    private void OnMinimapPointerMove(PointerEvent e)
+    {
+        if (!_minimapDragging) return;
+        var dx = e.Position.X - _minimapDragLast.X;
+        var dy = e.Position.Y - _minimapDragLast.Y;
+        _minimapDragLast = e.Position;
+        Pan(-dx, -dy);
+    }
+
+    private void OnMinimapPointerUp(PointerEvent e)
+    {
+        if (!_minimapDragging) return;
+        _minimapDragging = false;
+        _minimapHost.Current?.ReleasePointerCapture(e.PointerId);
+    }
+
     private void ApplyZoom(float next, Point anchor)
     {
         if (Math.Abs(next - _zoom) < 0.0001f)
@@ -795,6 +883,7 @@ public sealed partial class MapPane
         _panX = anchor.X - (anchor.X - _panX) * ratio;
         _panY = anchor.Y - (anchor.Y - _panY) * ratio;
         _zoom = next;
+        BumpMinimap();
         Invalidate();
     }
 

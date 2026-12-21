@@ -58,6 +58,12 @@
     </div>
     <div class="map-viewport" @ref="_viewport" tabindex="0" aria-label="@T(VexL.MapViewportHint)" @onpointerdown="OnViewportPointerDown" @onpointermove="OnViewportPointerMove" @onpointerup="OnViewportPointerUp" @onwheel="OnViewportWheel" @onkeydown="OnViewportKeyDown">
         <PaintSurface Class="map-grid" @ref="_grid" Draw="DrawGrid" />
+        @if (Graph() is { } minimapGraph && minimapGraph.Width > 0)
+        {
+            <div class="map-minimap" @ref="_minimapHost" @onpointerdown="OnMinimapPointerDown" @onpointermove="OnMinimapPointerMove" @onpointerup="OnMinimapPointerUp">
+                <PaintSurface Class="map-minimap-surface" @ref="_minimap" Draw="DrawMinimap" />
+            </div>
+        }
         @if (Graph() is { } graph)
         {
             <div class="map-scene" @ref="_scene" data-map-style="@Vm.MapStyle" style="@SceneStyle(graph)">
@@ -337,6 +343,27 @@
         height: 14px;
         width: 1px;
         background-color: var(--line);
+    }
+
+    .map-minimap {
+        position: absolute;
+        right: 12px;
+        bottom: 48px;
+        width: 168px;
+        height: 116px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background-color: color-mix(in srgb, var(--panel) 86%, transparent);
+        box-shadow: 0 6px 18px rgba(31, 49, 38, 0.12);
+        overflow: hidden;
+        cursor: pointer;
+        z-index: 30;
+    }
+
+    .map-minimap-surface {
+        width: 100%;
+        height: 100%;
+        display: block;
     }
 
     .map-viewport {
