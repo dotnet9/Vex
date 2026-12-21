@@ -66,6 +66,8 @@ public sealed partial class MapPane
 
     protected override void OnUnmount()
     {
+        _zoomBubbleTimer?.Dispose();
+        _zoomBubbleTimer = null;
         Vm.PropertyChanged -= OnVmPropertyChanged;
     }
 
@@ -748,6 +750,26 @@ public sealed partial class MapPane
                 ZoomAt(1f / ZoomStep, ViewportCenter());
                 break;
         }
+    }
+
+    private readonly State<bool> _zoomDragging = new(false);
+    private System.Threading.Timer? _zoomBubbleTimer;
+
+    private void ZoomDragStart()
+    {
+        _zoomBubbleTimer?.Dispose();
+        _zoomBubbleTimer = null;
+        _zoomDragging.Value = true;
+    }
+
+    private void ZoomDragEnd()
+    {
+        _zoomBubbleTimer?.Dispose();
+        _zoomBubbleTimer = new System.Threading.Timer(_ => Root?.Host?.Dispatcher?.Post(() =>
+        {
+            _zoomDragging.Value = false;
+            Invalidate();
+        }), null, 120, System.Threading.Timeout.Infinite);
     }
 
     private void OnZoomSliderChanged(double value)

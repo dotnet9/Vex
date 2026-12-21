@@ -558,6 +558,7 @@
         padding-left: 16px;
         background-color: var(--panel);
         border-bottom: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+        user-select: none;
     }
 
     .brand, .tb-actions, .caption-btns, .tb-menu {

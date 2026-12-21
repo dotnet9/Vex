@@ -95,7 +95,7 @@
         </div>
         <div class="map-controls vex-zoomdock">
             <div>
-                <div class="zoom-tools">
+                <div class="zoom-tools @(_zoomDragging?.Value ?? false ? "dragging" : null)" @onpointerdown="ZoomDragStart" @onpointerup="ZoomDragEnd">
                     <Slider Class="zoom-range" Minimum="20" Maximum="200" Value="@ZoomPercent()" ValueChanged="OnZoomSliderChanged" />
                     <text class="zoom-value">@ZoomLabel()</text>
                 </div>
@@ -553,7 +553,7 @@
         pointer-events: none;
     }
 
-    .map-controls .zoom-tools:hover .zoom-value,
+    .map-controls .zoom-tools.dragging .zoom-value,
     .map-controls .zoom-reset:hover .map-tool-tip,
     .map-controls .zoom-reset:focus-visible .map-tool-tip {
         display: flex;

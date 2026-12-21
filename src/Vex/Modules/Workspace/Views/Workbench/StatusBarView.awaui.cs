@@ -15,11 +15,32 @@ public sealed partial class StatusBarView
     private ObservableStateAdapter<int>? _wordsAdapter;
     private ObservableStateAdapter<double>? _zoom;
     private readonly State<bool> _statsVisible = new(false);
+    private readonly State<bool> _zoomDragging = new(false);
+    private System.Threading.Timer? _zoomBubbleTimer;
 
     private void ResetZoom() => Vm.SetReadingZoom(100);
     private void ToggleStats() => _statsVisible.Value = !_statsVisible.Peek();
     private Vex.Core.Models.MarkdownStatistics? Stats() => Vm.StatisticsFull;
     private State<int>? _words;
+
+    private void ZoomDragStart()
+    {
+        _zoomBubbleTimer?.Dispose();
+        _zoomBubbleTimer = null;
+        _zoomDragging.Value = true;
+    }
+
+    private void ZoomDragEnd()
+    {
+        _zoomBubbleTimer?.Dispose();
+        _zoomBubbleTimer = new System.Threading.Timer(_ => Root?.Host?.Dispatcher?.Post(() =>
+        {
+            _zoomDragging.Value = false;
+            Invalidate();
+        }), null, 120, System.Threading.Timeout.Infinite);
+    }
+
+    private int ZoomPercent() => (int)Math.Round(Vm.ReadingZoom);
 
     protected override void OnMount()
     {
@@ -33,6 +54,8 @@ public sealed partial class StatusBarView
     protected override void OnUnmount()
     {
         Vm.ShowStatistics = null;
+        _zoomBubbleTimer?.Dispose();
+        _zoomBubbleTimer = null;
         _wordsAdapter?.Dispose();
         _zoom?.Dispose();
         _wordsAdapter = null;

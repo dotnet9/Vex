@@ -6,7 +6,10 @@
     @if (Layout is "source-render" or "read")
     {
         <div class="reader-zoom">
-            <Slider Class="reader-slider" Minimum="50" Maximum="200" SmallChange="5" Value="@(_zoom?.State.Value ?? 100)" ValueChanged="Vm.SetReadingZoom" />
+            <div class="zoom-tools @(_zoomDragging?.Value ?? false ? "dragging" : null)">
+                <Slider Class="reader-slider" Minimum="50" Maximum="200" SmallChange="5" Value="@(_zoom?.State.Value ?? 100)" ValueChanged="Vm.SetReadingZoom" @onpointerdown="ZoomDragStart" @onpointerup="ZoomDragEnd" />
+                <text class="zoom-value">@ZoomPercent()%</text>
+            </div>
             <Button Class="reader-reset" AriaLabel="@T(VexL.PrefZoom)" @onclick="ResetZoom">
                 <svg class="reset-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7">
                     <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
@@ -84,6 +87,30 @@
     .reader-zoom .reader-slider {
         width: 72px;
         min-width: 72px;
+    }
+
+    .reader-zoom .zoom-tools {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .reader-zoom .zoom-value {
+        position: absolute;
+        display: none;
+        bottom: 30px;
+        right: 0;
+        padding: 4px 8px;
+        border-radius: 4px;
+        color: var(--tooltip-fg);
+        background-color: var(--tooltip-bg);
+        font-size: 11px;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    .reader-zoom .zoom-tools.dragging .zoom-value {
+        display: flex;
     }
 
     .reader-zoom .reader-reset {
