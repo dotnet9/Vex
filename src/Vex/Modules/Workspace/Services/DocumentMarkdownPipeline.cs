@@ -62,8 +62,8 @@ public sealed class DocumentMarkdownPipeline : IDisposable
         if (options.Diagrams) plugins.Add(new MermaidPlugin());
         var links = new LinkPolicy { AllowedSchemes = ["https", "http", "mailto", "file"] };
         return images is null
-            ? new MarkdownServices { Plugins = plugins, Links = links }
-            : new MarkdownServices { Plugins = plugins, Links = links, Images = images };
+            ? new MarkdownServices { Plugins = plugins, Links = links, Math = CSharpMathRenderer.Instance }
+            : new MarkdownServices { Plugins = plugins, Links = links, Math = CSharpMathRenderer.Instance, Images = images };
     }
 
     public void Dispose()

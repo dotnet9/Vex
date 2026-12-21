@@ -25,6 +25,8 @@
     <PackageReference Include="AwAUI.DevTools" />
     <PackageReference Include="AwAUI.Mvvm" />
     <PackageReference Include="AwAUI.Arc.Editor.Controls" />
+    <PackageReference Include="CSharpMath" />
+    <PackageReference Include="CSharpMath.Rendering" />
 
     <PackageReference Include="CodeWF.Toolkit.EventBus" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />

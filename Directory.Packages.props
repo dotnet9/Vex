@@ -18,6 +18,8 @@
     <PackageVersion Include="AwAUI.Arc.Core" Version="0.1.17" />
     <PackageVersion Include="AwAUI.Arc.Primitives" Version="0.1.17" />
     <PackageVersion Include="Mermaider" Version="0.20.2" />
+    <PackageVersion Include="CSharpMath" Version="1.0.0-pre.2" />
+    <PackageVersion Include="CSharpMath.Rendering" Version="1.0.0-pre.2" />
     <PackageVersion Include="AwAUI.Arc.StreamMark.Mermaid" Version="0.1.17" />
     <PackageVersion Include="AwAUI.Markup" Version="0.2.26" />
     <PackageVersion Include="AwAUI.DevTools" Version="0.2.26" />
