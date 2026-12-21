@@ -46,30 +46,24 @@ internal sealed class MarkdownSyntaxPlugin(MarkdownPreferences options) : IMarkd
     private bool TryChemistry(ReadOnlySpan<char> text, InlineSyntaxContext context, out int consumed)
     {
         consumed = 0;
-        if (!options.Math || !text.StartsWith(@"$\ce{") && !text.StartsWith(@"$\pu{")) return false;
+        if (!text.StartsWith(@"$\ce{") && !text.StartsWith(@"$\pu{")) return false;
         var end = text.IndexOf("}$");
         if (end < 6 || text[1..end].IndexOfAny('\n', '\r', '$') >= 0) return false;
         consumed = end + 2;
-        if (!options.Chemistry)
+        var formula = text[5..end];
+        if (!options.Chemistry || text[2] == 'p')
         {
             context.AppendText(text[..consumed]);
             return true;
         }
-        var formula = text[5..end];
-        if (text[2] == 'p')
+        foreach (var inline in Vex.Core.Parsing.ChemistryFormula.Parse(formula.ToString()))
         {
-            context.AppendText(formula);
-            return true;
-        }
-        for (var i = 0; i < formula.Length;)
-        {
-            var start = i++;
-            if (start > 0 && char.IsAsciiDigit(formula[start]) && (char.IsAsciiLetter(formula[start - 1]) || formula[start - 1] == ')'))
+            context.AppendText(inline.Text, inline.Kind switch
             {
-                while (i < formula.Length && char.IsAsciiDigit(formula[i])) i++;
-                context.AppendText(formula[start..i], InlineStyle.Subscript);
-            }
-            else context.AppendText(formula[start..i]);
+                Vex.Core.Parsing.ChemInlineKind.Subscript => InlineStyle.Subscript,
+                Vex.Core.Parsing.ChemInlineKind.Superscript => InlineStyle.Superscript,
+                _ => InlineStyle.None,
+            });
         }
         return true;
     }
