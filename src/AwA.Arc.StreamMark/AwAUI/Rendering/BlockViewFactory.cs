@@ -36,6 +36,7 @@ public static class BlockViewFactory
         ViewType.HtmlBox => new HtmlBoxBlockView(),
         ViewType.FrontMatter => new FrontMatterBlockView(),
         ViewType.Toc => new TocBlockView(),
+        ViewType.Strip => new ImageStripBlockView(),
         _ => new ThematicBreakBlockView(),
     };
 
@@ -72,13 +73,14 @@ public static class BlockViewFactory
         HtmlBoxBlockView => block is HtmlBoxBlock,
         FrontMatterBlockView => block is FrontMatterBlock,
         TocBlockView => block is TocBlock,
+        ImageStripBlockView => block is ImageStripBlock,
         ThematicBreakBlockView => block is ThematicBreakBlock,
         _ => false,
     };
 
     private enum ViewType
     {
-        Text, Code, Diagram, Math, Table, Quote, Alert, List, Footnotes, Definitions, Container, HtmlBox, FrontMatter, Toc, Break,
+        Text, Code, Diagram, Math, Table, Quote, Alert, List, Footnotes, Definitions, Container, HtmlBox, FrontMatter, Toc, Strip, Break,
     }
 
     private static ViewType ViewTypeFor(MarkdownBlock block, RenderContext context) => block switch
@@ -86,6 +88,7 @@ public static class BlockViewFactory
         ParagraphBlock or HeadingBlock or HtmlBlock => ViewType.Text,
         FrontMatterBlock => ViewType.FrontMatter,
         TocBlock => ViewType.Toc,
+        ImageStripBlock => ViewType.Strip,
         CodeBlock { IsOpen: false } code when context.Services.FindDiagramRenderer(code.Language) is not null => ViewType.Diagram,
         CodeBlock => ViewType.Code,
         MathBlock => ViewType.Math,

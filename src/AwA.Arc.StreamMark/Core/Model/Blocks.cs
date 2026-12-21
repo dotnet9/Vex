@@ -230,6 +230,19 @@ public sealed record TocBlock : MarkdownBlock
     }
 }
 
+/// <summary>图片条带块：一段内含 ≥2 张图且无其他文字时，横向滚动展示。</summary>
+public sealed record ImageStripBlock(ImmutableArray<string> Sources, ImmutableArray<string> Alts) : MarkdownBlock
+{
+    internal override void AddContent(ref Fingerprint fp)
+    {
+        fp.Add(Sources.Length);
+        foreach (var source in Sources)
+        {
+            fp.Add(source);
+        }
+    }
+}
+
 /// <summary>原始 HTML 块。渲染层只解释白名单标签，其余按纯文本显示。</summary>
 public sealed record HtmlBlock(string Html) : MarkdownBlock
 {

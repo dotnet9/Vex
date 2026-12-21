@@ -137,6 +137,20 @@ internal sealed class BlockMaterializer
         return result;
     }
 
+    internal static bool IsImageStrip(InlineContent content)
+    {
+        if (content.Objects.Length < 2 || content.Text.Length < content.Objects.Length) return false;
+        foreach (var ch in content.Text)
+        {
+            if (ch != InlineObject.Placeholder && !char.IsWhiteSpace(ch)) return false;
+        }
+        foreach (var obj in content.Objects)
+        {
+            if (obj.Kind != InlineObjectKind.Image) return false;
+        }
+        return true;
+    }
+
     private bool IsTocParagraph(ParagraphNode para, SourceBuffer source)
     {
         if (para.Lines.Count != 1) return false;
@@ -145,7 +159,7 @@ internal sealed class BlockMaterializer
         return lineSpan.Trim().SequenceEqual("[TOC]");
     }
 
-    private ParagraphBlock? MaterializeParagraph(
+    private MarkdownBlock? MaterializeParagraph(
         ParagraphNode para,
         SourceBuffer source,
         ReferenceRegistry references,
@@ -170,6 +184,17 @@ internal sealed class BlockMaterializer
         var range = startLineIndex == 0
             ? para.Range
             : new SourceRange(para.Lines[startLineIndex].Start, Math.Max(0, para.EndOffset - para.Lines[startLineIndex].Start));
+        if (IsImageStrip(content))
+        {
+            var sources = System.Collections.Immutable.ImmutableArray.CreateBuilder<string>(content.Objects.Length);
+            var alts = System.Collections.Immutable.ImmutableArray.CreateBuilder<string>(content.Objects.Length);
+            foreach (var obj in content.Objects)
+            {
+                sources.Add(obj.Value);
+                alts.Add(obj.Alt ?? string.Empty);
+            }
+            return new ImageStripBlock(sources.MoveToImmutable(), alts.MoveToImmutable()) { Range = range };
+        }
         return new ParagraphBlock(content) { Range = range };
     }
 
