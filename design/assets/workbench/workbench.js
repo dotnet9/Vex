@@ -1591,6 +1591,7 @@
       confirmSwitch(function () {
         docs = loaded; state.doc = 0; state.dirty = false; state.emptyWorkspace = false; workspaceFolder = folder;
         loadDoc(0); VexProto.toastKey('ToastOpenedFolder', loaded.length + ' 个 Markdown 文件');
+        if (!state.sidebar) VexProto.handleAction('toggle-sidebar');
       });
     } catch (_) { VexProto.toastKey('ToastFolderReadFailed'); }
     this.value = '';
