@@ -201,11 +201,14 @@ public sealed partial class UpdateWindowView
                 return;
             }
             _phase.Value = Phase.Downloading;
+            var ticks = 0;
             var progress = new Progress<DownloadProgressReport>(report =>
             {
+                ticks++;
                 var (percent, speed) = UpdateCheckService.FormatProgressParts(report);
                 _progressPercent.Value = percent;
                 _progressText.Value = Vm.T(VexL.UpdateProgressFormat, $"{percent:F0}% · {speed}");
+                if (ticks % 4 == 0) Vm.SetUpdateStatus(Vm.T(VexL.UpdatePillDownloadingFormat, _latestVersion.Value) + " " + percent + "%", _downloadUrl, _latestVersion.Value);
             });
             _progressText.Value = Vm.T(VexL.UpdateProgressFormat, "0% · 0 B/s");
             _expectedSha = await UpdateCheckService.DownloadVerifiedAsync(url, file.Path, progress);
