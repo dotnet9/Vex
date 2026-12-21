@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using AwAUI;
 using AwAUI.Graphics;
 using AwAUI.UI;
+using AwAUI.Controls;
 using StreamMark.AwAUI.Extensions;
 using StreamMark.AwAUI.Plugins;
 using StreamMark.AwAUI.Selection;
@@ -36,6 +37,8 @@ public sealed class DiagramBlockView : BlockView
     private readonly CodeTextView _code = new();
     private DiagramResult? _diagram;
     private string? _error;
+    private bool _editingSource;
+    private string _sourceDraft = "";
     private bool _showCode;
     private bool _copied;
     private IDisposable? _copiedTimer;
@@ -222,12 +225,17 @@ public sealed class DiagramBlockView : BlockView
             InvalidateStructure();
         }));
         buttons.Add(MarkdownActionButton.Build(_copied ? MarkdownIcons.Check : MarkdownIcons.Copy, _copied ? "Copied" : "Copy", style.SecondaryForegroundColor, style.HoverBackgroundColor, false, () => _ = CopyAsync()));
+        if (_diagram is not null)
+        {
+            buttons.Add(MarkdownActionButton.Build(_editingSource ? MarkdownIcons.Check : MarkdownIcons.Wrap, _editingSource ? "Apply source" : "Edit source", style.SecondaryForegroundColor, style.HoverBackgroundColor, _editingSource, ToggleSourceEdit));
+        }
 
         Node body;
         if (!_showCode && _diagram is { } diagram)
         {
             body = new DrawingSurface
             {
+                Class = "md-diagram",
                 Style = "display:block;width:100%;",
                 Measure = ctx =>
                 {
@@ -258,13 +266,36 @@ public sealed class DiagramBlockView : BlockView
             var codeContent = new NodeList(2);
             if (!string.IsNullOrEmpty(_error))
             {
-                codeContent.Add(new Text(_error) { Style = "font-size:12px;color:#f85149;padding:8px 14px 0 14px;" });
+                codeContent.Add(new Text(_error) { Class = "md-diagram-error", Style = "font-size:12px;color:#f85149;padding:8px 14px 0 14px;" });
             }
-            codeContent.Add(new Div
+            if (_editingSource)
             {
-                Style = "display:block;width:100%;overflow-x:auto;padding:10px 14px 12px 14px;",
-                Children = [new CodeTextViewHost { View = _code }],
-            });
+                codeContent.Add(new TextBox
+                {
+                    Class = "md-diagram-source-editor",
+                    Text = _sourceDraft,
+                    TextChanged = value => _sourceDraft = value ?? "",
+                    AcceptsReturn = true,
+                    Style = "display:block;width:100%;margin:10px 14px 4px 14px;font-family:monospace;",
+                });
+                codeContent.Add(new Div
+                {
+                    Style = "display:flex;justify-content:flex-end;gap:6px;padding:0 14px 12px 14px;",
+                    Children =
+                    [
+                        MarkdownActionButton.Build(MarkdownIcons.Check, "Apply source", style.SecondaryForegroundColor, style.HoverBackgroundColor, false, ApplySourceEdit),
+                        MarkdownActionButton.Build(MarkdownIcons.Close, "Cancel editing", style.SecondaryForegroundColor, style.HoverBackgroundColor, false, CancelSourceEdit),
+                    ],
+                });
+            }
+            else
+            {
+                codeContent.Add(new Div
+                {
+                    Style = "display:block;width:100%;overflow-x:auto;padding:10px 14px 12px 14px;",
+                    Children = [new CodeTextViewHost { View = _code }],
+                });
+            }
             body = new Div { Style = "display:flex;flex-direction:column;width:100%;", Children = codeContent };
         }
 
@@ -285,6 +316,45 @@ public sealed class DiagramBlockView : BlockView
                 body,
             ],
         };
+    }
+
+    private void ToggleSourceEdit()
+    {
+        if (Block is not CodeBlock) return;
+        if (!_editingSource)
+        {
+            _sourceDraft = _code.Text;
+            _showCode = true;
+            _editingSource = true;
+        }
+        else
+        {
+            ApplySourceEdit();
+            return;
+        }
+        if (Context is not null)
+        {
+            Context.State.Set(TopKey, StateKey(ShowCodeState, _code.Key.Segment), _showCode);
+        }
+        InvalidateStructure();
+    }
+
+    private void ApplySourceEdit()
+    {
+        if (Block is CodeBlock code
+            && Context?.OnDiagramSourceEdit?.Invoke(code, _sourceDraft) == true)
+        {
+            _editingSource = false;
+            _showCode = false;
+            Context.State.Set(TopKey, StateKey(ShowCodeState, _code.Key.Segment), _showCode);
+        }
+        InvalidateStructure();
+    }
+
+    private void CancelSourceEdit()
+    {
+        _editingSource = false;
+        InvalidateStructure();
     }
 
     public override IEnumerable<ISelectableSegment> Segments() => [_code];

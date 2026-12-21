@@ -79,6 +79,7 @@ public class Markdown : Component
     public Action<Markdown>? OnReady { get; set; }
     public Action<LinkClickedEventArgs>? OnLinkClicked { get; set; }
     public Action<TaskToggleRequestedEventArgs>? OnTaskToggleRequested { get; set; }
+    public Func<StreamMark.Core.Model.CodeBlock, string, bool>? OnDiagramSourceEdit { get; set; }
     public Action? OnDocumentReady { get; set; }
     public Action? OnSearchChanged { get; set; }
     public Action? OnSelectionChanged { get; set; }
@@ -627,6 +628,7 @@ public class Markdown : Component
             OnReady = AttachView,
             OnLinkClicked = HandleLinkClicked,
             OnTaskToggleRequested = HandleTaskToggle,
+            OnDiagramSourceEdit = (code, source) => OnDiagramSourceEdit?.Invoke(code, source) ?? false,
         };
     }
 }

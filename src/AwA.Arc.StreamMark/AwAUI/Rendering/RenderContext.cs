@@ -49,6 +49,8 @@ public sealed class RenderContext
     internal Action<Node?>? SetOverlay { get; init; }
     internal Func<IReadOnlyList<OutlineItem>>? OutlineProvider { get; init; }
     internal Action<TextPoint>? OnTocEntryClicked { get; init; }
+    internal Action<int>? OnFootnoteBacklink { get; init; }
+    internal Func<StreamMark.Core.Model.CodeBlock, string, bool>? OnDiagramSourceEdit { get; init; }
 
     public RenderContext With(MarkdownStyle? style = null, MarkdownServices? services = null, int? entry = null) =>
         new(style ?? Style, services ?? Services, Selection, entry ?? Entry, Streaming, State, ImageBaseUri)
@@ -65,6 +67,8 @@ public sealed class RenderContext
             SetOverlay = SetOverlay,
             OutlineProvider = OutlineProvider,
             OnTocEntryClicked = OnTocEntryClicked,
+            OnFootnoteBacklink = OnFootnoteBacklink,
+            OnDiagramSourceEdit = OnDiagramSourceEdit,
         };
 
     public RenderContext WithHtml(HtmlTextStyle text, CssColor? background) =>
@@ -82,5 +86,7 @@ public sealed class RenderContext
             SetOverlay = SetOverlay,
             OutlineProvider = OutlineProvider,
             OnTocEntryClicked = OnTocEntryClicked,
+            OnFootnoteBacklink = OnFootnoteBacklink,
+            OnDiagramSourceEdit = OnDiagramSourceEdit,
         };
 }
