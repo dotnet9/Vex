@@ -26,7 +26,7 @@ public sealed class FrontMatterTocParsingTests
         Assert.Equal("我的作品", entries[0].Values.Single());
         Assert.Equal(2, entries[1].Values.Count);
         Assert.Equal("写作", entries[1].Values[0]);
-        Assert.Equal(blocks.OfType<HeadingBlock>().Single().Level, 1);
+        Assert.Equal(1, blocks.OfType<HeadingBlock>().Single().Level);
     }
 
     [Fact]
