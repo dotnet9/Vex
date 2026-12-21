@@ -4,7 +4,7 @@ using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
 namespace Vex.ExtraDiagrams;
 
-internal sealed class ExtraPalette
+public sealed class ExtraPalette
 {
     public const string BgToken = "var(--bg)";
     public const string NodeFill = "var(--_node-fill)";
@@ -55,6 +55,46 @@ internal sealed class ExtraPalette
     }
 
     public static ExtraPalette From(MermaidRenderOptions options) => new(options);
+
+    public static System.Collections.Generic.IReadOnlyDictionary<string, string> InlineTokens(MermaidRenderOptions options)
+    {
+        var palette = From(options);
+        var bg = palette._bgRgb;
+        var fg = palette._fgRgb;
+        var acc = palette._accentRgb;
+        return new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.Ordinal)
+        {
+            ["bg"] = Hex(bg),
+            ["fg"] = Hex(fg),
+            ["accent"] = Hex(acc),
+            ["line"] = Hex(Mix(fg, 32, bg)),
+            ["border"] = Hex(Mix(fg, 10, bg)),
+            ["surface"] = Hex(Mix(fg, 4, bg)),
+            ["muted"] = Hex(Mix(fg, 55, bg)),
+            ["fs-xs"] = "12",
+            ["fs-s"] = "14",
+            ["fs-m"] = "16",
+            ["fs-l"] = "18",
+            ["_text"] = Hex(fg),
+            ["_text-sec"] = Hex(Mix(fg, 55, bg)),
+            ["_text-muted"] = Hex(Mix(fg, 35, bg)),
+            ["_text-faint"] = Hex(Mix(fg, 20, bg)),
+            ["_line"] = Hex(Mix(fg, 32, bg)),
+            ["_line-soft"] = Hex(Mix(fg, 14, bg)),
+            ["_line-strong"] = Hex(Mix(fg, 68, bg)),
+            ["_arrow"] = Hex(acc),
+            ["_node-fill"] = Hex(Mix(fg, 4, bg)),
+            ["_node-stroke"] = Hex(Mix(fg, 22, bg)),
+            ["_group-fill"] = Hex(bg),
+            ["_group-hdr"] = Hex(Mix(fg, 4, bg)),
+            ["_group-stroke"] = Hex(Mix(fg, 10, bg)),
+            ["_inner-stroke"] = Hex(Mix(fg, 10, bg)),
+            ["_key-badge"] = Hex(Mix(fg, 8, bg)),
+            ["_accent-fill"] = Hex(Mix(acc, 8, bg)),
+            ["_accent-stroke"] = Hex(Mix(acc, 20, bg)),
+            ["_accent-text"] = Hex(Mix(acc, 65, bg)),
+        };
+    }
 
         public string MixFg(double percent) => Hex(Mix(_fgRgb, percent, _bgRgb));
 

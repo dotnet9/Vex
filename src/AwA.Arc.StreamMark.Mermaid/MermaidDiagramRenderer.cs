@@ -15,6 +15,8 @@ public sealed class MermaidDiagramRenderer : IDiagramRenderer
 {
     private const int CacheCapacity = 32;
 
+    private static readonly Lock RenderGate = new();
+
     private readonly record struct CacheKey(
         string Code,
         MermaidTheme Theme,
@@ -159,13 +161,16 @@ public sealed class MermaidDiagramRenderer : IDiagramRenderer
 
         if (Vex.ExtraDiagrams.ExtraDiagramRenderer.TryRender(code, options, out var extra) && extra is not null)
         {
-            return extra;
+            return CssColorResolver.Resolve(extra, Vex.ExtraDiagrams.ExtraPalette.InlineTokens(options));
         }
 
-        var svg = MermaidRenderer.RenderSvg(code, options);
-        return MermaidPalette.For(Theme, context.IsDark) is { } palette
-            ? MermaidThemer.PaintSvg(svg, palette, OpaqueBackground(context), kind)
-            : svg;
+        lock (RenderGate)
+        {
+            var svg = MermaidRenderer.RenderSvg(code, options);
+            return MermaidPalette.For(Theme, context.IsDark) is { } palette
+                ? MermaidThemer.PaintSvg(svg, palette, OpaqueBackground(context), kind)
+                : svg;
+        }
     }
 
     public static string ResolveSvg(string svg) => CssColorResolver.Resolve(svg);
