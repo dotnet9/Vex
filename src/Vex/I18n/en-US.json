@@ -1557,6 +1557,7 @@
       "GitPrefIdentityEmail": "Email (user.email)",
       "GitPrefIdentitySave": "Save Identity",
       "GitPrefIdentityInvalid": "Name and email cannot be empty",
+      "GitPrefIdentityHint": "When the repository has no commit identity configured, commits automatically use the values entered here.",
       "GitPrefIdentitySaved": "Git identity saved",
       "GitPrefAutoCommitInterval": "Auto commit interval (minutes)",
       "GitPrefAutoCommitSave": "Save Auto Commit Settings",

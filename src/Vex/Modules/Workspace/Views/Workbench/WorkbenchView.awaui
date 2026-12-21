@@ -132,6 +132,7 @@
                             <Button Class="dlg-btn primary welcome-new" @onclick="NewDocument">@T(VexL.TemplateUseNewDocument)</Button>
                             <Button Class="dlg-btn welcome-open" @onclick="OpenFile">@T(VexL.WelcomeOpenFile)</Button>
                             <Button Class="dlg-btn welcome-folder" @onclick='() => Vm.RunCommand("file.open-folder")'>@T(VexL.OpenFolder)</Button>
+                            <Button Class="dlg-btn welcome-add-folder" @onclick="AddWorkspaceFolder">@T(VexL.WorkspaceAddRoot)</Button>
                         </div>
                     </div>
                 }

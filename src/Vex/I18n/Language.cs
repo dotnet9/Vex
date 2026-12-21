@@ -1,4 +1,4 @@
-﻿                                                                                
+                                                                                
                    
                   
                               
@@ -280,11 +280,6 @@ namespace Vex
         public static readonly string AboutLicense = "Vex.VexL.AboutLicense";
         public static readonly string AboutDialogTitle = "Vex.VexL.AboutDialogTitle";
         public static readonly string AboutShortSlogan = "Vex.VexL.AboutShortSlogan";
-        public static readonly string AboutFullName = "Vex.VexL.AboutFullName";
-        public static readonly string AboutLicenseValue = "Vex.VexL.AboutLicenseValue";
-        public static readonly string AboutFramework = "Vex.VexL.AboutFramework";
-        public static readonly string AboutCopyrightValue = "Vex.VexL.AboutCopyrightValue";
-        public static readonly string GuideAct6Menu = "Vex.VexL.GuideAct6Menu";
         public static readonly string RenameOriginalPath = "Vex.VexL.RenameOriginalPath";
         public static readonly string PrefDone = "Vex.VexL.PrefDone";
         public static readonly string PrefStartup = "Vex.VexL.PrefStartup";
@@ -1568,6 +1563,7 @@ namespace Vex
         public static readonly string GitPrefIdentityEmail = "Vex.VexL.GitPrefIdentityEmail";
         public static readonly string GitPrefIdentitySave = "Vex.VexL.GitPrefIdentitySave";
         public static readonly string GitPrefIdentityInvalid = "Vex.VexL.GitPrefIdentityInvalid";
+        public static readonly string GitPrefIdentityHint = "Vex.VexL.GitPrefIdentityHint";
         public static readonly string GitPrefIdentitySaved = "Vex.VexL.GitPrefIdentitySaved";
         public static readonly string GitPrefAutoCommitInterval = "Vex.VexL.GitPrefAutoCommitInterval";
         public static readonly string GitPrefAutoCommitSave = "Vex.VexL.GitPrefAutoCommitSave";
@@ -1607,6 +1603,11 @@ namespace Vex
         public static readonly string SaveDetailsDraftLabel = "Vex.VexL.SaveDetailsDraftLabel";
         public static readonly string SaveDetailsDraftRecovered = "Vex.VexL.SaveDetailsDraftRecovered";
         public static readonly string SaveDetailsDraftNone = "Vex.VexL.SaveDetailsDraftNone";
+        public static readonly string AboutFullName = "Vex.VexL.AboutFullName";
+        public static readonly string AboutLicenseValue = "Vex.VexL.AboutLicenseValue";
+        public static readonly string AboutFramework = "Vex.VexL.AboutFramework";
+        public static readonly string AboutCopyrightValue = "Vex.VexL.AboutCopyrightValue";
+        public static readonly string GuideAct6Menu = "Vex.VexL.GuideAct6Menu";
     }
 
 }

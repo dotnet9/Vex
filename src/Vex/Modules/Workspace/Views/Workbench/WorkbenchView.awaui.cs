@@ -167,6 +167,10 @@ public sealed partial class WorkbenchView
         {
             _sidebarWidth.Value = (float)Math.Clamp(width, 200, 560);
         }
+        if (savedSettings.IsSidebarVisible is false)
+        {
+            _fileListVisible.Value = false;
+        }
         if (savedSettings.FileListKey is "list")
         {
             _fileListMode.Value = "list";
@@ -397,13 +401,54 @@ public sealed partial class WorkbenchView
         if (!Vm.WouldCloseDocument(path))
         {
             Vm.ReplaceWorkspace(path);
+            EnsureSidebarVisible();
             return;
         }
         _ = GuardAsync(discard =>
         {
             Vm.ReplaceWorkspace(path, discard);
+            EnsureSidebarVisible();
             return Task.CompletedTask;
         }, path);
+    }
+
+    private void EnsureSidebarVisible()
+    {
+        var visibility = _layout.Peek() == "read" ? _singleViewFiles : _fileListVisible;
+        if (!visibility.Peek()) visibility.Value = true;
+    }
+
+    private void OpenFindSeeded(bool replace)
+    {
+        var selection = Vm.EditorSelection().Text is { Length: > 0 } editorSeed
+            ? editorSeed
+            : Views.Workbench.PreviewPane.ReaderSelectionCopyQuery?.Invoke();
+        Vm.OpenFind(replace, FindSeedFrom(selection));
+    }
+
+    private static string? FindSeedFrom(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        var line = text.Split('\n')[0].Trim();
+        if (line.Length == 0) return null;
+        return line.Length > 120 ? line[..120] : line;
+    }
+
+    private async void AddWorkspaceFolder()
+    {
+        var storage = Root?.Host?.Window.StorageProvider;
+        if (storage is null) return;
+        try
+        {
+            var folder = await storage.OpenFolderAsync(new FilePickerOptions { Title = T(VexL.WorkspaceAddRoot) });
+            if (folder is null) return;
+            Vm.MountWorkspaceFolder(folder.Path);
+            EnsureSidebarVisible();
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[AddFolder] {error}", error);
+        }
     }
 
     private readonly State<string> _pendingLink = new(string.Empty);
@@ -576,8 +621,8 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("file.copy-wechat", VexL.CopyToWechat, () => _ = CopyDocumentAsync(SocialCopyTarget.Wechat));
         Vm.RegisterCommand("file.copy-zhihu", VexL.CopyToZhihu, () => _ = CopyDocumentAsync(SocialCopyTarget.Zhihu));
         Vm.RegisterCommand("file.copy-juejin", VexL.CopyToJuejin, () => _ = CopyDocumentAsync(SocialCopyTarget.Juejin));
-        Vm.RegisterCommand("view.find", VexL.WorkbenchFind, () => Vm.OpenFind(false));
-        Vm.RegisterCommand("view.replace", VexL.FindBarReplace, () => Vm.OpenFind(true));
+        Vm.RegisterCommand("view.find", VexL.WorkbenchFind, () => OpenFindSeeded(false));
+        Vm.RegisterCommand("view.replace", VexL.FindBarReplace, () => OpenFindSeeded(true));
         Vm.RegisterCommand("view.present", VexL.PresentationStart, StartPresentation);
         Vm.RegisterCommand("view.goto-line", VexL.GotoLine, OpenGotoLine);
         Vm.RegisterCommand("view.focus", VexL.WBFocusMode, ToggleFocus);
@@ -678,7 +723,7 @@ public sealed partial class WorkbenchView
         {
             if (e.PhysicalKey == PhysicalKey.F3 && Vm.FindBarVisible)
                 Vm.StepFind(e.Modifiers.HasFlag(KeyModifiers.Shift));
-            else Vm.OpenFind(e.Matches(ReplaceGesture));
+            else OpenFindSeeded(e.Matches(ReplaceGesture));
             e.StopPropagation();
             e.PreventDefault();
             return;
@@ -1064,6 +1109,12 @@ public sealed partial class WorkbenchView
             await OpenDocumentGuardedAsync(document);
             return;
         }
+        var folder = paths.FirstOrDefault(Directory.Exists);
+        if (folder is not null)
+        {
+            OnFolderRequested(folder);
+            return;
+        }
         foreach (var path in paths)
         {
             if (IsImagePath(path)) await AttachDroppedImageAsync(path);
@@ -1101,7 +1152,7 @@ public sealed partial class WorkbenchView
         foreach (var file in data.Files)
         {
             var path = file.Path;
-            if (!string.IsNullOrWhiteSpace(path) && File.Exists(path)) paths.Add(path);
+            if (!string.IsNullOrWhiteSpace(path) && (File.Exists(path) || Directory.Exists(path))) paths.Add(path);
         }
         return paths.ToArray();
     }
@@ -1445,10 +1496,12 @@ public sealed partial class WorkbenchView
         {
             Vm.ToggleGit();
             _fileListVisible.Value = true;
+            Vm.SetSidebarVisible(true);
             return;
         }
         var visibility = _layout.Peek() == "read" ? _singleViewFiles : _fileListVisible;
         visibility.Value = !visibility.Peek();
+        if (visibility == _fileListVisible) Vm.SetSidebarVisible(_fileListVisible.Peek());
     }
 
     private void SaveDocument() => _ = SaveCurrentAsync(false);

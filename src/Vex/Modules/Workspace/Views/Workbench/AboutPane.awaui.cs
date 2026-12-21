@@ -37,6 +37,7 @@ public sealed partial class AboutPane
             UpdateCheckService.UpdateRepository,
             UpdateCheckService.CurrentAssetTemplate);
         _updateStatus = new State<string>(Vm.UpdateStatusText);
+        if (_updateStatus.Value.Length == 0) _ = CheckUpdateAsync();
         _downloadUrl = new State<string?>(Vm.UpdateDownloadUrl);
         _progressText = new State<string>(string.Empty);
         Vm.PropertyChanged += OnUpdateChanged;
@@ -60,17 +61,11 @@ public sealed partial class AboutPane
 
     private void OpenRepository() => OpenUrl("https://github.com/dotnet9/Vex");
 
-    private void OpenFeedback() => OpenUrl("https://github.com/dotnet9/Vex/issues");
+    private void OpenWebsite() => OpenUrl("https://vex.codewf.com/");
 
     private void OpenUrl(string url)
     {
         Vex.Core.Shell.ShellOpenService.Open(url);
-    }
-
-    private string CompileTimeText()
-    {
-        var path = Environment.ProcessPath;
-        return path is { Length: > 0 } ? File.GetLastWriteTime(path).ToString("yyyy-MM-dd HH:mm") : string.Empty;
     }
 
     private async Task CheckUpdateAsync()
@@ -178,6 +173,12 @@ public sealed partial class AboutPane
         new Vex.Core.Services.UpdateResumeMarker().Write();
         Vm.SetStatus(T(VexL.UpdateInstallerReady));
         return true;
+    }
+
+    private string CompileTimeText()
+    {
+        var path = Environment.ProcessPath;
+        return path is { Length: > 0 } ? File.GetLastWriteTime(path).ToString("yyyy-MM-dd HH:mm") : string.Empty;
     }
 
     private string VersionText()

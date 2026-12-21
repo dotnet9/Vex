@@ -1557,6 +1557,7 @@
       "GitPrefIdentityEmail": "メール (user.email)",
       "GitPrefIdentitySave": "識別を保存",
       "GitPrefIdentityInvalid": "名前とメールは空にできません",
+      "GitPrefIdentityHint": "リポジトリにコミット識別情報が未設定の場合、ここに入力した情報が自動的に使用されます。",
       "GitPrefIdentitySaved": "Git identity を保存しました",
       "GitPrefAutoCommitInterval": "自動コミット間隔（分）",
       "GitPrefAutoCommitSave": "自動コミット設定を保存",

@@ -368,19 +368,6 @@
                 }
                 else if (_section.Value == 5)
                 {
-                    <text class="pref-section">@T(VexL.GitPrefSyncHeading)</text>
-                    <text class="pref-note">@T(VexL.GitPrefSyncNote)</text>
-                    <Button @onclick='() => Run("view.git")'>@T(VexL.GitPrefCategory)</Button>
-                    <text class="pref-section">@T(VexL.GitPrefIdentityHeading)</text>
-                    <div class="pref-row">
-                        <text class="pref-label">@T(VexL.GitPrefIdentityName)</text>
-                        <TextBox Class="pref-input" Text="@_gitName.Value" TextChanged="SetGitName" />
-                    </div>
-                    <div class="pref-row">
-                        <text class="pref-label">@T(VexL.GitPrefIdentityEmail)</text>
-                        <TextBox Class="pref-input" Text="@_gitEmail.Value" TextChanged="SetGitEmail" />
-                    </div>
-                    <Button @onclick="SaveGitIdentity">@T(VexL.GitPrefIdentitySave)</Button>
                     <text class="pref-section">@T(VexL.GitPrefAutoCommitHeading)</text>
                     <text class="pref-note">@T(VexL.GitPrefAutoCommitNote)</text>
                     <div class="pref-row">
@@ -391,17 +378,29 @@
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.GitPrefAutoCommitInterval)</text>
-                        <TextBox Class="pref-input" Text="@_gitAutoMinutes.Value" TextChanged="SetGitAutoMinutes" />
+                        <Slider Class="pref-slider" Minimum="5" Maximum="120" SmallChange="5" Value="@GitAutoMinutesValue()" ValueChanged="SetGitAutoMinutes" />
                     </div>
                     <div class="pref-row">
                         <text class="pref-label">@T(VexL.GitPrefMessageTemplate)</text>
                         <TextBox Class="pref-input" Text="@_gitAutoTemplate.Value" TextChanged="SetGitAutoTemplate" />
                     </div>
-                    <Button @onclick="ApplyGitAutoCommit">@T(VexL.GitPrefAutoCommitSave)</Button>
                     @if (_gitStatus.Value.Length > 0)
                     {
                         <text class="pref-note">@_gitStatus.Value</text>
                     }
+                    <text class="pref-section">@T(VexL.GitPrefSyncHeading)</text>
+                    <text class="pref-note">@T(VexL.GitPrefSyncNote)</text>
+                    <text class="pref-section">@T(VexL.GitPrefIdentityHeading)</text>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.GitPrefIdentityName)</text>
+                        <TextBox Class="pref-input" Text="@_gitName.Value" TextChanged="SetGitName" />
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.GitPrefIdentityEmail)</text>
+                        <TextBox Class="pref-input" Text="@_gitEmail.Value" TextChanged="SetGitEmail" />
+                    </div>
+                    <text class="pref-note">@T(VexL.GitPrefIdentityHint)</text>
+                }
                 }
                 else
                 {
@@ -447,21 +446,33 @@
                     }
                     else if (_mcpTab.Value == 1)
                     {
-                        <text class="pref-section">@T(VexL.McpHttpConfig)</text>
-                        <text class="pref-note">@T(VexL.PrefMcpClientHint)</text>
-                        <text class="mcp-config-text">@_httpConfig.Value</text>
-                        <Button Class="mcp-copy-http" @onclick="CopyHttpConfig">@T(VexL.PrefMcpCopyConfig)</Button>
-                        <text class="pref-section">@T(VexL.McpStdioBridge)</text>
-                        <text class="mcp-config-text">@_stdioConfig.Value</text>
-                        <Button Class="mcp-copy-stdio" @onclick="CopyStdioConfig">@T(VexL.PrefMcpCopyConfig)</Button>
-                        <div class="pref-row">
-                            <text class="pref-label">@T(VexL.McpTestConnection)</text>
-                            <Button Class="mcp-run-probe" @onclick="RunProbe">@T(VexL.McpTestConnection)</Button>
+                        <div class="pref-group mcp-tabs mcp-subtabs">
+                            @foreach (var index in McpClientTabChoices)
+                            {
+                                <div @key="index" class="@McpClientTabClass(index)" role="button" @onclick="() => SelectMcpClientTab(index)">
+                                    <text>@T(McpClientTabKeys[index])</text>
+                                </div>
+                            }
                         </div>
-                        <div class="pref-row">
-                            <text class="pref-label">@T(VexL.McpReadDocument)</text>
-                            <Button Class="mcp-read-document" @onclick="ReadDocumentViaMcp">@T(VexL.McpReadDocument)</Button>
-                        </div>
+                        @if (_mcpClientTab.Value == 0)
+                        {
+                            <text class="pref-note">@T(VexL.PrefMcpClientHint)</text>
+                            <text class="mcp-config-text">@_httpConfig.Value</text>
+                            <Button Class="mcp-copy-http" @onclick="CopyHttpConfig">@T(VexL.PrefMcpCopyConfig)</Button>
+                            <div class="pref-row">
+                                <text class="pref-label">@T(VexL.McpTestConnection)</text>
+                                <Button Class="mcp-run-probe" @onclick="RunProbe">@T(VexL.McpTestConnection)</Button>
+                            </div>
+                        }
+                        else
+                        {
+                            <text class="mcp-config-text">@_stdioConfig.Value</text>
+                            <Button Class="mcp-copy-stdio" @onclick="CopyStdioConfig">@T(VexL.PrefMcpCopyConfig)</Button>
+                            <div class="pref-row">
+                                <text class="pref-label">@T(VexL.McpReadDocument)</text>
+                                <Button Class="mcp-read-document" @onclick="ReadDocumentViaMcp">@T(VexL.McpReadDocument)</Button>
+                            </div>
+                        }
                         <text class="pref-note">@(_probeStatus.Value)</text>
                     }
                     else

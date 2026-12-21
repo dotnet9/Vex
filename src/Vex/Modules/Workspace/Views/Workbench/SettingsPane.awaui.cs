@@ -36,7 +36,15 @@ public sealed partial class SettingsPane
     private readonly State<string> _exportDirectory = new(string.Empty);
     private Vex.Modules.Mcp.Services.McpAuditEntry[] _auditEntries = [];
     private static readonly int[] McpTabChoices = [0, 1, 2];
-    private static readonly string[] McpTabKeys = [VexL.SettingsMcp, VexL.PrefMcpClients, VexL.McpTabAudit];
+    private static readonly string[] McpTabKeys = [VexL.PrefMcpServer, VexL.PrefMcpClients, VexL.McpTabAudit];
+    private readonly State<int> _mcpClientTab = new(0);
+    private static readonly string[] McpClientTabKeys = [VexL.McpHttpConfig, VexL.McpStdioBridge];
+
+    private string McpClientTabClass(int index) => _mcpClientTab.Value == index ? "pref-tab on" : "pref-tab";
+
+    private int[] McpClientTabChoices => [0, 1];
+
+    private void SelectMcpClientTab(int index) => _mcpClientTab.Value = index;
     private string[] _weights = [];
     private DraftEntry[] _drafts = [];
     private static readonly Func<object?, object> DraftKey = item => ((DraftEntry)item!).StorageName ?? item!;
@@ -150,14 +158,16 @@ public sealed partial class SettingsPane
 
     private void SetImagePaste(string value) => Vm.SetImagePasteMode(value);
 
-    private void SetGitName(string value) => _gitName.Value = value;
-
-    private void SetGitEmail(string value) => _gitEmail.Value = value;
-
-    private void SaveGitIdentity()
+    private void SetGitName(string value)
     {
-        var error = Vm.Git.SaveIdentity(_gitName.Value, _gitEmail.Value);
-        _gitStatus.Value = error ?? T(VexL.GitPrefIdentitySaved);
+        _gitName.Value = value;
+        _gitStatus.Value = Vm.Git.SaveIdentity(_gitName.Value, _gitEmail.Value) ?? string.Empty;
+    }
+
+    private void SetGitEmail(string value)
+    {
+        _gitEmail.Value = value;
+        _gitStatus.Value = Vm.Git.SaveIdentity(_gitName.Value, _gitEmail.Value) ?? string.Empty;
     }
 
     private void ToggleGitAutoCommit()
@@ -166,15 +176,25 @@ public sealed partial class SettingsPane
         ApplyGitAutoCommit();
     }
 
-    private void SetGitAutoMinutes(string value) => _gitAutoMinutes.Value = value;
+    private int GitAutoMinutesValue() => int.TryParse(_gitAutoMinutes.Value, out var parsed) ? parsed : 30;
 
-    private void SetGitAutoTemplate(string value) => _gitAutoTemplate.Value = value;
+    private void SetGitAutoMinutes(double value)
+    {
+        _gitAutoMinutes.Value = ((int)Math.Round(value)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        ApplyGitAutoCommit();
+    }
+
+    private void SetGitAutoTemplate(string value)
+    {
+        _gitAutoTemplate.Value = value;
+        ApplyGitAutoCommit();
+    }
 
     private void ApplyGitAutoCommit()
     {
         var minutes = int.TryParse(_gitAutoMinutes.Value, out var parsed) ? parsed : 10;
         Vm.SetGitAutoCommit(_gitAutoOn.Value, minutes, _gitAutoTemplate.Value);
-        _gitStatus.Value = T(VexL.GitPrefAutoCommitSaved);
+        _gitStatus.Value = string.Empty;
     }
 
     private string Active(int index) => _section.Value == index ? "pref-tab on" : "pref-tab";

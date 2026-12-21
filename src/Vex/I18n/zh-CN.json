@@ -1557,6 +1557,7 @@
       "GitPrefIdentityEmail": "邮箱 (user.email)",
       "GitPrefIdentitySave": "保存身份",
       "GitPrefIdentityInvalid": "用户名与邮箱均不能为空",
+      "GitPrefIdentityHint": "仓库未配置提交身份时，提交将自动套用这里填写的信息。",
       "GitPrefIdentitySaved": "Git 身份已保存",
       "GitPrefAutoCommitInterval": "自动提交间隔（分钟）",
       "GitPrefAutoCommitSave": "保存自动提交设置",

@@ -283,6 +283,11 @@ public sealed class WorkbenchViewModel : ObservableObject
         Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with { SidebarWidth = width });
     }
 
+    public void SetSidebarVisible(bool visible)
+    {
+        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with { IsSidebarVisible = visible });
+    }
+
     public string GenerateMcpToken()
     {
         var token = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N").Substring(0, 16);
@@ -2063,10 +2068,11 @@ public sealed class WorkbenchViewModel : ObservableObject
         else OpenFind(false);
     }
 
-    public void OpenFind(bool replace)
+    public void OpenFind(bool replace, string? seed = null)
     {
         ReplaceVisible = replace;
-        if (!FindBarVisible && FindQuery.Length == 0) FindQuery = _previousQuery;
+        if (!string.IsNullOrWhiteSpace(seed)) FindQuery = seed;
+        else if (!FindBarVisible && FindQuery.Length == 0) FindQuery = _previousQuery;
         FindBarVisible = true;
         RaisePropertyChanged(nameof(FindBarVisible));
         RefreshMatches(CurrentMatch?.Start ?? 0);
