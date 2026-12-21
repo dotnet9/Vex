@@ -142,7 +142,7 @@ public sealed class UpdateCheckService
             received, total, received / Math.Max(0.001, stopwatch.Elapsed.TotalSeconds)));
     }
 
-    public static string FormatProgress(DownloadProgressReport report)
+    public static (double Percent, string Speed) FormatProgressParts(DownloadProgressReport report)
     {
         var percent = report.TotalBytes is { } total && total > 0
             ? Math.Clamp((int)(report.ReceivedBytes * 100 / total), 0, 100) : 0;
@@ -152,6 +152,12 @@ public sealed class UpdateCheckService
             >= 1024 => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{report.BytesPerSecond / 1024:0} KB/s"),
             _ => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{report.BytesPerSecond:0} B/s"),
         };
+        return (percent, speed);
+    }
+
+    public static string FormatProgress(DownloadProgressReport report)
+    {
+        var (percent, speed) = FormatProgressParts(report);
         return percent + "%" + " · " + speed;
     }
 

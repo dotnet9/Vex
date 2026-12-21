@@ -1561,6 +1561,17 @@ namespace Vex
         public static readonly string NoticeDraftsFormat = "Vex.VexL.NoticeDraftsFormat";
         public static readonly string NoticeDraftsOpen = "Vex.VexL.NoticeDraftsOpen";
         public static readonly string UpdateProgressFormat = "Vex.VexL.UpdateProgressFormat";
+        public static readonly string UpdateDownloading = "Vex.VexL.UpdateDownloading";
+        public static readonly string UpdateReady = "Vex.VexL.UpdateReady";
+        public static readonly string UpdateRetry = "Vex.VexL.UpdateRetry";
+        public static readonly string UpdateReleasePage = "Vex.VexL.UpdateReleasePage";
+        public static readonly string UpdateInstall = "Vex.VexL.UpdateInstall";
+        public static readonly string UpdateUpToDateDetail = "Vex.VexL.UpdateUpToDateDetail";
+        public static readonly string UpdateAvailableDetail = "Vex.VexL.UpdateAvailableDetail";
+        public static readonly string UpdateDownloadingDetail = "Vex.VexL.UpdateDownloadingDetail";
+        public static readonly string UpdateReadyDetail = "Vex.VexL.UpdateReadyDetail";
+        public static readonly string UpdateFailedDetail = "Vex.VexL.UpdateFailedDetail";
+        public static readonly string UpdateCheckingDetail = "Vex.VexL.UpdateCheckingDetail";
         public static readonly string GitPrefIdentityHeading = "Vex.VexL.GitPrefIdentityHeading";
         public static readonly string GitPrefIdentityName = "Vex.VexL.GitPrefIdentityName";
         public static readonly string GitPrefIdentityEmail = "Vex.VexL.GitPrefIdentityEmail";

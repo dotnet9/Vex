@@ -605,6 +605,10 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public event Action? RemoteImagesRefreshRequested;
 
+    public event Action? UpdateWindowRequested;
+
+    public void RequestUpdateWindow() => UpdateWindowRequested?.Invoke();
+
     public void RequestRemoteImagesRefresh() => RemoteImagesRefreshRequested?.Invoke();
 
     public bool ApplyInlineStyle(EditorSelectionInfo selection, string property, string value)

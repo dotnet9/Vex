@@ -1,0 +1,201 @@
+<div class="update-window">
+    <div class="uw-head">
+        <div class="uw-dot @(_phase.Value)" aria-hidden="true"></div>
+        <div class="uw-head-text">
+            <text class="uw-title">@PhaseTitle()</text>
+            <text class="uw-detail">@PhaseDetail()</text>
+        </div>
+    </div>
+    @if (_phase.Value == Phase.Downloading)
+    {
+        <div class="uw-progress">
+            <div class="uw-progress-track">
+                <div class="uw-progress-fill" style="@ProgressStyle()"></div>
+            </div>
+            <text class="uw-progress-text">@_progressText.Value</text>
+        </div>
+    }
+    @if (_groups.Length > 0)
+    {
+        <div class="uw-log">
+            @foreach (var group in _groups)
+            {
+                <div @key="group.Key" class="uw-group">
+                    <text class="uw-group-title">@group.Title</text>
+                    @foreach (var entry in group.Entries)
+                    {
+                        <div @key="entry.Text" class="uw-entry">
+                            <span class="uw-tag @("tag-" + group.Key)">@group.TagText</span>
+                            <text class="uw-entry-text">@entry.Text</text>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+    <div class="uw-actions">
+        <Button Class="uw-secondary" @onclick="OpenRelease">@T(VexL.UpdateReleasePage)</Button>
+        <Button Class="uw-primary" @onclick="RunPrimary">@PrimaryLabel()</Button>
+    </div>
+</div>
+
+<style>
+    .update-window {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        width: 100%;
+        height: 100%;
+        padding: 22px 24px;
+        background-color: var(--panel);
+        overflow-y: auto;
+    }
+
+    .uw-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .uw-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: var(--muted);
+        flex-shrink: 0;
+    }
+
+    .uw-dot.available,
+    .uw-dot.downloading {
+        background-color: var(--accent);
+    }
+
+    .uw-dot.ready {
+        background-color: var(--success, #2da44e);
+    }
+
+    .uw-dot.failed {
+        background-color: var(--danger, #c2452d);
+    }
+
+    .uw-head-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .uw-title {
+        font-size: 16px;
+        font-weight: 650;
+        color: var(--fg);
+    }
+
+    .uw-detail {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .uw-progress {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .uw-progress-track {
+        flex: 1;
+        height: 6px;
+        border-radius: 3px;
+        background-color: var(--hover);
+        overflow: hidden;
+    }
+
+    .uw-progress-fill {
+        height: 100%;
+        border-radius: 3px;
+        background-color: var(--accent);
+    }
+
+    .uw-progress-text {
+        font-size: 12px;
+        color: var(--muted);
+        min-width: 110px;
+        text-align: right;
+    }
+
+    .uw-log {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    .uw-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .uw-group-title {
+        font-size: 12px;
+        font-weight: 650;
+        color: var(--muted);
+    }
+
+    .uw-entry {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .uw-tag {
+        flex-shrink: 0;
+        font-size: 11px;
+        padding: 1px 7px;
+        border-radius: 4px;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .uw-tag.tag-fix {
+        background-color: color-mix(in srgb, #2da44e 14%, transparent);
+        color: #2da44e;
+    }
+
+    .uw-tag.tag-rm {
+        background-color: color-mix(in srgb, #c2452d 14%, transparent);
+        color: #c2452d;
+    }
+
+    .uw-entry-text {
+        font-size: 13px;
+        color: var(--fg);
+        line-height: 20px;
+    }
+
+    .uw-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .uw-secondary {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background-color: transparent;
+        color: var(--fg);
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    .uw-primary {
+        border: none;
+        border-radius: 8px;
+        background-color: var(--accent);
+        color: var(--on-accent, #ffffff);
+        padding: 8px 18px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+</style>

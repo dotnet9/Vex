@@ -629,7 +629,7 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("view.git", VexL.GitNavRepository, ToggleGit);
         Vm.RegisterCommand("tools.settings", VexL.SettingsTitle, ToggleSettings);
         Vm.RegisterCommand("help.about", VexL.AboutTitle, ToggleAbout);
-        Vm.RegisterCommand("help.check-update", VexL.UpdateCheck, ToggleAbout);
+        Vm.RegisterCommand("help.check-update", VexL.UpdateCheck, OpenUpdateWindow);
         Vm.RegisterCommand("help.website", VexL.Website, () => OpenHelpUrl("https://codewf.com"));
         Vm.RegisterCommand("help.feedback", VexL.Feedback, () => OpenHelpUrl("https://github.com/dotnet9/Vex/issues"));
         Vm.RegisterCommand("help.guide", VexL.OnboardingGuide, StartGuide);
@@ -1878,6 +1878,29 @@ public sealed partial class WorkbenchView
             }
         }), null, 1900, System.Threading.Timeout.Infinite);
         Invalidate();
+    }
+
+    public void OpenUpdateWindow()
+    {
+        if (WindowManager is not { } manager)
+        {
+            ToggleAbout();
+            return;
+        }
+        manager.OpenOrActivate("update-window", () =>
+        {
+            var window = new Window(new WindowOptions
+            {
+                Title = T(VexL.UpdateCheck),
+                Size = new Size(620, 620),
+                Icon = AppIcon.TryLoad(),
+            })
+            {
+                Content = new UpdateWindowView { Vm = Vm },
+            };
+            window.Key = "update-window";
+            return window;
+        }, HostWindow);
     }
 
     private void OpenNewWindow()

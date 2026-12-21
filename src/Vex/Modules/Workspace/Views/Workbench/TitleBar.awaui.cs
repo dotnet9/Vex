@@ -84,7 +84,7 @@ public sealed partial class TitleBar
     private void ShowUpdate()
     {
         DismissUpdate();
-        RunCommand("help.about");
+        RunCommand("help.check-update");
     }
 
     private void DismissUpdate() => _dismissedUpdate.Value = Vm.UpdateVersionText;
