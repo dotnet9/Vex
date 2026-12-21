@@ -1,5 +1,6 @@
 <div class="ws-toolbar">
     <ViewSwitcher Vm="@Vm" LanguageVersion="@LanguageVersion" />
+    <div class="work-actions">
     @if (_layout?.State.Value == "read")
     {
         <TypographyPicker Vm="@Vm" LanguageVersion="@LanguageVersion" />
@@ -26,6 +27,7 @@
             </div>
         </div>
     }
+    </div>
 </div>
 
 <style global>
@@ -34,11 +36,17 @@
         flex-shrink: 0;
         display: flex;
         align-items: center;
-        gap: 10px;
         padding: 0 10px;
         border-bottom: 1px solid var(--line);
         background-color: var(--panel);
         position: relative;
+    }
+
+    .ws-toolbar .work-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
 
     .ws-toolbar .layout-trigger {
