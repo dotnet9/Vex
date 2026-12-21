@@ -47,6 +47,32 @@ public sealed class MarkdownDocumentExporterTests : IDisposable
     }
 
     [Fact]
+    public void ExportWord_WithWatermark_WritesHeaderPart()
+    {
+        var output = Path.Combine(_root, "watermark.docx");
+        var watermark = new MarkdownWatermarkOptions("维刻水印", Opacity: 12, Size: 21, Weight: 400, Color: "#24766B");
+
+        MarkdownDocumentExporter.ExportMarkdown(SampleDocument(), ExportKind.Word, watermark, output);
+
+        using var archive = ZipFile.Open(output, ZipArchiveMode.Read);
+        Assert.True(archive.GetEntry("word/header1.xml") is not null, "watermark header part missing");
+        var header = new StreamReader(archive.GetEntry("word/header1.xml")!.Open()).ReadToEnd();
+        Assert.Contains("维刻水印", header);
+        Assert.Contains("rotation:315", header);
+    }
+
+    [Fact]
+    public void ExportWord_WithoutWatermark_OmitsHeaderPart()
+    {
+        var output = Path.Combine(_root, "plain.docx");
+
+        MarkdownDocumentExporter.ExportMarkdown(SampleDocument(), ExportKind.Word, output);
+
+        using var archive = ZipFile.Open(output, ZipArchiveMode.Read);
+        Assert.Null(archive.GetEntry("word/header1.xml"));
+    }
+
+    [Fact]
     public void ExportWord_WithEmptyMarkdown_WritesMinimalValidDocx()
     {
         var output = Path.Combine(_root, "empty.docx");

@@ -13,6 +13,15 @@ public static class MarkdownDocumentExporter
     public static void ExportMarkdown(
         string markdown,
         ExportKind kind,
+        MarkdownWatermarkOptions watermark,
+        string savePath)
+    {
+        Export(new MarkdownExportDocument(markdown), kind, savePath, MarkdownExportStyle.Resolve(null, null), watermark);
+    }
+
+    public static void ExportMarkdown(
+        string markdown,
+        ExportKind kind,
         string? themeName,
         string savePath,
         string? typographySize = null)
@@ -80,7 +89,7 @@ public static class MarkdownDocumentExporter
                 ExportPng(document, savePath, style, null, watermark);
                 break;
             case ExportKind.Word:
-                ExportWord(document, savePath, style);
+                ExportWord(document, savePath, style, watermark);
                 break;
             case ExportKind.Pdf:
                 MarkdownPdfRenderer.Render(document, savePath, style, watermark);
@@ -115,12 +124,12 @@ public static class MarkdownDocumentExporter
         MarkdownPngRenderer.Render(document, path, style, options, watermark);
     }
 
-    public static void ExportWord(MarkdownExportDocument document, string path, MarkdownExportStyle? style = null)
+    public static void ExportWord(MarkdownExportDocument document, string path, MarkdownExportStyle? style = null, MarkdownWatermarkOptions? watermark = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
-        MarkdownDocxExporter.Export(document, path, style ?? MarkdownExportStyle.Resolve(null, null));
+        MarkdownDocxExporter.Export(document, path, style ?? MarkdownExportStyle.Resolve(null, null), watermark);
     }
 
     private static MarkdownExportDocument CreateDocumentFromFile(string markdownFilePath)

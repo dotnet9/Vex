@@ -10,6 +10,7 @@ namespace Vex.Export;
 public static class MarkdownDocxExporter
 {
     private const string StylesRelationshipId = "rIdStyles";
+    private const string WatermarkHeaderRelationshipId = "rIdWatermarkHeader";
     private const long EmuPerPixelAt96Dpi = 9525;
     private const long MaxImageWidthEmu = 9026L * 635L;
     private const int MaxImageBytes = 32 * 1024 * 1024;
@@ -23,7 +24,7 @@ public static class MarkdownDocxExporter
     private static readonly XNamespace A = "http://schemas.openxmlformats.org/drawingml/2006/main";
     private static readonly XNamespace Pic = "http://schemas.openxmlformats.org/drawingml/2006/picture";
 
-    public static void Export(MarkdownExportDocument document, string path, MarkdownExportStyle? style = null)
+    public static void Export(MarkdownExportDocument document, string path, MarkdownExportStyle? style = null, MarkdownWatermarkOptions? watermark = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -34,7 +35,7 @@ public static class MarkdownDocxExporter
         var temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            WritePackage(document, temporary, style);
+            WritePackage(document, temporary, style, watermark);
             File.Move(temporary, destination, overwrite: true);
         }
         finally
@@ -43,15 +44,19 @@ public static class MarkdownDocxExporter
         }
     }
 
-    private static void WritePackage(MarkdownExportDocument document, string path, MarkdownExportStyle style)
+    private static void WritePackage(MarkdownExportDocument document, string path, MarkdownExportStyle style, MarkdownWatermarkOptions? watermark = null)
     {
         var context = new DocxExportContext(document.FilePath);
-        var documentXml = BuildDocument(document, style, context);
+        var documentXml = BuildDocument(document, style, context, watermark is { Enabled: true });
 
         using var archive = ZipFile.Open(path, ZipArchiveMode.Create);
-        WriteEntry(archive, "[Content_Types].xml", BuildContentTypes());
+        WriteEntry(archive, "[Content_Types].xml", BuildContentTypes(watermark is { Enabled: true }));
         WriteEntry(archive, "_rels/.rels", BuildPackageRelationships());
-        WriteEntry(archive, "word/_rels/document.xml.rels", BuildDocumentRelationships(context.ImageParts));
+        WriteEntry(archive, "word/_rels/document.xml.rels", BuildDocumentRelationships(context.ImageParts, watermark is { Enabled: true }));
+        if (watermark is { Enabled: true })
+        {
+            WriteEntry(archive, "word/header1.xml", BuildWatermarkHeader(watermark));
+        }
         WriteEntry(archive, "word/document.xml", documentXml);
         WriteEntry(archive, "word/styles.xml", BuildStyles(style));
         foreach (var image in context.ImageParts)
@@ -60,9 +65,9 @@ public static class MarkdownDocxExporter
         }
     }
 
-    private static XDocument BuildContentTypes()
+    private static XDocument BuildContentTypes(bool withHeader = false)
     {
-        return new XDocument(
+        var types = new XDocument(
             new XElement(ContentTypes + "Types",
                 new XElement(ContentTypes + "Default",
                     new XAttribute("Extension", "rels"),
@@ -91,6 +96,13 @@ public static class MarkdownDocxExporter
                 new XElement(ContentTypes + "Override",
                     new XAttribute("PartName", "/word/styles.xml"),
                     new XAttribute("ContentType", "application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"))));
+        if (withHeader)
+        {
+            types.Root!.Add(new XElement(ContentTypes + "Override",
+                new XAttribute("PartName", "/word/header1.xml"),
+                new XAttribute("ContentType", "application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml")));
+        }
+        return types;
     }
 
     private static XDocument BuildPackageRelationships()
@@ -103,7 +115,7 @@ public static class MarkdownDocxExporter
                     new XAttribute("Target", "word/document.xml"))));
     }
 
-    private static XDocument BuildDocumentRelationships(IReadOnlyList<DocxImagePart> images)
+    private static XDocument BuildDocumentRelationships(IReadOnlyList<DocxImagePart> images, bool withHeader = false)
     {
         var relationships = new XElement(Rel + "Relationships",
             new XElement(Rel + "Relationship",
@@ -119,10 +131,18 @@ public static class MarkdownDocxExporter
                 new XAttribute("Target", image.Target)));
         }
 
+        if (withHeader)
+        {
+            relationships.Add(new XElement(Rel + "Relationship",
+                new XAttribute("Id", WatermarkHeaderRelationshipId),
+                new XAttribute("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/header"),
+                new XAttribute("Target", "header1.xml")));
+        }
+
         return new XDocument(relationships);
     }
 
-    private static XDocument BuildDocument(MarkdownExportDocument document, MarkdownExportStyle style, DocxExportContext context)
+    private static XDocument BuildDocument(MarkdownExportDocument document, MarkdownExportStyle style, DocxExportContext context, bool withHeader = false)
     {
         var parsed = MarkdownParser.Parse(document.Markdown);
         var body = new XElement(W + "body");
@@ -136,7 +156,7 @@ public static class MarkdownDocxExporter
             body.Add(CreateParagraph(string.Empty));
         }
 
-        body.Add(CreateSectionProperties());
+        body.Add(CreateSectionProperties(withHeader));
         return new XDocument(
             new XElement(W + "document",
                 new XAttribute(XNamespace.Xmlns + "w", W.NamespaceName),
@@ -914,9 +934,9 @@ public static class MarkdownDocxExporter
             new XAttribute(W + "cs", primary));
     }
 
-    private static XElement CreateSectionProperties()
+    private static XElement CreateSectionProperties(bool withHeader = false)
     {
-        return new XElement(W + "sectPr",
+        var section = new XElement(W + "sectPr",
             new XElement(W + "pgSz",
                 new XAttribute(W + "w", "11906"),
                 new XAttribute(W + "h", "16838")),
@@ -928,6 +948,13 @@ public static class MarkdownDocxExporter
                 new XAttribute(W + "header", "720"),
                 new XAttribute(W + "footer", "720"),
                 new XAttribute(W + "gutter", "0")));
+        if (withHeader)
+        {
+            section.AddFirst(new XElement(W + "headerReference",
+                new XAttribute(W + "type", "default"),
+                new XAttribute(R + "id", WatermarkHeaderRelationshipId)));
+        }
+        return section;
     }
 
     private static bool TryGetImageContentType(string path, out string extension, out string contentType)
@@ -1277,4 +1304,50 @@ public static class MarkdownDocxExporter
     }
 
     private sealed record DocxImagePart(string RelationshipId, string Target, byte[] Bytes);
+
+    private static XDocument BuildWatermarkHeader(MarkdownWatermarkOptions watermark)
+    {
+        var color = string.IsNullOrWhiteSpace(watermark.Color) ? "#24766B" : watermark.Color;
+        var opacity = Math.Clamp(watermark.Opacity, 0, 50) / 100d;
+        var scale = Math.Clamp(watermark.Size, 12, 36) / 21d;
+        var width = FormattableString.Invariant($"{427.85 * scale:F2}pt");
+        var height = FormattableString.Invariant($"{106.95 * scale:F2}pt");
+        var v = XNamespace.Get("urn:schemas-microsoft-com:vml");
+        var o = XNamespace.Get("urn:schemas-microsoft-com:office:office");
+        var w10 = XNamespace.Get("urn:schemas-microsoft-com:office:word");
+        return new XDocument(
+            new XElement(W + "hdr",
+                new XAttribute(XNamespace.Xmlns + "v", v),
+                new XAttribute(XNamespace.Xmlns + "o", o),
+                new XAttribute(XNamespace.Xmlns + "w10", w10),
+                new XElement(W + "p",
+                    new XElement(W + "pPr",
+                        new XElement(W + "pStyle", new XAttribute(W + "val", "Header"))),
+                    new XElement(W + "r",
+                        new XElement(W + "rPr", new XElement(W + "noProof")),
+                        new XElement(W + "pict",
+                            new XElement(v + "shapetype",
+                                new XAttribute("id", "_x0000_t136"),
+                                new XAttribute(XNamespace.Xmlns + "o", o + "spt"),
+                                new XAttribute(W + "coordsize", "21600,21600"),
+                                new XAttribute(W + "path", "m@7,l@8,m@5,21600l@6,21600e"),
+                                new XElement(v + "stroke",
+                                    new XAttribute("joinstyle", "miter")),
+                                new XElement(v + "formulas")),
+                            new XElement(v + "shape",
+                                new XAttribute("id", "PowerPlusWaterMarkObject"),
+                                new XAttribute(o + "spid", "_x0000_s2049"),
+                                new XAttribute("type", "#_x0000_t136"),
+                                new XAttribute("style", FormattableString.Invariant(
+                                    $"position:absolute;margin-left:0;margin-top:0;width:{width};height:{height};rotation:315;z-index:-251656192;mso-position-horizontal:center;mso-position-horizontal-relative:margin;mso-position-vertical:center;mso-position-vertical-relative:margin")),
+                                new XAttribute(o + "allowincell", "f"),
+                                new XAttribute("fillcolor", color),
+                                new XAttribute("stroked", "f"),
+                                new XElement(v + "fill",
+                                    new XAttribute("opacity", FormattableString.Invariant($"{opacity:F2}"))),
+                                new XElement(v + "textpath",
+                                    new XAttribute("style", FormattableString.Invariant(
+                                        $"font-family:&quot;Microsoft YaHei&quot;;font-size:{Math.Clamp(watermark.Size, 12, 36) * 2:F0}pt")),
+                                    new XAttribute("string", watermark.Text))))))));
+    }
 }
