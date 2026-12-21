@@ -370,6 +370,10 @@ public class MarkdownView : Component, ISelectionHost
             OnImageClicked = e => { OnImageClicked?.Invoke(e); ImageClicked?.Invoke(this, e); },
             OnComponentClicked = e => { OnComponentClicked?.Invoke(e); ComponentClicked?.Invoke(this, e); },
             SetOverlay = node => _activeOverlay.Value = node,
+            OutlineProvider = () => _presenter.Applied is { } snapshot
+                ? DocumentNavigation.Outline(snapshot, 0, services.Registry)
+                : [],
+            OnTocEntryClicked = point => ScrollToPoint(point),
         };
     }
 

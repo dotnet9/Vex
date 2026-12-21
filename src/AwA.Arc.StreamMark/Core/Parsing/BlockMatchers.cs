@@ -105,6 +105,13 @@ internal static class BlockMatchers
         return true;
     }
 
+    /// <summary>匹配 YAML front matter 分隔线（列 0 由调用方保证；<c>---</c> 或 <c>...</c> 精确匹配，允许尾随空白）。</summary>
+    public static bool IsYamlDelimiter(ReadOnlySpan<char> content)
+    {
+        var trimmed = content.TrimEnd();
+        return trimmed.SequenceEqual("---") || trimmed.SequenceEqual("...");
+    }
+
     /// <summary>匹配分隔线（<c>***</c> / <c>---</c> / <c>___</c>，≥3 字符允许夹杂空格/制表符）。</summary>
     public static bool IsThematicBreak(ReadOnlySpan<char> content)
     {

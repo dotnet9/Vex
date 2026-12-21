@@ -47,6 +47,9 @@ public static class BlockText
             case MathBlock math:
                 list.Add(new Segment(null, math.Latex, "\n", prefix));
                 break;
+            case FrontMatterBlock frontMatter:
+                list.Add(new Segment(null, frontMatter.Yaml, "\n", prefix));
+                break;
             case HtmlBlock html:
                 list.Add(new Segment(null, html.Html, "\n", prefix));
                 break;

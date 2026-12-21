@@ -99,9 +99,16 @@ internal sealed class BlockMaterializer
 
         MarkdownBlock? result = node switch
         {
+            ParagraphNode para when IsTocParagraph(para, source) => new TocBlock { Range = para.Range },
             ParagraphNode para => MaterializeParagraph(para, source, references, blockParser, remendOptions, isActiveLeaf, affectedTopKeys, topKey, skipFirstLinePrefix: 0, startLineIndex: 0),
             HeadingNode heading => MaterializeHeading(heading, source, references, remendOptions, isActiveLeaf, topKey),
             FencedCodeNode fenced => MaterializeFencedCode(fenced, sourceLength, isStreaming),
+            FrontMatterNode frontMatter => new FrontMatterBlock(frontMatter.Buffer.GetString(), IsOpen: !frontMatter.SawClose)
+            {
+                Range = !frontMatter.SawClose
+                    ? new SourceRange(frontMatter.StartOffset, Math.Max(0, sourceLength - frontMatter.StartOffset))
+                    : frontMatter.Range,
+            },
             IndentedCodeNode indented => new CodeBlock(null, null, indented.Buffer.GetIndentedCode(), IsFenced: false, IsOpen: false) { Range = indented.Range },
             MathBlockNode math => MaterializeMath(math, sourceLength),
             ThematicBreakNode hr => new ThematicBreakBlock { Range = hr.Range },
@@ -128,6 +135,14 @@ internal sealed class BlockMaterializer
             node.Dirty = false;
         }
         return result;
+    }
+
+    private bool IsTocParagraph(ParagraphNode para, SourceBuffer source)
+    {
+        if (para.Lines.Count != 1) return false;
+        var single = para.Lines[0];
+        var lineSpan = source.GetSpan(single.Start, single.Length, ref _lineScratch);
+        return lineSpan.Trim().SequenceEqual("[TOC]");
     }
 
     private ParagraphBlock? MaterializeParagraph(

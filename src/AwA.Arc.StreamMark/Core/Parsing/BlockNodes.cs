@@ -89,6 +89,12 @@ internal sealed class FencedCodeNode : BlockNode
     public readonly OpenBlockBuffer Buffer = new();
 }
 
+internal sealed class FrontMatterNode : BlockNode
+{
+    public bool SawClose;
+    public readonly OpenBlockBuffer Buffer = new();
+}
+
 internal sealed class IndentedCodeNode : BlockNode
 {
     public readonly OpenBlockBuffer Buffer = new();

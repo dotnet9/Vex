@@ -83,6 +83,13 @@ internal sealed class DocumentPresenter
         Applied = snapshot;
         var changed = ops.Count > 0 || contextChanged;
         UpdateTail(context, changed || previousComplete != snapshot.IsComplete);
+        foreach (var view in _views)
+        {
+            if (view is IDocumentAwareView aware && aware.RefreshDocumentState())
+            {
+                listChanged = true;
+            }
+        }
         if (listChanged) _structureChanged();
         return changed;
     }

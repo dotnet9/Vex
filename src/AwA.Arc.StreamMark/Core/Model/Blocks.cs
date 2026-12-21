@@ -212,6 +212,24 @@ public sealed record ThematicBreakBlock : MarkdownBlock
     }
 }
 
+/// <summary>文档开头的 YAML front matter 块。<see cref="IsOpen"/> 表示流式期间闭合分隔线尚未到达。</summary>
+public sealed record FrontMatterBlock(string Yaml, bool IsOpen) : MarkdownBlock
+{
+    internal override void AddContent(ref Fingerprint fp)
+    {
+        fp.Add(Yaml);
+        fp.Add(IsOpen ? 1 : 0);
+    }
+}
+
+/// <summary>目录占位块（段落内容恰为 [TOC]）。渲染层从当前文档大纲生成条目。</summary>
+public sealed record TocBlock : MarkdownBlock
+{
+    internal override void AddContent(ref Fingerprint fp)
+    {
+    }
+}
+
 /// <summary>原始 HTML 块。渲染层只解释白名单标签，其余按纯文本显示。</summary>
 public sealed record HtmlBlock(string Html) : MarkdownBlock
 {

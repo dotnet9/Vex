@@ -17,6 +17,7 @@ internal sealed class BlockParser
     private readonly List<UndoOp> _undoLog = [];
     private readonly List<BlockNode> _savedOpenStack = [];
     private bool _recordingUndo;
+    private FrontMatterNode? _frontMatter;
     private ReferenceRegistry.Checkpoint _savedRefCheckpoint;
     private bool _hasPartialSpeculation;
     private char[] _lineScratch = new char[256];
@@ -246,7 +247,15 @@ internal sealed class BlockParser
                         break;
                     }
                 case UndoKind.RestoreFenceClose:
-                    ((FencedCodeNode)op.Target!).SawClose = op.Bool1;
+                    if (op.Target is FencedCodeNode fencedNode)
+                    {
+                        fencedNode.SawClose = op.Bool1;
+                    }
+                    else
+                    {
+                        ((FrontMatterNode)op.Target!).SawClose = op.Bool1;
+                    }
+
                     break;
                 case UndoKind.RestoreMathClose:
                     ((MathBlockNode)op.Target!).SawClose = op.Bool1;
@@ -335,7 +344,7 @@ internal sealed class BlockParser
         }
         return _openStack[^1] switch
         {
-            FencedCodeNode or IndentedCodeNode or MathBlockNode => true,
+            FencedCodeNode or IndentedCodeNode or MathBlockNode or FrontMatterNode => true,
             ComponentNode { IsRaw: true } => true,
             CustomRuleBlockNode { State.Kind: BlockRuleKind.RawBody } => true,
             HtmlBlockNode { HtmlKind: <= CommonMarkHtmlBlockKind.Type5CData } => true,
@@ -608,6 +617,23 @@ internal sealed class BlockParser
                     consumedLine = true;
                     goto DoneLine;
 
+                case FrontMatterNode frontMatter:
+                    if (indent == 0 && BlockMatchers.IsYamlDelimiter(contentSpan))
+                    {
+                        RecordFenceClose(frontMatter);
+                        frontMatter.SawClose = true;
+                        UpdateNodeEnd(frontMatter, lineContentEnd, lineIndex);
+                        CloseFromDepth(depth, source, references, affectedTopKeys);
+                        consumedLine = true;
+                        goto DoneLine;
+                    }
+                    RecordBuffer(frontMatter.Buffer);
+                    frontMatter.Buffer.AppendFencedLine(line.Slice(idx, lineEndLimit - idx), 0);
+                    UpdateNodeEnd(frontMatter, lineContentEnd, lineIndex);
+                    frontMatter.MarkDirtyUpwards();
+                    consumedLine = true;
+                    goto DoneLine;
+
                 case IndentedCodeNode indented:
                     if (isBlank)
                     {
@@ -822,6 +848,25 @@ internal sealed class BlockParser
                     break;
                 }
                 continue;
+            }
+
+            // 2.5 YAML front matter（仅文档最前、顶层、首行 --- 或 ...）
+            if (container == _document && _document.Children.Count == 0
+                && rest.TrimEnd().SequenceEqual("---") && _frontMatter is null)
+            {
+                CloseUnmatchedIfNeeded(ref closeUnmatchedPending, matchedDepth, source, references, affectedTopKeys, ref container);
+                var fm = new FrontMatterNode
+                {
+                    StartOffset = absFirstNonWs,
+                    EndOffset = lineContentEnd,
+                    StartLine = lineIndex,
+                    EndLine = lineIndex,
+                };
+                AttachChild(container, fm);
+                _openStack.Add(fm);
+                _frontMatter = fm;
+                consumedLine = true;
+                break;
             }
 
             // 3. 块引用 '>'（注意列表项内比较运算符 "- > 25" 守卫）
@@ -1966,6 +2011,14 @@ internal sealed class BlockParser
         if (_recordingUndo)
         {
             _undoLog.Add(new UndoOp { Kind = UndoKind.RestoreFenceClose, Target = code, Bool1 = code.SawClose });
+        }
+    }
+
+    private void RecordFenceClose(FrontMatterNode node)
+    {
+        if (_recordingUndo)
+        {
+            _undoLog.Add(new UndoOp { Kind = UndoKind.RestoreFenceClose, Target = node, Bool1 = node.SawClose });
         }
     }
 

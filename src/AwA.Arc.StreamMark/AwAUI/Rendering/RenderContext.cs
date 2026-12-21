@@ -47,6 +47,8 @@ public sealed class RenderContext
     internal Action<ComponentClickedEventArgs>? OnComponentClicked { get; init; }
     internal Action<CodeBlockView>? OnCodeExpandedChanged { get; init; }
     internal Action<Node?>? SetOverlay { get; init; }
+    internal Func<IReadOnlyList<OutlineItem>>? OutlineProvider { get; init; }
+    internal Action<TextPoint>? OnTocEntryClicked { get; init; }
 
     public RenderContext With(MarkdownStyle? style = null, MarkdownServices? services = null, int? entry = null) =>
         new(style ?? Style, services ?? Services, Selection, entry ?? Entry, Streaming, State, ImageBaseUri)
@@ -61,6 +63,8 @@ public sealed class RenderContext
             OnComponentClicked = OnComponentClicked,
             OnCodeExpandedChanged = OnCodeExpandedChanged,
             SetOverlay = SetOverlay,
+            OutlineProvider = OutlineProvider,
+            OnTocEntryClicked = OnTocEntryClicked,
         };
 
     public RenderContext WithHtml(HtmlTextStyle text, CssColor? background) =>
@@ -76,5 +80,7 @@ public sealed class RenderContext
             OnComponentClicked = OnComponentClicked,
             OnCodeExpandedChanged = OnCodeExpandedChanged,
             SetOverlay = SetOverlay,
+            OutlineProvider = OutlineProvider,
+            OnTocEntryClicked = OnTocEntryClicked,
         };
 }
