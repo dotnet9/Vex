@@ -1545,6 +1545,7 @@
       "SettingsMcpGenerateToken": "產生權杖",
       "SettingsMcpEnable": "啟用",
       "SettingsMcpDisable": "停用",
+      "SelectionToolbarLabel": "選區工具列",
       "SettingsMcpTokenGenerated": "MCP 權杖已產生",
       "SettingsMcpTokenMissing": "請先產生權杖",
       "NoticeSaveFailedFormat": "儲存失敗：{0}",

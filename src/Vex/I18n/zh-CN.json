@@ -1545,6 +1545,7 @@
       "SettingsMcpGenerateToken": "生成令牌",
       "SettingsMcpEnable": "启用",
       "SettingsMcpDisable": "停用",
+      "SelectionToolbarLabel": "选区工具栏",
       "SettingsMcpTokenGenerated": "MCP 令牌已生成",
       "SettingsMcpTokenMissing": "请先生成令牌",
       "NoticeSaveFailedFormat": "保存失败：{0}",

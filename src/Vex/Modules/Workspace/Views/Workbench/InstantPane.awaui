@@ -13,6 +13,18 @@
             if (_activeIndex.Value == block.Index)
             {
                 <div @key="block.Index" class="instant-block editing" @onkeydown="OnEditorKeyDown">
+                    @if (_selectionBar?.Value ?? false)
+                    {
+                        <div class="selection-bar" role="toolbar" aria-label="@T(VexL.SelectionToolbarLabel)">
+                            <div class="selection-bar-item" role="button" @onclick='() => ApplySelectionWrap("**")'><text>B</text></div>
+                            <div class="selection-bar-item" role="button" @onclick='() => ApplySelectionWrap("*")'><text>I</text></div>
+                            <div class="selection-bar-item" role="button" @onclick='() => ApplySelectionWrap("~~")'><text>S</text></div>
+                            <div class="selection-bar-item" role="button" @onclick='() => ApplySelectionWrap("`")'><text>&lt;&gt;</text></div>
+                            <div class="selection-bar-item" role="button" @onclick='() => ApplySelectionHeading(1)'><text>H1</text></div>
+                            <div class="selection-bar-item" role="button" @onclick='() => ApplySelectionHeading(2)'><text>H2</text></div>
+                            <div class="selection-bar-item" role="button" @onclick='() => ApplySelectionHeading(3)'><text>H3</text></div>
+                        </div>
+                    }
                     @if (_slashVisible?.Value ?? false)
                     {
                         <div class="slash-menu" role="listbox" aria-label="slash">
@@ -25,7 +37,7 @@
                             }
                         </div>
                     }
-                    <TextBox Class="instant-editor" Text="@_draft.Value" TextChanged="OnDraftInput" AcceptsReturn="true" />
+                    <TextBox Class="instant-editor" Text="@_draft.Value" TextChanged="OnDraftInput" AcceptsReturn="true" @onpointerup="OnEditorPointerUp" />
                 </div>
             }
             else if (IsFrontMatterBlock(block))
@@ -274,6 +286,40 @@
         flex-direction: column;
         gap: 4px;
         align-items: center;
+    }
+
+    .selection-bar {
+        position: absolute;
+        top: -42px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 7px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background-color: var(--panel);
+        box-shadow: 0 8px 22px rgba(31, 49, 38, 0.16);
+    }
+
+    .selection-bar-item {
+        min-width: 26px;
+        height: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--fg);
+        cursor: pointer;
+    }
+
+    .selection-bar-item:hover {
+        background-color: var(--hover);
+        color: var(--accent);
     }
 
     .instant-block {

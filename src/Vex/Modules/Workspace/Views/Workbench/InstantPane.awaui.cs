@@ -1019,6 +1019,10 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
 
     private void OnDraftInput(string value)
     {
+        if (_selectionBar.Peek() && DraftInput() is { } current && current.SelectionEnd <= current.SelectionStart)
+        {
+            HideSelectionBar();
+        }
         _edit ??= new InstantEditSession(Vm.Markdown, 0, Vm.Markdown.Length);
         _typing = true;
         try
@@ -1049,6 +1053,48 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         {
             _typing = false;
         }
+    }
+
+    private readonly State<bool> _selectionBar = new(false);
+
+    private void OnEditorPointerUp(PointerEvent e)
+    {
+        Root?.RequestAfterLayout(() =>
+        {
+            var hasSelection = DraftInput() is { } input && input.SelectionEnd > input.SelectionStart;
+            if (_selectionBar.Peek() != hasSelection)
+            {
+                _selectionBar.Value = hasSelection;
+                Invalidate();
+            }
+        });
+    }
+
+    private void HideSelectionBar()
+    {
+        if (_selectionBar.Peek())
+        {
+            _selectionBar.Value = false;
+            Invalidate();
+        }
+    }
+
+    private void ApplySelectionWrap(string marker)
+    {
+        if (DraftInput() is not { } input || input.SelectionEnd <= input.SelectionStart) return;
+        var start = (_edit?.Start ?? 0) + input.SelectionStart;
+        var length = input.SelectionEnd - input.SelectionStart;
+        HideSelectionBar();
+        Vm.WrapSelection(start, length, marker);
+    }
+
+    private void ApplySelectionHeading(int level)
+    {
+        if (DraftInput() is not { } input || input.SelectionEnd <= input.SelectionStart) return;
+        var start = (_edit?.Start ?? 0) + input.SelectionStart;
+        var length = input.SelectionEnd - input.SelectionStart;
+        HideSelectionBar();
+        Vm.ToggleHeading(start, length, level);
     }
 
     private readonly State<bool> _slashVisible = new(false);
@@ -1186,6 +1232,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
 
     private void OnEditorKeyDown(KeyEvent e)
     {
+        if (e.Key == "Escape") HideSelectionBar();
         if ((e.Key == "V" || e.Key == "v") && e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control))
         {
             _ = HandleImagePasteAsync();

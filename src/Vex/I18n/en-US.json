@@ -1545,6 +1545,7 @@
       "SettingsMcpGenerateToken": "Generate Token",
       "SettingsMcpEnable": "Enable",
       "SettingsMcpDisable": "Disable",
+      "SelectionToolbarLabel": "Selection toolbar",
       "SettingsMcpTokenGenerated": "MCP token generated",
       "SettingsMcpTokenMissing": "Generate a token first",
       "NoticeSaveFailedFormat": "Save failed: {0}",
