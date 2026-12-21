@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
+namespace Vex.ExtraDiagrams;
 
 internal sealed class ExtraSvgBuilder
 {

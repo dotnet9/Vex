@@ -2,7 +2,7 @@ using Mermaider.Models;
 
 using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
-namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
+namespace Vex.ExtraDiagrams;
 
 internal sealed class ExtraPalette
 {

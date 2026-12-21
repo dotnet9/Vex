@@ -12,6 +12,7 @@
   <ItemGroup>
     <PackageReference Include="Mermaider" />
     <ProjectReference Include="..\AwA.Arc.StreamMark\AwA.Arc.StreamMark.csproj" />
+    <ProjectReference Include="..\Vex.Markdown.Extra\Vex.Markdown.Extra.csproj" />
   </ItemGroup>
 
   <ItemGroup>

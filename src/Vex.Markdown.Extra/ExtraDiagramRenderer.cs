@@ -2,9 +2,9 @@ using Mermaider.Models;
 
 using MermaidRenderOptions = Mermaider.Models.RenderOptions;
 
-namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
+namespace Vex.ExtraDiagrams;
 
-internal static class ExtraDiagramRenderer
+public static class ExtraDiagramRenderer
 {
     public static bool TryRender(string source, MermaidRenderOptions options, out string? svg)
     {

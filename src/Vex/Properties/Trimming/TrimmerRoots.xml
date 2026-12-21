@@ -2,7 +2,6 @@
   <assembly fullname="Vex" preserve="all" />
   <assembly fullname="Vex.Core" preserve="all" />
   <assembly fullname="Vex.Git" preserve="all" />
-  <assembly fullname="Vex.Markdown.Core" preserve="all" />
   <assembly fullname="Vex.Markdown.Extra" preserve="all" />
   <assembly fullname="CodeWF.Toolkit.EventBus" preserve="all" />
 </linker>

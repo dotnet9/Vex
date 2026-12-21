@@ -1,4 +1,4 @@
-namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
+namespace Vex.ExtraDiagrams;
 
 internal static class ExtraLayeredLayout
 {

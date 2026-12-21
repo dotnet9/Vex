@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace CodeWF.Avalonia.Markdown.Mermaid.Extra;
+namespace Vex.ExtraDiagrams;
 
 internal enum ExtraDiagramKind
 {

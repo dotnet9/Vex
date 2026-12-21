@@ -157,6 +157,11 @@ public sealed class MermaidDiagramRenderer : IDiagramRenderer
             options = configure(options, context);
         }
 
+        if (Vex.ExtraDiagrams.ExtraDiagramRenderer.TryRender(code, options, out var extra) && extra is not null)
+        {
+            return extra;
+        }
+
         var svg = MermaidRenderer.RenderSvg(code, options);
         return MermaidPalette.For(Theme, context.IsDark) is { } palette
             ? MermaidThemer.PaintSvg(svg, palette, OpaqueBackground(context), kind)

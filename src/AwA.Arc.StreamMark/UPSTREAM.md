@@ -10,4 +10,5 @@
 - 补丁清单（可反向提炼为上游 PR）：
   1. MarkdownStyle：HeadingScale(level)/HeadingWeight/HeadingAlignment/HeadingBorderColor/HeadingBorderThickness/HeadingBackground/QuoteBackground/ParagraphIndent。
   2. TextBlockView.BuildNode/OnUpdate 与 QuoteBlockView.BuildNode 按上述属性出样式；对齐走 SetTracked alignment，缩进走 AwAUI.Text.ParagraphStyle.TextIndent。
-- 回切官包：删三个工程目录，恢复 Vex.csproj 的 PackageReference（等待上游发版含排版 API 后）。
+  3. StreamMark.Mermaid：MermaidDiagramRenderer.BuildSvg 在 MermaidRenderer 前分发 `Vex.ExtraDiagrams.ExtraDiagramRenderer.TryRender`（9 个 Mermaider 不覆盖的图表家族：swimlane/usecase/zenuml/agentflow/ishikawa/wardley/cynefin/eventmodeling/grid），工程引用 Vex.Markdown.Extra。
+- 回切官包：删三个工程目录，恢复 Vex.csproj 的 PackageReference（等待上游发版含排版 API 后）；Extra 分发补丁随回切提交上游或转为独立包。
