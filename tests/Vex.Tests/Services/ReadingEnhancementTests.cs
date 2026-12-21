@@ -29,7 +29,7 @@ public sealed class ReadingEnhancementTests
         using var pipeline = new Vex.Modules.Workspace.Services.DocumentMarkdownPipeline();
         var blocks = MarkdownParser.Parse(markdown, pipeline.Services.Profile);
         var paragraph = blocks.OfType<ParagraphBlock>().Single();
-        Assert.Equal(1, paragraph.Content.Objects.Length);
+        Assert.Single(paragraph.Content.Objects);
         Assert.Equal(InlineObjectKind.Ruby, paragraph.Content.Objects[0].Kind);
         var ruby = paragraph.Content.Objects.Single(obj => obj.Kind == InlineObjectKind.Ruby);
         Assert.Equal("维刻", ruby.Value);
