@@ -1267,11 +1267,26 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(StatusBarVisible));
     }
 
-    internal string BuildPlatformHtml(Vex.Core.Export.SocialCopyTarget target)
+    public sealed record PlatformCopyRequest(string Markdown, Vex.Core.Export.SocialCopyProfile Profile,
+        double Size, double Leading, string Accent, string? DocumentPath);
+
+    internal Vex.Core.Export.SocialCopyProfile ProfileFor(Vex.Core.Export.SocialCopyTarget target) =>
+        Vex.Core.Export.SocialCopyProfiles.Resolve(target);
+
+    internal PlatformCopyRequest PreparePlatformCopy(Vex.Core.Export.SocialCopyTarget target)
     {
         var metrics = TypographyMetrics(TypographyKey);
-        return Vex.Core.Export.PlatformCopyService.BuildHtml(Markdown, Vex.Core.Export.SocialCopyProfiles.Resolve(target),
-            metrics.Size, metrics.Leading, TypographyAccentColor(ThemeService.IsDark));
+        return new PlatformCopyRequest(Markdown, ProfileFor(target),
+            metrics.Size, metrics.Leading, TypographyAccentColor(ThemeService.IsDark), Store.FilePath);
+    }
+
+    internal static string BuildPlatformHtml(Vex.Core.Export.SocialCopyTarget target, PlatformCopyRequest request)
+    {
+        return Vex.Core.Export.PlatformCopyService.BuildHtml(request.Markdown, request.Profile,
+            request.Size, request.Leading, request.Accent,
+            documentPath: request.DocumentPath,
+            mermaidRasterizer: Vex.Services.SocialImageRaster.MermaidToDataUri,
+            mathRasterizer: Vex.Services.SocialImageRaster.MathToDataUri);
     }
 
     internal bool TryOpenPanel(string panel)

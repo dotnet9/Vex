@@ -155,6 +155,10 @@ public static class ExportService
             case ThematicBreakBlock:
                 builder.Append("<hr>\n");
                 break;
+            case MathBlock math:
+                builder.Append("<span class=\"vex-math\" data-latex=\"").Append(Escape(math.Latex))
+                    .Append("\">").Append(Escape(math.Latex)).Append("</span>").Append('\n');
+                break;
             case HtmlBlock html:
                 builder.Append(html.Html).Append('\n');
                 break;
@@ -242,6 +246,9 @@ public static class ExportService
                 }
                 else if (item.Kind == InlineObjectKind.TaskCheckbox)
                     builder.Append(item.Flag ? "<input type=\"checkbox\" disabled checked>" : "<input type=\"checkbox\" disabled>");
+                else if (item.Kind == InlineObjectKind.Math)
+                    builder.Append("<span class=\"vex-math\" data-latex=\"").Append(Escape(item.Value ?? ""))
+                        .Append("\">").Append(Escape(item.Value ?? "")).Append("</span>");
                 else builder.Append(Escape(item.Value ?? item.Alt ?? ""));
                 index++;
                 continue;

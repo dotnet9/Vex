@@ -2178,11 +2178,17 @@ public sealed partial class WorkbenchView
     private async Task CopyDocumentAsync(SocialCopyTarget? platform)
     {
         var clipboard = Root?.Host?.Window.Clipboard;
+        WorkbenchViewModel.PlatformCopyRequest? request = null;
         try
         {
+                if (platform is not null)
+            {
+                request = Vm.PreparePlatformCopy(platform.Value);
+            }
+
             if (clipboard is not null && (platform is null
                 ? await clipboard.SetTextAsync(Vm.Markdown)
-                : await clipboard.SetHtmlAsync(Vm.BuildPlatformHtml(platform.Value))))
+                : await clipboard.SetHtmlAsync(WorkbenchViewModel.BuildPlatformHtml(platform.Value, request!))))
             {
                 if (platform == SocialCopyTarget.Wechat)
                 {

@@ -881,7 +881,8 @@ internal sealed class UiCopyRenderedHtmlTool : ContractTool
             return Fail("target must be wechat, zhihu or juejin.");
         }
         var text = FrontMatterService.Parse(Vm.Markdown).Body;
-        var html = Vm.BuildPlatformHtml(SocialCopyProfiles.Resolve(target).Target);
+        var copyTarget = SocialCopyProfiles.Resolve(target).Target;
+        var html = WorkbenchViewModel.BuildPlatformHtml(copyTarget, Vm.PreparePlatformCopy(copyTarget));
         if (Vm.WriteClipboardHtml is not { } write || !await write(html)) return Fail("Clipboard unavailable.");
         return target == "juejin" ? Ok(new CopyTextResult(target, text, html)) : Ok(new CopyHtmlResult(target, html));
     }

@@ -79,10 +79,16 @@ public static class PlatformCopyService
         SocialCopyProfile? profile = null,
         double fontSize = 16,
         double leading = 1.9,
-        string accent = "#24766b")
+        string accent = "#24766b",
+        string? documentPath = null,
+        Func<string, string?>? mermaidRasterizer = null,
+        Func<string, string?>? mathRasterizer = null)
     {
         var resolved = profile ?? SocialCopyProfiles.Wechat;
         var body = Sanitize(ExportService.RenderBodyHtml(markdown));
+        body = ReplaceMermaidBlocks(body, mermaidRasterizer);
+        body = ReplaceMathSpans(body, mathRasterizer);
+        body = EmbedLocalImages(body, documentPath);
         body = InlineStyles(body, resolved, fontSize, leading, accent);
         if (resolved.Target == SocialCopyTarget.Wechat)
         {
@@ -116,6 +122,94 @@ public static class PlatformCopyService
                ";padding:25px 30px;word-break:break-word;word-wrap:break-word;text-align:justify;letter-spacing:0;\">" +
                body + "</section>";
     }
+
+    private static readonly Regex MermaidBlockRegex = new(
+        "<pre><code class=\"language-mermaid\">([\\s\\S]*?)</code></pre>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private static readonly Regex MathSpanRegex = new(
+        "<span class=\"vex-math\" data-latex=\"([^\"]*)\">[\\s\\S]*?</span>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private static readonly Regex ImageSrcRegex = new(
+        "<img\\s+src=\"([^\"]*)\"[^>]*>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private static string ReplaceMermaidBlocks(string body, Func<string, string?>? rasterizer)
+    {
+        if (rasterizer is null) return body;
+        return MermaidBlockRegex.Replace(body, match =>
+        {
+            var code = System.Net.WebUtility.HtmlDecode(match.Groups[1].Value);
+            var dataUri = rasterizer(code);
+            return dataUri is null
+                ? match.Value
+                : "<img src=\"" + dataUri + "\" alt=\"diagram\" style=\"max-width:100%;display:block;margin:0 auto 16px;\">";
+        });
+    }
+
+    private static string ReplaceMathSpans(string body, Func<string, string?>? rasterizer)
+    {
+        if (rasterizer is null) return body;
+        return MathSpanRegex.Replace(body, match =>
+        {
+            var latex = System.Net.WebUtility.HtmlDecode(match.Groups[1].Value);
+            var dataUri = rasterizer(latex);
+            return dataUri is null
+                ? match.Value
+                : "<img src=\"" + dataUri + "\" alt=\"math\" style=\"vertical-align:middle;max-width:100%;\">";
+        });
+    }
+
+    private static string EmbedLocalImages(string body, string? documentPath)
+    {
+        if (string.IsNullOrEmpty(documentPath)) return body;
+        var root = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(documentPath));
+        if (root is null) return body;
+        return ImageSrcRegex.Replace(body, match =>
+        {
+            var src = System.Net.WebUtility.HtmlDecode(match.Groups[1].Value);
+            if (src.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
+                || Uri.TryCreate(src, UriKind.Absolute, out var absolute) && absolute.Scheme.Length > 1 && absolute.Scheme != "file")
+            {
+                return match.Value;
+            }
+            var candidate = src.StartsWith("file:", StringComparison.OrdinalIgnoreCase)
+                ? TryUnescapeUri(src)
+                : System.IO.Path.Combine(root, Uri.UnescapeDataString(src).Replace('/', System.IO.Path.DirectorySeparatorChar));
+            if (candidate is null || !System.IO.File.Exists(candidate)) return match.Value;
+            try
+            {
+                var bytes = System.IO.File.ReadAllBytes(candidate);
+                return match.Value.Replace(src, "data:" + MimeOf(candidate) + ";base64," + Convert.ToBase64String(bytes), StringComparison.Ordinal);
+            }
+            catch (System.IO.IOException)
+            {
+                return match.Value;
+            }
+        });
+    }
+
+    private static string? TryUnescapeUri(string uri)
+    {
+        try
+        {
+            var local = new Uri(uri).LocalPath;
+            return System.IO.Path.GetFullPath(local);
+        }
+        catch (UriFormatException)
+        {
+            return null;
+        }
+    }
+
+    private static string MimeOf(string path) => System.IO.Path.GetExtension(path).ToLowerInvariant() switch
+    {
+        ".png" => "image/png",
+        ".jpg" or ".jpeg" => "image/jpeg",
+        ".gif" => "image/gif",
+        ".webp" => "image/webp",
+        ".svg" => "image/svg+xml",
+        ".bmp" => "image/bmp",
+        _ => "application/octet-stream",
+    };
 
     private static string InlineStyles(string body, SocialCopyProfile profile, double fontSize, double leading, string accent)
     {
