@@ -101,10 +101,48 @@ public sealed class DocumentStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task InvalidUtf8AutoDetectsGb18030AndResavesInOriginalEncoding()
+    {
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+        var encoding = System.Text.Encoding.GetEncoding("GB18030");
+        var path = TempPath("auto-gb.md");
+        var text = "# 旧文档\n\nGB18030 编码的中文正文，无 BOM。";
+        await File.WriteAllBytesAsync(path, encoding.GetBytes(text), TestContext.Current.CancellationToken);
+        var store = new DocumentStore();
+
+        await store.OpenAsync(path);
+
+        Assert.Equal(text, store.Markdown);
+        Assert.Equal(encoding.CodePage, store.Encoding.CodePage);
+        Assert.False(store.IsDirty);
+        store.UpdateContent(text + "\n\n追加内容。");
+        await store.SaveAsync(store.FilePath!, store.Markdown);
+        Assert.Equal(encoding.GetBytes(store.Markdown), await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
+        Assert.False(store.HasExternalChanges());
+    }
+
+    [Fact]
+    public async Task Utf8ChineseFilesStayUtf8WithoutMisDetection()
+    {
+        var path = TempPath("utf8-cn.md");
+        var text = "# 中文文档\n\n这是 UTF-8 编码的正文。";
+        await File.WriteAllTextAsync(path, text, new UTF8Encoding(false), TestContext.Current.CancellationToken);
+        var store = new DocumentStore();
+
+        await store.OpenAsync(path);
+
+        Assert.Equal(text, store.Markdown);
+        Assert.Equal(65001, store.Encoding.CodePage);
+        store.UpdateContent(text + "改");
+        await store.SaveAsync(store.FilePath!, store.Markdown);
+        Assert.Equal(new UTF8Encoding(false).GetBytes(store.Markdown), await File.ReadAllBytesAsync(path, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task InvalidUtf8CanBeInspectedButNeverSilentlyReencoded()
     {
         var path = TempPath("invalid.md");
-        byte[] bytes = [0x41, 0xc0, 0x42];
+        byte[] bytes = [0x41, 0xff, 0x42];
         await File.WriteAllBytesAsync(path, bytes, TestContext.Current.CancellationToken);
         var store = new DocumentStore();
         await store.OpenAsync(path);

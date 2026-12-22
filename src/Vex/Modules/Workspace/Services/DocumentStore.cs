@@ -162,13 +162,42 @@ public sealed class DocumentStore
             }
             catch (DecoderFallbackException error) when (selectedEncoding is null)
             {
-                CodeWF.Toolkit.Logging.Logger.Warn($"[Document.Encoding] {error.Message}", error);
-                lossy = true;
+                if (TryDecodeGb18030(bytes, out var gbText))
+                {
+                    CodeWF.Toolkit.Logging.Logger.Warn(
+                        $"[Document.Encoding] {Path.GetFileName(path)} is not valid utf-8, decoded as gb18030");
+                    markdown = gbText;
+                    decoded = Encoding.GetEncoding("GB18030");
+                }
+                else
+                {
+                    CodeWF.Toolkit.Logging.Logger.Warn($"[Document.Encoding] {error.Message}", error);
+                    lossy = true;
+                }
             }
         }
         if (document != _documentId || Markdown != before) throw new IOException(path);
         if (reload && (!IsCurrent(path) || reviewed is not null && reviewed != markdown)) throw new DocumentConflictException(path);
         return Apply(path, markdown, selectedEncoding ?? decoded, resetHistory: !reload, new DiskState(SHA256.HashData(bytes), lossy));
+    }
+
+    private static bool TryDecodeGb18030(byte[] bytes, out string text)
+    {
+        text = string.Empty;
+        var start = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF ? 3 : 0;
+        if (start == bytes.Length) return false;
+        try
+        {
+            var gb = (Encoding)Encoding.GetEncoding("GB18030").Clone();
+            gb.DecoderFallback = DecoderFallback.ExceptionFallback;
+            text = gb.GetString(bytes, start, bytes.Length - start);
+            return !text.Contains('\uFFFD');
+        }
+        catch (DecoderFallbackException error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Document.Encoding] gb18030 probe rejected: {error.Message}", error);
+            return false;
+        }
     }
 
     public bool IsCurrent(string path) => FilePath is not null && string.Equals(Path.GetFullPath(FilePath),
