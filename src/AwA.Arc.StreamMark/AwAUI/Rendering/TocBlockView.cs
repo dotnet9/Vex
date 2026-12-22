@@ -59,8 +59,9 @@ public sealed class TocBlockView : BlockView, IDocumentAwareView
         {
             var target = entry.Target;
             var level = Math.Clamp(entry.Level, 1, 3);
-            rows.Add(new Button
+            rows.Add(new Div
             {
+                Role = Role.Button,
                 AriaLabel = entry.Text,
                 Style = FormattableString.Invariant(
                     $"display:flex;align-items:center;gap:8px;width:100%;border:none;background:transparent;cursor:pointer;padding:4px 8px 4px {8 + (level - 1) * 18}px;border-radius:5px;"),
