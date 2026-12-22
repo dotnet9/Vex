@@ -248,6 +248,32 @@
                         <Button IsEnabled="@WritingPreferences.ValidFolder(_folder.Value)" @onclick="SaveFolder">@T(VexL.Save)</Button>
                     </div>
                     <text class="pref-note">@Options.AssetFolder</text>
+                    <text class="pref-section">@T(VexL.ImagePasteHeading)</text>
+                    <div class="pref-row options">
+                        <div class="pref-label">
+                            <text>@T(VexL.ImagePasteHeading)</text>
+                        </div>
+                        <div class="pref-group">
+                            @foreach (var index in ImagePasteChoices)
+                            {
+                                <div @key="index" class="@Choice(Vm.ImagePasteMode == ImagePasteModeKeys[index])" role="button" @onclick="() => SetImagePaste(ImagePasteModeKeys[index])">
+                                    <text>@T(ImagePasteLabelKeys[index])</text>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefImageCopy)</text>
+                        <Button Class="@(Options.ImageCopy ? "pref-switch on switch-ImageCopy" : "pref-switch switch-ImageCopy")" @onclick="() => Apply(Options with { ImageCopy = !Options.ImageCopy })">@Switch(Options.ImageCopy)</Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefImageRelative)</text>
+                        <Button Class="@(Options.ImageRelative ? "pref-switch on switch-ImageRelative" : "pref-switch switch-ImageRelative")" @onclick="() => Apply(Options with { ImageRelative = !Options.ImageRelative })">@Switch(Options.ImageRelative)</Button>
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefMediaZoom)</text>
+                        <Button Class="@(Options.MediaZoom ? "pref-switch on switch-MediaZoom" : "pref-switch switch-MediaZoom")" @onclick="() => Apply(Options with { MediaZoom = !Options.MediaZoom })">@Switch(Options.MediaZoom)</Button>
+                    </div>
                 }
                 else if (_section.Value == 3)
                 {
@@ -356,32 +382,6 @@
                         <Button @onclick="ToggleExportOpen">@Switch(Vm.ExportOpenAfter)</Button>
                     </div>
                     <Button @onclick='() => Run("file.export-default")'>@T(VexL.ExportDefaultRun)</Button>
-                    <text class="pref-section">@T(VexL.ImagePasteHeading)</text>
-                    <div class="pref-row options">
-                        <div class="pref-label">
-                            <text>@T(VexL.ImagePasteHeading)</text>
-                        </div>
-                        <div class="pref-group">
-                            @foreach (var index in ImagePasteChoices)
-                            {
-                                <div @key="index" class="@Choice(Vm.ImagePasteMode == ImagePasteModeKeys[index])" role="button" @onclick="() => SetImagePaste(ImagePasteModeKeys[index])">
-                                    <text>@T(ImagePasteLabelKeys[index])</text>
-                                </div>
-                            }
-                        </div>
-                    </div>
-                    <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefImageCopy)</text>
-                        <Button Class="@(Options.ImageCopy ? "pref-switch on switch-ImageCopy" : "pref-switch switch-ImageCopy")" @onclick="() => Apply(Options with { ImageCopy = !Options.ImageCopy })">@Switch(Options.ImageCopy)</Button>
-                    </div>
-                    <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefImageRelative)</text>
-                        <Button Class="@(Options.ImageRelative ? "pref-switch on switch-ImageRelative" : "pref-switch switch-ImageRelative")" @onclick="() => Apply(Options with { ImageRelative = !Options.ImageRelative })">@Switch(Options.ImageRelative)</Button>
-                    </div>
-                    <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefMediaZoom)</text>
-                        <Button Class="@(Options.MediaZoom ? "pref-switch on switch-MediaZoom" : "pref-switch switch-MediaZoom")" @onclick="() => Apply(Options with { MediaZoom = !Options.MediaZoom })">@Switch(Options.MediaZoom)</Button>
-                    </div>
                 }
                 else if (_section.Value == 5)
                 {
@@ -418,8 +418,7 @@
                     </div>
                     <text class="pref-note">@T(VexL.GitPrefIdentityHint)</text>
                 }
-                }
-                else
+                else if (_section.Value == 6)
                 {
                     <div @key="_mcpTab.Value" class="pref-group mcp-tabs">
                         @foreach (var index in McpTabChoices)
