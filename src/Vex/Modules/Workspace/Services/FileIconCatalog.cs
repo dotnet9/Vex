@@ -43,7 +43,14 @@ public sealed class FileIconCatalog
                 }
             }
         }
-        ReadMaps(root, _maps);
+        if (root.TryGetProperty("maps", out var mapsRoot))
+        {
+            ReadMaps(mapsRoot, _maps);
+        }
+        else
+        {
+            ReadMaps(root, _maps);
+        }
         if (root.TryGetProperty("light", out var light))
         {
             ReadMaps(light, _lightMaps);

@@ -82,6 +82,7 @@
     .tree-pane .aw-tree-view [part="row"] {
         box-sizing: border-box;
         border: none;
+        min-height: 24px;
         height: 24px;
         padding: 0 7px;
         border-radius: 6px;
@@ -215,6 +216,10 @@
 
     .tree-pane .git-lead-c {
         color: var(--warning, #b45309);
+    }
+
+    .tree-pane .git-lead-t {
+        color: var(--muted);
     }
 
     .folder-title {
