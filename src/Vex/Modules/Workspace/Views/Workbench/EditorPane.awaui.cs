@@ -194,6 +194,13 @@ public sealed partial class EditorPane
     }
 
     [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(RestoreCaretCommand command)
+    {
+        if (command.DocumentSource is { } source && source != Vm.Store.SourceId) return;
+        SelectMatch(command.Offset, command.Length);
+    }
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
     private void Handle(EditorSelectionQuery query)
     {
         if (query.Owner is not null && query.Owner != Vm) return;

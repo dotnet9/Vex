@@ -192,7 +192,7 @@
                 }
                 @if (Vm.GuideMode is "live" && _spotlight.Value.Count > 0 && _spotlight.Value[0] is { } cursorHole)
                 {
-                    <div class="guide-cursor" aria-hidden="true" style="left:@((cursorHole.X + cursorHole.Width - 10f).ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@((cursorHole.Y - 10f).ToString(System.Globalization.CultureInfo.InvariantCulture))px;">↗</div>
+                    <div class="guide-cursor" aria-hidden="true" style="left:@((cursorHole.X + cursorHole.Width - 10f).ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@((cursorHole.Y - 10f).ToString(System.Globalization.CultureInfo.InvariantCulture))px;"><span class="guide-cursor-beam"></span></div>
                 }
             </div>
             <GuideBar Hint="@_guideHint.Value" Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" Spot="@_guideCard.Value" />
@@ -557,6 +557,8 @@
         border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
         border-radius: 7px;
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 9%, transparent);
+        transition: left 0.24s ease, top 0.24s ease, width 0.24s ease, height 0.24s ease;
+        animation: guide-ring-breath 2.4s ease-in-out infinite;
     }
 
     .guide-ring[data-kind="text"] {
@@ -565,11 +567,18 @@
         border-radius: 0;
         box-shadow: none;
         background-color: color-mix(in srgb, var(--accent) 3%, transparent);
+        animation: none;
     }
 
     .guide-ring[data-kind="area"] {
         border-color: color-mix(in srgb, var(--accent) 25%, transparent);
         box-shadow: none;
+        animation: none;
+    }
+
+    @keyframes guide-ring-breath {
+        0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 9%, transparent), 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); }
+        50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent), 0 0 14px 2px color-mix(in srgb, var(--accent) 32%, transparent); }
     }
 
     .guide-cursor {
@@ -585,6 +594,27 @@
         font-size: 12px;
         line-height: 1;
         box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent), 0 5px 16px rgba(0, 0, 0, 0.25);
+        transition: left 0.24s ease, top 0.24s ease;
+        animation: guide-cursor-bob 2.4s ease-in-out infinite;
+    }
+
+    .guide-cursor-beam {
+        width: 3px;
+        height: 12px;
+        border-radius: 2px;
+        background-color: var(--accent-fg);
+        box-shadow: 0 0 6px color-mix(in srgb, var(--accent-fg) 70%, transparent);
+        animation: guide-cursor-blink 1.2s ease-in-out infinite;
+    }
+
+    @keyframes guide-cursor-blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.25; }
+    }
+
+    @keyframes guide-cursor-bob {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-3px); }
     }
 
     .notice-row {

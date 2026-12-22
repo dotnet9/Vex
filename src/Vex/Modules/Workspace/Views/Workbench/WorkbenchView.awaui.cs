@@ -701,7 +701,7 @@ public sealed partial class WorkbenchView
         foreach (var item in MermaidCatalog.Items)
         {
             var key = item.Key;
-            Vm.RegisterCommand("insert.mermaid." + key, $"{mermaidLabel} · {item.Label}",
+            Vm.RegisterCommand("insert.mermaid." + key, $"{mermaidLabel} · {T(MermaidLabels.ItemKey(key))}",
                 () => Vm.InsertAt(Vm.EditorSelection().StartOffset, MermaidCatalog.Snippet(key)));
         }
     }
@@ -1976,7 +1976,7 @@ public sealed partial class WorkbenchView
         manager.OpenOrActivate(key, () =>
         {
             var session = Vm.CreateWindowSession();
-            var window = new Window(AppWindowFactory.CreateWorkbenchOptions());
+            var window = new Window(AppWindowFactory.CreateWorkbenchOptions(Vm.T(VexL.AppTitle)));
             AppWindowFactory.AttachWindowChrome(window);
             window.Content = new WorkbenchView { Vm = session };
             window.Closed += _ => session.EndWindowSession();
@@ -2335,6 +2335,11 @@ public sealed partial class WorkbenchView
         {
             var previousLayout = _layout.Peek();
             _layout.Value = Vm.Layout;
+            if (Vm.ShowEditor && Vm.PendingCaret is { } pending)
+            {
+                Vm.ClearPendingCaret();
+                Root?.RequestAfterLayout(() => Vm.RestoreCaret(pending.Offset, pending.Length));
+            }
             if (previousLayout == "read" && _layout.Value != "read" && _readSavedFiles is { } savedFiles)
             {
                 _readSavedFiles = null;
