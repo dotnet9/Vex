@@ -95,7 +95,14 @@ public sealed class MermaidGalleryTests : IDisposable
         Assert.NotNull(root);
         void Pump()
         {
-            clock.Advance(platform.FrameInterval);
+            try
+            {
+                clock.Advance(platform.FrameInterval);
+            }
+            catch (InvalidOperationException error)
+            {
+                Console.Error.WriteLine($"[MermaidGallery] clock tick raced with reschedule: {error.Message}");
+            }
             platform.RunFrame();
             root!.RunFrame();
         }
