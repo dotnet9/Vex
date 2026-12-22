@@ -371,8 +371,9 @@ public sealed class FootnotesBlockView : BlockView
             var muted = MarkdownStyle.ToCss(style.SecondaryForegroundColor);
             var accent = MarkdownStyle.ToCss(style.LinkForegroundColor);
             Node marker = BackLinkOffset is { } offset
-                ? new Button
+                ? new Div
                 {
+                    Role = Role.Button,
                     AriaLabel = $"Back to reference {Order}",
                     Style = FormattableString.Invariant(
                         $"display:inline-flex;border:none;background:transparent;cursor:pointer;padding:0;font-size:{style.FontSize * 0.88:F1}px;color:{accent};flex-shrink:0;line-height:{style.LineHeight:F1}px;"),
