@@ -192,6 +192,32 @@ public sealed class FileTreeTests : IDisposable
     }
 
     [Fact]
+    public void TreeRows_AlignIconColumnsAndCompactHeight()
+    {
+        using var tree = Mount(expandNotes: true);
+        var folderRows = tree.Root.RootElement.CollectByClass("folder-row");
+        var fileRows = tree.Root.RootElement.CollectByClass("file-row");
+        Assert.True(folderRows.Count >= 1 && fileRows.Count >= 1);
+
+        var offsets = new System.Collections.Generic.List<double>();
+        foreach (var row in folderRows.Concat(fileRows))
+        {
+            var rowRect = row.GetBoundingClientRect();
+            Assert.True(rowRect.Height <= 24.5, $"row height {rowRect.Height}");
+            if (rowRect.Width <= 0 || rowRect.X <= 0) continue;
+            var typeIcons = row.CollectByClass("folder-ico")
+                .Concat(row.CollectByClass("file-icon"))
+                .Where(icon => icon.GetBoundingClientRect().Width > 0)
+                .ToList();
+            if (typeIcons.Count == 0) continue;
+            offsets.Add(typeIcons[0].GetBoundingClientRect().X - rowRect.X);
+        }
+        Assert.True(offsets.Count >= 2, "icon samples");
+        Assert.All(offsets, offset => Assert.True(Math.Abs(offset - offsets[0]) <= 1.0,
+            $"icon slot offset inconsistent: {offset} vs {offsets[0]}"));
+    }
+
+    [Fact]
     public void TreeRows_OrderFoldersBeforeFilesWithCounts()
     {
         using var tree = Mount(expandNotes: true, expandDeep: true);
