@@ -164,7 +164,7 @@
                             <path d="M2 11h6" />
                         </svg>
                     </div>
-                    <DocumentGrid Vm="@Vm" Table="@table" Reader="@Reader" Preview="PreviewTable" Block="@block" ApplyAction="ApplyTableAction" LanguageVersion="@LanguageVersion" />
+                    <DocumentGrid Vm="@Vm" Table="@table" Reader="@Reader" Preview="PreviewTable" Block="@block" ApplyAction="ApplyTableAction" LanguageVersion="@LanguageVersion" Services="@Pipeline.Services" Style="@BuildCellStyle()" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" />
                 </div>
             }
             else

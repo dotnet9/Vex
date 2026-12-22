@@ -1,4 +1,7 @@
 @using Vex.Modules.Workspace.Services
+@using AwA.Arc
+@using StreamMark.AwAUI.Extensions
+@using StreamMark.AwAUI.Rendering
 @using Vex.Modules.Workspace.ViewModels
 
 <div class="document-grid">
@@ -22,6 +25,12 @@
                     {
                         <div @key="column" class="grid-cell grid-editing" style="@Table.ColumnStyles[column]" @ref="_cell" @onfocusout="OnCellBlur">
                             <TextBox Class="cell-input" Text="@_value.Value" TextChanged="OnCellInput" OnSubmit="OnCellSubmit" />
+                        </div>
+                    }
+                    else if (HasRichSyntax(row[column]))
+                    {
+                        <div @key="column" class="grid-cell grid-cell-rich" style="@Table.ColumnStyles[column]" @onpointerdown="e => OnCellPointerDown(e, rowNumber, column)" @onclick="() => BeginCell(rowNumber, column)">
+                            <InlineTextView Text="@row[column]" Services="@Services" Style="@Style" ImageBaseUri="@ImageBaseUri" FontSize="@FontSize" />
                         </div>
                     }
                     else
@@ -58,11 +67,18 @@
 @code {
     public WorkbenchViewModel Vm { get; set; } = null!;
     public DocumentTable Table { get; set; } = null!;
+    public StreamMark.AwAUI.Extensions.MarkdownServices? Services { get; set; }
+    public StreamMark.AwAUI.Rendering.MarkdownStyle? Style { get; set; }
+    public string? ImageBaseUri { get; set; }
+    public double FontSize { get; set; } = 13;
     public bool Reader { get; set; }
     public Action<DocumentTable>? Preview { get; set; }
     public Action<Vex.Modules.Workspace.ViewModels.InstantBlock, int, int, TableAction>? ApplyAction { get; set; }
     public Vex.Modules.Workspace.ViewModels.InstantBlock? Block { get; set; }
     public int LanguageVersion { get; set; }
+
+    internal static bool HasRichSyntax(string cell) =>
+        cell.AsSpan().IndexOfAny(['*', '_', '`', '[', '<', '$', '~']) >= 0;
 
     private readonly State<(int Row, int Column)> _editing = new((-1, -1));
     private readonly State<string> _value = new(string.Empty);
