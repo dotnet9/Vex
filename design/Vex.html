@@ -31,7 +31,7 @@
 <script src="assets/prototype/palette-rules.js?v=20261117l"></script><script src="assets/generated/palette-rules-data.js?v=20261117l"></script><script src="assets/workbench/table-tools.js?v=20261117l"></script><script src="assets/workbench/theme.js?v=20261117l"></script>
 <script src="assets/vendor/d3-hierarchy/d3-hierarchy.min.js?v=20261117l"></script><script src="assets/workbench/map-layout.js?v=20261117l"></script><script src="assets/workbench/map-appearance.js?v=20261117l"></script><script src="assets/workbench/document-window.js?v=20261117l"></script><script src="assets/workbench/exit-dialog.js?v=20261117l"></script>
 <script src="assets/workbench/overlay.js?v=20261117l"></script><script src="assets/workbench/mermaid-catalog.js?v=20261117l"></script><script src="assets/generated/documents-data.js?v=20261117l"></script><script src="assets/workbench/watermark.js?v=20261117l"></script><script src="assets/workbench/preferences.js?v=20261117l"></script><script src="assets/workbench/tour-placement.js?v=20261117l"></script><script src="assets/workbench/diagram-editor.js?v=20261117l"></script>
-<link rel="stylesheet" href="assets/prototype/table-layout.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/diagram-layout.css?v=20261117l"><link rel="stylesheet" href="assets/prototype/design-system.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/professional.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/git-templates.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/quality-pass.css?v=20261212c"><link rel="stylesheet" href="assets/workbench/command-palette.css?v=20261117l">
+<link rel="stylesheet" href="assets/prototype/table-layout.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/diagram-layout.css?v=20261117l"><link rel="stylesheet" href="assets/prototype/design-system.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/professional.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/git-templates.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/quality-pass.css?v=20261212c"><link rel="stylesheet" href="assets/workbench/command-palette.css?v=20261117l"><link rel="stylesheet" href="assets/workbench/language-manager.css?v=20261222a">
 </head>
 <body data-page="index">
 <svg xmlns="http://www.w3.org/2000/svg" class="hidden-sprite" aria-hidden="true"><defs>
@@ -451,6 +451,30 @@
     </div>
 
                                                            
+    <div class="overlay win-layer" id="layer-languages" hidden>
+      <div class="mini-window wide language-window" role="dialog" aria-modal="true" aria-labelledby="languages-title">
+        <div class="mini-titlebar"><span id="languages-title">语言管理</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="langmgr-body">
+          <div class="langmgr-files" id="langmgr-files" role="listbox" aria-label="语言文件"></div>
+          <div class="langmgr-grid">
+            <div class="langmgr-toolbar">
+              <button class="btn langmgr-btn" id="langmgr-add" type="button" title="添加语言：为全部工程新增一份语言 json"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span>添加语言</span></button>
+              <button class="btn langmgr-btn" id="langmgr-remove" type="button" title="删除语言：删除该语言全部工程的 json 文件（内置语言不可删）"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span>删除语言</span></button>
+              <span class="langmgr-status" id="langmgr-status"></span>
+              <span class="langmgr-spacer"></span>
+              <button class="btn primary" id="langmgr-save" type="button">保存全部</button>
+            </div>
+            <div class="langmgr-table-wrap"><table class="langmgr-table" id="langmgr-table"><thead id="langmgr-head"></thead><tbody id="langmgr-body"></tbody></table></div>
+          </div>
+        </div>
+        <div class="template-foot langmgr-foot">
+          <span class="langmgr-note" id="langmgr-note">落盘 i18n/&lt;工程&gt;_&lt;语言&gt;.json 后经 I18nManager 广播刷新，无需重启。</span>
+          <span class="template-foot-spacer"></span>
+          <button class="btn" data-close="已关闭语言管理（未保存的修改仅保留在内存）">关闭</button>
+        </div>
+      </div>
+    </div>
+
     <div class="overlay win-layer" id="layer-template-save" hidden>
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="template-save-title">
         <div class="mini-titlebar"><span id="template-save-title">另存为模板</span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
@@ -603,6 +627,6 @@
 <input type="file" id="open-folder-input" accept=".md,.markdown,.mdown,.txt" webkitdirectory directory multiple hidden>
 <script src="assets/workbench/vex-data.js?v=20261117l"></script><script src="assets/workbench/localization.js?v=20261117l"></script><script src="assets/prototype/project-info.js?v=20261117l"></script><script src="assets/workbench/typography.js?v=20261117l"></script><script src="assets/workbench/interact.js?v=20261117l"></script><script src="assets/workbench/mindmap.js?v=20261117l"></script><script src="assets/workbench/code-fence.js?v=20261117l"></script><script src="assets/vendor/katex/katex.min.js?v=20261117l"></script><script src="assets/vendor/katex/mhchem.min.js?v=20261117l"></script><script src="assets/vendor/mermaid/mermaid.min.js?v=20261117l"></script><script src="assets/workbench/extra-diagrams.js?v=20261213a"></script><script src="assets/workbench/diagram-rendering.js?v=20261117l"></script><script src="assets/workbench/rendering.js?v=20261117l"></script><script src="assets/workbench/samples.js?v=20261117l"></script><script src="assets/workbench/typewriter.js?v=20261117l"></script><script src="assets/workbench/instant-editor.js?v=20261117l"></script><script src="assets/workbench/source-highlight.js?v=20261117l"></script><script src="assets/workbench/workbench.js?v=20261117l"></script><script src="assets/workbench/guide.js?v=20261117l"></script>
 <script src="assets/workbench/about-update.js?v=20261117l"></script><script src="assets/workbench/workspace.js?v=20261117l"></script><script src="assets/workbench/chapter-editor.js?v=20261117l"></script><script src="assets/workbench/usability.js?v=20261117l"></script><script src="assets/workbench/workspace-chrome.js?v=20261117l"></script><script src="assets/workbench/workflows.js?v=20261117l"></script><script src="assets/workbench/preview.js?v=20261117l"></script><script src="assets/workbench/command-palette.js?v=20261117l"></script>
-<script src="assets/workbench/template-center.js?v=20261115f"></script><script src="assets/workbench/git-panel.js?v=20261115f"></script></body></html>
+<script src="assets/workbench/template-center.js?v=20261115f"></script><script src="assets/workbench/git-panel.js?v=20261115f"></script><script src="assets/workbench/language-manager.js?v=20261222a"></script></body></html>
 </body>
 </html>
