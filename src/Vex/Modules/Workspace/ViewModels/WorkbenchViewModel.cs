@@ -2350,6 +2350,10 @@ public sealed class WorkbenchViewModel : ObservableObject
         if (!string.IsNullOrEmpty(documentDirectory) && !_rootsService.Roots.Any(root => WorkspaceRootsService.ContainsFile(root.Path, path)))
         {
             EnsureWatcher(documentDirectory);
+            if (MountedRootPaths.Count == 0)
+            {
+                OpenFolder(documentDirectory);
+            }
         }
     }
 

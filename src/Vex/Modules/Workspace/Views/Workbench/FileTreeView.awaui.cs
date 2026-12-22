@@ -22,6 +22,7 @@ public sealed partial class FileTreeView
         $"font-size:{Vm.FileListFontSize:F1}px;--vex-filelist-font:{Vm.FileListFontSize:F1}px;");
     public string? SelectedPath { get; set; }
     public string ListMode { get; set; } = "tree";
+    public Action? OpenFolderRequested { get; set; }
     public Action<string>? RemoveRequested { get; set; }
     public Action<string>? RenameRequested { get; set; }
     public Action<string>? DeleteRequested { get; set; }

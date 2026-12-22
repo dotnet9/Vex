@@ -95,7 +95,7 @@
                 </div>
                 @if (string.IsNullOrWhiteSpace(_searchQuery.Value))
                 {
-                    <FileTreeView Vm="@Vm" SelectedPath="@Vm.FilePath" LanguageVersion="@Vm.LanguageVersion" ListMode="@_fileListMode.Value" RemoveRequested="RequestRemoveRoot" RenameRequested="RequestRename" DeleteRequested="RequestDelete" />
+                    <FileTreeView Vm="@Vm" SelectedPath="@Vm.FilePath" LanguageVersion="@Vm.LanguageVersion" ListMode="@_fileListMode.Value" RemoveRequested="RequestRemoveRoot" RenameRequested="RequestRename" DeleteRequested="RequestDelete" OpenFolderRequested="() => _ = OpenFolderAsync()" />
                 }
                 else if (_searchResults?.State.Value is { Length: > 0 } results)
                 {

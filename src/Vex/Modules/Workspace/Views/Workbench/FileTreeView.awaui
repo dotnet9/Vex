@@ -19,7 +19,7 @@
     }
     else
     {
-        <div class="tree-empty">
+        <div class="tree-empty" role="button" aria-label="@T(VexL.OpenFolder)" @onclick="() => OpenFolderRequested?.Invoke()">
             <div class="tree-empty-dot" aria-hidden="true"></div>
             <text class="tree-empty-hint">@T(VexL.OpenFolder)</text>
         </div>
@@ -360,6 +360,7 @@
         padding: 22px 12px;
         border: 1px dashed var(--border);
         border-radius: 10px;
+        cursor: pointer;
     }
 
     .tree-empty-dot {
