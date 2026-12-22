@@ -72,8 +72,8 @@ public sealed partial class AboutPane
 
     private static readonly (string Name, string License, string Url)[] ThirdPartyItems =
     [
-        ("AwAUI（UI 框架及生态包）", string.Empty, "https://www.nuget.org/packages/AwAUI"),
-        ("AwA.Arc（Markdown / 高亮 / Mermaid 渲染套件）", string.Empty, "https://www.nuget.org/packages/AwAUI.Arc.Markdown"),
+        (VexL.AboutComponentAwAui, string.Empty, "https://www.nuget.org/packages/AwAUI"),
+        (VexL.AboutComponentArc, string.Empty, "https://www.nuget.org/packages/AwAUI.Arc.Markdown"),
         ("Mermaider", string.Empty, "https://www.nuget.org/packages/Mermaider"),
         ("CSharpMath", string.Empty, "https://github.com/verybadcat/CSharpMath"),
         ("SkiaSharp", string.Empty, "https://github.com/mono/SkiaSharp"),

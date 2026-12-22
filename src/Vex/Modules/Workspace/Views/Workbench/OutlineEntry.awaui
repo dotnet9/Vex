@@ -1,5 +1,6 @@
 @using Vex.Core.Outline
 @using Vex.Modules.Workspace.ViewModels
+@using Vex
 
 <div class="outline-line @(Row.Selected ? "on" : null)" data-level="@Row.Item.Level">
     @if (Row.HasChildren)
@@ -26,7 +27,7 @@
     <Button Class="outline-row" AriaLabel="@Row.Item.Title" @onclick="Navigate">
         <text class="outline-number">@Row.Item.Number</text>
         <text class="outline-text">@Row.Item.Title</text>
-        <text class="outline-meta">@Row.Item.Chars 字@(Row.Item.Minutes >= 1 ? $" · {Row.Item.Minutes} 分钟" : "")</text>
+        <text class="outline-meta">@Vm.T(VexL.OutlineCharsFormat, Row.Item.Chars)@(Row.Item.Minutes >= 1 ? Vm.T(VexL.OutlineMinutesFormat, Row.Item.Minutes) : "")</text>
     </Button>
 </div>
 

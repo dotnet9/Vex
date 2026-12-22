@@ -514,7 +514,7 @@
                     @foreach (var index in System.Linq.Enumerable.Range(0, Vm.I18n.Cultures.Count))
                     {
                         <div @key="Vm.I18n.Cultures[index]" class="@(index == _highlighted.Value ? "language-option highlighted" : "language-option")" role="menuitem" aria-checked="@(index == Vm.I18n.SelectedIndex ? "true" : "false")" @onclick="() => SelectLanguage(index)">
-                            <div class="lang-chip">@(index == 0 ? "中" : index == 1 ? "繁" : index == 2 ? "EN" : "日")</div>
+                            <div class="lang-chip">@(index == 0 ? T(VexL.LanguageChipZh) : index == 1 ? T(VexL.LanguageChipHant) : index == 2 ? T(VexL.LanguageChipEn) : T(VexL.LanguageChipJa))</div>
                             <text>@Vm.I18n.LanguageNames[index]</text>
                         </div>
                     }

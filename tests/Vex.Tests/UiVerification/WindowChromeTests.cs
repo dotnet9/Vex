@@ -48,7 +48,7 @@ public sealed class WindowChromeTests
     [Fact]
     public void MainWindowOptions_UseExtendClientArea()
     {
-        var options = AppWindowFactory.CreateMainOptions();
+        var options = AppWindowFactory.CreateMainOptions(string.Empty);
         Assert.Equal(WindowDecorations.ExtendClientArea, options.Decorations);
     }
 
@@ -205,7 +205,7 @@ public sealed class WindowChromeTests
     [Fact]
     public void WorkbenchWindowOptions_UseExtendClientArea()
     {
-        Assert.Equal(WindowDecorations.ExtendClientArea, AppWindowFactory.CreateWorkbenchOptions().Decorations);
+        Assert.Equal(WindowDecorations.ExtendClientArea, AppWindowFactory.CreateWorkbenchOptions(string.Empty).Decorations);
     }
 
     [Fact]

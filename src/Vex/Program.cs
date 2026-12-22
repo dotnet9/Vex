@@ -400,11 +400,12 @@ public sealed class VexApplication : Application
         switch (Lifetime)
         {
             case DesktopApplicationLifetime desktop:
-                desktop.MainWindow = new Window(AppWindowFactory.CreateMainOptions())
+                var workbench = provider.GetRequiredService<WorkbenchViewModel>();
+                desktop.MainWindow = new Window(AppWindowFactory.CreateMainOptions(workbench.T(VexL.AppTitle)))
                 {
                     Content = new WorkbenchView
                     {
-                        Vm = provider.GetRequiredService<WorkbenchViewModel>(),
+                        Vm = workbench,
                     },
                 };
                 var mainWindow = desktop.MainWindow;
@@ -517,17 +518,17 @@ public sealed class VexApplication : Application
 
 public static class AppWindowFactory
 {
-    public static WindowOptions CreateMainOptions() => new()
+    public static WindowOptions CreateMainOptions(string title) => new()
     {
-        Title = "维刻 Vex",
+        Title = title,
         Size = new AwAUI.Size(1180, 760),
         Decorations = WindowDecorations.ExtendClientArea,
         Icon = AppIcon.TryLoad(),
     };
 
-    public static WindowOptions CreateWorkbenchOptions() => new()
+    public static WindowOptions CreateWorkbenchOptions(string title) => new()
     {
-        Title = "维刻 Vex",
+        Title = title,
         Size = new AwAUI.Size(1180, 760),
         Decorations = WindowDecorations.ExtendClientArea,
         Icon = AppIcon.TryLoad(),

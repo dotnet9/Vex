@@ -79,7 +79,7 @@ public sealed partial class UpdateWindowView
             {
                 if (entry.Group == key) entries.Add(entry);
             }
-            if (entries.Count > 0) list.Add((key, key == "new" ? "新增" : key == "opt" ? "优化" : key == "fix" ? "修复" : "移除", title, entries));
+            if (entries.Count > 0) list.Add((key, title, title, entries));
         }
         _groups = list.ToArray();
     }
