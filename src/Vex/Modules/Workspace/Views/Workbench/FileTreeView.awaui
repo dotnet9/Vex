@@ -165,14 +165,14 @@
         height: 24px;
         padding-left: 8px;
         font-weight: 600;
-        font-size: 12px;
+        font-size: 0.92em;
         color: var(--muted);
     }
 
     .tree-pane .folder-ico {
         flex-shrink: 0;
-        width: 12px;
-        height: 12px;
+        width: 0.85em;
+        height: 0.85em;
         margin-right: 6px;
         color: var(--muted);
     }
@@ -186,7 +186,7 @@
 
     .folder-count {
         color: var(--muted);
-        font-size: 10px;
+        font-size: 0.77em;
         font-weight: 400;
         margin-left: 12px;
         padding: 0 7px;
@@ -219,7 +219,7 @@
         padding: 0;
         border-radius: 3px;
         color: transparent;
-        font-size: 9px;
+        font-size: 0.7em;
         line-height: 14px;
         text-align: center;
         font-weight: 700;
@@ -255,10 +255,10 @@
         padding: 0;
     }
 
-    .tree-pane .file-icon { flex-shrink: 0; }
+    .tree-pane .file-icon { flex-shrink: 0; width: 0.85em; height: 0.85em; }
 
     .file-row .file-name {
-        font-size: 12.5px;
+        font-size: inherit;
         min-width: 0;
         white-space: nowrap;
         overflow: hidden;
@@ -300,7 +300,7 @@
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
-        font-size: 10px;
+        font-size: 0.77em;
         font-weight: 400;
         color: var(--muted);
     }

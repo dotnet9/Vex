@@ -64,11 +64,13 @@ public sealed partial class FileTreeView
         _rootsView = _rootsViewAdapter.State;
         _gitStatusAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.GitStatusVersion), x => x.GitStatusVersion);
         _gitStatus = _gitStatusAdapter.State;
+        Vm.PropertyChanged += OnFileTreeVmChanged;
         Invalidate();
     }
 
     protected override void OnUnmount()
     {
+        Vm.PropertyChanged -= OnFileTreeVmChanged;
         _treeAdapter?.Dispose();
         _treeAdapter = null;
         _tree = null;
@@ -377,15 +379,21 @@ public sealed partial class FileTreeView
         return ImageSource.FromBytes(bytes.ToArray(), key);
     }
 
-    private static Node FileMarker(string name, string? badge, string badgeClass)
+    private void OnFileTreeVmChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(WorkbenchViewModel.FileListFontSize)) Invalidate();
+    }
+
+    private Node FileMarker(string name, string? badge, string badgeClass)
     {
         if (badge is not null || Path.GetExtension(name).ToLowerInvariant() is not (".md" or ".markdown" or ".mdown"))
             return new AwAUI.UI.Text(badge ?? string.Empty) { Class = badgeClass };
+        var iconSize = (float)Math.Round(Vm.FileListFontSize * 0.85f);
         return new AwAUI.UI.Image
         {
             Source = string.Equals(name, "readme.md", StringComparison.OrdinalIgnoreCase) ? ReadmeIcon : MarkdownIcon,
-            Width = 13,
-            Height = 13,
+            Width = iconSize,
+            Height = iconSize,
             Class = "file-icon"
         };
     }

@@ -217,8 +217,8 @@ public sealed class FileTreeTests : IDisposable
         Assert.Contains("width: 8px;", markup);
         Assert.Contains("[part=\"indicator\"]:not([data-state])", markup);
         Assert.Contains(".tree-pane .folder-ico", markup);
-        Assert.Contains("width: 12px;", markup);
-        Assert.Contains("height: 12px;", markup);
+        Assert.Contains("width: 0.85em;", markup);
+        Assert.Contains("height: 0.85em;", markup);
         Assert.Contains("height: 24px;", markup);
         Assert.Contains("color: var(--muted);", markup);
         Assert.Contains("line-height: 16px;", markup);
