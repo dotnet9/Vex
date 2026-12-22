@@ -180,9 +180,11 @@ public sealed class FileTreeTests : IDisposable
         Assert.All(folderRows, row =>
         {
             var icons = row.CollectByClass("folder-ico");
-            Assert.Single(icons);
-            Assert.True(row.Children[0].HasClass("folder-ico"), "图标列应位于文件夹行首位");
-            Assert.True(row.Children[1].HasClass("folder-title"), "标题应紧跟图标列");
+            Assert.Equal(2, icons.Count);
+            Assert.Contains(icons, icon => icon.HasClass("folder-ico-closed"));
+            Assert.Contains(icons, icon => icon.HasClass("folder-ico-open"));
+            Assert.True(row.Children[0].HasClass("git-lead"), "Git 前导槽应位于文件夹行首位");
+            Assert.True(row.Children[1].HasClass("folder-ico"), "图标列应紧跟前导槽");
         });
         var fileRows = tree.Root.RootElement.CollectByClass("file-row");
         Assert.NotEmpty(fileRows);
@@ -226,7 +228,9 @@ public sealed class FileTreeTests : IDisposable
         Assert.Contains("font-variant-numeric: tabular-nums;", markup);
         Assert.Contains("padding-inline-start: 16px;", markup);
         var source = File.ReadAllText(Path.Combine(repoRoot, "src", "Vex", "Modules", "Workspace", "Views", "Workbench", "FileTreeView.awaui.cs"));
-        Assert.Contains("AwAUI.UI.Svg(FolderIcon)", source);
+        Assert.Contains("folder-ico-closed", source);
+        Assert.Contains("folder-ico-open", source);
+        Assert.Contains("FileIconCatalog.Load", source);
         Assert.Contains("folder-ico", source);
         Assert.Contains("SvgDocument.Parse", source);
     }

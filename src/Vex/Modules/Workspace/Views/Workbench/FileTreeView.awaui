@@ -177,6 +177,49 @@
         color: var(--muted);
     }
 
+    .tree-pane .folder-ico-open {
+        display: none;
+    }
+
+    .tree-pane [aria-expanded="true"] .folder-ico-open {
+        display: block;
+    }
+
+    .tree-pane [aria-expanded="true"] .folder-ico-closed {
+        display: none;
+    }
+
+    .tree-pane .git-lead {
+        flex-shrink: 0;
+        width: 0.85em;
+        height: 0.85em;
+        margin-right: 6px;
+    }
+
+    .tree-pane .git-lead-none {
+        visibility: hidden;
+    }
+
+    .tree-pane .git-lead-m {
+        color: var(--warning, #b45309);
+    }
+
+    .tree-pane .git-lead-a {
+        color: var(--success, #15803d);
+    }
+
+    .tree-pane .git-lead-d {
+        color: var(--danger, #be123c);
+    }
+
+    .tree-pane .git-lead-r {
+        color: var(--accent);
+    }
+
+    .tree-pane .git-lead-c {
+        color: var(--warning, #b45309);
+    }
+
     .folder-title {
         white-space: nowrap;
         min-width: 0;

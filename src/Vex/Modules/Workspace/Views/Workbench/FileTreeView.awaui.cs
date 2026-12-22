@@ -364,87 +364,21 @@ public sealed partial class FileTreeView
         return [new TreeViewItem(root.Path, root.Name + "  " + count, children, HasChildren: true)];
     }
 
-    private static readonly ImageSource MarkdownIcon = LoadIcon("markdown");
-    private static readonly ImageSource ReadmeIcon = LoadIcon("readme");
+    private static readonly FileIconCatalog IconCatalog = FileIconCatalog.Load();
+    private static readonly Dictionary<string, AwAUI.Svg.SvgDocument> MaterialIconCache = new(StringComparer.Ordinal);
     private static readonly AwAUI.Svg.SvgDocument FolderIcon = AwAUI.Svg.SvgDocument.Parse(
         "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z\"/></svg>");
+    private static readonly AwAUI.Svg.SvgDocument GitAddedIcon = AwAUI.Svg.SvgDocument.Parse(
+        "<svg viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M2.75 1h10.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 13.25 15H2.75A1.75 1.75 0 0 1 1 13.25V2.75C1 1.784 1.784 1 2.75 1Zm10.5 1.5H2.75a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25ZM8 4a.75.75 0 0 1 .75.75v2.5h2.5a.75.75 0 0 1 0 1.5h-2.5v2.5a.75.75 0 0 1-1.5 0v-2.5h-2.5a.75.75 0 0 1 0-1.5h2.5v-2.5A.75.75 0 0 1 8 4Z\"/></svg>");
 
-    private static ImageSource LoadIcon(string name)
-    {
-        var key = $"Vex.FileIcons.{name}.png";
-        using var stream = typeof(FileTreeView).Assembly.GetManifestResourceStream(key)
-            ?? throw new FileNotFoundException(key);
-        using var bytes = new MemoryStream();
-        stream.CopyTo(bytes);
-        return ImageSource.FromBytes(bytes.ToArray(), key);
-    }
+    private static readonly AwAUI.Svg.SvgDocument GitDeletedIcon = AwAUI.Svg.SvgDocument.Parse(
+        "<svg viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M13.25 1c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 13.25 15H2.75A1.75 1.75 0 0 1 1 13.25V2.75C1 1.784 1.784 1 2.75 1ZM2.75 2.5a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25Zm8.5 6.25h-6.5a.75.75 0 0 1 0-1.5h6.5a.75.75 0 0 1 0 1.5Z\"/></svg>");
 
-    private void OnFileTreeVmChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(WorkbenchViewModel.FileListFontSize)) Invalidate();
-    }
+    private static readonly AwAUI.Svg.SvgDocument GitConflictedIcon = AwAUI.Svg.SvgDocument.Parse(
+        "<svg viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z\"/></svg>");
 
-    private Node FileMarker(string name, string? badge, string badgeClass)
-    {
-        if (badge is not null || Path.GetExtension(name).ToLowerInvariant() is not (".md" or ".markdown" or ".mdown"))
-            return new AwAUI.UI.Text(badge ?? string.Empty) { Class = badgeClass };
-        var iconSize = (float)Math.Round(Vm.FileListFontSize * 0.85f);
-        return new AwAUI.UI.Image
-        {
-            Source = string.Equals(name, "readme.md", StringComparison.OrdinalIgnoreCase) ? ReadmeIcon : MarkdownIcon,
-            Width = iconSize,
-            Height = iconSize,
-            Class = "file-icon"
-        };
-    }
-
-    private AwAUI.UI.Node RenderItem(TreeViewItem item)
-    {
-        if (item.HasChildren != true && item.Children is { Count: 0 })
-        {
-            var (badge, badgeClass) = ResolveBadge((string)item.Key);
-            return new AwAUI.UI.Div
-            {
-                Class = "file-row",
-                OnPointerDown = e =>
-                {
-                    BeginFileDrag(e, (string)item.Key);
-                    ShowContextMenu(e, (string)item.Key, true);
-                },
-                OnPointerEnter = e => ShowPreview(e, (string)item.Key),
-                OnPointerLeave = _ => _previewVisible.Value = false,
-                Children =
-                [
-                    FileMarker(item.Header, badge, badgeClass),
-                    new AwAUI.UI.Text(item.Header) { Class = "file-name" },
-                ],
-            };
-        }
-        var separator = item.Header.LastIndexOf("  ", StringComparison.Ordinal);
-        var isDropTarget = _dropTarget.Value == (string)item.Key;
-        return new AwAUI.UI.Div
-        {
-            Class = isDropTarget ? "folder-row drop-target" : "folder-row",
-            OnPointerDown = e => ShowContextMenu(e, (string)item.Key, false),
-            Children =
-            [
-                new AwAUI.UI.Svg(FolderIcon) { Class = "folder-ico" },
-                new AwAUI.UI.Text(separator < 0 ? item.Header : item.Header[..separator]) { Class = "folder-title" },
-                new AwAUI.UI.Text(separator < 0 ? string.Empty : item.Header[(separator + 2)..]) { Class = "folder-count" },
-                new AwAUI.UI.Button
-                {
-                    Class = "folder-more",
-                    AriaLabel = T(VexL.StatusViewMore),
-                    OnClick = e =>
-                    {
-                        e.StopPropagation();
-                        OpenMenu((string)item.Key, false, e.Position);
-                    },
-                    Children = [new AwAUI.UI.Text("⋮")],
-                },
-            ],
-        };
-    }
+    private static readonly AwAUI.Svg.SvgDocument GitModifiedIcon = AwAUI.Svg.SvgDocument.Parse(
+        "<svg viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z\"/></svg>");
 
     private static bool IsPreviewable(string path) =>
         Path.GetExtension(path) is ".md" or ".markdown" or ".mdown" or ".txt";
@@ -476,6 +410,11 @@ public sealed partial class FileTreeView
         _previewVisible.Value = true;
     }
 
+    private void OnFileTreeVmChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(WorkbenchViewModel.FileListFontSize)) Invalidate();
+    }
+
     private TreeViewItem MapNode(FileNode node)
     {
         if (node.IsDirectory)
@@ -489,18 +428,6 @@ public sealed partial class FileTreeView
             return new TreeViewItem(node.FullPath, node.Name + "  " + count, children, HasChildren: true);
         }
         return new TreeViewItem(node.FullPath, node.Name, Array.Empty<TreeViewItem>());
-    }
-
-    private (string? Badge, string Class) ResolveBadge(string path)
-    {
-        var badge = Vm.GitBadgeFor(path);
-        return badge switch
-        {
-            null => (null, "file-badge"),
-            "?" => (badge, "file-badge git-u"),
-            "!" => (badge, "file-badge git-c"),
-            _ => (badge, "file-badge git-" + badge.ToLowerInvariant()),
-        };
     }
 
     private System.Collections.Generic.IReadOnlyList<FileListRow> FlattenFiles(IReadOnlyList<WorkspaceRoot> roots)
@@ -536,13 +463,100 @@ public sealed partial class FileTreeView
         rows.Add(new FileListRow(node.FullPath, node.Name, folder));
     }
 
+    private static readonly AwAUI.Svg.SvgDocument DocumentFallbackIcon = AwAUI.Svg.SvgDocument.Parse(
+        "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/></svg>");
+
+    private Node GitLead(string path)
+    {
+        var badge = Vm.GitBadgeFor(path);
+        return badge switch
+        {
+            "M" => new AwAUI.UI.Svg(GitModifiedIcon) { Class = "git-lead git-lead-m" },
+            "A" => new AwAUI.UI.Svg(GitAddedIcon) { Class = "git-lead git-lead-a" },
+            "D" => new AwAUI.UI.Svg(GitDeletedIcon) { Class = "git-lead git-lead-d" },
+            "R" => new AwAUI.UI.Svg(GitModifiedIcon) { Class = "git-lead git-lead-r" },
+            "!" => new AwAUI.UI.Svg(GitConflictedIcon) { Class = "git-lead git-lead-c" },
+            _ => new AwAUI.UI.Div { Class = "git-lead git-lead-none" },
+        };
+    }
+
+    private Node FileMarker(string name)
+    {
+        var svg = IconCatalog.ResolveSvg(name, isFolder: false, light: Vm.ThemeService.IsDark);
+        return MaterialIcon(svg, "file-icon");
+    }
+
+    private Node MaterialIcon(string svg, string cssClass)
+    {
+        lock (MaterialIconCache)
+        {
+            if (!MaterialIconCache.TryGetValue(svg, out var document))
+            {
+                document = AwAUI.Svg.SvgDocument.Parse(svg);
+                MaterialIconCache[svg] = document;
+            }
+            return new AwAUI.UI.Svg(document) { Class = cssClass };
+        }
+    }
+
+    private AwAUI.UI.Node RenderItem(TreeViewItem item)
+    {
+        if (item.HasChildren != true && item.Children is { Count: 0 })
+        {
+            return new AwAUI.UI.Div
+            {
+                Class = "file-row",
+                OnPointerDown = e =>
+                {
+                    BeginFileDrag(e, (string)item.Key);
+                    ShowContextMenu(e, (string)item.Key, true);
+                },
+                OnPointerEnter = e => ShowPreview(e, (string)item.Key),
+                OnPointerLeave = _ => _previewVisible.Value = false,
+                Children =
+                [
+                    GitLead((string)item.Key),
+                    FileMarker(item.Header),
+                    new AwAUI.UI.Text(item.Header) { Class = "file-name" },
+                ],
+            };
+        }
+        var separator = item.Header.LastIndexOf("  ", StringComparison.Ordinal);
+        var folderName = separator < 0 ? item.Header : item.Header[..separator];
+        var isDropTarget = _dropTarget.Value == (string)item.Key;
+        return new AwAUI.UI.Div
+        {
+            Class = isDropTarget ? "folder-row drop-target" : "folder-row",
+            OnPointerDown = e => ShowContextMenu(e, (string)item.Key, false),
+            Children =
+            [
+                GitLead((string)item.Key),
+                MaterialIcon(IconCatalog.ResolveSvg(folderName, isFolder: true, expanded: false, light: Vm.ThemeService.IsDark), "folder-ico folder-ico-closed"),
+                MaterialIcon(IconCatalog.ResolveSvg(folderName, isFolder: true, expanded: true, light: Vm.ThemeService.IsDark), "folder-ico folder-ico-open"),
+                new AwAUI.UI.Text(separator < 0 ? item.Header : item.Header[..separator]) { Class = "folder-title" },
+                new AwAUI.UI.Text(separator < 0 ? string.Empty : item.Header[(separator + 2)..]) { Class = "folder-count" },
+                new AwAUI.UI.Button
+                {
+                    Class = "folder-more",
+                    AriaLabel = T(VexL.StatusViewMore),
+                    OnClick = e =>
+                    {
+                        e.StopPropagation();
+                        OpenMenu((string)item.Key, false, e.Position);
+                    },
+                    Children = [new AwAUI.UI.Text("⋮")],
+                },
+            ],
+        };
+    }
+
     private Node RenderListRow(object? value)
     {
         var row = (FileListRow)value!;
-        var (badge, badgeClass) = ResolveBadge(row.Path);
         AwAUI.UI.NodeList children = new AwAUI.UI.NodeList
         {
-            FileMarker(row.Name, badge, badgeClass),
+            GitLead(row.Path),
+            FileMarker(row.Name),
             new AwAUI.UI.Text(row.Name) { Class = "file-name" },
         };
         if (row.Folder.Length > 0)
