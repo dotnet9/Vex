@@ -49,6 +49,10 @@
         padding: 6px;
     }
 
+    .outline-pane .structure-list [part="item"] {
+        border-bottom: none;
+    }
+
     .outline-empty {
         font-size: 12px;
         color: var(--muted);
