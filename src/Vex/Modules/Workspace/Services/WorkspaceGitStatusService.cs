@@ -35,6 +35,11 @@ public sealed class WorkspaceGitStatusService
                 var absolute = Path.GetFullPath(Path.Combine(repositoryRoot, change.Path.Replace('/', '\\')));
                 next[Normalize(absolute)] = LetterFor(change.Kind);
             }
+            foreach (var tracked in service.TrackedIndexPaths())
+            {
+                var absolute = Normalize(Path.GetFullPath(Path.Combine(repositoryRoot, tracked.Replace('/', '\\'))));
+                next.TryAdd(absolute, "T");
+            }
         }
         lock (_gate)
         {

@@ -102,14 +102,14 @@ public sealed class WorkspaceGitStatusServiceTests : IDisposable
         Run("-C", _root, "commit", "-q", "-m", "first");
         var service = new WorkspaceGitStatusService();
         service.Refresh([_root]);
-        Assert.Null(service.BadgeFor(file));
+        Assert.Equal("T", service.BadgeFor(file));
         File.WriteAllText(file, "# 二稿\n");
         service.Refresh([_root]);
         Assert.Equal("M", service.BadgeFor(file));
         Run("-C", _root, "add", ".");
         Run("-C", _root, "commit", "-q", "-m", "second");
         service.Refresh([_root]);
-        Assert.Null(service.BadgeFor(file));
+        Assert.Equal("T", service.BadgeFor(file));
     }
 
     [Fact]

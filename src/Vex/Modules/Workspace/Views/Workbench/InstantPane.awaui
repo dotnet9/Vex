@@ -218,7 +218,7 @@
                     <Button Class="panel-close close-table" @onclick="CloseTable">@T(VexL.Close)</Button>
                 </div>
                 <div class="dlg-body">
-                    <DocumentGrid Vm="@Vm" Table="@preview" />
+                    <DocumentGrid Vm="@Vm" Table="@preview" Services="@Pipeline.Services" Style="@BuildCellStyle()" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" />
                 </div>
             </div>
         </div>
