@@ -25,6 +25,9 @@
     <PackageVersion Include="AwAUI.DevTools" Version="0.2.26" />
     <PackageVersion Include="AwAUI.Mvvm" Version="0.2.26" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="3.3.4" />
+    <PackageVersion Include="System.Text.Json" Version="8.0.5" />
     <PackageVersion Include="AwAUI.Desktop.Windows" Version="0.2.26" />
     <PackageVersion Include="AwAUI.Desktop.macOS" Version="0.2.26" />
     <PackageVersion Include="AwAUI.Desktop.Linux" Version="0.2.26" />
