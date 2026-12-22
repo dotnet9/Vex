@@ -17,7 +17,7 @@ public static class Commands
         vex convert <input.md|.markdown|.mdown|.txt> <output.html|.docx|.png|.pdf> [--force]
         vex convert <input.html|.htm> <output.md|.markdown> [--force]
         vex export <input.md> [-f html|pdf|docx|png] [-o path] [--force]
-        vex wechat <input.md> [output.html | -o output.html]
+        vex wechat <input.md> [output.html | -o output.html] [--target wechat|zhihu|juejin] [--theme <typography-key>]
         vex open <path> | new [file.md]
         """;
 
@@ -40,9 +40,7 @@ public static class Commands
             if (args is ["convert", _, _] or ["convert", _, _, "--force"])
                 return ConvertFile(args[1], args[2], args.Length == 4);
             if (args is ["export", var input, .. var options]) return Export(input, options);
-            if (args is ["wechat", var article]) return ExportWechat(article, Path.ChangeExtension(article, "wechat.html"));
-            if (args is ["wechat", _, "-o", _]) return ExportWechat(args[1], args[3]);
-            if (args is ["wechat", _, _] && args[2] != "-o") return ExportWechat(args[1], args[2]);
+            if (args is ["wechat", var article, .. var wechatOptions]) return ExportWechat(article, wechatOptions);
             if (args is ["new", var name])
             {
                 if (Path.GetExtension(name).ToLowerInvariant() is not (".md" or ".markdown" or ".mdown" or ".txt")) return Invalid();
@@ -133,15 +131,46 @@ public static class Commands
         return Invalid();
     }
 
-    private static int ExportWechat(string input, string output)
+    private static int ExportWechat(string input, string[] options)
     {
+        string? output = null;
+        string? target = null;
+        string? theme = null;
+        for (var i = 0; i < options.Length; i++)
+        {
+            var option = options[i];
+            if (option is "--target" or "--theme")
+            {
+                if (i + 1 >= options.Length || options[i + 1].StartsWith('-')) return Invalid();
+                if (option == "--target" ? target is not null : theme is not null) return Invalid();
+                if (option == "--target") target = options[++i].Trim().ToLowerInvariant();
+                else theme = options[++i].Trim();
+                continue;
+            }
+            if (option is "-o" or "--output")
+            {
+                if (i + 1 >= options.Length || output is not null) return Invalid();
+                output = options[++i];
+                continue;
+            }
+            if (output is null && !option.StartsWith('-'))
+            {
+                output = option;
+                continue;
+            }
+            return Invalid();
+        }
+        if (target is not null && !SocialCopyProfiles.TryResolve(target, out _)) return Invalid();
+        output ??= Path.ChangeExtension(input, "wechat.html");
         input = Path.GetFullPath(input);
         output = Path.GetFullPath(output);
         if (!File.Exists(input)) throw new FileNotFoundException(null, input);
         if (Path.GetExtension(output).ToLowerInvariant() is not ".html" and not ".htm") return Invalid();
         var directory = Path.GetDirectoryName(output)!;
         Directory.CreateDirectory(directory);
-        var html = PlatformCopyService.BuildHtml(File.ReadAllText(input), SocialCopyProfiles.Wechat);
+        var profile = SocialCopyProfiles.Resolve(target);
+        var style = theme is null ? null : MarkdownExportStyle.Resolve(theme, null);
+        var html = PlatformCopyService.BuildHtml(File.ReadAllText(input), profile, style: style);
         File.WriteAllText(output, html, new System.Text.UTF8Encoding(false));
         Console.WriteLine("VEX-OUTPUT " + output);
         return 0;

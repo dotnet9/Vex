@@ -73,6 +73,49 @@ public sealed class PlatformCopyServiceTests
     }
 
     [Fact]
+    public void BuildHtml_WithoutStyleKeepsLegacyColors()
+    {
+        var html = PlatformCopyService.BuildHtml(Sample, SocialCopyProfiles.Wechat, 15, 1.9, "#789889");
+        Assert.Contains("color:#30343b", html);
+        Assert.Contains("background:#f7f7f8", html);
+        Assert.Contains("background:#f5f6f7", html);
+    }
+
+    [Fact]
+    public void BuildHtml_ThemeStyleReplacesColorsAcrossElements()
+    {
+        var style = Vex.Export.MarkdownExportStyle.Resolve("orangeheart", null);
+        var html = PlatformCopyService.BuildHtml(Sample, SocialCopyProfiles.Wechat, 15, 1.9, "#ef7060", style: style);
+        Assert.Contains("color:#2f251e", html);
+        Assert.Contains("background:#fffaf5;", html);
+        Assert.Contains("border:1px solid #fed7aa", html);
+        Assert.Contains("background:#ffedd5", html);
+        Assert.Contains("color:#7c2d12", html);
+        Assert.Contains("background:#2f1d12", html);
+        Assert.DoesNotContain("#30343b", html);
+    }
+
+    [Fact]
+    public void BuildHtml_ThemeStyleColorsWechatFootnotes()
+    {
+        var style = Vex.Export.MarkdownExportStyle.Resolve("orangeheart", null);
+        var html = PlatformCopyService.BuildHtml(Sample, SocialCopyProfiles.Wechat, 15, 1.9, "#ef7060", style: style);
+        Assert.Contains("参考链接", html);
+        Assert.Contains("color:#6b5a4c", html);
+    }
+
+    [Fact]
+    public void BuildHtml_DifferentThemesProduceDifferentHtml()
+    {
+        var ink = PlatformCopyService.BuildHtml(Sample, SocialCopyProfiles.Wechat, 15, 1.9, "#789889",
+            style: Vex.Export.MarkdownExportStyle.Resolve("inkblack", null));
+        var orange = PlatformCopyService.BuildHtml(Sample, SocialCopyProfiles.Wechat, 15, 1.9, "#789889",
+            style: Vex.Export.MarkdownExportStyle.Resolve("orangeheart", null));
+        Assert.NotEqual(ink, orange);
+        Assert.Contains("color:#e5e7eb", ink);
+    }
+
+    [Fact]
     public void BuildPlain_StripsAllMarkup()
     {
         var plain = PlatformCopyService.BuildPlain(Sample);

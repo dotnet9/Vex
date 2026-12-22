@@ -1281,7 +1281,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     }
 
     public sealed record PlatformCopyRequest(string Markdown, Vex.Core.Export.SocialCopyProfile Profile,
-        double Size, double Leading, string Accent, string? DocumentPath);
+        double Size, double Leading, string Accent, string? DocumentPath, MarkdownExportStyle? Style = null);
 
     internal Vex.Core.Export.SocialCopyProfile ProfileFor(Vex.Core.Export.SocialCopyTarget target) =>
         Vex.Core.Export.SocialCopyProfiles.Resolve(target);
@@ -1290,7 +1290,8 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         var metrics = TypographyMetrics(TypographyKey);
         return new PlatformCopyRequest(Markdown, ProfileFor(target),
-            metrics.Size, metrics.Leading, TypographyAccentColor(ThemeService.IsDark), Store.FilePath);
+            metrics.Size, metrics.Leading, TypographyAccentColor(ThemeService.IsDark), Store.FilePath,
+            MarkdownExportStyle.Resolve(TypographyKey, ThemeService.MarkdownDensity));
     }
 
     internal static string BuildPlatformHtml(Vex.Core.Export.SocialCopyTarget target, PlatformCopyRequest request)
@@ -1299,7 +1300,8 @@ public sealed class WorkbenchViewModel : ObservableObject
             request.Size, request.Leading, request.Accent,
             documentPath: request.DocumentPath,
             mermaidRasterizer: Vex.Services.SocialImageRaster.MermaidToDataUri,
-            mathRasterizer: Vex.Services.SocialImageRaster.MathToDataUri);
+            mathRasterizer: Vex.Services.SocialImageRaster.MathToDataUri,
+            style: request.Style);
     }
 
     internal bool TryOpenPanel(string panel)
@@ -2010,6 +2012,8 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public int LayoutVersion { get; private set; }
 
+    internal (int Offset, int Length)? PendingCaret { get; private set; }
+
     public bool ShowEditor => Layout is "instant" or "source" or "three" or "source-render" or "source-map" or "instant-map";
 
     public bool ShowPreview => Layout is "read" or "three" or "source-render";
@@ -2025,8 +2029,12 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         if (LayoutKeys.Contains(layout) && Layout != layout)
         {
+            PendingCaret = ShowEditor && !IsGuiding
+                ? CaptureCaret()
+                : null;
             Layout = layout;
             LayoutVersion++;
+            if (!ShowEditor) PendingCaret = null;
             RaisePropertyChanged(nameof(Layout));
             RaisePropertyChanged(nameof(LayoutVersion));
             RaisePropertyChanged(nameof(ShowEditor));
@@ -2034,6 +2042,18 @@ public sealed class WorkbenchViewModel : ObservableObject
             RaisePropertyChanged(nameof(ShowMap));
         }
     }
+
+    private (int Offset, int Length) CaptureCaret()
+    {
+        var selection = EditorSelection();
+        return (Math.Clamp(selection.StartOffset, 0, Markdown.Length),
+            Math.Max(0, Math.Min(selection.Length, Markdown.Length - selection.StartOffset)));
+    }
+
+    internal void ClearPendingCaret() => PendingCaret = null;
+
+    internal void RestoreCaret(int offset, int length) =>
+        EventBus.Default.Publish(new RestoreCaretCommand(offset, length) { DocumentSource = Store.SourceId });
 
     public string WorkspaceSearchQuery { get; private set; } = string.Empty;
 
