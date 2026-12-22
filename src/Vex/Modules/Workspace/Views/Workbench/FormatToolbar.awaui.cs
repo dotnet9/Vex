@@ -347,7 +347,7 @@ public sealed partial class FormatToolbar
             SvgDocument? document = null;
             try
             {
-                if (_thumbRenderer!.Render(item.Source, context, CancellationToken.None) is SvgDiagramResult result)
+                if (_thumbRenderer!.Render(MermaidCatalog.LocalizedSource(item), context, CancellationToken.None) is SvgDiagramResult result)
                 {
                     using (result)
                     {

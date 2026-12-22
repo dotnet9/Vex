@@ -14,7 +14,7 @@ public sealed class I18nServiceTests
     {
         static Dictionary<string, string> Load(string culture)
         {
-            using var stream = typeof(I18nService).Assembly.GetManifestResourceStream($"Vex.I18n.{culture}.json");
+            using var stream = typeof(I18nService).Assembly.GetManifestResourceStream($"Vex.I18n.Vex_{culture}.json");
             Assert.NotNull(stream);
             using var json = JsonDocument.Parse(stream);
             var strings = new Dictionary<string, string>();

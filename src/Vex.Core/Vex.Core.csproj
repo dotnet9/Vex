@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Vex.Export\Vex.Export.csproj" />
+    <ProjectReference Include="..\Vex.LangGen\Vex.LangGen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../AwA.Arc.StreamMark/AwA.Arc.StreamMark.csproj" />
@@ -20,17 +21,11 @@
     <PackageReference Include="CodeWF.Toolkit.Logging" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Update="I18n\Language.cs">
-      <DependentUpon>Language.tt</DependentUpon>
-    </Compile>
-    <None Update="I18n\Language.tt">
-      <LastGenOutput>Language.cs</LastGenOutput>
-    </None>
-    <Compile Update="I18n\ReleaseTags.cs">
-      <DependentUpon>ReleaseTags.tt</DependentUpon>
-    </Compile>
-    <None Update="I18n\ReleaseTags.tt">
-      <LastGenOutput>ReleaseTags.cs</LastGenOutput>
-    </None>
+    <EmbeddedResource Include="I18n\*.json" />
+    <None Update="I18n\Vex.Core_zh-CN.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Core_zh-CN.json" />
+    <None Update="I18n\Vex.Core_zh-Hant.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Core_zh-Hant.json" />
+    <None Update="I18n\Vex.Core_en-US.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Core_en-US.json" />
+    <None Update="I18n\Vex.Core_ja-JP.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Core_ja-JP.json" />
+    <AdditionalFiles Include="I18n\Vex.Core_zh-CN.json" />
   </ItemGroup>
 </Project>

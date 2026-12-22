@@ -814,12 +814,12 @@ internal sealed class UiApplyEditorCommandTool : ContractTool
             case "ordered_list": Vm.ToggleOrderedList(start); break;
             case "task_list": Vm.ToggleTaskList(start); break;
             case "quote": Vm.ToggleQuote(start); break;
-            case "insert_link": Vm.InsertAt(start, "[链接文字](https://example.com)"); break;
-            case "insert_table": Vm.InsertAt(start, "\n| 列一 | 列二 |\n| --- | --- |\n| 内容 | 内容 |\n"); break;
-            case "insert_code_block": Vm.InsertAt(start, "\n```\n代码内容\n```\n"); break;
+            case "insert_link": Vm.InsertAt(start, $"[{Vm.T(VexL.SnippetLink)}](https://example.com)"); break;
+            case "insert_table": Vm.InsertAt(start, "\n| | | |\n| --- | --- | --- |\n| | | |\n| | | |\n"); break;
+            case "insert_code_block": Vm.InsertAt(start, $"\n```\n{Vm.T(VexL.SnippetCode)}\n```\n"); break;
             case "insert_math": Vm.InsertAt(start, "\n$$\nx^2 + y^2 = z^2\n$$\n"); break;
             case "insert_rule": Vm.InsertAt(start, "\n\n---\n\n"); break;
-            case "insert_footnote": Vm.InsertAt(start, "[^1]\n\n[^1]: 脚注内容\n"); break;
+            case "insert_footnote": Vm.InsertAt(start, $"[^1]\n\n[^1]: {Vm.T(VexL.SnippetFootnote)}\n"); break;
         }
         return Ok(new CommandResult(command, true));
     }

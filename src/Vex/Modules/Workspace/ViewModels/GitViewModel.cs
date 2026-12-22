@@ -154,10 +154,27 @@ public sealed class GitViewModel : ObservableObject
         }
         else
         {
-            SyncMessage = _i18n.T(failedFormatKey, exception.Message);
+            SyncMessage = _i18n.T(failedFormatKey, LocalizeError(exception));
         }
         RaisePropertyChanged(nameof(SyncMessage));
         return false;
+    }
+
+    private string LocalizeError(Exception exception)
+    {
+        if (exception is not GitServiceException service) return exception.Message;
+        return service.Code switch
+        {
+            GitServiceError.CommitIdentityMissing => Vex.Git.L.T(Vex.Git.L.Errors.CommitIdentityMissing),
+            GitServiceError.NoOriginRemote => Vex.Git.L.T(Vex.Git.L.Errors.NoOriginRemote),
+            GitServiceError.NonFastForward => Vex.Git.L.T(Vex.Git.L.Errors.NonFastForward),
+            GitServiceError.NoCommitsForTag => Vex.Git.L.T(Vex.Git.L.Errors.NoCommitsForTag),
+            GitServiceError.CommitNotFound => Vex.Git.L.T(Vex.Git.L.Errors.CommitNotFoundFormat, service.Sha ?? string.Empty),
+            GitServiceError.BranchNotFound => Vex.Git.L.T(Vex.Git.L.Errors.BranchNotFoundFormat, service.Sha ?? string.Empty),
+            GitServiceError.BranchIsCurrent => Vex.Git.L.T(Vex.Git.L.Errors.BranchIsCurrent),
+            GitServiceError.MergeConflicts => Vex.Git.L.T(Vex.Git.L.Errors.MergeConflictsFormat, service.Sha ?? string.Empty),
+            _ => service.Message,
+        };
     }
 
     public string? SaveCredential(string pat)
@@ -175,7 +192,7 @@ public sealed class GitViewModel : ObservableObject
             catch (Exception exception)
             {
                 CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
-                return exception.Message;
+                return LocalizeError(exception);
             }
         }
         NeedsCredentials = false;
@@ -253,7 +270,7 @@ public sealed class GitViewModel : ObservableObject
         catch (Exception exception)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
-            return exception.Message;
+            return LocalizeError(exception);
         }
     }
 
@@ -272,7 +289,7 @@ public sealed class GitViewModel : ObservableObject
         catch (Exception exception)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
-            return exception.Message;
+            return LocalizeError(exception);
         }
     }
 
@@ -291,7 +308,7 @@ public sealed class GitViewModel : ObservableObject
         catch (Exception exception)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
-            return exception.Message;
+            return LocalizeError(exception);
         }
     }
 
@@ -461,7 +478,7 @@ public sealed class GitViewModel : ObservableObject
         catch (GitServiceException exception)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
-            return exception.Message;
+            return LocalizeError(exception);
         }
     }
 
@@ -480,7 +497,7 @@ public sealed class GitViewModel : ObservableObject
         catch (GitServiceException exception)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
-            return exception.Message;
+            return LocalizeError(exception);
         }
     }
 
@@ -499,7 +516,7 @@ public sealed class GitViewModel : ObservableObject
         catch (GitServiceException exception)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
-            return exception.Message;
+            return LocalizeError(exception);
         }
     }
 
@@ -518,7 +535,7 @@ public sealed class GitViewModel : ObservableObject
         catch (GitServiceException exception)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
-            return exception.Message;
+            return LocalizeError(exception);
         }
     }
 
@@ -537,7 +554,7 @@ public sealed class GitViewModel : ObservableObject
         catch (GitServiceException exception)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
-            return exception.Message;
+            return LocalizeError(exception);
         }
     }
 
@@ -560,7 +577,7 @@ public sealed class GitViewModel : ObservableObject
         catch (GitServiceException exception)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
-            return exception.Message;
+            return LocalizeError(exception);
         }
     }
 

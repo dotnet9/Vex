@@ -295,15 +295,16 @@ public static class PlatformCopyService
             "<li style=\"margin:0 0 4px;font-size:" + FormatNumber(fontSize * 0.8) + "px;color:" + mutedColor + ";\">" +
             System.Net.WebUtility.HtmlEncode(pair.Value) + "</li>");
         return numbered + "\n<p style=\"margin:20px 0 8px;font-weight:700;color:" + headingColor +
-               ";\">参考链接</p>\n<ol style=\"margin:0;padding-left:22px;\">\n" + string.Join("\n", items) + "\n</ol>";
+               ";\">" + L.T(L.Export.FootnoteHeading) + "</p>\n<ol style=\"margin:0;padding-left:22px;\">\n" + string.Join("\n", items) + "\n</ol>";
     }
 
     private static string RenderSuffix(SocialCopyProfile profile, double fontSize, double leading, string accent, string mutedColor)
     {
         var line = FormatNumber(fontSize * (leading + 0.2)) + "px";
+        var anchor = "<a href=\"" + profile.SuffixLinkUrl + "\" style=\"color:" + accent + ";font-weight:700;text-decoration:none;\">" +
+               System.Net.WebUtility.HtmlEncode(L.T(L.Export.BrandName)) + "</a>";
         return "<p style=\"margin:20px 0 0;line-height:" + line + ";color:" + mutedColor + ";text-align:right;\">" +
-               "本文由 <a href=\"" + profile.SuffixLinkUrl + "\" style=\"color:" + accent + ";font-weight:700;text-decoration:none;\">" +
-               System.Net.WebUtility.HtmlEncode(profile.SuffixLinkText) + "</a> 排版发布</p>";
+               L.T(L.Export.PublishSuffixFormat, anchor) + "</p>";
     }
 
     private static string FormatNumber(double value)

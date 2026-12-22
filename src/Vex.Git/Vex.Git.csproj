@@ -8,6 +8,18 @@
     <PackageReference Include="LibGit2Sharp" />
     <PackageReference Include="PdfPig" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+    <PackageReference Include="CodeWF.Toolkit.Lang" />
     <PackageReference Include="CodeWF.Toolkit.Logging" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="I18n\*.json" />
+    <None Update="I18n\Vex.Git_zh-CN.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Git_zh-CN.json" />
+    <None Update="I18n\Vex.Git_zh-Hant.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Git_zh-Hant.json" />
+    <None Update="I18n\Vex.Git_en-US.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Git_en-US.json" />
+    <None Update="I18n\Vex.Git_ja-JP.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Git_ja-JP.json" />
+    <AdditionalFiles Include="I18n\Vex.Git_zh-CN.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Vex.LangGen\Vex.LangGen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

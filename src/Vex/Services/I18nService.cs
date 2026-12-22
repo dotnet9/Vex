@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 
@@ -10,35 +12,37 @@ public sealed class I18nService
 {
     public const string DefaultCulture = "zh-CN";
 
-    private static readonly string[] SupportedCultures = ["zh-CN", "zh-Hant", "en-US", "ja-JP"];
-    private static readonly string[] LanguageKeys = [VexL.LanguageZhCn, VexL.LanguageZhHant, VexL.LanguageEnUs, VexL.LanguageJaJp];
+    private string[] _cultures = ["zh-CN", "zh-Hant", "en-US", "ja-JP"];
 
     private readonly Dictionary<string, Dictionary<string, string>> _resources = new(StringComparer.Ordinal);
     private Dictionary<string, string> _current;
 
     public I18nService()
     {
-        foreach (var culture in SupportedCultures)
+        foreach (var culture in _cultures)
         {
             _resources[culture] = LoadCulture(culture);
         }
+        LoadExternalCultures();
+        _cultures = [.. _resources.Keys];
         _current = _resources[DefaultCulture];
         Culture = DefaultCulture;
-        LanguageNames = Array.ConvertAll(LanguageKeys, key => _resources[DefaultCulture][key]);
+        SyncEngineCulture(DefaultCulture);
+        LanguageNames = _cultures.Select(name => _resources[name].GetValueOrDefault("language", name)).ToArray();
     }
 
     public event Action? LanguageChanged;
 
     public string Culture { get; private set; }
 
-    public IReadOnlyList<string> Cultures => SupportedCultures;
-    public IReadOnlyList<string> LanguageNames { get; }
-    public int SelectedIndex => Array.IndexOf(SupportedCultures, Culture);
+    public IReadOnlyList<string> Cultures => _cultures;
+    public IReadOnlyList<string> LanguageNames { get; private set; }
+    public int SelectedIndex => Array.IndexOf(_cultures, Culture);
     public CultureInfo FormatCulture => CultureInfo.GetCultureInfo(Culture);
 
     public void Select(int index)
     {
-        if ((uint)index < SupportedCultures.Length) SetCulture(SupportedCultures[index]);
+        if ((uint)index < _cultures.Length) SetCulture(_cultures[index]);
     }
 
     public static string ResolvePreference(string? culture) => culture?.Trim().Replace('_', '-').ToLowerInvariant() switch
@@ -74,13 +78,56 @@ public sealed class I18nService
         }
         Culture = culture;
         _current = _resources[culture];
+        SyncEngineCulture(culture);
         LanguageChanged?.Invoke();
+    }
+
+    private static void SyncEngineCulture(string culture)
+    {
+        try
+        {
+            CodeWF.Toolkit.Lang.I18nManager.Instance.Culture = new CultureInfo(culture);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[I18n] engine culture sync failed: {error.Message}", error);
+        }
+    }
+
+    private void LoadExternalCultures()
+    {
+        var root = Path.Combine(AppContext.BaseDirectory, "i18n");
+        if (!Directory.Exists(root)) return;
+        foreach (var file in Directory.GetFiles(root, "*.json"))
+        {
+            var name = Path.GetFileNameWithoutExtension(file);
+            var separator = name.LastIndexOf('_');
+            if (separator <= 0 || separator == name.Length - 1) continue;
+            var culture = name[(separator + 1)..];
+            try
+            {
+                using var document = JsonDocument.Parse(File.ReadAllText(file));
+                if (!document.RootElement.TryGetProperty("cultureName", out var nameElement)) continue;
+                var declared = nameElement.GetString();
+                if (string.IsNullOrWhiteSpace(declared)) continue;
+                if (!_resources.TryGetValue(culture, out var target))
+                {
+                    target = new Dictionary<string, string>(StringComparer.Ordinal);
+                    _resources[culture] = target;
+                }
+                Flatten(document.RootElement, string.Empty, target);
+            }
+            catch (Exception error)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[I18n] failed to load {Path.GetFileName(file)}: {error.Message}", error);
+            }
+        }
     }
 
     private static Dictionary<string, string> LoadCulture(string culture)
     {
         var assembly = Assembly.GetExecutingAssembly();
-        var resourceName = $"Vex.I18n.{culture}.json";
+        var resourceName = $"Vex.I18n.Vex_{culture}.json";
         using var stream = assembly.GetManifestResourceStream(resourceName)
             ?? throw new InvalidOperationException($"Missing i18n resource {resourceName}.");
         using var document = JsonDocument.Parse(stream);

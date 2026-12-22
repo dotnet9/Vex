@@ -1,0 +1,19 @@
+{
+  "cultureName": "ja-JP",
+  "language": "日本語",
+  "description": "維刻 Git ライブラリの日本語リソース。",
+  "Vex": {
+    "Git": {
+      "Errors": {
+        "BranchIsCurrent": "チェックアウト中のブランチは削除できません。先に別のブランチへ切り替えてください。",
+        "BranchNotFoundFormat": "ブランチが見つかりません：{0}",
+        "CommitIdentityMissing": "Git のコミット身份が未設定です。user.name と user.email を先に設定してください。",
+        "CommitNotFoundFormat": "コミットが見つかりません：{0}",
+        "MergeConflictsFormat": "{0} とのマージに競合があります。外部 Git ツールで処理してください。",
+        "NoCommitsForTag": "現在のブランチにコミットがありません。",
+        "NoOriginRemote": "origin リモートが設定されていません。",
+        "NonFastForward": "リモート履歴がローカルと分岐しており、 fast-forward マージできません。外部 Git ツールで処理してください。"
+      }
+    }
+  }
+}

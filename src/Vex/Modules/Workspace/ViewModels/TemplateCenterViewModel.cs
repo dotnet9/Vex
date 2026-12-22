@@ -34,6 +34,7 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
     public event Action? Changed;
 
     private DocumentTemplate[] _all = [];
+    private string[] _dataGroups = [];
     private DocumentTemplate? _confirmed;
     public string T(string key) => workbench.T(key);
 
@@ -58,6 +59,8 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
         Try(() =>
         {
             _all = catalog.Load();
+            _dataGroups = _all.Select(item => item.Group).Where(name => name.Length > 0).Distinct()
+                .OrderBy(name => name, StringComparer.Ordinal).ToArray();
             SelectGroup(0);
             if (save) Begin(Mode.Save);
         });
@@ -106,9 +109,8 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
         var query = Query.Trim();
         var filtered = _all.Where(item => Group switch
         {
-            1 => item.Group == "软件研发",
-            2 => item.Group == "运维",
             3 => !item.BuiltIn,
+            >= 1 and <= 2 when Group <= _dataGroups.Length => item.Group == _dataGroups[Group - 1],
             _ => true
         }).Where(item => query.Length == 0 ||
             item.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||

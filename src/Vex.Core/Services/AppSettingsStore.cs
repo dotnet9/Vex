@@ -242,7 +242,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
             ExportOpen = Get<bool?>(configuration, ExportOpen),
             HtmlStyle = Get<bool?>(configuration, HtmlStyle),
             WatermarkPreview = Get<bool?>(configuration, WatermarkPreview),
-            WatermarkText = Get<string?>(configuration, WatermarkText) ?? "维刻 Vex",
+            WatermarkText = Get<string?>(configuration, WatermarkText) ?? L.T(L.Export.BrandName),
             WatermarkOpacity = Get<double?>(configuration, WatermarkOpacity),
             WatermarkFontSize = Get<double?>(configuration, WatermarkFontSize),
             WatermarkColor = Get<string?>(configuration, WatermarkColor),

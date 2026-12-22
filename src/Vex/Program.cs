@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.IO;
 using AwAUI;
@@ -148,9 +149,28 @@ public sealed class VexApplication : Application
 {
     internal static string[] LaunchArgs = Array.Empty<string>();
 
+    private static void RegisterLanguageEngine()
+    {
+        try
+        {
+            var plugin = new CodeWF.Toolkit.Lang.Json.JsonLangPlugin();
+            CodeWF.Toolkit.Lang.I18nManager.Instance.Register(plugin, new CultureInfo("zh-CN"), out var registerError);
+            if (registerError is not null)
+            {
+                CodeWF.Toolkit.Logging.Logger.Error("I18n language plugin registration failed.", new InvalidOperationException(registerError));
+            }
+            CodeWF.Toolkit.Lang.I18nManager.Instance.AddResource(typeof(Program).Assembly, typeof(Vex.Core.L).Assembly);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Error("I18n engine setup failed.", error);
+        }
+    }
+
     public override void OnFrameworkInitializationCompleted()
     {
         var dataRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex");
+        RegisterLanguageEngine();
         var services = new ServiceCollection();
         services.AddSingleton<I18nService>();
         services.AddSingleton<DocumentStore>();

@@ -1,0 +1,61 @@
+{
+  "cultureName": "ja-JP",
+  "Vex": {
+    "Core": {
+      "Workspace": {
+        "OverlappingFolder": "新しいフォルダが既存のワークスペースフォルダと重複しているため、追加できません。",
+        "MountedFolderOnly": "追加できるのは「フォルダを追加」でマウントした追加フォルダのみです。",
+        "DirectoryRemoved": "ディレクトリは削除されました。",
+        "SummaryExpired": "概要の読み込みが期限切れです。",
+        "NoOpenWorkspace": "開いているワークスペースがありません。",
+        "Switched": "ワークスペースが切り替わりました。",
+        "FolderNotFoundFormat": "フォルダが見つかりません：{0}"
+      },
+      "Attachment": {
+        "EmptyImage": "画像の内容が空です。"
+      },
+      "Export": {
+        "BrandName": "維刻 Vex",
+        "FootnoteHeading": "参考リンク",
+        "PublishSuffixFormat": "{0} で整形して公開"
+      },
+      "Mermaid": {
+        "Source": {
+          "Flowchart": "flowchart LR\n  A[アイデアを記録] --> B[構成を整理]\n  B --> C{再読する}\n  C -->|調整| B\n  C -->|完成| D[書き出して共有]",
+          "Sequence": "sequenceDiagram\n  participant W as 書き手\n  participant E as エディター\n  participant P as プレビュー\n  W->>E: Markdown を入力\n  E->>P: 内容を同期\n  P-->>W: 結果を表示",
+          "State": "stateDiagram-v2\n  [*] --> Draft\n  Draft --> Review: 提出\n  Review --> Draft: 修正\n  Review --> Published: 公開\n  Published --> [*]",
+          "Journey": "journey\n  title 一つの記事を書く旅\n  section 発想\n    ひらめきを記録: 5: 書き手\n    草稿を整理: 4: 書き手\n  section 完成\n    本文を執筆: 4: 書き手\n    校正して共有: 5: 書き手, 読者",
+          "Gantt": "gantt\n  title 執筆計画\n  dateFormat YYYY-MM-DD\n  axisFormat %m/%d\n  tickInterval 1day\n  section 初稿\n    構成を練る :done, a, 2026-10-17, 2d\n    本文を執筆 :active, b, after a, 3d\n  section 公開\n    校正 :c, after b, 2d\n    公開 :milestone, after c, 0d",
+          "Timeline": "timeline\n  title 記事の成長\n  2026-10-17 : アイデアを集める\n  2026-10-19 : 構成を完成\n  2026-10-22 : 初稿を仕上げる\n  2026-10-24 : 校正して公開",
+          "Git": "gitGraph\n  commit id: \"初稿\"\n  branch revise\n  checkout revise\n  commit id: \"論拠を追加\"\n  checkout main\n  merge revise\n  commit id: \"公開\"",
+          "Kanban": "kanban\n  todo[未着手]\n    a[資料を集める]\n  doing[進行中]\n    b[初稿を執筆]\n  done[完了]\n    c[構成を整理]",
+          "Class": "classDiagram\n  class Document {\n    +String title\n    +String content\n    +save()\n  }\n  class Workspace {\n    +openDocument()\n  }\n  Workspace \"1\" o-- \"*\" Document : 管理",
+          "Er": "erDiagram\n  WORKSPACE ||--o{ DOCUMENT : contains\n  DOCUMENT ||--o{ SECTION : includes\n  DOCUMENT {\n    string title\n    string content\n  }\n  SECTION {\n    string heading\n  }",
+          "Requirement": "requirementDiagram\n  requirement local_files {\n    id: 1\n    text: Local Markdown files\n    risk: low\n    verifymethod: test\n  }\n  element editor {\n    type: application\n  }\n  editor - satisfies -> local_files",
+          "Mindmap": "mindmap\n  root((執筆))\n    発想\n      観察\n      ひらめき\n    整理\n      構成\n      論拠\n    表現\n      初稿\n      校正",
+          "Block": "block-beta\n  columns 3\n  a[\"エディター\"] space b[\"プレビュー\"]\n  a --> b\n  c[\"ローカル Markdown ファイル\"]:3",
+          "C4": "C4Context\n  title ローカル執筆スペース\n  Person(writer, \"書き手\", \"アイデアを記録・整理\")\n  System(vex, \"維刻 Vex\", \"Markdown ワークスペース\")\n  System_Ext(files, \"ローカルファイル\", \"Markdown 文書\")\n  Rel(writer, vex, \"執筆\")\n  Rel(vex, files, \"読み書き\")",
+          "Architecture": "architecture-beta\n  group app(cloud)[Workspace]\n  service editor(server)[Editor] in app\n  service files(disk)[Files] in app\n  editor:R -- L:files",
+          "Packet": "packet-beta\n  title 文書メッセージヘッダー\n  0-7: \"Version\"\n  8-15: \"Type\"\n  16-31: \"Length\"\n  32-63: \"Document ID\"",
+          "Treeview": "treeView-beta\n    AvaloniaNotes/\n        Models/\n            Document.cs\n        ViewModels/\n            MainWindowViewModel.cs :::highlight ## 状態とコマンド\n        Views/\n            MainWindow.axaml\n        Program.cs\n        AvaloniaNotes.csproj",
+          "Pie": "pie showData\n  title 執筆時間の配分\n  \"発想\" : 25\n  \"執筆\" : 50\n  \"校正\" : 25",
+          "Quadrant": "quadrantChart\n  title 題材の優先度\n  x-axis Low effort --> High effort\n  y-axis Low value --> High value\n  quadrant-1 Plan\n  quadrant-2 Do first\n  quadrant-3 Later\n  quadrant-4 Reconsider\n  Note: [0.25, 0.8]\n  Essay: [0.7, 0.75]",
+          "Xy": "xychart-beta\n  title \"週ごとの執筆量\"\n  x-axis \"曜日\" [\"月\", \"火\", \"水\", \"木\", \"金\"]\n  y-axis \"文字数\" 0 --> 1000\n  bar [300, 500, 450, 800, 600]\n  line [300, 500, 450, 800, 600]",
+          "Sankey": "sankey-beta\n\nIdeas,Draft,40\nIdeas,Notes,20\nDraft,Published,30\nDraft,Revision,10",
+          "Radar": "radar-beta\n  title \"執筆セルフレビュー\"\n  axis clarity[\"明快さ\"], structure[\"構成\"], detail[\"詳細\"], rhythm[\"リズム\"]\n  curve draft[\"初稿\"]{3, 4, 3, 2}\n  curve revised[\"改稿\"]{5, 4, 4, 4}\n  max 5",
+          "Treemap": "treemap-beta\n  \"記事\"\n    \"発想\"\n      \"ひらめき\": 20\n      \"構成\": 15\n    \"本文\"\n      \"論述\": 45\n      \"事例\": 20",
+          "Venn": "venn-beta\n  set A[\"C#\"]\n  set B[\"AXAML\"]\n  set C[\".NET\"]\n  union A, B[\"Avalonia アプリ\"]\n  union A, C[\"サービスとモデル\"]",
+          "Swimlane": "swimlane-beta LR\n  subgraph 書き手\n    draft[初稿を起草]\n    revise[改稿と推敲]\n  end\n  subgraph エディター\n    sync[プレビュー同期]\n  end\n  draft --> sync\n  sync -->|提案| revise",
+          "Usecase": "usecase-beta\nactor Writer(\"書き手\")\nsystemBoundary Vex\n  Draft(\"文書を起草\")\n  Export(\"書き出して共有\")\nend\nWriter --> Draft\nWriter --> Export\nExport ..> : include Draft",
+          "Zenuml": "zenuml\n  title 保存とプレビュー\n  Writer->Vex: 本文を編集\n  Vex.render() {\n    return レンダリング結果\n  }\n  Vex->Writer: プレビューを更新",
+          "Agentflow": "agentflow TB\n  topic[\"題材を選ぶ\"]@{ shape: input }\n  flow writer[\"執筆 Agent\"]\n    outline[\"構成を列挙\"]@{ shape: task }\n    search[\"資料検索\"]@{ shape: tool }\n    outline --> search\n  end\n  publish[\"公開\"]@{ shape: action }\n  topic --> writer\n  writer --> publish",
+          "Ishikawa": "ishikawa-beta\n    記事がなかなか終わらない\n    時間\n        断片的な時間が多い\n    素材\n        論拠が不足\n            検索が遅い\n    心態\n        完全主義",
+          "Wardley": "wardley-beta\ntitle 執筆ツールチェーン\nanchor Writer [0.92, 0.80]\ncomponent エディター [0.60, 0.55]\ncomponent ローカルファイル [0.30, 0.85]\nWriter -> エディター\nエディター -> ローカルファイル\nevolve エディター 0.85",
+          "Cynefin": "cynefin-beta\n  title 執筆の意思決定\n  clear\n    \"連載の定期更新\"\n  complicated\n    \"長文の構成磨き\"\n  complex\n    \"題材方向の探索\"\n  chaotic\n    \"話題への速攻投稿\"",
+          "Eventmodeling": "eventmodeling\n\ntf 01 ui エディター画面\ntf 02 cmd 下書き保存 [[SaveDraft]]\ntf 03 evt 下書き保存済み [[DraftSaved]]\n\ndata SaveDraft {\n  path: notes.md\n}\ndata DraftSaved {\n  bytes: number\n}",
+          "Grid": "---\nconfig:\n  layout: grid\n---\nflowchart TB\n  A[題材選び]@{ row: 1, column: 1 } --> B[執筆]@{ row: 1, column: 2 }\n  B --> C[公開]@{ row: 2, column: 2 }"
+        }
+      }
+    }
+  }
+}

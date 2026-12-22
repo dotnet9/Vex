@@ -2,12 +2,35 @@ using System;
 using System.IO;
 using System.Linq;
 using Vex.Git;
+using Vex.Services;
 
 namespace Vex.Cli;
 
 public static class GitCli
 {
     private const string PatEnvironmentVariable = "VEX_GIT_PAT";
+
+    private static readonly I18nService I18n = CreateI18n();
+
+    private static I18nService CreateI18n()
+    {
+        var i18n = new I18nService();
+        try
+        {
+            i18n.SetCulture(I18nService.ResolvePreference(Vex.Core.Services.AppSettingsStore.Shared.Current.CultureName));
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitCli] culture load failed: {error.Message}", error);
+        }
+        return i18n;
+    }
+
+    private static string T(string key, string fallback)
+    {
+        var text = I18n.T(key);
+        return text == key ? fallback : text;
+    }
 
     public static int Run(string[] args, string[]? selectedPaths = null)
     {
@@ -26,8 +49,8 @@ public static class GitCli
 
     private static void Execute(string[] args, string[]? selectedPaths)
     {
-        var repository = args.Length > 1 ? args[1] : throw new ArgumentException("git-run 需要仓库路径。");
-        var action = args.Length > 2 ? args[2] : throw new ArgumentException("git-run 需要动作。");
+        var repository = args.Length > 1 ? args[1] : throw new ArgumentException(T("Vex.VexL.GitCliRepositoryPathRequired", "git-run 需要仓库路径。"));
+        var action = args.Length > 2 ? args[2] : throw new ArgumentException(T("Vex.VexL.GitCliActionRequired", "git-run 需要动作。"));
         var argument = args.Length > 3 ? args[3] : null;
         var pathsCsv = args.Length > 4 ? args[4] : null;
         var root = ResolveRepository(repository);
@@ -78,19 +101,19 @@ public static class GitCli
                 }
                 break;
             case "tag":
-                git.CreateTag(argument ?? throw new ArgumentException("tag 需要名称。"));
+                git.CreateTag(argument ?? throw new ArgumentException(T("Vex.VexL.GitCliTagNameRequired", "tag 需要名称。")));
                 Console.WriteLine("GIT-EXEC tagged " + argument);
                 break;
             case "push-tag":
                 git.Push(Environment.GetEnvironmentVariable(PatEnvironmentVariable) ?? string.Empty,
-                    tag: argument ?? throw new ArgumentException("push-tag 需要名称。"));
+                    tag: argument ?? throw new ArgumentException(T("Vex.VexL.GitCliPushTagNameRequired", "push-tag 需要名称。")));
                 Console.WriteLine("GIT-EXEC pushed-tag " + argument);
                 break;
             case "log":
                 RunLog(git, argument);
                 break;
             default:
-                throw new ArgumentException("未知 git 动作：" + action);
+                throw new ArgumentException(T("Vex.VexL.GitCliUnknownActionFormat", "未知 git 动作：{0}").Replace("{0}", action));
         }
     }
 
@@ -105,7 +128,7 @@ public static class GitCli
         {
             return Path.GetFullPath(path);
         }
-        throw new ArgumentException("路径不是 Git 仓库：" + path);
+        throw new ArgumentException(T("Vex.VexL.GitCliNotARepositoryFormat", "路径不是 Git 仓库：{0}").Replace("{0}", path));
     }
 
     private static void RunStatus(GitService git)
@@ -134,13 +157,13 @@ public static class GitCli
     {
         if (string.IsNullOrWhiteSpace(message))
         {
-            throw new ArgumentException("commit 需要提交信息。");
+            throw new ArgumentException(T("Vex.VexL.GitCliCommitMessageRequired", "commit 需要提交信息。"));
         }
         var paths = selectedPaths ?? (pathsCsv is { Length: > 0 }
             ? pathsCsv.Split(',').Select(item => item.Trim().Replace('/', Path.DirectorySeparatorChar)).ToArray()
             : null);
         var commit = paths is { Length: > 0 } ? git.CommitPaths(paths, message) : git.CommitAll(message)
-            ?? throw new ArgumentException("没有可提交的变更。");
+            ?? throw new ArgumentException(T("Vex.VexL.GitCliNoChangesToCommit", "没有可提交的变更。"));
         Console.WriteLine("GIT-EXEC committed " + commit.Sha[..7]);
     }
 

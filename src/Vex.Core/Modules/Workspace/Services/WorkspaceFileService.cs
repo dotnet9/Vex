@@ -1,3 +1,4 @@
+using Vex.Core;
 using Vex.Core.Models;
 using Vex.Core.Services;
 using static Vex.Modules.Workspace.Services.WorkspaceFileMonitor;
@@ -92,7 +93,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
             session = RequireSession();
             if (session.Roots.Any(existing => WorkspaceFileEnumeration.PathComparer.Equals(existing, root))
                 || session.Roots.Any(existing => IsWithin(existing, root) || IsWithin(root, existing)))
-                throw new InvalidOperationException("新文件夹与现有工作区文件夹重叠，无法添加。");
+                throw new InvalidOperationException(L.T(L.Workspace.OverlappingFolder));
             WorkspaceFileMonitor monitor;
             try
             {
@@ -120,7 +121,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
             ObjectDisposedException.ThrowIf(_disposed, this);
             session = RequireSession();
             var index = session.ExtraRoots.FindIndex(existing => WorkspaceFileEnumeration.PathComparer.Equals(existing, root));
-            if (index < 0) throw new InvalidOperationException("只能移除以「添加文件夹」方式挂载的附加文件夹。");
+            if (index < 0) throw new InvalidOperationException(L.T(L.Workspace.MountedFolderOnly));
             var monitor = session.ExtraMonitors.ElementAtOrDefault(index);
             session.ExtraRoots.RemoveAt(index);
             if (monitor is not null)
@@ -211,7 +212,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
                 {
                     EnsureCurrent(session);
                     if (!session.Directories.TryGetValue(path, out var current) || !ReferenceEquals(cache, current))
-                        throw new OperationCanceledException("目录已移除。", session.Token);
+                        throw new OperationCanceledException(L.T(L.Workspace.DirectoryRemoved), session.Token);
                     
                     if (cache.Revision != revision) continue;
                     foreach (var entry in entries.Where(entry => entry.IsDirectory)) session.KnownDirectories.Add(entry.Path);
@@ -357,7 +358,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
             {
                 EnsureCurrent(session);
                 if (cache.Revision != revision || !session.Previews.TryGetValue(path, out var current) || !ReferenceEquals(cache, current))
-                    throw new OperationCanceledException("摘要读取已过期。", session.Token);
+                    throw new OperationCanceledException(L.T(L.Workspace.SummaryExpired), session.Token);
                 return cache.Value = preview;
             }
         }
@@ -596,13 +597,13 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
     private Session RequireSession()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        return _session ?? throw new InvalidOperationException("当前没有打开的工作区。");
+        return _session ?? throw new InvalidOperationException(L.T(L.Workspace.NoOpenWorkspace));
     }
 
     private void EnsureCurrent(Session session)
     {
         if (!ReferenceEquals(_session, session) || session.Token.IsCancellationRequested || _disposed)
-            throw new OperationCanceledException("工作区已切换。", session.Token);
+            throw new OperationCanceledException(L.T(L.Workspace.Switched), session.Token);
     }
 
     private static string ValidatePath(Session session, string path, bool directory, bool checkLinks = true)

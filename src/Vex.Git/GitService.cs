@@ -334,7 +334,7 @@ public sealed class GitService : IDisposable
 
     private static LibGit2Sharp.Commit FindCommit(Repository repo, string sha) =>
         repo.Commits.FirstOrDefault(c => c.Sha.StartsWith(sha, StringComparison.OrdinalIgnoreCase))
-        ?? throw new GitServiceException(GitServiceError.CommitNotFound, $"提交不存在：{sha}", sha);
+        ?? throw new GitServiceException(GitServiceError.CommitNotFound, L.T(L.Errors.CommitNotFoundFormat, sha), sha);
 
         public TextDiff? TextDiff(string path)
     {
@@ -549,7 +549,7 @@ public sealed class GitService : IDisposable
         var (missing, name, email) = IdentityOf(repo);
         if (missing)
         {
-            throw new GitServiceException(GitServiceError.CommitIdentityMissing, "尚未配置 Git 提交身份：请先设置 user.name 与 user.email。");
+            throw new GitServiceException(GitServiceError.CommitIdentityMissing, L.T(L.Errors.CommitIdentityMissing));
         }
         var signature = new Signature(name, email, DateTimeOffset.Now);
         return repo.Commit(message, signature, signature);
@@ -563,7 +563,7 @@ public sealed class GitService : IDisposable
         var (missing, name, email) = IdentityOf(repo);
         if (missing)
         {
-            throw new GitServiceException(GitServiceError.CommitIdentityMissing, "尚未配置 Git 提交身份：请先设置 user.name 与 user.email。");
+            throw new GitServiceException(GitServiceError.CommitIdentityMissing, L.T(L.Errors.CommitIdentityMissing));
         }
         var signature = new Signature(name, email, DateTimeOffset.Now);
         return repo.Commit(message, signature, signature);
@@ -587,7 +587,7 @@ public sealed class GitService : IDisposable
         public int PullFastForward(string? pat)
     {
         var repo = Repo();
-        var remote = repo.Network.Remotes["origin"] ?? throw new GitServiceException(GitServiceError.NoOriginRemote, "未配置 origin 远端。");
+        var remote = repo.Network.Remotes["origin"] ?? throw new GitServiceException(GitServiceError.NoOriginRemote, L.T(L.Errors.NoOriginRemote));
         var before = repo.Head.TrackingDetails.BehindBy ?? 0;
         var options = new FetchOptions();
         var isHttps = !remote.Url.StartsWith("git@", StringComparison.OrdinalIgnoreCase)
@@ -602,7 +602,7 @@ public sealed class GitService : IDisposable
         var result = repo.MergeFetchedRefs(signature, new MergeOptions { FastForwardStrategy = FastForwardStrategy.FastForwardOnly });
         if (result.Status == MergeStatus.NonFastForward)
         {
-            throw new GitServiceException(GitServiceError.NonFastForward, "远端历史与本地分叉，无法快进合并——请用外部 Git 工具处理。");
+            throw new GitServiceException(GitServiceError.NonFastForward, L.T(L.Errors.NonFastForward));
         }
         return (repo.Head.TrackingDetails.BehindBy ?? 0) == 0 ? before : 0;
     }
@@ -706,8 +706,8 @@ public sealed class GitService : IDisposable
     {
         var repo = Repo();
         var start = baseBranch is not null
-            ? (repo.Branches[baseBranch]?.Tip ?? throw new GitServiceException(GitServiceError.BranchNotFound, "基准分支不存在：" + baseBranch, baseBranch))
-            : (repo.Head.Tip ?? throw new GitServiceException(GitServiceError.NoCommitsForTag, "还没有提交，无法创建分支。"));
+            ? (repo.Branches[baseBranch]?.Tip ?? throw new GitServiceException(GitServiceError.BranchNotFound, L.T(L.Errors.BranchNotFoundFormat, baseBranch), baseBranch))
+            : (repo.Head.Tip ?? throw new GitServiceException(GitServiceError.NoCommitsForTag, L.T(L.Errors.NoCommitsForTag)));
         repo.Branches.Add(name, start);
         LibGit2Sharp.Commands.Checkout(repo, name);
     }
@@ -723,23 +723,23 @@ public sealed class GitService : IDisposable
         var repo = Repo();
         if (name == repo.Head.FriendlyName)
         {
-            throw new GitServiceException(GitServiceError.BranchIsCurrent, "不能删除当前检出的分支，请先切换到其他分支。", name);
+            throw new GitServiceException(GitServiceError.BranchIsCurrent, L.T(L.Errors.BranchIsCurrent), name);
         }
-        var branch = repo.Branches[name] ?? throw new GitServiceException(GitServiceError.BranchNotFound, "分支不存在：" + name, name);
+        var branch = repo.Branches[name] ?? throw new GitServiceException(GitServiceError.BranchNotFound, L.T(L.Errors.BranchNotFoundFormat, name), name);
         repo.Branches.Remove(name, force);
     }
 
         public string MergeBranchInto(string name)
     {
         var repo = Repo();
-        var branch = repo.Branches[name] ?? throw new GitServiceException(GitServiceError.BranchNotFound, "分支不存在：" + name, name);
+        var branch = repo.Branches[name] ?? throw new GitServiceException(GitServiceError.BranchNotFound, L.T(L.Errors.BranchNotFoundFormat, name), name);
         var identity = IdentityOf(repo);
         var signature = new Signature(identity.Missing ? "Vex" : identity.Name, identity.Missing ? "vex@local" : identity.Email, DateTimeOffset.Now);
         var result = repo.Merge(branch, signature, new MergeOptions());
         return result.Status switch
         {
             LibGit2Sharp.MergeStatus.UpToDate => "up-to-date",
-            LibGit2Sharp.MergeStatus.Conflicts => throw new GitServiceException(GitServiceError.MergeConflicts, "与 " + name + " 合并存在冲突，请用外部 Git 工具处理。", name),
+            LibGit2Sharp.MergeStatus.Conflicts => throw new GitServiceException(GitServiceError.MergeConflicts, L.T(L.Errors.MergeConflictsFormat, name), name),
             _ => result.Commit is null ? "merged" : "merged " + result.Commit.Sha[..7],
         };
     }
@@ -747,7 +747,7 @@ public sealed class GitService : IDisposable
         public void Fetch(string pat)
     {
         var repo = Repo();
-        var remote = repo.Network.Remotes["origin"] ?? throw new GitServiceException(GitServiceError.NoOriginRemote, "未配置 origin 远端。");
+        var remote = repo.Network.Remotes["origin"] ?? throw new GitServiceException(GitServiceError.NoOriginRemote, L.T(L.Errors.NoOriginRemote));
         var options = new FetchOptions();
         var isHttps = !remote.Url.StartsWith("git@", StringComparison.OrdinalIgnoreCase)
             && !remote.Url.StartsWith("ssh://", StringComparison.OrdinalIgnoreCase);
@@ -768,14 +768,14 @@ public sealed class GitService : IDisposable
     public void CreateTag(string name)
     {
         var repo = Repo();
-        repo.Tags.Add(name, repo.Head.Tip ?? throw new GitServiceException(GitServiceError.NoCommitsForTag, "当前分支没有任何提交，无法打 tag。"));
+        repo.Tags.Add(name, repo.Head.Tip ?? throw new GitServiceException(GitServiceError.NoCommitsForTag, L.T(L.Errors.NoCommitsForTag)));
     }
 
         public void Push(string pat, string remoteName = "origin", string? branch = null, string? tag = null)
     {
         var repo = Repo();
         {
-            var remote = repo.Network.Remotes[remoteName] ?? throw new GitServiceException(GitServiceError.NoOriginRemote, "未配置 origin 远端。");
+            var remote = repo.Network.Remotes[remoteName] ?? throw new GitServiceException(GitServiceError.NoOriginRemote, L.T(L.Errors.NoOriginRemote));
             var pushRef = tag is not null ? $"refs/tags/{tag}" : $"refs/heads/{branch ?? repo.Head.FriendlyName}";
             if (remote.Url.StartsWith("git@", StringComparison.OrdinalIgnoreCase) ||
                 remote.Url.StartsWith("ssh://", StringComparison.OrdinalIgnoreCase))

@@ -53,6 +53,9 @@ public static class MermaidCatalog
     public static string Snippet(string key)
     {
         var item = Items.FirstOrDefault(candidate => candidate.Key == key) ?? Items[0];
-        return "\n\n```mermaid\n" + item.Source + "\n```\n\n";
+        return "\n\n```mermaid\n" + LocalizedSource(item) + "\n```\n\n";
     }
+
+    public static string LocalizedSource(MermaidDiagramItem item) =>
+        Vex.Core.L.MermaidSource(item.Key);
 }

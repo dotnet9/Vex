@@ -1434,8 +1434,9 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         var caret = Math.Min(_slashInsertOffset, value.Length);
         var start = caret > 0 && value[caret - 1] == '/' ? caret - 1 : caret;
         var end = Math.Min(caret + _slashQuery.Value.Length, value.Length);
-        var text = value[..start] + item.Insert + value[end..];
-        var target = start + (item.Caret >= 0 ? item.Caret : item.Insert.Length);
+        var insert = item.InsertKey is null ? item.Insert : T(item.InsertKey);
+        var text = value[..start] + insert + value[end..];
+        var target = start + (item.Caret >= 0 ? Math.Min(item.Caret, insert.Length) : insert.Length);
         _draft.Value = text;
         Vm.Markdown = _edit!.Update(text);
         Root?.RequestAfterLayout(() =>
