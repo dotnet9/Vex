@@ -29,6 +29,26 @@ public static class BlockText
         return list;
     }
 
+    public static string PlainText(IEnumerable<MarkdownBlock> blocks, Plugins.PluginRegistry? plugins)
+    {
+        var sb = new StringBuilder();
+        var first = true;
+        foreach (var block in blocks)
+        {
+            var segments = Segments(block, plugins);
+            for (var i = 0; i < segments.Count; i++)
+            {
+                var segment = segments[i];
+                if (segment.Length == 0) continue;
+                if (!first) sb.Append(i == 0 ? "\n\n" : segment.Separator);
+                sb.Append(segment.Prefix);
+                sb.Append(segment.Slice(0, segment.Length, component => plugins?.FindInlineComponent(component.Value)?.ToPlainText(component)));
+                first = false;
+            }
+        }
+        return sb.ToString();
+    }
+
     internal static void CollectInto(MarkdownBlock block, List<Segment> list, Plugins.PluginRegistry? plugins) => Collect(block, list, "", plugins);
 
     private static void Collect(MarkdownBlock block, List<Segment> list, string prefix, Plugins.PluginRegistry? plugins)
