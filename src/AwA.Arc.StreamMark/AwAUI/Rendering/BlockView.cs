@@ -348,19 +348,18 @@ public sealed class TextBlockView : BlockView
                         : style.HeadingFontSize(heading.Level);
                     var weight = rule is { FontWeight: { } w } ? new FontWeight(w) : heading.Level <= 4 ? FontWeight.SemiBold : FontWeight.Bold;
                     var alignment = rule?.Alignment ?? global::AwAUI.Text.TextAlign.Left;
-                    _text.SetTracked(context, key, heading.Content, fontSize, weight, foreground: rule?.Foreground, alignment: alignment);
+                    _text.SetTracked(context, key, heading.Content, fontSize, weight, foreground: rule?.Foreground, alignment: alignment, textIndent: 0);
                     level = heading.Level;
                     break;
                 }
             case ParagraphBlock paragraph:
-                _text.TextIndent = style.ParagraphTextIndent ?? 0;
-                _text.SetTracked(context, key, paragraph.Content, style.FontSize);
+                _text.SetTracked(context, key, paragraph.Content, style.FontSize, textIndent: style.ParagraphTextIndent ?? 0);
                 break;
             case HtmlBlock html:
                 if (contextChanged || previous is not HtmlBlock oldHtml || oldHtml.Html != html.Html || _text.Key != key)
                 {
                     _text.SetTracked(context, key, new InlineContent(html.Html, [new InlineSpan(0, html.Html.Length, InlineStyle.Code)], [], []),
-                        style.FontSize, foreground: style.SecondaryForegroundColor);
+                        style.FontSize, foreground: style.SecondaryForegroundColor, textIndent: 0);
                 }
                 break;
         }
@@ -381,18 +380,23 @@ public sealed class TextBlockView : BlockView
         var topMargin = rule is { TopMargin: { } margin }
             ? margin
             : _level > 0 ? Math.Round((style?.FontSize ?? 14) * 0.4) : 0;
-        var hasDefaultRule = _level is 1 or 2 && rule is null;
+        var hasDefaultRule = _level is 1 or 2 && rule is not { BorderColor: not null };
+        var borderBottomPadding = rule is { BorderColor: not null } ? rule.BorderBottomPadding ?? 8 : hasDefaultRule ? 8 : 0;
         var borderCss = rule is { BorderColor: { } borderColor }
-            ? $"padding-bottom:{rule.BorderBottomPadding ?? 8:F2}px;border-bottom:{rule.BorderThickness ?? 1:F2}px solid {MarkdownStyle.ToCss(borderColor)};"
+            ? $"border-bottom:{rule.BorderThickness ?? 1:F2}px solid {MarkdownStyle.ToCss(borderColor)};"
             : hasDefaultRule && style is not null
-                ? $"padding-bottom:8px;border-bottom:1px solid {MarkdownStyle.ToCss(style.TableBorderColor)};"
+                ? $"border-bottom:1px solid {MarkdownStyle.ToCss(style.TableBorderColor)};"
                 : "";
         var backgroundCss = rule is { BackgroundColor: { } background }
-            ? $"background-color:{MarkdownStyle.ToCss(background)};padding:{rule.BackgroundPaddingY ?? 0:F2}px {rule.BackgroundPaddingX ?? 0:F2}px;border-radius:{rule.BackgroundCornerRadius ?? 0:F1}px;"
+            ? FormattableString.Invariant(
+                $"background-color:{MarkdownStyle.ToCss(background)};padding:{rule.BackgroundPaddingY ?? 0:F2}px {rule.BackgroundPaddingX ?? 0:F2}px {borderBottomPadding:F2}px {rule.BackgroundPaddingX ?? 0:F2}px;border-radius:{rule.BackgroundCornerRadius ?? 0:F1}px;")
+            : "";
+        var layoutCss = borderCss.Length > 0 || backgroundCss.Length > 0
+            ? FormattableString.Invariant($"padding-bottom:{borderBottomPadding:F2}px;")
             : "";
         return new Div
         {
-            Style = FormattableString.Invariant($"display:block;width:100%;margin-top:{topMargin:F2}px;{borderCss}{backgroundCss}"),
+            Style = FormattableString.Invariant($"display:block;width:100%;margin-top:{topMargin:F2}px;{layoutCss}{borderCss}{backgroundCss}"),
             Children = [new TextSegmentViewHost { View = _text }],
         };
     }

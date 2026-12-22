@@ -169,18 +169,21 @@ public sealed class TypographyService
                     var rule = BuildHeadingRule(declarations, headingLevel, size, accent, decoration, neutralBorder, dark, baseForeground);
                     if (headingRules.TryGetValue(headingLevel, out var existing))
                     {
-                        existing.FontSizeScale ??= rule.FontSizeScale;
-                        existing.FontWeight ??= rule.FontWeight;
-                        existing.Alignment ??= rule.Alignment;
-                        existing.Foreground ??= rule.Foreground;
-                        existing.BorderColor ??= rule.BorderColor;
-                        existing.BorderThickness ??= rule.BorderThickness;
-                        existing.BorderBottomPadding ??= rule.BorderBottomPadding;
-                        existing.TopMargin ??= rule.TopMargin;
-                        existing.BackgroundColor ??= rule.BackgroundColor;
-                        existing.BackgroundPaddingX ??= rule.BackgroundPaddingX;
-                        existing.BackgroundPaddingY ??= rule.BackgroundPaddingY;
-                        existing.BackgroundCornerRadius ??= rule.BackgroundCornerRadius;
+                        headingRules[headingLevel] = existing with
+                        {
+                            FontSizeScale = existing.FontSizeScale ?? rule.FontSizeScale,
+                            FontWeight = existing.FontWeight ?? rule.FontWeight,
+                            Alignment = existing.Alignment ?? rule.Alignment,
+                            Foreground = existing.Foreground ?? rule.Foreground,
+                            BorderColor = existing.BorderColor ?? rule.BorderColor,
+                            BorderThickness = existing.BorderThickness ?? rule.BorderThickness,
+                            BorderBottomPadding = existing.BorderBottomPadding ?? rule.BorderBottomPadding,
+                            TopMargin = existing.TopMargin ?? rule.TopMargin,
+                            BackgroundColor = existing.BackgroundColor ?? rule.BackgroundColor,
+                            BackgroundPaddingX = existing.BackgroundPaddingX ?? rule.BackgroundPaddingX,
+                            BackgroundPaddingY = existing.BackgroundPaddingY ?? rule.BackgroundPaddingY,
+                            BackgroundCornerRadius = existing.BackgroundCornerRadius ?? rule.BackgroundCornerRadius,
+                        };
                     }
                     else
                     {
@@ -228,16 +231,26 @@ public sealed class TypographyService
         string declarations, int level, double size, string? accent, string decoration, string neutralBorder,
         bool dark, AwAUI.Color baseForeground)
     {
-        var rule = new StreamMark.AwAUI.Rendering.MarkdownStyle.HeadingRule();
+        double? fontSizeScale = null;
         foreach (var (property, value) in ParseDeclarations(declarations))
         {
             if (property == "font-size" && value.EndsWith("em")
                 && double.TryParse(value[..^2], System.Globalization.CultureInfo.InvariantCulture, out var scale))
             {
-                rule.FontSizeScale = scale;
+                fontSizeScale = scale;
             }
         }
-        var emSize = (rule.FontSizeScale ?? 1.0) * size;
+        var emSize = (fontSizeScale ?? 1.0) * size;
+        int? fontWeight = null;
+        AwAUI.Color? foreground = null;
+        AwAUI.Text.TextAlign? alignment = null;
+        double? borderThickness = null;
+        AwAUI.Color? borderColor = null;
+        double? borderBottomPadding = null;
+        double? topMargin = null;
+        AwAUI.Color? backgroundColor = null;
+        double? backgroundPaddingX = null;
+        double? backgroundPaddingY = null;
         foreach (var (property, value) in ParseDeclarations(declarations))
         {
             double? em = null;
@@ -249,17 +262,17 @@ public sealed class TypographyService
             switch (property)
             {
                 case "font-weight":
-                    if (int.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var weight)) rule.FontWeight = weight;
+                    if (int.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var weight)) fontWeight = weight;
                     break;
                 case "color":
-                    rule.Foreground = value == "var(--typography-accent)" && AwAUI.Color.TryParse(accent, out var accentColor) ? accentColor
+                    foreground = value == "var(--typography-accent)" && AwAUI.Color.TryParse(accent, out var accentColor) ? accentColor
                         : value == "var(--type-decoration)" && AwAUI.Color.TryParse(decoration, out var decorationColor) ? decorationColor
                         : value == "var(--fg)" ? baseForeground
                         : AwAUI.Color.TryParse(value, out var directColor) ? directColor
                         : (AwAUI.Color?)null;
                     break;
                 case "text-align":
-                    rule.Alignment = value switch
+                    alignment = value switch
                     {
                         "center" => AwAUI.Text.TextAlign.Center,
                         "right" => AwAUI.Text.TextAlign.Right,
@@ -271,33 +284,46 @@ public sealed class TypographyService
                     if (borderParts.Length == 3
                         && double.TryParse(borderParts[0].TrimEnd("px"), System.Globalization.CultureInfo.InvariantCulture, out var thickness))
                     {
-                        rule.BorderThickness = thickness;
-                        rule.BorderColor = ResolveColor(borderParts[2], accent, decoration, dark)
+                        borderThickness = thickness;
+                        borderColor = ResolveColor(borderParts[2], accent, decoration, dark)
                             ?? (borderParts[2] == "var(--border)" ? AwAUI.Color.Parse(neutralBorder) : null);
-                        if (property == "border-bottom") rule.BorderBottomPadding = em;
+                        if (property == "border-bottom") borderBottomPadding = em;
                     }
                     break;
                 case "background" or "background-color":
-                    if (ResolveColor(value, accent, decoration, dark) is { } backgroundColor)
+                    if (ResolveColor(value, accent, decoration, dark) is { } backgroundColorResolved)
                     {
-                        rule.BackgroundColor = backgroundColor;
+                        backgroundColor = backgroundColorResolved;
                         var padding = ExtractDeclaration(declarations, "padding");
                         if (padding.Length > 0)
                         {
                             var parts = padding.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
                             var vertical = parts[0].EndsWith("em") && double.TryParse(parts[0][..^2], System.Globalization.CultureInfo.InvariantCulture, out var vEm) ? vEm * emSize : 0;
                             var horizontal = parts.Length > 1 && parts[1].EndsWith("em") && double.TryParse(parts[1][..^2], System.Globalization.CultureInfo.InvariantCulture, out var hEm) ? hEm * emSize : vertical;
-                            rule.BackgroundPaddingY = vertical;
-                            rule.BackgroundPaddingX = horizontal;
+                            backgroundPaddingY = vertical;
+                            backgroundPaddingX = horizontal;
                         }
                     }
                     break;
                 case "margin-top":
-                    rule.TopMargin = em ?? 0;
+                    topMargin = em ?? 0;
                     break;
             }
         }
-        return rule;
+        return new StreamMark.AwAUI.Rendering.MarkdownStyle.HeadingRule
+        {
+            FontSizeScale = fontSizeScale,
+            FontWeight = fontWeight,
+            Alignment = alignment,
+            Foreground = foreground,
+            BorderColor = borderColor,
+            BorderThickness = borderThickness,
+            BorderBottomPadding = borderBottomPadding,
+            TopMargin = topMargin,
+            BackgroundColor = backgroundColor,
+            BackgroundPaddingX = backgroundPaddingX,
+            BackgroundPaddingY = backgroundPaddingY,
+        };
     }
 
     internal static AwAUI.Color? ResolveColor(string value, string? accent, string decoration, bool dark)

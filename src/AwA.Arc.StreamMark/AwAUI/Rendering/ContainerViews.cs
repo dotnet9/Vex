@@ -18,11 +18,12 @@ public sealed class QuoteBlockView : StackBlockView
     {
         var border = Context is not null ? MarkdownStyle.ToCss(Context.Style.QuoteBorderColor) : "#888";
         var background = Context is not null && Context.Style.QuoteBackgroundColor is { } quoteBackground
-            ? $"background-color:{MarkdownStyle.ToCss(quoteBackground)};border-radius:{Context.Style.QuoteCornerRadius ?? 0:F1}px;"
+            ? FormattableString.Invariant(
+                $"background-color:{MarkdownStyle.ToCss(quoteBackground)};border-radius:{Context.Style.QuoteCornerRadius ?? 0:F1}px;")
             : "";
         return new Div
         {
-            Style = $"display:block;width:100%;padding-left:14px;border-left:3px solid {border};{background}",
+            Style = FormattableString.Invariant($"display:block;width:100%;padding-left:14px;border-left:3px solid {border};{background}"),
             Children = [BuildChildrenColumn()],
         };
     }

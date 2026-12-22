@@ -12,32 +12,32 @@ public sealed class MarkdownStyle
     private readonly double? _codeFontSize;
     private readonly double? _codeLineHeight;
 
-    public Color ForegroundColor { get; set; } = Color.FromRgb(0x18, 0x18, 0x1B);
-    public Color SecondaryForegroundColor { get; set; } = Color.FromRgb(0x6E, 0x77, 0x81);
-    public Color LinkForegroundColor { get; set; } = Color.FromRgb(0x09, 0x69, 0xDA);
-    public Color SelectionBackgroundColor { get; set; } = Color.FromRgba(0x40, 0x96, 0xFF, 0x59);
-    public Color CodeBackgroundColor { get; set; } = Color.FromRgb(0xF6, 0xF8, 0xFA);
-    public Color CodeBorderColor { get; set; } = Color.FromRgba(0x1F, 0x23, 0x28, 0x26);
-    public Color InlineCodeBackgroundColor { get; set; } = Color.FromRgba(0x80, 0x80, 0x80, 0x1F);
-    public Color InlineCodeForegroundColor { get; set; } = Color.FromRgb(0x18, 0x18, 0x1B);
-    public Color ListMarkerForegroundColor { get; set; } = Color.FromRgb(0x6E, 0x77, 0x81);
-    public Color MarkBackgroundColor { get; set; } = Color.FromRgba(0xFF, 0xE0, 0x66, 0x66);
-    public Color SearchHighlightBackgroundColor { get; set; } = Color.FromRgba(0xFF, 0xD2, 0x4D, 0x66);
-    public Color SearchCurrentBackgroundColor { get; set; } = Color.FromRgba(0xFF, 0x96, 0x32, 0xCC);
-    public Color QuoteBorderColor { get; set; } = Color.FromRgb(0xD0, 0xD7, 0xDE);
-    public Color TableBorderColor { get; set; } = Color.FromRgb(0xD0, 0xD7, 0xDE);
-    public Color TableHeaderBackgroundColor { get; set; } = Color.FromRgba(0x80, 0x80, 0x80, 0x10);
-    public Color HoverBackgroundColor { get; set; } = Color.FromRgba(0x80, 0x80, 0x80, 0x26);
+    public Color ForegroundColor { get; init; } = Color.FromRgb(0x18, 0x18, 0x1B);
+    public Color SecondaryForegroundColor { get; init; } = Color.FromRgb(0x6E, 0x77, 0x81);
+    public Color LinkForegroundColor { get; init; } = Color.FromRgb(0x09, 0x69, 0xDA);
+    public Color SelectionBackgroundColor { get; init; } = Color.FromRgba(0x40, 0x96, 0xFF, 0x59);
+    public Color CodeBackgroundColor { get; init; } = Color.FromRgb(0xF6, 0xF8, 0xFA);
+    public Color CodeBorderColor { get; init; } = Color.FromRgba(0x1F, 0x23, 0x28, 0x26);
+    public Color InlineCodeBackgroundColor { get; init; } = Color.FromRgba(0x80, 0x80, 0x80, 0x1F);
+    public Color InlineCodeForegroundColor { get; init; } = Color.FromRgb(0x18, 0x18, 0x1B);
+    public Color ListMarkerForegroundColor { get; init; } = Color.FromRgb(0x6E, 0x77, 0x81);
+    public Color MarkBackgroundColor { get; init; } = Color.FromRgba(0xFF, 0xE0, 0x66, 0x66);
+    public Color SearchHighlightBackgroundColor { get; init; } = Color.FromRgba(0xFF, 0xD2, 0x4D, 0x66);
+    public Color SearchCurrentBackgroundColor { get; init; } = Color.FromRgba(0xFF, 0x96, 0x32, 0xCC);
+    public Color QuoteBorderColor { get; init; } = Color.FromRgb(0xD0, 0xD7, 0xDE);
+    public Color TableBorderColor { get; init; } = Color.FromRgb(0xD0, 0xD7, 0xDE);
+    public Color TableHeaderBackgroundColor { get; init; } = Color.FromRgba(0x80, 0x80, 0x80, 0x10);
+    public Color HoverBackgroundColor { get; init; } = Color.FromRgba(0x80, 0x80, 0x80, 0x26);
 
     public Brush ForegroundBrush => new SolidColorBrush(ForegroundColor);
 
-    public IReadOnlyList<string> FontFamilies { get; set; } = ["-apple-system", "SF Pro Text", "Segoe UI", "Inter", "PingFang SC", "Microsoft YaHei", "sans-serif"];
-    public IReadOnlyList<string> MonospaceFontFamilies { get; set; } = ["Menlo", "JetBrains Mono", "Cascadia Code", "Consolas", "SF Mono", "monospace"];
-    public double FontSize { get; set; } = 14;
-    public double LineHeight { get; set; } = 22.4;
-    public double BlockSpacing { get; set; } = 12;
-    public float CornerRadius { get; set; } = 6f;
-    public bool IsDark { get; set; }
+    public IReadOnlyList<string> FontFamilies { get; init; } = ["-apple-system", "SF Pro Text", "Segoe UI", "Inter", "PingFang SC", "Microsoft YaHei", "sans-serif"];
+    public IReadOnlyList<string> MonospaceFontFamilies { get; init; } = ["Menlo", "JetBrains Mono", "Cascadia Code", "Consolas", "SF Mono", "monospace"];
+    public double FontSize { get; init; } = 14;
+    public double LineHeight { get; init; } = 22.4;
+    public double BlockSpacing { get; init; } = 12;
+    public float CornerRadius { get; init; } = 6f;
+    public bool IsDark { get; init; }
 
     public double CodeFontSize
     {
@@ -65,28 +65,28 @@ public sealed class MarkdownStyle
     /// <summary>单级标题的排版规则；未指定的属性回落到内建默认。</summary>
     public sealed record HeadingRule
     {
-        public double? FontSizeScale { get; set; }
-        public int? FontWeight { get; set; }
-        public global::AwAUI.Text.TextAlign? Alignment { get; set; }
-        public Color? Foreground { get; set; }
-        public Color? BorderColor { get; set; }
-        public double? BorderThickness { get; set; }
-        public double? BorderBottomPadding { get; set; }
-        public double? TopMargin { get; set; }
-        public Color? BackgroundColor { get; set; }
-        public double? BackgroundPaddingX { get; set; }
-        public double? BackgroundPaddingY { get; set; }
-        public float? BackgroundCornerRadius { get; set; }
+        public double? FontSizeScale { get; init; }
+        public int? FontWeight { get; init; }
+        public global::AwAUI.Text.TextAlign? Alignment { get; init; }
+        public Color? Foreground { get; init; }
+        public Color? BorderColor { get; init; }
+        public double? BorderThickness { get; init; }
+        public double? BorderBottomPadding { get; init; }
+        public double? TopMargin { get; init; }
+        public Color? BackgroundColor { get; init; }
+        public double? BackgroundPaddingX { get; init; }
+        public double? BackgroundPaddingY { get; init; }
+        public float? BackgroundCornerRadius { get; init; }
     }
 
-    public IReadOnlyDictionary<int, HeadingRule>? HeadingRules { get; set; }
+    public IReadOnlyDictionary<int, HeadingRule>? HeadingRules { get; init; }
 
     public HeadingRule? HeadingRuleFor(int level) =>
         HeadingRules is { } rules && rules.TryGetValue(level, out var rule) ? rule : null;
 
-    public Color? QuoteBackgroundColor { get; set; }
-    public float? QuoteCornerRadius { get; set; }
-    public double? ParagraphTextIndent { get; set; }
+    public Color? QuoteBackgroundColor { get; init; }
+    public float? QuoteCornerRadius { get; init; }
+    public double? ParagraphTextIndent { get; init; }
 
     public Color AlertColor(string kind) => kind switch
     {

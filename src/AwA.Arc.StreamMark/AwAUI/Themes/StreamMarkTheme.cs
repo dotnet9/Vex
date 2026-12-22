@@ -198,7 +198,11 @@ public sealed record StreamMarkTheme
         float? quoteCornerRadius = null,
         double? paragraphTextIndent = null)
     {
-        if (_cachedStyle is { } cached)
+        var hasExtras = headingRules is not null
+            || quoteBackground is not null
+            || quoteCornerRadius is not null
+            || paragraphTextIndent is not null;
+        if (!hasExtras && _cachedStyle is { } cached)
         {
             return cached;
         }
@@ -237,7 +241,10 @@ public sealed record StreamMarkTheme
             QuoteCornerRadius = quoteCornerRadius,
             ParagraphTextIndent = paragraphTextIndent,
         };
-        _cachedStyle = style;
+        if (!hasExtras)
+        {
+            _cachedStyle = style;
+        }
         return style;
     }
 
