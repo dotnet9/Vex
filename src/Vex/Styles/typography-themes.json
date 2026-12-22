@@ -24,7 +24,7 @@
   "variant": "simple",
   "light": "#343B43",
   "dark": "#DFE3E8",
-  "rules": "BODY{--type-size:16px;--type-leading:1.9}BODY h1{font-weight:650}BODY h2,BODY h3{color:var(--fg)}"
+  "rules": "BODY{--type-size:16px;--type-leading:1.9}BODY h1{font-weight:650;border-bottom:1px solid var(--border);padding-bottom:0.35em}BODY h2,BODY h3{color:var(--fg)}"
  },
  {
   "key": "InkBlack",

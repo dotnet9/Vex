@@ -45,7 +45,8 @@ public sealed class TypographyBlockCssTests
         var service = CreateService();
         var css = service.BuildBlockCss("Simple");
 
-        Assert.Contains(".instant-heading[data-level=\"1\"] .heading-label{font-weight:650}", css);
+        Assert.Contains(".instant-heading[data-level=\"1\"] .heading-label{font-weight:650", css);
+        Assert.Contains("border-bottom:1px solid var(--border)", css);
         Assert.Contains(".heading-label{color:var(--fg)}", css);
         Assert.DoesNotContain("plain-quote", css);
         Assert.DoesNotContain("font-family", css);
