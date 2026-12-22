@@ -6,9 +6,9 @@ namespace Vex.Core.Tests;
 public sealed class SlashMenuItemsTests
 {
     [Fact]
-    public void Default_HasElevenItems()
+    public void Default_HasFourteenItems()
     {
-        Assert.Equal(11, SlashMenuItems.Default.Length);
+        Assert.Equal(14, SlashMenuItems.Default.Length);
     }
 
     [Fact]
@@ -18,9 +18,25 @@ public sealed class SlashMenuItemsTests
     }
 
     [Fact]
-    public void Default_LabelsAreUnique()
+    public void Default_KeysAreUniqueAndWellFormed()
     {
-        var labels = SlashMenuItems.Default.Select(item => item.Label).ToArray();
-        Assert.Equal(labels.Length, labels.Distinct().Count());
+        var keys = SlashMenuItems.Default.Select(item => item.Key).ToArray();
+        Assert.Equal(keys.Length, keys.Distinct().Count());
+        Assert.All(keys, key => Assert.StartsWith("Vex.VexL.", key));
+    }
+
+    [Fact]
+    public void Default_ContainsMathMermaidAndCallout()
+    {
+        Assert.Contains(SlashMenuItems.Default, item => item.Key == "Vex.VexL.SlashMath" && item.Insert.Contains("$$"));
+        Assert.Contains(SlashMenuItems.Default, item => item.Key == "Vex.VexL.SlashMermaid" && item.Insert.StartsWith("```mermaid"));
+        Assert.Contains(SlashMenuItems.Default, item => item.Key == "Vex.VexL.SlashCallout" && item.Insert.StartsWith("> !tip]"));
+    }
+
+    [Fact]
+    public void Default_CaretOffsetsStayInsideInsert()
+    {
+        Assert.All(SlashMenuItems.Default, item =>
+            Assert.True(item.Caret < 0 || (item.Caret >= 0 && item.Caret <= item.Insert.Length)));
     }
 }

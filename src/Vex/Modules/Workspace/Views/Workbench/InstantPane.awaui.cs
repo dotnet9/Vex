@@ -1102,9 +1102,38 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
     private void Handle(EditorSelectionQuery query)
     {
         if (query.Owner is not null && query.Owner != Vm) return;
-        if (DraftInput() is not { } input) return;
-        var start = (_edit?.Start ?? 0) + input.SelectionStart;
-        query.Result = new EditorSelectionInfo(input.SelectedText, start, input.SelectionEnd - input.SelectionStart);
+        if (DraftInput() is { } input)
+        {
+            var start = (_edit?.Start ?? 0) + input.SelectionStart;
+            query.Result = new EditorSelectionInfo(input.SelectedText, start, input.SelectionEnd - input.SelectionStart);
+            return;
+        }
+        if (Reader) return;
+        if (_selectionAnchor.Value is { } anchor && _selectionFocus.Value is { } focus)
+        {
+            var blocks = Blocks();
+            var anchorBlock = blocks.FirstOrDefault(item => item.Index == anchor.Block);
+            var focusBlock = blocks.FirstOrDefault(item => item.Index == focus.Block);
+            if (anchorBlock is not null && focusBlock is not null)
+            {
+                var start = anchorBlock.Start + Math.Min(anchor.Offset, anchorBlock.Raw.Length);
+                var end = focusBlock.Start + Math.Min(focus.Offset, focusBlock.Raw.Length);
+                if (start > end) (start, end) = (end, start);
+                query.Result = new EditorSelectionInfo(Vm.Markdown[start..end], start, end - start);
+                return;
+            }
+        }
+        if (BlockAt(0f) is { } top)
+        {
+            query.Result = new EditorSelectionInfo(string.Empty, top.Start, 0);
+        }
+    }
+
+    [CodeWF.Toolkit.EventBus.EventHandler]
+    private void Handle(RestoreCaretCommand command)
+    {
+        if (command.DocumentSource is { } source && source != Vm.Store.SourceId) return;
+        SelectStyledText(command.Offset, command.Length);
     }
 
     private void OnDraftInput(string value)
@@ -1398,13 +1427,21 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
     {
         var items = FilteredSlashItems();
         if (_slashIndex >= items.Count) _slashIndex = 0;
-        var insert = items.Count > 0 ? items[_slashIndex].Insert : string.Empty;
         CloseSlashMenu();
-        if (insert.Length == 0) return;
+        if (items.Count == 0) return;
+        var item = items[_slashIndex];
         var value = _draft.Value;
         var caret = Math.Min(_slashInsertOffset, value.Length);
-        _draft.Value = value[..caret] + insert + value[caret..];
-        Vm.Markdown = _edit!.Update(_draft.Value);
+        var start = caret > 0 && value[caret - 1] == '/' ? caret - 1 : caret;
+        var end = Math.Min(caret + _slashQuery.Value.Length, value.Length);
+        var text = value[..start] + item.Insert + value[end..];
+        var target = start + (item.Caret >= 0 ? item.Caret : item.Insert.Length);
+        _draft.Value = text;
+        Vm.Markdown = _edit!.Update(text);
+        Root?.RequestAfterLayout(() =>
+        {
+            if (_draft.Peek() == text && DraftInput() is { } input) input.SetSelectionRange(target, target);
+        });
     }
 
     private int _slashIndex;
@@ -1422,7 +1459,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         var query = _slashQuery.Value;
         return query.Length == 0
             ? Vex.Core.Paste.SlashMenuItems.Default
-            : Vex.Core.Paste.SlashMenuItems.Default.Where(item => item.Label.Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
+            : Vex.Core.Paste.SlashMenuItems.Default.Where(item => T(item.Key).Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
     }
 }
 

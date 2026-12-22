@@ -31,8 +31,8 @@
                             @foreach (var (item, index) in FilteredSlashItems().Select((item, index) => (item, index)))
                             {
                                 var localIndex = index;
-                                <div @key="item.Label" class="@(localIndex == _slashIndex ? "slash-item on" : "slash-item")" role="option" aria-selected="@(localIndex == _slashIndex)" @onclick="() => { _slashIndex = localIndex; ApplySlash(); }">
-                                    <text>@item.Label</text>
+                                <div @key="item.Key" class="@(localIndex == _slashIndex ? "slash-item on" : "slash-item")" role="option" aria-selected="@(localIndex == _slashIndex)" @onclick="() => { _slashIndex = localIndex; ApplySlash(); }">
+                                    <text>@T(item.Key)</text>
                                 </div>
                             }
                         </div>

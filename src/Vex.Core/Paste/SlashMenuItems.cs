@@ -1,21 +1,28 @@
+using Vex.Core.Mermaid;
+
 namespace Vex.Core.Paste;
 
-public sealed record SlashMenuItem(string Label, string Insert);
+public sealed record SlashMenuItem(string Key, string Insert, int Caret = -1);
 
 public static class SlashMenuItems
 {
+    public const string MathTemplate = "$$\nx^2 + y^2 = z^2\n$$";
+
     public static readonly SlashMenuItem[] Default =
     [
-        new("标题 1", "# "),
-        new("标题 2", "## "),
-        new("标题 3", "### "),
-        new("无序列表", "- "),
-        new("有序列表", "1. "),
-        new("任务列表", "- [ ] "),
-        new("引用", "> "),
-        new("代码块", "```\n\n```"),
-        new("表格", "| 列一 | 列二 |\n| --- | --- |\n| 内容 | 内容 |"),
-        new("分隔线", "\n---\n"),
-        new("图片", "![](https://)"),
+        new("Vex.VexL.SlashHeading1", "# "),
+        new("Vex.VexL.SlashHeading2", "## "),
+        new("Vex.VexL.SlashHeading3", "### "),
+        new("Vex.VexL.SlashBulletList", "- "),
+        new("Vex.VexL.SlashOrderedList", "1. "),
+        new("Vex.VexL.SlashTaskList", "- [ ] "),
+        new("Vex.VexL.SlashQuote", "> "),
+        new("Vex.VexL.SlashCallout", "> !tip] 提示内容"),
+        new("Vex.VexL.SlashCodeBlock", "```\n\n```", 4),
+        new("Vex.VexL.SlashMath", MathTemplate, 3),
+        new("Vex.VexL.SlashMermaid", MermaidCatalog.Snippet("flowchart").Trim('\n'), "```mermaid\n".Length),
+        new("Vex.VexL.SlashTable", "| 列一 | 列二 |\n| --- | --- |\n| 内容 | 内容 |"),
+        new("Vex.VexL.SlashRule", "\n---\n"),
+        new("Vex.VexL.SlashImage", "![](https://)", 4),
     ];
 }
