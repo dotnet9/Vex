@@ -1283,6 +1283,10 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         }
     }
 
+    private StreamMark.AwAUI.Rendering.MarkdownStyle BuildCellStyle() =>
+        Vm.TypographyService.BuildMarkdownStyle(
+            Vm.TypographyKey, Vm.ThemeService.IsDark, _size.Value, _leading.Value / _size.Value);
+
     private string T(string key) => Vm.T(key);
 
     private void OpenSlashMenu(int offset)
