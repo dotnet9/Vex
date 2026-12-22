@@ -46,6 +46,9 @@ public sealed partial class InstantPane
     private readonly State<string> _draft = new(string.Empty);
     private InstantEditSession? _edit;
     private bool _typing;
+    private Point _pressPoint;
+    private Rect _pressBlockRect;
+    private bool _pressValid;
     private IReadOnlyList<InstantBlock> _blocks = Array.Empty<InstantBlock>();
     private int _blocksVersion = -1;
     private static readonly IReadOnlyDictionary<int, IReadOnlyList<InstantHitSegment>> EmptyFindSegments =
@@ -238,6 +241,13 @@ public sealed partial class InstantPane
 
     private void OnBlockPointerDown(PointerEvent e, Vex.Modules.Workspace.ViewModels.InstantBlock block)
     {
+        if (e.Button == AwAUI.Platform.PointerButtons.Left)
+        {
+            _pressPoint = e.Position;
+            _pressBlockRect = (e.CurrentTarget ?? e.Target)?.GetBoundingClientRect() ?? default;
+            _pressValid = true;
+            return;
+        }
         if (Reader || e.Button != AwAUI.Platform.PointerButtons.Right) return;
         e.PreventDefault();
         e.StopPropagation();
@@ -691,11 +701,46 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         Vm.OpenMarkdownLink(args.Url, args.Text, args.RequiresConfirmation);
     }
 
+    private void OnTaskToggle(StreamMark.AwAUI.TaskToggleRequestedEventArgs request)
+    {
+        var updated = request.ApplyTo(Vm.Markdown);
+        if (updated is not null)
+        {
+            ResetEditor();
+            _typing = true;
+            Vm.SetMarkdown(updated);
+            _typing = false;
+        }
+    }
+
+    private bool OnDiagramSourceEdit(StreamMark.Core.Model.CodeBlock code, string newSource)
+    {
+        var markdown = Vm.Markdown;
+        var fenceTag = "```mermaid";
+        var index = 0;
+        while ((index = markdown.IndexOf(fenceTag, index, System.StringComparison.Ordinal)) >= 0)
+        {
+            var bodyStart = markdown.IndexOf('\n', index);
+            if (bodyStart < 0) break;
+            var bodyEnd = markdown.IndexOf("\n```", bodyStart, System.StringComparison.Ordinal);
+            if (bodyEnd < 0) break;
+            var body = markdown[(bodyStart + 1)..bodyEnd].TrimEnd('\r');
+            if (body == code.Code.TrimEnd('\r'))
+            {
+                _typing = true;
+                Vm.Markdown = markdown[..(bodyStart + 1)] + newSource.TrimEnd('\r', '\n') + markdown[bodyEnd..];
+                _typing = false;
+                return true;
+            }
+            index = bodyEnd;
+        }
+        return false;
+    }
+
     private void OnMarkdownReady(Markdown markdown)
     {
         if (markdown.View is { } view)
         {
-            view.Theme = Vm.TypographyService.ReadingTheme(Vm.TypographyKey, Vm.ThemeService.IsDark);
             if (_blockViews.Contains(view) is false)
             {
                 _blockViews.Add(view);
@@ -932,6 +977,25 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         _ => "instant-block",
     };
 
+    private static int BlockLevel(InstantBlock block) => block.Kind == "heading" ? block.Level : 0;
+
+    private string EditorHeightStyle()
+    {
+        var size = MathF.Max(4f, (float)_size.Value);
+        var charsPerLine = MathF.Max(1f, 606f / (size * 0.9f));
+        var lines = 0;
+        foreach (var chunk in _draft.Value.Split('\n'))
+        {
+            lines += Math.Max(1, (int)MathF.Ceiling(chunk.Length / charsPerLine));
+        }
+        var leading = MathF.Max(1f, (float)_leading.Value);
+        var height = MathF.Max(leading, lines * leading) + 10;
+        return FormattableString.Invariant($"min-height:{height:0.#}px;");
+    }
+
+    private static string TocIndent(int level) => FormattableString.Invariant(
+        $"padding-left:{8 + (System.Math.Clamp(level, 1, 3) - 1) * 18}px;");
+
     private void ResetEditor()
     {
         _edit = null;
@@ -962,16 +1026,42 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
             return;
         }
         _edit = new InstantEditSession(Vm.Markdown, current.Start, current.End);
+        var caret = _pressValid ? EstimateCaret(current) : 0;
+        _pressValid = false;
         Reactive.Batch(() =>
         {
             _draft.Value = current.Raw;
             _activeIndex.Value = current.Index;
         });
         RefreshFindHighlights();
-        Root?.RequestAfterLayout(FocusDraft);
+        Root?.RequestAfterLayout(() => FocusDraft(caret));
     }
 
-    private void FocusDraft() => DraftInput()?.Focus();
+    private int EstimateCaret(InstantBlock block)
+    {
+        if (_pressBlockRect.Width <= 0 || _pressBlockRect.Height <= 0) return 0;
+        var relativeY = Math.Clamp(_pressPoint.Y - _pressBlockRect.Y, 0f, _pressBlockRect.Height);
+        var relativeX = Math.Clamp(_pressPoint.X - _pressBlockRect.X, 0f, _pressBlockRect.Width);
+        var size = MathF.Max(4f, (float)_size.Value);
+        var leading = MathF.Max(1f, (float)_leading.Value);
+        var charWidth = MathF.Max(1f, size * 0.9f);
+        var charsPerLine = MathF.Max(1f, (_pressBlockRect.Width - 20f) / charWidth);
+        var totalLines = MathF.Max(1f, (int)MathF.Ceiling(MathF.Max(1f, block.Raw.Length) / charsPerLine));
+        var line = Math.Clamp((int)(relativeY / leading), 0, (int)totalLines - 1);
+        var column = (int)(relativeX / charWidth);
+        var prefix = block.Raw.EndsWith(block.Plain, StringComparison.Ordinal)
+            ? block.Raw.Length - block.Plain.Length
+            : 0;
+        return Math.Clamp(line * (int)charsPerLine + column + prefix, 0, block.Raw.Length);
+    }
+
+    private void FocusDraft(int caret = 0)
+    {
+        var input = DraftInput();
+        if (input is null) return;
+        input.Focus();
+        if (caret > 0) input.SetSelectionRange(caret, caret);
+    }
 
     private void SelectStyledText(int start, int length)
     {

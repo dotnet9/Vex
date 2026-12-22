@@ -101,4 +101,6 @@ public sealed class InlineTextView : Component
         }
         return InlineContent.Empty;
     }
+
+    public bool HasFailedImageSlots => _view.HasFailedImageSlots;
 }

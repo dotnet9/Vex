@@ -12,7 +12,7 @@
         {
             if (_activeIndex.Value == block.Index)
             {
-                <div @key="block.Index" class="instant-block editing" @onkeydown="OnEditorKeyDown">
+                <div @key="block.Index" class="instant-block editing" data-level="@BlockLevel(block)" @onkeydown="OnEditorKeyDown">
                     @if (_selectionBar?.Value ?? false)
                     {
                         <div class="selection-bar" role="toolbar" aria-label="@T(VexL.SelectionToolbarLabel)">
@@ -37,7 +37,7 @@
                             }
                         </div>
                     }
-                    <TextBox Class="instant-editor" Text="@_draft.Value" TextChanged="OnDraftInput" AcceptsReturn="true" @onpointerup="OnEditorPointerUp" />
+                    <TextBox Class="instant-editor" Style="@EditorHeightStyle()" Text="@_draft.Value" TextChanged="OnDraftInput" AcceptsReturn="true" @onpointerup="OnEditorPointerUp" />
                 </div>
             }
             else if (IsFrontMatterBlock(block))
@@ -164,7 +164,36 @@
                             <path d="M2 11h6" />
                         </svg>
                     </div>
-                    <DocumentGrid Vm="@Vm" Table="@table" Reader="@Reader" Preview="PreviewTable" Block="@block" ApplyAction="ApplyTableAction" LanguageVersion="@LanguageVersion" Services="@Pipeline.Services" Style="@BuildCellStyle()" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" />
+                    <DocumentGrid @key="(Pipeline.Services, Pipeline.ImageBaseUri)" Vm="@Vm" Table="@table" Reader="@Reader" Preview="PreviewTable" Block="@block" ApplyAction="ApplyTableAction" LanguageVersion="@LanguageVersion" Services="@Pipeline.Services" Style="@BuildCellStyle()" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" />
+                </div>
+            }
+            else if (block.Kind == "toc")
+            {
+                <div @key="block.Index" class="instant-block instant-toc" data-selected="@(IsBlockInRange(block) ? "true" : null)" @onclick="() => StartEdit(block)" @onpointerdown="e => OnBlockPointerDown(e, block)">
+                    <div class="block-handle" tabindex="0" @onpointerdown="e => BeginBlockDrag(e, block)" @onclick="e => e.StopPropagation()">
+                        <svg class="handle-grip" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M2 3h6" />
+                            <path d="M2 7h6" />
+                            <path d="M2 11h6" />
+                        </svg>
+                    </div>
+                    <div class="instant-toc-box">
+                        @if (Vm.OutlineItems.Count == 0)
+                        {
+                            <text class="instant-toc-empty">[TOC]</text>
+                        }
+                        else
+                        {
+                            @foreach (var item in Vm.OutlineItems)
+                            {
+                                var outline = item;
+                                <div class="instant-toc-entry" @onclick="e => { e.StopPropagation(); Vm.NavigateToOutline(outline); }">
+                                    <text class="instant-toc-text" style="@TocIndent(outline.Level)">@outline.Title</text>
+                                    <div class="instant-toc-dots"></div>
+                                </div>
+                            }
+                        }
+                    </div>
                 </div>
             }
             else
@@ -177,7 +206,7 @@
                             <path d="M2 11h6" />
                         </svg>
                     </div>
-                    <Markdown @key="(Pipeline.Services, Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@block.Raw" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" LineHeight="@_leading.Value" OnLinkClicked="OnBlockLinkClicked" OnReady="OnMarkdownReady" />
+                    <Markdown @key="(Pipeline.Services, Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@block.Raw" StyleOverride="@BuildCellStyle()" BlockSpacing="18" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" LineHeight="@_leading.Value" IsTaskInteractionEnabled="true" OnTaskToggleRequested="OnTaskToggle" OnDiagramSourceEdit="OnDiagramSourceEdit" OnLinkClicked="OnBlockLinkClicked" OnReady="OnMarkdownReady" />
                 </div>
             }
         }
@@ -218,7 +247,7 @@
                     <Button Class="panel-close close-table" @onclick="CloseTable">@T(VexL.Close)</Button>
                 </div>
                 <div class="dlg-body">
-                    <DocumentGrid Vm="@Vm" Table="@preview" Services="@Pipeline.Services" Style="@BuildCellStyle()" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" />
+                    <DocumentGrid @key="(Pipeline.Services, Pipeline.ImageBaseUri)" Vm="@Vm" Table="@preview" Services="@Pipeline.Services" Style="@BuildCellStyle()" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" />
                 </div>
             </div>
         </div>
@@ -356,12 +385,12 @@
     }
 
     .instant-block.editing {
-        border-color: var(--accent);
-        background-color: var(--surface);
+        border-color: transparent;
+        background-color: transparent;
         display: flex;
         flex-direction: column;
         gap: 6px;
-        padding: 8px 10px;
+        padding: 4px 10px;
     }
 
     .block-handle {
@@ -906,9 +935,52 @@
         margin: 10px 0;
     }
 
-    .instant-editor {
-        min-height: 80px;
-        font-size: 13px;
+    .instant-toc-box {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 4px;
+        background-color: transparent;
+    }
+
+    .instant-toc-entry {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 5px;
+    }
+
+    .instant-toc-entry:hover {
+        background-color: var(--hover);
+    }
+
+    .instant-toc-text {
+        font-size: 0.88em;
+        font-weight: 400;
+        color: var(--fg);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .instant-toc-dots {
+        display: block;
+        flex: 1;
+        min-width: 12px;
+        border-bottom: 1px dotted var(--line);
+    }
+
+    .instant-toc-empty {
+        font-size: 0.9em;
+        color: var(--muted);
+        padding: 4px 8px;
     }
 
     .instant-hint {
@@ -990,6 +1062,19 @@
         padding: 0;
     }
 
+    .empty-block .empty-editor:hover,
+    .empty-block .empty-editor:focus-within {
+        outline: none;
+        border: none;
+        border-bottom-color: transparent;
+        background-color: transparent;
+    }
+
+    .empty-block .empty-editor > [part="input"] {
+        padding: 0;
+        min-height: 0;
+    }
+
     .slash-menu {
         position: fixed;
         z-index: 220;
@@ -1017,6 +1102,63 @@
     .slash-item:hover, .slash-item.on {
         background-color: color-mix(in srgb, var(--accent) 6%, var(--panel));
         color: var(--accent);
+    }
+
+    .instant-pane-root .instant-editor {
+        align-items: stretch;
+        min-height: 0;
+        font-size: inherit;
+        line-height: inherit;
+        font-family: inherit;
+        color: var(--fg);
+        border: none;
+        border-radius: 0;
+        background-color: transparent;
+        padding: 0;
+    }
+
+    .instant-pane-root .instant-editor:hover {
+        background-color: transparent;
+    }
+
+    .instant-pane-root .instant-editor:focus-within {
+        outline: none;
+        border: none;
+        border-bottom-color: transparent;
+        background-color: transparent;
+    }
+
+    .instant-pane-root .instant-editor > [part="input"] {
+        padding: 0;
+        min-height: 0;
+        border: 0;
+        outline: none;
+        background-color: transparent;
+        white-space: pre-wrap;
+    }
+
+    .instant-pane-root .instant-block[data-level="1"] .instant-editor {
+        font-size: 2em;
+        font-weight: 650;
+    }
+
+    .instant-pane-root .instant-block[data-level="2"] .instant-editor {
+        font-size: 1.4em;
+        font-weight: 650;
+    }
+
+    .instant-pane-root .instant-block[data-level="3"] .instant-editor {
+        font-size: 1.15em;
+        font-weight: 650;
+    }
+
+    .instant-pane-root[data-typography="InkBlack"] .instant-editor {
+        font-family: "Noto Serif SC", SimSun, serif;
+    }
+
+    .instant-pane-root[data-typography="GeekBlack"] .instant-block[data-level="1"] .instant-editor,
+    .instant-pane-root[data-typography="GeekBlack"] .instant-block[data-level="3"] .instant-editor {
+        font-family: var(--mono);
     }
 
 </style>

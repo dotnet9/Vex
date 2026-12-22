@@ -70,6 +70,26 @@ public static class ChapterMapBlocks
                     continue;
                 }
             }
+            var component = System.Text.RegularExpressions.Regex.Match(
+                line, @"^\s*<(details|think)(\s|>)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (component.Success)
+            {
+                var tag = component.Groups[1].Value;
+                var close = new System.Text.RegularExpressions.Regex(
+                    $"</\\s*{tag}\\s*>", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                var componentEnd = index;
+                while (componentEnd < lines.Length && !close.IsMatch(lines[componentEnd]))
+                {
+                    componentEnd++;
+                }
+                if (componentEnd < lines.Length)
+                {
+                    blocks.Add(new ChapterMapBlock("paragraph", Plain(string.Join(" ", lines[index..(componentEnd + 1)])),
+                        string.Join("\n", lines[index..(componentEnd + 1)]), index + 1, componentEnd + 1));
+                    index = componentEnd + 1;
+                    continue;
+                }
+            }
             var fence = FenceMarker(line);
             if (fence is { } marker)
             {
@@ -121,6 +141,35 @@ public static class ChapterMapBlocks
             }
             if (ListItem(line) is { } list)
             {
+                var runEnd = index;
+                var nested = false;
+                while (runEnd + 1 < lines.Length)
+                {
+                    var next = lines[runEnd + 1];
+                    if (next.Trim().Length == 0) break;
+                    var nextItem = ListItem(next);
+                    if (nextItem.HasValue)
+                    {
+                        if (nextItem.Value.indent > 0) nested = true;
+                        runEnd++;
+                        continue;
+                    }
+                    if (Structural(lines, runEnd + 1) is null)
+                    {
+                        runEnd++;
+                        continue;
+                    }
+                    break;
+                }
+                if (nested)
+                {
+                    blocks.Add(new ChapterMapBlock("list", Plain(string.Join(" ", lines[index..(runEnd + 1)]
+                            .Select(item => ListItem(item)?.text ?? item.Trim()))),
+                        string.Join("\n", lines[index..(runEnd + 1)]),
+                        index + 1, runEnd + 1, indent: list.indent, checkedState: list.checkedState));
+                    index = runEnd + 1;
+                    continue;
+                }
                 var text = list.text;
                 var endLine = index;
                 while (endLine + 1 < lines.Length && lines[endLine + 1].Trim().Length > 0
@@ -138,6 +187,11 @@ public static class ChapterMapBlocks
             {
                 var endLine = index;
                 while (endLine + 1 < lines.Length && lines[endLine + 1].TrimStart().StartsWith('>'))
+                {
+                    endLine++;
+                }
+                while (endLine + 1 < lines.Length && lines[endLine + 1].Trim().Length > 0
+                    && Structural(lines, endLine + 1) is null)
                 {
                     endLine++;
                 }
@@ -170,6 +224,12 @@ public static class ChapterMapBlocks
                 blocks.Add(new ChapterMapBlock("table", Plain(line.Replace("|", " · ")), string.Join("\n", lines[index..(endLine + 1)]),
                     index + 1, endLine + 1, label: "table " + rows.ToString(CultureInfo.InvariantCulture)));
                 index = endLine + 1;
+                continue;
+            }
+            if (line.Trim() == "[TOC]")
+            {
+                blocks.Add(new ChapterMapBlock("toc", "[TOC]", line, index + 1, index + 1));
+                index++;
                 continue;
             }
             var paragraphEnd = index;

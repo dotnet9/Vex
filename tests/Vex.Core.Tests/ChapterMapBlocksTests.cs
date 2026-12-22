@@ -30,15 +30,34 @@ public sealed class ChapterMapBlocksTests
     }
 
     [Fact]
-    public void Parse_CapturesListIndentAndTaskState()
+    public void Parse_MergesListRunsIntoSingleBlock()
     {
         var blocks = ChapterMapBlocks.Parse("- 普通项\n    - 子项\n- [x] 已完成\n- [ ] 未完成\n");
         var lists = blocks.Where(item => item.Kind == "list").ToList();
-        Assert.Equal(4, lists.Count);
+        Assert.Single(lists);
         Assert.Null(lists[0].Checked);
-        Assert.Equal(4, lists[1].Indent);
-        Assert.True(lists[2].Checked);
-        Assert.False(lists[3].Checked);
+        Assert.Contains("子项", lists[0].Raw);
+        Assert.Contains("- [x] 已完成", lists[0].Raw);
+        Assert.DoesNotContain("- 普通项", lists[0].Plain);
+        Assert.StartsWith("普通项", lists[0].Plain);
+    }
+
+    [Fact]
+    public void Parse_KeepsHtmlComponentWhole()
+    {
+        var blocks = ChapterMapBlocks.Parse("<details>\n\n## 内部标题\n\n- 内部列表\n\n</details>\n\n后续段落\n");
+        var component = blocks.Single(item => item.Raw.Contains("<details>"));
+        Assert.Contains("内部标题", component.Raw);
+        Assert.Contains("</details>", component.Raw);
+        Assert.Equal("paragraph", component.Kind);
+        Assert.Equal("后续段落", blocks[^1].Plain);
+    }
+
+    [Fact]
+    public void Parse_RecognizesTocLine()
+    {
+        var blocks = ChapterMapBlocks.Parse("# 标题\n\n[TOC]\n\n正文\n");
+        Assert.Equal("toc", blocks.Single(item => item.Kind == "toc").Kind);
     }
 
     [Fact]

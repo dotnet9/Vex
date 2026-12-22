@@ -4,7 +4,7 @@
 @using StreamMark.AwAUI.Rendering
 @using Vex.Modules.Workspace.ViewModels
 
-<div class="document-grid">
+<div class="document-grid" style="@CellSizeStyle()">
     @if (Reader)
     {
         <div class="table-actions">
@@ -78,7 +78,10 @@
     public int LanguageVersion { get; set; }
 
     internal static bool HasRichSyntax(string cell) =>
-        cell.AsSpan().IndexOfAny(['*', '_', '`', '[', '<', '$', '~']) >= 0;
+        cell.AsSpan().IndexOfAny(['*', '_', '`', '[', '<', '$', '~', '=', '^', '&', '{']) >= 0;
+
+    internal string CellSizeStyle() => FormattableString.Invariant(
+        $"--grid-cell-size:{FontSize:0.#}px;");
 
     private readonly State<(int Row, int Column)> _editing = new((-1, -1));
     private readonly State<string> _value = new(string.Empty);
@@ -257,7 +260,7 @@
     }
 
     .grid-cell {
-        font-size: 12px;
+        font-size: var(--grid-cell-size, 13px);
         line-height: 1.9;
         padding: 6px 12px;
         border-right: 1px solid var(--line);

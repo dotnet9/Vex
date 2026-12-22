@@ -188,6 +188,81 @@ public sealed class InstantTableConsistencyTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task InlineTextView_LoadsLocalImageWithoutFailedSlots()
+    {
+        var images = Directory.CreateDirectory(Path.Combine(_directory.FullName, "图片")).FullName;
+        await File.WriteAllBytesAsync(Path.Combine(images, "表格图.png"), Convert.FromBase64String(OnePixelPng));
+        var documentPath = Path.Combine(_directory.FullName, "doc.md");
+        await File.WriteAllTextAsync(documentPath, "| 列 |\n| --- |\n| ![表格图](图片/表格图.png) |\n");
+
+        var pipeline = new DocumentMarkdownPipeline();
+        pipeline.Configure(new MarkdownPreferences());
+        pipeline.Update(documentPath);
+        var view = new StreamMark.AwAUI.Rendering.InlineTextView
+        {
+            Text = "![表格图](图片/表格图.png)",
+            Services = pipeline.Services,
+            ImageBaseUri = pipeline.ImageBaseUri,
+            FontSize = 13,
+        };
+        MountInline(view, pipeline);
+        Assert.False(view.HasFailedImageSlots, "正确 baseUri 下图片槽不应处于失败态");
+    }
+
+    [Fact]
+    public void InlineTextView_MissingImageReportsFailedSlot()
+    {
+        var pipeline = new DocumentMarkdownPipeline();
+        pipeline.Configure(new MarkdownPreferences());
+        pipeline.Update(Path.Combine(_directory.FullName, "doc.md"));
+        var view = new StreamMark.AwAUI.Rendering.InlineTextView
+        {
+            Text = "![缺失](图片/不存在.png)",
+            Services = pipeline.Services,
+            ImageBaseUri = pipeline.ImageBaseUri,
+            FontSize = 13,
+        };
+        MountInline(view, pipeline);
+        Assert.True(view.HasFailedImageSlots, "缺失图片应呈现失败态供诊断");
+    }
+
+    private void MountInline(StreamMark.AwAUI.Rendering.InlineTextView view, DocumentMarkdownPipeline pipeline)
+    {
+        var platform = new HeadlessPlatform { DefaultScale = 1 };
+        var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(400, 200) });
+        using var renderer = new SoftwareRenderBackend();
+        var clock = new ManualUIClock();
+        var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+        UIRoot? root = null;
+        var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+        {
+            HostConfiguring = host =>
+            {
+                root = host.Root;
+                root.Clock = clock;
+                host.UseFluentTheme();
+                ArcTheme.Attach(host.Root);
+            }
+        };
+        _session = lifetime.Attach(new InlineHost(view), []);
+        for (var i = 0; i < 120; i++)
+        {
+            clock.Advance(platform.FrameInterval);
+            platform.RunFrame();
+            root!.RunFrame();
+            if (i % 20 == 19) System.Threading.Thread.Sleep(50);
+        }
+    }
+
+    private sealed class InlineHost(StreamMark.AwAUI.Rendering.InlineTextView view) : Application
+    {
+        public override void OnFrameworkInitializationCompleted()
+        {
+            ((SingleViewApplicationLifetime)Lifetime!).MainView = view;
+        }
+    }
+
     private sealed class GridPreview(DocumentGrid grid) : Application
     {
         public override void OnFrameworkInitializationCompleted()

@@ -11,7 +11,7 @@ namespace Vex.Modules.Workspace.Services;
 
 public sealed record DocumentTable(string Markdown, string[][] Rows, string[] ColumnStyles, string[][]? Plain = null)
 {
-    private const string RichCharacters = "*_`[]<>$\\~";
+    private const string RichCharacters = "*_`[]<>$\\~=^&{";
     private const int MaxLines = 100;
     private const int MaxColumns = 24;
     private static readonly Regex InlineImage = new(@"!\[([^\]]*)\]\([^)]*\)", RegexOptions.Compiled);
