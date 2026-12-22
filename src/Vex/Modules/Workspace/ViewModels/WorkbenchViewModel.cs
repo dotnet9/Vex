@@ -331,6 +331,16 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(PreferencesVersion));
     }
 
+    public bool HtmlTypographyExport => Vex.Core.Services.AppSettingsStore.Shared.Current.HtmlStyle ?? true;
+
+    public void SetHtmlTypographyExport(bool enabled)
+    {
+        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { HtmlStyle = enabled });
+        PreferencesVersion++;
+        RaisePropertyChanged(nameof(HtmlTypographyExport));
+        RaisePropertyChanged(nameof(PreferencesVersion));
+    }
+
     public void SetImagePasteMode(string mode)
     {
         ImagePasteMode = mode is "file" or "base64" or "skip" ? mode : "file";
@@ -421,7 +431,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     public Task WriteExportAsync(string format, string outputPath, bool? dark = null)
     {
         var document = new MarkdownExportDocument(Store.Markdown, Store.FilePath);
-        var css = format == "html" ? _typographyService.BuildExportCss(TypographyKey, dark ?? ThemeService.Theme == "dark") : null;
+        var css = format == "html" && HtmlTypographyExport ? _typographyService.BuildExportCss(TypographyKey, dark ?? ThemeService.Theme == "dark") : null;
         var metrics = _typographyService.ReadingMetrics(TypographyKey, ThemeService.MarkdownDensity);
         var accent = _typographyService.Decoration(TypographyKey, false);
         var style = MarkdownExportStyle.Resolve(TypographyKey, ThemeService.MarkdownDensity) with
@@ -1193,6 +1203,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         ["view.present"] = "F6",
         ["view.focus"] = "F8",
         ["file.new-window"] = "Ctrl+Shift+N",
+        ["file.copy-plain"] = "Ctrl+Shift+C",
         ["view.fullscreen"] = "F11",
     };
 
@@ -1203,6 +1214,8 @@ public sealed class WorkbenchViewModel : ObservableObject
         "help" => VexL.MenuHelp,
         "tools" => VexL.SettingsTitle,
         "git" => VexL.GitPrefCategory,
+        "edit" => VexL.MenuEdit,
+        "insert" => VexL.CommandGroupInsert,
         _ => string.Empty,
     };
 
@@ -2734,11 +2747,39 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public string FileSortKey => _rootsService.SortFor(ActiveRoot);
 
+    public void RefreshWorkspaceFiles()
+    {
+        if (IsGuiding) return;
+        _rootsService.ReloadTrees();
+        RaisePropertyChanged(nameof(MountedRoots));
+        if (RootPath is not null) TreeRoot = _fileTree.LoadTree(RootPath, _rootsService.SortFor(RootPath));
+    }
+
+    public async Task CreateDocumentInFolderAsync(string folderPath)
+    {
+        if (IsGuiding || string.IsNullOrWhiteSpace(folderPath) || Directory.Exists(folderPath) is false) return;
+        var directory = Path.GetFullPath(folderPath);
+        var stem = T(VexL.WorkbenchUntitledTitle);
+        var candidate = Path.Combine(directory, stem + ".md");
+        var index = 2;
+        while (File.Exists(candidate))
+        {
+            candidate = Path.Combine(directory, stem + "-" + index + ".md");
+            index++;
+        }
+        await File.WriteAllTextAsync(candidate, string.Empty);
+        RefreshWorkspaceFiles();
+        await OpenPathAsync(candidate);
+    }
+
     public string FileSortLabel => FileSortKey switch
     {
         "alpha-asc" => T(VexL.SortNameAscending),
-        "alpha-desc" => T(VexL.SortNaturalDescending),
+        "alpha-desc" => T(VexL.SortNameDescending),
         "natural" => T(VexL.SortNaturalAscending),
+        "natural-desc" => T(VexL.SortNaturalDescending),
+        "modified" => T(VexL.SortModifiedAscending),
+        "created" => T(VexL.SortCreatedAscending),
         _ => T(VexL.SortByFolderGroup),
     };
 
@@ -2747,6 +2788,10 @@ public sealed class WorkbenchViewModel : ObservableObject
         "group" => "alpha-asc",
         "alpha-asc" => "alpha-desc",
         "alpha-desc" => "natural",
+        "natural" => "natural-desc",
+        "natural-desc" => "modified",
+        "modified" => "created",
+        "created" => "group",
         _ => "group",
     });
 

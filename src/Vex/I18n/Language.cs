@@ -278,6 +278,7 @@ namespace Vex
         public static readonly string UpdateReadyToast = "Vex.VexL.UpdateReadyToast";
         public static readonly string UpdateFoundToastFormat = "Vex.VexL.UpdateFoundToastFormat";
         public static readonly string AboutLicense = "Vex.VexL.AboutLicense";
+        public static readonly string AboutThirdPartyLicenses = "Vex.VexL.AboutThirdPartyLicenses";
         public static readonly string AboutDialogTitle = "Vex.VexL.AboutDialogTitle";
         public static readonly string AboutShortSlogan = "Vex.VexL.AboutShortSlogan";
         public static readonly string RenameOriginalPath = "Vex.VexL.RenameOriginalPath";
@@ -1307,6 +1308,7 @@ namespace Vex
         public static readonly string SortNaturalDescending = "Vex.VexL.SortNaturalDescending";
         public static readonly string SortNaturalAscending = "Vex.VexL.SortNaturalAscending";
         public static readonly string SortNameAscending = "Vex.VexL.SortNameAscending";
+        public static readonly string SortNameDescending = "Vex.VexL.SortNameDescending";
         public static readonly string SortModifiedAscending = "Vex.VexL.SortModifiedAscending";
         public static readonly string SortCreatedAscending = "Vex.VexL.SortCreatedAscending";
         public static readonly string FileListOverflowHint = "Vex.VexL.FileListOverflowHint";

@@ -63,6 +63,25 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
         });
     }
 
+    private string? _pendingBody;
+    private string? _pendingName;
+
+    public void OpenSaveForFile(string path)
+    {
+        _pendingBody = null;
+        _pendingName = null;
+        try
+        {
+            _pendingBody = File.ReadAllText(path);
+            _pendingName = Path.GetFileNameWithoutExtension(path);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[TemplateCenter] {error}", error);
+        }
+        Open(true);
+    }
+
     public void SelectGroup(int group)
     {
         Group = group;
@@ -127,10 +146,15 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
         if (mode is Mode.Edit or Mode.Save)
         {
             var entry = mode == Mode.Edit ? Selected : null;
-            Name = entry?.Name ?? Path.GetFileNameWithoutExtension(workbench.FileName) ?? "";
+            Name = entry?.Name ?? (mode == Mode.Save ? _pendingName : null) ?? Path.GetFileNameWithoutExtension(workbench.FileName) ?? "";
             Folder = entry?.Group ?? T(VexL.TemplateGroupMy);
-            Body = entry?.Body ?? workbench.Markdown;
+            Body = entry?.Body ?? (mode == Mode.Save ? _pendingBody : null) ?? workbench.Markdown;
             Keywords = entry is null ? "" : string.Join(", ", entry.Tags);
+            if (mode == Mode.Save)
+            {
+                _pendingBody = null;
+                _pendingName = null;
+            }
         }
         if (mode == Mode.Delete) Message = workbench.T(VexL.TemplateConfirmDelete, Selected!.Name);
         Changed?.Invoke();

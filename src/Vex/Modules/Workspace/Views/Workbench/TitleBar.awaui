@@ -55,6 +55,10 @@
                         <text class="tb-tick"></text>
                         <text class="tb-label">@T(VexL.OpenFolder)</text>
                     </Button>
+                    <Button Class="tb-item file-add-folder" @onclick='() => RunCommand("file.add-folder")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.AddFolderToWorkspace)</text>
+                    </Button>
                     <Button Class="tb-item file-open-samples" @onclick='() => RunCommand("file.open-samples")' @onpointerenter="CloseSubmenu">
                         <text class="tb-tick"></text>
                         <text class="tb-label">@T(VexL.MenuDemoDocument)</text>
@@ -209,6 +213,14 @@
                     <Button Class="tb-item motion-toggle" role="menuitemcheckbox" aria-checked="@(Vm.Writing.Motion != 0 ? "true" : "false")" @onclick='() => RunCommand("view.motion")' @onpointerenter="CloseSubmenu">
                         <text class="tb-tick">@(Vm.Writing.Motion != 0 ? "✓" : "")</text>
                         <text class="tb-label">@T(VexL.MenuInterfaceMotion)</text>
+                    </Button>
+                    <Button Class="tb-item autopair-toggle" role="menuitemcheckbox" aria-checked="@(Vm.Writing.AutoPair ? "true" : "false")" @onclick='() => RunCommand("view.autopair")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick">@(Vm.Writing.AutoPair ? "✓" : "")</text>
+                        <text class="tb-label">@T(VexL.MenuAutoPair)</text>
+                    </Button>
+                    <Button Class="tb-item refresh-preview" @onclick='() => RunCommand("view.refresh-preview")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(VexL.RefreshPreview)</text>
                     </Button>
                     <span class="tb-sep"></span>
                     <Button Class="tb-item present" @onclick='() => RunCommand("view.present")' @onpointerenter="CloseSubmenu">

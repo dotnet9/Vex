@@ -1,5 +1,40 @@
 <div class="about-root">
-    <div class="about-box" role="dialog" aria-modal="true">
+    @if (_licensesVisible.Value)
+    {
+        <div class="about-box" role="dialog" aria-modal="true">
+            <DialogScope Cancel="() => CloseLicenses()" />
+            <div class="about-titlebar">
+                <text class="about-title">@T(VexL.AboutThirdPartyLicenses)</text>
+                <Button Class="about-close" AriaLabel="@T(VexL.Close)" @onclick="CloseLicenses">
+                    <svg class="about-close-icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                        <path d="M0 0L12 12M12 0L0 12" />
+                    </svg>
+                </Button>
+            </div>
+            <div class="about-body">
+                <div class="about-licenses">
+                    @foreach (var item in ThirdPartyItems)
+                    {
+                        <div class="about-license-row">
+                            <text class="about-license-name">@item.Name</text>
+                            <div class="about-license-meta">
+                                @if (item.License.Length > 0)
+                                {
+                                    <text class="about-value">@item.License</text>
+                                    <text class="about-sep">·</text>
+                                }
+                                <text class="about-link" role="link" @onclick="() => OpenUrl(item.Url)">@T(VexL.AboutRepositoryLabel)</text>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <text class="about-license-note">@T(VexL.AboutLicenseValue)</text>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="about-box" role="dialog" aria-modal="true">
         <DialogScope Cancel="() => Closed?.Invoke()" />
         <div class="about-titlebar">
             <text class="about-title">@T(VexL.AboutDialogTitle)</text>
@@ -33,7 +68,11 @@
                 </div>
                 <div class="about-row">
                     <text class="about-label">@T(VexL.AboutLicense)</text>
-                    <text class="about-value">@T(VexL.AboutLicenseValue)</text>
+                    <div class="about-links">
+                        <text class="about-link" role="link" @onclick="ShowLicenses">@T(VexL.AboutLicenseValue)</text>
+                        <text class="about-sep">·</text>
+                        <text class="about-link" role="link" @onclick="ShowLicenses">@T(VexL.AboutThirdPartyLicenses)</text>
+                    </div>
                 </div>
                 <div class="about-row">
                     <text class="about-label">@T(VexL.AboutWebsiteLabel)</text>
@@ -64,6 +103,7 @@
             <text>@T(VexL.AboutFramework)</text>
         </div>
     </div>
+    }
 </div>
 
 <style global>
@@ -281,5 +321,40 @@
         border-top: 1px solid var(--line);
         font-size: 12px;
         color: var(--muted);
+    }
+
+    .about-licenses {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 18px 32px 0;
+    }
+
+    .about-license-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 6px 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+    }
+
+    .about-license-name {
+        font-size: 12px;
+        color: var(--fg);
+    }
+
+    .about-license-meta {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .about-license-note {
+        font-size: 11px;
+        line-height: 1.7;
+        color: var(--muted);
+        padding: 14px 32px 20px;
     }
 </style>

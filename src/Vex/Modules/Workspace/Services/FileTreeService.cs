@@ -10,6 +10,8 @@ public sealed class FileNode
     public string Name { get; init; } = string.Empty;
     public string FullPath { get; init; } = string.Empty;
     public bool IsDirectory { get; init; }
+    public DateTimeOffset LastWriteTime { get; init; }
+    public DateTimeOffset CreationTime { get; init; }
     public IReadOnlyList<FileNode> Children { get; init; } = [];
 }
 
@@ -109,6 +111,8 @@ public sealed class FileTreeService
                     Name = entry.Name,
                     FullPath = entry.Info.FullName,
                     IsDirectory = false,
+                    LastWriteTime = new DateTimeOffset(entry.Info.LastWriteTimeUtc),
+                    CreationTime = new DateTimeOffset(entry.Info.CreationTimeUtc),
                     Children = [],
                 });
             }
@@ -118,6 +122,8 @@ public sealed class FileTreeService
             Name = directory.Name,
             FullPath = directory.FullName,
             IsDirectory = true,
+            LastWriteTime = new DateTimeOffset(directory.LastWriteTimeUtc),
+            CreationTime = new DateTimeOffset(directory.CreationTimeUtc),
             Children = SortNodes(children, sort),
         };
     }
@@ -129,6 +135,19 @@ public sealed class FileTreeService
             "alpha-asc" => entries.OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList(),
             "alpha-desc" => entries.OrderByDescending(entry => entry.Name, StringComparer.OrdinalIgnoreCase).ToList(),
             "natural" => entries.OrderBy(entry => entry.Name, NaturalComparer).ToList(),
+            "natural-desc" => entries.OrderByDescending(entry => entry.Name, NaturalComparer).ToList(),
+            "modified" => entries
+                .OrderByDescending(entry => entry.IsDirectory)
+                .ThenBy(entry => entry.IsDirectory ? entry.Name : string.Empty, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(entry => entry.LastWriteTime)
+                .ThenBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList(),
+            "created" => entries
+                .OrderByDescending(entry => entry.IsDirectory)
+                .ThenBy(entry => entry.IsDirectory ? entry.Name : string.Empty, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(entry => entry.CreationTime)
+                .ThenBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList(),
             _ => entries
                 .OrderByDescending(entry => entry.IsDirectory)
                 .ThenBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)

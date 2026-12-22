@@ -68,6 +68,30 @@ public sealed partial class AboutPane
         Vex.Core.Shell.ShellOpenService.Open(url);
     }
 
+    private readonly State<bool> _licensesVisible = new(false);
+
+    private static readonly (string Name, string License, string Url)[] ThirdPartyItems =
+    [
+        ("AwAUI（UI 框架及生态包）", string.Empty, "https://www.nuget.org/packages/AwAUI"),
+        ("AwA.Arc（Markdown / 高亮 / Mermaid 渲染套件）", string.Empty, "https://www.nuget.org/packages/AwAUI.Arc.Markdown"),
+        ("Mermaider", string.Empty, "https://www.nuget.org/packages/Mermaider"),
+        ("CSharpMath", string.Empty, "https://github.com/verybadcat/CSharpMath"),
+        ("SkiaSharp", string.Empty, "https://github.com/mono/SkiaSharp"),
+        ("LibGit2Sharp", string.Empty, "https://github.com/libgit2/libgit2sharp"),
+        ("PdfPig", string.Empty, "https://github.com/UglyToad/PdfPig"),
+        ("ReverseMarkdown", string.Empty, "https://github.com/mysticmind/reversemarkdown-net"),
+        ("Microsoft.Extensions.DependencyInjection", string.Empty, "https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection"),
+        ("CodeWF.Toolkit（Core / EventBus / Files / Lang / Logging）", string.Empty, "https://www.nuget.org/packages/CodeWF.Toolkit.Core"),
+        ("Material Icon Theme", "MIT", "https://github.com/material-extensions/vscode-material-icon-theme"),
+        ("Cascadia Code", "OFL", "https://github.com/microsoft/cascadia-code"),
+        ("VC-LTL", "MIT", "https://github.com/Chuyu-Team/VC-LTL"),
+        ("YY-Thunks", "MIT", "https://github.com/Chuyu-Team/YY-Thunks"),
+    ];
+
+    private void ShowLicenses() => _licensesVisible.Value = true;
+
+    private void CloseLicenses() => _licensesVisible.Value = false;
+
     private async Task CheckUpdateAsync()
     {
         if (_updateService is null)

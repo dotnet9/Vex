@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Reflection;
 using AwAUI;
 using AwAUI.Headless;
 using AwAUI.Platform;
@@ -155,8 +157,12 @@ public sealed class GuideBarTests
             Complete(1);
             Click("type-trigger");
             Click("type-card", 60);
-            Click("appearance-trigger");
             Complete(2);
+            for (var i = 0; i < 24; i++)
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+            }
             Click("layout-trigger");
             Click("preset-source-render");
             Complete(3);
@@ -246,4 +252,5 @@ public sealed class GuideBarTests
             directory.Delete(true);
         }
     }
+
 }

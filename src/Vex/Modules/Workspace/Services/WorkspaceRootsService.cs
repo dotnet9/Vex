@@ -20,7 +20,7 @@ public sealed class WorkspaceRootsService
 
     public void SetSort(string path, string sort)
     {
-        if (!IsMounted(path) || sort is not ("group" or "alpha-asc" or "alpha-desc" or "natural")) return;
+        if (!IsMounted(path) || sort is not ("group" or "alpha-asc" or "alpha-desc" or "natural" or "natural-desc" or "modified" or "created")) return;
         path = Normalize(path);
         _sorts[path] = sort;
         ReloadTree(path);

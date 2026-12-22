@@ -177,6 +177,7 @@
     {
         _key = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.TypographyKey), vm => vm.TypographyKey);
         Vm.ThemeService.ThemeChanged += Invalidate;
+        Vm.PropertyChanged += OnGuideStepChanged;
         Invalidate();
     }
 
@@ -184,7 +185,16 @@
     {
         CancelClose();
         Vm.ThemeService.ThemeChanged -= Invalidate;
+        Vm.PropertyChanged -= OnGuideStepChanged;
         _key?.Dispose();
+    }
+
+    private void OnGuideStepChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(WorkbenchViewModel.GuideStep) && _open.Value && Vm.GuideStep != 2)
+        {
+            _open.Value = false;
+        }
     }
 
     private string Selected() => _key?.State.Value ?? Vm.TypographyKey;
@@ -250,19 +260,6 @@
     {
         Vm.SetTypography(key);
         CancelClose();
-        if (_editorVisible.Peek() is false)
-        {
-            _closeSchedule = Root?.Clock?.Schedule(TimeSpan.FromMilliseconds(650), CloseNow);
-        }
-    }
-
-    private void CloseNow()
-    {
-        _closeSchedule = null;
-        if (_editorVisible.Peek() is false)
-        {
-            _open.Value = false;
-        }
     }
 
     private void CancelClose()

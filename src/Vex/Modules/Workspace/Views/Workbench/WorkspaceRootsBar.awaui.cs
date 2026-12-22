@@ -21,8 +21,11 @@ public sealed partial class WorkspaceRootsBar
     [
         ("group", VexL.SortByFolderGroup),
         ("alpha-asc", VexL.SortNameAscending),
-        ("alpha-desc", VexL.SortNaturalDescending),
+        ("alpha-desc", VexL.SortNameDescending),
         ("natural", VexL.SortNaturalAscending),
+        ("natural-desc", VexL.SortNaturalDescending),
+        ("modified", VexL.SortModifiedAscending),
+        ("created", VexL.SortCreatedAscending),
     ];
 
     private void ToggleSort() => _showSort.Value = !_showSort.Peek();

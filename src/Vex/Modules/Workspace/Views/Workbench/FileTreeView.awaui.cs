@@ -22,10 +22,12 @@ public sealed partial class FileTreeView
         $"font-size:{Vm.FileListFontSize:F1}px;--vex-filelist-font:{Vm.FileListFontSize:F1}px;");
     public string? SelectedPath { get; set; }
     public string ListMode { get; set; } = "tree";
+    public string FilterQuery { get; set; } = string.Empty;
     public Action? OpenFolderRequested { get; set; }
     public Action<string>? RemoveRequested { get; set; }
     public Action<string>? RenameRequested { get; set; }
     public Action<string>? DeleteRequested { get; set; }
+    public Action<string>? SaveTemplateRequested { get; set; }
     public int LanguageVersion { get; set; }
 
     private readonly FileTreeService _fileTree = new(new DocumentStore());
@@ -307,6 +309,60 @@ public sealed partial class FileTreeView
         }
     }
 
+    private void RefreshFromMenu()
+    {
+        CloseContextMenu();
+        Vm.RefreshWorkspaceFiles();
+    }
+
+    private void OpenFromMenu()
+    {
+        var path = _menuPath.Value;
+        CloseContextMenu();
+        if (path.Length > 0 && File.Exists(path))
+        {
+            Vm.RequestOpen(path);
+        }
+    }
+
+    private void SaveTemplateFromMenu()
+    {
+        var path = _menuPath.Value;
+        CloseContextMenu();
+        if (path.Length > 0 && File.Exists(path))
+        {
+            SaveTemplateRequested?.Invoke(path);
+        }
+    }
+
+    private void CreateDocumentFromMenu()
+    {
+        var path = _menuPath.Value;
+        CloseContextMenu();
+        if (path.Length > 0)
+        {
+            _ = Vm.CreateDocumentInFolderAsync(path);
+        }
+    }
+
+    private void RevealFolderFromMenu()
+    {
+        var path = _menuPath.Value;
+        CloseContextMenu();
+        if (path.Length == 0 || Directory.Exists(path) is false)
+        {
+            return;
+        }
+        if (Vex.Core.Shell.ShellRevealService.Reveal(path))
+        {
+            Vm.SetStatus(T(VexL.OpenFileLocation) + " · " + Path.GetFileName(path));
+        }
+        else
+        {
+            Vm.SetStatus(string.Format(T(VexL.ErrorMessageCannotOpenLocationFormat), Path.GetFileName(path)));
+        }
+    }
+
     private void CopyPathFromMenu()
     {
         var path = _menuPath.Value;
@@ -342,10 +398,16 @@ public sealed partial class FileTreeView
         return _expandedFolders;
     }
 
+    private List<FileListRow> FilterListRows(IReadOnlyList<FileListRow> rows)
+    {
+        if (FilterQuery.Length == 0) return [.. rows];
+        return rows.Where(row => MatchesFilter(row.Name, FilterQuery)).ToList();
+    }
+
     private void OnExpandedKeysChanged(IReadOnlyCollection<object> keys)
     {
         _expandedFolders = keys;
-        Vm.PersistExpansion(keys.OfType<string>().ToList());
+        if (FilterQuery.Length == 0) Vm.PersistExpansion(keys.OfType<string>().ToList());
         Invalidate();
     }
 
@@ -356,13 +418,74 @@ public sealed partial class FileTreeView
 
     private IReadOnlyList<TreeViewItem> MapRootGroup(WorkspaceRoot root)
     {
+        if (FilterQuery.Length == 0)
+        {
+            var countAll = 0;
+            foreach (var child in root.Tree)
+            {
+                countAll += _fileTree.CountMarkdownFiles(child);
+            }
+            var allChildren = root.Tree.Select(MapNode).ToList();
+            return [new TreeViewItem(root.Path, root.Name + "  " + countAll, allChildren, HasChildren: true)];
+        }
+        var children = root.Tree.Select(node => FilterNode(node, FilterQuery)).OfType<FileNode>().ToList();
         var count = 0;
-        foreach (var child in root.Tree)
+        foreach (var child in children)
         {
             count += _fileTree.CountMarkdownFiles(child);
         }
-        var children = root.Tree.Select(MapNode).ToList();
-        return [new TreeViewItem(root.Path, root.Name + "  " + count, children, HasChildren: true)];
+        return [new TreeViewItem(root.Path, root.Name + "  " + count, children.Select(MapNode).ToList(), HasChildren: true)];
+    }
+
+    private static bool MatchesFilter(string name, string query) =>
+        name.Contains(query, StringComparison.OrdinalIgnoreCase);
+
+    private static FileNode? FilterNode(FileNode node, string query)
+    {
+        if (node.IsDirectory is false)
+        {
+            return MatchesFilter(node.Name, query) ? node : null;
+        }
+        if (MatchesFilter(node.Name, query))
+        {
+            return node;
+        }
+        var children = node.Children.Select(child => FilterNode(child, query)).OfType<FileNode>().ToList();
+        if (children.Count == 0) return null;
+        return new FileNode
+        {
+            Name = node.Name,
+            FullPath = node.FullPath,
+            IsDirectory = true,
+            LastWriteTime = node.LastWriteTime,
+            CreationTime = node.CreationTime,
+            Children = children,
+        };
+    }
+
+    private IReadOnlyCollection<object> ExpandedKeysForFilter(WorkspaceRoot root)
+    {
+        var persisted = ExpandedFolders();
+        if (FilterQuery.Length == 0) return persisted;
+        var keys = new HashSet<object>(persisted);
+        CollectMatchFolderKeys(root.Tree, FilterQuery, keys);
+        return [.. keys];
+    }
+
+    private static void CollectMatchFolderKeys(IReadOnlyList<FileNode> nodes, string query, HashSet<object> keys)
+    {
+        foreach (var node in nodes)
+        {
+            if (node.IsDirectory is false) continue;
+            if (HasFilterMatch(node, query)) keys.Add(node.FullPath);
+            CollectMatchFolderKeys(node.Children, query, keys);
+        }
+    }
+
+    private static bool HasFilterMatch(FileNode node, string query)
+    {
+        if (node.IsDirectory is false) return MatchesFilter(node.Name, query);
+        return MatchesFilter(node.Name, query) || node.Children.Any(child => HasFilterMatch(child, query));
     }
 
     private static readonly FileIconCatalog IconCatalog = FileIconCatalog.Load();

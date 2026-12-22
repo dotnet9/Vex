@@ -381,6 +381,10 @@
                         <text class="pref-label">@T(VexL.ExportOpenAfter)</text>
                         <Button @onclick="ToggleExportOpen">@Switch(Vm.ExportOpenAfter)</Button>
                     </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(VexL.PrefHtmlStyle)</text>
+                        <Button @onclick="ToggleHtmlStyle">@Switch(Vm.HtmlTypographyExport)</Button>
+                    </div>
                     <Button @onclick='() => Run("file.export-default")'>@T(VexL.ExportDefaultRun)</Button>
                 }
                 else if (_section.Value == 5)

@@ -156,6 +156,8 @@ public sealed partial class SettingsPane
 
     private void ToggleExportOpen() => Vm.SetExportDefaults(Vm.DefaultExportFormat, Vm.DefaultExportDirectory, !Vm.ExportOpenAfter);
 
+    private void ToggleHtmlStyle() => Vm.SetHtmlTypographyExport(!Vm.HtmlTypographyExport);
+
     private void SetImagePaste(string value) => Vm.SetImagePasteMode(value);
 
     private void SetGitName(string value)

@@ -4,7 +4,7 @@
         @if (ListMode == "list")
         {
             <div class="file-list">
-                <ItemsRepeater ItemsSource="@FlattenFiles(roots).ToArray()" ItemHeight="24" ItemTemplate="@_listTemplate" ItemKey="@ListRowKey" Style="height:100%;max-height:100%;border:none;" />
+                <ItemsRepeater ItemsSource="@FilterListRows(FlattenFiles(roots))" ItemHeight="24" ItemTemplate="@_listTemplate" ItemKey="@ListRowKey" Style="height:100%;max-height:100%;border:none;" />
             </div>
         }
         else
@@ -12,7 +12,7 @@
             @foreach (var root in roots)
             {
                 <div @key="root.Path" class="tree-root-group" data-root="@root.Path" role="group" aria-label="@root.Name">
-                    <TreeView Items="@MapRootGroup(root)" ItemTemplate="RenderItem" SelectedKey="@SelectedPath" IsSelectionControlled="true" SelectedKeyChanged="OnTreeSelected" ExpandedKeys="@ExpandedFolders()" ExpandedKeysChanged="OnExpandedKeysChanged" />
+                    <TreeView Items="@MapRootGroup(root)" ItemTemplate="RenderItem" SelectedKey="@SelectedPath" IsSelectionControlled="true" SelectedKeyChanged="OnTreeSelected" ExpandedKeys="@ExpandedKeysForFilter(root)" ExpandedKeysChanged="OnExpandedKeysChanged" />
                 </div>
             }
         }
@@ -30,18 +30,23 @@
         <div class="file-context-menu" style="position:fixed; left:@(_menuX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_menuY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="menu">
             @if (_menuIsFile.Value)
             {
+                <div class="menu-item" @onclick="() => OpenFromMenu()">@T(VexL.OpenFile)</div>
                 <div class="menu-item" @onclick="() => RenameFromMenu()">@T(VexL.Rename)</div>
                 <div class="menu-item" @onclick="() => DeleteFromMenu()">@T(VexL.MenuDeleteDocument)</div>
+                <div class="menu-item" @onclick="() => SaveTemplateFromMenu()">@T(VexL.TemplateSaveAsMenu)</div>
             }
             else
             {
                 <div class="menu-item" @onclick="() => OpenInNewWindowFromMenu()">@T(VexL.OpenInNewWindow)</div>
+                <div class="menu-item" @onclick="() => CreateDocumentFromMenu()">@T(VexL.WorkbenchNew)</div>
+                <div class="menu-item" @onclick="() => RevealFolderFromMenu()">@T(VexL.OpenFolder)</div>
                 @if (Vm.IsWorkspaceRoot(_menuPath.Value))
                 {
                     <div class="menu-item retry-root" @onclick="RetryRoot">@T(VexL.RetryWatcher)</div>
                     <div class="menu-item remove-root" @onclick="RemoveRoot">@T(VexL.WorkspaceRemoveRoot)</div>
                 }
             }
+            <div class="menu-item" @onclick="RefreshFromMenu">@T(VexL.RefreshFiles)</div>
             <div class="menu-item" @onclick="() => RevealFromMenu()">@T(VexL.OpenFileLocation)</div>
             <div class="menu-item" @onclick="() => CopyPathFromMenu()">@T(VexL.CopyPath)</div>
         </div>

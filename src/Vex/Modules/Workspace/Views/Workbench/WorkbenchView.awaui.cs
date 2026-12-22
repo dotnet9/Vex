@@ -13,6 +13,7 @@ using CodeWF.Toolkit.EventBus;
 using Vex.Core.Export;
 using Vex.Core.Import;
 using Vex.Core.Messaging;
+using Vex.Core.Mermaid;
 using Vex.Core.Paste;
 using Vex.Modules.Appearance.Services;
 using Vex.Modules.Workspace.Services;
@@ -104,12 +105,32 @@ public sealed partial class WorkbenchView
 
     private void OpenTemplates(bool save)
     {
-        _templates ??= new TemplateCenterViewModel(Vm, Templates ?? new DocumentTemplates(
-            Path.Combine(AppContext.BaseDirectory, "Templates"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "Templates")));
-        _templates.Open(save);
+        var templates = EnsureTemplates();
+        templates.Open(save);
         _paletteVisible.Value = false;
         _templatesVisible.Value = true;
+    }
+
+    private TemplateCenterViewModel EnsureTemplates() => _templates ??= new TemplateCenterViewModel(Vm, Templates ?? new DocumentTemplates(
+        Path.Combine(AppContext.BaseDirectory, "Templates"),
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "Templates")));
+
+    private void SaveTemplateForFile(string path)
+    {
+        var templates = EnsureTemplates();
+        templates.OpenSaveForFile(path);
+        _paletteVisible.Value = false;
+        _templatesVisible.Value = true;
+    }
+
+    private void RefreshPreview()
+    {
+        if (Vm.IsDirty)
+        {
+            Vm.SetStatus(T(VexL.StatusUnsavedChangesNeedDecision));
+            return;
+        }
+        _ = Vm.ReloadFromDiskAsync();
     }
 
     private void CloseTemplates() => _templatesVisible.Value = false;
@@ -351,13 +372,13 @@ public sealed partial class WorkbenchView
     private void OnSearchQueryChanged(string value)
     {
         _searchQuery.Value = value;
-        _ = Vm.SearchWorkspaceAsync(value, _searchBody.Peek());
+        if (_searchBody.Peek()) _ = Vm.SearchWorkspaceAsync(value, true);
     }
 
     private void ToggleSearchScope()
     {
         _searchBody.Value = !_searchBody.Peek();
-        _ = Vm.SearchWorkspaceAsync(_searchQuery.Peek(), _searchBody.Peek());
+        if (_searchBody.Peek() && _searchQuery.Peek().Length > 0) _ = Vm.SearchWorkspaceAsync(_searchQuery.Peek(), true);
     }
 
     private readonly State<string> _fileListMode = new("tree");
@@ -605,6 +626,7 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("file.templates", VexL.TemplateFromNewMenu, () => OpenTemplates(false));
         Vm.RegisterCommand("file.save-template", VexL.TemplateSaveAsMenu, () => OpenTemplates(true));
         Vm.RegisterCommand("file.open-folder", VexL.OpenFolder, () => _ = OpenFolderAsync());
+        Vm.RegisterCommand("file.add-folder", VexL.AddFolderToWorkspace, () => _ = OpenFolderAsync());
         Vm.RegisterCommand("file.save", VexL.WorkbenchSave, SaveDocument);
         Vm.RegisterCommand("file.save-as", VexL.WorkbenchSaveAs, SaveAs);
         Vm.RegisterCommand("file.print", VexL.Print, () => _ = Vm.PrintDocumentAsync());
@@ -617,6 +639,7 @@ public sealed partial class WorkbenchView
         RegisterExport("docx", VexL.MenuExportWord);
         RegisterExportDefault();
         Vm.RegisterCommand("file.copy-md", VexL.TableCopyMarkdown, () => _ = CopyDocumentAsync(null));
+        Vm.RegisterCommand("file.copy-plain", VexL.CopyPlainText, () => _ = CopyPlainTextAsync());
         Vm.RegisterCommand("file.copy-wechat", VexL.CopyToWechat, () => _ = CopyDocumentAsync(SocialCopyTarget.Wechat));
         Vm.RegisterCommand("file.copy-zhihu", VexL.CopyToZhihu, () => _ = CopyDocumentAsync(SocialCopyTarget.Zhihu));
         Vm.RegisterCommand("file.copy-juejin", VexL.CopyToJuejin, () => _ = CopyDocumentAsync(SocialCopyTarget.Juejin));
@@ -646,7 +669,41 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("file.reopen-big5", "Big5", () => _ = ReopenWithEncodingAsync(System.Text.Encoding.GetEncoding("big5")));
         Vm.RegisterCommand("view.word-count", VexL.MenuShowWordCount, () => Vm.ConfigureWriting(Vm.Writing with { ShowCount = !Vm.Writing.ShowCount }));
         Vm.RegisterCommand("view.motion", VexL.MenuInterfaceMotion, () => Vm.ConfigureWriting(Vm.Writing with { Motion = Vm.Writing.Motion == 0 ? 2 : 0 }));
+        Vm.RegisterCommand("view.autopair", VexL.MenuAutoPair, () => Vm.ConfigureWriting(Vm.Writing with { AutoPair = !Vm.Writing.AutoPair }));
+        Vm.RegisterCommand("view.refresh-preview", VexL.RefreshPreview, () => RefreshPreview());
         Vm.RegisterCommand("view.fullscreen", VexL.MenuFullScreen, ToggleFullScreen);
+        RegisterEditorCommands();
+    }
+
+    private void RegisterEditorCommands()
+    {
+        var mermaidLabel = T(VexL.MenuMermaid);
+        Vm.RegisterCommand("edit.undo", VexL.Undo, () => Vm.Undo());
+        Vm.RegisterCommand("edit.redo", VexL.Redo, () => Vm.Redo());
+        Vm.RegisterCommand("edit.bold", VexL.Bold, () => Vm.WrapAtSelection("**"));
+        Vm.RegisterCommand("edit.italic", VexL.Italic, () => Vm.WrapAtSelection("*"));
+        Vm.RegisterCommand("edit.strikethrough", VexL.Strikethrough, () => Vm.WrapAtSelection("~~"));
+        Vm.RegisterCommand("edit.highlight", VexL.Highlight, () => Vm.WrapAtSelection("=="));
+        Vm.RegisterCommand("edit.inline-code", VexL.InlineCode, () => Vm.WrapAtSelection("`"));
+        Vm.RegisterCommand("edit.superscript", VexL.Superscript, () => Vm.WrapAtSelection("^"));
+        Vm.RegisterCommand("edit.subscript", VexL.Subscript, () => Vm.WrapAtSelection("~"));
+        Vm.RegisterCommand("edit.quote", VexL.Quote, () => Vm.ToggleQuote(Vm.EditorSelection().StartOffset));
+        Vm.RegisterCommand("edit.unordered-list", VexL.UnorderedList, () => Vm.ToggleUnorderedList(Vm.EditorSelection().StartOffset));
+        Vm.RegisterCommand("edit.ordered-list", VexL.OrderedList, () => Vm.ToggleOrderedList(Vm.EditorSelection().StartOffset));
+        Vm.RegisterCommand("edit.task-list", VexL.TaskList, () => Vm.ToggleTaskList(Vm.EditorSelection().StartOffset));
+        Vm.RegisterCommand("insert.link", VexL.Link, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"[{T(VexL.SnippetLink)}](https://example.com)"));
+        Vm.RegisterCommand("insert.image", VexL.Image, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"![{T(VexL.SnippetImage)}](image.png)"));
+        Vm.RegisterCommand("insert.table", VexL.Table, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, "\n| | | |\n| --- | --- | --- |\n| | | |\n| | | |\n"));
+        Vm.RegisterCommand("insert.code-block", VexL.CodeBlock, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"\n```\n{T(VexL.SnippetCode)}\n```\n"));
+        Vm.RegisterCommand("insert.math", VexL.MathBlock, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, "\n$$\nx^2 + y^2 = z^2\n$$\n"));
+        Vm.RegisterCommand("insert.rule", VexL.HorizontalRule, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, "\n\n---\n\n"));
+        Vm.RegisterCommand("insert.footnote", VexL.Footnote, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"[^1]\n\n[^1]: {T(VexL.SnippetFootnote)}\n"));
+        foreach (var item in MermaidCatalog.Items)
+        {
+            var key = item.Key;
+            Vm.RegisterCommand("insert.mermaid." + key, $"{mermaidLabel} · {item.Label}",
+                () => Vm.InsertAt(Vm.EditorSelection().StartOffset, MermaidCatalog.Snippet(key)));
+        }
     }
 
     private static readonly KeyGesture SaveGesture = KeyGesture.Parse("Ctrl+S");
@@ -663,6 +720,7 @@ public sealed partial class WorkbenchView
     private static readonly KeyGesture SuperscriptGesture = KeyGesture.Parse("Ctrl+Shift+=");
     private static readonly KeyGesture SubscriptGesture = KeyGesture.Parse("Ctrl+Shift+-");
     private static readonly KeyGesture PrintGesture = KeyGesture.Parse("Ctrl+Shift+P");
+    private static readonly KeyGesture CopyPlainGesture = KeyGesture.Parse("Ctrl+Shift+C");
     private static readonly KeyGesture QuickOpenGesture = KeyGesture.Parse("Ctrl+P");
     private static readonly KeyGesture FocusGesture = KeyGesture.Parse("F8");
     private static readonly KeyGesture FullScreenGesture = KeyGesture.Parse("F11");
@@ -818,6 +876,11 @@ public sealed partial class WorkbenchView
         else if (e.Matches(PrintGesture))
         {
             _ = Vm.PrintDocumentAsync();
+            e.PreventDefault();
+        }
+        else if (e.Matches(CopyPlainGesture))
+        {
+            _ = CopyPlainTextAsync();
             e.PreventDefault();
         }
         else if (Vm.FindBarVisible && e.Matches(EscapeGesture))
@@ -1696,10 +1759,9 @@ public sealed partial class WorkbenchView
     {
         _outlineVisible.Value = false;
         Vm.SetLayout("read");
+        var initialKey = Vm.TypographyKey;
         GuideGate("type-trigger", VexL.GuideGateTypography, () => HasClass(Root!.RootElement, "type-cards"),
-            () => GuideGate("type-card", VexL.GuideGateTypography, () => !HasClass(Root!.RootElement, "type-cards"),
-                () => GuideGate("appearance-trigger", VexL.GuideGateAppearance,
-                    () => HasClass(Root!.RootElement, "appearance-popup"), GuideComplete)));
+            () => GuideGate("type-card", VexL.GuideGateTypography, () => Vm.TypographyKey != initialKey, GuideComplete));
     }
 
     private void RunActMermaid()
@@ -2173,6 +2235,31 @@ public sealed partial class WorkbenchView
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Clipboard] {error}", error);
         }
+    }
+
+    private async Task CopyPlainTextAsync()
+    {
+        var selection = Vm.EditorSelection().Text is { Length: > 0 } seed
+            ? StreamMark.AwAUI.Selection.BlockText.PlainText(StreamMark.Core.Parsing.MarkdownParser.Parse(seed), null)
+            : Views.Workbench.PreviewPane.ReaderSelectionCopyQuery?.Invoke();
+        var text = string.IsNullOrWhiteSpace(selection)
+            ? StreamMark.AwAUI.Selection.BlockText.PlainText(
+                StreamMark.Core.Parsing.MarkdownParser.Parse(Vm.Markdown ?? string.Empty), null)
+            : selection!;
+        var clipboard = Root?.Host?.Window.Clipboard;
+        try
+        {
+            if (clipboard is not null && await clipboard.SetTextAsync(text))
+            {
+                Vm.SetStatus(T(VexL.WorkbenchCopied));
+                return;
+            }
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Clipboard] {error}", error);
+        }
+        Vm.SetStatus(T(VexL.StatusShareUnavailable));
     }
 
     private async Task CopyDocumentAsync(SocialCopyTarget? platform)
