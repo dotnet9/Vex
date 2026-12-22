@@ -20,6 +20,7 @@ public sealed partial class LanguageManagerPane
     private readonly State<string?> _selectedCulture = new((string?)null);
     private readonly State<string> _status = new(string.Empty);
     private readonly State<bool> _addVisible = new(false);
+    private readonly State<bool> _deleteArmed = new(false);
     private readonly State<string> _addCulture = new(string.Empty);
     private readonly State<string> _addName = new(string.Empty);
     private readonly State<LanguageRow[]> _rows = new(Array.Empty<LanguageRow>());
@@ -28,6 +29,49 @@ public sealed partial class LanguageManagerPane
     private readonly LanguageFileStore Store = new(I18nService.RootFolder);
 
     public sealed record LanguageRow(string Key, string[] Values);
+
+    public List<string> CultureOptions { get; } = BuildCultureOptions();
+
+    public static List<string> BuildCultureOptions()
+    {
+        try
+        {
+            return System.Globalization.CultureInfo.GetCultures(System.Globalization.CultureTypes.AllCultures)
+                .Where(c => !string.IsNullOrEmpty(c.Name))
+                .GroupBy(c => c.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First())
+                .OrderBy(c => c.NativeName, StringComparer.OrdinalIgnoreCase)
+                .Select(c => $"{c.NativeName} ({c.Name})")
+                .ToList();
+        }
+        catch (Exception)
+        {
+            return [];
+        }
+    }
+
+    public Func<string, System.Threading.CancellationToken, System.Threading.Tasks.Task<IEnumerable<object?>?>> CultureProvider { get; } =
+        async (query, token) =>
+        {
+            await System.Threading.Tasks.Task.Delay(60, token);
+            return BuildCultureOptions()
+                .Where(option => option.Contains(query, StringComparison.OrdinalIgnoreCase)
+                    || option.EndsWith(query, StringComparison.OrdinalIgnoreCase))
+                .Cast<object?>()
+                .ToList();
+        };
+
+    public void OnAddCultureTextChanged(string text)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(text ?? "", @"\(([A-Za-z]{2,8}(-[A-Za-z0-9]{2,8})?)\)$");
+        if (match.Success)
+        {
+            _addCulture.Value = match.Groups[1].Value;
+            _addName.Value = text[..match.Index].TrimEnd();
+        }
+    }
+
+
 
     protected override void OnMount()
     {
@@ -61,8 +105,31 @@ public sealed partial class LanguageManagerPane
 
     private bool IsBuiltin(string culture) => Store.IsBuiltin(culture);
 
+    private bool HasCustomLanguage => Store.Cultures.Any(culture => !IsBuiltin(culture));
+
+    public bool HasUnsavedChanges => Store.Projects.Any(project =>
+        Store.Cultures.Any(culture => Store.IsDirty(project, culture)));
+
+    public string MissingWatermark => Vm.T(Lang.LanguageManagerPane.ManagerMissing);
+
+    private static string CultureChip(string culture) => culture switch
+    {
+        "zh-CN" => "中",
+        "zh-Hant" => "繁",
+        "en-US" => "EN",
+        "ja-JP" => "日",
+        _ => culture.Split('-')[0].ToUpperInvariant(),
+    };
+
+    private void DisarmDelete()
+    {
+        _deleteArmed.Value = false;
+    }
+
     private string DeleteLabel => _selectedCulture.Value is { } culture
-        ? Vm.T(Lang.LanguageManagerPane.ManagerDelete) + " · " + culture
+        ? (_deleteArmed.Value
+            ? Vm.T(Lang.LanguageManagerPane.ManagerArmFormat, culture)
+            : Vm.T(Lang.LanguageManagerPane.ManagerDelete) + " · " + culture)
         : Vm.T(Lang.LanguageManagerPane.ManagerDelete);
 
     private string HeadColumns() => GridColumns();
@@ -104,12 +171,12 @@ public sealed partial class LanguageManagerPane
             cultures.Select(culture => Store.GetValue(Project, culture, FullPath(key)) ?? string.Empty).ToArray())).ToArray();
     }
 
-    private string FullPath(string key) => Project.Length == 0 ? key : Project + "." + key;
+    private string FullPath(string key) => key;
 
     private void SelectProject(string project)
     {
         _project.Value = project;
-        _selectedCulture.Value = null;
+        DisarmDelete();
         RefreshRows();
     }
 
@@ -121,18 +188,21 @@ public sealed partial class LanguageManagerPane
             return;
         }
         _selectedCulture.Value = _selectedCulture.Value == culture ? null : culture;
+        _deleteArmed.Value = false;
     }
 
     public void OnCellChanged(string key, string culture, string value)
     {
         if (Store.SetValue(Project, culture, FullPath(key), value))
         {
+            Vm.LanguageManagerUnsaved = true;
             _status.Value = Vm.T(Lang.LanguageManagerPane.ManagerUnsaved) + " · " + key;
         }
     }
 
     private void OpenAdd()
     {
+        _deleteArmed.Value = false;
         _addCulture.Value = string.Empty;
         _addName.Value = string.Empty;
         _addVisible.Value = true;
@@ -147,7 +217,16 @@ public sealed partial class LanguageManagerPane
     private void ConfirmAdd()
     {
         var culture = _addCulture.Value.Trim();
-        if (!System.Text.RegularExpressions.Regex.IsMatch(culture, @"^[a-z]{2,8}(-[A-Za-z0-9]{2,8})?$"))
+        if (culture.Length == 0)
+        {
+            _status.Value = Vm.T(Lang.LanguageManagerPane.ManagerPickColumnHint, culture);
+            return;
+        }
+        try
+        {
+            System.Globalization.CultureInfo.GetCultureInfo(culture);
+        }
+        catch (System.Globalization.CultureNotFoundException)
         {
             _status.Value = Vm.T(Lang.LanguageManagerPane.ManagerInvalidCulture, culture);
             return;
@@ -171,8 +250,15 @@ public sealed partial class LanguageManagerPane
             _status.Value = Vm.T(Lang.LanguageManagerPane.ManagerPickColumnHint);
             return;
         }
+        if (!_deleteArmed.Value)
+        {
+            _deleteArmed.Value = true;
+            _status.Value = Vm.T(Lang.LanguageManagerPane.ManagerArmFormat, culture);
+            return;
+        }
         Store.DeleteLanguage(culture);
         _selectedCulture.Value = null;
+        _deleteArmed.Value = false;
         RefreshRuntime();
         _status.Value = Vm.T(Lang.LanguageManagerPane.ManagerDeletedFormat, culture);
         RefreshRows();
@@ -191,6 +277,7 @@ public sealed partial class LanguageManagerPane
             }
         }
         RefreshRuntime();
+        Vm.LanguageManagerUnsaved = false;
         _status.Value = Vm.T(Lang.LanguageManagerPane.ManagerSavedFormat, saved);
     }
 

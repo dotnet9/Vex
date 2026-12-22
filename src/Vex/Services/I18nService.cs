@@ -52,7 +52,18 @@ public sealed class I18nService
 
     public string T(string key)
     {
-        return _current.TryGetValue(key, out var value) ? value : _resources[DefaultCulture].GetValueOrDefault(key, key);
+        if (_current.TryGetValue(key, out var value)) return value;
+        var culture = Culture;
+        while (!string.IsNullOrEmpty(culture))
+        {
+            var parent = CultureInfo.GetCultureInfo(culture).Parent;
+            if (string.IsNullOrEmpty(parent.Name)) break;
+            culture = parent.Name;
+            if (_resources.TryGetValue(culture, out var chain) && chain.TryGetValue(key, out value)) return value;
+        }
+        return _resources.TryGetValue(DefaultCulture, out var fallback)
+            ? fallback.GetValueOrDefault(key, key)
+            : key;
     }
 
     public string T(string key, params object[] arguments)
@@ -114,7 +125,7 @@ public sealed class I18nService
     {
         var root = RootFolder;
         if (!Directory.Exists(root)) return;
-        foreach (var file in Directory.GetFiles(root, "*.json"))
+        foreach (var file in Directory.EnumerateFiles(root, "*.json", SearchOption.AllDirectories).OrderBy(name => name, StringComparer.Ordinal))
         {
             var name = Path.GetFileNameWithoutExtension(file);
             var separator = name.LastIndexOf('_');

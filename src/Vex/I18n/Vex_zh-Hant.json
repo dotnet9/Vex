@@ -1761,7 +1761,12 @@
       "ManagerExists": "語言已存在：{0}",
       "ManagerNoCustom": "沒有可刪除的自訂語言",
       "ManagerKeysFormat": "{0} 鍵",
-      "ManagerUnsaved": "有未儲存的修改"
+      "ManagerUnsaved": "有未儲存的修改",
+      "ManagerMissing": "（缺失）",
+      "ManagerArmFormat": "確認刪除 {0}？",
+      "ManagerCloseUnsaved": "有未儲存的修改，僅保留在記憶體",
+      "ManagerNote": "落盤 i18n/<專案>_<語言>.json 後經 I18nManager 廣播重新整理，無需重啟。",
+      "ManagerClose": "關閉"
     },
     "Common": {}
   }

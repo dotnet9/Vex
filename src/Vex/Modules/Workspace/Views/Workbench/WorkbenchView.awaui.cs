@@ -934,7 +934,12 @@ public sealed partial class WorkbenchView
 
     private void ToggleLanguageManager()
     {
-        _languageManagerVisible.Value = !_languageManagerVisible.Value;
+        var closing = _languageManagerVisible.Value;
+        _languageManagerVisible.Value = !closing;
+        if (closing && Vm.LanguageManagerUnsaved)
+        {
+            ShowToast(Vm.T(Lang.LanguageManagerPane.ManagerCloseUnsaved));
+        }
     }
 
     private string McpToken()

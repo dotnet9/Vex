@@ -407,6 +407,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     }
 
     public int LanguageVersion { get; private set; }
+    public bool LanguageManagerUnsaved { get; set; }
 
     public string LanguageName => _i18n.DisplayName;
 

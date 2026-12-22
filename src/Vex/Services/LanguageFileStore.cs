@@ -76,8 +76,11 @@ public sealed class LanguageFileStore
             }
         }
         Projects = _documents.Keys.OrderBy(name => name, StringComparer.Ordinal).ToArray();
-        Cultures = _documents.Values.SelectMany(byCulture => byCulture.Keys)
-            .Distinct().OrderBy(culture => culture, StringComparer.Ordinal).ToArray();
+        var customs = _documents.Values.SelectMany(byCulture => byCulture.Keys)
+            .Distinct().Where(culture => !BuiltInCultures.Contains(culture))
+            .OrderBy(culture => culture, StringComparer.Ordinal);
+        Cultures = BuiltInCultures.Where(culture => _documents.Values.Any(byCulture => byCulture.ContainsKey(culture)))
+            .Concat(customs).ToArray();
     }
 
     public IReadOnlyList<string> Keys(string project)

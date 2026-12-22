@@ -1,4 +1,4 @@
-{
+﻿{
   "cultureName": "zh-CN",
   "language": "简体中文",
   "description": "中文（简体）",
@@ -1761,7 +1761,12 @@
       "ManagerExists": "语言已存在：{0}",
       "ManagerNoCustom": "没有可删除的自定义语言",
       "ManagerKeysFormat": "{0} 键",
-      "ManagerUnsaved": "有未保存的修改"
+      "ManagerUnsaved": "有未保存的修改",
+      "ManagerMissing": "（缺失）",
+      "ManagerArmFormat": "确认删除 {0}？",
+      "ManagerCloseUnsaved": "有未保存的修改，仅保留在内存",
+      "ManagerNote": "落盘 i18n/<工程>_<语言>.json 后经 I18nManager 广播刷新，无需重启。",
+      "ManagerClose": "关闭"
     },
     "Common": {}
   }

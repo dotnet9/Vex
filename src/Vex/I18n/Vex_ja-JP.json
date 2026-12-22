@@ -1761,7 +1761,12 @@
       "ManagerExists": "言語は既に存在します：{0}",
       "ManagerNoCustom": "削除できるカスタム言語がありません",
       "ManagerKeysFormat": "{0} キー",
-      "ManagerUnsaved": "未保存の変更があります"
+      "ManagerUnsaved": "未保存の変更があります",
+      "ManagerMissing": "（未入力）",
+      "ManagerArmFormat": "{0} を削除しますか？",
+      "ManagerCloseUnsaved": "未保存の変更はメモリ内に保持されています",
+      "ManagerNote": "i18n/<プロジェクト>_<言語>.json に保存し、I18nManager で更新を通知します。再起動は不要です。",
+      "ManagerClose": "閉じる"
     },
     "Common": {}
   }

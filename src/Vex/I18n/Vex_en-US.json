@@ -1761,7 +1761,12 @@
       "ManagerExists": "Language already exists: {0}",
       "ManagerNoCustom": "No custom language to delete",
       "ManagerKeysFormat": "{0} keys",
-      "ManagerUnsaved": "Unsaved changes"
+      "ManagerUnsaved": "Unsaved changes",
+      "ManagerMissing": "(missing)",
+      "ManagerArmFormat": "Confirm delete {0}?",
+      "ManagerCloseUnsaved": "Unsaved changes kept in memory only",
+      "ManagerNote": "Writes i18n/<project>_<language>.json and broadcasts a refresh via I18nManager — no restart needed.",
+      "ManagerClose": "Close"
     },
     "Common": {}
   }

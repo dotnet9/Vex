@@ -70,9 +70,37 @@ public static class Program
                     throw new FileNotFoundException("Published asset missing: " + bundled);
                 }
             }
+            var i18nRoot = Path.Combine(AppContext.BaseDirectory, "i18n");
+            var projects = new[] { "Vex", "Vex.Core", "Vex.Git" };
+            var cultures = new[] { "zh-CN", "zh-Hant", "en-US", "ja-JP" };
+            var missingLanguages = projects
+                .SelectMany(project => cultures.Select(culture => Path.Combine("i18n", $"{project}_{culture}.json")))
+                .Where(relative => File.Exists(Path.Combine(AppContext.BaseDirectory, relative)) is false)
+                .ToArray();
+            if (missingLanguages.Length > 0)
+            {
+                throw new FileNotFoundException("Published language files missing: " + string.Join(", ", missingLanguages));
+            }
+            var languageProbe = new I18nService();
+            foreach (var culture in cultures)
+            {
+                languageProbe.SetCulture(culture);
+                if (languageProbe.T("Vex.L.TitleBar.WorkbenchLanguage") == "Vex.L.TitleBar.WorkbenchLanguage")
+                {
+                    throw new InvalidOperationException("App language resources incomplete for " + culture);
+                }
+                if (Vex.Core.Lang.T("Vex.Core.Lang.Workspace.Switched") == "Vex.Core.Lang.Workspace.Switched")
+                {
+                    throw new InvalidOperationException("Core language resources incomplete for " + culture);
+                }
+                if (Vex.Git.Lang.T("Vex.Git.Lang.Errors.NoOriginRemote") == "Vex.Git.Lang.Errors.NoOriginRemote")
+                {
+                    throw new InvalidOperationException("Git language resources incomplete for " + culture);
+                }
+            }
             Directory.CreateDirectory(runtimeDirectory);
-            File.WriteAllText(Path.Combine(runtimeDirectory, "verify-runtime.txt"), "NativeAOT runtime verification passed;");
-            Console.WriteLine("NativeAOT runtime verification passed;");
+            File.WriteAllText(Path.Combine(runtimeDirectory, "verify-runtime.txt"), "NativeAOT runtime verification passed; languages=" + cultures.Length);
+            Console.WriteLine("NativeAOT runtime verification passed; languages=" + cultures.Length);
             return 0;
         }
         var launchCommands = Vex.Core.Services.SingleInstance.ToCommands(args);

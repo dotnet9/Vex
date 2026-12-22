@@ -24,6 +24,10 @@ public sealed partial class TitleBar
         OpenRecent?.Invoke(path);
     }
 
+    private string ManagerOptionClass() => _highlighted.Value == Vm.I18n.Cultures.Count
+        ? "language-option highlighted language-manager"
+        : "language-option language-manager";
+
     private void OpenLanguageManagerMenu()
     {
         CloseAllMenus();
@@ -287,7 +291,7 @@ public sealed partial class TitleBar
 
     private void HandleLanguageKey(KeyEvent e)
     {
-        var count = Vm.I18n.Cultures.Count;
+        var count = Vm.I18n.Cultures.Count + 1;
         var index = _highlighted.Peek();
         switch (e.Key)
         {
@@ -295,7 +299,10 @@ public sealed partial class TitleBar
             case "ArrowDown": _highlighted.Value = (index + 1) % count; break;
             case "Home": _highlighted.Value = 0; break;
             case "End": _highlighted.Value = count - 1; break;
-            case "Enter": case " ": SelectLanguage(index); break;
+            case "Enter": case " ":
+                if (index == Vm.I18n.Cultures.Count) OpenLanguageManagerMenu();
+                else SelectLanguage(index);
+                break;
             case "Escape":
                 CloseAllMenus();
                 _languageButton.Current?.Focus();

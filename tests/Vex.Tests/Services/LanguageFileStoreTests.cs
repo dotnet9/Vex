@@ -64,7 +64,7 @@ public sealed class LanguageFileStoreTests : IDisposable
     {
         var store = new LanguageFileStore(_root);
         Assert.Equal(["Vex", "Vex.Core", "Vex.Git"], store.Projects);
-        Assert.Equal(["en-US", "zh-CN"], store.Cultures);
+        Assert.Equal(["zh-CN", "en-US"], store.Cultures);
         Assert.Equal(["Lang.GitPane.GitBadgeNew"], store.Keys("Vex"));
         Assert.Equal(["Lang.Errors.NoOriginRemote"], store.Keys("Vex.Git"));
         Assert.Equal(2, store.Keys("Vex.Core").Count);

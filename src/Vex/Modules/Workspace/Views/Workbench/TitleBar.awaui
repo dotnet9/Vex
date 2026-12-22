@@ -519,7 +519,7 @@
                         </div>
                     }
                     <div class="tb-sep" role="separator"></div>
-                    <div class="language-option language-manager" role="menuitem" @onclick="OpenLanguageManager">
+                    <div @key="@("languageManager")" class="@(ManagerOptionClass())" role="menuitem" aria-checked="false" @onclick="OpenLanguageManager">
                         <div class="lang-chip">⚙</div>
                         <text>@T(Lang.LanguageManagerPane.ManagerTitle)</text>
                     </div>
