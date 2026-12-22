@@ -11,8 +11,8 @@
         @if (!Item.BuiltIn)
         {
             <div class="t-actions">
-                <Button Class="t-act" AriaLabel="@T(VexL.TemplateEditTitle)" @onclick='() => EditRequested?.Invoke()'>✎</Button>
-                <Button Class="t-act t-delete" AriaLabel="@T(VexL.TemplateDeleteBtn)" @onclick='() => DeleteRequested?.Invoke()'>🗑</Button>
+                <Button Class="t-act" AriaLabel="@T(Lang.TemplateCenter.TemplateEditTitle)" @onclick='() => EditRequested?.Invoke()'>✎</Button>
+                <Button Class="t-act t-delete" AriaLabel="@T(Lang.TemplateCenter.TemplateDeleteBtn)" @onclick='() => DeleteRequested?.Invoke()'>🗑</Button>
             </div>
         }
     </div>

@@ -4,7 +4,7 @@ using AwAUI.Graphics;
 using Vex.Export;
 using Xunit;
 
-namespace Vex.Export.Tests;
+namespace Lang.WorkbenchView.ExportTests;
 
 public sealed class MarkdownPngTrimTests : IDisposable
 {

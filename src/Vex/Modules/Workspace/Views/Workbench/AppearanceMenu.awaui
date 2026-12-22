@@ -4,42 +4,42 @@
 <div class="appearance-popup" data-mode="@Theme.Theme">
     @if (_editing.Value)
     {
-        <text class="appearance-heading">@Vm.T(_original == null ? VexL.WBPaletteAdd : VexL.WBPaletteEdit)</text>
-        <TextBox Class="palette-name" Text="@_name.Value" TextChanged="Rename" Watermark="@Vm.T(VexL.WBPaletteNameHint)" />
+        <text class="appearance-heading">@Vm.T(_original == null ? Lang.AppearanceMenu.WBPaletteAdd : Lang.AppearanceMenu.WBPaletteEdit)</text>
+        <TextBox Class="palette-name" Text="@_name.Value" TextChanged="Rename" Watermark="@Vm.T(Lang.WorkbenchViewModel.WBPaletteNameHint)" />
         <div class="palette-fields">
             <div class="palette-column">
-                <text>@Vm.T(VexL.WBPaletteGroupLight)</text>
-                <TextBox Text="@_light.Value.Paper" TextChanged="LightPaper" Watermark="@Vm.T(VexL.WBPaletteColorPaper)" />
-                <TextBox Text="@_light.Value.Surface" TextChanged="LightSurface" Watermark="@Vm.T(VexL.WBPaletteColorSurface)" />
-                <TextBox Text="@_light.Value.Ink" TextChanged="LightInk" Watermark="@Vm.T(VexL.WBPaletteColorInk)" />
-                <TextBox Text="@_light.Value.Accent" TextChanged="LightAccent" Watermark="@Vm.T(VexL.WBPaletteColorAccent)" />
+                <text>@Vm.T(Lang.AppearanceMenu.WBPaletteGroupLight)</text>
+                <TextBox Text="@_light.Value.Paper" TextChanged="LightPaper" Watermark="@Vm.T(Lang.AppearanceMenu.WBPaletteColorPaper)" />
+                <TextBox Text="@_light.Value.Surface" TextChanged="LightSurface" Watermark="@Vm.T(Lang.AppearanceMenu.WBPaletteColorSurface)" />
+                <TextBox Text="@_light.Value.Ink" TextChanged="LightInk" Watermark="@Vm.T(Lang.AppearanceMenu.WBPaletteColorInk)" />
+                <TextBox Text="@_light.Value.Accent" TextChanged="LightAccent" Watermark="@Vm.T(Lang.AppearanceMenu.WBPaletteColorAccent)" />
             </div>
             <div class="palette-column palette-labels">
-                <text>@Vm.T(VexL.WBPaletteColorPaper)</text>
-                <text>@Vm.T(VexL.WBPaletteColorSurface)</text>
-                <text>@Vm.T(VexL.WBPaletteColorInk)</text>
-                <text>@Vm.T(VexL.WBPaletteColorAccent)</text>
+                <text>@Vm.T(Lang.AppearanceMenu.WBPaletteColorPaper)</text>
+                <text>@Vm.T(Lang.AppearanceMenu.WBPaletteColorSurface)</text>
+                <text>@Vm.T(Lang.AppearanceMenu.WBPaletteColorInk)</text>
+                <text>@Vm.T(Lang.AppearanceMenu.WBPaletteColorAccent)</text>
             </div>
             <div class="palette-column">
-                <text>@Vm.T(VexL.WBPaletteGroupDark)</text>
-                <TextBox Text="@_dark.Value.Paper" TextChanged="DarkPaper" Watermark="@Vm.T(VexL.WBPaletteColorPaper)" />
-                <TextBox Text="@_dark.Value.Surface" TextChanged="DarkSurface" Watermark="@Vm.T(VexL.WBPaletteColorSurface)" />
-                <TextBox Text="@_dark.Value.Ink" TextChanged="DarkInk" Watermark="@Vm.T(VexL.WBPaletteColorInk)" />
-                <TextBox Text="@_dark.Value.Accent" TextChanged="DarkAccent" Watermark="@Vm.T(VexL.WBPaletteColorAccent)" />
+                <text>@Vm.T(Lang.AppearanceMenu.WBPaletteGroupDark)</text>
+                <TextBox Text="@_dark.Value.Paper" TextChanged="DarkPaper" Watermark="@Vm.T(Lang.AppearanceMenu.WBPaletteColorPaper)" />
+                <TextBox Text="@_dark.Value.Surface" TextChanged="DarkSurface" Watermark="@Vm.T(Lang.AppearanceMenu.WBPaletteColorSurface)" />
+                <TextBox Text="@_dark.Value.Ink" TextChanged="DarkInk" Watermark="@Vm.T(Lang.AppearanceMenu.WBPaletteColorInk)" />
+                <TextBox Text="@_dark.Value.Accent" TextChanged="DarkAccent" Watermark="@Vm.T(Lang.AppearanceMenu.WBPaletteColorAccent)" />
             </div>
         </div>
         @if (!_light.Value.IsValid || !_dark.Value.IsValid)
         {
-            <text>@Vm.T(VexL.CustomColorInvalid)</text>
+            <text>@Vm.T(Lang.AppearanceMenu.CustomColorInvalid)</text>
         }
         <div class="palette-fields">
-            <Button @onclick="Cancel">@Vm.T(VexL.Cancel)</Button>
-            <Button Class="palette-save" IsEnabled="@(!string.IsNullOrWhiteSpace(_name.Value) && _light.Value.IsValid && _dark.Value.IsValid)" @onclick="Save">@Vm.T(VexL.Save)</Button>
+            <Button @onclick="Cancel">@Vm.T(Lang.WorkbenchView.Cancel)</Button>
+            <Button Class="palette-save" IsEnabled="@(!string.IsNullOrWhiteSpace(_name.Value) && _light.Value.IsValid && _dark.Value.IsValid)" @onclick="Save">@Vm.T(Lang.SettingsPane.Save)</Button>
         </div>
     }
     else
     {
-        <text class="appearance-heading">@Vm.T(VexL.AppearanceDensityTitle)</text>
+        <text class="appearance-heading">@Vm.T(Lang.AppearanceMenu.AppearanceDensityTitle)</text>
         <div class="appearance-switch">
             @foreach (var item in Densities)
             {
@@ -48,7 +48,7 @@
                 </div>
             }
         </div>
-        <text class="appearance-heading">@Vm.T(VexL.AppearanceModeTitle)</text>
+        <text class="appearance-heading">@Vm.T(Lang.AppearanceMenu.AppearanceModeTitle)</text>
         <div class="appearance-switch">
             @foreach (var item in Modes)
             {
@@ -57,7 +57,7 @@
                 </div>
             }
         </div>
-        <text class="appearance-heading">@Vm.T(VexL.WBTheme)</text>
+        <text class="appearance-heading">@Vm.T(Lang.AppearanceMenu.WBTheme)</text>
         <div class="appearance-swatches">
             @foreach (var item in Palettes)
             {
@@ -76,7 +76,7 @@
                     <text>@Vm.T(item.Label)</text>
                     @if (item.Recommended)
                     {
-                        <text class="recommended">@Vm.T(VexL.ChoiceRecommended)</text>
+                        <text class="recommended">@Vm.T(Lang.AppearanceMenu.ChoiceRecommended)</text>
                     }
                     @if (Theme.Palette == item.Key)
                     {
@@ -104,13 +104,13 @@
                 <svg class="swatch-letters" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5">
                     <path d="M8 1v14M1 8h14" />
                 </svg>
-                <text>@Vm.T(VexL.WBPaletteAdd)</text>
+                <text>@Vm.T(Lang.AppearanceMenu.WBPaletteAdd)</text>
             </Button>
         </div>
         @if (Theme.CurrentCustom is not null)
         {
-            <Button @onclick="Edit">@Vm.T(VexL.EditCustomPalette)</Button>
-            <Button @onclick="Remove">@Vm.T(VexL.DeleteCustomPalette)</Button>
+            <Button @onclick="Edit">@Vm.T(Lang.AppearanceMenu.EditCustomPalette)</Button>
+            <Button @onclick="Remove">@Vm.T(Lang.AppearanceMenu.DeleteCustomPalette)</Button>
         }
     }
 </div>
@@ -157,17 +157,17 @@
     private void Remove() => Theme.RemoveCustom(Theme.Palette);
     private static readonly (string Key, string Label)[] Densities =
         [
-        ("compact", VexL.DensityCompact), ("normal", VexL.DensityNormal), ("relaxed", VexL.DensityRelaxed)
+        ("compact", Lang.AppearanceMenu.DensityCompact), ("normal", Lang.AppearanceMenu.DensityNormal), ("relaxed", Lang.AppearanceMenu.DensityRelaxed)
         ];
     private static readonly (string Key, string Label)[] Modes =
         [
-        ("light", VexL.ThemeLight), ("dark", VexL.ThemeDark), ("system", VexL.ThemeSystem)
+        ("light", Lang.AppearanceMenu.ThemeLight), ("dark", Lang.AppearanceMenu.ThemeDark), ("system", Lang.AppearanceMenu.ThemeSystem)
         ];
     private static readonly (string Key, string Label, bool Recommended)[] Palettes =
         [
-        ("graphite", VexL.PaletteGraphite, true), ("indigo", VexL.PaletteIndigo, true), ("teal", VexL.PaletteTeal, true),
-        ("pine", VexL.PalettePine, true), ("sky", VexL.PaletteSky, false), ("amber", VexL.PaletteAmber, false),
-        ("crimson", VexL.PaletteCrimson, false), ("violet", VexL.PaletteViolet, false), ("terracotta", VexL.PaletteTerracotta, false)
+        ("graphite", Lang.AppearanceMenu.PaletteGraphite, true), ("indigo", Lang.AppearanceMenu.PaletteIndigo, true), ("teal", Lang.AppearanceMenu.PaletteTeal, true),
+        ("pine", Lang.AppearanceMenu.PalettePine, true), ("sky", Lang.AppearanceMenu.PaletteSky, false), ("amber", Lang.AppearanceMenu.PaletteAmber, false),
+        ("crimson", Lang.AppearanceMenu.PaletteCrimson, false), ("violet", Lang.AppearanceMenu.PaletteViolet, false), ("terracotta", Lang.AppearanceMenu.PaletteTerracotta, false)
         ];
 
     protected override void OnMount() => Theme.ThemeChanged += Invalidate;

@@ -295,16 +295,16 @@ public static class PlatformCopyService
             "<li style=\"margin:0 0 4px;font-size:" + FormatNumber(fontSize * 0.8) + "px;color:" + mutedColor + ";\">" +
             System.Net.WebUtility.HtmlEncode(pair.Value) + "</li>");
         return numbered + "\n<p style=\"margin:20px 0 8px;font-weight:700;color:" + headingColor +
-               ";\">" + L.T(L.Export.FootnoteHeading) + "</p>\n<ol style=\"margin:0;padding-left:22px;\">\n" + string.Join("\n", items) + "\n</ol>";
+               ";\">" + Lang.T(Lang.Export.FootnoteHeading) + "</p>\n<ol style=\"margin:0;padding-left:22px;\">\n" + string.Join("\n", items) + "\n</ol>";
     }
 
     private static string RenderSuffix(SocialCopyProfile profile, double fontSize, double leading, string accent, string mutedColor)
     {
         var line = FormatNumber(fontSize * (leading + 0.2)) + "px";
         var anchor = "<a href=\"" + profile.SuffixLinkUrl + "\" style=\"color:" + accent + ";font-weight:700;text-decoration:none;\">" +
-               System.Net.WebUtility.HtmlEncode(L.T(L.Export.BrandName)) + "</a>";
+               System.Net.WebUtility.HtmlEncode(Lang.T(Lang.Export.BrandName)) + "</a>";
         return "<p style=\"margin:20px 0 0;line-height:" + line + ";color:" + mutedColor + ";text-align:right;\">" +
-               L.T(L.Export.PublishSuffixFormat, anchor) + "</p>";
+               Lang.T(Lang.Export.PublishSuffixFormat, anchor) + "</p>";
     }
 
     private static string FormatNumber(double value)

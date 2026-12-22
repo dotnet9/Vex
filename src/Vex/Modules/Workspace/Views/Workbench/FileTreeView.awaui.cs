@@ -271,7 +271,7 @@ public sealed partial class FileTreeView
         }
         if (WindowManager is not { SupportsMultipleWindows: true } manager)
         {
-            Vm.SetStatus(T(VexL.OpenInNewWindow) + " · " + T(VexL.ErrorMessageCannotOpenLocationFormat));
+            Vm.SetStatus(T(Lang.FileTreeView.OpenInNewWindow) + " · " + T(Lang.WorkbenchView.ErrorMessageCannotOpenLocationFormat));
             return;
         }
         var key = "doc-window:" + Path.GetFullPath(path).ToLowerInvariant();
@@ -301,11 +301,11 @@ public sealed partial class FileTreeView
         }
         if (Vex.Core.Shell.ShellRevealService.Reveal(path))
         {
-            Vm.SetStatus(T(VexL.OpenFileLocation) + " · " + Path.GetFileName(path));
+            Vm.SetStatus(T(Lang.FileTreeView.OpenFileLocation) + " · " + Path.GetFileName(path));
         }
         else
         {
-            Vm.SetStatus(string.Format(T(VexL.ErrorMessageCannotOpenLocationFormat), Path.GetFileName(path)));
+            Vm.SetStatus(string.Format(T(Lang.WorkbenchView.ErrorMessageCannotOpenLocationFormat), Path.GetFileName(path)));
         }
     }
 
@@ -355,11 +355,11 @@ public sealed partial class FileTreeView
         }
         if (Vex.Core.Shell.ShellRevealService.Reveal(path))
         {
-            Vm.SetStatus(T(VexL.OpenFileLocation) + " · " + Path.GetFileName(path));
+            Vm.SetStatus(T(Lang.FileTreeView.OpenFileLocation) + " · " + Path.GetFileName(path));
         }
         else
         {
-            Vm.SetStatus(string.Format(T(VexL.ErrorMessageCannotOpenLocationFormat), Path.GetFileName(path)));
+            Vm.SetStatus(string.Format(T(Lang.WorkbenchView.ErrorMessageCannotOpenLocationFormat), Path.GetFileName(path)));
         }
     }
 
@@ -375,7 +375,7 @@ public sealed partial class FileTreeView
         if (clipboard is not null)
         {
             _ = clipboard.SetTextAsync(path);
-            Vm.SetStatus(T(VexL.WorkbenchCopied));
+            Vm.SetStatus(T(Lang.WorkbenchView.WorkbenchCopied));
         }
     }
 
@@ -666,7 +666,7 @@ public sealed partial class FileTreeView
                 new AwAUI.UI.Button
                 {
                     Class = "folder-more",
-                    AriaLabel = T(VexL.StatusViewMore),
+                    AriaLabel = T(Lang.FileTreeView.StatusViewMore),
                     OnClick = e =>
                     {
                         e.StopPropagation();

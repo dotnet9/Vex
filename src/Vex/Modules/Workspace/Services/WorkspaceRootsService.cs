@@ -132,7 +132,7 @@ public sealed class WorkspaceRootsService
             return _roots.First(r => string.Equals(r.Path, path, PathComparison));
         }
         var tree = _fileTree.LoadTree(path)
-            ?? throw new DirectoryNotFoundException(Vex.Core.L.T(Vex.Core.L.Workspace.FolderNotFoundFormat, path));
+            ?? throw new DirectoryNotFoundException(Vex.Core.Lang.T(Vex.Core.Lang.Workspace.FolderNotFoundFormat, path));
         var name = System.IO.Path.GetFileName(path);
         var root = new WorkspaceRoot(path, name.Length == 0 ? path : name, tree.Children);
         _roots.Add(root);

@@ -19,9 +19,9 @@
     }
     else
     {
-        <div class="tree-empty" role="button" aria-label="@T(VexL.OpenFolder)" @onclick="() => OpenFolderRequested?.Invoke()">
+        <div class="tree-empty" role="button" aria-label="@T(Lang.FileTreeView.OpenFolder)" @onclick="() => OpenFolderRequested?.Invoke()">
             <div class="tree-empty-dot" aria-hidden="true"></div>
-            <text class="tree-empty-hint">@T(VexL.OpenFolder)</text>
+            <text class="tree-empty-hint">@T(Lang.FileTreeView.OpenFolder)</text>
         </div>
     }
     @if (_menuVisible.Value)
@@ -30,25 +30,25 @@
         <div class="file-context-menu" style="position:fixed; left:@(_menuX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_menuY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="menu">
             @if (_menuIsFile.Value)
             {
-                <div class="menu-item" @onclick="() => OpenFromMenu()">@T(VexL.OpenFile)</div>
-                <div class="menu-item" @onclick="() => RenameFromMenu()">@T(VexL.Rename)</div>
-                <div class="menu-item" @onclick="() => DeleteFromMenu()">@T(VexL.MenuDeleteDocument)</div>
-                <div class="menu-item" @onclick="() => SaveTemplateFromMenu()">@T(VexL.TemplateSaveAsMenu)</div>
+                <div class="menu-item" @onclick="() => OpenFromMenu()">@T(Lang.FileTreeView.OpenFile)</div>
+                <div class="menu-item" @onclick="() => RenameFromMenu()">@T(Lang.FileTreeView.Rename)</div>
+                <div class="menu-item" @onclick="() => DeleteFromMenu()">@T(Lang.FileTreeView.MenuDeleteDocument)</div>
+                <div class="menu-item" @onclick="() => SaveTemplateFromMenu()">@T(Lang.FileTreeView.TemplateSaveAsMenu)</div>
             }
             else
             {
-                <div class="menu-item" @onclick="() => OpenInNewWindowFromMenu()">@T(VexL.OpenInNewWindow)</div>
-                <div class="menu-item" @onclick="() => CreateDocumentFromMenu()">@T(VexL.WorkbenchNew)</div>
-                <div class="menu-item" @onclick="() => RevealFolderFromMenu()">@T(VexL.OpenFolder)</div>
+                <div class="menu-item" @onclick="() => OpenInNewWindowFromMenu()">@T(Lang.FileTreeView.OpenInNewWindow)</div>
+                <div class="menu-item" @onclick="() => CreateDocumentFromMenu()">@T(Lang.FileTreeView.WorkbenchNew)</div>
+                <div class="menu-item" @onclick="() => RevealFolderFromMenu()">@T(Lang.FileTreeView.OpenFolder)</div>
                 @if (Vm.IsWorkspaceRoot(_menuPath.Value))
                 {
-                    <div class="menu-item retry-root" @onclick="RetryRoot">@T(VexL.RetryWatcher)</div>
-                    <div class="menu-item remove-root" @onclick="RemoveRoot">@T(VexL.WorkspaceRemoveRoot)</div>
+                    <div class="menu-item retry-root" @onclick="RetryRoot">@T(Lang.WorkbenchViewModel.RetryWatcher)</div>
+                    <div class="menu-item remove-root" @onclick="RemoveRoot">@T(Lang.FileTreeView.WorkspaceRemoveRoot)</div>
                 }
             }
-            <div class="menu-item" @onclick="RefreshFromMenu">@T(VexL.RefreshFiles)</div>
-            <div class="menu-item" @onclick="() => RevealFromMenu()">@T(VexL.OpenFileLocation)</div>
-            <div class="menu-item" @onclick="() => CopyPathFromMenu()">@T(VexL.CopyPath)</div>
+            <div class="menu-item" @onclick="RefreshFromMenu">@T(Lang.FileTreeView.RefreshFiles)</div>
+            <div class="menu-item" @onclick="() => RevealFromMenu()">@T(Lang.FileTreeView.OpenFileLocation)</div>
+            <div class="menu-item" @onclick="() => CopyPathFromMenu()">@T(Lang.FileTreeView.CopyPath)</div>
         </div>
     }
     @if (_previewVisible.Value)

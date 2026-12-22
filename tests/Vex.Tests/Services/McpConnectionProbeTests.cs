@@ -37,7 +37,7 @@ public sealed class McpConnectionProbeTests
     {
         var result = await McpConnectionProbe.ProbeAsync(string.Empty, "t");
         Assert.False(result.Success);
-        Assert.Equal(VexL.McpTestNotRunning, result.StatusKey);
+        Assert.Equal(Lang.McpConnectionProbe.McpTestNotRunning, result.StatusKey);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class McpConnectionProbeTests
         {
             var result = await McpConnectionProbe.ProbeAsync("http://127.0.0.1:" + port.ToString() + "/mcp/", "probe-token-123");
             Assert.True(result.Success, result.StatusKey);
-            Assert.Equal(VexL.McpTestSuccess, result.StatusKey);
+            Assert.Equal(Lang.McpConnectionProbe.McpTestSuccess, result.StatusKey);
         }
         finally
         {
@@ -64,7 +64,7 @@ public sealed class McpConnectionProbeTests
         {
             var result = await McpConnectionProbe.ProbeAsync("http://127.0.0.1:" + port.ToString() + "/mcp/", "wrong-token");
             Assert.False(result.Success);
-            Assert.Equal(VexL.McpTestUnauthorized, result.StatusKey);
+            Assert.Equal(Lang.McpConnectionProbe.McpTestUnauthorized, result.StatusKey);
         }
         finally
         {
@@ -78,7 +78,7 @@ public sealed class McpConnectionProbeTests
         var port = Random.Shared.Next(21000, 39000);
         var result = await McpConnectionProbe.ProbeAsync("http://127.0.0.1:" + port.ToString() + "/mcp/", "t");
         Assert.False(result.Success);
-        Assert.Equal(VexL.McpTestNotRunning, result.StatusKey);
+        Assert.Equal(Lang.McpConnectionProbe.McpTestNotRunning, result.StatusKey);
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public sealed class McpConnectionProbeTests
         {
             var result = await McpConnectionProbe.CallToolAsync("http://127.0.0.1:" + port.ToString() + "/mcp/", "probe-token-123", "vex_missing");
             Assert.False(result.Success);
-            Assert.Equal(VexL.McpAuditFailed, result.StatusKey);
+            Assert.Equal(Lang.McpConnectionProbe.McpAuditFailed, result.StatusKey);
             Assert.Contains("Unknown tool", result.Detail);
         }
         finally
@@ -102,6 +102,6 @@ public sealed class McpConnectionProbeTests
     public async Task CallToolAsync_EmptyEndpointReportsServiceRequired()
     {
         var result = await McpConnectionProbe.CallToolAsync(string.Empty, "t", "vex_ping", CancellationToken.None);
-        Assert.Equal(VexL.McpServiceRequired, result.StatusKey);
+        Assert.Equal(Lang.McpConnectionProbe.McpServiceRequired, result.StatusKey);
     }
 }

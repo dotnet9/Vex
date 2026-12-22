@@ -64,10 +64,10 @@ public sealed partial class StatusBarView
 
     private string ModeLabel() => T(Layout switch
     {
-        "instant" or "instant-map" => VexL.LayoutInstant,
-        "read" => VexL.LayoutRead,
-        "map" => VexL.LayoutMap,
-        _ => VexL.LayoutSource,
+        "instant" or "instant-map" => Lang.StatusBarView.LayoutInstant,
+        "read" => Lang.StatusBarView.LayoutRead,
+        "map" => Lang.StatusBarView.LayoutMap,
+        _ => Lang.StatusBarView.LayoutSource,
     });
 
     private string T(string key) => Vm.T(key);

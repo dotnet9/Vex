@@ -34,7 +34,7 @@ public sealed class AttachmentService
     {
         if (imageBytes.Length == 0)
         {
-            throw new ArgumentException(Vex.Core.L.T(Vex.Core.L.Attachment.EmptyImage), nameof(imageBytes));
+            throw new ArgumentException(Vex.Core.Lang.T(Vex.Core.Lang.Attachment.EmptyImage), nameof(imageBytes));
         }
         var assetsDirectory = ResolveRelativeDirectory(documentPath);
         Directory.CreateDirectory(assetsDirectory);

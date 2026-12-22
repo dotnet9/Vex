@@ -93,7 +93,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
             session = RequireSession();
             if (session.Roots.Any(existing => WorkspaceFileEnumeration.PathComparer.Equals(existing, root))
                 || session.Roots.Any(existing => IsWithin(existing, root) || IsWithin(root, existing)))
-                throw new InvalidOperationException(L.T(L.Workspace.OverlappingFolder));
+                throw new InvalidOperationException(Lang.T(Lang.Workspace.OverlappingFolder));
             WorkspaceFileMonitor monitor;
             try
             {
@@ -121,7 +121,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
             ObjectDisposedException.ThrowIf(_disposed, this);
             session = RequireSession();
             var index = session.ExtraRoots.FindIndex(existing => WorkspaceFileEnumeration.PathComparer.Equals(existing, root));
-            if (index < 0) throw new InvalidOperationException(L.T(L.Workspace.MountedFolderOnly));
+            if (index < 0) throw new InvalidOperationException(Lang.T(Lang.Workspace.MountedFolderOnly));
             var monitor = session.ExtraMonitors.ElementAtOrDefault(index);
             session.ExtraRoots.RemoveAt(index);
             if (monitor is not null)
@@ -212,7 +212,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
                 {
                     EnsureCurrent(session);
                     if (!session.Directories.TryGetValue(path, out var current) || !ReferenceEquals(cache, current))
-                        throw new OperationCanceledException(L.T(L.Workspace.DirectoryRemoved), session.Token);
+                        throw new OperationCanceledException(Lang.T(Lang.Workspace.DirectoryRemoved), session.Token);
                     
                     if (cache.Revision != revision) continue;
                     foreach (var entry in entries.Where(entry => entry.IsDirectory)) session.KnownDirectories.Add(entry.Path);
@@ -358,7 +358,7 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
             {
                 EnsureCurrent(session);
                 if (cache.Revision != revision || !session.Previews.TryGetValue(path, out var current) || !ReferenceEquals(cache, current))
-                    throw new OperationCanceledException(L.T(L.Workspace.SummaryExpired), session.Token);
+                    throw new OperationCanceledException(Lang.T(Lang.Workspace.SummaryExpired), session.Token);
                 return cache.Value = preview;
             }
         }
@@ -597,13 +597,13 @@ public sealed class WorkspaceFileService(IDocumentFileFactory documentFileFactor
     private Session RequireSession()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        return _session ?? throw new InvalidOperationException(L.T(L.Workspace.NoOpenWorkspace));
+        return _session ?? throw new InvalidOperationException(Lang.T(Lang.Workspace.NoOpenWorkspace));
     }
 
     private void EnsureCurrent(Session session)
     {
         if (!ReferenceEquals(_session, session) || session.Token.IsCancellationRequested || _disposed)
-            throw new OperationCanceledException(L.T(L.Workspace.Switched), session.Token);
+            throw new OperationCanceledException(Lang.T(Lang.Workspace.Switched), session.Token);
     }
 
     private static string ValidatePath(Session session, string path, bool directory, bool checkLinks = true)

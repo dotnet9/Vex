@@ -71,7 +71,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             AddRoot("写作项目", ["写作路线图", "发布与元数据", "素材清单", "访谈纪要"]);
             store.SaveAsync(Path.Combine(directory.FullName, "演示文档", "排版与写作.md"), string.Empty).GetAwaiter().GetResult();
             vm.SetMarkdown(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "parity-sample.md")));
-            vm.SetStatus(vm.T(VexL.WorkbenchReady));
+            vm.SetStatus(vm.T(Lang.WorkbenchViewModel.WorkbenchReady));
 
             var platform = new HeadlessPlatform { DefaultScale = 1 };
             var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
@@ -209,7 +209,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             Assert.Equal(previousStatus, vm.StatusText);
             platform.HeadlessStorageProvider.EnqueueSaveFile(HeadlessStorageFile.FromTempPath(beforeExportPath));
             vm.RunCommand("file.export-png");
-            Assert.Equal(vm.T(VexL.ErrorMessageCannotExportFormat, Path.GetFileName(beforeExportPath)), vm.StatusText);
+            Assert.Equal(vm.T(Lang.WorkbenchView.ErrorMessageCannotExportFormat, Path.GetFileName(beforeExportPath)), vm.StatusText);
             Assert.True(SpinWait.SpinUntil(() =>
             {
                 clock.Advance(platform.FrameInterval);
@@ -235,7 +235,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
                 Capture("export-menu-" + extension);
                 ScrollElementIntoView(root.RootElement.ByClass("export-" + extension));
                 Click(root.RootElement.ByClass("export-" + extension));
-                var success = vm.T(VexL.WorkbenchExportedFormat, Path.GetFileName(target));
+                var success = vm.T(Lang.WorkbenchViewModel.WorkbenchExportedFormat, Path.GetFileName(target));
                 Assert.True(SpinWait.SpinUntil(() =>
                 {
                     clock.Advance(platform.FrameInterval);
@@ -347,7 +347,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             Assert.NotEmpty(root.RootElement.CollectByClass("template-item"));
             Click(root.RootElement.ByClass("template-variant"));
             Capture("template-detailed");
-            Assert.True(ContainsText(root.RootElement.ByClass("template-variant"), vm.T(VexL.Outline)));
+            Assert.True(ContainsText(root.RootElement.ByClass("template-variant"), vm.T(Lang.TemplateCenter.Outline)));
             Click(root.RootElement.ByClass("template-variant"));
             Capture("template-outline");
             Click(root.RootElement.ByClass("template-search"));
@@ -410,8 +410,8 @@ public sealed partial class WorkbenchParityTests : IDisposable
             {
                 Click(root.RootElement.ByClass("language-trigger"));
                 Capture("languages-" + vm.I18n.Culture);
-                Assert.Equal(4, root.RootElement.CollectByClass("language-option").Count);
-                Assert.Equal(4, root.RootElement.CollectByClass("lang-chip").Count);
+                Assert.Equal(5, root.RootElement.CollectByClass("language-option").Count);
+                Assert.Equal(5, root.RootElement.CollectByClass("lang-chip").Count);
             }
             OpenLanguages();
             window.TypeKey(PhysicalKey.Escape);
@@ -429,11 +429,11 @@ public sealed partial class WorkbenchParityTests : IDisposable
                 Capture("language-selected-" + index);
                 Assert.Equal(vm.I18n.Cultures[index], vm.I18n.Culture);
                 Assert.Empty(root.RootElement.CollectByClass("language-list"));
-                Assert.True(ContainsText(root.RootElement.ByClass("tb-menu"), vm.T(VexL.MenuFile)));
+                Assert.True(ContainsText(root.RootElement.ByClass("tb-menu"), vm.T(Lang.WorkbenchViewModel.MenuFile)));
                 Assert.Equal(originalText, vm.Markdown);
                 Assert.True(vm.IsDirty);
                 vm.OpenPalette();
-                Assert.Equal(vm.T(VexL.WorkbenchSave), vm.FilteredCommands.Single(c => c.Key == "file.save").Title);
+                Assert.Equal(vm.T(Lang.TitleBar.WorkbenchSave), vm.FilteredCommands.Single(c => c.Key == "file.save").Title);
             }
             Click(root.RootElement.ByClass("toolbar-pin"));
             Capture("toolbar-unpinned");
@@ -549,7 +549,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             OpenLanguages();
             Click(root.RootElement.CollectByClass("language-option")[2]);
             Capture("english-map");
-            Assert.True(ContainsText(root.RootElement.ByClass("map-legend"), vm.T(VexL.MapLegendHeading)));
+            Assert.True(ContainsText(root.RootElement.ByClass("map-legend"), vm.T(Lang.MapPane.MapLegendHeading)));
             vm.I18n.Select(0);
             Capture("map-language-reset");
             var scene = root.RootElement.ByClass("map-scene");
@@ -687,10 +687,10 @@ public sealed partial class WorkbenchParityTests : IDisposable
             window.TypeKey(PhysicalKey.Enter);
             Capture("japanese-preferences");
             Assert.Equal("ja-JP", vm.I18n.Culture);
-            Assert.True(ContainsText(root.RootElement.ByClass("settings-head"), vm.T(VexL.PreferencesTitle)));
+            Assert.True(ContainsText(root.RootElement.ByClass("settings-head"), vm.T(Lang.SettingsPane.PreferencesTitle)));
             vm.I18n.Select(2);
             Capture("english-preferences");
-            Assert.True(ContainsText(root.RootElement.ByClass("settings-box"), vm.T(VexL.PrefGeneral)));
+            Assert.True(ContainsText(root.RootElement.ByClass("settings-box"), vm.T(Lang.SettingsPane.PrefGeneral)));
             vm.I18n.Select(0);
             Capture("preferences-language-reset");
             var tabs = root.RootElement.CollectByClass("pref-tab");
@@ -992,7 +992,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             Assert.Equal(post, platform.HeadlessClipboard.Text);
             platform.HeadlessClipboard.DenyAccess = true;
             vm.RunCommand("file.copy-zhihu");
-            Assert.Equal(vm.T(VexL.StatusShareUnavailable), vm.StatusText);
+            Assert.Equal(vm.T(Lang.WorkbenchView.StatusShareUnavailable), vm.StatusText);
             Assert.Equal(post, vm.Markdown);
             var documentRoot = vm.MountedRootPaths[0];
             var watched = Path.Combine(documentRoot, "外部新增.md");
@@ -1104,8 +1104,8 @@ public sealed partial class WorkbenchParityTests : IDisposable
                 Capture(capture + "-closed");
                 Assert.Empty(root.RootElement.CollectByClass("overlay-layer"));
             }
-            OpenDialogEnsure("file.rename", VexL.RenameFileTitle, "19-dlg-rename");
-            OpenDialogEnsure("file.delete", VexL.DeleteConfirmationTitle, "20-dlg-delete");
+            OpenDialogEnsure("file.rename", Lang.WorkbenchView.RenameFileTitle, "19-dlg-rename");
+            OpenDialogEnsure("file.delete", Lang.WorkbenchView.DeleteConfirmationTitle, "20-dlg-delete");
             vm.RunCommand("help.about");
             Assert.True(SpinWait.SpinUntil(() =>
             {
@@ -1114,10 +1114,10 @@ public sealed partial class WorkbenchParityTests : IDisposable
                 return root.RootElement.CollectByClass("about-box").Count > 0;
             }, TimeSpan.FromSeconds(2)));
             var aboutBox = root.RootElement.ByClass("about-box");
-            Assert.Contains(vm.T(VexL.AboutFullName), aboutBox.TextContent);
-            Assert.Contains(vm.T(VexL.AboutShortSlogan), aboutBox.TextContent);
-            Assert.Contains(vm.T(VexL.AboutLicenseValue), aboutBox.TextContent);
-            Assert.Contains(vm.T(VexL.AboutCopyrightValue), aboutBox.TextContent);
+            Assert.Contains(vm.T(Lang.AboutPane.AboutFullName), aboutBox.TextContent);
+            Assert.Contains(vm.T(Lang.AboutPane.AboutShortSlogan), aboutBox.TextContent);
+            Assert.Contains(vm.T(Lang.AboutPane.AboutLicenseValue), aboutBox.TextContent);
+            Assert.Contains(vm.T(Lang.AboutPane.AboutCopyrightValue), aboutBox.TextContent);
             Assert.NotNull(aboutBox.ByClass("about-version-badge"));
             Capture("21-dlg-about");
             Click(root.RootElement.CollectByClass("about-close")[0]);

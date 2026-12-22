@@ -254,27 +254,27 @@ public sealed partial class FormatToolbar
 
     private (int Slot, string Label)[] OverflowRows() => new[]
     {
-        (0, T(VexL.Undo)),
-        (1, T(VexL.Redo)),
-        (2, T(VexL.Bold)),
-        (3, T(VexL.Italic)),
-        (4, T(VexL.Strikethrough)),
-        (5, T(VexL.Highlight)),
-        (6, T(VexL.InlineCode)),
-        (7, T(VexL.Quote)),
-        (8, T(VexL.UnorderedList)),
-        (9, T(VexL.OrderedList)),
-        (10, T(VexL.TaskList)),
-        (11, T(VexL.Link)),
-        (12, T(VexL.Image)),
-        (13, T(VexL.Table)),
-        (14, T(VexL.CodeBlock)),
-        (15, T(VexL.MathBlock)),
-        (16, T(VexL.MenuMermaid)),
-        (17, T(VexL.HorizontalRule)),
-        (18, T(VexL.Footnote)),
-        (19, T(VexL.Superscript)),
-        (20, T(VexL.Subscript)),
+        (0, T(Lang.FormatToolbar.Undo)),
+        (1, T(Lang.FormatToolbar.Redo)),
+        (2, T(Lang.EditorPane.Bold)),
+        (3, T(Lang.EditorPane.Italic)),
+        (4, T(Lang.EditorPane.Strikethrough)),
+        (5, T(Lang.FormatToolbar.Highlight)),
+        (6, T(Lang.EditorPane.InlineCode)),
+        (7, T(Lang.EditorPane.Quote)),
+        (8, T(Lang.EditorPane.UnorderedList)),
+        (9, T(Lang.EditorPane.OrderedList)),
+        (10, T(Lang.EditorPane.TaskList)),
+        (11, T(Lang.EditorPane.Link)),
+        (12, T(Lang.FormatToolbar.Image)),
+        (13, T(Lang.FormatToolbar.Table)),
+        (14, T(Lang.FormatToolbar.CodeBlock)),
+        (15, T(Lang.FormatToolbar.MathBlock)),
+        (16, T(Lang.FormatToolbar.MenuMermaid)),
+        (17, T(Lang.FormatToolbar.HorizontalRule)),
+        (18, T(Lang.FormatToolbar.Footnote)),
+        (19, T(Lang.FormatToolbar.Superscript)),
+        (20, T(Lang.FormatToolbar.Subscript)),
     };
 
     private void RunSlot(int slot)
@@ -391,9 +391,9 @@ public sealed partial class FormatToolbar
 
     private void TaskLine() => Vm.ToggleTaskList(QuerySelection().StartOffset);
 
-    private void InsertLink() => InsertSnippet($"[{T(VexL.SnippetLink)}](https://example.com)");
+    private void InsertLink() => InsertSnippet($"[{T(Lang.McpContractTools.SnippetLink)}](https://example.com)");
 
-    private void InsertImageSnippet() => InsertSnippet($"![{T(VexL.SnippetImage)}](image.png)");
+    private void InsertImageSnippet() => InsertSnippet($"![{T(Lang.FormatToolbar.SnippetImage)}](image.png)");
 
     private readonly State<EditorSelectionInfo?> _tableSelection = new((EditorSelectionInfo?)null);
     private readonly State<string> _rows = new("3");
@@ -418,7 +418,7 @@ public sealed partial class FormatToolbar
             && Vm.InsertTable(selection, size)) CloseTable();
     }
 
-    private void InsertCodeBlock() => InsertSnippet($"\n```\n{T(VexL.SnippetCode)}\n```\n");
+    private void InsertCodeBlock() => InsertSnippet($"\n```\n{T(Lang.McpContractTools.SnippetCode)}\n```\n");
 
     private void InsertMath() => InsertSnippet("\n$$\nx^2 + y^2 = z^2\n$$\n");
 
@@ -461,7 +461,7 @@ public sealed partial class FormatToolbar
 
     private void InsertRule() => InsertSnippet("\n\n---\n\n");
 
-    private void InsertFootnote() => InsertSnippet($"[^1]\n\n[^1]: {T(VexL.SnippetFootnote)}\n");
+    private void InsertFootnote() => InsertSnippet($"[^1]\n\n[^1]: {T(Lang.McpContractTools.SnippetFootnote)}\n");
 
     private void InsertSnippet(string snippet)
     {
@@ -483,13 +483,13 @@ public sealed partial class FormatToolbar
 
     private string[] HeadingItems() => new[]
     {
-        T(VexL.BandHeadingBody),
-        T(VexL.Heading1),
-        T(VexL.Heading2),
-        T(VexL.Heading3),
-        T(VexL.Heading4),
-        T(VexL.Heading5),
-        T(VexL.Heading6),
+        T(Lang.FormatToolbar.BandHeadingBody),
+        T(Lang.EditorPane.Heading1),
+        T(Lang.EditorPane.Heading2),
+        T(Lang.FormatToolbar.Heading3),
+        T(Lang.FormatToolbar.Heading4),
+        T(Lang.FormatToolbar.Heading5),
+        T(Lang.FormatToolbar.Heading6),
     };
 
     private void OnHeadingLevelChanged(int level)

@@ -4,41 +4,41 @@
     <CodeEditor Class="source-editor" TabSize="@Vm.Writing.IndentSize" InsertSpaces="true" LanguageId="@EditorLanguageId" Borderless="true" ShowLineNumbers="@Vm.Writing.LineNumbers" WordWrap="@Vm.Writing.Wrap" ShowMinimap="false" ShowIndentGuides="false" ShowCodeLens="false" StickyScroll="false" BracketPairColorizationEnabled="false" FontFamily="@Fonts()" FontSize="@Vm.EditorFontSize" LineHeightPx="@(Vm.EditorFontSize * 1.75)" Text="@(_draft?.State.Value ?? Vm.Markdown)" OnTextChanged="OnDraftInput" OnReady="OnReady" OnCursorPositionChanged="OnCursorChanged" />
     @if (_selectionActive.Value && Vm.Layout is "source" or "source-render" or "source-map" or "three")
     {
-        <div class="selection-toolbar" role="toolbar" aria-label="@T(VexL.Bold)">
-            <div class="selection-tool" role="button" aria-label="@T(VexL.Bold)" @onclick="WrapBold">
+        <div class="selection-toolbar" role="toolbar" aria-label="@T(Lang.EditorPane.Bold)">
+            <div class="selection-tool" role="button" aria-label="@T(Lang.EditorPane.Bold)" @onclick="WrapBold">
                 <text>B</text>
             </div>
-            <div class="selection-tool" role="button" aria-label="@T(VexL.Italic)" @onclick="WrapItalic">
+            <div class="selection-tool" role="button" aria-label="@T(Lang.EditorPane.Italic)" @onclick="WrapItalic">
                 <text>I</text>
             </div>
-            <div class="selection-tool" role="button" aria-label="@T(VexL.Strikethrough)" @onclick="WrapStrikethrough">
+            <div class="selection-tool" role="button" aria-label="@T(Lang.EditorPane.Strikethrough)" @onclick="WrapStrikethrough">
                 <text>S</text>
             </div>
             <span class="selection-divider" />
-            <div class="selection-tool" role="button" aria-label="@T(VexL.InlineCode)" @onclick="WrapInlineCode">
+            <div class="selection-tool" role="button" aria-label="@T(Lang.EditorPane.InlineCode)" @onclick="WrapInlineCode">
                 <text>‹›</text>
             </div>
-            <div class="selection-tool" role="button" aria-label="@T(VexL.Link)" @onclick="SelectionLink">
+            <div class="selection-tool" role="button" aria-label="@T(Lang.EditorPane.Link)" @onclick="SelectionLink">
                 <text>🔗</text>
             </div>
             <span class="selection-divider" />
-            <div class="selection-tool" role="button" aria-label="@T(VexL.Heading1)" @onclick="() => SelectionHeading(1)">
+            <div class="selection-tool" role="button" aria-label="@T(Lang.EditorPane.Heading1)" @onclick="() => SelectionHeading(1)">
                 <text>H1</text>
             </div>
-            <div class="selection-tool" role="button" aria-label="@T(VexL.Heading2)" @onclick="() => SelectionHeading(2)">
+            <div class="selection-tool" role="button" aria-label="@T(Lang.EditorPane.Heading2)" @onclick="() => SelectionHeading(2)">
                 <text>H2</text>
             </div>
             <span class="selection-divider" />
-            <div class="selection-tool" role="button" aria-label="@T(VexL.UnorderedList)" @onclick="SelectionUnorderedList">
+            <div class="selection-tool" role="button" aria-label="@T(Lang.EditorPane.UnorderedList)" @onclick="SelectionUnorderedList">
                 <text>•</text>
             </div>
-            <div class="selection-tool" role="button" aria-label="@T(VexL.OrderedList)" @onclick="SelectionOrderedList">
+            <div class="selection-tool" role="button" aria-label="@T(Lang.EditorPane.OrderedList)" @onclick="SelectionOrderedList">
                 <text>1.</text>
             </div>
-            <div class="selection-tool" role="button" aria-label="@T(VexL.TaskList)" @onclick="SelectionTaskList">
+            <div class="selection-tool" role="button" aria-label="@T(Lang.EditorPane.TaskList)" @onclick="SelectionTaskList">
                 <text>☑</text>
             </div>
-            <div class="selection-tool" role="button" aria-label="@T(VexL.Quote)" @onclick="SelectionQuote">
+            <div class="selection-tool" role="button" aria-label="@T(Lang.EditorPane.Quote)" @onclick="SelectionQuote">
                 <text>❝</text>
             </div>
             <span class="selection-divider" />

@@ -43,23 +43,23 @@ public sealed partial class GuideBar
     private string T(string key) => Vm.T(key);
 
     private string TitleKey => Vm.GuideMode is "intro"
-        ? VexL.GuideIntroTitle
+        ? Lang.GuideBar.GuideIntroTitle
         : WorkbenchViewModel.GuideSteps[Math.Max(0, Math.Min(Vm.GuideStep, Vm.GuideStepCount - 1))][0];
 
     private string DescriptionKey => Vm.GuideMode switch
     {
-        "intro" => VexL.GuideIntroText,
+        "intro" => Lang.GuideBar.GuideIntroText,
         "result" or "final" => WorkbenchViewModel.GuideSteps[Math.Max(0, Math.Min(Vm.GuideStep, Vm.GuideStepCount - 1))][2],
         _ => Hint ?? WorkbenchViewModel.GuideSteps[Math.Max(0, Math.Min(Vm.GuideStep, Vm.GuideStepCount - 1))][1],
     };
 
     private string TipKey => Vm.GuideStep switch
     {
-        0 => VexL.GuideGateLayout,
-        1 => VexL.GuideGateOutline,
-        2 => VexL.GuideGateTypography,
-        4 => VexL.GuideAct5Step2,
-        5 => VexL.GuideAct6Menu,
+        0 => Lang.GuideBar.GuideGateLayout,
+        1 => Lang.GuideBar.GuideGateOutline,
+        2 => Lang.WorkbenchView.GuideGateTypography,
+        4 => Lang.GuideBar.GuideAct5Step2,
+        5 => Lang.GuideBar.GuideAct6Menu,
         _ => string.Empty,
     };
 

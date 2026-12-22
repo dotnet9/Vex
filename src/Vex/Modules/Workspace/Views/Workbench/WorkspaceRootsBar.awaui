@@ -10,8 +10,8 @@
                     <div @key="path" class="root-row @(path == _activeRoot?.Value ? "root-active" : null)">
                         <text class="root-name" @onclick="() => ActivateRoot(path)">@System.IO.Path.GetFileName(path)</text>
                         <div class="root-actions">
-                            <Button Class="root-retry" AriaLabel="@T(VexL.RetryWatcher)" @onclick="() => RetryWatcher(path)">⟳</Button>
-                            <Button Class="root-remove" AriaLabel="@T(VexL.WorkspaceRemoveRoot)" @onclick="() => RemoveRoot(path)">×</Button>
+                            <Button Class="root-retry" AriaLabel="@T(Lang.WorkbenchViewModel.RetryWatcher)" @onclick="() => RetryWatcher(path)">⟳</Button>
+                            <Button Class="root-remove" AriaLabel="@T(Lang.FileTreeView.WorkspaceRemoveRoot)" @onclick="() => RemoveRoot(path)">×</Button>
                         </div>
                     </div>
                 }
@@ -22,12 +22,12 @@
         <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
             <path d="M12 5v14M5 12h14" />
         </svg>
-        <text>@T(VexL.WorkspaceAddRoot)</text>
+        <text>@T(Lang.WorkbenchView.WorkspaceAddRoot)</text>
     </Button>
     @if (_showRecentFolders.Value && Vm.RecentFolderPaths is { Count: > 0 } recentFolders)
     {
         <div class="menu-dismiss" @onclick="ToggleRecentFolders"></div>
-        <div class="recent-folders-menu" role="menu" aria-label="@T(VexL.RecentFolders)">
+        <div class="recent-folders-menu" role="menu" aria-label="@T(Lang.WorkspaceRootsBar.RecentFolders)">
             @foreach (var path in recentFolders)
             {
                 <div @key="path" class="recent-folder-item" role="menuitem" @onclick="() => ChooseRecentFolder(path)">
@@ -39,7 +39,7 @@
     }
     @if (Vm.RecentFolderPaths is { Count: > 0 })
     {
-        <Button Class="roots-more recent-folders" AriaLabel="@T(VexL.RecentFolders)" @onclick="ToggleRecentFolders">
+        <Button Class="roots-more recent-folders" AriaLabel="@T(Lang.WorkspaceRootsBar.RecentFolders)" @onclick="ToggleRecentFolders">
             <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 7v5l3 2" />
@@ -49,7 +49,7 @@
     @if (_showSort.Value)
     {
         <div class="menu-dismiss" @onclick="ToggleSort"></div>
-        <div class="files-sort-menu" role="menu" aria-label="@T(VexL.SortFiles)">
+        <div class="files-sort-menu" role="menu" aria-label="@T(Lang.WorkspaceRootsBar.SortFiles)">
             @foreach (var (key, label) in SortChoices)
             {
                 <div @key="key" class="files-sort-item @(Vm.FileSortKey == key ? "checked" : null)" role="menuitem" aria-checked="@(Vm.FileSortKey == key)" @onclick='() => ChooseSort(key)'>
@@ -59,19 +59,19 @@
             }
         </div>
     }
-    <Button Class="roots-more files-sort" AriaLabel="@T(VexL.SortFiles)" @onclick="ToggleSort">
+    <Button Class="roots-more files-sort" AriaLabel="@T(Lang.WorkspaceRootsBar.SortFiles)" @onclick="ToggleSort">
         <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
             <path d="M3 6h18M6 12h12M10 18h4" />
         </svg>
     </Button>
-    <Button Class="roots-more" AriaLabel="@T(VexL.StatusViewMore)" @onclick="ToggleRoots">
+    <Button Class="roots-more" AriaLabel="@T(Lang.FileTreeView.StatusViewMore)" @onclick="ToggleRoots">
         <svg class="panel-icon" viewBox="0 0 24 24" fill="currentColor">
             <circle cx="12" cy="5" r="1.7" />
             <circle cx="12" cy="12" r="1.7" />
             <circle cx="12" cy="19" r="1.7" />
         </svg>
     </Button>
-    <Button Class="roots-more" AriaLabel="@T(VexL.OpenFolder)" @onclick='() => Vm.RunCommand("file.open-folder")'>
+    <Button Class="roots-more" AriaLabel="@T(Lang.FileTreeView.OpenFolder)" @onclick='() => Vm.RunCommand("file.open-folder")'>
         <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
         </svg>

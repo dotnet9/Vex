@@ -36,9 +36,9 @@ public sealed partial class SettingsPane
     private readonly State<string> _exportDirectory = new(string.Empty);
     private Vex.Modules.Mcp.Services.McpAuditEntry[] _auditEntries = [];
     private static readonly int[] McpTabChoices = [0, 1, 2];
-    private static readonly string[] McpTabKeys = [VexL.PrefMcpServer, VexL.PrefMcpClients, VexL.McpTabAudit];
+    private static readonly string[] McpTabKeys = [Lang.SettingsPane.PrefMcpServer, Lang.SettingsPane.PrefMcpClients, Lang.SettingsPane.McpTabAudit];
     private readonly State<int> _mcpClientTab = new(0);
-    private static readonly string[] McpClientTabKeys = [VexL.McpHttpConfig, VexL.McpStdioBridge];
+    private static readonly string[] McpClientTabKeys = [Lang.SettingsPane.McpHttpConfig, Lang.SettingsPane.McpStdioBridge];
 
     private string McpClientTabClass(int index) => _mcpClientTab.Value == index ? "pref-tab on" : "pref-tab";
 
@@ -54,37 +54,37 @@ public sealed partial class SettingsPane
     private WritingPreferences Options => Vm.Writing;
     private string T(string key) => Vm.T(key);
     private static readonly int[] Weights = [300, 400, 700];
-    private static readonly string[] MotionKeys = [VexL.MotionFull, VexL.MotionReduced, VexL.MotionOff];
-    private static readonly string[] RadiusKeys = [VexL.RadiusSquare, VexL.RadiusCompact, VexL.RadiusStandard];
+    private static readonly string[] MotionKeys = [Lang.SettingsPane.MotionFull, Lang.SettingsPane.MotionReduced, Lang.SettingsPane.MotionOff];
+    private static readonly string[] RadiusKeys = [Lang.SettingsPane.RadiusSquare, Lang.SettingsPane.RadiusCompact, Lang.SettingsPane.RadiusStandard];
     private static readonly int[] Choices = [0, 1, 2];
     private static readonly int[] EncodingChoices = [0, 1, 2];
     private static readonly string[] EncodingKeys = ["utf-8", "utf-8-bom", "GB18030"];
-    private static readonly string[] EncodingLabelKeys = [VexL.EncodingUtf8, VexL.EncodingUtf8Bom, VexL.EncodingGb18030];
+    private static readonly string[] EncodingLabelKeys = [Lang.SettingsPane.EncodingUtf8, Lang.SettingsPane.EncodingUtf8Bom, Lang.SettingsPane.EncodingGb18030];
     private static readonly int[] NewlineChoices = [0, 1, 2];
     private static readonly string[] NewlineKeys = ["system", "lf", "crlf"];
-    private static readonly string[] NewlineLabelKeys = [VexL.NewlineSystem, VexL.NewlineLf, VexL.NewlineCrlf];
+    private static readonly string[] NewlineLabelKeys = [Lang.SettingsPane.NewlineSystem, Lang.SettingsPane.NewlineLf, Lang.SettingsPane.NewlineCrlf];
     private static readonly int[] ExportFormatChoices = [0, 1, 2, 3, 4];
     private static readonly string[] ExportFormatKeys = ["html", "md", "pdf", "png", "docx"];
     private static readonly int[] ImagePasteChoices = [0, 1, 2];
     private static readonly string[] ImagePasteModeKeys = ["file", "base64", "skip"];
-    private static readonly string[] ImagePasteLabelKeys = [VexL.ImagePasteFile, VexL.ImagePasteBase64, VexL.ImagePasteSkip];
+    private static readonly string[] ImagePasteLabelKeys = [Lang.SettingsPane.ImagePasteFile, Lang.SettingsPane.ImagePasteBase64, Lang.SettingsPane.ImagePasteSkip];
 
     private readonly State<string> _linkOpenMode = new("app");
     private readonly State<string> _directoryAction = new("explorer");
     private static readonly (string Key, string Label)[] DirectoryActions =
     [
-        ("tree", VexL.LinkAddToTree),
-        ("explorer", VexL.LinkOpenExplorer),
-        ("editor", VexL.LinkOpenEditor)
+        ("tree", Lang.SettingsPane.LinkAddToTree),
+        ("explorer", Lang.SettingsPane.LinkOpenExplorer),
+        ("editor", Lang.SettingsPane.LinkOpenEditor)
     ];
     private readonly State<string[]> _editorNames = new([]);
     private readonly List<string> _editorPaths = [];
     private string _externalEditorPath = string.Empty;
     private static readonly (string Key, string Label)[] LinkOpenModes =
     [
-        ("app", VexL.LinkOpenInApp),
-        ("explorer", VexL.LinkOpenExplorer),
-        ("editor", VexL.LinkOpenEditor),
+        ("app", Lang.SettingsPane.LinkOpenInApp),
+        ("explorer", Lang.SettingsPane.LinkOpenExplorer),
+        ("editor", Lang.SettingsPane.LinkOpenEditor),
     ];
 
     protected override void OnMount()
@@ -119,7 +119,7 @@ public sealed partial class SettingsPane
 
     private void UpdateLabels()
     {
-        _weights = [T(VexL.PrefWeightLight), T(VexL.PrefWeightRegular), T(VexL.PrefWeightBold)];
+        _weights = [T(Lang.SettingsPane.PrefWeightLight), T(Lang.SettingsPane.PrefWeightRegular), T(Lang.SettingsPane.PrefWeightBold)];
         _fileActions = LinkOpenModes.Select(option => T(option.Label)).ToArray();
         _folderActions = DirectoryActions.Select(option => T(option.Label)).ToArray();
     }
@@ -201,7 +201,7 @@ public sealed partial class SettingsPane
 
     private string Active(int index) => _section.Value == index ? "pref-tab on" : "pref-tab";
     private static string Choice(bool active) => active ? "pref-choice on" : "pref-choice";
-    private string Switch(bool active) => T(active ? VexL.SettingsOn : VexL.SettingsOff);
+    private string Switch(bool active) => T(active ? Lang.GitPane.SettingsOn : Lang.GitPane.SettingsOff);
     private void Select(int index) => _section.Value = index;
     private void Close() => Closed?.Invoke();
     private void Apply(WritingPreferences options) => Vm.ConfigureWriting(options);
@@ -239,7 +239,7 @@ public sealed partial class SettingsPane
         var paths = scanned.Select(pair => pair.Path).ToList();
         if (!string.IsNullOrWhiteSpace(_externalEditorPath) && !paths.Contains(_externalEditorPath, StringComparer.OrdinalIgnoreCase))
         {
-            names.Insert(0, T(VexL.SettingsCustom));
+            names.Insert(0, T(Lang.SettingsPane.SettingsCustom));
             paths.Insert(0, _externalEditorPath);
         }
         _editorPaths.Clear();
@@ -299,8 +299,8 @@ public sealed partial class SettingsPane
             if (Root?.StorageProvider is not { } storage) return;
             var file = await storage.OpenFileAsync(new FilePickerOptions
             {
-                Title = T(VexL.PrefExternalEditor),
-                FileTypes = { new FilePickerFileType(T(VexL.PrefExternalEditor)) { Patterns = { OperatingSystem.IsWindows() ? "*.exe" : "*" } } },
+                Title = T(Lang.SettingsPane.PrefExternalEditor),
+                FileTypes = { new FilePickerFileType(T(Lang.SettingsPane.PrefExternalEditor)) { Patterns = { OperatingSystem.IsWindows() ? "*.exe" : "*" } } },
             });
             if (file is null) return;
             _externalEditorPath = file.Path;
@@ -320,13 +320,13 @@ public sealed partial class SettingsPane
         if (Root?.StorageProvider is not { } storage) return;
         try
         {
-            var folder = await storage.OpenFolderAsync(new AwAUI.Platform.FilePickerOptions { Title = T(VexL.McpAllowedFolder) });
+            var folder = await storage.OpenFolderAsync(new AwAUI.Platform.FilePickerOptions { Title = T(Lang.SettingsPane.McpAllowedFolder) });
             if (folder is not null) Vm.SetMcpAccess("CustomFolder", folder.Path);
         }
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[MCP.Scope] {error.Message}", error);
-            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenFolder));
+            Vm.SetStatus(T(Lang.GitViewModel.ErrorMessageCannotOpenFolder));
         }
     }
 
@@ -404,7 +404,7 @@ public sealed partial class SettingsPane
             return;
         }
         _ = clipboard.SetTextAsync(text);
-        Vm.SetStatus(Vm.T(VexL.StatusBlockCopied));
+        Vm.SetStatus(Vm.T(Lang.SettingsPane.StatusBlockCopied));
     }
 
     private void RefreshAudit()

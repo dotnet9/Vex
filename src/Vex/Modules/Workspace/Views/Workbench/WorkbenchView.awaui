@@ -1,44 +1,44 @@
 <div class="ws-root @(_gitVisible.Value ? "git-mode" : null)" data-theme="@_theme.Value" data-palette="@_palette.Value" data-kbd="@(_kbdMode.Value ? "1" : null)" style="@CustomColors.Value" @onkeydown="OnGlobalKeyDown" @onpointerdown="OnRootPointerDown" @onpointermove="OnRootPointerMove" @onpointerup="OnRootPointerUp" @ondragenter="OnRootDragEnter" @ondragover="OnRootDragOver" @ondragleave="OnRootDragLeave" @ondrop="OnRootDrop">
-    <TitleBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" FilesVisible="@FilesVisible" OutlineVisible="@OutlineVisible" ToggleFiles="ToggleFileList" ToggleOutline="ToggleOutline" OpenRecent="OpenRecent" />
+    <TitleBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" FilesVisible="@FilesVisible" OutlineVisible="@OutlineVisible" ToggleFiles="ToggleFileList" ToggleOutline="ToggleOutline" OpenRecent="OpenRecent" OpenLanguageManager="ToggleLanguageManager" />
     @if (_saveFailureVisible?.Value is true)
     {
         <div class="notice-row" data-kind="error" role="alert">
             <div class="notice-msg">
-                <text class="notice-strong">@Vm.T(VexL.NoticeSaveFailedFormat, Vm.SaveFailurePath ?? string.Empty)</text>
+                <text class="notice-strong">@Vm.T(Lang.WorkbenchView.NoticeSaveFailedFormat, Vm.SaveFailurePath ?? string.Empty)</text>
             </div>
-            <Button Class="notice-act" @onclick="RetrySave">@T(VexL.NoticeRetrySave)</Button>
-            <Button Class="notice-x" AriaLabel="@T(VexL.NoticeDismiss)" @onclick="() => Vm.ClearSaveFailure()">×</Button>
+            <Button Class="notice-act" @onclick="RetrySave">@T(Lang.WorkbenchView.NoticeRetrySave)</Button>
+            <Button Class="notice-x" AriaLabel="@T(Lang.WorkbenchView.NoticeDismiss)" @onclick="() => Vm.ClearSaveFailure()">×</Button>
         </div>
     }
     @if (Vm.DraftWriteFailed)
     {
         <div class="notice-row" data-kind="error" role="alert">
             <div class="notice-msg">
-                <text class="notice-strong">@Vm.T(VexL.NoticeSaveFailedFormat, T(VexL.SaveDetailsDraftLabel))</text>
+                <text class="notice-strong">@Vm.T(Lang.WorkbenchView.NoticeSaveFailedFormat, T(Lang.TitleBar.SaveDetailsDraftLabel))</text>
             </div>
-            <Button Class="notice-act" @onclick="Vm.RetryDraft">@T(VexL.NoticeRetrySave)</Button>
+            <Button Class="notice-act" @onclick="Vm.RetryDraft">@T(Lang.WorkbenchView.NoticeRetrySave)</Button>
         </div>
     }
     @if (_noticeExternal.Value)
     {
         <div class="notice-row" role="status">
             <div class="notice-msg">
-                <text class="notice-strong">@T(VexL.ReviewExternalTitle)</text>
-                <text>@T(VexL.NoticeExternalBody)</text>
+                <text class="notice-strong">@T(Lang.WorkbenchView.ReviewExternalTitle)</text>
+                <text>@T(Lang.WorkbenchView.NoticeExternalBody)</text>
             </div>
-            <Button Class="notice-act" @onclick="ShowExternalConflict">@T(VexL.NoticeExternalCompare)</Button>
-            <Button Class="notice-x" AriaLabel="@T(VexL.NoticeDismiss)" @onclick="DismissExternalNotice">×</Button>
+            <Button Class="notice-act" @onclick="ShowExternalConflict">@T(Lang.WorkbenchView.NoticeExternalCompare)</Button>
+            <Button Class="notice-x" AriaLabel="@T(Lang.WorkbenchView.NoticeDismiss)" @onclick="DismissExternalNotice">×</Button>
         </div>
     }
     @if (_noticeDrafts.Value is { Count: > 0 } pendingDrafts)
     {
         <div class="notice-row" role="status">
             <div class="notice-msg">
-                <text class="notice-strong">@Vm.T(VexL.NoticeDraftsFormat, pendingDrafts.Count)</text>
-                <text>@T(VexL.DraftHint)</text>
+                <text class="notice-strong">@Vm.T(Lang.WorkbenchView.NoticeDraftsFormat, pendingDrafts.Count)</text>
+                <text>@T(Lang.WorkbenchView.DraftHint)</text>
             </div>
-            <Button Class="notice-act primary" @onclick="() => OpenDraftFile(pendingDrafts[0])">@T(VexL.NoticeDraftsOpen)</Button>
-            <Button Class="notice-act" @onclick="DismissDraftNotice">@T(VexL.DraftLater)</Button>
+            <Button Class="notice-act primary" @onclick="() => OpenDraftFile(pendingDrafts[0])">@T(Lang.WorkbenchView.NoticeDraftsOpen)</Button>
+            <Button Class="notice-act" @onclick="DismissDraftNotice">@T(Lang.WorkbenchView.DraftLater)</Button>
         </div>
     }
     <div class="ws-frame" data-layout="@_layout.Value">
@@ -51,8 +51,8 @@
         {
             <div class="left-column" style="width:@(_sidebarWidth.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;">
                 <div class="panel-head">
-                    <text class="panel-title">@T(VexL.SidebarFilesList)</text>
-                    <Button Class="panel-close" AriaLabel="@T(VexL.NavFilesCollapse)" @onclick="ToggleFileList">
+                    <text class="panel-title">@T(Lang.WorkbenchView.SidebarFilesList)</text>
+                    <Button Class="panel-close" AriaLabel="@T(Lang.TitleBar.NavFilesCollapse)" @onclick="ToggleFileList">
                         <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                             <path d="M6 6l12 12M18 6 6 18" />
                         </svg>
@@ -64,20 +64,20 @@
                             <circle cx="10" cy="10" r="6" />
                             <path d="m15 15 5 5" />
                         </svg>
-                        <TextBox Class="filter-text" Text="@_searchQuery.Value" TextChanged="OnSearchQueryChanged" Watermark="@T(_searchBody.Value ? VexL.SearchPlaceholder : VexL.SidebarFilesFilterPlaceholder)" />
+                        <TextBox Class="filter-text" Text="@_searchQuery.Value" TextChanged="OnSearchQueryChanged" Watermark="@T(_searchBody.Value ? Lang.WorkbenchView.SearchPlaceholder : Lang.WorkbenchView.SidebarFilesFilterPlaceholder)" />
                         @if (_searchQuery.Value.Length > 0)
                         {
-                            <Button Class="panel-close" AriaLabel="@T(VexL.ClearSearch)" @onclick="() => OnSearchQueryChanged(string.Empty)">×</Button>
+                            <Button Class="panel-close" AriaLabel="@T(Lang.OutlinePane.ClearSearch)" @onclick="() => OnSearchQueryChanged(string.Empty)">×</Button>
                         }
                     </div>
-                    <Button Class="panel-close scope-button @(_searchBody.Value ? "on" : null)" AriaLabel="@T(VexL.SearchPlaceholder)" @onclick="ToggleSearchScope">
+                    <Button Class="panel-close scope-button @(_searchBody.Value ? "on" : null)" AriaLabel="@T(Lang.WorkbenchView.SearchPlaceholder)" @onclick="ToggleSearchScope">
                         <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                             <path d="M14 2H5v20h14V7zM14 2v5h5" />
                             <circle cx="10" cy="13" r="3" />
                             <path d="m12 15 4 4" />
                         </svg>
                     </Button>
-                    <Button Class="panel-close files-toggle" AriaLabel="@T(_fileListMode.Value == "list" ? VexL.SwitchToTreeView : VexL.SwitchToListView)" @onclick="ToggleFileListMode">
+                    <Button Class="panel-close files-toggle" AriaLabel="@T(_fileListMode.Value == "list" ? Lang.WorkbenchView.SwitchToTreeView : Lang.WorkbenchView.SwitchToListView)" @onclick="ToggleFileListMode">
                         @if (_fileListMode.Value == "list")
                         {
                             <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -105,11 +105,11 @@
                 }
                 else
                 {
-                    <text class="search-empty">@T(_searchBusy?.State.Value == true ? VexL.SidebarFilesLoading : VexL.QuickOpenEmpty)</text>
+                    <text class="search-empty">@T(_searchBusy?.State.Value == true ? Lang.WorkbenchView.SidebarFilesLoading : Lang.CommandPalette.QuickOpenEmpty)</text>
                 }
                 <WorkspaceRootsBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" RemoveRequested="RequestRemoveRoot" />
             </div>
-            <div class="sidebar-splitter" role="separator" aria-label="@T(VexL.SidebarResize)" tabindex="0" @onpointerdown="OnSidebarResizeStart">
+            <div class="sidebar-splitter" role="separator" aria-label="@T(Lang.WorkbenchView.SidebarResize)" tabindex="0" @onpointerdown="OnSidebarResizeStart">
                 <div class="splitter-pill" aria-hidden="true"></div>
             </div>
         }
@@ -124,15 +124,15 @@
                 @if (Vm.IsWelcome)
                 {
                     <div class="workspace-welcome">
-                        <text class="welcome-kicker">@T(VexL.WelcomeKicker)</text>
-                        <text class="welcome-heading">@T(VexL.WelcomeHeading)</text>
-                        <text class="welcome-note">@T(VexL.WelcomeOpen)</text>
-                        <text class="welcome-note">@T(VexL.WelcomeOutline)</text>
+                        <text class="welcome-kicker">@T(Lang.WorkbenchView.WelcomeKicker)</text>
+                        <text class="welcome-heading">@T(Lang.WorkbenchView.WelcomeHeading)</text>
+                        <text class="welcome-note">@T(Lang.WorkbenchView.WelcomeOpen)</text>
+                        <text class="welcome-note">@T(Lang.WorkbenchView.WelcomeOutline)</text>
                         <div class="welcome-actions">
-                            <Button Class="dlg-btn primary welcome-new" @onclick="NewDocument">@T(VexL.TemplateUseNewDocument)</Button>
-                            <Button Class="dlg-btn welcome-open" @onclick="OpenFile">@T(VexL.WelcomeOpenFile)</Button>
-                            <Button Class="dlg-btn welcome-folder" @onclick='() => Vm.RunCommand("file.open-folder")'>@T(VexL.OpenFolder)</Button>
-                            <Button Class="dlg-btn welcome-add-folder" @onclick="AddWorkspaceFolder">@T(VexL.WorkspaceAddRoot)</Button>
+                            <Button Class="dlg-btn primary welcome-new" @onclick="NewDocument">@T(Lang.TemplateCenter.TemplateUseNewDocument)</Button>
+                            <Button Class="dlg-btn welcome-open" @onclick="OpenFile">@T(Lang.WorkbenchView.WelcomeOpenFile)</Button>
+                            <Button Class="dlg-btn welcome-folder" @onclick='() => Vm.RunCommand("file.open-folder")'>@T(Lang.FileTreeView.OpenFolder)</Button>
+                            <Button Class="dlg-btn welcome-add-folder" @onclick="AddWorkspaceFolder">@T(Lang.WorkbenchView.WorkspaceAddRoot)</Button>
                         </div>
                     </div>
                 }
@@ -207,7 +207,7 @@
     {
         <div class="proto-toast" role="status">
             <text class="proto-toast-text">@_toast.Value</text>
-            <Button Class="proto-toast-close" AriaLabel="@T(VexL.NoticeDismiss)" @onclick="DismissToast">×</Button>
+            <Button Class="proto-toast-close" AriaLabel="@T(Lang.WorkbenchView.NoticeDismiss)" @onclick="DismissToast">×</Button>
         </div>
     }
     @if (_paletteVisible?.Value ?? false)
@@ -226,22 +226,26 @@
     {
         <AboutPane Vm="@Vm" Closed="ToggleAbout" InstallRequested="InstallUpdateAsync" />
     }
+    @if (_languageManagerVisible?.Value ?? false)
+    {
+        <LanguageManagerPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" Closed="ToggleLanguageManager" />
+    }
     @if (_openGuardVisible?.Value ?? false)
     {
         <div class="overlay-layer">
             <div class="app-dialog" role="alertdialog" aria-modal="true">
                 <DialogScope Cancel="CancelGuardOpen" />
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(VexL.StatusUnsavedChangesNeedDecision)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="CancelGuardOpen">×</Button>
+                    <text class="dlg-title">@T(Lang.WorkbenchView.StatusUnsavedChangesNeedDecision)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CancelGuardOpen">×</Button>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-msg">@_guardMessage</text>
                     <text class="dlg-path">@Vm.FilePath</text>
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn guard-cancel" @onclick="CancelGuardOpen">@T(VexL.Cancel)</Button>
-                        <Button Class="dlg-btn danger guard-discard" @onclick="DiscardAndOpenAsync">@T(VexL.DialogDiscardAndSwitch)</Button>
-                        <Button Class="dlg-btn primary guard-save" @onclick="SaveAndOpenAsync">@T(VexL.Save)</Button>
+                        <Button Class="dlg-btn guard-cancel" @onclick="CancelGuardOpen">@T(Lang.WorkbenchView.Cancel)</Button>
+                        <Button Class="dlg-btn danger guard-discard" @onclick="DiscardAndOpenAsync">@T(Lang.WorkbenchView.DialogDiscardAndSwitch)</Button>
+                        <Button Class="dlg-btn primary guard-save" @onclick="SaveAndOpenAsync">@T(Lang.SettingsPane.Save)</Button>
                     </div>
                 </div>
             </div>
@@ -253,18 +257,18 @@
             <div class="app-dialog review-dialog" role="alertdialog" aria-modal="true">
                 <DialogScope Cancel="Vm.DismissDetectedDraft" />
                 <div class="dlg-body">
-                    <text class="dlg-title">@T(VexL.DraftsSectionTitle)</text>
-                    <text class="dlg-msg">@T(VexL.ReviewRecoveryHint)</text>
+                    <text class="dlg-title">@T(Lang.SettingsPane.DraftsSectionTitle)</text>
+                    <text class="dlg-msg">@T(Lang.WorkbenchView.ReviewRecoveryHint)</text>
                     <Button Class="review-toggle draft-toggle" @onclick="ToggleDraftPreview">
-                        <text>@(_draftPreviewVisible.Value ? "▾" : "▸") @(draft.FilePath is null ? T(VexL.WorkbenchUntitledTitle) : System.IO.Path.GetFileName(draft.FilePath))</text>
+                        <text>@(_draftPreviewVisible.Value ? "▾" : "▸") @(draft.FilePath is null ? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle) : System.IO.Path.GetFileName(draft.FilePath))</text>
                     </Button>
                     @if (_draftPreviewVisible.Value)
                     {
                         <text class="dlg-preview">@draft.Markdown</text>
                     }
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn" @onclick="Vm.DismissDetectedDraft">@T(VexL.DraftLater)</Button>
-                        <Button Class="dlg-btn primary" @onclick="LoadDetectedDraft">@T(VexL.ReviewRecover)</Button>
+                        <Button Class="dlg-btn" @onclick="Vm.DismissDetectedDraft">@T(Lang.WorkbenchView.DraftLater)</Button>
+                        <Button Class="dlg-btn primary" @onclick="LoadDetectedDraft">@T(Lang.WorkbenchView.ReviewRecover)</Button>
                     </div>
                 </div>
             </div>
@@ -276,28 +280,28 @@
             <div class="app-dialog review-dialog" role="alertdialog" aria-modal="true">
                 <DialogScope Cancel="CancelConflict" />
                 <div class="dlg-body">
-                    <text class="dlg-title">@Vm.T(VexL.CompareDocument, Vm.FileName ?? T(VexL.WorkbenchUntitledTitle))</text>
-                    <text class="dlg-msg">@T(VexL.ReviewExternalHint)</text>
+                    <text class="dlg-title">@Vm.T(Lang.WorkbenchView.CompareDocument, Vm.FileName ?? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle))</text>
+                    <text class="dlg-msg">@T(Lang.WorkbenchView.ReviewExternalHint)</text>
                     @if (_comparison is { } comparison)
                     {
-                        <text class="dlg-msg">@(comparison.FirstDifference == 0 ? T(VexL.CompareSame) : Vm.T(VexL.CompareFirstLine, comparison.FirstDifference))</text>
+                        <text class="dlg-msg">@(comparison.FirstDifference == 0 ? T(Lang.WorkbenchView.CompareSame) : Vm.T(Lang.WorkbenchView.CompareFirstLine, comparison.FirstDifference))</text>
                         <div class="review-versions">
                             <div class="review-column">
-                                <text>@T(VexL.ReviewCurrent)</text>
+                                <text>@T(Lang.WorkbenchView.ReviewCurrent)</text>
                                 <div class="review-body">
                                     <text>@comparison.Context</text>
-                                    <text class="review-change">@(comparison.Current.Length == 0 ? T(VexL.CompareEnd) : comparison.Current)</text>
+                                    <text class="review-change">@(comparison.Current.Length == 0 ? T(Lang.WorkbenchView.CompareEnd) : comparison.Current)</text>
                                 </div>
                             </div>
                             <div class="review-column">
-                                <text>@T(VexL.ReviewExternal)</text>
+                                <text>@T(Lang.WorkbenchView.ReviewExternal)</text>
                                 <div class="review-body">
                                     <text>@comparison.Context</text>
-                                    <text class="review-change">@(comparison.External.Length == 0 ? T(VexL.CompareEnd) : comparison.External)</text>
+                                    <text class="review-change">@(comparison.External.Length == 0 ? T(Lang.WorkbenchView.CompareEnd) : comparison.External)</text>
                                 </div>
                             </div>
                         </div>
-                        <Button Class="review-toggle" @onclick="() => _fullComparison.Value = !_fullComparison.Peek()">@T(VexL.CompareFull)</Button>
+                        <Button Class="review-toggle" @onclick="() => _fullComparison.Value = !_fullComparison.Peek()">@T(Lang.WorkbenchView.CompareFull)</Button>
                         @if (_fullComparison.Value)
                         {
                             <div class="review-versions">
@@ -312,13 +316,13 @@
                     }
                     else
                     {
-                        <text class="dlg-error">@T(VexL.ErrorMessageCannotOpenFile)</text>
+                        <text class="dlg-error">@T(Lang.WorkbenchView.ErrorMessageCannotOpenFile)</text>
                     }
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn conflict-cancel" @onclick="CancelConflict">@T(VexL.Cancel)</Button>
-                        <Button Class="dlg-btn conflict-keep" @onclick="KeepCurrentVersion">@T(VexL.ReviewKeep)</Button>
-                        <Button Class="dlg-btn conflict-save-as" @onclick="SaveConflictCopy">@T(VexL.ReviewCopy)</Button>
-                        <Button Class="dlg-btn primary conflict-load" IsEnabled="@(_reviewed.Value is not null)" @onclick="LoadExternalAsync">@T(VexL.ReviewLoad)</Button>
+                        <Button Class="dlg-btn conflict-cancel" @onclick="CancelConflict">@T(Lang.WorkbenchView.Cancel)</Button>
+                        <Button Class="dlg-btn conflict-keep" @onclick="KeepCurrentVersion">@T(Lang.WorkbenchView.ReviewKeep)</Button>
+                        <Button Class="dlg-btn conflict-save-as" @onclick="SaveConflictCopy">@T(Lang.WorkbenchView.ReviewCopy)</Button>
+                        <Button Class="dlg-btn primary conflict-load" IsEnabled="@(_reviewed.Value is not null)" @onclick="LoadExternalAsync">@T(Lang.WorkbenchView.ReviewLoad)</Button>
                     </div>
                 </div>
             </div>
@@ -330,16 +334,16 @@
             <div class="app-dialog" role="alertdialog" aria-modal="true">
                 <DialogScope Cancel="CancelLink" />
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(VexL.LinkCheckTitle)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="CancelLink">×</Button>
+                    <text class="dlg-title">@T(Lang.WorkbenchView.LinkCheckTitle)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CancelLink">×</Button>
                 </div>
                 <div class="dlg-body">
-                    <text class="dlg-msg">@T(VexL.LinkCheckMessage)</text>
+                    <text class="dlg-msg">@T(Lang.WorkbenchView.LinkCheckMessage)</text>
                     <text class="dlg-preview">@_linkLabel</text>
                     <text class="dlg-path">@_pendingLink.Value</text>
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn link-cancel" @onclick="CancelLink">@T(VexL.Cancel)</Button>
-                        <Button Class="dlg-btn primary link-open" @onclick="FollowLink">@T(VexL.LinkProceed)</Button>
+                        <Button Class="dlg-btn link-cancel" @onclick="CancelLink">@T(Lang.WorkbenchView.Cancel)</Button>
+                        <Button Class="dlg-btn primary link-open" @onclick="FollowLink">@T(Lang.PreviewPane.LinkProceed)</Button>
                     </div>
                 </div>
             </div>
@@ -351,20 +355,20 @@
             <div class="app-dialog" role="alertdialog" aria-modal="true">
                 <DialogScope Cancel="() => CompleteMcpConfirmation(false)" />
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(VexL.McpOperationConfirmationTitle)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="() => CompleteMcpConfirmation(false)">×</Button>
+                    <text class="dlg-title">@T(Lang.WorkbenchView.McpOperationConfirmationTitle)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="() => CompleteMcpConfirmation(false)">×</Button>
                 </div>
                 <div class="dlg-body">
-                    <text class="dlg-msg">@T(VexL.McpOperationConfirmationMessage)</text>
+                    <text class="dlg-msg">@T(Lang.WorkbenchView.McpOperationConfirmationMessage)</text>
                     <text class="dlg-path">@_mcpConfirmTool.Value</text>
                     <text class="dlg-preview mcp-args">@_mcpConfirmArgs.Value</text>
                     <div class="mcp-remember-row">
-                        <text class="dlg-hint">@T(VexL.McpOperationRememberChoice)</text>
-                        <Button Class="dlg-btn mcp-confirm-remember" @onclick="ToggleMcpRemember">@T(_mcpConfirmRemember.Value ? VexL.SettingsOn : VexL.SettingsOff)</Button>
+                        <text class="dlg-hint">@T(Lang.WorkbenchView.McpOperationRememberChoice)</text>
+                        <Button Class="dlg-btn mcp-confirm-remember" @onclick="ToggleMcpRemember">@T(_mcpConfirmRemember.Value ? Lang.GitPane.SettingsOn : Lang.GitPane.SettingsOff)</Button>
                     </div>
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn danger mcp-confirm-deny" @onclick="() => CompleteMcpConfirmation(false)">@T(VexL.Cancel)</Button>
-                        <Button Class="dlg-btn primary mcp-confirm-approve" @onclick="() => CompleteMcpConfirmation(true)">@T(VexL.McpOperationConfirm)</Button>
+                        <Button Class="dlg-btn danger mcp-confirm-deny" @onclick="() => CompleteMcpConfirmation(false)">@T(Lang.WorkbenchView.Cancel)</Button>
+                        <Button Class="dlg-btn primary mcp-confirm-approve" @onclick="() => CompleteMcpConfirmation(true)">@T(Lang.WorkbenchView.McpOperationConfirm)</Button>
                     </div>
                 </div>
             </div>
@@ -376,15 +380,15 @@
             <div class="app-dialog" role="dialog" aria-modal="true">
                 <DialogScope Cancel="CancelGotoLine" />
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(VexL.GotoLine)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="CancelGotoLine">×</Button>
+                    <text class="dlg-title">@T(Lang.WorkbenchView.GotoLine)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CancelGotoLine">×</Button>
                 </div>
                 <div class="dlg-body">
-                    <text class="dlg-label">@T(VexL.GotoLine)</text>
+                    <text class="dlg-label">@T(Lang.WorkbenchView.GotoLine)</text>
                     <TextBox Class="dlg-input" Text="@_gotoValue.Value" TextChanged="OnGotoInput" OnSubmit="e => ConfirmGotoLine()" />
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn" @onclick="CancelGotoLine">@T(VexL.Cancel)</Button>
-                        <Button Class="dlg-btn primary" @onclick="ConfirmGotoLine">@T(VexL.GotoLine)</Button>
+                        <Button Class="dlg-btn" @onclick="CancelGotoLine">@T(Lang.WorkbenchView.Cancel)</Button>
+                        <Button Class="dlg-btn primary" @onclick="ConfirmGotoLine">@T(Lang.WorkbenchView.GotoLine)</Button>
                     </div>
                 </div>
             </div>
@@ -396,21 +400,21 @@
             <div class="app-dialog" role="dialog" aria-modal="true">
                 <DialogScope Cancel="CancelRename" />
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(VexL.RenameFileTitle)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="() => CancelRename()">×</Button>
+                    <text class="dlg-title">@T(Lang.WorkbenchView.RenameFileTitle)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="() => CancelRename()">×</Button>
                 </div>
                 <div class="dlg-body">
-                    <text class="dlg-label">@T(VexL.RenameFileNameLabel)</text>
+                    <text class="dlg-label">@T(Lang.WorkbenchView.RenameFileNameLabel)</text>
                     <TextBox Class="dlg-input" Text="@_renameValue.Value" TextChanged="OnRenameInput" />
                     @if (!string.IsNullOrEmpty(_renameError.Value))
                     {
                         <text class="dlg-error">@_renameError.Value</text>
                     }
-                    <text class="dlg-label">@T(VexL.RenameFilePathLabel)</text>
+                    <text class="dlg-label">@T(Lang.WorkbenchView.RenameFilePathLabel)</text>
                     <text class="dlg-path">@Vm.FilePath</text>
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn" @onclick="() => CancelRename()">@T(VexL.Cancel)</Button>
-                        <Button Class="dlg-btn primary" @onclick="() => ConfirmRenameAsync()">@T(VexL.Rename)</Button>
+                        <Button Class="dlg-btn" @onclick="() => CancelRename()">@T(Lang.WorkbenchView.Cancel)</Button>
+                        <Button Class="dlg-btn primary" @onclick="() => ConfirmRenameAsync()">@T(Lang.FileTreeView.Rename)</Button>
                     </div>
                 </div>
             </div>
@@ -422,15 +426,15 @@
             <div class="app-dialog" role="alertdialog" aria-modal="true">
                 <DialogScope Cancel="CancelDelete" />
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(VexL.DeleteConfirmationTitle)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="() => CancelDelete()">×</Button>
+                    <text class="dlg-title">@T(Lang.WorkbenchView.DeleteConfirmationTitle)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="() => CancelDelete()">×</Button>
                 </div>
                 <div class="dlg-body">
-                    <text class="dlg-msg">@string.Format(T(VexL.DeleteConfirmFileFormat), System.IO.Path.GetFileName(_deleteTargetPath))</text>
+                    <text class="dlg-msg">@string.Format(T(Lang.WorkbenchView.DeleteConfirmFileFormat), System.IO.Path.GetFileName(_deleteTargetPath))</text>
                     <text class="dlg-path">@_deleteTargetPath</text>
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn" @onclick="() => CancelDelete()">@T(VexL.Cancel)</Button>
-                        <Button Class="dlg-btn danger" @onclick="() => ConfirmDelete()">@T(VexL.Delete)</Button>
+                        <Button Class="dlg-btn" @onclick="() => CancelDelete()">@T(Lang.WorkbenchView.Cancel)</Button>
+                        <Button Class="dlg-btn danger" @onclick="() => ConfirmDelete()">@T(Lang.DraftRow.Delete)</Button>
                     </div>
                 </div>
             </div>
@@ -442,22 +446,22 @@
             <div class="app-dialog" role="alertdialog" aria-modal="true">
                 <DialogScope Cancel="CloseExportError" />
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@string.Format(T(VexL.ExportFailedTitleFormat), _exportErrorTarget.Value)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(VexL.Close)" @onclick="() => CloseExportError()">×</Button>
+                    <text class="dlg-title">@string.Format(T(Lang.WorkbenchView.ExportFailedTitleFormat), _exportErrorTarget.Value)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="() => CloseExportError()">×</Button>
                 </div>
                 <div class="dlg-body">
-                    <text class="dlg-msg">@string.Format(T(VexL.ExportFailedMessageFormat), _exportErrorTarget.Value)</text>
+                    <text class="dlg-msg">@string.Format(T(Lang.WorkbenchView.ExportFailedMessageFormat), _exportErrorTarget.Value)</text>
                     <div class="detail-box">
-                        <text class="toggle-label" role="button" @onclick="() => ToggleExportDetail()">@(_exportDetailExpanded.Value ? "▾ " : "▸ ")@T(VexL.ExportErrorDetailToggle)</text>
+                        <text class="toggle-label" role="button" @onclick="() => ToggleExportDetail()">@(_exportDetailExpanded.Value ? "▾ " : "▸ ")@T(Lang.WorkbenchView.ExportErrorDetailToggle)</text>
                         @if (_exportDetailExpanded.Value)
                         {
                             <text class="err-detail">@_exportError.Value</text>
                         }
                     </div>
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn" @onclick="() => _ = CopyExportErrorAsync()">@T(VexL.ExportErrorCopyDetail)</Button>
-                        <Button Class="dlg-btn export-retry" @onclick="() => _ = RetryExport()">@T(VexL.RetryExport)</Button>
-                        <Button Class="dlg-btn primary" @onclick="() => CloseExportError()">@T(VexL.Close)</Button>
+                        <Button Class="dlg-btn" @onclick="() => _ = CopyExportErrorAsync()">@T(Lang.WorkbenchView.ExportErrorCopyDetail)</Button>
+                        <Button Class="dlg-btn export-retry" @onclick="() => _ = RetryExport()">@T(Lang.WorkbenchView.RetryExport)</Button>
+                        <Button Class="dlg-btn primary" @onclick="() => CloseExportError()">@T(Lang.WorkbenchView.Close)</Button>
                     </div>
                 </div>
             </div>

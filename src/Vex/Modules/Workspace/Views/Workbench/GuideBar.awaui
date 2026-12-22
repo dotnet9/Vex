@@ -5,7 +5,7 @@
 <div class="guide-card @(Spot is null ? "guide-center" : null)" data-mode="@Vm.GuideMode" role="dialog" aria-modal="true" aria-label="@T(TitleKey)" style="@(Spot is { } spot ? $"left:{spot.X.ToString(System.Globalization.CultureInfo.InvariantCulture)}px; top:{spot.Y.ToString(System.Globalization.CultureInfo.InvariantCulture)}px;" : null)">
     <div class="guide-meta">
         <text class="guide-titlebar">@T(TitleKey)</text>
-        <Button Class="guide-close" AriaLabel="@T(VexL.GuideExit)" @onclick="() => Vm.ExitGuide()">×</Button>
+        <Button Class="guide-close" AriaLabel="@T(Lang.GuideBar.GuideExit)" @onclick="() => Vm.ExitGuide()">×</Button>
     </div>
     <text class="guide-desc">@T(DescriptionKey)</text>
     <div class="guide-actions">
@@ -15,30 +15,30 @@
                 <span @key="i" class="story-dot @(Vm.GuideMode is "intro" ? null : Vm.GuideStep == i ? "current" : Vm.GuideStep > i ? "passed" : null)"></span>
             }
         </div>
-        <text class="story-count">@string.Format(System.Globalization.CultureInfo.InvariantCulture, T(VexL.GuideStepFormat), Vm.GuideStep + 1)</text>
+        <text class="story-count">@string.Format(System.Globalization.CultureInfo.InvariantCulture, T(Lang.GuideBar.GuideStepFormat), Vm.GuideStep + 1)</text>
         <div class="story-flex" aria-hidden="true"></div>
         @if (Vm.GuideMode is "intro")
         {
-            <Button Class="guide-btn guide-ghost" @onclick="() => Vm.ExitGuide()">@T(VexL.GuideIntroSkip)</Button>
-            <Button Class="guide-btn guide-primary" @onclick="() => Vm.BeginGuide()">@T(VexL.GuideIntroStart)</Button>
+            <Button Class="guide-btn guide-ghost" @onclick="() => Vm.ExitGuide()">@T(Lang.GuideBar.GuideIntroSkip)</Button>
+            <Button Class="guide-btn guide-primary" @onclick="() => Vm.BeginGuide()">@T(Lang.GuideBar.GuideIntroStart)</Button>
         }
         else
         {
             @if (Vm.GuideStep > 0)
             {
-                <Button Class="guide-btn guide-ghost" @onclick="() => Vm.PreviousGuideStep()">@T(VexL.GuidePrevious)</Button>
+                <Button Class="guide-btn guide-ghost" @onclick="() => Vm.PreviousGuideStep()">@T(Lang.GuideBar.GuidePrevious)</Button>
             }
             @if (Vm.GuideMode is "result" or "final" && Vm.GuideStep >= Vm.GuideStepCount - 1)
             {
-                <Button Class="guide-btn guide-primary" @onclick="() => Vm.ExitGuide()">@T(VexL.GuideFinishTour)</Button>
+                <Button Class="guide-btn guide-primary" @onclick="() => Vm.ExitGuide()">@T(Lang.GuideBar.GuideFinishTour)</Button>
             }
             else if (Vm.GuideMode is "live")
             {
-                <Button Class="guide-btn guide-primary" IsEnabled="@Vm.GuideGateReady" @onclick="() => Vm.NextGuideStep()">@(Vm.GuideGateReady ? T(VexL.GuideContinue) : T(VexL.GuideNext))</Button>
+                <Button Class="guide-btn guide-primary" IsEnabled="@Vm.GuideGateReady" @onclick="() => Vm.NextGuideStep()">@(Vm.GuideGateReady ? T(Lang.GuideBar.GuideContinue) : T(Lang.GuideBar.GuideNext))</Button>
             }
             else
             {
-                <Button Class="guide-btn guide-primary" @onclick="() => Vm.NextGuideStep()">@T(VexL.GuideNext)</Button>
+                <Button Class="guide-btn guide-primary" @onclick="() => Vm.NextGuideStep()">@T(Lang.GuideBar.GuideNext)</Button>
             }
         }
     </div>

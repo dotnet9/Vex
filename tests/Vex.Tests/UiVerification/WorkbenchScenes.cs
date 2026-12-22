@@ -112,7 +112,7 @@ public sealed partial class WorkbenchParityTests
             if (number is 27 or 28)
                 drafts.SaveDraftAsync(Path.Combine(directory.FullName, "昨日写作手记.md"), "# 昨日写作手记\n\n草稿正文。").GetAwaiter().GetResult();
             vm.SetRecoveryDrafts(number is 27 or 28);
-            vm.SetStatus(vm.T(VexL.WorkbenchReady));
+            vm.SetStatus(vm.T(Lang.WorkbenchViewModel.WorkbenchReady));
             vm.SetLayout(number switch
             {
                 2 => "source", 3 => "read", 4 or 37 or 38 => "map",
@@ -225,7 +225,7 @@ public sealed partial class WorkbenchParityTests
                     Assert.Equal("导出", vm.PaletteQuery);
                     break;
                 case 36:
-                    Click(root.RootElement.ByAriaLabel(vm.T(VexL.MenuMermaid)));
+                    Click(root.RootElement.ByAriaLabel(vm.T(Lang.FormatToolbar.MenuMermaid)));
                     WaitFor("dg-card");
                     Assert.True(SpinWait.SpinUntil(() =>
                     {
@@ -233,7 +233,7 @@ public sealed partial class WorkbenchParityTests
                         return root.RootElement.CollectByClass("dg-thumb-svg").Count == root.RootElement.CollectByClass("dg-card").Count;
                     }, TimeSpan.FromSeconds(10)), $"Mermaid thumbnails {root.RootElement.CollectByClass("dg-thumb-svg").Count}/{root.RootElement.CollectByClass("dg-card").Count}");
                     break;
-                case 37: Click(root.RootElement.ByAriaLabel(vm.T(VexL.WBMapDisplay))); break;
+                case 37: Click(root.RootElement.ByAriaLabel(vm.T(Lang.MapPane.WBMapDisplay))); break;
                 case 38:
                     var heading = root.RootElement.CollectByClass("map-node")
                         .First(node => !node.Classes.Contains("root") && !node.Classes.Contains("content"));

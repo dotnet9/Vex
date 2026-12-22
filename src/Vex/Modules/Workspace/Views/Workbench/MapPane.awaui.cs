@@ -140,7 +140,7 @@ public sealed partial class MapPane
 
     private int ChapterLevel() => Vm.ChapterLevel(Vm.SelectedChapterStart);
 
-    private string InspectorKind() => Vm.T(VexL.ChapterLevelBadge, ChapterLevel());
+    private string InspectorKind() => Vm.T(Lang.MapPane.ChapterLevelBadge, ChapterLevel());
 
     private bool AllowSibling() => !Vm.ChapterIsRoot(Vm.SelectedChapterStart);
 
@@ -156,17 +156,17 @@ public sealed partial class MapPane
 
     private bool AllowDelete() => !Vm.ChapterIsRoot(Vm.SelectedChapterStart);
 
-    private string LineLabel() => Vm.T(VexL.ChapterLineLabel, Vm.ChapterLine(Vm.SelectedChapterStart));
+    private string LineLabel() => Vm.T(Lang.MapPane.ChapterLineLabel, Vm.ChapterLine(Vm.SelectedChapterStart));
 
     private string DeleteDescription()
     {
         var start = Vm.SelectedChapterStart;
         var children = Vm.ChapterDescendantCount(start);
         var title = Vm.ChapterTitle(start);
-        var body = Vm.T(VexL.ChapterDeleteBody);
+        var body = Vm.T(Lang.MapPane.ChapterDeleteBody);
         return title.Length > 0
-            ? "「" + title + "」 " + body + (children > 0 ? " " + Vm.T(VexL.ChapterDeleteChildren, children) : "")
-            : body + (children > 0 ? " " + Vm.T(VexL.ChapterDeleteChildren, children) : "");
+            ? "「" + title + "」 " + body + (children > 0 ? " " + Vm.T(Lang.MapPane.ChapterDeleteChildren, children) : "")
+            : body + (children > 0 ? " " + Vm.T(Lang.MapPane.ChapterDeleteChildren, children) : "");
     }
 
     private void CloseInspector()
@@ -284,8 +284,8 @@ public sealed partial class MapPane
         var graph = Graph();
         var chapters = graph is null ? 0 : graph.Items.Count - 1;
         return chapters > 0
-            ? T(VexL.MapStructureTitle) + " · " + chapters.ToString(CultureInfo.InvariantCulture)
-            : T(VexL.MapStructureTitle);
+            ? T(Lang.MapPane.MapStructureTitle) + " · " + chapters.ToString(CultureInfo.InvariantCulture)
+            : T(Lang.MapPane.MapStructureTitle);
     }
 
     private string MapLayoutLabel()
@@ -298,7 +298,7 @@ public sealed partial class MapPane
                 return T(MapModeKey(mode));
             }
         }
-        return T(VexL.MapModeRight);
+        return T(Lang.MapPane.MapModeRight);
     }
 
     private void ToggleAppearance()
@@ -315,12 +315,12 @@ public sealed partial class MapPane
 
     private static string MapModeKey(ChapterMapLayoutMode mode) => mode switch
     {
-        ChapterMapLayoutMode.Balanced => VexL.MapModeBalanced,
-        ChapterMapLayoutMode.Radial => VexL.MapModeRadial,
-        ChapterMapLayoutMode.Down => VexL.MapModeDown,
-        ChapterMapLayoutMode.Outline => VexL.MapModeOutline,
-        ChapterMapLayoutMode.Fishbone => VexL.MapModeFishbone,
-        _ => VexL.MapModeRight,
+        ChapterMapLayoutMode.Balanced => Lang.MapPane.MapModeBalanced,
+        ChapterMapLayoutMode.Radial => Lang.MapPane.MapModeRadial,
+        ChapterMapLayoutMode.Down => Lang.MapPane.MapModeDown,
+        ChapterMapLayoutMode.Outline => Lang.MapPane.MapModeOutline,
+        ChapterMapLayoutMode.Fishbone => Lang.MapPane.MapModeFishbone,
+        _ => Lang.MapPane.MapModeRight,
     };
 
     private void DrawGrid(AwAUI.Graphics.DrawingContext context, Rect area)
@@ -400,7 +400,7 @@ public sealed partial class MapPane
         Vm.ToggleMapHeadingsOnly();
     }
 
-    private string CollapseAllLabel() => Vm.MapCollapsedCount > 0 ? T(VexL.MapExpandAll) : T(VexL.MapCollapseAll);
+    private string CollapseAllLabel() => Vm.MapCollapsedCount > 0 ? T(Lang.MapPane.MapExpandAll) : T(Lang.MapPane.MapCollapseAll);
 
     private void ToggleCollapseAll()
     {
@@ -448,28 +448,28 @@ public sealed partial class MapPane
 
     private string SummaryExample()
     {
-        var sample = T(VexL.WBSummarySample);
+        var sample = T(Lang.MapPane.WBSummarySample);
         return ChapterMapBlocks.Clip(sample, Vm.MapSummaryLength);
     }
 
     private static (string Key, string Label)[] StyleItems() =>
     [
-        ("quiet", VexL.MapStyleQuiet),
-        ("colorful", VexL.MapStyleColorful),
-        ("outline", VexL.MapStyleOutline),
-        ("capsule", VexL.MapStyleCapsule),
-        ("underline", VexL.MapStyleUnderline),
-        ("mono", VexL.MapStyleMono),
+        ("quiet", Lang.MapPane.MapStyleQuiet),
+        ("colorful", Lang.MapPane.MapStyleColorful),
+        ("outline", Lang.MapPane.MapStyleOutline),
+        ("capsule", Lang.MapPane.MapStyleCapsule),
+        ("underline", Lang.MapPane.MapStyleUnderline),
+        ("mono", Lang.MapPane.MapStyleMono),
     ];
 
     private (ChapterMapLayoutMode Mode, string Key, string Label)[] ModeItems() =>
     [
-        (ChapterMapLayoutMode.Right, "right", VexL.MapModeRight),
-        (ChapterMapLayoutMode.Balanced, "balanced", VexL.MapModeBalanced),
-        (ChapterMapLayoutMode.Radial, "radial", VexL.MapModeRadial),
-        (ChapterMapLayoutMode.Down, "down", VexL.MapModeDown),
-        (ChapterMapLayoutMode.Outline, "outline", VexL.MapModeOutline),
-        (ChapterMapLayoutMode.Fishbone, "fishbone", VexL.MapModeFishbone),
+        (ChapterMapLayoutMode.Right, "right", Lang.MapPane.MapModeRight),
+        (ChapterMapLayoutMode.Balanced, "balanced", Lang.MapPane.MapModeBalanced),
+        (ChapterMapLayoutMode.Radial, "radial", Lang.MapPane.MapModeRadial),
+        (ChapterMapLayoutMode.Down, "down", Lang.MapPane.MapModeDown),
+        (ChapterMapLayoutMode.Outline, "outline", Lang.MapPane.MapModeOutline),
+        (ChapterMapLayoutMode.Fishbone, "fishbone", Lang.MapPane.MapModeFishbone),
     ];
 
     private string ModeButtonClass(string key) => Vm.MapLayout == key ? "map-choice mode-choice on" : "map-choice mode-choice";
@@ -613,12 +613,12 @@ public sealed partial class MapPane
         var title = drop.Target.Node.Title;
         var location = drop.Position switch
         {
-            "before" => Vm.T(VexL.ChapterDropBefore, title),
-            "after" => Vm.T(VexL.ChapterDropAfter, title),
-            _ => Vm.T(VexL.ChapterDropChild, title),
+            "before" => Vm.T(Lang.MapPane.ChapterDropBefore, title),
+            "after" => Vm.T(Lang.MapPane.ChapterDropAfter, title),
+            _ => Vm.T(Lang.MapPane.ChapterDropChild, title),
         };
         var descendants = Vm.ChapterDescendantCount(_pressItem.Node.Start);
-        return location + " " + Vm.T(VexL.ChapterDropSuffix, drop.NewLevel, descendants);
+        return location + " " + Vm.T(Lang.MapPane.ChapterDropSuffix, drop.NewLevel, descendants);
     }
 
     private void OnViewportPointerDown(PointerEvent e)

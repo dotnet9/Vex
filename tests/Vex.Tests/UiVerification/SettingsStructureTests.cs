@@ -108,14 +108,14 @@ public sealed class SettingsStructureTests : IDisposable
         SelectSection(pane, 2);
         Pump(root, clock, platform);
         var text = root.RootElement.ByClass("pref-page").TextContent;
-        Assert.Contains(vm.T(VexL.PrefImageFolder), text);
-        Assert.Contains(vm.T(VexL.ImagePasteFile), text);
-        Assert.Contains(vm.T(VexL.PrefImageCopy), text);
-        Assert.Contains(vm.T(VexL.PrefImageRelative), text);
-        Assert.Contains(vm.T(VexL.PrefMediaZoom), text);
+        Assert.Contains(vm.T(Lang.SettingsPane.PrefImageFolder), text);
+        Assert.Contains(vm.T(Lang.SettingsPane.ImagePasteFile), text);
+        Assert.Contains(vm.T(Lang.SettingsStructureTests.PrefImageCopy), text);
+        Assert.Contains(vm.T(Lang.SettingsPane.PrefImageRelative), text);
+        Assert.Contains(vm.T(Lang.SettingsStructureTests.PrefMediaZoom), text);
         Assert.False(ContainsLiteralText(root, "} else {"), "literal '} else {' rendered in images section");
         Assert.False(ContainsLiteralText(root, "} else"), "literal '} else' rendered in images section");
-        Assert.True(!text.Contains(vm.T(VexL.McpSettingsDescription)), "MCP content leaked into images section");
+        Assert.True(!text.Contains(vm.T(Lang.SettingsStructureTests.McpSettingsDescription)), "MCP content leaked into images section");
     }
 
     [Fact]
@@ -125,9 +125,9 @@ public sealed class SettingsStructureTests : IDisposable
         SelectSection(pane, 4);
         Pump(root, clock, platform);
         var text = root.RootElement.ByClass("pref-page").TextContent;
-        Assert.Contains(vm.T(VexL.PrefPdfSize), text);
-        Assert.False(text.Contains(vm.T(VexL.PrefImageCopy)), "image copy switch leaked into export section");
-        Assert.False(text.Contains(vm.T(VexL.PrefMediaZoom)), "media zoom switch leaked into export section");
+        Assert.Contains(vm.T(Lang.SettingsStructureTests.PrefPdfSize), text);
+        Assert.False(text.Contains(vm.T(Lang.SettingsStructureTests.PrefImageCopy)), "image copy switch leaked into export section");
+        Assert.False(text.Contains(vm.T(Lang.SettingsStructureTests.PrefMediaZoom)), "media zoom switch leaked into export section");
         Assert.False(ContainsLiteralText(root, "} else {"), "literal '} else {' rendered in export section");
     }
 
@@ -138,9 +138,9 @@ public sealed class SettingsStructureTests : IDisposable
         SelectSection(pane, 6);
         Pump(root, clock, platform);
         var text = root.RootElement.ByClass("pref-page").TextContent;
-        Assert.Contains(vm.T(VexL.McpSettingsDescription), text);
-        Assert.Contains(vm.T(VexL.SettingsMcpGenerateToken), text);
-        Assert.False(text.Contains(vm.T(VexL.PrefPdfSize)), "export content leaked into mcp section");
+        Assert.Contains(vm.T(Lang.SettingsStructureTests.McpSettingsDescription), text);
+        Assert.Contains(vm.T(Lang.SettingsPane.SettingsMcpGenerateToken), text);
+        Assert.False(text.Contains(vm.T(Lang.SettingsStructureTests.PrefPdfSize)), "export content leaked into mcp section");
         Assert.False(ContainsLiteralText(root, "} else {"), "literal '} else {' rendered in mcp section");
     }
 
@@ -151,7 +151,7 @@ public sealed class SettingsStructureTests : IDisposable
         SelectSection(pane, 0);
         Pump(root, clock, platform);
         var text = root.RootElement.ByClass("pref-page").TextContent;
-        Assert.Contains(vm.T(VexL.PrefLanguage), text);
+        Assert.Contains(vm.T(Lang.SettingsPane.PrefLanguage), text);
         Assert.False(ContainsLiteralText(root, "} else {"), "literal '} else {' rendered in general section");
     }
 }

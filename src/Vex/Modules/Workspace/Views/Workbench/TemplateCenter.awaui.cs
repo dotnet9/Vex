@@ -11,7 +11,7 @@ public sealed partial class TemplateCenter
     public TemplateCenterViewModel Center { get; set; } = null!;
     public Action? Closed { get; set; }
     public Action<DocumentTemplate>? NewRequested { get; set; }
-    private static readonly string[] Groups = [VexL.TemplateGroupAll, VexL.TemplateGroupDev, VexL.TemplateGroupOps, VexL.TemplateGroupMy];
+    private static readonly string[] Groups = [Lang.TemplateCenter.TemplateGroupAll, Lang.TemplateCenter.TemplateGroupDev, Lang.TemplateCenter.TemplateGroupOps, Lang.TemplateCenterViewModel.TemplateGroupMy];
     private static readonly Func<object?, object> RowKey = value => ((DocumentTemplate)value!).Id;
     private Func<object?, Node>? _row;
     private readonly Ref<Element> _dialog = new();
@@ -62,16 +62,16 @@ public sealed partial class TemplateCenter
 
     private string Title() => T(Center.Page switch
     {
-        TemplateCenterViewModel.Mode.Save => VexL.TemplateSaveTitle,
-        TemplateCenterViewModel.Mode.Edit => VexL.TemplateEditTitle,
-        TemplateCenterViewModel.Mode.Delete => VexL.TemplateDeleteBtn,
-        _ => VexL.TemplateCenterTitle,
+        TemplateCenterViewModel.Mode.Save => Lang.TemplateCenter.TemplateSaveTitle,
+        TemplateCenterViewModel.Mode.Edit => Lang.TemplateCenter.TemplateEditTitle,
+        TemplateCenterViewModel.Mode.Delete => Lang.TemplateCenter.TemplateDeleteBtn,
+        _ => Lang.TemplateCenter.TemplateCenterTitle,
     });
 
     private string ConfirmLabel() => T(Center.Page switch
     {
-        TemplateCenterViewModel.Mode.Edit => VexL.TemplateEditSaveBtn,
-        TemplateCenterViewModel.Mode.Delete => VexL.TemplateDeleteBtn,
-        _ => VexL.TemplateSaveBtn,
+        TemplateCenterViewModel.Mode.Edit => Lang.TemplateCenter.TemplateEditSaveBtn,
+        TemplateCenterViewModel.Mode.Delete => Lang.TemplateCenter.TemplateDeleteBtn,
+        _ => Lang.TemplateCenter.TemplateSaveBtn,
     });
 }

@@ -38,7 +38,7 @@ public static class VexReleaseTag
     foreach (var suffix in ReadTagSuffixes())
     {
 #>
-        (VexL.UpdateTagSource<#= suffix #>, VexL.UpdateTag<#= suffix #>),
+        (Lang.ReleaseTags.UpdateTagSource<#= suffix #>, Lang.ReleaseTags.UpdateTag<#= suffix #>),
 <#
     }
 #>

@@ -35,11 +35,10 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="I18n\*.json" />
-    <None Update="I18n\Vex_zh-CN.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex_zh-CN.json" />
-    <None Update="I18n\Vex_zh-Hant.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex_zh-Hant.json" />
-    <None Update="I18n\Vex_en-US.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex_en-US.json" />
-    <None Update="I18n\Vex_ja-JP.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex_ja-JP.json" />
+    <None Update="I18n\Vex_zh-CN.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="i18n\Vex_zh-CN.json" />
+    <None Update="I18n\Vex_zh-Hant.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="i18n\Vex_zh-Hant.json" />
+    <None Update="I18n\Vex_en-US.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="i18n\Vex_en-US.json" />
+    <None Update="I18n\Vex_ja-JP.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="i18n\Vex_ja-JP.json" />
     <AdditionalFiles Include="I18n\Vex_zh-CN.json" />
     <EmbeddedResource Include="Assets\FileIconTheme.json" LogicalName="Vex.FileIconTheme.json" />
     <EmbeddedResource Include="..\..\design\assets\workbench\sage-leaf.png" LogicalName="Vex.SageLeaf.png" />

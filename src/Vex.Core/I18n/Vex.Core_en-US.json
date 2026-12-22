@@ -1,61 +1,65 @@
 {
   "cultureName": "en-US",
-  "Vex": {
-    "Core": {
-      "Workspace": {
-        "OverlappingFolder": "The new folder overlaps an existing workspace folder and cannot be added.",
-        "MountedFolderOnly": "Only extra folders mounted through Add Folder can be removed.",
-        "DirectoryRemoved": "The directory has been removed.",
-        "SummaryExpired": "The summary read has expired.",
-        "NoOpenWorkspace": "No workspace is currently open.",
-        "Switched": "The workspace has switched.",
-        "FolderNotFoundFormat": "Folder not found: {0}"
-      },
-      "Attachment": {
-        "EmptyImage": "The image content is empty."
-      },
-      "Export": {
-        "BrandName": "Vex",
-        "FootnoteHeading": "References",
-        "PublishSuffixFormat": "Formatted and published with {0}"
-      },
-      "Mermaid": {
-        "Source": {
-          "Flowchart": "flowchart LR\n  A[Capture ideas] --> B[Organize structure]\n  B --> C{Read again}\n  C -->|Adjust| B\n  C -->|Done| D[Export and share]",
-          "Sequence": "sequenceDiagram\n  participant W as Writer\n  participant E as Editor\n  participant P as Preview\n  W->>E: Type Markdown\n  E->>P: Sync content\n  P-->>W: Show result",
-          "State": "stateDiagram-v2\n  [*] --> Draft\n  Draft --> Review: Submit\n  Review --> Draft: Revise\n  Review --> Published: Publish\n  Published --> [*]",
-          "Journey": "journey\n  title A writing journey\n  section Ideation\n    Capture inspiration: 5: Writer\n    Organize outline: 4: Writer\n  section Completion\n    Write the body: 4: Writer\n    Proofread and share: 5: Writer, Reader",
-          "Gantt": "gantt\n  title Writing plan\n  dateFormat YYYY-MM-DD\n  axisFormat %m/%d\n  tickInterval 1day\n  section First draft\n    Sketch outline :done, a, 2026-10-17, 2d\n    Write the body :active, b, after a, 3d\n  section Publish\n    Proofread :c, after b, 2d\n    Publish :milestone, after c, 0d",
-          "Timeline": "timeline\n  title Growth of an article\n  2026-10-17 : Collect ideas\n  2026-10-19 : Finish the outline\n  2026-10-22 : Complete the draft\n  2026-10-24 : Proofread and publish",
-          "Git": "gitGraph\n  commit id: \"First draft\"\n  branch revise\n  checkout revise\n  commit id: \"Add evidence\"\n  checkout main\n  merge revise\n  commit id: \"Publish\"",
-          "Kanban": "kanban\n  todo[To do]\n    a[Collect material]\n  doing[In progress]\n    b[Write the draft]\n  done[Done]\n    c[Organize the outline]",
-          "Class": "classDiagram\n  class Document {\n    +String title\n    +String content\n    +save()\n  }\n  class Workspace {\n    +openDocument()\n  }\n  Workspace \"1\" o-- \"*\" Document : manages",
-          "Er": "erDiagram\n  WORKSPACE ||--o{ DOCUMENT : contains\n  DOCUMENT ||--o{ SECTION : includes\n  DOCUMENT {\n    string title\n    string content\n  }\n  SECTION {\n    string heading\n  }",
-          "Requirement": "requirementDiagram\n  requirement local_files {\n    id: 1\n    text: Local Markdown files\n    risk: low\n    verifymethod: test\n  }\n  element editor {\n    type: application\n  }\n  editor - satisfies -> local_files",
-          "Mindmap": "mindmap\n  root((Writing))\n    Ideation\n      Observe\n      Inspiration\n    Organization\n      Outline\n      Evidence\n    Expression\n      First draft\n      Proofreading",
-          "Block": "block-beta\n  columns 3\n  a[\"Editor\"] space b[\"Preview\"]\n  a --> b\n  c[\"Local Markdown files\"]:3",
-          "C4": "C4Context\n  title Local writing space\n  Person(writer, \"Writer\", \"Captures and organizes ideas\")\n  System(vex, \"Vex\", \"Markdown workspace\")\n  System_Ext(files, \"Local files\", \"Markdown documents\")\n  Rel(writer, vex, \"Writes\")\n  Rel(vex, files, \"Reads and writes\")",
-          "Architecture": "architecture-beta\n  group app(cloud)[Workspace]\n  service editor(server)[Editor] in app\n  service files(disk)[Files] in app\n  editor:R -- L:files",
-          "Packet": "packet-beta\n  title Document message header\n  0-7: \"Version\"\n  8-15: \"Type\"\n  16-31: \"Length\"\n  32-63: \"Document ID\"",
-          "Treeview": "treeView-beta\n    AvaloniaNotes/\n        Models/\n            Document.cs\n        ViewModels/\n            MainWindowViewModel.cs :::highlight ## State and commands\n        Views/\n            MainWindow.axaml\n        Program.cs\n        AvaloniaNotes.csproj",
-          "Pie": "pie showData\n  title Writing time split\n  \"Ideation\" : 25\n  \"Writing\" : 50\n  \"Proofreading\" : 25",
-          "Quadrant": "quadrantChart\n  title Topic priority\n  x-axis Low effort --> High effort\n  y-axis Low value --> High value\n  quadrant-1 Plan\n  quadrant-2 Do first\n  quadrant-3 Later\n  quadrant-4 Reconsider\n  Note: [0.25, 0.8]\n  Essay: [0.7, 0.75]",
-          "Xy": "xychart-beta\n  title \"Weekly writing output\"\n  x-axis \"Weekday\" [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\"]\n  y-axis \"Words\" 0 --> 1000\n  bar [300, 500, 450, 800, 600]\n  line [300, 500, 450, 800, 600]",
-          "Sankey": "sankey-beta\n\nIdeas,Draft,40\nIdeas,Notes,20\nDraft,Published,30\nDraft,Revision,10",
-          "Radar": "radar-beta\n  title \"Writing self review\"\n  axis clarity[\"Clarity\"], structure[\"Structure\"], detail[\"Detail\"], rhythm[\"Rhythm\"]\n  curve draft[\"First draft\"]{3, 4, 3, 2}\n  curve revised[\"Revision\"]{5, 4, 4, 4}\n  max 5",
-          "Treemap": "treemap-beta\n  \"Article\"\n    \"Ideation\"\n      \"Inspiration\": 20\n      \"Outline\": 15\n    \"Body\"\n      \"Argument\": 45\n      \"Examples\": 20",
-          "Venn": "venn-beta\n  set A[\"C#\"]\n  set B[\"AXAML\"]\n  set C[\".NET\"]\n  union A, B[\"Avalonia apps\"]\n  union A, C[\"Services and models\"]",
-          "Swimlane": "swimlane-beta LR\n  subgraph Writer\n    draft[Draft the first version]\n    revise[Revise and polish]\n  end\n  subgraph Editor\n    sync[Sync preview]\n  end\n  draft --> sync\n  sync -->|Suggest| revise",
-          "Usecase": "usecase-beta\nactor Writer(\"Writer\")\nsystemBoundary Vex\n  Draft(\"Draft documents\")\n  Export(\"Export and share\")\nend\nWriter --> Draft\nWriter --> Export\nExport ..> : include Draft",
-          "Zenuml": "zenuml\n  title Save and preview\n  Writer->Vex: Edit the body\n  Vex.render() {\n    return Rendered result\n  }\n  Vex->Writer: Update preview",
-          "Agentflow": "agentflow TB\n  topic[\"Pick a topic\"]@{ shape: input }\n  flow writer[\"Writing Agent\"]\n    outline[\"List the outline\"]@{ shape: task }\n    search[\"Search material\"]@{ shape: tool }\n    outline --> search\n  end\n  publish[\"Publish\"]@{ shape: action }\n  topic --> writer\n  writer --> publish",
-          "Ishikawa": "ishikawa-beta\n    The article never gets finished\n    Time\n        Too many fragmented slots\n    Material\n        Not enough evidence\n            Search is slow\n    Mindset\n        Perfectionism",
-          "Wardley": "wardley-beta\ntitle Writing tool chain\nanchor Writer [0.92, 0.80]\ncomponent Editor [0.60, 0.55]\ncomponent Local files [0.30, 0.85]\nWriter -> Editor\nEditor -> Local files\nevolve Editor 0.85",
-          "Cynefin": "cynefin-beta\n  title Writing decisions\n  clear\n    \"Fixed column updates\"\n  complicated\n    \"Long article structure polishing\"\n  complex\n    \"Topic direction exploration\"\n  chaotic\n    \"Trend chasing\"",
-          "Eventmodeling": "eventmodeling\n\ntf 01 ui Editor screen\ntf 02 cmd Save draft [[SaveDraft]]\ntf 03 evt Draft saved [[DraftSaved]]\n\ndata SaveDraft {\n  path: notes.md\n}\ndata DraftSaved {\n  bytes: number\n}",
-          "Grid": "---\nconfig:\n  layout: grid\n---\nflowchart TB\n  A[Pick a topic]@{ row: 1, column: 1 } --> B[Write]@{ row: 1, column: 2 }\n  B --> C[Publish]@{ row: 2, column: 2 }"
-        }
+  "language": "",
+  "description": "",
+  "Lang": {
+    "Workspace": {
+      "OverlappingFolder": "The new folder overlaps an existing workspace folder and cannot be added.",
+      "MountedFolderOnly": "Only extra folders mounted through Add Folder can be removed.",
+      "DirectoryRemoved": "The directory has been removed.",
+      "SummaryExpired": "The summary read has expired.",
+      "NoOpenWorkspace": "No workspace is currently open.",
+      "Switched": "The workspace has switched.",
+      "FolderNotFoundFormat": "Folder not found: {0}"
+    },
+    "Attachment": {
+      "EmptyImage": "The image content is empty."
+    },
+    "Export": {
+      "BrandName": "Vex",
+      "FootnoteHeading": "References",
+      "PublishSuffixFormat": "Formatted and published with {0}"
+    },
+    "Mermaid": {
+      "Source": {
+        "Flowchart": "flowchart LR\n  A[Capture ideas] --> B[Organize structure]\n  B --> C{Read again}\n  C -->|Adjust| B\n  C -->|Done| D[Export and share]",
+        "Sequence": "sequenceDiagram\n  participant W as Writer\n  participant E as Editor\n  participant P as Preview\n  W->>E: Type Markdown\n  E->>P: Sync content\n  P-->>W: Show result",
+        "State": "stateDiagram-v2\n  [*] --> Draft\n  Draft --> Review: Submit\n  Review --> Draft: Revise\n  Review --> Published: Publish\n  Published --> [*]",
+        "Journey": "journey\n  title A writing journey\n  section Ideation\n    Capture inspiration: 5: Writer\n    Organize outline: 4: Writer\n  section Completion\n    Write the body: 4: Writer\n    Proofread and share: 5: Writer, Reader",
+        "Gantt": "gantt\n  title Writing plan\n  dateFormat YYYY-MM-DD\n  axisFormat %m/%d\n  tickInterval 1day\n  section First draft\n    Sketch outline :done, a, 2026-10-17, 2d\n    Write the body :active, b, after a, 3d\n  section Publish\n    Proofread :c, after b, 2d\n    Publish :milestone, after c, 0d",
+        "Timeline": "timeline\n  title Growth of an article\n  2026-10-17 : Collect ideas\n  2026-10-19 : Finish the outline\n  2026-10-22 : Complete the draft\n  2026-10-24 : Proofread and publish",
+        "Git": "gitGraph\n  commit id: \"First draft\"\n  branch revise\n  checkout revise\n  commit id: \"Add evidence\"\n  checkout main\n  merge revise\n  commit id: \"Publish\"",
+        "Kanban": "kanban\n  todo[To do]\n    a[Collect material]\n  doing[In progress]\n    b[Write the draft]\n  done[Done]\n    c[Organize the outline]",
+        "Class": "classDiagram\n  class Document {\n    +String title\n    +String content\n    +save()\n  }\n  class Workspace {\n    +openDocument()\n  }\n  Workspace \"1\" o-- \"*\" Document : manages",
+        "Er": "erDiagram\n  WORKSPACE ||--o{ DOCUMENT : contains\n  DOCUMENT ||--o{ SECTION : includes\n  DOCUMENT {\n    string title\n    string content\n  }\n  SECTION {\n    string heading\n  }",
+        "Requirement": "requirementDiagram\n  requirement local_files {\n    id: 1\n    text: Local Markdown files\n    risk: low\n    verifymethod: test\n  }\n  element editor {\n    type: application\n  }\n  editor - satisfies -> local_files",
+        "Mindmap": "mindmap\n  root((Writing))\n    Ideation\n      Observe\n      Inspiration\n    Organization\n      Outline\n      Evidence\n    Expression\n      First draft\n      Proofreading",
+        "Block": "block-beta\n  columns 3\n  a[\"Editor\"] space b[\"Preview\"]\n  a --> b\n  c[\"Local Markdown files\"]:3",
+        "C4": "C4Context\n  title Local writing space\n  Person(writer, \"Writer\", \"Captures and organizes ideas\")\n  System(vex, \"Vex\", \"Markdown workspace\")\n  System_Ext(files, \"Local files\", \"Markdown documents\")\n  Rel(writer, vex, \"Writes\")\n  Rel(vex, files, \"Reads and writes\")",
+        "Architecture": "architecture-beta\n  group app(cloud)[Workspace]\n  service editor(server)[Editor] in app\n  service files(disk)[Files] in app\n  editor:R -- L:files",
+        "Packet": "packet-beta\n  title Document message header\n  0-7: \"Version\"\n  8-15: \"Type\"\n  16-31: \"Length\"\n  32-63: \"Document ID\"",
+        "Treeview": "treeView-beta\n    AvaloniaNotes/\n        Models/\n            Document.cs\n        ViewModels/\n            MainWindowViewModel.cs :::highlight ## State and commands\n        Views/\n            MainWindow.axaml\n        Program.cs\n        AvaloniaNotes.csproj",
+        "Pie": "pie showData\n  title Writing time split\n  \"Ideation\" : 25\n  \"Writing\" : 50\n  \"Proofreading\" : 25",
+        "Quadrant": "quadrantChart\n  title Topic priority\n  x-axis Low effort --> High effort\n  y-axis Low value --> High value\n  quadrant-1 Plan\n  quadrant-2 Do first\n  quadrant-3 Later\n  quadrant-4 Reconsider\n  Note: [0.25, 0.8]\n  Essay: [0.7, 0.75]",
+        "Xy": "xychart-beta\n  title \"Weekly writing output\"\n  x-axis \"Weekday\" [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\"]\n  y-axis \"Words\" 0 --> 1000\n  bar [300, 500, 450, 800, 600]\n  line [300, 500, 450, 800, 600]",
+        "Sankey": "sankey-beta\n\nIdeas,Draft,40\nIdeas,Notes,20\nDraft,Published,30\nDraft,Revision,10",
+        "Radar": "radar-beta\n  title \"Writing self review\"\n  axis clarity[\"Clarity\"], structure[\"Structure\"], detail[\"Detail\"], rhythm[\"Rhythm\"]\n  curve draft[\"First draft\"]{3, 4, 3, 2}\n  curve revised[\"Revision\"]{5, 4, 4, 4}\n  max 5",
+        "Treemap": "treemap-beta\n  \"Article\"\n    \"Ideation\"\n      \"Inspiration\": 20\n      \"Outline\": 15\n    \"Body\"\n      \"Argument\": 45\n      \"Examples\": 20",
+        "Venn": "venn-beta\n  set A[\"C#\"]\n  set B[\"AXAML\"]\n  set C[\".NET\"]\n  union A, B[\"Avalonia apps\"]\n  union A, C[\"Services and models\"]",
+        "Swimlane": "swimlane-beta LR\n  subgraph Writer\n    draft[Draft the first version]\n    revise[Revise and polish]\n  end\n  subgraph Editor\n    sync[Sync preview]\n  end\n  draft --> sync\n  sync -->|Suggest| revise",
+        "Usecase": "usecase-beta\nactor Writer(\"Writer\")\nsystemBoundary Vex\n  Draft(\"Draft documents\")\n  Export(\"Export and share\")\nend\nWriter --> Draft\nWriter --> Export\nExport ..> : include Draft",
+        "Zenuml": "zenuml\n  title Save and preview\n  Writer->Vex: Edit the body\n  Vex.render() {\n    return Rendered result\n  }\n  Vex->Writer: Update preview",
+        "Agentflow": "agentflow TB\n  topic[\"Pick a topic\"]@{ shape: input }\n  flow writer[\"Writing Agent\"]\n    outline[\"List the outline\"]@{ shape: task }\n    search[\"Search material\"]@{ shape: tool }\n    outline --> search\n  end\n  publish[\"Publish\"]@{ shape: action }\n  topic --> writer\n  writer --> publish",
+        "Ishikawa": "ishikawa-beta\n    The article never gets finished\n    Time\n        Too many fragmented slots\n    Material\n        Not enough evidence\n            Search is slow\n    Mindset\n        Perfectionism",
+        "Wardley": "wardley-beta\ntitle Writing tool chain\nanchor Writer [0.92, 0.80]\ncomponent Editor [0.60, 0.55]\ncomponent Local files [0.30, 0.85]\nWriter -> Editor\nEditor -> Local files\nevolve Editor 0.85",
+        "Cynefin": "cynefin-beta\n  title Writing decisions\n  clear\n    \"Fixed column updates\"\n  complicated\n    \"Long article structure polishing\"\n  complex\n    \"Topic direction exploration\"\n  chaotic\n    \"Trend chasing\"",
+        "Eventmodeling": "eventmodeling\n\ntf 01 ui Editor screen\ntf 02 cmd Save draft [[SaveDraft]]\ntf 03 evt Draft saved [[DraftSaved]]\n\ndata SaveDraft {\n  path: notes.md\n}\ndata DraftSaved {\n  bytes: number\n}",
+        "Grid": "---\nconfig:\n  layout: grid\n---\nflowchart TB\n  A[Pick a topic]@{ row: 1, column: 1 } --> B[Write]@{ row: 1, column: 2 }\n  B --> C[Publish]@{ row: 2, column: 2 }"
       }
+    },
+    "Document": {
+      "Yesterday": "yesterday",
+      "DaysAgoFormat": "{0} days ago"
     }
   }
 }

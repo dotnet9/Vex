@@ -83,7 +83,7 @@ public sealed partial class PreviewPane
         try
         {
             if (Root?.Host?.Window.Clipboard is { } clipboard && await clipboard.SetTextAsync(text))
-                Vm.SetStatus(T(VexL.WorkbenchCopied));
+                Vm.SetStatus(T(Lang.WorkbenchView.WorkbenchCopied));
         }
         catch (Exception error)
         {
@@ -107,7 +107,7 @@ public sealed partial class PreviewPane
         try
         {
             if (Root?.Host?.Window.Clipboard is { } clipboard && await clipboard.SetTextAsync(link.Url))
-                Vm.SetStatus(T(VexL.WorkbenchCopied));
+                Vm.SetStatus(T(Lang.WorkbenchView.WorkbenchCopied));
         }
         catch (Exception error)
         {

@@ -72,8 +72,8 @@ public sealed partial class AboutPane
 
     private static readonly (string Name, string License, string Url)[] ThirdPartyItems =
     [
-        (VexL.AboutComponentAwAui, string.Empty, "https://www.nuget.org/packages/AwAUI"),
-        (VexL.AboutComponentArc, string.Empty, "https://www.nuget.org/packages/AwAUI.Arc.Markdown"),
+        (Lang.AboutPane.AboutComponentAwAui, string.Empty, "https://www.nuget.org/packages/AwAUI"),
+        (Lang.AboutPane.AboutComponentArc, string.Empty, "https://www.nuget.org/packages/AwAUI.Arc.Markdown"),
         ("Mermaider", string.Empty, "https://www.nuget.org/packages/Mermaider"),
         ("CSharpMath", string.Empty, "https://github.com/verybadcat/CSharpMath"),
         ("SkiaSharp", string.Empty, "https://github.com/mono/SkiaSharp"),
@@ -101,20 +101,20 @@ public sealed partial class AboutPane
         var result = await _updateService.CheckAsync(_currentVersion);
         if (result.Error is not null)
         {
-            Vm.SetUpdateStatus(T(VexL.UpdateError).Replace("{0}", result.Error), null, string.Empty);
+            Vm.SetUpdateStatus(T(Lang.AboutPane.UpdateError).Replace("{0}", result.Error), null, string.Empty);
         }
         else if (result.HasUpdate is false)
         {
-            Vm.SetUpdateStatus(T(VexL.UpdateLatestFormat).Replace("{0}", result.LatestVersion), null, result.LatestVersion);
+            Vm.SetUpdateStatus(T(Lang.AboutPane.UpdateLatestFormat).Replace("{0}", result.LatestVersion), null, result.LatestVersion);
         }
         else if (result.MatchedAsset is null)
         {
-            Vm.SetUpdateStatus(T(VexL.UpdateNoAsset), null, result.LatestVersion);
+            Vm.SetUpdateStatus(T(Lang.AboutPane.UpdateNoAsset), null, result.LatestVersion);
         }
         else
         {
             Vm.SetUpdateStatus(
-                T(VexL.UpdateAvailableFormat).Replace("{0}", result.LatestVersion),
+                T(Lang.WorkbenchViewModel.UpdateAvailableFormat).Replace("{0}", result.LatestVersion),
                 result.MatchedAsset.DownloadUrl,
                 result.LatestVersion);
         }
@@ -134,7 +134,7 @@ public sealed partial class AboutPane
             var fileName = url.Split('/').Last();
             var file = await storage.SaveFileAsync(new FilePickerOptions
             {
-                Title = T(VexL.UpdateDownload),
+                Title = T(Lang.UpdateWindowView.UpdateDownload),
                 SuggestedFileName = fileName,
             });
             if (file is null)
@@ -143,11 +143,11 @@ public sealed partial class AboutPane
             }
             var progress = new Progress<DownloadProgressReport>(report =>
             {
-                _progressText!.Value = Vm.T(VexL.UpdateProgressFormat, UpdateCheckService.FormatProgress(report));
+                _progressText!.Value = Vm.T(Lang.AboutPane.UpdateProgressFormat, UpdateCheckService.FormatProgress(report));
             });
-            _progressText!.Value = Vm.T(VexL.UpdateProgressFormat, "0% · 0 B/s");
+            _progressText!.Value = Vm.T(Lang.AboutPane.UpdateProgressFormat, "0% · 0 B/s");
             var expected = await UpdateCheckService.DownloadVerifiedAsync(url, file.Path, progress);
-            Vm.SetStatus(T(VexL.UpdateDownloaded));
+            Vm.SetStatus(T(Lang.AboutPane.UpdateDownloaded));
             var extension = Path.GetExtension(UpdateCheckService.CurrentAssetTemplate);
             if (extension.Length > 0 && Path.GetExtension(file.Path).Equals(extension, StringComparison.OrdinalIgnoreCase)
                 && Root is not null && InstallRequested is { } request)
@@ -158,7 +158,7 @@ public sealed partial class AboutPane
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[UpdateDownload] {error}", error);
-            Vm.SetStatus(T(VexL.UpdateDownloadFailed));
+            Vm.SetStatus(T(Lang.AboutPane.UpdateDownloadFailed));
         }
         finally
         {
@@ -171,7 +171,7 @@ public sealed partial class AboutPane
     {
         if (!await UpdateCheckService.VerifySha256Async(installerPath, expected))
         {
-            Vm.SetStatus(T(VexL.UpdateDownloadFailed));
+            Vm.SetStatus(T(Lang.AboutPane.UpdateDownloadFailed));
             return false;
         }
         if (!OperatingSystem.IsWindows())
@@ -184,18 +184,18 @@ public sealed partial class AboutPane
             });
             if (process is null) throw new IOException(installerPath);
             await process.WaitForExitAsync();
-            if (process.ExitCode != 0) Vm.SetStatus(T(VexL.UpdateDownloadFailed));
+            if (process.ExitCode != 0) Vm.SetStatus(T(Lang.AboutPane.UpdateDownloadFailed));
             return false;
         }
-        Vm.SetStatus(T(VexL.UpdateInstallingHint));
+        Vm.SetStatus(T(Lang.AboutPane.UpdateInstallingHint));
         var result = await _installer.InstallAsync(installerPath);
         if (!result.ShouldExitApplication)
         {
-            Vm.SetStatus(T(VexL.UpdateInstallerNotReady).Replace("{0}", installerPath));
+            Vm.SetStatus(T(Lang.AboutPane.UpdateInstallerNotReady).Replace("{0}", installerPath));
             return false;
         }
         new Vex.Core.Services.UpdateResumeMarker().Write();
-        Vm.SetStatus(T(VexL.UpdateInstallerReady));
+        Vm.SetStatus(T(Lang.AboutPane.UpdateInstallerReady));
         return true;
     }
 

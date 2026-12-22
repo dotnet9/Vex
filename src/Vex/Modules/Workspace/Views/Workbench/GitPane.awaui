@@ -8,12 +8,12 @@
                     <circle cx="18" cy="6" r="3" />
                     <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
                 </svg>
-                <text class="git-topname">@T(Git.Folder is null ? VexL.GitNavRepository : VexL.GitNotInitialized)</text>
+                <text class="git-topname">@T(Git.Folder is null ? Lang.GitPane.GitNavRepository : Lang.GitPane.GitNotInitialized)</text>
             </div>
             @if (Git.Folder is { } folder)
             {
                 <text class="git-folder-path">@folder</text>
-                <Button Class="git-open-folder" @onclick="OpenFolder">@T(VexL.OpenFolder)</Button>
+                <Button Class="git-open-folder" @onclick="OpenFolder">@T(Lang.FileTreeView.OpenFolder)</Button>
             }
         </div>
         <div class="git-empty-hero">
@@ -24,17 +24,17 @@
                     <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
                 </svg>
             </div>
-            <text class="git-empty-title">@T(Git.Folder is null ? VexL.GitChooseFolderTitle : VexL.GitEmptyTitle)</text>
-            <text class="git-empty-text">@(Git.SetupError ?? T(Git.Folder is null ? VexL.GitChooseFolderHint : VexL.GitEmptyDescription))</text>
+            <text class="git-empty-title">@T(Git.Folder is null ? Lang.GitPane.GitChooseFolderTitle : Lang.GitPane.GitEmptyTitle)</text>
+            <text class="git-empty-text">@(Git.SetupError ?? T(Git.Folder is null ? Lang.GitPane.GitChooseFolderHint : Lang.GitPane.GitEmptyDescription))</text>
             <div class="git-empty-actions">
                 @if (Git.Folder is null || Git.SetupError is not null)
                 {
-                    <Button Class="git-open-folder git-action primary" @onclick="OpenFolder">@T(VexL.OpenFolder)</Button>
+                    <Button Class="git-open-folder git-action primary" @onclick="OpenFolder">@T(Lang.FileTreeView.OpenFolder)</Button>
                 }
                 else
                 {
-                    <Button Class="git-init-btn git-action primary" @onclick="InitRepository">@T(VexL.GitInitButton)</Button>
-                    <Button Class="git-add-remote git-action" @onclick="ShowRemote">@T(VexL.GitAddRemote)</Button>
+                    <Button Class="git-init-btn git-action primary" @onclick="InitRepository">@T(Lang.GitPane.GitInitButton)</Button>
+                    <Button Class="git-add-remote git-action" @onclick="ShowRemote">@T(Lang.GitPane.GitAddRemote)</Button>
                 }
             </div>
         </div>
@@ -44,7 +44,7 @@
         <div class="git-topbar">
             @if (Git.HasRecentRepos)
             {
-                <Button Class="git-repo git-open-repos" AriaLabel="@T(VexL.GitRecentRepos)" @onclick='() => OpenChooser("repos")'>
+                <Button Class="git-repo git-open-repos" AriaLabel="@T(Lang.GitPane.GitRecentRepos)" @onclick='() => OpenChooser("repos")'>
                     <svg class="git-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                         <circle cx="6" cy="18" r="3" />
                         <circle cx="18" cy="6" r="3" />
@@ -54,7 +54,7 @@
                     <text>⌄</text>
                 </Button>
             }
-            <Button Class="git-branch" AriaLabel="@T(VexL.GitBranchManageMenu)" @onclick='() => OpenChooser("branches")'>
+            <Button Class="git-branch" AriaLabel="@T(Lang.GitPane.GitBranchManageMenu)" @onclick='() => OpenChooser("branches")'>
                 <svg class="git-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <circle cx="6" cy="18" r="3" />
                     <circle cx="18" cy="6" r="3" />
@@ -62,7 +62,7 @@
                 </svg>
                 <div class="git-branch-lines">
                     <text class="git-chip-name">@Git.Branch</text>
-                    <text class="git-branch-sub">@T(VexL.GitCurrentBranch)</text>
+                    <text class="git-branch-sub">@T(Lang.GitPane.GitCurrentBranch)</text>
                 </div>
                 <text>⌄</text>
             </Button>
@@ -91,24 +91,24 @@
             <div class="git-left">
                 <div class="git-tabs">
                     <Button Class="@TabClass("changes")" @onclick="ShowChanges">
-                        @T(VexL.GitTabChanges)
+                        @T(Lang.GitPane.GitTabChanges)
                         @if (Vm.Git.Changes.Count > 0)
                         {
                             <span class="git-badge">@Vm.Git.Changes.Count</span>
                         }
                     </Button>
-                    <Button Class="@TabClass("history")" @onclick="ShowHistory">@T(VexL.GitTabHistory) <span class="git-badge">@Vm.Git.History.Count</span></Button>
+                    <Button Class="@TabClass("history")" @onclick="ShowHistory">@T(Lang.GitPane.GitTabHistory) <span class="git-badge">@Vm.Git.History.Count</span></Button>
                 </div>
                 @if (Vm.Git.Tab == "changes")
                 {
                     <div class="git-filter">
-                        <TextBox Class="git-filter-input" Text="@_filter.Value" TextChanged="OnFilterInput" Watermark="@T(VexL.GitFilterChanges)" />
+                        <TextBox Class="git-filter-input" Text="@_filter.Value" TextChanged="OnFilterInput" Watermark="@T(Lang.GitPane.GitFilterChanges)" />
                     </div>
                     @if (Vm.Git.Changes.Count > 0)
                     {
                         <div class="git-all-row">
                             <CheckBox IsChecked="@AllChecked()" IsCheckedChanged="OnToggleAll" />
-                            <text class="git-all-text">@Vm.T(VexL.GitChangeCount, Vm.Git.Changes.Count)</text>
+                            <text class="git-all-text">@Vm.T(Lang.GitPane.GitChangeCount, Vm.Git.Changes.Count)</text>
                         </div>
                         <div class="git-list">
                             @foreach (var row in Vm.Git.FilteredChanges)
@@ -121,20 +121,20 @@
                             }
                         </div>
                         <div class="git-commit-box">
-                            <TextBox Class="git-summary" Text="@_summary.Value" TextChanged="OnSummaryInput" Watermark="@T(VexL.GitCommitSummary)" />
-                            <TextBox Class="git-description" Text="@_description.Value" TextChanged="OnDescriptionInput" Watermark="@T(VexL.GitCommitDescription)" AcceptsReturn="true" />
+                            <TextBox Class="git-summary" Text="@_summary.Value" TextChanged="OnSummaryInput" Watermark="@T(Lang.GitPane.GitCommitSummary)" />
+                            <TextBox Class="git-description" Text="@_description.Value" TextChanged="OnDescriptionInput" Watermark="@T(Lang.GitPane.GitCommitDescription)" AcceptsReturn="true" />
                             @if (_commitError.Value.Length > 0)
                             {
                                 <text class="git-commit-error">@_commitError.Value</text>
                             }
-                            <Button Class="git-commit-btn" IsEnabled="@(Vm.Git.CheckedCount > 0)" @onclick="Commit">@Vm.T(VexL.GitCommitButton, Vm.Git.CheckedCount, Vm.Git.Branch)</Button>
+                            <Button Class="git-commit-btn" IsEnabled="@(Vm.Git.CheckedCount > 0)" @onclick="Commit">@Vm.T(Lang.GitPane.GitCommitButton, Vm.Git.CheckedCount, Vm.Git.Branch)</Button>
                         </div>
                     }
                     else
                     {
                         <div class="git-blank">
                             <text class="git-blank-mark">✓</text>
-                            <text>@T(VexL.GitWorkspaceClean)</text>
+                            <text>@T(Lang.GitPane.GitWorkspaceClean)</text>
                         </div>
                     }
                 }
@@ -162,12 +162,12 @@
                         else
                         {
                             <div class="git-blank">
-                                <text>@T(VexL.GitNoCommits)</text>
+                                <text>@T(Lang.GitPane.GitNoCommits)</text>
                             </div>
                         }
                         @if (Vm.Git.HasMoreHistory)
                         {
-                            <Button Class="git-load-more" @onclick="LoadMoreHistory">@T(VexL.GitHistoryLoadMore)</Button>
+                            <Button Class="git-load-more" @onclick="LoadMoreHistory">@T(Lang.GitPane.GitHistoryLoadMore)</Button>
                         }
                     </div>
                 }
@@ -184,21 +184,21 @@
                                 <span class="stat-add">+@(Vm.Git.CurrentDiffStats.Added)</span>
                                 <span class="stat-del">−@(Vm.Git.CurrentDiffStats.Deleted)</span>
                             </span>
-                            <Button Class="git-diff-options" AriaLabel="@T(VexL.GitDiffOptions)" @onclick="() => _diffOptionsOpen.Value = !_diffOptionsOpen.Peek()">⚙</Button>
+                            <Button Class="git-diff-options" AriaLabel="@T(Lang.GitPane.GitDiffOptions)" @onclick="() => _diffOptionsOpen.Value = !_diffOptionsOpen.Peek()">⚙</Button>
                             @if (_diffOptionsOpen.Value)
                             {
                                 <div class="git-diff-menu">
                                     <div class="pref-group">
                                         <div @key="@ModeUnified" class="@DiffModeClassUnified()" role="button" @onclick="SetDiffModeUnified">
-                                            <text>@T(VexL.GitDiffUnified)</text>
+                                            <text>@T(Lang.GitPane.GitDiffUnified)</text>
                                         </div>
                                         <div @key="@ModeSplit" class="@DiffModeClassSplit()" role="button" @onclick="SetDiffModeSplit">
-                                            <text>@T(VexL.GitDiffSplit)</text>
+                                            <text>@T(Lang.GitPane.GitDiffSplit)</text>
                                         </div>
                                     </div>
                                     <div class="git-diff-option-row">
-                                        <text>@T(VexL.GitHideWhitespace)</text>
-                                        <Button Class="git-hide-ws" @onclick="ToggleHideWhitespace">@(T(_hideWhitespace.Value ? VexL.SettingsOn : VexL.SettingsOff))</Button>
+                                        <text>@T(Lang.GitPane.GitHideWhitespace)</text>
+                                        <Button Class="git-hide-ws" @onclick="ToggleHideWhitespace">@(T(_hideWhitespace.Value ? Lang.GitPane.SettingsOn : Lang.GitPane.SettingsOff))</Button>
                                     </div>
                                 </div>
                             }
@@ -248,7 +248,7 @@
                     else
                     {
                         <div class="git-blank big">
-                            <text>@T(VexL.GitSelectChangeHint)</text>
+                            <text>@T(Lang.GitPane.GitSelectChangeHint)</text>
                         </div>
                     }
                 }
@@ -269,7 +269,7 @@
                         <div class="git-right-cols">
                             <div class="git-commit-files">
                                 <div class="git-file-head slim">
-                                    <text class="git-file-count">@Vm.T(VexL.GitCommitFileCount, Vm.Git.CommitFiles.Count)</text>
+                                    <text class="git-file-count">@Vm.T(Lang.GitPane.GitCommitFileCount, Vm.Git.CommitFiles.Count)</text>
                                 </div>
                                 @foreach (var file in Vm.Git.CommitFiles)
                                 {
@@ -331,7 +331,7 @@
                                 else
                                 {
                                     <div class="git-blank big">
-                                        <text>@T(VexL.GitSelectCommitFileHint)</text>
+                                        <text>@T(Lang.GitPane.GitSelectCommitFileHint)</text>
                                     </div>
                                 }
                             </div>
@@ -340,7 +340,7 @@
                     else
                     {
                         <div class="git-blank big">
-                            <text>@T(VexL.GitSelectCommitHint)</text>
+                            <text>@T(Lang.GitPane.GitSelectCommitHint)</text>
                         </div>
                     }
                 }
@@ -354,7 +354,7 @@
             <DialogScope Cancel="CloseChooser" />
             <div class="git-chooser-head">
                 <text class="dlg-title">@BranchLabel(mode)</text>
-                <Button Class="git-chooser-close" AriaLabel="@T(VexL.Close)" @onclick="CloseChooser">×</Button>
+                <Button Class="git-chooser-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CloseChooser">×</Button>
             </div>
             @if (mode == "repos")
             {
@@ -362,12 +362,12 @@
                 {
                     <Button @key="root" Class="@RepoOptionClass(root)" @onclick="() => SelectRepo(root)">@RepoOptionLabel(root)</Button>
                 }
-                <Button Class="git-open-folder" @onclick="OpenAnotherFolder">@T(VexL.OpenFolder)</Button>
+                <Button Class="git-open-folder" @onclick="OpenAnotherFolder">@T(Lang.FileTreeView.OpenFolder)</Button>
             }
             else if (mode == "branches")
             {
-                <TextBox Class="git-branch-query" Text="@_branchSearch.Value" TextChanged="value => _branchSearch.Value = value" Watermark="@T(VexL.GitBranchFilter)" />
-                <Button Class="git-new-branch" @onclick='() => OpenChooser("create")'>@T(VexL.GitBranchNew)</Button>
+                <TextBox Class="git-branch-query" Text="@_branchSearch.Value" TextChanged="value => _branchSearch.Value = value" Watermark="@T(Lang.GitPane.GitBranchFilter)" />
+                <Button Class="git-new-branch" @onclick='() => OpenChooser("create")'>@T(Lang.GitPane.GitBranchNew)</Button>
                 <div class="git-branch-options">
                     @foreach (var branch in _branches)
                     {
@@ -375,11 +375,11 @@
                         {
                             <div @key="branch.Name" class="git-branch-option">
                                 <Button Class="git-checkout" IsEnabled="@(!branch.IsCurrent)" @onclick='() => ApplyBranch("checkout", branch.Name)'>@(branch.IsCurrent ? "✓ " + branch.Name : branch.Name)</Button>
-                                <Button Class="git-rename-branch" @onclick='() => OpenChooser("rename", branch.Name)'>@T(VexL.Rename)</Button>
+                                <Button Class="git-rename-branch" @onclick='() => OpenChooser("rename", branch.Name)'>@T(Lang.FileTreeView.Rename)</Button>
                                 @if (!branch.IsCurrent)
                                 {
-                                    <Button Class="git-merge-branch" @onclick='() => OpenChooser("merge", branch.Name)'>@T(VexL.GitMergeButton)</Button>
-                                    <Button Class="git-delete-branch" @onclick='() => OpenChooser("delete", branch.Name)'>@T(VexL.GitBranchDelete)</Button>
+                                    <Button Class="git-merge-branch" @onclick='() => OpenChooser("merge", branch.Name)'>@T(Lang.GitPane.GitMergeButton)</Button>
+                                    <Button Class="git-delete-branch" @onclick='() => OpenChooser("delete", branch.Name)'>@T(Lang.GitPane.GitBranchDelete)</Button>
                                 }
                             </div>
                         }
@@ -390,15 +390,15 @@
             {
                 @if (mode is "create" or "rename")
                 {
-                    <text>@(mode == "create" ? T(VexL.GitBranchBaseNote) + Git.Branch : _sourceBranch)</text>
+                    <text>@(mode == "create" ? T(Lang.GitPane.GitBranchBaseNote) + Git.Branch : _sourceBranch)</text>
                     <TextBox Class="git-branch-name" Text="@_branchName.Value" TextChanged="value => _branchName.Value = value" />
                 }
                 else
                 {
-                    <text>@(mode == "delete" ? Vm.T(VexL.GitBranchDeleteConfirmFormat, _sourceBranch) : Vm.T(VexL.GitMergeNoteFormat, _sourceBranch, Git.Branch))</text>
+                    <text>@(mode == "delete" ? Vm.T(Lang.GitPane.GitBranchDeleteConfirmFormat, _sourceBranch) : Vm.T(Lang.GitPane.GitMergeNoteFormat, _sourceBranch, Git.Branch))</text>
                 }
                 <div class="dlg-actions">
-                    <Button Class="dlg-btn" @onclick="CloseChooser">@T(VexL.Cancel)</Button>
+                    <Button Class="dlg-btn" @onclick="CloseChooser">@T(Lang.WorkbenchView.Cancel)</Button>
                     <Button Class="dlg-btn branch-confirm @(mode == "delete" ? "danger" : "primary")" @onclick="() => ApplyBranch(mode, _sourceBranch)">@BranchLabel(mode)</Button>
                 </div>
             }
@@ -412,16 +412,16 @@
     {
         <div class="git-menu-dismiss" @onclick="CloseMenus"></div>
         <div class="git-context-menu" style="position:fixed; left:@(_menuX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_menuY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="menu">
-            <div class="menu-item" @onclick="OpenChangeInExplorer">@T(VexL.GitOpenInExplorer)</div>
-            <div class="menu-item discard-item" @onclick="RequestDiscard">@T(VexL.GitDiscardMenu)</div>
+            <div class="menu-item" @onclick="OpenChangeInExplorer">@T(Lang.GitPane.GitOpenInExplorer)</div>
+            <div class="menu-item discard-item" @onclick="RequestDiscard">@T(Lang.GitPane.GitDiscardMenu)</div>
         </div>
     }
     @if (_commitMenuOpen.Value)
     {
         <div class="git-menu-dismiss" @onclick="CloseMenus"></div>
         <div class="git-context-menu" style="position:fixed; left:@(_menuX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_menuY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="menu">
-            <div class="menu-item" @onclick="OpenTagDialog">@T(VexL.GitTagCreateMenu)</div>
-            <div class="menu-item" @onclick="OpenCommitInExplorer">@T(VexL.GitOpenInExplorer)</div>
+            <div class="menu-item" @onclick="OpenTagDialog">@T(Lang.GitPane.GitTagCreateMenu)</div>
+            <div class="menu-item" @onclick="OpenCommitInExplorer">@T(Lang.GitPane.GitOpenInExplorer)</div>
         </div>
     }
     @if (_discardVisible.Value)
@@ -430,13 +430,13 @@
             <div class="app-dialog" role="alertdialog" aria-modal="true">
                 <DialogScope Cancel="CancelDiscard" />
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(VexL.GitDiscardMenu)</text>
+                    <text class="dlg-title">@T(Lang.GitPane.GitDiscardMenu)</text>
                 </div>
                 <div class="dlg-body">
-                    <text class="dlg-msg">@Vm.T(VexL.GitDiscardConfirmFormat, _discardTargetPath.Value)</text>
+                    <text class="dlg-msg">@Vm.T(Lang.GitPane.GitDiscardConfirmFormat, _discardTargetPath.Value)</text>
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn" @onclick="CancelDiscard">@T(VexL.Cancel)</Button>
-                        <Button Class="dlg-btn danger" @onclick="ConfirmDiscard">@T(VexL.GitDiscardMenu)</Button>
+                        <Button Class="dlg-btn" @onclick="CancelDiscard">@T(Lang.WorkbenchView.Cancel)</Button>
+                        <Button Class="dlg-btn danger" @onclick="ConfirmDiscard">@T(Lang.GitPane.GitDiscardMenu)</Button>
                     </div>
                 </div>
             </div>
@@ -448,19 +448,19 @@
             <div class="app-dialog" role="dialog" aria-modal="true">
                 <DialogScope Cancel="CancelTag" />
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(_pushOnly.Value ? VexL.GitTagPushMenu : VexL.GitTagCreate)</text>
+                    <text class="dlg-title">@T(_pushOnly.Value ? Lang.GitPane.GitTagPushMenu : Lang.GitPane.GitTagCreate)</text>
                 </div>
                 <div class="dlg-body">
                     @if (_commitMenuSha.Value.Length > 0)
                     {
                         <text class="dlg-label">@_commitMenuSha.Value</text>
                     }
-                    <TextBox Class="dlg-input tag-name" Text="@_tagValue.Value" TextChanged="v => _tagValue.Value = v" Watermark="@T(VexL.GitTagNamePlaceholder)" OnSubmit="e => ConfirmTag()" />
+                    <TextBox Class="dlg-input tag-name" Text="@_tagValue.Value" TextChanged="v => _tagValue.Value = v" Watermark="@T(Lang.GitPane.GitTagNamePlaceholder)" OnSubmit="e => ConfirmTag()" />
                     @if (!_pushOnly.Value)
                     {
                         <div class="git-tag-push-row">
                             <CheckBox IsChecked="@_tagPush.Value" IsCheckedChanged="v => ToggleTagPush()" />
-                            <text>@T(VexL.GitTagAlsoPush)</text>
+                            <text>@T(Lang.GitPane.GitTagAlsoPush)</text>
                         </div>
                     }
                     @if (_tagError.Value.Length > 0)
@@ -468,8 +468,8 @@
                         <text class="dlg-error">@_tagError.Value</text>
                     }
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn" @onclick="CancelTag">@T(VexL.Cancel)</Button>
-                        <Button Class="dlg-btn primary" @onclick="ConfirmTag">@T(_pushOnly.Value ? VexL.GitTagPushMenu : VexL.GitTagCreate)</Button>
+                        <Button Class="dlg-btn" @onclick="CancelTag">@T(Lang.WorkbenchView.Cancel)</Button>
+                        <Button Class="dlg-btn primary" @onclick="ConfirmTag">@T(_pushOnly.Value ? Lang.GitPane.GitTagPushMenu : Lang.GitPane.GitTagCreate)</Button>
                     </div>
                 </div>
             </div>
@@ -481,15 +481,15 @@
             <div class="app-dialog" role="dialog" aria-modal="true">
                 <DialogScope Cancel="CancelPat" />
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(VexL.GitPatTitle)</text>
+                    <text class="dlg-title">@T(Lang.GitViewModel.GitPatTitle)</text>
                 </div>
                 <div class="dlg-body">
-                    <text class="dlg-msg">@T(VexL.GitPatNote)</text>
+                    <text class="dlg-msg">@T(Lang.GitPane.GitPatNote)</text>
                     <text class="dlg-path">@(Git.CredentialHost ?? string.Empty)</text>
                     <TextBox Class="dlg-input" Text="@_patValue.Value" TextChanged="v => _patValue.Value = v" />
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn" @onclick="CancelPat">@T(VexL.Cancel)</Button>
-                        <Button Class="dlg-btn primary" @onclick="ConfirmPat">@T(VexL.Save)</Button>
+                        <Button Class="dlg-btn" @onclick="CancelPat">@T(Lang.WorkbenchView.Cancel)</Button>
+                        <Button Class="dlg-btn primary" @onclick="ConfirmPat">@T(Lang.SettingsPane.Save)</Button>
                     </div>
                 </div>
             </div>
@@ -501,18 +501,18 @@
             <div class="app-dialog" role="dialog" aria-modal="true">
                 <DialogScope Cancel="HideRemote" />
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(VexL.GitRemoteDialogTitle)</text>
+                    <text class="dlg-title">@T(Lang.GitPane.GitRemoteDialogTitle)</text>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-path">@Git.Folder</text>
-                    <TextBox Class="dlg-input git-address" Text="@_remoteUrl.Value" TextChanged="RemoteChanged" Watermark="@T(VexL.GitRemoteUrlPlaceholder)" />
+                    <TextBox Class="dlg-input git-address" Text="@_remoteUrl.Value" TextChanged="RemoteChanged" Watermark="@T(Lang.GitPane.GitRemoteUrlPlaceholder)" />
                     @if (_remoteError.Value.Length > 0)
                     {
                         <text class="dlg-error">@_remoteError.Value</text>
                     }
                     <div class="dlg-actions">
-                        <Button Class="dlg-btn remote-cancel" @onclick="HideRemote">@T(VexL.Cancel)</Button>
-                        <Button Class="dlg-btn primary remote-save" @onclick="SaveRemote">@T(Git.HasRepo ? VexL.GitRemoteSave : VexL.GitInitAndAddRemote)</Button>
+                        <Button Class="dlg-btn remote-cancel" @onclick="HideRemote">@T(Lang.WorkbenchView.Cancel)</Button>
+                        <Button Class="dlg-btn primary remote-save" @onclick="SaveRemote">@T(Git.HasRepo ? Lang.GitPane.GitRemoteSave : Lang.GitPane.GitInitAndAddRemote)</Button>
                     </div>
                 </div>
             </div>

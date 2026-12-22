@@ -1,11 +1,11 @@
 @using Vex.Modules.Appearance.Services
 
 <div class="settings-root" data-language="@Vm.I18n.Culture">
-    <div class="settings-box" role="dialog" aria-label="@T(VexL.PreferencesTitle)" @ref="_dialog" tabindex="0">
+    <div class="settings-box" role="dialog" aria-label="@T(Lang.SettingsPane.PreferencesTitle)" @ref="_dialog" tabindex="0">
         <DialogScope Cancel="Close" />
         <div class="settings-head">
-            <text>@T(VexL.PreferencesTitle)</text>
-            <Button Class="settings-close" AriaLabel="@T(VexL.Close)" @onclick="Close">×</Button>
+            <text>@T(Lang.SettingsPane.PreferencesTitle)</text>
+            <Button Class="settings-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="Close">×</Button>
         </div>
         <div class="settings-body">
             <div class="settings-tabs">
@@ -13,83 +13,83 @@
                     <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                         <path d="M5 2h9l5 5v15H5zM14 2v6h5" />
                     </svg>
-                    <text>@T(VexL.PrefGeneral)</text>
+                    <text>@T(Lang.SettingsPane.PrefGeneral)</text>
                 </Button>
                 <Button Class="@Active(1)" @onclick="() => Select(1)">
                     <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                         <path d="M11 4H4v16h16v-7M8 13 19 2l3 3-11 11-4 1z" />
                     </svg>
-                    <text>@T(VexL.PrefEditor)</text>
+                    <text>@T(Lang.SettingsPane.PrefEditor)</text>
                 </Button>
                 <Button Class="@Active(2)" @onclick="() => Select(2)">
                     <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                         <path d="M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M15 8h2" />
                     </svg>
-                    <text>@T(VexL.PrefImages)</text>
+                    <text>@T(Lang.SettingsPane.PrefImages)</text>
                 </Button>
                 <Button Class="@Active(3)" @onclick="() => Select(3)">
                     <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                         <path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4 2 2 0 0 1 0-4h4a5 5 0 0 0 0-10zM7 9h2m2-3h2m2 2h2" />
                     </svg>
-                    <text>@T(VexL.PrefAppearance)</text>
+                    <text>@T(Lang.SettingsPane.PrefAppearance)</text>
                 </Button>
                 <Button Class="@Active(4)" @onclick="() => Select(4)">
                     <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                         <path d="M4 15v5h16v-5M12 16V3M7 8l5-5 5 5" />
                     </svg>
-                    <text>@T(VexL.Export)</text>
+                    <text>@T(Lang.WorkbenchView.Export)</text>
                 </Button>
                 <Button Class="@Active(5)" @onclick="() => Select(5)">
                     <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                         <path d="M6 3v13M6 16q12 0 12-9M3 19a3 3 0 1 1 6 0 3 3 0 1 1-6 0M15 4a3 3 0 1 1 6 0 3 3 0 1 1-6 0" />
                     </svg>
-                    <text>@T(VexL.GitPrefCategory)</text>
+                    <text>@T(Lang.WorkbenchViewModel.GitPrefCategory)</text>
                 </Button>
                 <Button Class="@Active(6)" @onclick="() => Select(6)">
                     <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                         <path d="M4 5l6 7-6 7m9 0h7" />
                     </svg>
-                    <text>@T(VexL.SettingsMcp)</text>
+                    <text>@T(Lang.SettingsPane.SettingsMcp)</text>
                 </Button>
             </div>
             <div @key="_section.Value" class="pref-page">
                 @if (_section.Value == 0)
                 {
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefLanguage)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefLanguage)</text>
                         <ComboBox Class="pref-input pref-language" ItemsSource="@Vm.I18n.LanguageNames" SelectedIndex="@Vm.I18n.SelectedIndex" SelectedIndexChanged="Vm.I18n.Select" />
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefLinkOpenMode)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefLinkOpenMode)</text>
                         <ComboBox Class="pref-input" ItemsSource="@_fileActions" SelectedIndex="@Array.FindIndex(LinkOpenModes, option => option.Key == _linkOpenMode.Value)" SelectedIndexChanged="SelectLinkAction" />
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefDirectoryLinks)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefDirectoryLinks)</text>
                         <ComboBox Class="pref-input" ItemsSource="@_folderActions" SelectedIndex="@Array.FindIndex(DirectoryActions, option => option.Key == _directoryAction.Value)" SelectedIndexChanged="SelectDirectoryAction" />
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefExternalEditor)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefExternalEditor)</text>
                         <div class="pref-editor-row">
                             <ComboBox Class="pref-input" ItemsSource="@_editorNames.Value" SelectedIndex="@SelectedEditorIndex()" SelectedIndexChanged="SetExternalEditor" />
-                            <Button Class="pref-browse" @onclick="BrowseExternalEditor">@T(VexL.PrefBrowse)</Button>
+                            <Button Class="pref-browse" @onclick="BrowseExternalEditor">@T(Lang.SettingsPane.PrefBrowse)</Button>
                         </div>
                     </div>
-                    <text class="pref-section">@T(VexL.PrefSaveRecovery)</text>
+                    <text class="pref-section">@T(Lang.SettingsPane.PrefSaveRecovery)</text>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefAutoSave)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefAutoSave)</text>
                         <Button Class="@(Vm.AutoSaveEnabled ? "pref-switch on toggle-save" : "pref-switch toggle-save")" @onclick="ToggleAutoSave">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefSaveDelay)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefSaveDelay)</text>
                         <Slider Class="pref-slider" Minimum="1" Maximum="60" SmallChange="1" Value="@(Vm.AutoSaveDelayMilliseconds / 1000)" ValueChanged="SetDelay" />
-                        <text class="pref-number">@(Vm.AutoSaveDelayMilliseconds / 1000) @T(VexL.PrefSeconds)</text>
+                        <text class="pref-number">@(Vm.AutoSaveDelayMilliseconds / 1000) @T(Lang.SettingsPane.PrefSeconds)</text>
                     </div>
-                    <text class="pref-section">@T(VexL.PrefNewDefaults)</text>
+                    <text class="pref-section">@T(Lang.SettingsPane.PrefNewDefaults)</text>
                     <div class="pref-row">
                         <div class="pref-label">
-                            <text>@T(VexL.SettingsEncoding)</text>
+                            <text>@T(Lang.SettingsPane.SettingsEncoding)</text>
                         </div>
                         <div class="pref-group">
                             @foreach (var index in EncodingChoices)
@@ -102,7 +102,7 @@
                     </div>
                     <div class="pref-row">
                         <div class="pref-label">
-                            <text>@T(VexL.SettingsNewline)</text>
+                            <text>@T(Lang.SettingsPane.SettingsNewline)</text>
                         </div>
                         <div class="pref-group">
                             @foreach (var index in NewlineChoices)
@@ -114,21 +114,21 @@
                         </div>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefRestore)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefRestore)</text>
                         <Button Class="@(Vm.RestoreWorkspace ? "pref-switch on" : "pref-switch")" @onclick="() => Vm.SetRestoreWorkspace(!Vm.RestoreWorkspace)">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefRecovery)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefRecovery)</text>
                         <Button Class="@(Vm.RecoveryDrafts ? "pref-switch on" : "pref-switch")" @onclick="() => Vm.SetRecoveryDrafts(!Vm.RecoveryDrafts)">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
-                    <text class="pref-section">@T(VexL.DraftsSectionTitle)</text>
+                    <text class="pref-section">@T(Lang.SettingsPane.DraftsSectionTitle)</text>
                     @if (_drafts.Length == 0)
                     {
-                        <text class="pref-note">@T(VexL.DraftNone)</text>
+                        <text class="pref-note">@T(Lang.SettingsPane.DraftNone)</text>
                     }
                     else if (_draftTemplate is not null)
                     {
@@ -143,98 +143,98 @@
                 else if (_section.Value == 1)
                 {
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefCodeSize)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefCodeSize)</text>
                         <Slider Class="pref-slider" Minimum="11" Maximum="24" SmallChange="1" Value="@(Vm.EditorFontSize)" ValueChanged="ChangeFontSize" />
                         <text class="pref-number">@(Vm.EditorFontSize) px</text>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefFileListFontSize)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefFileListFontSize)</text>
                         <Slider Class="pref-slider" Minimum="11" Maximum="20" SmallChange="1" Value="@(Vm.FileListFontSize)" ValueChanged="ChangeFileListFontSize" />
                         <text class="pref-number">@(Vm.FileListFontSize) px</text>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefSourceLineNumbers)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefSourceLineNumbers)</text>
                         <Button Class="@(Options.LineNumbers ? "pref-switch on switch-LineNumbers" : "pref-switch switch-LineNumbers")" @onclick="() => Apply(Options with { LineNumbers = !Options.LineNumbers })">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefWrap)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefWrap)</text>
                         <Button Class="@(Options.Wrap ? "pref-switch on switch-Wrap" : "pref-switch switch-Wrap")" @onclick="() => Apply(Options with { Wrap = !Options.Wrap })">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefSyntaxHighlight)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefSyntaxHighlight)</text>
                         <Button Class="@(Options.SyntaxHighlight ? "pref-switch on switch-SyntaxHighlight" : "pref-switch switch-SyntaxHighlight")" @onclick="() => Apply(Options with { SyntaxHighlight = !Options.SyntaxHighlight })">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefWordCount)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefWordCount)</text>
                         <Button Class="@(Options.ShowCount ? "pref-switch on switch-ShowCount" : "pref-switch switch-ShowCount")" @onclick="() => Apply(Options with { ShowCount = !Options.ShowCount })">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefWatermarkPreview)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefWatermarkPreview)</text>
                         <Button Class="@(Options.ShowWatermark ? "pref-switch on switch-ShowWatermark" : "pref-switch switch-ShowWatermark")" @onclick="() => Apply(Options with { ShowWatermark = !Options.ShowWatermark })">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.SettingsTypography)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.SettingsTypography)</text>
                         <TypographyPicker Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefIndent)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefIndent)</text>
                         <Slider Class="pref-slider" Minimum="2" Maximum="8" SmallChange="1" Value="@Options.IndentSize" ValueChanged="SetIndentSize" />
                         <text class="pref-number">@Options.IndentSize</text>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefAutoPair)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefAutoPair)</text>
                         <Button Class="@(Options.AutoPair ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { AutoPair = !Options.AutoPair })">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefMath)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefMath)</text>
                         <Button Class="@(Options.Markdown.Math ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Math = !Options.Markdown.Math } })">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefChemistry)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefChemistry)</text>
                         <Button Class="@(Options.Markdown.Chemistry ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Chemistry = !Options.Markdown.Chemistry } })">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefDiagrams)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefDiagrams)</text>
                         <Button Class="@(Options.Markdown.Diagrams ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Diagrams = !Options.Markdown.Diagrams } })">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefSubscript)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefSubscript)</text>
                         <Button Class="@(Options.Markdown.Subscript ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Subscript = !Options.Markdown.Subscript } })">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefHighlight)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefHighlight)</text>
                         <Button Class="@(Options.Markdown.Highlight ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { Highlight = !Options.Markdown.Highlight } })">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefAutoLinks)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefAutoLinks)</text>
                         <Button Class="@(Options.Markdown.AutoLinks ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { AutoLinks = !Options.Markdown.AutoLinks } })">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefSoftBreaks)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefSoftBreaks)</text>
                         <Button Class="@(Options.Markdown.SoftBreaks ? "pref-switch on" : "pref-switch")" @onclick="() => Apply(Options with { Markdown = Options.Markdown with { SoftBreaks = !Options.Markdown.SoftBreaks } })">
                             <span class="switch-knob"></span>
                         </Button>
@@ -243,15 +243,15 @@
                 else if (_section.Value == 2)
                 {
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefImageFolder)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefImageFolder)</text>
                         <TextBox Class="pref-input" Text="@_folder.Value" TextChanged="SetFolder" />
-                        <Button IsEnabled="@WritingPreferences.ValidFolder(_folder.Value)" @onclick="SaveFolder">@T(VexL.Save)</Button>
+                        <Button IsEnabled="@WritingPreferences.ValidFolder(_folder.Value)" @onclick="SaveFolder">@T(Lang.SettingsPane.Save)</Button>
                     </div>
                     <text class="pref-note">@Options.AssetFolder</text>
-                    <text class="pref-section">@T(VexL.ImagePasteHeading)</text>
+                    <text class="pref-section">@T(Lang.SettingsPane.ImagePasteHeading)</text>
                     <div class="pref-row options">
                         <div class="pref-label">
-                            <text>@T(VexL.ImagePasteHeading)</text>
+                            <text>@T(Lang.SettingsPane.ImagePasteHeading)</text>
                         </div>
                         <div class="pref-group">
                             @foreach (var index in ImagePasteChoices)
@@ -263,15 +263,15 @@
                         </div>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefImageCopy)</text>
+                        <text class="pref-label">@T(Lang.SettingsStructureTests.PrefImageCopy)</text>
                         <Button Class="@(Options.ImageCopy ? "pref-switch on switch-ImageCopy" : "pref-switch switch-ImageCopy")" @onclick="() => Apply(Options with { ImageCopy = !Options.ImageCopy })">@Switch(Options.ImageCopy)</Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefImageRelative)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefImageRelative)</text>
                         <Button Class="@(Options.ImageRelative ? "pref-switch on switch-ImageRelative" : "pref-switch switch-ImageRelative")" @onclick="() => Apply(Options with { ImageRelative = !Options.ImageRelative })">@Switch(Options.ImageRelative)</Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefMediaZoom)</text>
+                        <text class="pref-label">@T(Lang.SettingsStructureTests.PrefMediaZoom)</text>
                         <Button Class="@(Options.MediaZoom ? "pref-switch on switch-MediaZoom" : "pref-switch switch-MediaZoom")" @onclick="() => Apply(Options with { MediaZoom = !Options.MediaZoom })">@Switch(Options.MediaZoom)</Button>
                     </div>
                 }
@@ -279,8 +279,8 @@
                 {
                     <div class="pref-row options">
                         <div class="pref-label">
-                            <text>@T(VexL.MenuMotion)</text>
-                            <text class="pref-note">@T(VexL.MotionModeNote)</text>
+                            <text>@T(Lang.SettingsPane.MenuMotion)</text>
+                            <text class="pref-note">@T(Lang.SettingsPane.MotionModeNote)</text>
                         </div>
                         <div class="pref-group">
                             @foreach (var index in Choices)
@@ -293,8 +293,8 @@
                     </div>
                     <div class="pref-row options">
                         <div class="pref-label">
-                            <text>@T(VexL.PrefCornerRadius)</text>
-                            <text class="pref-note">@T(VexL.RadiusModeNote)</text>
+                            <text>@T(Lang.SettingsPane.PrefCornerRadius)</text>
+                            <text class="pref-note">@T(Lang.SettingsPane.RadiusModeNote)</text>
                         </div>
                         <div class="pref-group">
                             @foreach (var index in Choices)
@@ -306,47 +306,47 @@
                         </div>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefWatermarkText)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefWatermarkText)</text>
                         <TextBox Class="pref-input mark-text" Text="@Vm.WatermarkText" TextChanged="ChangeText" />
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefWatermarkFontSize)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefWatermarkFontSize)</text>
                         <Slider Class="pref-slider" Minimum="12" Maximum="36" SmallChange="1" Value="@(Options.Size)" ValueChanged="ChangeSize" />
                         <text class="pref-number">@(Options.Size) px</text>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefWatermarkColor)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefWatermarkColor)</text>
                         @if (_editColor.Value)
                         {
                             <TextBox Class="pref-input" Text="@_color.Value" TextChanged="ChangeColor" />
                         }
-                        <Button Class="pref-color @(_editColor.Value ? "compact" : null)" AriaLabel="@T(VexL.PrefWatermarkColor)" @onclick="() => _editColor.Value = !_editColor.Peek()">
+                        <Button Class="pref-color @(_editColor.Value ? "compact" : null)" AriaLabel="@T(Lang.SettingsPane.PrefWatermarkColor)" @onclick="() => _editColor.Value = !_editColor.Peek()">
                             <div class="pref-chip" style="background-color:@Options.Color;"></div>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefWatermarkWeight)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefWatermarkWeight)</text>
                         <ComboBox Class="pref-input" ItemsSource="@_weights" SelectedIndex="@Array.IndexOf(Weights, Options.Weight)" SelectedIndexChanged="ChangeWeight" />
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefWatermarkOpacity)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefWatermarkOpacity)</text>
                         <Slider Class="pref-slider" Minimum="0" Maximum="50" SmallChange="1" Value="@(Options.Opacity)" ValueChanged="ChangeOpacity" />
                         <text class="pref-number">@(Options.Opacity)%</text>
                     </div>
                     <div class="pref-preview">
-                        <text class="pref-slogan">@T(VexL.AboutShortSlogan)</text>
-                        <text class="pref-note">@T(VexL.ChineseName) @T(VexL.AppName)</text>
+                        <text class="pref-slogan">@T(Lang.AboutPane.AboutShortSlogan)</text>
+                        <text class="pref-note">@T(Lang.WorkbenchViewModel.ChineseName) @T(Lang.WorkbenchViewModel.AppName)</text>
                         <text class="watermark-text first-mark" style="@Options.WatermarkStyle()">@Vm.WatermarkText</text>
                         <text class="watermark-text second-mark" style="@Options.WatermarkStyle()">@Vm.WatermarkText</text>
                     </div>
                 }
                 else if (_section.Value == 4)
                 {
-                    <Button @onclick='() => Run("file.export-html")'>@T(VexL.WorkbenchExportHtml)</Button>
-                    <Button @onclick='() => Run("file.export-md")'>@T(VexL.WorkbenchExportMd)</Button>
-                    <text class="pref-section">@T(VexL.ExportDefaultsHeading)</text>
+                    <Button @onclick='() => Run("file.export-html")'>@T(Lang.SettingsPane.WorkbenchExportHtml)</Button>
+                    <Button @onclick='() => Run("file.export-md")'>@T(Lang.SettingsPane.WorkbenchExportMd)</Button>
+                    <text class="pref-section">@T(Lang.SettingsPane.ExportDefaultsHeading)</text>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefPdfSize)</text>
+                        <text class="pref-label">@T(Lang.SettingsStructureTests.PrefPdfSize)</text>
                         <div class="pref-group">
                             @foreach (var paper in new[] { "A4", "A5", "Letter" })
                             {
@@ -355,13 +355,13 @@
                         </div>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefPdfMargin)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefPdfMargin)</text>
                         <Slider Class="pref-slider" Minimum="10" Maximum="30" SmallChange="1" Value="@Vm.PdfMargin" ValueChanged="value => Vm.SetPdfPage(Vm.PdfSize, value)" />
                         <text class="pref-number">@Vm.PdfMargin mm</text>
                     </div>
                     <div class="pref-row options">
                         <div class="pref-label">
-                            <text>@T(VexL.ExportDefaultFormat)</text>
+                            <text>@T(Lang.SettingsPane.ExportDefaultFormat)</text>
                         </div>
                         <div class="pref-group">
                             @foreach (var index in ExportFormatChoices)
@@ -373,54 +373,54 @@
                         </div>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.ExportDefaultDirectory)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.ExportDefaultDirectory)</text>
                         <TextBox Class="pref-input" Text="@_exportDirectory.Value" TextChanged="SetExportDirectory" />
-                        <Button @onclick="SaveExportDirectory">@T(VexL.Save)</Button>
+                        <Button @onclick="SaveExportDirectory">@T(Lang.SettingsPane.Save)</Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.ExportOpenAfter)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.ExportOpenAfter)</text>
                         <Button @onclick="ToggleExportOpen">@Switch(Vm.ExportOpenAfter)</Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.PrefHtmlStyle)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefHtmlStyle)</text>
                         <Button @onclick="ToggleHtmlStyle">@Switch(Vm.HtmlTypographyExport)</Button>
                     </div>
-                    <Button @onclick='() => Run("file.export-default")'>@T(VexL.ExportDefaultRun)</Button>
+                    <Button @onclick='() => Run("file.export-default")'>@T(Lang.SettingsPane.ExportDefaultRun)</Button>
                 }
                 else if (_section.Value == 5)
                 {
-                    <text class="pref-section">@T(VexL.GitPrefAutoCommitHeading)</text>
-                    <text class="pref-note">@T(VexL.GitPrefAutoCommitNote)</text>
+                    <text class="pref-section">@T(Lang.SettingsPane.GitPrefAutoCommitHeading)</text>
+                    <text class="pref-note">@T(Lang.SettingsPane.GitPrefAutoCommitNote)</text>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.GitPrefAutoCommit)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.GitPrefAutoCommit)</text>
                         <Button Class="@(_gitAutoOn.Value ? "pref-switch on toggle-autocommit" : "pref-switch toggle-autocommit")" @onclick="ToggleGitAutoCommit">
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.GitPrefAutoCommitInterval)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.GitPrefAutoCommitInterval)</text>
                         <Slider Class="pref-slider" Minimum="5" Maximum="120" SmallChange="5" Value="@GitAutoMinutesValue()" ValueChanged="SetGitAutoMinutes" />
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.GitPrefMessageTemplate)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.GitPrefMessageTemplate)</text>
                         <TextBox Class="pref-input" Text="@_gitAutoTemplate.Value" TextChanged="SetGitAutoTemplate" />
                     </div>
                     @if (_gitStatus.Value.Length > 0)
                     {
                         <text class="pref-note">@_gitStatus.Value</text>
                     }
-                    <text class="pref-section">@T(VexL.GitPrefSyncHeading)</text>
-                    <text class="pref-note">@T(VexL.GitPrefSyncNote)</text>
-                    <text class="pref-section">@T(VexL.GitPrefIdentityHeading)</text>
+                    <text class="pref-section">@T(Lang.SettingsPane.GitPrefSyncHeading)</text>
+                    <text class="pref-note">@T(Lang.SettingsPane.GitPrefSyncNote)</text>
+                    <text class="pref-section">@T(Lang.SettingsPane.GitPrefIdentityHeading)</text>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.GitPrefIdentityName)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.GitPrefIdentityName)</text>
                         <TextBox Class="pref-input" Text="@_gitName.Value" TextChanged="SetGitName" />
                     </div>
                     <div class="pref-row">
-                        <text class="pref-label">@T(VexL.GitPrefIdentityEmail)</text>
+                        <text class="pref-label">@T(Lang.SettingsPane.GitPrefIdentityEmail)</text>
                         <TextBox Class="pref-input" Text="@_gitEmail.Value" TextChanged="SetGitEmail" />
                     </div>
-                    <text class="pref-note">@T(VexL.GitPrefIdentityHint)</text>
+                    <text class="pref-note">@T(Lang.SettingsPane.GitPrefIdentityHint)</text>
                 }
                 else if (_section.Value == 6)
                 {
@@ -434,13 +434,13 @@
                     </div>
                     @if (_mcpTab.Value == 0)
                     {
-                        <text>@T(VexL.McpSettingsDescription)</text>
+                        <text>@T(Lang.SettingsStructureTests.McpSettingsDescription)</text>
                         <text class="pref-note">@Vm.McpStatusText</text>
-                        <text class="pref-section">@T(VexL.McpAllowedWorkspace)</text>
+                        <text class="pref-section">@T(Lang.SettingsPane.McpAllowedWorkspace)</text>
                         <div class="pref-row">
-                            <Button Class="pref-choice @(Vm.McpAccessScope == "CurrentDocument" ? "on" : null)" @onclick='() => Vm.SetMcpAccess("CurrentDocument")'>@T(VexL.McpScopeCurrentDocument)</Button>
-                            <Button Class="pref-choice @(Vm.McpAccessScope == "CurrentFolder" ? "on" : null)" @onclick='() => Vm.SetMcpAccess("CurrentFolder")'>@T(VexL.McpScopeCurrentFolder)</Button>
-                            <Button Class="pref-choice @(Vm.McpAccessScope == "CustomFolder" ? "on" : null)" @onclick="ChooseMcpDirectory">@T(VexL.McpScopeCustomFolder)</Button>
+                            <Button Class="pref-choice @(Vm.McpAccessScope == "CurrentDocument" ? "on" : null)" @onclick='() => Vm.SetMcpAccess("CurrentDocument")'>@T(Lang.SettingsPane.McpScopeCurrentDocument)</Button>
+                            <Button Class="pref-choice @(Vm.McpAccessScope == "CurrentFolder" ? "on" : null)" @onclick='() => Vm.SetMcpAccess("CurrentFolder")'>@T(Lang.SettingsPane.McpScopeCurrentFolder)</Button>
+                            <Button Class="pref-choice @(Vm.McpAccessScope == "CustomFolder" ? "on" : null)" @onclick="ChooseMcpDirectory">@T(Lang.SettingsPane.McpScopeCustomFolder)</Button>
                         </div>
                         @foreach (var root in Vm.MountedRootPaths)
                         {
@@ -455,10 +455,10 @@
                         {
                             <text class="pref-note">@directory</text>
                         }
-                        <Button @onclick="() => GenerateTokenRequested?.Invoke()">@T(VexL.SettingsMcpGenerateToken)</Button>
-                        <Button @onclick="() => McpToggleRequested?.Invoke()">@(Vm.McpRunning ? T(VexL.SettingsMcpDisable) : T(VexL.SettingsMcpEnable))</Button>
+                        <Button @onclick="() => GenerateTokenRequested?.Invoke()">@T(Lang.SettingsPane.SettingsMcpGenerateToken)</Button>
+                        <Button @onclick="() => McpToggleRequested?.Invoke()">@(Vm.McpRunning ? T(Lang.SettingsPane.SettingsMcpDisable) : T(Lang.SettingsPane.SettingsMcpEnable))</Button>
                         <div class="pref-row">
-                            <text class="pref-label">@T(VexL.McpRequireConfirmation)</text>
+                            <text class="pref-label">@T(Lang.SettingsPane.McpRequireConfirmation)</text>
                             <Button Class="@(Vm.McpRequireConfirmation ? "pref-switch on switch-McpRequireConfirmation" : "pref-switch switch-McpRequireConfirmation")" @onclick="ToggleMcpConfirmation">
                                 <span class="switch-knob"></span>
                             </Button>
@@ -476,21 +476,21 @@
                         </div>
                         @if (_mcpClientTab.Value == 0)
                         {
-                            <text class="pref-note">@T(VexL.PrefMcpClientHint)</text>
+                            <text class="pref-note">@T(Lang.SettingsPane.PrefMcpClientHint)</text>
                             <text class="mcp-config-text">@_httpConfig.Value</text>
-                            <Button Class="mcp-copy-http" @onclick="CopyHttpConfig">@T(VexL.PrefMcpCopyConfig)</Button>
+                            <Button Class="mcp-copy-http" @onclick="CopyHttpConfig">@T(Lang.SettingsPane.PrefMcpCopyConfig)</Button>
                             <div class="pref-row">
-                                <text class="pref-label">@T(VexL.McpTestConnection)</text>
-                                <Button Class="mcp-run-probe" @onclick="RunProbe">@T(VexL.McpTestConnection)</Button>
+                                <text class="pref-label">@T(Lang.SettingsPane.McpTestConnection)</text>
+                                <Button Class="mcp-run-probe" @onclick="RunProbe">@T(Lang.SettingsPane.McpTestConnection)</Button>
                             </div>
                         }
                         else
                         {
                             <text class="mcp-config-text">@_stdioConfig.Value</text>
-                            <Button Class="mcp-copy-stdio" @onclick="CopyStdioConfig">@T(VexL.PrefMcpCopyConfig)</Button>
+                            <Button Class="mcp-copy-stdio" @onclick="CopyStdioConfig">@T(Lang.SettingsPane.PrefMcpCopyConfig)</Button>
                             <div class="pref-row">
-                                <text class="pref-label">@T(VexL.McpReadDocument)</text>
-                                <Button Class="mcp-read-document" @onclick="ReadDocumentViaMcp">@T(VexL.McpReadDocument)</Button>
+                                <text class="pref-label">@T(Lang.SettingsPane.McpReadDocument)</text>
+                                <Button Class="mcp-read-document" @onclick="ReadDocumentViaMcp">@T(Lang.SettingsPane.McpReadDocument)</Button>
                             </div>
                         }
                         <text class="pref-note">@(_probeStatus.Value)</text>
@@ -498,19 +498,19 @@
                     else
                     {
                         <div class="pref-row">
-                            <text class="pref-label">@T(VexL.McpAudit)</text>
-                            <Button Class="mcp-audit-refresh" @onclick="RefreshAudit">@T(VexL.McpAuditRefresh)</Button>
+                            <text class="pref-label">@T(Lang.SettingsPane.McpAudit)</text>
+                            <Button Class="mcp-audit-refresh" @onclick="RefreshAudit">@T(Lang.SettingsPane.McpAuditRefresh)</Button>
                         </div>
                         @if (_auditEntries.Length == 0)
                         {
-                            <text class="pref-note">@T(VexL.McpAuditEmpty)</text>
+                            <text class="pref-note">@T(Lang.SettingsPane.McpAuditEmpty)</text>
                         }
                         else
                         {
                             <div class="mcp-audit-head">
-                                <text>@T(VexL.McpAuditTime)</text>
-                                <text>@T(VexL.McpAuditAction)</text>
-                                <text>@T(VexL.McpAuditResult)</text>
+                                <text>@T(Lang.SettingsPane.McpAuditTime)</text>
+                                <text>@T(Lang.SettingsPane.McpAuditAction)</text>
+                                <text>@T(Lang.SettingsPane.McpAuditResult)</text>
                             </div>
                             <div class="mcp-audit-list">
                                 @foreach (var entry in _auditEntries)

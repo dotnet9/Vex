@@ -4,14 +4,14 @@
     @if (_layout?.State.Value == "read")
     {
         <TypographyPicker Vm="@Vm" LanguageVersion="@LanguageVersion" />
-        <Button Class="refresh-remote-images" AriaLabel="@T(VexL.RefreshRemoteImages)" @onclick="() => Vm.RequestRemoteImagesRefresh()">
+        <Button Class="refresh-remote-images" AriaLabel="@T(Lang.WorkbenchToolbar.RefreshRemoteImages)" @onclick="() => Vm.RequestRemoteImagesRefresh()">
             <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                 <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
             </svg>
         </Button>
     }
-    <Button Class="layout-trigger @(_layout?.State.Value is "three" or "source-render" or "source-map" or "instant-map" ? "on" : null)" AriaLabel="@T(VexL.WSLayoutTitle)" @onclick="ToggleLayouts">
-        <text>@Vm.T(VexL.LayoutCurrentFormat, LayoutLabel())</text>
+    <Button Class="layout-trigger @(_layout?.State.Value is "three" or "source-render" or "source-map" or "instant-map" ? "on" : null)" AriaLabel="@T(Lang.WorkbenchToolbar.WSLayoutTitle)" @onclick="ToggleLayouts">
+        <text>@Vm.T(Lang.WorkbenchToolbar.LayoutCurrentFormat, LayoutLabel())</text>
         <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
             <path d="m6 9 6 6 6-6" />
         </svg>

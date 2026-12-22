@@ -1,18 +1,18 @@
 <div class="map-pane">
     <div class="@(Vm.Writing.MapToolbarPinned ? "map-toolbar" : "map-toolbar unpinned")">
         <div class="map-toolbar-title">
-            <Button Class="toolbar-button add-child" @onclick="AddChild">@T(VexL.ChapterAddChildBtn)</Button>
-            <Button Class="toolbar-button" @onclick="AddSibling">@T(VexL.ChapterAddSiblingBtn)</Button>
-            <Button Class="@ToolbarOn(HeadingsOnlyActive())" @onclick="ToggleHeadingsOnly">@T(VexL.MapHeadingsOnly)</Button>
+            <Button Class="toolbar-button add-child" @onclick="AddChild">@T(Lang.MapPane.ChapterAddChildBtn)</Button>
+            <Button Class="toolbar-button" @onclick="AddSibling">@T(Lang.MapPane.ChapterAddSiblingBtn)</Button>
+            <Button Class="@ToolbarOn(HeadingsOnlyActive())" @onclick="ToggleHeadingsOnly">@T(Lang.MapPane.MapHeadingsOnly)</Button>
         </div>
         <div class="chapter-toolbar">
-            <Button Class="@ToolbarOn(_settingsVisible.Value)" AriaLabel="@T(VexL.WBMapDisplay)" @onclick="ToggleSettings">
+            <Button Class="@ToolbarOn(_settingsVisible.Value)" AriaLabel="@T(Lang.MapPane.WBMapDisplay)" @onclick="ToggleSettings">
                 <svg class="map-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="8" />
                     <circle cx="12" cy="12" r="3" />
                     <path d="M12 1v3m0 16v3M1 12h3m16 0h3" />
                 </svg>
-                <text>@Vm.T(VexL.WBSummaryFormat, Vm.MapSummaryLength)</text>
+                <text>@Vm.T(Lang.MapPane.WBSummaryFormat, Vm.MapSummaryLength)</text>
             </Button>
             <span class="toolbar-divider"></span>
             <Button Class="@ToolbarOn(false)" @onclick="ToggleCollapseAll">
@@ -26,10 +26,10 @@
                     <rect x="3" y="4" width="18" height="16" rx="2" />
                     <path d="M12 4v16" />
                 </svg>
-                <text>@T(VexL.WBMapSource)</text>
+                <text>@T(Lang.MapPane.WBMapSource)</text>
             </Button>
         </div>
-        <Button Class="toolbar-button map-appearance-trigger" AriaLabel="@T(VexL.WBMapStyleButton)" @onclick="ToggleAppearance">
+        <Button Class="toolbar-button map-appearance-trigger" AriaLabel="@T(Lang.MapPane.WBMapStyleButton)" @onclick="ToggleAppearance">
             <svg class="map-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
                 <rect x="2" y="8" width="6" height="8" rx="1.5" />
                 <rect x="16" y="2" width="6" height="6" rx="1.5" />
@@ -41,7 +41,7 @@
                 <path d="m6 9 6 6 6-6" />
             </svg>
         </Button>
-        <Button Class="toolbar-button map-pin" AriaLabel="@T(VexL.WBPinToolbar)" @onclick="Vm.ToggleMapToolbar">
+        <Button Class="toolbar-button map-pin" AriaLabel="@T(Lang.FormatToolbar.WBPinToolbar)" @onclick="Vm.ToggleMapToolbar">
             @if (Vm.Writing.MapToolbarPinned)
             {
                 <svg class="map-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4">
@@ -56,7 +56,7 @@
             }
         </Button>
     </div>
-    <div class="map-viewport" @ref="_viewport" tabindex="0" aria-label="@T(VexL.MapViewportHint)" @onpointerdown="OnViewportPointerDown" @onpointermove="OnViewportPointerMove" @onpointerup="OnViewportPointerUp" @onwheel="OnViewportWheel" @onkeydown="OnViewportKeyDown">
+    <div class="map-viewport" @ref="_viewport" tabindex="0" aria-label="@T(Lang.MapPane.MapViewportHint)" @onpointerdown="OnViewportPointerDown" @onpointermove="OnViewportPointerMove" @onpointerup="OnViewportPointerUp" @onwheel="OnViewportWheel" @onkeydown="OnViewportKeyDown">
         <PaintSurface Class="map-grid" @ref="_grid" Draw="DrawGrid" />
         @if (Graph() is { } minimapGraph && minimapGraph.Width > 0)
         {
@@ -82,8 +82,8 @@
                             }
                             @if (item.Node.Kind is "heading" or "root" && (item.Node.Children.Count > 0 || Vm.IsMapCollapsed(item.Node.Start)))
                             {
-                                <text class="map-level">@(item.Parent is null ? T(VexL.ExportFormatDocument) : "H" + item.Node.Level)</text>
-                                <Button Class="map-collapse" AriaLabel="@T(Vm.IsMapCollapsed(item.Node.Start) ? VexL.MapExpandAll : VexL.MapCollapseAll)" @onclick="e => ToggleCollapse(item, e)">@CollapseGlyph(item)</Button>
+                                <text class="map-level">@(item.Parent is null ? T(Lang.MapPane.ExportFormatDocument) : "H" + item.Node.Level)</text>
+                                <Button Class="map-collapse" AriaLabel="@T(Vm.IsMapCollapsed(item.Node.Start) ? Lang.MapPane.MapExpandAll : Lang.MapPane.MapCollapseAll)" @onclick="e => ToggleCollapse(item, e)">@CollapseGlyph(item)</Button>
                             }
                         </div>
                     </div>
@@ -95,9 +95,9 @@
             <div class="chapter-drop-preview">@preview</div>
         }
         <div class="map-legend">
-            <span><span class="legend-key"></span>@T(VexL.MapLegendHeading)</span>
-            <span class="content-legend"><span class="legend-key content-key"></span>@T(VexL.MapLegendContent)</span>
-            <span><span class="legend-key alert-key"></span>@T(VexL.WBAlertNode)</span>
+            <span><span class="legend-key"></span>@T(Lang.MapPane.MapLegendHeading)</span>
+            <span class="content-legend"><span class="legend-key content-key"></span>@T(Lang.MapPane.MapLegendContent)</span>
+            <span><span class="legend-key alert-key"></span>@T(Lang.MapPane.WBAlertNode)</span>
         </div>
         <div class="map-controls vex-zoomdock">
             <div>
@@ -105,19 +105,19 @@
                     <Slider Class="zoom-range" Minimum="20" Maximum="200" Value="@ZoomPercent()" ValueChanged="OnZoomSliderChanged" />
                     <text class="zoom-value">@ZoomLabel()</text>
                 </div>
-                <Button Class="zoom-reset" AriaLabel="@T(VexL.MapFit)" @onclick="Fit">
+                <Button Class="zoom-reset" AriaLabel="@T(Lang.MapPane.MapFit)" @onclick="Fit">
                     <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none">
                         <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
                         <rect x="8" y="8" width="8" height="8" rx="1" />
                     </svg>
-                    <text class="map-tool-tip">@T(VexL.MapFit)</text>
+                    <text class="map-tool-tip">@T(Lang.MapPane.MapFit)</text>
                 </Button>
-                <Button Class="zoom-reset" AriaLabel="@T(VexL.MapCenter)" @onclick="Center">
+                <Button Class="zoom-reset" AriaLabel="@T(Lang.MapPane.MapCenter)" @onclick="Center">
                     <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none">
                         <circle cx="12" cy="12" r="6" />
                         <path d="M12 2v4m0 12v4M2 12h4m12 0h4" />
                     </svg>
-                    <text class="map-tool-tip">@T(VexL.MapCenter)</text>
+                    <text class="map-tool-tip">@T(Lang.MapPane.MapCenter)</text>
                 </Button>
             </div>
         </div>
@@ -128,51 +128,51 @@
     }
     @if (_settingsVisible.Value)
     {
-        <div class="map-settings-pop" role="dialog" aria-label="@T(VexL.WBMapDisplay)">
+        <div class="map-settings-pop" role="dialog" aria-label="@T(Lang.MapPane.WBMapDisplay)">
             <DialogScope Cancel="ClosePopovers" />
             <div class="map-settings-head">
-                <text class="map-settings-title">@T(VexL.WBMapDisplay)</text>
-                <Button Class="inspector-close" @onclick="ToggleSettings" aria-label="@T(VexL.MapCloseSettings)">×</Button>
+                <text class="map-settings-title">@T(Lang.MapPane.WBMapDisplay)</text>
+                <Button Class="inspector-close" @onclick="ToggleSettings" aria-label="@T(Lang.MapPane.MapCloseSettings)">×</Button>
             </div>
             <div class="map-settings-body">
                 <div class="map-settings-row">
-                    <text class="map-settings-label">@T(VexL.MapSummaryLength)</text>
+                    <text class="map-settings-label">@T(Lang.MapPane.MapSummaryLength)</text>
                     <TextBox Class="map-summary-length" Text="@_summaryLengthInput.Value" TextChanged="OnSummaryLengthInput" />
-                    <text class="map-settings-unit">@T(VexL.MapSummaryCharacters)</text>
+                    <text class="map-settings-unit">@T(Lang.MapPane.MapSummaryCharacters)</text>
                 </div>
-                <text class="map-settings-note">@T(VexL.MapSummaryNote)</text>
+                <text class="map-settings-note">@T(Lang.MapPane.MapSummaryNote)</text>
                 <div class="map-settings-row">
                     <CheckBox IsChecked="@Vm.MapShowParagraphs" IsCheckedChanged="v => SetDisplay(v, null, null)" />
-                    <text class="map-settings-label">@T(VexL.MapShowParagraphs)</text>
+                    <text class="map-settings-label">@T(Lang.MapPane.MapShowParagraphs)</text>
                 </div>
                 <div class="map-settings-row">
                     <CheckBox IsChecked="@Vm.MapShowLists" IsCheckedChanged="v => SetDisplay(null, v, null)" />
-                    <text class="map-settings-label">@T(VexL.MapShowLists)</text>
+                    <text class="map-settings-label">@T(Lang.MapPane.MapShowLists)</text>
                 </div>
                 <div class="map-settings-row">
                     <CheckBox IsChecked="@Vm.MapShowBlocks" IsCheckedChanged="v => SetDisplay(null, null, v)" />
-                    <text class="map-settings-label">@T(VexL.MapShowBlocks)</text>
+                    <text class="map-settings-label">@T(Lang.MapPane.MapShowBlocks)</text>
                 </div>
                 <div class="map-settings-row">
-                    <text class="map-settings-label">@T(VexL.MapSummaryPreview)</text>
+                    <text class="map-settings-label">@T(Lang.MapPane.MapSummaryPreview)</text>
                     <text class="map-settings-example">@SummaryExample()</text>
                 </div>
-                <Button Class="map-settings-reset" @onclick="ResetSettings">@T(VexL.MapResetSettings)</Button>
+                <Button Class="map-settings-reset" @onclick="ResetSettings">@T(Lang.MapPane.MapResetSettings)</Button>
             </div>
         </div>
     }
     @if (_appearanceVisible.Value)
     {
-        <div class="map-settings-pop map-appearance-popover" role="dialog" aria-label="@T(VexL.WBMapStyleButton)">
+        <div class="map-settings-pop map-appearance-popover" role="dialog" aria-label="@T(Lang.MapPane.WBMapStyleButton)">
             <DialogScope Cancel="ClosePopovers" />
             <div class="map-settings-head">
-                <text class="map-settings-title">@T(VexL.WBMapStyleButton)</text>
-                <Button Class="inspector-close map-appearance-close" @onclick="ClosePopovers" AriaLabel="@T(VexL.Close)">×</Button>
+                <text class="map-settings-title">@T(Lang.MapPane.WBMapStyleButton)</text>
+                <Button Class="inspector-close map-appearance-close" @onclick="ClosePopovers" AriaLabel="@T(Lang.WorkbenchView.Close)">×</Button>
             </div>
             <div class="map-settings-body">
                 <div class="map-settings-section">
                     <text class="map-step">1</text>
-                    <text>@T(VexL.MapStepLayout)</text>
+                    <text>@T(Lang.MapPane.MapStepLayout)</text>
                 </div>
                 <div class="map-style-grid">
                     @foreach (var (mode, key, label) in ModeItems())
@@ -185,7 +185,7 @@
                 </div>
                 <div class="map-settings-section">
                     <text class="map-step">2</text>
-                    <text>@T(VexL.MapStepStyle)</text>
+                    <text>@T(Lang.MapPane.MapStepStyle)</text>
                 </div>
                 <div class="map-style-grid">
                     @foreach (var (key, label) in StyleItems())
@@ -204,33 +204,33 @@
         <div class="node-inspector">
             <div class="inspector-head">
                 <text class="inspector-kind">@InspectorKind()</text>
-                <Button Class="inspector-close" @onclick="CloseInspector" aria-label="@T(VexL.ChapterCloseInspector)">×</Button>
+                <Button Class="inspector-close" @onclick="CloseInspector" aria-label="@T(Lang.MapPane.ChapterCloseInspector)">×</Button>
             </div>
             <div class="inspector-body">
-                <text class="inspector-label">@T(VexL.ChapterTitleLabel)</text>
+                <text class="inspector-label">@T(Lang.MapPane.ChapterTitleLabel)</text>
                 <div class="chapter-title-row" @onfocusout="ApplyTitleOnBlur">
                     <span class="chapter-level">H@(ChapterLevel())</span>
                     <TextBox Class="chapter-title-input" Id="@(PresentSection is null ? "chapter-title-input" : "slide-chapter-title-input")" @ref="_titleHost" Text="@_titleDraft.Value" TextChanged="OnTitleInput" OnSubmit="ApplyTitleOnSubmit" />
                 </div>
                 <div class="chapter-actions">
-                    <Button @onclick="AddSibling" IsEnabled="@AllowSibling()">@T(VexL.ChapterAddSiblingBtn)</Button>
-                    <Button @onclick="AddChild" IsEnabled="@AllowChild()">@T(VexL.ChapterAddChildBtn)</Button>
-                    <Button @onclick="FocusTitleInput">@T(VexL.ChapterRenameBtn)</Button>
-                    <Button @onclick="Promote" IsEnabled="@AllowPromote()">@T(VexL.ChapterPromoteBtn)</Button>
-                    <Button @onclick="Demote" IsEnabled="@AllowDemote()">@T(VexL.ChapterDemoteBtn)</Button>
-                    <Button @onclick="MoveUp" IsEnabled="@AllowMoveUp()">@T(VexL.ChapterMoveUpBtn)</Button>
-                    <Button @onclick="MoveDown" IsEnabled="@AllowMoveDown()">@T(VexL.ChapterMoveDownBtn)</Button>
-                    <Button Class="chapter-delete-button" @onclick="RequestDelete" IsEnabled="@AllowDelete()">@T(VexL.WSDeleteChapter)</Button>
+                    <Button @onclick="AddSibling" IsEnabled="@AllowSibling()">@T(Lang.MapPane.ChapterAddSiblingBtn)</Button>
+                    <Button @onclick="AddChild" IsEnabled="@AllowChild()">@T(Lang.MapPane.ChapterAddChildBtn)</Button>
+                    <Button @onclick="FocusTitleInput">@T(Lang.MapPane.ChapterRenameBtn)</Button>
+                    <Button @onclick="Promote" IsEnabled="@AllowPromote()">@T(Lang.MapPane.ChapterPromoteBtn)</Button>
+                    <Button @onclick="Demote" IsEnabled="@AllowDemote()">@T(Lang.MapPane.ChapterDemoteBtn)</Button>
+                    <Button @onclick="MoveUp" IsEnabled="@AllowMoveUp()">@T(Lang.MapPane.ChapterMoveUpBtn)</Button>
+                    <Button @onclick="MoveDown" IsEnabled="@AllowMoveDown()">@T(Lang.MapPane.ChapterMoveDownBtn)</Button>
+                    <Button Class="chapter-delete-button" @onclick="RequestDelete" IsEnabled="@AllowDelete()">@T(Lang.MapPane.WSDeleteChapter)</Button>
                 </div>
-                <text class="inspector-label">@T(VexL.ChapterBodyLabel)</text>
+                <text class="inspector-label">@T(Lang.MapPane.ChapterBodyLabel)</text>
                 <div @onfocusout="ApplyBodyOnBlur">
-                    <TextBox Class="chapter-body-input" Text="@_bodyDraft.Value" TextChanged="OnBodyInput" AcceptsReturn="true" Watermark="@T(VexL.ChapterBodyNote)" />
+                    <TextBox Class="chapter-body-input" Text="@_bodyDraft.Value" TextChanged="OnBodyInput" AcceptsReturn="true" Watermark="@T(Lang.MapPane.ChapterBodyNote)" />
                 </div>
-                <text class="chapter-body-note">@T(VexL.ChapterBodyNote)</text>
+                <text class="chapter-body-note">@T(Lang.MapPane.ChapterBodyNote)</text>
             </div>
             <div class="inspector-foot">
                 <text class="inspector-line">@LineLabel()</text>
-                <Button Class="inspector-locate" @onclick="LocateSource">@T(VexL.ChapterLocateSource)</Button>
+                <Button Class="inspector-locate" @onclick="LocateSource">@T(Lang.MapPane.ChapterLocateSource)</Button>
             </div>
         </div>
     }
@@ -238,12 +238,12 @@
     {
         <div class="chapter-delete-overlay">
             <div class="chapter-delete-dialog" role="alertdialog">
-                <text class="chapter-delete-heading">@T(VexL.ChapterDeleteTitle)</text>
+                <text class="chapter-delete-heading">@T(Lang.MapPane.ChapterDeleteTitle)</text>
                 <text class="chapter-delete-description">@DeleteDescription()</text>
-                <Button Class="chapter-delete-keep" @onclick="ToggleKeepContent">@(_keepContent.Value ? "☑ " : "☐ ")@T(VexL.ChapterDeleteKeep)</Button>
+                <Button Class="chapter-delete-keep" @onclick="ToggleKeepContent">@(_keepContent.Value ? "☑ " : "☐ ")@T(Lang.MapPane.ChapterDeleteKeep)</Button>
                 <div class="dlg-actions">
-                    <Button @onclick="CancelDelete">@T(VexL.Cancel)</Button>
-                    <Button Class="chapter-delete-confirm" @onclick="ConfirmDelete">@T(VexL.WSDeleteChapter)</Button>
+                    <Button @onclick="CancelDelete">@T(Lang.WorkbenchView.Cancel)</Button>
+                    <Button Class="chapter-delete-confirm" @onclick="ConfirmDelete">@T(Lang.MapPane.WSDeleteChapter)</Button>
                 </div>
             </div>
         </div>

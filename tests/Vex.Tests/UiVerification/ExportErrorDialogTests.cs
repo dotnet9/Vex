@@ -58,7 +58,7 @@ public sealed class ExportErrorDialogTests : IDisposable
             new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
             new AttachmentService());
         vm.SetMarkdown(markdown);
-        vm.SetStatus(vm.T(VexL.WorkbenchReady));
+        vm.SetStatus(vm.T(Lang.WorkbenchViewModel.WorkbenchReady));
         var templates = new DocumentTemplates(Path.Combine(AppContext.BaseDirectory, "Templates"), Path.Combine(_directory.FullName, "templates"));
         var platform = new HeadlessPlatform { DefaultScale = 1 };
         var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });

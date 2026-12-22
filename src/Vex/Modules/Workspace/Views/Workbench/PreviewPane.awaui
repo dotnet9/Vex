@@ -4,14 +4,14 @@
     <div class="preview-body" @onpointerdown="e => RecordPress(e)" @onwheel="OnPreviewWheel">
         @if (string.IsNullOrEmpty((_preview?.Value ?? string.Empty)))
         {
-            <text class="preview-empty">@T(VexL.WorkbenchPreviewEmpty)</text>
+            <text class="preview-empty">@T(Lang.PreviewPane.WorkbenchPreviewEmpty)</text>
         }
         else
         {
             @if (Vm.FrontMatterEntries is { Count: > 0 } entries)
             {
                 <div class="md-frontmatter">
-                    <text class="fm-title">@T(VexL.FrontMatterTitle)</text>
+                    <text class="fm-title">@T(Lang.InstantPane.FrontMatterTitle)</text>
                     @foreach (var entry in entries)
                     {
                         <div @key="entry.Key" class="fm-row">
@@ -29,8 +29,8 @@
     {
         <div class="block-menu-dismiss" @onclick="CloseReaderMenu"></div>
         <div class="block-context-menu reader-link-menu" style="@link.Position" role="menu">
-            <div class="menu-item reader-open" role="menuitem" @onclick="OpenReaderLink">@T(VexL.LinkProceed)</div>
-            <div class="menu-item reader-copy" role="menuitem" @onclick="CopyReaderLink">@T(VexL.LinkCopyAddress)</div>
+            <div class="menu-item reader-open" role="menuitem" @onclick="OpenReaderLink">@T(Lang.PreviewPane.LinkProceed)</div>
+            <div class="menu-item reader-copy" role="menuitem" @onclick="CopyReaderLink">@T(Lang.PreviewPane.LinkCopyAddress)</div>
         </div>
     }
 </div>

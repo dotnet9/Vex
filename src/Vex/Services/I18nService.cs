@@ -12,23 +12,18 @@ public sealed class I18nService
 {
     public const string DefaultCulture = "zh-CN";
 
-    private string[] _cultures = ["zh-CN", "zh-Hant", "en-US", "ja-JP"];
+    public static string RootFolder => Path.Combine(AppContext.BaseDirectory, "i18n");
+
+    private string[] _cultures = [DefaultCulture];
 
     private readonly Dictionary<string, Dictionary<string, string>> _resources = new(StringComparer.Ordinal);
     private Dictionary<string, string> _current;
 
     public I18nService()
     {
-        foreach (var culture in _cultures)
-        {
-            _resources[culture] = LoadCulture(culture);
-        }
-        LoadExternalCultures();
-        _cultures = [.. _resources.Keys];
-        _current = _resources[DefaultCulture];
+        Reload();
         Culture = DefaultCulture;
         SyncEngineCulture(DefaultCulture);
-        LanguageNames = _cultures.Select(name => _resources[name].GetValueOrDefault("language", name)).ToArray();
     }
 
     public event Action? LanguageChanged;
@@ -36,7 +31,7 @@ public sealed class I18nService
     public string Culture { get; private set; }
 
     public IReadOnlyList<string> Cultures => _cultures;
-    public IReadOnlyList<string> LanguageNames { get; private set; }
+    public IReadOnlyList<string> LanguageNames { get; private set; } = [DefaultCulture];
     public int SelectedIndex => Array.IndexOf(_cultures, Culture);
     public CultureInfo FormatCulture => CultureInfo.GetCultureInfo(Culture);
 
@@ -82,6 +77,27 @@ public sealed class I18nService
         LanguageChanged?.Invoke();
     }
 
+    public void Reload()
+    {
+        _resources.Clear();
+        LoadCulturesFromFolder();
+        var customs = _resources.Keys.Where(name => !IsBuiltin(name))
+            .OrderBy(name => name, StringComparer.Ordinal);
+        _cultures = LanguageFileStore.BuiltInCultures.Where(_resources.ContainsKey).Concat(customs).ToArray();
+        var preferred = string.IsNullOrEmpty(Culture) ? DefaultCulture : Culture;
+        _current = _resources.GetValueOrDefault(preferred)
+            ?? _resources.GetValueOrDefault(DefaultCulture)
+            ?? [];
+        Culture = _resources.ContainsKey(preferred) ? preferred : DefaultCulture;
+        LanguageNames = _cultures.Select(name => _resources.GetValueOrDefault(name)
+            .GetValueOrDefault("language", name)).ToArray();
+        SyncEngineCulture(Culture);
+        LanguageChanged?.Invoke();
+    }
+
+    private static bool IsBuiltin(string culture) =>
+        culture is "zh-CN" or "zh-Hant" or "en-US" or "ja-JP";
+
     private static void SyncEngineCulture(string culture)
     {
         try
@@ -94,9 +110,9 @@ public sealed class I18nService
         }
     }
 
-    private void LoadExternalCultures()
+    private void LoadCulturesFromFolder()
     {
-        var root = Path.Combine(AppContext.BaseDirectory, "i18n");
+        var root = RootFolder;
         if (!Directory.Exists(root)) return;
         foreach (var file in Directory.GetFiles(root, "*.json"))
         {
@@ -122,18 +138,6 @@ public sealed class I18nService
                 CodeWF.Toolkit.Logging.Logger.Warn($"[I18n] failed to load {Path.GetFileName(file)}: {error.Message}", error);
             }
         }
-    }
-
-    private static Dictionary<string, string> LoadCulture(string culture)
-    {
-        var assembly = Assembly.GetExecutingAssembly();
-        var resourceName = $"Vex.I18n.Vex_{culture}.json";
-        using var stream = assembly.GetManifestResourceStream(resourceName)
-            ?? throw new InvalidOperationException($"Missing i18n resource {resourceName}.");
-        using var document = JsonDocument.Parse(stream);
-        var map = new Dictionary<string, string>(StringComparer.Ordinal);
-        Flatten(document.RootElement, string.Empty, map);
-        return map;
     }
 
     private static void Flatten(JsonElement element, string prefix, Dictionary<string, string> target)

@@ -14,9 +14,9 @@ public sealed class I18nServiceTests
     {
         static Dictionary<string, string> Load(string culture)
         {
-            using var stream = typeof(I18nService).Assembly.GetManifestResourceStream($"Vex.I18n.Vex_{culture}.json");
-            Assert.NotNull(stream);
-            using var json = JsonDocument.Parse(stream);
+            var path = Path.Combine(AppContext.BaseDirectory, "i18n", $"Vex_{culture}.json");
+            Assert.True(File.Exists(path), "missing language file: " + path);
+            using var json = JsonDocument.Parse(File.ReadAllText(path));
             var strings = new Dictionary<string, string>();
             void Visit(JsonElement node, string prefix)
             {
@@ -98,7 +98,7 @@ public sealed class I18nServiceTests
     public void T_ReturnsKnownValueForExistingKey()
     {
         var service = new I18nService();
-        Assert.Equal("打开文件夹…", service.T("Vex.VexL.OpenFolder"));
+        Assert.Equal("打开文件夹…", service.T("Lang.FileTreeView.OpenFolder"));
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public sealed class I18nServiceTests
     public void T_FormatsArguments()
     {
         var service = new I18nService();
-        Assert.Equal("已保存 10:05", service.T("Vex.VexL.WorkbenchSavedFormat", "10:05"));
+        Assert.Equal("已保存 10:05", service.T("Lang.WorkbenchViewModel.WorkbenchSavedFormat", "10:05"));
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public sealed class I18nServiceTests
         service.SetCulture("en-US");
         Assert.Equal(1, changes);
         Assert.Equal("en-US", service.Culture);
-        Assert.NotEqual("打开文件夹", service.T("Vex.VexL.OpenFolder"));
+        Assert.NotEqual("打开文件夹", service.T("Lang.FileTreeView.OpenFolder"));
     }
 
     [Fact]

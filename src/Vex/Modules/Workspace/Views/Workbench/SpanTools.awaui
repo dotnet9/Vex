@@ -3,15 +3,15 @@
 @using Vex.Modules.Workspace.ViewModels
 
 <div class="span-tools" @ref="_anchor">
-    <Button Class="format-button span-size" AriaLabel="@Vm.T(VexL.SpanFontSize)" @onclick='() => Show("font-size")'>
+    <Button Class="format-button span-size" AriaLabel="@Vm.T(Lang.SpanTools.SpanFontSize)" @onclick='() => Show("font-size")'>
         <text class="span-glyph">A</text>
         <text class="span-chevron">⌄</text>
     </Button>
-    <Button Class="format-button span-fg" AriaLabel="@Vm.T(VexL.SpanForeground)" @onclick='() => Show("color")'>
+    <Button Class="format-button span-fg" AriaLabel="@Vm.T(Lang.SpanTools.SpanForeground)" @onclick='() => Show("color")'>
         <text class="span-glyph fg">A</text>
         <text class="span-chevron">⌄</text>
     </Button>
-    <Button Class="format-button span-bg" AriaLabel="@Vm.T(VexL.SpanBackground)" @onclick='() => Show("background-color")'>
+    <Button Class="format-button span-bg" AriaLabel="@Vm.T(Lang.SpanTools.SpanBackground)" @onclick='() => Show("background-color")'>
         <text class="span-glyph bg">A</text>
         <text class="span-chevron">⌄</text>
     </Button>
@@ -41,10 +41,10 @@
             </div>
             <div class="span-color-entry">
                 <TextBox Class="span-hex" Text="@_color.Value" TextChanged="value => _color.Value = value" OnSubmit="e => ApplyHex()" AriaLabel="@Title()" />
-                <Button Class="dlg-btn" IsEnabled="@MarkdownInlineStyle.ValidColor(_color.Value)" @onclick="ApplyHex">@Vm.T(VexL.PrefDone)</Button>
+                <Button Class="dlg-btn" IsEnabled="@MarkdownInlineStyle.ValidColor(_color.Value)" @onclick="ApplyHex">@Vm.T(Lang.SpanTools.PrefDone)</Button>
             </div>
         }
-        <Button Class="span-clear" @onclick="Clear">@Vm.T(VexL.SpanClearStyles)</Button>
+        <Button Class="span-clear" @onclick="Clear">@Vm.T(Lang.SpanTools.SpanClearStyles)</Button>
     </div>
 }
 
@@ -70,9 +70,9 @@
 
     private string Title() => Vm.T(_property.Value switch
     {
-        "color" => VexL.SpanForeground,
-            "font-size" => VexL.SpanFontSize,
-            _ => VexL.SpanBackground,
+        "color" => Lang.SpanTools.SpanForeground,
+            "font-size" => Lang.SpanTools.SpanFontSize,
+            _ => Lang.SpanTools.SpanBackground,
     });
 
     private void Show(string property)
@@ -99,7 +99,7 @@
 
     private void Commit(string property, string value)
     {
-        if (_selection.Length == 0) Vm.SetStatus(Vm.T(VexL.SpanSelectionRequired));
+        if (_selection.Length == 0) Vm.SetStatus(Vm.T(Lang.SpanTools.SpanSelectionRequired));
         else Vm.ApplyInlineStyle(_selection, property, value);
         Close();
     }

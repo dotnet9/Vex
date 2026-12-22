@@ -319,7 +319,7 @@ public sealed partial class InstantPane
         try
         {
             await clipboard.SetTextAsync(block.Raw);
-            Vm.SetStatus(Vm.T(VexL.WorkbenchCopied));
+            Vm.SetStatus(Vm.T(Lang.WorkbenchView.WorkbenchCopied));
         }
         catch (Exception error)
         {
@@ -592,7 +592,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
             var clipboard = Root?.Host?.Window.Clipboard;
             if (clipboard is null) return;
             await clipboard.SetTextAsync(text);
-            Vm.SetStatus(T(VexL.WorkbenchCopied));
+            Vm.SetStatus(T(Lang.WorkbenchView.WorkbenchCopied));
         }
         catch (Exception error)
         {
@@ -1276,7 +1276,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[DropImage] {error}", error);
-            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenFile));
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageCannotOpenFile));
         }
     }
 

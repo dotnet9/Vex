@@ -12,11 +12,10 @@
     <PackageReference Include="CodeWF.Toolkit.Logging" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="I18n\*.json" />
-    <None Update="I18n\Vex.Git_zh-CN.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Git_zh-CN.json" />
-    <None Update="I18n\Vex.Git_zh-Hant.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Git_zh-Hant.json" />
-    <None Update="I18n\Vex.Git_en-US.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Git_en-US.json" />
-    <None Update="I18n\Vex.Git_ja-JP.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Git_ja-JP.json" />
+    <None Update="I18n\Vex.Git_zh-CN.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="i18n\Vex.Git_zh-CN.json" />
+    <None Update="I18n\Vex.Git_zh-Hant.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="i18n\Vex.Git_zh-Hant.json" />
+    <None Update="I18n\Vex.Git_en-US.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="i18n\Vex.Git_en-US.json" />
+    <None Update="I18n\Vex.Git_ja-JP.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="i18n\Vex.Git_ja-JP.json" />
     <AdditionalFiles Include="I18n\Vex.Git_zh-CN.json" />
   </ItemGroup>
   <ItemGroup>

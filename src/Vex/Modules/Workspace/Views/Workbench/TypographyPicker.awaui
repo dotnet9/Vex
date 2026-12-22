@@ -5,8 +5,8 @@
 @if (Vm.TypographyThemes.Count > 0)
 {
     <div class="typography-picker">
-        <Button Class="@(_open.Value ? "type-trigger active" : "type-trigger")" AriaLabel="@Vm.T(VexL.WBTypographyTitle)" @onclick="Toggle">
-            <text class="typography-label">@Vm.T(VexL.Typography)</text>
+        <Button Class="@(_open.Value ? "type-trigger active" : "type-trigger")" AriaLabel="@Vm.T(Lang.TypographyPicker.WBTypographyTitle)" @onclick="Toggle">
+            <text class="typography-label">@Vm.T(Lang.TypographyPicker.Title)</text>
             <text class="type-name">@Label(Selected())</text>
             <svg class="type-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2">
                 <path d="m2 4 4 4 4-4" />
@@ -20,32 +20,32 @@
                 {
                     <div class="type-modal" @onclick="CloseEditor">
                         <div class="type-editor" role="dialog" aria-modal="true" @onclick="e => { e.StopPropagation(); }">
-                            <text class="type-editor-title">@(_editKey.Value.Length > 0 ? T(VexL.WBTypographyEdit) : T(VexL.WBTypographyAdd))</text>
+                            <text class="type-editor-title">@(_editKey.Value.Length > 0 ? T(Lang.TypographyPicker.WBTypographyEdit) : T(Lang.TypographyPicker.WBTypographyAdd))</text>
                             <div class="type-editor-field">
-                                <text class="type-editor-label">@T(VexL.WBTypographyNameHint)</text>
+                                <text class="type-editor-label">@T(Lang.TypographyPicker.WBTypographyNameHint)</text>
                                 <TextBox Class="type-editor-input" Text="@_name.Value" TextChanged="v => _name.Value = v" />
                             </div>
                             <div class="type-editor-colors">
                                 <div class="type-editor-field">
-                                    <text class="type-editor-label">@T(VexL.WBTypographyColorAccentLight)</text>
+                                    <text class="type-editor-label">@T(Lang.TypographyPicker.WBTypographyColorAccentLight)</text>
                                     <TextBox Class="type-editor-color" Text="@_light.Value" TextChanged="v => _light.Value = v" />
                                 </div>
                                 <div class="type-editor-field">
-                                    <text class="type-editor-label">@T(VexL.WBTypographyColorAccentDark)</text>
+                                    <text class="type-editor-label">@T(Lang.TypographyPicker.WBTypographyColorAccentDark)</text>
                                     <TextBox Class="type-editor-color" Text="@_dark.Value" TextChanged="v => _dark.Value = v" />
                                 </div>
                                 <div class="type-editor-field">
-                                    <text class="type-editor-label">@T(VexL.WBTypographyColorDecoLight)</text>
+                                    <text class="type-editor-label">@T(Lang.TypographyPicker.WBTypographyColorDecoLight)</text>
                                     <TextBox Class="type-editor-color" Text="@_decoLight.Value" TextChanged="v => _decoLight.Value = v" />
                                 </div>
                                 <div class="type-editor-field">
-                                    <text class="type-editor-label">@T(VexL.WBTypographyColorDecoDark)</text>
+                                    <text class="type-editor-label">@T(Lang.TypographyPicker.WBTypographyColorDecoDark)</text>
                                     <TextBox Class="type-editor-color" Text="@_decoDark.Value" TextChanged="v => _decoDark.Value = v" />
                                 </div>
                             </div>
                             <div class="type-editor-selects">
                                 <div class="type-editor-field type-editor-grow">
-                                    <text class="type-editor-label">@T(VexL.WBTypographyFontLabel)</text>
+                                    <text class="type-editor-label">@T(Lang.TypographyPicker.WBTypographyFontLabel)</text>
                                     <div class="pref-group type-editor-group">
                                         @foreach (var font in Fonts)
                                         {
@@ -56,7 +56,7 @@
                                     </div>
                                 </div>
                                 <div class="type-editor-field type-editor-grow">
-                                    <text class="type-editor-label">@T(VexL.WBTypographyLeadingLabel)</text>
+                                    <text class="type-editor-label">@T(Lang.TypographyPicker.WBTypographyLeadingLabel)</text>
                                     <div class="pref-group type-editor-group">
                                         @foreach (var leading in Leadings)
                                         {
@@ -67,7 +67,7 @@
                                     </div>
                                 </div>
                                 <div class="type-editor-field type-editor-grow">
-                                    <text class="type-editor-label">@T(VexL.TypeHeadingStyle)</text>
+                                    <text class="type-editor-label">@T(Lang.TypographyPicker.TypeHeadingStyle)</text>
                                     <div class="pref-group type-editor-group">
                                         @foreach (var style in HeadingStyles)
                                         {
@@ -83,8 +83,8 @@
                                 <text class="dlg-error">@_editorError.Value</text>
                             }
                             <div class="dlg-actions">
-                                <Button Class="dlg-btn" @onclick="CloseEditor">@T(VexL.Cancel)</Button>
-                                <Button Class="dlg-btn primary type-editor-save" @onclick="SaveEditor">@T(VexL.WBSaveAndApply)</Button>
+                                <Button Class="dlg-btn" @onclick="CloseEditor">@T(Lang.WorkbenchView.Cancel)</Button>
+                                <Button Class="dlg-btn primary type-editor-save" @onclick="SaveEditor">@T(Lang.TypographyPicker.WBSaveAndApply)</Button>
                             </div>
                         </div>
                     </div>
@@ -105,12 +105,12 @@
                             <div @key="theme.Key" class="@CardClass(theme.Key)" data-kind="@theme.Key" style="@Colors(theme)" role="button" @onclick="() => Select(theme.Key)">
                                 <text class="type-sample">@Label(theme.Key)</text>
                                 <text class="type-purpose">@Purpose(theme.Key)</text>
-                                <text class="type-quote">@Vm.T(VexL.AboutShortSlogan)</text>
+                                <text class="type-quote">@Vm.T(Lang.AboutPane.AboutShortSlogan)</text>
                                 @if (IsCustom(theme.Key))
                                 {
                                     <div class="type-custom-tools">
-                                        <Button Class="type-tool type-edit" AriaLabel="@T(VexL.EditCustomTypography)" @onclick="e => { e.StopPropagation(); OpenEditor(theme.Key); }">✎</Button>
-                                        <Button Class="type-tool type-delete" AriaLabel="@T(VexL.DeleteCustomTypography)" @onclick="e => { e.StopPropagation(); DeleteCustom(theme.Key); }">×</Button>
+                                        <Button Class="type-tool type-edit" AriaLabel="@T(Lang.TypographyPicker.EditCustomTypography)" @onclick="e => { e.StopPropagation(); OpenEditor(theme.Key); }">✎</Button>
+                                        <Button Class="type-tool type-delete" AriaLabel="@T(Lang.TypographyPicker.DeleteCustomTypography)" @onclick="e => { e.StopPropagation(); DeleteCustom(theme.Key); }">×</Button>
                                     </div>
                                 }
                                 else if (Selected() == theme.Key || Recommended(theme.Key))
@@ -122,14 +122,14 @@
                                                 <path d="M1 6l4 4 6-8" />
                                             </svg>
                                         }
-                                        <text>@Vm.T(Selected() == theme.Key ? VexL.ChoiceCurrent : VexL.ChoiceRecommended)</text>
+                                        <text>@Vm.T(Selected() == theme.Key ? Lang.TypographyPicker.ChoiceCurrent : Lang.AppearanceMenu.ChoiceRecommended)</text>
                                     </div>
                                 }
                             </div>
                         }
                         <div @key="@AddCardKey" class="type-card type-add" role="button" @onclick="OpenNew">
                             <text class="type-add-mark">＋</text>
-                            <text class="type-add-label">@T(VexL.AddCustomTypography)</text>
+                            <text class="type-add-label">@T(Lang.TypographyPicker.AddCustomTypography)</text>
                         </div>
                     </div>
                 }
@@ -158,19 +158,19 @@
     private IDisposable? _closeSchedule;
     private static readonly (string Key, string Label)[] Fonts =
         [
-        ("sans", VexL.WBTypographyFontSans), ("serif", VexL.WBTypographyFontSerif), ("mono", VexL.WBTypographyFontMono)
+        ("sans", Lang.TypographyPicker.WBTypographyFontSans), ("serif", Lang.TypographyPicker.WBTypographyFontSerif), ("mono", Lang.TypographyPicker.WBTypographyFontMono)
         ];
     private static readonly (string Key, string Label)[] Leadings =
         [
-        ("1.7", VexL.WBTypographyLeadingCompact), ("1.9", VexL.WBTypographyLeadingNormal), ("2.1", VexL.WBTypographyLeadingRelaxed)
+        ("1.7", Lang.TypographyPicker.WBTypographyLeadingCompact), ("1.9", Lang.TypographyPicker.WBTypographyLeadingNormal), ("2.1", Lang.TypographyPicker.WBTypographyLeadingRelaxed)
         ];
     private static readonly (string Key, string Label)[] HeadingStyles =
         [
-        ("bar", VexL.TypeHeadingBar), ("underline", VexL.TypeHeadingUnderline), ("block", VexL.TypeHeadingBlock), ("none", VexL.TypeHeadingNone)
+        ("bar", Lang.TypographyPicker.TypeHeadingBar), ("underline", Lang.TypographyPicker.TypeHeadingUnderline), ("block", Lang.TypographyPicker.TypeHeadingBlock), ("none", Lang.TypographyPicker.TypeHeadingNone)
         ];
     private static readonly (string Key, string Label)[] Densities =
         [
-        ("compact", VexL.DensityCompact), ("normal", VexL.DensityNormal), ("relaxed", VexL.DensityRelaxed)
+        ("compact", Lang.AppearanceMenu.DensityCompact), ("normal", Lang.AppearanceMenu.DensityNormal), ("relaxed", Lang.AppearanceMenu.DensityRelaxed)
         ];
 
     protected override void OnMount()
@@ -298,20 +298,20 @@
 
     private static (string Label, string Purpose) Keys(string key) => key switch
     {
-        "SoftSage" => (VexL.TypographySoftSage, VexL.TypographyPurposeSoftSage),
-            "Basic" => (VexL.TypographyBasic, VexL.TypographyPurposeBasic),
-            "Simple" => (VexL.TypographySimple, VexL.TypographyPurposeSimple),
-            "InkBlack" => (VexL.TypographyInkBlack, VexL.TypographyPurposeInkBlack),
-            "GeekBlack" => (VexL.TypographyGeekBlack, VexL.TypographyPurposeGeekBlack),
-            "OrangeHeart" => (VexL.TypographyOrangeHeart, VexL.TypographyPurposeOrangeHeart),
-            "RedScarlet" => (VexL.TypographyRedScarlet, VexL.TypographyPurposeRedScarlet),
-            "ColorfulPurple" => (VexL.TypographyColorfulPurple, VexL.TypographyPurposeColorfulPurple),
-            "Yamabuki" => (VexL.TypographyYamabuki, VexL.TypographyPurposeYamabuki),
-            "TechnologyBlue" => (VexL.TypographyTechnologyBlue, VexL.TypographyPurposeTechnologyBlue),
-            "LanQing" => (VexL.TypographyLanQing, VexL.TypographyPurposeLanQing),
-            "TenderGreen" => (VexL.TypographyTenderGreen, VexL.TypographyPurposeTenderGreen),
-            "WeChatFormat" => (VexL.TypographyWeChatFormat, VexL.TypographyPurposeWeChatFormat),
-            _ => (VexL.TypographySimple, VexL.TypographyPurposeSimple),
+        "SoftSage" => (Lang.TypographyPicker.TypographySoftSage, Lang.TypographyPicker.TypographyPurposeSoftSage),
+            "Basic" => (Lang.TypographyPicker.TypographyBasic, Lang.TypographyPicker.TypographyPurposeBasic),
+            "Simple" => (Lang.TypographyPicker.TypographySimple, Lang.TypographyPicker.TypographyPurposeSimple),
+            "InkBlack" => (Lang.TypographyPicker.TypographyInkBlack, Lang.TypographyPicker.TypographyPurposeInkBlack),
+            "GeekBlack" => (Lang.TypographyPicker.TypographyGeekBlack, Lang.TypographyPicker.TypographyPurposeGeekBlack),
+            "OrangeHeart" => (Lang.TypographyPicker.TypographyOrangeHeart, Lang.TypographyPicker.TypographyPurposeOrangeHeart),
+            "RedScarlet" => (Lang.TypographyPicker.TypographyRedScarlet, Lang.TypographyPicker.TypographyPurposeRedScarlet),
+            "ColorfulPurple" => (Lang.TypographyPicker.TypographyColorfulPurple, Lang.TypographyPicker.TypographyPurposeColorfulPurple),
+            "Yamabuki" => (Lang.TypographyPicker.TypographyYamabuki, Lang.TypographyPicker.TypographyPurposeYamabuki),
+            "TechnologyBlue" => (Lang.TypographyPicker.TypographyTechnologyBlue, Lang.TypographyPicker.TypographyPurposeTechnologyBlue),
+            "LanQing" => (Lang.TypographyPicker.TypographyLanQing, Lang.TypographyPicker.TypographyPurposeLanQing),
+            "TenderGreen" => (Lang.TypographyPicker.TypographyTenderGreen, Lang.TypographyPicker.TypographyPurposeTenderGreen),
+            "WeChatFormat" => (Lang.TypographyPicker.TypographyWeChatFormat, Lang.TypographyPicker.TypographyPurposeWeChatFormat),
+            _ => (Lang.TypographyPicker.TypographySimple, Lang.TypographyPicker.TypographyPurposeSimple),
     };
 
     private string Label(string key)
@@ -323,7 +323,7 @@
     private string Purpose(string key)
     {
         var theme = Vm.TypographyThemes.FirstOrDefault(candidate => candidate.Key == key);
-        return theme is { English: "Custom" } ? T(VexL.AddCustomTypographyNote) : Vm.T(Keys(key).Purpose);
+        return theme is { English: "Custom" } ? T(Lang.TypographyPicker.AddCustomTypographyNote) : Vm.T(Keys(key).Purpose);
     }
 
     private const string AddCardKey = "add-card";

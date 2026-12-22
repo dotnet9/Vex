@@ -149,7 +149,7 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
         {
             var entry = mode == Mode.Edit ? Selected : null;
             Name = entry?.Name ?? (mode == Mode.Save ? _pendingName : null) ?? Path.GetFileNameWithoutExtension(workbench.FileName) ?? "";
-            Folder = entry?.Group ?? T(VexL.TemplateGroupMy);
+            Folder = entry?.Group ?? T(Lang.TemplateCenterViewModel.TemplateGroupMy);
             Body = entry?.Body ?? (mode == Mode.Save ? _pendingBody : null) ?? workbench.Markdown;
             Keywords = entry is null ? "" : string.Join(", ", entry.Tags);
             if (mode == Mode.Save)
@@ -158,7 +158,7 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
                 _pendingName = null;
             }
         }
-        if (mode == Mode.Delete) Message = workbench.T(VexL.TemplateConfirmDelete, Selected!.Name);
+        if (mode == Mode.Delete) Message = workbench.T(Lang.TemplateCenterViewModel.TemplateConfirmDelete, Selected!.Name);
         Changed?.Invoke();
     }
 
@@ -169,16 +169,16 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
             if (Page == Mode.Delete && Selected is { BuiltIn: false } target)
             {
                 catalog.Delete(target);
-                workbench.SetStatus(workbench.T(VexL.TemplateDeletedToast, target.Name));
+                workbench.SetStatus(workbench.T(Lang.TemplateCenterViewModel.TemplateDeletedToast, target.Name));
                 _all = catalog.Load();
                 Refresh();
                 return;
             }
             if (Page is not (Mode.Save or Mode.Edit)) return;
-            if (string.IsNullOrWhiteSpace(Body)) { Warn(VexL.TemplateEmptyBodyToast); return; }
+            if (string.IsNullOrWhiteSpace(Body)) { Warn(Lang.TemplateCenterViewModel.TemplateEmptyBodyToast); return; }
             if (!DocumentTemplates.Valid(Name) || (Folder.Length != 0 && !DocumentTemplates.Valid(Folder)))
             {
-                Warn(VexL.TemplateSaveInvalidName);
+                Warn(Lang.TemplateCenterViewModel.TemplateSaveInvalidName);
                 return;
             }
             var tags = Keywords.Split([',', '，'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
@@ -186,17 +186,17 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
             var metadata = Page == Mode.Edit ? Selected!.Metadata : new TemplateMetadata();
             var item = new DocumentTemplate(Folder, Name, Body, metadata with { Tags = tags }, false);
             var existing = _all.FirstOrDefault(t => string.Equals(t.Id, item.Id, StringComparison.OrdinalIgnoreCase));
-            if (existing?.BuiltIn == true) { Warn(VexL.TemplateSaveHintBuiltin); return; }
-            if (Page == Mode.Edit && existing is not null && existing != Selected) { Warn(VexL.TemplateEditClashHint); return; }
+            if (existing?.BuiltIn == true) { Warn(Lang.TemplateCenterViewModel.TemplateSaveHintBuiltin); return; }
+            if (Page == Mode.Edit && existing is not null && existing != Selected) { Warn(Lang.TemplateCenterViewModel.TemplateEditClashHint); return; }
             if (Page == Mode.Save && existing is not null && existing != _confirmed)
             {
                 _confirmed = existing;
-                Warn(VexL.TemplateSaveHintOverwrite);
+                Warn(Lang.TemplateCenterViewModel.TemplateSaveHintOverwrite);
                 return;
             }
             catalog.Save(item, Page == Mode.Edit ? Selected : existing);
-            var key = Page == Mode.Edit ? VexL.TemplateEditSavedToast :
-                existing is null ? VexL.TemplateSavedToast : VexL.TemplateOverwrittenToast;
+            var key = Page == Mode.Edit ? Lang.TemplateCenterViewModel.TemplateEditSavedToast :
+                existing is null ? Lang.TemplateCenterViewModel.TemplateSavedToast : Lang.TemplateCenterViewModel.TemplateOverwrittenToast;
             workbench.SetStatus(workbench.T(key, Name));
             _all = catalog.Load();
             Selected = item;
@@ -209,7 +209,7 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
     {
         if (!CanApply || Preview is not { } preview || Selected is not { } selected) return false;
         workbench.SetMarkdown(preview.Body);
-        workbench.SetStatus(workbench.T(VexL.TemplateAppliedToast, selected.Name));
+        workbench.SetStatus(workbench.T(Lang.TemplateCenterViewModel.TemplateAppliedToast, selected.Name));
         return true;
     }
 
@@ -236,7 +236,7 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
             or InvalidOperationException or System.Text.Json.JsonException)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[TemplateCenter] {error}", error);
-            Warn(VexL.TemplateStorageError);
+            Warn(Lang.TemplateCenterViewModel.TemplateStorageError);
         }
     }
 }

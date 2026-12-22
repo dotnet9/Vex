@@ -141,7 +141,7 @@ public sealed class McpConfirmationFlowTests : IDisposable
             var firstResult = firstCall.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
             Assert.Contains("\"isError\":true", firstResult);
             Assert.Contains("rejected", firstResult);
-            Assert.Contains(vm.T(VexL.McpOperationRejected), vm.StatusText);
+            Assert.Contains(vm.T(Lang.WorkbenchView.McpOperationRejected), vm.StatusText);
 
             var secondCall = PostAsync(http, UndoCall(3));
             PumpUntilDialog(platform, appRoot, "未记住选择时第二次调用应再次弹框");

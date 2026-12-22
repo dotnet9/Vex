@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-namespace Vex.Export.Tests;
+namespace Lang.WorkbenchView.ExportTests;
 
 internal static class TestBoot
 {

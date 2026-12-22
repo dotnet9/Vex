@@ -5,7 +5,7 @@ using AwAUI.Imaging;
 using Vex.Export;
 using Xunit;
 
-namespace Vex.Export.Tests;
+namespace Lang.WorkbenchView.ExportTests;
 
 public sealed class MarkdownDocumentExporterTests : IDisposable
 {

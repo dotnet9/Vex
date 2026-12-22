@@ -21,11 +21,10 @@
     <PackageReference Include="CodeWF.Toolkit.Logging" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="I18n\*.json" />
-    <None Update="I18n\Vex.Core_zh-CN.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Core_zh-CN.json" />
-    <None Update="I18n\Vex.Core_zh-Hant.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Core_zh-Hant.json" />
-    <None Update="I18n\Vex.Core_en-US.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Core_en-US.json" />
-    <None Update="I18n\Vex.Core_ja-JP.json" CopyToOutputDirectory="PreserveNewest" TargetPath="i18n\Vex.Core_ja-JP.json" />
+    <None Update="I18n\Vex.Core_zh-CN.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="i18n\Vex.Core_zh-CN.json" />
+    <None Update="I18n\Vex.Core_zh-Hant.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="i18n\Vex.Core_zh-Hant.json" />
+    <None Update="I18n\Vex.Core_en-US.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="i18n\Vex.Core_en-US.json" />
+    <None Update="I18n\Vex.Core_ja-JP.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="i18n\Vex.Core_ja-JP.json" />
     <AdditionalFiles Include="I18n\Vex.Core_zh-CN.json" />
   </ItemGroup>
 </Project>

@@ -22,7 +22,7 @@ namespace Vex.Modules.Workspace.ViewModels;
 public sealed class WorkbenchViewModel : ObservableObject
 {
     private string BrandName => _i18n.Culture.StartsWith("zh-", StringComparison.Ordinal)
-        ? T(VexL.ChineseName) + " " + T(VexL.AppName) : T(VexL.AppName);
+        ? T(Lang.WorkbenchViewModel.ChineseName) + " " + T(Lang.WorkbenchViewModel.AppName) : T(Lang.WorkbenchViewModel.AppName);
 
     private readonly FileTreeService _fileTree;
     private readonly I18nService _i18n;
@@ -178,7 +178,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         _attachmentService = attachmentService;
         _gitStatusService = gitStatusService ?? new WorkspaceGitStatusService();
         Git = new GitViewModel(i18n);
-        _statusText = T(VexL.WorkbenchReady);
+        _statusText = T(Lang.WorkbenchViewModel.WorkbenchReady);
         _titleText = BuildTitle();
         i18n.LanguageChanged += OnLanguageChanged;
         EventBus.Default.Subscribe(this);
@@ -417,7 +417,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(LanguageVersion));
         RaisePropertyChanged(nameof(LanguageName));
         RefreshIdentity();
-        StatusText = T(VexL.WorkbenchReady);
+        StatusText = T(Lang.WorkbenchViewModel.WorkbenchReady);
         MapVersion++;
         RaisePropertyChanged(nameof(MapVersion));
     }
@@ -454,22 +454,22 @@ public sealed class WorkbenchViewModel : ObservableObject
     public async Task ExportAsync(string format, string outputPath, bool? dark = null)
     {
         await WriteExportAsync(format, outputPath, dark);
-        SetStatus(T(VexL.WorkbenchExportedFormat, Path.GetFileName(outputPath)));
+        SetStatus(T(Lang.WorkbenchViewModel.WorkbenchExportedFormat, Path.GetFileName(outputPath)));
     }
 
     public async Task PrintDocumentAsync()
     {
         var folder = Path.Combine(Path.GetTempPath(), "Vex", "PrintPreview");
         Directory.CreateDirectory(folder);
-        var stem = SanitizePrintFileName(Store.FilePath is null ? T(VexL.WorkbenchUntitledTitle) : Path.GetFileNameWithoutExtension(Store.FilePath));
+        var stem = SanitizePrintFileName(Store.FilePath is null ? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle) : Path.GetFileNameWithoutExtension(Store.FilePath));
         var path = Path.Combine(folder, stem + "-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".html");
         await WriteExportAsync("html", path, ThemeService.Theme == "dark");
         if (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true }) is null)
         {
-            SetStatus(T(VexL.ErrorMessageCannotPrintFormat, stem));
+            SetStatus(T(Lang.WorkbenchViewModel.ErrorMessageCannotPrintFormat, stem));
             return;
         }
-        SetStatus(T(VexL.Print));
+        SetStatus(T(Lang.WorkbenchViewModel.Print));
     }
 
     private static string SanitizePrintFileName(string stem)
@@ -537,7 +537,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     public void InsertImage(string relativePath, string? altText = null)
     {
         var markdown = Store.Markdown;
-        var insert = "\n\n![" + (altText ?? T(VexL.PasteLossImage)) + "](" + relativePath + ")\n";
+        var insert = "\n\n![" + (altText ?? T(Lang.WorkbenchViewModel.PasteLossImage)) + "](" + relativePath + ")\n";
         var offset = markdown.Length;
         Store.CommitContent(markdown + insert);
         SelectEditorRange(offset, insert.Length);
@@ -649,10 +649,10 @@ public sealed class WorkbenchViewModel : ObservableObject
         var start = selection.StartOffset;
         if (!size.IsValid || start < 0 || start > markdown.Length || selection.Length != selection.Text.Length
             || !markdown.AsSpan(start).StartsWith(selection.Text, StringComparison.Ordinal)) return false;
-        var table = MarkdownTableInsertion.Create(size, number => T(VexL.TableColumnTitle, number));
+        var table = MarkdownTableInsertion.Create(size, number => T(Lang.WorkbenchViewModel.TableColumnTitle, number));
         var insert = MarkdownTableInsertion.AtSelection(markdown, start, selection.Length, table);
         Store.CommitContent(markdown[..start] + insert + markdown[(start + selection.Length)..]);
-        SelectEditorRange(start + insert.IndexOf('|') + 2, T(VexL.TableColumnTitle, 1).Length);
+        SelectEditorRange(start + insert.IndexOf('|') + 2, T(Lang.WorkbenchViewModel.TableColumnTitle, 1).Length);
         return true;
     }
 
@@ -694,14 +694,14 @@ public sealed class WorkbenchViewModel : ObservableObject
                     else LinkLauncher.Reveal(resolved.Path);
                     return;
                 default:
-                    SetStatus(T(VexL.ErrorMessageCannotOpenLocationFormat));
+                    SetStatus(T(Lang.WorkbenchView.ErrorMessageCannotOpenLocationFormat));
                     break;
             }
         }
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Link] {error}", error);
-            SetStatus(T(VexL.ErrorMessageActionFailed));
+            SetStatus(T(Lang.WorkbenchView.ErrorMessageActionFailed));
         }
     }
 
@@ -709,7 +709,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         var selection = EditorSelection();
         var start = selection.StartOffset;
-        var selected = selection.Length > 0 ? Markdown.Substring(start, selection.Length) : T(VexL.SnippetLink);
+        var selected = selection.Length > 0 ? Markdown.Substring(start, selection.Length) : T(Lang.McpContractTools.SnippetLink);
         var insert = $"[{selected}](https://example.com)";
         Store.CommitContent(Markdown[..start] + insert + Markdown[(start + selection.Length)..]);
         InlineStyleApplied?.Invoke(start, insert.Length);
@@ -793,11 +793,11 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(spec.Name))
         {
-            return T(VexL.WBPaletteNameHint);
+            return T(Lang.WorkbenchViewModel.WBPaletteNameHint);
         }
         if (TypographyService.IsValidColor(spec.Light) is false || TypographyService.IsValidColor(spec.Dark) is false)
         {
-            return T(VexL.GitTagNameInvalid);
+            return T(Lang.GitViewModel.GitTagNameInvalid);
         }
         _typographyService.RegisterCustom(spec);
         PersistCustomTypographies();
@@ -951,7 +951,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             if (result.HasUpdate && result.MatchedAsset is not null)
             {
                 SetUpdateStatus(
-                    T(VexL.UpdateAvailableFormat).Replace("{0}", result.LatestVersion),
+                    T(Lang.WorkbenchViewModel.UpdateAvailableFormat).Replace("{0}", result.LatestVersion),
                     result.MatchedAsset.DownloadUrl,
                     result.LatestVersion);
             }
@@ -1177,12 +1177,12 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public static readonly string[][] GuideSteps =
     [
-        [VexL.GuideTitle1, VexL.GuideAct1Step1, VexL.GuideAct1Summary],
-        [VexL.GuideTitle2, VexL.GuideAct2Step1, VexL.GuideAct2Summary],
-        [VexL.GuideTitle3, VexL.GuideGateTypography, VexL.GuideAct3Summary],
-        [VexL.GuideTitle4, VexL.GuideAct4Step1, VexL.GuideAct4Summary],
-        [VexL.GuideTitle5, VexL.GuideAct5Step1, VexL.GuideAct5Summary],
-        [VexL.GuideTitle6, VexL.GuideAct6Step1, VexL.GuideAct6Summary],
+        [Lang.WorkbenchViewModel.GuideTitle1, Lang.WorkbenchViewModel.GuideAct1Step1, Lang.WorkbenchViewModel.GuideAct1Summary],
+        [Lang.WorkbenchViewModel.GuideTitle2, Lang.WorkbenchViewModel.GuideAct2Step1, Lang.WorkbenchViewModel.GuideAct2Summary],
+        [Lang.WorkbenchViewModel.GuideTitle3, Lang.WorkbenchView.GuideGateTypography, Lang.WorkbenchViewModel.GuideAct3Summary],
+        [Lang.WorkbenchViewModel.GuideTitle4, Lang.WorkbenchViewModel.GuideAct4Step1, Lang.WorkbenchViewModel.GuideAct4Summary],
+        [Lang.WorkbenchViewModel.GuideTitle5, Lang.WorkbenchViewModel.GuideAct5Step1, Lang.WorkbenchViewModel.GuideAct5Summary],
+        [Lang.WorkbenchViewModel.GuideTitle6, Lang.WorkbenchViewModel.GuideAct6Step1, Lang.WorkbenchViewModel.GuideAct6Summary],
     ];
 
     public sealed record CommandEntry(string Key, string Title, string Group, string Gesture, Action Run);
@@ -1209,13 +1209,13 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private static string CommandGroupKey(string key) => key.Split('.')[0] switch
     {
-        "file" => VexL.MenuFile,
-        "view" => VexL.MenuView,
-        "help" => VexL.MenuHelp,
-        "tools" => VexL.SettingsTitle,
-        "git" => VexL.GitPrefCategory,
-        "edit" => VexL.MenuEdit,
-        "insert" => VexL.CommandGroupInsert,
+        "file" => Lang.WorkbenchViewModel.MenuFile,
+        "view" => Lang.WorkbenchViewModel.MenuView,
+        "help" => Lang.WorkbenchViewModel.MenuHelp,
+        "tools" => Lang.WorkbenchViewModel.SettingsTitle,
+        "git" => Lang.WorkbenchViewModel.GitPrefCategory,
+        "edit" => Lang.WorkbenchViewModel.MenuEdit,
+        "insert" => Lang.WorkbenchViewModel.CommandGroupInsert,
         _ => string.Empty,
     };
 
@@ -1364,7 +1364,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         GuideStep = 0;
         GuideMode = "intro";
         SetGuideGateReady(false);
-        Store.LoadNew(T(VexL.GuideTemporaryDocument));
+        Store.LoadNew(T(Lang.WorkbenchViewModel.GuideTemporaryDocument));
         RaisePropertyChanged(nameof(IsGuiding));
         RaisePropertyChanged(nameof(GuideStep));
         RaisePropertyChanged(nameof(GuideMode));
@@ -1447,7 +1447,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         _guideSession = null;
         if (_guideTypography is { } typography && TypographyKey != typography) SetTypography(typography);
         if (_guideLayout is { } layout && Layout != layout) SetLayout(layout);
-        StatusText = _guideSavedStatus ?? T(VexL.WorkbenchReady);
+        StatusText = _guideSavedStatus ?? T(Lang.WorkbenchViewModel.WorkbenchReady);
         if (Store.IsDirty) ScheduleDraft();
         _guideSavedStatus = null;
         RaisePropertyChanged(nameof(IsGuiding));
@@ -1460,7 +1460,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     public void PresentDocument()
     {
         if (IsPresenting) return;
-        Slides = PresentationDeck.Create(Markdown, FileName ?? T(VexL.WorkbenchUntitledTitle));
+        Slides = PresentationDeck.Create(Markdown, FileName ?? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle));
         BeginPresentation(Slides.Select(page => page.Heading).ToArray());
     }
 
@@ -1559,7 +1559,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     public ChapterMapTree BuildChapterMap()
     {
         var document = new MarkdownChapterDocument(Store.Markdown);
-        var fallback = FileName ?? T(VexL.WorkbenchUntitledTitle);
+        var fallback = FileName ?? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle);
         var tree = ChapterMapTree.FromBlocks(document, fallback, MapSummaryLength,
             MapShowParagraphs, MapShowLists, MapShowBlocks);
         return _mapCollapsed.Count > 0 ? tree.Prune(_mapCollapsed) : tree;
@@ -1581,7 +1581,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     public void CollapseMapAll()
     {
         var tree = ChapterMapTree.FromBlocks(new MarkdownChapterDocument(Store.Markdown),
-            FileName ?? T(VexL.WorkbenchUntitledTitle), MapSummaryLength,
+            FileName ?? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle), MapSummaryLength,
             MapShowParagraphs, MapShowLists, MapShowBlocks);
         _mapCollapsed.Clear();
         foreach (var node in tree.Nodes)
@@ -1734,7 +1734,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             return;
         }
         Store.CommitContent(updated);
-        StatusText = T(VexL.InstantBlockUpdated);
+        StatusText = T(Lang.WorkbenchViewModel.InstantBlockUpdated);
         RaisePropertyChanged(nameof(StatusText));
     }
 
@@ -1786,7 +1786,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
         Store.CommitContent(document.SetBody(chapter, body));
         SelectChapter(start);
-        StatusText = T(VexL.ChapterSetBodyStatus);
+        StatusText = T(Lang.WorkbenchViewModel.ChapterSetBodyStatus);
         RaisePropertyChanged(nameof(StatusText));
     }
 
@@ -1839,7 +1839,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         var normalized = title.Trim().Replace('\r', ' ').Replace('\n', ' ');
         if (normalized.Length == 0)
         {
-            StatusText = T(VexL.ChapterTitleRequired);
+            StatusText = T(Lang.WorkbenchViewModel.ChapterTitleRequired);
             RaisePropertyChanged(nameof(StatusText));
             return;
         }
@@ -1850,7 +1850,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
         Store.CommitContent(document.Rename(chapter, normalized));
         SelectChapter(start);
-        StatusText = T(VexL.ChapterRenamed);
+        StatusText = T(Lang.WorkbenchViewModel.ChapterRenamed);
         RaisePropertyChanged(nameof(StatusText));
     }
 
@@ -1862,18 +1862,18 @@ public sealed class WorkbenchViewModel : ObservableObject
         int newStart;
         try
         {
-            (text, newStart) = document.Add(chapter, child, T(VexL.WSNewChapter));
+            (text, newStart) = document.Add(chapter, child, T(Lang.WorkbenchViewModel.WSNewChapter));
         }
         catch (InvalidOperationException error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Chapter] {error}", error);
-            StatusText = T(VexL.ChapterMaxLevel);
+            StatusText = T(Lang.WorkbenchViewModel.ChapterMaxLevel);
             RaisePropertyChanged(nameof(StatusText));
             return;
         }
         Store.CommitContent(text);
         SelectChapter(newStart);
-        StatusText = T(child ? VexL.ChapterAddedChild : VexL.ChapterAddedSibling);
+        StatusText = T(child ? Lang.WorkbenchViewModel.ChapterAddedChild : Lang.WorkbenchViewModel.ChapterAddedSibling);
         RaisePropertyChanged(nameof(StatusText));
     }
 
@@ -1891,7 +1891,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         var nextSelect = chapter.Parent ?? -1;
         Store.CommitContent(document.Delete(chapter, keepContent));
         SelectChapter(nextSelect);
-        StatusText = T(VexL.ChapterDeleted);
+        StatusText = T(Lang.WorkbenchViewModel.ChapterDeleted);
         RaisePropertyChanged(nameof(StatusText));
     }
 
@@ -1909,13 +1909,13 @@ public sealed class WorkbenchViewModel : ObservableObject
             var (text, newStart) = document.Move(chapter, target, position);
             Store.CommitContent(text);
             SelectChapter(newStart);
-            StatusText = T(VexL.ChapterMoved);
+            StatusText = T(Lang.WorkbenchViewModel.ChapterMoved);
             RaisePropertyChanged(nameof(StatusText));
         }
         catch (InvalidOperationException error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Chapter] {error}", error);
-            StatusText = T(VexL.ChapterMaxLevel);
+            StatusText = T(Lang.WorkbenchViewModel.ChapterMaxLevel);
             RaisePropertyChanged(nameof(StatusText));
         }
     }
@@ -2278,7 +2278,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             var wrapped = backwards
                 ? FindMatches[FindCurrent].Start > position
                 : FindMatches[FindCurrent].Start < position;
-            if (wrapped) SetStatus(T(VexL.FindWrapped));
+            if (wrapped) SetStatus(T(Lang.WorkbenchViewModel.FindWrapped));
         }
     }
     public FileNode? TreeRoot
@@ -2319,7 +2319,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void ClearRecent()
     {
-        SetStatus(T(_recentFiles.Clear() ? VexL.StatusRecentFilesCleared : VexL.ErrorMessageActionFailed));
+        SetStatus(T(_recentFiles.Clear() ? Lang.WorkbenchViewModel.StatusRecentFilesCleared : Lang.WorkbenchView.ErrorMessageActionFailed));
     }
 
     public bool TryOpenRecentFolder(string path)
@@ -2332,11 +2332,11 @@ public sealed class WorkbenchViewModel : ObservableObject
         if (File.Exists(path)) return false;
         if (_recentFolders.Remove(path))
         {
-            SetStatus(T(VexL.StatusRecentFolderRemovedMissing));
+            SetStatus(T(Lang.WorkbenchViewModel.StatusRecentFolderRemovedMissing));
             return true;
         }
         _recentFiles.Remove(path);
-        SetStatus(T(VexL.StatusRecentFileRemovedMissing));
+        SetStatus(T(Lang.WorkbenchViewModel.StatusRecentFileRemovedMissing));
         return true;
     }
 
@@ -2429,11 +2429,11 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            return VexL.RenameErrorEmpty;
+            return Lang.WorkbenchViewModel.RenameErrorEmpty;
         }
         if (name.IndexOfAny(['\\', '/', ':', '*', '?', '"', '<', '>', '|']) >= 0)
         {
-            return VexL.RenameErrorInvalidChars;
+            return Lang.WorkbenchViewModel.RenameErrorInvalidChars;
         }
         return null;
     }
@@ -2442,7 +2442,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         if (!HasPath)
         {
-            return T(VexL.RenameDetailFileNotFound);
+            return T(Lang.WorkbenchViewModel.RenameDetailFileNotFound);
         }
         return await RenameFileAsync(Store.FilePath!, newFileName);
     }
@@ -2451,7 +2451,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         if (!File.Exists(path))
         {
-            return T(VexL.RenameDetailFileNotFound);
+            return T(Lang.WorkbenchViewModel.RenameDetailFileNotFound);
         }
         var validationError = ValidateNewFileName(newFileName);
         if (validationError is not null)
@@ -2460,17 +2460,17 @@ public sealed class WorkbenchViewModel : ObservableObject
         }
         if (DocumentStore.IsMarkdownFile(newFileName) is false)
         {
-            return T(VexL.RenameDetailUnsupportedExtension);
+            return T(Lang.WorkbenchViewModel.RenameDetailUnsupportedExtension);
         }
         var directory = Path.GetDirectoryName(Path.GetFullPath(path));
         if (string.IsNullOrEmpty(directory))
         {
-            return T(VexL.RenameDetailDirectoryUnavailable);
+            return T(Lang.WorkbenchViewModel.RenameDetailDirectoryUnavailable);
         }
         var target = Path.Combine(directory, newFileName);
         if (File.Exists(target))
         {
-            return T(VexL.RenameDetailDuplicateFileFormat, newFileName);
+            return T(Lang.WorkbenchViewModel.RenameDetailDuplicateFileFormat, newFileName);
         }
         File.Move(path, target);
         if (_rootsService.UpdateAssignment(path, target)) RaisePropertyChanged(nameof(WorkspaceAssignments));
@@ -2513,9 +2513,9 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public string? AssignFileToRoot(string path, string targetRoot)
     {
-        if (!File.Exists(path)) return T(VexL.RenameDetailFileNotFound);
-        if (!DocumentStore.IsMarkdownFile(path)) return T(VexL.RenameDetailUnsupportedExtension);
-        if (!_rootsService.Assign(path, targetRoot)) return T(VexL.StatusRecentFolderUnavailable);
+        if (!File.Exists(path)) return T(Lang.WorkbenchViewModel.RenameDetailFileNotFound);
+        if (!DocumentStore.IsMarkdownFile(path)) return T(Lang.WorkbenchViewModel.RenameDetailUnsupportedExtension);
+        if (!_rootsService.Assign(path, targetRoot)) return T(Lang.WorkbenchViewModel.StatusRecentFolderUnavailable);
         RaisePropertyChanged(nameof(WorkspaceAssignments));
         RaisePropertyChanged(nameof(MountedRoots));
         return null;
@@ -2547,7 +2547,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         _restoring = null;
         DetectedDraft = null;
         Store.LoadNew();
-        StatusText = T(VexL.WorkbenchReady);
+        StatusText = T(Lang.WorkbenchViewModel.WorkbenchReady);
     }
 
     public void ImportDocument(string markdown)
@@ -2555,12 +2555,12 @@ public sealed class WorkbenchViewModel : ObservableObject
         if (IsGuiding) return;
         if (string.IsNullOrWhiteSpace(markdown))
         {
-            SetStatus(T(VexL.ImportEmptyResult));
+            SetStatus(T(Lang.WorkbenchViewModel.ImportEmptyResult));
             return;
         }
         NewDocument();
         SetMarkdown(markdown);
-        SetStatus(T(VexL.ImportDone));
+        SetStatus(T(Lang.WorkbenchViewModel.ImportDone));
     }
 
     public async Task ReopenAsync(string path, Encoding encoding)
@@ -2615,7 +2615,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[WorkspaceWatcher] {error}", error);
             watcher?.Dispose();
-            SetStatus(T(VexL.StatusRecentFolderUnavailable) + " · " + directory);
+            SetStatus(T(Lang.WorkbenchViewModel.StatusRecentFolderUnavailable) + " · " + directory);
             return false;
         }
     }
@@ -2626,7 +2626,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         if (_watchers.Remove(directory, out var existing)) existing.Dispose();
         if (!EnsureWatcher(directory)) return;
         Handle(new WorkspaceFilesChangedCommand(directory));
-        SetStatus(T(VexL.RetryWatcher) + " · " + directory);
+        SetStatus(T(Lang.WorkbenchViewModel.RetryWatcher) + " · " + directory);
     }
 
     public bool HasUnsavedDocumentsUnder(string rootPath) =>
@@ -2638,7 +2638,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         var tree = _rootsService.ReloadTree(command.RootPath);
         if (tree is null)
         {
-            SetStatus(T(VexL.StatusRecentFolderUnavailable) + " · " + command.RootPath);
+            SetStatus(T(Lang.WorkbenchViewModel.StatusRecentFolderUnavailable) + " · " + command.RootPath);
             return;
         }
         if (string.Equals(command.RootPath, RootPath, StringComparison.OrdinalIgnoreCase)) TreeRoot = tree;
@@ -2735,7 +2735,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         NewDocument();
         _restoring = entry;
         SetMarkdown(entry.Markdown);
-        StatusText = T(VexL.StatusRecoveredAutoSaveDraft);
+        StatusText = T(Lang.WorkbenchViewModel.StatusRecoveredAutoSaveDraft);
         RaisePropertyChanged(nameof(StatusText));
     }
 
@@ -2761,7 +2761,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(Markdown));
         RaisePropertyChanged(nameof(CanUndo));
         RaisePropertyChanged(nameof(CanRedo));
-        StatusText = T(VexL.StatusExternalFileReloadedFormat).Replace("{0}", fileName);
+        StatusText = T(Lang.WorkbenchViewModel.StatusExternalFileReloadedFormat).Replace("{0}", fileName);
         RaisePropertyChanged(nameof(StatusText));
     }
 
@@ -2779,7 +2779,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         if (IsGuiding || string.IsNullOrWhiteSpace(folderPath) || Directory.Exists(folderPath) is false) return;
         var directory = Path.GetFullPath(folderPath);
-        var stem = T(VexL.WorkbenchUntitledTitle);
+        var stem = T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle);
         var candidate = Path.Combine(directory, stem + ".md");
         var index = 2;
         while (File.Exists(candidate))
@@ -2794,13 +2794,13 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public string FileSortLabel => FileSortKey switch
     {
-        "alpha-asc" => T(VexL.SortNameAscending),
-        "alpha-desc" => T(VexL.SortNameDescending),
-        "natural" => T(VexL.SortNaturalAscending),
-        "natural-desc" => T(VexL.SortNaturalDescending),
-        "modified" => T(VexL.SortModifiedAscending),
-        "created" => T(VexL.SortCreatedAscending),
-        _ => T(VexL.SortByFolderGroup),
+        "alpha-asc" => T(Lang.WorkbenchViewModel.SortNameAscending),
+        "alpha-desc" => T(Lang.WorkbenchViewModel.SortNameDescending),
+        "natural" => T(Lang.WorkbenchViewModel.SortNaturalAscending),
+        "natural-desc" => T(Lang.WorkbenchViewModel.SortNaturalDescending),
+        "modified" => T(Lang.WorkbenchViewModel.SortModifiedAscending),
+        "created" => T(Lang.WorkbenchViewModel.SortCreatedAscending),
+        _ => T(Lang.WorkbenchViewModel.SortByFolderGroup),
     };
 
     public void CycleFileSort() => SetFileSort(FileSortKey switch
@@ -2957,7 +2957,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     public int EditorPrefsVersion { get; private set; }
     public WritingPreferences Writing { get; private set; } = new();
     public bool OutlineNumbersVisible => Writing.OutlineNumbers;
-    public string WatermarkText => Writing.Watermark ?? $"{T(VexL.ChineseName)} {T(VexL.AppName)}";
+    public string WatermarkText => Writing.Watermark ?? $"{T(Lang.WorkbenchViewModel.ChineseName)} {T(Lang.WorkbenchViewModel.AppName)}";
 
     public void ConfigureWriting(WritingPreferences options)
     {
@@ -3036,7 +3036,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[AutoSave] {error}", error);
             if (Store.IsCurrent(path)) SetStatus(error is DocumentConflictException
-                ? T(VexL.WorkbenchExternalChanged) : T(VexL.ErrorMessageCannotSaveFormat, path));
+                ? T(Lang.WorkbenchViewModel.WorkbenchExternalChanged) : T(Lang.WorkbenchViewModel.ErrorMessageCannotSaveFormat, path));
         }
         finally
         {
@@ -3064,7 +3064,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         if (command.DocumentSource is { } source && source != Store.SourceId) return;
         RefreshIdentity();
         RaisePropertyChanged(nameof(IsDirty));
-        StatusText = T(VexL.WorkbenchSavedFormat, DateTime.Now.ToString("t", _i18n.FormatCulture));
+        StatusText = T(Lang.WorkbenchViewModel.WorkbenchSavedFormat, DateTime.Now.ToString("t", _i18n.FormatCulture));
         Saved?.Invoke();
     }
 
@@ -3099,7 +3099,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private string BuildTitle()
     {
-        return BrandName + " - " + (FileName ?? T(IsWelcome ? VexL.WelcomeEmpty : VexL.WorkbenchUntitledTitle)) + (IsDirty ? " *" : string.Empty);
+        return BrandName + " - " + (FileName ?? T(IsWelcome ? Lang.WorkbenchViewModel.WelcomeEmpty : Lang.WorkbenchViewModel.WorkbenchUntitledTitle)) + (IsDirty ? " *" : string.Empty);
     }
 
     private static (int Words, int Chars) CountWordsAndChars(string text)

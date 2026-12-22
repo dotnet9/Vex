@@ -24,7 +24,7 @@ public sealed partial class WorkbenchView
         e.PreventDefault();
         _blockedGuideClick = true;
         Root?.RootElement.SetPointerCapture(e.PointerId);
-        if (_guideHint.Peek() is { } key) ShowToast(Vm.T(VexL.GuideGateWrongFormat, T(key)));
+        if (_guideHint.Peek() is { } key) ShowToast(Vm.T(Lang.WorkbenchView.GuideGateWrongFormat, T(key)));
     }
 
     private void GuidePointerUp(PointerEvent e)

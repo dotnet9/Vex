@@ -10,19 +10,19 @@ public static class SlashMenuItems
 
     public static readonly SlashMenuItem[] Default =
     [
-        new("Vex.VexL.SlashHeading1", "# "),
-        new("Vex.VexL.SlashHeading2", "## "),
-        new("Vex.VexL.SlashHeading3", "### "),
-        new("Vex.VexL.SlashBulletList", "- "),
-        new("Vex.VexL.SlashOrderedList", "1. "),
-        new("Vex.VexL.SlashTaskList", "- [ ] "),
-        new("Vex.VexL.SlashQuote", "> "),
-        new("Vex.VexL.SlashCallout", "> !tip] 提示内容", -1, "Vex.VexL.SlashInsertCallout"),
-        new("Vex.VexL.SlashCodeBlock", "```\n\n```", 4),
-        new("Vex.VexL.SlashMath", MathTemplate, 3),
-        new("Vex.VexL.SlashMermaid", MermaidCatalog.Snippet("flowchart").Trim('\n'), "```mermaid\n".Length),
-        new("Vex.VexL.SlashTable", "| 列一 | 列二 |\n| --- | --- |\n| 内容 | 内容 |", -1, "Vex.VexL.SlashInsertTable"),
-        new("Vex.VexL.SlashRule", "\n---\n"),
-        new("Vex.VexL.SlashImage", "![](https://)", 4),
+        new("Vex.Lang.Slash.SlashHeading1", "# "),
+        new("Vex.Lang.Slash.SlashHeading2", "## "),
+        new("Vex.Lang.Slash.SlashHeading3", "### "),
+        new("Vex.Lang.Slash.SlashBulletList", "- "),
+        new("Vex.Lang.Slash.SlashOrderedList", "1. "),
+        new("Vex.Lang.Slash.SlashTaskList", "- [ ] "),
+        new("Vex.Lang.Slash.SlashQuote", "> "),
+        new("Vex.Lang.Slash.SlashCallout", "> !tip] 提示内容", -1, "Vex.Lang.Slash.SlashInsertCallout"),
+        new("Vex.Lang.Slash.SlashCodeBlock", "```\n\n```", 4),
+        new("Vex.Lang.Slash.SlashMath", MathTemplate, 3),
+        new("Vex.Lang.Slash.SlashMermaid", MermaidCatalog.Snippet("flowchart").Trim('\n'), "```mermaid\n".Length),
+        new("Vex.Lang.Slash.SlashTable", "| 列一 | 列二 |\n| --- | --- |\n| 内容 | 内容 |", -1, "Vex.Lang.Slash.SlashInsertTable"),
+        new("Vex.Lang.Slash.SlashRule", "\n---\n"),
+        new("Vex.Lang.Slash.SlashImage", "![](https://)", 4),
     ];
 }

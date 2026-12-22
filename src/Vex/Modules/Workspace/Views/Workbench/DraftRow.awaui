@@ -3,11 +3,11 @@
 
 <div class="pref-row draft-row">
     <div class="pref-label draft-info" @onclick="Show">
-        <text class="draft-name">@(string.IsNullOrWhiteSpace(Draft.FilePath) ? Vm.T(VexL.WorkbenchUntitledTitle) : System.IO.Path.GetFileName(Draft.FilePath))</text>
+        <text class="draft-name">@(string.IsNullOrWhiteSpace(Draft.FilePath) ? Vm.T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle) : System.IO.Path.GetFileName(Draft.FilePath))</text>
         <text class="pref-note">@Draft.SavedAt.ToString("g", Vm.I18n.FormatCulture)</text>
     </div>
-    <div role="button" class="draft-command draft-restore" @onclick="Restore">@Vm.T(VexL.DraftRestoreButton)</div>
-    <div role="button" class="draft-command draft-delete" @onclick="Delete">@Vm.T(VexL.Delete)</div>
+    <div role="button" class="draft-command draft-restore" @onclick="Restore">@Vm.T(Lang.DraftRow.DraftRestoreButton)</div>
+    <div role="button" class="draft-command draft-delete" @onclick="Delete">@Vm.T(Lang.DraftRow.Delete)</div>
 </div>
 
 @code {

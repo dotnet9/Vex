@@ -57,5 +57,5 @@ public static class MermaidCatalog
     }
 
     public static string LocalizedSource(MermaidDiagramItem item) =>
-        Vex.Core.L.MermaidSource(item.Key);
+        Vex.Core.Lang.MermaidSource(item.Key);
 }

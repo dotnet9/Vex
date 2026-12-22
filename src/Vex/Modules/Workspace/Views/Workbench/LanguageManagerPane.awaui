@@ -1,0 +1,210 @@
+<div class="langmgr-root">
+    <div class="langmgr-box" role="dialog" aria-label="@T(Lang.LanguageManagerPane.ManagerTitle)" @ref="_dialog" tabindex="0">
+        <DialogScope Cancel="Close" />
+        <div class="settings-head">
+            <text>@T(Lang.LanguageManagerPane.ManagerTitle)</text>
+            <Button Class="settings-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="Close">×</Button>
+        </div>
+        <div class="langmgr-body">
+            <div class="langmgr-files" role="listbox" aria-label="@T(Lang.LanguageManagerPane.ManagerFiles)">
+                @foreach (var project in Store.Projects)
+                {
+                    <Button @key="project" Class="@(project == Project ? "langmgr-file on" : "langmgr-file")" @onclick="() => SelectProject(project)">
+                        <text class="langmgr-file-name">@project</text>
+                        <text class="langmgr-file-count">@T(Lang.LanguageManagerPane.ManagerKeysFormat, Store.Keys(project).Count)</text>
+                    </Button>
+                }
+            </div>
+            <div class="langmgr-grid">
+                <div class="langmgr-toolbar">
+                    @if (_addVisible.Value)
+                    {
+                        <TextBox Class="dlg-input langmgr-add-input" Text="@_addCulture.Value" TextChanged="SetAddCulture" Watermark="@T(Lang.LanguageManagerPane.ManagerCultureLabel)" />
+                        <TextBox Class="dlg-input langmgr-add-input" Text="@_addName.Value" TextChanged="SetAddName" Watermark="@T(Lang.LanguageManagerPane.ManagerNameLabel)" />
+                        <Button Class="btn primary langmgr-btn" @onclick="ConfirmAdd">@T(Lang.LanguageManagerPane.ManagerConfirm)</Button>
+                        <Button Class="btn langmgr-btn" @onclick="CancelAdd">@T(Lang.LanguageManagerPane.ManagerCancel)</Button>
+                    }
+                    else
+                    {
+                        <Button Class="btn langmgr-btn langmgr-add" @onclick="OpenAdd">
+                            <text>@T(Lang.LanguageManagerPane.ManagerAdd)</text>
+                        </Button>
+                        <Button Class="btn langmgr-btn @(_selectedCulture.Value is null ? null : "danger")" AriaLabel="@T(Lang.LanguageManagerPane.ManagerPickColumnHint)" @onclick="ConfirmDelete">
+                            <text>@DeleteLabel</text>
+                        </Button>
+                        <Button Class="btn primary langmgr-btn langmgr-save" @onclick="SaveAll">
+                            <text>@T(Lang.LanguageManagerPane.ManagerSave)</text>
+                        </Button>
+                    }
+                    <text class="langmgr-status">@_status.Value</text>
+                </div>
+                <div class="langmgr-table">
+                    <div class="langmgr-head-row" style="@HeadColumns()">
+                        <div class="langmgr-cell langmgr-key"><text>@T(Lang.LanguageManagerPane.ManagerKeyColumn)</text></div>
+                        @foreach (var culture in Cultures)
+                        {
+                            var removable = !IsBuiltin(culture);
+                            <div @key="culture" class="@(removable && _selectedCulture.Value == culture ? "langmgr-cell langmgr-col on" : "langmgr-cell langmgr-col")" aria-selected="@(removable && _selectedCulture.Value == culture)" @onclick="() => SelectColumn(culture)">
+                                <text>@CultureName(culture)</text>
+                                @if (IsBuiltin(culture))
+                                {
+                                    <span class="langmgr-lock" title="@T(Lang.LanguageManagerPane.ManagerBuiltinLocked)">🔒</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div class="langmgr-rows">
+                        <ItemsRepeater ItemsSource="@Rows" ItemHeight="34" ItemTemplate="@_rowTemplate" ItemKey="@RowKey" Style="height:100%;" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style global>
+    .langmgr-root {
+        position: fixed;
+        inset: 0;
+        z-index: 2500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background-color: var(--vex-scrim);
+    }
+
+    .langmgr-box {
+        width: min(1240px, 94vw);
+        height: min(760px, 90vh);
+        display: flex;
+        flex-direction: column;
+        background-color: var(--panel);
+        border-radius: var(--vex-radius-lg);
+        border: 1px solid var(--vex-line);
+        box-shadow: var(--vex-shadow);
+        overflow: hidden;
+    }
+
+    .langmgr-body {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 200px 1fr;
+    }
+
+    .langmgr-files {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 8px;
+        border-right: 1px solid var(--vex-line);
+        overflow-y: auto;
+    }
+
+    .langmgr-file {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: var(--vex-radius-sm);
+        justify-content: flex-start;
+        background-color: transparent;
+        border: none;
+    }
+
+    .langmgr-file:hover { background-color: color-mix(in srgb, var(--vex-accent) 6%, var(--vex-panel)); }
+
+    .langmgr-file.on { background-color: var(--vex-selected); }
+
+    .langmgr-file .langmgr-file-name {
+        font-family: var(--vex-mono, Consolas, monospace);
+        font-size: 12.5px;
+        font-weight: 600;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .langmgr-file .langmgr-file-count {
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--vex-muted);
+        flex: none;
+    }
+
+    .langmgr-grid { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+    .langmgr-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--vex-line);
+        flex-wrap: nowrap;
+    }
+
+    .langmgr-btn { white-space: nowrap; flex: none; display: inline-flex; align-items: center; }
+
+    .langmgr-btn.danger { color: var(--vex-danger); }
+
+    .langmgr-add-input { width: 200px; flex: none; }
+
+    .langmgr-status {
+        margin-left: auto;
+        font-size: 11.5px;
+        color: var(--vex-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .langmgr-table { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+    .langmgr-head-row {
+        display: grid;
+        border-bottom: 1px solid var(--vex-line);
+        background-color: var(--vex-panel);
+        flex: none;
+    }
+
+    .langmgr-cell {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 10px;
+        font-size: 12px;
+        min-width: 0;
+    }
+
+    .langmgr-cell.langmgr-key {
+        font-family: var(--vex-mono, Consolas, monospace);
+        color: var(--vex-muted);
+        font-weight: 600;
+    }
+
+    .langmgr-cell.langmgr-col { cursor: pointer; color: var(--vex-muted); font-weight: 600; user-select: none; }
+
+    .langmgr-cell.langmgr-col.on { background-color: var(--vex-accent-soft); color: var(--vex-danger); }
+
+    .langmgr-lock { font-size: 11px; opacity: 0.75; flex: none; }
+
+    .langmgr-rows { flex: 1; min-height: 0; }
+
+    .langmgr-row {
+        display: grid;
+        align-items: start;
+        border-bottom: 1px solid var(--vex-line);
+    }
+
+    .langmgr-row:hover { background-color: color-mix(in srgb, var(--vex-accent) 4%, transparent); }
+
+    .langmgr-row .langmgr-cell { padding: 5px 10px; }
+
+    .langmgr-row .langmgr-key { font-family: var(--vex-mono, Consolas, monospace); font-size: 11.5px; color: var(--vex-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .langmgr-row .langmgr-value { background-color: transparent; border: none; border-radius: var(--vex-radius-sm); font-size: 12.5px; padding: 4px 6px; min-width: 0; width: 100%; }
+
+    .langmgr-row .langmgr-value:focus { background-color: var(--vex-accent-soft); }
+</style>

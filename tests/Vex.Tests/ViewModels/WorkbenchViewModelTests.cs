@@ -259,7 +259,7 @@ public sealed class WorkbenchViewModelTests : IDisposable
         var vm = CreateViewModel();
         vm.NewDocument();
         vm.I18n.SetCulture("en-US");
-        Assert.Equal("Untitled", vm.T("Vex.VexL.WorkbenchUntitledTitle"));
+        Assert.Equal("Untitled", vm.T("Lang.WorkbenchViewModel.WorkbenchUntitledTitle"));
     }
 
     [Fact]

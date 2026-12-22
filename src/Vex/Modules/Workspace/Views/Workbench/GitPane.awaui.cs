@@ -46,7 +46,7 @@ public sealed partial class GitPane
         Git.Open(path);
         if (Git.HasRepo)
         {
-            Vm.SetStatus(Vm.T(VexL.GitRepoSwitchedFormat, Path.GetFileName(path)));
+            Vm.SetStatus(Vm.T(Lang.GitPane.GitRepoSwitchedFormat, Path.GetFileName(path)));
         }
     }
 
@@ -79,12 +79,12 @@ public sealed partial class GitPane
 
     private string BranchLabel(string mode) => T(mode switch
     {
-        "create" => VexL.GitBranchCreate,
-        "rename" => VexL.GitBranchRename,
-        "delete" => VexL.GitBranchDelete,
-        "merge" => VexL.GitMergeButton,
-        "repos" => VexL.GitRecentRepos,
-        _ => VexL.GitBranchManageMenu
+        "create" => Lang.GitPane.GitBranchCreate,
+        "rename" => Lang.GitPane.GitBranchRename,
+        "delete" => Lang.GitPane.GitBranchDelete,
+        "merge" => Lang.GitPane.GitMergeButton,
+        "repos" => Lang.GitPane.GitRecentRepos,
+        _ => Lang.GitPane.GitBranchManageMenu
     });
     private readonly State<string> _summary = new(string.Empty);
     private readonly State<string> _description = new(string.Empty);
@@ -193,22 +193,22 @@ public sealed partial class GitPane
     {
         if (Git.RemoteLabel is null)
         {
-            return T(VexL.GitPublishRepository);
+            return T(Lang.GitPane.GitPublishRepository);
         }
         if ((Git.AheadBy ?? 0) > 0)
         {
-            return T(VexL.GitPushOrigin);
+            return T(Lang.GitPane.GitPushOrigin);
         }
-        return (Git.BehindBy ?? 0) > 0 ? T(VexL.GitPullOrigin) : T(VexL.GitFetchOrigin);
+        return (Git.BehindBy ?? 0) > 0 ? T(Lang.GitPane.GitPullOrigin) : T(Lang.GitPane.GitFetchOrigin);
     }
 
     private string SyncSub()
     {
         if (Git.LastSync is { } last)
         {
-            return T(VexL.GitLastPull) + " " + last;
+            return T(Lang.GitPane.GitLastPull) + " " + last;
         }
-        return T(VexL.GitNeverPulled);
+        return T(Lang.GitPane.GitNeverPulled);
     }
 
     private string? _syncAction;
@@ -297,11 +297,11 @@ public sealed partial class GitPane
         CloseMenus();
         if (Vex.Core.Shell.ShellRevealService.Reveal(path))
         {
-            Vm.SetStatus(Vm.T(VexL.OpenFileLocation));
+            Vm.SetStatus(Vm.T(Lang.FileTreeView.OpenFileLocation));
         }
         else
         {
-            Vm.SetStatus(Vm.T(VexL.GitRevealMissingToast));
+            Vm.SetStatus(Vm.T(Lang.GitPane.GitRevealMissingToast));
         }
     }
 
@@ -319,7 +319,7 @@ public sealed partial class GitPane
         var path = _discardTargetPath.Peek();
         _discardVisible.Value = false;
         var error = Git.DiscardChange(path);
-        Vm.SetStatus(error is null ? Vm.T(VexL.GitDiscardedToast) : error);
+        Vm.SetStatus(error is null ? Vm.T(Lang.GitPane.GitDiscardedToast) : error);
     }
 
     private void ShowCommitContextMenu(PointerEvent e, string sha)
@@ -341,7 +341,7 @@ public sealed partial class GitPane
         CloseMenus();
         if (Git.RepoRoot is { } root && Vex.Core.Shell.ShellRevealService.Reveal(root))
         {
-            Vm.SetStatus(Vm.T(VexL.OpenFileLocation));
+            Vm.SetStatus(Vm.T(Lang.FileTreeView.OpenFileLocation));
         }
     }
 
@@ -369,7 +369,7 @@ public sealed partial class GitPane
         var name = _tagValue.Peek().Trim();
         if (name.Length == 0)
         {
-            _tagError.Value = T(VexL.GitTagNameInvalid);
+            _tagError.Value = T(Lang.GitViewModel.GitTagNameInvalid);
             return;
         }
         var sha = _commitMenuSha.Peek();
@@ -387,11 +387,11 @@ public sealed partial class GitPane
                 _tagError.Value = error;
                 return;
             }
-            Vm.SetStatus(Vm.T(VexL.GitTagPushedFormat, name));
+            Vm.SetStatus(Vm.T(Lang.GitPane.GitTagPushedFormat, name));
         }
         else
         {
-            Vm.SetStatus(Vm.T(VexL.GitTagCreatedFormat, name));
+            Vm.SetStatus(Vm.T(Lang.GitPane.GitTagCreatedFormat, name));
         }
         _tagVisible.Value = false;
     }
@@ -468,12 +468,12 @@ public sealed partial class GitPane
 
     private string StatusLabel(string kindLabel) => kindLabel switch
     {
-        "A" => T(VexL.GitStatusAdded),
-        "D" => T(VexL.GitStatusDeleted),
-        "M" => T(VexL.GitStatusModified),
-        "R" => T(VexL.GitStatusRenamed),
-        "C" => T(VexL.GitStatusConflicted),
-        _ => T(VexL.GitStatusUntracked),
+        "A" => T(Lang.GitPane.GitStatusAdded),
+        "D" => T(Lang.GitPane.GitStatusDeleted),
+        "M" => T(Lang.GitPane.GitStatusModified),
+        "R" => T(Lang.GitPane.GitStatusRenamed),
+        "C" => T(Lang.GitPane.GitStatusConflicted),
+        _ => T(Lang.GitPane.GitStatusUntracked),
     };
 
     private string SelectedCommitSubject() =>

@@ -19,9 +19,9 @@ public static class VexReleaseTag
 
     private static readonly IReadOnlyList<(string SourceKey, string LabelKey)> Pairs =
     [
-        (VexL.UpdateTagSourceNew, VexL.UpdateTagNew),
-        (VexL.UpdateTagSourceOpt, VexL.UpdateTagOpt),
-        (VexL.UpdateTagSourceFix, VexL.UpdateTagFix),
-        (VexL.UpdateTagSourceRemove, VexL.UpdateTagRemove),
+        (Lang.ReleaseTags.UpdateTagSourceNew, Lang.ReleaseTags.UpdateTagNew),
+        (Lang.ReleaseTags.UpdateTagSourceOpt, Lang.ReleaseTags.UpdateTagOpt),
+        (Lang.ReleaseTags.UpdateTagSourceFix, Lang.ReleaseTags.UpdateTagFix),
+        (Lang.ReleaseTags.UpdateTagSourceRemove, Lang.ReleaseTags.UpdateTagRemove),
     ];
 }

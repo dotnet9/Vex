@@ -103,7 +103,7 @@ public sealed class ReadCollapseTests
             Assert.Empty(root.RootElement.CollectByClass("left-column"));
             var toast = root.RootElement.ByClass("proto-toast-text");
             Assert.NotNull(toast);
-            Assert.Equal(vm.T(VexL.ToastFileNavCollapsed), toast.TextContent);
+            Assert.Equal(vm.T(Lang.WorkbenchView.ToastFileNavCollapsed), toast.TextContent);
             vm.SetLayout("source");
             Pump(platform, clock, 10);
             Assert.NotEmpty(root.RootElement.CollectByClass("left-column"));

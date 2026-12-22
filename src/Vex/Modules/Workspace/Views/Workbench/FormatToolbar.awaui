@@ -3,30 +3,30 @@
 <div class="@(Pinned ? "edit-options" : EditClass())" @ref="_editOptions" @onpointerenter="Reveal" @onpointerleave="Hide">
     <div class="format-scroll">
         <div class="format-toolbar" @ref="_toolbar" @onkeydown="e => MoveFormatFocus(e, _toolbar.Current)">
-            <Button Class="format-button" IsEnabled="@(_canUndo?.Value ?? false)" AriaLabel="@T(VexL.Undo)" @onclick="() => Vm.Undo()">
+            <Button Class="format-button" IsEnabled="@(_canUndo?.Value ?? false)" AriaLabel="@T(Lang.FormatToolbar.Undo)" @onclick="() => Vm.Undo()">
                 <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="M9 14 4 9l5-5" />
                     <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
                 </svg>
             </Button>
-            <Button Class="format-button" IsEnabled="@(_canRedo?.Value ?? false)" AriaLabel="@T(VexL.Redo)" @onclick="() => Vm.Redo()">
+            <Button Class="format-button" IsEnabled="@(_canRedo?.Value ?? false)" AriaLabel="@T(Lang.FormatToolbar.Redo)" @onclick="() => Vm.Redo()">
                 <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="m15 14 5-5-5-5" />
                     <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13" />
                 </svg>
             </Button>
             <span class="format-divider"></span>
-            <Button Class="format-button" AriaLabel="@T(VexL.Bold)" @onclick="() => WrapBold()">
+            <Button Class="format-button" AriaLabel="@T(Lang.EditorPane.Bold)" @onclick="() => WrapBold()">
                 <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="M6 4h7a4 4 0 0 1 0 8H6zm0 8h8a4 4 0 0 1 0 8H6z" />
                 </svg>
             </Button>
-            <Button Class="format-button" AriaLabel="@T(VexL.Italic)" @onclick="() => WrapItalic()">
+            <Button Class="format-button" AriaLabel="@T(Lang.EditorPane.Italic)" @onclick="() => WrapItalic()">
                 <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="M10 4h8M6 20h8M14 4 10 20" />
                 </svg>
             </Button>
-            <Button Class="format-button" AriaLabel="@T(VexL.Strikethrough)" @onclick="() => WrapStrike()">
+            <Button Class="format-button" AriaLabel="@T(Lang.EditorPane.Strikethrough)" @onclick="() => WrapStrike()">
                 <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path d="M16 4H9a3 3 0 0 0-2.83 4" />
                     <path d="M14 12a4 4 0 0 1 0 8H6" />
@@ -35,7 +35,7 @@
             </Button>
             @if (SlotVisible(5))
             {
-                <Button Class="format-button" AriaLabel="@T(VexL.Highlight)" @onclick="() => WrapHighlight()">
+                <Button Class="format-button" AriaLabel="@T(Lang.FormatToolbar.Highlight)" @onclick="() => WrapHighlight()">
                     <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                         <path d="m9 11-6 6v3h9l3-3" />
                         <path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4l8 8Z" />
@@ -44,17 +44,17 @@
             }
             @if (SlotVisible(6))
             {
-                <Button Class="format-button" AriaLabel="@T(VexL.InlineCode)" @onclick="() => WrapCode()">
+                <Button Class="format-button" AriaLabel="@T(Lang.EditorPane.InlineCode)" @onclick="() => WrapCode()">
                     <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                         <path d="m8 8-4 4 4 4m8-8 4 4-4 4M10 12h4" />
                     </svg>
                 </Button>
             }
             <span class="format-divider"></span>
-            <ComboBox Class="band-heading" ItemsSource="@HeadingItems()" SelectedIndex="@(_headingLevel?.Value ?? 0)" SelectedIndexChanged="OnHeadingLevelChanged" AriaLabel="@T(VexL.BandHeadingLabel)" />
+            <ComboBox Class="band-heading" ItemsSource="@HeadingItems()" SelectedIndex="@(_headingLevel?.Value ?? 0)" SelectedIndexChanged="OnHeadingLevelChanged" AriaLabel="@T(Lang.FormatToolbar.BandHeadingLabel)" />
             @if (SlotVisible(7))
             {
-                <Button Class="format-button" AriaLabel="@T(VexL.Quote)" @onclick="() => QuoteLine()">
+                <Button Class="format-button" AriaLabel="@T(Lang.EditorPane.Quote)" @onclick="() => QuoteLine()">
                     <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                         <path d="M5 11h5v8H5zm9 0h5v8h-5zM5 11a5 5 0 0 1 5-5M14 11a5 5 0 0 1 5-5" />
                     </svg>
@@ -62,7 +62,7 @@
             }
             @if (SlotVisible(8))
             {
-                <Button Class="format-button" AriaLabel="@T(VexL.UnorderedList)" @onclick="() => ListLine()">
+                <Button Class="format-button" AriaLabel="@T(Lang.EditorPane.UnorderedList)" @onclick="() => ListLine()">
                     <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                         <line x1="8" y1="6" x2="21" y2="6" />
                         <line x1="8" y1="12" x2="21" y2="12" />
@@ -75,7 +75,7 @@
             }
             @if (SlotVisible(9))
             {
-                <Button Class="format-button" AriaLabel="@T(VexL.OrderedList)" @onclick="() => OrderedListLine()">
+                <Button Class="format-button" AriaLabel="@T(Lang.EditorPane.OrderedList)" @onclick="() => OrderedListLine()">
                     <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                         <path d="M9 6h12M9 12h12M9 18h12M3 5h2v3M3 11h2l-2 3h2M3 17h2l-2 3h2" />
                     </svg>
@@ -83,7 +83,7 @@
             }
             @if (SlotVisible(10))
             {
-                <Button Class="format-button" AriaLabel="@T(VexL.TaskList)" @onclick="() => TaskLine()">
+                <Button Class="format-button" AriaLabel="@T(Lang.EditorPane.TaskList)" @onclick="() => TaskLine()">
                     <svg class="format-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                         <polyline points="22 4 12 14.01 9 11.01" />
@@ -93,7 +93,7 @@
             <span class="format-divider"></span>
             @if (SlotVisible(11))
             {
-                <Button Class="format-button" AriaLabel="@T(VexL.Link)" @onclick="() => InsertLink()">
+                <Button Class="format-button" AriaLabel="@T(Lang.EditorPane.Link)" @onclick="() => InsertLink()">
                     <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                         <path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" />
                     </svg>
@@ -101,7 +101,7 @@
             }
             @if (SlotVisible(12))
             {
-                <Button Class="format-button" AriaLabel="@T(VexL.Image)" @onclick="() => InsertImageSnippet()">
+                <Button Class="format-button" AriaLabel="@T(Lang.FormatToolbar.Image)" @onclick="() => InsertImageSnippet()">
                     <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                         <rect x="3" y="4" width="18" height="16" rx="2" />
                         <circle cx="8" cy="9" r="1.5" />
@@ -111,7 +111,7 @@
             }
             @if (SlotVisible(13))
             {
-                <Button Class="format-button insert-table" AriaLabel="@T(VexL.Table)" @onclick="InsertTable">
+                <Button Class="format-button insert-table" AriaLabel="@T(Lang.FormatToolbar.Table)" @onclick="InsertTable">
                     <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                         <rect x="3" y="4" width="18" height="16" rx="1" />
                         <path d="M3 10h18M3 15h18M9 4v16M16 4v16" />
@@ -120,7 +120,7 @@
             }
             @if (SlotVisible(14))
             {
-                <Button Class="format-button" AriaLabel="@T(VexL.CodeBlock)" @onclick="() => InsertCodeBlock()">
+                <Button Class="format-button" AriaLabel="@T(Lang.FormatToolbar.CodeBlock)" @onclick="() => InsertCodeBlock()">
                     <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                         <rect x="3" y="3" width="18" height="18" rx="2" />
                         <path d="m9 8-4 4 4 4m6-8 4 4-4 4" />
@@ -129,7 +129,7 @@
             }
             @if (SlotVisible(15))
             {
-                <Button Class="format-button" AriaLabel="@T(VexL.MathBlock)" @onclick="() => InsertMath()">
+                <Button Class="format-button" AriaLabel="@T(Lang.FormatToolbar.MathBlock)" @onclick="() => InsertMath()">
                     <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                         <path d="M18 7V4H6l6 8-6 8h12v-3" />
                     </svg>
@@ -137,7 +137,7 @@
             }
             @if (SlotVisible(16))
             {
-                <Button Class="format-button" @ref="_mermaidButton" AriaLabel="@T(VexL.MenuMermaid)" @onclick="() => OpenMermaidPicker()">
+                <Button Class="format-button" @ref="_mermaidButton" AriaLabel="@T(Lang.FormatToolbar.MenuMermaid)" @onclick="() => OpenMermaidPicker()">
                     <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                         <rect x="2" y="8" width="6" height="8" rx="1.5" />
                         <rect x="16" y="2" width="6" height="6" rx="1.5" />
@@ -148,7 +148,7 @@
             }
             @if (SlotVisible(17))
             {
-                <Button Class="format-button" AriaLabel="@T(VexL.HorizontalRule)" @onclick="() => InsertRule()">
+                <Button Class="format-button" AriaLabel="@T(Lang.FormatToolbar.HorizontalRule)" @onclick="() => InsertRule()">
                     <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                         <line x1="4" y1="12" x2="20" y2="12" />
                         <line x1="4" y1="7" x2="9" y2="7" />
@@ -158,7 +158,7 @@
             }
             @if (SlotVisible(18))
             {
-                <Button Class="format-button" AriaLabel="@T(VexL.Footnote)" @onclick="() => InsertFootnote()">
+                <Button Class="format-button" AriaLabel="@T(Lang.FormatToolbar.Footnote)" @onclick="() => InsertFootnote()">
                     <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                         <polyline points="14 2 14 8 20 8" />
@@ -170,25 +170,25 @@
             <SpanTools Vm="@Vm" LanguageVersion="@LanguageVersion" />
             @if (SlotVisible(19))
             {
-                <Button Class="format-button" AriaLabel="@T(VexL.Superscript)" @onclick="WrapSuperscript">
+                <Button Class="format-button" AriaLabel="@T(Lang.FormatToolbar.Superscript)" @onclick="WrapSuperscript">
                     <text class="format-text-label">x²</text>
                 </Button>
             }
             @if (SlotVisible(20))
             {
-                <Button Class="format-button" AriaLabel="@T(VexL.Subscript)" @onclick="WrapSubscript">
+                <Button Class="format-button" AriaLabel="@T(Lang.FormatToolbar.Subscript)" @onclick="WrapSubscript">
                     <text class="format-text-label sub-label">x₂</text>
                 </Button>
             }
             @if (HasOverflow)
             {
-                <Button Class="format-button format-more" @ref="_moreButton" AriaLabel="@T(VexL.FormattingMore)" @onclick="ToggleOverflow">
+                <Button Class="format-button format-more" @ref="_moreButton" AriaLabel="@T(Lang.FormatToolbar.FormattingMore)" @onclick="ToggleOverflow">
                     <text class="format-more-glyph">⋯</text>
                 </Button>
             }
         </div>
     </div>
-    <Button Class="toolbar-pin" AriaLabel="@T(VexL.WBPinToolbar)" @onclick="TogglePin">
+    <Button Class="toolbar-pin" AriaLabel="@T(Lang.FormatToolbar.WBPinToolbar)" @onclick="TogglePin">
         @if (Pinned)
         {
             <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4">
@@ -209,7 +209,7 @@
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                 <circle cx="12" cy="12" r="3" />
             </svg>
-            <text>@T(VexL.WBRead)</text>
+            <text>@T(Lang.FormatToolbar.WBRead)</text>
             <TypographyPicker Vm="@Vm" LanguageVersion="@LanguageVersion" />
         </div>
     }
@@ -463,17 +463,17 @@
         <div class="app-dialog table-dimensions" role="dialog" aria-modal="true">
             <DialogScope Cancel="CloseTable" />
             <div class="dlg-titlebar">
-                <text class="dlg-title">@T(VexL.InsertTable)</text>
+                <text class="dlg-title">@T(Lang.FormatToolbar.InsertTable)</text>
             </div>
             <div class="dlg-body">
-                <text class="dlg-label">@T(VexL.TableRows)</text>
-                <TextBox Class="dlg-input table-rows" AriaLabel="@T(VexL.TableRows)" Text="@_rows.Value" TextChanged="value => _rows.Value = value" OnSubmit="e => ConfirmTable()" />
-                <text class="dlg-label">@T(VexL.TableColumns)</text>
-                <TextBox Class="dlg-input table-columns" AriaLabel="@T(VexL.TableColumns)" Text="@_columns.Value" TextChanged="value => _columns.Value = value" OnSubmit="e => ConfirmTable()" />
-                <text class="dlg-label">@T(VexL.TableHeaderHint)</text>
+                <text class="dlg-label">@T(Lang.FormatToolbar.TableRows)</text>
+                <TextBox Class="dlg-input table-rows" AriaLabel="@T(Lang.FormatToolbar.TableRows)" Text="@_rows.Value" TextChanged="value => _rows.Value = value" OnSubmit="e => ConfirmTable()" />
+                <text class="dlg-label">@T(Lang.FormatToolbar.TableColumns)</text>
+                <TextBox Class="dlg-input table-columns" AriaLabel="@T(Lang.FormatToolbar.TableColumns)" Text="@_columns.Value" TextChanged="value => _columns.Value = value" OnSubmit="e => ConfirmTable()" />
+                <text class="dlg-label">@T(Lang.FormatToolbar.TableHeaderHint)</text>
                 <div class="dlg-actions">
-                    <Button Class="dlg-btn" @onclick="CloseTable">@T(VexL.Cancel)</Button>
-                    <Button Class="dlg-btn primary table-confirm" IsEnabled="@(TableDimensions.Parse(_rows.Value, _columns.Value) is not null)" @onclick="ConfirmTable">@T(VexL.Insert)</Button>
+                    <Button Class="dlg-btn" @onclick="CloseTable">@T(Lang.WorkbenchView.Cancel)</Button>
+                    <Button Class="dlg-btn primary table-confirm" IsEnabled="@(TableDimensions.Parse(_rows.Value, _columns.Value) is not null)" @onclick="ConfirmTable">@T(Lang.FormatToolbar.Insert)</Button>
                 </div>
             </div>
         </div>
@@ -482,7 +482,7 @@
 @if (_pickerVisible?.Value ?? false)
 {
     <div class="dg-dismiss" @onclick="CancelMermaidPicker"></div>
-    <div class="dg-picker" role="dialog" aria-label="@T(VexL.MenuMermaid)" style="position:fixed; left:@Px(_pickerLeft?.Value ?? 0)px; top:@Px(_pickerTop?.Value ?? 0)px; width:@Px(_pickerWidth?.Value ?? 660)px;">
+    <div class="dg-picker" role="dialog" aria-label="@T(Lang.FormatToolbar.MenuMermaid)" style="position:fixed; left:@Px(_pickerLeft?.Value ?? 0)px; top:@Px(_pickerTop?.Value ?? 0)px; width:@Px(_pickerWidth?.Value ?? 660)px;">
         <div class="dg-tabs" @ref="_dgTabs">
             @foreach (var tab in TabItems())
             {

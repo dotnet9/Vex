@@ -1,7 +1,7 @@
 <div class="outline-pane" data-numbers="@(Vm.OutlineNumbersVisible ? "on" : "off")">
     <div class="panel-head">
-        <text class="panel-title">@Vm.T(VexL.OutlineTitle)</text>
-        <Button Class="panel-close" AriaLabel="@Vm.T(VexL.NavOutlineCollapse)" @onclick="() => Closed?.Invoke()">
+        <text class="panel-title">@Vm.T(Lang.OutlinePane.OutlineTitle)</text>
+        <Button Class="panel-close" AriaLabel="@Vm.T(Lang.OutlinePane.NavOutlineCollapse)" @onclick="() => Closed?.Invoke()">
             <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                 <path d="m6 6 12 12M18 6 6 18" />
             </svg>
@@ -13,10 +13,10 @@
                 <circle cx="10" cy="10" r="6" />
                 <path d="m15 15 5 5" />
             </svg>
-            <TextBox Class="filter-text" Watermark="@Vm.T(VexL.OutlineFilterPlaceholder)" Text="@(_query?.State.Value ?? string.Empty)" TextChanged="Filter" />
+            <TextBox Class="filter-text" Watermark="@Vm.T(Lang.OutlinePane.OutlineFilterPlaceholder)" Text="@(_query?.State.Value ?? string.Empty)" TextChanged="Filter" />
             @if (_query?.State.Value.Length > 0)
             {
-                <Button Class="panel-close" AriaLabel="@Vm.T(VexL.ClearSearch)" @onclick="() => Filter(string.Empty)">×</Button>
+                <Button Class="panel-close" AriaLabel="@Vm.T(Lang.OutlinePane.ClearSearch)" @onclick="() => Filter(string.Empty)">×</Button>
             }
         </div>
     </div>
@@ -28,7 +28,7 @@
     }
     else
     {
-        <text class="outline-empty">@Vm.T(Vm.OutlineItems.Count == 0 ? VexL.EmptyNoHeadings : VexL.OutlineNoMatch)</text>
+        <text class="outline-empty">@Vm.T(Vm.OutlineItems.Count == 0 ? Lang.OutlinePane.EmptyNoHeadings : Lang.OutlinePane.OutlineNoMatch)</text>
     }
 </div>
 

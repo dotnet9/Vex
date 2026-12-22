@@ -22,15 +22,15 @@ public sealed class SlashMenuItemsTests
     {
         var keys = SlashMenuItems.Default.Select(item => item.Key).ToArray();
         Assert.Equal(keys.Length, keys.Distinct().Count());
-        Assert.All(keys, key => Assert.StartsWith("Vex.VexL.", key));
+        Assert.All(keys, key => Assert.StartsWith("Vex.Lang.", key));
     }
 
     [Fact]
     public void Default_ContainsMathMermaidAndCallout()
     {
-        Assert.Contains(SlashMenuItems.Default, item => item.Key == "Vex.VexL.SlashMath" && item.Insert.Contains("$$"));
-        Assert.Contains(SlashMenuItems.Default, item => item.Key == "Vex.VexL.SlashMermaid" && item.Insert.StartsWith("```mermaid"));
-        Assert.Contains(SlashMenuItems.Default, item => item.Key == "Vex.VexL.SlashCallout" && item.Insert.StartsWith("> !tip]"));
+        Assert.Contains(SlashMenuItems.Default, item => item.Key == "Vex.Lang.Slash.SlashMath" && item.Insert.Contains("$$"));
+        Assert.Contains(SlashMenuItems.Default, item => item.Key == "Vex.Lang.Slash.SlashMermaid" && item.Insert.StartsWith("```mermaid"));
+        Assert.Contains(SlashMenuItems.Default, item => item.Key == "Vex.Lang.Slash.SlashCallout" && item.Insert.StartsWith("> !tip]"));
     }
 
     [Fact]

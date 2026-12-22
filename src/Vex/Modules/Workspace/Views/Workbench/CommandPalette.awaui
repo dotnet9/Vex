@@ -1,14 +1,14 @@
 <div class="palette-root" @onclick="Close">
     <div class="palette-box" role="dialog" aria-modal="true" @onkeydown="Navigate" @onclick="e => e.StopPropagation()">
         <DialogScope Cancel="Close" />
-        <TextBox Class="palette-input" Text="@Vm.PaletteQuery" TextChanged="OnQueryChanged" OnSubmit="RunSelected" Watermark="@T(Vm.IsQuickOpen ? VexL.QuickOpen : VexL.CommandPaletteSearch)" />
+        <TextBox Class="palette-input" Text="@Vm.PaletteQuery" TextChanged="OnQueryChanged" OnSubmit="RunSelected" Watermark="@T(Vm.IsQuickOpen ? Lang.CommandPalette.QuickOpen : Lang.CommandPalette.CommandPaletteSearch)" />
         @if (Vm.IsQuickOpen && Vm.FilteredCommands.Count == 0)
         {
-            <text class="palette-hints">@T(VexL.QuickOpenEmpty)</text>
+            <text class="palette-hints">@T(Lang.CommandPalette.QuickOpenEmpty)</text>
         }
         else if (Vm.FilteredCommands.Count == 0)
         {
-            <text class="palette-empty">@T(VexL.CommandPaletteEmpty)</text>
+            <text class="palette-empty">@T(Lang.CommandPalette.CommandPaletteEmpty)</text>
         }
         <div class="palette-list" @ref="_list">
             @foreach (var command in Vm.FilteredCommands)
@@ -27,9 +27,9 @@
             }
         </div>
         <div class="palette-hints">
-            <text>@T(VexL.CommandPaletteHintSelect)</text>
-            <text>@T(VexL.CommandPaletteHintExecute)</text>
-            <text>@T(VexL.CommandPaletteHintClose)</text>
+            <text>@T(Lang.CommandPalette.CommandPaletteHintSelect)</text>
+            <text>@T(Lang.CommandPalette.CommandPaletteHintExecute)</text>
+            <text>@T(Lang.CommandPalette.CommandPaletteHintClose)</text>
         </div>
     </div>
 </div>

@@ -5,10 +5,10 @@
     @if (_left is not null && _right is not null)
     {
         <div class="git-image-toolbar">
-            <Button Class="@ModeClass("split")" @onclick='() => _mode.Value = "split"'>@Vm.T(VexL.GitImageDiffMode2Up)</Button>
-            <Button Class="@ModeClass("swipe")" @onclick='() => _mode.Value = "swipe"'>@Vm.T(VexL.GitImageDiffModeSwipe)</Button>
-            <Button Class="@ModeClass("onion")" @onclick='() => _mode.Value = "onion"'>@Vm.T(VexL.GitImageDiffModeOnion)</Button>
-            <Button Class="@ModeClass("difference")" @onclick='() => _mode.Value = "difference"'>@Vm.T(VexL.GitImageDiffModeDifference)</Button>
+            <Button Class="@ModeClass("split")" @onclick='() => _mode.Value = "split"'>@Vm.T(Lang.GitImageDiff.GitImageDiffMode2Up)</Button>
+            <Button Class="@ModeClass("swipe")" @onclick='() => _mode.Value = "swipe"'>@Vm.T(Lang.GitImageDiff.GitImageDiffModeSwipe)</Button>
+            <Button Class="@ModeClass("onion")" @onclick='() => _mode.Value = "onion"'>@Vm.T(Lang.GitImageDiff.GitImageDiffModeOnion)</Button>
+            <Button Class="@ModeClass("difference")" @onclick='() => _mode.Value = "difference"'>@Vm.T(Lang.GitImageDiff.GitImageDiffModeDifference)</Button>
         </div>
     }
     @if (_mode.Value == "split")
@@ -46,9 +46,9 @@
     @if (_mode.Value != "difference" && _left is not null && _right is not null)
     {
         <div class="git-image-range">
-            <text>@Vm.T(VexL.GitImageDiffOld)</text>
+            <text>@Vm.T(Lang.GitImageDiff.GitImageDiffOld)</text>
             <Slider Class="git-image-slider" Minimum="0" Maximum="100" Value="@_position.Value" ValueChanged="MoveDivider" />
-            <text>@Vm.T(VexL.GitImageDiffNew)</text>
+            <text>@Vm.T(Lang.GitImageDiff.GitImageDiffNew)</text>
         </div>
     }
     <text class="pref-note">@Vm.T(_note)</text>
@@ -63,7 +63,7 @@
     private ImageSource? _left;
     private ImageSource? _right;
     private ImageSource? _difference;
-    private string _note = VexL.GitDocumentDiffFailedNote;
+    private string _note = Lang.GitImageDiff.GitDocumentDiffFailedNote;
     private readonly State<string> _mode = new("split");
     private readonly State<double> _position = new(50);
 
@@ -76,9 +76,9 @@
             if (_comparison.Before is { } before) _left = ImageSource.FromBitmap(before);
             if (_comparison.After is { } after) _right = ImageSource.FromBitmap(after);
             if (_comparison.Difference is { } delta) _difference = ImageSource.FromBitmap(delta);
-            _note = _left is null && _right is null ? VexL.GitBinaryFileNote
-                : _left is null ? VexL.GitImageDiffAdded : _right is null ? VexL.GitImageDiffDeleted
-                : _comparison.Identical ? VexL.GitImageDiffSamePixels : VexL.GitImageDiffChangedPixels;
+            _note = _left is null && _right is null ? Lang.GitImageDiff.GitBinaryFileNote
+                : _left is null ? Lang.GitImageDiff.GitImageDiffAdded : _right is null ? Lang.GitImageDiff.GitImageDiffDeleted
+                : _comparison.Identical ? Lang.GitImageDiff.GitImageDiffSamePixels : Lang.GitImageDiff.GitImageDiffChangedPixels;
             Invalidate();
         }
         catch (System.Exception error)

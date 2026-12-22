@@ -16,11 +16,18 @@ public sealed partial class TitleBar
     public Action? ToggleFiles { get; set; }
     public Action? ToggleOutline { get; set; }
     public Action<string>? OpenRecent { get; set; }
+    public Action? OpenLanguageManager { get; set; }
 
     private void ChooseRecent(string path)
     {
         CloseAllMenus();
         OpenRecent?.Invoke(path);
+    }
+
+    private void OpenLanguageManagerMenu()
+    {
+        CloseAllMenus();
+        OpenLanguageManager?.Invoke();
     }
 
     private readonly State<string> _menu = new(string.Empty);
@@ -46,7 +53,7 @@ public sealed partial class TitleBar
     }
 
     private string SaveDetailsLastSave() => Vm.Store.SavedAtUtc == DateTime.MinValue
-        ? T(VexL.SaveDetailsNeverSaved)
+        ? T(Lang.TitleBar.SaveDetailsNeverSaved)
         : Vm.Store.SavedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
 
     private void ToggleUpdatePop()
@@ -63,10 +70,10 @@ public sealed partial class TitleBar
     {
         (string, string)[] titles =
         [
-            ("new", VexL.UpdateGroupNew),
-            ("opt", VexL.UpdateGroupOpt),
-            ("fix", VexL.UpdateGroupFix),
-            ("rm", VexL.UpdateGroupRm),
+            ("new", Lang.TitleBar.UpdateGroupNew),
+            ("opt", Lang.TitleBar.UpdateGroupOpt),
+            ("fix", Lang.TitleBar.UpdateGroupFix),
+            ("rm", Lang.TitleBar.UpdateGroupRm),
         ];
         var list = new List<(string Key, string Title, IReadOnlyList<Vex.Core.Services.UpdateChangelogEntry> Entries)>();
         foreach (var (key, title) in titles)

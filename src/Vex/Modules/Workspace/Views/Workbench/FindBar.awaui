@@ -1,6 +1,6 @@
-<div class="find-bar" role="group" aria-label="@T(VexL.FindBarFind)">
-    <Button Class="find-mode" AriaLabel="@T(Vm.ReplaceVisible ? VexL.FindBarFind : VexL.FindBarReplace)" @onclick="() => Vm.OpenFind(!Vm.ReplaceVisible)">
-        <text>@T(Vm.ReplaceVisible ? VexL.FindBarReplace : VexL.FindBarFind)</text>
+<div class="find-bar" role="group" aria-label="@T(Lang.FindBar.FindBarFind)">
+    <Button Class="find-mode" AriaLabel="@T(Vm.ReplaceVisible ? Lang.FindBar.FindBarFind : Lang.FindBar.FindBarReplace)" @onclick="() => Vm.OpenFind(!Vm.ReplaceVisible)">
+        <text>@T(Vm.ReplaceVisible ? Lang.FindBar.FindBarReplace : Lang.FindBar.FindBarFind)</text>
         @if (Vm.ReplaceVisible)
         {
             <svg class="find-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -17,37 +17,37 @@
     <div class="find-lines">
         <div class="find-row">
             <div class="find-field">
-                <TextBox Class="find-input" @ref="_query" Text="@Vm.FindQuery" TextChanged="Vm.UpdateFindQueryDebounced" AriaLabel="@T(VexL.FindBarFind)" Watermark="@T(VexL.FindBarPlaceholder)" />
+                <TextBox Class="find-input" @ref="_query" Text="@Vm.FindQuery" TextChanged="Vm.UpdateFindQueryDebounced" AriaLabel="@T(Lang.FindBar.FindBarFind)" Watermark="@T(Lang.FindBar.FindBarPlaceholder)" />
                 @if (Vm.FindQuery.Length > 0 && Vm.FindError is null)
                 {
-                    <text class="find-count" role="status">@(Vm.FindMatches.Count == 0 ? T(VexL.FindCountNone) : string.Format(T(VexL.FindCountMatches), Vm.FindMatches.Count))</text>
+                    <text class="find-count" role="status">@(Vm.FindMatches.Count == 0 ? T(Lang.FindBar.FindCountNone) : string.Format(T(Lang.FindBar.FindCountMatches), Vm.FindMatches.Count))</text>
                 }
-                <ToolTip Content="@T(VexL.FindBarMatchCase)" Side="AwAUI.Controls.Primitives.Side.Bottom">
-                    <AwAUI.UI.Button class="aw-button find-option find-case @(Vm.FindCaseSensitive ? "on" : null)" aria-pressed="@(Vm.FindCaseSensitive ? "true" : "false")" aria-label="@T(VexL.FindBarMatchCase)" @onclick="() => Vm.SetFindOption(!Vm.FindCaseSensitive, null, null)">Aa</AwAUI.UI.Button>
+                <ToolTip Content="@T(Lang.FindBar.FindBarMatchCase)" Side="AwAUI.Controls.Primitives.Side.Bottom">
+                    <AwAUI.UI.Button class="aw-button find-option find-case @(Vm.FindCaseSensitive ? "on" : null)" aria-pressed="@(Vm.FindCaseSensitive ? "true" : "false")" aria-label="@T(Lang.FindBar.FindBarMatchCase)" @onclick="() => Vm.SetFindOption(!Vm.FindCaseSensitive, null, null)">Aa</AwAUI.UI.Button>
                 </ToolTip>
-                <ToolTip Content="@T(VexL.FindBarWholeWord)" Side="AwAUI.Controls.Primitives.Side.Bottom">
-                    <AwAUI.UI.Button class="aw-button find-option find-word @(Vm.FindWholeWord ? "on" : null)" aria-pressed="@(Vm.FindWholeWord ? "true" : "false")" aria-label="@T(VexL.FindBarWholeWord)" @onclick="() => Vm.SetFindOption(null, !Vm.FindWholeWord, null)">
+                <ToolTip Content="@T(Lang.FindBar.FindBarWholeWord)" Side="AwAUI.Controls.Primitives.Side.Bottom">
+                    <AwAUI.UI.Button class="aw-button find-option find-word @(Vm.FindWholeWord ? "on" : null)" aria-pressed="@(Vm.FindWholeWord ? "true" : "false")" aria-label="@T(Lang.FindBar.FindBarWholeWord)" @onclick="() => Vm.SetFindOption(null, !Vm.FindWholeWord, null)">
                         <svg class="find-icon" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.6">
                             <path d="M1 3v5m18-5v5M5 2v6m3-6v6m3-6v6m4-6v6M4 12h12" />
                         </svg>
                     </AwAUI.UI.Button>
                 </ToolTip>
-                <ToolTip Content="@T(VexL.FindBarRegex)" Side="AwAUI.Controls.Primitives.Side.Bottom">
-                    <AwAUI.UI.Button class="aw-button find-option find-regex @(Vm.FindUseRegex ? "on" : null)" aria-pressed="@(Vm.FindUseRegex ? "true" : "false")" aria-label="@T(VexL.FindBarRegex)" @onclick="() => Vm.SetFindOption(null, null, !Vm.FindUseRegex)">(.*)</AwAUI.UI.Button>
+                <ToolTip Content="@T(Lang.FindBar.FindBarRegex)" Side="AwAUI.Controls.Primitives.Side.Bottom">
+                    <AwAUI.UI.Button class="aw-button find-option find-regex @(Vm.FindUseRegex ? "on" : null)" aria-pressed="@(Vm.FindUseRegex ? "true" : "false")" aria-label="@T(Lang.FindBar.FindBarRegex)" @onclick="() => Vm.SetFindOption(null, null, !Vm.FindUseRegex)">(.*)</AwAUI.UI.Button>
                 </ToolTip>
             </div>
             <div class="find-actions">
-                <Button Class="find-prev" AriaLabel="@T(VexL.FindBarPrev)" @onclick="() => Vm.StepFind(true)">
+                <Button Class="find-prev" AriaLabel="@T(Lang.FindBar.FindBarPrev)" @onclick="() => Vm.StepFind(true)">
                     <svg class="find-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                         <path d="M6 15l6-6 6 6" />
                     </svg>
                 </Button>
-                <Button Class="find-next" AriaLabel="@T(VexL.FindBarNext)" @onclick="() => Vm.StepFind(false)">
+                <Button Class="find-next" AriaLabel="@T(Lang.FindBar.FindBarNext)" @onclick="() => Vm.StepFind(false)">
                     <svg class="find-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                         <path d="M6 9l6 6 6-6" />
                     </svg>
                 </Button>
-                <Button Class="find-close" AriaLabel="@T(VexL.FindBarClose)" @onclick="Close">
+                <Button Class="find-close" AriaLabel="@T(Lang.FindBar.FindBarClose)" @onclick="Close">
                     <svg class="find-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                         <path d="M6 6l12 12M18 6 6 18" />
                     </svg>
@@ -58,17 +58,17 @@
         {
             <div class="find-row">
                 <div class="find-field">
-                    <TextBox Class="replace-input" @ref="_replacement" Text="@Vm.Replacement" TextChanged="v => Vm.Replacement = v" AriaLabel="@T(VexL.FindBarReplace)" Watermark="@T(VexL.FindBarReplacePlaceholder)" />
+                    <TextBox Class="replace-input" @ref="_replacement" Text="@Vm.Replacement" TextChanged="v => Vm.Replacement = v" AriaLabel="@T(Lang.FindBar.FindBarReplace)" Watermark="@T(Lang.FindBar.FindBarReplacePlaceholder)" />
                 </div>
                 <div class="find-actions">
-                    <Button Class="replace-all" IsEnabled="@Vm.CanReplace" AriaLabel="@T(VexL.FindBarReplaceAll)" @onclick="ReplaceAll">@T(VexL.FindBarAll)</Button>
-                    <Button Class="replace-one" IsEnabled="@Vm.CanReplace" @onclick="ReplaceOne">@T(VexL.FindBarReplaceOne)</Button>
+                    <Button Class="replace-all" IsEnabled="@Vm.CanReplace" AriaLabel="@T(Lang.FindBar.FindBarReplaceAll)" @onclick="ReplaceAll">@T(Lang.FindBar.FindBarAll)</Button>
+                    <Button Class="replace-one" IsEnabled="@Vm.CanReplace" @onclick="ReplaceOne">@T(Lang.FindBar.FindBarReplaceOne)</Button>
                 </div>
             </div>
         }
         @if (Vm.FindError is { } error)
         {
-            <text class="find-error" role="alert">@Vm.T(VexL.FindRegexInvalid, error)</text>
+            <text class="find-error" role="alert">@Vm.T(Lang.FindBar.FindRegexInvalid, error)</text>
         }
     </div>
 </div>

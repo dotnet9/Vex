@@ -3,92 +3,92 @@
 public static class VexCommandKeys
 {
     
-    public const string GroupFile = "Vex.VexL.CommandGroupFile";
-    public const string GroupEdit = "Vex.VexL.CommandGroupEdit";
-    public const string GroupInsert = "Vex.VexL.CommandGroupInsert";
-    public const string GroupFormat = "Vex.VexL.CommandGroupFormat";
-    public const string GroupView = "Vex.VexL.CommandGroupView";
-    public const string GroupSettings = "Vex.VexL.CommandGroupSettings";
-    public const string GroupHelp = "Vex.VexL.CommandGroupHelp";
+    public const string GroupFile = "Vex.Lang.Command.CommandGroupFile";
+    public const string GroupEdit = "Vex.Lang.Command.CommandGroupEdit";
+    public const string GroupInsert = "Vex.Lang.WorkbenchViewModel.CommandGroupInsert";
+    public const string GroupFormat = "Vex.Lang.Command.CommandGroupFormat";
+    public const string GroupView = "Vex.Lang.Command.CommandGroupView";
+    public const string GroupSettings = "Vex.Lang.Command.CommandGroupSettings";
+    public const string GroupHelp = "Vex.Lang.Command.CommandGroupHelp";
 
     
-    public const string NewDocument = "Vex.VexL.NewDocument";
-    public const string NewWindow = "Vex.VexL.NewWindow";
-    public const string Open = "Vex.VexL.OpenFile";
-    public const string OpenFolder = "Vex.VexL.OpenFolder";
-    public const string OpenFile = "Vex.VexL.OpenFile";
-    public const string QuickOpen = "Vex.VexL.QuickOpen";
-    public const string Import = "Vex.VexL.Import";
-    public const string OpenRecent = "Vex.VexL.OpenRecent";
-    public const string ReopenWithEncoding = "Vex.VexL.ReopenWithEncoding";
-    public const string Save = "Vex.VexL.Save";
-    public const string SaveAs = "Vex.VexL.SaveAs";
-    public const string SaveAll = "Vex.VexL.SaveAll";
-    public const string OpenFileLocation = "Vex.VexL.OpenFileLocation";
-    public const string Delete = "Vex.VexL.Delete";
-    public const string Export = "Vex.VexL.Export";
-    public const string CopyHtml = "Vex.VexL.CopyToWechat";
-    public const string CopyToWechat = "Vex.VexL.CopyToWechat";
-    public const string Print = "Vex.VexL.Print";
-    public const string CloseDocument = "Vex.VexL.MenuCloseDocument";
-    public const string RefreshPreview = "Vex.VexL.RefreshPreview";
-    public const string TemplateCenter = "Vex.VexL.TemplateCenter";
-    public const string TemplateSave = "Vex.VexL.TemplateSave";
-    public const string RefreshFiles = "Vex.VexL.RefreshFiles";
-    public const string OpenPathLocation = "Vex.VexL.OpenPathLocation";
-    public const string AddFolderToWorkspace = "Vex.VexL.AddFolderToWorkspace";
-    public const string RemoveWorkspaceFolder = "Vex.VexL.RemoveWorkspaceFolder";
+    public const string NewDocument = "Vex.Lang.New.NewDocument";
+    public const string NewWindow = "Vex.Lang.New.NewWindow";
+    public const string Open = "Vex.Lang.FileTreeView.OpenFile";
+    public const string OpenFolder = "Vex.Lang.FileTreeView.OpenFolder";
+    public const string OpenFile = "Vex.Lang.FileTreeView.OpenFile";
+    public const string QuickOpen = "Vex.Lang.CommandPalette.QuickOpen";
+    public const string Import = "Vex.Lang.TitleBar.Import";
+    public const string OpenRecent = "Vex.Lang.TitleBar.OpenRecent";
+    public const string ReopenWithEncoding = "Vex.Lang.Reopen.ReopenWithEncoding";
+    public const string Save = "Vex.Lang.SettingsPane.Save";
+    public const string SaveAs = "Vex.Lang.Save.SaveAs";
+    public const string SaveAll = "Vex.Lang.Save.SaveAll";
+    public const string OpenFileLocation = "Vex.Lang.FileTreeView.OpenFileLocation";
+    public const string Delete = "Vex.Lang.DraftRow.Delete";
+    public const string Export = "Vex.Lang.WorkbenchView.Export";
+    public const string CopyHtml = "Vex.Lang.TitleBar.CopyToWechat";
+    public const string CopyToWechat = "Vex.Lang.TitleBar.CopyToWechat";
+    public const string Print = "Vex.Lang.WorkbenchViewModel.Print";
+    public const string CloseDocument = "Vex.Lang.TitleBar.MenuCloseDocument";
+    public const string RefreshPreview = "Vex.Lang.TitleBar.RefreshPreview";
+    public const string TemplateCenter = "Vex.Lang.Shared.TemplateCenter";
+    public const string TemplateSave = "Vex.Lang.TemplateCenter.TemplateSave";
+    public const string RefreshFiles = "Vex.Lang.FileTreeView.RefreshFiles";
+    public const string OpenPathLocation = "Vex.Lang.FileTreeView.OpenPathLocation";
+    public const string AddFolderToWorkspace = "Vex.Lang.TitleBar.AddFolderToWorkspace";
+    public const string RemoveWorkspaceFolder = "Vex.Lang.Remove.RemoveWorkspaceFolder";
 
     
-    public const string Undo = "Vex.VexL.Undo";
-    public const string Redo = "Vex.VexL.Redo";
-    public const string Cut = "Vex.VexL.Cut";
-    public const string Copy = "Vex.VexL.Copy";
-    public const string Paste = "Vex.VexL.Paste";
-    public const string SelectAll = "Vex.VexL.SelectAll";
-    public const string CopyPlainText = "Vex.VexL.CopyPlainText";
-    public const string Find = "Vex.VexL.Find";
-    public const string Replace = "Vex.VexL.Replace";
+    public const string Undo = "Vex.Lang.FormatToolbar.Undo";
+    public const string Redo = "Vex.Lang.FormatToolbar.Redo";
+    public const string Cut = "Vex.Lang.Cut.Cut";
+    public const string Copy = "Vex.Lang.Copy.Copy";
+    public const string Paste = "Vex.Lang.Paste.Paste";
+    public const string SelectAll = "Vex.Lang.Select.SelectAll";
+    public const string CopyPlainText = "Vex.Lang.WorkbenchView.CopyPlainText";
+    public const string Find = "Vex.Lang.Find.Find";
+    public const string Replace = "Vex.Lang.Replace.Replace";
     public const string SmartNewLine = "Vex.VexL.SmartNewLine";
     public const string Indent = "Vex.VexL.Indent";
     public const string Outdent = "Vex.VexL.Outdent";
 
     
-    public const string Paragraph = "Vex.VexL.Paragraph";
-    public const string Heading1 = "Vex.VexL.Heading1";
-    public const string Heading2 = "Vex.VexL.Heading2";
-    public const string Heading3 = "Vex.VexL.Heading3";
-    public const string Heading4 = "Vex.VexL.Heading4";
-    public const string Heading5 = "Vex.VexL.Heading5";
-    public const string Heading6 = "Vex.VexL.Heading6";
-    public const string Quote = "Vex.VexL.Quote";
-    public const string UnorderedList = "Vex.VexL.UnorderedList";
-    public const string OrderedList = "Vex.VexL.OrderedList";
-    public const string TaskList = "Vex.VexL.TaskList";
-    public const string CodeFence = "Vex.VexL.CodeBlock";
-    public const string Table = "Vex.VexL.Table";
-    public const string MathBlock = "Vex.VexL.MathBlock";
-    public const string HorizontalRule = "Vex.VexL.HorizontalRule";
-    public const string Link = "Vex.VexL.Link";
-    public const string Image = "Vex.VexL.Image";
+    public const string Paragraph = "Vex.Lang.InstantPane.Paragraph";
+    public const string Heading1 = "Vex.Lang.EditorPane.Heading1";
+    public const string Heading2 = "Vex.Lang.EditorPane.Heading2";
+    public const string Heading3 = "Vex.Lang.FormatToolbar.Heading3";
+    public const string Heading4 = "Vex.Lang.FormatToolbar.Heading4";
+    public const string Heading5 = "Vex.Lang.FormatToolbar.Heading5";
+    public const string Heading6 = "Vex.Lang.FormatToolbar.Heading6";
+    public const string Quote = "Vex.Lang.EditorPane.Quote";
+    public const string UnorderedList = "Vex.Lang.EditorPane.UnorderedList";
+    public const string OrderedList = "Vex.Lang.EditorPane.OrderedList";
+    public const string TaskList = "Vex.Lang.EditorPane.TaskList";
+    public const string CodeFence = "Vex.Lang.FormatToolbar.CodeBlock";
+    public const string Table = "Vex.Lang.FormatToolbar.Table";
+    public const string MathBlock = "Vex.Lang.FormatToolbar.MathBlock";
+    public const string HorizontalRule = "Vex.Lang.FormatToolbar.HorizontalRule";
+    public const string Link = "Vex.Lang.EditorPane.Link";
+    public const string Image = "Vex.Lang.FormatToolbar.Image";
 
     
-    public const string Bold = "Vex.VexL.Bold";
-    public const string Italic = "Vex.VexL.Italic";
-    public const string Strikethrough = "Vex.VexL.Strikethrough";
-    public const string Highlight = "Vex.VexL.Highlight";
-    public const string Superscript = "Vex.VexL.Superscript";
-    public const string Subscript = "Vex.VexL.Subscript";
-    public const string InlineCode = "Vex.VexL.InlineCode";
-    public const string ClearFormatting = "Vex.VexL.ClearFormatting";
+    public const string Bold = "Vex.Lang.EditorPane.Bold";
+    public const string Italic = "Vex.Lang.EditorPane.Italic";
+    public const string Strikethrough = "Vex.Lang.EditorPane.Strikethrough";
+    public const string Highlight = "Vex.Lang.FormatToolbar.Highlight";
+    public const string Superscript = "Vex.Lang.FormatToolbar.Superscript";
+    public const string Subscript = "Vex.Lang.FormatToolbar.Subscript";
+    public const string InlineCode = "Vex.Lang.EditorPane.InlineCode";
+    public const string ClearFormatting = "Vex.Lang.Clear.ClearFormatting";
     public const string ClearSpanStyles = "Vex.VexL.ClearSpanStyles";
 
     
     public const string FocusEditor = "Vex.VexL.FocusEditor";
 
     
-    public const string NavSettings = "Vex.VexL.NavSettings";
-    public const string McpSettingsTitle = "Vex.VexL.McpSettingsTitle";
-    public const string McpAudit = "Vex.VexL.McpAudit";
-    public const string McpSettings = "Vex.VexL.McpSettings";
+    public const string NavSettings = "Vex.Lang.NavigationRail.NavSettings";
+    public const string McpSettingsTitle = "Vex.Lang.Mcp.McpSettingsTitle";
+    public const string McpAudit = "Vex.Lang.SettingsPane.McpAudit";
+    public const string McpSettings = "Vex.Lang.Mcp.McpSettings";
 }

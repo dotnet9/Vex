@@ -19,13 +19,13 @@ public sealed partial class WorkspaceRootsBar
     private readonly State<bool> _showSort = new(false);
     private static readonly (string Key, string Label)[] SortChoices =
     [
-        ("group", VexL.SortByFolderGroup),
-        ("alpha-asc", VexL.SortNameAscending),
-        ("alpha-desc", VexL.SortNameDescending),
-        ("natural", VexL.SortNaturalAscending),
-        ("natural-desc", VexL.SortNaturalDescending),
-        ("modified", VexL.SortModifiedAscending),
-        ("created", VexL.SortCreatedAscending),
+        ("group", Lang.WorkbenchViewModel.SortByFolderGroup),
+        ("alpha-asc", Lang.WorkbenchViewModel.SortNameAscending),
+        ("alpha-desc", Lang.WorkbenchViewModel.SortNameDescending),
+        ("natural", Lang.WorkbenchViewModel.SortNaturalAscending),
+        ("natural-desc", Lang.WorkbenchViewModel.SortNaturalDescending),
+        ("modified", Lang.WorkbenchViewModel.SortModifiedAscending),
+        ("created", Lang.WorkbenchViewModel.SortCreatedAscending),
     ];
 
     private void ToggleSort() => _showSort.Value = !_showSort.Peek();
@@ -99,7 +99,7 @@ public sealed partial class WorkspaceRootsBar
         {
             return;
         }
-        var folder = await storage.OpenFolderAsync(new FilePickerOptions { Title = T(VexL.WorkspaceAddRoot) });
+        var folder = await storage.OpenFolderAsync(new FilePickerOptions { Title = T(Lang.WorkbenchView.WorkspaceAddRoot) });
         if (folder is not null)
         {
             Vm.MountRoot(folder.Path);

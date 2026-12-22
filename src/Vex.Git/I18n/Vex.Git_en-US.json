@@ -2,18 +2,26 @@
   "cultureName": "en-US",
   "language": "English",
   "description": "English resources of the Vex Git library.",
-  "Vex": {
-    "Git": {
-      "Errors": {
-        "BranchIsCurrent": "Cannot delete the checked-out branch; switch to another branch first.",
-        "BranchNotFoundFormat": "Branch not found: {0}",
-        "CommitIdentityMissing": "No Git commit identity configured: set user.name and user.email first.",
-        "CommitNotFoundFormat": "Commit not found: {0}",
-        "MergeConflictsFormat": "Merging {0} has conflicts; resolve them with an external Git tool.",
-        "NoCommitsForTag": "The current branch has no commits.",
-        "NoOriginRemote": "No origin remote is configured.",
-        "NonFastForward": "The remote history diverged from local; fast-forward merge is impossible. Use an external Git tool."
-      }
+  "Lang": {
+    "Errors": {
+      "BranchIsCurrent": "Cannot delete the checked-out branch; switch to another branch first.",
+      "BranchNotFoundFormat": "Branch not found: {0}",
+      "CommitIdentityMissing": "No Git commit identity configured: set user.name and user.email first.",
+      "CommitNotFoundFormat": "Commit not found: {0}",
+      "MergeConflictsFormat": "Merging {0} has conflicts; resolve them with an external Git tool.",
+      "NoCommitsForTag": "The current branch has no commits.",
+      "NoOriginRemote": "No origin remote is configured.",
+      "NonFastForward": "The remote history diverged from local; fast-forward merge is impossible. Use an external Git tool."
+    },
+    "Cli": {
+      "RepositoryPathRequired": "git-run requires a repository path.",
+      "ActionRequired": "git-run requires an action.",
+      "TagNameRequired": "tag requires a name.",
+      "PushTagNameRequired": "push-tag requires a name.",
+      "UnknownActionFormat": "Unknown git action: {0}",
+      "NotARepositoryFormat": "Path is not a Git repository: {0}",
+      "CommitMessageRequired": "commit requires a message.",
+      "NoChangesToCommit": "No changes to commit."
     }
   }
 }

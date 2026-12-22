@@ -66,10 +66,10 @@ public sealed partial class UpdateWindowView
         }
         (string, string)[] titles =
         [
-            ("new", T(VexL.UpdateGroupNew)),
-            ("opt", T(VexL.UpdateGroupOpt)),
-            ("fix", T(VexL.UpdateGroupFix)),
-            ("rm", T(VexL.UpdateGroupRm)),
+            ("new", T(Lang.TitleBar.UpdateGroupNew)),
+            ("opt", T(Lang.TitleBar.UpdateGroupOpt)),
+            ("fix", T(Lang.TitleBar.UpdateGroupFix)),
+            ("rm", T(Lang.TitleBar.UpdateGroupRm)),
         ];
         var list = new List<(string, string, string, IReadOnlyList<Vex.Core.Services.UpdateChangelogEntry>)>();
         foreach (var (key, title) in titles)
@@ -86,25 +86,25 @@ public sealed partial class UpdateWindowView
 
     private string PhaseTitle() => _phase.Value switch
     {
-        Phase.Checking => T(VexL.UpdateCheck),
-        Phase.Current => T(VexL.UpdateLatestFormat).Replace("{0}", _latestVersion.Value),
-        Phase.Available => T(VexL.UpdateAvailableFormat).Replace("{0}", _latestVersion.Value),
-        Phase.Downloading => T(VexL.UpdateDownloading),
-        Phase.Ready => T(VexL.UpdateReady),
-        Phase.Failed => T(VexL.UpdateDownloadFailed),
-        _ => T(VexL.UpdateCheck),
+        Phase.Checking => T(Lang.UpdateWindowView.UpdateCheck),
+        Phase.Current => T(Lang.AboutPane.UpdateLatestFormat).Replace("{0}", _latestVersion.Value),
+        Phase.Available => T(Lang.WorkbenchViewModel.UpdateAvailableFormat).Replace("{0}", _latestVersion.Value),
+        Phase.Downloading => T(Lang.UpdateWindowView.UpdateDownloading),
+        Phase.Ready => T(Lang.UpdateWindowView.UpdateReady),
+        Phase.Failed => T(Lang.AboutPane.UpdateDownloadFailed),
+        _ => T(Lang.UpdateWindowView.UpdateCheck),
     };
 
     private string PhaseDetail()
     {
         var detail = _phase.Value switch
         {
-            Phase.Current => T(VexL.UpdateUpToDateDetail),
-            Phase.Available => T(VexL.UpdateAvailableDetail),
-            Phase.Downloading => T(VexL.UpdateDownloadingDetail),
-            Phase.Ready => T(VexL.UpdateReadyDetail),
-            Phase.Failed => T(VexL.UpdateFailedDetail),
-            _ => T(VexL.UpdateCheckingDetail),
+            Phase.Current => T(Lang.UpdateWindowView.UpdateUpToDateDetail),
+            Phase.Available => T(Lang.UpdateWindowView.UpdateAvailableDetail),
+            Phase.Downloading => T(Lang.UpdateWindowView.UpdateDownloadingDetail),
+            Phase.Ready => T(Lang.UpdateWindowView.UpdateReadyDetail),
+            Phase.Failed => T(Lang.UpdateWindowView.UpdateFailedDetail),
+            _ => T(Lang.UpdateWindowView.UpdateCheckingDetail),
         };
         return FormattableString.Invariant($"{detail} · v{CurrentVersion}");
     }
@@ -113,10 +113,10 @@ public sealed partial class UpdateWindowView
 
     private string PrimaryLabel() => _phase.Value switch
     {
-        Phase.Available => T(VexL.UpdateDownload),
-        Phase.Ready => T(VexL.UpdateInstall),
-        Phase.Failed => T(VexL.UpdateRetry),
-        _ => T(VexL.UpdateCheck),
+        Phase.Available => T(Lang.UpdateWindowView.UpdateDownload),
+        Phase.Ready => T(Lang.UpdateWindowView.UpdateInstall),
+        Phase.Failed => T(Lang.UpdateWindowView.UpdateRetry),
+        _ => T(Lang.UpdateWindowView.UpdateCheck),
     };
 
     private void RunPrimary()
@@ -193,7 +193,7 @@ public sealed partial class UpdateWindowView
             var fileName = url.Split('/').Last();
             var file = await storage.SaveFileAsync(new FilePickerOptions
             {
-                Title = T(VexL.UpdateDownload),
+                Title = T(Lang.UpdateWindowView.UpdateDownload),
                 SuggestedFileName = fileName,
             });
             if (file is null)
@@ -207,10 +207,10 @@ public sealed partial class UpdateWindowView
                 ticks++;
                 var (percent, speed) = UpdateCheckService.FormatProgressParts(report);
                 _progressPercent.Value = percent;
-                _progressText.Value = Vm.T(VexL.UpdateProgressFormat, $"{percent:F0}% · {speed}");
-                if (ticks % 4 == 0) Vm.SetUpdateStatus(Vm.T(VexL.UpdatePillDownloadingFormat, _latestVersion.Value) + " " + percent + "%", _downloadUrl, _latestVersion.Value);
+                _progressText.Value = Vm.T(Lang.AboutPane.UpdateProgressFormat, $"{percent:F0}% · {speed}");
+                if (ticks % 4 == 0) Vm.SetUpdateStatus(Vm.T(Lang.UpdateWindowView.UpdatePillDownloadingFormat, _latestVersion.Value) + " " + percent + "%", _downloadUrl, _latestVersion.Value);
             });
-            _progressText.Value = Vm.T(VexL.UpdateProgressFormat, "0% · 0 B/s");
+            _progressText.Value = Vm.T(Lang.AboutPane.UpdateProgressFormat, "0% · 0 B/s");
             _expectedSha = await UpdateCheckService.DownloadVerifiedAsync(url, file.Path, progress);
             _installerPath = file.Path;
             _phase.Value = Phase.Ready;
@@ -252,11 +252,11 @@ public sealed partial class UpdateWindowView
             if (result.ShouldExitApplication)
             {
                 new Vex.Core.Services.UpdateResumeMarker().Write();
-                Vm.SetStatus(T(VexL.UpdateInstallerReady));
+                Vm.SetStatus(T(Lang.AboutPane.UpdateInstallerReady));
             }
             else
             {
-                Vm.SetStatus(T(VexL.UpdateInstallerNotReady).Replace("{0}", installerPath));
+                Vm.SetStatus(T(Lang.AboutPane.UpdateInstallerNotReady).Replace("{0}", installerPath));
             }
         }
         catch (Exception error)

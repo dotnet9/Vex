@@ -39,14 +39,14 @@ public sealed partial class WorkbenchToolbar
 
     private static string LayoutKey(string layout) => layout switch
     {
-        "source" => VexL.WSSource,
-        "read" => VexL.WSRead,
-        "map" => VexL.WSMap,
-        "source-render" => VexL.WSSourceRender,
-        "source-map" => VexL.WSSourceMap,
-        "instant-map" => VexL.WSInstantMap,
-        "three" => VexL.WSThree,
-        _ => VexL.WSInstant,
+        "source" => Lang.WorkbenchToolbar.WSSource,
+        "read" => Lang.WorkbenchToolbar.WSRead,
+        "map" => Lang.WorkbenchToolbar.WSMap,
+        "source-render" => Lang.WorkbenchToolbar.WSSourceRender,
+        "source-map" => Lang.WorkbenchToolbar.WSSourceMap,
+        "instant-map" => Lang.WorkbenchToolbar.WSInstantMap,
+        "three" => Lang.WorkbenchToolbar.WSThree,
+        _ => Lang.WorkbenchToolbar.WSInstant,
     };
 
     private static Node Pane(string kind) => new Div { Class = "mini-pane mini-" + kind };

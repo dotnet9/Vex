@@ -65,7 +65,7 @@ public sealed partial class DocumentWindowView
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[DocWindow.Read] {error.Message}", error);
-            _text = new State<string>(Owner.T(VexL.ErrorMessageCannotOpenFile));
+            _text = new State<string>(Owner.T(Lang.WorkbenchView.ErrorMessageCannotOpenFile));
         }
         Invalidate();
     }

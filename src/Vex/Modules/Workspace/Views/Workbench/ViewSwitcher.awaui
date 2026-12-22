@@ -3,14 +3,14 @@
         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
             <path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M17 3a2.8 2.8 0 0 1 4 4L11 17l-5 1 1-5z" />
         </svg>
-        <text>@Vm.T(VexL.WBEdit)</text>
+        <text>@Vm.T(Lang.ViewSwitcher.WBEdit)</text>
     </Button>
     <Button Class="switch-btn @(ActiveKey() == "read" ? "on" : null)" @onclick="SwitchToRead">
         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
             <path d="M2 12Q12 -4 22 12Q12 28 2 12Z" />
             <circle cx="12" cy="12" r="3" />
         </svg>
-        <text>@Vm.T(VexL.WBRead)</text>
+        <text>@Vm.T(Lang.FormatToolbar.WBRead)</text>
     </Button>
     <Button Class="switch-btn guide-map @(ActiveKey() == "map" ? "on" : null)" @onclick="SwitchToMap">
         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -19,7 +19,7 @@
             <rect x="16" y="2" width="6" height="6" rx="1" />
             <rect x="16" y="16" width="6" height="6" rx="1" />
         </svg>
-        <text>@Vm.T(VexL.WBMap)</text>
+        <text>@Vm.T(Lang.ViewSwitcher.WBMap)</text>
     </Button>
 </div>
 

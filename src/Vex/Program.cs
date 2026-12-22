@@ -159,7 +159,6 @@ public sealed class VexApplication : Application
             {
                 CodeWF.Toolkit.Logging.Logger.Error("I18n language plugin registration failed.", new InvalidOperationException(registerError));
             }
-            CodeWF.Toolkit.Lang.I18nManager.Instance.AddResource(typeof(Program).Assembly, typeof(Vex.Core.L).Assembly);
         }
         catch (Exception error)
         {
@@ -217,7 +216,7 @@ public sealed class VexApplication : Application
         var workbenchVm = provider.GetRequiredService<WorkbenchViewModel>();
         Program.WorkbenchVmRef = workbenchVm;
         var i18n = provider.GetRequiredService<I18nService>();
-        StreamMark.AwAUI.Rendering.FrontMatterBlockView.TitleProvider = () => i18n.T(VexL.FrontMatterTitle);
+        StreamMark.AwAUI.Rendering.FrontMatterBlockView.TitleProvider = () => i18n.T(Lang.InstantPane.FrontMatterTitle);
         workbenchVm.SetLayout(savedSettings.WorkbenchLayout ?? (savedSettings.IsSourceMode == true
             ? savedSettings.IsPreviewVisible == true ? "source-render" : "source"
             : savedSettings.IsPreviewVisible == true ? "read" : "instant"));
@@ -242,7 +241,7 @@ public sealed class VexApplication : Application
             workbenchVm.SetMapStyle(mapStyle);
         }
         workbenchVm.SetAlwaysOnTop(savedSettings.IsAlwaysOnTop ?? false);
-        workbenchVm.RegisterCommand("view.always-on-top", VexL.AlwaysOnTop, workbenchVm.ToggleAlwaysOnTop);
+        workbenchVm.RegisterCommand("view.always-on-top", Lang.TitleBar.AlwaysOnTop, workbenchVm.ToggleAlwaysOnTop);
         workbenchVm.Git.SetAutoCommitSettings(
             savedSettings.GitAutoCommit ?? false,
             savedSettings.GitAutoCommitInterval ?? 10,
@@ -264,18 +263,18 @@ public sealed class VexApplication : Application
         {
             workbenchVm.ToggleTypewriterMode();
         }
-        workbenchVm.RegisterCommand("view.theme", VexL.MenuTheme, themeService.Toggle);
-        workbenchVm.RegisterCommand("view.palette-cycle", VexL.WorkbenchPalette, themeService.CyclePalette);
-        workbenchVm.RegisterCommand("view.language-cycle", VexL.WorkbenchLanguage, workbenchVm.CycleLanguage);
-        workbenchVm.RegisterCommand("view.layout-cycle", VexL.WorkbenchLayout, () =>
+        workbenchVm.RegisterCommand("view.theme", Lang.TitleBar.MenuTheme, themeService.Toggle);
+        workbenchVm.RegisterCommand("view.palette-cycle", Lang.TitleBar.WorkbenchPalette, themeService.CyclePalette);
+        workbenchVm.RegisterCommand("view.language-cycle", Lang.TitleBar.WorkbenchLanguage, workbenchVm.CycleLanguage);
+        workbenchVm.RegisterCommand("view.layout-cycle", Lang.WorkbenchView.WSLayout, () =>
         {
             var index = Array.IndexOf(WorkbenchViewModel.LayoutKeys, workbenchVm.Layout);
             workbenchVm.SetLayout(WorkbenchViewModel.LayoutKeys[(index + 1) % WorkbenchViewModel.LayoutKeys.Length]);
         });
-        workbenchVm.RegisterCommand("view.preview-toggle", VexL.PreviewPaneTitle, workbenchVm.TogglePreview);
-        workbenchVm.RegisterCommand("help.quickstart", VexL.HelpQuickStart, () => workbenchVm.OpenBundledDocument("快速开始.md"));
-        workbenchVm.RegisterCommand("help.changelog", VexL.HelpChangelog, () => workbenchVm.OpenBundledDocument("更新日志.md"));
-        workbenchVm.RegisterCommand("help.credits", VexL.HelpCredits, () => workbenchVm.OpenBundledDocument("鸣谢.md"));
+        workbenchVm.RegisterCommand("view.preview-toggle", Lang.TitleBar.PreviewPaneTitle, workbenchVm.TogglePreview);
+        workbenchVm.RegisterCommand("help.quickstart", Lang.TitleBar.HelpQuickStart, () => workbenchVm.OpenBundledDocument("快速开始.md"));
+        workbenchVm.RegisterCommand("help.changelog", Lang.TitleBar.HelpChangelog, () => workbenchVm.OpenBundledDocument("更新日志.md"));
+        workbenchVm.RegisterCommand("help.credits", Lang.TitleBar.HelpCredits, () => workbenchVm.OpenBundledDocument("鸣谢.md"));
         if (savedSettings.RestoreWorkspace != false)
         {
             foreach (var rootPath in savedSettings.WorkspaceRoots ?? [])
@@ -421,7 +420,7 @@ public sealed class VexApplication : Application
         {
             case DesktopApplicationLifetime desktop:
                 var workbench = provider.GetRequiredService<WorkbenchViewModel>();
-                desktop.MainWindow = new Window(AppWindowFactory.CreateMainOptions(workbench.T(VexL.AppTitle)))
+                desktop.MainWindow = new Window(AppWindowFactory.CreateMainOptions(workbench.T(Lang.WorkbenchView.AppTitle)))
                 {
                     Content = new WorkbenchView
                     {

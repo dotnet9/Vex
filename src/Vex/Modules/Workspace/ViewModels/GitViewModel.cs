@@ -150,7 +150,7 @@ public sealed class GitViewModel : ObservableObject
             NeedsCredentials = true;
             CredentialHost = RemoteHost();
             RaisePropertyChanged(nameof(NeedsCredentials));
-            SyncMessage = T("Vex.VexL.GitPatTitle") + " · " + (CredentialHost ?? string.Empty);
+            SyncMessage = T("Lang.GitViewModel.GitPatTitle") + " · " + (CredentialHost ?? string.Empty);
         }
         else
         {
@@ -165,14 +165,14 @@ public sealed class GitViewModel : ObservableObject
         if (exception is not GitServiceException service) return exception.Message;
         return service.Code switch
         {
-            GitServiceError.CommitIdentityMissing => Vex.Git.L.T(Vex.Git.L.Errors.CommitIdentityMissing),
-            GitServiceError.NoOriginRemote => Vex.Git.L.T(Vex.Git.L.Errors.NoOriginRemote),
-            GitServiceError.NonFastForward => Vex.Git.L.T(Vex.Git.L.Errors.NonFastForward),
-            GitServiceError.NoCommitsForTag => Vex.Git.L.T(Vex.Git.L.Errors.NoCommitsForTag),
-            GitServiceError.CommitNotFound => Vex.Git.L.T(Vex.Git.L.Errors.CommitNotFoundFormat, service.Sha ?? string.Empty),
-            GitServiceError.BranchNotFound => Vex.Git.L.T(Vex.Git.L.Errors.BranchNotFoundFormat, service.Sha ?? string.Empty),
-            GitServiceError.BranchIsCurrent => Vex.Git.L.T(Vex.Git.L.Errors.BranchIsCurrent),
-            GitServiceError.MergeConflicts => Vex.Git.L.T(Vex.Git.L.Errors.MergeConflictsFormat, service.Sha ?? string.Empty),
+            GitServiceError.CommitIdentityMissing => Vex.Git.Lang.T(Vex.Git.Lang.Errors.CommitIdentityMissing),
+            GitServiceError.NoOriginRemote => Vex.Git.Lang.T(Vex.Git.Lang.Errors.NoOriginRemote),
+            GitServiceError.NonFastForward => Vex.Git.Lang.T(Vex.Git.Lang.Errors.NonFastForward),
+            GitServiceError.NoCommitsForTag => Vex.Git.Lang.T(Vex.Git.Lang.Errors.NoCommitsForTag),
+            GitServiceError.CommitNotFound => Vex.Git.Lang.T(Vex.Git.Lang.Errors.CommitNotFoundFormat, service.Sha ?? string.Empty),
+            GitServiceError.BranchNotFound => Vex.Git.Lang.T(Vex.Git.Lang.Errors.BranchNotFoundFormat, service.Sha ?? string.Empty),
+            GitServiceError.BranchIsCurrent => Vex.Git.Lang.T(Vex.Git.Lang.Errors.BranchIsCurrent),
+            GitServiceError.MergeConflicts => Vex.Git.Lang.T(Vex.Git.Lang.Errors.MergeConflictsFormat, service.Sha ?? string.Empty),
             _ => service.Message,
         };
     }
@@ -181,7 +181,7 @@ public sealed class GitViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(pat))
         {
-            return T("Vex.VexL.GitPatTitle");
+            return T("Lang.GitViewModel.GitPatTitle");
         }
         if (CredentialHost is { } host)
         {
@@ -224,7 +224,7 @@ public sealed class GitViewModel : ObservableObject
         }
         catch (Exception exception)
         {
-            return ReportSyncFailure(exception, "Vex.VexL.GitPushFailedFormat");
+            return ReportSyncFailure(exception, "Lang.GitViewModel.GitPushFailedFormat");
         }
     }
 
@@ -246,7 +246,7 @@ public sealed class GitViewModel : ObservableObject
         }
         catch (Exception exception)
         {
-            return ReportSyncFailure(exception, "Vex.VexL.GitPullFailedFormat");
+            return ReportSyncFailure(exception, "Lang.GitViewModel.GitPullFailedFormat");
         }
     }
 
@@ -254,14 +254,14 @@ public sealed class GitViewModel : ObservableObject
 
     public string? CreateTag(string name, string? sha)
     {
-        if (_git is null) return T(VexL.GitErrorNoRepository);
+        if (_git is null) return T(Lang.GitViewModel.GitErrorNoRepository);
         if (string.IsNullOrWhiteSpace(name) || name.StartsWith('.') || name.EndsWith('.') ||
             name.Contains("..", StringComparison.Ordinal) || name.EndsWith(".lock", StringComparison.OrdinalIgnoreCase)
             || name.Any(character => !char.IsLetterOrDigit(character) && character is not ('.' or '_' or '-')))
-            return T(VexL.GitTagNameInvalid);
+            return T(Lang.GitViewModel.GitTagNameInvalid);
         try
         {
-            if (!_git.HasCommits()) return T(VexL.GitTagNoCommits);
+            if (!_git.HasCommits()) return T(Lang.GitViewModel.GitTagNoCommits);
             if (sha is null) _git.CreateTag(name);
             else _git.CreateTag(name, sha);
             Refresh();
@@ -278,7 +278,7 @@ public sealed class GitViewModel : ObservableObject
     {
         if (_git is null)
         {
-            return T("Vex.VexL.GitErrorNoRepository");
+            return T("Lang.GitViewModel.GitErrorNoRepository");
         }
         try
         {
@@ -297,7 +297,7 @@ public sealed class GitViewModel : ObservableObject
     {
         if (_git is null)
         {
-            return T("Vex.VexL.GitErrorNoRepository");
+            return T("Lang.GitViewModel.GitErrorNoRepository");
         }
         try
         {
@@ -361,10 +361,10 @@ public sealed class GitViewModel : ObservableObject
 
     public string? SaveIdentity(string name, string email)
     {
-        if (_git is null) return T(VexL.GitErrorNoRepository);
+        if (_git is null) return T(Lang.GitViewModel.GitErrorNoRepository);
         name = name.Trim();
         email = email.Trim();
-        if (name.Length == 0 || email.Length == 0) return T(VexL.GitPrefIdentityInvalid);
+        if (name.Length == 0 || email.Length == 0) return T(Lang.GitViewModel.GitPrefIdentityInvalid);
         try
         {
             _git.SetIdentity(name, email);
@@ -410,7 +410,7 @@ public sealed class GitViewModel : ObservableObject
             var message = _autoCommitMessage.Replace("{date}", DateTime.Now.ToString("HH:mm"), StringComparison.Ordinal);
             var commit = await Task.Run(() => git.CommitAll(message));
             if (commit is null) return;
-            AutoCommitCompleted?.Invoke(T(VexL.GitAutoCommitToast) + " · " + commit.Message.Split('\n')[0]);
+            AutoCommitCompleted?.Invoke(T(Lang.GitViewModel.GitAutoCommitToast) + " · " + commit.Message.Split('\n')[0]);
         }
         catch (Exception error)
         {
@@ -439,7 +439,7 @@ public sealed class GitViewModel : ObservableObject
 
     public string? ApplyBranch(string action, string source, string name)
     {
-        if (action is "create" or "rename" && string.IsNullOrWhiteSpace(name)) return T(VexL.GitBranchNameInvalid);
+        if (action is "create" or "rename" && string.IsNullOrWhiteSpace(name)) return T(Lang.GitViewModel.GitBranchNameInvalid);
         try
         {
             return action switch
@@ -449,13 +449,13 @@ public sealed class GitViewModel : ObservableObject
                 "rename" => RenameBranch(source, name),
                 "delete" => DeleteBranch(source),
                 "merge" => MergeBranchInto(source),
-                _ => T(VexL.ErrorMessageActionFailed)
+                _ => T(Lang.WorkbenchView.ErrorMessageActionFailed)
             };
         }
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Git.Branch] {error}", error);
-            return error is ArgumentException ? T(VexL.GitBranchNameInvalid) : error.Message;
+            return error is ArgumentException ? T(Lang.GitViewModel.GitBranchNameInvalid) : error.Message;
         }
     }
 
@@ -463,11 +463,11 @@ public sealed class GitViewModel : ObservableObject
     {
         if (_git is null)
         {
-            return T("Vex.VexL.GitErrorNoRepository");
+            return T("Lang.GitViewModel.GitErrorNoRepository");
         }
         if (string.IsNullOrWhiteSpace(name))
         {
-            return T("Vex.VexL.GitBranchNameInvalid");
+            return T("Lang.GitViewModel.GitBranchNameInvalid");
         }
         try
         {
@@ -486,7 +486,7 @@ public sealed class GitViewModel : ObservableObject
     {
         if (_git is null)
         {
-            return T("Vex.VexL.GitErrorNoRepository");
+            return T("Lang.GitViewModel.GitErrorNoRepository");
         }
         try
         {
@@ -505,7 +505,7 @@ public sealed class GitViewModel : ObservableObject
     {
         if (_git is null)
         {
-            return T("Vex.VexL.GitErrorNoRepository");
+            return T("Lang.GitViewModel.GitErrorNoRepository");
         }
         try
         {
@@ -524,7 +524,7 @@ public sealed class GitViewModel : ObservableObject
     {
         if (_git is null)
         {
-            return T("Vex.VexL.GitErrorNoRepository");
+            return T("Lang.GitViewModel.GitErrorNoRepository");
         }
         try
         {
@@ -543,7 +543,7 @@ public sealed class GitViewModel : ObservableObject
     {
         if (_git is null)
         {
-            return T("Vex.VexL.GitErrorNoRepository");
+            return T("Lang.GitViewModel.GitErrorNoRepository");
         }
         try
         {
@@ -562,11 +562,11 @@ public sealed class GitViewModel : ObservableObject
     {
         if (_git is null)
         {
-            return T("Vex.VexL.GitErrorNoRepository");
+            return T("Lang.GitViewModel.GitErrorNoRepository");
         }
         if (string.IsNullOrWhiteSpace(url))
         {
-            return T("Vex.VexL.GitErrorNoOriginRemote");
+            return T("Lang.GitViewModel.GitErrorNoOriginRemote");
         }
         try
         {
@@ -596,13 +596,13 @@ public sealed class GitViewModel : ObservableObject
             else await Task.Run(() => repository.Fetch(pat));
             if (!ReferenceEquals(_git, repository)) return;
             _lastSync = DateTime.Now;
-            SyncMessage = T(action == "fetch" ? VexL.GitFetchDoneToast : VexL.GitSyncDone);
+            SyncMessage = T(action == "fetch" ? Lang.GitViewModel.GitFetchDoneToast : Lang.GitViewModel.GitSyncDone);
             Refresh();
         }
         catch (Exception exception)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
-            SyncMessage = T("Vex.VexL.GitSyncFailed") + "：" + exception.Message;
+            SyncMessage = T("Lang.GitViewModel.GitSyncFailed") + "：" + exception.Message;
         }
         SyncVersion++;
         RaisePropertyChanged(nameof(SyncVersion));
@@ -618,7 +618,7 @@ public sealed class GitViewModel : ObservableObject
         {
             if (Folder is not null && !Directory.Exists(Folder))
             {
-                SetupError = T(VexL.ErrorMessageCannotOpenFolder);
+                SetupError = T(Lang.GitViewModel.ErrorMessageCannotOpenFolder);
                 Bump();
                 return;
             }
@@ -642,7 +642,7 @@ public sealed class GitViewModel : ObservableObject
             CodeWF.Toolkit.Logging.Logger.Warn($"[Git.Open] {error}", error);
             Close();
             Folder = path;
-            SetupError = T(VexL.ErrorMessageCannotOpenFolder);
+            SetupError = T(Lang.GitViewModel.ErrorMessageCannotOpenFolder);
             Bump();
         }
     }
@@ -661,7 +661,7 @@ public sealed class GitViewModel : ObservableObject
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Git.Init] {error}", error);
-            SetupError = T(VexL.ErrorMessageActionFailed);
+            SetupError = T(Lang.WorkbenchView.ErrorMessageActionFailed);
             Bump();
             return false;
         }
@@ -674,8 +674,8 @@ public sealed class GitViewModel : ObservableObject
         var absolute = Uri.TryCreate(url, UriKind.Absolute, out var uri)
             && uri.Scheme is "https" or "ssh" && uri.Host.Length > 0 && uri.AbsolutePath.Length > 1
             && (uri.UserInfo.Length == 0 || uri.Scheme == "ssh" && uri.UserInfo == "git");
-        if (url.Any(char.IsWhiteSpace) || (!absolute && !ssh)) return T(VexL.GitRemoteUrlError);
-        if (!HasRepo && !Initialize()) return SetupError ?? T(VexL.GitErrorNoRepository);
+        if (url.Any(char.IsWhiteSpace) || (!absolute && !ssh)) return T(Lang.GitViewModel.GitRemoteUrlError);
+        if (!HasRepo && !Initialize()) return SetupError ?? T(Lang.GitViewModel.GitErrorNoRepository);
         try
         {
             return SetRemoteUrl(url);
@@ -683,7 +683,7 @@ public sealed class GitViewModel : ObservableObject
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Git.Remote] {error}", error);
-            return T(VexL.ErrorMessageActionFailed);
+            return T(Lang.WorkbenchView.ErrorMessageActionFailed);
         }
     }
 
@@ -859,18 +859,18 @@ public sealed class GitViewModel : ObservableObject
         error = string.Empty;
         if (_git is null)
         {
-            error = T("Vex.VexL.GitErrorNoRepository");
+            error = T("Lang.GitViewModel.GitErrorNoRepository");
             return false;
         }
         if (string.IsNullOrWhiteSpace(summary))
         {
-            error = T("Vex.VexL.GitErrorCommitSummaryRequired");
+            error = T("Lang.GitViewModel.GitErrorCommitSummaryRequired");
             return false;
         }
         var paths = Changes.Where(item => item.Checked).Select(item => item.Path).ToArray();
         if (paths.Length == 0)
         {
-            error = T("Vex.VexL.GitErrorNothingChecked");
+            error = T("Lang.GitViewModel.GitErrorNothingChecked");
             return false;
         }
         var message = string.IsNullOrWhiteSpace(description) ? summary.Trim() : summary.Trim() + "\n\n" + description.Trim();
@@ -974,7 +974,7 @@ public sealed class GitViewModel : ObservableObject
         }
         if (local.Date == today.Date.AddDays(-1))
         {
-            return T(VexL.GitYesterday) + " " + local.ToString("t", _i18n.FormatCulture);
+            return T(Lang.GitViewModel.GitYesterday) + " " + local.ToString("t", _i18n.FormatCulture);
         }
         return local.ToString("d", _i18n.FormatCulture);
     }

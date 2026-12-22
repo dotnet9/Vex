@@ -312,7 +312,7 @@ public static class ExportService
     {
         var builder = new StringBuilder();
         builder.Append("<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n");
-        var title = L.T(L.Export.BrandName);
+        var title = Lang.T(Lang.Export.BrandName);
         foreach (var entry in frontMatter.Entries)
         {
             if (entry.Key.Equals("title", StringComparison.OrdinalIgnoreCase))

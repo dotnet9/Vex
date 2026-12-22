@@ -34,7 +34,7 @@
         </div>
     }
     <div class="uw-actions">
-        <Button Class="uw-secondary" @onclick="OpenRelease">@T(VexL.UpdateReleasePage)</Button>
+        <Button Class="uw-secondary" @onclick="OpenRelease">@T(Lang.UpdateWindowView.UpdateReleasePage)</Button>
         <Button Class="uw-primary" @onclick="RunPrimary">@PrimaryLabel()</Button>
     </div>
 </div>

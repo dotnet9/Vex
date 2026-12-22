@@ -27,7 +27,7 @@
     <Button Class="outline-row" AriaLabel="@Row.Item.Title" @onclick="Navigate">
         <text class="outline-number">@Row.Item.Number</text>
         <text class="outline-text">@Row.Item.Title</text>
-        <text class="outline-meta">@Vm.T(VexL.OutlineCharsFormat, Row.Item.Chars)@(Row.Item.Minutes >= 1 ? Vm.T(VexL.OutlineMinutesFormat, Row.Item.Minutes) : "")</text>
+        <text class="outline-meta">@Vm.T(Lang.OutlineEntry.OutlineCharsFormat, Row.Item.Chars)@(Row.Item.Minutes >= 1 ? Vm.T(Lang.OutlineEntry.OutlineMinutesFormat, Row.Item.Minutes) : "")</text>
     </Button>
 </div>
 

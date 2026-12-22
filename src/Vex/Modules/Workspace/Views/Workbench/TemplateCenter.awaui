@@ -5,7 +5,7 @@
         <DialogScope Cancel="Cancel" />
         <div class="template-header">
             <text>@Title()</text>
-            <Button Class="template-close" AriaLabel="@T(VexL.Close)" @onclick="Close">×</Button>
+            <Button Class="template-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="Close">×</Button>
         </div>
         @if (Center.Page == TemplateCenterViewModel.Mode.Browse)
         {
@@ -22,10 +22,10 @@
                             <circle cx="10" cy="10" r="6" />
                             <path d="m15 15 5 5" />
                         </svg>
-                        <TextBox Class="template-search" Watermark="@T(VexL.TemplateFilterPlaceholder)" Text="@Center.Query" TextChanged="Center.Filter" />
+                        <TextBox Class="template-search" Watermark="@T(Lang.TemplateCenter.TemplateFilterPlaceholder)" Text="@Center.Query" TextChanged="Center.Filter" />
                         @if (Center.Query.Length > 0)
                         {
-                            <Button Class="clear-search" AriaLabel="@T(VexL.ClearSearch)" @onclick='() => Center.Filter("")'>×</Button>
+                            <Button Class="clear-search" AriaLabel="@T(Lang.OutlinePane.ClearSearch)" @onclick='() => Center.Filter("")'>×</Button>
                         }
                     </div>
                     <div class="template-tags">
@@ -36,7 +36,7 @@
                     </div>
                     @if (Center.Items.Length == 0)
                     {
-                        <text class="template-empty">@T(VexL.TemplateNoResults)</text>
+                        <text class="template-empty">@T(Lang.TemplateCenter.TemplateNoResults)</text>
                     }
                     else if (_row is not null)
                     {
@@ -55,12 +55,12 @@
                                 }
                                 @if (selected.Outline is not null)
                                 {
-                                    <Button Class="template-variant" @onclick="Center.ToggleDetails">@T(Center.Detailed ? VexL.Outline : VexL.TemplateDetailed)</Button>
+                                    <Button Class="template-variant" @onclick="Center.ToggleDetails">@T(Center.Detailed ? Lang.TemplateCenter.Outline : Lang.TemplateCenter.TemplateDetailed)</Button>
                                 }
                                 @if (!selected.BuiltIn)
                                 {
-                                    <Button Class="template-edit" @onclick="() => Center.Begin(TemplateCenterViewModel.Mode.Edit)">@T(VexL.TemplateEditTitle)</Button>
-                                    <Button Class="template-delete" @onclick="() => Center.Begin(TemplateCenterViewModel.Mode.Delete)">@T(VexL.TemplateDeleteBtn)</Button>
+                                    <Button Class="template-edit" @onclick="() => Center.Begin(TemplateCenterViewModel.Mode.Edit)">@T(Lang.TemplateCenter.TemplateEditTitle)</Button>
+                                    <Button Class="template-delete" @onclick="() => Center.Begin(TemplateCenterViewModel.Mode.Delete)">@T(Lang.TemplateCenter.TemplateDeleteBtn)</Button>
                                 }
                             </div>
                             <text class="t-desc">@selected.Summary</text>
@@ -91,16 +91,16 @@
         else if (Center.Page != TemplateCenterViewModel.Mode.Delete)
         {
             <div class="template-form">
-                <text>@T(VexL.TemplateSaveName)</text>
+                <text>@T(Lang.TemplateCenter.TemplateSaveName)</text>
                 <TextBox Class="template-name" Text="@Center.Name" TextChanged="v => Center.Name = v" />
-                <text>@T(VexL.TemplateSaveGroup)</text>
+                <text>@T(Lang.TemplateCenter.TemplateSaveGroup)</text>
                 <TextBox Class="template-folder" Text="@Center.Folder" TextChanged="v => Center.Folder = v" />
-                <text class="t-desc">@T(VexL.TemplateSaveGroupHint)</text>
-                <text>@T(VexL.TemplateSaveTags)</text>
-                <TextBox Class="template-keywords" Text="@Center.Keywords" TextChanged="v => Center.Keywords = v" Watermark="@T(VexL.TemplateSaveTagsPlaceholder)" />
+                <text class="t-desc">@T(Lang.TemplateCenter.TemplateSaveGroupHint)</text>
+                <text>@T(Lang.TemplateCenter.TemplateSaveTags)</text>
+                <TextBox Class="template-keywords" Text="@Center.Keywords" TextChanged="v => Center.Keywords = v" Watermark="@T(Lang.TemplateCenter.TemplateSaveTagsPlaceholder)" />
                 @if (Center.Page == TemplateCenterViewModel.Mode.Edit)
                 {
-                    <text>@T(VexL.TemplateEditContent)</text>
+                    <text>@T(Lang.TemplateCenter.TemplateEditContent)</text>
                     <AwA.Arc.CodeEditor Class="template-editor" LanguageId="markdown" ShowMinimap="false" ShowCodeLens="false" WordWrap="true" Text="@Center.Body" OnTextChanged="v => Center.Body = v" />
                 }
             </div>
@@ -112,14 +112,14 @@
         <div class="template-footer">
             @if (Center.Page == TemplateCenterViewModel.Mode.Browse)
             {
-                <Button Class="template-save" @onclick="() => Center.Begin(TemplateCenterViewModel.Mode.Save)">@T(VexL.TemplateSaveCurrentAsTemplate)</Button>
-                <Button Class="template-cancel" @onclick="Cancel">@T(VexL.Cancel)</Button>
-                <Button Class="template-apply" IsEnabled="@Center.CanApply" @onclick="Apply">@T(VexL.TemplateApplyCurrent)</Button>
-                <Button Class="template-primary template-new" IsEnabled="@(Center.Selected is not null)" @onclick="Create">@T(VexL.TemplateUseNewDocument)</Button>
+                <Button Class="template-save" @onclick="() => Center.Begin(TemplateCenterViewModel.Mode.Save)">@T(Lang.TemplateCenter.TemplateSaveCurrentAsTemplate)</Button>
+                <Button Class="template-cancel" @onclick="Cancel">@T(Lang.WorkbenchView.Cancel)</Button>
+                <Button Class="template-apply" IsEnabled="@Center.CanApply" @onclick="Apply">@T(Lang.TemplateCenter.TemplateApplyCurrent)</Button>
+                <Button Class="template-primary template-new" IsEnabled="@(Center.Selected is not null)" @onclick="Create">@T(Lang.TemplateCenter.TemplateUseNewDocument)</Button>
             }
             else
             {
-                <Button Class="template-cancel" @onclick="Cancel">@T(VexL.Cancel)</Button>
+                <Button Class="template-cancel" @onclick="Cancel">@T(Lang.WorkbenchView.Cancel)</Button>
                 <Button Class="template-primary template-confirm" @onclick="Center.Confirm">@ConfirmLabel()</Button>
             }
         </div>

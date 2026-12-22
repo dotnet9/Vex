@@ -1,61 +1,65 @@
 {
   "cultureName": "zh-Hant",
-  "Vex": {
-    "Core": {
-      "Workspace": {
-        "OverlappingFolder": "新資料夾與現有工作區資料夾重疊，無法新增。",
-        "MountedFolderOnly": "只能移除以「新增資料夾」方式掛載的附加資料夾。",
-        "DirectoryRemoved": "目錄已移除。",
-        "SummaryExpired": "摘要讀取已過期。",
-        "NoOpenWorkspace": "目前沒有開啟的工作區。",
-        "Switched": "工作區已切換。",
-        "FolderNotFoundFormat": "資料夾不存在：{0}"
-      },
-      "Attachment": {
-        "EmptyImage": "圖片內容為空。"
-      },
-      "Export": {
-        "BrandName": "維刻 Vex",
-        "FootnoteHeading": "參考連結",
-        "PublishSuffixFormat": "本文由 {0} 排版發布"
-      },
-      "Mermaid": {
-        "Source": {
-          "Flowchart": "flowchart LR\n  A[記錄想法] --> B[梳理結構]\n  B --> C{再次閱讀}\n  C -->|調整| B\n  C -->|完成| D[匯出分享]",
-          "Sequence": "sequenceDiagram\n  participant W as 寫作者\n  participant E as 編輯器\n  participant P as 預覽\n  W->>E: 輸入 Markdown\n  E->>P: 同步內容\n  P-->>W: 顯示結果",
-          "State": "stateDiagram-v2\n  [*] --> Draft\n  Draft --> Review: 提交\n  Review --> Draft: 修改\n  Review --> Published: 發布\n  Published --> [*]",
-          "Journey": "journey\n  title 一次寫作的旅程\n  section 構思\n    記錄靈感: 5: 寫作者\n    整理提綱: 4: 寫作者\n  section 完成\n    撰寫正文: 4: 寫作者\n    校對分享: 5: 寫作者, 讀者",
-          "Gantt": "gantt\n  title 寫作計劃\n  dateFormat YYYY-MM-DD\n  axisFormat %m/%d\n  tickInterval 1day\n  section 初稿\n    構思提綱 :done, a, 2026-10-17, 2d\n    撰寫正文 :active, b, after a, 3d\n  section 發布\n    校對 :c, after b, 2d\n    發布 :milestone, after c, 0d",
-          "Timeline": "timeline\n  title 文案的成長\n  2026-10-17 : 收集靈感\n  2026-10-19 : 完成提綱\n  2026-10-22 : 寫成初稿\n  2026-10-24 : 校對發布",
-          "Git": "gitGraph\n  commit id: \"初稿\"\n  branch revise\n  checkout revise\n  commit id: \"補充論據\"\n  checkout main\n  merge revise\n  commit id: \"發布\"",
-          "Kanban": "kanban\n  todo[待辦]\n    a[收集資料]\n  doing[進行中]\n    b[撰寫初稿]\n  done[已完成]\n    c[整理提綱]",
-          "Class": "classDiagram\n  class Document {\n    +String title\n    +String content\n    +save()\n  }\n  class Workspace {\n    +openDocument()\n  }\n  Workspace \"1\" o-- \"*\" Document : 管理",
-          "Er": "erDiagram\n  WORKSPACE ||--o{ DOCUMENT : contains\n  DOCUMENT ||--o{ SECTION : includes\n  DOCUMENT {\n    string title\n    string content\n  }\n  SECTION {\n    string heading\n  }",
-          "Requirement": "requirementDiagram\n  requirement local_files {\n    id: 1\n    text: Local Markdown files\n    risk: low\n    verifymethod: test\n  }\n  element editor {\n    type: application\n  }\n  editor - satisfies -> local_files",
-          "Mindmap": "mindmap\n  root((寫作))\n    構思\n      觀察\n      靈感\n    整理\n      提綱\n      論據\n    表達\n      初稿\n      校對",
-          "Block": "block-beta\n  columns 3\n  a[\"編輯器\"] space b[\"預覽\"]\n  a --> b\n  c[\"本地 Markdown 文件\"]:3",
-          "C4": "C4Context\n  title 本地寫作空間\n  Person(writer, \"寫作者\", \"記錄與整理想法\")\n  System(vex, \"維刻 Vex\", \"Markdown 工作區\")\n  System_Ext(files, \"本地文件\", \"Markdown 文檔\")\n  Rel(writer, vex, \"寫作\")\n  Rel(vex, files, \"讀寫\")",
-          "Architecture": "architecture-beta\n  group app(cloud)[Workspace]\n  service editor(server)[Editor] in app\n  service files(disk)[Files] in app\n  editor:R -- L:files",
-          "Packet": "packet-beta\n  title 文檔訊息頭\n  0-7: \"Version\"\n  8-15: \"Type\"\n  16-31: \"Length\"\n  32-63: \"Document ID\"",
-          "Treeview": "treeView-beta\n    AvaloniaNotes/\n        Models/\n            Document.cs\n        ViewModels/\n            MainWindowViewModel.cs :::highlight ## 狀態與命令\n        Views/\n            MainWindow.axaml\n        Program.cs\n        AvaloniaNotes.csproj",
-          "Pie": "pie showData\n  title 寫作時間分配\n  \"構思\" : 25\n  \"寫作\" : 50\n  \"校對\" : 25",
-          "Quadrant": "quadrantChart\n  title 選題優先級\n  x-axis Low effort --> High effort\n  y-axis Low value --> High value\n  quadrant-1 Plan\n  quadrant-2 Do first\n  quadrant-3 Later\n  quadrant-4 Reconsider\n  Note: [0.25, 0.8]\n  Essay: [0.7, 0.75]",
-          "Xy": "xychart-beta\n  title \"每週寫作量\"\n  x-axis \"星期\" [\"週一\", \"週二\", \"週三\", \"週四\", \"週五\"]\n  y-axis \"字數\" 0 --> 1000\n  bar [300, 500, 450, 800, 600]\n  line [300, 500, 450, 800, 600]",
-          "Sankey": "sankey-beta\n\nIdeas,Draft,40\nIdeas,Notes,20\nDraft,Published,30\nDraft,Revision,10",
-          "Radar": "radar-beta\n  title \"寫作自評\"\n  axis clarity[\"清晰\"], structure[\"結構\"], detail[\"細節\"], rhythm[\"節奏\"]\n  curve draft[\"初稿\"]{3, 4, 3, 2}\n  curve revised[\"修訂\"]{5, 4, 4, 4}\n  max 5",
-          "Treemap": "treemap-beta\n  \"文章\"\n    \"構思\"\n      \"靈感\": 20\n      \"提綱\": 15\n    \"正文\"\n      \"論述\": 45\n      \"案例\": 20",
-          "Venn": "venn-beta\n  set A[\"C#\"]\n  set B[\"AXAML\"]\n  set C[\".NET\"]\n  union A, B[\"Avalonia 應用\"]\n  union A, C[\"服務與模型\"]",
-          "Swimlane": "swimlane-beta LR\n  subgraph 寫作者\n    draft[起草初稿]\n    revise[修訂潤色]\n  end\n  subgraph 編輯器\n    sync[同步預覽]\n  end\n  draft --> sync\n  sync -->|建議| revise",
-          "Usecase": "usecase-beta\nactor Writer(\"寫作者\")\nsystemBoundary Vex\n  Draft(\"起草文檔\")\n  Export(\"匯出分享\")\nend\nWriter --> Draft\nWriter --> Export\nExport ..> : include Draft",
-          "Zenuml": "zenuml\n  title 保存與預覽\n  Writer->Vex: 編輯正文\n  Vex.render() {\n    return 渲染結果\n  }\n  Vex->Writer: 更新預覽",
-          "Agentflow": "agentflow TB\n  topic[\"選題\"]@{ shape: input }\n  flow writer[\"寫作 Agent\"]\n    outline[\"列提綱\"]@{ shape: task }\n    search[\"資料檢索\"]@{ shape: tool }\n    outline --> search\n  end\n  publish[\"發布\"]@{ shape: action }\n  topic --> writer\n  writer --> publish",
-          "Ishikawa": "ishikawa-beta\n    文章遲遲未完成\n    時間\n        碎片時間多\n    素材\n        論據不足\n            檢索太慢\n    狀態\n        完美主義",
-          "Wardley": "wardley-beta\ntitle 寫作工具鏈\nanchor Writer [0.92, 0.80]\ncomponent 編輯器 [0.60, 0.55]\ncomponent 本地文件 [0.30, 0.85]\nWriter -> 編輯器\n編輯器 -> 本地文件\nevolve 編輯器 0.85",
-          "Cynefin": "cynefin-beta\n  title 寫作決策\n  clear\n    \"固定欄目更新\"\n  complicated\n    \"長文結構打磨\"\n  complex\n    \"選題方向探索\"\n  chaotic\n    \"熱點搶發\"",
-          "Eventmodeling": "eventmodeling\n\ntf 01 ui 編輯器介面\ntf 02 cmd 保存草稿 [[SaveDraft]]\ntf 03 evt 草稿已保存 [[DraftSaved]]\n\ndata SaveDraft {\n  path: notes.md\n}\ndata DraftSaved {\n  bytes: number\n}",
-          "Grid": "---\nconfig:\n  layout: grid\n---\nflowchart TB\n  A[選題]@{ row: 1, column: 1 } --> B[寫作]@{ row: 1, column: 2 }\n  B --> C[發布]@{ row: 2, column: 2 }"
-        }
+  "language": "",
+  "description": "",
+  "Lang": {
+    "Workspace": {
+      "OverlappingFolder": "新資料夾與現有工作區資料夾重疊，無法新增。",
+      "MountedFolderOnly": "只能移除以「新增資料夾」方式掛載的附加資料夾。",
+      "DirectoryRemoved": "目錄已移除。",
+      "SummaryExpired": "摘要讀取已過期。",
+      "NoOpenWorkspace": "目前沒有開啟的工作區。",
+      "Switched": "工作區已切換。",
+      "FolderNotFoundFormat": "資料夾不存在：{0}"
+    },
+    "Attachment": {
+      "EmptyImage": "圖片內容為空。"
+    },
+    "Export": {
+      "BrandName": "維刻 Vex",
+      "FootnoteHeading": "參考連結",
+      "PublishSuffixFormat": "本文由 {0} 排版發布"
+    },
+    "Mermaid": {
+      "Source": {
+        "Flowchart": "flowchart LR\n  A[記錄想法] --> B[梳理結構]\n  B --> C{再次閱讀}\n  C -->|調整| B\n  C -->|完成| D[匯出分享]",
+        "Sequence": "sequenceDiagram\n  participant W as 寫作者\n  participant E as 編輯器\n  participant P as 預覽\n  W->>E: 輸入 Markdown\n  E->>P: 同步內容\n  P-->>W: 顯示結果",
+        "State": "stateDiagram-v2\n  [*] --> Draft\n  Draft --> Review: 提交\n  Review --> Draft: 修改\n  Review --> Published: 發布\n  Published --> [*]",
+        "Journey": "journey\n  title 一次寫作的旅程\n  section 構思\n    記錄靈感: 5: 寫作者\n    整理提綱: 4: 寫作者\n  section 完成\n    撰寫正文: 4: 寫作者\n    校對分享: 5: 寫作者, 讀者",
+        "Gantt": "gantt\n  title 寫作計劃\n  dateFormat YYYY-MM-DD\n  axisFormat %m/%d\n  tickInterval 1day\n  section 初稿\n    構思提綱 :done, a, 2026-10-17, 2d\n    撰寫正文 :active, b, after a, 3d\n  section 發布\n    校對 :c, after b, 2d\n    發布 :milestone, after c, 0d",
+        "Timeline": "timeline\n  title 文案的成長\n  2026-10-17 : 收集靈感\n  2026-10-19 : 完成提綱\n  2026-10-22 : 寫成初稿\n  2026-10-24 : 校對發布",
+        "Git": "gitGraph\n  commit id: \"初稿\"\n  branch revise\n  checkout revise\n  commit id: \"補充論據\"\n  checkout main\n  merge revise\n  commit id: \"發布\"",
+        "Kanban": "kanban\n  todo[待辦]\n    a[收集資料]\n  doing[進行中]\n    b[撰寫初稿]\n  done[已完成]\n    c[整理提綱]",
+        "Class": "classDiagram\n  class Document {\n    +String title\n    +String content\n    +save()\n  }\n  class Workspace {\n    +openDocument()\n  }\n  Workspace \"1\" o-- \"*\" Document : 管理",
+        "Er": "erDiagram\n  WORKSPACE ||--o{ DOCUMENT : contains\n  DOCUMENT ||--o{ SECTION : includes\n  DOCUMENT {\n    string title\n    string content\n  }\n  SECTION {\n    string heading\n  }",
+        "Requirement": "requirementDiagram\n  requirement local_files {\n    id: 1\n    text: Local Markdown files\n    risk: low\n    verifymethod: test\n  }\n  element editor {\n    type: application\n  }\n  editor - satisfies -> local_files",
+        "Mindmap": "mindmap\n  root((寫作))\n    構思\n      觀察\n      靈感\n    整理\n      提綱\n      論據\n    表達\n      初稿\n      校對",
+        "Block": "block-beta\n  columns 3\n  a[\"編輯器\"] space b[\"預覽\"]\n  a --> b\n  c[\"本地 Markdown 文件\"]:3",
+        "C4": "C4Context\n  title 本地寫作空間\n  Person(writer, \"寫作者\", \"記錄與整理想法\")\n  System(vex, \"維刻 Vex\", \"Markdown 工作區\")\n  System_Ext(files, \"本地文件\", \"Markdown 文檔\")\n  Rel(writer, vex, \"寫作\")\n  Rel(vex, files, \"讀寫\")",
+        "Architecture": "architecture-beta\n  group app(cloud)[Workspace]\n  service editor(server)[Editor] in app\n  service files(disk)[Files] in app\n  editor:R -- L:files",
+        "Packet": "packet-beta\n  title 文檔訊息頭\n  0-7: \"Version\"\n  8-15: \"Type\"\n  16-31: \"Length\"\n  32-63: \"Document ID\"",
+        "Treeview": "treeView-beta\n    AvaloniaNotes/\n        Models/\n            Document.cs\n        ViewModels/\n            MainWindowViewModel.cs :::highlight ## 狀態與命令\n        Views/\n            MainWindow.axaml\n        Program.cs\n        AvaloniaNotes.csproj",
+        "Pie": "pie showData\n  title 寫作時間分配\n  \"構思\" : 25\n  \"寫作\" : 50\n  \"校對\" : 25",
+        "Quadrant": "quadrantChart\n  title 選題優先級\n  x-axis Low effort --> High effort\n  y-axis Low value --> High value\n  quadrant-1 Plan\n  quadrant-2 Do first\n  quadrant-3 Later\n  quadrant-4 Reconsider\n  Note: [0.25, 0.8]\n  Essay: [0.7, 0.75]",
+        "Xy": "xychart-beta\n  title \"每週寫作量\"\n  x-axis \"星期\" [\"週一\", \"週二\", \"週三\", \"週四\", \"週五\"]\n  y-axis \"字數\" 0 --> 1000\n  bar [300, 500, 450, 800, 600]\n  line [300, 500, 450, 800, 600]",
+        "Sankey": "sankey-beta\n\nIdeas,Draft,40\nIdeas,Notes,20\nDraft,Published,30\nDraft,Revision,10",
+        "Radar": "radar-beta\n  title \"寫作自評\"\n  axis clarity[\"清晰\"], structure[\"結構\"], detail[\"細節\"], rhythm[\"節奏\"]\n  curve draft[\"初稿\"]{3, 4, 3, 2}\n  curve revised[\"修訂\"]{5, 4, 4, 4}\n  max 5",
+        "Treemap": "treemap-beta\n  \"文章\"\n    \"構思\"\n      \"靈感\": 20\n      \"提綱\": 15\n    \"正文\"\n      \"論述\": 45\n      \"案例\": 20",
+        "Venn": "venn-beta\n  set A[\"C#\"]\n  set B[\"AXAML\"]\n  set C[\".NET\"]\n  union A, B[\"Avalonia 應用\"]\n  union A, C[\"服務與模型\"]",
+        "Swimlane": "swimlane-beta LR\n  subgraph 寫作者\n    draft[起草初稿]\n    revise[修訂潤色]\n  end\n  subgraph 編輯器\n    sync[同步預覽]\n  end\n  draft --> sync\n  sync -->|建議| revise",
+        "Usecase": "usecase-beta\nactor Writer(\"寫作者\")\nsystemBoundary Vex\n  Draft(\"起草文檔\")\n  Export(\"匯出分享\")\nend\nWriter --> Draft\nWriter --> Export\nExport ..> : include Draft",
+        "Zenuml": "zenuml\n  title 保存與預覽\n  Writer->Vex: 編輯正文\n  Vex.render() {\n    return 渲染結果\n  }\n  Vex->Writer: 更新預覽",
+        "Agentflow": "agentflow TB\n  topic[\"選題\"]@{ shape: input }\n  flow writer[\"寫作 Agent\"]\n    outline[\"列提綱\"]@{ shape: task }\n    search[\"資料檢索\"]@{ shape: tool }\n    outline --> search\n  end\n  publish[\"發布\"]@{ shape: action }\n  topic --> writer\n  writer --> publish",
+        "Ishikawa": "ishikawa-beta\n    文章遲遲未完成\n    時間\n        碎片時間多\n    素材\n        論據不足\n            檢索太慢\n    狀態\n        完美主義",
+        "Wardley": "wardley-beta\ntitle 寫作工具鏈\nanchor Writer [0.92, 0.80]\ncomponent 編輯器 [0.60, 0.55]\ncomponent 本地文件 [0.30, 0.85]\nWriter -> 編輯器\n編輯器 -> 本地文件\nevolve 編輯器 0.85",
+        "Cynefin": "cynefin-beta\n  title 寫作決策\n  clear\n    \"固定欄目更新\"\n  complicated\n    \"長文結構打磨\"\n  complex\n    \"選題方向探索\"\n  chaotic\n    \"熱點搶發\"",
+        "Eventmodeling": "eventmodeling\n\ntf 01 ui 編輯器介面\ntf 02 cmd 保存草稿 [[SaveDraft]]\ntf 03 evt 草稿已保存 [[DraftSaved]]\n\ndata SaveDraft {\n  path: notes.md\n}\ndata DraftSaved {\n  bytes: number\n}",
+        "Grid": "---\nconfig:\n  layout: grid\n---\nflowchart TB\n  A[選題]@{ row: 1, column: 1 } --> B[寫作]@{ row: 1, column: 2 }\n  B --> C[發布]@{ row: 2, column: 2 }"
       }
+    },
+    "Document": {
+      "Yesterday": "昨天",
+      "DaysAgoFormat": "{0} 天前"
     }
   }
 }

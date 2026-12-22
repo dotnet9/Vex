@@ -11,6 +11,11 @@ namespace Vex.LangGen;
 [Generator]
 public sealed class LangGenerator : ISourceGenerator
 {
+    private static readonly DiagnosticDescriptor MissingLangNode = new(
+        "VEXLANG002", "Invalid language resource",
+        "Missing 'Lang' node under '{0}' in '{1}'", "Vex.LangGen",
+        DiagnosticSeverity.Error, isEnabledByDefault: true);
+
     public void Initialize(GeneratorInitializationContext context)
     {
     }
@@ -25,7 +30,7 @@ public sealed class LangGenerator : ISourceGenerator
             var project = fileName.Substring(0, separator);
             var text = file.GetText(context.CancellationToken)?.ToString();
             if (text is null) continue;
-            Emit(context, project, text, Path.GetFileNameWithoutExtension(file.Path));
+            Emit(context, project, text.TrimStart('\uFEFF'), Path.GetFileNameWithoutExtension(file.Path));
         }
     }
 
@@ -44,72 +49,46 @@ public sealed class LangGenerator : ISourceGenerator
         using (document)
         {
             var root = document.RootElement;
-            if (!root.TryGetProperty("Vex", out var ns))
+            var node = root;
+                        if (!node.TryGetProperty("Lang", out var tree))
             {
-                Report(context, hintName, "VEXLANG002", $"Missing Vex namespace root in {hintName}.");
+                Report(context, hintName, "VEXLANG002", $"Missing 'Lang' node under '{project}' in {hintName}.");
                 return;
             }
+            var prefix = "Lang.";
             var buffer = new StringBuilder();
             buffer.Append("namespace ").Append(project).Append("\n{\n");
-            foreach (var node in ns.EnumerateObject())
+            buffer.Append("    public static partial class Lang\n    {\n");
+            buffer.Append("        public const string Prefix = \"").Append(prefix).Append("\";\n");
+            foreach (var section in tree.EnumerateObject())
             {
-                if (node.Value.ValueKind != JsonValueKind.Object) continue;
-                if (string.Equals(node.Name, "VexL", StringComparison.Ordinal)
-                    && node.Value.EnumerateObject().All(leaf => leaf.Value.ValueKind == JsonValueKind.String))
-                {
-                    EmitFlatClass(buffer, node, project + ".VexL");
-                }
+                if (section.Value.ValueKind != JsonValueKind.Object) continue;
+                buffer.Append("        public static class ").Append(section.Name).Append("\n        {\n");
+                EmitLeaves(buffer, section.Value, prefix + section.Name, "            ");
+                buffer.Append("        }\n");
             }
-            var suffix = project.Substring(project.LastIndexOf('.') + 1);
-            if (ns.TryGetProperty(suffix, out var tree))
-            {
-                var objects = tree.EnumerateObject().Where(candidate => candidate.Value.ValueKind == JsonValueKind.Object).ToList();
-                if (objects.Count > 0)
-                {
-                    buffer.Append("    public static partial class L\n    {\n")
-                        .Append("        public const string Prefix = \"").Append(project).Append(".\";\n");
-                    foreach (var node in objects)
-                    {
-                        EmitNode(buffer, node, project + "." + node.Name, "        ");
-                    }
-                    buffer.Append("    }\n");
-                }
-            }
-            buffer.Append("}\n");
+            buffer.Append("    }\n}");
             context.AddSource(hintName + ".g.cs", buffer.ToString());
         }
     }
 
-    private static void EmitFlatClass(StringBuilder buffer, JsonProperty node, string keyPrefix)
+    private static void EmitLeaves(StringBuilder buffer, JsonElement element, string keyPrefix, string indent)
     {
-        buffer.Append("    public static partial class ").Append(node.Name).Append("\n    {\n");
-        foreach (var leaf in node.Value.EnumerateObject())
+        foreach (var property in element.EnumerateObject())
         {
-            if (leaf.Value.ValueKind != JsonValueKind.String) continue;
-            buffer.Append("        public const string ").Append(leaf.Name)
-                .Append(" = \"").Append(keyPrefix).Append('.').Append(leaf.Name).Append("\";\n");
-        }
-        buffer.Append("    }\n");
-    }
-
-    private static void EmitNode(StringBuilder buffer, JsonProperty node, string keyPrefix, string indent)
-    {
-        buffer.Append(indent).Append("public static class ").Append(node.Name).Append('\n')
-            .Append(indent).Append("{\n");
-        foreach (var leaf in node.Value.EnumerateObject())
-        {
-            if (leaf.Value.ValueKind != JsonValueKind.String) continue;
-            buffer.Append(indent).Append("    public const string ").Append(leaf.Name)
-                .Append(" = \"").Append(keyPrefix).Append('.').Append(leaf.Name).Append("\";\n");
-        }
-        foreach (var child in node.Value.EnumerateObject())
-        {
-            if (child.Value.ValueKind == JsonValueKind.Object)
+            if (property.Value.ValueKind == JsonValueKind.String)
             {
-                EmitNode(buffer, child, keyPrefix + "." + child.Name, indent + "    ");
+                buffer.Append(indent).Append("public const string ").Append(property.Name)
+                    .Append(" = \"").Append(keyPrefix).Append('.').Append(property.Name).Append("\";\n");
+            }
+            else if (property.Value.ValueKind == JsonValueKind.Object)
+            {
+                buffer.Append(indent).Append("public static class ").Append(property.Name).Append("\n")
+                    .Append(indent).Append("{\n");
+                EmitLeaves(buffer, property.Value, keyPrefix + "." + property.Name, indent + "    ");
+                buffer.Append(indent).Append("}\n");
             }
         }
-        buffer.Append(indent).Append("}\n");
     }
 
     private static void Report(GeneratorExecutionContext context, string hintName, string id, string message)

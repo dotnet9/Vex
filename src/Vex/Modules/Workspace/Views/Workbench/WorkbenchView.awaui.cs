@@ -41,6 +41,7 @@ public sealed partial class WorkbenchView
 
     private void ToggleOutline() => _outlineVisible.Value = !_outlineVisible.Peek();
     private readonly State<bool> _aboutVisible = new(false);
+    private readonly State<bool> _languageManagerVisible = new(false);
     private readonly State<bool> _renameVisible = new(false);
     private readonly State<bool> _gotoVisible = new(false);
     private readonly State<string> _gotoValue = new(string.Empty);
@@ -127,7 +128,7 @@ public sealed partial class WorkbenchView
     {
         if (Vm.IsDirty)
         {
-            Vm.SetStatus(T(VexL.StatusUnsavedChangesNeedDecision));
+            Vm.SetStatus(T(Lang.WorkbenchView.StatusUnsavedChangesNeedDecision));
             return;
         }
         _ = Vm.ReloadFromDiskAsync();
@@ -311,7 +312,7 @@ public sealed partial class WorkbenchView
     {
         _conflictVisible.Value = false;
         _noticeExternal.Value = true;
-        Vm.SetStatus(T(VexL.WorkbenchExternalChanged));
+        Vm.SetStatus(T(Lang.WorkbenchViewModel.WorkbenchExternalChanged));
     }
 
     private T OnWorkbench<T>(Func<T> action) where T : Task =>
@@ -343,7 +344,7 @@ public sealed partial class WorkbenchView
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Reload] {error}", error);
-            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenFile));
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageCannotOpenFile));
         }
     }
 
@@ -460,7 +461,7 @@ public sealed partial class WorkbenchView
         if (storage is null) return;
         try
         {
-            var folder = await storage.OpenFolderAsync(new FilePickerOptions { Title = T(VexL.WorkspaceAddRoot) });
+            var folder = await storage.OpenFolderAsync(new FilePickerOptions { Title = T(Lang.WorkbenchView.WorkspaceAddRoot) });
             if (folder is null) return;
             Vm.MountWorkspaceFolder(folder.Path);
             EnsureSidebarVisible();
@@ -516,7 +517,7 @@ public sealed partial class WorkbenchView
         if (_switching || _openGuardVisible.Peek()) return false;
         if (Vm.IsGuiding) Vm.ExitGuide();
         if (!Vm.IsDirty) return true;
-        _ = GuardAsync(CloseApproved, message: T(VexL.DialogExitHint));
+        _ = GuardAsync(CloseApproved, message: T(Lang.WorkbenchView.DialogExitHint));
         return false;
     }
 
@@ -552,12 +553,12 @@ public sealed partial class WorkbenchView
         {
             Vm.RemoveRoot(path, discard);
             return Task.CompletedTask;
-        }, message: Vm.T(VexL.RemoveRootUnsavedConfirmFormat, Path.GetFileName(path)));
+        }, message: Vm.T(Lang.WorkbenchView.RemoveRootUnsavedConfirmFormat, Path.GetFileName(path)));
     }
 
     private void OpenDraft(DraftEntry draft) =>
         _ = GuardAsync(() => Vm.RestoreDraftAsUnsaved(draft),
-            string.IsNullOrEmpty(draft.FilePath) ? T(VexL.WorkbenchUntitledTitle) : draft.FilePath);
+            string.IsNullOrEmpty(draft.FilePath) ? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle) : draft.FilePath);
 
     private Task GuardAsync(Action action, string? target = null, string? message = null) =>
         GuardAsync(_ =>
@@ -571,8 +572,8 @@ public sealed partial class WorkbenchView
         if (_switching || _pendingTransition is not null || Vm.IsGuiding) return Task.CompletedTask;
         if (!Vm.IsDirty) return FinishOpenAsync(transition, false);
         _pendingTransition = transition;
-        _guardMessage = message ?? (target is null ? T(VexL.DialogSwitchHint)
-            : Vm.T(VexL.OpenGuardMessageFormat, Path.GetFileName(target)));
+        _guardMessage = message ?? (target is null ? T(Lang.WorkbenchView.DialogSwitchHint)
+            : Vm.T(Lang.WorkbenchView.OpenGuardMessageFormat, Path.GetFileName(target)));
         _openGuardVisible.Value = true;
         return Task.CompletedTask;
     }
@@ -597,7 +598,7 @@ public sealed partial class WorkbenchView
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Document.Switch] {error}", error);
-            Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageActionFailed));
         }
         finally
         {
@@ -611,93 +612,93 @@ public sealed partial class WorkbenchView
         var markdown = Vm.Markdown;
         if (!await install()) return;
         if (id == Vm.Store.DocumentId && markdown == Vm.Markdown) CloseApproved();
-    }, message: T(VexL.DialogExitHint));
+    }, message: T(Lang.WorkbenchView.DialogExitHint));
 
     private void RegisterShellCommands()
     {
-        Vm.RegisterCommand("file.new", VexL.WorkbenchNew, NewDocument);
-        Vm.RegisterCommand("file.close", VexL.MenuCloseDocument, NewDocument);
-        Vm.RegisterCommand("file.open", VexL.OpenFile, OpenFile);
-        Vm.RegisterCommand("file.quick-open", VexL.QuickOpen, QuickOpen);
-        Vm.RegisterCommand("view.lines", VexL.ShowLineNumbers, () => Vm.ConfigureWriting(Vm.Writing with { LineNumbers = !Vm.Writing.LineNumbers }));
-        Vm.RegisterCommand("view.watermark", VexL.MenuWatermark, () => Vm.ConfigureWriting(Vm.Writing with { ShowWatermark = !Vm.Writing.ShowWatermark }));
-        Vm.RegisterCommand("view.commands", VexL.CommandPaletteSearch, TogglePalette);
-        Vm.RegisterCommand("file.clear-recent", VexL.ClearRecent, Vm.ClearRecent);
-        Vm.RegisterCommand("file.templates", VexL.TemplateFromNewMenu, () => OpenTemplates(false));
-        Vm.RegisterCommand("file.save-template", VexL.TemplateSaveAsMenu, () => OpenTemplates(true));
-        Vm.RegisterCommand("file.open-folder", VexL.OpenFolder, () => _ = OpenFolderAsync());
-        Vm.RegisterCommand("file.add-folder", VexL.AddFolderToWorkspace, () => _ = OpenFolderAsync());
-        Vm.RegisterCommand("file.save", VexL.WorkbenchSave, SaveDocument);
-        Vm.RegisterCommand("file.save-as", VexL.WorkbenchSaveAs, SaveAs);
-        Vm.RegisterCommand("file.print", VexL.Print, () => _ = Vm.PrintDocumentAsync());
-        Vm.RegisterCommand("file.rename", VexL.Rename, OpenRenameDialog);
-        Vm.RegisterCommand("file.delete", VexL.MenuDeleteDocument, OpenDeleteDialog);
-        RegisterExport("html", VexL.WorkbenchExportHtml);
-        RegisterExport("md", VexL.WorkbenchExportMd);
-        RegisterExport("pdf", VexL.ExportPdf);
-        RegisterExport("png", VexL.MenuExportPng);
-        RegisterExport("docx", VexL.MenuExportWord);
+        Vm.RegisterCommand("file.new", Lang.FileTreeView.WorkbenchNew, NewDocument);
+        Vm.RegisterCommand("file.close", Lang.TitleBar.MenuCloseDocument, NewDocument);
+        Vm.RegisterCommand("file.open", Lang.FileTreeView.OpenFile, OpenFile);
+        Vm.RegisterCommand("file.quick-open", Lang.CommandPalette.QuickOpen, QuickOpen);
+        Vm.RegisterCommand("view.lines", Lang.TitleBar.ShowLineNumbers, () => Vm.ConfigureWriting(Vm.Writing with { LineNumbers = !Vm.Writing.LineNumbers }));
+        Vm.RegisterCommand("view.watermark", Lang.TitleBar.MenuWatermark, () => Vm.ConfigureWriting(Vm.Writing with { ShowWatermark = !Vm.Writing.ShowWatermark }));
+        Vm.RegisterCommand("view.commands", Lang.CommandPalette.CommandPaletteSearch, TogglePalette);
+        Vm.RegisterCommand("file.clear-recent", Lang.TitleBar.ClearRecent, Vm.ClearRecent);
+        Vm.RegisterCommand("file.templates", Lang.TitleBar.TemplateFromNewMenu, () => OpenTemplates(false));
+        Vm.RegisterCommand("file.save-template", Lang.FileTreeView.TemplateSaveAsMenu, () => OpenTemplates(true));
+        Vm.RegisterCommand("file.open-folder", Lang.FileTreeView.OpenFolder, () => _ = OpenFolderAsync());
+        Vm.RegisterCommand("file.add-folder", Lang.TitleBar.AddFolderToWorkspace, () => _ = OpenFolderAsync());
+        Vm.RegisterCommand("file.save", Lang.TitleBar.WorkbenchSave, SaveDocument);
+        Vm.RegisterCommand("file.save-as", Lang.WorkbenchView.WorkbenchSaveAs, SaveAs);
+        Vm.RegisterCommand("file.print", Lang.WorkbenchViewModel.Print, () => _ = Vm.PrintDocumentAsync());
+        Vm.RegisterCommand("file.rename", Lang.FileTreeView.Rename, OpenRenameDialog);
+        Vm.RegisterCommand("file.delete", Lang.FileTreeView.MenuDeleteDocument, OpenDeleteDialog);
+        RegisterExport("html", Lang.SettingsPane.WorkbenchExportHtml);
+        RegisterExport("md", Lang.SettingsPane.WorkbenchExportMd);
+        RegisterExport("pdf", Lang.TitleBar.ExportPdf);
+        RegisterExport("png", Lang.TitleBar.MenuExportPng);
+        RegisterExport("docx", Lang.TitleBar.MenuExportWord);
         RegisterExportDefault();
-        Vm.RegisterCommand("file.copy-md", VexL.TableCopyMarkdown, () => _ = CopyDocumentAsync(null));
-        Vm.RegisterCommand("file.copy-plain", VexL.CopyPlainText, () => _ = CopyPlainTextAsync());
-        Vm.RegisterCommand("file.copy-wechat", VexL.CopyToWechat, () => _ = CopyDocumentAsync(SocialCopyTarget.Wechat));
-        Vm.RegisterCommand("file.copy-zhihu", VexL.CopyToZhihu, () => _ = CopyDocumentAsync(SocialCopyTarget.Zhihu));
-        Vm.RegisterCommand("file.copy-juejin", VexL.CopyToJuejin, () => _ = CopyDocumentAsync(SocialCopyTarget.Juejin));
-        Vm.RegisterCommand("view.find", VexL.WorkbenchFind, () => OpenFindSeeded(false));
-        Vm.RegisterCommand("view.replace", VexL.FindBarReplace, () => OpenFindSeeded(true));
-        Vm.RegisterCommand("view.present", VexL.PresentationStart, StartPresentation);
-        Vm.RegisterCommand("view.goto-line", VexL.GotoLine, OpenGotoLine);
-        Vm.RegisterCommand("view.focus", VexL.WBFocusMode, ToggleFocus);
-        Vm.RegisterCommand("view.typewriter", VexL.WBTypewriterMode, ToggleTypewriter);
-        Vm.RegisterCommand("view.git", VexL.GitNavRepository, ToggleGit);
-        Vm.RegisterCommand("tools.settings", VexL.SettingsTitle, ToggleSettings);
-        Vm.RegisterCommand("help.about", VexL.AboutTitle, ToggleAbout);
-        Vm.RegisterCommand("help.check-update", VexL.UpdateCheck, OpenUpdateWindow);
-        Vm.RegisterCommand("help.website", VexL.Website, () => OpenHelpUrl("https://codewf.com"));
-        Vm.RegisterCommand("help.feedback", VexL.Feedback, () => OpenHelpUrl("https://github.com/dotnet9/Vex/issues"));
-        Vm.RegisterCommand("help.guide", VexL.OnboardingGuide, StartGuide);
-        Vm.RegisterCommand("file.new-window", VexL.MenuNewWindow, OpenNewWindow);
-        Vm.RegisterCommand("file.open-samples", VexL.MenuDemoDocument, OpenSampleDocument);
-        Vm.RegisterCommand("file.open-location", VexL.MenuOpenFileLocation, OpenFileLocation);
-        Vm.RegisterCommand("file.import-html", VexL.MenuImportHtml, () => _ = ImportHtml());
-        Vm.RegisterCommand("file.import-pdf", VexL.MenuImportPdf, () => _ = ImportConvertedAsync(VexL.MenuImportPdf, "PDF", "*.pdf", DocumentImportConverter.FromPdf));
-        Vm.RegisterCommand("file.import-word", VexL.MenuImportWord, () => _ = ImportConvertedAsync(VexL.MenuImportWord, "Word", "*.docx", DocumentImportConverter.FromWord));
-        Vm.RegisterCommand("file.remove-root", VexL.MenuRemoveFromWorkspace, RemoveCurrentRoot);
+        Vm.RegisterCommand("file.copy-md", Lang.DocumentGrid.TableCopyMarkdown, () => _ = CopyDocumentAsync(null));
+        Vm.RegisterCommand("file.copy-plain", Lang.WorkbenchView.CopyPlainText, () => _ = CopyPlainTextAsync());
+        Vm.RegisterCommand("file.copy-wechat", Lang.TitleBar.CopyToWechat, () => _ = CopyDocumentAsync(SocialCopyTarget.Wechat));
+        Vm.RegisterCommand("file.copy-zhihu", Lang.TitleBar.CopyToZhihu, () => _ = CopyDocumentAsync(SocialCopyTarget.Zhihu));
+        Vm.RegisterCommand("file.copy-juejin", Lang.TitleBar.CopyToJuejin, () => _ = CopyDocumentAsync(SocialCopyTarget.Juejin));
+        Vm.RegisterCommand("view.find", Lang.TitleBar.WorkbenchFind, () => OpenFindSeeded(false));
+        Vm.RegisterCommand("view.replace", Lang.FindBar.FindBarReplace, () => OpenFindSeeded(true));
+        Vm.RegisterCommand("view.present", Lang.WorkbenchView.PresentationStart, StartPresentation);
+        Vm.RegisterCommand("view.goto-line", Lang.WorkbenchView.GotoLine, OpenGotoLine);
+        Vm.RegisterCommand("view.focus", Lang.TitleBar.WBFocusMode, ToggleFocus);
+        Vm.RegisterCommand("view.typewriter", Lang.TitleBar.WBTypewriterMode, ToggleTypewriter);
+        Vm.RegisterCommand("view.git", Lang.GitPane.GitNavRepository, ToggleGit);
+        Vm.RegisterCommand("tools.settings", Lang.WorkbenchViewModel.SettingsTitle, ToggleSettings);
+        Vm.RegisterCommand("help.about", Lang.TitleBar.AboutTitle, ToggleAbout);
+        Vm.RegisterCommand("help.check-update", Lang.UpdateWindowView.UpdateCheck, OpenUpdateWindow);
+        Vm.RegisterCommand("help.website", Lang.AboutPane.Website, () => OpenHelpUrl("https://codewf.com"));
+        Vm.RegisterCommand("help.feedback", Lang.TitleBar.Feedback, () => OpenHelpUrl("https://github.com/dotnet9/Vex/issues"));
+        Vm.RegisterCommand("help.guide", Lang.TitleBar.OnboardingGuide, StartGuide);
+        Vm.RegisterCommand("file.new-window", Lang.TitleBar.MenuNewWindow, OpenNewWindow);
+        Vm.RegisterCommand("file.open-samples", Lang.TitleBar.MenuDemoDocument, OpenSampleDocument);
+        Vm.RegisterCommand("file.open-location", Lang.TitleBar.MenuOpenFileLocation, OpenFileLocation);
+        Vm.RegisterCommand("file.import-html", Lang.WorkbenchView.MenuImportHtml, () => _ = ImportHtml());
+        Vm.RegisterCommand("file.import-pdf", Lang.WorkbenchView.MenuImportPdf, () => _ = ImportConvertedAsync(Lang.WorkbenchView.MenuImportPdf, "PDF", "*.pdf", DocumentImportConverter.FromPdf));
+        Vm.RegisterCommand("file.import-word", Lang.WorkbenchView.MenuImportWord, () => _ = ImportConvertedAsync(Lang.WorkbenchView.MenuImportWord, "Word", "*.docx", DocumentImportConverter.FromWord));
+        Vm.RegisterCommand("file.remove-root", Lang.TitleBar.MenuRemoveFromWorkspace, RemoveCurrentRoot);
         Vm.RegisterCommand("file.reopen-utf8", "UTF-8", () => _ = ReopenWithEncodingAsync(new System.Text.UTF8Encoding(false)));
         Vm.RegisterCommand("file.reopen-utf8-bom", "UTF-8 BOM", () => _ = ReopenWithEncodingAsync(new System.Text.UTF8Encoding(true)));
         Vm.RegisterCommand("file.reopen-gb18030", "GB18030", () => _ = ReopenWithEncodingAsync(System.Text.Encoding.GetEncoding("GB18030")));
         Vm.RegisterCommand("file.reopen-big5", "Big5", () => _ = ReopenWithEncodingAsync(System.Text.Encoding.GetEncoding("big5")));
-        Vm.RegisterCommand("view.word-count", VexL.MenuShowWordCount, () => Vm.ConfigureWriting(Vm.Writing with { ShowCount = !Vm.Writing.ShowCount }));
-        Vm.RegisterCommand("view.motion", VexL.MenuInterfaceMotion, () => Vm.ConfigureWriting(Vm.Writing with { Motion = Vm.Writing.Motion == 0 ? 2 : 0 }));
-        Vm.RegisterCommand("view.autopair", VexL.MenuAutoPair, () => Vm.ConfigureWriting(Vm.Writing with { AutoPair = !Vm.Writing.AutoPair }));
-        Vm.RegisterCommand("view.refresh-preview", VexL.RefreshPreview, () => RefreshPreview());
-        Vm.RegisterCommand("view.fullscreen", VexL.MenuFullScreen, ToggleFullScreen);
+        Vm.RegisterCommand("view.word-count", Lang.TitleBar.MenuShowWordCount, () => Vm.ConfigureWriting(Vm.Writing with { ShowCount = !Vm.Writing.ShowCount }));
+        Vm.RegisterCommand("view.motion", Lang.TitleBar.MenuInterfaceMotion, () => Vm.ConfigureWriting(Vm.Writing with { Motion = Vm.Writing.Motion == 0 ? 2 : 0 }));
+        Vm.RegisterCommand("view.autopair", Lang.TitleBar.MenuAutoPair, () => Vm.ConfigureWriting(Vm.Writing with { AutoPair = !Vm.Writing.AutoPair }));
+        Vm.RegisterCommand("view.refresh-preview", Lang.TitleBar.RefreshPreview, () => RefreshPreview());
+        Vm.RegisterCommand("view.fullscreen", Lang.TitleBar.MenuFullScreen, ToggleFullScreen);
         RegisterEditorCommands();
     }
 
     private void RegisterEditorCommands()
     {
-        var mermaidLabel = T(VexL.MenuMermaid);
-        Vm.RegisterCommand("edit.undo", VexL.Undo, () => Vm.Undo());
-        Vm.RegisterCommand("edit.redo", VexL.Redo, () => Vm.Redo());
-        Vm.RegisterCommand("edit.bold", VexL.Bold, () => Vm.WrapAtSelection("**"));
-        Vm.RegisterCommand("edit.italic", VexL.Italic, () => Vm.WrapAtSelection("*"));
-        Vm.RegisterCommand("edit.strikethrough", VexL.Strikethrough, () => Vm.WrapAtSelection("~~"));
-        Vm.RegisterCommand("edit.highlight", VexL.Highlight, () => Vm.WrapAtSelection("=="));
-        Vm.RegisterCommand("edit.inline-code", VexL.InlineCode, () => Vm.WrapAtSelection("`"));
-        Vm.RegisterCommand("edit.superscript", VexL.Superscript, () => Vm.WrapAtSelection("^"));
-        Vm.RegisterCommand("edit.subscript", VexL.Subscript, () => Vm.WrapAtSelection("~"));
-        Vm.RegisterCommand("edit.quote", VexL.Quote, () => Vm.ToggleQuote(Vm.EditorSelection().StartOffset));
-        Vm.RegisterCommand("edit.unordered-list", VexL.UnorderedList, () => Vm.ToggleUnorderedList(Vm.EditorSelection().StartOffset));
-        Vm.RegisterCommand("edit.ordered-list", VexL.OrderedList, () => Vm.ToggleOrderedList(Vm.EditorSelection().StartOffset));
-        Vm.RegisterCommand("edit.task-list", VexL.TaskList, () => Vm.ToggleTaskList(Vm.EditorSelection().StartOffset));
-        Vm.RegisterCommand("insert.link", VexL.Link, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"[{T(VexL.SnippetLink)}](https://example.com)"));
-        Vm.RegisterCommand("insert.image", VexL.Image, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"![{T(VexL.SnippetImage)}](image.png)"));
-        Vm.RegisterCommand("insert.table", VexL.Table, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, "\n| | | |\n| --- | --- | --- |\n| | | |\n| | | |\n"));
-        Vm.RegisterCommand("insert.code-block", VexL.CodeBlock, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"\n```\n{T(VexL.SnippetCode)}\n```\n"));
-        Vm.RegisterCommand("insert.math", VexL.MathBlock, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, "\n$$\nx^2 + y^2 = z^2\n$$\n"));
-        Vm.RegisterCommand("insert.rule", VexL.HorizontalRule, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, "\n\n---\n\n"));
-        Vm.RegisterCommand("insert.footnote", VexL.Footnote, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"[^1]\n\n[^1]: {T(VexL.SnippetFootnote)}\n"));
+        var mermaidLabel = T(Lang.FormatToolbar.MenuMermaid);
+        Vm.RegisterCommand("edit.undo", Lang.FormatToolbar.Undo, () => Vm.Undo());
+        Vm.RegisterCommand("edit.redo", Lang.FormatToolbar.Redo, () => Vm.Redo());
+        Vm.RegisterCommand("edit.bold", Lang.EditorPane.Bold, () => Vm.WrapAtSelection("**"));
+        Vm.RegisterCommand("edit.italic", Lang.EditorPane.Italic, () => Vm.WrapAtSelection("*"));
+        Vm.RegisterCommand("edit.strikethrough", Lang.EditorPane.Strikethrough, () => Vm.WrapAtSelection("~~"));
+        Vm.RegisterCommand("edit.highlight", Lang.FormatToolbar.Highlight, () => Vm.WrapAtSelection("=="));
+        Vm.RegisterCommand("edit.inline-code", Lang.EditorPane.InlineCode, () => Vm.WrapAtSelection("`"));
+        Vm.RegisterCommand("edit.superscript", Lang.FormatToolbar.Superscript, () => Vm.WrapAtSelection("^"));
+        Vm.RegisterCommand("edit.subscript", Lang.FormatToolbar.Subscript, () => Vm.WrapAtSelection("~"));
+        Vm.RegisterCommand("edit.quote", Lang.EditorPane.Quote, () => Vm.ToggleQuote(Vm.EditorSelection().StartOffset));
+        Vm.RegisterCommand("edit.unordered-list", Lang.EditorPane.UnorderedList, () => Vm.ToggleUnorderedList(Vm.EditorSelection().StartOffset));
+        Vm.RegisterCommand("edit.ordered-list", Lang.EditorPane.OrderedList, () => Vm.ToggleOrderedList(Vm.EditorSelection().StartOffset));
+        Vm.RegisterCommand("edit.task-list", Lang.EditorPane.TaskList, () => Vm.ToggleTaskList(Vm.EditorSelection().StartOffset));
+        Vm.RegisterCommand("insert.link", Lang.EditorPane.Link, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"[{T(Lang.McpContractTools.SnippetLink)}](https://example.com)"));
+        Vm.RegisterCommand("insert.image", Lang.FormatToolbar.Image, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"![{T(Lang.FormatToolbar.SnippetImage)}](image.png)"));
+        Vm.RegisterCommand("insert.table", Lang.FormatToolbar.Table, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, "\n| | | |\n| --- | --- | --- |\n| | | |\n| | | |\n"));
+        Vm.RegisterCommand("insert.code-block", Lang.FormatToolbar.CodeBlock, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"\n```\n{T(Lang.McpContractTools.SnippetCode)}\n```\n"));
+        Vm.RegisterCommand("insert.math", Lang.FormatToolbar.MathBlock, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, "\n$$\nx^2 + y^2 = z^2\n$$\n"));
+        Vm.RegisterCommand("insert.rule", Lang.FormatToolbar.HorizontalRule, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, "\n\n---\n\n"));
+        Vm.RegisterCommand("insert.footnote", Lang.FormatToolbar.Footnote, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"[^1]\n\n[^1]: {T(Lang.McpContractTools.SnippetFootnote)}\n"));
         foreach (var item in MermaidCatalog.Items)
         {
             var key = item.Key;
@@ -931,6 +932,11 @@ public sealed partial class WorkbenchView
         _aboutVisible.Value = !_aboutVisible.Value;
     }
 
+    private void ToggleLanguageManager()
+    {
+        _languageManagerVisible.Value = !_languageManagerVisible.Value;
+    }
+
     private string McpToken()
     {
         return Vex.Core.Services.AppSettingsStore.Shared.Current.McpAuthorizationToken ?? string.Empty;
@@ -939,7 +945,7 @@ public sealed partial class WorkbenchView
     private void GenerateMcpToken()
     {
         Vm.GenerateMcpToken();
-        Vm.SetStatus(T(VexL.SettingsMcpTokenGenerated));
+        Vm.SetStatus(T(Lang.WorkbenchView.SettingsMcpTokenGenerated));
     }
 
     private void ToggleMcp()
@@ -950,13 +956,13 @@ public sealed partial class WorkbenchView
             _mcpHost = null;
             SettlePendingMcpConfirmation();
             _mcpRunning.Value = false;
-            Vm.SetMcpState(false, Vm.McpPort, Vm.T(VexL.SettingsMcpOff));
+            Vm.SetMcpState(false, Vm.McpPort, Vm.T(Lang.WorkbenchView.SettingsMcpOff));
             return;
         }
         var settings = Vex.Core.Services.AppSettingsStore.Shared.Current;
         if (string.IsNullOrWhiteSpace(settings.McpAuthorizationToken))
         {
-            Vm.SetStatus(Vm.T(VexL.SettingsMcpTokenMissing));
+            Vm.SetStatus(Vm.T(Lang.WorkbenchView.SettingsMcpTokenMissing));
             return;
         }
         var registry = new Vex.Core.Mcp.McpToolRegistry();
@@ -980,14 +986,14 @@ public sealed partial class WorkbenchView
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Mcp] port {port} unavailable: {error}", error);
-            Vm.SetStatus(Vm.T(VexL.McpStatusPortBusy) + " · " + port);
+            Vm.SetStatus(Vm.T(Lang.WorkbenchView.McpStatusPortBusy) + " · " + port);
             return;
         }
         host.Audited += detail => _mcpAudit.Append(
             new Vex.Modules.Mcp.Services.McpAuditEntry(DateTime.Now, "dispatch", 0, detail));
         _mcpHost = host;
         _mcpRunning.Value = true;
-        Vm.SetMcpState(true, port, Vm.T(VexL.SettingsMcpOn) + " " + host.Endpoint);
+        Vm.SetMcpState(true, port, Vm.T(Lang.WorkbenchView.SettingsMcpOn) + " " + host.Endpoint);
     }
 
     private Task<Vex.Modules.Mcp.Services.McpConfirmationDecision> ShowMcpConfirmationAsync(string toolName, string argumentsJson)
@@ -1033,7 +1039,7 @@ public sealed partial class WorkbenchView
             approved, _mcpConfirmRemember.Peek()));
         if (approved is false)
         {
-            Vm.SetStatus(Vm.T(VexL.McpOperationRejected));
+            Vm.SetStatus(Vm.T(Lang.WorkbenchView.McpOperationRejected));
         }
     }
 
@@ -1076,7 +1082,7 @@ public sealed partial class WorkbenchView
         {
             return false;
         }
-        var suggested = T(VexL.PasteImagePrefix) + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture) + ".png";
+        var suggested = T(Lang.WorkbenchView.PasteImagePrefix) + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture) + ".png";
         var relative = await Vm.SaveImageAsync(bytes, suggested);
         if (relative is null)
         {
@@ -1101,8 +1107,8 @@ public sealed partial class WorkbenchView
         }
         Vm.InsertAt(Vm.EditorSelection().StartOffset, result.Markdown);
         Vm.SetStatus(result.HasLoss
-            ? Vm.T(VexL.WorkbenchPasteLossFormat, result.LostImages, result.LostColors)
-            : Vm.T(VexL.WorkbenchPasteConverted));
+            ? Vm.T(Lang.WorkbenchView.WorkbenchPasteLossFormat, result.LostImages, result.LostColors)
+            : Vm.T(Lang.WorkbenchView.WorkbenchPasteConverted));
         e.PreventDefault();
         return true;
     }
@@ -1208,7 +1214,7 @@ public sealed partial class WorkbenchView
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[DropImage] {error}", error);
-            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenFile));
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageCannotOpenFile));
         }
     }
 
@@ -1353,7 +1359,7 @@ public sealed partial class WorkbenchView
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Document.Delete] {error.Message}", error);
-            Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageActionFailed));
         }
     }
 
@@ -1731,18 +1737,18 @@ public sealed partial class WorkbenchView
     private void GuideComplete() => Vm.SetGuideGateReady(true);
 
     private void GuideLayout(string layout, string hint, Action next) =>
-        GuideGate("layout-trigger", VexL.GuideGateLayout, () => HasClass(Root!.RootElement, "layout-picker"),
+        GuideGate("layout-trigger", Lang.GuideBar.GuideGateLayout, () => HasClass(Root!.RootElement, "layout-picker"),
             () => GuideGate("preset-" + layout, hint, () => Vm.Layout == layout && !HasClass(Root!.RootElement, "layout-picker"), next));
 
     private void RunActInstantSource()
     {
         Vm.SetLayout("instant");
-        SetGuideTarget(null, VexL.GuideAct1Step1, "text");
+        SetGuideTarget(null, Lang.WorkbenchViewModel.GuideAct1Step1, "text");
         GuideType(GuideScript.Stage0, 28, () =>
-            GuideLayout("source", VexL.GuideGateLayoutSource, () =>
+            GuideLayout("source", Lang.WorkbenchView.GuideGateLayoutSource, () =>
             {
                 GuideSet(GuideScript.Stage1);
-                GuideLayout("instant", VexL.GuideGateLayoutInstant,
+                GuideLayout("instant", Lang.WorkbenchView.GuideGateLayoutInstant,
                     () => GuideType(GuideScript.Stage1WithEnding, 24, GuideComplete));
             }));
     }
@@ -1751,8 +1757,8 @@ public sealed partial class WorkbenchView
     {
         Vm.SetLayout("instant");
         _outlineVisible.Value = false;
-        GuideGate("outline-toggle", VexL.GuideGateOutline, () => _outlineVisible.Peek(),
-            () => GuideGate("guide-map", VexL.GuideGateLayoutMap, () => Vm.Layout == "map", GuideComplete));
+        GuideGate("outline-toggle", Lang.GuideBar.GuideGateOutline, () => _outlineVisible.Peek(),
+            () => GuideGate("guide-map", Lang.WorkbenchView.GuideGateLayoutMap, () => Vm.Layout == "map", GuideComplete));
     }
 
     private void RunActTypography()
@@ -1760,14 +1766,14 @@ public sealed partial class WorkbenchView
         _outlineVisible.Value = false;
         Vm.SetLayout("read");
         var initialKey = Vm.TypographyKey;
-        GuideGate("type-trigger", VexL.GuideGateTypography, () => HasClass(Root!.RootElement, "type-cards"),
-            () => GuideGate("type-card", VexL.GuideGateTypography, () => Vm.TypographyKey != initialKey, GuideComplete));
+        GuideGate("type-trigger", Lang.WorkbenchView.GuideGateTypography, () => HasClass(Root!.RootElement, "type-cards"),
+            () => GuideGate("type-card", Lang.WorkbenchView.GuideGateTypography, () => Vm.TypographyKey != initialKey, GuideComplete));
     }
 
     private void RunActMermaid()
     {
         GuideSet(GuideScript.Stage1WithEnding);
-        GuideLayout("source-render", VexL.WSSourceRender, () =>
+        GuideLayout("source-render", Lang.WorkbenchToolbar.WSSourceRender, () =>
         {
             GuideSet(GuideScript.Stage2);
             var run = _guideActRun;
@@ -1781,15 +1787,15 @@ public sealed partial class WorkbenchView
     }
 
     private void WaitForPresentationExit() =>
-        GuideGate("deck-exit", VexL.WBPresentationExit, () => !Vm.IsPresenting, GuideComplete);
+        GuideGate("deck-exit", Lang.PresentationBar.WBPresentationExit, () => !Vm.IsPresenting, GuideComplete);
 
     private void RunActPresentation() =>
-        GuideGate("guide-view", VexL.MenuView, () => HasClass(Root!.RootElement, "present"),
-            () => GuideGate("present", VexL.PresentationStart, () => Vm.IsPresenting, WaitForPresentationExit));
+        GuideGate("guide-view", Lang.WorkbenchViewModel.MenuView, () => HasClass(Root!.RootElement, "present"),
+            () => GuideGate("present", Lang.WorkbenchView.PresentationStart, () => Vm.IsPresenting, WaitForPresentationExit));
 
     private void RunActSaveShare() =>
-        GuideGate("guide-file", VexL.MenuFile, () => HasClass(Root!.RootElement, "file-flyout"),
-            () => GuideGate("file-export", VexL.Export, () => HasClass(Root!.RootElement, "export-list"), GuideComplete));
+        GuideGate("guide-file", Lang.WorkbenchViewModel.MenuFile, () => HasClass(Root!.RootElement, "file-flyout"),
+            () => GuideGate("file-export", Lang.WorkbenchView.Export, () => HasClass(Root!.RootElement, "export-list"), GuideComplete));
 
     private void RestoreGuideSession()
     {
@@ -1820,14 +1826,14 @@ public sealed partial class WorkbenchView
         if (Root?.StorageProvider is not { } storage) return;
         try
         {
-            var folder = await storage.OpenFolderAsync(new FilePickerOptions { Title = T(VexL.OpenFolder) });
+            var folder = await storage.OpenFolderAsync(new FilePickerOptions { Title = T(Lang.FileTreeView.OpenFolder) });
             if (folder is null) return;
             Vm.RequestFolder(folder.Path);
         }
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[OpenFolder] {error}", error);
-            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenFolder));
+            Vm.SetStatus(T(Lang.GitViewModel.ErrorMessageCannotOpenFolder));
         }
     }
 
@@ -1838,8 +1844,8 @@ public sealed partial class WorkbenchView
         {
             var file = await storage.OpenFileAsync(new FilePickerOptions
             {
-                Title = T(VexL.DialogOpenMarkdownTitle),
-                FileTypes = { new FilePickerFileType(T(VexL.ExportFormatDocument))
+                Title = T(Lang.WorkbenchView.DialogOpenMarkdownTitle),
+                FileTypes = { new FilePickerFileType(T(Lang.MapPane.ExportFormatDocument))
                     { Patterns = { "*.md", "*.markdown", "*.mdown", "*.txt" } } }
             });
             if (file is not null) await OpenDocumentGuardedAsync(file.Path);
@@ -1847,7 +1853,7 @@ public sealed partial class WorkbenchView
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[OpenPicker] {error}", error);
-            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenFile));
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageCannotOpenFile));
         }
     }
 
@@ -1864,8 +1870,8 @@ public sealed partial class WorkbenchView
                 if (Root?.StorageProvider is not { } storage) return false;
                 var file = await storage.SaveFileAsync(new FilePickerOptions
                 {
-                    Title = T(VexL.WorkbenchSaveAs),
-                    SuggestedFileName = Vm.FileName ?? T(VexL.WorkbenchUntitledTitle) + ".md",
+                    Title = T(Lang.WorkbenchView.WorkbenchSaveAs),
+                    SuggestedFileName = Vm.FileName ?? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle) + ".md",
                     DefaultExtension = "md"
                 });
                 if (file is null) return false;
@@ -1887,7 +1893,7 @@ public sealed partial class WorkbenchView
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Save] {error}", error);
             Vm.NotifySaveFailure(path ?? string.Empty);
-            Vm.SetStatus(Vm.T(VexL.ErrorMessageCannotSaveFormat, path ?? T(VexL.WorkbenchUntitledTitle)));
+            Vm.SetStatus(Vm.T(Lang.WorkbenchViewModel.ErrorMessageCannotSaveFormat, path ?? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle)));
         }
         return false;
     }
@@ -1925,7 +1931,7 @@ public sealed partial class WorkbenchView
 
     private void ShowToast(string message)
     {
-        if (string.IsNullOrWhiteSpace(message) || message == Vm.T(VexL.WorkbenchReady)) return;
+        if (string.IsNullOrWhiteSpace(message) || message == Vm.T(Lang.WorkbenchViewModel.WorkbenchReady)) return;
         _toast.Value = message;
         _toastEpoch++;
         var epoch = _toastEpoch;
@@ -1953,7 +1959,7 @@ public sealed partial class WorkbenchView
         {
             var window = new Window(new WindowOptions
             {
-                Title = T(VexL.UpdateCheck),
+                Title = T(Lang.UpdateWindowView.UpdateCheck),
                 Size = new Size(620, 620),
                 Icon = AppIcon.TryLoad(),
             })
@@ -1969,14 +1975,14 @@ public sealed partial class WorkbenchView
     {
         if (WindowManager is not { SupportsMultipleWindows: true } manager)
         {
-            Vm.SetStatus(T(VexL.OpenInNewWindow) + " · " + T(VexL.ErrorMessageCannotOpenLocationFormat));
+            Vm.SetStatus(T(Lang.FileTreeView.OpenInNewWindow) + " · " + T(Lang.WorkbenchView.ErrorMessageCannotOpenLocationFormat));
             return;
         }
         var key = "app-window:" + Guid.NewGuid().ToString("N");
         manager.OpenOrActivate(key, () =>
         {
             var session = Vm.CreateWindowSession();
-            var window = new Window(AppWindowFactory.CreateWorkbenchOptions(Vm.T(VexL.AppTitle)));
+            var window = new Window(AppWindowFactory.CreateWorkbenchOptions(Vm.T(Lang.WorkbenchView.AppTitle)));
             AppWindowFactory.AttachWindowChrome(window);
             window.Content = new WorkbenchView { Vm = session };
             window.Closed += _ => session.EndWindowSession();
@@ -1989,12 +1995,12 @@ public sealed partial class WorkbenchView
         var folder = Vex.Core.Services.BundledDocuments.SamplesFolder;
         if (!Directory.Exists(folder))
         {
-            Vm.SetStatus(T(VexL.HelpDetailDocumentNotFound));
+            Vm.SetStatus(T(Lang.WorkbenchView.HelpDetailDocumentNotFound));
             return;
         }
         if (!Vex.Core.Shell.ShellOpenService.Open(folder))
         {
-            Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageActionFailed));
         }
     }
 
@@ -2002,7 +2008,7 @@ public sealed partial class WorkbenchView
     {
         if (Vm.FilePath is not { Length: > 0 } path)
         {
-            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenLocationFormat));
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageCannotOpenLocationFormat));
             return;
         }
         try
@@ -2012,7 +2018,7 @@ public sealed partial class WorkbenchView
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[WorkbenchView] {error}", error);
-            Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageActionFailed));
         }
     }
 
@@ -2023,7 +2029,7 @@ public sealed partial class WorkbenchView
         {
             var file = await storage.OpenFileAsync(new FilePickerOptions
             {
-                Title = T(VexL.MenuImportHtml),
+                Title = T(Lang.WorkbenchView.MenuImportHtml),
                 FileTypes = { new FilePickerFileType("HTML") { Patterns = { "*.html", "*.htm" } } }
             });
             if (file is null) return;
@@ -2036,7 +2042,7 @@ public sealed partial class WorkbenchView
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[ImportHtml] {error}", error);
-            Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageActionFailed));
         }
     }
 
@@ -2058,7 +2064,7 @@ public sealed partial class WorkbenchView
         catch (Exception error)
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[ImportConverted] {error}", error);
-            Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageActionFailed));
         }
     }
 
@@ -2066,7 +2072,7 @@ public sealed partial class WorkbenchView
     {
         if (Vm.FilePath is not { Length: > 0 } path)
         {
-            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenLocationFormat));
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageCannotOpenLocationFormat));
             return;
         }
         await GuardAsync(_ => Vm.ReopenAsync(path, encoding), path);
@@ -2087,7 +2093,7 @@ public sealed partial class WorkbenchView
         }
         if (root is not { Length: > 0 })
         {
-            Vm.SetStatus(T(VexL.ErrorMessageCannotOpenLocationFormat));
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageCannotOpenLocationFormat));
             return;
         }
         RequestRemoveRoot(root);
@@ -2134,13 +2140,13 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("file.export-" + extension, label, () => _ = ExportAsync(extension, label));
 
     private void RegisterExportDefault() =>
-        Vm.RegisterCommand("file.export-default", VexL.Export, () => _ = ExportDefaultAsync());
+        Vm.RegisterCommand("file.export-default", Lang.WorkbenchView.Export, () => _ = ExportDefaultAsync());
 
     private async Task ExportDefaultAsync()
     {
         var extension = Vm.DefaultExportFormat;
         var directory = Vm.DefaultExportDirectory;
-        var name = Path.ChangeExtension(Vm.FileName ?? T(VexL.WorkbenchUntitledTitle), extension);
+        var name = Path.ChangeExtension(Vm.FileName ?? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle), extension);
         if (directory.Length > 0 && Directory.Exists(directory))
         {
             var target = Path.Combine(directory, name);
@@ -2153,11 +2159,11 @@ public sealed partial class WorkbenchView
             catch (Exception error)
             {
                 ShowExportError(name, error, ExportDefaultAsync);
-                Vm.SetStatus(Vm.T(VexL.ErrorMessageCannotExportFormat, name));
+                Vm.SetStatus(Vm.T(Lang.WorkbenchView.ErrorMessageCannotExportFormat, name));
                 return;
             }
         }
-        await ExportAsync(extension, VexL.Export);
+        await ExportAsync(extension, Lang.WorkbenchView.Export);
     }
 
     private void FinishExport(string target)
@@ -2171,7 +2177,7 @@ public sealed partial class WorkbenchView
     private async Task ExportAsync(string extension, string label)
     {
         if (Root?.StorageProvider is not { } storage) return;
-        var name = Path.ChangeExtension(Vm.FileName ?? T(VexL.WorkbenchUntitledTitle), extension);
+        var name = Path.ChangeExtension(Vm.FileName ?? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle), extension);
         try
         {
             var file = await storage.SaveFileAsync(new FilePickerOptions
@@ -2189,7 +2195,7 @@ public sealed partial class WorkbenchView
         catch (Exception error)
         {
             ShowExportError(name, error, () => ExportAsync(extension, label));
-            Vm.SetStatus(Vm.T(VexL.ErrorMessageCannotExportFormat, name));
+            Vm.SetStatus(Vm.T(Lang.WorkbenchView.ErrorMessageCannotExportFormat, name));
         }
     }
 
@@ -2229,7 +2235,7 @@ public sealed partial class WorkbenchView
         if (clipboard is null) return;
         try
         {
-            if (await clipboard.SetTextAsync(detail)) Vm.SetStatus(T(VexL.WorkbenchCopied));
+            if (await clipboard.SetTextAsync(detail)) Vm.SetStatus(T(Lang.WorkbenchView.WorkbenchCopied));
         }
         catch (Exception error)
         {
@@ -2251,7 +2257,7 @@ public sealed partial class WorkbenchView
         {
             if (clipboard is not null && await clipboard.SetTextAsync(text))
             {
-                Vm.SetStatus(T(VexL.WorkbenchCopied));
+                Vm.SetStatus(T(Lang.WorkbenchView.WorkbenchCopied));
                 return;
             }
         }
@@ -2259,7 +2265,7 @@ public sealed partial class WorkbenchView
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Clipboard] {error}", error);
         }
-        Vm.SetStatus(T(VexL.StatusShareUnavailable));
+        Vm.SetStatus(T(Lang.WorkbenchView.StatusShareUnavailable));
     }
 
     private async Task CopyDocumentAsync(SocialCopyTarget? platform)
@@ -2283,7 +2289,7 @@ public sealed partial class WorkbenchView
                 }
                 else
                 {
-                    Vm.SetStatus(platform is null ? T(VexL.WorkbenchCopied) : Vm.T(VexL.StatusCopiedHtmlToPlatformFormat, T(platform == SocialCopyTarget.Juejin ? VexL.CopyPlatformJuejin : VexL.CopyPlatformZhihu)));
+                    Vm.SetStatus(platform is null ? T(Lang.WorkbenchView.WorkbenchCopied) : Vm.T(Lang.WorkbenchView.StatusCopiedHtmlToPlatformFormat, T(platform == SocialCopyTarget.Juejin ? Lang.WorkbenchView.CopyPlatformJuejin : Lang.WorkbenchView.CopyPlatformZhihu)));
                 }
                 return;
             }
@@ -2292,22 +2298,22 @@ public sealed partial class WorkbenchView
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[Clipboard] {error}", error);
         }
-        Vm.SetStatus(T(VexL.StatusShareUnavailable));
+        Vm.SetStatus(T(Lang.WorkbenchView.StatusShareUnavailable));
     }
 
     private void SetWechatAuditStatus()
     {
         var report = Vex.Core.Export.WechatPublishAudit.Analyze(Vm.Markdown);
         Vm.SetStatus(report.HasWarnings
-            ? Vm.T(VexL.WechatAuditSummaryFormat, report.ExternalLinks, report.RemoteImages, report.MermaidBlocks, report.MathBlocks, report.HtmlBlocks, report.WordCount)
-            : T(VexL.WechatAuditClean));
+            ? Vm.T(Lang.WorkbenchView.WechatAuditSummaryFormat, report.ExternalLinks, report.RemoteImages, report.MermaidBlocks, report.MathBlocks, report.HtmlBlocks, report.WordCount)
+            : T(Lang.WorkbenchView.WechatAuditClean));
     }
 
     private void OpenHelpUrl(string url)
     {
         if (!Vex.Core.Shell.ShellOpenService.Open(url))
         {
-            Vm.SetStatus(T(VexL.ErrorMessageActionFailed));
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageActionFailed));
         }
     }
 
@@ -2349,13 +2355,13 @@ public sealed partial class WorkbenchView
                 && (HostWindow?.ClientSize.Width ?? float.MaxValue) < 1250)
             {
                 ToggleFileList();
-                ShowToast(T(VexL.ToastFileNavCollapsed));
+                ShowToast(T(Lang.WorkbenchView.ToastFileNavCollapsed));
             }
             if (_layout.Value == "read" && previousLayout != "read" && _singleViewFiles.Peek())
             {
                 _readSavedFiles = _fileListVisible.Peek();
                 _singleViewFiles.Value = false;
-                if (!_gitVisible.Peek() && !Vm.IsFocusMode) ShowToast(T(VexL.ToastFileNavCollapsed));
+                if (!_gitVisible.Peek() && !Vm.IsFocusMode) ShowToast(T(Lang.WorkbenchView.ToastFileNavCollapsed));
             }
         }
         if (e.PropertyName == nameof(WorkbenchViewModel.IsGitVisible))

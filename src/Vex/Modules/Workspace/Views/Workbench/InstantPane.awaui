@@ -5,7 +5,7 @@
         @if (Blocks().Count == 0)
         {
             <div class="instant-block empty-block" @onkeydown="OnEditorKeyDown">
-                <TextBox Class="empty-editor" Watermark="@T(VexL.WorkbenchEditorPlaceholder)" Text="@_draft.Value" TextChanged="OnDraftInput" AcceptsReturn="true" />
+                <TextBox Class="empty-editor" Watermark="@T(Lang.InstantPane.WorkbenchEditorPlaceholder)" Text="@_draft.Value" TextChanged="OnDraftInput" AcceptsReturn="true" />
             </div>
         }
         @foreach (var block in Blocks())
@@ -15,7 +15,7 @@
                 <div @key="block.Index" class="instant-block editing" data-level="@BlockLevel(block)" @onkeydown="OnEditorKeyDown">
                     @if (_selectionBar?.Value ?? false)
                     {
-                        <div class="selection-bar" role="toolbar" aria-label="@T(VexL.SelectionToolbarLabel)">
+                        <div class="selection-bar" role="toolbar" aria-label="@T(Lang.InstantPane.SelectionToolbarLabel)">
                             <div class="selection-bar-item" role="button" @onclick='() => ApplySelectionWrap("**")'><text>B</text></div>
                             <div class="selection-bar-item" role="button" @onclick='() => ApplySelectionWrap("*")'><text>I</text></div>
                             <div class="selection-bar-item" role="button" @onclick='() => ApplySelectionWrap("~~")'><text>S</text></div>
@@ -44,7 +44,7 @@
             {
                 <div @key="block.Index" class="instant-block">
                     <div class="md-frontmatter">
-                        <text class="fm-title">@T(VexL.FrontMatterTitle)</text>
+                        <text class="fm-title">@T(Lang.InstantPane.FrontMatterTitle)</text>
                         @foreach (var entry in Vm.FrontMatterEntries)
                         {
                             <div @key="entry.Key" class="fm-row">
@@ -213,7 +213,7 @@
     </div>
     @if (!Reader)
     {
-        <text class="instant-hint">@T(VexL.WBInstantHint)</text>
+        <text class="instant-hint">@T(Lang.InstantPane.WBInstantHint)</text>
     }
     @if (_blockMenu?.Value is { } menuBlock)
     {
@@ -221,20 +221,20 @@
         <div class="block-context-menu" style="position:fixed; left:@(_blockMenuX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_blockMenuY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="menu">
             @if (menuBlock.Kind != "table")
             {
-                <div class="menu-group-label">@T(VexL.ElementMenuConvertTo)</div>
-                <div class="menu-item act-to-heading1" @onclick='() => ConvertBlock(menuBlock, "heading1")'>@T(VexL.Heading1)</div>
-                <div class="menu-item act-to-heading2" @onclick='() => ConvertBlock(menuBlock, "heading2")'>@T(VexL.Heading2)</div>
-                <div class="menu-item act-to-heading3" @onclick='() => ConvertBlock(menuBlock, "heading3")'>@T(VexL.Heading3)</div>
-                <div class="menu-item act-to-paragraph" @onclick='() => ConvertBlock(menuBlock, "paragraph")'>@T(VexL.Paragraph)</div>
+                <div class="menu-group-label">@T(Lang.InstantPane.ElementMenuConvertTo)</div>
+                <div class="menu-item act-to-heading1" @onclick='() => ConvertBlock(menuBlock, "heading1")'>@T(Lang.EditorPane.Heading1)</div>
+                <div class="menu-item act-to-heading2" @onclick='() => ConvertBlock(menuBlock, "heading2")'>@T(Lang.EditorPane.Heading2)</div>
+                <div class="menu-item act-to-heading3" @onclick='() => ConvertBlock(menuBlock, "heading3")'>@T(Lang.FormatToolbar.Heading3)</div>
+                <div class="menu-item act-to-paragraph" @onclick='() => ConvertBlock(menuBlock, "paragraph")'>@T(Lang.InstantPane.Paragraph)</div>
                 <div class="menu-sep" role="separator"></div>
-                <div class="menu-item act-to-quote" @onclick='() => ConvertBlock(menuBlock, "quote")'>@T(VexL.Quote)</div>
-                <div class="menu-item act-to-list" @onclick='() => ConvertBlock(menuBlock, "list")'>@T(VexL.UnorderedList)</div>
-                <div class="menu-item act-to-ordered" @onclick='() => ConvertBlock(menuBlock, "ordered")'>@T(VexL.OrderedList)</div>
-                <div class="menu-item act-to-task" @onclick='() => ConvertBlock(menuBlock, "task")'>@T(VexL.TaskList)</div>
+                <div class="menu-item act-to-quote" @onclick='() => ConvertBlock(menuBlock, "quote")'>@T(Lang.EditorPane.Quote)</div>
+                <div class="menu-item act-to-list" @onclick='() => ConvertBlock(menuBlock, "list")'>@T(Lang.EditorPane.UnorderedList)</div>
+                <div class="menu-item act-to-ordered" @onclick='() => ConvertBlock(menuBlock, "ordered")'>@T(Lang.EditorPane.OrderedList)</div>
+                <div class="menu-item act-to-task" @onclick='() => ConvertBlock(menuBlock, "task")'>@T(Lang.EditorPane.TaskList)</div>
                 <div class="menu-sep" role="separator"></div>
             }
-            <div class="menu-item act-block-copy" @onclick="() => CopyBlock(menuBlock)">@T(VexL.CopyBlock)</div>
-            <div class="menu-item act-block-delete" @onclick="() => DeleteBlock(menuBlock)">@T(VexL.DeleteBlock)</div>
+            <div class="menu-item act-block-copy" @onclick="() => CopyBlock(menuBlock)">@T(Lang.InstantPane.CopyBlock)</div>
+            <div class="menu-item act-block-delete" @onclick="() => DeleteBlock(menuBlock)">@T(Lang.InstantPane.DeleteBlock)</div>
         </div>
     }
     <DocumentWatermark Vm="@Vm" />
@@ -243,8 +243,8 @@
         <div class="overlay-layer">
             <div class="app-dialog table-preview">
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(VexL.TablePreview)</text>
-                    <Button Class="panel-close close-table" @onclick="CloseTable">@T(VexL.Close)</Button>
+                    <text class="dlg-title">@T(Lang.DocumentGrid.TablePreview)</text>
+                    <Button Class="panel-close close-table" @onclick="CloseTable">@T(Lang.WorkbenchView.Close)</Button>
                 </div>
                 <div class="dlg-body">
                     <DocumentGrid @key="(Pipeline.Services, Pipeline.ImageBaseUri)" Vm="@Vm" Table="@preview" Services="@Pipeline.Services" Style="@BuildCellStyle()" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" />
