@@ -220,7 +220,7 @@ public sealed class TableBlockView : BlockView
         protected override Node Build()
         {
             var style = Context.Style;
-            var visible = Hovered.Value || Copied.Value;
+            var visible = true;
             var copied = Copied.Value;
             var actions = new NodeList(4);
             MarkdownActionButton.AddPluginActions(actions, Context, BlockActionTargets.Table, Table, Owner);

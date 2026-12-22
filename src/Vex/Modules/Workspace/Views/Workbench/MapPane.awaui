@@ -358,6 +358,15 @@
         overflow: hidden;
         cursor: pointer;
         z-index: 30;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.18s ease;
+    }
+
+    .map-viewport:hover .map-minimap,
+    .map-minimap:focus-within {
+        opacity: 1;
+        pointer-events: auto;
     }
 
     .map-minimap-surface {
