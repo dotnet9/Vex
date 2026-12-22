@@ -58,7 +58,7 @@ public sealed class SelectionController
         if (e.Button != PointerButtons.Left) return;
         if (_host.IsHostContent(e.Target)) return;
 
-        _host.HostElement?.Focus();
+        _host.HostElement?.Focus(new FocusOptions { PreventScroll = true });
         var now = StreamClock.Now;
         if (now - _lastClickTime <= MultiClickInterval
             && Math.Abs(e.Position.X - _lastClickPoint.X) <= 6
