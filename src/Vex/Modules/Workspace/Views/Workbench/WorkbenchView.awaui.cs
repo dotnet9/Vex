@@ -26,7 +26,6 @@ public sealed partial class WorkbenchView
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
 
-    private readonly HtmlPasteConverter _pasteConverter = new();
 
     private readonly State<bool> _paletteVisible = new(false);
     private readonly State<bool> _settingsVisible = new(false);
@@ -1069,69 +1068,9 @@ public sealed partial class WorkbenchView
         {
             return;
         }
-        if (await TryPasteImageAsync(clipboard, e))
+        if (await Vm.PasteSmartAsync(clipboard))
         {
-            return;
-        }
-        if (await TryPasteHtmlAsync(clipboard, e))
-        {
-            return;
-        }
-    }
-
-    private async Task<bool> TryPasteImageAsync(AwAUI.Platform.Clipboard clipboard, KeyEvent e)
-    {
-        var image = await clipboard.GetImageAsync();
-        if (image is null)
-        {
-            return false;
-        }
-        var bytes = EncodeImage(image);
-        if (bytes is null)
-        {
-            return false;
-        }
-        var suggested = T(Lang.WorkbenchView.PasteImagePrefix) + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture) + ".png";
-        var relative = await Vm.SaveImageAsync(bytes, suggested);
-        if (relative is null)
-        {
-            return false;
-        }
-        Vm.InsertImage(relative);
-        e.PreventDefault();
-        return true;
-    }
-
-    private async Task<bool> TryPasteHtmlAsync(AwAUI.Platform.Clipboard clipboard, KeyEvent e)
-    {
-        var html = await clipboard.GetHtmlAsync();
-        if (string.IsNullOrWhiteSpace(html))
-        {
-            return false;
-        }
-        var result = _pasteConverter.Analyze(html);
-        if (string.IsNullOrWhiteSpace(result.Markdown))
-        {
-            return false;
-        }
-        Vm.InsertAt(Vm.EditorSelection().StartOffset, result.Markdown);
-        Vm.SetStatus(result.HasLoss
-            ? Vm.T(Lang.WorkbenchView.WorkbenchPasteLossFormat, result.LostImages, result.LostColors)
-            : Vm.T(Lang.WorkbenchView.WorkbenchPasteConverted));
-        e.PreventDefault();
-        return true;
-    }
-
-    private static byte[]? EncodeImage(AwAUI.Graphics.Bitmap image)
-    {
-        try
-        {
-            return AwAUI.Imaging.PngCodec.Encode(image);
-        }
-        catch (Exception error)
-        {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[EncodeImage] {error}", error);
-            return null;
+            e.PreventDefault();
         }
     }
 
@@ -2049,7 +1988,7 @@ public sealed partial class WorkbenchView
             await using var stream = await file.OpenReadAsync();
             using var reader = new StreamReader(stream);
             var html = await reader.ReadToEndAsync();
-            var markdown = _pasteConverter.Convert(html);
+            var markdown = new Vex.Core.Paste.HtmlPasteConverter().Convert(html);
             await GuardAsync(() => Vm.ImportDocument(markdown));
         }
         catch (Exception error)
