@@ -192,16 +192,6 @@
       "GitSyncFailed": "同步失敗",
       "GitPrefIdentityInvalid": "名稱與信箱皆不可空白"
     },
-    "GitCli": {
-      "GitCliRepositoryPathRequired": "git-run 需要儲存庫路徑。",
-      "GitCliActionRequired": "git-run 需要動作。",
-      "GitCliTagNameRequired": "tag 需要名稱。",
-      "GitCliPushTagNameRequired": "push-tag 需要名稱。",
-      "GitCliUnknownActionFormat": "未知 git 動作：{0}",
-      "GitCliNotARepositoryFormat": "路徑不是 Git 儲存庫：{0}",
-      "GitCliCommitMessageRequired": "commit 需要提交訊息。",
-      "GitCliNoChangesToCommit": "沒有可提交的變更。"
-    },
     "InstantPane": {
       "SlashInsertCallout": "> !tip] 提示內容",
       "SlashInsertTable": "| 列一 | 列二 |\n| --- | --- |\n| 內容 | 內容 |",

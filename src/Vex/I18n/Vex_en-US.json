@@ -192,16 +192,6 @@
       "GitSyncFailed": "Sync failed",
       "GitPrefIdentityInvalid": "Name and email cannot be empty"
     },
-    "GitCli": {
-      "GitCliRepositoryPathRequired": "git-run requires a repository path.",
-      "GitCliActionRequired": "git-run requires an action.",
-      "GitCliTagNameRequired": "tag requires a name.",
-      "GitCliPushTagNameRequired": "push-tag requires a name.",
-      "GitCliUnknownActionFormat": "Unknown git action: {0}",
-      "GitCliNotARepositoryFormat": "Path is not a Git repository: {0}",
-      "GitCliCommitMessageRequired": "commit requires a message.",
-      "GitCliNoChangesToCommit": "No changes to commit."
-    },
     "InstantPane": {
       "SlashInsertCallout": "> !tip] Callout text",
       "SlashInsertTable": "| Column 1 | Column 2 |\n| --- | --- |\n| Text | Text |",

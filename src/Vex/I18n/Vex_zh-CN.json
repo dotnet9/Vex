@@ -192,16 +192,6 @@
       "GitSyncFailed": "同步失败",
       "GitPrefIdentityInvalid": "用户名与邮箱均不能为空"
     },
-    "GitCli": {
-      "GitCliRepositoryPathRequired": "git-run 需要仓库路径。",
-      "GitCliActionRequired": "git-run 需要动作。",
-      "GitCliTagNameRequired": "tag 需要名称。",
-      "GitCliPushTagNameRequired": "push-tag 需要名称。",
-      "GitCliUnknownActionFormat": "未知 git 动作：{0}",
-      "GitCliNotARepositoryFormat": "路径不是 Git 仓库：{0}",
-      "GitCliCommitMessageRequired": "commit 需要提交信息。",
-      "GitCliNoChangesToCommit": "没有可提交的变更。"
-    },
     "InstantPane": {
       "SlashInsertCallout": "> !tip] 提示内容",
       "SlashInsertTable": "| 列一 | 列二 |\n| --- | --- |\n| 内容 | 内容 |",

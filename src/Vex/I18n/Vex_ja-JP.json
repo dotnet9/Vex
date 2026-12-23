@@ -192,16 +192,6 @@
       "GitSyncFailed": "同期に失敗しました",
       "GitPrefIdentityInvalid": "名前とメールは空にできません"
     },
-    "GitCli": {
-      "GitCliRepositoryPathRequired": "git-run にはリポジトリパスが必要です。",
-      "GitCliActionRequired": "git-run にはアクションが必要です。",
-      "GitCliTagNameRequired": "tag には名前が必要です。",
-      "GitCliPushTagNameRequired": "push-tag には名前が必要です。",
-      "GitCliUnknownActionFormat": "不明な git アクション：{0}",
-      "GitCliNotARepositoryFormat": "パスは Git リポジトリではありません：{0}",
-      "GitCliCommitMessageRequired": "commit にはコミットメッセージが必要です。",
-      "GitCliNoChangesToCommit": "コミット可能な変更がありません。"
-    },
     "InstantPane": {
       "SlashInsertCallout": "> !tip] コールアウト内容",
       "SlashInsertTable": "| 列 1 | 列 2 |\n| --- | --- |\n| 内容 | 内容 |",
