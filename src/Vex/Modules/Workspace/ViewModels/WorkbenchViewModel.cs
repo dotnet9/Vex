@@ -433,9 +433,14 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         var document = new MarkdownExportDocument(Store.Markdown, Store.FilePath);
         var css = format == "html" && HtmlTypographyExport ? _typographyService.BuildExportCss(TypographyKey, dark ?? ThemeService.Theme == "dark") : null;
+        return ExportService.ExportAsync(document, format, outputPath, css, BuildExportStyle(dark), WatermarkExport());
+    }
+
+    private MarkdownExportStyle BuildExportStyle(bool? dark)
+    {
         var metrics = _typographyService.ReadingMetrics(TypographyKey, ThemeService.MarkdownDensity);
         var accent = _typographyService.Decoration(TypographyKey, false);
-        var style = MarkdownExportStyle.Resolve(TypographyKey, ThemeService.MarkdownDensity) with
+        return MarkdownExportStyle.Resolve(TypographyKey, ThemeService.MarkdownDensity) with
         {
             BodyFontSize = metrics.Size,
             LineHeightRatio = metrics.Leading,
@@ -444,7 +449,6 @@ public sealed class WorkbenchViewModel : ObservableObject
             PdfSize = PdfSize,
             PdfMargin = PdfMargin
         };
-        return ExportService.ExportAsync(document, format, outputPath, css, style, WatermarkExport());
     }
 
     private MarkdownWatermarkOptions? WatermarkExport() =>
@@ -462,9 +466,14 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         var folder = Path.Combine(Path.GetTempPath(), "Vex", "PrintPreview");
         Directory.CreateDirectory(folder);
-        var stem = SanitizePrintFileName(Store.FilePath is null ? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle) : Path.GetFileNameWithoutExtension(Store.FilePath));
+        var untitled = T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle);
+        var stem = SanitizePrintFileName(Store.FilePath is null ? untitled : Path.GetFileNameWithoutExtension(Store.FilePath));
         var path = Path.Combine(folder, stem + "-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".html");
-        await WriteExportAsync("html", path, ThemeService.Theme == "dark");
+        var css = HtmlTypographyExport ? _typographyService.BuildExportCss(TypographyKey, ThemeService.Theme == "dark") : null;
+        var title = OutlineService.Extract(Store.Markdown).FirstOrDefault()?.Title ?? untitled;
+        var footer = Store.FilePath ?? stem;
+        await ExportService.ExportPrintAsync(new MarkdownExportDocument(Store.Markdown, Store.FilePath),
+            path, title, footer, css, BuildExportStyle(ThemeService.Theme == "dark"), WatermarkExport());
         if (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true }) is null)
         {
             SetStatus(T(Lang.WorkbenchViewModel.ErrorMessageCannotPrintFormat, stem));
@@ -727,6 +736,121 @@ public sealed class WorkbenchViewModel : ObservableObject
         SelectEditorRange(offset, snippet.Length);
     }
 
+    public void DeleteRange(int start, int length)
+    {
+        var markdown = Store.Markdown;
+        if (start < 0 || length <= 0 || start + length > markdown.Length)
+        {
+            return;
+        }
+        Store.CommitContent(markdown[..start] + markdown[(start + length)..]);
+        SelectEditorRange(start, 0);
+    }
+
+    public bool InTableAtCaret() => MarkdownElementOperations.FindTableAt(Store.Markdown, EditorSelection().StartOffset) is not null;
+
+    public bool ApplyBlockTableAction(InstantBlock block, MarkdownTableAction action)
+    {
+        var source = Markdown;
+        if (block.Start < 0 || block.End > source.Length || block.Start > block.End
+            || !source.AsSpan(block.Start, block.End - block.Start).SequenceEqual(block.Raw)) return false;
+        if (MarkdownElementOperations.ParseTable(block.Raw) is not { } parsed) return false;
+        var row = Math.Min(1, parsed.Rows.Length - 1);
+        if (MarkdownElementOperations.ChangeTable(parsed, action, row, 0) is not { } changed) return false;
+        Store.CommitContent(source[..block.Start] + changed.Raw + source[block.End..]);
+        return true;
+    }
+
+    public bool ApplyTableAction(MarkdownTableAction action)
+    {
+        var markdown = Store.Markdown;
+        if (MarkdownElementOperations.FindTableAt(markdown, EditorSelection().StartOffset) is not { } hit
+            || MarkdownElementOperations.ParseTable(hit.Raw) is not { } parsed
+            || MarkdownElementOperations.ChangeTable(parsed, action, hit.Row, hit.Column) is not { } changed)
+        {
+            return false;
+        }
+        Store.CommitContent(markdown[..hit.Start] + changed.Raw + markdown[(hit.Start + hit.Length)..]);
+        SelectEditorRange(hit.Start + MarkdownElementOperations.CellOffset(changed.Raw, changed.Row, changed.Column), 0);
+        return true;
+    }
+
+    public bool ConvertBlockAtCaret(string kind)
+    {
+        var markdown = Store.Markdown;
+        var (start, length) = MarkdownElementOperations.FindBlockAt(markdown, EditorSelection().StartOffset);
+        if (length <= 0)
+        {
+            return false;
+        }
+        var raw = markdown.Substring(start, length);
+        var updated = MarkdownElementOperations.ConvertBlock(raw, kind);
+        if (updated == raw)
+        {
+            return false;
+        }
+        Store.CommitContent(markdown[..start] + updated + markdown[(start + length)..]);
+        SelectEditorRange(start, updated.Length);
+        return true;
+    }
+
+    public string? BlockTextAtCaret()
+    {
+        var (start, length) = MarkdownElementOperations.FindBlockAt(Store.Markdown, EditorSelection().StartOffset);
+        if (length <= 0)
+        {
+            return null;
+        }
+        var raw = Store.Markdown.Substring(start, length);
+        return raw.EndsWith('\n') ? raw[..^1] : raw;
+    }
+
+    public bool DeleteBlockAtCaret()
+    {
+        var markdown = Store.Markdown;
+        var (start, length) = MarkdownElementOperations.FindBlockAt(markdown, EditorSelection().StartOffset);
+        if (length <= 0)
+        {
+            return false;
+        }
+        var end = Math.Min(start + length, markdown.Length);
+        if (end < markdown.Length && markdown[end] == '\n')
+        {
+            end++;
+        }
+        Store.CommitContent(markdown[..start] + markdown[Math.Min(end, markdown.Length)..]);
+        SelectEditorRange(start, 0);
+        return true;
+    }
+
+    public void InsertParagraphAbove()
+    {
+        var markdown = Store.Markdown;
+        var caret = Math.Clamp(EditorSelection().StartOffset, 0, markdown.Length);
+        var lineStart = markdown.AsSpan(0, caret).LastIndexOf('\n') + 1;
+        Store.CommitContent(lineStart == 0 ? "\n" + markdown : markdown[..lineStart] + "\n" + markdown[lineStart..]);
+        SelectEditorRange(lineStart, 0);
+    }
+
+    public void InsertParagraphBelow()
+    {
+        var markdown = Store.Markdown;
+        var caret = Math.Clamp(EditorSelection().StartOffset, 0, markdown.Length);
+        var lineEnd = markdown.IndexOf('\n', caret);
+        if (lineEnd < 0)
+        {
+            lineEnd = markdown.Length;
+        }
+        Store.CommitContent(markdown[..lineEnd] + "\n" + markdown[lineEnd..]);
+        SelectEditorRange(lineEnd + 1, 0);
+    }
+
+    public void InsertStarterTable()
+    {
+        var columns = Enumerable.Range(1, 3).Select(number => T(Lang.WorkbenchViewModel.TableColumnTitle, number)).ToArray();
+        InsertAt(EditorSelection().StartOffset, "\n| " + string.Join(" | ", columns) + " |\n| --- | --- | --- |\n|  |  |  |\n");
+    }
+
     private void ToggleLinePrefix(int start, string prefix)
     {
         var markdown = Store.Markdown;
@@ -875,6 +999,16 @@ public sealed class WorkbenchViewModel : ObservableObject
         _rootsService.PhysicalRoot(path) is { } root && McpRootAllowed(root.Path)
         && Directory.Exists(root.Path) && new DirectoryInfo(root.Path).LinkTarget is null;
 
+    public int McpConfiguredPort => Vex.Core.Services.AppSettingsStore.Shared.Current.McpServerPort ?? 17891;
+
+    public void SetMcpPort(int port)
+    {
+        var clamped = Math.Clamp(port, 1024, 65535);
+        if (clamped == McpConfiguredPort) return;
+        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { McpServerPort = clamped });
+        RaisePropertyChanged(nameof(McpConfiguredPort));
+    }
+
     public void SetMcpAccess(string scope, string? folder = null)
     {
         _mcpRoots.Clear();
@@ -973,6 +1107,37 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(UpdateVersionText));
     }
 
+    public bool UpdateWindowMinimized { get; private set; }
+
+    public string UpdateDownloadProgressText { get; private set; } = string.Empty;
+
+    public event Action? UpdateWindowMinimizeRequested;
+
+    public event Action? UpdateWindowRestoreRequested;
+
+    public void MinimizeUpdateWindow()
+    {
+        if (UpdateWindowMinimized) return;
+        UpdateWindowMinimized = true;
+        RaisePropertyChanged(nameof(UpdateWindowMinimized));
+        UpdateWindowMinimizeRequested?.Invoke();
+    }
+
+    public void RestoreUpdateWindow()
+    {
+        if (!UpdateWindowMinimized) return;
+        UpdateWindowMinimized = false;
+        RaisePropertyChanged(nameof(UpdateWindowMinimized));
+        UpdateWindowRestoreRequested?.Invoke();
+    }
+
+    public void SetUpdateDownloadProgress(string text)
+    {
+        if (UpdateDownloadProgressText == text) return;
+        UpdateDownloadProgressText = text;
+        RaisePropertyChanged(nameof(UpdateDownloadProgressText));
+    }
+
     public bool ToggleTask(int sourceOffset)
     {
         var markdown = Store.Markdown;
@@ -1041,9 +1206,26 @@ public sealed class WorkbenchViewModel : ObservableObject
         RefreshOutline();
     }
 
+    public int OutlineFollowOffset { get; private set; } = -1;
+
+    public void UpdateOutlineFollow(int sourceOffset)
+    {
+        if (SelectedChapterStart >= 0) return;
+        var target = -1;
+        foreach (var item in OutlineItems)
+        {
+            if (item.SourceOffset > sourceOffset) break;
+            target = item.SourceOffset;
+        }
+        if (target == OutlineFollowOffset) return;
+        OutlineFollowOffset = target;
+        RefreshOutline();
+    }
+
     private void RefreshOutline()
     {
-        OutlineRows = OutlineService.VisibleRows(OutlineItems, OutlineQuery, _collapsedSections, SelectedChapterStart);
+        var selected = SelectedChapterStart >= 0 ? SelectedChapterStart : OutlineFollowOffset;
+        OutlineRows = OutlineService.VisibleRows(OutlineItems, OutlineQuery, _collapsedSections, selected);
         RaisePropertyChanged(nameof(OutlineRows));
     }
 
@@ -2132,7 +2314,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     public bool ReplaceVisible { get; private set; }
     public string Replacement { get; set; } = string.Empty;
     public string? FindError { get; private set; }
-    public bool CanReplace => Layout is not ("read" or "map") && CurrentMatch is not null;
+    public bool CanReplace => Layout is not "map" && CurrentMatch is not null;
     private string _previousQuery = string.Empty;
     private string _findSource = string.Empty;
 
@@ -3101,6 +3283,24 @@ public sealed class WorkbenchViewModel : ObservableObject
     private string BuildTitle()
     {
         return BrandName + " - " + (FileName ?? T(IsWelcome ? Lang.WorkbenchViewModel.WelcomeEmpty : Lang.WorkbenchViewModel.WorkbenchUntitledTitle)) + (IsDirty ? " *" : string.Empty);
+    }
+
+    private bool _selectionHasText;
+    private int _selectionWordCount;
+
+    public bool SelectionHasText => _selectionHasText;
+
+    public int SelectionWordCount => _selectionWordCount;
+
+    public void UpdateSelectionStats(string text)
+    {
+        var (words, _) = CountWordsAndChars(text);
+        var has = text.Length > 0;
+        if (_selectionHasText == has && _selectionWordCount == (has ? words : 0)) return;
+        _selectionHasText = has;
+        _selectionWordCount = has ? words : 0;
+        RaisePropertyChanged(nameof(SelectionHasText));
+        RaisePropertyChanged(nameof(SelectionWordCount));
     }
 
     private static (int Words, int Chars) CountWordsAndChars(string text)
