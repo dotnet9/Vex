@@ -474,6 +474,44 @@ public class MarkdownView : Component, ISelectionHost
     public SourceRange? GetSourceRange(TextPoint point) =>
         _presenter.Applied is { } snapshot ? DocumentNavigation.SourceRangeOf(snapshot, point, EffectiveServices.Registry) : null;
 
+    public int? FirstVisibleSourceOffset()
+    {
+        if (_presenter.Applied is not { } snapshot) return null;
+        if (_hostRef.Current?.GetScrollContainer() is not { Element: { } scEl }) return null;
+        var top = scEl.GetBoundingClientRect().Top;
+        foreach (var view in _presenter.Views)
+        {
+            if (view.HostElement is not { } vEl) continue;
+            var vRect = vEl.GetBoundingClientRect();
+            if (vRect.Bottom <= top) continue;
+            foreach (var segment in view.Segments())
+            {
+                if (segment.Element is not { } sEl) continue;
+                var sRect = sEl.GetBoundingClientRect();
+                if (sRect.Bottom <= top) continue;
+                var offset = segment.HitTest(new Point(0, MathF.Max(0, top - sRect.Top)));
+                var point = new TextPoint(0, view.TopKey, segment.Key.Segment, offset);
+                return DocumentNavigation.SourceRangeOf(snapshot, point, EffectiveServices.Registry) is { } range
+                    ? range.Start
+                    : null;
+            }
+            return null;
+        }
+        return null;
+    }
+
+    public event Action? ViewportScrolled;
+
+    private bool _viewportHooked;
+
+    private void HookViewport()
+    {
+        if (_viewportHooked) return;
+        if (_hostRef.Current?.GetScrollContainer() is not { } sc) return;
+        _viewportHooked = true;
+        sc.Scrolled += _ => ViewportScrolled?.Invoke();
+    }
+
     public SourceRange? GetSelectionSourceRange()
     {
         if (Selection.Range is not { } range || _presenter.Applied is not { } snapshot
@@ -540,6 +578,7 @@ public class MarkdownView : Component, ISelectionHost
         _ = _listVersion.Value;
         var overlay = _activeOverlay.Value;
         var menuPos = _contextMenuPos.Value;
+        Root?.RequestAfterLayout(HookViewport);
 
         if (_attached)
         {

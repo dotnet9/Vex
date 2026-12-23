@@ -23,13 +23,24 @@ public sealed partial class OutlinePane
         _rows = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.OutlineRows), x => x.OutlineRows);
         _query = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.OutlineQuery), x => x.OutlineQuery);
         _template = RenderRow;
+        Vm.PropertyChanged += OnOutlinePropertyChanged;
         Invalidate();
     }
 
     protected override void OnUnmount()
     {
+        Vm.PropertyChanged -= OnOutlinePropertyChanged;
         _rows?.Dispose();
         _query?.Dispose();
+    }
+
+    private void OnOutlinePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(WorkbenchViewModel.OutlineRows)) return;
+        if (Vm.SelectedChapterStart >= 0 || Vm.OutlineFollowOffset < 0) return;
+        var index = Array.FindIndex(Vm.OutlineRows, row => row.Selected);
+        if (index < 0) return;
+        _scroll.JumpTo(0, Math.Max(0, index * 32 - 120));
     }
 
     private void Filter(string value)

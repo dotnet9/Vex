@@ -136,6 +136,10 @@ public sealed partial class PreviewPane
         Vm.ThemeService.ThemeChanged -= OnAppThemeChanged;
         Vm.PropertyChanged -= OnVmPropertyChanged;
         Vm.RemoteImagesRefreshRequested -= OnRemoteImagesRefresh;
+        if (_view is not null)
+        {
+            _view.ViewportScrolled -= OnViewportScrolled;
+        }
         Pipeline.Dispose();
         EventBus.Default.Unsubscribe(this);
         _previewAdapter?.Dispose();
@@ -179,8 +183,16 @@ public sealed partial class PreviewPane
         {
             RegisterReader(_view);
             ReaderSelectionCopyQuery = () => _view?.SelectionController.GetSelectedText();
+            _view.ViewportScrolled += OnViewportScrolled;
             Root?.RequestAfterLayout(HighlightPreview);
         }
+    }
+
+    private void OnViewportScrolled()
+    {
+        if (_view?.FirstVisibleSourceOffset() is not { } offset) return;
+        var origin = Vm.Markdown.Length - (_preview?.Peek().Length ?? Vm.Markdown.Length);
+        Vm.UpdateOutlineFollow(Math.Max(0, offset + origin));
     }
 
     private void HighlightPreview()

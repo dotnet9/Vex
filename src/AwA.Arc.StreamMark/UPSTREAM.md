@@ -11,4 +11,5 @@
   1. MarkdownStyle：HeadingScale(level)/HeadingWeight/HeadingAlignment/HeadingBorderColor/HeadingBorderThickness/HeadingBackground/QuoteBackground/ParagraphIndent。
   2. TextBlockView.BuildNode/OnUpdate 与 QuoteBlockView.BuildNode 按上述属性出样式；对齐走 SetTracked alignment，缩进走 AwAUI.Text.ParagraphStyle.TextIndent。
   3. StreamMark.Mermaid：MermaidDiagramRenderer.BuildSvg 在 MermaidRenderer 前分发 `Vex.ExtraDiagrams.ExtraDiagramRenderer.TryRender`（9 个 Mermaider 不覆盖的图表家族：swimlane/usecase/zenuml/agentflow/ishikawa/wardley/cynefin/eventmodeling/grid），工程引用 Vex.Markdown.Extra。
+  4. MarkdownView：`FirstVisibleSourceOffset()`（可视区顶部源偏移，复用 CaptureAnchor 遍历 + SourceRangeOf 换算）与 `ViewportScrolled` 事件（内部 ScrollController.Scrolled 转发，Build 内 RequestAfterLayout 幂等挂钩）——支撑阅读滚动联动大纲高亮。
 - 回切官包：删三个工程目录，恢复 Vex.csproj 的 PackageReference（等待上游发版含排版 API 后）；Extra 分发补丁随回切提交上游或转为独立包。

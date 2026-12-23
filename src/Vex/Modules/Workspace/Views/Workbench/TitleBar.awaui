@@ -412,10 +412,20 @@
     @if (!string.IsNullOrWhiteSpace(Vm.UpdateDownloadUrl) && Vm.UpdateVersionText.Length > 0)
     {
         <div class="upd-pill-wrap">
-            <Button Class="update-pill" AriaLabel="@Vm.T(Lang.TitleBar.UpdatePillFoundTipFormat, Vm.UpdateVersionText)" @onclick="ToggleUpdatePop">
-                <span class="update-dot"></span>
-                <text>@T(Lang.TitleBar.AboutCheckUpdateLabel)</text>
-            </Button>
+            @if (Vm.UpdateWindowMinimized)
+            {
+                <Button Class="update-pill downloading" AriaLabel="@T(Lang.UpdateWindowView.UpdateDownloading)" @onclick="RestoreUpdateWindow">
+                    <span class="update-dot"></span>
+                    <text>@(Vm.UpdateDownloadProgressText.Length > 0 ? Vm.UpdateDownloadProgressText : T(Lang.UpdateWindowView.UpdateDownloading))</text>
+                </Button>
+            }
+            else
+            {
+                <Button Class="update-pill" AriaLabel="@Vm.T(Lang.TitleBar.UpdatePillFoundTipFormat, Vm.UpdateVersionText)" @onclick="ToggleUpdatePop">
+                    <span class="update-dot"></span>
+                    <text>@T(Lang.TitleBar.AboutCheckUpdateLabel)</text>
+                </Button>
+            }
             @if (_updatePopOpen.Value)
             {
                 <div class="upd-pop" role="dialog" aria-label="@T(Lang.TitleBar.HelpChangelog)">
@@ -511,18 +521,18 @@
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
                 <div class="language-list" role="menu" tabindex="0" aria-label="@T(Lang.TitleBar.WorkbenchLanguage)" @ref="_languageList" @onkeydown="HandleLanguageKey">
-                    @foreach (var index in System.Linq.Enumerable.Range(0, Vm.I18n.Cultures.Count))
-                    {
-                        <div @key="Vm.I18n.Cultures[index]" class="@(index == _highlighted.Value ? "language-option highlighted" : "language-option")" role="menuitem" aria-checked="@(index == Vm.I18n.SelectedIndex ? "true" : "false")" @onclick="() => SelectLanguage(index)">
-                            <div class="lang-chip">@(index == 0 ? T(Lang.TitleBar.LanguageChipZh) : index == 1 ? T(Lang.TitleBar.LanguageChipHant) : index == 2 ? T(Lang.TitleBar.LanguageChipEn) : index == 3 ? T(Lang.TitleBar.LanguageChipJa) : Vm.I18n.Cultures[index].Split('-')[0].ToUpperInvariant())</div>
-                            <text>@Vm.I18n.LanguageNames[index]</text>
-                        </div>
-                    }
-                    <div class="tb-sep" role="separator"></div>
                     <div @key="@("languageManager")" class="@(ManagerOptionClass())" role="menuitem" aria-checked="false" @onclick="OpenLanguageManager">
                         <div class="lang-chip">⚙</div>
                         <text>@T(Lang.LanguageManagerPane.ManagerTitle)</text>
                     </div>
+                    <div class="tb-sep" role="separator"></div>
+                    @foreach (var index in System.Linq.Enumerable.Range(0, Vm.I18n.Cultures.Count))
+                    {
+                        <div @key="Vm.I18n.Cultures[index]" class="@(index + 1 == _highlighted.Value ? "language-option highlighted" : "language-option")" role="menuitem" aria-checked="@(index == Vm.I18n.SelectedIndex ? "true" : "false")" @onclick="() => SelectLanguage(index)">
+                            <div class="lang-chip">@(index == 0 ? T(Lang.TitleBar.LanguageChipZh) : index == 1 ? T(Lang.TitleBar.LanguageChipHant) : index == 2 ? T(Lang.TitleBar.LanguageChipEn) : index == 3 ? T(Lang.TitleBar.LanguageChipJa) : Vm.I18n.Cultures[index].Split('-')[0].ToUpperInvariant())</div>
+                            <text>@Vm.I18n.LanguageNames[index]</text>
+                        </div>
+                    }
                 </div>
             }
         </div>

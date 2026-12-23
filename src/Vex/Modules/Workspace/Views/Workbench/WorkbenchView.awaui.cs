@@ -227,6 +227,8 @@ public sealed partial class WorkbenchView
         Vm.FolderRequested += OnFolderRequested;
         Vm.DocumentRequested += OnDocumentRequested;
         Vm.LinkConfirmationRequested += ConfirmLink;
+        Vm.UpdateWindowMinimizeRequested += MinimizeUpdateWindow;
+        Vm.UpdateWindowRestoreRequested += OpenUpdateWindow;
         Vm.PropertyChanged += OnVmPropertyChanged;
         CodeWF.Toolkit.EventBus.EventBus.Default.Subscribe(this);
         Vm.StartWatching();
@@ -261,6 +263,8 @@ public sealed partial class WorkbenchView
         Vm.FolderRequested -= OnFolderRequested;
         Vm.DocumentRequested -= OnDocumentRequested;
         Vm.LinkConfirmationRequested -= ConfirmLink;
+        Vm.UpdateWindowMinimizeRequested -= MinimizeUpdateWindow;
+        Vm.UpdateWindowRestoreRequested -= OpenUpdateWindow;
         Vm.PropertyChanged -= OnVmPropertyChanged;
         _guideActRun++;
         _guideActTimer?.Dispose();
@@ -1960,7 +1964,7 @@ public sealed partial class WorkbenchView
             ToggleAbout();
             return;
         }
-        manager.OpenOrActivate("update-window", () =>
+        _updateWindow = manager.OpenOrActivate("update-window", () =>
         {
             var window = new Window(new WindowOptions
             {
@@ -1975,6 +1979,10 @@ public sealed partial class WorkbenchView
             return window;
         }, HostWindow);
     }
+
+    private Window? _updateWindow;
+
+    private void MinimizeUpdateWindow() => _updateWindow?.Hide();
 
     private void OpenNewWindow()
     {
