@@ -187,7 +187,7 @@
                             @foreach (var item in Vm.OutlineItems)
                             {
                                 var outline = item;
-                                <div class="instant-toc-entry" @onclick="e => { e.StopPropagation(); Vm.NavigateToOutline(outline); }">
+                                <div @key="outline.SourceOffset" class="instant-toc-entry" @onclick="e => { e.StopPropagation(); Vm.NavigateToOutline(outline); }">
                                     <text class="instant-toc-text" style="@TocIndent(outline.Level)">@outline.Title</text>
                                     <div class="instant-toc-dots"></div>
                                 </div>
@@ -225,12 +225,45 @@
                 <div class="menu-item act-to-heading1" @onclick='() => ConvertBlock(menuBlock, "heading1")'>@T(Lang.EditorPane.Heading1)</div>
                 <div class="menu-item act-to-heading2" @onclick='() => ConvertBlock(menuBlock, "heading2")'>@T(Lang.EditorPane.Heading2)</div>
                 <div class="menu-item act-to-heading3" @onclick='() => ConvertBlock(menuBlock, "heading3")'>@T(Lang.FormatToolbar.Heading3)</div>
+                <div class="menu-item act-to-heading4" @onclick='() => ConvertBlock(menuBlock, "heading4")'>@T(Lang.FormatToolbar.Heading4)</div>
+                <div class="menu-item act-to-heading5" @onclick='() => ConvertBlock(menuBlock, "heading5")'>@T(Lang.FormatToolbar.Heading5)</div>
+                <div class="menu-item act-to-heading6" @onclick='() => ConvertBlock(menuBlock, "heading6")'>@T(Lang.FormatToolbar.Heading6)</div>
                 <div class="menu-item act-to-paragraph" @onclick='() => ConvertBlock(menuBlock, "paragraph")'>@T(Lang.InstantPane.Paragraph)</div>
                 <div class="menu-sep" role="separator"></div>
                 <div class="menu-item act-to-quote" @onclick='() => ConvertBlock(menuBlock, "quote")'>@T(Lang.EditorPane.Quote)</div>
                 <div class="menu-item act-to-list" @onclick='() => ConvertBlock(menuBlock, "list")'>@T(Lang.EditorPane.UnorderedList)</div>
                 <div class="menu-item act-to-ordered" @onclick='() => ConvertBlock(menuBlock, "ordered")'>@T(Lang.EditorPane.OrderedList)</div>
                 <div class="menu-item act-to-task" @onclick='() => ConvertBlock(menuBlock, "task")'>@T(Lang.EditorPane.TaskList)</div>
+                <div class="menu-sep" role="separator"></div>
+                <div class="menu-group-label">@T(Lang.FormatToolbar.Insert)</div>
+                <div class="menu-item act-ins-link" @onclick='() => InsertBelow(menuBlock, SnippetLink())'>@T(Lang.EditorPane.Link)</div>
+                <div class="menu-item act-ins-image" @onclick='() => InsertBelow(menuBlock, SnippetImage())'>@T(Lang.FormatToolbar.Image)</div>
+                <div class="menu-item act-ins-table" @onclick='() => InsertBelow(menuBlock, SnippetTable())'>@T(Lang.FormatToolbar.InsertTable)</div>
+                <div class="menu-item act-ins-code" @onclick='() => InsertBelow(menuBlock, SnippetCode())'>@T(Lang.FormatToolbar.CodeBlock)</div>
+                <div class="menu-item act-ins-math" @onclick='() => InsertBelow(menuBlock, SnippetMath())'>@T(Lang.FormatToolbar.MathBlock)</div>
+                <div class="menu-item act-para-above" @onclick='() => InsertParagraphAbove(menuBlock)'>@T(Lang.Shared.InsertParagraphAbove)</div>
+                <div class="menu-item act-para-below" @onclick='() => InsertParagraphBelow(menuBlock)'>@T(Lang.Shared.InsertParagraphBelow)</div>
+                <div class="menu-item act-toggle-task" @onclick='() => ToggleBlockTask(menuBlock)'>@T(Lang.Shared.ToggleTask)</div>
+                <div class="menu-sep" role="separator"></div>
+            }
+            else
+            {
+                <div class="menu-group-label">@T(Lang.FormatToolbar.Table)</div>
+                <div class="menu-item act-row-above @(CanBlockTable(menuBlock, Vex.Core.Messaging.MarkdownTableAction.RowAbove) ? null : "menu-item-disabled")" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.RowAbove)'>@T(Lang.DocumentGrid.TableRowAbove)</div>
+                <div class="menu-item act-row-below @(CanBlockTable(menuBlock, Vex.Core.Messaging.MarkdownTableAction.RowBelow) ? null : "menu-item-disabled")" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.RowBelow)'>@T(Lang.DocumentGrid.TableRowBelow)</div>
+                <div class="menu-item act-row-up @(CanBlockTable(menuBlock, Vex.Core.Messaging.MarkdownTableAction.RowUp) ? null : "menu-item-disabled")" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.RowUp)'>@T(Lang.DocumentGrid.TableRowUp)</div>
+                <div class="menu-item act-row-down @(CanBlockTable(menuBlock, Vex.Core.Messaging.MarkdownTableAction.RowDown) ? null : "menu-item-disabled")" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.RowDown)'>@T(Lang.DocumentGrid.TableRowDown)</div>
+                <div class="menu-item act-row-delete @(CanBlockTable(menuBlock, Vex.Core.Messaging.MarkdownTableAction.RowDelete) ? null : "menu-item-disabled")" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.RowDelete)'>@T(Lang.DocumentGrid.TableRowDelete)</div>
+                <div class="menu-sep" role="separator"></div>
+                <div class="menu-item act-col-before" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.ColBefore)'>@T(Lang.DocumentGrid.TableColumnBefore)</div>
+                <div class="menu-item act-col-after" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.ColAfter)'>@T(Lang.DocumentGrid.TableColumnAfter)</div>
+                <div class="menu-item act-col-left @(CanBlockTable(menuBlock, Vex.Core.Messaging.MarkdownTableAction.ColLeft) ? null : "menu-item-disabled")" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.ColLeft)'>@T(Lang.DocumentGrid.TableColumnLeft)</div>
+                <div class="menu-item act-col-right @(CanBlockTable(menuBlock, Vex.Core.Messaging.MarkdownTableAction.ColRight) ? null : "menu-item-disabled")" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.ColRight)'>@T(Lang.DocumentGrid.TableColumnRight)</div>
+                <div class="menu-item act-col-delete" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.ColDelete)'>@T(Lang.DocumentGrid.TableColumnDelete)</div>
+                <div class="menu-sep" role="separator"></div>
+                <div class="menu-item act-align-left" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.AlignLeft)'>@T(Lang.DocumentGrid.TableColumnAlignLeft)</div>
+                <div class="menu-item act-align-center" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.AlignCenter)'>@T(Lang.DocumentGrid.TableColumnAlignCenter)</div>
+                <div class="menu-item act-align-right" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.AlignRight)'>@T(Lang.DocumentGrid.TableColumnAlignRight)</div>
                 <div class="menu-sep" role="separator"></div>
             }
             <div class="menu-item act-block-copy" @onclick="() => CopyBlock(menuBlock)">@T(Lang.InstantPane.CopyBlock)</div>
@@ -1041,6 +1074,11 @@
     .block-context-menu > .menu-item:hover {
         background: var(--accent-soft);
         color: var(--accent);
+    }
+
+    .block-context-menu > .menu-item-disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
     }
 
     .block-context-menu > .act-block-delete {

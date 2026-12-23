@@ -60,7 +60,7 @@ public sealed partial class PresentationBar
     private void ToggleOutline() => _outline.Value = !_outline.Peek();
     private void ShowContent() => _map.Value = false;
     private void ShowMap() => _map.Value = true;
-    private void SetZoom(double value) => _scale.Value = Math.Clamp(value, 80, 300);
+    private void SetZoom(double value) => _scale.Value = Math.Clamp(value, 100, 250);
     private void ResetZoom() => SetZoom(150);
     private void OnMarkdownReady(AwA.Arc.Markdown markdown)
     {

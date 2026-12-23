@@ -54,7 +54,7 @@
                 </Button>
             </div>
         </div>
-        @if (Vm.ReplaceVisible && Vm.Layout is not ("read" or "map"))
+        @if (Vm.ReplaceVisible && Vm.Layout is not "map")
         {
             <div class="find-row">
                 <div class="find-field">

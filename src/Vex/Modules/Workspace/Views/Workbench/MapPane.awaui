@@ -90,6 +90,10 @@
                 }
             </div>
         }
+        @if (Graph() is { } current && current.Items.All(item => item.Node.Kind != "heading"))
+        {
+            <text class="map-empty-hint">@T(Lang.MapPane.MapEmptyHint)</text>
+        }
         @if (_dragging && DropPreview() is { } preview)
         {
             <div class="chapter-drop-preview">@preview</div>
@@ -102,7 +106,7 @@
         <div class="map-controls vex-zoomdock">
             <div>
                 <div class="zoom-tools @(_zoomDragging?.Value ?? false ? "dragging" : null)" @onpointerdown="ZoomDragStart" @onpointerup="ZoomDragEnd">
-                    <Slider Class="zoom-range" Minimum="20" Maximum="200" Value="@ZoomPercent()" ValueChanged="OnZoomSliderChanged" />
+                    <Slider Class="zoom-range" Minimum="1" Maximum="200" Value="@ZoomPercent()" ValueChanged="OnZoomSliderChanged" />
                     <text class="zoom-value">@ZoomLabel()</text>
                 </div>
                 <Button Class="zoom-reset" AriaLabel="@T(Lang.MapPane.MapFit)" @onclick="Fit">
@@ -502,6 +506,18 @@
         border-radius: 4px;
         font-size: 12px;
         color: var(--fg);
+        pointer-events: none;
+    }
+
+    .map-empty-hint {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        max-width: 60%;
+        color: var(--muted);
+        font-size: 12.5px;
+        text-align: center;
         pointer-events: none;
     }
 

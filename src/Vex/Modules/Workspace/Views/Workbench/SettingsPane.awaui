@@ -159,6 +159,12 @@
                         </Button>
                     </div>
                     <div class="pref-row">
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefOutlineNumbers)</text>
+                        <Button Class="@(Options.OutlineNumbers ? "pref-switch on switch-OutlineNumbers" : "pref-switch switch-OutlineNumbers")" @onclick="() => Apply(Options with { OutlineNumbers = !Options.OutlineNumbers })">
+                            <span class="switch-knob"></span>
+                        </Button>
+                    </div>
+                    <div class="pref-row">
                         <text class="pref-label">@T(Lang.SettingsPane.PrefWrap)</text>
                         <Button Class="@(Options.Wrap ? "pref-switch on switch-Wrap" : "pref-switch switch-Wrap")" @onclick="() => Apply(Options with { Wrap = !Options.Wrap })">
                             <span class="switch-knob"></span>
@@ -245,6 +251,7 @@
                     <div class="pref-row">
                         <text class="pref-label">@T(Lang.SettingsPane.PrefImageFolder)</text>
                         <TextBox Class="pref-input" Text="@_folder.Value" TextChanged="SetFolder" />
+                        <Button Class="pref-browse-folder" @onclick="BrowseImageFolder">@T(Lang.SettingsPane.PrefBrowse)</Button>
                         <Button IsEnabled="@WritingPreferences.ValidFolder(_folder.Value)" @onclick="SaveFolder">@T(Lang.SettingsPane.Save)</Button>
                     </div>
                     <text class="pref-note">@Options.AssetFolder</text>
@@ -436,6 +443,11 @@
                     {
                         <text>@T(Lang.SettingsStructureTests.McpSettingsDescription)</text>
                         <text class="pref-note">@Vm.McpStatusText</text>
+                        <div class="pref-row">
+                            <text class="pref-label">@T(Lang.SettingsPane.McpPort)</text>
+                            <TextBox Class="pref-input mcp-port-input" Text="@_mcpPort.Value" TextChanged="ApplyMcpPort" />
+                        </div>
+                        <text class="pref-note">@T(Lang.SettingsPane.McpPortHint)</text>
                         <text class="pref-section">@T(Lang.SettingsPane.McpAllowedWorkspace)</text>
                         <div class="pref-row">
                             <Button Class="pref-choice @(Vm.McpAccessScope == "CurrentDocument" ? "on" : null)" @onclick='() => Vm.SetMcpAccess("CurrentDocument")'>@T(Lang.SettingsPane.McpScopeCurrentDocument)</Button>
@@ -491,6 +503,10 @@
                             <div class="pref-row">
                                 <text class="pref-label">@T(Lang.SettingsPane.McpReadDocument)</text>
                                 <Button Class="mcp-read-document" @onclick="ReadDocumentViaMcp">@T(Lang.SettingsPane.McpReadDocument)</Button>
+                            </div>
+                            <div class="pref-row">
+                                <text class="pref-label">@T(Lang.SettingsPane.McpWriteTest)</text>
+                                <Button Class="mcp-write-stdio" @onclick="WriteDocumentViaStdio">@T(Lang.SettingsPane.McpWriteTest)</Button>
                             </div>
                         }
                         <text class="pref-note">@(_probeStatus.Value)</text>

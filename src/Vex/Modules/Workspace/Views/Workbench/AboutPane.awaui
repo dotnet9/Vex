@@ -15,7 +15,7 @@
                 <div class="about-licenses">
                     @foreach (var item in ThirdPartyItems)
                     {
-                        <div class="about-license-row">
+                        <div @key="item.Name" class="about-license-row">
                             <text class="about-license-name">@(item.Name.StartsWith("Vex.Lang.", StringComparison.Ordinal) ? T(item.Name) : item.Name)</text>
                             <div class="about-license-meta">
                                 @if (item.License.Length > 0)

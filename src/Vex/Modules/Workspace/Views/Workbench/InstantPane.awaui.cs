@@ -312,6 +312,85 @@ public sealed partial class InstantPane
         }));
     }
 
+    private void InsertParagraphAbove(Vex.Modules.Workspace.ViewModels.InstantBlock block)
+    {
+        CloseBlockMenu();
+        var fresh = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        if (fresh is null || fresh.Start <= 0) return;
+        var source = Vm.Markdown;
+        Vm.SetMarkdown(source[..fresh.Start] + "\n\n" + source[fresh.Start..]);
+    }
+
+    private void InsertParagraphBelow(Vex.Modules.Workspace.ViewModels.InstantBlock block)
+    {
+        CloseBlockMenu();
+        var fresh = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        if (fresh is null) return;
+        var source = Vm.Markdown;
+        Vm.SetMarkdown(source[..Math.Min(fresh.End, source.Length)] + "\n\n" + source[Math.Min(fresh.End, source.Length)..]);
+    }
+
+    private void ToggleBlockTask(Vex.Modules.Workspace.ViewModels.InstantBlock block)
+    {
+        CloseBlockMenu();
+        var fresh = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        if (fresh is null) return;
+        ReplaceBlockRange(fresh, ToggleTaskRaw(fresh));
+    }
+
+    private static string ToggleTaskRaw(Vex.Modules.Workspace.ViewModels.InstantBlock block)
+    {
+        var lines = block.Raw.Replace("\r\n", "\n").Split('\n');
+        lines[0] = lines[0] switch
+        {
+            var line when line.StartsWith("- [ ] ", StringComparison.Ordinal) => line["- [ ] ".Length..],
+            var line when line.StartsWith("- [x] ", StringComparison.OrdinalIgnoreCase) => line["- [ ] ".Length..],
+            var line when line.StartsWith("- ", StringComparison.Ordinal) => "- [ ] " + line["- ".Length..],
+            var line => "- [ ] " + line,
+        };
+        return string.Join("\n", lines);
+    }
+
+    private void InsertBelow(Vex.Modules.Workspace.ViewModels.InstantBlock block, string snippet)
+    {
+        CloseBlockMenu();
+        var fresh = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        if (fresh is null) return;
+        var source = Vm.Markdown;
+        var at = Math.Clamp(fresh.End, 0, source.Length);
+        Vm.SetMarkdown(source[..at] + "\n\n" + snippet + source[at..]);
+    }
+
+    private string SnippetLink() => "[" + Vm.T(Lang.McpContractTools.SnippetLink) + "](https://example.com)";
+
+    private string SnippetImage() => "![" + Vm.T(Lang.FormatToolbar.SnippetImage) + "](image.png)";
+
+    private string SnippetCode() => "\n```\n" + Vm.T(Lang.McpContractTools.SnippetCode) + "\n```\n";
+
+    private string SnippetMath() => "\n$$\nx^2 + y^2 = z^2\n$$\n";
+
+    private string SnippetTable()
+    {
+        var columns = Enumerable.Range(1, 3).Select(number => Vm.T(Lang.WorkbenchViewModel.TableColumnTitle, number)).ToArray();
+        return "| " + string.Join(" | ", columns) + " |\n| --- | --- | --- |\n|  |  |  |";
+    }
+
+    private bool CanBlockTable(Vex.Modules.Workspace.ViewModels.InstantBlock block, Vex.Core.Messaging.MarkdownTableAction action)
+    {
+        var parsed = MarkdownElementOperations.ParseTable(block.Raw);
+        if (parsed is null) return false;
+        var row = Math.Min(1, parsed.Rows.Length - 1);
+        return MarkdownElementOperations.CanTable(parsed, action, row, 0);
+    }
+
+    private void RunBlockTableAction(Vex.Modules.Workspace.ViewModels.InstantBlock block, Vex.Core.Messaging.MarkdownTableAction action)
+    {
+        CloseBlockMenu();
+        var fresh = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        if (fresh is null) return;
+        Vm.ApplyBlockTableAction(fresh, action);
+    }
+
     private async void CopyBlock(Vex.Modules.Workspace.ViewModels.InstantBlock block)
     {
         CloseBlockMenu();

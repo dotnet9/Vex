@@ -13,6 +13,7 @@ public sealed partial class StatusBarView
     public bool ShowCount { get; set; } = true;
     public string Layout { get; set; } = "instant";
     private ObservableStateAdapter<int>? _wordsAdapter;
+    private ObservableStateAdapter<int>? _selectionAdapter;
     private ObservableStateAdapter<double>? _zoom;
     private readonly State<bool> _statsVisible = new(false);
     private readonly State<bool> _zoomDragging = new(false);
@@ -48,6 +49,7 @@ public sealed partial class StatusBarView
         _wordsAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.WordCount), x => x.WordCount);
         _words = _wordsAdapter.State;
         _zoom = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.ReadingZoom), vm => vm.ReadingZoom);
+        _selectionAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.SelectionWordCount), x => x.SelectionWordCount);
         Invalidate();
     }
 
@@ -58,7 +60,10 @@ public sealed partial class StatusBarView
         _zoomBubbleTimer = null;
         _wordsAdapter?.Dispose();
         _zoom?.Dispose();
+        _selectionAdapter?.Dispose();
         _wordsAdapter = null;
+        _zoom = null;
+        _selectionAdapter = null;
         _words = null;
     }
 

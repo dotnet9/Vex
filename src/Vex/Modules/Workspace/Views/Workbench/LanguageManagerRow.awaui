@@ -3,6 +3,6 @@
     @for (var index = 0; index < Cultures.Count && index < Row.Values.Length; index++)
     {
         var cultureIndex = index;
-        <TextBox Class="langmgr-value" Text="@Row.Values[cultureIndex]" Watermark="@Pane.MissingWatermark" TextChanged="value => Pane.OnCellChanged(Row.Key, Cultures[cultureIndex], value)" />
+        <TextBox @key="@Cultures[cultureIndex]" Class="langmgr-value" Text="@Row.Values[cultureIndex]" Watermark="@Pane.MissingWatermark" TextChanged="value => Pane.OnCellChanged(Row.Key, Cultures[cultureIndex], value)" />
     }
 </div>

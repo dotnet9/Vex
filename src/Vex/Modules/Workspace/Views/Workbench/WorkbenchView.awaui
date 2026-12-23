@@ -430,6 +430,12 @@
                     <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="() => CancelDelete()">×</Button>
                 </div>
                 <div class="dlg-body">
+                    <div class="dlg-title dlg-title-warn">
+                        <span class="dlg-ico warn" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                        </span>
+                        @T(Lang.WorkbenchView.DeleteConfirmationTitle)
+                    </div>
                     <text class="dlg-msg">@string.Format(T(Lang.WorkbenchView.DeleteConfirmFileFormat), System.IO.Path.GetFileName(_deleteTargetPath))</text>
                     <text class="dlg-path">@_deleteTargetPath</text>
                     <div class="dlg-actions">
@@ -1049,6 +1055,33 @@
         font-size: var(--fs-body);
         font-weight: 600;
         color: var(--fg);
+    }
+
+    .dlg-title.dlg-title-warn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 15px;
+    }
+
+    .dlg-ico {
+        width: 34px;
+        height: 36px;
+        border-radius: var(--vex-radius-lg);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+    }
+
+    .dlg-ico svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .dlg-ico.warn {
+        background-color: var(--danger-soft);
+        color: var(--danger);
     }
 
     .dlg-body {

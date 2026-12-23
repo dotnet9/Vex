@@ -92,6 +92,7 @@ public sealed partial class SettingsPane
         if (Vm.McpSettingsRequested) Select(6);
         Vm.McpSettingsRequested = false;
         Vm.SelectMcpSettings = () => Select(6);
+        RefreshMcpPort();
         LoadLinkSettings();
         UpdateLabels();
         _color.Value = Options.Color;
@@ -224,6 +225,22 @@ public sealed partial class SettingsPane
         if (WritingPreferences.ValidFolder(_folder.Peek())) Apply(Options with { AssetFolder = _folder.Peek() });
     }
 
+    private async void BrowseImageFolder()
+    {
+        if (Root?.StorageProvider is not { } storage) return;
+        try
+        {
+            var folder = await storage.OpenFolderAsync(new AwAUI.Platform.FilePickerOptions { Title = T(Lang.SettingsPane.PrefImageFolder) });
+            if (folder is null) return;
+            _folder.Value = folder.Path;
+            SaveFolder();
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Settings.Folder] {error.Message}", error);
+        }
+    }
+
     private void SetIndentSize(double value) => Apply(Options with { IndentSize = (int)Math.Round(value) });
 
     private void ChangeFontSize(double value) => Vm.SetEditorPreferences(Math.Round(value), Vm.EditorFontFamily);
@@ -335,6 +352,10 @@ public sealed partial class SettingsPane
     private void SelectMcpTab(int index)
     {
         _mcpTab.Value = index;
+        if (index == 0)
+        {
+            RefreshMcpPort();
+        }
         if (index == 1)
         {
             RefreshClientConfigs();
@@ -350,7 +371,22 @@ public sealed partial class SettingsPane
         var settings = Vex.Core.Services.AppSettingsStore.Shared.Current;
         _httpConfig.Value = Vex.Modules.Mcp.Services.McpClientConfigBuilder.BuildHttpConfig(Vm.McpEndpoint, settings.McpAuthorizationToken ?? string.Empty);
         _stdioConfig.Value = Vex.Modules.Mcp.Services.McpClientConfigBuilder.BuildStdioConfig(
-            Vex.Modules.Mcp.Services.McpClientConfigBuilder.DefaultExecutable(), settings.McpAuthorizationToken ?? string.Empty);
+            Vex.Modules.Mcp.Services.McpClientConfigBuilder.DefaultExecutable(), settings.McpAuthorizationToken ?? string.Empty, Vm.McpConfiguredPort);
+    }
+
+    private readonly State<string> _mcpPort = new(string.Empty);
+
+    private void RefreshMcpPort()
+    {
+        _mcpPort.Value = Vm.McpConfiguredPort.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private void ApplyMcpPort(string value)
+    {
+        if (int.TryParse(value.Trim(), out var port))
+        {
+            Vm.SetMcpPort(port);
+        }
     }
 
     private async void RunProbe()
@@ -364,6 +400,15 @@ public sealed partial class SettingsPane
     {
         var settings = Vex.Core.Services.AppSettingsStore.Shared.Current;
         var result = await Vex.Modules.Mcp.Services.McpConnectionProbe.CallToolAsync(Vm.McpEndpoint, settings.McpAuthorizationToken ?? string.Empty, "vex_get_current_document");
+        SetProbeStatus(result.StatusKey, result.Detail);
+    }
+
+    private async void WriteDocumentViaStdio()
+    {
+        var settings = Vex.Core.Services.AppSettingsStore.Shared.Current;
+        var result = await Vex.Modules.Mcp.Services.McpConnectionProbe.CallStdioToolAsync(
+            Vex.Modules.Mcp.Services.McpClientConfigBuilder.DefaultExecutable(),
+            settings.McpAuthorizationToken ?? string.Empty, "vex_undo");
         SetProbeStatus(result.StatusKey, result.Detail);
     }
 

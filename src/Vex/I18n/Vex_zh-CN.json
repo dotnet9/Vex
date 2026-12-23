@@ -259,7 +259,7 @@
       "Search": "搜索",
       "SourceMode": "源代码模式",
       "PreviewMode": "预览模式",
-      "SourcePaneTitle": "源码",
+      "SourcePaneTitle": "Markdown",
       "ShowStatusBar": "显示状态栏",
       "WordCount": "字数统计",
       "ToggleFullScreen": "全屏",
@@ -352,7 +352,8 @@
       "PresentationSectionOf": "{0} / {1}",
       "InstantHint": "Ctrl+Enter 完成 · Esc 取消本块",
       "InstantEditBlock": "点击块开始编辑",
-      "TemplateCenter": "模板中心"
+      "TemplateCenter": "模板中心",
+      "ReadingPaneTitle": "正文预览"
     },
     "WorkbenchViewModel": {
       "PasteLossImage": "图片",
@@ -756,7 +757,10 @@
       "ImagePasteHeading": "图片粘贴",
       "ImagePasteFile": "保存为文件",
       "ImagePasteBase64": "内嵌 Base64",
-      "ImagePasteSkip": "跳过图片"
+      "ImagePasteSkip": "跳过图片",
+      "McpPort": "服务端口",
+      "McpPortHint": "修改后重新启用 MCP 生效",
+      "McpWriteTest": "写入测试"
     },
     "GitImageDiff": {
       "GitBinaryFileNote": "二进制文件，不展示文本对比",
@@ -1182,7 +1186,8 @@
       "UpdateDownloadingDetail": "正在下载更新包",
       "UpdateReadyDetail": "下载完成，可立即安装",
       "UpdateFailedDetail": "操作失败，可重试",
-      "UpdateCheckingDetail": "正在检查 GitHub Releases"
+      "UpdateCheckingDetail": "正在检查 GitHub Releases",
+      "UpdateMinimize": "最小化"
     },
     "AboutPane": {
       "UpdateInstallingHint": "更新包已下载并校验完成。启动后 Vex 将退出，安装将在独立安装程序中继续。",
@@ -1324,7 +1329,11 @@
       "Italic": "斜体",
       "InlineCode": "行内代码",
       "Link": "链接",
-      "Strikethrough": "删除线"
+      "Strikethrough": "删除线",
+      "Cut": "剪切",
+      "SelectAll": "全选",
+      "ParagraphAbove": "在上方插入段落",
+      "ParagraphBelow": "在下方插入段落"
     },
     "TypographyPicker": {
       "TypeHeadingStyle": "H2 装饰",
@@ -1502,7 +1511,8 @@
       "LayoutInstant": "即时",
       "LayoutSource": "源码",
       "LayoutRead": "阅读",
-      "LayoutMap": "导图"
+      "LayoutMap": "导图",
+      "StatusSelectedWordsFormat": "已选 {0} 字"
     },
     "PreviewPane": {
       "LinkProceed": "打开链接",
@@ -1574,7 +1584,8 @@
       "MapStyleOutline": "线框",
       "MapStyleCapsule": "胶囊",
       "MapStyleUnderline": "脉络",
-      "MapStyleMono": "黑白"
+      "MapStyleMono": "黑白",
+      "MapEmptyHint": "暂无章节标题，回到正文添加标题后，导图会自动生长。"
     },
     "PresentationBar": {
       "WBPresentationZoom": "演示字号",

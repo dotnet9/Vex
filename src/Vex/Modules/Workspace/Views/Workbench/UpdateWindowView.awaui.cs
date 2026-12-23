@@ -51,6 +51,8 @@ public sealed partial class UpdateWindowView
 
     private string T(string key) => Vm.T(key);
 
+    private void MinimizeWindow() => Vm.MinimizeUpdateWindow();
+
     private string CurrentVersion => Assembly.GetExecutingAssembly().GetName().Version is { } v
         ? $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}"
         : "0.0.0";
@@ -208,6 +210,7 @@ public sealed partial class UpdateWindowView
                 var (percent, speed) = UpdateCheckService.FormatProgressParts(report);
                 _progressPercent.Value = percent;
                 _progressText.Value = Vm.T(Lang.AboutPane.UpdateProgressFormat, $"{percent:F0}% · {speed}");
+                Vm.SetUpdateDownloadProgress(_progressText.Peek());
                 if (ticks % 4 == 0) Vm.SetUpdateStatus(Vm.T(Lang.UpdateWindowView.UpdatePillDownloadingFormat, _latestVersion.Value) + " " + percent + "%", _downloadUrl, _latestVersion.Value);
             });
             _progressText.Value = Vm.T(Lang.AboutPane.UpdateProgressFormat, "0% · 0 B/s");

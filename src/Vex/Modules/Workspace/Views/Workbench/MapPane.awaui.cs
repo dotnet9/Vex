@@ -21,7 +21,7 @@ public sealed partial class MapPane
     public int LanguageVersion { get; set; }
     public Action? PresentSection { get; set; }
 
-    private const float ZoomMinimum = 0.2f;
+    private const float ZoomMinimum = 0.01f;
     private const float ZoomMaximum = 2f;
     private const float ZoomStep = 1.12f;
 

@@ -1,4 +1,4 @@
-{
+﻿{
   "cultureName": "zh-Hant",
   "language": "繁體中文",
   "description": "中文（繁體）",
@@ -259,7 +259,7 @@
       "Search": "搜尋",
       "SourceMode": "原始碼模式",
       "PreviewMode": "預覽模式",
-      "SourcePaneTitle": "原始碼",
+      "SourcePaneTitle": "Markdown",
       "ShowStatusBar": "顯示狀態列",
       "WordCount": "字數統計",
       "ToggleFullScreen": "全螢幕",
@@ -352,7 +352,8 @@
       "PresentationSectionOf": "{0} / {1}",
       "InstantHint": "Ctrl+Enter 完成 · Esc 取消本塊",
       "InstantEditBlock": "點擊塊開始編輯",
-      "TemplateCenter": "範本中心"
+      "TemplateCenter": "範本中心",
+      "ReadingPaneTitle": "正文預覽"
     },
     "WorkbenchViewModel": {
       "PasteLossImage": "圖片",
@@ -756,7 +757,10 @@
       "ImagePasteHeading": "圖片貼上",
       "ImagePasteFile": "存為檔案",
       "ImagePasteBase64": "內嵌 Base64",
-      "ImagePasteSkip": "略過圖片"
+      "ImagePasteSkip": "略過圖片",
+      "McpPort": "服務連接埠",
+      "McpPortHint": "修改後重新啟用 MCP 生效",
+      "McpWriteTest": "寫入測試"
     },
     "GitImageDiff": {
       "GitBinaryFileNote": "二進位檔案，不展示文字對比",
@@ -1182,7 +1186,8 @@
       "UpdateDownloadingDetail": "正在下載更新套件",
       "UpdateReadyDetail": "下載完成，可立即安裝",
       "UpdateFailedDetail": "操作失敗，可重試",
-      "UpdateCheckingDetail": "正在檢查 GitHub Releases"
+      "UpdateCheckingDetail": "正在檢查 GitHub Releases",
+      "UpdateMinimize": "最小化"
     },
     "AboutPane": {
       "UpdateInstallingHint": "更新套件已下載並驗證完成。啟動後 Vex 將結束，安裝將在獨立安裝程式中繼續。",
@@ -1324,7 +1329,11 @@
       "Italic": "斜體",
       "InlineCode": "行內程式碼",
       "Link": "連結",
-      "Strikethrough": "刪除線"
+      "Strikethrough": "刪除線",
+      "Cut": "剪下",
+      "SelectAll": "全選",
+      "ParagraphAbove": "在上方插入段落",
+      "ParagraphBelow": "在下方插入段落"
     },
     "TypographyPicker": {
       "TypeHeadingStyle": "H2 裝飾",
@@ -1502,7 +1511,8 @@
       "LayoutInstant": "即時",
       "LayoutSource": "源碼",
       "LayoutRead": "閱讀",
-      "LayoutMap": "導圖"
+      "LayoutMap": "導圖",
+      "StatusSelectedWordsFormat": "已選 {0} 字"
     },
     "PreviewPane": {
       "LinkProceed": "開啟連結",
@@ -1574,7 +1584,8 @@
       "MapStyleOutline": "線框",
       "MapStyleCapsule": "膠囊",
       "MapStyleUnderline": "脈絡",
-      "MapStyleMono": "黑白"
+      "MapStyleMono": "黑白",
+      "MapEmptyHint": "暫無章節標題，回到正文添加標題後，導圖會自動生長。"
     },
     "PresentationBar": {
       "WBPresentationZoom": "簡報字號",

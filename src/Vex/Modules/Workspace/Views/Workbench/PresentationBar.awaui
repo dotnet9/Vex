@@ -29,7 +29,7 @@
             @if (!_map.Value)
             {
                 <div class="deck-scale">
-                    <Slider Class="deck-range" Minimum="80" Maximum="300" SmallChange="10" Value="@_scale.Value" ValueChanged="SetZoom" />
+                    <Slider Class="deck-range" Minimum="100" Maximum="250" SmallChange="10" Value="@_scale.Value" ValueChanged="SetZoom" />
                     <Button Class="deck-zoom-reset" AriaLabel="@T(Lang.PresentationBar.WBPresentationZoom)" @onclick="ResetZoom">
                         <svg class="panel-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7">
                             <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />

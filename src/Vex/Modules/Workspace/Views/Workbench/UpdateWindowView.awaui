@@ -1,10 +1,14 @@
 <div class="update-window">
     <div class="uw-head">
-        <div class="uw-dot @(_phase.Value)" aria-hidden="true"></div>
+        <svg class="uw-logo" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="56" ry="56" fill="#24766B" /><path d="M64 62 L128 198 L192 62" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /></svg>
         <div class="uw-head-text">
             <text class="uw-title">@PhaseTitle()</text>
             <text class="uw-detail">@PhaseDetail()</text>
         </div>
+        @if (_phase.Value == Phase.Downloading)
+        {
+            <Button Class="uw-minimize" AriaLabel="@T(Lang.UpdateWindowView.UpdateMinimize)" @onclick="MinimizeWindow">@T(Lang.UpdateWindowView.UpdateMinimize)</Button>
+        }
     </div>
     @if (_phase.Value == Phase.Downloading)
     {
@@ -76,6 +80,30 @@
 
     .uw-dot.failed {
         background-color: var(--danger, #c2452d);
+    }
+
+    .uw-logo {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
+
+    .uw-minimize {
+        margin-left: auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background-color: transparent;
+        color: var(--fg);
+        padding: 6px 14px;
+        font-size: 12.5px;
+        white-space: nowrap;
+        flex: none;
+    }
+
+    .uw-minimize:hover {
+        background-color: var(--accent-soft);
+        color: var(--accent);
     }
 
     .uw-head-text {

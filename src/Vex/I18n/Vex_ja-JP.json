@@ -259,7 +259,7 @@
       "Search": "検索",
       "SourceMode": "ソースモード",
       "PreviewMode": "プレビューモード",
-      "SourcePaneTitle": "ソース",
+      "SourcePaneTitle": "Markdown",
       "ShowStatusBar": "ステータスバーを表示",
       "WordCount": "文字数統計",
       "ToggleFullScreen": "フルスクリーン",
@@ -344,7 +344,7 @@
       "DiagramEditHint": "Esc またはブロック外クリックで編集を終了",
       "DiagramPreviewNote": "プレビューはレンダラーが描画します。構文エラーではソース表示を保持します。",
       "DiagramSourceToggleTip": "ソースの表示/非表示",
-      "SourcePaneHint": "直接編集可 · 同期",
+      "SourcePaneHint": "直接編集 · 同期",
       "WorkspaceRootActive": "現在",
       "PresentationExit": "終了",
       "PresentationPrev": "前へ",
@@ -352,7 +352,8 @@
       "PresentationSectionOf": "{0} / {1}",
       "InstantHint": "Ctrl+Enter で確定 · Esc で取消",
       "InstantEditBlock": "ブロックをクリックして編集",
-      "TemplateCenter": "テンプレートセンター"
+      "TemplateCenter": "テンプレートセンター",
+      "ReadingPaneTitle": "本文プレビュー"
     },
     "WorkbenchViewModel": {
       "PasteLossImage": "画像",
@@ -756,7 +757,10 @@
       "ImagePasteHeading": "画像ペースト",
       "ImagePasteFile": "ファイルに保存",
       "ImagePasteBase64": "Base64 埋め込み",
-      "ImagePasteSkip": "画像をスキップ"
+      "ImagePasteSkip": "画像をスキップ",
+      "McpPort": "サーバーポート",
+      "McpPortHint": "変更後 MCP を再有効化すると反映されます",
+      "McpWriteTest": "書き込みテスト"
     },
     "GitImageDiff": {
       "GitBinaryFileNote": "バイナリファイルのためテキスト差分は表示されません",
@@ -1182,7 +1186,8 @@
       "UpdateDownloadingDetail": "更新パッケージをダウンロード中",
       "UpdateReadyDetail": "ダウンロード完了、インストール可能",
       "UpdateFailedDetail": "操作に失敗しました。再試行できます",
-      "UpdateCheckingDetail": "GitHub Releases を確認中"
+      "UpdateCheckingDetail": "GitHub Releases を確認中",
+      "UpdateMinimize": "最小化"
     },
     "AboutPane": {
       "UpdateInstallingHint": "更新パッケージのダウンロードと検証が完了しました。インストーラー起動後に Vex が終了し、別のインストーラーで続行します。",
@@ -1324,7 +1329,11 @@
       "Italic": "斜体",
       "InlineCode": "インラインコード",
       "Link": "リンク",
-      "Strikethrough": "取り消し線"
+      "Strikethrough": "取り消し線",
+      "Cut": "切り取り",
+      "SelectAll": "すべて選択",
+      "ParagraphAbove": "上に段落を挿入",
+      "ParagraphBelow": "下に段落を挿入"
     },
     "TypographyPicker": {
       "TypeHeadingStyle": "H2 装飾",
@@ -1502,7 +1511,8 @@
       "LayoutInstant": "インスタント",
       "LayoutSource": "ソース",
       "LayoutRead": "閲読",
-      "LayoutMap": "マップ"
+      "LayoutMap": "マップ",
+      "StatusSelectedWordsFormat": "{0} 文字選択中"
     },
     "PreviewPane": {
       "LinkProceed": "リンクを開く",
@@ -1574,7 +1584,8 @@
       "MapStyleOutline": "アウトライン",
       "MapStyleCapsule": "カプセル",
       "MapStyleUnderline": "下線",
-      "MapStyleMono": "モノクロ"
+      "MapStyleMono": "モノクロ",
+      "MapEmptyHint": "見出しがまだありません。本文で見出しを追加するとマップが育ちます。"
     },
     "PresentationBar": {
       "WBPresentationZoom": "プレゼン文字サイズ",

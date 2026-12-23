@@ -21,7 +21,14 @@
     @if (ShowCount)
     {
         <div class="document-word-count" role="button" aria-label="@T(Lang.StatusBarView.StatusWordCount)" @onclick="ToggleStats">
-            <text>@T(Lang.StatusBarView.StatusWordCount) @(_words?.Value ?? 0)</text>
+            @if (Vm.SelectionHasText)
+            {
+                <text>@string.Format(T(Lang.StatusBarView.StatusSelectedWordsFormat), Vm.SelectionWordCount)</text>
+            }
+            else
+            {
+                <text>@T(Lang.StatusBarView.StatusWordCount) @(_words?.Value ?? 0)</text>
+            }
         </div>
     }
 </div>

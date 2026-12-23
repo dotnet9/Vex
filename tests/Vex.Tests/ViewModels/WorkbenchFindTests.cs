@@ -63,7 +63,7 @@ public sealed class WorkbenchFindTests : IDisposable
     }
 
     [Fact]
-    public void ReadModeAllowsFindingButDoesNotModifyTheDocument()
+    public void ReadModeAllowsFindingAndReplacingLikePrototype()
     {
         var vm = CreateViewModel();
         vm.NewDocument();
@@ -72,9 +72,9 @@ public sealed class WorkbenchFindTests : IDisposable
         vm.OpenFind(true);
         vm.UpdateFindQuery("test");
         Assert.Equal(2, vm.FindMatches.Count);
-        vm.ReplaceCurrent("bad");
-        Assert.Equal(0, vm.ReplaceAllMatches("bad"));
-        Assert.Equal("test test", vm.Markdown);
+        Assert.True(vm.CanReplace);
+        vm.ReplaceAllMatches("bad");
+        Assert.Equal("bad bad", vm.Markdown);
     }
 
     [Fact]

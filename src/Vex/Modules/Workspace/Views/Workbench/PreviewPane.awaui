@@ -1,6 +1,10 @@
 @using AwA.Arc
 
 <div class="preview-pane" data-typography="@Vm.TypographyKey" data-heading="@Vm.TypographyService.HeadingStyle(Vm.TypographyKey)" style="@AccentStyle()">
+    <div class="pane-head reading-pane-head">
+        <svg class="pane-head-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+        <text class="pane-head-label">@T(Lang.Shared.ReadingPaneTitle)</text>
+    </div>
     <div class="preview-body" @onpointerdown="e => RecordPress(e)" @onwheel="OnPreviewWheel">
         @if (string.IsNullOrEmpty((_preview?.Value ?? string.Empty)))
         {

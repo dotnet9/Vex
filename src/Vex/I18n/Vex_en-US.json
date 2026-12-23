@@ -259,7 +259,7 @@
       "Search": "Search",
       "SourceMode": "Source Mode",
       "PreviewMode": "Preview Mode",
-      "SourcePaneTitle": "Source",
+      "SourcePaneTitle": "Markdown",
       "ShowStatusBar": "Show Status Bar",
       "WordCount": "Word Count",
       "ToggleFullScreen": "Full Screen",
@@ -344,7 +344,7 @@
       "DiagramEditHint": "Press Esc or click outside the block to finish editing",
       "DiagramPreviewNote": "The preview is drawn by the renderer; invalid syntax keeps the source visible.",
       "DiagramSourceToggleTip": "Show or hide the source",
-      "SourcePaneHint": "Editable · Live sync",
+      "SourcePaneHint": "Edit inline · Live sync",
       "WorkspaceRootActive": "Active",
       "PresentationExit": "Exit",
       "PresentationPrev": "Prev",
@@ -352,7 +352,8 @@
       "PresentationSectionOf": "{0} / {1}",
       "InstantHint": "Ctrl+Enter to finish · Esc to cancel",
       "InstantEditBlock": "Click a block to edit",
-      "TemplateCenter": "Template center"
+      "TemplateCenter": "Template center",
+      "ReadingPaneTitle": "Reading preview"
     },
     "WorkbenchViewModel": {
       "PasteLossImage": "images",
@@ -756,7 +757,10 @@
       "ImagePasteHeading": "Image Paste",
       "ImagePasteFile": "Save as File",
       "ImagePasteBase64": "Embed Base64",
-      "ImagePasteSkip": "Skip Images"
+      "ImagePasteSkip": "Skip Images",
+      "McpPort": "Server port",
+      "McpPortHint": "Re-enable MCP after changing to apply",
+      "McpWriteTest": "Write test"
     },
     "GitImageDiff": {
       "GitBinaryFileNote": "Binary file, no text diff available",
@@ -1182,7 +1186,8 @@
       "UpdateDownloadingDetail": "Downloading the update package",
       "UpdateReadyDetail": "Download finished, ready to install",
       "UpdateFailedDetail": "Operation failed, you can retry",
-      "UpdateCheckingDetail": "Checking GitHub Releases"
+      "UpdateCheckingDetail": "Checking GitHub Releases",
+      "UpdateMinimize": "Minimize"
     },
     "AboutPane": {
       "UpdateInstallingHint": "The package has been downloaded and verified. Vex will exit after the installer starts; installation continues in the separate installer.",
@@ -1324,7 +1329,11 @@
       "Italic": "Italic",
       "InlineCode": "Inline code",
       "Link": "Link",
-      "Strikethrough": "Strikethrough"
+      "Strikethrough": "Strikethrough",
+      "Cut": "Cut",
+      "SelectAll": "Select All",
+      "ParagraphAbove": "Insert Paragraph Above",
+      "ParagraphBelow": "Insert Paragraph Below"
     },
     "TypographyPicker": {
       "TypeHeadingStyle": "H2 decoration",
@@ -1502,7 +1511,8 @@
       "LayoutInstant": "Instant",
       "LayoutSource": "Source",
       "LayoutRead": "Read",
-      "LayoutMap": "Map"
+      "LayoutMap": "Map",
+      "StatusSelectedWordsFormat": "{0} selected"
     },
     "PreviewPane": {
       "LinkProceed": "Open link",
@@ -1574,7 +1584,8 @@
       "MapStyleOutline": "Outline",
       "MapStyleCapsule": "Capsule",
       "MapStyleUnderline": "Underline",
-      "MapStyleMono": "Mono"
+      "MapStyleMono": "Mono",
+      "MapEmptyHint": "No headings yet. Add headings in the document and the map will grow."
     },
     "PresentationBar": {
       "WBPresentationZoom": "Presentation text size",
