@@ -18,7 +18,15 @@
     "Export": {
       "BrandName": "Vex",
       "FootnoteHeading": "References",
-      "PublishSuffixFormat": "Formatted and published with {0}"
+      "PublishSuffixFormat": "Formatted and published with {0}",
+      "PrintPaper": "Paper",
+      "PrintMargin": "Margin",
+      "PrintHeaderFooter": "Header && footer",
+      "PrintMarginNormal": "Normal",
+      "PrintMarginNarrow": "Narrow",
+      "PrintMarginWide": "Wide",
+      "Print": "Print",
+      "PrintClose": "Close"
     },
     "Mermaid": {
       "Source": {

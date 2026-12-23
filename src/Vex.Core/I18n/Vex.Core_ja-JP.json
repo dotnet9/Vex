@@ -18,7 +18,15 @@
     "Export": {
       "BrandName": "維刻 Vex",
       "FootnoteHeading": "参考リンク",
-      "PublishSuffixFormat": "{0} で整形して公開"
+      "PublishSuffixFormat": "{0} で整形して公開",
+      "PrintPaper": "用紙",
+      "PrintMargin": "余白",
+      "PrintHeaderFooter": "ヘッダーとフッター",
+      "PrintMarginNormal": "標準",
+      "PrintMarginNarrow": "狭い",
+      "PrintMarginWide": "広い",
+      "Print": "印刷",
+      "PrintClose": "閉じる"
     },
     "Mermaid": {
       "Source": {

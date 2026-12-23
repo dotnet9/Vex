@@ -33,11 +33,7 @@ public static class ExportService
     public static Task ExportAsync(MarkdownExportDocument document, string format, string outputPath,
         string? css = null, MarkdownExportStyle? style = null, MarkdownWatermarkOptions? watermark = null)
     {
-        var destination = Path.GetFullPath(outputPath);
-        if (document.FilePath is { } path && string.Equals(Path.GetFullPath(path), destination,
-            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
-            throw new IOException(Path.GetFileName(destination));
-
+        var destination = EnsureExportDestination(document, outputPath);
         if (format == "md") return WriteAtomicallyAsync(destination, document.Markdown);
         return Task.Run(async () =>
         {
@@ -67,6 +63,29 @@ public static class ExportService
             }
             MarkdownDocumentExporter.Export(document, kind, destination, style, watermark);
         });
+    }
+
+    public static Task ExportPrintAsync(MarkdownExportDocument document, string outputPath, string printTitle,
+        string printFooter, string? css = null, MarkdownExportStyle? style = null, MarkdownWatermarkOptions? watermark = null)
+    {
+        var destination = EnsureExportDestination(document, outputPath);
+        return Task.Run(async () =>
+        {
+            var result = FrontMatterService.Parse(document.Markdown);
+            var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
+            var body = RenderBlocks(blocks, url => RebaseImage(url, document.FilePath, destination));
+            await WriteAtomicallyAsync(destination,
+                BuildPrintDocument(result, body, printTitle, printFooter, css, style, watermark)).ConfigureAwait(false);
+        });
+    }
+
+    private static string EnsureExportDestination(MarkdownExportDocument document, string outputPath)
+    {
+        var destination = Path.GetFullPath(outputPath);
+        if (document.FilePath is { } path && string.Equals(Path.GetFullPath(path), destination,
+            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+            throw new IOException(Path.GetFileName(destination));
+        return destination;
     }
 
     private static string EscapeMetadata(string value)
@@ -344,6 +363,215 @@ public static class ExportService
         builder.Append("\n</body>\n</html>\n");
         return builder.ToString();
     }
+
+    private static string BuildPrintDocument(FrontMatterResult frontMatter, string body, string printTitle,
+        string printFooter, string? cssContent, MarkdownExportStyle? style, MarkdownWatermarkOptions? watermark)
+    {
+        var theme = style ?? MarkdownExportStyle.Resolve(null, null);
+        var builder = new StringBuilder();
+        builder.Append("<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n");
+        builder.Append("<title>").Append(Escape(printTitle)).Append("</title>\n");
+        if (string.IsNullOrWhiteSpace(cssContent))
+        {
+            builder.Append("<style>").Append(DefaultCss).Append("</style>\n");
+        }
+        else
+        {
+            builder.Append("<style>").Append(cssContent).Append("</style>\n");
+        }
+        builder.Append("<style>").Append(BuildPrintStyles(theme)).Append("</style>\n");
+        builder.Append("</head>\n<body>\n");
+        builder.Append(BuildPrintToolbar());
+        AppendWatermark(builder, watermark);
+        if (frontMatter.HasFrontMatter && frontMatter.Entries.Count > 0)
+        {
+            builder.Append("<div class=\"front-matter\">\n");
+            foreach (var entry in frontMatter.Entries)
+            {
+                builder.Append("<div><span class=\"fm-key\">").Append(Escape(entry.Key)).Append("</span> <span class=\"fm-value\">").Append(Escape(entry.Value)).Append("</span></div>\n");
+            }
+            builder.Append("</div>\n");
+        }
+        builder.Append("<article class=\"vex-print-body\">\n");
+        builder.Append(body);
+        builder.Append("\n</article>\n");
+        builder.Append("<div class=\"vex-print-page-header\">").Append(Escape(printTitle)).Append("</div>\n");
+        builder.Append("<div class=\"vex-print-page-footer\">").Append(Escape(printFooter)).Append("</div>\n");
+        builder.Append(PrintScript);
+        builder.Append("\n</body>\n</html>\n");
+        return builder.ToString();
+    }
+
+    private static string BuildPrintToolbar()
+    {
+        var paper = T(Lang.Export.PrintPaper);
+        var margin = T(Lang.Export.PrintMargin);
+        var headerFooter = T(Lang.Export.PrintHeaderFooter);
+        var normal = T(Lang.Export.PrintMarginNormal);
+        var narrow = T(Lang.Export.PrintMarginNarrow);
+        var wide = T(Lang.Export.PrintMarginWide);
+        var print = T(Lang.Export.Print);
+        var close = T(Lang.Export.PrintClose);
+        return "<div class=\"vex-print-toolbar\">"
+            + "<label><span>" + Escape(paper) + "</span>"
+            + "<select id=\"vexPrintPaper\" onchange=\"vexApplyPrintSettings()\"><option value=\"a4\" selected>A4</option><option value=\"letter\">Letter</option></select></label>"
+            + "<label><span>" + Escape(margin) + "</span>"
+            + "<select id=\"vexPrintMargin\" onchange=\"vexApplyPrintSettings()\">"
+            + "<option value=\"normal\" selected>" + Escape(normal) + "</option>"
+            + "<option value=\"narrow\">" + Escape(narrow) + "</option>"
+            + "<option value=\"wide\">" + Escape(wide) + "</option></select></label>"
+            + "<label class=\"vex-print-checkbox\"><input id=\"vexPrintMetadata\" type=\"checkbox\" checked onchange=\"vexApplyPrintSettings()\">"
+            + "<span>" + Escape(headerFooter) + "</span></label>"
+            + "<button type=\"button\" onclick=\"vexPrint()\">" + Escape(print) + "</button>"
+            + "<button type=\"button\" onclick=\"vexClose()\">" + Escape(close) + "</button>"
+            + "</div>";
+    }
+
+    private static string T(string key) => Lang.T(key);
+
+    private static string BuildPrintStyles(MarkdownExportStyle style)
+    {
+        return $$"""
+            .vex-print-toolbar {
+              position: sticky;
+              top: 0;
+              z-index: 20;
+              box-sizing: border-box;
+              display: flex;
+              flex-wrap: wrap;
+              justify-content: center;
+              align-items: center;
+              gap: 10px;
+              padding: 10px 16px;
+              border-bottom: 1px solid {{style.BorderColor}};
+              background: {{style.PageBackgroundColor}};
+              backdrop-filter: blur(8px);
+            }
+            .vex-print-toolbar label {
+              display: flex;
+              align-items: center;
+              gap: 6px;
+              min-height: 32px;
+              color: {{style.BodyColor}};
+              font-family: {{style.BodyFontFamily}};
+              font-size: 13px;
+              line-height: 1.2;
+            }
+            .vex-print-toolbar select {
+              min-height: 32px;
+              border: 1px solid {{style.BorderColor}};
+              border-radius: 6px;
+              color: {{style.BodyColor}};
+              background: {{style.InlineCodeBackgroundColor}};
+              font-family: {{style.BodyFontFamily}};
+              font-size: 13px;
+            }
+            .vex-print-checkbox input {
+              width: 16px;
+              height: 16px;
+              margin: 0;
+              accent-color: {{style.LinkColor}};
+            }
+            .vex-print-toolbar button {
+              min-width: 88px;
+              min-height: 32px;
+              border: 1px solid {{style.BorderColor}};
+              border-radius: 6px;
+              color: {{style.BodyColor}};
+              background: {{style.InlineCodeBackgroundColor}};
+              font-family: {{style.BodyFontFamily}};
+              font-size: 13px;
+              cursor: pointer;
+            }
+            .vex-print-toolbar button:hover { background: {{style.TableHeaderBackgroundColor}}; }
+            .vex-print-page-header,
+            .vex-print-page-footer {
+              display: none;
+            }
+            @page { size: A4 portrait; margin: 16mm 18mm; }
+            @media print {
+              .vex-print-toolbar { display: none !important; }
+              .vex-print-page-header,
+              .vex-print-page-footer {
+                display: block;
+                position: fixed;
+                left: 0;
+                right: 0;
+                z-index: 10;
+                color: {{style.MutedColor}};
+                background: {{style.PageBackgroundColor}};
+                font-family: {{style.BodyFontFamily}};
+                font-size: 9pt;
+                line-height: 1.3;
+              }
+              .vex-print-page-header {
+                top: 0;
+                padding-bottom: 4mm;
+                border-bottom: 1px solid {{style.BorderColor}};
+              }
+              .vex-print-page-footer {
+                bottom: 0;
+                padding-top: 4mm;
+                border-top: 1px solid {{style.BorderColor}};
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              }
+              body.vex-print-metadata-off .vex-print-page-header,
+              body.vex-print-metadata-off .vex-print-page-footer { display: none !important; }
+              html, body { background: {{style.PageBackgroundColor}}; }
+              body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+              .vex-print-body {
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 14mm 0 12mm !important;
+                color: {{style.BodyColor}} !important;
+                background: {{style.PageBackgroundColor}} !important;
+              }
+              body.vex-print-metadata-off .vex-print-body { padding: 0 !important; }
+              h1, h2, h3, h4, h5, h6 { break-after: avoid; page-break-after: avoid; }
+              pre, blockquote, figure, img, li { break-inside: avoid; page-break-inside: avoid; }
+              table, thead, tbody, tr { page-break-inside: avoid; }
+              table { page-break-inside: auto; }
+              thead { display: table-header-group; }
+              a { color: {{style.LinkColor}}; text-decoration: underline; }
+            }
+            """;
+    }
+
+    private const string PrintScript = """
+        <script>
+          const vexPrintPapers = {
+            a4: "A4 portrait",
+            letter: "Letter portrait"
+          };
+          const vexPrintMargins = {
+            normal: "16mm 18mm",
+            narrow: "10mm 12mm",
+            wide: "24mm 26mm"
+          };
+          function vexApplyPrintSettings() {
+            const paper = document.getElementById("vexPrintPaper")?.value ?? "a4";
+            const margin = document.getElementById("vexPrintMargin")?.value ?? "normal";
+            const metadata = document.getElementById("vexPrintMetadata")?.checked ?? true;
+            let style = document.getElementById("vex-print-page-style");
+            if (!style) {
+              style = document.createElement("style");
+              style.id = "vex-print-page-style";
+              document.head.appendChild(style);
+            }
+            style.textContent = `@page { size: ${vexPrintPapers[paper] ?? vexPrintPapers.a4}; margin: ${vexPrintMargins[margin] ?? vexPrintMargins.normal}; }`;
+            document.body.classList.toggle("vex-print-metadata-off", !metadata);
+          }
+          function vexPrint() { window.print(); }
+          function vexClose() { window.close(); }
+          window.addEventListener("load", () => {
+            vexApplyPrintSettings();
+            window.setTimeout(vexPrint, 250);
+          });
+        </script>
+        """;
+
 
     public const string DefaultCss = "body{max-width:820px;margin:40px auto;padding:0 24px;font-family:sans-serif;line-height:1.7;color:#1f2328}pre{background:#f3f3f3;padding:12px;border-radius:8px;overflow:auto}code{font-family:monospace}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}blockquote{border-left:3px solid #ccc;margin:0;padding-left:14px;color:#555}";
 

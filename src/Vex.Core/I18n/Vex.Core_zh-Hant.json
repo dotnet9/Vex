@@ -1,4 +1,4 @@
-{
+﻿{
   "cultureName": "zh-Hant",
   "language": "",
   "description": "",
@@ -18,7 +18,15 @@
     "Export": {
       "BrandName": "維刻 Vex",
       "FootnoteHeading": "參考連結",
-      "PublishSuffixFormat": "本文由 {0} 排版發布"
+      "PublishSuffixFormat": "本文由 {0} 排版發布",
+      "PrintPaper": "紙張",
+      "PrintMargin": "邊距",
+      "PrintHeaderFooter": "頁首頁尾",
+      "PrintMarginNormal": "適中",
+      "PrintMarginNarrow": "窄",
+      "PrintMarginWide": "寬",
+      "Print": "列印",
+      "PrintClose": "關閉"
     },
     "Mermaid": {
       "Source": {
