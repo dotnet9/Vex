@@ -1,0 +1,36 @@
+name: packaging-contract
+
+on:
+  push:
+    paths:
+      - 'scripts/verify_release_installers.ps1'
+      - 'scripts/prepare_release_notes.ps1'
+      - 'scripts/tests/release_installers_test.ps1'
+      - 'scripts/tests/release_notes_test.ps1'
+      - '.github/workflows/packaging-contract.yml'
+  pull_request:
+    paths:
+      - 'scripts/verify_release_installers.ps1'
+      - 'scripts/prepare_release_notes.ps1'
+      - 'scripts/tests/release_installers_test.ps1'
+      - 'scripts/tests/release_notes_test.ps1'
+      - '.github/workflows/packaging-contract.yml'
+
+jobs:
+  contracts:
+    name: 发布资产与发布说明契约
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 验证五平台资产门禁
+        shell: pwsh
+        env:
+          CODEWF_TEST_TMP: ${{ runner.temp }}
+        run: ./scripts/tests/release_installers_test.ps1
+
+      - name: 验证发布说明与标签对象
+        shell: pwsh
+        env:
+          CODEWF_TEST_TMP: ${{ runner.temp }}
+        run: ./scripts/tests/release_notes_test.ps1

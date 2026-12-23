@@ -6,6 +6,8 @@ param(
     [switch] $FetchTag
 )
 $ErrorActionPreference = 'Stop'
+
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $releaseVersion = $Version.TrimStart('v')
 $tagName = "v$releaseVersion"
 $root = (Resolve-Path -LiteralPath $RepositoryRoot).Path
