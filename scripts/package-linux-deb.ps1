@@ -32,8 +32,19 @@ Set-Content -Path (Join-Path $debRoot 'control') -Value $control -Encoding utf8
 Write-Host "==> 写 desktop 入口"
 $appsRoot = Join-Path $packageRoot 'usr\share\applications'
 New-Item -ItemType Directory -Path $appsRoot | Out-Null
-$desktop = "[Desktop Entry]`nName=Vex`nExec=/opt/vex/Vex`nType=Application`nCategories=Office;TextEditor;`n"
+$desktop = "[Desktop Entry]`nName=Vex`nExec=/opt/vex/Vex`nType=Application`nCategories=Office;TextEditor;`nIcon=vex`nMimeType=text/markdown;text/x-markdown;`n"
 Set-Content -Path (Join-Path $appsRoot 'vex.desktop') -Value $desktop -Encoding utf8
+
+Write-Host "==> 安装图标"
+$iconRoot = Join-Path $packageRoot 'usr\share\icons\hicolor\256x256\apps'
+New-Item -ItemType Directory -Path $iconRoot | Out-Null
+Copy-Item (Join-Path $solutionRoot 'logo.png') (Join-Path $iconRoot 'vex.png') -Force
+
+Write-Host "==> 写 MIME 注册"
+$mimeRoot = Join-Path $packageRoot 'usr\share\mime\packages'
+New-Item -ItemType Directory -Path $mimeRoot | Out-Null
+$mimeXml = "<?xml version=`"1.0`" encoding=`"UTF-8`"?>`n<mime-info xmlns=`"http://www.freedesktop.org/standards/shared-mime-info`">`n  <mime-type type=`"text/markdown`">`n    <sub-class-of type=`"text/plain`"/>`n    <comment>Markdown document</comment>`n    <glob pattern=`"*.md`"/>`n    <glob pattern=`"*.markdown`"/>`n  </mime-type>`n  <mime-type type=`"text/x-markdown`">`n    <sub-class-of type=`"text/plain`"/>`n    <comment>Markdown document</comment>`n    <glob pattern=`"*.mdown`"/>`n  </mime-type>`n</mime-info>`n"
+Set-Content -Path (Join-Path $mimeRoot 'vex.xml') -Value $mimeXml -Encoding utf8
 
 Write-Host "==> 打包 deb（需要 dpkg-deb，WSL 或 Linux 环境）"
 $debOutput = Join-Path $outputDirectory ("Vex-v$Version-$Rid.deb")
