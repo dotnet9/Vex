@@ -121,6 +121,18 @@ public sealed partial class FileTreeView
         Vm.RetryWatcher(_menuPath.Peek());
     }
 
+    private bool RootSortMark(string sort) =>
+        sort.Length == 0
+            ? !Vm.WorkspaceSorts.ContainsKey(_menuPath.Peek())
+            : Vm.WorkspaceSorts.TryGetValue(_menuPath.Peek(), out var current) && current == sort;
+
+    private void SortRoot(string sort)
+    {
+        CloseContextMenu();
+        if (_menuPath.Peek().Length == 0) return;
+        Vm.SetRootSort(_menuPath.Peek(), sort);
+    }
+
     private void RemoveRoot()
     {
         CloseContextMenu();

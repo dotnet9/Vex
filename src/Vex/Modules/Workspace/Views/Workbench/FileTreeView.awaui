@@ -42,6 +42,10 @@
                 <div class="menu-item" @onclick="() => RevealFolderFromMenu()">@T(Lang.FileTreeView.OpenFolder)</div>
                 @if (Vm.IsWorkspaceRoot(_menuPath.Value))
                 {
+                    <div class="menu-item @(RootSortMark("alpha-asc") ? "menu-item-check" : null)" @onclick='() => SortRoot("alpha-asc")'>@(RootSortMark("alpha-asc") ? "✓ " : "")@T(Lang.FileTreeView.RootSortName)</div>
+                    <div class="menu-item @(RootSortMark("modified") ? "menu-item-check" : null)" @onclick='() => SortRoot("modified")'>@(RootSortMark("modified") ? "✓ " : "")@T(Lang.FileTreeView.RootSortModified)</div>
+                    <div class="menu-item @(RootSortMark(string.Empty) ? "menu-item-check" : null)" @onclick='() => SortRoot(string.Empty)'>@(RootSortMark(string.Empty) ? "✓ " : "")@T(Lang.FileTreeView.RootSortDefault)</div>
+                    <div class="menu-sep" role="separator"></div>
                     <div class="menu-item retry-root" @onclick="RetryRoot">@T(Lang.WorkbenchViewModel.RetryWatcher)</div>
                     <div class="menu-item remove-root" @onclick="RemoveRoot">@T(Lang.FileTreeView.WorkspaceRemoveRoot)</div>
                 }

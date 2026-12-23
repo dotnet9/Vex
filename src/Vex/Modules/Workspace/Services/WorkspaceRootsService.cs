@@ -25,6 +25,12 @@ public sealed class WorkspaceRootsService
         _sorts[path] = sort;
         ReloadTree(path);
     }
+
+    public void ClearSort(string path)
+    {
+        if (!IsMounted(path)) return;
+        if (_sorts.Remove(Normalize(path))) ReloadTree(path);
+    }
     private readonly Dictionary<string, string> _assignments = new(PathComparer);
     private string? _activeRootPath;
 
