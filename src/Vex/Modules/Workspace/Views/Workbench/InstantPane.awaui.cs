@@ -39,6 +39,7 @@ public sealed partial class InstantPane
     }
     private DocumentMarkdownPipeline Pipeline { get; } = new();
     private readonly Ref<Element> _scroll = new();
+    private ScrollController? _scrollController;
     private readonly State<double> _size = new(16);
     private readonly State<double> _leading = new(30);
 
@@ -74,8 +75,42 @@ public sealed partial class InstantPane
         Vm.OutlineNavigated += ScrollToHeading;
         Vm.InlineStyleApplied += SelectStyledText;
         EventBus.Default.Subscribe(this);
+        Root?.RequestAfterLayout(HookOutlineSync);
         RefreshFindHighlights();
         Invalidate();
+    }
+
+    private void HookOutlineSync()
+    {
+        if (_scrollController is not null) return;
+        if (_scroll.Current?.GetScrollContainer() is not { } controller) return;
+        _scrollController = controller;
+        controller.Scrolled += _ => SyncOutlineFromScroll();
+    }
+
+    private void SyncOutlineFromScroll()
+    {
+        if (_scroll.Current is not { } scroll || _geometryPending) return;
+        var blocks = Blocks();
+        if (blocks.Count == 0 || scroll.Children.Count < blocks.Count) return;
+        var top = scroll.GetBoundingClientRect().Top;
+        var target = -1;
+        for (var i = 0; i < blocks.Count; i++)
+        {
+            var rect = scroll.Children[i].GetBoundingClientRect();
+            if (rect.Bottom <= top) continue;
+            target = i;
+            break;
+        }
+        if (target < 0) target = blocks.Count - 1;
+        var start = blocks[target].Start;
+        for (var i = target; i >= 0; i--)
+        {
+            if (blocks[i].Kind != "heading") continue;
+            start = blocks[i].Start;
+            break;
+        }
+        Vm.UpdateOutlineFollow(start);
     }
 
     protected override void OnUnmount()
