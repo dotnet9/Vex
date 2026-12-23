@@ -5,15 +5,23 @@ on:
     paths:
       - 'scripts/verify_release_installers.ps1'
       - 'scripts/prepare_release_notes.ps1'
+      - 'scripts/package-linux-deb.ps1'
+      - 'scripts/package_macos.sh'
       - 'scripts/tests/release_installers_test.ps1'
       - 'scripts/tests/release_notes_test.ps1'
+      - 'scripts/tests/linux_packaging_test.ps1'
+      - 'scripts/tests/macos_packaging_test.sh'
       - '.github/workflows/packaging-contract.yml'
   pull_request:
     paths:
       - 'scripts/verify_release_installers.ps1'
       - 'scripts/prepare_release_notes.ps1'
+      - 'scripts/package-linux-deb.ps1'
+      - 'scripts/package_macos.sh'
       - 'scripts/tests/release_installers_test.ps1'
       - 'scripts/tests/release_notes_test.ps1'
+      - 'scripts/tests/linux_packaging_test.ps1'
+      - 'scripts/tests/macos_packaging_test.sh'
       - '.github/workflows/packaging-contract.yml'
 
 jobs:
@@ -34,3 +42,20 @@ jobs:
         env:
           CODEWF_TEST_TMP: ${{ runner.temp }}
         run: ./scripts/tests/release_notes_test.ps1
+
+      - name: 验证 Linux 双架构打包契约
+        shell: pwsh
+        env:
+          CODEWF_TEST_TMP: ${{ runner.temp }}
+        run: ./scripts/tests/linux_packaging_test.ps1
+
+  macos-packaging:
+    name: macOS 打包契约
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 验证 macOS 资源布局及失败传播
+        env:
+          CODEWF_TEST_TMP: ${{ runner.temp }}
+        run: bash scripts/tests/macos_packaging_test.sh

@@ -3,26 +3,42 @@ param(
     [ValidateSet('linux-x64', 'linux-arm64')]
     [string]$Rid,
 
-    [string]$Version = '0.1.0'
+    [string]$Version = '0.1.0',
+
+    [string]$SourceDirectory = '',
+    [string]$OutputDirectory = '',
+    [switch]$Force
 )
 
 $ErrorActionPreference = 'Stop'
 $solutionRoot = Join-Path $PSScriptRoot '..'
-$publishDirectory = Join-Path $solutionRoot 'temp_files\publish'
-$outputDirectory = Join-Path $solutionRoot 'temp_files\packages'
+$publishDirectory = if ($SourceDirectory) { [IO.Path]::GetFullPath($SourceDirectory) }
+    else { Join-Path $solutionRoot 'temp_files\publish' }
+$outputDirectory = if ($OutputDirectory) { [IO.Path]::GetFullPath($OutputDirectory) }
+    else { Join-Path $solutionRoot 'temp_files\packages' }
 $pkgRoot = Join-Path $outputDirectory ("deb-" + $Rid)
 $packageRoot = Join-Path $pkgRoot 'package'
 $debRoot = Join-Path $packageRoot 'DEBIAN'
 $installRoot = Join-Path $packageRoot 'opt\vex'
 
+Write-Host "==> 收集发布产物"
+$source = if ($SourceDirectory) { $publishDirectory } else { Join-Path $publishDirectory $Rid }
+if (-not (Test-Path $source)) { throw "发布产物缺失：$source（可传 -SourceDirectory 注入）" }
+$debOutput = Join-Path $outputDirectory ("Vex-v$Version-$Rid.deb")
+if ((Test-Path $debOutput) -and -not $Force) { throw "产物已存在：$debOutput（-Force 覆盖）" }
 if (Test-Path $pkgRoot) { Remove-Item $pkgRoot -Recurse -Force }
 New-Item -ItemType Directory -Path $debRoot, $installRoot | Out-Null
 
-Write-Host "==> 收集发布产物"
-$source = Join-Path $publishDirectory $Rid
 if (Test-Path $source) { Copy-Item "$source\*" $installRoot -Recurse -Force }
 $shaFile = Join-Path $source 'Vex.sha256'
 if (Test-Path $shaFile) { Copy-Item $shaFile (Join-Path $installRoot 'Vex.sha256') -Force }
+
+Write-Host "==> 剔除调试符号"
+$symbols = @(Get-ChildItem -LiteralPath $installRoot -Recurse -File | Where-Object {
+    $_.Extension -in '.pdb', '.dbg' -or $_.FullName -match '\.dSYM'
+})
+foreach ($symbol in $symbols) { Remove-Item -LiteralPath $symbol.FullName -Force }
+if ($symbols.Count -gt 0) { Write-Host ("    已剔除 {0} 个符号文件" -f $symbols.Count) }
 
 Write-Host "==> 写 control"
 $architecture = if ($Rid -eq 'linux-x64') { 'amd64' } else { 'arm64' }
@@ -57,9 +73,9 @@ Write-Host "SHA256: $hash"
 
 
 Write-Host '==> 打包绿色版压缩包'
-$publishSource = Join-Path $publishDirectory $Rid
+$publishSource = $source
 $portableTar = Join-Path $outputDirectory ("Vex-v$Version-$Rid.tar.gz")
-tar -czf $portableTar -C $publishSource .
+tar --force-local -czf $portableTar -C ($publishSource.Replace([char]92, '/')) .
 if ($LASTEXITCODE -ne 0) { throw "tar 打包失败：$Rid" }
 $tarHash = (Get-FileHash -LiteralPath $portableTar -Algorithm SHA256).Hash.ToLowerInvariant()
 Set-Content -Path "$portableTar.sha256" -Value "$tarHash  $(Split-Path $portableTar -Leaf)" -Encoding ascii

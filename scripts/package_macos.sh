@@ -1,47 +1,39 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-rid="${1:-}"
-version="${2:-}"
-case "$rid" in
-  osx-x64|osx-arm64) ;;
-  *) echo "Usage: package_macos.sh <osx-x64|osx-arm64> [version]" >&2
-     exit 2 ;;
-esac
+APP_NAME="维刻 Vex"
+SCRIPT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-if [[ -z "$version" ]]; then
-  version="$(/usr/bin/python3 - <<'PY'
-import re
-from pathlib import Path
-text = Path("Directory.Build.props").read_text(encoding="utf-8")
-match = re.search(r"<Version>([^<]+)</Version>", text)
-print(match.group(1) if match else "0.0.0")
-PY
-)"
-fi
-publish_root="$repository_root/temp_files/publish/$rid"
-output_directory="$repository_root/temp_files/packages"
-stage_root="$output_directory/dmg-$rid"
-app_name="维刻 Vex"
-dmg_output="$output_directory/Vex-$version-$rid.dmg"
+die() { echo "Error: $*" >&2; exit 1; }
 
-for tool in dotnet hdiutil shasum zip; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "Missing tool: $tool" >&2; exit 2; }
-done
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || die "Missing tool: $1"
+}
 
-echo "==> publish $rid (NativeAOT)"
-mkdir -p "$publish_root" "$output_directory"
-dotnet publish "$repository_root/src/Vex/Vex.csproj" -c Release -r "$rid" -p:PublishAot=true -o "$publish_root"
-dotnet publish "$repository_root/src/Vex.Console/Vex.Console.csproj" -c Release -r "$rid" -p:PublishAot=true -p:IlcSingleThreaded=true -o "$publish_root/cli"
-[[ -x "$publish_root/Vex" ]] || { echo "Missing publish output: $publish_root/Vex" >&2; exit 2; }
-[[ -x "$publish_root/cli/vex" ]] || { echo "Missing CLI output: $publish_root/cli/vex" >&2; exit 2; }
+publish_app() {
+  local rid="$1" output="$2"
+  echo "==> publish $rid (NativeAOT)" >&2
+  mkdir -p "$output" "$output/cli"
+  dotnet publish "$SCRIPT_ROOT/src/Vex/Vex.csproj" -c Release -r "$rid" -p:PublishAot=true -o "$output"
+  dotnet publish "$SCRIPT_ROOT/src/Vex.Console/Vex.Console.csproj" -c Release -r "$rid" -p:PublishAot=true -p:IlcSingleThreaded=true -o "$output/cli"
+  [[ -x "$output/Vex" ]] || die "Missing publish output: $output/Vex"
+  [[ -x "$output/cli/vex" ]] || die "Missing CLI output: $output/cli/vex"
+}
 
-echo "==> stage $app_name.app"
-rm -rf "$stage_root"
-mkdir -p "$stage_root/$app_name.app/Contents/MacOS" "$stage_root/$app_name.app/Contents/Resources"
-cp -R "$publish_root/." "$stage_root/$app_name.app/Contents/MacOS/"
-cat > "$stage_root/$app_name.app/Contents/Info.plist" <<PLIST
+create_app_bundle() {
+  local rid="$1" version="$2"
+  local publish_root="$SCRIPT_ROOT/temp_files/publish/$rid"
+  local output_directory="$SCRIPT_ROOT/temp_files/packages"
+  local stage_root="$output_directory/dmg-$rid"
+  local app_root="$stage_root/$APP_NAME.app"
+
+  echo "==> stage $APP_NAME.app" >&2
+  rm -rf "$stage_root"
+  mkdir -p "$app_root/Contents/MacOS" "$app_root/Contents/Resources"
+  cp -R "$publish_root/." "$app_root/Contents/MacOS/"
+  find "$app_root" -name '*.dSYM' -prune -exec rm -rf {} + 2>/dev/null || true
+  find "$app_root" -name '*.pdb' -delete 2>/dev/null || true
+  cat > "$app_root/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -57,21 +49,71 @@ cat > "$stage_root/$app_name.app/Contents/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
-ln -s /Applications "$stage_root/Applications"
+  ln -s /Applications "$stage_root/Applications"
+  echo "$app_root"
+}
 
-echo "==> branded dmg"
-source "$repository_root/scripts/installer/macos/create-branded-dmg.sh"
-codewf_create_branded_dmg "$stage_root" "$app_name" "$dmg_output" "$app_name"
+create_dmg() {
+  local rid="$1" version="$2" app_dir="$3"
+  local output_directory="$SCRIPT_ROOT/temp_files/packages"
+  local stage_root="$(cd "$app_dir/.." && pwd)"
+  local dmg_output="$output_directory/Vex-$version-$rid.dmg"
 
-echo "==> sha256"
-shasum -a 256 "$dmg_output" > "$dmg_output.sha256"
-cat "$dmg_output.sha256"
+  echo "==> branded dmg" >&2
+  declare -F codewf_create_branded_dmg >/dev/null || source "$SCRIPT_ROOT/scripts/installer/macos/create-branded-dmg.sh"
+  if ! codewf_create_branded_dmg "$stage_root" "$APP_NAME" "$dmg_output" "$APP_NAME"; then
+    die "branded dmg creation failed"
+  fi
 
-echo "==> portable zip"
-zip_output="$output_directory/Vex-$version-$rid.zip"
-rm -f "$zip_output"
-(cd "$publish_root" && zip -q -r "$zip_output" .)
-shasum -a 256 "$zip_output" > "$zip_output.sha256"
-cat "$zip_output.sha256"
+  echo "==> sha256" >&2
+  shasum -a 256 "$dmg_output" > "$dmg_output.sha256"
+  cat "$dmg_output.sha256" >&2
+  rm -rf "$stage_root"
+  echo "$dmg_output"
+}
 
-echo "==> done: $dmg_output"
+create_zip() {
+  local rid="$1" version="$2"
+  local publish_root="$SCRIPT_ROOT/temp_files/publish/$rid"
+  local output_directory="$SCRIPT_ROOT/temp_files/packages"
+  local zip_output="$output_directory/Vex-$version-$rid.zip"
+
+  echo "==> portable zip" >&2
+  rm -f "$zip_output"
+  (cd "$publish_root" && zip -q -r "$zip_output" .)
+  shasum -a 256 "$zip_output" > "$zip_output.sha256"
+  cat "$zip_output.sha256" >&2
+}
+
+package_rid() {
+  local rid="${1:-}"
+  local version="${2:-}"
+  case "$rid" in
+    osx-x64|osx-arm64) ;;
+    *) die "Usage: package_macos.sh <osx-x64|osx-arm64> [version]" ;;
+  esac
+  if [[ -z "$version" ]]; then
+    version="$(python3 - "$SCRIPT_ROOT/Directory.Build.props" <<'PY'
+import re, sys
+text = open(sys.argv[1], encoding="utf-8").read()
+match = re.search(r"<Version>([^<]+)</Version>", text)
+print(match.group(1) if match else "0.0.0")
+PY
+)"
+  fi
+  for tool in dotnet shasum zip; do
+    require_tool "$tool"
+  done
+
+  local publish_root="$SCRIPT_ROOT/temp_files/publish/$rid"
+  publish_app "$rid" "$publish_root"
+  local app_dir
+  app_dir="$(create_app_bundle "$rid" "$version")"
+  create_dmg "$rid" "$version" "$app_dir" >/dev/null
+  create_zip "$rid" "$version"
+  echo "==> done: $SCRIPT_ROOT/temp_files/packages/Vex-$version-$rid.dmg" >&2
+}
+
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+  package_rid "$@"
+fi
