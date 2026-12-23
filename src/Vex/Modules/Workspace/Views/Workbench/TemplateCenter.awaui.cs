@@ -15,16 +15,34 @@ public sealed partial class TemplateCenter
     private static readonly Func<object?, object> RowKey = value => ((DocumentTemplate)value!).Id;
     private Func<object?, Node>? _row;
     private readonly Ref<Element> _dialog = new();
+    private bool _folderPickerOpen;
+
+    private void ToggleFolderPicker() => _folderPickerOpen = !_folderPickerOpen;
+
+    private void PickFolder(string name)
+    {
+        _folderPickerOpen = false;
+        Center.PickFolder(name);
+    }
 
     protected override void OnMount()
     {
         _row = Row;
-        Center.Changed += Invalidate;
+        Center.Changed += OnCenterChanged;
         Root?.RequestAfterLayout(() => _dialog.Current?.Focus());
         Invalidate();
     }
 
-    protected override void OnUnmount() => Center.Changed -= Invalidate;
+    protected override void OnUnmount() => Center.Changed -= OnCenterChanged;
+
+    private void OnCenterChanged()
+    {
+        if (Center.Page != TemplateCenterViewModel.Mode.Save && Center.Page != TemplateCenterViewModel.Mode.Edit)
+        {
+            _folderPickerOpen = false;
+        }
+        Invalidate();
+    }
 
     private Node Row(object? item) => new TemplateRow
     {

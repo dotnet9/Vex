@@ -725,6 +725,64 @@ public sealed class WorkbenchViewModel : ObservableObject
         InlineStyleApplied?.Invoke(start, insert.Length);
     }
 
+    private readonly Vex.Core.Paste.HtmlPasteConverter _pasteConverter = new();
+
+    public async Task<bool> PasteSmartAsync(AwAUI.Platform.Clipboard clipboard)
+    {
+        if (await PasteImageFromClipboardAsync(clipboard)) return true;
+        return await PasteHtmlFromClipboardAsync(clipboard);
+    }
+
+    private async Task<bool> PasteImageFromClipboardAsync(AwAUI.Platform.Clipboard clipboard)
+    {
+        try
+        {
+            var image = await clipboard.GetImageAsync();
+            if (image is null) return false;
+            byte[]? bytes;
+            try
+            {
+                bytes = AwAUI.Imaging.PngCodec.Encode(image);
+            }
+            catch (Exception error)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[PasteImage] {error}", error);
+                return false;
+            }
+            var suggested = T(Lang.WorkbenchView.PasteImagePrefix) + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture) + ".png";
+            var relative = await SaveImageAsync(bytes, suggested);
+            if (relative is null) return false;
+            InsertImage(relative);
+            return true;
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[PasteImage] {error}", error);
+            return false;
+        }
+    }
+
+    private async Task<bool> PasteHtmlFromClipboardAsync(AwAUI.Platform.Clipboard clipboard)
+    {
+        try
+        {
+            var html = await clipboard.GetHtmlAsync();
+            if (string.IsNullOrWhiteSpace(html)) return false;
+            var result = _pasteConverter.Analyze(html);
+            if (string.IsNullOrWhiteSpace(result.Markdown)) return false;
+            InsertAt(EditorSelection().StartOffset, result.Markdown);
+            SetStatus(result.HasLoss
+                ? T(Lang.WorkbenchView.WorkbenchPasteLossFormat, result.LostImages, result.LostColors)
+                : T(Lang.WorkbenchView.WorkbenchPasteConverted));
+            return true;
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[PasteHtml] {error}", error);
+            return false;
+        }
+    }
+
     public void InsertAt(int offset, string snippet)
     {
         var markdown = Store.Markdown;
@@ -3010,6 +3068,17 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(FileSortKey));
         RaisePropertyChanged(nameof(FileSortLabel));
         if (RootPath is not null) TreeRoot = _fileTree.LoadTree(RootPath, _rootsService.SortFor(RootPath));
+    }
+
+    public string SortForRoot(string? path) => _rootsService.SortFor(path);
+
+    public void SetRootSort(string path, string sortKey)
+    {
+        if (sortKey.Length == 0) _rootsService.ClearSort(path);
+        else _rootsService.SetSort(path, sortKey);
+        RaisePropertyChanged(nameof(WorkspaceSorts));
+        RaisePropertyChanged(nameof(MountedRoots));
+        RefreshWorkspaceFiles();
     }
 
     public bool RestoreWorkspace { get; private set; } = true;

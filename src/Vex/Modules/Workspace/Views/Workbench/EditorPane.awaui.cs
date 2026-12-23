@@ -24,6 +24,7 @@ public sealed partial class EditorPane
     private readonly State<float> _menuX = new(0f);
     private readonly State<float> _menuY = new(0f);
     private readonly State<bool> _menuInTable = new(false);
+    private readonly State<bool> _menuHasSelection = new(false);
     private readonly State<string?> _menuSub = new((string?)null);
     private Func<string, (int Start, int Length)>? _probe;
     private bool _skipNavigationOnce;
@@ -116,6 +117,8 @@ public sealed partial class EditorPane
             _menuX.Value = Math.Max(8f, Math.Min(position.X, viewport - 180f));
             _menuY.Value = Math.Max(8f, Math.Min(position.Y, (Root?.ViewportSize.Height ?? position.Y) - 220f));
             _menuInTable.Value = Vm.InTableAtCaret();
+            var (menuStart, menuLength) = CaptureSelection(Vm.Markdown);
+            _menuHasSelection.Value = menuStart >= 0 && menuLength > 0;
             _menuSub.Value = null;
             _menuVisible.Value = true;
         });
@@ -147,7 +150,7 @@ public sealed partial class EditorPane
     {
         var selection = Vm.EditorSelection();
         ClosePaneContextMenu();
-        if (selection.Length <= 0 || Root?.Host?.Window.Clipboard is not { } clipboard) return;
+        if (selection.Length <= 0 || !_menuHasSelection.Peek() || Root?.Host?.Window.Clipboard is not { } clipboard) return;
         try
         {
             await clipboard.SetTextAsync(selection.Text);
@@ -163,7 +166,7 @@ public sealed partial class EditorPane
     {
         var selection = Vm.EditorSelection();
         ClosePaneContextMenu();
-        if (selection.Length <= 0 || Root?.Host?.Window.Clipboard is not { } clipboard) return;
+        if (selection.Length <= 0 || !_menuHasSelection.Peek() || Root?.Host?.Window.Clipboard is not { } clipboard) return;
         try
         {
             await clipboard.SetTextAsync(selection.Text);
@@ -181,6 +184,7 @@ public sealed partial class EditorPane
         if (Root?.Host?.Window.Clipboard is not { } clipboard) return;
         try
         {
+            if (await Vm.PasteSmartAsync(clipboard)) return;
             if (await clipboard.GetTextAsync() is not { } text || text.Length == 0) return;
             Vm.InsertAt(Vm.EditorSelection().StartOffset, text);
         }

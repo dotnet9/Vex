@@ -94,7 +94,21 @@
                 <text>@T(Lang.TemplateCenter.TemplateSaveName)</text>
                 <TextBox Class="template-name" Text="@Center.Name" TextChanged="v => Center.Name = v" />
                 <text>@T(Lang.TemplateCenter.TemplateSaveGroup)</text>
-                <TextBox Class="template-folder" Text="@Center.Folder" TextChanged="v => Center.Folder = v" />
+                <div class="template-folder-row">
+                    <TextBox Class="template-folder" Text="@Center.Folder" TextChanged="v => Center.Folder = v" />
+                    <div class="template-folder-picker">
+                        <Button Class="template-folder-toggle" AriaLabel="@T(Lang.TemplateCenter.TemplateSaveGroup)" @onclick="ToggleFolderPicker">▾</Button>
+                        @if (_folderPickerOpen)
+                        {
+                            <div class="template-folder-options" role="listbox">
+                                @foreach (var option in Center.FolderOptions)
+                                {
+                                    <div @key="option" class="template-folder-option" role="option" aria-selected="@(option == Center.Folder)" @onclick="() => PickFolder(option)">@(option == Center.Folder ? "✓ " : "")@Center.FolderLabel(option)</div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
                 <text class="t-desc">@T(Lang.TemplateCenter.TemplateSaveGroupHint)</text>
                 <text>@T(Lang.TemplateCenter.TemplateSaveTags)</text>
                 <TextBox Class="template-keywords" Text="@Center.Keywords" TextChanged="v => Center.Keywords = v" Watermark="@T(Lang.TemplateCenter.TemplateSaveTagsPlaceholder)" />
@@ -348,4 +362,28 @@
     .template-form { flex: 1; padding: 18px 24px; gap: 8px; overflow-y: auto; }
     .template-form .template-editor { flex: 1; min-height: 100px; overflow: hidden; font-family: var(--mono); }
     .template-message, .template-empty { padding: 12px 18px; color: var(--muted); }
+
+    .template-folder-row { display: flex; gap: 6px; align-items: stretch; }
+    .template-folder-row .template-folder { flex: 1; min-width: 0; }
+    .template-folder-picker { position: relative; flex: none; display: flex; }
+    .template-folder-toggle { min-width: 30px; padding: 0 8px; font-size: 12px; }
+    .template-folder-options {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        z-index: 40;
+        min-width: 160px;
+        max-height: 200px;
+        overflow-y: auto;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: var(--vex-radius-sm);
+        background-color: var(--panel);
+        box-shadow: var(--pop-shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .template-folder-option { padding: 5px 10px; border-radius: var(--vex-radius-xs); font-size: 12.5px; cursor: pointer; }
+    .template-folder-option:hover { background-color: var(--accent-soft); color: var(--accent); }
 </style>

@@ -92,6 +92,32 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
         Refresh();
     }
 
+    public string[] FolderOptions
+    {
+        get
+        {
+            var options = _all.Select(item => item.Group).Where(name => name.Length > 0).Distinct()
+                .OrderBy(name => name, StringComparer.Ordinal).ToList();
+            if (Folder.Length > 0 && !options.Contains(Folder, StringComparer.Ordinal))
+            {
+                options.Insert(0, Folder);
+            }
+            return [.. options];
+        }
+    }
+
+    public string FolderLabel(string name) => name switch
+    {
+        "dev" => T(Lang.TemplateCenter.TemplateGroupDev),
+        "ops" => T(Lang.TemplateCenter.TemplateGroupOps),
+        _ => name,
+    };
+
+    public void PickFolder(string name)
+    {
+        Folder = name;
+    }
+
     public void Filter(string text)
     {
         Query = text;
@@ -201,7 +227,8 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
             _all = catalog.Load();
             Selected = item;
             Query = "";
-            SelectGroup(3);
+            var folderIndex = Array.IndexOf(_dataGroups, Folder);
+            SelectGroup(folderIndex >= 0 ? folderIndex + 1 : 3);
         });
     }
 
