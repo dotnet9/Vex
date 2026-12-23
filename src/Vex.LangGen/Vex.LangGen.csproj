@@ -7,10 +7,19 @@
     <IsAotCompatible>false</IsAotCompatible>
     <IsRoslynComponent>true</IsRoslynComponent>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' != ''"></RuntimeIdentifier>
+    <RuntimeIdentifiers Condition="'$(RuntimeIdentifiers)' != ''"></RuntimeIdentifiers>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
     <PackageReference Include="System.Text.Json" PrivateAssets="all" GenerateDependencyFile="false" />
   </ItemGroup>
+  <Target Name="AotExempt" BeforeTargets="ProcessFrameworkReferences">
+    <PropertyGroup>
+      <PublishAot>false</PublishAot>
+      <PublishTrimmed>false</PublishTrimmed>
+      <IsAotCompatible>false</IsAotCompatible>
+    </PropertyGroup>
+  </Target>
 </Project>

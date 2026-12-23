@@ -19,7 +19,7 @@
     <ProjectReference Include="..\Vex.Core\Vex.Core.csproj" />
     <ProjectReference Include="..\Vex.Export\Vex.Export.csproj" />
     <ProjectReference Include="..\Vex.Git\Vex.Git.csproj" />
-    <ProjectReference Include="..\Vex.LangGen\Vex.LangGen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Vex.LangGen\Vex.LangGen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" SetProperties="PublishAot=false;SelfContained=false" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AwAUI" />

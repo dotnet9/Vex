@@ -19,6 +19,6 @@
     <AdditionalFiles Include="I18n\Vex.Git_zh-CN.json" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Vex.LangGen\Vex.LangGen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Vex.LangGen\Vex.LangGen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" SetProperties="PublishAot=false;SelfContained=false" />
   </ItemGroup>
 </Project>

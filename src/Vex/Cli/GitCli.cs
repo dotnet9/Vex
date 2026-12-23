@@ -1,8 +1,8 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Vex.Git;
-using Vex.Services;
 
 namespace Vex.Cli;
 
@@ -10,25 +10,9 @@ public static class GitCli
 {
     private const string PatEnvironmentVariable = "VEX_GIT_PAT";
 
-    private static readonly I18nService I18n = CreateI18n();
-
-    private static I18nService CreateI18n()
-    {
-        var i18n = new I18nService();
-        try
-        {
-            i18n.SetCulture(I18nService.ResolvePreference(Vex.Core.Services.AppSettingsStore.Shared.Current.CultureName));
-        }
-        catch (Exception error)
-        {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[GitCli] culture load failed: {error.Message}", error);
-        }
-        return i18n;
-    }
-
     private static string T(string key, string fallback)
     {
-        var text = I18n.T(key);
+        var text = Vex.Git.Lang.T(key);
         return text == key ? fallback : text;
     }
 
@@ -36,6 +20,7 @@ public static class GitCli
     {
         try
         {
+            ApplySettingsCulture();
             Execute(args, selectedPaths);
             return 0;
         }
@@ -47,10 +32,26 @@ public static class GitCli
         }
     }
 
+    private static void ApplySettingsCulture()
+    {
+        try
+        {
+            var cultureName = Vex.Core.Services.AppSettingsStore.Shared.Current.CultureName;
+            if (!string.IsNullOrWhiteSpace(cultureName))
+            {
+                CodeWF.Toolkit.Lang.I18nManager.Instance.Culture = new CultureInfo(cultureName);
+            }
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitCli] culture load failed: {error.Message}", error);
+        }
+    }
+
     private static void Execute(string[] args, string[]? selectedPaths)
     {
-        var repository = args.Length > 1 ? args[1] : throw new ArgumentException(T("Lang.GitCli.GitCliRepositoryPathRequired", "git-run 需要仓库路径。"));
-        var action = args.Length > 2 ? args[2] : throw new ArgumentException(T("Lang.GitCli.GitCliActionRequired", "git-run 需要动作。"));
+        var repository = args.Length > 1 ? args[1] : throw new ArgumentException(T("Lang.Cli.RepositoryPathRequired", "git-run 需要仓库路径。"));
+        var action = args.Length > 2 ? args[2] : throw new ArgumentException(T("Lang.Cli.ActionRequired", "git-run 需要动作。"));
         var argument = args.Length > 3 ? args[3] : null;
         var pathsCsv = args.Length > 4 ? args[4] : null;
         var root = ResolveRepository(repository);
@@ -101,19 +102,19 @@ public static class GitCli
                 }
                 break;
             case "tag":
-                git.CreateTag(argument ?? throw new ArgumentException(T("Lang.GitCli.GitCliTagNameRequired", "tag 需要名称。")));
+                git.CreateTag(argument ?? throw new ArgumentException(T("Lang.Cli.TagNameRequired", "tag 需要名称。")));
                 Console.WriteLine("GIT-EXEC tagged " + argument);
                 break;
             case "push-tag":
                 git.Push(Environment.GetEnvironmentVariable(PatEnvironmentVariable) ?? string.Empty,
-                    tag: argument ?? throw new ArgumentException(T("Lang.GitCli.GitCliPushTagNameRequired", "push-tag 需要名称。")));
+                    tag: argument ?? throw new ArgumentException(T("Lang.Cli.PushTagNameRequired", "push-tag 需要名称。")));
                 Console.WriteLine("GIT-EXEC pushed-tag " + argument);
                 break;
             case "log":
                 RunLog(git, argument);
                 break;
             default:
-                throw new ArgumentException(T("Lang.GitCli.GitCliUnknownActionFormat", "未知 git 动作：{0}").Replace("{0}", action));
+                throw new ArgumentException(T("Lang.Cli.UnknownActionFormat", "未知 git 动作：{0}").Replace("{0}", action));
         }
     }
 
@@ -128,7 +129,7 @@ public static class GitCli
         {
             return Path.GetFullPath(path);
         }
-        throw new ArgumentException(T("Lang.GitCli.GitCliNotARepositoryFormat", "路径不是 Git 仓库：{0}").Replace("{0}", path));
+        throw new ArgumentException(T("Lang.Cli.NotARepositoryFormat", "路径不是 Git 仓库：{0}").Replace("{0}", path));
     }
 
     private static void RunStatus(GitService git)
@@ -157,13 +158,13 @@ public static class GitCli
     {
         if (string.IsNullOrWhiteSpace(message))
         {
-            throw new ArgumentException(T("Lang.GitCli.GitCliCommitMessageRequired", "commit 需要提交信息。"));
+            throw new ArgumentException(T("Lang.Cli.CommitMessageRequired", "commit 需要提交信息。"));
         }
         var paths = selectedPaths ?? (pathsCsv is { Length: > 0 }
             ? pathsCsv.Split(',').Select(item => item.Trim().Replace('/', Path.DirectorySeparatorChar)).ToArray()
             : null);
         var commit = paths is { Length: > 0 } ? git.CommitPaths(paths, message) : git.CommitAll(message)
-            ?? throw new ArgumentException(T("Lang.GitCli.GitCliNoChangesToCommit", "没有可提交的变更。"));
+            ?? throw new ArgumentException(T("Lang.Cli.NoChangesToCommit", "没有可提交的变更。"));
         Console.WriteLine("GIT-EXEC committed " + commit.Sha[..7]);
     }
 

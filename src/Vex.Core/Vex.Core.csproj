@@ -6,7 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Vex.Export\Vex.Export.csproj" />
-    <ProjectReference Include="..\Vex.LangGen\Vex.LangGen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Vex.LangGen\Vex.LangGen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" SetProperties="PublishAot=false;SelfContained=false" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../AwA.Arc.StreamMark/AwA.Arc.StreamMark.csproj" />
