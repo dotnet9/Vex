@@ -428,3 +428,7 @@ temp_files/
 
 # Local AI assistant working state (kept out of the repository)
 .zcode/
+
+# Astro web site build output
+src/Web/dist/
+src/Web/.astro/
