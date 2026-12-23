@@ -13,8 +13,6 @@
     <AwAUIDesktopRuntime Condition="'$(AwAUIDesktopRuntime)' == '' and $([MSBuild]::IsOSPlatform('Linux'))">linux</AwAUIDesktopRuntime>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../AwA.Arc.Markdown/AwA.Arc.Markdown.csproj" />
-    <ProjectReference Include="../AwA.Arc.StreamMark.Mermaid/AwA.Arc.StreamMark.Mermaid.csproj" />
     <ProjectReference Include="../Vex.Markdown.Extra/Vex.Markdown.Extra.csproj" />
     <ProjectReference Include="..\Vex.Core\Vex.Core.csproj" />
     <ProjectReference Include="..\Vex.Export\Vex.Export.csproj" />
@@ -28,6 +26,9 @@
     <PackageReference Include="AwAUI.Mvvm" />
     <PackageReference Include="AwAUI.Arc.Editor.Controls" />
     <PackageReference Include="AwAUI.Arc.Highlighting" />
+    <PackageReference Include="AwAUI.Arc.Markdown" />
+    <PackageReference Include="AwAUI.Arc.StreamMark" />
+    <PackageReference Include="AwAUI.Arc.StreamMark.Mermaid" />
     <PackageReference Include="CSharpMath" />
     <PackageReference Include="CSharpMath.Rendering" />
 

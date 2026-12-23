@@ -76,7 +76,7 @@ public sealed partial class FormatToolbar
     private readonly Ref<Element> _mermaidButton = new();
     private readonly Ref<Element> _dgTabs = new();
     private readonly Dictionary<string, SvgDocument?> _thumbs = new();
-    private MermaidDiagramRenderer? _thumbRenderer;
+    private VexMermaidDiagramRenderer? _thumbRenderer;
     private int _thumbRun;
     private IDisposable? _viewportTimer;
 
@@ -333,7 +333,7 @@ public sealed partial class FormatToolbar
     private void StartThumbs(int run)
     {
         if (Root is null) return;
-        _thumbRenderer ??= new MermaidDiagramRenderer();
+        _thumbRenderer ??= VexMermaidDiagramRenderer.Shared;
         var context = ThumbContext();
         var pending = MermaidCatalog.Items.Where(item => !_thumbs.ContainsKey(item.Key)).ToList();
         Task.Run(() => RenderThumbs(run, context, pending));
@@ -347,11 +347,14 @@ public sealed partial class FormatToolbar
             SvgDocument? document = null;
             try
             {
-                if (_thumbRenderer!.Render(MermaidCatalog.LocalizedSource(item), context, CancellationToken.None) is SvgDiagramResult result)
+                if (_thumbRenderer!.Render(MermaidCatalog.LocalizedSource(item), context, CancellationToken.None) is { } result)
                 {
                     using (result)
                     {
-                        document = SvgDocument.Parse(result.Svg);
+                        if (VexMermaidDiagramRenderer.ExtractSvg(result) is { } svg)
+                        {
+                            document = SvgDocument.Parse(svg);
+                        }
                     }
                 }
             }

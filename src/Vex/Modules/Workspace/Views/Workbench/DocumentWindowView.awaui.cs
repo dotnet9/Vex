@@ -26,7 +26,25 @@ public sealed partial class DocumentWindowView
 
     private void OnDocMarkdownReady(Markdown markdown)
     {
+        if (_docView is not null)
+        {
+            _docView.ImageClicked -= OnDocImageClicked;
+        }
         _docView = markdown.View;
+        Pipeline.AttachView(_docView);
+        if (_docView is not null)
+        {
+            _docView.ImageClicked += OnDocImageClicked;
+            Root?.RequestAfterLayout(Pipeline.NotifyDocumentChanged);
+        }
+    }
+
+    private void OnDocImageClicked(object? sender, ImageClickedEventArgs args)
+    {
+        if (!Pipeline.MediaZoom)
+        {
+            args.Handled = true;
+        }
     }
 
     private void RecordPress(PointerEvent press)
@@ -72,6 +90,11 @@ public sealed partial class DocumentWindowView
 
     protected override void OnUnmount()
     {
+        if (_docView is not null)
+        {
+            _docView.ImageClicked -= OnDocImageClicked;
+            _docView = null;
+        }
         Owner.PropertyChanged -= OnDocumentChanged;
         _text = null;
         Pipeline.Dispose();

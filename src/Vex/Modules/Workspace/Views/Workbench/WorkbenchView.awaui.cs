@@ -2198,10 +2198,10 @@ public sealed partial class WorkbenchView
     private async Task CopyPlainTextAsync()
     {
         var selection = Vm.EditorSelection().Text is { Length: > 0 } seed
-            ? StreamMark.AwAUI.Selection.BlockText.PlainText(StreamMark.Core.Parsing.MarkdownParser.Parse(seed), null)
+            ? Modules.Workspace.Services.MarkdownViewExtensions.PlainText(StreamMark.Core.Parsing.MarkdownParser.Parse(seed), null)
             : Views.Workbench.PreviewPane.ReaderSelectionCopyQuery?.Invoke();
         var text = string.IsNullOrWhiteSpace(selection)
-            ? StreamMark.AwAUI.Selection.BlockText.PlainText(
+            ? Modules.Workspace.Services.MarkdownViewExtensions.PlainText(
                 StreamMark.Core.Parsing.MarkdownParser.Parse(Vm.Markdown ?? string.Empty), null)
             : selection!;
         var clipboard = Root?.Host?.Window.Clipboard;

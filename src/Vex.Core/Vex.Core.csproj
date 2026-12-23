@@ -9,7 +9,7 @@
     <ProjectReference Include="..\Vex.LangGen\Vex.LangGen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" SetProperties="PublishAot=false;SelfContained=false" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../AwA.Arc.StreamMark/AwA.Arc.StreamMark.csproj" />
+    <PackageReference Include="AwAUI.Arc.StreamMark" />
     <PackageReference Include="PdfPig" />
     <PackageReference Include="ReverseMarkdown" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />

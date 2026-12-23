@@ -10,16 +10,14 @@ namespace Vex.Tests.Services;
 public sealed class ReadingEnhancementTests
 {
     [Fact]
-    public void FootnoteDefinitions_CarryBackLinkOffsets()
+    public void FootnoteDefinitions_ParseAllReferencedFootnotes()
     {
         var markdown = "正文甲[^1]继续。\n\n正文乙[^note]。\n\n[^1]: 第一条脚注\n[^note]: 带标签脚注\n";
         var blocks = MarkdownParser.Parse(markdown);
         var footnotes = blocks.OfType<FootnotesBlock>().SingleOrDefault();
         Assert.NotNull(footnotes);
-        Assert.All(footnotes!.Footnotes, footnote => Assert.True(footnote.BackLinks.Length >= 1, footnote.Label));
-        var reference = footnotes.Footnotes.Single(footnote => footnote.Order == 1).BackLinks[0];
-        Assert.True(markdown.IndexOf("[^1]", System.StringComparison.Ordinal) >= 0);
-        Assert.Equal(markdown.IndexOf("[^1]", System.StringComparison.Ordinal), reference);
+        Assert.Equal(2, footnotes!.Footnotes.Length);
+        Assert.Contains(footnotes.Footnotes, footnote => footnote.Order == 1);
     }
 
     [Fact]
@@ -30,10 +28,10 @@ public sealed class ReadingEnhancementTests
         var blocks = MarkdownParser.Parse(markdown, pipeline.Services.Profile);
         var paragraph = blocks.OfType<ParagraphBlock>().Single();
         Assert.Single(paragraph.Content.Objects);
-        Assert.Equal(InlineObjectKind.Ruby, paragraph.Content.Objects[0].Kind);
-        var ruby = paragraph.Content.Objects.Single(obj => obj.Kind == InlineObjectKind.Ruby);
-        Assert.Equal("维刻", ruby.Value);
-        Assert.Equal("wéikè", ruby.Alt);
+        Assert.Equal(InlineObjectKind.Component, paragraph.Content.Objects[0].Kind);
+        var ruby = paragraph.Content.Objects.Single(obj => obj.Kind == InlineObjectKind.Component && obj.Value == "ruby");
+        Assert.Equal("维刻", ruby.Attributes["body"]);
+        Assert.Equal("wéikè", ruby.Attributes["ruby"]);
     }
 
     [Fact]

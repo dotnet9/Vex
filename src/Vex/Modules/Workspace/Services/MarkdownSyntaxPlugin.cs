@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using StreamMark.AwAUI;
 using StreamMark.AwAUI.Plugins;
 using StreamMark.Core.Model;
 using StreamMark.Core.Parsing;
@@ -6,7 +8,11 @@ using Vex.Modules.Appearance.Services;
 
 namespace Vex.Modules.Workspace.Services;
 
-internal sealed class MarkdownSyntaxPlugin(MarkdownPreferences options) : IMarkdownPlugin, IInlineSyntaxRule
+internal sealed class MarkdownSyntaxPlugin(
+    MarkdownPreferences options,
+    Func<MarkdownView?>? viewProvider = null,
+    Action<VexTocBlockView>? onTocAttach = null,
+    Action<VexTocBlockView>? onTocDetach = null) : IMarkdownPlugin, IInlineSyntaxRule
 {
     public string Name => "Vex.Markdown";
     public string OpeningCharacters => "=~^${";
@@ -16,7 +22,19 @@ internal sealed class MarkdownSyntaxPlugin(MarkdownPreferences options) : IMarkd
         builder.Profile.UseAutoLinks(options.AutoLinks)
             .UseMathematics(options.Math)
             .UseSoftlineBreakAsHardline(options.SoftBreaks)
+            .AddBlockRule(new TocBlockRule())
+            .AddBlockRule(new ImageStripBlockRule())
+            .AddBlockRule(new LegacyInfoAlertRule())
             .AddInlineRule(this);
+        builder.AddInlineComponent("ruby", new RubyInlineComponentRenderer(), ComponentKind.SelfClosing, registerTag: false);
+        builder.AddBlockComponent(
+            TocBlockRule.BlockName,
+            _ => new VexTocBlockView(viewProvider ?? (() => null), onTocAttach, onTocDetach),
+            registerTag: false);
+        builder.AddBlockComponent(
+            ImageStripBlockRule.BlockName,
+            _ => new VexImageStripBlockView(() => options.MediaZoom),
+            registerTag: false);
     }
 
     public bool TryMatch(ReadOnlySpan<char> text, InlineSyntaxContext context, out int consumed)
@@ -55,7 +73,12 @@ internal sealed class MarkdownSyntaxPlugin(MarkdownPreferences options) : IMarkd
         if (body.IsWhiteSpace() || ruby.IsWhiteSpace()
             || body.IndexOfAny('\n', '\r', '|') >= 0 || ruby.IndexOfAny('\n', '\r', '|') >= 0) return false;
         consumed = close + 1;
-        context.AppendObject(InlineObjectKind.Ruby, body.ToString(), null, ruby.ToString());
+        var attrs = new ComponentAttributes(
+        [
+            new KeyValuePair<string, string>("body", body.ToString()),
+            new KeyValuePair<string, string>("ruby", ruby.ToString()),
+        ]);
+        context.AppendObject(InlineObjectKind.Component, "ruby", attrs, ruby.ToString());
         return true;
     }
 

@@ -5,8 +5,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../AwA.Arc.Markdown/AwA.Arc.Markdown.csproj" />
-    <ProjectReference Include="../AwA.Arc.StreamMark/AwA.Arc.StreamMark.csproj" />
+    <PackageReference Include="AwAUI.Arc.Markdown" />
+    <PackageReference Include="AwAUI.Arc.StreamMark" />
     <PackageReference Include="AwAUI.Headless" />
     <PackageReference Include="AwAUI.Imaging" />
     <PackageReference Include="AwAUI.Render" />

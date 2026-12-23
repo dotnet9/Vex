@@ -41,7 +41,8 @@ public sealed class AlertsParsingTests
     public void Parser_LegacyInfoAlertMapsToNote()
     {
         var markdown = "> [!INFO]\n> 旧版备注写法。\n";
-        var blocks = MarkdownParser.Parse(markdown);
+        using var pipeline = new Vex.Modules.Workspace.Services.DocumentMarkdownPipeline();
+        var blocks = MarkdownParser.Parse(markdown, pipeline.Services.Profile);
         var alert = blocks.OfType<AlertBlock>().SingleOrDefault();
         Assert.NotNull(alert);
         Assert.Equal("NOTE", alert!.Kind);

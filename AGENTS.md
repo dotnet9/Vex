@@ -34,7 +34,6 @@
 ## 依赖
 
 - AwAUI 与其生态包一律 NuGet 最新版（含预览版），禁止自编译与工程内源码引用；框架本地克隆仅作离线参考。
-- 例外：AwA.Arc 三工程（Markdown/StreamMark/Mermaid）为本地影子副本——工程名/程序集/命名空间与上游一致（基线 commit 见 `src/AwA.Arc.StreamMark/UPSTREAM.md`），不发 nuget；上游采纳排版 API 发新包后删影子工程恢复 PackageReference。
 - 包版本集中在 `Directory.Packages.props`，不用浮动版本。
 
 ## 产品与文案

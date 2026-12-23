@@ -181,8 +181,7 @@ public static class ExportService
             case HtmlBlock html:
                 builder.Append(html.Html).Append('\n');
                 break;
-            case FrontMatterBlock:
-            case TocBlock:
+            case ComponentBlock { Name: "vex-toc" or "vex-frontmatter" }:
                 break;
         }
     }

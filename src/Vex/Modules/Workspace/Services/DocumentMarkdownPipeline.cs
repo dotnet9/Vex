@@ -6,7 +6,6 @@ using StreamMark.AwAUI;
 using StreamMark.AwAUI.Extensions;
 using StreamMark.AwAUI.Images;
 using StreamMark.AwAUI.Plugins;
-using StreamMark.Mermaid;
 using Vex.Modules.Appearance.Services;
 
 namespace Vex.Modules.Workspace.Services;
@@ -15,9 +14,43 @@ public sealed class DocumentMarkdownPipeline : IDisposable
 {
     private string? _root;
     private ImagePipeline? _images;
+    private readonly List<ImagePipeline> _retiredImages = [];
+    private MarkdownView? _view;
+    private readonly List<VexTocBlockView> _tocViews = [];
 
     private MarkdownPreferences _options = new();
-    public MarkdownServices Services { get; private set; } = CreateServices(null, new());
+    public MarkdownServices Services { get; private set; }
+    public Func<StreamMark.Core.Model.CodeBlock, string, bool>? OnDiagramSourceEdit { get; set; }
+    public bool MediaZoom => _options.MediaZoom;
+
+    public DocumentMarkdownPipeline()
+    {
+        Services = CreateServices(null, _options);
+    }
+
+    public void AttachView(MarkdownView? view)
+    {
+        _view = view;
+        NotifyDocumentChanged();
+    }
+
+    public void NotifyDocumentChanged()
+    {
+        foreach (var toc in _tocViews)
+        {
+            toc.RefreshOutline();
+        }
+    }
+
+    public void RefreshRemoteImages()
+    {
+        Services.Images.Memory.Clear();
+        RetireImages(_images);
+        _images = _root is not null
+            ? new ImagePipeline(new ImagePipelineOptions { Policy = new ImagePolicy { AllowedFileRoots = [_root] } })
+            : new ImagePipeline();
+        Services = CreateServices(_images, _options);
+    }
 
     public void Configure(MarkdownPreferences options)
     {
@@ -41,7 +74,7 @@ public sealed class DocumentMarkdownPipeline : IDisposable
             var root = Path.GetDirectoryName(full);
             if (string.Equals(_root, root, StringComparison.OrdinalIgnoreCase)) return;
             _root = root;
-            _images?.Dispose();
+            RetireImages(_images);
             _images = new ImagePipeline(new ImagePipelineOptions
             {
                 Policy = new ImagePolicy { AllowedFileRoots = [root!] },
@@ -50,25 +83,57 @@ public sealed class DocumentMarkdownPipeline : IDisposable
             Services = CreateServices(_images, _options);
             return;
         }
-        _images?.Dispose();
+        RetireImages(_images);
         _images = null;
         ImageBaseUri = null;
         Services = CreateServices(null, _options);
     }
 
-    private static MarkdownServices CreateServices(ImagePipeline? images, MarkdownPreferences options)
+    private void RetireImages(ImagePipeline? pipeline)
     {
-        var plugins = new List<IMarkdownPlugin> { new MarkdownSyntaxPlugin(options), new MarkdownHighlightPlugin() };
-        if (options.Diagrams) plugins.Add(new MermaidPlugin());
+        if (pipeline is null) return;
+        pipeline.Memory.Clear();
+        while (_retiredImages.Count >= 4)
+        {
+            _retiredImages[0].Dispose();
+            _retiredImages.RemoveAt(0);
+        }
+        _retiredImages.Add(pipeline);
+    }
+
+    private MarkdownServices CreateServices(ImagePipeline? images, MarkdownPreferences options)
+    {
+        var plugins = new List<IMarkdownPlugin>
+        {
+            new MarkdownSyntaxPlugin(
+                options,
+                () => _view,
+                toc => { if (!_tocViews.Contains(toc)) _tocViews.Add(toc); },
+                toc => _tocViews.Remove(toc)),
+            new MarkdownHighlightPlugin(),
+        };
+        if (options.Diagrams)
+        {
+            plugins.Add(new VexMermaidPlugin(
+                VexMermaidDiagramRenderer.Shared,
+                (code, source) => OnDiagramSourceEdit?.Invoke(code, source) ?? false));
+        }
         var links = new LinkPolicy { AllowedSchemes = ["https", "http", "mailto", "file"] };
         return images is null
-            ? new MarkdownServices { Plugins = plugins, Links = links, Math = CSharpMathRenderer.Instance, MediaZoom = options.MediaZoom }
-            : new MarkdownServices { Plugins = plugins, Links = links, Math = CSharpMathRenderer.Instance, MediaZoom = options.MediaZoom, Images = images };
+            ? new MarkdownServices { Plugins = plugins, Links = links, Math = CSharpMathRenderer.Instance }
+            : new MarkdownServices { Plugins = plugins, Links = links, Math = CSharpMathRenderer.Instance, Images = images };
     }
 
     public void Dispose()
     {
+        _tocViews.Clear();
+        _view = null;
         _images?.Dispose();
         _images = null;
+        foreach (var retired in _retiredImages)
+        {
+            retired.Dispose();
+        }
+        _retiredImages.Clear();
     }
 }

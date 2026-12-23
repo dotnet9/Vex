@@ -68,6 +68,7 @@ public sealed partial class InstantPane
         ReaderSelectionClear = ClearReaderSelection;
         ApplyTypography();
         ApplyTypographyStylesheet();
+        Pipeline.OnDiagramSourceEdit = OnDiagramSourceEdit;
         Pipeline.Configure(Vm.Writing.Markdown);
         Pipeline.Update(Vm.FilePath);
         Vm.PropertyChanged += OnVmPropertyChanged;
@@ -85,8 +86,10 @@ public sealed partial class InstantPane
         if (_scrollController is not null) return;
         if (_scroll.Current?.GetScrollContainer() is not { } controller) return;
         _scrollController = controller;
-        controller.Scrolled += _ => SyncOutlineFromScroll();
+        controller.Scrolled += OnOutlineScroll;
     }
+
+    private void OnOutlineScroll(ScrollEvent _) => SyncOutlineFromScroll();
 
     private void SyncOutlineFromScroll()
     {
@@ -120,11 +123,20 @@ public sealed partial class InstantPane
         ReaderSelectionSelectAll = null;
         ReaderSelectionClear = null;
         ClearReaderSelection();
+        foreach (var view in _blockViews)
+        {
+            view.ImageClicked -= OnBlockImageClicked;
+        }
         _blockViews.Clear();
         if (_typographySheet is not null && Root?.Pipeline is RenderPipeline pipeline)
         {
             pipeline.RemoveStyleSheet(_typographySheet);
             _typographySheet = null;
+        }
+        if (_scrollController is not null)
+        {
+            _scrollController.Scrolled -= OnOutlineScroll;
+            _scrollController = null;
         }
         Vm.PropertyChanged -= OnVmPropertyChanged;
         Vm.ThemeService.ThemeChanged -= RefreshTypography;
@@ -627,6 +639,7 @@ if (_edit is not null || _activeIndex.Peek() >= 0 || _blockDragActive || _blockD
                 while (node is not null && node.Parent != scroll) node = node.Parent;
                 if (node is null)
                 {
+                    view.ImageClicked -= OnBlockImageClicked;
                     _blockViews.RemoveAt(i);
                     continue;
                 }
@@ -815,6 +828,14 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         Vm.OpenMarkdownLink(args.Url, args.Text, args.RequiresConfirmation);
     }
 
+    private void OnBlockImageClicked(object? sender, ImageClickedEventArgs args)
+    {
+        if (!Pipeline.MediaZoom)
+        {
+            args.Handled = true;
+        }
+    }
+
     private void OnTaskToggle(StreamMark.AwAUI.TaskToggleRequestedEventArgs request)
     {
         var updated = request.ApplyTo(Vm.Markdown);
@@ -858,6 +879,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
             if (_blockViews.Contains(view) is false)
             {
                 _blockViews.Add(view);
+                view.ImageClicked += OnBlockImageClicked;
                 MarkGeometryPending();
                 if (Reader) ReaderReady?.Invoke(view);
                 if (Vm.FindMatches.Count > 0) Root?.RequestAfterLayout(HighlightRenderedBlocks);
@@ -968,6 +990,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
             while (node is not null && node.Parent != scroll) node = node.Parent;
             if (node is null)
             {
+                view.ImageClicked -= OnBlockImageClicked;
                 _blockViews.RemoveAt(i);
                 continue;
             }
