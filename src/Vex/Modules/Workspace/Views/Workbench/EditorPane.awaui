@@ -1,6 +1,11 @@
 @using AwA.Arc
 
-<div class="@PaneClass()" @onpointerup="OnSourcePointerUp">
+<div class="@PaneClass()" @onpointerup="OnSourcePointerUp" @onpointerdown="OnPanePointerDown">
+    <div class="pane-head source-pane-head">
+        <svg class="pane-head-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+        <text class="pane-head-label">@T(Lang.Shared.SourcePaneTitle)</text>
+        <text class="pane-head-right">@T(Lang.Shared.SourcePaneHint)</text>
+    </div>
     <CodeEditor Class="source-editor" TabSize="@Vm.Writing.IndentSize" InsertSpaces="true" LanguageId="@EditorLanguageId" Borderless="true" ShowLineNumbers="@Vm.Writing.LineNumbers" WordWrap="@Vm.Writing.Wrap" ShowMinimap="false" ShowIndentGuides="false" ShowCodeLens="false" StickyScroll="false" BracketPairColorizationEnabled="false" FontFamily="@Fonts()" FontSize="@Vm.EditorFontSize" LineHeightPx="@(Vm.EditorFontSize * 1.75)" Text="@(_draft?.State.Value ?? Vm.Markdown)" OnTextChanged="OnDraftInput" OnReady="OnReady" OnCursorPositionChanged="OnCursorChanged" />
     @if (_selectionActive.Value && Vm.Layout is "source" or "source-render" or "source-map" or "three")
     {
@@ -45,6 +50,71 @@
             <SpanTools Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
         </div>
     }
+    @if (_menuVisible.Value)
+    {
+        <div class="tree-menu-dismiss" @onclick="ClosePaneContextMenu"></div>
+        <div class="file-context-menu editor-context-menu" style="position:fixed; left:@(_menuX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_menuY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="menu">
+            <div class="menu-item act-menu-undo" @onclick="MenuUndo">@T(Lang.FormatToolbar.Undo)</div>
+            <div class="menu-item act-menu-redo" @onclick="MenuRedo">@T(Lang.FormatToolbar.Redo)</div>
+            <div class="menu-sep" role="separator"></div>
+            <div class="menu-item act-menu-cut" @onclick="MenuCut">@T(Lang.EditorPane.Cut)</div>
+            <div class="menu-item act-menu-copy" @onclick="MenuCopy">@T(Lang.WorkbenchView.Copy)</div>
+            <div class="menu-item act-menu-paste" @onclick="MenuPaste">@T(Lang.InstantPane.Paste)</div>
+            <div class="menu-item act-menu-selectall" @onclick="MenuSelectAll">@T(Lang.EditorPane.SelectAll)</div>
+            <div class="menu-sep" role="separator"></div>
+            <div class="menu-item act-menu-convert @(_menuSub.Value == "convert" ? "menu-item-open" : null)" @onclick='() => ToggleMenuSub("convert")'>@T(Lang.InstantPane.ElementMenuConvertTo)</div>
+            @if (_menuSub.Value == "convert")
+            {
+                <div class="editor-submenu" role="menu">
+                    <div class="menu-item" @onclick='() => RunConvert("paragraph")'>@T(Lang.InstantPane.Paragraph)</div>
+                    <div class="menu-item" @onclick='() => RunConvert("heading1")'>@T(Lang.EditorPane.Heading1)</div>
+                    <div class="menu-item" @onclick='() => RunConvert("heading2")'>@T(Lang.EditorPane.Heading2)</div>
+                    <div class="menu-item" @onclick='() => RunConvert("heading3")'>@T(Lang.FormatToolbar.Heading3)</div>
+                    <div class="menu-item" @onclick='() => RunConvert("heading4")'>@T(Lang.FormatToolbar.Heading4)</div>
+                    <div class="menu-item" @onclick='() => RunConvert("heading5")'>@T(Lang.FormatToolbar.Heading5)</div>
+                    <div class="menu-item" @onclick='() => RunConvert("heading6")'>@T(Lang.FormatToolbar.Heading6)</div>
+                    <div class="menu-sep" role="separator"></div>
+                    <div class="menu-item" @onclick='() => RunConvert("quote")'>@T(Lang.EditorPane.Quote)</div>
+                    <div class="menu-item" @onclick='() => RunConvert("list")'>@T(Lang.EditorPane.UnorderedList)</div>
+                    <div class="menu-item" @onclick='() => RunConvert("ordered")'>@T(Lang.EditorPane.OrderedList)</div>
+                    <div class="menu-item" @onclick='() => RunConvert("task")'>@T(Lang.EditorPane.TaskList)</div>
+                </div>
+            }
+            <div class="menu-item act-menu-table @(_menuSub.Value == "table" ? "menu-item-open" : null)" @onclick='() => ToggleMenuSub("table")'>@T(Lang.FormatToolbar.Table)</div>
+            @if (_menuSub.Value == "table")
+            {
+                <div class="editor-submenu" role="menu">
+                    <div class="menu-item act-menu-inserttable" @onclick="MenuInsertTable">@T(Lang.FormatToolbar.InsertTable)</div>
+                    @if (_menuInTable.Value)
+                    {
+                        <div class="menu-sep" role="separator"></div>
+                        <div class="menu-item act-row-above" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.RowAbove)'>@T(Lang.DocumentGrid.TableRowAbove)</div>
+                        <div class="menu-item act-row-below" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.RowBelow)'>@T(Lang.DocumentGrid.TableRowBelow)</div>
+                        <div class="menu-item act-row-up" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.RowUp)'>@T(Lang.DocumentGrid.TableRowUp)</div>
+                        <div class="menu-item act-row-down" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.RowDown)'>@T(Lang.DocumentGrid.TableRowDown)</div>
+                        <div class="menu-item act-row-delete" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.RowDelete)'>@T(Lang.DocumentGrid.TableRowDelete)</div>
+                        <div class="menu-sep" role="separator"></div>
+                        <div class="menu-item act-col-before" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.ColBefore)'>@T(Lang.DocumentGrid.TableColumnBefore)</div>
+                        <div class="menu-item act-col-after" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.ColAfter)'>@T(Lang.DocumentGrid.TableColumnAfter)</div>
+                        <div class="menu-item act-col-left" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.ColLeft)'>@T(Lang.DocumentGrid.TableColumnLeft)</div>
+                        <div class="menu-item act-col-right" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.ColRight)'>@T(Lang.DocumentGrid.TableColumnRight)</div>
+                        <div class="menu-item act-col-delete" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.ColDelete)'>@T(Lang.DocumentGrid.TableColumnDelete)</div>
+                        <div class="menu-sep" role="separator"></div>
+                        <div class="menu-item act-align-left" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.AlignLeft)'>@T(Lang.DocumentGrid.TableColumnAlignLeft)</div>
+                        <div class="menu-item act-align-center" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.AlignCenter)'>@T(Lang.DocumentGrid.TableColumnAlignCenter)</div>
+                        <div class="menu-item act-align-right" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.AlignRight)'>@T(Lang.DocumentGrid.TableColumnAlignRight)</div>
+                    }
+                </div>
+            }
+            <div class="menu-sep" role="separator"></div>
+            <div class="menu-item act-menu-paraabove" @onclick="MenuParagraphAbove">@T(Lang.EditorPane.ParagraphAbove)</div>
+            <div class="menu-item act-menu-parabelow" @onclick="MenuParagraphBelow">@T(Lang.EditorPane.ParagraphBelow)</div>
+            <div class="menu-item act-menu-task" @onclick="MenuToggleTask">@T(Lang.EditorPane.TaskList)</div>
+            <div class="menu-sep" role="separator"></div>
+            <div class="menu-item act-menu-copyblock" @onclick="MenuCopyBlock">@T(Lang.InstantPane.CopyBlock)</div>
+            <div class="menu-item act-menu-deleteblock" @onclick="MenuDeleteBlock">@T(Lang.InstantPane.DeleteBlock)</div>
+        </div>
+    }
 </div>
 
 <style global>
@@ -57,6 +127,39 @@
         overflow: hidden;
         background-color: var(--paper);
         padding-top: 17px;
+    }
+
+    .pane-head {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 16px;
+        min-height: 36px;
+        background-color: var(--vex-chrome, var(--panel));
+        border-bottom: 1px solid var(--line);
+    }
+
+    .pane-head-ico {
+        width: 15px;
+        height: 15px;
+        flex: none;
+        color: var(--muted);
+    }
+
+    .pane-head-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--fg);
+    }
+
+    .pane-head-right {
+        margin-left: auto;
+        font-size: 11.5px;
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .editor-pane .source-editor {
@@ -106,5 +209,37 @@
         height: 16px;
         margin: 0 3px;
         background-color: var(--line);
+    }
+
+    .editor-context-menu {
+        min-width: 168px;
+        max-height: min(520px, 78vh);
+        overflow-y: auto;
+    }
+
+    .editor-context-menu .menu-sep {
+        height: 1px;
+        margin: 5px 4px;
+        background-color: var(--line);
+    }
+
+    .editor-context-menu .menu-item-open {
+        color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
+    .editor-submenu {
+        margin: 2px 0 4px 14px;
+        padding-left: 8px;
+        border-left: 2px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    .editor-submenu .menu-item {
+        min-height: 28px;
+        padding: 3px 10px;
+        font-size: 13px;
     }
 </style>

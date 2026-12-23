@@ -20,6 +20,11 @@ public sealed partial class EditorPane
     private ObservableStateAdapter<int>? _focus;
     private CodeEditor? _editor;
     private readonly State<bool> _selectionActive = new(false);
+    private readonly State<bool> _menuVisible = new(false);
+    private readonly State<float> _menuX = new(0f);
+    private readonly State<float> _menuY = new(0f);
+    private readonly State<bool> _menuInTable = new(false);
+    private readonly State<string?> _menuSub = new((string?)null);
     private Func<string, (int Start, int Length)>? _probe;
     private bool _skipNavigationOnce;
     private string[] _fonts = [];
@@ -84,7 +89,14 @@ public sealed partial class EditorPane
                 || args.Selection.StartColumn != args.Selection.EndColumn;
             _selectionActive.Value = hasSelection;
             Vm.Store.History.SelectionProbe = _probe;
+            NotifySelectionStats();
         };
+    }
+
+    private void NotifySelectionStats()
+    {
+        var (start, length) = CaptureSelection(Vm.Markdown);
+        Vm.UpdateSelectionStats(length > 0 && start >= 0 ? Vm.Markdown.Substring(start, length) : string.Empty);
     }
 
     private void OnSourcePointerUp(PointerEvent e)
@@ -92,6 +104,154 @@ public sealed partial class EditorPane
         if (e.Button != AwAUI.Platform.PointerButtons.Left || !e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control)) return;
         var (start, length) = CaptureSelection(Vm.Markdown);
         if (start >= 0 && length == 0 && Vm.OpenLinkAt(start)) e.PreventDefault();
+    }
+
+    private void OnPanePointerDown(PointerEvent e)
+    {
+        if (e.Button != AwAUI.Platform.PointerButtons.Right) return;
+        var position = e.Position;
+        var viewport = Root?.ViewportSize.Width ?? position.X;
+        Reactive.Batch(() =>
+        {
+            _menuX.Value = Math.Max(8f, Math.Min(position.X, viewport - 180f));
+            _menuY.Value = Math.Max(8f, Math.Min(position.Y, (Root?.ViewportSize.Height ?? position.Y) - 220f));
+            _menuInTable.Value = Vm.InTableAtCaret();
+            _menuSub.Value = null;
+            _menuVisible.Value = true;
+        });
+        e.StopPropagation();
+        e.PreventDefault();
+    }
+
+    private void ClosePaneContextMenu()
+    {
+        _menuVisible.Value = false;
+        _menuSub.Value = null;
+    }
+
+    private void ToggleMenuSub(string key) => _menuSub.Value = _menuSub.Peek() == key ? null : key;
+
+    private void MenuUndo()
+    {
+        ClosePaneContextMenu();
+        Vm.Undo();
+    }
+
+    private void MenuRedo()
+    {
+        ClosePaneContextMenu();
+        Vm.Redo();
+    }
+
+    private async void MenuCut()
+    {
+        var selection = Vm.EditorSelection();
+        ClosePaneContextMenu();
+        if (selection.Length <= 0 || Root?.Host?.Window.Clipboard is not { } clipboard) return;
+        try
+        {
+            await clipboard.SetTextAsync(selection.Text);
+            Vm.DeleteRange(selection.StartOffset, selection.Length);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[EditorPane] {error}", error);
+        }
+    }
+
+    private async void MenuCopy()
+    {
+        var selection = Vm.EditorSelection();
+        ClosePaneContextMenu();
+        if (selection.Length <= 0 || Root?.Host?.Window.Clipboard is not { } clipboard) return;
+        try
+        {
+            await clipboard.SetTextAsync(selection.Text);
+            Vm.SetStatus(Vm.T(Lang.WorkbenchView.WorkbenchCopied));
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[EditorPane] {error}", error);
+        }
+    }
+
+    private async void MenuPaste()
+    {
+        ClosePaneContextMenu();
+        if (Root?.Host?.Window.Clipboard is not { } clipboard) return;
+        try
+        {
+            if (await clipboard.GetTextAsync() is not { } text || text.Length == 0) return;
+            Vm.InsertAt(Vm.EditorSelection().StartOffset, text);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[EditorPane] {error}", error);
+        }
+    }
+
+    private void MenuSelectAll()
+    {
+        ClosePaneContextMenu();
+        _ = _editor?.ExecuteCommand("editor.action.selectAll");
+    }
+
+    private void RunConvert(string kind)
+    {
+        ClosePaneContextMenu();
+        Vm.ConvertBlockAtCaret(kind);
+    }
+
+    private void MenuInsertTable()
+    {
+        ClosePaneContextMenu();
+        Vm.InsertStarterTable();
+    }
+
+    private void RunTableAction(MarkdownTableAction action)
+    {
+        ClosePaneContextMenu();
+        Vm.ApplyTableAction(action);
+    }
+
+    private void MenuParagraphAbove()
+    {
+        ClosePaneContextMenu();
+        Vm.InsertParagraphAbove();
+    }
+
+    private void MenuParagraphBelow()
+    {
+        ClosePaneContextMenu();
+        Vm.InsertParagraphBelow();
+    }
+
+    private void MenuToggleTask()
+    {
+        ClosePaneContextMenu();
+        Vm.ToggleTaskList(Vm.EditorSelection().StartOffset);
+    }
+
+    private async void MenuCopyBlock()
+    {
+        var raw = Vm.BlockTextAtCaret();
+        ClosePaneContextMenu();
+        if (raw is null || Root?.Host?.Window.Clipboard is not { } clipboard) return;
+        try
+        {
+            await clipboard.SetTextAsync(raw);
+            Vm.SetStatus(Vm.T(Lang.WorkbenchView.WorkbenchCopied));
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[EditorPane] {error}", error);
+        }
+    }
+
+    private void MenuDeleteBlock()
+    {
+        ClosePaneContextMenu();
+        Vm.DeleteBlockAtCaret();
     }
 
     private void OnDraftInput(string value)
