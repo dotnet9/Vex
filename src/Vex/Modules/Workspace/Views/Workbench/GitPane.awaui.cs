@@ -44,6 +44,9 @@ public sealed partial class GitPane
 
     private string BaseBranch() => _sourceBranch.Length > 0 ? _sourceBranch : Git.Branch;
 
+    private static bool IsDefaultBranch(string name) =>
+        name is "main" or "master" || name.EndsWith("/main", StringComparison.Ordinal) || name.EndsWith("/master", StringComparison.Ordinal);
+
     private void ToggleBranchBase() => _branchBaseOpen.Value = !_branchBaseOpen.Peek();
 
     private void PickBranchBase(string name)

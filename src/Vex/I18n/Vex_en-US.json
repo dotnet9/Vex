@@ -169,7 +169,8 @@
       "GitPrefIdentitySave": "Save Identity",
       "GitPrefIdentitySaved": "Git identity saved",
       "GitPrefAutoCommitSave": "Save Auto Commit Settings",
-      "GitPrefAutoCommitSaved": "Auto commit settings saved"
+      "GitPrefAutoCommitSaved": "Auto commit settings saved",
+      "GitRemoteUrlLabel": "Remote URL"
     },
     "GitViewModel": {
       "GitErrorNoOriginRemote": "No origin remote configured.",
@@ -545,7 +546,8 @@
       "SaveDetailsDraftLabel": "Recovered draft",
       "SaveDetailsDraftRecovered": "Draft restored; not saved yet, please save a copy",
       "SaveDetailsDraftNone": "No recovered draft loaded",
-      "Import": "Import"
+      "Import": "Import",
+      "BrandSlogan": "Vex · Write your thoughts. See the connections."
     },
     "SettingsPane": {
       "McpToolGitPull": "Pull from remote",
@@ -803,7 +805,10 @@
       "RefreshFiles": "Refresh Files",
       "WorkbenchNew": "New",
       "WorkspaceRemoveRoot": "Remove from Workspace",
-      "OpenPathLocation": "Open file location"
+      "OpenPathLocation": "Open file location",
+      "RootSortName": "Sort by name (in group)",
+      "RootSortModified": "Sort by modified (in group)",
+      "RootSortDefault": "Default (follow global)"
     },
     "TemplateCenter": {
       "TemplateCenterTitle": "Template center",
@@ -1154,7 +1159,8 @@
       "ExportFailedMessageFormat": "Writing {0} failed. Expand the error details to see why.",
       "ExportErrorDetailToggle": "Error details (click to expand / collapse)",
       "ExportErrorCopyDetail": "Copy details",
-      "GuideGateWrongFormat": "This time choose “{0}”"
+      "GuideGateWrongFormat": "This time choose “{0}”",
+      "AppearanceTooltip": "Appearance: themes & palette"
     },
     "UpdateWindowView": {
       "UpdateDownloadComplete": "Download complete",

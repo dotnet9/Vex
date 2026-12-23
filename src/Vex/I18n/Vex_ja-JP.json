@@ -169,7 +169,8 @@
       "GitPrefIdentitySave": "識別を保存",
       "GitPrefIdentitySaved": "Git identity を保存しました",
       "GitPrefAutoCommitSave": "自動コミット設定を保存",
-      "GitPrefAutoCommitSaved": "自動コミット設定を保存しました"
+      "GitPrefAutoCommitSaved": "自動コミット設定を保存しました",
+      "GitRemoteUrlLabel": "リモート URL"
     },
     "GitViewModel": {
       "GitErrorNoOriginRemote": "origin リモートが未設定です。",
@@ -545,7 +546,8 @@
       "SaveDetailsDraftLabel": "復元ドラフト",
       "SaveDetailsDraftRecovered": "ドラフトを復元済み。未保存のため別名保存してください",
       "SaveDetailsDraftNone": "復元ドラフトは読み込まれていません",
-      "Import": "インポート"
+      "Import": "インポート",
+      "BrandSlogan": "Vex · 思いを書き、つながりを見つめる。"
     },
     "SettingsPane": {
       "McpToolGitPull": "リモートからプル",
@@ -803,7 +805,10 @@
       "RefreshFiles": "ファイルを更新",
       "WorkbenchNew": "新規作成",
       "WorkspaceRemoveRoot": "ワークスペースから削除",
-      "OpenPathLocation": "ファイルの場所を開く"
+      "OpenPathLocation": "ファイルの場所を開く",
+      "RootSortName": "名前順（グループ内）",
+      "RootSortModified": "更新日順（グループ内）",
+      "RootSortDefault": "既定（グローバルに従う）"
     },
     "TemplateCenter": {
       "TemplateCenterTitle": "テンプレート",
@@ -1154,7 +1159,8 @@
       "ExportFailedMessageFormat": "{0} の書き込みに失敗しました。エラー詳細を展開して原因をご確認ください。",
       "ExportErrorDetailToggle": "エラー詳細（クリックで展開 / 折りたたみ）",
       "ExportErrorCopyDetail": "詳細をコピー",
-      "GuideGateWrongFormat": "今回は「{0}」を選択"
+      "GuideGateWrongFormat": "今回は「{0}」を選択",
+      "AppearanceTooltip": "外観：テーマと配色"
     },
     "UpdateWindowView": {
       "UpdateDownloadComplete": "ダウンロード完了",

@@ -20,13 +20,18 @@ public sealed class GitViewModel : ObservableObject
     private int _historySkip;
     private readonly IAppSettingsStore _settings;
     private List<string> _recentRepos = [];
+    private List<string> _recentBranches = [];
     private const int MaxRecentRepos = 5;
+    private const int MaxRecentBranches = 5;
+
+    public IReadOnlyList<string> RecentBranches => _recentBranches;
 
     public GitViewModel(I18nService i18n, IAppSettingsStore? settings = null)
     {
         _i18n = i18n;
         _settings = settings ?? AppSettingsStore.Shared;
         _recentRepos = _settings.Current.GitRecentRepos is { } stored ? [.. stored] : [];
+        _recentBranches = _settings.Current.GitRecentBranches is { } storedBranches ? [.. storedBranches] : [];
     }
 
     public bool HasRepo { get; private set; }
@@ -491,6 +496,7 @@ public sealed class GitViewModel : ObservableObject
         try
         {
             _git.CheckoutBranch(name);
+            RememberBranch(name);
             Refresh();
             return null;
         }
@@ -499,6 +505,17 @@ public sealed class GitViewModel : ObservableObject
             CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {exception}", exception);
             return LocalizeError(exception);
         }
+    }
+
+    private void RememberBranch(string name)
+    {
+        _recentBranches.Remove(name);
+        _recentBranches.Insert(0, name);
+        if (_recentBranches.Count > MaxRecentBranches)
+        {
+            _recentBranches.RemoveAt(_recentBranches.Count - 1);
+        }
+        _settings.Update(settings => settings with { GitRecentBranches = [.. _recentBranches] });
     }
 
     public string? RenameBranch(string oldName, string newName)

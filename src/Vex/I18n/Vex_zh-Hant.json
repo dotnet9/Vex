@@ -169,7 +169,8 @@
       "GitPrefIdentitySave": "儲存識別",
       "GitPrefIdentitySaved": "Git 識別已儲存",
       "GitPrefAutoCommitSave": "儲存自動提交設定",
-      "GitPrefAutoCommitSaved": "自動提交設定已儲存"
+      "GitPrefAutoCommitSaved": "自動提交設定已儲存",
+      "GitRemoteUrlLabel": "遠端地址"
     },
     "GitViewModel": {
       "GitErrorNoOriginRemote": "未設定 origin 遠端。",
@@ -545,7 +546,8 @@
       "SaveDetailsDraftLabel": "復原草稿",
       "SaveDetailsDraftRecovered": "已復原草稿；尚未儲存，請另存",
       "SaveDetailsDraftNone": "目前沒有載入復原草稿",
-      "Import": "匯入"
+      "Import": "匯入",
+      "BrandSlogan": "維刻 Vex · 寫下想法，看見脈絡。"
     },
     "SettingsPane": {
       "McpToolGitPull": "拉取遠端更新",
@@ -803,7 +805,10 @@
       "RefreshFiles": "重新整理文件",
       "WorkbenchNew": "新建",
       "WorkspaceRemoveRoot": "從工作區移除",
-      "OpenPathLocation": "開啟檔案位置"
+      "OpenPathLocation": "開啟檔案位置",
+      "RootSortName": "按名稱排序（組內）",
+      "RootSortModified": "按修改時間排序（組內）",
+      "RootSortDefault": "預設排序（跟隨全域）"
     },
     "TemplateCenter": {
       "TemplateCenterTitle": "範本中心",
@@ -1154,7 +1159,8 @@
       "ExportFailedMessageFormat": "寫入 {0} 時失敗。可展開錯誤詳情查看原因。",
       "ExportErrorDetailToggle": "錯誤詳情（點擊展開 / 收起）",
       "ExportErrorCopyDetail": "複製詳情",
-      "GuideGateWrongFormat": "這次選「{0}」"
+      "GuideGateWrongFormat": "這次選「{0}」",
+      "AppearanceTooltip": "外觀：主題與配色"
     },
     "UpdateWindowView": {
       "UpdateDownloadComplete": "下載完成",

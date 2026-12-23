@@ -176,4 +176,6 @@ public sealed record AppSettings
         public string? GitAutoCommitMessage { get; init; }
 
     public IReadOnlyList<string>? GitRecentRepos { get; init; }
+
+    public IReadOnlyList<string>? GitRecentBranches { get; init; }
 }

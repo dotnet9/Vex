@@ -140,6 +140,9 @@
                 }
                 else
                 {
+                    <div class="git-filter">
+                        <TextBox Class="git-filter-input git-compare" IsEnabled="false" Watermark="@T(Lang.GitPane.GitCompareBranchPlaceholder)" AriaLabel="@T(Lang.GitPane.GitCompareBranchLabel)" />
+                    </div>
                     <div class="git-list">
                         @if (Vm.Git.History.Count > 0)
                         {
@@ -362,6 +365,9 @@
                 {
                     <Button @key="root" Class="@RepoOptionClass(root)" @onclick="() => SelectRepo(root)">@RepoOptionLabel(root)</Button>
                 }
+                <div class="tb-branch-extra">
+                    <Button Class="git-remote-entry" IsEnabled="@Git.HasRepo" @onclick="ShowRemote">@T(Git.RemoteLabel is null ? Lang.GitPane.GitAddRemote : Lang.TitleBar.GitRemoteSettings)</Button>
+                </div>
                 <Button Class="git-open-folder" @onclick="OpenAnotherFolder">@T(Lang.FileTreeView.OpenFolder)</Button>
             }
             else if (mode == "branches")
@@ -369,9 +375,22 @@
                 <TextBox Class="git-branch-query" Text="@_branchSearch.Value" TextChanged="value => _branchSearch.Value = value" Watermark="@T(Lang.GitPane.GitBranchFilter)" />
                 <Button Class="git-new-branch" @onclick='() => OpenChooser("create")'>@T(Lang.GitPane.GitBranchNew)</Button>
                 <div class="git-branch-options">
-                    @foreach (var branch in _branches)
+                    @{
+                        var visibleBranches = _branches.Where(branch => branch.Name.Contains(_branchSearch.Value, System.StringComparison.OrdinalIgnoreCase)).ToList();
+                        var defaults = visibleBranches.Where(branch => IsDefaultBranch(branch.Name)).ToList();
+                        var recents = visibleBranches.Where(branch => !IsDefaultBranch(branch.Name) && Git.RecentBranches.Contains(branch.Name)).ToList();
+                        var others = visibleBranches.Where(branch => !IsDefaultBranch(branch.Name) && !Git.RecentBranches.Contains(branch.Name)).ToList();
+                    }
+                    @foreach (var group in new (string Key, string Label, System.Collections.Generic.List<Vex.Git.GitService.LocalBranchInfo> Branches)[]
                     {
-                        @if (branch.Name.Contains(_branchSearch.Value, System.StringComparison.OrdinalIgnoreCase))
+                        ("default", T(Lang.GitPane.GitBranchGroupDefault), defaults),
+                        ("recent", T(Lang.GitPane.GitBranchGroupRecent), recents),
+                        ("other", T(Lang.GitPane.GitBranchGroupOther), others),
+                    })
+                    {
+                        @if (group.Branches.Count == 0) { continue; }
+                        <div @key="group.Key" class="git-branch-group-head">@group.Label</div>
+                        @foreach (var branch in group.Branches)
                         {
                             <div @key="branch.Name" class="git-branch-option">
                                 <Button Class="git-checkout" IsEnabled="@(!branch.IsCurrent)" @onclick='() => ApplyBranch("checkout", branch.Name)'>@(branch.IsCurrent ? "✓ " + branch.Name : branch.Name)</Button>
@@ -524,7 +543,9 @@
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-path">@Git.Folder</text>
+                    <text class="dlg-label">@T(Lang.GitPane.GitRemoteUrlLabel)</text>
                     <TextBox Class="dlg-input git-address" Text="@_remoteUrl.Value" TextChanged="RemoteChanged" Watermark="@T(Lang.GitPane.GitRemoteUrlPlaceholder)" />
+                    <text class="dlg-msg">@T(Lang.GitPane.GitRemoteNote)</text>
                     @if (_remoteError.Value.Length > 0)
                     {
                         <text class="dlg-error">@_remoteError.Value</text>
@@ -615,6 +636,16 @@
         max-height: 294px;
         overflow: auto;
     }
+    .git-branch-group-head {
+        padding: 6px 10px 2px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: none;
+    }
+    .tb-branch-extra { padding: 4px 0 2px; }
+    .git-remote-entry { justify-content: flex-start; min-height: 30px; font-size: 12.5px; }
+    .git-compare[aria-disabled="true"] { opacity: 0.55; }
     .git-base-note {
         font-size: 12px;
         color: var(--muted);

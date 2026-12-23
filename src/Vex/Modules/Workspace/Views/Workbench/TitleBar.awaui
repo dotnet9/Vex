@@ -1,5 +1,5 @@
 <div class="titlebar" @onkeydown="OnMenuKey">
-    <div class="brand">
+        <div class="brand" title="@T(Lang.TitleBar.BrandSlogan)">
         <svg class="tb-logo" viewBox="0 0 256 256">
             <rect width="256" height="256" rx="56" ry="56" fill="#24766B" />
             <path d="M64 62 L128 198 L192 62" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" />
@@ -503,12 +503,9 @@
             <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
             <AppearanceMenu Vm="@Vm" LanguageVersion="@LanguageVersion" />
         }
-        <Button Class="titlebar-toggle appearance-trigger" AriaLabel="@T(Lang.TitleBar.Appearance)" @onclick='() => ToggleMenu("appearance")'>
-            <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                <path d="M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 0-4H12a2 2 0 0 1 0-4h3.5a5.5 5.5 0 0 0 0-11H12Z" />
-                <circle cx="7.5" cy="9" r="1" />
-                <circle cx="11" cy="6.5" r="1" />
-                <circle cx="16" cy="7.5" r="1" />
+        <Button Class="titlebar-toggle appearance-trigger" AriaLabel="@T(Lang.WorkbenchView.AppearanceTooltip)" @onclick='() => ToggleMenu("appearance")'>
+            <svg class="tb-icon" viewBox="0 0 24 24">
+                <path fill="currentColor" stroke="none" d="M12 22c5.52 0 10-4.48 10-10S17.52 2 12 2 2 6.48 2 12s4.48 10 10 10zm0-18v16c4.41 0 8-3.59 8-8s-3.59-8-8-8z" />
             </svg>
         </Button>
         <div class="language-anchor">
