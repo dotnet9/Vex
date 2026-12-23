@@ -26,7 +26,7 @@ public static class McpClientConfigBuilder
         return Encoding.UTF8.GetString(stream.ToArray());
     }
 
-    public static string BuildStdioConfig(string executable, string token)
+    public static string BuildStdioConfig(string executable, string token, int port = 17891)
     {
         using var stream = new MemoryStream();
         using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
@@ -37,6 +37,7 @@ public static class McpClientConfigBuilder
             writer.WriteString("command", executable);
             writer.WriteStartArray("args");
             writer.WriteStringValue("--mcp-bridge");
+            writer.WriteStringValue(port.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteEndArray();
             writer.WriteStartObject("env");
             writer.WriteString("VEX_MCP_TOKEN", token);

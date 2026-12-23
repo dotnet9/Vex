@@ -22,6 +22,7 @@ public sealed partial class GitPane
     private readonly State<string> _branchSearch = new(string.Empty);
     private readonly State<string> _branchName = new(string.Empty);
     private readonly State<string> _branchError = new(string.Empty);
+    private readonly State<bool> _branchBaseOpen = new(false);
     private string _sourceBranch = string.Empty;
     private IReadOnlyList<GitService.LocalBranchInfo> _branches = [];
 
@@ -30,14 +31,25 @@ public sealed partial class GitPane
     private void OpenChooser(string mode, string source = "")
     {
         _sourceBranch = source;
-        if (mode == "branches") _branches = Git.LocalBranches();
+        if (mode is "branches" or "create") _branches = Git.LocalBranches();
         Reactive.Batch(() =>
         {
             _branchSearch.Value = string.Empty;
             _branchName.Value = mode == "rename" ? source : string.Empty;
             _branchError.Value = string.Empty;
+            _branchBaseOpen.Value = false;
             _chooser.Value = mode;
         });
+    }
+
+    private string BaseBranch() => _sourceBranch.Length > 0 ? _sourceBranch : Git.Branch;
+
+    private void ToggleBranchBase() => _branchBaseOpen.Value = !_branchBaseOpen.Peek();
+
+    private void PickBranchBase(string name)
+    {
+        _branchBaseOpen.Value = false;
+        _sourceBranch = name;
     }
 
     private void SelectRepo(string path)

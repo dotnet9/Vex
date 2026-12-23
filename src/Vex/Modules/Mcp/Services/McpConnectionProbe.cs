@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -29,6 +30,75 @@ public static class McpConnectionProbe
         }
         var body = "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"" + tool + "\",\"arguments\":{}}}";
         return await CallAsync(endpoint, token, body, cancellation).ConfigureAwait(false);
+    }
+
+    public static async Task<McpProbeResult> CallStdioToolAsync(string executable, string token, string tool,
+        CancellationToken cancellation = default)
+    {
+        try
+        {
+            using var process = new System.Diagnostics.Process();
+            process.StartInfo = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = executable,
+                Arguments = "--mcp-bridge",
+                UseShellExecute = false,
+                RedirectStandardInput = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+            };
+            if (token.Length > 0) process.StartInfo.Environment["VEX_MCP_TOKEN"] = token;
+            if (!process.Start())
+            {
+                return new McpProbeResult(false, Lang.McpConnectionProbe.McpTestNotRunning);
+            }
+            try
+            {
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+                timeout.CancelAfter(TimeSpan.FromSeconds(12));
+                await process.StandardInput.WriteLineAsync(
+                    "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-03-26\",\"capabilities\":{},\"clientInfo\":{\"name\":\"vex-probe\",\"version\":\"1\"}}}").ConfigureAwait(false);
+                await process.StandardInput.WriteLineAsync("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}").ConfigureAwait(false);
+                await process.StandardInput.WriteLineAsync(
+                    "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"" + tool + "\",\"arguments\":{}}}").ConfigureAwait(false);
+                await process.StandardInput.FlushAsync().ConfigureAwait(false);
+                var response = await ReadResponseAsync(process.StandardOutput, timeout.Token).ConfigureAwait(false);
+                if (response is null)
+                {
+                    return new McpProbeResult(false, Lang.McpConnectionProbe.McpTestTimeout);
+                }
+                return ExtractError(response) is { Length: > 0 } error
+                    ? new McpProbeResult(false, Lang.McpConnectionProbe.McpAuditFailed, error)
+                    : new McpProbeResult(true, Lang.McpConnectionProbe.McpTestSuccess);
+            }
+            finally
+            {
+                try
+                {
+                    process.Kill(entireProcessTree: true);
+                }
+                catch (Exception killError)
+                {
+                    CodeWF.Toolkit.Logging.Logger.Warn($"[McpProbe.Stdio] {killError.Message}");
+                }
+            }
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[McpProbe.Stdio] {error}", error);
+            return new McpProbeResult(false, Lang.McpConnectionProbe.McpTestNotRunning);
+        }
+    }
+
+    private static async Task<string?> ReadResponseAsync(StreamReader output, CancellationToken cancellation)
+    {
+        while (await output.ReadLineAsync(cancellation).ConfigureAwait(false) is { } line)
+        {
+            if (!line.Contains("\"id\":2", StringComparison.Ordinal)) continue;
+            return line;
+        }
+        return null;
     }
 
     private static async Task<McpProbeResult> CallAsync(string endpoint, string token, string body, CancellationToken cancellation)

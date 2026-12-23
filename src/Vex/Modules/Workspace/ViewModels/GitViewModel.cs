@@ -445,7 +445,7 @@ public sealed class GitViewModel : ObservableObject
             return action switch
             {
                 "checkout" => CheckoutBranch(source),
-                "create" => CreateBranch(name),
+                "create" => CreateBranch(name, source),
                 "rename" => RenameBranch(source, name),
                 "delete" => DeleteBranch(source),
                 "merge" => MergeBranchInto(source),
@@ -459,7 +459,7 @@ public sealed class GitViewModel : ObservableObject
         }
     }
 
-    public string? CreateBranch(string name)
+    public string? CreateBranch(string name, string? baseBranch = null)
     {
         if (_git is null)
         {
@@ -471,7 +471,7 @@ public sealed class GitViewModel : ObservableObject
         }
         try
         {
-            _git.CreateBranch(name.Trim());
+            _git.CreateBranch(name.Trim(), string.IsNullOrWhiteSpace(baseBranch) ? null : baseBranch.Trim());
             Refresh();
             return null;
         }
