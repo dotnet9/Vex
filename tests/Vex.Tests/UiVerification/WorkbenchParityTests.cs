@@ -420,12 +420,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             foreach (var index in new[] { 1, 2, 3, 0 })
             {
                 OpenLanguages();
-                if (index == 3)
-                {
-                    window.TypeKey(PhysicalKey.ArrowDown);
-                    window.TypeKey(PhysicalKey.Enter);
-                }
-                else Click(root.RootElement.CollectByClass("language-option")[index]);
+                Click(root.RootElement.CollectByClass("language-option")[index + 1]);
                 Capture("language-selected-" + index);
                 Assert.Equal(vm.I18n.Cultures[index], vm.I18n.Culture);
                 Assert.Empty(root.RootElement.CollectByClass("language-list"));

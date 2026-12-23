@@ -24,7 +24,7 @@ public sealed partial class TitleBar
         OpenRecent?.Invoke(path);
     }
 
-    private string ManagerOptionClass() => _highlighted.Value == Vm.I18n.Cultures.Count
+    private string ManagerOptionClass() => _highlighted.Value == 0
         ? "language-option highlighted language-manager"
         : "language-option language-manager";
 
@@ -99,6 +99,8 @@ public sealed partial class TitleBar
     }
 
     private void DismissUpdate() => _dismissedUpdate.Value = Vm.UpdateVersionText;
+
+    private void RestoreUpdateWindow() => Vm.RestoreUpdateWindow();
 
     private Window? CurrentWindow => Root?.Host?.TopLevel;
     private bool IsFullScreen => CurrentWindow?.WindowState == WindowState.FullScreen;
@@ -276,7 +278,7 @@ public sealed partial class TitleBar
         }
         Reactive.Batch(() =>
         {
-            _highlighted.Value = Vm.I18n.SelectedIndex;
+            _highlighted.Value = Vm.I18n.SelectedIndex + 1;
             _menu.Value = "language";
         });
         Root?.RequestAfterLayout(() => _languageList.Current?.Focus());
@@ -300,8 +302,8 @@ public sealed partial class TitleBar
             case "Home": _highlighted.Value = 0; break;
             case "End": _highlighted.Value = count - 1; break;
             case "Enter": case " ":
-                if (index == Vm.I18n.Cultures.Count) OpenLanguageManagerMenu();
-                else SelectLanguage(index);
+                if (index == 0) OpenLanguageManagerMenu();
+                else SelectLanguage(index - 1);
                 break;
             case "Escape":
                 CloseAllMenus();
