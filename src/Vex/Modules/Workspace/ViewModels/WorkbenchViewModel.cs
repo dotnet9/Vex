@@ -1979,6 +1979,19 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(StatusText));
     }
 
+    internal void LocateChapterSource()
+    {
+        var offset = SelectedChapterStart;
+        if (offset < 0 || offset > Markdown.Length || IsPresenting) return;
+        if (Layout is "map" or "instant-map")
+        {
+            _mapSourceReturnLayout = Layout;
+            SetLayout("source-map", (offset, 0));
+            return;
+        }
+        RestoreCaret(offset, 0);
+    }
+
     public void ToggleMapSource()
     {
         if (_mapSourceReturnLayout is null)
@@ -2266,13 +2279,15 @@ public sealed class WorkbenchViewModel : ObservableObject
         SetLayout(ShowPreview ? "instant" : "source-render");
     }
 
-    public void SetLayout(string layout)
+    public void SetLayout(string layout) => SetLayout(layout, null);
+
+    private void SetLayout(string layout, (int Offset, int Length)? caret)
     {
         if (LayoutKeys.Contains(layout) && Layout != layout)
         {
-            PendingCaret = ShowEditor && !IsGuiding
+            PendingCaret = caret ?? (ShowEditor && !IsGuiding
                 ? CaptureCaret()
-                : null;
+                : null);
             Layout = layout;
             LayoutVersion++;
             if (!ShowEditor) PendingCaret = null;

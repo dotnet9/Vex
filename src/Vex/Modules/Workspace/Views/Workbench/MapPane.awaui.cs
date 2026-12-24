@@ -239,7 +239,7 @@ public sealed partial class MapPane
 
     private void LocateSource()
     {
-        Vm.NavigateToLine(Vm.ChapterLine(Vm.SelectedChapterStart));
+        Vm.LocateChapterSource();
     }
 
     private ChapterMapLayout.Graph? Graph()

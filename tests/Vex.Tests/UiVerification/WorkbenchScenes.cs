@@ -342,6 +342,15 @@ public sealed partial class WorkbenchParityTests
                 Click(WaitFor("review-toggle"));
                 Assert.Equal(2, root.RootElement.CollectByClass("review-versions").Count);
             }
+            if (number == 38)
+            {
+                var expected = vm.SelectedChapterStart;
+                Click(WaitFor("inspector-locate"));
+                WaitFor("source-editor");
+                for (var frame = 0; frame < 8; frame++) Pump();
+                Assert.Equal(expected, vm.EditorSelection().StartOffset);
+                Assert.Equal(sample, vm.Markdown);
+            }
             if (number == 40)
             {
                 Assert.Contains("写下第一个想法", control.TextContent);

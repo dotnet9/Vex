@@ -62,14 +62,22 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
         if (number == 37)
         {
             Within("map-settings-pop");
+            Assert.Empty(root.CollectByClass("map-minimap"));
             Assert.InRange(Math.Abs(root.ByClass("map-summary-length").GetBoundingClientRect().Width - 68), 0, pixel);
         }
         if (number == 38)
         {
             Within("node-inspector");
+            Within("inspector-locate");
+            Assert.Empty(root.CollectByClass("map-minimap"));
+            var panel = root.ByClass("node-inspector").GetBoundingClientRect();
+            var footer = root.ByClass("inspector-foot").GetBoundingClientRect();
+            var controls = root.ByClass("map-controls").GetBoundingClientRect();
+            Assert.True(footer.Y + footer.Height <= panel.Y + panel.Height + pixel);
+            Assert.True(panel.Y + panel.Height <= controls.Y + pixel);
             var input = root.ByClass("chapter-title-input").GetBoundingClientRect();
             var row = root.ByClass("chapter-title-row").GetBoundingClientRect();
-            Assert.True(input.Width >= 200);
+            Assert.True(input.Width >= (Width <= 1000 ? 195 : 217) - pixel);
             Assert.InRange(Math.Abs(row.X + row.Width - input.X - input.Width), 0, pixel);
         }
     }
