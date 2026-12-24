@@ -188,6 +188,60 @@ public sealed class ReaderSelectionTests : IDisposable
     }
 
     [Fact]
+    public void InstantRichTask_OnlyTogglesTheClickedBlock()
+    {
+        var (root, vm, window, clock, platform) = Mount("light");
+        const string prefix = "- [ ] **同名**\n\n独立段落\n\n";
+        const string source = prefix + "- [ ] **同名**";
+        vm.SetMarkdown(source);
+        vm.SetLayout("instant");
+        PumpAll(platform, clock, root);
+        static IEnumerable<Element> Tasks(Element element)
+        {
+            if (element is DrawingSurfaceElement && element.Role == Role.CheckBox) yield return element;
+            foreach (var child in element.ElementChildren)
+                foreach (var item in Tasks(child))
+                    yield return item;
+        }
+        var markers = Tasks(root.RootElement).ToArray();
+        Assert.Equal(2, markers.Length);
+        var target = CenterOf(markers[1]);
+        SendPointer(window, RawPointerEventType.Down, target, PointerButtons.Left, PointerButtons.Left);
+        SendPointer(window, RawPointerEventType.Up, target, PointerButtons.Left, PointerButtons.None);
+        PumpAll(platform, clock, root);
+        Assert.Equal(prefix + "- [x] **同名**", vm.Markdown);
+        Tasks(root.RootElement).Last().Focus();
+        window.TypeKey(PhysicalKey.Space);
+        PumpAll(platform, clock, root);
+        Assert.Equal(source, vm.Markdown);
+        vm.Undo();
+        Assert.Equal(prefix + "- [x] **同名**", vm.Markdown);
+        vm.Undo();
+        Assert.Equal(source, vm.Markdown);
+    }
+
+    [Fact]
+    public void ReadingTaskAfterMetadata_ChangesOnlyClickedOccurrenceAndSupportsUndo()
+    {
+        const string prefix = "---\r\ntitle: 旅行\r\n---\r\n\r\n";
+        const string first = "- [ ] 同名\r\n";
+        const string second = "- [x] 同名\r\n";
+        var source = prefix + first + first;
+        var (root, vm, window, clock, platform, host) = MountReaderWithView(source);
+        var segment = Segments(host).Last(s => s.Text == "同名");
+        var box = segment.Element!.GetBoundingClientRect();
+        var point = new Point(box.Left - 12, box.Top + box.Height / 2);
+        SendPointer(window, RawPointerEventType.Down, point, PointerButtons.Left, PointerButtons.Left);
+        SendPointer(window, RawPointerEventType.Up, point, PointerButtons.Left, PointerButtons.None);
+        PumpAll(platform, clock, root);
+        Assert.Equal(prefix + first + second, vm.Markdown);
+        vm.Undo();
+        Assert.Equal(source, vm.Markdown);
+        vm.Redo();
+        Assert.Equal(prefix + first + second, vm.Markdown);
+    }
+
+    [Fact]
     public async Task ReadingActions_TargetTheVisibleTableAndReleaseStaleControls()
     {
         const string second = "| 表二 | 备注 |\n| --- | --- |\n| **乙** | 末行 |";

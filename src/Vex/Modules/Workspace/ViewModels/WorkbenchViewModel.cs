@@ -1959,6 +1959,20 @@ public sealed class WorkbenchViewModel : ObservableObject
         SetMarkdown(builder.ToString());
     }
 
+    internal bool ToggleRenderedTask(string rendered, int origin, int marker, bool wasChecked)
+    {
+        var source = Markdown;
+        if (origin < 0 || origin > source.Length - rendered.Length ||
+            marker < 0 || marker > rendered.Length - 3 ||
+            !source.AsSpan(origin, rendered.Length).SequenceEqual(rendered) ||
+            rendered[marker] != '[' || rendered[marker + 2] != ']') return false;
+        var state = rendered[marker + 1];
+        if (wasChecked ? state is not ('x' or 'X') : state != ' ') return false;
+        var position = origin + marker + 1;
+        SetMarkdown(string.Concat(source.AsSpan(0, position), wasChecked ? " " : "x", source.AsSpan(position + 1)));
+        return true;
+    }
+
     public void ToggleDocumentTask(InstantBlock block)
     {
         if (!block.IsPlainTask || block.End > Markdown.Length ||

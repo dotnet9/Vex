@@ -126,6 +126,7 @@ public sealed partial class InstantPane
         foreach (var view in _blockViews)
         {
             view.ImageClicked -= OnBlockImageClicked;
+            view.TaskToggleRequested -= OnTaskToggle;
         }
         _blockViews.Clear();
         if (_typographySheet is not null && Root?.Pipeline is RenderPipeline pipeline)
@@ -683,6 +684,7 @@ if (_edit is not null || _activeIndex.Peek() >= 0 || _blockDragActive || _blockD
                 if (node is null)
                 {
                     view.ImageClicked -= OnBlockImageClicked;
+                    view.TaskToggleRequested -= OnTaskToggle;
                     _blockViews.RemoveAt(i);
                     continue;
                 }
@@ -887,16 +889,23 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         }
     }
 
-    private void OnTaskToggle(StreamMark.AwAUI.TaskToggleRequestedEventArgs request)
+    private void OnTaskToggle(object? sender, StreamMark.AwAUI.TaskToggleRequestedEventArgs request)
     {
-        var updated = request.ApplyTo(Vm.Markdown);
-        if (updated is not null)
-        {
-            ResetEditor();
-            _typing = true;
-            Vm.SetMarkdown(updated);
-            _typing = false;
-        }
+        if (sender is not MarkdownView view || _scroll.Current is not { } scroll ||
+            !view.IsCurrent(request) || request.Marker.Length != 3) return;
+        var host = (StreamMark.AwAUI.Selection.ISelectionHost)view;
+        var node = host.HostElement;
+        while (node is not null && node.Parent != scroll) node = node.Parent;
+        if (node is null) return;
+        var index = 0;
+        while (index < scroll.Children.Count && scroll.Children[index] != node) index++;
+        var blocks = Blocks();
+        if (index >= blocks.Count) return;
+        var block = blocks[index];
+        if (view.Snapshot?.SourceLength != block.Raw.Length ||
+            !string.Equals(host.GetSource(0, 0, block.Raw.Length), block.Raw, StringComparison.Ordinal)) return;
+        var origin = _edit?.Translate(block.Start, Vm.Markdown.Length) ?? block.Start;
+        Vm.ToggleRenderedTask(block.Raw, origin, request.Marker.Start, request.IsChecked);
     }
 
     private bool OnDiagramSourceEdit(StreamMark.Core.Model.CodeBlock code, string newSource)
@@ -931,6 +940,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
             {
                 _blockViews.Add(view);
                 view.ImageClicked += OnBlockImageClicked;
+                view.TaskToggleRequested += OnTaskToggle;
                 MarkGeometryPending();
                 if (Reader) ReaderReady?.Invoke(view);
                 if (Vm.FindMatches.Count > 0) Root?.RequestAfterLayout(HighlightRenderedBlocks);
@@ -1042,6 +1052,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
             if (node is null)
             {
                 view.ImageClicked -= OnBlockImageClicked;
+                view.TaskToggleRequested -= OnTaskToggle;
                 _blockViews.RemoveAt(i);
                 continue;
             }

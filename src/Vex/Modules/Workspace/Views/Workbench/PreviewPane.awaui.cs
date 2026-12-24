@@ -351,11 +351,11 @@ public sealed partial class PreviewPane
 
     private void OnTaskToggle(StreamMark.AwAUI.TaskToggleRequestedEventArgs request)
     {
-        var updated = request.ApplyTo(Vm.Markdown);
-        if (updated is not null)
-        {
-            Vm.SetMarkdown(updated);
-        }
+        if (_view is null || !_view.IsCurrent(request) || request.Marker.Length != 3) return;
+        var body = Vm.PreviewMarkdown;
+        if (_view.Snapshot?.SourceLength != body.Length ||
+            !string.Equals(body, ((StreamMark.AwAUI.Selection.ISelectionHost)_view).GetSource(0, 0, body.Length), StringComparison.Ordinal)) return;
+        Vm.ToggleRenderedTask(body, Vm.Markdown.Length - body.Length, request.Marker.Start, request.IsChecked);
     }
 
     [CodeWF.Toolkit.EventBus.EventHandler]

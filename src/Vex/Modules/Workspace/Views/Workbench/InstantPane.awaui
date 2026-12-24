@@ -206,7 +206,7 @@
                             <path d="M2 11h6" />
                         </svg>
                     </div>
-                    <Markdown @key="(Pipeline.Services, Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@block.Raw" StyleOverride="@BuildCellStyle()" BlockSpacing="18" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" LineHeight="@_leading.Value" IsTaskInteractionEnabled="true" OnTaskToggleRequested="OnTaskToggle" OnLinkClicked="OnBlockLinkClicked" OnReady="OnMarkdownReady" />
+                    <Markdown @key="(Pipeline.Services, Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@block.Raw" StyleOverride="@BuildCellStyle()" BlockSpacing="18" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" LineHeight="@_leading.Value" IsTaskInteractionEnabled="true" OnLinkClicked="OnBlockLinkClicked" OnReady="OnMarkdownReady" />
                 </div>
             }
         }
