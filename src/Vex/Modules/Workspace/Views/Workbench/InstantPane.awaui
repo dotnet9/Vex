@@ -430,6 +430,23 @@
         padding: 4px 10px;
     }
 
+    @media (min-width: 851px) {
+        .ws-frame[data-layout="instant"] .instant-block {
+            max-width: max(626px, calc(802px - 12.5vw));
+        }
+
+        .ws-frame[data-layout="instant"] .instant-blocks {
+            padding-left: min(77px, calc(6.25vw - 11px));
+            padding-right: min(87px, calc(6.25vw - 1px));
+        }
+    }
+
+    @media (max-width: 850px) {
+        .ws-frame[data-layout="instant"] .instant-blocks {
+            padding: 20px 28px 48px 18px;
+        }
+    }
+
     .instant-block[data-located="true"] {
         background-color: var(--accent-soft);
     }

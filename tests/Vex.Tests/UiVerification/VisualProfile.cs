@@ -27,6 +27,19 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
                 box.X + box.Width <= Width + pixel && box.Y + box.Height <= Height + pixel, $"{name} {box} exceeds {Width}×{Height}");
         }
 
+        if (number == 1 && Typography == "Simple" && Language == "zh-CN" && Width is 800 or 960 or 1180 or 1440)
+        {
+            var table = root.ByClass("grid-lines").GetBoundingClientRect();
+            var (left, width) = Width switch
+            {
+                800 => (312d, 449d),
+                960 => (343.03, 546.94),
+                1180 => (410.17, 632.66),
+                _ => (554.5, 604d)
+            };
+            Assert.InRange(Math.Abs(table.X - left), 0, 1.1);
+            Assert.InRange(Math.Abs(table.Width - width), 0, 1.1);
+        }
         if (number == 41)
         {
             Within("block-context-menu");
