@@ -1477,7 +1477,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         if (_commands.Any(c => c.Key == key) is false)
         {
             CommandGestures.TryGetValue(key, out var gesture);
-            _commands.Add(new CommandEntry(key, title, T(CommandGroupKey(key)), gesture ?? string.Empty, run));
+            _commands.Add(new CommandEntry(key, title, CommandGroupKey(key), gesture ?? string.Empty, run));
         }
     }
 
@@ -1570,6 +1570,15 @@ public sealed class WorkbenchViewModel : ObservableObject
         command?.Run();
     }
 
+    private string CommandGroupLabel(string key)
+    {
+        if (key.Length == 0) return string.Empty;
+        var label = T(key);
+        return label.Length >= 3 && label[^3] == '(' && char.IsAsciiLetter(label[^2]) && label[^1] == ')'
+            ? label[..^3].TrimEnd()
+            : label;
+    }
+
     private void RefreshFilteredCommands()
     {
         if (IsQuickOpen)
@@ -1582,6 +1591,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             .Where(c => string.IsNullOrWhiteSpace(_paletteQuery) ||
                 _i18n.FormatCulture.CompareInfo.IndexOf(c.Title, _paletteQuery, System.Globalization.CompareOptions.IgnoreCase) >= 0)
             .Take(40)
+            .Select(c => c with { Group = CommandGroupLabel(c.Group) })
             .ToArray();
     }
 

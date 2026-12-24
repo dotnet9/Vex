@@ -63,6 +63,19 @@ public sealed class CommandPaletteTests : IDisposable
     }
 
     [Fact]
+    public void PaletteGroupsFollowLanguageWithoutMenuMnemonics()
+    {
+        var vm = CreateViewModel();
+        vm.I18n.SetCulture("zh-CN");
+        vm.RegisterCommand("file.save", "Save", () => { });
+        vm.OpenPalette();
+        Assert.Equal("文件", Assert.Single(vm.FilteredCommands).Group);
+        vm.I18n.SetCulture("en-US");
+        vm.UpdatePaletteQuery("save");
+        Assert.Equal("File", Assert.Single(vm.FilteredCommands).Group);
+    }
+
+    [Fact]
     public void UpdatePaletteQuery_EmptyReturnsAll()
     {
         var vm = CreateViewModel();
