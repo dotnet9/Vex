@@ -206,7 +206,13 @@ public sealed partial class WorkbenchParityTests
                     vm.OpenFolder(PrepareRepository(directory, number));
                     vm.ToggleGit();
                     if (number > 29) WaitFor("change-item");
-                    if (number == 31) vm.Git.SelectChange("指南.md");
+                    if (number > 29)
+                    {
+                        Assert.Equal(8, vm.Git.Changes.Count);
+                        Assert.Equal(7, vm.Git.CheckedCount);
+                        Assert.False(vm.Git.Changes.Single(change => change.Name == "待整理.md").Checked);
+                    }
+                    if (number == 31) vm.Git.SelectChange(vm.Git.Changes.Single(item => item.Name == "架构设计.md").Path);
                     if (number == 32) vm.Git.SelectChange(vm.Git.Changes.Single(item => item.Name.EndsWith(".png")).Path);
                     if (number == 33) Click(root.RootElement.CollectByClass("git-tab")[1]);
                     if (number == 34) Click(WaitFor("git-branch"));
@@ -483,25 +489,37 @@ public sealed partial class WorkbenchParityTests
     internal static string PrepareRepository(DirectoryInfo directory, int number)
     {
         if (number == 29) return directory.CreateSubdirectory("plain-root").FullName;
-        var gitRoot = directory.CreateSubdirectory("git-repo").FullName;
+        var gitRoot = directory.CreateSubdirectory("vex-notes").FullName;
         Vex.Git.GitService.InitRepository(gitRoot);
         using (var seed = new LibGit2Sharp.Repository(gitRoot))
         {
             seed.Config.Set("user.name", "维刻测试");
             seed.Config.Set("user.email", "test@vex.local");
         }
-        var picture = Path.Combine(gitRoot, "assets", "截图.png");
-        Directory.CreateDirectory(Path.GetDirectoryName(picture)!);
+        foreach (var folder in new[] { "笔记", "assets", "文档", "演示", "数据", "评审", "草稿" })
+            Directory.CreateDirectory(Path.Combine(gitRoot, folder));
+        var architecture = Path.Combine(gitRoot, "笔记/架构设计.md");
+        var templates = Path.Combine(gitRoot, "笔记/模板中心调研.md");
+        var picture = Path.Combine(gitRoot, "assets/截图.png");
         var fixtures = Path.Combine(AppContext.BaseDirectory, "UiVerification", "Fixtures");
-        File.Copy(Path.Combine(fixtures, "git-old.png"), picture);
-        File.WriteAllText(Path.Combine(gitRoot, "指南.md"), "# 指南\n\n初稿。\n");
-        File.WriteAllText(Path.Combine(gitRoot, "说明.md"), "说明正文。\n");
         using var git = new Vex.Git.GitService(gitRoot);
-        git.CommitPaths([Path.Combine(gitRoot, "指南.md"), Path.Combine(gitRoot, "说明.md"), picture], "基线提交");
-        File.Copy(Path.Combine(fixtures, "git-new.png"), picture, overwrite: true);
-        File.WriteAllText(Path.Combine(gitRoot, "指南.md"), "# 指南\n\n修订内容。\n");
-        File.WriteAllText(Path.Combine(gitRoot, "新文件.md"), "未跟踪。\n");
+        File.WriteAllText(architecture, "## 架构总览\n\n编辑器采用单文档模型，视图共享状态。\n切换布局时保留当前章节位置与撤销栈。\n");
+        git.CommitPaths([architecture], "记录工作区架构");
+        File.WriteAllText(templates, "### 模板格式\n模板携带 YAML 元数据（title/kind/standard）。\n\n另存为模板不展示预览，内容取自当前文档。\n");
+        File.Copy(Path.Combine(fixtures, "git-old.png"), picture);
+        GitSampleFiles.WriteDocuments(gitRoot, false);
+        git.CommitPaths([templates, picture, Path.Combine(gitRoot, "文档/产品需求.docx"),
+            Path.Combine(gitRoot, "演示/季度计划.pptx"), Path.Combine(gitRoot, "数据/迭代计划.xlsx"),
+            Path.Combine(gitRoot, "评审/技术记录.pdf")], "添加模板调研、图片及文档");
+        var initial = git.BranchState().Branch;
+        if (initial != "main") git.RenameBranch(initial, "main");
         foreach (var branchName in new[] { "feature/甲", "feature/乙", "dev" }) git.CreateBranch(branchName);
+        git.CheckoutBranch("main");
+        File.Copy(Path.Combine(fixtures, "git-new.png"), picture, overwrite: true);
+        File.WriteAllText(architecture, "## 架构总览\n\n编辑器采用单文档模型，四视图共享同一份文档状态。\n通过 IWorkspaceDocumentState 同步光标与选区。\n切换布局时保留当前章节位置与撤销栈。\n");
+        File.WriteAllText(templates, "### 模板格式\n模板 = 纯 Markdown 文件，分组对应子文件夹，无元数据。\n唯一标识 = 分组名 + 模板名，同名覆盖仅限我的模板。\n\n另存为模板不展示预览，内容取自当前文档。\n");
+        GitSampleFiles.WriteDocuments(gitRoot, true);
+        File.WriteAllText(Path.Combine(gitRoot, "草稿/待整理.md"), "# 待整理\n- 阅读视图的断行规则\n- 导图摘要长度默认值\n- 模板分组的文件夹语义\n");
         return gitRoot;
     }
 }
