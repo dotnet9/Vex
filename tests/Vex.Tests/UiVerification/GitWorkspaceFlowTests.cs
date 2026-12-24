@@ -254,9 +254,23 @@ public sealed class GitWorkspaceFlowTests
             var stage = root.RootElement.ByClass("git-image-stage").GetBoundingClientRect();
             byte[] Sample(float x, float y) => window.Framebuffer!.GetRow((int)(stage.Y + y))
                 .Slice((int)(stage.X + x) * 4, 4).ToArray();
-            Assert.Equal(Sample(50, 50), Sample(50, 240));
-            Assert.NotEqual(Sample(50, 240), Sample(360, 240));
-            Assert.NotNull(root.RootElement.ByClass("git-image-slider"));
+            var before = new byte[] { 200, 80, 40, 255 };
+            var after = new byte[] { 20, 80, 140, 255 };
+            Assert.Equal(before, Sample(50, 50));
+            Assert.Equal(before, Sample(50, 240));
+            Assert.Equal(after, Sample(360, 240));
+            var slider = root.RootElement.ByClass("git-image-slider").GetBoundingClientRect();
+            void Slide(float fraction)
+            {
+                var position = new Point(slider.Left + slider.Width * fraction, slider.Top + slider.Height / 2);
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, position, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, position, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+                Frame();
+            }
+            Slide(0.25f);
+            Assert.Equal(after, Sample(210, 140));
+            Slide(0.75f);
+            Assert.Equal(before, Sample(210, 140));
             Click("git-image-mode", 2);
             Frame("git-image-onion");
             Click("git-image-mode", 3);

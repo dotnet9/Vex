@@ -109,7 +109,7 @@
     }
     private string DividerStyle() => System.FormattableString.Invariant($"left:{_position.Value}%;");
     private string LayerStyle() => _mode.Value == "swipe"
-        ? System.FormattableString.Invariant($"clip-path:inset(0 {100 - _position.Value}% 0 0);")
+        ? System.FormattableString.Invariant($"clip-path:inset(0 0 0 {_position.Value}%);")
         : System.FormattableString.Invariant($"opacity:{_position.Value / 100};");
 }
 
