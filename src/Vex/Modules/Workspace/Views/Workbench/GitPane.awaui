@@ -1115,6 +1115,32 @@
         min-height: 34px;
     }
 
+    .git-left .git-row.change-item {
+        padding: 5px 12px 5px 14px;
+        min-height: 34px;
+        flex-shrink: 0;
+    }
+
+    .git-left .git-all-row .aw-checkbox,
+    .git-left .change-item .aw-checkbox {
+        min-height: 20px;
+        height: 20px;
+        width: 13px;
+        flex-shrink: 0;
+        padding: 0;
+    }
+
+    .git-left .aw-checkbox > [part="indicator"] {
+        width: 13px;
+        height: 13px;
+        border-radius: 2px;
+    }
+
+    .git-left .aw-checkbox[data-state="checked"] > [part="indicator"] > [part="mark"] {
+        width: 5px;
+        height: 8px;
+    }
+
     .git-workspace .git-row:hover {
         background-color: var(--hover);
     }

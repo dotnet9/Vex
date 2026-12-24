@@ -66,6 +66,17 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
             var icon = root.ByClass("git-filter-icon").GetBoundingClientRect();
             Assert.True(icon.Width > 0 && icon.Right <= filter.Left + pixel && filter.Width > 0);
             var list = root.ByClass("git-list").GetBoundingClientRect();
+            var toggle = root.ByClass("git-all-row").ByClass("aw-checkbox").GetBoundingClientRect();
+            var changes = root.CollectByClass("change-item");
+            Assert.NotEmpty(changes);
+            foreach (var change in changes)
+            {
+                var row = change.GetBoundingClientRect();
+                var check = change.ByClass("aw-checkbox").GetBoundingClientRect();
+                Assert.InRange(Math.Abs(row.Height - 34), 0, pixel);
+                Assert.InRange(Math.Abs(toggle.Left - check.Left), 0, pixel);
+                Assert.True(check.Right <= change.ByClass("git-status").GetBoundingClientRect().Left);
+            }
             var commit = root.ByClass("git-commit-box").GetBoundingClientRect();
             Assert.True(list.Height >= 34 && list.Bottom <= commit.Top + pixel);
             Assert.True(root.ByClass("git-description").GetBoundingClientRect().Bottom <= root.ByClass("git-commit-btn").GetBoundingClientRect().Top + pixel);
