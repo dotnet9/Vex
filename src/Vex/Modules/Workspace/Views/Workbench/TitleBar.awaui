@@ -76,7 +76,7 @@
                         </Button>
                         @if (_submenu.Value == "recent")
                         {
-                            <div class="tb-dropdown tb-nested recent-list" role="menu" @ref="_nested">
+                            <div class="tb-dropdown tb-nested recent-list" style="@_nestedPosition.Value" role="menu" @ref="_nested">
                                 @if (Vm.RecentPaths is { Count: > 0 } paths)
                                 {
                                     @foreach (var path in paths)
@@ -121,7 +121,7 @@
                         </Button>
                         @if (_submenu.Value == "export")
                         {
-                            <div class="tb-dropdown tb-nested export-list" role="menu" @ref="_nested">
+                            <div class="tb-dropdown tb-nested export-list" style="@_nestedPosition.Value" role="menu" @ref="_nested">
                                 <Button Class="tb-item export-html" @onclick='() => RunCommand("file.export-html")'>@T(Lang.SettingsPane.WorkbenchExportHtml)</Button>
                                 <Button Class="tb-item export-md" @onclick='() => RunCommand("file.export-md")'>@T(Lang.SettingsPane.WorkbenchExportMd)</Button>
                                 <Button Class="tb-item export-pdf" @onclick='() => RunCommand("file.export-pdf")'>@T(Lang.TitleBar.ExportPdf)</Button>
@@ -142,7 +142,7 @@
                         </Button>
                         @if (_submenu.Value == "import")
                         {
-                            <div class="tb-dropdown tb-nested import-list" role="menu" @ref="_nested">
+                            <div class="tb-dropdown tb-nested import-list" style="@_nestedPosition.Value" role="menu" @ref="_nested">
                                 <Button Class="tb-item import-html" @onclick='() => RunCommand("file.import-html")'>@T(Lang.WorkbenchView.MenuImportHtml)</Button>
                                 <Button Class="tb-item import-pdf" @onclick='() => RunCommand("file.import-pdf")'>@T(Lang.WorkbenchView.MenuImportPdf)</Button>
                                 <Button Class="tb-item import-word" @onclick='() => RunCommand("file.import-word")'>@T(Lang.WorkbenchView.MenuImportWord)</Button>
@@ -167,7 +167,7 @@
                         </Button>
                         @if (_submenu.Value == "encoding")
                         {
-                            <div class="tb-dropdown tb-nested encoding-list" role="menu" @ref="_nested">
+                            <div class="tb-dropdown tb-nested encoding-list" style="@_nestedPosition.Value" role="menu" @ref="_nested">
                                 <Button Class="tb-item" @onclick='() => RunCommand("file.reopen-utf8")'>UTF-8</Button>
                                 <Button Class="tb-item" @onclick='() => RunCommand("file.reopen-utf8-bom")'>UTF-8 BOM</Button>
                                 <Button Class="tb-item" @onclick='() => RunCommand("file.reopen-gb18030")'>GB18030</Button>
@@ -806,6 +806,8 @@
 
     .tb-dropdown {
         position: absolute;
+        max-height: calc(100vh - 44px);
+        overflow-y: auto;
         display: flex;
         flex-direction: column;
         transform-origin: top left;
@@ -901,7 +903,7 @@
     }
 
     .tb-dropdown.tb-nested {
-        left: calc(100% - 6px);
+        left: calc(100% + 11px);
         top: -6px;
         z-index: 151;
         max-height: calc(100vh - 120px);
@@ -1009,6 +1011,8 @@
         z-index: 160;
         width: 366px;
         max-width: calc(100vw - 32px);
+        max-height: calc(100vh - 48px);
+        overflow-y: auto;
         display: flex;
         flex-direction: column;
         padding: 14px;
@@ -1033,8 +1037,9 @@
         color: var(--fg);
     }
 
-    .save-details-close {
+    .save-details-head .aw-button.save-details-close {
         width: 24px;
+        height: 24px;
         min-height: 0;
         padding: 0;
         border: 0;
@@ -1069,9 +1074,12 @@
         overflow-wrap: anywhere;
     }
 
-    .save-details-action {
+    .save-details .aw-button.save-details-action {
+        background-color: var(--accent);
+        color: var(--on-accent);
+        border-color: var(--accent);
         margin-top: 14px;
-        align-self: flex-end;
+        align-self: flex-start;
     }
 
     .doc-dot {

@@ -124,6 +124,16 @@ public sealed partial class TitleBar
 
     private void OnAcceleratorKey(KeyEvent e)
     {
+        if (_menu.Peek() == "appearance" && (e.Key == "Escape" || e.Modifiers.HasFlag(KeyModifiers.Control) && e.Key.ToLowerInvariant() is "f" or "h"))
+        {
+            CloseAllMenus();
+            if (e.Key == "Escape")
+            {
+                e.PreventDefault();
+                e.StopPropagation();
+                return;
+            }
+        }
         if (!e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Alt) || e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control)) return;
         var name = e.Key.ToLowerInvariant() switch
         {
@@ -166,6 +176,8 @@ public sealed partial class TitleBar
     private readonly State<string> _submenu = new(string.Empty);
     private readonly Ref<Element> _flyout = new();
     private readonly Ref<Element> _nested = new();
+    private State<string>? _positionState;
+    private State<string> _nestedPosition => _positionState ??= new(string.Empty);
     private System.Threading.Timer? _submenuTimer;
     private int _pending;
 
@@ -202,6 +214,12 @@ public sealed partial class TitleBar
                 break;
             case "ArrowRight" when !nested && focus?.Classes.Contains("file-recent") == true:
                 ShowSubmenu("recent");
+                break;
+            case "ArrowRight" when !nested && focus?.Classes.Contains("file-import") == true:
+                ShowSubmenu("import");
+                break;
+            case "ArrowRight" when !nested && focus?.Classes.Contains("file-reopen-encoding") == true:
+                ShowSubmenu("encoding");
                 break;
             case "Escape" when nested:
             case "ArrowLeft" when nested:
@@ -255,7 +273,25 @@ public sealed partial class TitleBar
     private void ShowSubmenu(string name)
     {
         CancelRecentTimers();
-        _submenu.Value = name;
+        if (name == _submenu.Peek()) return;
+        Reactive.Batch(() =>
+        {
+            _nestedPosition.Value = string.Empty;
+            _submenu.Value = name;
+        });
+        Root?.RequestAfterLayout(() =>
+        {
+            if (Root is null || _submenu.Peek() != name || _nested.Current is not { } child ||
+                _flyout.Current is not { } parent) return;
+            var viewport = Root.ViewportSize;
+            var menu = parent.GetBoundingClientRect();
+            var panel = child.GetBoundingClientRect();
+            var left = menu.X + menu.Width + 4;
+            if (left + panel.Width > viewport.Width - 8) left = menu.X - panel.Width - 4;
+            left = Math.Clamp(left, 8, Math.Max(8, viewport.Width - panel.Width - 8));
+            var top = Math.Clamp(panel.Y, 8, Math.Max(8, viewport.Height - panel.Height - 8));
+            _nestedPosition.Value = FormattableString.Invariant($"position:fixed;left:{left}px;top:{top}px;");
+        });
     }
 
     private void ScheduleSubmenu(string name)
