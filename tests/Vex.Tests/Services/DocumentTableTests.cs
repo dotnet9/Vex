@@ -22,6 +22,19 @@ public sealed class DocumentTableTests
     }
 
     [Fact]
+    public void ReadingExportPreservesWideAndLongTablesAndQuotesCsvCells()
+    {
+        var raw = BuildTable(120, 25) + "\n| =cmd | a,b | say \"hi\" |";
+        Assert.Null(DocumentTable.TryParse(raw));
+        var table = DocumentTable.ParseForExport(raw)!;
+        Assert.Equal(122, table.Rows.Length);
+        Assert.All(table.Rows, row => Assert.Equal(25, row.Length));
+        var lines = table.ToCsv().Split("\r\n");
+        Assert.EndsWith("\"H24\"", lines[0]);
+        Assert.StartsWith("\"'=cmd\",\"a,b\",\"say \"\"hi\"\"\"", lines[^1]);
+    }
+
+    [Fact]
     public void PlainTable_ParsesWithWidthsOnly()
     {
         var table = DocumentTable.TryParse("| A | B |\n| --- | --- |\n| 1 | 2 |")!;

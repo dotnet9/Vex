@@ -273,6 +273,13 @@
         font-weight: 600;
     }
 
+    .grid-editing .cell-input {
+        font-size: var(--grid-cell-size, 13px);
+        line-height: 1.9;
+        min-height: 0px;
+        padding: 0;
+    }
+
     .reader .grid-lines {
         border-radius: 8px;
         overflow: hidden;

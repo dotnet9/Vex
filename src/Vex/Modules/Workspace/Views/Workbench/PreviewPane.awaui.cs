@@ -68,6 +68,7 @@ public sealed partial class PreviewPane
         _previewAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.PreviewMarkdown), x => x.PreviewMarkdown);
         _preview = _previewAdapter.State;
         Pipeline.OnDiagramSourceEdit = OnDiagramSourceEdit;
+        Pipeline.ConfigureTableActions(Vm.T(Lang.DocumentGrid.TableDownloadCsv), ExportTableAsync);
         Pipeline.Configure(Vm.Writing.Markdown);
         Pipeline.Update(Vm.FilePath);
         Vm.ThemeService.ThemeChanged += OnAppThemeChanged;
@@ -111,6 +112,11 @@ public sealed partial class PreviewPane
 
     private void OnVmPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(WorkbenchViewModel.LanguageVersion))
+        {
+            Pipeline.ConfigureTableActions(Vm.T(Lang.DocumentGrid.TableDownloadCsv), ExportTableAsync);
+            Invalidate();
+        }
         if (e.PropertyName is nameof(WorkbenchViewModel.TypographyKey) or nameof(WorkbenchViewModel.ReadingZoom) or nameof(WorkbenchViewModel.TypographyThemes))
         {
             OnAppThemeChanged();
@@ -223,6 +229,27 @@ public sealed partial class PreviewPane
         if (!Pipeline.MediaZoom)
         {
             args.Handled = true;
+        }
+    }
+
+    private async System.Threading.Tasks.Task ExportTableAsync(string markdown)
+    {
+        if (Root?.Host?.Window.StorageProvider is not { } provider) return;
+        try
+        {
+            var table = DocumentTable.ParseForExport(markdown) ?? throw new FormatException(nameof(DocumentTable));
+            var file = await provider.SaveFileAsync(new AwAUI.Platform.FilePickerOptions
+            {
+                Title = Vm.T(Lang.DocumentGrid.TableDownloadCsv),
+                SuggestedFileName = System.IO.Path.ChangeExtension(Vm.FileName ?? "table", "csv"),
+                DefaultExtension = "csv",
+            });
+            if (file is not null) await table.ExportAsync(file.Path);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[PreviewPane] {error}", error);
+            Vm.SetStatus(Vm.T(Lang.WorkbenchView.ErrorMessageActionFailed));
         }
     }
 

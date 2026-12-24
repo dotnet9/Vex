@@ -214,6 +214,16 @@ public sealed class TypographyService
                 }
             }
         }
+        if (key == "Simple" && headingRules.TryGetValue(2, out var second))
+        {
+            headingRules[2] = second with
+            {
+                BorderThickness = 0,
+                BorderBottomPadding = 0,
+                FontSizeScale = 1.4,
+                TopMargin = size * 1.25,
+            };
+        }
         var basis = ReadingTheme(key, dark) with
         {
             FontSize = (float)size,

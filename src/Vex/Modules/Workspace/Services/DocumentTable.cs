@@ -24,19 +24,24 @@ public sealed record DocumentTable(string Markdown, string[][] Rows, string[] Co
     private static readonly Regex HtmlTag = new(@"<[^<>]*>", RegexOptions.Compiled);
     private static readonly Regex EscapeSequence = new(@"\\(.)", RegexOptions.Compiled);
 
-    public static DocumentTable? TryParse(string raw)
+    public static DocumentTable? TryParse(string raw) => ParseTable(raw, true);
+
+    internal static DocumentTable? ParseForExport(string raw) => ParseTable(raw, false);
+
+    private static DocumentTable? ParseTable(string raw, bool forDisplay)
     {
         var lines = raw.ReplaceLineEndings("\n").Split('\n');
-        if (lines.Length is < 2 or > MaxLines) return null;
+        if (lines.Length < 2 || forDisplay && lines.Length > MaxLines) return null;
         var head = SplitCells(lines[0]);
         var columns = head.Count;
-        if (columns is < 1 or > MaxColumns) return null;
+        if (columns < 1 || forDisplay && columns > MaxColumns) return null;
         var separators = SplitCells(lines[1]);
         if (separators.Count != columns || separators.Any(cell => !IsSeparator(cell))) return null;
         var alignments = separators.Select(Alignment).ToArray();
         var rows = new[] { head.ToArray() }
             .Concat(lines.Skip(2).Select(line => PaddedCells(SplitCells(line), columns)))
             .ToArray();
+        if (!forDisplay) return new DocumentTable(raw, rows, []);
         var weights = Enumerable.Range(0, columns)
             .Select(i => Math.Max(4, rows.Max(row => row[i].Sum(c => c > 255 ? 2 : 1))) + 4)
             .ToArray();

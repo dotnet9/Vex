@@ -17,6 +17,13 @@ public sealed class DocumentMarkdownPipeline : IDisposable
     private readonly List<ImagePipeline> _retiredImages = [];
     private MarkdownView? _view;
     private readonly List<VexTocBlockView> _tocViews = [];
+    private IMarkdownPlugin? _tableActions;
+
+    internal void ConfigureTableActions(string label, Func<string, System.Threading.Tasks.Task> export)
+    {
+        _tableActions = new ReaderTableActions(label, export);
+        Services = CreateServices(_images, _options);
+    }
 
     private MarkdownPreferences _options = new();
     public MarkdownServices Services { get; private set; }
@@ -112,6 +119,7 @@ public sealed class DocumentMarkdownPipeline : IDisposable
                 toc => _tocViews.Remove(toc)),
             new MarkdownHighlightPlugin(),
         };
+        if (_tableActions is not null) plugins.Add(_tableActions);
         if (options.Diagrams)
         {
             plugins.Add(new VexMermaidPlugin(
