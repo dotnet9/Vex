@@ -88,7 +88,7 @@
             }
         </div>
         <div class="git-main">
-            <div class="git-left">
+            <div class="git-left" style="@GitLeftWidthStyle()">
                 <div class="git-tabs">
                     <Button Class="@TabClass("changes")" @onclick="ShowChanges">
                         @T(Lang.GitPane.GitTabChanges)
@@ -175,6 +175,7 @@
                     </div>
                 }
             </div>
+            <div class="git-pane-splitter" @onpointerdown="e => OnLeftSplitterDown(e)" @onpointermove="e => OnLeftSplitterMove(e)" @onpointerup="e => OnLeftSplitterUp(e)"></div>
             <div class="git-right">
                 @if (Vm.Git.Tab == "changes")
                 {
@@ -296,7 +297,7 @@
                             </div>
                         </div>
                         <div class="git-right-cols">
-                            <div class="git-commit-files">
+                            <div class="git-commit-files" style="@GitFilesWidthStyle()">
                                 <div class="git-file-head slim">
                                     <text class="git-file-count">@Vm.T(Lang.GitPane.GitCommitFileCount, Vm.Git.CommitFiles.Count)</text>
                                 </div>
@@ -308,6 +309,7 @@
                                     </div>
                                 }
                             </div>
+                            <div class="git-pane-splitter files-splitter" @onpointerdown="e => OnFilesSplitterDown(e)" @onpointermove="e => OnFilesSplitterMove(e)" @onpointerup="e => OnFilesSplitterUp(e)"></div>
                             <div class="git-diff-col">
                                 @if (Vm.Git.SelectedCommitFilePath is { } imagePath && Vex.Git.GitService.IsImageDiffPath(imagePath))
                                 {
@@ -879,9 +881,24 @@
         min-width: 0px;
     }
 
+    .git-pane-splitter {
+        flex: none;
+        width: 8px;
+        cursor: col-resize;
+        touch-action: none;
+        padding-left: 3px;
+        padding-right: 3px;
+        background-color: color-mix(in srgb, var(--line) 55%, transparent);
+        background-clip: content-box;
+    }
+
+    .git-pane-splitter:hover {
+        background-color: var(--accent);
+        background-clip: content-box;
+    }
+
     .git-left {
         flex: none;
-        width: 200px;
         display: flex;
         flex-direction: column;
         min-height: 0px;
@@ -1173,7 +1190,6 @@
         min-height: 0px;
         min-width: 0px;
         flex: none;
-        width: 200px;
         border-right: 1px solid var(--line);
         overflow-y: auto;
     }

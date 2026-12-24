@@ -107,6 +107,8 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private const string GitAutoCommitMessage = nameof(AppSettings.GitAutoCommitMessage);
     private const string GitRecentRepos = nameof(AppSettings.GitRecentRepos);
     private const string GitRecentBranches = nameof(AppSettings.GitRecentBranches);
+    private const string GitLeftWidth = nameof(AppSettings.GitLeftWidth);
+    private const string GitFilesWidth = nameof(AppSettings.GitFilesWidth);
     private const string ExportOpen = nameof(AppSettings.ExportOpen);
     private const string HtmlStyle = nameof(AppSettings.HtmlStyle);
     private const string WatermarkPreview = nameof(AppSettings.WatermarkPreview);
@@ -241,6 +243,8 @@ public sealed class AppSettingsStore : IAppSettingsStore
             GitAutoCommitMessage = Get<string>(configuration, GitAutoCommitMessage),
             GitRecentRepos = GetList<string>(configuration, GitRecentRepos),
             GitRecentBranches = GetList<string>(configuration, GitRecentBranches),
+            GitLeftWidth = Get<double?>(configuration, GitLeftWidth),
+            GitFilesWidth = Get<double?>(configuration, GitFilesWidth),
             ExportOpen = Get<bool?>(configuration, ExportOpen),
             HtmlStyle = Get<bool?>(configuration, HtmlStyle),
             WatermarkPreview = Get<bool?>(configuration, WatermarkPreview),
@@ -371,6 +375,8 @@ public sealed class AppSettingsStore : IAppSettingsStore
                 [GitAutoCommitMessage] = settings.GitAutoCommitMessage,
                 [GitRecentRepos] = settings.GitRecentRepos is { } repos ? string.Join(";", repos) : null,
                 [GitRecentBranches] = settings.GitRecentBranches is { } branches ? string.Join(";", branches) : null,
+                [GitLeftWidth] = settings.GitLeftWidth,
+                [GitFilesWidth] = settings.GitFilesWidth,
                 [ExportOpen] = settings.ExportOpen,
                 [HtmlStyle] = settings.HtmlStyle,
                 [WatermarkPreview] = settings.WatermarkPreview,

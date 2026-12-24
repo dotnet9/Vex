@@ -727,4 +727,68 @@ public sealed partial class GitPane
     }
 
     private string T(string key) => Vm.T(key);
+
+    private const double LeftMinPx = 220;
+    private const double LeftMaxPx = 560;
+    private const double FilesMinPx = 220;
+    private const double FilesMaxPx = 480;
+    private const double DefaultPaneWidth = 300;
+    private double _leftWidth = LoadWidth(Vex.Core.Services.AppSettingsStore.Shared.Current.GitLeftWidth);
+    private double _filesWidth = LoadWidth(Vex.Core.Services.AppSettingsStore.Shared.Current.GitFilesWidth);
+    private bool _draggingLeft;
+    private bool _draggingFiles;
+    private double _dragStartX;
+    private double _dragStartLeft;
+    private double _dragStartFiles;
+
+    private static double LoadWidth(double? stored) =>
+        stored is { } value && value is >= 220 and <= 800 ? value : DefaultPaneWidth;
+
+    private string GitLeftWidthStyle() =>
+        "width:" + ((int)Math.Round(_leftWidth)).ToString(System.Globalization.CultureInfo.InvariantCulture) + "px";
+
+    private string GitFilesWidthStyle() =>
+        "width:" + ((int)Math.Round(_filesWidth)).ToString(System.Globalization.CultureInfo.InvariantCulture) + "px";
+
+    private void OnLeftSplitterDown(PointerEvent e) => BeginDrag(e, ref _draggingLeft, ref _dragStartX, ref _dragStartLeft, _leftWidth);
+    private void OnFilesSplitterDown(PointerEvent e) => BeginDrag(e, ref _draggingFiles, ref _dragStartX, ref _dragStartFiles, _filesWidth);
+
+    private void BeginDrag(PointerEvent e, ref bool dragging, ref double startX, ref double startWidth, double currentWidth)
+    {
+        dragging = true;
+        startX = e.Position.X;
+        startWidth = currentWidth;
+        (e.CurrentTarget ?? e.Target)?.SetPointerCapture(e.PointerId);
+    }
+
+    private void OnLeftSplitterMove(PointerEvent e) => MoveSplitter(e, ref _draggingLeft, _dragStartX, _dragStartLeft, ref _leftWidth, LeftMinPx, LeftMaxPx);
+    private void OnFilesSplitterMove(PointerEvent e) => MoveSplitter(e, ref _draggingFiles, _dragStartX, _dragStartFiles, ref _filesWidth, FilesMinPx, FilesMaxPx);
+
+    private void MoveSplitter(PointerEvent e, ref bool dragging, double startX, double startWidth, ref double width, double min, double max)
+    {
+        if (!dragging) return;
+        var next = Math.Clamp(startWidth + (e.Position.X - startX), min, max);
+        if (Math.Abs(next - width) >= 1)
+        {
+            width = next;
+            Invalidate();
+        }
+    }
+
+    private void OnLeftSplitterUp(PointerEvent e) => EndLeftDrag();
+    private void OnFilesSplitterUp(PointerEvent e) => EndFilesDrag();
+
+    private void EndLeftDrag()
+    {
+        if (!_draggingLeft) return;
+        _draggingLeft = false;
+        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { GitLeftWidth = _leftWidth });
+    }
+
+    private void EndFilesDrag()
+    {
+        if (!_draggingFiles) return;
+        _draggingFiles = false;
+        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { GitFilesWidth = _filesWidth });
+    }
 }
