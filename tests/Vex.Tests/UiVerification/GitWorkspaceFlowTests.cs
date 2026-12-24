@@ -269,6 +269,7 @@ public sealed class GitWorkspaceFlowTests
             void CheckSingleImage(string label)
             {
                 Assert.Equal("image.png", vm.Git.SelectedCommitFilePath);
+                Assert.Equal("image.png", root.RootElement.ByClass("git-diff-col").ByClass("git-file-path").TextContent);
                 Assert.Contains(label, root.RootElement.ByClass("git-image-diff").TextContent);
                 Assert.Empty(root.RootElement.CollectByClass("git-image-mode"));
                 Assert.Empty(root.RootElement.CollectByClass("git-image-slider"));
@@ -314,6 +315,7 @@ public sealed class GitWorkspaceFlowTests
             Click("commit-item");
             Frame("git-binary-history");
             Assert.Equal("clip.mp4", vm.Git.SelectedCommitFilePath);
+            Assert.Equal("clip.mp4", root.RootElement.ByClass("git-diff-col").ByClass("git-file-path").TextContent);
             Assert.Contains("二进制文件", root.RootElement.ByClass("git-unavailable").TextContent);
             Assert.Empty(root.RootElement.CollectByClass("git-art"));
             Click("git-sync");

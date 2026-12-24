@@ -157,7 +157,14 @@
                                                 <span class="git-tag">@tag</span>
                                             }
                                         </div>
-                                        <div class="commit-meta">@commit.Author · @commit.Time</div>
+                                        <div class="commit-meta">
+                                            <svg class="git-author-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                <circle cx="6" cy="18" r="3" />
+                                                <circle cx="18" cy="6" r="3" />
+                                                <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+                                            </svg>
+                                            <text>@commit.Author · @commit.Time</text>
+                                        </div>
                                     </div>
                                 </div>
                             }
@@ -283,6 +290,10 @@
                     else
                     {
                         <div class="git-blank big">
+                            <svg class="git-blank-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <rect x="3" y="4" width="18" height="16" rx="2" />
+                                <path d="M12 4v16" />
+                            </svg>
                             <text>@T(Lang.GitPane.GitSelectChangeHint)</text>
                         </div>
                     }
@@ -300,7 +311,13 @@
                                 }
                             </div>
                             <div class="commit-meta">
-                                @SelectedCommitMeta() · <span class="hash">@sha</span>
+                                <svg class="git-author-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                    <circle cx="6" cy="18" r="3" />
+                                    <circle cx="18" cy="6" r="3" />
+                                    <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+                                </svg>
+                                <text>@SelectedCommitMeta() · </text>
+                                <span class="hash">@sha</span>
                                 <span class="git-file-stats">
                                     <span class="stat-add">+@(Vm.Git.CommitTotals.Added)</span>
                                     <span class="stat-del">−@(Vm.Git.CommitTotals.Deleted)</span>
@@ -322,6 +339,12 @@
                             </div>
                             <div class="git-pane-splitter files-splitter" @onpointerdown="e => OnFilesSplitterDown(e)" @onpointermove="e => OnFilesSplitterMove(e)" @onpointerup="e => OnFilesSplitterUp(e)"></div>
                             <div class="git-diff-col">
+                                @if (Vm.Git.SelectedCommitFilePath is { } selectedPath && (Vex.Git.GitService.IsImageDiffPath(selectedPath) || Vm.Git.CurrentDiff is null))
+                                {
+                                    <div class="git-file-head">
+                                        <text class="git-file-path" title="@selectedPath">@selectedPath</text>
+                                    </div>
+                                }
                                 @if (Vm.Git.SelectedCommitFilePath is { } imagePath && Vex.Git.GitService.IsImageDiffPath(imagePath))
                                 {
                                     <GitImageDiff @key="ImageKey(imagePath, sha)" Vm="@Vm" Path="@imagePath" Commit="@sha" LanguageVersion="@LanguageVersion" />
@@ -422,6 +445,10 @@
                                 else
                                 {
                                     <div class="git-blank big">
+                                        <svg class="git-blank-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <rect x="3" y="4" width="18" height="16" rx="2" />
+                                            <path d="M12 4v16" />
+                                        </svg>
                                         <text>@T(Lang.GitPane.GitSelectCommitFileHint)</text>
                                     </div>
                                 }
@@ -431,6 +458,10 @@
                     else
                     {
                         <div class="git-blank big">
+                            <svg class="git-blank-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <circle cx="12" cy="12" r="8" />
+                                <path d="M12 8v4l3 2" />
+                            </svg>
                             <text>@T(Lang.GitPane.GitSelectCommitHint)</text>
                         </div>
                     }
@@ -1061,9 +1092,14 @@
         display: flex;
         align-items: center;
         gap: 8px;
+        cursor: pointer;
         padding-block: 6px;
         padding-inline: 5px 14px;
         min-height: 34px;
+    }
+
+    .git-workspace .git-row:hover {
+        background-color: var(--hover);
     }
 
     .git-workspace .git-row.selected {
@@ -1206,6 +1242,18 @@
         justify-content: center;
     }
 
+    .git-blank-icon {
+        width: 22px;
+        height: 22px;
+        opacity: .6;
+    }
+
+    .git-author-icon {
+        width: 11px;
+        height: 11px;
+        flex: none;
+    }
+
     .git-blank-mark {
         font-size: 20px;
         color: var(--success);
@@ -1300,6 +1348,7 @@
     }
 
     .git-file-path {
+        min-width: 0;
         font-weight: 600;
         font-family: Consolas, monospace;
         font-size: 11.5px;
