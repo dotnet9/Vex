@@ -71,7 +71,7 @@
                 @foreach (var item in graph.Items)
                 {
                     <div @key="(item.Node.Kind, item.Node.Start)" class="@NodeClass(item)" data-kind="@item.Node.Kind" data-node-start="@item.Node.Start" style="@NodeStyle(item)" @onclick="() => OnNodeClick(item)" @onpointerdown="e => OnNodePointerDown(item, e)">
-                        <div class="map-node-button" role="button" tabindex="0" aria-label="@item.Node.Title" aria-pressed="@(IsSelectedNode(item.Node) ? "true" : "false")" @onfocusout="ApplyRenameOnBlur" @onkeydown="e => HandleNodeKey(e, item)">
+                        <div class="map-node-button" role="button" tabindex="0" aria-label="@item.Node.Title" aria-pressed="@(IsSelectedNode(item.Node) ? "true" : "false")" @onfocus="RevealFocusedNode" @onfocusout="ApplyRenameOnBlur" @onkeydown="e => HandleNodeKey(e, item)">
                             @if (item.Parent is not null && _renamingStart.Value == item.Node.Start)
                             {
                                 <TextBox Class="chapter-rename-input" Text="@_renameDraft.Value" TextChanged="OnRenameInput" OnSubmit="ApplyRenameOnSubmit" />

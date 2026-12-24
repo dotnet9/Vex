@@ -766,9 +766,34 @@ public sealed partial class MapPane
         e.PreventDefault();
     }
 
+    private void RevealFocusedNode(FocusEvent e) => Root?.RequestAfterLayout(RevealFocusedNodeAfterLayout);
+
+    private void RevealFocusedNodeAfterLayout()
+    {
+        if (Root?.FocusManager.FocusedElement is not { } node || _viewport.Current is not { } viewport || _panning || _dragging) return;
+        if (!node.Classes.Contains("map-node-button")) return;
+        var bounds = viewport.GetBoundingClientRect();
+        var target = node.GetBoundingClientRect();
+        if (bounds.Width <= 0 || bounds.Height <= 0 || target.Width <= 0 || target.Height <= 0) return;
+        static float Shift(float start, float end, float low, float high)
+        {
+            var margin = Math.Min(24f, Math.Max(0f, (high - low - (end - start)) / 2f));
+            if (end - start > high - low) return low - start;
+            if (start < low + margin) return low + margin - start;
+            if (end > high - margin) return high - margin - end;
+            return 0;
+        }
+        var dx = Shift(target.Left, target.Right, bounds.Left, bounds.Right);
+        var dy = Shift(target.Top, target.Bottom, bounds.Top, bounds.Bottom);
+        if (Math.Abs(dx) < 0.5f && Math.Abs(dy) < 0.5f) return;
+        _panX += dx;
+        _panY += dy;
+        Invalidate();
+    }
+
     private void OnViewportKeyDown(KeyEvent e)
     {
-        if (PresentSection is not null) return;
+        if (PresentSection is not null || e.Target != _viewport.Current || e.Modifiers != KeyModifiers.None) return;
         switch (e.Key)
         {
             case "f" or "F":

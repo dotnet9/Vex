@@ -443,6 +443,21 @@ public sealed partial class WorkbenchParityTests
                 Assert.Equal(selected.Length, vm.EditorSelection().Length);
                 Assert.Equal(sample.Substring(selected.Start, selected.Length), vm.EditorSelection().Text);
                 Assert.Equal(sample, vm.Markdown);
+                Click(WaitFor("inspector-close"));
+                var mapView = WaitFor("map-viewport");
+                var last = root.RootElement.CollectByClass("map-node-button").Last();
+                mapView.Focus();
+                for (var index = 0; index < 12; index++) window.TypeKey(PhysicalKey.ArrowLeft);
+                for (var frame = 0; frame < 5; frame++) Pump();
+                var bounds = mapView.GetBoundingClientRect();
+                Assert.True(last.GetBoundingClientRect().Right > bounds.Right);
+                last.Focus();
+                for (var frame = 0; frame < 5; frame++) Pump();
+                var revealed = last.GetBoundingClientRect();
+                Assert.True(revealed.Left >= bounds.Left - 1 && revealed.Right <= bounds.Right + 1
+                    && revealed.Top >= bounds.Top - 1 && revealed.Bottom <= bounds.Bottom + 1,
+                    $"focused node {revealed}, viewport {bounds}");
+                Assert.Equal(sample, vm.Markdown);
             }
             if (number == 37)
             {
