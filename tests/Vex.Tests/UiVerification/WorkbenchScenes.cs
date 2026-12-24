@@ -387,12 +387,20 @@ public sealed partial class WorkbenchParityTests
             }
             if (number == 37)
             {
+                var initial = WaitFor("map-scene").GetBoundingClientRect();
+                var canvas = WaitFor("map-viewport").GetBoundingClientRect();
+                Assert.True(initial.Width >= WaitFor("map-scene").BoundingRect.Width * 0.75f - 1);
                 window.TypeKey(PhysicalKey.Escape);
                 Pump();
+                Click(root.RootElement.CollectByClass("zoom-reset")[0]);
+                var fitted = WaitFor("map-scene").GetBoundingClientRect();
+                Assert.True(fitted.Width <= canvas.Width + 1 && fitted.Height <= canvas.Height + 1);
                 vm.SetMapDisplay(47, false, false, false);
                 Pump();
                 var trigger = root.RootElement.ByAriaLabel(vm.T(Lang.MapPane.WBMapDisplay));
                 Assert.Contains(vm.T(Lang.MapPane.MapHeadingsOnly), trigger.TextContent);
+                Assert.Empty(root.RootElement.CollectByClass("content-legend"));
+                Assert.Empty(root.RootElement.CollectByClass("alert-key"));
                 Click(trigger);
                 var length = HeadlessMapTests.FindNestedInput(WaitFor("map-summary-length"));
                 Assert.NotNull(length);
@@ -418,6 +426,8 @@ public sealed partial class WorkbenchParityTests
                 Click(root.RootElement.CollectByClass("map-content-toggle")[2]);
                 Assert.True(vm.MapShowBlocks);
                 Assert.False(vm.MapHeadingsOnly);
+                Assert.Single(root.RootElement.CollectByClass("content-legend"));
+                Assert.Empty(root.RootElement.CollectByClass("alert-key"));
             }
             if (number == 38)
             {

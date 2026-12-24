@@ -100,8 +100,14 @@
         }
         <div class="map-legend">
             <span><span class="legend-key"></span>@T(Lang.MapPane.MapLegendHeading)</span>
-            <span class="content-legend"><span class="legend-key content-key"></span>@T(Lang.MapPane.MapLegendContent)</span>
-            <span><span class="legend-key alert-key"></span>@T(Lang.MapPane.WBAlertNode)</span>
+            @if (!Vm.MapHeadingsOnly)
+            {
+                <span class="content-legend"><span class="legend-key content-key"></span>@T(Lang.MapPane.MapLegendContent)</span>
+            }
+            @if (Vm.MapShowParagraphs)
+            {
+                <span><span class="legend-key alert-key"></span>@T(Lang.MapPane.WBAlertNode)</span>
+            }
         </div>
         <div class="map-controls vex-zoomdock">
             <div>

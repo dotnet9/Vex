@@ -66,7 +66,7 @@ public sealed partial class MapPane
     {
         Vm.PropertyChanged += OnVmPropertyChanged;
         RefreshDrafts();
-        Root?.RequestAfterLayout(Fit);
+        Root?.RequestAfterLayout(FitForReading);
     }
 
     protected override void OnUnmount()
@@ -902,19 +902,34 @@ public sealed partial class MapPane
         Invalidate();
     }
 
-    private void Fit()
+    private void Fit() => FitGraph(false);
+
+    private void FitForReading() => FitGraph(PresentSection is null);
+
+    private void FitGraph(bool readable)
     {
         if (_graph is null)
         {
             return;
         }
         var (width, height) = ViewportSize();
-        var verticalPadding = height < 180f ? MathF.Min(24f, height / 4f) : 67f;
+        var verticalPadding = height < 180f ? MathF.Min(24f, height / 4f) : 84f;
         var scale = Math.Clamp(MathF.Min((width - 64f) / MathF.Max(1f, _graph.Width),
-            (height - verticalPadding) / MathF.Max(1f, _graph.Height)), 0.01f, 1f);
+            (height - verticalPadding) / MathF.Max(1f, _graph.Height)), readable ? 0.75f : ZoomMinimum, 1f);
         _zoom = scale;
         _panX = (width - _graph.Width * scale) / 2f;
-        _panY = (height - _graph.Height * scale) / 2f - 4f;
+        _panY = (height - _graph.Height * scale) / 2f;
+        if (readable && _graph.Items.Count > 0)
+        {
+            var target = _graph.Items.First(item => item.Parent is null);
+            if (_graph.Height * scale > height)
+            {
+                var offset = Vm.SelectedChapterStart >= 0 ? Vm.SelectedChapterStart : Vm.EditorSelection().StartOffset;
+                var headings = _graph.Items.Where(item => item.Parent is not null && item.Node.IsHeading);
+                target = headings.LastOrDefault(item => item.Node.Start <= offset) ?? headings.FirstOrDefault() ?? target;
+            }
+            _panY = height / 2f - (target.Y + target.Height / 2f) * scale;
+        }
         Invalidate();
     }
 
