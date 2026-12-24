@@ -37,14 +37,10 @@ internal static class RenderedFindHighlights
                     ranges.Add((new TextPoint(0, block.Key, s, run), new TextPoint(0, block.Key, s, until)));
                     run = -1;
                 }
-                for (var i = 0; i < text.Length; i++)
+                for (var i = 0; i < text.Length && start < end; i++)
                 {
-                    if (start + 1 < end && source[start] == ']' && source[start + 1] == '(')
-                    {
-                        var close = source.IndexOf(')', start + 2, end - start - 2);
-                        if (close >= 0) start = close + 1;
-                    }
-                    var offset = source.IndexOf(text[i], start, end - start);
+                    if (cursor >= matches.Count || matches[cursor].Start >= origin + end) break;
+                    var offset = FindVisibleCharacter(source, start, end, text[i]);
                     if (offset < 0) { Finish(i); continue; }
                     start = offset + 1;
                     var absolute = origin + offset;
@@ -61,5 +57,32 @@ internal static class RenderedFindHighlights
             }
         }
         view.Selection.SetHighlights(ranges, active);
+    }
+
+    private static int FindVisibleCharacter(string source, int start, int end, char target)
+    {
+        for (var index = start; index < end; index++)
+        {
+            if (source[index] == ']' && index + 1 < end && source[index + 1] == '(')
+            {
+                var depth = 1;
+                var finish = -1;
+                for (var at = index + 2; at < end; at++)
+                {
+                    if (source[at] == '\\') { at++; continue; }
+                    if (source[at] == '(') depth++;
+                    if (source[at] != ')' || --depth != 0) continue;
+                    finish = at;
+                    break;
+                }
+                if (finish >= 0)
+                {
+                    index = finish;
+                    continue;
+                }
+            }
+            if (source[index] == target) return index;
+        }
+        return -1;
     }
 }

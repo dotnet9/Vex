@@ -173,6 +173,30 @@ public sealed class ReaderSelectionTests : IDisposable
         : throw new InvalidOperationException("element has no layout");
 
     [Fact]
+    public void ReaderFind_NestedLinkDestinationDoesNotCaptureTheVisibleHitAfterFiftyThousandCharacters()
+    {
+        var preview = new PreviewPane();
+        var (root, vm, _, clock, platform) = Mount(preview: preview);
+        var article = string.Concat(Enumerable.Repeat(new string('文', 250) + "\r\n\r\n", 200));
+        var tail = "[**链接**](https://site.example/(part)alpha)alpha";
+        vm.SetMarkdown(article + tail);
+        PumpAll(platform, clock, root);
+        vm.OpenFind(false);
+        vm.UpdateFindQuery("alpha");
+        Assert.Equal(2, vm.FindMatches.Count);
+        vm.FindNext(article.Length + tail.LastIndexOf("alpha", StringComparison.Ordinal));
+        PumpAll(platform, clock, root);
+        var host = Assert.Single(ReadersOf(preview), reader => reader.Root == root);
+        var segment = host.RealizedSegments().Last(item => item.Text.Contains("链接"));
+        var hit = Assert.Single(host.Selection.GetHighlights(segment.Key, segment.Text.Length));
+        Assert.Equal("alpha", segment.Text[hit.Start..hit.End]);
+        Assert.True(hit.Current);
+        vm.CloseFind();
+        PumpAll(platform, clock, root);
+        Assert.Empty(host.Selection.GetHighlights(segment.Key, segment.Text.Length));
+    }
+
+    [Fact]
     public void ReaderView_RendersSingleMarkdownInstance()
     {
         var preview = new PreviewPane();
