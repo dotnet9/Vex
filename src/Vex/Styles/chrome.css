@@ -12,6 +12,9 @@
 .aw-button.danger:hover{background:var(--danger-hover-bg);border-color:var(--danger-hover-fg);color:var(--danger-hover-fg)}
 .aw-button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .aw-button.primary:hover{background:var(--accent-hover)}
+.ws-root .aw-button.inspector-close,.ws-root .aw-button.save-details-close,.ws-root .aw-button.panel-close,.ws-root .aw-button.dlg-close{width:24px;height:24px;min-width:24px;min-height:24px;padding:0;border:none;border-radius:var(--vex-radius-xs);background-color:transparent;color:var(--muted);font-size:14px}
+.ws-root .aw-button.inspector-close:hover,.ws-root .aw-button.save-details-close:hover,.ws-root .aw-button.panel-close:hover,.ws-root .aw-button.dlg-close:hover{background-color:var(--hover);color:var(--fg)}
+.ws-root .aw-button:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
 
 .ws-root .aw-slider{padding:0;min-height:0}
 .ws-root .aw-slider [part="track"]{height:4px;border-radius:var(--vex-radius-pill);background:color-mix(in srgb,var(--fg) 16%,transparent)}

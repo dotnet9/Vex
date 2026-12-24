@@ -146,18 +146,18 @@
                 </div>
                 <text class="map-settings-note">@T(Lang.MapPane.MapSummaryNote)</text>
                 <div class="map-settings-row">
-                    <CheckBox IsChecked="@Vm.MapShowParagraphs" IsCheckedChanged="v => SetDisplay(v, null, null)" />
                     <text class="map-settings-label">@T(Lang.MapPane.MapShowParagraphs)</text>
+                    <CheckBox IsChecked="@Vm.MapShowParagraphs" IsCheckedChanged="v => SetDisplay(v, null, null)" />
                 </div>
                 <div class="map-settings-row">
-                    <CheckBox IsChecked="@Vm.MapShowLists" IsCheckedChanged="v => SetDisplay(null, v, null)" />
                     <text class="map-settings-label">@T(Lang.MapPane.MapShowLists)</text>
+                    <CheckBox IsChecked="@Vm.MapShowLists" IsCheckedChanged="v => SetDisplay(null, v, null)" />
                 </div>
                 <div class="map-settings-row">
-                    <CheckBox IsChecked="@Vm.MapShowBlocks" IsCheckedChanged="v => SetDisplay(null, null, v)" />
                     <text class="map-settings-label">@T(Lang.MapPane.MapShowBlocks)</text>
+                    <CheckBox IsChecked="@Vm.MapShowBlocks" IsCheckedChanged="v => SetDisplay(null, null, v)" />
                 </div>
-                <div class="map-settings-row">
+                <div class="map-settings-preview">
                     <text class="map-settings-label">@T(Lang.MapPane.MapSummaryPreview)</text>
                     <text class="map-settings-example">@SummaryExample()</text>
                 </div>
@@ -644,10 +644,10 @@
         top: 38px;
         right: 10px;
         z-index: 12;
-        width: 300px;
+        width: min(320px, calc(100% - 20px));
         max-height: calc(100% - 60px);
         overflow-y: auto;
-        background-color: var(--panel);
+        background-color: var(--surface);
         border: 1px solid var(--line);
         border-radius: 10px;
         box-shadow: var(--pop-shadow);
@@ -677,13 +677,24 @@
     }
 
     .map-settings-label {
+        flex: 1;
         font-size: 12px;
         color: var(--fg);
     }
 
-    .map-summary-length {
-        width: 56px;
-        font-size: 12px;
+    .map-settings-preview {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+        background-color: var(--panel);
+        border: 1px dashed var(--line);
+        border-radius: 6px;
+    }
+
+    .map-settings-preview .map-settings-label {
+        flex: none;
+        font-weight: 600;
     }
 
     .map-settings-unit {
@@ -698,8 +709,9 @@
     }
 
     .map-settings-example {
-        font-size: 11px;
-        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--fg);
     }
 
     .map-settings-pop.map-appearance-popover {
@@ -789,13 +801,15 @@
     .node-inspector {
         position: absolute;
         z-index: 4;
-        right: 18px;
+        right: 10px;
         top: 45px;
-        width: 284px;
+        width: 282px;
+        max-width: calc(100% - 20px);
         max-height: calc(100% - 60px);
-        background-color: var(--panel);
+        background-color: var(--surface);
+        box-shadow: var(--vex-pop-shadow);
         border: 1px solid var(--line);
-        border-radius: 10px;
+        border-radius: 8px;
         overflow-y: auto;
     }
 
@@ -803,32 +817,21 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 10px 14px;
+        padding: 8px 14px;
+        background-color: var(--sidebar);
         border-bottom: 1px solid var(--line);
         font-size: 11px;
         color: var(--muted);
     }
 
     .inspector-kind {
+        flex: 1;
         font-size: 11px;
         color: var(--muted);
     }
 
-    .inspector-close {
-        margin-left: auto;
-        width: 24px;
-        height: 24px;
-        min-width: 24px;
-        min-height: 24px;
-        padding: 0;
-        border: none;
-        background-color: transparent;
-        color: var(--muted);
-        font-size: 14px;
-    }
-
     .inspector-body {
-        padding: 16px;
+        padding: 16px 14px;
         display: flex;
         flex-direction: column;
         gap: 7px;
@@ -854,31 +857,11 @@
         flex-shrink: 0;
     }
 
-    .chapter-title-input {
-        min-width: 0px;
-        width: 100%;
-        font-size: 12px;
-    }
-
     .chapter-actions {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 5px;
         margin: 11px 0 15px;
-    }
-
-    .chapter-actions Button {
-        font-size: 11px;
-        padding: 5px 4px;
-        border: 1px solid var(--line);
-        border-radius: 4px;
-        background-color: transparent;
-        color: var(--fg);
-        min-height: 26px;
-    }
-
-    .chapter-delete-button {
-        color: var(--danger);
     }
 
     .chapter-body-input {
@@ -1046,6 +1029,56 @@
 </style>
 
 <style global>
+    .ws-root .map-settings-row .map-summary-length {
+        flex: 0 0 68px;
+        min-width: 68px;
+        font-size: 12px;
+        border-radius: var(--vex-radius-pill);
+    }
+
+    .ws-root .map-settings-body .aw-button.map-settings-reset {
+        align-self: flex-start;
+        background-color: transparent;
+        border: none;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+
+    .ws-root .chapter-title-row .chapter-title-input {
+        min-width: 0px;
+        height: 36px;
+        flex: 1 1 0px;
+        width: auto;
+        font-size: 12px;
+        border-radius: var(--vex-radius-pill);
+    }
+
+    .ws-root .inspector-foot .aw-button.inspector-locate {
+        border-radius: 6px;
+        background-color: var(--sidebar);
+        padding: 4px 12px;
+        min-height: 28px;
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    .ws-root .chapter-actions .aw-button {
+        font-size: 11px;
+        font-weight: 400;
+        padding: 5px 4px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background-color: transparent;
+    }
+
+    .ws-root .chapter-actions .aw-button:hover, .ws-root .inspector-close:hover {
+        background-color: var(--hover);
+    }
+
+    .ws-root .chapter-actions .chapter-delete-button:hover {
+        color: var(--danger);
+    }
+
     .map-toolbar .toolbar-button {
         height: 28px;
         min-height: 28px;
