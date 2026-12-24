@@ -116,6 +116,40 @@ public sealed class WorkbenchMapDisplayTests : IDisposable
     }
 
     [Fact]
+    public void SummaryInput_KeepsLastValidLengthAndIgnoresInvalidEdits()
+    {
+        var vm = CreateViewModel(Sample);
+        vm.ApplyMapSummaryInput("1");
+        Assert.Equal(1, vm.MapSummaryLength);
+        vm.ApplyMapSummaryInput("43");
+        var version = vm.MapSettingsVersion;
+        foreach (var input in new[] { "", "0", "-1", "121", "30.5", "abc", "999999999999" })
+        {
+            vm.ApplyMapSummaryInput(input);
+            Assert.Equal(43, vm.MapSummaryLength);
+            Assert.Equal(version, vm.MapSettingsVersion);
+        }
+        vm.ApplyMapSummaryInput("120");
+        Assert.Equal(120, vm.MapSummaryLength);
+    }
+
+    [Fact]
+    public void HeadingsOnly_RestoresCustomVisibilityAndTracksManualChanges()
+    {
+        var vm = CreateViewModel(Sample);
+        vm.SetMapDisplay(46, false, true, true);
+        vm.ToggleMapHeadingsOnly();
+        Assert.True(vm.MapHeadingsOnly);
+        vm.ToggleMapHeadingsOnly();
+        Assert.Equal((false, true, true), (vm.MapShowParagraphs, vm.MapShowLists, vm.MapShowBlocks));
+        vm.SetMapDisplay(null, false, false, false);
+        Assert.True(vm.MapHeadingsOnly);
+        vm.SetMapDisplay(null, true, null, null);
+        Assert.False(vm.MapHeadingsOnly);
+        Assert.Equal(46, vm.MapSummaryLength);
+    }
+
+    [Fact]
     public void ToggleMapHeadingsOnly_FlipsVisibilityFlags()
     {
         var vm = CreateViewModel(Sample);

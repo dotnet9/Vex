@@ -385,6 +385,33 @@ public sealed partial class WorkbenchParityTests
                 Click(WaitFor("review-toggle"));
                 Assert.Equal(2, root.RootElement.CollectByClass("review-versions").Count);
             }
+            if (number == 37)
+            {
+                window.TypeKey(PhysicalKey.Escape);
+                Pump();
+                vm.SetMapDisplay(47, false, false, false);
+                Pump();
+                var trigger = root.RootElement.ByAriaLabel(vm.T(Lang.MapPane.WBMapDisplay));
+                Assert.Contains(vm.T(Lang.MapPane.MapHeadingsOnly), trigger.TextContent);
+                Click(trigger);
+                var length = HeadlessMapTests.FindNestedInput(WaitFor("map-summary-length"));
+                Assert.NotNull(length);
+                Assert.Equal("47", length.Value);
+                length.Focus();
+                Pump();
+                window.TypeText("9");
+                Pump();
+                Assert.Equal(47, vm.MapSummaryLength);
+                Assert.NotEqual("47", length.Value);
+                WaitFor("map-settings-reset").Focus();
+                Pump();
+                Assert.Equal("47", length.Value);
+                Click(WaitFor("map-settings-reset"));
+                Pump();
+                Assert.Equal("30", length.Value);
+                Assert.Equal((30, true, true, false), (vm.MapSummaryLength, vm.MapShowParagraphs, vm.MapShowLists, vm.MapShowBlocks));
+                Assert.False(vm.MapHeadingsOnly);
+            }
             if (number == 38)
             {
                 var expected = vm.SelectedChapterStart;

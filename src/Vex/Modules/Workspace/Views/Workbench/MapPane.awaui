@@ -12,7 +12,7 @@
                     <circle cx="12" cy="12" r="3" />
                     <path d="M12 1v3m0 16v3M1 12h3m16 0h3" />
                 </svg>
-                <text>@Vm.T(Lang.MapPane.WBSummaryFormat, Vm.MapSummaryLength)</text>
+                <text>@(Vm.MapHeadingsOnly ? T(Lang.MapPane.MapHeadingsOnly) : Vm.T(Lang.MapPane.WBSummaryFormat, Vm.MapSummaryLength))</text>
             </Button>
             <span class="toolbar-divider"></span>
             <Button Class="@ToolbarOn(false)" @onclick="ToggleCollapseAll">
@@ -139,9 +139,9 @@
                 <Button Class="inspector-close" @onclick="ToggleSettings" aria-label="@T(Lang.MapPane.MapCloseSettings)">×</Button>
             </div>
             <div class="map-settings-body">
-                <div class="map-settings-row">
+                <div class="map-settings-row" @onfocusout="OnSummaryLengthBlur">
                     <text class="map-settings-label">@T(Lang.MapPane.MapSummaryLength)</text>
-                    <TextBox Class="map-summary-length" Text="@_summaryLengthInput.Value" TextChanged="OnSummaryLengthInput" />
+                    <TextBox Class="map-summary-length" AriaLabel="@T(Lang.MapPane.MapSummaryLength)" Text="@(_summaryLengthInput.Value ?? Vm.MapSummaryLength.ToString(System.Globalization.CultureInfo.InvariantCulture))" TextChanged="OnSummaryLengthInput" OnSubmit="OnSummaryLengthSubmit" />
                     <text class="map-settings-unit">@T(Lang.MapPane.MapSummaryCharacters)</text>
                 </div>
                 <text class="map-settings-note">@T(Lang.MapPane.MapSummaryNote)</text>

@@ -1793,7 +1793,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private readonly HashSet<int> _mapCollapsed = [];
 
-    private bool _mapHeadingsOnlySaved;
+    private (bool Paragraphs, bool Lists, bool Blocks) _mapContentVisibility = (true, true, false);
 
     private string? _mapSourceReturnLayout;
 
@@ -1850,7 +1850,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     public void SetMapDisplay(int? summaryLength, bool? showParagraphs, bool? showLists, bool? showBlocks)
     {
         var changed = false;
-        if (summaryLength is { } length && length != MapSummaryLength)
+        if (summaryLength is { } length && Math.Clamp(length, 1, 120) != MapSummaryLength)
         {
             MapSummaryLength = Math.Clamp(length, 1, 120);
             changed = true;
@@ -1879,20 +1879,26 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void ToggleMapHeadingsOnly()
     {
-        var headingsOnly = MapShowParagraphs is false && MapShowLists is false && MapShowBlocks is false;
-        if (headingsOnly)
+        if (MapHeadingsOnly)
         {
-            SetMapDisplay(null, true, true, false);
-            _mapHeadingsOnlySaved = false;
+            SetMapDisplay(null, _mapContentVisibility.Paragraphs, _mapContentVisibility.Lists, _mapContentVisibility.Blocks);
         }
         else
         {
-            _mapHeadingsOnlySaved = true;
+            _mapContentVisibility = (MapShowParagraphs, MapShowLists, MapShowBlocks);
             SetMapDisplay(null, false, false, false);
         }
     }
 
-    public bool MapHeadingsOnly => _mapHeadingsOnlySaved;
+    public bool MapHeadingsOnly => !MapShowParagraphs && !MapShowLists && !MapShowBlocks;
+
+    internal void ApplyMapSummaryInput(string value)
+    {
+        if (int.TryParse(value, out var length) && length is >= 1 and <= 120)
+        {
+            SetMapDisplay(length, null, null, null);
+        }
+    }
 
     private static readonly string[] MapStyleKeys = ["quiet", "colorful", "outline", "capsule", "underline", "mono"];
 

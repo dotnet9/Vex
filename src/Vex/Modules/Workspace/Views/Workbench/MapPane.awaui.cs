@@ -56,7 +56,7 @@ public sealed partial class MapPane
     private int _lastClickStart = -2;
     private readonly State<bool> _settingsVisible = new(false);
     private readonly State<bool> _appearanceVisible = new(false);
-    private readonly State<string> _summaryLengthInput = new("30");
+    private readonly State<string?> _summaryLengthInput = new((string?)null);
     private readonly State<string> _titleDraft = new(string.Empty);
     private readonly State<string> _bodyDraft = new(string.Empty);
     private readonly State<bool> _deleteDialogVisible = new(false);
@@ -424,8 +424,12 @@ public sealed partial class MapPane
 
     private void ToggleSettings()
     {
-        _appearanceVisible.Value = false;
-        _settingsVisible.Value = !_settingsVisible.Peek();
+        Reactive.Batch(() =>
+        {
+            _appearanceVisible.Value = false;
+            _summaryLengthInput.Value = null;
+            _settingsVisible.Value = !_settingsVisible.Peek();
+        });
     }
 
     private string CollapseGlyph(ChapterMapLayout.Item item) => Vm.IsMapCollapsed(item.Node.Start) ? "+" : "\u2212";
@@ -438,12 +442,16 @@ public sealed partial class MapPane
 
     private void OnSummaryLengthInput(string value)
     {
-        _summaryLengthInput.Value = value;
-        if (int.TryParse(value, out var length))
+        Reactive.Batch(() =>
         {
-            Vm.SetMapDisplay(length, null, null, null);
-        }
+            _summaryLengthInput.Value = value;
+            Vm.ApplyMapSummaryInput(value);
+        });
     }
+
+    private void OnSummaryLengthBlur(FocusEvent e) => _summaryLengthInput.Value = null;
+
+    private void OnSummaryLengthSubmit(SubmitEvent e) => _summaryLengthInput.Value = null;
 
     private void SetDisplay(bool? paragraphs, bool? lists, bool? blocks)
     {
@@ -515,8 +523,11 @@ public sealed partial class MapPane
 
     private void ResetSettings()
     {
-        Vm.SetMapDisplay(30, true, true, false);
-        _summaryLengthInput.Value = "30";
+        Reactive.Batch(() =>
+        {
+            Vm.SetMapDisplay(30, true, true, false);
+            _summaryLengthInput.Value = null;
+        });
     }
 
     private string NodeStyle(ChapterMapLayout.Item item)
