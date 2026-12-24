@@ -214,14 +214,24 @@ public sealed class TypographyService
                 }
             }
         }
+        if (key == "Simple" && headingRules.TryGetValue(1, out var first))
+        {
+            headingRules[1] = first with
+            {
+                FontSizeScale = 2,
+                TopMargin = -size * .55,
+                BorderBottomPadding = size * .7
+            };
+        }
         if (key == "Simple" && headingRules.TryGetValue(2, out var second))
         {
             headingRules[2] = second with
             {
+                BorderColor = AwAUI.Color.Transparent,
                 BorderThickness = 0,
                 BorderBottomPadding = 0,
                 FontSizeScale = 1.4,
-                TopMargin = size * 1.25,
+                TopMargin = size * 1.65,
             };
         }
         var basis = ReadingTheme(key, dark) with

@@ -23,6 +23,7 @@ public sealed partial class PreviewPane
     private ObservableStateAdapter<string>? _previewAdapter;
     private State<string>? _preview;
     private MarkdownView? _view;
+    private readonly ReadingBlockStyles _readingBlocks = new();
     private ScrollController? _scrollController;
     private bool _mounted;
     private bool _scrollSyncQueued;
@@ -78,6 +79,7 @@ public sealed partial class PreviewPane
         if (Root is { } root)
         {
             root.Input.PreviewPointerDown += ReaderPointerDown;
+            root.LayoutCompleted += RefreshReadingBlocks;
             root.Input.PreviewKeyDown += ReaderKeyDown;
         }
         RefreshWritingMetrics();
@@ -144,6 +146,7 @@ public sealed partial class PreviewPane
         if (Root is { } root)
         {
             root.Input.PreviewPointerDown -= ReaderPointerDown;
+            root.LayoutCompleted -= RefreshReadingBlocks;
             root.Input.PreviewKeyDown -= ReaderKeyDown;
         }
         _readers.Clear();
@@ -265,6 +268,11 @@ public sealed partial class PreviewPane
         }
         _scrollController = sc;
         sc.Scrolled += OnScrollContainerScrolled;
+    }
+
+    private void RefreshReadingBlocks(UIRoot root)
+    {
+        if (_mounted) _readingBlocks.Apply(Vm.TypographyKey == "Simple" ? _view : null, _typeSize.Peek());
     }
 
     private void OnScrollContainerScrolled(ScrollEvent _)

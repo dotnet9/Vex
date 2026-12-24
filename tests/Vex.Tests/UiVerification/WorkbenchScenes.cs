@@ -285,6 +285,25 @@ public sealed partial class WorkbenchParityTests
                 profile.WriteGeometry(root.RootElement, Path.Combine(output, scene + ".png.json"));
                 PngCodec.Save(window.Framebuffer!, Path.Combine(output, scene + ".png"));
             }
+            if (number is 3 or 5 && profile.Typography == "Simple")
+            {
+                static int CountBars(Element element) =>
+                    (element.GetStyleOverride("border-left-width") == "3px" ? 1 : 0)
+                    + element.ElementChildren.Sum(CountBars);
+                Assert.Equal(2, CountBars(control));
+                if (number == 3 && string.IsNullOrEmpty(output))
+                {
+                    vm.SetMarkdown(sample.Replace("## 出发清单", "出发清单", StringComparison.Ordinal));
+                    Assert.True(SpinWait.SpinUntil(() =>
+                    {
+                        Pump();
+                        return CountBars(control) == 1;
+                    }, TimeSpan.FromSeconds(4)));
+                    vm.SetTypography("Basic");
+                    for (var i = 0; i < 10; i++) Pump();
+                    Assert.Equal(0, CountBars(control));
+                }
+            }
             if (number == 1 && string.IsNullOrEmpty(output))
             {
                 var original = control.GetBoundingClientRect();

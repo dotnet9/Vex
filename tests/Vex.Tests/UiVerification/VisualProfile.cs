@@ -45,7 +45,8 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
             var pane = root.ByClass("preview-pane").GetBoundingClientRect();
             var paper = root.ByClass("preview-body").GetBoundingClientRect();
             Assert.True(paper.Width > 0 && paper.X >= pane.X - pixel && paper.Right <= pane.Right + pixel);
-            Assert.InRange(Math.Abs(paper.X - pane.X - (pane.Right - paper.Right)), 0, 2 + pixel);
+            var scroll = root.ByClass("preview-scroll").GetBoundingClientRect();
+            Assert.InRange(Math.Abs(paper.X - scroll.X - (scroll.Right - 11 - paper.Right)), 0, 1 + pixel);
         }
         if (number == 41)
         {
