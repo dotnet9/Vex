@@ -190,10 +190,10 @@
                             </span>
                             <Button Class="git-diff-options" AriaLabel="@T(Lang.GitPane.GitDiffOptions)" aria-expanded="@(_diffOptionsOpen.Value ? "true" : "false")" @onclick="() => _diffOptionsOpen.Value = !_diffOptionsOpen.Peek()">
                                 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                                    <circle cx="12" cy="12" r="3.2" />
-                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                                 </svg>
-                                <svg class="vex-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg class="ico vex-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                                     <path d="m6 9 6 6 6-6" />
                                 </svg>
                             </Button>
@@ -324,10 +324,10 @@
                                             <span class="stat-del">−@(Vm.Git.CurrentDiffStats.Deleted)</span>
                                             <Button Class="git-diff-options" AriaLabel="@T(Lang.GitPane.GitDiffOptions)" aria-expanded="@(_diffOptionsOpen.Value ? "true" : "false")" @onclick="() => _diffOptionsOpen.Value = !_diffOptionsOpen.Peek()">
                                                 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                                                    <circle cx="12" cy="12" r="3.2" />
-                                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                                                    <circle cx="12" cy="12" r="3" />
+                                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                                                 </svg>
-                                                <svg class="vex-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <svg class="ico vex-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                                                     <path d="m6 9 6 6 6-6" />
                                                 </svg>
                                             </Button>
@@ -1357,11 +1357,14 @@
 
     .git-diff-options {
         flex: none;
-        width: 26px;
-        min-width: 26px;
-        height: 24px;
-        min-height: 24px;
-        padding: 0;
+        width: auto;
+        min-width: 0;
+        height: 26px;
+        min-height: 26px;
+        padding: 0 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
         background-color: transparent;
         border: none;
         color: var(--muted);
@@ -1373,37 +1376,24 @@
         color: var(--fg);
     }
 
-    .git-file-head {
-        position: relative;
+    .git-diff-options .ico {
+        width: 14px;
+        height: 14px;
     }
 
-    .git-diff-menu {
-        position: absolute;
-        top: 40px;
-        right: 12px;
-        z-index: 40;
-        min-width: 210px;
-        padding: 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        background-color: var(--elevated);
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        box-shadow: var(--pop-shadow);
-        font-family: var(--font-ui, inherit);
-        font-size: 13px;
+    .git-diff-options .vex-expand-icon {
+        width: 10px;
+        height: 10px;
+        color: var(--muted);
     }
 
-    .git-diff-options-btn[aria-expanded="true"] {
+    .git-diff-options[aria-expanded="true"] {
         color: var(--accent);
         background: var(--accent-soft);
     }
 
-    .git-diff-options-btn .vex-expand-icon {
-        width: 10px;
-        height: 10px;
-        color: var(--muted);
+    .git-file-head {
+        position: relative;
     }
 
     .git-popover {
