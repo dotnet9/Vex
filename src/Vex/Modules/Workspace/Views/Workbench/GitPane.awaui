@@ -88,7 +88,7 @@
             }
         </div>
         <div class="git-main">
-            <div class="git-left">
+            <div class="git-left" style="@GitLeftWidthStyle()">
                 <div class="git-tabs">
                     <Button Class="@TabClass("changes")" @onclick="ShowChanges">
                         @T(Lang.GitPane.GitTabChanges)
@@ -175,6 +175,7 @@
                     </div>
                 }
             </div>
+            <div class="git-pane-splitter" @onpointerdown="e => OnLeftSplitterDown(e)" @onpointermove="e => OnLeftSplitterMove(e)" @onpointerup="e => OnLeftSplitterUp(e)"></div>
             <div class="git-right">
                 @if (Vm.Git.Tab == "changes")
                 {
@@ -187,22 +188,33 @@
                                 <span class="stat-add">+@(Vm.Git.CurrentDiffStats.Added)</span>
                                 <span class="stat-del">−@(Vm.Git.CurrentDiffStats.Deleted)</span>
                             </span>
-                            <Button Class="git-diff-options" AriaLabel="@T(Lang.GitPane.GitDiffOptions)" @onclick="() => _diffOptionsOpen.Value = !_diffOptionsOpen.Peek()">⚙</Button>
+                            <Button Class="git-diff-options" AriaLabel="@T(Lang.GitPane.GitDiffOptions)" aria-expanded="@(_diffOptionsOpen.Value ? "true" : "false")" @onclick="() => _diffOptionsOpen.Value = !_diffOptionsOpen.Peek()">
+                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                    <circle cx="12" cy="12" r="3.2" />
+                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                                </svg>
+                                <svg class="vex-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="m6 9 6 6 6-6" />
+                                </svg>
+                            </Button>
                             @if (_diffOptionsOpen.Value)
                             {
-                                <div class="git-diff-menu">
-                                    <div class="pref-group">
-                                        <div @key="@ModeUnified" class="@DiffModeClassUnified()" role="button" @onclick="SetDiffModeUnified">
-                                            <text>@T(Lang.GitPane.GitDiffUnified)</text>
-                                        </div>
-                                        <div @key="@ModeSplit" class="@DiffModeClassSplit()" role="button" @onclick="SetDiffModeSplit">
-                                            <text>@T(Lang.GitPane.GitDiffSplit)</text>
-                                        </div>
+                                <div class="git-popover" role="dialog" aria-label="@T(Lang.GitPane.GitDiffOptions)">
+                                    <text class="git-pop-title">@T(Lang.GitPane.GitDiffDisplayTitle)</text>
+                                    <div class="git-pop-row" role="button" @onclick="SetDiffModeUnified">
+                                        <text>@(_diffMode.Value == ModeUnified ? "◉" : "○")</text>
+                                        <text>@T(Lang.GitPane.GitDiffUnified)</text>
                                     </div>
-                                    <div class="git-diff-option-row">
+                                    <div class="git-pop-row" role="button" @onclick="SetDiffModeSplit">
+                                        <text>@(_diffMode.Value == ModeSplit ? "◉" : "○")</text>
+                                        <text>@T(Lang.GitPane.GitDiffSplit)</text>
+                                    </div>
+                                    <text class="git-pop-title">@T(Lang.GitPane.GitWhitespaceTitle)</text>
+                                    <div class="git-pop-row">
+                                        <CheckBox IsChecked="@_hideWhitespace.Value" IsCheckedChanged="@(_ => ToggleHideWhitespace())" />
                                         <text>@T(Lang.GitPane.GitHideWhitespace)</text>
-                                        <Button Class="git-hide-ws" @onclick="ToggleHideWhitespace">@(T(_hideWhitespace.Value ? Lang.GitPane.SettingsOn : Lang.GitPane.SettingsOff))</Button>
                                     </div>
+                                    <text class="git-pop-note">@T(Lang.GitPane.GitHideWhitespaceNote)</text>
                                 </div>
                             }
                         </div>
@@ -226,11 +238,21 @@
                                             <div @key="@SplitRowKey(row)" class="git-split-row">
                                                 <span class="split-cell @CellClass(row.LeftKind)">
                                                     <span class="lno">@(row.Left?.ToString() ?? "")</span>
-                                                    <span class="text">@row.LeftText</span>
+                                                    <span class="text">
+                                                        @foreach (var pair in row.LeftPieces.Select((piece, tokenIndex) => (piece, tokenIndex)))
+                                                        {
+                                                            <span @key="@pair.Item2" class="@pair.Item1.CssClass">@pair.Item1.Text</span>
+                                                        }
+                                                    </span>
                                                 </span>
                                                 <span class="split-cell @CellClass(row.RightKind)">
                                                     <span class="lno">@(row.Right?.ToString() ?? "")</span>
-                                                    <span class="text">@row.RightText</span>
+                                                    <span class="text">
+                                                        @foreach (var pair in row.RightPieces.Select((piece, tokenIndex) => (piece, tokenIndex)))
+                                                        {
+                                                            <span @key="@pair.Item2" class="@pair.Item1.CssClass">@pair.Item1.Text</span>
+                                                        }
+                                                    </span>
                                                 </span>
                                             </div>
                                         }
@@ -240,7 +262,12 @@
                                                 <span class="lno">@(row.Left?.ToString() ?? "")</span>
                                                 <span class="lno">@(row.Right?.ToString() ?? "")</span>
                                                 <span class="sign">@(row.Kind == ' ' ? "" : row.Kind.ToString())</span>
-                                                <span class="text">@row.Text</span>
+                                                <span class="text">
+                                                    @foreach (var pair in row.LeftPieces.Select((piece, tokenIndex) => (piece, tokenIndex)))
+                                                    {
+                                                        <span @key="@pair.Item2" class="@pair.Item1.CssClass">@pair.Item1.Text</span>
+                                                    }
+                                                </span>
                                             </div>
                                         }
                                     }
@@ -270,7 +297,7 @@
                             </div>
                         </div>
                         <div class="git-right-cols">
-                            <div class="git-commit-files">
+                            <div class="git-commit-files" style="@FilesWidthStyle()">
                                 <div class="git-file-head slim">
                                     <text class="git-file-count">@Vm.T(Lang.GitPane.GitCommitFileCount, Vm.Git.CommitFiles.Count)</text>
                                 </div>
@@ -282,6 +309,7 @@
                                     </div>
                                 }
                             </div>
+                            <div class="git-pane-splitter files-splitter" @onpointerdown="e => OnFilesSplitterDown(e)" @onpointermove="e => OnFilesSplitterMove(e)" @onpointerup="e => OnFilesSplitterUp(e)"></div>
                             <div class="git-diff-col">
                                 @if (Vm.Git.SelectedCommitFilePath is { } imagePath && Vex.Git.GitService.IsImageDiffPath(imagePath))
                                 {
@@ -294,8 +322,37 @@
                                         <span class="git-file-stats">
                                             <span class="stat-add">+@(Vm.Git.CurrentDiffStats.Added)</span>
                                             <span class="stat-del">−@(Vm.Git.CurrentDiffStats.Deleted)</span>
+                                            <Button Class="git-diff-options" AriaLabel="@T(Lang.GitPane.GitDiffOptions)" aria-expanded="@(_diffOptionsOpen.Value ? "true" : "false")" @onclick="() => _diffOptionsOpen.Value = !_diffOptionsOpen.Peek()">
+                                                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                    <circle cx="12" cy="12" r="3.2" />
+                                                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                                                </svg>
+                                                <svg class="vex-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="m6 9 6 6 6-6" />
+                                                </svg>
+                                            </Button>
                                         </span>
                                     </div>
+                                    @if (_diffOptionsOpen.Value)
+                                    {
+                                        <div class="git-popover" role="dialog" aria-label="@T(Lang.GitPane.GitDiffOptions)">
+                                            <text class="git-pop-title">@T(Lang.GitPane.GitDiffDisplayTitle)</text>
+                                            <div class="git-pop-row" role="button" @onclick="SetDiffModeUnified">
+                                                <text>@(_diffMode.Value == ModeUnified ? "◉" : "○")</text>
+                                                <text>@T(Lang.GitPane.GitDiffUnified)</text>
+                                            </div>
+                                            <div class="git-pop-row" role="button" @onclick="SetDiffModeSplit">
+                                                <text>@(_diffMode.Value == ModeSplit ? "◉" : "○")</text>
+                                                <text>@T(Lang.GitPane.GitDiffSplit)</text>
+                                            </div>
+                                            <text class="git-pop-title">@T(Lang.GitPane.GitWhitespaceTitle)</text>
+                                            <div class="git-pop-row">
+                                                <CheckBox IsChecked="@_hideWhitespace.Value" IsCheckedChanged="@(_ => ToggleHideWhitespace())" />
+                                                <text>@T(Lang.GitPane.GitHideWhitespace)</text>
+                                            </div>
+                                            <text class="git-pop-note">@T(Lang.GitPane.GitHideWhitespaceNote)</text>
+                                        </div>
+                                    }
                                     <div class="git-diff @(_diffMode.Value == "split" ? "split" : null)">
                                         @foreach (var block in DiffBlocks())
                                         {
@@ -310,11 +367,21 @@
                                                     <div @key="@SplitRowKey(row)" class="git-split-row">
                                                         <span class="split-cell @CellClass(row.LeftKind)">
                                                             <span class="lno">@(row.Left?.ToString() ?? "")</span>
-                                                            <span class="text">@row.LeftText</span>
+                                                            <span class="text">
+                                                                @foreach (var pair in row.LeftPieces.Select((piece, tokenIndex) => (piece, tokenIndex)))
+                                                                {
+                                                                    <span @key="@pair.Item2" class="@pair.Item1.CssClass">@pair.Item1.Text</span>
+                                                                }
+                                                            </span>
                                                         </span>
                                                         <span class="split-cell @CellClass(row.RightKind)">
                                                             <span class="lno">@(row.Right?.ToString() ?? "")</span>
-                                                            <span class="text">@row.RightText</span>
+                                                            <span class="text">
+                                                                @foreach (var pair in row.RightPieces.Select((piece, tokenIndex) => (piece, tokenIndex)))
+                                                                {
+                                                                    <span @key="@pair.Item2" class="@pair.Item1.CssClass">@pair.Item1.Text</span>
+                                                                }
+                                                            </span>
                                                         </span>
                                                     </div>
                                                 }
@@ -324,7 +391,12 @@
                                                         <span class="lno">@(row.Left?.ToString() ?? "")</span>
                                                         <span class="lno">@(row.Right?.ToString() ?? "")</span>
                                                         <span class="sign">@(row.Kind == ' ' ? "" : row.Kind.ToString())</span>
-                                                        <span class="text">@row.Text</span>
+                                                        <span class="text">
+                                                            @foreach (var pair in row.LeftPieces.Select((piece, tokenIndex) => (piece, tokenIndex)))
+                                                            {
+                                                                <span @key="@pair.Item2" class="@pair.Item1.CssClass">@pair.Item1.Text</span>
+                                                            }
+                                                        </span>
                                                     </div>
                                                 }
                                             }
@@ -388,7 +460,10 @@
                         ("other", T(Lang.GitPane.GitBranchGroupOther), others),
                     })
                     {
-                        @if (group.Branches.Count == 0) { continue; }
+                        @if (group.Branches.Count == 0)
+                        {
+                            continue;
+                        }
                         <div @key="group.Key" class="git-branch-group-head">@group.Label</div>
                         @foreach (var branch in group.Branches)
                         {
@@ -798,12 +873,24 @@
     }
 
     .git-main {
+        display: flex;
         flex-grow: 1;
         flex-shrink: 1;
         flex-basis: 0px;
         min-height: 0px;
-        display: grid;
-        grid-template-columns: minmax(300px, 38%) minmax(0, 1fr);
+        min-width: 0px;
+    }
+
+    .git-pane-splitter {
+        flex: none;
+        width: 5px;
+        cursor: col-resize;
+        touch-action: none;
+        background: var(--line);
+    }
+
+    .git-pane-splitter:hover {
+        background: var(--accent);
     }
 
     .git-left {
@@ -1084,18 +1171,20 @@
     }
 
     .git-right-cols {
+        display: flex;
         flex-grow: 1;
         flex-shrink: 1;
         flex-basis: 0px;
         min-height: 0px;
-        display: grid;
-        grid-template-columns: minmax(200px, 34%) minmax(0, 1fr);
+        min-width: 0px;
     }
 
     .git-commit-files {
         display: flex;
         flex-direction: column;
         min-height: 0px;
+        min-width: 0px;
+        flex: none;
         border-right: 1px solid var(--line);
         overflow-y: auto;
     }
@@ -1255,6 +1344,8 @@
         flex-direction: column;
         min-height: 0px;
         min-width: 0px;
+        flex: 1 1 0px;
+        overflow-y: auto;
     }
 
     .git-diff-row, .git-hunk-row {
@@ -1302,6 +1393,53 @@
         box-shadow: var(--pop-shadow);
         font-family: var(--font-ui, inherit);
         font-size: 13px;
+    }
+
+    .git-diff-options-btn[aria-expanded="true"] {
+        color: var(--accent);
+        background: var(--accent-soft);
+    }
+
+    .git-diff-options-btn .vex-expand-icon {
+        width: 10px;
+        height: 10px;
+        color: var(--muted);
+    }
+
+    .git-popover {
+        position: absolute;
+        top: 40px;
+        right: 16px;
+        z-index: 30;
+        width: 236px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--vex-radius-md);
+        box-shadow: var(--shadow-pop, 0 8px 24px rgba(0, 0, 0, 0.16));
+        padding: 10px 12px;
+    }
+
+    .git-pop-title {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        margin: 2px 0 6px;
+    }
+
+    .git-pop-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        padding: 4px 2px;
+        cursor: pointer;
+    }
+
+    .git-pop-note {
+        margin: 8px 0 0;
+        font-size: 10.5px;
+        line-height: 1.6;
+        color: var(--muted);
     }
 
     .git-diff-menu .pref-group {

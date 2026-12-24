@@ -7,6 +7,7 @@ using AwAUI.Mvvm;
 using AwAUI.Platform;
 using AwAUI.UI;
 using Vex.Git;
+using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
 using Vex.Services;
 
@@ -127,17 +128,42 @@ public sealed partial class GitPane
     private readonly State<string> _patValue = new(string.Empty);
     private string? _folder;
 
+    private readonly GitDiffHighlighter _highlighter = new();
+    private AwAUI.Css.Cascade.CascadeStyleSheet? _tokenSheet;
+
     protected override void OnMount()
     {
         _folder = Git.Folder;
         Vm.Git.PropertyChanged += OnGitPropertyChanged;
         Vm.GitActionRequested += OnGitAction;
+        Vm.ThemeService.ThemeChanged += ApplyTokenStylesheet;
+        ApplyTokenStylesheet();
     }
 
     protected override void OnUnmount()
     {
         Vm.Git.PropertyChanged -= OnGitPropertyChanged;
         Vm.GitActionRequested -= OnGitAction;
+        Vm.ThemeService.ThemeChanged -= ApplyTokenStylesheet;
+        if (_tokenSheet is not null && Root?.Pipeline is RenderPipeline pipeline)
+        {
+            pipeline.RemoveStyleSheet(_tokenSheet);
+            _tokenSheet = null;
+        }
+    }
+
+    private void ApplyTokenStylesheet()
+    {
+        if (Root?.Pipeline is not RenderPipeline pipeline) return;
+        if (_tokenSheet is not null)
+        {
+            pipeline.RemoveStyleSheet(_tokenSheet);
+            _tokenSheet = null;
+        }
+        var dark = Vm.ThemeService.IsDark;
+        var css = _highlighter.BuildTokenCss(dark);
+        if (css.Length == 0) return;
+        _tokenSheet = pipeline.AddStyleSheet(css, "vex-git-tokens-" + (dark ? "dark" : "light"));
     }
 
     private void OnGitAction(string action)
@@ -517,12 +543,14 @@ public sealed partial class GitPane
             _blocksMode = mode;
             _blocksHideWhitespace = hideWhitespace;
             _diffBlocks.Clear();
+            _highlighter.SetSource(_diffForBlocks?.OldPath);
             if (_diffForBlocks is { } diff)
             {
                 var left = 1;
                 var right = 1;
                 foreach (var hunk in diff.Hunks)
                 {
+                    var hunkStart = _diffBlocks.Count;
                     _diffBlocks.Add(new DiffBlock(hunk.Header, null));
                     var pendingLeft = (DiffLine?)null;
                     foreach (var line in hunk.Lines)
@@ -592,10 +620,46 @@ public sealed partial class GitPane
                             leftKind: trailing.Kind, rightKind: null,
                             leftNo: left++, rightNo: null)));
                     }
+                    AttachHunkHighlighting(_diffBlocks, hunkStart);
                 }
             }
         }
         return _diffBlocks;
+    }
+
+    private void AttachHunkHighlighting(List<DiffBlock> blocks, int start)
+    {
+        var rows = new List<DiffBlockRow>();
+        for (var i = start; i < blocks.Count; i++)
+        {
+            if (blocks[i].Row is { } row) rows.Add(row);
+        }
+        if (rows.Count == 0) return;
+        if (rows[0].RightText is null)
+        {
+            var pieces = _highlighter.TokenizeLines(rows.Select(row => row.Text).ToArray());
+            var index = 0;
+            for (var i = start; i < blocks.Count; i++)
+            {
+                if (blocks[i].Row is not { } row) continue;
+                row.LeftPieces = pieces[index++];
+                blocks[i] = new DiffBlock(null, row);
+            }
+            return;
+        }
+        var leftLines = rows.Where(row => row.LeftText.Length > 0).Select(row => row.LeftText).ToArray();
+        var rightLines = rows.Where(row => row.RightText!.Length > 0).Select(row => row.RightText!).ToArray();
+        var leftPieces = _highlighter.TokenizeLines(leftLines);
+        var rightPieces = _highlighter.TokenizeLines(rightLines);
+        var leftIndex = 0;
+        var rightIndex = 0;
+        for (var i = start; i < blocks.Count; i++)
+        {
+            if (blocks[i].Row is not { } row) continue;
+            if (row.LeftText.Length > 0) row.LeftPieces = leftPieces[leftIndex++];
+            if (row.RightText!.Length > 0) row.RightPieces = rightPieces[rightIndex++];
+            blocks[i] = new DiffBlock(null, row);
+        }
     }
 
     private const string ModeUnified = "unified";
@@ -610,6 +674,7 @@ public sealed partial class GitPane
     {
         _diffMode.Value = mode;
         _diffOptionsOpen.Value = false;
+        Invalidate();
     }
 
     private static string CellClass(char? kind) => kind switch
@@ -627,7 +692,7 @@ public sealed partial class GitPane
 
     private readonly record struct DiffBlock(string? Header, DiffBlockRow? Row);
 
-    private readonly record struct DiffBlockRow
+    private record struct DiffBlockRow
     {
         public DiffBlockRow(string text, int? left, int? right, char kind)
         {
@@ -654,10 +719,83 @@ public sealed partial class GitPane
         public char? RightKind { get; }
         public int? Left { get; }
         public int? Right { get; }
+        public DiffTokenPiece[] LeftPieces { get; set; } = [];
+        public DiffTokenPiece[] RightPieces { get; set; } = [];
         public bool IsSplit => RightText is not null;
         public char Kind => LeftKind ?? RightKind ?? ' ';
         public string Text => LeftText;
     }
 
     private string T(string key) => Vm.T(key);
+
+    private const double LeftRatioMin = 0.18;
+    private const double LeftRatioMax = 0.55;
+    private const double FilesRatioMin = 0.15;
+    private const double FilesRatioMax = 0.55;
+    private double _leftRatio = LoadRatio(Vex.Core.Services.AppSettingsStore.Shared.Current.GitLeftRatio, 0.34);
+    private double _filesRatio = LoadRatio(Vex.Core.Services.AppSettingsStore.Shared.Current.GitFilesRatio, 0.32);
+    private bool _draggingLeft;
+    private bool _draggingFiles;
+    private double _dragStartX;
+    private double _dragStartLeft;
+    private double _dragStartFiles;
+    private double _dragTrackWidth = 1000;
+
+    private static double LoadRatio(double? stored, double fallback) =>
+        stored is { } value && value is >= 0.05 and <= 0.9 ? value : fallback;
+
+    private string GitLeftWidthStyle() =>
+        "width:" + (_leftRatio * 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    private string FilesWidthStyle() =>
+        "width:" + (_filesRatio * 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    private void OnLeftSplitterDown(PointerEvent e) => BeginDrag(e, ref _draggingLeft, ref _dragStartX, ref _dragStartLeft, _leftRatio);
+    private void OnFilesSplitterDown(PointerEvent e) => BeginDrag(e, ref _draggingFiles, ref _dragStartX, ref _dragStartFiles, _filesRatio);
+
+    private void BeginDrag(PointerEvent e, ref bool dragging, ref double startX, ref double startRatio, double currentRatio)
+    {
+        dragging = true;
+        startX = e.Position.X;
+        startRatio = currentRatio;
+        var element = e.CurrentTarget ?? e.Target;
+        if (element is not null)
+        {
+            element.SetPointerCapture(e.PointerId);
+            var parent = element.Parent;
+            var width = parent is null ? 1000 : parent.GetBoundingClientRect().Width;
+            _dragTrackWidth = Math.Max(300, width - 10);
+        }
+    }
+
+    private void OnLeftSplitterMove(PointerEvent e) => MoveLeftDrag(e, ref _draggingLeft, _dragStartX, ref _dragStartLeft, ref _leftRatio, LeftRatioMin, LeftRatioMax);
+    private void OnFilesSplitterMove(PointerEvent e) => MoveLeftDrag(e, ref _draggingFiles, _dragStartX, ref _dragStartFiles, ref _filesRatio, FilesRatioMin, FilesRatioMax);
+
+    private void MoveLeftDrag(PointerEvent e, ref bool dragging, double startX, ref double startRatio, ref double ratio, double min, double max)
+    {
+        if (!dragging) return;
+        var next = Math.Clamp(startRatio + (e.Position.X - startX) / _dragTrackWidth, min, max);
+        if (Math.Abs(next - ratio) > 0.001)
+        {
+            ratio = next;
+            Invalidate();
+        }
+    }
+
+    private void OnLeftSplitterUp(PointerEvent e) => EndLeftDrag();
+    private void OnFilesSplitterUp(PointerEvent e) => EndFilesDrag();
+
+    private void EndLeftDrag()
+    {
+        if (!_draggingLeft) return;
+        _draggingLeft = false;
+        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { GitLeftRatio = _leftRatio });
+    }
+
+    private void EndFilesDrag()
+    {
+        if (!_draggingFiles) return;
+        _draggingFiles = false;
+        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { GitFilesRatio = _filesRatio });
+    }
 }
