@@ -259,8 +259,7 @@
                                         else
                                         {
                                             <div @key="@UnifiedRowKey(row)" class="@RowClass(row.Kind)">
-                                                <span class="lno">@(row.Left?.ToString() ?? "")</span>
-                                                <span class="lno">@(row.Right?.ToString() ?? "")</span>
+                                                <span class="lno">@((row.Left ?? row.Right)?.ToString() ?? "")</span>
                                                 <span class="sign">@(row.Kind == ' ' ? "" : row.Kind.ToString())</span>
                                                 <span class="text">
                                                     @foreach (var pair in row.LeftPieces.Select((piece, tokenIndex) => (piece, tokenIndex)))
@@ -388,8 +387,7 @@
                                                 else
                                                 {
                                                     <div @key="@UnifiedRowKey(row)" class="@RowClass(row.Kind)">
-                                                        <span class="lno">@(row.Left?.ToString() ?? "")</span>
-                                                        <span class="lno">@(row.Right?.ToString() ?? "")</span>
+                                                        <span class="lno">@((row.Left ?? row.Right)?.ToString() ?? "")</span>
                                                         <span class="sign">@(row.Kind == ' ' ? "" : row.Kind.ToString())</span>
                                                         <span class="text">
                                                             @foreach (var pair in row.LeftPieces.Select((piece, tokenIndex) => (piece, tokenIndex)))
@@ -1336,6 +1334,9 @@
     }
 
     .git-diff {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
         flex-grow: 1;
         flex-shrink: 1;
         flex-basis: 0px;
@@ -1354,8 +1355,9 @@
     }
 
     .git-diff-row, .git-hunk-row {
+        width: 100%;
         display: grid;
-        grid-template-columns: 38px 38px 18px minmax(0, 1fr);
+        grid-template-columns: 38px 18px minmax(0, 1fr);
         font-size: 11.5px;
         line-height: 1.7;
     }
@@ -1457,6 +1459,7 @@
     }
 
     .git-split-row {
+        width: 100%;
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         font-size: 11.5px;

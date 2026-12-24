@@ -697,7 +697,7 @@ public sealed partial class GitPane
         public DiffBlockRow(string text, int? left, int? right, char kind)
         {
             LeftText = text;
-            RightText = string.Empty;
+            RightText = null;
             Left = left;
             Right = right;
             LeftKind = kind;
