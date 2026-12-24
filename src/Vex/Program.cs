@@ -584,5 +584,9 @@ public static class AppWindowFactory
         window.NonClientHitTest = point =>
             Vex.Services.CornerHitResolver.Resolve(
                 point.X, point.Y, window.ClientSize.Width, window.ClientSize.Height);
+        window.Opened += _ => Vex.Services.WindowIcon.ApplyTo(window);
     }
+
+
+
 }
