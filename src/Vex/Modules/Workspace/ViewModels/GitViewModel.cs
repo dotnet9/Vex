@@ -850,6 +850,11 @@ public sealed class GitViewModel : ObservableObject
         for (var i = 0; i < CommitFiles.Count; i++)
         {
             var diff = _git?.CommitTextDiff(sha, CommitFiles[i].Path);
+            if (i == 0)
+            {
+                SelectedCommitFilePath = CommitFiles[i].Path;
+                CurrentDiff = diff;
+            }
             totals[i] = CountDiff(diff);
         }
         CommitFiles = CommitFiles.Select((item, i) => item with { Added = totals[i].Added, Deleted = totals[i].Deleted }).ToList();

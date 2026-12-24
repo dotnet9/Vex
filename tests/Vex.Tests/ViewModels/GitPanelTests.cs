@@ -152,9 +152,9 @@ public sealed class GitPanelTests : IDisposable
         Assert.Single(vm.CommitFiles);
         Assert.Equal("基线.md", vm.CommitFiles[0].Path);
         Assert.True(vm.CommitTotals.Added >= 1);
-        Assert.Null(vm.CurrentDiff);
-        vm.SelectCommitFile("基线.md");
+        Assert.Equal("基线.md", vm.SelectedCommitFilePath);
         Assert.NotNull(vm.CurrentDiff);
+        Assert.Equal(vm.CommitTotals, vm.CurrentDiffStats);
     }
 
     [Fact]

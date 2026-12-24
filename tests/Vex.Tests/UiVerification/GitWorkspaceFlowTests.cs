@@ -211,9 +211,9 @@ public sealed class GitWorkspaceFlowTests
             Assert.NotNull(selectedDiff);
             Click("git-tab", 1);
             Click("commit-item");
-            Click("change-item");
             Frame("18-git-history");
             Assert.Equal("文档.md", vm.Git.SelectedCommitFilePath);
+            Assert.Single(root.RootElement.CollectByClass("git-diff"));
             Assert.NotNull(vm.Git.CurrentDiff);
             Click("git-tab");
             Assert.Equal("草稿.md", vm.Git.SelectedChangePath);
