@@ -98,6 +98,7 @@ public sealed class TocClickScrollTests : IDisposable
             Text = BuildDocument(),
             FontSize = 15,
             Services = documentPipeline.Services,
+            OnReady = md => documentPipeline.AttachView(md.View),
         };
         var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
         {

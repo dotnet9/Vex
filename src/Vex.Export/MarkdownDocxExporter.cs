@@ -314,8 +314,7 @@ public static class MarkdownDocxExporter
             case HtmlBlock html:
                 body.Add(CreateParagraph(html.Html));
                 break;
-            case FrontMatterBlock:
-            case TocBlock:
+            case ComponentBlock { Name: "vex-toc" or "vex-frontmatter" }:
                 break;
         }
     }

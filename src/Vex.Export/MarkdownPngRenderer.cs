@@ -10,6 +10,8 @@ using AwAUI.UI;
 using StreamMark.AwAUI.Extensions;
 using StreamMark.AwAUI.Images;
 using StreamMark.AwAUI.Themes;
+using StreamMark.Core.Model;
+using StreamMark.Core.Parsing;
 
 namespace Vex.Export;
 
@@ -85,6 +87,8 @@ public static class MarkdownPngRenderer
                 AutoLoadHttps = false
             }
         });
+        var baseUri = sourceUri is null ? null : new Uri(sourceUri, ".").AbsoluteUri;
+        var hasLocalImages = PreloadLocalImages(document.Markdown, baseUri, images, (int)Math.Ceiling(Math.Max(1, width - 48) * scale));
         using var host = new UIHost(window, renderer, CreateTextEngine(style), platform.Dispatcher);
         host.Root.Clock = clock;
         host.UseFluentTheme();
@@ -94,7 +98,7 @@ public static class MarkdownPngRenderer
             Text = document.Markdown,
             FontSize = style.BodyFontSize,
             Services = new MarkdownServices { Images = images, Plugins = Markdown.DefaultServices.Plugins },
-            ImageBaseUri = sourceUri is null ? null : new Uri(sourceUri, ".").AbsoluteUri,
+            ImageBaseUri = baseUri,
             InlineStyle = "flex-shrink:0;width:100%;",
             OnReady = component =>
             {
@@ -129,6 +133,15 @@ public static class MarkdownPngRenderer
             {
                 clock.Advance(platform.FrameInterval);
                 platform.RunFrame();
+            }
+            if (hasLocalImages)
+            {
+                for (var settle = 0; settle < 2; settle++)
+                {
+                    Thread.Sleep(5);
+                    clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                }
             }
         }
         Draw();
@@ -310,6 +323,83 @@ public static class MarkdownPngRenderer
         }
 
         return "Microsoft YaHei UI";
+    }
+
+    private static bool PreloadLocalImages(string markdown, string? baseUri, ImagePipeline images, int decodeWidth)
+    {
+        if (string.IsNullOrEmpty(baseUri) || string.IsNullOrWhiteSpace(markdown)) return false;
+        var span = markdown.AsSpan();
+        if (!span.Contains("![", StringComparison.Ordinal) && !span.Contains("<img", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+        HashSet<string>? urls = null;
+        CollectImageUrls(MarkdownParser.Parse(markdown), baseUri, ref urls);
+        if (urls is null || urls.Count == 0) return false;
+        foreach (var url in urls)
+        {
+            try
+            {
+                var result = images.LoadAsync(url, decodeWidth).GetAwaiter().GetResult();
+                result.Lease?.Dispose();
+            }
+            catch (Exception error)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownPngRenderer.Preload] {error.Message}", error);
+            }
+        }
+        return true;
+    }
+
+    private static void CollectImageUrls(IEnumerable<MarkdownBlock> blocks, string baseUri, ref HashSet<string>? urls)
+    {
+        foreach (var block in blocks)
+        {
+            switch (block)
+            {
+                case ParagraphBlock p:
+                    CollectInlineImages(p.Content, baseUri, ref urls);
+                    break;
+                case HeadingBlock h:
+                    CollectInlineImages(h.Content, baseUri, ref urls);
+                    break;
+                case TableBlock t:
+                    foreach (var row in t.Rows)
+                    {
+                        foreach (var cell in row.Cells) CollectInlineImages(cell, baseUri, ref urls);
+                    }
+                    break;
+                case QuoteBlock q:
+                    CollectImageUrls(q.Children, baseUri, ref urls);
+                    break;
+                case AlertBlock a:
+                    CollectImageUrls(a.Children, baseUri, ref urls);
+                    break;
+                case ListBlock l:
+                    foreach (var item in l.Items) CollectImageUrls(item.Children, baseUri, ref urls);
+                    break;
+                case CustomContainerBlock c:
+                    CollectImageUrls(c.Children, baseUri, ref urls);
+                    break;
+                case HtmlBoxBlock b:
+                    CollectImageUrls(b.Children, baseUri, ref urls);
+                    break;
+            }
+        }
+    }
+
+    private static void CollectInlineImages(InlineContent content, string baseUri, ref HashSet<string>? urls)
+    {
+        foreach (var obj in content.Objects)
+        {
+            if (obj.Kind != InlineObjectKind.Image || string.IsNullOrWhiteSpace(obj.Value)) continue;
+            var resolved = MarkdownServices.ResolveImageUrl(obj.Value, baseUri);
+            if (resolved.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
+            {
+                urls ??= new HashSet<string>(StringComparer.Ordinal);
+                urls.Add(resolved);
+            }
+        }
     }
 
 }

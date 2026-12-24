@@ -243,8 +243,6 @@ public sealed class VexApplication : Application
 
         var workbenchVm = provider.GetRequiredService<WorkbenchViewModel>();
         Program.WorkbenchVmRef = workbenchVm;
-        var i18n = provider.GetRequiredService<I18nService>();
-        StreamMark.AwAUI.Rendering.FrontMatterBlockView.TitleProvider = () => i18n.T(Lang.InstantPane.FrontMatterTitle);
         workbenchVm.SetLayout(savedSettings.WorkbenchLayout ?? (savedSettings.IsSourceMode == true
             ? savedSettings.IsPreviewVisible == true ? "source-render" : "source"
             : savedSettings.IsPreviewVisible == true ? "read" : "instant"));

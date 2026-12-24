@@ -181,8 +181,7 @@ public static class ExportService
             case HtmlBlock html:
                 builder.Append(html.Html).Append('\n');
                 break;
-            case FrontMatterBlock:
-            case TocBlock:
+            case ComponentBlock { Name: "vex-toc" or "vex-frontmatter" }:
                 break;
         }
     }
@@ -612,6 +611,10 @@ public static class ExportService
         try
         {
             await File.WriteAllTextAsync(temporary, content, new UTF8Encoding(false));
+            if (!OperatingSystem.IsWindows() && File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0)
+            {
+                throw new UnauthorizedAccessException($"Access to the path '{path}' is denied.");
+            }
             File.Move(temporary, path, overwrite: true);
         }
         finally

@@ -29,7 +29,7 @@ public sealed class PlainTextAndSortTests : IDisposable
     {
         const string markdown = "# 标题\n\n带**加粗**与*斜体*的`代码`段落。\n\n- 列表甲\n- 列表乙\n\n> 引用文字\n\n```csharp\nvar answer = 42;\n```\n";
         var blocks = MarkdownParser.Parse(markdown);
-        var text = BlockText.PlainText(blocks, null);
+        var text = MarkdownViewExtensions.PlainText(blocks, null);
         Assert.DoesNotContain("**", text);
         Assert.DoesNotContain("*", text);
         Assert.DoesNotContain("`", text);
@@ -44,7 +44,7 @@ public sealed class PlainTextAndSortTests : IDisposable
     [Fact]
     public void PlainText_EmptyMarkdownYieldsEmptyText()
     {
-        var text = BlockText.PlainText(MarkdownParser.Parse(string.Empty), null);
+        var text = MarkdownViewExtensions.PlainText(MarkdownParser.Parse(string.Empty), null);
         Assert.Equal(string.Empty, text);
     }
 

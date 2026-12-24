@@ -23,8 +23,15 @@ public sealed partial class PreviewPane
     private ObservableStateAdapter<string>? _previewAdapter;
     private State<string>? _preview;
     private MarkdownView? _view;
+    private ScrollController? _scrollController;
+    private bool _mounted;
+    private bool _scrollSyncQueued;
 
-    public void RefreshRemoteImages() => _view?.RefreshRemoteImages();
+    public void RefreshRemoteImages()
+    {
+        Pipeline.RefreshRemoteImages();
+        Invalidate();
+    }
 
     private void OnRemoteImagesRefresh() => RefreshRemoteImages();
 
@@ -57,8 +64,10 @@ public sealed partial class PreviewPane
 
     protected override void OnMount()
     {
+        _mounted = true;
         _previewAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.PreviewMarkdown), x => x.PreviewMarkdown);
         _preview = _previewAdapter.State;
+        Pipeline.OnDiagramSourceEdit = OnDiagramSourceEdit;
         Pipeline.Configure(Vm.Writing.Markdown);
         Pipeline.Update(Vm.FilePath);
         Vm.ThemeService.ThemeChanged += OnAppThemeChanged;
@@ -110,7 +119,11 @@ public sealed partial class PreviewPane
         if (e.PropertyName is nameof(WorkbenchViewModel.FindMatches) or nameof(WorkbenchViewModel.CurrentMatch) or nameof(WorkbenchViewModel.PreviewMarkdown)
             && _view is not null)
         {
-            Root?.RequestAfterLayout(HighlightPreview);
+            Root?.RequestAfterLayout(() =>
+            {
+                HighlightPreview();
+                Pipeline.NotifyDocumentChanged();
+            });
         }
         if (e.PropertyName is nameof(WorkbenchViewModel.FilePath) or nameof(WorkbenchViewModel.Writing))
         {
@@ -133,12 +146,19 @@ public sealed partial class PreviewPane
             pipeline.RemoveStyleSheet(_typographySheet);
             _typographySheet = null;
         }
+        _mounted = false;
+        _scrollSyncQueued = false;
         Vm.ThemeService.ThemeChanged -= OnAppThemeChanged;
         Vm.PropertyChanged -= OnVmPropertyChanged;
         Vm.RemoteImagesRefreshRequested -= OnRemoteImagesRefresh;
         if (_view is not null)
         {
-            _view.ViewportScrolled -= OnViewportScrolled;
+            _view.ImageClicked -= OnImageClicked;
+        }
+        if (_scrollController is not null)
+        {
+            _scrollController.Scrolled -= OnScrollContainerScrolled;
+            _scrollController = null;
         }
         Pipeline.Dispose();
         EventBus.Default.Unsubscribe(this);
@@ -178,14 +198,66 @@ public sealed partial class PreviewPane
 
     private void OnMarkdownReady(Markdown markdown)
     {
+        if (_view is not null)
+        {
+            _view.ImageClicked -= OnImageClicked;
+        }
         _view = markdown.View;
+        Pipeline.AttachView(_view);
         if (_view is not null)
         {
             RegisterReader(_view);
             ReaderSelectionCopyQuery = () => _view?.SelectionController.GetSelectedText();
-            _view.ViewportScrolled += OnViewportScrolled;
-            Root?.RequestAfterLayout(HighlightPreview);
+            _view.ImageClicked += OnImageClicked;
+            Root?.RequestAfterLayout(() =>
+            {
+                HookViewportScroll();
+                HighlightPreview();
+                Pipeline.NotifyDocumentChanged();
+            });
         }
+    }
+
+    private void OnImageClicked(object? sender, ImageClickedEventArgs args)
+    {
+        if (!Pipeline.MediaZoom)
+        {
+            args.Handled = true;
+        }
+    }
+
+    private void HookViewportScroll()
+    {
+        if (!_mounted || _view is null) return;
+        var host = ((StreamMark.AwAUI.Selection.ISelectionHost)_view).HostElement;
+        var sc = host?.GetScrollContainer();
+        if (sc is null || ReferenceEquals(sc, _scrollController)) return;
+        if (_scrollController is not null)
+        {
+            _scrollController.Scrolled -= OnScrollContainerScrolled;
+        }
+        _scrollController = sc;
+        sc.Scrolled += OnScrollContainerScrolled;
+    }
+
+    private void OnScrollContainerScrolled(ScrollEvent _)
+    {
+        if (!_mounted || _scrollSyncQueued) return;
+        if (Root is { } root)
+        {
+            _scrollSyncQueued = true;
+            root.RequestAfterLayout(FlushViewportScroll);
+        }
+        else
+        {
+            OnViewportScrolled();
+        }
+    }
+
+    private void FlushViewportScroll()
+    {
+        _scrollSyncQueued = false;
+        if (_mounted) OnViewportScrolled();
     }
 
     private void OnViewportScrolled()

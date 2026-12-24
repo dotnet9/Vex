@@ -199,7 +199,7 @@ public sealed class InstantTableConsistencyTests : IDisposable
         var pipeline = new DocumentMarkdownPipeline();
         pipeline.Configure(new MarkdownPreferences());
         pipeline.Update(documentPath);
-        var view = new StreamMark.AwAUI.Rendering.InlineTextView
+        var view = new Vex.Modules.Workspace.Views.Workbench.InlineTextView
         {
             Text = "![表格图](图片/表格图.png)",
             Services = pipeline.Services,
@@ -216,7 +216,7 @@ public sealed class InstantTableConsistencyTests : IDisposable
         var pipeline = new DocumentMarkdownPipeline();
         pipeline.Configure(new MarkdownPreferences());
         pipeline.Update(Path.Combine(_directory.FullName, "doc.md"));
-        var view = new StreamMark.AwAUI.Rendering.InlineTextView
+        var view = new Vex.Modules.Workspace.Views.Workbench.InlineTextView
         {
             Text = "![缺失](图片/不存在.png)",
             Services = pipeline.Services,
@@ -227,7 +227,7 @@ public sealed class InstantTableConsistencyTests : IDisposable
         Assert.True(view.HasFailedImageSlots, "缺失图片应呈现失败态供诊断");
     }
 
-    private void MountInline(StreamMark.AwAUI.Rendering.InlineTextView view, DocumentMarkdownPipeline pipeline)
+    private void MountInline(Vex.Modules.Workspace.Views.Workbench.InlineTextView view, DocumentMarkdownPipeline pipeline)
     {
         var platform = new HeadlessPlatform { DefaultScale = 1 };
         var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(400, 200) });
@@ -255,7 +255,7 @@ public sealed class InstantTableConsistencyTests : IDisposable
         }
     }
 
-    private sealed class InlineHost(StreamMark.AwAUI.Rendering.InlineTextView view) : Application
+    private sealed class InlineHost(Vex.Modules.Workspace.Views.Workbench.InlineTextView view) : Application
     {
         public override void OnFrameworkInitializationCompleted()
         {

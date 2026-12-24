@@ -221,7 +221,7 @@ public sealed class ExtraMermaidDiagramsTests
     [Fact]
     public void MermaidDiagramRenderer_PreparesSvgForAllNineFamilies()
     {
-        var renderer = new MermaidDiagramRenderer();
+        var renderer = new Vex.Modules.Workspace.Services.VexMermaidDiagramRenderer();
         var context = new DiagramRenderContext(false,
             AwAUI.Color.Parse("#27272A"), AwAUI.Color.Parse("#FFFFFF"), AwAUI.Color.Parse("#24766B"), null, 14);
         var samples = new[]
@@ -238,17 +238,18 @@ public sealed class ExtraMermaidDiagramsTests
         };
         foreach (var sample in samples)
         {
-            using var result = renderer.Render(sample, context) as SvgDiagramResult;
-            Assert.True(result is not null, "pipeline returned null for: " + sample.Split('\n')[0]);
-            Assert.DoesNotContain("var(--", result!.Svg);
-            Assert.True(result.Size.Width > 0 && result.Size.Height > 0);
+            using var result = renderer.Render(sample, context);
+            var svg = Vex.Modules.Workspace.Services.VexMermaidDiagramRenderer.ExtractSvg(result);
+            Assert.True(result is not null && svg is not null, "pipeline returned null for: " + sample.Split('\n')[0]);
+            Assert.DoesNotContain("var(--", svg!);
+            Assert.True(result!.Size.Width > 0 && result.Size.Height > 0);
         }
     }
 
     [Fact]
     public void MermaidDiagramRenderer_MermaiderFamilyStillRenders()
     {
-        var renderer = new MermaidDiagramRenderer();
+        var renderer = new Vex.Modules.Workspace.Services.VexMermaidDiagramRenderer();
         var context = new DiagramRenderContext(false,
             AwAUI.Color.Parse("#27272A"), AwAUI.Color.Parse("#FFFFFF"), AwAUI.Color.Parse("#24766B"), null, 14);
         using var result = renderer.Render("flowchart LR\n  A --> B", context);
@@ -259,7 +260,7 @@ public sealed class ExtraMermaidDiagramsTests
     [Fact]
     public void MermaidDiagramRenderer_MalformedExtraDiagramReturnsNull()
     {
-        var renderer = new MermaidDiagramRenderer();
+        var renderer = new Vex.Modules.Workspace.Services.VexMermaidDiagramRenderer();
         var context = new DiagramRenderContext(false,
             AwAUI.Color.Parse("#27272A"), AwAUI.Color.Parse("#FFFFFF"), AwAUI.Color.Parse("#24766B"), null, 14);
         using var result = renderer.Render("ishikawa-beta", context);

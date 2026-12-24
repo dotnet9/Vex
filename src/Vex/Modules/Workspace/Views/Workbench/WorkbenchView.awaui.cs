@@ -2154,14 +2154,14 @@ public sealed partial class WorkbenchView
     private void ShowExportError(string target, Exception error, Func<Task> retry)
     {
         CodeWF.Toolkit.Logging.Logger.Warn($"[Export] {error}", error);
-        var apply = new Action(() =>
+        var apply = new Action(() => Reactive.Batch(() =>
         {
             _exportRetry = retry;
             _exportError.Value = error.ToString();
             _exportErrorTarget.Value = target;
             _exportDetailExpanded.Value = false;
-        });
-        if (Root?.Host?.Dispatcher is { } dispatcher) dispatcher.Post(apply);
+        }));
+        if (Root?.Host?.Dispatcher is { } dispatcher && !dispatcher.CheckAccess()) dispatcher.Post(apply);
         else apply();
     }
 
@@ -2198,10 +2198,10 @@ public sealed partial class WorkbenchView
     private async Task CopyPlainTextAsync()
     {
         var selection = Vm.EditorSelection().Text is { Length: > 0 } seed
-            ? StreamMark.AwAUI.Selection.BlockText.PlainText(StreamMark.Core.Parsing.MarkdownParser.Parse(seed), null)
+            ? Modules.Workspace.Services.MarkdownViewExtensions.PlainText(StreamMark.Core.Parsing.MarkdownParser.Parse(seed), null)
             : Views.Workbench.PreviewPane.ReaderSelectionCopyQuery?.Invoke();
         var text = string.IsNullOrWhiteSpace(selection)
-            ? StreamMark.AwAUI.Selection.BlockText.PlainText(
+            ? Modules.Workspace.Services.MarkdownViewExtensions.PlainText(
                 StreamMark.Core.Parsing.MarkdownParser.Parse(Vm.Markdown ?? string.Empty), null)
             : selection!;
         var clipboard = Root?.Host?.Window.Clipboard;
