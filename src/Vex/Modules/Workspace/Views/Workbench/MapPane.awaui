@@ -90,7 +90,7 @@
                 }
             </div>
         }
-        @if (Graph() is { } current && current.Items.All(item => item.Node.Kind != "heading"))
+        @if (Graph() is { Items.Count: 1 } && string.IsNullOrWhiteSpace(Vm.Markdown))
         {
             <text class="map-empty-hint">@T(Lang.MapPane.MapEmptyHint)</text>
         }

@@ -170,6 +170,18 @@ public sealed class HeadlessMapTests : IDisposable
         Assert.Single(nodes);
         var text = string.Join("", CollectTexts(nodes[0]));
         Assert.Contains("未命名", text);
+        Assert.Single(root.RootElement.CollectByClass("map-empty-hint"));
+    }
+
+    [Theory]
+    [InlineData("# 标题")]
+    [InlineData("# 标题\n\n这段是正文。")]
+    [InlineData("这段是正文。")]
+    public void Map_ContentDoesNotShowEmptyHintOverNodes(string markdown)
+    {
+        var (root, _) = MountMap(markdown);
+        Assert.NotEmpty(root.RootElement.CollectByClass("map-node"));
+        Assert.Empty(root.RootElement.CollectByClass("map-empty-hint"));
     }
 
     [Fact]
