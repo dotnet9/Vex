@@ -1591,7 +1591,9 @@
       "MapStyleCapsule": "Capsule",
       "MapStyleUnderline": "Underline",
       "MapStyleMono": "Mono",
-      "MapEmptyHint": "No headings yet. Add headings in the document and the map will grow."
+      "MapEmptyTitle": "No headings yet",
+      "MapEmptyHint": "Type # Heading in the editor to add a section to the map.",
+      "MapReturnToEditor": "Back to editor"
     },
     "PresentationBar": {
       "WBPresentationZoom": "Presentation text size",

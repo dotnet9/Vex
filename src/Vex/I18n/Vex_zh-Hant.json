@@ -1591,7 +1591,9 @@
       "MapStyleCapsule": "膠囊",
       "MapStyleUnderline": "脈絡",
       "MapStyleMono": "黑白",
-      "MapEmptyHint": "暫無章節標題，回到正文添加標題後，導圖會自動生長。"
+      "MapEmptyTitle": "正文還沒有章節標題",
+      "MapEmptyHint": "在正文中輸入 # 標題，章節會出現在這裡。",
+      "MapReturnToEditor": "回到正文"
     },
     "PresentationBar": {
       "WBPresentationZoom": "簡報字號",

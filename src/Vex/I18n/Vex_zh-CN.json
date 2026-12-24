@@ -1591,7 +1591,9 @@
       "MapStyleCapsule": "胶囊",
       "MapStyleUnderline": "脉络",
       "MapStyleMono": "黑白",
-      "MapEmptyHint": "暂无章节标题，回到正文添加标题后，导图会自动生长。"
+      "MapEmptyTitle": "正文还没有章节标题",
+      "MapEmptyHint": "在正文中输入 # 标题，章节会出现在这里。",
+      "MapReturnToEditor": "回到正文"
     },
     "PresentationBar": {
       "WBPresentationZoom": "演示字号",

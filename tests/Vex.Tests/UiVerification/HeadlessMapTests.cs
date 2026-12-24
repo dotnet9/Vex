@@ -163,14 +163,13 @@ public sealed class HeadlessMapTests : IDisposable
     }
 
     [Fact]
-    public void Map_EmptyDocumentShowsVirtualRootOnly()
+    public void Map_EmptyDocumentOffersEditorInsteadOfCoveringTheVirtualRoot()
     {
-        var (root, _) = MountMap("");
-        var nodes = root.RootElement.CollectByClass("map-node");
-        Assert.Single(nodes);
-        var text = string.Join("", CollectTexts(nodes[0]));
-        Assert.Contains("未命名", text);
+        var (root, vm) = MountMap("");
+        Assert.Contains("未命名", vm.BuildChapterMap().Root.Title);
+        Assert.Empty(root.RootElement.CollectByClass("map-node"));
         Assert.Single(root.RootElement.CollectByClass("map-empty-hint"));
+        Assert.Single(root.RootElement.CollectByClass("map-empty-return"));
     }
 
     [Theory]

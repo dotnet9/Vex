@@ -1591,7 +1591,9 @@
       "MapStyleCapsule": "カプセル",
       "MapStyleUnderline": "下線",
       "MapStyleMono": "モノクロ",
-      "MapEmptyHint": "見出しがまだありません。本文で見出しを追加するとマップが育ちます。"
+      "MapEmptyTitle": "見出しがまだありません",
+      "MapEmptyHint": "本文に「# 見出し」と入力すると、ここに章が表示されます。",
+      "MapReturnToEditor": "本文に戻る"
     },
     "PresentationBar": {
       "WBPresentationZoom": "プレゼン文字サイズ",

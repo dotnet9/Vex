@@ -64,7 +64,15 @@
                 <PaintSurface Class="map-minimap-surface" @ref="_minimap" Draw="DrawMinimap" />
             </div>
         }
-        @if (Graph() is { } graph)
+        @if (PresentSection is null && string.IsNullOrWhiteSpace(Vm.Markdown))
+        {
+            <div class="map-empty-hint">
+                <text class="map-empty-title">@T(Lang.MapPane.MapEmptyTitle)</text>
+                <text class="map-empty-description">@T(Lang.MapPane.MapEmptyHint)</text>
+                <Button Class="map-empty-return" @onclick='() => Vm.SetLayout("instant")'>@T(Lang.MapPane.MapReturnToEditor)</Button>
+            </div>
+        }
+        else if (Graph() is { } graph)
         {
             <div class="map-scene" @ref="_scene" data-map-style="@Vm.MapStyle" style="@SceneStyle(graph)">
                 <Svg Class="map-links" Document="@LinksDocument(graph)" Style="@LinksStyle(graph)" />
@@ -89,10 +97,6 @@
                     </div>
                 }
             </div>
-        }
-        @if (Graph() is { Items.Count: 1 } && string.IsNullOrWhiteSpace(Vm.Markdown))
-        {
-            <text class="map-empty-hint">@T(Lang.MapPane.MapEmptyHint)</text>
         }
         @if (_dragging && DropPreview() is { } preview)
         {
@@ -542,11 +546,37 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        max-width: 60%;
-        color: var(--muted);
-        font-size: 12.5px;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        gap: 10px;
+        width: 300px;
+        max-width: calc(100% - 32px);
+        padding: 20px;
+        background-color: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--vex-radius-md);
         text-align: center;
-        pointer-events: none;
+        z-index: 8;
+    }
+
+    .map-empty-title {
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .map-empty-description {
+        font-size: 11px;
+        line-height: 1.75;
+        color: var(--muted);
+    }
+
+    .ws-root .map-empty-hint .aw-button.map-empty-return {
+        border: none;
+        background-color: transparent;
+        color: var(--accent);
+        font-size: 12px;
+        padding: 0;
     }
 
     .map-legend {

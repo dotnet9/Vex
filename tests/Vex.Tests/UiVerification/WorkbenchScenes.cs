@@ -466,6 +466,13 @@ public sealed partial class WorkbenchParityTests
                     && revealed.Top >= bounds.Top - 1 && revealed.Bottom <= bounds.Bottom + 1,
                     $"focused node {revealed}, viewport {bounds}");
                 Assert.Equal(sample, vm.Markdown);
+                vm.SetMarkdown(string.Empty);
+                var prompt = WaitFor("map-empty-return");
+                Assert.Empty(root.RootElement.CollectByClass("map-node"));
+                Click(prompt);
+                WaitFor("instant-pane-root");
+                Assert.Equal("instant", vm.Layout);
+                Assert.Equal(string.Empty, vm.Markdown);
             }
             if (number == 37)
             {
