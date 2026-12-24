@@ -288,6 +288,29 @@ public sealed class ReaderSelectionTests : IDisposable
     }
 
     [Fact]
+    public void ReadingTable_UsesContentWidthsAndZoomWithoutChangingSurroundingText()
+    {
+        const string source = "正文\n\n| 项 | 比较长的说明文字 |\n| --- | ---: |\n| 甲 | 选择这段正文 |\n\n尾段";
+        var (root, vm, _, clock, platform, host) = MountReaderWithView(source);
+        ISelectableSegment Get(string text) => Segments(host).First(item => item.Text == text);
+        float Advance(string text)
+        {
+            var segment = Get(text);
+            return segment.GetCharacterBounds(1).Left - segment.GetCharacterBounds(0).Left;
+        }
+        var shortCell = Get("项").Element!.GetBoundingClientRect();
+        var longCell = Get("比较长的说明文字").Element!.GetBoundingClientRect();
+        Assert.True(longCell.Width > shortCell.Width, $"first {shortCell}, second {longCell}");
+        var normal = Advance("正文");
+        var small = Advance("选择这段正文");
+        Assert.InRange(small / normal, 0.68f, 0.82f);
+        vm.SetReadingZoom(150);
+        PumpAll(platform, clock, root);
+        Assert.InRange(Advance("选择这段正文") / small, 1.38f, 1.62f);
+        Assert.Equal(source, vm.Markdown);
+    }
+
+    [Fact]
     public async Task ReadingActions_TargetTheVisibleTableAndReleaseStaleControls()
     {
         const string second = "| 表二 | 备注 |\n| --- | --- |\n| **乙** | 末行 |";
