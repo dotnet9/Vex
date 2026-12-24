@@ -889,6 +889,14 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         }
     }
 
+    private void OnTaskKeyDown(KeyEvent e, Vex.Modules.Workspace.ViewModels.InstantBlock block)
+    {
+        if (e.Key != " " || e.Modifiers != AwAUI.Platform.KeyModifiers.None) return;
+        e.PreventDefault();
+        e.StopPropagation();
+        if (!e.IsRepeat) Vm.ToggleDocumentTask(block);
+    }
+
     private void OnTaskToggle(object? sender, StreamMark.AwAUI.TaskToggleRequestedEventArgs request)
     {
         if (sender is not MarkdownView view || _scroll.Current is not { } scroll ||

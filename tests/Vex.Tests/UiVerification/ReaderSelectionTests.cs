@@ -188,6 +188,28 @@ public sealed class ReaderSelectionTests : IDisposable
     }
 
     [Fact]
+    public void InstantPlainTask_SpaceTogglesOnlyTheFocusedTask()
+    {
+        var (root, vm, window, clock, platform) = Mount("light");
+        const string prefix = "- [ ] 同名\n\n独立段落\n\n";
+        const string source = prefix + "- [ ] 同名";
+        vm.SetMarkdown(source);
+        vm.SetLayout("instant");
+        PumpAll(platform, clock, root);
+        var tasks = root.RootElement.CollectByClass("task-mark");
+        Assert.Equal(2, tasks.Count);
+        Assert.Contains(tasks[1], root.FocusManager.GetTabOrder(root.RootElement));
+        tasks[1].Focus();
+        window.TypeKey(PhysicalKey.Space);
+        PumpAll(platform, clock, root);
+        Assert.Equal(prefix + "- [x] 同名", vm.Markdown);
+        vm.Undo();
+        Assert.Equal(source, vm.Markdown);
+        vm.Redo();
+        Assert.Equal(prefix + "- [x] 同名", vm.Markdown);
+    }
+
+    [Fact]
     public void InstantRichTask_OnlyTogglesTheClickedBlock()
     {
         var (root, vm, window, clock, platform) = Mount("light");

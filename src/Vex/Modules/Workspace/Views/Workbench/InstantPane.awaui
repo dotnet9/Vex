@@ -97,7 +97,7 @@
                             <path d="M2 11h6" />
                         </svg>
                     </div>
-                    <div class="@(block.Checked == true ? "task-mark checked" : "task-mark")" role="checkbox" aria-checked="@(block.Checked == true ? "true" : "false")" aria-label="@block.Plain" @onclick="() => Vm.ToggleDocumentTask(block)">
+                    <div class="@(block.Checked == true ? "task-mark checked" : "task-mark")" role="checkbox" tabindex="0" aria-checked="@(block.Checked == true ? "true" : "false")" aria-label="@block.Plain" @onclick="() => Vm.ToggleDocumentTask(block)" @onkeydown="e => OnTaskKeyDown(e, block)">
                         <div class="task-dot"></div>
                     </div>
                     @if (PlainSegments(block, out var taskSelected) is { } taskSegments)
@@ -614,6 +614,11 @@
         border: 1px solid color-mix(in srgb, var(--fg) 20%, var(--paper));
         border-radius: 3px;
         padding: 3px;
+    }
+
+    .task-mark:focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
     }
 
     .task-mark.checked {
