@@ -1,0 +1,35 @@
+name: Visual matrix
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  workbench:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: design/tests/package-lock.json
+      - run: npm ci
+        working-directory: design/tests
+      - run: npx playwright install chromium
+        working-directory: design/tests
+      - run: dotnet build tests/Vex.Tests -c Debug --nologo
+      - name: Capture and compare workbench
+        run: node tests/Vex.Tests/UiVerification/visual-matrix.cjs "${{ runner.temp }}/visual" all
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-matrix-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/visual
+          if-no-files-found: error
+          retention-days: 7

@@ -4,6 +4,13 @@ const {chromium} = require('playwright');
 const base = process.env.VEX_PREVIEW_URL || 'http://127.0.0.1:4317/design/';
 const output = path.resolve(process.argv[2] || path.join(__dirname, '../../artifacts/prototype-parity'));
 const sample = fs.readFileSync(path.join(__dirname, 'fixtures/parity-sample.md'), 'utf8');
+const env = process.env;
+const width = Number(env.VEX_PARITY_WIDTH || 1440);
+const height = Number(env.VEX_PARITY_HEIGHT || 900);
+const scale = Number(env.VEX_PARITY_SCALE || 1);
+const params = new URLSearchParams({preview:'1', lang:env.VEX_PARITY_LANGUAGE || 'zh-CN',
+  theme:env.VEX_PARITY_THEME || 'light', palette:env.VEX_PARITY_PALETTE || 'indigo',
+  typography:env.VEX_PARITY_TYPOGRAPHY || 'Simple'});
 const scenes = [
   '01-instant', '02-source', '03-read', '04-map', '05-source-render', '06-three',
   '07-appearance-menu', '08-preferences', '09-typography-gallery', '10-presentation', '11-templates',
@@ -21,8 +28,12 @@ async function prepare(page, n) {
   const action = key => page.evaluate(k => VexProto.handleAction(k), key);
   const visible = selector => page.locator(selector).first().waitFor({state:'visible'});
   const scenario = n === 40 ? '&scenario=empty' : '';
-  await page.goto(base + 'Vex.html?preview=1&lang=zh-CN&theme=light&palette=indigo&typography=Simple' + scenario, {waitUntil:'domcontentloaded'});
+  await page.goto(base + 'Vex.html?' + params + scenario, {waitUntil:'domcontentloaded'});
   await page.waitForFunction(() => window.VexWorkspace && window.VexChapters && window.VexWorkbench);
+  const bounds = await page.locator('.app-window').boundingBox();
+  if (bounds && (bounds.width !== width || bounds.height !== height)) {
+    await page.setViewportSize({width:width+Math.round(2*bounds.x),height:height+Math.round(2*bounds.y)});
+  }
   if (n === 40) return visible('.workspace-empty #workspace-welcome');
   await page.evaluate(text => {
     window.VexUpdate?.setScenario?.('current');
@@ -94,7 +105,7 @@ async function prepare(page, n) {
       await click('[data-action="typography"]:not([hidden])');
       return visible('#typography-panel');
     case 10:
-      await page.setViewportSize({width:1440,height:900});
+      await page.setViewportSize({width,height});
       await page.keyboard.press('F6');
       return visible('.vex-deck .deck-stage article');
     case 11:
@@ -118,15 +129,17 @@ async function prepare(page, n) {
       await visible('[data-workflow="recover"]');
       if (n === 28) { await click('[data-workflow="recover"]'); await visible('.workflow-dialog[open]'); }
       return;
-    case 35:
+    case 35: {
       await page.keyboard.press('F1');
       await visible('.cp-input:focus');
-      await page.locator('.cp-input').fill('导出');
-      return page.waitForFunction(() => {
+      const query = await page.evaluate(() => VexL.label('导出'));
+      await page.locator('.cp-input').fill(query);
+      return page.waitForFunction(value => {
         const results = [...document.querySelectorAll('.cp-item .cp-label')];
-        return document.querySelector('.cp-input')?.value === '导出' && results.length &&
-          results.every(el => el.innerText.includes('导出'));
-      });
+        return document.querySelector('.cp-input')?.value === value && results.length &&
+          results.every(el => el.innerText.toLowerCase().includes(value.toLowerCase()));
+      }, query);
+    }
     case 36:
       await action('insert-mermaid-picker');
       await visible('.dg-thumb.ready');
@@ -142,7 +155,7 @@ async function prepare(page, n) {
       await click('.titlebar-document');
       return visible('#document-save-details');
     case 41:
-      await page.locator('#instant-content').click({button:'right',position:{x:300,y:200}});
+      await page.locator('#instant-content p').first().click({button:'right'});
       return visible('.vex-element-menu');
     default: throw new Error('Missing scene ' + n);
   }
@@ -151,7 +164,7 @@ async function prepare(page, n) {
 async function capture(browser, name) {
   const destination = path.join(output, name + '.png');
   fs.rmSync(destination, {force:true});
-  const page = await browser.newPage({viewport:{width:1488,height:948}, deviceScaleFactor:1});
+  const page = await browser.newPage({viewport:{width:width+48,height:height+48}, deviceScaleFactor:scale});
   page.setDefaultTimeout(10000);
   const n = Number(name.slice(0,2));
   try {
@@ -163,6 +176,23 @@ async function capture(browser, name) {
       document.activeElement?.blur();
     });
     await page.waitForTimeout(160);
+    const geometry = await page.evaluate(() => {
+      const origin = document.querySelector('.app-window').getBoundingClientRect();
+      const boxes = {};
+      for (const selector of ['.app-window','.file-row','#instant-content table','#reading-pane h2','#reading-pane table',
+        '.menu-flyout','.submenu','.git-right','.git-image-stage','.cp-input','#map-settings','#chapter-title-input',
+        '#node-inspector','.vex-element-menu','.dg-picker','#document-save-details']) {
+        const el = [...document.querySelectorAll(selector)].find(e=>e.getClientRects().length);
+        if (!el) continue;
+        const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+        boxes[selector] = {x:r.x-origin.x,y:r.y-origin.y,width:r.width,height:r.height,
+          font:s.fontSize,line:s.lineHeight,padding:s.padding,radius:s.borderRadius};
+      }
+      const {theme,palette,typography} = document.documentElement.dataset;
+      return {theme,palette,typography,lang:VexL.culture,scale:devicePixelRatio,boxes};
+    });
+    if (['theme','palette','typography','lang'].some(key=>geometry[key] !== params.get(key)) || geometry.scale !== scale)
+      throw Error(JSON.stringify(geometry));
     const state = await page.evaluate(() => ({
       text: VexWorkbench.text,
       offsets: [...document.querySelectorAll('.reading-scroll,.instant-scroll,.source-scroll')].some(el => el.getClientRects().length && (el.scrollTop || el.scrollLeft)),
@@ -171,8 +201,10 @@ async function capture(browser, name) {
     if (state.offsets || state.dialogs > 1 || state.text.replace(/\r\n/g,'\n') !== (n === 40 ? '' : sample.replace(/\r\n/g,'\n')))
       throw new Error('Unexpected state: ' + JSON.stringify({...state,text:state.text.length}));
     const options = {path:destination, animations:'disabled'};
-    if (n === 10) await page.screenshot(options);
-    else await page.locator('.app-window').screenshot(options);
+    const png = n === 10 ? await page.screenshot(options) : await page.locator('.app-window').screenshot(options);
+    if (png.readUInt32BE(16) !== width*scale || png.readUInt32BE(20) !== height*scale)
+      throw Error('Unexpected image dimensions ' + png.readUInt32BE(16) + 'x' + png.readUInt32BE(20));
+    fs.writeFileSync(destination+'.json',JSON.stringify(geometry));
     console.log('CAPTURED ' + name);
   } finally {
     await page.close();

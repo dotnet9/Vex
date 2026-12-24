@@ -1,0 +1,83 @@
+using System.Globalization;
+using System.Text.Json;
+using AwAUI.UI;
+using Xunit;
+
+namespace Vex.Tests.UiVerification;
+
+internal sealed record VisualProfile(int Width, int Height, double Scale, string Theme, string Palette, string Typography, string Language)
+{
+    public static VisualProfile FromEnvironment()
+    {
+        static string Read(string key, string fallback) => Environment.GetEnvironmentVariable("VEX_PARITY_" + key) ?? fallback;
+        return new(
+            int.Parse(Read("WIDTH", "1440"), CultureInfo.InvariantCulture),
+            int.Parse(Read("HEIGHT", "900"), CultureInfo.InvariantCulture),
+            double.Parse(Read("SCALE", "1"), CultureInfo.InvariantCulture),
+            Read("THEME", "light"), Read("PALETTE", "indigo"), Read("TYPOGRAPHY", "Simple"), Read("LANGUAGE", "zh-CN"));
+    }
+
+    public void AssertLayout(Element root, int number)
+    {
+        var pixel = 1 / Scale + 0.001;
+        void Within(string name)
+        {
+            var box = root.ByClass(name).GetBoundingClientRect();
+            Assert.True(box.X >= -pixel && box.Y >= -pixel && box.Width > 0 && box.Height > 0 &&
+                box.X + box.Width <= Width + pixel && box.Y + box.Height <= Height + pixel, $"{name} {box} exceeds {Width}×{Height}");
+        }
+
+        if (number == 41)
+        {
+            Within("block-context-menu");
+            Within("act-block-delete");
+            var menu = root.ByClass("block-context-menu").GetBoundingClientRect();
+            Assert.InRange(Math.Abs(menu.Width - 254), 0, pixel);
+            Assert.True(menu.Height <= 246 + pixel);
+        }
+        if (number is >= 30 and <= 32)
+        {
+            var main = root.ByClass("git-main").GetBoundingClientRect();
+            var right = root.ByClass("git-right").GetBoundingClientRect();
+            Assert.InRange(Math.Abs(main.X + main.Width - right.X - right.Width), 0, pixel);
+        }
+        if (number is 16 or 17 or 18)
+        {
+            var name = number == 16 ? "recent-list" : number == 17 ? "export-list" : "encoding-list";
+            Within(name);
+            var child = root.ByClass(name).GetBoundingClientRect();
+            var parent = root.ByClass("file-flyout").GetBoundingClientRect();
+            Assert.True(child.X >= parent.X + parent.Width || child.X + child.Width <= parent.X);
+        }
+        if (number == 37)
+        {
+            Within("map-settings-pop");
+            Assert.InRange(Math.Abs(root.ByClass("map-summary-length").GetBoundingClientRect().Width - 68), 0, pixel);
+        }
+        if (number == 38)
+        {
+            Within("node-inspector");
+            var input = root.ByClass("chapter-title-input").GetBoundingClientRect();
+            var row = root.ByClass("chapter-title-row").GetBoundingClientRect();
+            Assert.True(input.Width >= 200);
+            Assert.InRange(Math.Abs(row.X + row.Width - input.X - input.Width), 0, pixel);
+        }
+    }
+
+    public void WriteGeometry(Element root, string file)
+    {
+        var boxes = new Dictionary<string, object>();
+        foreach (var name in new[] { "file-row", "grid-lines", "grid-cell", "preview-pane", "instant-pane-root", "file-flyout",
+            "export-list", "recent-list", "encoding-list", "git-main", "git-left", "git-right", "git-diff-row", "git-image-cols",
+            "palette-box", "map-summary-length", "map-settings-pop", "node-inspector", "chapter-title-input", "chapter-title-row",
+            "inspector-close", "block-context-menu", "act-block-delete", "save-details", "find-bar", "settings-box", "dg-card" })
+        {
+            if (root.CollectByClass(name).FirstOrDefault() is not { } element) continue;
+            var r = element.GetBoundingClientRect();
+            var css = element.ComputedStyle;
+            boxes[name] = new { x = r.X, y = r.Y, width = r.Width, height = r.Height, font = css?.FontSize,
+                line = css?.LineHeight.ToString(), padding = css?.PaddingLeft.ToString(), radius = css?.BorderTopLeftRadius.ToString() };
+        }
+        File.WriteAllText(file, JsonSerializer.Serialize(new { profile = this, boxes }));
+    }
+}

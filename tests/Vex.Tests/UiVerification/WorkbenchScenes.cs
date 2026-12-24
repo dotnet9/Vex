@@ -21,51 +21,38 @@ namespace Vex.Tests.UiVerification;
 
 public sealed partial class WorkbenchParityTests
 {
+    public static TheoryData<string> VisualScenes()
+    {
+        string[] scenes =
+        [
+            "01-instant", "02-source", "03-read",
+            "04-map", "05-source-render", "06-three",
+            "07-appearance-menu", "08-preferences", "09-typography-gallery",
+            "10-presentation", "11-templates", "12-find",
+            "13-replace", "14-file-menu", "15-view-menu",
+            "16-submenu-recent", "17-submenu-export", "18-submenu-encoding",
+            "19-dlg-rename", "20-dlg-delete", "21-dlg-about",
+            "22-dlg-error", "23-dlg-error-detail", "24-notice-save-error",
+            "25-dialog-compare", "26-notice-external", "27-notice-drafts",
+            "28-dialog-recover", "29-git-hero", "30-git-changes",
+            "31-git-diff", "32-git-diff-image", "33-git-history",
+            "34-git-branch-pop", "35-palette-filtered", "36-mermaid-picker",
+            "37-map-settings", "38-node-inspector", "39-save-details",
+            "40-welcome-empty", "41-element-context-menu",
+        ];
+        var filter = Environment.GetEnvironmentVariable("VEX_PARITY_SCENES")?.Split(',', StringSplitOptions.RemoveEmptyEntries);
+        var result = new TheoryData<string>();
+        foreach (var scene in scenes)
+            if (filter is not { Length: > 0 } || filter.Contains(scene[..2])) result.Add(scene);
+        return result;
+    }
+
     [Theory]
-    [InlineData("01-instant")]
-    [InlineData("02-source")]
-    [InlineData("03-read")]
-    [InlineData("04-map")]
-    [InlineData("05-source-render")]
-    [InlineData("06-three")]
-    [InlineData("07-appearance-menu")]
-    [InlineData("08-preferences")]
-    [InlineData("09-typography-gallery")]
-    [InlineData("10-presentation")]
-    [InlineData("11-templates")]
-    [InlineData("12-find")]
-    [InlineData("13-replace")]
-    [InlineData("14-file-menu")]
-    [InlineData("15-view-menu")]
-    [InlineData("16-submenu-recent")]
-    [InlineData("17-submenu-export")]
-    [InlineData("18-submenu-encoding")]
-    [InlineData("19-dlg-rename")]
-    [InlineData("20-dlg-delete")]
-    [InlineData("21-dlg-about")]
-    [InlineData("22-dlg-error")]
-    [InlineData("23-dlg-error-detail")]
-    [InlineData("24-notice-save-error")]
-    [InlineData("25-dialog-compare")]
-    [InlineData("26-notice-external")]
-    [InlineData("27-notice-drafts")]
-    [InlineData("28-dialog-recover")]
-    [InlineData("29-git-hero")]
-    [InlineData("30-git-changes")]
-    [InlineData("31-git-diff")]
-    [InlineData("32-git-diff-image")]
-    [InlineData("33-git-history")]
-    [InlineData("34-git-branch-pop")]
-    [InlineData("35-palette-filtered")]
-    [InlineData("36-mermaid-picker")]
-    [InlineData("37-map-settings")]
-    [InlineData("38-node-inspector")]
-    [InlineData("39-save-details")]
-    [InlineData("40-welcome-empty")]
-    [InlineData("41-element-context-menu")]
+    [MemberData(nameof(VisualScenes))]
     public void CaptureIsolatedScene(string scene)
     {
         var output = Environment.GetEnvironmentVariable("VEX_PARITY_OUTPUT");
+        var profile = VisualProfile.FromEnvironment();
         var directory = Directory.CreateTempSubdirectory("vex-scene-");
         var number = int.Parse(scene[..2], System.Globalization.CultureInfo.InvariantCulture);
         try
@@ -75,9 +62,12 @@ public sealed partial class WorkbenchParityTests
             var files = new FileTreeService(store);
             var theme = new ThemeService();
             var drafts = new AutoSaveDraftService(Path.Combine(directory.FullName, "drafts"));
-            theme.SetPalette("indigo");
+            theme.SetPalette(profile.Palette);
+            theme.Set(profile.Theme);
+            var language = new I18nService();
+            language.SetCulture(profile.Language);
             var recent = new RecentFilesService(Path.Combine(directory.FullName, "recent.json"));
-            var vm = new WorkbenchViewModel(store, files, new I18nService(),
+            var vm = new WorkbenchViewModel(store, files, language,
                 recent,
                 drafts,
                 theme, new WorkspaceRootsService(files),
@@ -118,8 +108,12 @@ public sealed partial class WorkbenchParityTests
                 2 => "source", 3 => "read", 4 or 37 or 38 => "map",
                 5 => "source-render", 6 => "three", _ => "instant"
             });
-            var platform = new HeadlessPlatform { DefaultScale = 1 };
-            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
+            vm.SetTypography(profile.Typography);
+            Assert.Equal(profile.Typography, vm.TypographyKey);
+            Assert.Equal(profile.Palette, theme.Palette);
+            Assert.Equal(profile.Language, language.Culture);
+            var platform = new HeadlessPlatform { DefaultScale = profile.Scale };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(profile.Width, profile.Height) });
             using var renderer = new SoftwareRenderBackend();
             var clock = new ManualUIClock();
             var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
@@ -220,9 +214,9 @@ public sealed partial class WorkbenchParityTests
                 case 35:
                     vm.RunCommand("view.commands");
                     Click(WaitFor("palette-input"));
-                    window.SendText("导出");
+                    window.SendText(vm.T(Lang.WorkbenchView.Export));
                     Pump();
-                    Assert.Equal("导出", vm.PaletteQuery);
+                    Assert.Equal(vm.T(Lang.WorkbenchView.Export), vm.PaletteQuery);
                     break;
                 case 36:
                     Click(root.RootElement.ByAriaLabel(vm.T(Lang.FormatToolbar.MenuMermaid)));
@@ -277,15 +271,41 @@ public sealed partial class WorkbenchParityTests
             {
                 var titles = root.RootElement.CollectByClass("palette-title");
                 Assert.NotEmpty(titles);
-                Assert.All(titles, title => Assert.Contains("导出", title.TextContent));
+                Assert.All(titles, title => Assert.Contains(vm.PaletteQuery, title.TextContent, StringComparison.OrdinalIgnoreCase));
             }
             if (number == 32) Assert.Equal(2, root.RootElement.CollectByClass("git-art").Count);
-            if (number == 41) Assert.Equal(254, control.GetBoundingClientRect().Width);
+            profile.AssertLayout(root.RootElement, number);
             if (number == 28) Assert.Contains("昨日写作手记", control.TextContent);
+            Assert.Equal(profile.Theme, theme.Theme);
+            Assert.Equal((int)(profile.Width * profile.Scale), window.Framebuffer!.Width);
+            Assert.Equal((int)(profile.Height * profile.Scale), window.Framebuffer.Height);
             if (!string.IsNullOrWhiteSpace(output))
             {
                 Directory.CreateDirectory(output);
+                profile.WriteGeometry(root.RootElement, Path.Combine(output, scene + ".png.json"));
                 PngCodec.Save(window.Framebuffer!, Path.Combine(output, scene + ".png"));
+            }
+            if (number == 1 && string.IsNullOrEmpty(output))
+            {
+                var original = control.GetBoundingClientRect();
+                foreach (var scale in new[] { 1d, 1.5, 2, 1.25, 1 })
+                {
+                    window.Resize(window.ClientSize, scale);
+                    for (var i = 0; i < 6; i++) Pump();
+                    Assert.Equal((int)(profile.Width * scale), window.Framebuffer!.Width);
+                    Assert.InRange(Math.Abs(control.GetBoundingClientRect().Width - original.Width), 0, 1);
+                    Assert.Equal(sample, vm.Markdown);
+                }
+                Click(WaitFor("appearance-trigger"));
+                foreach (var mode in new[] { "light", "dark", "system", "light" })
+                {
+                    theme.Set(mode);
+                    if (mode == "system") theme.SetSystemDark(true);
+                    for (var i = 0; i < 5; i++) Pump();
+                    Assert.Equal(mode == "light" ? "light" : "dark", theme.Theme);
+                    Assert.NotEmpty(root.RootElement.CollectByClass("appearance-popup"));
+                }
+                Assert.Empty(errors);
             }
             if (number == 1 && Environment.GetEnvironmentVariable("VEX_GUIDE_ASSETS") is { Length: > 0 } assets)
             {
