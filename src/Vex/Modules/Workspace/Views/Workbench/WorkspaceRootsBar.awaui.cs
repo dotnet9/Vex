@@ -12,9 +12,11 @@ public sealed partial class WorkspaceRootsBar
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
     public int LanguageVersion { get; set; }
-    private readonly State<bool> _showRoots = new(false);
+    public string? ListMode { get; set; }
+    public Action? ListModeToggled { get; set; }
+    public Action? OpenFolderRequested { get; set; }
 
-    private void ToggleRoots() => _showRoots.Value = !_showRoots.Peek();
+    private void ToggleListMode() => ListModeToggled?.Invoke();
 
     private readonly State<bool> _showSort = new(false);
     private static readonly (string Key, string Label)[] SortChoices =
@@ -30,15 +32,21 @@ public sealed partial class WorkspaceRootsBar
 
     private void ToggleSort() => _showSort.Value = !_showSort.Peek();
 
-    private readonly State<bool> _showRecentFolders = new(false);
+    private readonly State<bool> _showAddMenu = new(false);
 
-    private void ToggleRecentFolders() => _showRecentFolders.Value = !_showRecentFolders.Peek();
+    private void ToggleAddMenu() => _showAddMenu.Value = !_showAddMenu.Peek();
 
     private void ChooseRecentFolder(string path)
     {
-        _showRecentFolders.Value = false;
+        _showAddMenu.Value = false;
         Vm.TryOpenRecentFolder(path);
         Invalidate();
+    }
+
+    private void OpenFolderFromMenu()
+    {
+        _showAddMenu.Value = false;
+        OpenFolderRequested?.Invoke();
     }
 
     private void ChooseSort(string key)
@@ -73,36 +81,4 @@ public sealed partial class WorkspaceRootsBar
     }
 
     private string T(string key) => Vm.T(key);
-
-    private void ActivateRoot(string path)
-    {
-        Vm.ActivateWorkspaceRoot(path);
-    }
-
-    public Action<string>? RemoveRequested { get; set; }
-
-    private void RemoveRoot(string path)
-    {
-        _showRoots.Value = false;
-        RemoveRequested?.Invoke(path);
-    }
-
-    private void RetryWatcher(string path)
-    {
-        _showRoots.Value = false;
-        Vm.RetryWatcher(path);
-    }
-    private async Task AddRootAsync()
-    {
-        var storage = Root?.Host?.Window.StorageProvider;
-        if (storage is null)
-        {
-            return;
-        }
-        var folder = await storage.OpenFolderAsync(new FilePickerOptions { Title = T(Lang.WorkbenchView.WorkspaceAddRoot) });
-        if (folder is not null)
-        {
-            Vm.MountRoot(folder.Path);
-        }
-    }
 }

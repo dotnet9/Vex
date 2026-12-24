@@ -77,21 +77,6 @@
                             <path d="m12 15 4 4" />
                         </svg>
                     </Button>
-                    <Button Class="panel-close files-toggle" AriaLabel="@T(_fileListMode.Value == "list" ? Lang.WorkbenchView.SwitchToTreeView : Lang.WorkbenchView.SwitchToListView)" @onclick="ToggleFileListMode">
-                        @if (_fileListMode.Value == "list")
-                        {
-                            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-                            </svg>
-                        }
-                        else
-                        {
-                            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                                <path d="M8 6h13M8 12h13M8 18h13" />
-                                <path d="M3 6h.01M3 12h.01M3 18h.01" />
-                            </svg>
-                        }
-                    </Button>
                 </div>
                 @if (string.IsNullOrWhiteSpace(_searchQuery.Value) || _searchBody.Value is false)
                 {
@@ -107,7 +92,7 @@
                 {
                     <text class="search-empty">@T(_searchBusy?.State.Value == true ? Lang.WorkbenchView.SidebarFilesLoading : Lang.CommandPalette.QuickOpenEmpty)</text>
                 }
-                <WorkspaceRootsBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" RemoveRequested="RequestRemoveRoot" />
+                <WorkspaceRootsBar Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" ListMode="@_fileListMode.Value" ListModeToggled="ToggleFileListMode" OpenFolderRequested="() => _ = OpenFolderAsync()" />
             </div>
             <div class="sidebar-splitter" role="separator" aria-label="@T(Lang.WorkbenchView.SidebarResize)" tabindex="0" @onpointerdown="OnSidebarResizeStart">
                 <div class="splitter-pill" aria-hidden="true"></div>
@@ -192,7 +177,9 @@
                 }
                 @if (Vm.GuideMode is "live" && _spotlight.Value.Count > 0 && _spotlight.Value[0] is { } cursorHole)
                 {
-                    <div class="guide-cursor" aria-hidden="true" style="left:@((cursorHole.X + cursorHole.Width - 10f).ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@((cursorHole.Y - 10f).ToString(System.Globalization.CultureInfo.InvariantCulture))px;"><span class="guide-cursor-beam"></span></div>
+                    <div class="guide-cursor" aria-hidden="true" style="left:@((cursorHole.X + cursorHole.Width - 10f).ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@((cursorHole.Y - 10f).ToString(System.Globalization.CultureInfo.InvariantCulture))px;">
+                        <span class="guide-cursor-beam"></span>
+                    </div>
                 }
             </div>
             <GuideBar Hint="@_guideHint.Value" Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" Spot="@_guideCard.Value" />
@@ -235,17 +222,20 @@
         <div class="overlay-layer">
             <div class="app-dialog" role="alertdialog" aria-modal="true">
                 <DialogScope Cancel="CancelGuardOpen" />
-                <div class="dlg-titlebar">
-                    <text class="dlg-title">@T(Lang.WorkbenchView.StatusUnsavedChangesNeedDecision)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CancelGuardOpen">×</Button>
-                </div>
                 <div class="dlg-body">
+                    <text class="dlg-heading">@T(Lang.SettingsPane.Save)</text>
                     <text class="dlg-msg">@_guardMessage</text>
-                    <text class="dlg-path">@Vm.FilePath</text>
-                    <div class="dlg-actions">
+                    <text class="dlg-msg">@T(Lang.WorkbenchView.DialogLoseChangesHint)</text>
+                    @if (!string.IsNullOrEmpty(Vm.FilePath))
+                    {
+                        <text class="dlg-path">@Vm.FilePath</text>
+                    }
+                    <div class="dlg-actions split">
+                        <span>
+                            <Button Class="dlg-btn primary guard-save" @onclick="SaveAndOpenAsync">@T(Lang.SettingsPane.Save)</Button>
+                            <Button Class="dlg-btn guard-discard" @onclick="DiscardAndOpenAsync">@T(Lang.WorkbenchView.DialogDiscardAndSwitch)</Button>
+                        </span>
                         <Button Class="dlg-btn guard-cancel" @onclick="CancelGuardOpen">@T(Lang.WorkbenchView.Cancel)</Button>
-                        <Button Class="dlg-btn danger guard-discard" @onclick="DiscardAndOpenAsync">@T(Lang.WorkbenchView.DialogDiscardAndSwitch)</Button>
-                        <Button Class="dlg-btn primary guard-save" @onclick="SaveAndOpenAsync">@T(Lang.SettingsPane.Save)</Button>
                     </div>
                 </div>
             </div>
@@ -432,7 +422,10 @@
                 <div class="dlg-body">
                     <div class="dlg-title dlg-title-warn">
                         <span class="dlg-ico warn" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <polyline points="3 6 5 6 21 6" />
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            </svg>
                         </span>
                         @T(Lang.WorkbenchView.DeleteConfirmationTitle)
                     </div>
@@ -1133,6 +1126,12 @@
         gap: 8px;
         margin-top: 18px;
     }
+
+    .dlg-actions.split { justify-content: space-between; }
+
+    .dlg-actions.split > span { display: flex; gap: 8px; }
+
+    .dlg-heading { font-size: 15px; font-weight: 600; color: var(--fg); margin: 0; }
 
     .detail-box {
         margin-top: 14px;

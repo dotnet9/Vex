@@ -295,7 +295,7 @@ public sealed partial class WorkbenchView
 
     private void LoadDetectedDraft()
     {
-        if (Vm.DetectedDraft is { } draft) OpenDraft(draft);
+        Vm.RestoreDetectedDraft();
     }
 
     [CodeWF.Toolkit.EventBus.EventHandler]

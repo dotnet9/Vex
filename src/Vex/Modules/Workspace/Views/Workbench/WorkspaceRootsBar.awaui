@@ -1,50 +1,29 @@
 <div class="roots-bar">
-    @if (_showRoots.Value)
+    @if (_showAddMenu.Value)
     {
-        <div class="menu-dismiss" @onclick="ToggleRoots"></div>
-        <div class="roots-menu">
-            @if (_roots?.Value is { Count: > 0 } roots)
+        <div class="menu-dismiss" @onclick="ToggleAddMenu"></div>
+        <div class="files-add-menu" role="menu" aria-label="@T(Lang.TitleBar.AddFolderToWorkspace)">
+            <div class="files-add-item" role="menuitem" @onclick="OpenFolderFromMenu">
+                <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                </svg>
+                <text>@T(Lang.FileTreeView.OpenFolder)</text>
+            </div>
+            @if (Vm.RecentFolderPaths is { Count: > 0 } recentFolders)
             {
-                @foreach (var path in roots)
+                <div class="menu-sep" role="separator"></div>
+                @foreach (var path in recentFolders)
                 {
-                    <div @key="path" class="root-row @(path == _activeRoot?.Value ? "root-active" : null)">
-                        <text class="root-name" @onclick="() => ActivateRoot(path)">@System.IO.Path.GetFileName(path)</text>
-                        <div class="root-actions">
-                            <Button Class="root-retry" AriaLabel="@T(Lang.WorkbenchViewModel.RetryWatcher)" @onclick="() => RetryWatcher(path)">⟳</Button>
-                            <Button Class="root-remove" AriaLabel="@T(Lang.FileTreeView.WorkspaceRemoveRoot)" @onclick="() => RemoveRoot(path)">×</Button>
-                        </div>
+                    <div @key="path" class="files-add-item recent" role="menuitem" @onclick="() => ChooseRecentFolder(path)">
+                        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                        </svg>
+                        <text class="recent-name">@System.IO.Path.GetFileName(path)</text>
+                        <text class="recent-path">@path</text>
                     </div>
                 }
             }
         </div>
-    }
-    <Button Class="root-add" @onclick="() => _ = AddRootAsync()">
-        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-            <path d="M12 5v14M5 12h14" />
-        </svg>
-        <text>@T(Lang.WorkbenchView.WorkspaceAddRoot)</text>
-    </Button>
-    @if (_showRecentFolders.Value && Vm.RecentFolderPaths is { Count: > 0 } recentFolders)
-    {
-        <div class="menu-dismiss" @onclick="ToggleRecentFolders"></div>
-        <div class="recent-folders-menu" role="menu" aria-label="@T(Lang.WorkspaceRootsBar.RecentFolders)">
-            @foreach (var path in recentFolders)
-            {
-                <div @key="path" class="recent-folder-item" role="menuitem" @onclick="() => ChooseRecentFolder(path)">
-                    <text class="recent-folder-name">@System.IO.Path.GetFileName(path)</text>
-                    <text class="recent-folder-path">@path</text>
-                </div>
-            }
-        </div>
-    }
-    @if (Vm.RecentFolderPaths is { Count: > 0 })
-    {
-        <Button Class="roots-more recent-folders" AriaLabel="@T(Lang.WorkspaceRootsBar.RecentFolders)" @onclick="ToggleRecentFolders">
-            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 7v5l3 2" />
-            </svg>
-        </Button>
     }
     @if (_showSort.Value)
     {
@@ -59,21 +38,23 @@
             }
         </div>
     }
-    <Button Class="roots-more files-sort" AriaLabel="@T(Lang.WorkspaceRootsBar.SortFiles)" @onclick="ToggleSort">
+    <Button Class="root-add" AriaLabel="@T(Lang.TitleBar.AddFolderToWorkspace)" aria-haspopup="menu" aria-expanded="@(_showAddMenu.Value ? "true" : "false")" @onclick="ToggleAddMenu">
         <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-            <path d="M3 6h18M6 12h12M10 18h4" />
+            <path d="M12 5v14M5 12h14" />
+        </svg>
+        <text>@T(Lang.WorkbenchView.WorkspaceAddRoot)</text>
+    </Button>
+    <div class="roots-spacer"></div>
+    <Button Class="roots-more files-more" AriaLabel="@T(Lang.WorkspaceRootsBar.SortFiles)" aria-haspopup="menu" aria-expanded="@(_showSort.Value ? "true" : "false")" @onclick="ToggleSort">
+        <svg class="panel-icon" viewBox="0 0 24 24">
+            <circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+            <circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none" />
         </svg>
     </Button>
-    <Button Class="roots-more" AriaLabel="@T(Lang.FileTreeView.StatusViewMore)" @onclick="ToggleRoots">
-        <svg class="panel-icon" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="12" cy="5" r="1.7" />
-            <circle cx="12" cy="12" r="1.7" />
-            <circle cx="12" cy="19" r="1.7" />
-        </svg>
-    </Button>
-    <Button Class="roots-more" AriaLabel="@T(Lang.FileTreeView.OpenFolder)" @onclick='() => Vm.RunCommand("file.open-folder")'>
+    <Button Class="roots-more files-toggle" AriaLabel="@T(ListMode == "list" ? Lang.WorkbenchView.SwitchToTreeView : Lang.WorkbenchView.SwitchToListView)" @onclick="ToggleListMode">
         <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
         </svg>
     </Button>
 </div>
@@ -90,62 +71,70 @@
         gap: 2px;
     }
 
-    .roots-menu {
+    .roots-spacer {
+        flex: 1 1 auto;
+    }
+
+    .files-add-menu {
         position: absolute;
+        left: 8px;
+        bottom: 40px;
+        z-index: 152;
         display: flex;
         flex-direction: column;
-        left: 8px;
-        right: 8px;
-        bottom: 38px;
-        z-index: 151;
-        max-height: 280px;
+        min-width: 240px;
+        max-width: 320px;
+        max-height: 300px;
         overflow-y: auto;
-        background-color: var(--elevated);
-        border-radius: 8px;
-        border: 1px solid var(--line);
-        box-shadow: var(--pop-shadow);
-        padding: 5px;
+        padding: 6px;
+        border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+        border-radius: var(--vex-radius-md);
+        background-color: var(--vex-pop, var(--elevated));
+        box-shadow: var(--shadow-pop);
     }
 
-    .roots-bar .roots-more {
-        border: none;
-        width: 26px;
-        padding: 0;
-        background-color: transparent;
-    }
-
-    .root-row {
+    .files-add-item {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        padding: 3px 8px;
-        border-radius: 4px;
-    }
-
-    .root-row.root-active {
-        background-color: var(--selected);
-    }
-
-    .root-name {
-        font-size: 12px;
+        gap: 8px;
+        min-height: 32px;
+        padding: 5px 10px;
+        border-radius: var(--vex-radius-xs);
+        font-size: 14px;
         color: var(--fg);
+        cursor: pointer;
+        white-space: nowrap;
     }
 
-    .root-actions {
-        display: flex;
-        align-items: center;
-        gap: 2px;
+    .files-add-item:hover {
+        background-color: color-mix(in srgb, var(--accent) 6%, var(--panel));
     }
 
-    .root-remove,
-    .root-retry {
-        min-height: 20px;
-        padding: 0 6px;
-        font-size: 12px;
+    .files-add-menu .menu-sep {
+        height: 1px;
+        margin: 4px 6px;
+        border: none;
+        background-color: var(--line);
     }
 
-    .root-retry:hover {
-        color: var(--accent);
+    .files-add-item.recent {
+        gap: 6px;
+    }
+
+    .recent-name {
+        font-size: 13px;
+        color: var(--fg);
+        flex: none;
+    }
+
+    .recent-path {
+        font-size: 11px;
+        color: var(--muted);
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .files-sort-menu {
@@ -193,46 +182,11 @@
         color: var(--accent);
     }
 
-    .recent-folders-menu {
-        position: absolute;
-        right: 8px;
-        bottom: 40px;
-        z-index: 152;
-        display: flex;
-        flex-direction: column;
-        min-width: 260px;
-        max-height: 280px;
-        overflow-y: auto;
-        padding: 6px;
-        border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
-        border-radius: var(--vex-radius-md);
-        background-color: var(--vex-pop, var(--elevated));
-        box-shadow: var(--shadow-pop);
-    }
-
-    .recent-folder-item {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        padding: 5px 10px;
-        border-radius: var(--vex-radius-xs);
-        cursor: pointer;
-    }
-
-    .recent-folder-item:hover {
-        background-color: color-mix(in srgb, var(--accent) 6%, var(--panel));
-    }
-
-    .recent-folder-name {
-        font-size: 13px;
-        color: var(--fg);
-        white-space: nowrap;
-    }
-
-    .recent-folder-path {
-        font-size: 11px;
-        color: var(--muted);
-        white-space: nowrap;
+    .roots-bar .roots-more {
+        border: none;
+        width: 26px;
+        padding: 0;
+        background-color: transparent;
     }
 
     .roots-bar .root-add {

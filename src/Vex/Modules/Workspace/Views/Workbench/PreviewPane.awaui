@@ -1,34 +1,30 @@
 @using AwA.Arc
 
 <div class="preview-pane" data-typography="@Vm.TypographyKey" data-heading="@Vm.TypographyService.HeadingStyle(Vm.TypographyKey)" style="@AccentStyle()">
-    <div class="pane-head reading-pane-head">
-        <svg class="pane-head-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
-        <text class="pane-head-label">@T(Lang.Shared.ReadingPaneTitle)</text>
-    </div>
     <div class="preview-scroll" @onpointerdown="e => RecordPress(e)" @onwheel="OnPreviewWheel">
-    <div class="preview-body">
-        @if (string.IsNullOrEmpty((_preview?.Value ?? string.Empty)))
-        {
-            <text class="preview-empty">@T(Lang.PreviewPane.WorkbenchPreviewEmpty)</text>
-        }
-        else
-        {
-            @if (Vm.FrontMatterEntries is { Count: > 0 } entries)
+        <div class="preview-body">
+            @if (string.IsNullOrEmpty((_preview?.Value ?? string.Empty)))
             {
-                <div class="md-frontmatter">
-                    <text class="fm-title">@T(Lang.InstantPane.FrontMatterTitle)</text>
-                    @foreach (var entry in entries)
-                    {
-                        <div @key="entry.Key" class="fm-row">
-                            <text class="fm-key">@entry.Key</text>
-                            <text class="fm-value">@entry.Value</text>
-                        </div>
-                    }
-                </div>
+                <text class="preview-empty">@T(Lang.PreviewPane.WorkbenchPreviewEmpty)</text>
             }
-            <Markdown @key="(Pipeline.Services, Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@(_preview?.Value ?? string.Empty)" IsTaskInteractionEnabled="true" BlockSpacing="18" StyleOverride="@BuildMarkdownStyle()" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_typeSize.Value" LineHeight="@_typeLeading.Value" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" OnLinkClicked="OnLinkClicked" />
-        }
-    </div>
+            else
+            {
+                @if (Vm.FrontMatterEntries is { Count: > 0 } entries)
+                {
+                    <div class="md-frontmatter">
+                        <text class="fm-title">@T(Lang.InstantPane.FrontMatterTitle)</text>
+                        @foreach (var entry in entries)
+                        {
+                            <div @key="entry.Key" class="fm-row">
+                                <text class="fm-key">@entry.Key</text>
+                                <text class="fm-value">@entry.Value</text>
+                            </div>
+                        }
+                    </div>
+                }
+                <Markdown @key="(Pipeline.Services, Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@(_preview?.Value ?? string.Empty)" IsTaskInteractionEnabled="true" BlockSpacing="18" StyleOverride="@BuildMarkdownStyle()" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_typeSize.Value" LineHeight="@_typeLeading.Value" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" OnLinkClicked="OnLinkClicked" />
+            }
+        </div>
     </div>
     <DocumentWatermark Vm="@Vm" />
     @if (_linkMenu.Value is { } link)
