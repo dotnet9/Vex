@@ -45,6 +45,30 @@ public sealed class DocumentStoreTests : IDisposable
     private string TempPath(string name) => Path.Combine(_root, name);
 
     [Fact]
+    public async Task SavingTwiceKeepsTheLastEditUndoableAndPreservesRedo()
+    {
+        var path = TempPath("history.md");
+        var store = new DocumentStore();
+        store.LoadNew("before");
+        store.UpdateContent("after");
+        await store.SaveAsync(path, store.Markdown);
+        await store.SaveAsync(path, store.Markdown);
+        Assert.False(store.IsDirty);
+        Assert.NotNull(store.TryUndo());
+        Assert.Equal("before", store.Markdown);
+        Assert.True(store.IsDirty);
+        Assert.False(store.CanUndo);
+        Assert.NotNull(store.TryRedo());
+        Assert.Equal("after", store.Markdown);
+        Assert.False(store.IsDirty);
+        Assert.False(store.CanRedo);
+        store.UpdateContent("after!");
+        Assert.NotNull(store.TryUndo());
+        Assert.Equal("after", store.Markdown);
+        Assert.False(store.IsDirty);
+    }
+
+    [Fact]
     public async Task TwoWindowsCannotBothCommitChangesAgainstTheSameVersion()
     {
         var path = TempPath("shared.md");

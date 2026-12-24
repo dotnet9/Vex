@@ -764,6 +764,27 @@ public sealed partial class WorkbenchParityTests : IDisposable
             Assert.Equal("# 直接保存", File.ReadAllText(saved));
             Capture("saved");
             Click(root.RootElement.ByClass("instant-heading"));
+            Capture("history-ready");
+            Click(root.RootElement.ByClass("instant-editor"));
+            window.TypeKey(PhysicalKey.End);
+            window.SendText("X");
+            Capture("history-input");
+            vm.SaveAsync().GetAwaiter().GetResult();
+            Assert.Equal("# 直接保存X", File.ReadAllText(saved));
+            window.TypeKey(PhysicalKey.KeyZ, KeyModifiers.Control);
+            Capture("history-undo");
+            Assert.Equal("# 直接保存", vm.Markdown);
+            Assert.True(vm.IsDirty);
+            window.TypeKey(PhysicalKey.KeyY, KeyModifiers.Control);
+            Capture("history-redo");
+            Assert.Equal("# 直接保存X", vm.Markdown);
+            Assert.False(vm.IsDirty);
+            window.TypeKey(PhysicalKey.KeyZ, KeyModifiers.Control);
+            Capture("history-back");
+            vm.SaveAsync().GetAwaiter().GetResult();
+            Assert.Equal("# 直接保存", File.ReadAllText(saved));
+            if (root.RootElement.CollectByClass("instant-editor").Count == 0)
+                Click(root.RootElement.ByClass("instant-heading"));
             Capture("editing");
             Click(root.RootElement.ByClass("instant-editor"));
             window.TypeKey(PhysicalKey.KeyA, KeyModifiers.Control);

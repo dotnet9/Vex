@@ -764,6 +764,29 @@ public sealed partial class WorkbenchView
             e.PreventDefault();
             return;
         }
+        if (!Vm.IsPresenting && !e.DefaultPrevented && !e.IsComposing
+            && (e.Matches(UndoGesture) || e.Matches(RedoGesture) || e.Matches(SaveGesture))
+            && !_settingsVisible.Peek() && !_templatesVisible.Peek() && !_paletteVisible.Peek() && !_gitVisible.Peek()
+            && !_renameVisible.Peek() && !_deleteVisible.Peek() && !_aboutVisible.Peek())
+        {
+            var focus = Root?.FocusManager.FocusedElement;
+            var documentFocus = focus is null;
+            for (var target = focus; target is not null; target = target.Parent)
+            {
+                if (!target.Classes.Contains("instant-editor") && !target.Classes.Contains("empty-editor")) continue;
+                documentFocus = true;
+                break;
+            }
+            if (documentFocus)
+            {
+                if (e.Matches(SaveGesture)) SaveDocument();
+                else if (e.Matches(UndoGesture)) Vm.Undo();
+                else Vm.Redo();
+                e.StopPropagation();
+                e.PreventDefault();
+                return;
+            }
+        }
         if (!_settingsVisible.Peek() && !_templatesVisible.Peek() && !_paletteVisible.Peek() && !_aboutVisible.Peek()
             && !_renameVisible.Peek() && !_deleteVisible.Peek() && !Vm.IsPresenting
             && (e.Matches(NewGesture) || e.Matches(CloseDocumentGesture) || e.Matches(OpenGesture) || e.Matches(SaveAsGesture)))

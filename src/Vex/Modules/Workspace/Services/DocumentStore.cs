@@ -267,7 +267,7 @@ public sealed class DocumentStore
         {
             return;
         }
-        _history.Record(markdown, coalesce);
+        _history.Record(markdown, coalesce && IsDirty);
         Markdown = markdown;
         EventBus.Default.Publish(new MarkdownTextChangedCommand(markdown, 1, 1, markdown.Count(c => c == '\n') + 1) { DocumentSource = SourceId });
     }
