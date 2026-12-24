@@ -411,6 +411,13 @@ public sealed partial class WorkbenchParityTests
                 Assert.Equal("30", length.Value);
                 Assert.Equal((30, true, true, false), (vm.MapSummaryLength, vm.MapShowParagraphs, vm.MapShowLists, vm.MapShowBlocks));
                 Assert.False(vm.MapHeadingsOnly);
+                Click(root.RootElement.CollectByClass("map-content-toggle")[0]);
+                Assert.False(vm.MapShowParagraphs);
+                Click(root.RootElement.CollectByClass("map-content-toggle")[1]);
+                Assert.True(vm.MapHeadingsOnly);
+                Click(root.RootElement.CollectByClass("map-content-toggle")[2]);
+                Assert.True(vm.MapShowBlocks);
+                Assert.False(vm.MapHeadingsOnly);
             }
             if (number == 38)
             {

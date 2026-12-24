@@ -98,6 +98,19 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
         if (number == 37)
         {
             Within("map-settings-pop");
+            Within("map-settings-reset");
+            var popup = root.ByClass("map-settings-pop").GetBoundingClientRect();
+            var pane = root.ByClass("map-pane").GetBoundingClientRect();
+            Assert.InRange(Math.Abs(popup.Y - pane.Y - (Width > 1100 ? 49 : 48)), 0, 1.1);
+            Assert.InRange(Math.Abs(pane.Right - popup.Right - (Width > 1100 ? 121 : 13)), 0, 1.1);
+            var choices = root.CollectByClass("map-content-toggle");
+            Assert.Equal(3, choices.Count);
+            foreach (var choice in choices)
+            {
+                var row = choice.GetBoundingClientRect();
+                Assert.InRange(row.Width, popup.Width - 32, popup.Width - 28);
+                Assert.True(row.Height >= 27 && row.Right <= popup.Right);
+            }
             Assert.Empty(root.CollectByClass("map-minimap"));
             Assert.InRange(Math.Abs(root.ByClass("map-summary-length").GetBoundingClientRect().Width - 68), 0, pixel);
         }

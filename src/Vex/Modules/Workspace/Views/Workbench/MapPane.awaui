@@ -132,11 +132,15 @@
     }
     @if (_settingsVisible.Value)
     {
-        <div class="map-settings-pop" role="dialog" aria-label="@T(Lang.MapPane.WBMapDisplay)">
+        <div class="map-settings-pop map-display-settings" role="dialog" aria-label="@T(Lang.MapPane.WBMapDisplay)">
             <DialogScope Cancel="ClosePopovers" />
             <div class="map-settings-head">
                 <text class="map-settings-title">@T(Lang.MapPane.WBMapDisplay)</text>
-                <Button Class="inspector-close" @onclick="ToggleSettings" aria-label="@T(Lang.MapPane.MapCloseSettings)">×</Button>
+                <Button Class="inspector-close" @onclick="ToggleSettings" AriaLabel="@T(Lang.MapPane.MapCloseSettings)">
+                    <svg class="map-settings-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                </Button>
             </div>
             <div class="map-settings-body">
                 <div class="map-settings-row" @onfocusout="OnSummaryLengthBlur">
@@ -145,17 +149,10 @@
                     <text class="map-settings-unit">@T(Lang.MapPane.MapSummaryCharacters)</text>
                 </div>
                 <text class="map-settings-note">@T(Lang.MapPane.MapSummaryNote)</text>
-                <div class="map-settings-row">
-                    <text class="map-settings-label">@T(Lang.MapPane.MapShowParagraphs)</text>
-                    <CheckBox IsChecked="@Vm.MapShowParagraphs" IsCheckedChanged="v => SetDisplay(v, null, null)" />
-                </div>
-                <div class="map-settings-row">
-                    <text class="map-settings-label">@T(Lang.MapPane.MapShowLists)</text>
-                    <CheckBox IsChecked="@Vm.MapShowLists" IsCheckedChanged="v => SetDisplay(null, v, null)" />
-                </div>
-                <div class="map-settings-row">
-                    <text class="map-settings-label">@T(Lang.MapPane.MapShowBlocks)</text>
-                    <CheckBox IsChecked="@Vm.MapShowBlocks" IsCheckedChanged="v => SetDisplay(null, null, v)" />
+                <div class="map-visibility-options">
+                    <CheckBox Class="map-content-toggle" IsChecked="@Vm.MapShowParagraphs" IsCheckedChanged="v => SetDisplay(v, null, null)">@T(Lang.MapPane.MapShowParagraphs)</CheckBox>
+                    <CheckBox Class="map-content-toggle" IsChecked="@Vm.MapShowLists" IsCheckedChanged="v => SetDisplay(null, v, null)">@T(Lang.MapPane.MapShowLists)</CheckBox>
+                    <CheckBox Class="map-content-toggle" IsChecked="@Vm.MapShowBlocks" IsCheckedChanged="v => SetDisplay(null, null, v)">@T(Lang.MapPane.MapShowBlocks)</CheckBox>
                 </div>
                 <div class="map-settings-preview">
                     <text class="map-settings-label">@T(Lang.MapPane.MapSummaryPreview)</text>
@@ -653,6 +650,39 @@
         box-shadow: var(--pop-shadow);
     }
 
+    .map-settings-pop.map-display-settings {
+        top: 49px;
+        right: clamp(13px, calc(100% - 334px), 121px);
+        width: min(320px, calc(100% - 27px));
+        max-height: min(680px, calc(100% - 56px));
+        padding: 14px;
+        border-radius: 8px;
+    }
+
+    @media (max-width: 1100px) {
+        .map-settings-pop.map-display-settings {
+            top: 48px;
+            right: 13px;
+        }
+    }
+
+    .map-display-settings .map-settings-head {
+        flex-shrink: 0;
+        padding: 10px 13px;
+        background-color: var(--panel);
+        margin-bottom: 14px;
+    }
+
+    .map-settings-close {
+        width: 16px;
+        height: 16px;
+    }
+
+    .map-display-settings .map-settings-title {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
     .map-settings-head {
         display: flex;
         align-items: center;
@@ -666,28 +696,34 @@
     .map-settings-body {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        padding: 14px;
+        flex-shrink: 0;
+        gap: 11px;
+    }
+
+    .map-visibility-options {
+        display: flex;
+        flex-direction: column;
+        margin: -1px 0 -5px;
     }
 
     .map-settings-row {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 3px;
     }
 
     .map-settings-label {
         flex: 1;
-        font-size: 12px;
+        font-size: 11px;
         color: var(--fg);
     }
 
     .map-settings-preview {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        padding: 12px;
-        background-color: var(--panel);
+        gap: 5px;
+        padding: 11px 12px 13px;
+        background-color: var(--bg);
         border: 1px dashed var(--line);
         border-radius: 6px;
     }
@@ -695,22 +731,24 @@
     .map-settings-preview .map-settings-label {
         flex: none;
         font-weight: 600;
+        font-size: 13px;
+        line-height: 1.8;
     }
 
     .map-settings-unit {
-        font-size: 12px;
-        color: var(--muted);
+        font-size: 11px;
+        color: var(--fg);
     }
 
     .map-settings-note {
-        font-size: 10px;
+        font-size: 11px;
         color: var(--muted);
-        line-height: 1.6;
+        line-height: 1.7;
     }
 
     .map-settings-example {
         font-size: 13px;
-        line-height: 1.7;
+        line-height: 1.8;
         color: var(--fg);
     }
 
@@ -1045,12 +1083,61 @@
     .ws-root .map-settings-row .map-summary-length {
         flex: 0 0 68px;
         min-width: 68px;
-        font-size: 12px;
+        font-size: 11px;
+        height: 30px;
+        min-height: 30px;
+        border: 1px solid var(--field-border);
+        padding: 0;
+        background-color: transparent;
         border-radius: var(--vex-radius-pill);
+    }
+
+    .ws-root .map-settings-row .map-summary-length input {
+        padding: 5px 7px;
+        font-size: 11px;
+    }
+
+    .ws-root .map-settings-row .map-summary-length:focus-within {
+        border-color: var(--focus-ring);
+    }
+
+    .ws-root .map-display-settings .aw-button.inspector-close {
+        width: 30px;
+        height: 30px;
+        color: var(--fg);
+    }
+
+    .ws-root .map-display-settings .aw-checkbox.map-content-toggle {
+        width: 100%;
+        flex-direction: row-reverse;
+        justify-content: space-between;
+        min-height: 28px;
+        padding: 0 3px 0 0;
+        font-size: 11px;
+        color: var(--fg);
+    }
+
+    .ws-root .map-content-toggle > [part="indicator"] {
+        width: 13px;
+        height: 13px;
+        border-radius: 2px;
+    }
+
+    .ws-root .map-content-toggle[data-state="checked"] > [part="indicator"] {
+        border-color: var(--accent);
+        background-color: var(--accent);
+    }
+
+    .ws-root .map-content-toggle[data-state="checked"] > [part="indicator"] > [part="mark"] {
+        width: 5px;
+        height: 9px;
     }
 
     .ws-root .map-settings-body .aw-button.map-settings-reset {
         align-self: flex-start;
+        min-height: 32px;
+        font-size: 13px;
+        font-weight: 600;
         background-color: transparent;
         border: none;
         padding: 4px 8px;
