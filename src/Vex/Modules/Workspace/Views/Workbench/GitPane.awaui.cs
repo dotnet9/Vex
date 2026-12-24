@@ -733,7 +733,9 @@ public sealed partial class GitPane
     private const double FilesMinPx = 220;
     private const double FilesMaxPx = 480;
     private const double DefaultPaneWidth = 300;
-    private double _leftWidth = LoadWidth(Vex.Core.Services.AppSettingsStore.Shared.Current.GitLeftWidth);
+    private readonly Ref<Element> _leftPanel = new();
+    private double _leftWidth = Vex.Core.Services.AppSettingsStore.Shared.Current.GitLeftWidth is { } width
+        ? Math.Clamp(width, LeftMinPx, LeftMaxPx) : 0;
     private double _filesWidth = LoadWidth(Vex.Core.Services.AppSettingsStore.Shared.Current.GitFilesWidth);
     private bool _draggingLeft;
     private bool _draggingFiles;
@@ -745,12 +747,17 @@ public sealed partial class GitPane
         stored is { } value && value is >= 220 and <= 800 ? value : DefaultPaneWidth;
 
     private string GitLeftWidthStyle() =>
-        "width:" + ((int)Math.Round(_leftWidth)).ToString(System.Globalization.CultureInfo.InvariantCulture) + "px";
+        _leftWidth == 0 ? string.Empty :
+            "width:" + ((int)Math.Round(_leftWidth)).ToString(System.Globalization.CultureInfo.InvariantCulture) + "px";
 
     private string GitFilesWidthStyle() =>
         "width:" + ((int)Math.Round(_filesWidth)).ToString(System.Globalization.CultureInfo.InvariantCulture) + "px";
 
-    private void OnLeftSplitterDown(PointerEvent e) => BeginDrag(e, ref _draggingLeft, ref _dragStartX, ref _dragStartLeft, _leftWidth);
+    private void OnLeftSplitterDown(PointerEvent e)
+    {
+        _leftWidth = _leftPanel.Current?.GetBoundingClientRect().Width ?? DefaultPaneWidth;
+        BeginDrag(e, ref _draggingLeft, ref _dragStartX, ref _dragStartLeft, _leftWidth);
+    }
     private void OnFilesSplitterDown(PointerEvent e) => BeginDrag(e, ref _draggingFiles, ref _dragStartX, ref _dragStartFiles, _filesWidth);
 
     private void BeginDrag(PointerEvent e, ref bool dragging, ref double startX, ref double startWidth, double currentWidth)

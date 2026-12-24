@@ -88,7 +88,7 @@
             }
         </div>
         <div class="git-main">
-            <div class="git-left" style="@GitLeftWidthStyle()">
+            <div class="@(_leftWidth == 0 ? "git-left git-left-auto" : "git-left")" @ref="_leftPanel" style="@GitLeftWidthStyle()">
                 <div class="git-tabs">
                     <Button Class="@TabClass("changes")" @onclick="ShowChanges">
                         @T(Lang.GitPane.GitTabChanges)
@@ -423,7 +423,7 @@
     @if (_chooser.Value is { Length: > 0 } mode)
     {
         <div class="git-menu-dismiss" @onclick="CloseChooser"></div>
-        <div @key="mode" class="git-chooser" role="dialog" aria-label="@BranchLabel(mode)">
+        <div @key="mode" class="@(mode == "branches" ? "git-chooser git-branches" : "git-chooser")" role="dialog" aria-label="@BranchLabel(mode)">
             <DialogScope Cancel="CloseChooser" />
             <div class="git-chooser-head">
                 <text class="dlg-title">@BranchLabel(mode)</text>
@@ -709,6 +709,39 @@
         max-height: 294px;
         overflow: auto;
     }
+
+    .git-chooser.git-branches {
+        left: min(144px, 16vw);
+        width: min(356px, calc(100% - 156px));
+        background-color: var(--surface);
+        padding: 8px;
+    }
+
+    .git-branches .git-branch-option .aw-button {
+        background-color: transparent;
+        padding: 4px 6px;
+        border: none;
+        border-radius: var(--vex-radius-xs);
+        font-weight: 400;
+        color: var(--muted);
+    }
+
+    .git-branches .git-branch-option .git-checkout {
+        flex: 1;
+        min-width: 0;
+        color: var(--fg);
+        justify-content: flex-start;
+        overflow: hidden;
+    }
+
+    .git-branches .git-branch-option .aw-button:hover {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .git-branches .git-branch-option .git-delete-branch:hover {
+        color: var(--danger);
+    }
     .git-branch-group-head {
         padding: 6px 10px 2px;
         font-size: 11px;
@@ -897,6 +930,7 @@
 
     .git-left {
         flex: none;
+        max-width: calc(100% - 228px);
         display: flex;
         flex-direction: column;
         min-height: 0px;
@@ -904,8 +938,19 @@
         border-right: 1px solid var(--line);
     }
 
+    .git-left.git-left-auto {
+        width: clamp(292px, calc(38% - 8px), 552px);
+    }
+
+    @media (max-width: 900px) {
+        .git-left.git-left-auto {
+            width: max(242px, calc(36% - 8px));
+        }
+    }
+
     .git-right {
         display: flex;
+        flex: 1 1 0px;
         flex-direction: column;
         min-height: 0px;
         min-width: 0px;
@@ -1102,8 +1147,22 @@
         color: var(--danger);
     }
 
-    .git-commit-box .git-commit-btn {
+    .git-commit-box .aw-button.git-commit-btn {
         width: 100%;
+        background-color: var(--accent);
+        color: var(--on-accent);
+        border-color: var(--accent);
+        font-weight: 600;
+    }
+
+    .git-commit-box .aw-button.git-commit-btn:hover {
+        background-color: var(--accent-hover);
+    }
+
+    .git-commit-box .aw-button.git-commit-btn:disabled {
+        background-color: var(--panel);
+        border-color: var(--line);
+        color: var(--fg-disabled);
     }
 
     .git-blank {
@@ -1299,8 +1358,8 @@
     .git-image-diff {
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        padding: 14px;
+        gap: 0;
+        padding: 0;
         overflow: auto;
     }
 
