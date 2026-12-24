@@ -178,8 +178,4 @@ public sealed record AppSettings
     public IReadOnlyList<string>? GitRecentRepos { get; init; }
 
     public IReadOnlyList<string>? GitRecentBranches { get; init; }
-
-    public double? GitLeftRatio { get; init; }
-
-    public double? GitFilesRatio { get; init; }
 }
