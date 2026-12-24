@@ -68,12 +68,27 @@
     }
 
     .palette-box .palette-input {
+        height: 51px;
         min-height: 51px;
         flex-shrink: 0;
-        padding: 14px 16px;
+        padding: 0 16px;
         font-size: 14px;
         border: none;
         border-bottom: 1px solid var(--line);
+        background-color: transparent;
+        border-radius: var(--vex-radius-lg) var(--vex-radius-lg) 0 0;
+        box-shadow: none;
+    }
+
+    .ws-root .palette-box .aw-textbox.palette-input:focus-within {
+        background-color: transparent;
+        border-bottom: 1px solid var(--line);
+        box-shadow: none;
+    }
+
+    .ws-root .palette-box .palette-input input {
+        font-size: 14px;
+        color: var(--fg);
     }
 
     .palette-list {
@@ -85,6 +100,8 @@
 
     .palette-row {
         display: flex;
+        min-height: 37px;
+        flex-shrink: 0;
         align-items: center;
         justify-content: space-between;
         padding: 8px 10px;
@@ -94,10 +111,10 @@
     .palette-hints {
         display: flex;
         flex-shrink: 0;
-        gap: 16px;
+        gap: 14px;
         padding: 8px 14px;
         border-top: 1px solid var(--line);
-        font-size: 12px;
+        font-size: 11px;
         color: var(--muted);
     }
 

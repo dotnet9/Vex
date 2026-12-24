@@ -764,6 +764,15 @@ public sealed partial class WorkbenchView
             e.PreventDefault();
             return;
         }
+        if (!Vm.IsPresenting && !e.DefaultPrevented && !e.IsComposing && e.Matches(PaletteGesture)
+            && !_settingsVisible.Peek() && !_templatesVisible.Peek() && !_renameVisible.Peek() && !_deleteVisible.Peek()
+            && !_aboutVisible.Peek())
+        {
+            if (!e.IsRepeat) TogglePalette();
+            e.StopPropagation();
+            e.PreventDefault();
+            return;
+        }
         if (!Vm.IsPresenting && !e.DefaultPrevented && !e.IsComposing
             && (e.Matches(UndoGesture) || e.Matches(RedoGesture) || e.Matches(SaveGesture))
             && !_settingsVisible.Peek() && !_templatesVisible.Peek() && !_paletteVisible.Peek() && !_gitVisible.Peek()
@@ -838,11 +847,6 @@ public sealed partial class WorkbenchView
         if (e.Matches(SaveGesture))
         {
             SaveDocument();
-            e.PreventDefault();
-        }
-        else if (e.Matches(PaletteGesture))
-        {
-            TogglePalette();
             e.PreventDefault();
         }
         else if (e.Matches(LinkGesture))

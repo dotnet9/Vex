@@ -59,6 +59,13 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
             var parent = root.ByClass("file-flyout").GetBoundingClientRect();
             Assert.True(child.X >= parent.X + parent.Width || child.X + child.Width <= parent.X);
         }
+        if (number == 35)
+        {
+            Within("palette-box");
+            Within("palette-hints");
+            Within("palette-input");
+            Assert.InRange(Math.Abs(root.ByClass("palette-input").GetBoundingClientRect().Height - 51), 0, pixel);
+        }
         if (number == 37)
         {
             Within("map-settings-pop");
@@ -87,7 +94,7 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
         var boxes = new Dictionary<string, object>();
         foreach (var name in new[] { "file-row", "grid-lines", "grid-cell", "preview-pane", "instant-pane-root", "file-flyout",
             "export-list", "recent-list", "encoding-list", "git-main", "git-left", "git-right", "git-diff-row", "git-image-cols",
-            "palette-box", "map-summary-length", "map-settings-pop", "node-inspector", "chapter-title-input", "chapter-title-row",
+            "palette-box", "palette-input", "palette-hints", "map-summary-length", "map-settings-pop", "node-inspector", "chapter-title-input", "chapter-title-row",
             "inspector-close", "block-context-menu", "act-block-delete", "save-details", "find-bar", "settings-box", "dg-card" })
         {
             if (root.CollectByClass(name).FirstOrDefault() is not { } element) continue;
