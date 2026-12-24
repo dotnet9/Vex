@@ -158,6 +158,33 @@ public sealed class GitPanelTests : IDisposable
     }
 
     [Fact]
+    public void RootCommitCountsOnlyTextAndKeepsBinaryFilesSelectable()
+    {
+        var picture = Path.Combine(_root, "1.png");
+        var clip = Path.Combine(_root, "2.mp4");
+        var notes = Path.Combine(_root, "3.md");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "UiVerification", "Fixtures", "git-old.png"), picture);
+        File.WriteAllBytes(clip, [0, 1, 10, 4, 0]);
+        File.WriteAllText(notes, "第一行\n第二行\n");
+        using (var git = new GitService(_root))
+        {
+            git.CommitPaths([picture, clip, notes], "mixed assets");
+        }
+        var vm = CreateViewModel();
+        vm.Open(_root);
+        vm.SelectCommit(vm.History[0].Sha);
+        Assert.Equal(3, vm.CommitFiles.Count);
+        Assert.Equal((2, 0), vm.CommitTotals);
+        Assert.Equal("1.png", vm.SelectedCommitFilePath);
+        Assert.Null(vm.CurrentDiff);
+        vm.SelectCommitFile("3.md");
+        Assert.Equal((2, 0), vm.CurrentDiffStats);
+        vm.SelectCommitFile("2.mp4");
+        Assert.Null(vm.CurrentDiff);
+        vm.Close();
+    }
+
+    [Fact]
     public void TabsSwitchWithoutReload()
     {
         var vm = CreateViewModel();

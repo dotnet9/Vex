@@ -411,6 +411,7 @@ public sealed class GitService : IDisposable
                 var convertedLines = TextDiffBuilder.SplitLines(converted).Select(l => new DiffLine('+', l)).ToList();
                 return new TextDiff(path, [new DiffHunk("@@ -0,0 +1," + convertedLines.Count + " @@", convertedLines)]);
             }
+            if (IsBinaryPath(path) || StreamHasNul(blob)) return null;
             using var reader = new StreamReader(blob.GetContentStream(), Encoding.UTF8);
             var lines = new List<DiffLine>();
             string? line;
