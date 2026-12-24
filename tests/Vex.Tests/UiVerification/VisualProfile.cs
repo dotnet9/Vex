@@ -61,6 +61,14 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
             var main = root.ByClass("git-main").GetBoundingClientRect();
             var right = root.ByClass("git-right").GetBoundingClientRect();
             Assert.InRange(Math.Abs(main.X + main.Width - right.X - right.Width), 0, pixel);
+            Within("git-commit-btn");
+            var filter = root.ByClass("git-filter-input").GetBoundingClientRect();
+            var icon = root.ByClass("git-filter-icon").GetBoundingClientRect();
+            Assert.True(icon.Width > 0 && icon.Right <= filter.Left + pixel && filter.Width > 0);
+            var list = root.ByClass("git-list").GetBoundingClientRect();
+            var commit = root.ByClass("git-commit-box").GetBoundingClientRect();
+            Assert.True(list.Height >= 34 && list.Bottom <= commit.Top + pixel);
+            Assert.True(root.ByClass("git-description").GetBoundingClientRect().Bottom <= root.ByClass("git-commit-btn").GetBoundingClientRect().Top + pixel);
             if (number == 32)
             {
                 Within("git-image-cols");

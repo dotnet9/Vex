@@ -102,6 +102,10 @@
                 @if (Vm.Git.Tab == "changes")
                 {
                     <div class="git-filter">
+                        <svg class="git-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <circle cx="10" cy="10" r="6" />
+                            <path d="M14.5 14.5L21 21" />
+                        </svg>
                         <TextBox Class="git-filter-input" Text="@_filter.Value" TextChanged="OnFilterInput" Watermark="@T(Lang.GitPane.GitFilterChanges)" />
                     </div>
                     @if (Vm.Git.Changes.Count > 0)
@@ -141,6 +145,11 @@
                 else
                 {
                     <div class="git-filter">
+                        <svg class="git-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <circle cx="6" cy="18" r="3" />
+                            <circle cx="18" cy="6" r="3" />
+                            <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+                        </svg>
                         <TextBox Class="git-filter-input git-compare" IsEnabled="false" Watermark="@T(Lang.GitPane.GitCompareBranchPlaceholder)" AriaLabel="@T(Lang.GitPane.GitCompareBranchLabel)" />
                     </div>
                     <div class="git-list">
@@ -1052,6 +1061,14 @@
 
     .git-tab.on .git-badge {
         color: var(--accent);
+        border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+    }
+
+    .git-filter .git-filter-icon {
+        flex: none;
+        width: 13px;
+        height: 13px;
+        color: var(--muted);
     }
 
     .git-filter {
@@ -1104,6 +1121,7 @@
 
     .git-workspace .git-row.selected {
         background-color: var(--accent-soft);
+        box-shadow: inset 2px 0 0 var(--accent);
     }
 
     .git-path {
@@ -1125,10 +1143,10 @@
 
     .git-status {
         flex: none;
-        width: 18px;
-        height: 18px;
+        width: 16px;
+        height: 16px;
         border: 1.5px solid var(--muted);
-        border-radius: 5px;
+        border-radius: 4px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -1196,11 +1214,23 @@
         background-color: var(--statusbar-bg);
     }
 
-    .git-description {
+    .git-commit-box .git-summary,
+    .git-commit-box .git-description {
         width: 100%;
+        color: var(--fg);
+        background-color: var(--code-bg);
+        border-radius: 8px;
+    }
+
+    .git-commit-box .git-description {
+        height: 64px;
         min-height: 64px;
         font-size: 12px;
         line-height: 1.6;
+    }
+
+    .git-commit-box .git-description:focus-within {
+        border-color: var(--accent);
     }
 
     .git-commit-error {
@@ -1749,6 +1779,7 @@
         flex: 1;
         min-width: 0;
         height: 28px;
+        min-height: 28px;
         font-size: 12px;
         background-color: transparent;
         border: none;
