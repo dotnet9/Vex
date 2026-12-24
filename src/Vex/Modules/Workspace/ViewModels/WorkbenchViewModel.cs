@@ -1789,6 +1789,45 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public int SelectedChapterStart { get; private set; } = -1;
 
+    internal sealed record MapContentSelection(int Start, int Length, int Line, int EndLine, string Kind, string Text);
+
+    internal MapContentSelection? SelectedMapContent { get; private set; }
+
+    internal string MapContentKindLabel(string kind) => T(kind switch
+    {
+        "paragraph" => Lang.MapPane.MapParagraphKind,
+        "list" => Lang.MapPane.MapListKind,
+        "alert" => Lang.MapPane.WBAlertNode,
+        "quote" => Lang.MapPane.MapQuoteKind,
+        "table" => Lang.MapPane.MapTableKind,
+        "code" => Lang.MapPane.MapCodeKind,
+        "math" => Lang.MapPane.MapMathKind,
+        "frontmatter" => Lang.MapPane.MapMetadataKind,
+        _ => Lang.MapPane.MapContentKind
+    });
+
+    internal void SelectMapContent(ChapterMapTree.Node node)
+    {
+        if (node.IsHeading || node.Start >= 0) return;
+        var source = Store.Markdown;
+        var block = ChapterMapBlocks.Parse(source).FirstOrDefault(item => item.Line == -node.Start && item.Kind == node.Kind);
+        if (block is null) return;
+        var offset = 0;
+        var start = 0;
+        for (var line = 1; line <= block.EndLine; line++)
+        {
+            if (line == block.Line) start = offset;
+            var distance = source.AsSpan(offset).IndexOfAny('\r', '\n');
+            offset = distance < 0 ? source.Length : offset + distance;
+            if (line == block.EndLine) break;
+            if (offset == source.Length) return;
+            if (source[offset++] == '\r' && offset < source.Length && source[offset] == '\n') offset++;
+        }
+        var text = block.Kind is "code" or "table" or "frontmatter" or "math" || block.Plain.Length == 0
+            ? block.Raw : block.Plain;
+        SetMapSelection(-1, new MapContentSelection(start, offset - start, block.Line, block.EndLine, block.Kind, text));
+    }
+
     public int MapSelectionVersion { get; private set; }
 
     private readonly HashSet<int> _mapCollapsed = [];
@@ -2001,15 +2040,16 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     internal void LocateChapterSource()
     {
-        var offset = SelectedChapterStart;
+        var offset = SelectedMapContent?.Start ?? SelectedChapterStart;
+        var length = SelectedMapContent?.Length ?? 0;
         if (offset < 0 || offset > Markdown.Length || IsPresenting) return;
         if (Layout is "map" or "instant-map")
         {
             _mapSourceReturnLayout = Layout;
-            SetLayout("source-map", (offset, 0));
+            SetLayout("source-map", (offset, length));
             return;
         }
-        RestoreCaret(offset, 0);
+        RestoreCaret(offset, length);
     }
 
     public void ToggleMapSource()
@@ -2264,12 +2304,15 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(MapLayoutVersion));
     }
 
-    public void SelectChapter(int start)
+    public void SelectChapter(int start) => SetMapSelection(start, null);
+
+    private void SetMapSelection(int start, MapContentSelection? content)
     {
-        if (SelectedChapterStart == start)
+        if (SelectedChapterStart == start && SelectedMapContent == content)
         {
             return;
         }
+        SelectedMapContent = content;
         SelectedChapterStart = start;
         RefreshOutline();
         MapSelectionVersion++;

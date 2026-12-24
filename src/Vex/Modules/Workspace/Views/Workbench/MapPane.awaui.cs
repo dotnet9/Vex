@@ -140,11 +140,13 @@ public sealed partial class MapPane
         ApplyBodyDraft();
     }
 
-    private bool InspectorVisible() => Vm.SelectedChapterStart >= 0 && ChapterLevel() > 0;
+    private bool InspectorVisible() => Vm.SelectedMapContent is not null || Vm.SelectedChapterStart >= 0 && ChapterLevel() > 0;
 
     private int ChapterLevel() => Vm.ChapterLevel(Vm.SelectedChapterStart);
 
-    private string InspectorKind() => Vm.T(Lang.MapPane.ChapterLevelBadge, ChapterLevel());
+    private string InspectorKind() => Vm.SelectedMapContent is { } content
+        ? Vm.MapContentKindLabel(content.Kind)
+        : Vm.T(Lang.MapPane.ChapterLevelBadge, ChapterLevel());
 
     private bool AllowSibling() => !Vm.ChapterIsRoot(Vm.SelectedChapterStart);
 
@@ -160,7 +162,13 @@ public sealed partial class MapPane
 
     private bool AllowDelete() => !Vm.ChapterIsRoot(Vm.SelectedChapterStart);
 
-    private string LineLabel() => Vm.T(Lang.MapPane.ChapterLineLabel, Vm.ChapterLine(Vm.SelectedChapterStart));
+    private string LineLabel()
+    {
+        var content = Vm.SelectedMapContent;
+        if (content is not null && content.Line != content.EndLine)
+            return Vm.T(Lang.MapPane.MapLineRange, content.Line, content.EndLine);
+        return Vm.T(Lang.MapPane.ChapterLineLabel, content?.Line ?? Vm.ChapterLine(Vm.SelectedChapterStart));
+    }
 
     private string DeleteDescription()
     {
@@ -378,7 +386,7 @@ public sealed partial class MapPane
     {
         var classes = item.Parent is null
             ? "map-node root"
-            : Vm.SelectedChapterStart == item.Node.Start ? "map-node selected" : "map-node";
+            : IsSelectedNode(item.Node) ? "map-node selected" : "map-node";
         if (item.Parent is not null && item.Node.IsHeading is false)
         {
             classes += " content";
@@ -536,6 +544,23 @@ public sealed partial class MapPane
             + "px;height:" + F(item.Height) + "px;";
     }
 
+    private bool IsSelectedNode(ChapterMapTree.Node node) => node.IsHeading
+        ? node.Start >= 0 && Vm.SelectedChapterStart == node.Start
+        : Vm.SelectedMapContent?.Line == -node.Start;
+
+    private void HandleNodeKey(KeyEvent e, ChapterMapLayout.Item item)
+    {
+        if (_renamingStart.Peek() >= 0)
+        {
+            OnRenameKeyDown(e);
+            return;
+        }
+        if (e.Target != e.CurrentTarget || e.Key is not ("Enter" or " ")) return;
+        e.PreventDefault();
+        e.StopPropagation();
+        if (!e.IsRepeat) OnNodeClick(item);
+    }
+
     private void OnNodeClick(ChapterMapLayout.Item item)
     {
         if (PresentSection is not null)
@@ -547,6 +572,9 @@ public sealed partial class MapPane
         }
         if (item.Node.IsHeading is false)
         {
+            if (Vm.SelectedChapterStart >= 0) FlushDrafts();
+            Vm.SelectMapContent(item.Node);
+            _lastClickStart = -2;
             return;
         }
         if (Vm.SelectedChapterStart >= 0 && Vm.SelectedChapterStart != item.Node.Start)
@@ -609,7 +637,7 @@ public sealed partial class MapPane
         {
             if (source.Classes.Contains("map-collapse")) return;
         }
-        if (PresentSection is not null || e.Button != PointerButtons.Left) return;
+        if (PresentSection is not null || !item.Node.IsHeading || e.Button != PointerButtons.Left) return;
         if (item.Parent is null)
         {
             return;

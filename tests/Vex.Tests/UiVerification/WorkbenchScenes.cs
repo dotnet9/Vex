@@ -391,6 +391,33 @@ public sealed partial class WorkbenchParityTests
                 Click(WaitFor("review-toggle"));
                 Assert.Equal(2, root.RootElement.CollectByClass("review-versions").Count);
             }
+            if (number == 4)
+            {
+                var paragraph = root.RootElement.CollectByClass("map-node")
+                    .First(node => node.Classes.Contains("content"));
+                Click(paragraph.ByClass("map-node-button"));
+                var selected = Assert.IsType<WorkbenchViewModel.MapContentSelection>(vm.SelectedMapContent);
+                Assert.Equal(selected.Text, WaitFor("map-content-full").TextContent);
+                Assert.Empty(root.RootElement.CollectByClass("chapter-actions"));
+                Click(WaitFor("inspector-close"));
+                Assert.Null(vm.SelectedMapContent);
+                var button = root.RootElement.CollectByClass("map-node")
+                    .First(node => node.Classes.Contains("content")).ByClass("map-node-button");
+                Assert.Contains(button, root.FocusManager.GetTabOrder(root.RootElement));
+                button.Focus();
+                Pump();
+                Assert.Same(button, root.FocusManager.FocusedElement);
+                window.TypeKey(PhysicalKey.Enter);
+                Pump();
+                Assert.Equal(selected, vm.SelectedMapContent);
+                Click(WaitFor("inspector-locate"));
+                WaitFor("source-editor");
+                for (var frame = 0; frame < 8; frame++) Pump();
+                Assert.Equal(selected.Start, vm.EditorSelection().StartOffset);
+                Assert.Equal(selected.Length, vm.EditorSelection().Length);
+                Assert.Equal(sample.Substring(selected.Start, selected.Length), vm.EditorSelection().Text);
+                Assert.Equal(sample, vm.Markdown);
+            }
             if (number == 37)
             {
                 var initial = WaitFor("map-scene").GetBoundingClientRect();

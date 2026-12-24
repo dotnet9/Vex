@@ -64,6 +64,48 @@ public sealed class WorkbenchMapDisplayTests : IDisposable
     }
 
     [Fact]
+    public void MapContent_FirstLineAndTableRetainSeparateSourceRanges()
+    {
+        const string table = "| A | B |\n| --- | --- |\n| x | y |";
+        const string source = "首行正文\n\n" + table + "\n\n尾段";
+        var vm = CreateViewModel(source);
+        vm.SetMapDisplay(2, true, true, true);
+        var nodes = vm.BuildChapterMap().Nodes;
+        vm.SelectMapContent(nodes.First(node => node.Kind == "paragraph"));
+        Assert.Equal(0, vm.SelectedMapContent?.Start);
+        Assert.Equal("首行正文", vm.SelectedMapContent?.Text);
+        vm.SelectMapContent(nodes.Single(node => node.Kind == "table"));
+        var selected = Assert.IsType<WorkbenchViewModel.MapContentSelection>(vm.SelectedMapContent);
+        Assert.Equal(table, selected.Text);
+        Assert.Equal(table, source.Substring(selected.Start, selected.Length));
+        Assert.Equal(-1, vm.SelectedChapterStart);
+    }
+
+    [Fact]
+    public void MapContent_LocatesTheSecondRepeatedParagraphWithOriginalLineEndings()
+    {
+        const string paragraph = "相同开头的段落\r\n跨行文字";
+        const string source = "# 章节\r\n\r\n" + paragraph + "\r\n\r\n" + paragraph;
+        var vm = CreateViewModel(source);
+        vm.SetMapDisplay(3, true, true, false);
+        var nodes = vm.BuildChapterMap().Nodes.Where(node => node.Kind == "paragraph").ToArray();
+        Assert.Equal(2, nodes.Length);
+        Assert.Equal(nodes[0].Title, nodes[1].Title);
+        vm.SelectMapContent(nodes[1]);
+        var detail = Assert.IsType<WorkbenchViewModel.MapContentSelection>(vm.SelectedMapContent);
+        Assert.Equal((6, 7), (detail.Line, detail.EndLine));
+        Assert.Equal(source.LastIndexOf(paragraph, StringComparison.Ordinal), detail.Start);
+        Assert.Equal(paragraph, source.Substring(detail.Start, detail.Length));
+        Assert.Contains("跨行文字", detail.Text);
+        Assert.Equal(source, vm.Markdown);
+        vm.SelectChapter(0);
+        Assert.Null(vm.SelectedMapContent);
+        vm.SelectMapContent(nodes[0]);
+        vm.SetMarkdown("# 新文档");
+        Assert.Null(vm.SelectedMapContent);
+    }
+
+    [Fact]
     public void BuildChapterMap_IncludesContentSummaries()
     {
         var vm = CreateViewModel(Sample);

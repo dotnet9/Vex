@@ -70,8 +70,8 @@
                 <Svg Class="map-links" Document="@LinksDocument(graph)" Style="@LinksStyle(graph)" />
                 @foreach (var item in graph.Items)
                 {
-                    <div @key="item.Node.Start" class="@NodeClass(item)" data-kind="@item.Node.Kind" data-node-start="@item.Node.Start" style="@NodeStyle(item)" @onclick="() => OnNodeClick(item)" @onpointerdown="e => OnNodePointerDown(item, e)">
-                        <div class="map-node-button" @onfocusout="ApplyRenameOnBlur" @onkeydown="OnRenameKeyDown">
+                    <div @key="(item.Node.Kind, item.Node.Start)" class="@NodeClass(item)" data-kind="@item.Node.Kind" data-node-start="@item.Node.Start" style="@NodeStyle(item)" @onclick="() => OnNodeClick(item)" @onpointerdown="e => OnNodePointerDown(item, e)">
+                        <div class="map-node-button" role="button" tabindex="0" aria-label="@item.Node.Title" aria-pressed="@(IsSelectedNode(item.Node) ? "true" : "false")" @onfocusout="ApplyRenameOnBlur" @onkeydown="e => HandleNodeKey(e, item)">
                             @if (item.Parent is not null && _renamingStart.Value == item.Node.Start)
                             {
                                 <TextBox Class="chapter-rename-input" Text="@_renameDraft.Value" TextChanged="OnRenameInput" OnSubmit="ApplyRenameOnSubmit" />
@@ -221,26 +221,34 @@
                 </Button>
             </div>
             <div class="inspector-body">
-                <text class="inspector-label">@T(Lang.MapPane.ChapterTitleLabel)</text>
-                <div class="chapter-title-row" @onfocusout="ApplyTitleOnBlur">
-                    <span class="chapter-level">H@(ChapterLevel())</span>
-                    <TextBox Class="chapter-title-input" Id="@(PresentSection is null ? "chapter-title-input" : "slide-chapter-title-input")" @ref="_titleHost" Text="@_titleDraft.Value" TextChanged="OnTitleInput" OnSubmit="ApplyTitleOnSubmit" />
-                </div>
-                <div class="chapter-actions">
-                    <Button @onclick="AddSibling" IsEnabled="@AllowSibling()">@T(Lang.MapPane.ChapterAddSiblingBtn)</Button>
-                    <Button @onclick="AddChild" IsEnabled="@AllowChild()">@T(Lang.MapPane.ChapterAddChildBtn)</Button>
-                    <Button @onclick="FocusTitleInput">@T(Lang.MapPane.ChapterRenameBtn)</Button>
-                    <Button @onclick="Promote" IsEnabled="@AllowPromote()">@T(Lang.MapPane.ChapterPromoteBtn)</Button>
-                    <Button @onclick="Demote" IsEnabled="@AllowDemote()">@T(Lang.MapPane.ChapterDemoteBtn)</Button>
-                    <Button @onclick="MoveUp" IsEnabled="@AllowMoveUp()">@T(Lang.MapPane.ChapterMoveUpBtn)</Button>
-                    <Button @onclick="MoveDown" IsEnabled="@AllowMoveDown()">@T(Lang.MapPane.ChapterMoveDownBtn)</Button>
-                    <Button Class="chapter-delete-button" @onclick="RequestDelete" IsEnabled="@AllowDelete()">@T(Lang.MapPane.WSDeleteChapter)</Button>
-                </div>
-                <text class="inspector-label">@T(Lang.MapPane.ChapterBodyLabel)</text>
-                <div @onfocusout="ApplyBodyOnBlur">
-                    <TextBox Class="chapter-body-input" Text="@_bodyDraft.Value" TextChanged="OnBodyInput" AcceptsReturn="true" Watermark="@T(Lang.MapPane.ChapterBodyNote)" />
-                </div>
-                <text class="chapter-body-note">@T(Lang.MapPane.ChapterBodyNote)</text>
+                @if (Vm.SelectedMapContent is { } content)
+                {
+                    <text class="map-content-title">@Vm.T(Lang.MapPane.MapFullContent, InspectorKind())</text>
+                    <text class="map-content-full">@content.Text</text>
+                }
+                else
+                {
+                    <text class="inspector-label">@T(Lang.MapPane.ChapterTitleLabel)</text>
+                    <div class="chapter-title-row" @onfocusout="ApplyTitleOnBlur">
+                        <span class="chapter-level">H@(ChapterLevel())</span>
+                        <TextBox Class="chapter-title-input" Id="@(PresentSection is null ? "chapter-title-input" : "slide-chapter-title-input")" @ref="_titleHost" Text="@_titleDraft.Value" TextChanged="OnTitleInput" OnSubmit="ApplyTitleOnSubmit" />
+                    </div>
+                    <div class="chapter-actions">
+                        <Button @onclick="AddSibling" IsEnabled="@AllowSibling()">@T(Lang.MapPane.ChapterAddSiblingBtn)</Button>
+                        <Button @onclick="AddChild" IsEnabled="@AllowChild()">@T(Lang.MapPane.ChapterAddChildBtn)</Button>
+                        <Button @onclick="FocusTitleInput">@T(Lang.MapPane.ChapterRenameBtn)</Button>
+                        <Button @onclick="Promote" IsEnabled="@AllowPromote()">@T(Lang.MapPane.ChapterPromoteBtn)</Button>
+                        <Button @onclick="Demote" IsEnabled="@AllowDemote()">@T(Lang.MapPane.ChapterDemoteBtn)</Button>
+                        <Button @onclick="MoveUp" IsEnabled="@AllowMoveUp()">@T(Lang.MapPane.ChapterMoveUpBtn)</Button>
+                        <Button @onclick="MoveDown" IsEnabled="@AllowMoveDown()">@T(Lang.MapPane.ChapterMoveDownBtn)</Button>
+                        <Button Class="chapter-delete-button" @onclick="RequestDelete" IsEnabled="@AllowDelete()">@T(Lang.MapPane.WSDeleteChapter)</Button>
+                    </div>
+                    <text class="inspector-label">@T(Lang.MapPane.ChapterBodyLabel)</text>
+                    <div @onfocusout="ApplyBodyOnBlur">
+                        <TextBox Class="chapter-body-input" Text="@_bodyDraft.Value" TextChanged="OnBodyInput" AcceptsReturn="true" Watermark="@T(Lang.MapPane.ChapterBodyNote)" />
+                    </div>
+                    <text class="chapter-body-note">@T(Lang.MapPane.ChapterBodyNote)</text>
+                }
             </div>
             <div class="inspector-foot">
                 <text class="inspector-line">@LineLabel()</text>
@@ -453,6 +461,11 @@
     .map-node.selected {
         border-color: var(--accent);
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 17%, transparent), 0 7px 18px rgba(42, 62, 49, .08);
+    }
+
+    .map-node-button:focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
     }
 
     .map-node-button {
@@ -913,6 +926,21 @@
 
     .inspector-body > div, .inspector-body > text {
         flex-shrink: 0;
+    }
+
+    .map-content-title {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--fg);
+    }
+
+    .map-content-full {
+        font-size: 11px;
+        line-height: 1.85;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: var(--muted);
     }
 
     .inspector-label {
