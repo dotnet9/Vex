@@ -222,6 +222,12 @@
                         {
                             <GitImageDiff @key="ImageKey(changePath, null)" Vm="@Vm" Path="@changePath" LanguageVersion="@LanguageVersion" />
                         }
+                        else if (Vm.Git.CurrentDiff is null)
+                        {
+                            <div class="git-blank big git-unavailable">
+                                <text>@T(Vm.Git.DiffUnavailableMessage(changePath))</text>
+                            </div>
+                        }
                         else
                         {
                             <div class="git-diff @(_diffMode.Value == "split" ? "split" : null)">
@@ -399,6 +405,12 @@
                                                 }
                                             }
                                         }
+                                    </div>
+                                }
+                                else if (Vm.Git.SelectedCommitFilePath is { } unavailable)
+                                {
+                                    <div class="git-blank big git-unavailable">
+                                        <text>@T(Vm.Git.DiffUnavailableMessage(unavailable))</text>
                                     </div>
                                 }
                                 else

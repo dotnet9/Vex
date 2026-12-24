@@ -874,6 +874,10 @@ public sealed class GitViewModel : ObservableObject
 
     public (int Added, int Deleted) CurrentDiffStats => CountDiff(CurrentDiff);
 
+    internal string DiffUnavailableMessage(string path) => DocumentTextExtractor.IsConvertiblePath(path)
+        ? Lang.GitImageDiff.GitDocumentDiffFailedNote
+        : Lang.GitImageDiff.GitBinaryFileNote;
+
     public (int Added, int Deleted) CommitTotals => CommitFiles.Aggregate((0, 0), (acc, item) => (acc.Item1 + item.Added, acc.Item2 + item.Deleted));
 
     public bool TryCommit(string summary, string? description, out string error)

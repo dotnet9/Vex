@@ -290,6 +290,25 @@ public sealed class GitWorkspaceFlowTests
             Frame("git-compact");
             CheckSingleImage("已删除图片");
             CheckBounds();
+            var clip = Path.Combine(folder, "clip.mp4");
+            File.WriteAllBytes(clip, [0, 0, 1, 10, 2]);
+            vm.Git.Refresh();
+            Click("git-tab");
+            vm.Git.SelectChange("clip.mp4");
+            Frame("git-binary-worktree");
+            Assert.Contains("二进制文件", root.RootElement.ByClass("git-unavailable").TextContent);
+            using (var git = new Vex.Git.GitService(folder))
+            {
+                git.CommitPaths([clip], "add clip");
+            }
+            vm.Git.Refresh();
+            Frame();
+            Click("git-tab", 1);
+            Click("commit-item");
+            Frame("git-binary-history");
+            Assert.Equal("clip.mp4", vm.Git.SelectedCommitFilePath);
+            Assert.Contains("二进制文件", root.RootElement.ByClass("git-unavailable").TextContent);
+            Assert.Empty(root.RootElement.CollectByClass("git-art"));
             Click("git-sync");
             Click("git-address");
             window.SendText("https://example.invalid/team/project.git");
