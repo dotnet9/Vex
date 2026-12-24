@@ -11,20 +11,25 @@
             <Button Class="@ModeClass("difference")" @onclick='() => _mode.Value = "difference"'>@Vm.T(Lang.GitImageDiff.GitImageDiffModeDifference)</Button>
         </div>
     }
-    @if (_mode.Value == "split")
+    @if (_left is null || _right is null)
+    {
+        @if ((_left ?? _right) is { } single)
+        {
+            <div class="git-image-cols">
+                <div class="git-image-cell">
+                    <Image Class="git-art" Source="@single" Width="444" Height="386" />
+                </div>
+            </div>
+        }
+    }
+    else if (_mode.Value == "split")
     {
         <div class="git-image-cols">
             <div class="git-image-cell">
-                @if (_left is not null)
-                {
-                    <Image Class="git-art" Source="@_left" Width="444" Height="386" />
-                }
+                <Image Class="git-art" Source="@_left" Width="444" Height="386" />
             </div>
             <div class="git-image-cell">
-                @if (_right is not null)
-                {
-                    <Image Class="git-art" Source="@_right" Width="444" Height="386" />
-                }
+                <Image Class="git-art" Source="@_right" Width="444" Height="386" />
             </div>
         </div>
     }

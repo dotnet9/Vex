@@ -262,12 +262,33 @@ public sealed class GitWorkspaceFlowTests
             Frame("git-image-difference");
             Assert.Empty(root.RootElement.CollectByClass("git-image-slider"));
             Click("git-tab", 1);
-            vm.Git.SelectCommit(vm.Git.History[0].Sha);
-            vm.Git.SelectCommitFile("image.png");
+            Click("commit-item");
             Frame("git-image-history");
-            Assert.Single(root.RootElement.CollectByClass("git-art"));
+            void CheckSingleImage(string label)
+            {
+                Assert.Equal("image.png", vm.Git.SelectedCommitFilePath);
+                Assert.Contains(label, root.RootElement.ByClass("git-image-diff").TextContent);
+                Assert.Empty(root.RootElement.CollectByClass("git-image-mode"));
+                Assert.Empty(root.RootElement.CollectByClass("git-image-slider"));
+                var columns = root.RootElement.ByClass("git-image-cols").GetBoundingClientRect();
+                var art = Assert.Single(root.RootElement.CollectByClass("git-art")).GetBoundingClientRect();
+                Assert.True(art.Width > columns.Width * .85);
+                Assert.InRange(Math.Abs(art.X + art.Width / 2 - columns.X - columns.Width / 2), 0, 1);
+            }
+            CheckSingleImage("新增图片");
+            File.Delete(picture);
+            using (var git = new Vex.Git.GitService(folder))
+            {
+                git.CommitPaths([picture], "delete picture");
+            }
+            vm.Git.Refresh();
+            Frame();
+            Click("commit-item");
+            Frame("git-image-deleted");
+            CheckSingleImage("已删除图片");
             window.Resize(new Size(900, 600), 1);
             Frame("git-compact");
+            CheckSingleImage("已删除图片");
             CheckBounds();
             Click("git-sync");
             Click("git-address");
