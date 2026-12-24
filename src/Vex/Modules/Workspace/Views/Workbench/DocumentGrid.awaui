@@ -13,34 +13,37 @@
             <Button Class="table-action show-table" @onclick="Show">@Vm.T(Lang.DocumentGrid.TablePreview)</Button>
         </div>
     }
-    <div class="grid-lines">
-        @foreach (var rowIndex in Enumerable.Range(0, Table.Rows.Length))
-        {
-            var row = Table.Rows[rowIndex];
-            var rowNumber = rowIndex;
-            <div @key="rowIndex" class="@(rowNumber == 0 ? "grid-row grid-head" : "grid-row")">
-                @foreach (var column in Enumerable.Range(0, row.Length))
-                {
-                    @if (!Reader && _editing.Value == (rowNumber, column))
+    @if (!Reader || Block is not null)
+    {
+        <div class="grid-lines">
+            @foreach (var rowIndex in Enumerable.Range(0, Table.Rows.Length))
+            {
+                var row = Table.Rows[rowIndex];
+                var rowNumber = rowIndex;
+                <div @key="rowIndex" class="@(rowNumber == 0 ? "grid-row grid-head" : "grid-row")">
+                    @foreach (var column in Enumerable.Range(0, row.Length))
                     {
-                        <div @key="column" class="grid-cell grid-editing" style="@Table.ColumnStyles[column]" @ref="_cell" @onfocusout="OnCellBlur">
-                            <TextBox Class="cell-input" Text="@_value.Value" TextChanged="OnCellInput" OnSubmit="OnCellSubmit" />
-                        </div>
+                        @if (!Reader && _editing.Value == (rowNumber, column))
+                        {
+                            <div @key="column" class="grid-cell grid-editing" style="@Table.ColumnStyles[column]" @ref="_cell" @onfocusout="OnCellBlur">
+                                <TextBox Class="cell-input" Text="@_value.Value" TextChanged="OnCellInput" OnSubmit="OnCellSubmit" />
+                            </div>
+                        }
+                        else if (HasRichSyntax(row[column]))
+                        {
+                            <div @key="column" class="grid-cell grid-cell-rich" style="@Table.ColumnStyles[column]" @onpointerdown="e => OnCellPointerDown(e, rowNumber, column)" @onclick="() => BeginCell(rowNumber, column)">
+                                <InlineTextView Text="@row[column]" Services="@Services" Style="@Style" ImageBaseUri="@ImageBaseUri" FontSize="@FontSize" />
+                            </div>
+                        }
+                        else
+                        {
+                            <text @key="column" class="grid-cell" style="@Table.ColumnStyles[column]" @onpointerdown="e => OnCellPointerDown(e, rowNumber, column)" @onclick="() => BeginCell(rowNumber, column)">@row[column]</text>
+                        }
                     }
-                    else if (HasRichSyntax(row[column]))
-                    {
-                        <div @key="column" class="grid-cell grid-cell-rich" style="@Table.ColumnStyles[column]" @onpointerdown="e => OnCellPointerDown(e, rowNumber, column)" @onclick="() => BeginCell(rowNumber, column)">
-                            <InlineTextView Text="@row[column]" Services="@Services" Style="@Style" ImageBaseUri="@ImageBaseUri" FontSize="@FontSize" />
-                        </div>
-                    }
-                    else
-                    {
-                        <text @key="column" class="grid-cell" style="@Table.ColumnStyles[column]" @onpointerdown="e => OnCellPointerDown(e, rowNumber, column)" @onclick="() => BeginCell(rowNumber, column)">@row[column]</text>
-                    }
-                }
-            </div>
-        }
-    </div>
+                </div>
+            }
+        </div>
+    }
     @if (_menuVisible.Value)
     {
         <div class="grid-menu-dismiss" @onclick="CloseCellMenu"></div>
@@ -156,7 +159,7 @@
 
     private void OnCellPointerDown(AwAUI.UI.PointerEvent e, int row, int column)
     {
-        if (Reader || e.Button != AwAUI.Platform.PointerButtons.Right) return;
+        if (Reader || Block is null || e.Button != AwAUI.Platform.PointerButtons.Right) return;
         e.PreventDefault();
         e.StopPropagation();
         _menuRow.Value = row;

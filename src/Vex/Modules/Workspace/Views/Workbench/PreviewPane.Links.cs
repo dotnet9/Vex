@@ -45,6 +45,16 @@ public sealed partial class PreviewPane
 
     private void ReaderKeyDown(KeyEvent e)
     {
+        if (TablePreview.Peek() is not null)
+        {
+            if (e.Key == "Escape")
+            {
+                e.StopPropagation();
+                e.PreventDefault();
+                CloseTablePreview();
+            }
+            return;
+        }
         if (_linkMenu.Peek() is not null && e.Key == "Escape")
         {
             e.StopPropagation();

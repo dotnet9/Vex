@@ -188,6 +188,43 @@ public sealed class ReaderSelectionTests : IDisposable
     }
 
     [Fact]
+    public async Task ReadingActions_TargetTheVisibleTableAndReleaseStaleControls()
+    {
+        const string second = "| 表二 | 备注 |\n| --- | --- |\n| **乙** | 末行 |";
+        var (root, vm, window, clock, platform, host) = MountReaderWithView(Sample + "\n\n" + second);
+        void Click(Element element)
+        {
+            var point = CenterOf(element);
+            SendPointer(window, RawPointerEventType.Down, point, PointerButtons.Left, PointerButtons.Left);
+            SendPointer(window, RawPointerEventType.Up, point, PointerButtons.Left, PointerButtons.None);
+            PumpAll(platform, clock, root);
+        }
+        var bars = root.RootElement.CollectByClass("reader-table-actions");
+        Assert.Equal(2, bars.Count);
+        var buttons = bars[1].CollectByClass("table-action");
+        Assert.Equal(3, buttons.Count);
+        Assert.True(buttons[0].GetBoundingClientRect().Bottom <= Segments(host).First(s => s.Text == "表二").Element!.GetBoundingClientRect().Top);
+        Click(buttons[0]);
+        Assert.Equal(second, await root.Input.Clipboard!.GetTextAsync());
+        var path = Path.Combine(_workspaceRoot, "table.csv");
+        platform.HeadlessStorageProvider.EnqueueSaveFile(HeadlessStorageFile.FromTempPath(path));
+        Click(buttons[1]);
+        Assert.True(System.Threading.SpinWait.SpinUntil(() => File.Exists(path) && new FileInfo(path).Length > 0, 3000));
+        Assert.Contains("末行", File.ReadAllText(path));
+        Click(buttons[2]);
+        Assert.Contains("末行", root.RootElement.ByClass("reader-table-dialog").TextContent);
+        window.TypeKey(PhysicalKey.Escape);
+        PumpAll(platform, clock, root);
+        Assert.Empty(root.RootElement.CollectByClass("reader-table-dialog"));
+        Click(bars[0].ByClass("show-table"));
+        Assert.Contains("零 UI", root.RootElement.ByClass("reader-table-dialog").TextContent);
+        vm.SetMarkdown("替换正文");
+        PumpAll(platform, clock, root);
+        Assert.Empty(root.RootElement.CollectByClass("reader-table-dialog"));
+        Assert.Empty(root.RootElement.CollectByClass("reader-table-actions"));
+    }
+
+    [Fact]
     public void NativeDragAcrossBlocksAndTable_SelectsContinuously()
     {
         var (root, _, window, clock, platform, host) = MountReaderWithView(Sample);

@@ -2,7 +2,7 @@
 
 <div class="preview-pane" data-typography="@Vm.TypographyKey" data-heading="@Vm.TypographyService.HeadingStyle(Vm.TypographyKey)" style="@AccentStyle()">
     <div class="preview-scroll" @onpointerdown="e => RecordPress(e)" @onwheel="OnPreviewWheel">
-        <div class="preview-body">
+        <div class="preview-body" @ref="BodyRef">
             @if (string.IsNullOrEmpty((_preview?.Value ?? string.Empty)))
             {
                 <text class="preview-empty">@T(Lang.PreviewPane.WorkbenchPreviewEmpty)</text>
@@ -23,10 +23,30 @@
                     </div>
                 }
                 <Markdown @key="(Pipeline.Services, Vm.ThemeService.Theme, Vm.TypographyService.Find(Vm.TypographyKey))" Text="@(_preview?.Value ?? string.Empty)" IsTaskInteractionEnabled="true" BlockSpacing="18" StyleOverride="@BuildMarkdownStyle()" Services="@Pipeline.Services" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_typeSize.Value" LineHeight="@_typeLeading.Value" OnReady="OnMarkdownReady" OnTaskToggleRequested="OnTaskToggle" OnLinkClicked="OnLinkClicked" />
+                @foreach (var bar in TableLayout.Bars)
+                {
+                    <div @key="bar.Key" class="reader-table-actions" style="@bar.Position">
+                        <DocumentGrid Vm="@Vm" Table="@bar.Table" Reader="true" Preview="ShowTablePreview" LanguageVersion="@LanguageVersion" />
+                    </div>
+                }
             }
         </div>
     </div>
     <DocumentWatermark Vm="@Vm" />
+    @if (TablePreview.Value is { } table)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog reader-table-dialog" role="dialog" aria-label="@T(Lang.DocumentGrid.TablePreview)">
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@T(Lang.DocumentGrid.TablePreview)</text>
+                    <Button Class="panel-close close-table" @onclick="CloseTablePreview">@T(Lang.WorkbenchView.Close)</Button>
+                </div>
+                <div class="dlg-body">
+                    <DocumentGrid Vm="@Vm" Table="@table" Services="@Pipeline.Services" Style="@BuildMarkdownStyle()" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_typeSize.Value" />
+                </div>
+            </div>
+        </div>
+    }
     @if (_linkMenu.Value is { } link)
     {
         <div class="block-menu-dismiss" @onclick="CloseReaderMenu"></div>
@@ -59,6 +79,7 @@
     }
 
     .preview-body {
+        position: relative;
         width: 100%;
         max-width: max(820px, 50vw);
         margin: 0 auto;
@@ -67,6 +88,22 @@
         font-size: 16px;
         line-height: 1.82;
         background-color: var(--editor-bg);
+    }
+
+    .reader-table-actions {
+        position: absolute;
+        overflow-x: auto;
+        height: 48px;
+    }
+
+    .reader-table-dialog {
+        width: 80%;
+        max-height: 80%;
+        overflow: auto;
+    }
+
+    .reader-table-dialog .dlg-titlebar {
+        justify-content: space-between;
     }
 
     .preview-body :first-child {

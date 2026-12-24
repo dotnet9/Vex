@@ -24,6 +24,12 @@ public sealed partial class PreviewPane
     private State<string>? _preview;
     private MarkdownView? _view;
     private readonly ReadingBlockStyles _readingBlocks = new();
+    private ReadingTableLayout? _tables;
+    private Ref<Element>? _bodyRef;
+    private State<DocumentTable?>? _tablePreviewState;
+    private ReadingTableLayout TableLayout => _tables ??= new();
+    private Ref<Element> BodyRef => _bodyRef ??= new();
+    private State<DocumentTable?> TablePreview => _tablePreviewState ??= new((DocumentTable?)null);
     private ScrollController? _scrollController;
     private bool _mounted;
     private bool _scrollSyncQueued;
@@ -114,6 +120,8 @@ public sealed partial class PreviewPane
 
     private void OnVmPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        if (e.PropertyName is nameof(WorkbenchViewModel.PreviewMarkdown) or nameof(WorkbenchViewModel.FilePath))
+            CloseTablePreview();
         if (e.PropertyName == nameof(WorkbenchViewModel.LanguageVersion))
         {
             Pipeline.ConfigureTableActions(Vm.T(Lang.DocumentGrid.TableDownloadCsv), ExportTableAsync);
@@ -272,8 +280,15 @@ public sealed partial class PreviewPane
 
     private void RefreshReadingBlocks(UIRoot root)
     {
-        if (_mounted) _readingBlocks.Apply(Vm.TypographyKey == "Simple" ? _view : null, _typeSize.Peek());
+        if (!_mounted) return;
+        var view = _view?.Root == root ? _view : null;
+        _readingBlocks.Apply(Vm.TypographyKey == "Simple" ? view : null, _typeSize.Peek());
+        if (TableLayout.Update(view, BodyRef.Current)) Invalidate();
     }
+
+    private void ShowTablePreview(DocumentTable table) => TablePreview.Value = table;
+
+    private void CloseTablePreview() => TablePreview.Value = null;
 
     private void OnScrollContainerScrolled(ScrollEvent _)
     {
