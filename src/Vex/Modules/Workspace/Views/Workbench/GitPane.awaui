@@ -1362,7 +1362,7 @@
         line-height: 1.7;
     }
 
-    .git-diff-options {
+    .git-file-head .git-diff-options {
         flex: none;
         width: auto;
         min-width: 0;
@@ -1373,28 +1373,30 @@
         align-items: center;
         gap: 2px;
         background-color: transparent;
-        border: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
         color: var(--muted);
         font-size: 13px;
     }
 
-    .git-diff-options:hover {
+    .git-file-head .git-diff-options:hover {
         background-color: var(--hover);
         color: var(--fg);
     }
 
-    .git-diff-options .ico {
+    .git-file-head .git-diff-options .ico {
         width: 14px;
         height: 14px;
     }
 
-    .git-diff-options .vex-expand-icon {
+    .git-file-head .git-diff-options .vex-expand-icon {
         width: 10px;
         height: 10px;
         color: var(--muted);
     }
 
-    .git-diff-options[aria-expanded="true"] {
+    .git-file-head .git-diff-options[aria-expanded="true"] {
         color: var(--accent);
         background: var(--accent-soft);
     }
