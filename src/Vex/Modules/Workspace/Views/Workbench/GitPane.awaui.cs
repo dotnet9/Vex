@@ -520,6 +520,9 @@ public sealed partial class GitPane
     private string SelectedCommitSubject() =>
         Git.History.FirstOrDefault(item => item.Sha == Git.SelectedCommitSha)?.Subject ?? string.Empty;
 
+    private string? SelectedCommitTag() =>
+        Git.History.FirstOrDefault(item => item.Sha == Git.SelectedCommitSha)?.Tag;
+
     private string SelectedCommitMeta()
     {
         var commit = Git.History.FirstOrDefault(item => item.Sha == Git.SelectedCommitSha);

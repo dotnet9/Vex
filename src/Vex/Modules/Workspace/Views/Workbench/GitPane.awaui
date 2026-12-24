@@ -292,7 +292,13 @@
                     @if (Vm.Git.SelectedCommitSha is { } sha)
                     {
                         <div class="git-commit-head">
-                            <div class="commit-subject">@SelectedCommitSubject()</div>
+                            <div class="commit-subject">
+                                @SelectedCommitSubject()
+                                @if (SelectedCommitTag() is { Length: > 0 } selectedTag)
+                                {
+                                    <span class="git-tag">@selectedTag</span>
+                                }
+                            </div>
                             <div class="commit-meta">
                                 @SelectedCommitMeta() · <span class="hash">@sha</span>
                                 <span class="git-file-stats">
@@ -308,7 +314,7 @@
                                 </div>
                                 @foreach (var file in Vm.Git.CommitFiles)
                                 {
-                                    <div @key="file.Path" class="@CommitFileRowClass(file)" @onclick="() => SelectCommitFile(file)">
+                                    <div @key="file.Path" class="@CommitFileRowClass(file)" role="option" aria-selected="@(Vm.Git.SelectedCommitFilePath == file.Path ? "true" : "false")" title="@file.Path" @onclick="() => SelectCommitFile(file)">
                                         <span class="git-status @file.StatusClass"></span>
                                         <span class="git-path">@file.Path</span>
                                     </div>
@@ -1060,7 +1066,7 @@
         min-height: 34px;
     }
 
-    .git-row.selected {
+    .git-workspace .git-row.selected {
         background-color: var(--accent-soft);
     }
 
@@ -1072,6 +1078,7 @@
         font-size: 12px;
         overflow: hidden;
         white-space: nowrap;
+        text-overflow: ellipsis;
         color: var(--fg);
     }
 
@@ -1264,6 +1271,7 @@
         flex-direction: column;
         min-height: 0px;
         min-width: 0px;
+        max-width: min(50%, calc(100% - 152px));
         flex: none;
         border-right: 1px solid var(--line);
         overflow-y: auto;

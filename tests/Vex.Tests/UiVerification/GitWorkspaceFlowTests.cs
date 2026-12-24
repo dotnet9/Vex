@@ -239,6 +239,7 @@ public sealed class GitWorkspaceFlowTests
                 }
                 Paint(200, 40);
                 git.CommitPaths([picture], "picture");
+                git.CreateTag("v1.0");
                 Paint(20, 140);
                 using var diff = GitImageComparison.Load(folder, "image.png", null);
                 Assert.False(diff.Identical);
@@ -264,6 +265,7 @@ public sealed class GitWorkspaceFlowTests
             Click("git-tab", 1);
             Click("commit-item");
             Frame("git-image-history");
+            Assert.Contains("v1.0", root.RootElement.ByClass("git-commit-head").ByClass("git-tag").TextContent);
             void CheckSingleImage(string label)
             {
                 Assert.Equal("image.png", vm.Git.SelectedCommitFilePath);
@@ -289,6 +291,11 @@ public sealed class GitWorkspaceFlowTests
             window.Resize(new Size(900, 600), 1);
             Frame("git-compact");
             CheckSingleImage("已删除图片");
+            Assert.Empty(root.RootElement.ByClass("git-commit-head").CollectByClass("git-tag"));
+            var preview = root.RootElement.ByClass("git-diff-col").GetBoundingClientRect();
+            var columns = root.RootElement.ByClass("git-right-cols").GetBoundingClientRect();
+            Assert.True(preview.Width >= columns.Width / 2 - 9);
+            Assert.Equal(columns.Right, preview.Right);
             CheckBounds();
             var clip = Path.Combine(folder, "clip.mp4");
             File.WriteAllBytes(clip, [0, 0, 1, 10, 2]);
