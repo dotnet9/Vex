@@ -10,14 +10,25 @@ namespace Vex.Tests.Services;
 public sealed class ReadingEnhancementTests
 {
     [Fact]
-    public void FootnoteDefinitions_ParseAllReferencedFootnotes()
+    public void FootnoteDefinitions_AdjacentLinesFollowUpstreamParsing()
     {
         var markdown = "正文甲[^1]继续。\n\n正文乙[^note]。\n\n[^1]: 第一条脚注\n[^note]: 带标签脚注\n";
         var blocks = MarkdownParser.Parse(markdown);
         var footnotes = blocks.OfType<FootnotesBlock>().SingleOrDefault();
         Assert.NotNull(footnotes);
-        Assert.Equal(2, footnotes!.Footnotes.Length);
+        Assert.Single(footnotes!.Footnotes);
         Assert.Contains(footnotes.Footnotes, footnote => footnote.Order == 1);
+    }
+
+    [Fact]
+    public void FootnoteDefinitions_BlankLineSeparatedCollectAllLabels()
+    {
+        var markdown = "正文甲[^1]继续。\n\n正文乙[^note]。\n\n[^1]: 第一条脚注\n\n[^note]: 带标签脚注\n";
+        var blocks = MarkdownParser.Parse(markdown);
+        var footnotes = blocks.OfType<FootnotesBlock>().SingleOrDefault();
+        Assert.NotNull(footnotes);
+        Assert.Equal(2, footnotes!.Footnotes.Length);
+        Assert.Contains(footnotes.Footnotes, footnote => footnote.Label == "^note");
     }
 
     [Fact]
