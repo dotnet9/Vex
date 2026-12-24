@@ -151,6 +151,11 @@ public sealed partial class InstantPane
     private readonly State<Vex.Modules.Workspace.ViewModels.InstantBlock?> _blockMenu = new((Vex.Modules.Workspace.ViewModels.InstantBlock?)null);
     private readonly State<float> _blockMenuX = new(0f);
     private readonly State<float> _blockMenuY = new(0f);
+    private State<string>? _blockPageState;
+    private State<string> _blockPage => _blockPageState ??= new(string.Empty);
+    private Ref<Element>? _popupReference;
+    private Ref<Element> _blockPopup => _popupReference ??= new();
+    private float _blockAnchorY;
 
     private readonly State<int> _dropIndex = new(-1);
     private readonly State<bool> _dragVisible = new(false);
@@ -303,9 +308,25 @@ public sealed partial class InstantPane
         Reactive.Batch(() =>
         {
             _blockMenuX.Value = Math.Clamp(e.Position.X, 8, Math.Max(8, width - 262));
-            _blockMenuY.Value = Math.Clamp(e.Position.Y, 8, Math.Max(8, height - (block.Kind == "table" ? 86 : 392)));
+            _blockAnchorY = e.Position.Y;
+            _blockMenuY.Value = Math.Clamp(e.Position.Y, 8, Math.Max(8, height - 254));
+            _blockPage.Value = string.Empty;
             _blockMenu.Value = block;
         });
+        Root?.RequestAfterLayout(PlaceBlockPopup);
+    }
+
+    private void ChangeBlockPage(string page)
+    {
+        _blockPage.Value = page;
+        Root?.RequestAfterLayout(PlaceBlockPopup);
+    }
+
+    private void PlaceBlockPopup()
+    {
+        if (Root is null || _blockMenu.Peek() is null || _blockPopup.Current is not { } popup) return;
+        var actual = popup.GetBoundingClientRect();
+        _blockMenuY.Value = Math.Clamp(_blockAnchorY, 8, Math.Max(8, Root.ViewportSize.Height - actual.Height - 8));
     }
 
     private void CloseBlockMenu() => _blockMenu.Value = null;
@@ -438,13 +459,35 @@ public sealed partial class InstantPane
         Vm.ApplyBlockTableAction(fresh, action);
     }
 
-    private async void CopyBlock(Vex.Modules.Workspace.ViewModels.InstantBlock block)
+    private async void PasteAfterBlock(InstantBlock block)
+    {
+        CloseBlockMenu();
+        if (Root?.Host?.Window.Clipboard is not { } clipboard) return;
+        var document = Vm.Store.DocumentId;
+        var text = Vm.Markdown;
+        try
+        {
+            var pasted = await clipboard.GetTextAsync();
+            if (Vm.Store.DocumentId == document && Vm.Markdown == text && !string.IsNullOrEmpty(pasted))
+                InsertBelow(block, pasted);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[InstantPane] {error}", error);
+            Vm.SetStatus(Vm.T(Lang.WorkbenchView.ErrorMessageActionFailed));
+        }
+    }
+
+    private async void CopyBlock(InstantBlock block, bool cut = false)
     {
         CloseBlockMenu();
         if (Root?.Host?.Window.Clipboard is not { } clipboard) return;
         try
         {
+            var document = Vm.Store.DocumentId;
+            var text = Vm.Markdown;
             await clipboard.SetTextAsync(block.Raw);
+            if (cut && Vm.Store.DocumentId == document && Vm.Markdown == text) DeleteBlock(block);
             Vm.SetStatus(Vm.T(Lang.WorkbenchView.WorkbenchCopied));
         }
         catch (Exception error)
@@ -463,7 +506,7 @@ public sealed partial class InstantPane
         {
             replacement = "\n";
         }
-        Vm.Markdown = current[..block.Start] + replacement + current[(block.End + 1)..];
+        Vm.Markdown = current[..block.Start] + replacement + current[Math.Min(current.Length, block.End + 1)..];
     }
     private void CloseTable() => _table.Value = null;
 
@@ -687,6 +730,14 @@ if (_edit is not null || _activeIndex.Peek() >= 0 || _blockDragActive || _blockD
 
     private void OnReaderKeyDown(KeyEvent e)
     {
+        if (_blockMenu.Peek() is not null && e.Key is "Escape" or "ArrowLeft")
+        {
+            if (_blockPage.Peek().Length > 0) ChangeBlockPage(string.Empty);
+            else CloseBlockMenu();
+            e.PreventDefault();
+            e.StopPropagation();
+            return;
+        }
 if (!Reader && !HasReaderSelection) return;
 if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         if (e.Matches(ReaderCopyGesture))
@@ -1539,9 +1590,9 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         }
     }
 
-    private StreamMark.AwAUI.Rendering.MarkdownStyle BuildCellStyle() =>
+    private StreamMark.AwAUI.Rendering.MarkdownStyle BuildCellStyle(bool table = false) =>
         Vm.TypographyService.BuildMarkdownStyle(
-            Vm.TypographyKey, Vm.ThemeService.IsDark, _size.Value, _leading.Value / _size.Value);
+            Vm.TypographyKey, Vm.ThemeService.IsDark, table ? Math.Max(11, _size.Value * 0.75) : _size.Value, _leading.Value / _size.Value);
 
     private string T(string key) => Vm.T(key);
 

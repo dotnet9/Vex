@@ -167,6 +167,8 @@ public sealed class TableContextMenuTests : IDisposable
         RightClick(window, Center(root.RootElement.ByClass("plain-paragraph")));
         Pump(root, clock, platform);
         Assert.Single(root.RootElement.CollectByClass("block-context-menu"));
+        LeftClick(window, Center(root.RootElement.ByClass("act-convert")));
+        Pump(root, clock, platform);
         LeftClick(window, Center(root.RootElement.ByClass("act-to-quote")));
         Pump(root, clock, platform);
         Assert.True(vm.Markdown.StartsWith("> "), vm.Markdown);

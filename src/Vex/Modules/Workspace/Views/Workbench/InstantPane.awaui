@@ -1,4 +1,4 @@
-@using AwA.Arc
+@using Markdown = AwA.Arc.Markdown
 
 <div class="@(Reader ? "instant-pane-root reader" : "instant-pane-root")" data-typography="@Vm.TypographyKey" data-heading="@Vm.TypographyService.HeadingStyle(Vm.TypographyKey)" data-editing="@(_activeIndex.Value >= 0 ? "true" : "false")" data-dragging="@(_dragVisible.Value ? "true" : "false")">
     <div class="instant-blocks" @ref="_scroll" style="@BodyStyle()" @onpointerdown="e => RecordPress(e)" @onpointermove="OnContainerPointerMove" @onpointerup="OnContainerPointerUp" @onkeydown="OnDragKeyDown" @ondragover="OnImageDragOver" @ondrop="OnImageDrop">
@@ -164,7 +164,7 @@
                             <path d="M2 11h6" />
                         </svg>
                     </div>
-                    <DocumentGrid @key="(Pipeline.Services, Pipeline.ImageBaseUri)" Vm="@Vm" Table="@table" Reader="@Reader" Preview="PreviewTable" Block="@block" ApplyAction="ApplyTableAction" LanguageVersion="@LanguageVersion" Services="@Pipeline.Services" Style="@BuildCellStyle()" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" />
+                    <DocumentGrid @key="(Pipeline.Services, Pipeline.ImageBaseUri)" Vm="@Vm" Table="@table" Reader="@Reader" Preview="PreviewTable" Block="@block" ApplyAction="ApplyTableAction" LanguageVersion="@LanguageVersion" Services="@Pipeline.Services" Style="@BuildCellStyle(true)" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@Math.Max(11, _size.Value * 0.75)" />
                 </div>
             }
             else if (block.Kind == "toc")
@@ -218,10 +218,46 @@
     @if (_blockMenu?.Value is { } menuBlock)
     {
         <div class="block-menu-dismiss" @onclick="CloseBlockMenu"></div>
-        <div class="block-context-menu" style="position:fixed; left:@(_blockMenuX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_blockMenuY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="menu">
-            @if (menuBlock.Kind != "table")
+        <div class="block-context-menu" @ref="_blockPopup" style="position:fixed; left:@(_blockMenuX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_blockMenuY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="menu">
+            @if (menuBlock.Kind != "table" && _blockPage.Value == "")
             {
-                <div class="menu-group-label">@T(Lang.InstantPane.ElementMenuConvertTo)</div>
+                <div class="block-tools">
+                    <Button Class="block-tool" AriaLabel="@T(Lang.EditorPane.Cut)" @onclick="() => CopyBlock(menuBlock, true)">
+                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8 8l12 12M8 16L20 4"/></svg>
+                    </Button>
+                    <Button Class="block-tool act-block-copy" AriaLabel="@T(Lang.InstantPane.CopyBlock)" @onclick="() => CopyBlock(menuBlock)">
+                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg>
+                    </Button>
+                    <Button Class="block-tool" AriaLabel="@T(Lang.InstantPane.Paste)" @onclick="() => PasteAfterBlock(menuBlock)">
+                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="2" width="6" height="5" rx="1"/></svg>
+                    </Button>
+                    <Button Class="block-tool" AriaLabel="@T(Lang.InstantPane.DeleteBlock)" @onclick="() => DeleteBlock(menuBlock)">
+                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
+                    </Button>
+                </div>
+                <Button Class="block-choice act-toggle-task" @onclick="() => ToggleBlockTask(menuBlock)">@T(Lang.Shared.ToggleTask)</Button>
+                <div class="block-tools">
+                    <Button Class="block-tool" AriaLabel="@T(Lang.EditorPane.Quote)" @onclick='() => ConvertBlock(menuBlock, "quote")'>
+                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 6h6v6l-4 6H4l3-6H4zM14 6h6v6l-4 6h-2l3-6h-3z"/></svg>
+                    </Button>
+                    <Button Class="block-tool" AriaLabel="@T(Lang.EditorPane.UnorderedList)" @onclick='() => ConvertBlock(menuBlock, "list")'>
+                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 6h1m3 0h12M4 12h1m3 0h12M4 18h1m3 0h12"/></svg>
+                    </Button>
+                    <Button Class="block-tool" AriaLabel="@T(Lang.FormatToolbar.CodeBlock)" @onclick="() => InsertBelow(menuBlock, SnippetCode())">
+                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5m8-10 5 5-5 5"/></svg>
+                    </Button>
+                    <Button Class="block-tool" AriaLabel="@T(Lang.EditorPane.Link)" @onclick="() => InsertBelow(menuBlock, SnippetLink())">
+                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M10 13l4-4M8 11l-3 3a4 4 0 0 0 6 6l3-3M10 7l3-3a4 4 0 0 1 6 6l-3 3"/></svg>
+                    </Button>
+                </div>
+                <Button Class="block-choice act-convert" @onclick='() => ChangeBlockPage("convert")'><text>@T(Lang.InstantPane.ElementMenuConvertTo)</text><text>›</text></Button>
+                <Button Class="block-choice act-insert" @onclick='() => ChangeBlockPage("insert")'><text>@T(Lang.FormatToolbar.Insert)</text><text>›</text></Button>
+                <div class="menu-sep" role="separator"></div>
+                <Button Class="block-choice act-block-delete" @onclick="() => DeleteBlock(menuBlock)">@T(Lang.InstantPane.DeleteBlock)</Button>
+            }
+            else if (_blockPage.Value == "convert")
+            {
+                <Button Class="block-choice" @onclick="() => ChangeBlockPage(string.Empty)">‹ @T(Lang.InstantPane.ElementMenuConvertTo)</Button>
                 <div class="menu-item act-to-heading1" @onclick='() => ConvertBlock(menuBlock, "heading1")'>@T(Lang.EditorPane.Heading1)</div>
                 <div class="menu-item act-to-heading2" @onclick='() => ConvertBlock(menuBlock, "heading2")'>@T(Lang.EditorPane.Heading2)</div>
                 <div class="menu-item act-to-heading3" @onclick='() => ConvertBlock(menuBlock, "heading3")'>@T(Lang.FormatToolbar.Heading3)</div>
@@ -234,8 +270,10 @@
                 <div class="menu-item act-to-list" @onclick='() => ConvertBlock(menuBlock, "list")'>@T(Lang.EditorPane.UnorderedList)</div>
                 <div class="menu-item act-to-ordered" @onclick='() => ConvertBlock(menuBlock, "ordered")'>@T(Lang.EditorPane.OrderedList)</div>
                 <div class="menu-item act-to-task" @onclick='() => ConvertBlock(menuBlock, "task")'>@T(Lang.EditorPane.TaskList)</div>
-                <div class="menu-sep" role="separator"></div>
-                <div class="menu-group-label">@T(Lang.FormatToolbar.Insert)</div>
+            }
+            else if (_blockPage.Value == "insert")
+            {
+                <Button Class="block-choice" @onclick="() => ChangeBlockPage(string.Empty)">‹ @T(Lang.FormatToolbar.Insert)</Button>
                 <div class="menu-item act-ins-link" @onclick='() => InsertBelow(menuBlock, SnippetLink())'>@T(Lang.EditorPane.Link)</div>
                 <div class="menu-item act-ins-image" @onclick='() => InsertBelow(menuBlock, SnippetImage())'>@T(Lang.FormatToolbar.Image)</div>
                 <div class="menu-item act-ins-table" @onclick='() => InsertBelow(menuBlock, SnippetTable())'>@T(Lang.FormatToolbar.InsertTable)</div>
@@ -243,8 +281,6 @@
                 <div class="menu-item act-ins-math" @onclick='() => InsertBelow(menuBlock, SnippetMath())'>@T(Lang.FormatToolbar.MathBlock)</div>
                 <div class="menu-item act-para-above" @onclick='() => InsertParagraphAbove(menuBlock)'>@T(Lang.Shared.InsertParagraphAbove)</div>
                 <div class="menu-item act-para-below" @onclick='() => InsertParagraphBelow(menuBlock)'>@T(Lang.Shared.InsertParagraphBelow)</div>
-                <div class="menu-item act-toggle-task" @onclick='() => ToggleBlockTask(menuBlock)'>@T(Lang.Shared.ToggleTask)</div>
-                <div class="menu-sep" role="separator"></div>
             }
             else
             {
@@ -265,9 +301,9 @@
                 <div class="menu-item act-align-center" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.AlignCenter)'>@T(Lang.DocumentGrid.TableColumnAlignCenter)</div>
                 <div class="menu-item act-align-right" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.AlignRight)'>@T(Lang.DocumentGrid.TableColumnAlignRight)</div>
                 <div class="menu-sep" role="separator"></div>
+                <div class="menu-item act-block-copy" @onclick="() => CopyBlock(menuBlock)">@T(Lang.InstantPane.CopyBlock)</div>
+                <div class="menu-item act-block-delete" @onclick="() => DeleteBlock(menuBlock)">@T(Lang.InstantPane.DeleteBlock)</div>
             }
-            <div class="menu-item act-block-copy" @onclick="() => CopyBlock(menuBlock)">@T(Lang.InstantPane.CopyBlock)</div>
-            <div class="menu-item act-block-delete" @onclick="() => DeleteBlock(menuBlock)">@T(Lang.InstantPane.DeleteBlock)</div>
         </div>
     }
     <DocumentWatermark Vm="@Vm" />
@@ -280,7 +316,7 @@
                     <Button Class="panel-close close-table" @onclick="CloseTable">@T(Lang.WorkbenchView.Close)</Button>
                 </div>
                 <div class="dlg-body">
-                    <DocumentGrid @key="(Pipeline.Services, Pipeline.ImageBaseUri)" Vm="@Vm" Table="@preview" Services="@Pipeline.Services" Style="@BuildCellStyle()" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" />
+                    <DocumentGrid @key="(Pipeline.Services, Pipeline.ImageBaseUri)" Vm="@Vm" Table="@preview" Services="@Pipeline.Services" Style="@BuildCellStyle(true)" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" />
                 </div>
             </div>
         </div>
@@ -1035,6 +1071,8 @@
     }
 
     .block-context-menu {
+        display: flex;
+        flex-direction: column;
         width: 254px;
         max-width: calc(100vw - 16px);
         max-height: calc(100vh - 16px);
@@ -1056,6 +1094,46 @@
         border-radius: var(--vex-radius-xs);
         font-size: 14px;
         cursor: pointer;
+    }
+
+    .block-tools {
+        display: flex;
+        align-items: center;
+        height: 44px;
+        gap: 4px;
+    }
+
+    .block-tools .aw-button.block-tool, .block-context-menu .aw-button.block-choice {
+        padding: 4px 10px;
+        height: 36px;
+        border: none;
+        border-radius: 4px;
+        background-color: transparent;
+        font-weight: 400;
+        font-size: 14px;
+    }
+
+    .block-context-menu .aw-button.block-choice {
+        justify-content: space-between;
+        width: 100%;
+        flex-shrink: 0;
+        height: 33px;
+    }
+
+    .block-tools .aw-button.block-tool {
+        flex: 1;
+    }
+
+    .block-tool svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+    }
+
+    .block-context-menu .aw-button:hover {
+        background-color: var(--hover);
     }
 
     .block-context-menu > .menu-group-label {
@@ -1081,7 +1159,7 @@
         cursor: not-allowed;
     }
 
-    .block-context-menu > .act-block-delete {
+    .block-context-menu > .act-block-delete, .block-context-menu .aw-button.act-block-delete {
         color: var(--danger);
     }
 
