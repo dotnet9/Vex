@@ -424,6 +424,19 @@ public sealed partial class WorkbenchParityTests
                 var expected = vm.SelectedChapterStart;
                 var body = vm.ChapterBody(expected);
                 Assert.Contains("带上相机", body);
+                var scroller = WaitFor("inspector-body");
+                var note = WaitFor("chapter-body-note");
+                var footer = WaitFor("inspector-foot");
+                if (note.GetBoundingClientRect().Bottom > footer.GetBoundingClientRect().Y + 1)
+                {
+                    Assert.NotNull(scroller.ScrollController);
+                    scroller.ScrollController.ScrollIntoView(note, ScrollAlignment.Nearest);
+                    Assert.True(SpinWait.SpinUntil(() =>
+                    {
+                        Pump();
+                        return note.GetBoundingClientRect().Bottom <= footer.GetBoundingClientRect().Y + 1;
+                    }, TimeSpan.FromSeconds(1)), $"note={note.GetBoundingClientRect()}, footer={footer.GetBoundingClientRect()}, scroll={scroller.GetBoundingClientRect()}, offset={scroller.ScrollController.OffsetY}");
+                }
                 Click(WaitFor("inspector-locate"));
                 WaitFor("source-editor");
                 for (var frame = 0; frame < 8; frame++) Pump();

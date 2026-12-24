@@ -204,8 +204,15 @@
     {
         <div class="node-inspector">
             <div class="inspector-head">
+                <svg class="inspector-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2V8H20" />
+                </svg>
                 <text class="inspector-kind">@InspectorKind()</text>
-                <Button Class="inspector-close" @onclick="CloseInspector" aria-label="@T(Lang.MapPane.ChapterCloseInspector)">×</Button>
+                <Button Class="inspector-close" @onclick="CloseInspector" AriaLabel="@T(Lang.MapPane.ChapterCloseInspector)">
+                    <svg class="inspector-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                    </svg>
+                </Button>
             </div>
             <div class="inspector-body">
                 <text class="inspector-label">@T(Lang.MapPane.ChapterTitleLabel)</text>
@@ -231,7 +238,12 @@
             </div>
             <div class="inspector-foot">
                 <text class="inspector-line">@LineLabel()</text>
-                <Button Class="inspector-locate" @onclick="LocateSource">@T(Lang.MapPane.ChapterLocateSource)</Button>
+                <Button Class="inspector-locate" @onclick="LocateSource">
+                    <svg class="inspector-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z" />
+                    </svg>
+                    <text>@T(Lang.MapPane.ChapterLocateSource)</text>
+                </Button>
             </div>
         </div>
     }
@@ -859,12 +871,18 @@
         }
     }
 
+    .inspector-icon {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+    }
+
     .inspector-head {
         flex-shrink: 0;
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 14px;
+        padding: 8px 13px;
         background-color: var(--sidebar);
         border-bottom: 1px solid var(--line);
         font-size: 11px;
@@ -881,10 +899,14 @@
         min-height: 0;
         flex-shrink: 1;
         overflow-y: auto;
-        padding: 16px 14px;
+        padding: 26px 14px 16px;
         display: flex;
         flex-direction: column;
         gap: 7px;
+    }
+
+    .inspector-body > div, .inspector-body > text {
+        flex-shrink: 0;
     }
 
     .inspector-label {
@@ -911,13 +933,7 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 5px;
-        margin: 11px 0 15px;
-    }
-
-    .chapter-body-input {
-        width: 100%;
-        min-height: 85px;
-        font-size: 12px;
+        margin: 4px 0 8px;
     }
 
     .chapter-body-note {
@@ -929,7 +945,7 @@
 
     .inspector-foot {
         flex-shrink: 0;
-        padding: 10px 14px;
+        padding: 9px 14px;
         border-top: 1px solid var(--line);
         display: flex;
         align-items: center;
@@ -1162,13 +1178,31 @@
     .ws-root .inspector-foot .aw-button.inspector-locate {
         border-radius: 6px;
         background-color: var(--sidebar);
-        padding: 4px 12px;
+        color: var(--fg);
+        gap: 5px;
+        padding: 4px 8px;
         min-height: 28px;
         font-size: 12px;
         font-weight: 400;
     }
 
-    .ws-root .chapter-actions .aw-button {
+    .ws-root .inspector-body .chapter-body-input {
+        width: 100%;
+        min-height: 85px;
+        max-height: 155px;
+        background-color: transparent;
+        color: var(--fg);
+        border: 1px solid var(--field-border);
+        border-radius: var(--vex-radius-sm);
+        font-size: 11.5px;
+        line-height: 1.7;
+    }
+
+    .ws-root .inspector-body .chapter-body-input:focus-within {
+        border-color: var(--focus-ring);
+    }
+
+    .ws-root .inspector-body .chapter-actions .aw-button {
         font-size: 11px;
         font-weight: 400;
         padding: 5px 4px;
@@ -1177,11 +1211,17 @@
         background-color: transparent;
     }
 
-    .ws-root .chapter-actions .aw-button:hover, .ws-root .inspector-close:hover {
-        background-color: var(--hover);
+    .ws-root .inspector-body .chapter-actions .aw-button:not(:disabled) {
+        color: var(--fg);
     }
 
-    .ws-root .chapter-actions .chapter-delete-button:hover {
+    .ws-root .inspector-body .chapter-actions .aw-button:hover:not(:disabled) {
+        border-color: var(--accent);
+        color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
+    .ws-root .inspector-body .chapter-actions .aw-button.chapter-delete-button:hover:not(:disabled) {
         color: var(--danger);
     }
 
