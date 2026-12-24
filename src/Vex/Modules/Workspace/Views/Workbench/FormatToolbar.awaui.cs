@@ -76,8 +76,8 @@ public sealed partial class FormatToolbar
     private readonly Ref<Element> _mermaidButton = new();
     private readonly Ref<Element> _dgTabs = new();
     private readonly Dictionary<string, SvgDocument?> _thumbs = new();
-    private VexMermaidDiagramRenderer? _thumbRenderer;
-    private int _thumbRun;
+    private volatile int _thumbRun;
+    private bool _thumbDark;
     private IDisposable? _viewportTimer;
 
     protected override void OnMount()
@@ -94,6 +94,8 @@ public sealed partial class FormatToolbar
         _overflowTop = new State<float>(0);
         _activeGroup = new State<string>(MermaidCatalog.Groups[0]);
         _thumbVersion = new State<int>(0);
+        _thumbDark = Vm.ThemeService.IsDark;
+        Vm.ThemeService.ThemeChanged += OnThumbThemeChanged;
         _pickerLeft = new State<float>(0);
         _pickerTop = new State<float>(0);
         _pickerWidth = new State<float>(660);
@@ -111,6 +113,7 @@ public sealed partial class FormatToolbar
         if (Root is not null) Root.Input.PreviewKeyDown -= OnGlobalKey;
         _viewportTimer?.Dispose();
         _viewportTimer = null;
+        Vm.ThemeService.ThemeChanged -= OnThumbThemeChanged;
         _thumbRun++;
         _headingLevel = null;
         _canUndoAdapter?.Dispose();
@@ -130,7 +133,6 @@ public sealed partial class FormatToolbar
         _pickerTop = null;
         _pickerWidth = null;
         _thumbs.Clear();
-        _thumbRenderer = null;
     }
 
     private void ScheduleViewportPoll()
@@ -322,10 +324,21 @@ public sealed partial class FormatToolbar
 
     private SvgDocument? Thumb(string key) => _thumbs.TryGetValue(key, out var document) ? document : null;
 
-    private static DiagramRenderContext ThumbContext() => new(
-        IsDark: false,
+    private void OnThumbThemeChanged()
+    {
+        if (_thumbVersion is null || _thumbDark == Vm.ThemeService.IsDark) return;
+        _thumbDark = Vm.ThemeService.IsDark;
+        var run = ++_thumbRun;
+        _thumbs.Clear();
+        if (_pickerVisible?.Peek() != true) return;
+        _thumbVersion.Value++;
+        StartThumbs(run);
+    }
+
+    private DiagramRenderContext ThumbContext() => new(
+        IsDark: _thumbDark,
         Foreground: default,
-        Background: Color.FromRgb(247, 247, 245),
+        Background: _thumbDark ? Color.FromRgb(35, 35, 36) : Color.FromRgb(240, 240, 241),
         Accent: default,
         FontFamily: null,
         FontSize: 0);
@@ -333,27 +346,28 @@ public sealed partial class FormatToolbar
     private void StartThumbs(int run)
     {
         if (Root is null) return;
-        _thumbRenderer ??= VexMermaidDiagramRenderer.Shared;
         var context = ThumbContext();
-        var pending = MermaidCatalog.Items.Where(item => !_thumbs.ContainsKey(item.Key)).ToList();
-        Task.Run(() => RenderThumbs(run, context, pending));
+        var group = _activeGroup?.Peek();
+        var pending = MermaidCatalog.Items.Where(item => !_thumbs.ContainsKey(item.Key))
+            .OrderByDescending(item => item.Group == group).ToList();
+        if (pending.Count > 0) Task.Run(() => RenderThumbs(run, context, pending));
     }
 
     private void RenderThumbs(int run, DiagramRenderContext context, IReadOnlyList<MermaidDiagramItem> items)
     {
         foreach (var item in items)
         {
-            if (run != _thumbRun || _thumbVersion is null) return;
+            if (run != _thumbRun) return;
             SvgDocument? document = null;
             try
             {
-                if (_thumbRenderer!.Render(MermaidCatalog.LocalizedSource(item), context, CancellationToken.None) is { } result)
+                if (VexMermaidDiagramRenderer.Shared.Render(MermaidCatalog.LocalizedSource(item), context, CancellationToken.None) is { } result)
                 {
                     using (result)
                     {
                         if (VexMermaidDiagramRenderer.ExtractSvg(result) is { } svg)
                         {
-                            document = SvgDocument.Parse(svg);
+                            document = SvgDocument.Parse(svg, VexSvgDiagramResult.SharedParseOptions.Value);
                         }
                     }
                 }

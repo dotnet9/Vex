@@ -220,12 +220,36 @@ public sealed partial class WorkbenchParityTests
                     break;
                 case 36:
                     Click(root.RootElement.ByAriaLabel(vm.T(Lang.FormatToolbar.MenuMermaid)));
-                    WaitFor("dg-card");
-                    Assert.True(SpinWait.SpinUntil(() =>
+                    var cards = root.RootElement.CollectByClass("dg-card").Count;
+                    Assert.True(cards > 0);
+                    SvgElement[] WaitForDiagrams(SvgElement[] previous)
                     {
+                        SvgElement[] diagrams = [];
+                        Assert.True(SpinWait.SpinUntil(() =>
+                        {
+                            Pump();
+                            diagrams = root.RootElement.CollectByClass("dg-thumb-svg").Cast<SvgElement>().ToArray();
+                            return diagrams.Length == cards && diagrams.All(svg => svg.Document is not null
+                                && previous.All(old => !ReferenceEquals(svg.Document, old.Document)));
+                        }, TimeSpan.FromSeconds(10)), $"Mermaid thumbnails {diagrams.Length}/{cards} for {theme.Theme}");
                         Pump();
-                        return root.RootElement.CollectByClass("dg-thumb-svg").Count == root.RootElement.CollectByClass("dg-card").Count;
-                    }, TimeSpan.FromSeconds(10)), $"Mermaid thumbnails {root.RootElement.CollectByClass("dg-thumb-svg").Count}/{root.RootElement.CollectByClass("dg-card").Count}");
+                        var thumb = root.RootElement.ByClass("dg-thumb").GetBoundingClientRect();
+                        var row = window.Framebuffer!.GetRow((int)((thumb.Y + 7) * profile.Scale));
+                        var channel = row[(int)((thumb.X + 7) * profile.Scale) * 4 + 1];
+                        Assert.Equal(theme.IsDark, channel < 128);
+                        return diagrams;
+                    }
+                    var thumbnails = WaitForDiagrams([]);
+                    if (string.IsNullOrEmpty(output))
+                    {
+                        theme.Toggle();
+                        thumbnails = WaitForDiagrams(thumbnails);
+                        theme.Toggle();
+                        theme.Toggle();
+                        theme.Toggle();
+                        WaitForDiagrams(thumbnails);
+                        Assert.Equal(profile.Theme, theme.Theme);
+                    }
                     break;
                 case 37: Click(root.RootElement.ByAriaLabel(vm.T(Lang.MapPane.WBMapDisplay))); break;
                 case 38:
