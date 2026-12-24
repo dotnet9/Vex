@@ -345,10 +345,21 @@ public sealed partial class WorkbenchParityTests
             if (number == 38)
             {
                 var expected = vm.SelectedChapterStart;
+                var body = vm.ChapterBody(expected);
+                Assert.Contains("带上相机", body);
                 Click(WaitFor("inspector-locate"));
                 WaitFor("source-editor");
                 for (var frame = 0; frame < 8; frame++) Pump();
                 Assert.Equal(expected, vm.EditorSelection().StartOffset);
+                Assert.Equal(expected, vm.SelectedChapterStart);
+                Assert.Equal("出发清单", HeadlessMapTests.FindNestedInput(WaitFor("chapter-title-input"))?.Value);
+                var bodyInput = HeadlessMapTests.FindNestedInput(WaitFor("chapter-body-input"));
+                Assert.NotNull(bodyInput);
+                Assert.Equal(body.ReplaceLineEndings("\n"), bodyInput.Value);
+                bodyInput.Focus();
+                Pump();
+                Click(WaitFor("inspector-locate"));
+                Pump();
                 Assert.Equal(sample, vm.Markdown);
             }
             if (number == 40)

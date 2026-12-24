@@ -65,6 +65,7 @@ public sealed partial class MapPane
     protected override void OnMount()
     {
         Vm.PropertyChanged += OnVmPropertyChanged;
+        RefreshDrafts();
         Root?.RequestAfterLayout(Fit);
     }
 
@@ -96,8 +97,11 @@ public sealed partial class MapPane
         {
             return;
         }
-        _titleDraft.Value = Vm.ChapterTitle(start);
-        _bodyDraft.Value = Vm.ChapterBody(start);
+        Reactive.Batch(() =>
+        {
+            _titleDraft.Value = Vm.ChapterTitle(start);
+            _bodyDraft.Value = Vm.ChapterBody(start);
+        });
     }
 
     private void OnTitleInput(string value) => _titleDraft.Value = value;

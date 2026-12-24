@@ -276,7 +276,7 @@ public sealed class HeadlessMapTests : IDisposable
         return null;
     }
 
-    private static AwAUI.UI.InputElement? FindNestedInput(AwAUI.UI.Element element)
+    internal static AwAUI.UI.InputElement? FindNestedInput(AwAUI.UI.Element element)
     {
         if (element is AwAUI.UI.InputElement input)
         {
