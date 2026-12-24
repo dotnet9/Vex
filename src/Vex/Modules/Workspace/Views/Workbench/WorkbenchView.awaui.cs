@@ -2154,14 +2154,14 @@ public sealed partial class WorkbenchView
     private void ShowExportError(string target, Exception error, Func<Task> retry)
     {
         CodeWF.Toolkit.Logging.Logger.Warn($"[Export] {error}", error);
-        var apply = new Action(() =>
+        var apply = new Action(() => Reactive.Batch(() =>
         {
             _exportRetry = retry;
             _exportError.Value = error.ToString();
             _exportErrorTarget.Value = target;
             _exportDetailExpanded.Value = false;
-        });
-        if (Root?.Host?.Dispatcher is { } dispatcher) dispatcher.Post(apply);
+        }));
+        if (Root?.Host?.Dispatcher is { } dispatcher && !dispatcher.CheckAccess()) dispatcher.Post(apply);
         else apply();
     }
 

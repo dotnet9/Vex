@@ -35,6 +35,50 @@ public sealed class ReadingEnhancementTests
     }
 
     [Fact]
+    public void VexPipeline_CombinedDocumentWithRubyFootnotesTocAndDiagrams_ParsesWithoutCrashing()
+    {
+        var markdown = """
+            ---
+            title: 验证文档
+            tags: 测试
+            ---
+
+            [TOC]
+
+            # 标题甲
+
+            这是{维刻|wéikè}注音测试。
+
+            正文引用[^1]与标签脚注[^note]。
+
+            [^1]: 数字脚注内容
+            [^note]: 标签脚注内容
+
+            ```mermaid
+            graph TD
+            A-->B
+            ```
+
+            ```ishikawa
+            问题: 根因
+            原因甲: 一
+            ```
+
+            ## 标题乙
+
+            段落乙内容。
+            """;
+        using var pipeline = new Vex.Modules.Workspace.Services.DocumentMarkdownPipeline();
+        var blocks = MarkdownParser.Parse(markdown, pipeline.Services.Profile);
+        Assert.Contains(blocks, b => b is ComponentBlock { Name: "vex-toc" });
+        Assert.Contains(blocks, b => b is HeadingBlock);
+        Assert.Contains(blocks, b => b is CodeBlock { Language: "mermaid" });
+        Assert.Contains(blocks, b => b is CodeBlock { Language: "ishikawa" });
+        Assert.Contains(blocks.OfType<ParagraphBlock>(), p =>
+            p.Content.Objects.Any(o => o.Kind == InlineObjectKind.Component && o.Value == "ruby"));
+    }
+
+    [Fact]
     public void MarkdownPreferences_MediaZoom_DefaultsTrueAndRoundsTrip()
     {
         Assert.True(new MarkdownPreferences().MediaZoom);

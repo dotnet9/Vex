@@ -4,43 +4,43 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
-    <PackageVersion Include="AwAUI" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.UI" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Controls" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Graphics" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Foundation" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Hosting" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Localization" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Localization.Json" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Tailwind" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Arc.Editor.Controls" Version="0.3.4" />
-    <PackageVersion Include="AwAUI.Arc.Markdown" Version="0.3.4" />
-    <PackageVersion Include="AwAUI.Arc.Core" Version="0.3.4" />
-    <PackageVersion Include="AwAUI.Arc.Primitives" Version="0.3.4" />
+    <PackageVersion Include="AwAUI" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.UI" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Controls" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Graphics" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Foundation" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Hosting" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Localization" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Localization.Json" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Tailwind" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Arc.Editor.Controls" Version="0.3.5" />
+    <PackageVersion Include="AwAUI.Arc.Markdown" Version="0.3.5" />
+    <PackageVersion Include="AwAUI.Arc.Core" Version="0.3.5" />
+    <PackageVersion Include="AwAUI.Arc.Primitives" Version="0.3.5" />
     <PackageVersion Include="Mermaider" Version="0.20.2" />
     <PackageVersion Include="CSharpMath" Version="1.0.0-pre.2" />
     <PackageVersion Include="CSharpMath.Rendering" Version="1.0.0-pre.2" />
-    <PackageVersion Include="AwAUI.Arc.StreamMark.Mermaid" Version="0.3.4" />
-    <PackageVersion Include="AwAUI.Markup" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.DevTools" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Mvvm" Version="0.3.8" />
+    <PackageVersion Include="AwAUI.Arc.StreamMark.Mermaid" Version="0.3.5" />
+    <PackageVersion Include="AwAUI.Markup" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.DevTools" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Mvvm" Version="0.3.13" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="3.3.4" />
     <PackageVersion Include="System.Text.Json" Version="8.0.5" />
-    <PackageVersion Include="AwAUI.Desktop.Windows" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Desktop.macOS" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Desktop.Linux" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Arc.StreamMark" Version="0.3.4" />
-    <PackageVersion Include="AwAUI.Arc.Highlighting" Version="0.3.4" />
+    <PackageVersion Include="AwAUI.Desktop.Windows" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Desktop.macOS" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Desktop.Linux" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Arc.StreamMark" Version="0.3.5" />
+    <PackageVersion Include="AwAUI.Arc.Highlighting" Version="0.3.5" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
-    <PackageVersion Include="AwAUI.Headless" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Imaging" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Render" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Svg" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Text" Version="0.3.8" />
-    <PackageVersion Include="AwAUI.Themes.Fluent" Version="0.3.8" />
+    <PackageVersion Include="AwAUI.Headless" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Imaging" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Render" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Svg" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Text" Version="0.3.13" />
+    <PackageVersion Include="AwAUI.Themes.Fluent" Version="0.3.13" />
     <PackageVersion Include="ReverseMarkdown" Version="6.4.1" />
     <PackageVersion Include="LibGit2Sharp" Version="0.32.0" />
     <PackageVersion Include="PdfPig" Version="0.1.17-alpha-202612060029-d6339" />

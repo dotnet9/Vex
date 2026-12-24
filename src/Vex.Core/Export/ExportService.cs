@@ -611,6 +611,10 @@ public static class ExportService
         try
         {
             await File.WriteAllTextAsync(temporary, content, new UTF8Encoding(false));
+            if (!OperatingSystem.IsWindows() && File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0)
+            {
+                throw new UnauthorizedAccessException($"Access to the path '{path}' is denied.");
+            }
             File.Move(temporary, path, overwrite: true);
         }
         finally

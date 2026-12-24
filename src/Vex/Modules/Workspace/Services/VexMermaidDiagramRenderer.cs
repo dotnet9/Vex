@@ -181,7 +181,7 @@ public sealed partial class VexMermaidDiagramRenderer : IDiagramRenderer
             }
         }
 
-        var options = MermaidDiagramRenderer.CreateOptions(context, _inner.Theme);
+        var options = ToExtraOptions(MermaidDiagramRenderer.CreateOptions(context, _inner.Theme));
         try
         {
             if (ExtraDiagramRenderer.TryRender(code, options, out var extra))
@@ -236,6 +236,21 @@ public sealed partial class VexMermaidDiagramRenderer : IDiagramRenderer
         SvgDiagramResult svg => svg.Svg,
         VexSvgDiagramResult extra => extra.Svg,
         _ => null,
+    };
+
+    private static Mermaider.Models.RenderOptions ToExtraOptions(MermaidRenderOptions options) => new()
+    {
+        Bg = options.Bg,
+        Fg = options.Fg,
+        Line = options.Line,
+        Accent = options.Accent,
+        Muted = options.Muted,
+        Surface = options.Surface,
+        Border = options.Border,
+        Font = options.Font,
+        MonoFont = options.MonoFont,
+        Transparent = options.Transparent,
+        DataPalette = options.DataPalette is { Count: > 0 } palette ? [.. palette] : null,
     };
 
     private static string ResolveExtraTokens(string svg, IReadOnlyDictionary<string, string> tokens) =>

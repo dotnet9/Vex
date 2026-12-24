@@ -84,11 +84,13 @@ public sealed class ExportErrorDialogTests : IDisposable
 
     private static void Pump(UIRoot root, ManualUIClock clock, HeadlessPlatform platform)
     {
+        clock.Advance(platform.FrameInterval);
+        platform.RunFrame();
         for (var i = 0; i < 12 && root.NeedsFrame; i++)
         {
+            root.RunFrame();
             clock.Advance(platform.FrameInterval);
             platform.RunFrame();
-            root.RunFrame();
         }
     }
 

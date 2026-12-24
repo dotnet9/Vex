@@ -55,11 +55,34 @@ internal sealed class MarkdownSyntaxPlugin(
         var size = style == InlineStyle.Mark ? 2 : 1;
         var inner = text[size..];
         var end = inner.IndexOf(text[..size]);
-        if (end <= 0 || inner[..end].IndexOfAny('\r', '\n') >= 0 || char.IsWhiteSpace(inner[0])
-            || char.IsWhiteSpace(inner[end - 1]) || size == 1 && inner[..end].Contains(' ')) return false;
-        context.ParseInlines(inner[..end], style);
+        if (end <= 0) return false;
+        var body = inner[..end];
+        if (body.IndexOfAny('\r', '\n') >= 0 || char.IsWhiteSpace(body[0]) || char.IsWhiteSpace(body[^1])) return false;
+        if (size == 1 ? body.IndexOfAny(" \t[]") >= 0 : HasUnmatchedCloseBracket(body)) return false;
+        context.ParseInlines(body, style);
         consumed = end + size * 2;
         return true;
+    }
+
+    private static bool HasUnmatchedCloseBracket(ReadOnlySpan<char> span)
+    {
+        var depth = 0;
+        for (var i = 0; i < span.Length; i++)
+        {
+            var ch = span[i];
+            if (ch == '\\' && i + 1 < span.Length)
+            {
+                i++;
+                continue;
+            }
+            if (ch == '[') depth++;
+            else if (ch == ']')
+            {
+                if (depth == 0) return true;
+                depth--;
+            }
+        }
+        return false;
     }
 
     private bool TryRuby(ReadOnlySpan<char> text, InlineSyntaxContext context, out int consumed)
