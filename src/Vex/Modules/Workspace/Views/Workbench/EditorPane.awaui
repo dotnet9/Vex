@@ -1,11 +1,6 @@
 @using AwA.Arc
 
 <div class="@PaneClass()" @onpointerup="OnSourcePointerUp" @onpointerdown="OnPanePointerDown">
-    <div class="pane-head source-pane-head">
-        <svg class="pane-head-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
-        <text class="pane-head-label">@T(Lang.Shared.SourcePaneTitle)</text>
-        <text class="pane-head-right">@T(Lang.Shared.SourcePaneHint)</text>
-    </div>
     <CodeEditor Class="source-editor" TabSize="@Vm.Writing.IndentSize" InsertSpaces="true" LanguageId="@EditorLanguageId" Borderless="true" ShowLineNumbers="@Vm.Writing.LineNumbers" WordWrap="@Vm.Writing.Wrap" ShowMinimap="false" ShowIndentGuides="false" ShowCodeLens="false" StickyScroll="false" BracketPairColorizationEnabled="false" FontFamily="@Fonts()" FontSize="@Vm.EditorFontSize" LineHeightPx="@(Vm.EditorFontSize * 1.75)" Text="@(_draft?.State.Value ?? Vm.Markdown)" OnTextChanged="OnDraftInput" OnReady="OnReady" OnCursorPositionChanged="OnCursorChanged" />
     @if (_selectionActive.Value && Vm.Layout is "source" or "source-render" or "source-map" or "three")
     {
@@ -127,39 +122,6 @@
         overflow: hidden;
         background-color: var(--paper);
         padding-top: 17px;
-    }
-
-    .pane-head {
-        flex: none;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 0 16px;
-        min-height: 36px;
-        background-color: var(--vex-chrome, var(--panel));
-        border-bottom: 1px solid var(--line);
-    }
-
-    .pane-head-ico {
-        width: 15px;
-        height: 15px;
-        flex: none;
-        color: var(--muted);
-    }
-
-    .pane-head-label {
-        font-size: 12.5px;
-        font-weight: 600;
-        color: var(--fg);
-    }
-
-    .pane-head-right {
-        margin-left: auto;
-        font-size: 11.5px;
-        color: var(--muted);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     .editor-pane .source-editor {
