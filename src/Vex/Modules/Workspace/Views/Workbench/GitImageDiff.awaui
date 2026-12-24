@@ -30,17 +30,21 @@
     }
     else if (_mode.Value == "difference")
     {
-        <Image Class="git-art" Source="@_difference" Width="420" Height="280" />
+        <div class="git-image-stage">
+            <Image Class="git-art" Source="@_difference" Width="420" Height="280" />
+        </div>
     }
     else
     {
         <div class="git-image-stage">
             <Image Class="git-art" Source="@_left" Width="420" Height="280" />
             <div class="git-image-layer" style="@LayerStyle()">
-                <div class="git-image-full">
-                    <Image Class="git-art" Source="@_right" Width="420" Height="280" />
-                </div>
+                <Image Class="git-art" Source="@_right" Width="420" Height="280" />
             </div>
+            @if (_mode.Value == "swipe")
+            {
+                <div class="git-swipe-divider" style="@DividerStyle()"></div>
+            }
         </div>
     }
     @if (_mode.Value != "difference" && _left is not null && _right is not null)
@@ -98,22 +102,31 @@
             _position.Value = position;
         });
     }
+    private string DividerStyle() => System.FormattableString.Invariant($"left:{_position.Value}%;");
     private string LayerStyle() => _mode.Value == "swipe"
-        ? System.FormattableString.Invariant($"width:{_position.Value}%;border-right:2px solid var(--accent);")
-        : System.FormattableString.Invariant($"width:100%;opacity:{_position.Value / 100};");
+        ? System.FormattableString.Invariant($"clip-path:inset(0 {100 - _position.Value}% 0 0);")
+        : System.FormattableString.Invariant($"opacity:{_position.Value / 100};");
 }
 
 <style global>
     .git-image-toolbar, .git-image-range { display: flex; gap: 5px; align-items: center; margin: 8px 0 12px; }
     .git-image-toolbar .aw-button.git-image-mode { border: 1px solid var(--line); padding: 4px 10px; min-height: 30px; border-radius: 6px; background-color: var(--panel); color: var(--muted); font-size: 12px; font-weight: 400; }
     .git-image-toolbar .aw-button.git-image-mode.on, .git-image-toolbar .aw-button.git-image-mode:hover { border-color: var(--accent); color: var(--accent); background-color: var(--accent-soft); }
-    .git-image-stage { position: relative; width: 420px; height: 280px; flex-shrink: 0; }
-    .git-image-layer { position: absolute; top: 0; left: 0; height: 280px; overflow: hidden; }
-    .git-image-full { width: 420px; min-width: 420px; height: 280px; flex-shrink: 0; }
+    .git-image-toolbar { flex-wrap: wrap; }
+    .git-image-stage { position: relative; width: min(420px, 100%); height: 280px; flex-shrink: 0; align-self: center; overflow: hidden; }
+    .git-image-stage .git-art { width: 100%; height: 100%; object-fit: contain; }
+    .git-image-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .git-swipe-divider { position: absolute; top: 0; bottom: 0; width: 2px; background-color: var(--accent); pointer-events: none; }
     .git-image-diff .git-art { flex-shrink: 0; object-fit: contain; }
     .git-image-slider { flex: 1; }
     .git-image-range { width: 210px; max-width: 100%; align-self: center; color: var(--muted); font-size: 10px; }
     .git-image-diff > .git-image-cols { height: min(56vh, 460px); min-height: 250px; flex-shrink: 0; gap: 2%; padding: 0 5%; align-items: center; background-color: var(--sidebar); border: 1px solid var(--line); border-radius: 7px; }
-    .git-image-cols > .git-image-cell { height: 84%; padding: 0; border: none; align-items: center; justify-content: center; border-radius: 4px; box-shadow: 0 5px 22px #0002; }
+    .git-image-diff > .git-image-cols, .git-image-diff > .git-image-stage {
+        background-color: var(--sidebar);
+        background-image: conic-gradient(var(--line) 0% 25%, transparent 25% 50%, var(--line) 50% 75%, transparent 75% 100%);
+        background-size: 16px 16px;
+        background-repeat: repeat;
+    }
+    .git-image-cols > .git-image-cell { height: 84%; padding: 0; border: none; align-items: center; justify-content: center; border-radius: 4px; }
     .git-image-cols .git-image-cell .git-art { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
 </style>

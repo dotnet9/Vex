@@ -40,6 +40,16 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
             var main = root.ByClass("git-main").GetBoundingClientRect();
             var right = root.ByClass("git-right").GetBoundingClientRect();
             Assert.InRange(Math.Abs(main.X + main.Width - right.X - right.Width), 0, pixel);
+            if (number == 32)
+            {
+                Within("git-image-cols");
+                var stage = root.ByClass("git-image-cols").GetBoundingClientRect();
+                var cells = root.CollectByClass("git-image-cell").Select(cell => cell.GetBoundingClientRect()).ToArray();
+                Assert.Equal(2, cells.Length);
+                Assert.True(cells[0].X >= stage.X && cells[0].X + cells[0].Width <= cells[1].X);
+                Assert.True(cells[1].X + cells[1].Width <= stage.X + stage.Width + pixel);
+                Assert.InRange(Math.Abs(cells[0].Width - cells[1].Width), 0, pixel);
+            }
         }
         if (number is 16 or 17 or 18)
         {

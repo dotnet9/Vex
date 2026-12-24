@@ -942,9 +942,15 @@
         width: clamp(292px, calc(38% - 8px), 552px);
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 1100px) {
         .git-left.git-left-auto {
-            width: max(242px, calc(36% - 8px));
+            width: max(222px, calc(34% - 8px));
+        }
+    }
+
+    @media (max-width: 760px) {
+        .git-left.git-left-auto {
+            width: max(182px, calc(40% - 8px));
         }
     }
 
@@ -1358,6 +1364,8 @@
     .git-image-diff {
         display: flex;
         flex-direction: column;
+        min-width: 0;
+        width: 100%;
         gap: 0;
         padding: 0;
         overflow: auto;
@@ -1388,7 +1396,7 @@
 
     .git-image-cell img {
         max-width: 100%;
-        max-height: 320px;
+        max-height: 100%;
         object-fit: contain;
     }
 
