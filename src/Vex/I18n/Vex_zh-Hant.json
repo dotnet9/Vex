@@ -170,7 +170,9 @@
       "GitPrefIdentitySaved": "Git 識別已儲存",
       "GitPrefAutoCommitSave": "儲存自動提交設定",
       "GitPrefAutoCommitSaved": "自動提交設定已儲存",
-      "GitRemoteUrlLabel": "遠端地址"
+      "GitRemoteUrlLabel": "遠端地址",
+      "GitDiffDisplayTitle": "Diff 顯示",
+      "GitWhitespaceTitle": "空白"
     },
     "GitViewModel": {
       "GitErrorNoOriginRemote": "未設定 origin 遠端。",
@@ -343,8 +345,7 @@
       "PresentationSectionOf": "{0} / {1}",
       "InstantHint": "Ctrl+Enter 完成 · Esc 取消本塊",
       "InstantEditBlock": "點擊塊開始編輯",
-      "TemplateCenter": "範本中心",
-      "ReadingPaneTitle": "正文預覽"
+      "TemplateCenter": "範本中心"
     },
     "WorkbenchViewModel": {
       "PasteLossImage": "圖片",
@@ -1284,7 +1285,6 @@
       "OutlineTitle": "大綱"
     },
     "WorkspaceRootsBar": {
-      "RecentFolders": "最近資料夾",
       "SortFiles": "切換名稱排序"
     },
     "DraftRow": {

@@ -170,7 +170,9 @@
       "GitPrefIdentitySaved": "Git identity を保存しました",
       "GitPrefAutoCommitSave": "自動コミット設定を保存",
       "GitPrefAutoCommitSaved": "自動コミット設定を保存しました",
-      "GitRemoteUrlLabel": "リモート URL"
+      "GitRemoteUrlLabel": "リモート URL",
+      "GitDiffDisplayTitle": "Diff 表示",
+      "GitWhitespaceTitle": "空白"
     },
     "GitViewModel": {
       "GitErrorNoOriginRemote": "origin リモートが未設定です。",
@@ -343,8 +345,7 @@
       "PresentationSectionOf": "{0} / {1}",
       "InstantHint": "Ctrl+Enter で確定 · Esc で取消",
       "InstantEditBlock": "ブロックをクリックして編集",
-      "TemplateCenter": "テンプレートセンター",
-      "ReadingPaneTitle": "本文プレビュー"
+      "TemplateCenter": "テンプレートセンター"
     },
     "WorkbenchViewModel": {
       "PasteLossImage": "画像",
@@ -1284,7 +1285,6 @@
       "OutlineTitle": "アウトライン"
     },
     "WorkspaceRootsBar": {
-      "RecentFolders": "最近のフォルダー",
       "SortFiles": "名前の並び順を切替"
     },
     "DraftRow": {

@@ -170,7 +170,9 @@
       "GitPrefIdentitySaved": "Git identity saved",
       "GitPrefAutoCommitSave": "Save Auto Commit Settings",
       "GitPrefAutoCommitSaved": "Auto commit settings saved",
-      "GitRemoteUrlLabel": "Remote URL"
+      "GitRemoteUrlLabel": "Remote URL",
+      "GitDiffDisplayTitle": "Diff display",
+      "GitWhitespaceTitle": "Whitespace"
     },
     "GitViewModel": {
       "GitErrorNoOriginRemote": "No origin remote configured.",
@@ -343,8 +345,7 @@
       "PresentationSectionOf": "{0} / {1}",
       "InstantHint": "Ctrl+Enter to finish · Esc to cancel",
       "InstantEditBlock": "Click a block to edit",
-      "TemplateCenter": "Template center",
-      "ReadingPaneTitle": "Reading preview"
+      "TemplateCenter": "Template center"
     },
     "WorkbenchViewModel": {
       "PasteLossImage": "images",
@@ -1284,7 +1285,6 @@
       "OutlineTitle": "Outline"
     },
     "WorkspaceRootsBar": {
-      "RecentFolders": "Recent Folders",
       "SortFiles": "Reverse name order"
     },
     "DraftRow": {

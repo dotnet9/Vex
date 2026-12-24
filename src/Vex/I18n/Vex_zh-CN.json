@@ -170,7 +170,9 @@
       "GitPrefIdentitySaved": "Git 身份已保存",
       "GitPrefAutoCommitSave": "保存自动提交设置",
       "GitPrefAutoCommitSaved": "自动提交设置已保存",
-      "GitRemoteUrlLabel": "远程地址"
+      "GitRemoteUrlLabel": "远程地址",
+      "GitDiffDisplayTitle": "Diff 显示",
+      "GitWhitespaceTitle": "空白"
     },
     "GitViewModel": {
       "GitErrorNoOriginRemote": "未配置 origin 远端。",
@@ -343,8 +345,7 @@
       "PresentationSectionOf": "{0} / {1}",
       "InstantHint": "Ctrl+Enter 完成 · Esc 取消本块",
       "InstantEditBlock": "点击块开始编辑",
-      "TemplateCenter": "模板中心",
-      "ReadingPaneTitle": "正文预览"
+      "TemplateCenter": "模板中心"
     },
     "WorkbenchViewModel": {
       "PasteLossImage": "图片",
@@ -1284,7 +1285,6 @@
       "OutlineTitle": "文档大纲"
     },
     "WorkspaceRootsBar": {
-      "RecentFolders": "最近文件夹",
       "SortFiles": "切换名称排序"
     },
     "DraftRow": {
