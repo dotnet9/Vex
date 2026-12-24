@@ -98,7 +98,9 @@
   function needle() { return input.value.trim().toLowerCase(); }
   function render() {
     var q = needle();
-    matches = COMMANDS.filter(function (item) {
+    matches = COMMANDS.map(function (item) {
+      return Object.assign({}, item, { label: L(item.label), group: L(item.group) });
+    }).filter(function (item) {
       if (!q) return true;
       return (item.label + ' ' + item.group).toLowerCase().indexOf(q) >= 0;
     });
