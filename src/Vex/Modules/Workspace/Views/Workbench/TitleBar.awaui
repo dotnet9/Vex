@@ -81,10 +81,16 @@
                                 {
                                     @foreach (var path in paths)
                                     {
-                                        <Button @key="path" Class="tb-item recent-path" AriaLabel="@path" @onclick="() => ChooseRecent(path)">@Vex.Modules.Workspace.ViewModels.WorkbenchViewModel.RecentLabel(path, paths)</Button>
+                                        <Button @key="path" Class="tb-item recent-path" AriaLabel="@path" @onclick="() => ChooseRecent(path)">
+                                            <text class="tb-tick"></text>
+                                            <text class="tb-label" title="@path">@Vex.Modules.Workspace.ViewModels.WorkbenchViewModel.RecentLabel(path, paths)</text>
+                                        </Button>
                                     }
                                     <span class="tb-sep"></span>
-                                    <Button Class="tb-item clear-recent" @onclick='() => RunCommand("file.clear-recent")'>@T(Lang.TitleBar.ClearRecent)</Button>
+                                    <Button Class="tb-item clear-recent" @onclick='() => RunCommand("file.clear-recent")'>
+                                        <text class="tb-tick"></text>
+                                        <text class="tb-label">@T(Lang.TitleBar.ClearRecent)</text>
+                                    </Button>
                                 }
                                 else
                                 {
@@ -962,9 +968,12 @@
     }
 
     .tb-dropdown.recent-list {
-        width: 176px;
+        width: 160px;
         max-height: calc(100vh - 120px);
         overflow-y: auto;
+    }
+    .recent-list .tb-tick {
+        flex-shrink: 0;
     }
     .tb-dropdown .recent-path {
         white-space: nowrap;
