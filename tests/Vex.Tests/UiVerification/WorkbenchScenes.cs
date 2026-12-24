@@ -391,6 +391,32 @@ public sealed partial class WorkbenchParityTests
                 Click(WaitFor("review-toggle"));
                 Assert.Equal(2, root.RootElement.CollectByClass("review-versions").Count);
             }
+            if (number == 32)
+            {
+                var split = WaitFor("git-image-cols").GetBoundingClientRect();
+                foreach (var mode in new[] { 1, 2, 3 })
+                {
+                    Click(root.RootElement.CollectByClass("git-image-mode")[mode]);
+                    var stage = WaitFor("git-image-stage").GetBoundingClientRect();
+                    Assert.InRange(Math.Abs(stage.X - split.X), 0, 1);
+                    Assert.InRange(Math.Abs(stage.Y - split.Y), 0, 1);
+                    Assert.InRange(Math.Abs(stage.Width - split.Width), 0, 1);
+                    Assert.InRange(Math.Abs(stage.Height - split.Height), 0, 1);
+                    var layers = root.RootElement.CollectByClass("git-art");
+                    Assert.Equal(mode == 3 ? 1 : 2, layers.Count);
+                    var first = layers[0].GetBoundingClientRect();
+                    Assert.True(first.Width > 0 && first.Height > 0 && first.Left > stage.Left && first.Bottom < stage.Bottom);
+                    if (mode != 3)
+                    {
+                        var second = layers[1].GetBoundingClientRect();
+                        Assert.InRange(Math.Abs(first.X - second.X) + Math.Abs(first.Y - second.Y), 0, 2);
+                        Assert.InRange(Math.Abs(first.Width - second.Width) + Math.Abs(first.Height - second.Height), 0, 2);
+                        Assert.True(WaitFor("git-image-slider").GetBoundingClientRect().Bottom <= profile.Height + 1);
+                    }
+                }
+                Click(root.RootElement.CollectByClass("git-image-mode")[0]);
+                Assert.Equal(split, WaitFor("git-image-cols").GetBoundingClientRect());
+            }
             if (number == 4)
             {
                 var paragraph = root.RootElement.CollectByClass("map-node")

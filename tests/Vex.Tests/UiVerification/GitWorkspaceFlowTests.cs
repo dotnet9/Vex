@@ -256,9 +256,13 @@ public sealed class GitWorkspaceFlowTests
                 .Slice((int)(stage.X + x) * 4, 4).ToArray();
             var before = new byte[] { 200, 80, 40, 255 };
             var after = new byte[] { 20, 80, 140, 255 };
-            Assert.Equal(before, Sample(50, 50));
-            Assert.Equal(before, Sample(50, 240));
-            Assert.Equal(after, Sample(360, 240));
+            var art = root.RootElement.CollectByClass("git-art")[0].GetBoundingClientRect();
+            var midX = stage.Width / 2;
+            var midY = stage.Height / 2;
+            var delta = Math.Min(art.Width, art.Height) / 4;
+            Assert.Equal(before, Sample(midX - delta, midY - delta));
+            Assert.Equal(before, Sample(midX - delta, midY + delta));
+            Assert.Equal(after, Sample(midX + delta, midY + delta));
             var slider = root.RootElement.ByClass("git-image-slider").GetBoundingClientRect();
             void Slide(float fraction)
             {
@@ -268,9 +272,9 @@ public sealed class GitWorkspaceFlowTests
                 Frame();
             }
             Slide(0.25f);
-            Assert.Equal(after, Sample(210, 140));
+            Assert.Equal(after, Sample(midX, midY));
             Slide(0.75f);
-            Assert.Equal(before, Sample(210, 140));
+            Assert.Equal(before, Sample(midX, midY));
             Click("git-image-mode", 2);
             Frame("git-image-onion");
             Click("git-image-mode", 3);
