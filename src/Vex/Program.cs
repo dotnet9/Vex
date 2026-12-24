@@ -134,6 +134,7 @@ public static class Program
                 host.UseFluentTheme();
                 AwA.Arc.ArcTheme.Attach(host.Root);
                 Program.UiPost = action => host.Dispatcher!.Post(action);
+                if (!AwAUI.Diagnostics.DiagnosticsFeature.IsEnabled) return;
                 var panel = DevToolsPanel.Attach(host, ctx.Platform, ctx.Renderer, ctx.TextEngine);
                 if (openDevTools) panel.Open();
             })
