@@ -447,6 +447,14 @@ public sealed partial class WorkbenchParityTests
                 var mapView = WaitFor("map-viewport");
                 var last = root.RootElement.CollectByClass("map-node-button").Last();
                 mapView.Focus();
+                Pump();
+                var originalWidth = WaitFor("map-scene").GetBoundingClientRect().Width;
+                window.TypeKey(PhysicalKey.Equal, KeyModifiers.Shift);
+                Pump();
+                Assert.True(WaitFor("map-scene").GetBoundingClientRect().Width > originalWidth);
+                window.TypeKey(PhysicalKey.Minus, KeyModifiers.Shift);
+                Pump();
+                Assert.InRange(Math.Abs(WaitFor("map-scene").GetBoundingClientRect().Width - originalWidth), 0, 1);
                 for (var index = 0; index < 12; index++) window.TypeKey(PhysicalKey.ArrowLeft);
                 for (var frame = 0; frame < 5; frame++) Pump();
                 var bounds = mapView.GetBoundingClientRect();

@@ -793,12 +793,12 @@ public sealed partial class MapPane
 
     private void OnViewportKeyDown(KeyEvent e)
     {
-        if (PresentSection is not null || e.Target != _viewport.Current || e.Modifiers != KeyModifiers.None) return;
+        if (PresentSection is not null || e.Target != _viewport.Current || e.IsComposing) return;
+        if (e.Modifiers != KeyModifiers.None && !(e.Modifiers == KeyModifiers.Shift && e.Key is "+" or "_")) return;
         switch (e.Key)
         {
             case "f" or "F":
                 Fit();
-                e.PreventDefault();
                 break;
             case "ArrowLeft":
                 _panX += 40f;
@@ -822,7 +822,11 @@ public sealed partial class MapPane
             case "-" or "_":
                 ZoomAt(1f / ZoomStep, ViewportCenter());
                 break;
+            default:
+                return;
         }
+        e.PreventDefault();
+        e.StopPropagation();
     }
 
     private readonly State<bool> _zoomDragging = new(false);
