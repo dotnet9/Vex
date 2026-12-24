@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using StreamMark.AwAUI;
 using StreamMark.AwAUI.Selection;
+using StreamMark.Core.Model;
 
 namespace Vex.Modules.Workspace.Services;
 
@@ -25,9 +26,12 @@ internal static class RenderedFindHighlights
             if (cursor >= matches.Count) break;
             if (start < 0 || start >= end || matches[cursor].Start >= origin + end) continue;
             var segments = BlockText.Segments(block, ((ISelectionHost)view).Plugins);
+            var afterLink = false;
             for (var s = 0; s < segments.Count && start < end; s++)
             {
-                var text = segments[s].Content?.Text ?? segments[s].Raw ?? string.Empty;
+                var content = segments[s].Content;
+                var text = content?.Text ?? segments[s].Raw ?? string.Empty;
+                var spanIndex = 0;
                 var run = -1;
                 var hit = -1;
                 void Finish(int until)
@@ -40,7 +44,8 @@ internal static class RenderedFindHighlights
                 for (var i = 0; i < text.Length && start < end; i++)
                 {
                     if (cursor >= matches.Count || matches[cursor].Start >= origin + end) break;
-                    var offset = FindVisibleCharacter(source, start, end, text[i]);
+                    var offset = FindVisibleCharacter(source, start, end, text[i], afterLink);
+                    afterLink = content is { Links.Length: > 0 } && EndsLink(content, i, ref spanIndex);
                     if (offset < 0) { Finish(i); continue; }
                     start = offset + 1;
                     var absolute = origin + offset;
@@ -59,11 +64,22 @@ internal static class RenderedFindHighlights
         view.Selection.SetHighlights(ranges, active);
     }
 
-    private static int FindVisibleCharacter(string source, int start, int end, char target)
+    private static bool EndsLink(InlineContent content, int index, ref int spanIndex)
+    {
+        var spans = content.Spans;
+        while (spanIndex < spans.Length && spans[spanIndex].End <= index) spanIndex++;
+        if (spanIndex >= spans.Length) return false;
+        var span = spans[spanIndex];
+        if (span.LinkIndex < 0 || span.End != index + 1 || content.Links[span.LinkIndex].IsAutoLink) return false;
+        return spanIndex + 1 == spans.Length || spans[spanIndex + 1].Start != span.End
+            || spans[spanIndex + 1].LinkIndex != span.LinkIndex;
+    }
+
+    private static int FindVisibleCharacter(string source, int start, int end, char target, bool afterLink)
     {
         for (var index = start; index < end; index++)
         {
-            if (source[index] == ']' && index + 1 < end && source[index + 1] == '(')
+            if (afterLink && source[index] == ']' && index + 1 < end && source[index + 1] == '(')
             {
                 var depth = 1;
                 var finish = -1;
@@ -77,6 +93,7 @@ internal static class RenderedFindHighlights
                 }
                 if (finish >= 0)
                 {
+                    afterLink = false;
                     index = finish;
                     continue;
                 }

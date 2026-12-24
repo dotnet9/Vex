@@ -505,6 +505,26 @@ public sealed class ReaderSelectionTests : IDisposable
     }
 
     [Theory]
+    [InlineData("`code](alpha)` tail alpha")]
+    [InlineData(@"text\](alpha) tail alpha")]
+    [InlineData("[link](https://example.com/alpha) `code](alpha)` tail alpha")]
+    public void ReaderFind_PreservesLiteralClosingBracketsAlongsideLinkDestinations(string markdown)
+    {
+        var preview = new PreviewPane();
+        var (root, vm, _, clock, platform) = Mount(preview: preview);
+        vm.SetMarkdown(markdown);
+        PumpAll(platform, clock, root);
+        vm.OpenFind(false);
+        vm.UpdateFindQuery("alpha");
+        PumpAll(platform, clock, root);
+        var host = Assert.Single(ReadersOf(preview), reader => reader.Root == root);
+        var segment = host.RealizedSegments().Single(item => item.Text.Contains("tail"));
+        var hits = host.Selection.GetHighlights(segment.Key, segment.Text.Length).ToArray();
+        Assert.Equal(2, hits.Length);
+        Assert.All(hits, hit => Assert.Equal("alpha", segment.Text[hit.Start..hit.End]));
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void ReaderHighlightsRenderedMatchesAndOffersLinkActions(bool longDocument)
