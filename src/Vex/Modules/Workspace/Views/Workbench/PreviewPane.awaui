@@ -72,6 +72,23 @@
         margin-top: 0;
     }
 
+    @media (max-width: 1100px) {
+        .preview-body {
+            padding: 24px 36px 70px;
+        }
+    }
+
+    @media (max-width: 900px) {
+        .preview-body {
+            padding: 20px 24px 60px;
+        }
+    }
+
+    .workspace-split .preview-body {
+        max-width: max(800px, 42vw);
+        padding: 24px clamp(14px, 8%, 32px) 56px;
+    }
+
     .md-frontmatter {
         display: flex;
         flex-direction: column;

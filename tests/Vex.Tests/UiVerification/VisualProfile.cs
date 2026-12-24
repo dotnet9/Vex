@@ -40,6 +40,13 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
             Assert.InRange(Math.Abs(table.X - left), 0, 1.1);
             Assert.InRange(Math.Abs(table.Width - width), 0, 1.1);
         }
+        if (number is 3 or 5)
+        {
+            var pane = root.ByClass("preview-pane").GetBoundingClientRect();
+            var paper = root.ByClass("preview-body").GetBoundingClientRect();
+            Assert.True(paper.Width > 0 && paper.X >= pane.X - pixel && paper.Right <= pane.Right + pixel);
+            Assert.InRange(Math.Abs(paper.X - pane.X - (pane.Right - paper.Right)), 0, 2 + pixel);
+        }
         if (number == 41)
         {
             Within("block-context-menu");
@@ -105,7 +112,7 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
     public void WriteGeometry(Element root, string file)
     {
         var boxes = new Dictionary<string, object>();
-        foreach (var name in new[] { "file-row", "grid-lines", "grid-cell", "preview-pane", "instant-pane-root", "file-flyout",
+        foreach (var name in new[] { "file-row", "grid-lines", "grid-cell", "preview-pane", "preview-body", "instant-pane-root", "file-flyout",
             "export-list", "recent-list", "encoding-list", "git-main", "git-left", "git-right", "git-diff-row", "git-image-cols",
             "palette-box", "palette-input", "palette-hints", "map-summary-length", "map-settings-pop", "node-inspector", "chapter-title-input", "chapter-title-row",
             "inspector-close", "block-context-menu", "act-block-delete", "save-details", "find-bar", "settings-box", "dg-card" })
