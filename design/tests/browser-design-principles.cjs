@@ -104,7 +104,7 @@ fs.mkdirSync(out,{recursive:true});
  assert.equal(await page.locator('.prototype-draft').count(),0,'There is only one recovery flow');
                                                                                
  await open('layout=source');
- const realFile=path.resolve(__dirname,'../../docs/原型与资源.md');
+ const realFile=path.resolve(__dirname,'../../docs/需求文档.md');
  const realText=fs.readFileSync(realFile,'utf8').replace(/\r\n/g,'\n');
  await page.locator('#open-file-input').setInputFiles(realFile);await page.waitForFunction(name=>VexWorkbench.name===name,path.basename(realFile));
  assert.equal((await page.evaluate(()=>VexWorkbench.text)).replace(/\r\n/g,'\n'),realText);

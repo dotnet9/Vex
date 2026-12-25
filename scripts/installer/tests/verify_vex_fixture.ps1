@@ -167,7 +167,7 @@ try {
                 Check ((FillOf $shot (Button $nextPattern)) -ne $background) '整页唯一强调色落在右下角执行按钮上'
             } finally { $shot.Dispose() }
         }
-        $changelogSource=Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\..\..\docs\更新日志.md') -Raw
+        $changelogSource=Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\..\..\docs-bundle\更新日志.md') -Raw
         $changelogSections=[regex]::Matches($changelogSource,'(?m)^## (V\d+(?:\.\d+)+)（(\d{4}-\d{2}-\d{2})）\s*$')
         Check ($changelogSections.Count -ge 2) '随包日志至少有两个小节，折叠与展开都有东西可看'
         $newestSection=$changelogSections[0]; $previousSection=$changelogSections[1]

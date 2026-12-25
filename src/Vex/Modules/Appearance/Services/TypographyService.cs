@@ -143,7 +143,6 @@ public sealed class TypographyService
         };
     }
 
-    /// <summary>把主题 rules 文本解析为 StreamMark 单实例渲染的全量样式；仅取标题/引用/段落/字体属性，颜色依赖 accent/decoration 解析。</summary>
     public StreamMark.AwAUI.Rendering.MarkdownStyle BuildMarkdownStyle(string key, bool dark, double size, double leading)
     {
         var theme = Find(key);

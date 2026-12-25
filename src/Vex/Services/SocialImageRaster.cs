@@ -8,7 +8,6 @@ using Vex.Modules.Workspace.Services;
 
 namespace Vex.Services;
 
-/// <summary>把 Mermaid SVG 与 LaTeX 公式离屏栅格化为 PNG data URI（公众号粘贴用）。</summary>
 public static class SocialImageRaster
 {
     private const double Scale = 2.0;

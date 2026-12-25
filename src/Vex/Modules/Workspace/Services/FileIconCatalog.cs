@@ -6,11 +6,6 @@ using System.Text.Json;
 
 namespace Vex.Modules.Workspace.Services;
 
-/// <summary>
-/// Material Icon Theme 矢量文件图标目录（内嵌 Vex.FileIconTheme.json 资源）。
-/// 按文件名精确 → 多级扩展名 → 文件夹（展开/收起/根目录变体）匹配，返回 SVG 标记；
-/// 无命中时回退主题内建的通用文件/文件夹图标，恒非空。明暗主题使用主题自带的 light 变体。
-/// </summary>
 public sealed class FileIconCatalog
 {
     private static readonly string[] Sections =
@@ -68,7 +63,6 @@ public sealed class FileIconCatalog
         return new FileIconCatalog(document.RootElement);
     }
 
-    /// <summary>返回匹配的 SVG 标记；无命中时按通用文件/文件夹图标回退，恒非空。</summary>
     public string ResolveSvg(string name, bool isFolder, bool expanded = false, bool light = false, bool isRoot = false)
     {
         var id = ResolveIconId(name, isFolder, expanded, light, isRoot);
