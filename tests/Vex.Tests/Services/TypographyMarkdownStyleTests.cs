@@ -28,7 +28,7 @@ public sealed class TypographyMarkdownStyleTests
         Assert.Equal(1.6 * (1.45 * 17.0), h2.TopMargin!.Value, 4);
 
         Assert.Equal(2.0 * 17.0, style.ParagraphTextIndent!.Value, 4);
-        Assert.Contains("Noto Serif CJK SC", style.FontFamilies[0]);
+        Assert.Contains("Noto Serif SC", style.FontFamilies[0]);
     }
 
     [Fact]

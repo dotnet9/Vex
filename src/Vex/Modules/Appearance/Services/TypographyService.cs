@@ -105,8 +105,8 @@ public sealed class TypographyService
         var (size, leading) = GetWritingMetrics(key);
         return density switch
         {
-            "compact" => (size - 2, leading),
-            "relaxed" => (size + 2, leading),
+            "compact" => (size * 0.87, leading),
+            "relaxed" => (size * 1.13, leading),
             _ => (size, leading)
         };
     }
@@ -136,10 +136,11 @@ public sealed class TypographyService
             ListMarkerForeground = accent,
             TableHeaderBackground = accent.WithAlpha(dark ? 0.20f : 0.09f),
             QuoteBorder = decoration,
-            FontFamilies = key == "InkBlack" ? ["Noto Serif CJK SC", "SimSun", "serif"]
-                : font == "serif" ? ["Iowan Old Style", "Noto Serif SC", "Songti SC", "SimSun", "serif"]
-                : font == "mono" ? ["Cascadia Code", "SFMono-Regular", "Consolas", "monospace"]
-                : basis.FontFamilies
+            FontFamilies = key == "InkBlack" ? ["Noto Serif SC", "Songti SC", "SimSun", "serif"]
+                : font == "serif" ? ["Noto Serif SC", "Songti SC", "SimSun", "serif"]
+                : font == "mono" ? ["Cascadia Code", "Cascadia Mono", "Consolas", "monospace"]
+                : ["Microsoft YaHei UI", "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "sans-serif"],
+            MonospaceFontFamilies = ["Cascadia Code", "Cascadia Mono", "Consolas", "monospace"]
         };
     }
 

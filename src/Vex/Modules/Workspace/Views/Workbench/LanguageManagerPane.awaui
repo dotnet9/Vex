@@ -128,7 +128,7 @@
     .langmgr-file.on { background-color: var(--vex-selected); }
 
     .langmgr-file .langmgr-file-name {
-        font-family: var(--vex-mono, Consolas, monospace);
+        font-family: var(--mono);
         font-size: 12.5px;
         font-weight: 600;
         min-width: 0;
@@ -189,7 +189,7 @@
     }
 
     .langmgr-cell.langmgr-key {
-        font-family: var(--vex-mono, Consolas, monospace);
+        font-family: var(--mono);
         color: var(--vex-muted);
         font-weight: 600;
     }
@@ -212,7 +212,7 @@
 
     .langmgr-row .langmgr-cell { padding: 5px 10px; }
 
-    .langmgr-row .langmgr-key { font-family: var(--vex-mono, Consolas, monospace); font-size: 11.5px; color: var(--vex-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .langmgr-row .langmgr-key { font-family: var(--mono); font-size: 11.5px; color: var(--vex-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .langmgr-row .langmgr-value { background-color: transparent; border: none; border-radius: var(--vex-radius-sm); font-size: 12.5px; padding: 4px 6px; min-width: 0; width: 100%; }
 

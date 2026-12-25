@@ -753,7 +753,7 @@
 
     .instant-pane-root[data-typography="InkBlack"] .heading-label,
     .instant-pane-root[data-typography="InkBlack"] .paragraph-text {
-        font-family: "Noto Serif SC", SimSun, serif;
+        font-family: "Noto Serif SC", "Songti SC", SimSun, serif;
     }
 
     .instant-pane-root[data-typography="InkBlack"] .instant-heading[data-level="1"] {
@@ -1015,7 +1015,7 @@
     }
 
     .instant-block-code {
-        font-family: Consolas, monospace;
+        font-family: var(--mono);
         font-size: 12px;
         background-color: var(--code-bg);
         border-radius: 6px;
@@ -1291,7 +1291,7 @@
     }
 
     .instant-pane-root[data-typography="InkBlack"] .instant-editor {
-        font-family: "Noto Serif SC", SimSun, serif;
+        font-family: "Noto Serif SC", "Songti SC", SimSun, serif;
     }
 
     .instant-pane-root[data-typography="GeekBlack"] .instant-block[data-level="1"] .instant-editor,

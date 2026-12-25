@@ -84,7 +84,7 @@
         max-width: max(820px, 50vw);
         margin: 0 auto;
         padding: 30px 52px 88px;
-        font-family: Georgia, "Noto Serif SC", "Songti SC", SimSun, serif;
+        font-family: var(--font);
         font-size: 16px;
         line-height: 1.82;
         background-color: var(--editor-bg);
