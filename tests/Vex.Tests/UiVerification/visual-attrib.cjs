@@ -10,8 +10,8 @@ const CLUSTER_LIMIT = 12
 const selectorToClass = {
     '.app-window': null,
     '.file-row': 'file-row',
-    '.menu-flyout': 'file-flyout',
-    '.submenu': 'recent-list',
+    '.menu-flyout': {14: 'file-flyout', 15: 'view-flyout'},
+    '.submenu': {16: 'recent-list', 17: 'export-list', 18: 'encoding-list'},
     '.git-right': 'git-right',
     '.git-image-stage': 'git-image-cols',
     '.cp-input': 'palette-input',
@@ -174,10 +174,14 @@ function compareGeometry(scene) {
     if (!fs.existsSync(protoFile) || !fs.existsSync(nativeFile)) return null
     const proto = JSON.parse(fs.readFileSync(protoFile, 'utf8').replace(/^\uFEFF/, '')).boxes
     const nat = JSON.parse(fs.readFileSync(nativeFile, 'utf8').replace(/^\uFEFF/, '')).boxes
+    const id = Number(scene.slice(0, 2))
     const rows = [], unmapped = []
     for (const [selector, box] of Object.entries(proto)) {
-        const className = selectorToClass[selector] ?? selector.replace(/^[.#]/, '')
-        if (selectorToClass[selector] === null) continue
+        const mapped = selectorToClass[selector]
+        const className = mapped === null ? null
+            : (mapped && typeof mapped === 'object') ? mapped[id]
+            : (mapped ?? selector.replace(/^[.#]/, ''))
+        if (mapped === null || !className) continue
         const target = nat[className]
         if (!target) {
             unmapped.push(selector)
