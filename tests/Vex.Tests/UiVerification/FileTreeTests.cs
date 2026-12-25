@@ -203,7 +203,8 @@ public sealed class FileTreeTests : IDisposable
         foreach (var row in folderRows.Concat(fileRows))
         {
             var rowRect = row.GetBoundingClientRect();
-            Assert.True(rowRect.Height <= 24.5, $"row height {rowRect.Height}");
+            var (min, max) = row.HasClass("folder-row") ? (23.5f, 24.5f) : (27.5f, 28.5f);
+            Assert.InRange(rowRect.Height, min, max);
             if (rowRect.Width <= 0 || rowRect.X <= 0) continue;
             var typeIcons = row.CollectByClass("folder-ico")
                 .Concat(row.CollectByClass("file-icon"))

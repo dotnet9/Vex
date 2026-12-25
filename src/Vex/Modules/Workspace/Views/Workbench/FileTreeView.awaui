@@ -72,7 +72,7 @@
         flex-basis: 0px;
         min-height: 0px;
         overflow-y: auto;
-        padding: 3px 15px 3px 7px;
+        padding: 3px 16px 3px 0px;
     }
 
 </style>
@@ -88,15 +88,22 @@
         margin-top: 6px;
     }
 
+    .tree-pane .aw-tree-view [part="item"] {
+        width: 100%;
+    }
+
     .tree-pane .aw-tree-view [part="row"] {
         box-sizing: border-box;
+        width: 100%;
+        gap: 6px;
         border: none;
         min-height: 28px;
         height: 28px;
         margin-bottom: 1px;
-        padding: 0 7px;
+        padding: 0 8px;
         border-radius: 6px;
         color: var(--fg);
+        font-size: 12.5px;
     }
 
     .tree-pane .file-preview {
@@ -153,8 +160,19 @@
     }
 
     .tree-pane .aw-tree-view [part="indicator"] {
-        width: 8px;
+        width: 12px;
         color: var(--muted);
+        border: none;
+        background-color: transparent;
+        box-shadow: none;
+        outline: none;
+    }
+
+    .tree-pane .aw-tree-view [part="indicator"] * {
+        border: none;
+        background-color: transparent;
+        box-shadow: none;
+        outline: none;
     }
 
     .tree-pane .aw-tree-view [part="indicator"]:not([data-state]) {
@@ -164,6 +182,7 @@
     .tree-pane .aw-tree-view [part="label"] {
         flex: 1;
         min-width: 0;
+        height: 28px;
         overflow: hidden;
     }
 
@@ -175,7 +194,7 @@
         min-width: 0;
         height: 24px;
         font-weight: 600;
-        font-size: 0.92em;
+        font-size: 12px;
         color: var(--fg);
     }
 
@@ -304,10 +323,10 @@
     .tree-pane .file-row {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 7px;
         min-width: 0;
         width: 100%;
-        height: 24px;
+        height: 28px;
     }
 
     .tree-pane .file-icon { flex-shrink: 0; width: 0.85em; height: 0.85em; }
