@@ -7,9 +7,13 @@ internal static class TestDirectory
     internal static void Delete(DirectoryInfo directory)
     {
         if (!Directory.Exists(directory.FullName)) return;
-        var relative = Path.GetRelativePath(Path.GetTempPath(), directory.FullName);
-        if (relative is "." or ".." || Path.IsPathRooted(relative) || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
-            throw new InvalidOperationException(directory.FullName);
+        var sceneRoot = Environment.GetEnvironmentVariable("VEX_SCENE_ROOT");
+        if (string.IsNullOrWhiteSpace(sceneRoot) || !directory.FullName.StartsWith(Path.GetFullPath(sceneRoot), StringComparison.Ordinal))
+        {
+            var relative = Path.GetRelativePath(Path.GetTempPath(), directory.FullName);
+            if (relative is "." or ".." || Path.IsPathRooted(relative) || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                throw new InvalidOperationException(directory.FullName);
+        }
         var files = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
         for (var attempt = 1; ; attempt++)
         {

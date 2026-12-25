@@ -376,7 +376,7 @@
                     <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CancelGotoLine">×</Button>
                 </div>
                 <div class="dlg-body">
-                    <text class="dlg-label">@T(Lang.WorkbenchView.GotoLine)</text>
+                    <text class="dlg-label dlg-label-first">@T(Lang.WorkbenchView.GotoLine)</text>
                     <TextBox Class="dlg-input" Text="@_gotoValue.Value" TextChanged="OnGotoInput" OnSubmit="e => ConfirmGotoLine()" />
                     <div class="dlg-actions">
                         <Button Class="dlg-btn" @onclick="CancelGotoLine">@T(Lang.WorkbenchView.Cancel)</Button>
@@ -396,13 +396,13 @@
                     <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="() => CancelRename()">×</Button>
                 </div>
                 <div class="dlg-body">
-                    <text class="dlg-label">@T(Lang.WorkbenchView.RenameFileNameLabel)</text>
+                    <text class="dlg-label dlg-label-first">@T(Lang.WorkbenchView.RenameFileNameLabel)</text>
                     <TextBox Class="dlg-input" Text="@_renameValue.Value" TextChanged="OnRenameInput" />
                     @if (!string.IsNullOrEmpty(_renameError.Value))
                     {
                         <text class="dlg-error">@_renameError.Value</text>
                     }
-                    <text class="dlg-label">@T(Lang.WorkbenchView.RenameFilePathLabel)</text>
+                    <text class="dlg-label dlg-label-gap">@T(Lang.WorkbenchView.RenameFilePathLabel)</text>
                     <text class="dlg-path">@Vm.FilePath</text>
                     <div class="dlg-actions">
                         <Button Class="dlg-btn" @onclick="() => CancelRename()">@T(Lang.WorkbenchView.Cancel)</Button>
@@ -1098,6 +1098,14 @@
         color: var(--muted);
     }
 
+    .dlg-label-first {
+        margin-top: 8px;
+    }
+
+    .dlg-label-gap {
+        margin-top: 6px;
+    }
+
     .dlg-input {
         height: 32px;
         font-size: 13px;
@@ -1118,7 +1126,6 @@
         border: 1px solid var(--border);
         border-radius: var(--vex-radius-md);
         background-color: var(--code-bg);
-        font-family: var(--mono, "Cascadia Code", Consolas, monospace);
         font-size: 11px;
         color: var(--muted);
         overflow-wrap: anywhere;

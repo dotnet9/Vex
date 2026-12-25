@@ -53,7 +53,11 @@ public sealed partial class WorkbenchParityTests
     {
         var output = Environment.GetEnvironmentVariable("VEX_PARITY_OUTPUT");
         var profile = VisualProfile.FromEnvironment();
-        var directory = Directory.CreateTempSubdirectory("vex-scene-");
+        var sceneRoot = Environment.GetEnvironmentVariable("VEX_SCENE_ROOT");
+        var directory = string.IsNullOrWhiteSpace(sceneRoot)
+            ? Directory.CreateTempSubdirectory("vex-scene-")
+            : new DirectoryInfo(Path.Combine(Directory.CreateDirectory(sceneRoot).FullName,
+                "vex-scene-" + Guid.NewGuid().ToString("N")[..8]));
         var number = int.Parse(scene[..2], System.Globalization.CultureInfo.InvariantCulture);
         try
         {
@@ -280,6 +284,8 @@ public sealed partial class WorkbenchParityTests
                 41 => "block-context-menu", _ => throw new ArgumentOutOfRangeException(nameof(scene))
             });
             for (var frame = 0; frame < 10; frame++) Pump();
+            root.FocusManager.ClearFocus();
+            for (var frame = 0; frame < 3; frame++) Pump();
             Assert.True(control.GetBoundingClientRect().Width > 0, scene);
             Assert.Empty(root.RootElement.CollectByClass("guard-cancel"));
             Assert.Equal(number == 40 ? "" : sample, vm.Markdown);
