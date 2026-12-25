@@ -1,4 +1,4 @@
-{
+﻿{
   "cultureName": "ja-JP",
   "language": "日本語",
   "description": "日本語",
@@ -1138,7 +1138,8 @@
       "SettingsMcpOff": "停止",
       "SettingsMcpTokenGenerated": "MCP トークンを生成しました",
       "SettingsMcpTokenMissing": "先にトークンを生成してください",
-      "NoticeSaveFailedFormat": "保存失敗：{0}",
+      "NoticeSaveFailedTitle": "保存に失敗しました。内容は保持されています",
+      "NoticeSaveFailedHint": "編集を続けるか、保存をやり直してください。",
       "NoticeRetrySave": "保存を再試行",
       "NoticeDismiss": "閉じる",
       "NoticeExternalBody": "ファイルがディスク上で外部変更されました",

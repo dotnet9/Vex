@@ -4,7 +4,8 @@
     {
         <div class="notice-row" data-kind="error" role="alert">
             <div class="notice-msg">
-                <text class="notice-strong">@Vm.T(Lang.WorkbenchView.NoticeSaveFailedFormat, Vm.SaveFailurePath ?? string.Empty)</text>
+                <text class="notice-strong">@T(Lang.WorkbenchView.NoticeSaveFailedTitle)</text>
+                <text class="notice-hint">@T(Lang.WorkbenchView.NoticeSaveFailedHint)</text>
             </div>
             <Button Class="notice-act" @onclick="RetrySave">@T(Lang.WorkbenchView.NoticeRetrySave)</Button>
             <Button Class="notice-x" AriaLabel="@T(Lang.WorkbenchView.NoticeDismiss)" @onclick="() => Vm.ClearSaveFailure()">×</Button>
@@ -14,7 +15,8 @@
     {
         <div class="notice-row" data-kind="error" role="alert">
             <div class="notice-msg">
-                <text class="notice-strong">@Vm.T(Lang.WorkbenchView.NoticeSaveFailedFormat, T(Lang.TitleBar.SaveDetailsDraftLabel))</text>
+                <text class="notice-strong">@T(Lang.WorkbenchView.NoticeSaveFailedTitle)</text>
+                <text class="notice-hint">@T(Lang.WorkbenchView.NoticeSaveFailedHint)</text>
             </div>
             <Button Class="notice-act" @onclick="Vm.RetryDraft">@T(Lang.WorkbenchView.NoticeRetrySave)</Button>
         </div>
@@ -651,13 +653,20 @@
     }
 
     .notice-strong {
+        display: block;
         font-weight: 600;
     }
 
+    .notice-hint {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+    }
+
     .notice-act {
-        min-height: 26px;
+        min-height: 32px;
         padding: 2px 12px;
-        font-size: 13px;
+        font-size: 12px;
     }
 
     .notice-x {

@@ -1,4 +1,4 @@
-{
+﻿{
   "cultureName": "en-US",
   "language": "English",
   "description": "English",
@@ -1138,7 +1138,8 @@
       "SettingsMcpOff": "Stopped",
       "SettingsMcpTokenGenerated": "MCP token generated",
       "SettingsMcpTokenMissing": "Generate a token first",
-      "NoticeSaveFailedFormat": "Save failed: {0}",
+      "NoticeSaveFailedTitle": "Save failed. Your content is safe.",
+      "NoticeSaveFailedHint": "You can keep editing or retry saving.",
       "NoticeRetrySave": "Retry Save",
       "NoticeDismiss": "Dismiss",
       "NoticeExternalBody": "The file was changed externally on disk",
