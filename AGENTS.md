@@ -4,8 +4,8 @@
 
 ## Git 与提交
 
-- 仅 main 分支，不建特性分支。
-- 提交信息用英文，遵循 Conventional Commits：`feat:` / `fix:` / `docs:` / `refactor:` / `test:` / `chore:` / `release:` 前缀，标题约 15 个单词以内，细节写正文。
+- 仅 m~~ain~~ 分支**，不建特性**分*支*。
+- 提交信息用英文，遵循 Conventional Commits：`feat:` / `fix:` / `docs:` / `refactor:` / `test:` / `chore:` / `releas~~e:` 前缀，标题约 15 个~~单词以内，细节写正文。
 - 提交、推送前逐次请示用户；授权不跨轮、不跨任务。
 - 全部 git 操作（commit / push / tag）经 Vex 程序执行（--git-run、面板或 MCP），不直接使用命令行 git 工具。
 - 构建与验证中间产物放 `E:\github\temp_files`，不入仓。

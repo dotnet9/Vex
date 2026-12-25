@@ -222,38 +222,51 @@
             @if (menuBlock.Kind != "table" && _blockPage.Value == "")
             {
                 <div class="block-tools">
-                    <Button Class="block-tool" AriaLabel="@T(Lang.EditorPane.Cut)" @onclick="() => CopyBlock(menuBlock, true)">
-                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8 8l12 12M8 16L20 4"/></svg>
+                    <Button Class="block-tool block-tool-disabled" AriaLabel="@T(Lang.EditorPane.Cut)">
+                        <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg>
                     </Button>
-                    <Button Class="block-tool act-block-copy" AriaLabel="@T(Lang.InstantPane.CopyBlock)" @onclick="() => CopyBlock(menuBlock)">
-                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg>
+                    <Button Class="block-tool block-tool-disabled act-block-copy" AriaLabel="@T(Lang.InstantPane.CopyBlock)">
+                        <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     </Button>
                     <Button Class="block-tool" AriaLabel="@T(Lang.InstantPane.Paste)" @onclick="() => PasteAfterBlock(menuBlock)">
-                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="2" width="6" height="5" rx="1"/></svg>
+                        <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
                     </Button>
-                    <Button Class="block-tool" AriaLabel="@T(Lang.InstantPane.DeleteBlock)" @onclick="() => DeleteBlock(menuBlock)">
-                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
+                    <Button Class="block-tool block-tool-disabled" AriaLabel="@T(Lang.EditorPane.DeleteSelection)">
+                        <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                     </Button>
                 </div>
-                <Button Class="block-choice act-toggle-task" @onclick="() => ToggleBlockTask(menuBlock)">@T(Lang.Shared.ToggleTask)</Button>
+                <Button Class="block-choice act-copyas" @onclick='() => ChangeBlockPage("copyas")'><text>@T(Lang.InstantPane.ElementMenuCopyAs)</text><text>›</text></Button>
                 <div class="block-tools">
-                    <Button Class="block-tool" AriaLabel="@T(Lang.EditorPane.Quote)" @onclick='() => ConvertBlock(menuBlock, "quote")'>
-                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 6h6v6l-4 6H4l3-6H4zM14 6h6v6l-4 6h-2l3-6h-3z"/></svg>
+                    <Button Class="block-tool block-tool-disabled" AriaLabel="@T(Lang.EditorPane.Bold)">
+                        <span class="block-tool-bold">B</span>
                     </Button>
-                    <Button Class="block-tool" AriaLabel="@T(Lang.EditorPane.UnorderedList)" @onclick='() => ConvertBlock(menuBlock, "list")'>
-                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 6h1m3 0h12M4 12h1m3 0h12M4 18h1m3 0h12"/></svg>
+                    <Button Class="block-tool block-tool-disabled" AriaLabel="@T(Lang.EditorPane.Italic)">
+                        <span class="block-tool-italic">I</span>
                     </Button>
-                    <Button Class="block-tool" AriaLabel="@T(Lang.FormatToolbar.CodeBlock)" @onclick="() => InsertBelow(menuBlock, SnippetCode())">
-                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5m8-10 5 5-5 5"/></svg>
+                    <Button Class="block-tool block-tool-disabled" AriaLabel="@T(Lang.EditorPane.InlineCode)">
+                        <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4M10 12h4"/></svg>
                     </Button>
                     <Button Class="block-tool" AriaLabel="@T(Lang.EditorPane.Link)" @onclick="() => InsertBelow(menuBlock, SnippetLink())">
-                        <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M10 13l4-4M8 11l-3 3a4 4 0 0 0 6 6l3-3M10 7l3-3a4 4 0 0 1 6 6l-3 3"/></svg>
+                        <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>
                     </Button>
                 </div>
                 <Button Class="block-choice act-convert" @onclick='() => ChangeBlockPage("convert")'><text>@T(Lang.InstantPane.ElementMenuConvertTo)</text><text>›</text></Button>
+                @if (menuBlock.Kind == "list")
+                {
+                    <Button Class="block-choice act-toggle-task" @onclick="() => ToggleBlockTask(menuBlock)">@T(Lang.Shared.ToggleTask)</Button>
+                }
                 <Button Class="block-choice act-insert" @onclick='() => ChangeBlockPage("insert")'><text>@T(Lang.FormatToolbar.Insert)</text><text>›</text></Button>
                 <div class="menu-sep" role="separator"></div>
-                <Button Class="block-choice act-block-delete" @onclick="() => DeleteBlock(menuBlock)">@T(Lang.InstantPane.DeleteBlock)</Button>
+                <Button Class="block-choice act-block-delete" @onclick="() => DeleteBlock(menuBlock)">@Vm.T(Lang.InstantPane.ElementMenuDeleteFormat, menuBlock.Kind switch { "heading" => T(Lang.InstantPane.ElementMenuBlockHeading), "list" => T(Lang.InstantPane.ElementMenuBlockListItem), _ => T(Lang.InstantPane.ElementMenuBlockParagraph) })</Button>
+            }
+            else if (_blockPage.Value == "copyas")
+            {
+                <Button Class="block-choice" @onclick="() => ChangeBlockPage(string.Empty)">‹ @T(Lang.InstantPane.ElementMenuCopyAs)</Button>
+                <div class="menu-item act-copy-markdown" @onclick="() => CopyBlock(menuBlock)">@T(Lang.InstantPane.ElementMenuCopyAsMarkdown)</div>
+                <div class="menu-item block-tool-disabled act-copy-html">@T(Lang.InstantPane.ElementMenuCopyAsHtml)</div>
+                <div class="menu-item block-tool-disabled act-copy-plain">@T(Lang.InstantPane.ElementMenuCopyAsPlainText)</div>
+                <div class="menu-sep" role="separator"></div>
+                <div class="menu-item act-paste-plain" @onclick="() => PasteAfterBlock(menuBlock)">@T(Lang.InstantPane.PastePlainText)</div>
             }
             else if (_blockPage.Value == "convert")
             {
@@ -1119,10 +1132,10 @@
     }
 
     .block-tools {
-        display: flex;
-        align-items: center;
-        height: 44px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 4px;
+        margin: 4px 0 6px;
     }
 
     .block-tools .aw-button.block-tool, .block-context-menu .aw-button.block-choice {
@@ -1135,15 +1148,26 @@
         font-size: 14px;
     }
 
+    .block-tools .aw-button.block-tool {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--panel);
+        font-size: 16px;
+    }
+
+    .block-tools .aw-button.block-tool.block-tool-disabled {
+        opacity: 0.38;
+        background-color: transparent;
+        pointer-events: none;
+    }
+
     .block-context-menu .aw-button.block-choice {
         justify-content: space-between;
         width: 100%;
         flex-shrink: 0;
         height: 33px;
-    }
-
-    .block-tools .aw-button.block-tool {
-        flex: 1;
     }
 
     .block-tool svg {
@@ -1156,6 +1180,20 @@
 
     .block-context-menu .aw-button:hover {
         background-color: var(--hover);
+    }
+
+    .block-tools .aw-button.block-tool:hover {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .block-tool-bold {
+        font-weight: 700;
+    }
+
+    .block-tool-italic {
+        font-style: italic;
+        font-weight: 600;
     }
 
     .block-context-menu > .menu-group-label {

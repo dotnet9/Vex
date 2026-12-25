@@ -54,7 +54,7 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
             Within("act-block-delete");
             var menu = root.ByClass("block-context-menu").GetBoundingClientRect();
             Assert.InRange(Math.Abs(menu.Width - 254), 0, pixel);
-            Assert.True(menu.Height <= 246 + pixel);
+            Assert.True(menu.Height <= 265 + pixel);
         }
         if (number is >= 30 and <= 32)
         {
