@@ -2115,6 +2115,15 @@ public sealed partial class WorkbenchView
         Vm.PreviewDraft(entry);
     }
 
+    private void AbandonDraft()
+    {
+        var discarded = Vm.DetectedDraft;
+        var fromNotice = discarded is not null && (_noticeDrafts.Value ?? []).Any(entry => entry.StorageName == discarded.StorageName);
+        Vm.DiscardDetectedDraft();
+        _noticeDrafts.Value = Vm.OtherDrafts;
+        if (fromNotice && (_noticeDrafts.Value ?? []).FirstOrDefault() is { } next) Vm.PreviewDraft(next);
+    }
+
     private void RegisterExport(string extension, string label) =>
         Vm.RegisterCommand("file.export-" + extension, label, () => _ = ExportAsync(extension, label));
 

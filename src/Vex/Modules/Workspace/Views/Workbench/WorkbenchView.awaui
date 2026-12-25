@@ -260,6 +260,7 @@
                     }
                     <div class="dlg-actions">
                         <Button Class="dlg-btn" @onclick="Vm.DismissDetectedDraft">@T(Lang.WorkbenchView.DraftLater)</Button>
+                        <Button Class="dlg-btn draft-discard" @onclick="AbandonDraft">@T(Lang.WorkbenchView.DraftDiscard)</Button>
                         <Button Class="dlg-btn primary" @onclick="LoadDetectedDraft">@T(Lang.WorkbenchView.ReviewRecover)</Button>
                     </div>
                 </div>

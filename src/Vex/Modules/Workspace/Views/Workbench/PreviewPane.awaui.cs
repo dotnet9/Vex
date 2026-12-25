@@ -75,6 +75,7 @@ public sealed partial class PreviewPane
         _previewAdapter = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.PreviewMarkdown), x => x.PreviewMarkdown);
         _preview = _previewAdapter.State;
         Pipeline.OnDiagramSourceEdit = OnDiagramSourceEdit;
+        Pipeline.MenuTextResolver = command => MarkdownMenuText.Resolve(Vm, command);
         Pipeline.ConfigureTableActions(Vm.T(Lang.DocumentGrid.TableDownloadCsv), ExportTableAsync);
         Pipeline.Configure(Vm.Writing.Markdown);
         Pipeline.Update(Vm.FilePath);

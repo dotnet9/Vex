@@ -73,6 +73,7 @@ public sealed partial class DocumentWindowView
 
     protected override void OnMount()
     {
+        Pipeline.MenuTextResolver = command => MarkdownMenuText.Resolve(Owner, command);
         Pipeline.Configure(Owner.Writing.Markdown);
         Pipeline.Update(Path);
         Owner.PropertyChanged += OnDocumentChanged;

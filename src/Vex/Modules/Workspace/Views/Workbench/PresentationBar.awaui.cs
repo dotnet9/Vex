@@ -24,6 +24,7 @@ public sealed partial class PresentationBar
     protected override void OnMount()
     {
         _template = RenderSlide;
+        _pipeline.MenuTextResolver = command => MarkdownMenuText.Resolve(Vm, command);
         _pipeline.Configure(Vm.Writing.Markdown);
         _pipeline.Update(Vm.FilePath);
         Vm.PropertyChanged += OnChanged;

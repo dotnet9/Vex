@@ -37,7 +37,7 @@ public sealed partial class InstantPane
         var decoration = Vm.TypographyService.Decoration(Vm.TypographyKey, Vm.ThemeService.IsDark);
         return FormattableString.Invariant($"font-size:{_size.Value}px;line-height:{_leading.Value}px;--type-decoration:{decoration};--typography-accent:{accent};");
     }
-    private DocumentMarkdownPipeline Pipeline { get; } = new();
+    private DocumentMarkdownPipeline Pipeline { get; } = new(instant: true);
     private readonly Ref<Element> _scroll = new();
     private ScrollController? _scrollController;
     private readonly State<double> _size = new(16);
@@ -119,6 +119,7 @@ public sealed partial class InstantPane
     protected override void OnUnmount()
     {
         Root!.Input.PreviewKeyDown -= OnReaderKeyDown;
+        CancelFlyoutTimers();
         ReaderSelectionCopyQuery = null;
         ReaderSelectionSelectAll = null;
         ReaderSelectionClear = null;
@@ -152,8 +153,19 @@ public sealed partial class InstantPane
     private readonly State<Vex.Modules.Workspace.ViewModels.InstantBlock?> _blockMenu = new((Vex.Modules.Workspace.ViewModels.InstantBlock?)null);
     private readonly State<float> _blockMenuX = new(0f);
     private readonly State<float> _blockMenuY = new(0f);
-    private State<string>? _blockPageState;
-    private State<string> _blockPage => _blockPageState ??= new(string.Empty);
+    private State<string>? _blockFlyoutState;
+    private State<string?> _blockFlyout => _blockFlyoutState ??= new State<string?>(() => (string?)null);
+    private readonly State<string> _flyoutPosition = new(string.Empty);
+    private Ref<Element>? _flyoutPopupReference;
+    private Ref<Element> _flyoutPopup => _flyoutPopupReference ??= new();
+    private readonly Dictionary<string, Ref<Element>> _flyoutRows = new();
+    private Ref<Element> FlyoutRow(string page) => _flyoutRows.TryGetValue(page, out var reference) ? reference : _flyoutRows[page] = new();
+    private Ref<Element> CopyasRow => FlyoutRow("copyas");
+    private Ref<Element> ConvertRow => FlyoutRow("convert");
+    private Ref<Element> InsertRow => FlyoutRow("insert");
+    private System.Threading.Timer? _flyoutOpenTimer;
+    private System.Threading.Timer? _flyoutCloseTimer;
+    private string? _flyoutPending;
     private Ref<Element>? _popupReference;
     private Ref<Element> _blockPopup => _popupReference ??= new();
     private float _blockAnchorY;
@@ -311,7 +323,8 @@ public sealed partial class InstantPane
             _blockMenuX.Value = Math.Clamp(e.Position.X, 8, Math.Max(8, width - 262));
             _blockAnchorY = e.Position.Y;
             _blockMenuY.Value = Math.Clamp(e.Position.Y, 8, Math.Max(8, height - 254));
-            _blockPage.Value = string.Empty;
+            CancelFlyoutTimers();
+            _blockFlyout.Value = null;
             _blockMenu.Value = block;
         });
         Root?.RequestAfterLayout(PlaceBlockPopup);
@@ -319,8 +332,75 @@ public sealed partial class InstantPane
 
     private void ChangeBlockPage(string page)
     {
-        _blockPage.Value = page;
-        Root?.RequestAfterLayout(PlaceBlockPopup);
+        if (page.Length == 0) CloseBlockFlyout();
+        else OpenBlockFlyout(page);
+    }
+
+    private void OpenBlockFlyout(string page)
+    {
+        CancelFlyoutTimers();
+        if (_blockFlyout.Peek() == page) return;
+        Reactive.Batch(() =>
+        {
+            _flyoutPosition.Value = string.Empty;
+            _blockFlyout.Value = page;
+        });
+        Root?.RequestAfterLayout(() =>
+        {
+            if (Root is null || _blockFlyout.Peek() != page || _flyoutPopup.Current is not { } panel || _blockPopup.Current is not { } menu) return;
+            var viewport = Root.ViewportSize;
+            var menuRect = menu.GetBoundingClientRect();
+            var rowRect = FlyoutRow(page).Current?.GetBoundingClientRect() ?? menuRect;
+            var panelRect = panel.GetBoundingClientRect();
+            var left = menuRect.Right + 4;
+            if (left + panelRect.Width > viewport.Width - 8) left = menuRect.Left - panelRect.Width - 4;
+            left = Math.Clamp(left, 8, Math.Max(8, viewport.Width - panelRect.Width - 8));
+            var top = Math.Clamp(rowRect.Y, 8, Math.Max(8, viewport.Height - panelRect.Height - 8));
+            _flyoutPosition.Value = FormattableString.Invariant($"left:{left.ToString(System.Globalization.CultureInfo.InvariantCulture)}px;top:{top.ToString(System.Globalization.CultureInfo.InvariantCulture)}px;");
+        });
+    }
+
+    private void ScheduleBlockFlyout(string page)
+    {
+        CancelFlyoutTimers();
+        _flyoutPending = page;
+        var pending = page;
+        var dispatcher = Root?.Host?.Dispatcher;
+        _flyoutOpenTimer = new System.Threading.Timer(_ => dispatcher?.Post(() =>
+        {
+            if (pending == _flyoutPending && _blockMenu.Peek() is not null) OpenBlockFlyout(pending);
+        }), null, 120, System.Threading.Timeout.Infinite);
+    }
+
+    private void ScheduleFlyoutClose()
+    {
+        CancelFlyoutTimers();
+        var dispatcher = Root?.Host?.Dispatcher;
+        _flyoutCloseTimer = new System.Threading.Timer(_ => dispatcher?.Post(CloseBlockFlyout), null, 180, System.Threading.Timeout.Infinite);
+    }
+
+    private void CancelFlyoutClose()
+    {
+        _flyoutCloseTimer?.Dispose();
+        _flyoutCloseTimer = null;
+    }
+
+    private void CancelFlyoutTimers()
+    {
+        _flyoutPending = null;
+        CancelFlyoutClose();
+        _flyoutOpenTimer?.Dispose();
+        _flyoutOpenTimer = null;
+    }
+
+    private void CloseBlockFlyout()
+    {
+        CancelFlyoutTimers();
+        if (_blockFlyout.Peek() is not null)
+        {
+            _blockFlyout.Value = null;
+            _flyoutPosition.Value = string.Empty;
+        }
     }
 
     private void PlaceBlockPopup()
@@ -734,7 +814,7 @@ if (_edit is not null || _activeIndex.Peek() >= 0 || _blockDragActive || _blockD
     {
         if (_blockMenu.Peek() is not null && e.Key is "Escape" or "ArrowLeft")
         {
-            if (_blockPage.Peek().Length > 0) ChangeBlockPage(string.Empty);
+            if (_blockFlyout.Peek() is not null) CloseBlockFlyout();
             else CloseBlockMenu();
             e.PreventDefault();
             e.StopPropagation();

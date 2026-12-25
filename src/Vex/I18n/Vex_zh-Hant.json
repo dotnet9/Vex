@@ -1092,6 +1092,7 @@
       "CompareFull": "查看兩個完整版本",
       "CompareEnd": "（此版本沒有後續內容）",
       "DraftLater": "稍後處理",
+      "DraftDiscard": "放棄草稿",
       "DraftHint": "復原為獨立文件，確認內容後再儲存副本。",
       "ReviewExternalTitle": "偵測到外部版本 · 請先比較",
       "ReviewRecoveryHint": "確認後開啟為獨立的未儲存文件。來源檔案保持原樣，目前文章的修改會先進行儲存確認。",

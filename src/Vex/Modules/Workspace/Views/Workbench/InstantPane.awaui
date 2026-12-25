@@ -219,9 +219,9 @@
     {
         <div class="block-menu-dismiss" @onclick="CloseBlockMenu"></div>
         <div class="block-context-menu" @ref="_blockPopup" style="position:fixed; left:@(_blockMenuX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_blockMenuY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="menu">
-            @if (menuBlock.Kind != "table" && _blockPage.Value == "")
+            @if (menuBlock.Kind != "table" && _blockFlyout?.Value is null)
             {
-                <div class="block-tools">
+                <div class="block-tools" @onpointerenter="CloseBlockFlyout">
                     <Button Class="block-tool block-tool-disabled" AriaLabel="@T(Lang.EditorPane.Cut)">
                         <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg>
                     </Button>
@@ -235,8 +235,8 @@
                         <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                     </Button>
                 </div>
-                <Button Class="block-choice act-copyas" @onclick='() => ChangeBlockPage("copyas")'><text>@T(Lang.InstantPane.ElementMenuCopyAs)</text><text>›</text></Button>
-                <div class="block-tools">
+                <Button Class="block-choice act-copyas" @ref='CopyasRow' @onpointerenter='() => ScheduleBlockFlyout("copyas")' @onclick='() => OpenBlockFlyout("copyas")'><text>@T(Lang.InstantPane.ElementMenuCopyAs)</text><text>›</text></Button>
+                <div class="block-tools" @onpointerenter="CloseBlockFlyout">
                     <Button Class="block-tool block-tool-disabled" AriaLabel="@T(Lang.EditorPane.Bold)">
                         <span class="block-tool-bold">B</span>
                     </Button>
@@ -250,52 +250,16 @@
                         <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>
                     </Button>
                 </div>
-                <Button Class="block-choice act-convert" @onclick='() => ChangeBlockPage("convert")'><text>@T(Lang.InstantPane.ElementMenuConvertTo)</text><text>›</text></Button>
+                <Button Class="block-choice act-convert" @ref='ConvertRow' @onpointerenter='() => ScheduleBlockFlyout("convert")' @onclick='() => OpenBlockFlyout("convert")'><text>@T(Lang.InstantPane.ElementMenuConvertTo)</text><text>›</text></Button>
                 @if (menuBlock.Kind == "list")
                 {
-                    <Button Class="block-choice act-toggle-task" @onclick="() => ToggleBlockTask(menuBlock)">@T(Lang.Shared.ToggleTask)</Button>
+                    <Button Class="block-choice act-toggle-task" @onpointerenter="CloseBlockFlyout" @onclick="() => ToggleBlockTask(menuBlock)">@T(Lang.Shared.ToggleTask)</Button>
                 }
-                <Button Class="block-choice act-insert" @onclick='() => ChangeBlockPage("insert")'><text>@T(Lang.FormatToolbar.Insert)</text><text>›</text></Button>
+                <Button Class="block-choice act-insert" @ref='InsertRow' @onpointerenter='() => ScheduleBlockFlyout("insert")' @onclick='() => OpenBlockFlyout("insert")'><text>@T(Lang.FormatToolbar.Insert)</text><text>›</text></Button>
                 <div class="menu-sep" role="separator"></div>
-                <Button Class="block-choice act-block-delete" @onclick="() => DeleteBlock(menuBlock)">@Vm.T(Lang.InstantPane.ElementMenuDeleteFormat, menuBlock.Kind switch { "heading" => T(Lang.InstantPane.ElementMenuBlockHeading), "list" => T(Lang.InstantPane.ElementMenuBlockListItem), _ => T(Lang.InstantPane.ElementMenuBlockParagraph) })</Button>
+                <Button Class="block-choice act-block-delete" @onpointerenter="CloseBlockFlyout" @onclick="() => DeleteBlock(menuBlock)">@Vm.T(Lang.InstantPane.ElementMenuDeleteFormat, menuBlock.Kind switch { "heading" => T(Lang.InstantPane.ElementMenuBlockHeading), "list" => T(Lang.InstantPane.ElementMenuBlockListItem), _ => T(Lang.InstantPane.ElementMenuBlockParagraph) })</Button>
             }
-            else if (_blockPage.Value == "copyas")
-            {
-                <Button Class="block-choice" @onclick="() => ChangeBlockPage(string.Empty)">‹ @T(Lang.InstantPane.ElementMenuCopyAs)</Button>
-                <div class="menu-item act-copy-markdown" @onclick="() => CopyBlock(menuBlock)">@T(Lang.InstantPane.ElementMenuCopyAsMarkdown)</div>
-                <div class="menu-item block-tool-disabled act-copy-html">@T(Lang.InstantPane.ElementMenuCopyAsHtml)</div>
-                <div class="menu-item block-tool-disabled act-copy-plain">@T(Lang.InstantPane.ElementMenuCopyAsPlainText)</div>
-                <div class="menu-sep" role="separator"></div>
-                <div class="menu-item act-paste-plain" @onclick="() => PasteAfterBlock(menuBlock)">@T(Lang.InstantPane.PastePlainText)</div>
-            }
-            else if (_blockPage.Value == "convert")
-            {
-                <Button Class="block-choice" @onclick="() => ChangeBlockPage(string.Empty)">‹ @T(Lang.InstantPane.ElementMenuConvertTo)</Button>
-                <div class="menu-item act-to-heading1" @onclick='() => ConvertBlock(menuBlock, "heading1")'>@T(Lang.EditorPane.Heading1)</div>
-                <div class="menu-item act-to-heading2" @onclick='() => ConvertBlock(menuBlock, "heading2")'>@T(Lang.EditorPane.Heading2)</div>
-                <div class="menu-item act-to-heading3" @onclick='() => ConvertBlock(menuBlock, "heading3")'>@T(Lang.FormatToolbar.Heading3)</div>
-                <div class="menu-item act-to-heading4" @onclick='() => ConvertBlock(menuBlock, "heading4")'>@T(Lang.FormatToolbar.Heading4)</div>
-                <div class="menu-item act-to-heading5" @onclick='() => ConvertBlock(menuBlock, "heading5")'>@T(Lang.FormatToolbar.Heading5)</div>
-                <div class="menu-item act-to-heading6" @onclick='() => ConvertBlock(menuBlock, "heading6")'>@T(Lang.FormatToolbar.Heading6)</div>
-                <div class="menu-item act-to-paragraph" @onclick='() => ConvertBlock(menuBlock, "paragraph")'>@T(Lang.InstantPane.Paragraph)</div>
-                <div class="menu-sep" role="separator"></div>
-                <div class="menu-item act-to-quote" @onclick='() => ConvertBlock(menuBlock, "quote")'>@T(Lang.EditorPane.Quote)</div>
-                <div class="menu-item act-to-list" @onclick='() => ConvertBlock(menuBlock, "list")'>@T(Lang.EditorPane.UnorderedList)</div>
-                <div class="menu-item act-to-ordered" @onclick='() => ConvertBlock(menuBlock, "ordered")'>@T(Lang.EditorPane.OrderedList)</div>
-                <div class="menu-item act-to-task" @onclick='() => ConvertBlock(menuBlock, "task")'>@T(Lang.EditorPane.TaskList)</div>
-            }
-            else if (_blockPage.Value == "insert")
-            {
-                <Button Class="block-choice" @onclick="() => ChangeBlockPage(string.Empty)">‹ @T(Lang.FormatToolbar.Insert)</Button>
-                <div class="menu-item act-ins-link" @onclick='() => InsertBelow(menuBlock, SnippetLink())'>@T(Lang.EditorPane.Link)</div>
-                <div class="menu-item act-ins-image" @onclick='() => InsertBelow(menuBlock, SnippetImage())'>@T(Lang.FormatToolbar.Image)</div>
-                <div class="menu-item act-ins-table" @onclick='() => InsertBelow(menuBlock, SnippetTable())'>@T(Lang.FormatToolbar.InsertTable)</div>
-                <div class="menu-item act-ins-code" @onclick='() => InsertBelow(menuBlock, SnippetCode())'>@T(Lang.FormatToolbar.CodeBlock)</div>
-                <div class="menu-item act-ins-math" @onclick='() => InsertBelow(menuBlock, SnippetMath())'>@T(Lang.FormatToolbar.MathBlock)</div>
-                <div class="menu-item act-para-above" @onclick='() => InsertParagraphAbove(menuBlock)'>@T(Lang.Shared.InsertParagraphAbove)</div>
-                <div class="menu-item act-para-below" @onclick='() => InsertParagraphBelow(menuBlock)'>@T(Lang.Shared.InsertParagraphBelow)</div>
-            }
-            else
+            else if (menuBlock.Kind == "table")
             {
                 <div class="menu-group-label">@T(Lang.FormatToolbar.Table)</div>
                 <div class="menu-item act-row-above @(CanBlockTable(menuBlock, Vex.Core.Messaging.MarkdownTableAction.RowAbove) ? null : "menu-item-disabled")" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.RowAbove)'>@T(Lang.DocumentGrid.TableRowAbove)</div>
@@ -318,6 +282,44 @@
                 <div class="menu-item act-block-delete" @onclick="() => DeleteBlock(menuBlock)">@T(Lang.InstantPane.DeleteBlock)</div>
             }
         </div>
+        @if (_blockFlyout?.Value is { } flyoutPage && menuBlock.Kind != "table")
+        {
+            <div class="block-flyout" @ref="_flyoutPopup" style="position:fixed; @(_flyoutPosition.Value)" role="menu" @onpointerenter="CancelFlyoutClose" @onpointerleave="ScheduleFlyoutClose">
+                @if (flyoutPage == "copyas")
+                {
+                    <div class="menu-item act-copy-markdown" @onclick="() => CopyBlock(menuBlock)">@T(Lang.InstantPane.ElementMenuCopyAsMarkdown)</div>
+                    <div class="menu-item menu-item-disabled act-copy-html">@T(Lang.InstantPane.ElementMenuCopyAsHtml)</div>
+                    <div class="menu-item menu-item-disabled act-copy-plain">@T(Lang.InstantPane.ElementMenuCopyAsPlainText)</div>
+                    <div class="menu-sep" role="separator"></div>
+                    <div class="menu-item act-paste-plain" @onclick="() => PasteAfterBlock(menuBlock)">@T(Lang.InstantPane.PastePlainText)</div>
+                }
+                else if (flyoutPage == "convert")
+                {
+                    <div class="menu-item act-to-heading1" @onclick='() => ConvertBlock(menuBlock, "heading1")'>@T(Lang.EditorPane.Heading1)</div>
+                    <div class="menu-item act-to-heading2" @onclick='() => ConvertBlock(menuBlock, "heading2")'>@T(Lang.EditorPane.Heading2)</div>
+                    <div class="menu-item act-to-heading3" @onclick='() => ConvertBlock(menuBlock, "heading3")'>@T(Lang.FormatToolbar.Heading3)</div>
+                    <div class="menu-item act-to-heading4" @onclick='() => ConvertBlock(menuBlock, "heading4")'>@T(Lang.FormatToolbar.Heading4)</div>
+                    <div class="menu-item act-to-heading5" @onclick='() => ConvertBlock(menuBlock, "heading5")'>@T(Lang.FormatToolbar.Heading5)</div>
+                    <div class="menu-item act-to-heading6" @onclick='() => ConvertBlock(menuBlock, "heading6")'>@T(Lang.FormatToolbar.Heading6)</div>
+                    <div class="menu-item act-to-paragraph" @onclick='() => ConvertBlock(menuBlock, "paragraph")'>@T(Lang.InstantPane.Paragraph)</div>
+                    <div class="menu-sep" role="separator"></div>
+                    <div class="menu-item act-to-quote" @onclick='() => ConvertBlock(menuBlock, "quote")'>@T(Lang.EditorPane.Quote)</div>
+                    <div class="menu-item act-to-list" @onclick='() => ConvertBlock(menuBlock, "list")'>@T(Lang.EditorPane.UnorderedList)</div>
+                    <div class="menu-item act-to-ordered" @onclick='() => ConvertBlock(menuBlock, "ordered")'>@T(Lang.EditorPane.OrderedList)</div>
+                    <div class="menu-item act-to-task" @onclick='() => ConvertBlock(menuBlock, "task")'>@T(Lang.EditorPane.TaskList)</div>
+                }
+                else if (flyoutPage == "insert")
+                {
+                    <div class="menu-item act-ins-link" @onclick='() => InsertBelow(menuBlock, SnippetLink())'>@T(Lang.EditorPane.Link)</div>
+                    <div class="menu-item act-ins-image" @onclick='() => InsertBelow(menuBlock, SnippetImage())'>@T(Lang.FormatToolbar.Image)</div>
+                    <div class="menu-item act-ins-table" @onclick='() => InsertBelow(menuBlock, SnippetTable())'>@T(Lang.FormatToolbar.InsertTable)</div>
+                    <div class="menu-item act-ins-code" @onclick='() => InsertBelow(menuBlock, SnippetCode())'>@T(Lang.FormatToolbar.CodeBlock)</div>
+                    <div class="menu-item act-ins-math" @onclick='() => InsertBelow(menuBlock, SnippetMath())'>@T(Lang.FormatToolbar.MathBlock)</div>
+                    <div class="menu-item act-para-above" @onclick="() => InsertParagraphAbove(menuBlock)">@T(Lang.Shared.InsertParagraphAbove)</div>
+                    <div class="menu-item act-para-below" @onclick="() => InsertParagraphBelow(menuBlock)">@T(Lang.Shared.InsertParagraphBelow)</div>
+                }
+            </div>
+        }
     }
     <DocumentWatermark Vm="@Vm" />
     @if (_table.Value is { } preview)
@@ -1214,9 +1216,47 @@
         color: var(--accent);
     }
 
-    .block-context-menu > .menu-item-disabled {
+    .block-context-menu > .menu-item-disabled, .block-flyout > .menu-item-disabled {
         opacity: 0.45;
         cursor: not-allowed;
+    }
+
+    .block-flyout {
+        position: fixed;
+        z-index: 1101;
+        display: flex;
+        flex-direction: column;
+        width: 254px;
+        max-width: calc(100vw - 16px);
+        max-height: calc(100vh - 16px);
+        overflow-y: auto;
+        padding: 6px;
+        background: var(--surface);
+        color: var(--fg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: var(--shadow, 0 12px 40px rgba(0, 0, 0, 0.22));
+        font-size: 13px;
+    }
+
+    .block-flyout > .menu-item {
+        min-height: 33px;
+        display: flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .block-flyout > .menu-item:hover {
+        background: var(--hover);
+    }
+
+    .block-flyout > .menu-sep {
+        height: 1px;
+        margin: 5px 4px;
+        background: var(--line);
     }
 
     .block-context-menu > .act-block-delete, .block-context-menu .aw-button.act-block-delete {

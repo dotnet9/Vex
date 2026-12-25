@@ -26,12 +26,15 @@ public sealed class DocumentMarkdownPipeline : IDisposable
     }
 
     private MarkdownPreferences _options = new();
+    private readonly bool _instant;
     public MarkdownServices Services { get; private set; }
+    public Func<StreamMark.AwAUI.Selection.MarkdownMenuCommand, string>? MenuTextResolver { get; set; }
     public Func<StreamMark.Core.Model.CodeBlock, string, bool>? OnDiagramSourceEdit { get; set; }
     public bool MediaZoom => _options.MediaZoom;
 
-    public DocumentMarkdownPipeline()
+    public DocumentMarkdownPipeline(bool instant = false)
     {
+        _instant = instant;
         Services = CreateServices(null, _options);
     }
 
@@ -127,9 +130,11 @@ public sealed class DocumentMarkdownPipeline : IDisposable
                 (code, source) => OnDiagramSourceEdit?.Invoke(code, source) ?? false));
         }
         var links = new LinkPolicy { AllowedSchemes = ["https", "http", "mailto", "file"] };
+        var menuText = new Func<StreamMark.AwAUI.Selection.MarkdownMenuCommand, string>(command =>
+            MenuTextResolver?.Invoke(command) ?? StreamMark.AwAUI.Selection.MarkdownContextMenu.DefaultText(command));
         return images is null
-            ? new MarkdownServices { Plugins = plugins, Links = links, Math = CSharpMathRenderer.Instance }
-            : new MarkdownServices { Plugins = plugins, Links = links, Math = CSharpMathRenderer.Instance, Images = images };
+            ? new MarkdownServices { Plugins = plugins, Links = links, Math = CSharpMathRenderer.Instance, ContextMenu = !_instant, MenuText = menuText }
+            : new MarkdownServices { Plugins = plugins, Links = links, Math = CSharpMathRenderer.Instance, Images = images, ContextMenu = !_instant, MenuText = menuText };
     }
 
     public void Dispose()

@@ -1092,6 +1092,7 @@
       "CompareFull": "両方の全文を表示",
       "CompareEnd": "（これ以降の内容はありません）",
       "DraftLater": "後で確認",
+      "DraftDiscard": "下書きを破棄",
       "DraftHint": "別の文書に復元し、内容を確認してからコピーを保存してください。",
       "ReviewExternalTitle": "外部の変更を検出 · 比較してください",
       "ReviewRecoveryHint": "独立した未保存文書として開きます。元のファイルは維持され、現在の変更は先に保存確認します。",

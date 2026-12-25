@@ -1092,6 +1092,7 @@
       "CompareFull": "Show both full versions",
       "CompareEnd": "(End of this version)",
       "DraftLater": "Review later",
+      "DraftDiscard": "Discard draft",
       "DraftHint": "Recover into a separate document and review it before saving a copy.",
       "ReviewExternalTitle": "External changes detected · Compare first",
       "ReviewRecoveryHint": "Open as a separate unsaved document. The source file stays intact. Unsaved changes in the current article require a choice first.",
