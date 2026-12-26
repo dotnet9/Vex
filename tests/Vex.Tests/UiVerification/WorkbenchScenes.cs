@@ -62,6 +62,7 @@ public sealed partial class WorkbenchParityTests
         try
         {
             AwA.Arc.ArcTheme.Register();
+            TitleBar.WindowsChromeOverride = true;
             var store = new DocumentStore();
             var files = new FileTreeService(store);
             var theme = new ThemeService();

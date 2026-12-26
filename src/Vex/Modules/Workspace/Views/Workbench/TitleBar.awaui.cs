@@ -104,6 +104,9 @@ public sealed partial class TitleBar
 
     private Window? CurrentWindow => Root?.Host?.TopLevel;
     private bool IsFullScreen => CurrentWindow?.WindowState == WindowState.FullScreen;
+    internal static bool WindowsChromeOverride;
+    public bool IsMacOS => OperatingSystem.IsMacOS() && !WindowsChromeOverride;
+    private readonly State<double> _leadingInset = new(0);
 
     private string T(string key) => Vm.T(key);
 
@@ -112,6 +115,11 @@ public sealed partial class TitleBar
         Vm.ShowDocumentDetails = () => _saveDetailsOpen.Value = true;
         Vm.PropertyChanged += OnDocumentChanged;
         if (Root is not null) Root.Input.PreviewKeyDown += OnAcceleratorKey;
+        if (IsMacOS && CurrentWindow is { } window)
+        {
+            _leadingInset.Value = window.TitleBarInsets.Left;
+            window.TitleBarInsetsChanged += OnTitleBarInsetsChanged;
+        }
     }
 
     protected override void OnUnmount()
@@ -119,8 +127,11 @@ public sealed partial class TitleBar
         Vm.ShowDocumentDetails = null;
         if (Root is not null) Root.Input.PreviewKeyDown -= OnAcceleratorKey;
         Vm.PropertyChanged -= OnDocumentChanged;
+        if (IsMacOS && CurrentWindow is { } window) window.TitleBarInsetsChanged -= OnTitleBarInsetsChanged;
         CancelRecentTimers();
     }
+
+    private void OnTitleBarInsetsChanged(Window window) => _leadingInset.Value = window.TitleBarInsets.Left;
 
     private void OnAcceleratorKey(KeyEvent e)
     {
@@ -190,13 +201,14 @@ public sealed partial class TitleBar
 
     private void ToggleMenu(string name)
     {
+        if (IsMacOS) return;
         CloseSubmenu();
         _menu.Value = _menu.Peek() == name ? string.Empty : name;
     }
 
     private void HoverMenu(string name)
     {
-        if (Vm.IsGuiding) return;
+        if (IsMacOS || Vm.IsGuiding) return;
         var current = _menu.Peek();
         if (current == name || Array.IndexOf(MenuOrder, current) < 0) return;
         ToggleMenu(name);

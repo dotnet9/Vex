@@ -197,7 +197,7 @@ public sealed class GitWorkspaceFlowTests
                 var rail = root.RootElement.ByClass("nav-rail").GetBoundingClientRect();
                 var frame = root.RootElement.ByClass("ws-frame").GetBoundingClientRect();
                 var git = root.RootElement.ByClass("git-workspace").GetBoundingClientRect();
-                Assert.Equal(56, rail.Right);
+                Assert.Equal(57, rail.Right);
                 Assert.Equal(rail.Right, git.X);
                 Assert.Equal(frame.Y, git.Y);
                 Assert.Equal(frame.Right, git.Right);

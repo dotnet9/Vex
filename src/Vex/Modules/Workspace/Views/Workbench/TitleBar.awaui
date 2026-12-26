@@ -1,5 +1,9 @@
-<div class="titlebar" @onkeydown="OnMenuKey">
-    <div class="brand" title="@T(Lang.TitleBar.BrandSlogan)">
+<div class="titlebar @(IsMacOS ? "macos" : null)" @onkeydown="OnMenuKey">
+    @if (IsMacOS)
+    {
+        <div class="traffic-inset" style="width:@(_leadingInset.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;"></div>
+    }
+    <div class="brand" title="@T(Lang.TitleBar.BrandSlogan)" style="@(IsMacOS ? "display:none" : null)">
         <svg class="tb-logo" viewBox="0 0 256 256">
             <rect width="256" height="256" rx="56" ry="56" fill="#24766B" />
             <path d="M64 62 L128 198 L192 62" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" />
@@ -24,9 +28,9 @@
             </svg>
         }
     </Button>
-    <div class="tb-menu">
+    <div class="tb-menu" style="@(IsMacOS ? "display:none" : null)">
         <div class="tb-menu-wrap">
-            <Button Class="tb-menuitem guide-file @(_menu.Value == "file" ? "open" : null)" @onclick='() => ToggleMenu("file")' @onpointerenter='() => HoverMenu("file")'>@T(Lang.WorkbenchViewModel.MenuFile)</Button>
+            <Button Class="tb-menuitem guide-file @(_menu.Value == "file" ? "open" : null)" style="@(IsMacOS ? "display:none" : null)" @onclick='() => ToggleMenu("file")' @onpointerenter='() => HoverMenu("file")'>@T(Lang.WorkbenchViewModel.MenuFile)</Button>
             @if (_menu.Value == "file")
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
@@ -199,7 +203,7 @@
             }
         </div>
         <div class="tb-menu-wrap">
-            <Button Class="tb-menuitem guide-view @(_menu.Value == "view" ? "open" : null)" @onclick='() => ToggleMenu("view")' @onpointerenter='() => HoverMenu("view")'>@T(Lang.WorkbenchViewModel.MenuView)</Button>
+            <Button Class="tb-menuitem guide-view @(_menu.Value == "view" ? "open" : null)" style="@(IsMacOS ? "display:none" : null)" @onclick='() => ToggleMenu("view")' @onpointerenter='() => HoverMenu("view")'>@T(Lang.WorkbenchViewModel.MenuView)</Button>
             @if (_menu.Value == "view")
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
@@ -297,7 +301,7 @@
             }
         </div>
         <div class="tb-menu-wrap">
-            <Button Class="tb-menuitem top-git @(_menu.Value == "git" ? "open" : null)" @onclick='() => ToggleMenu("git")' @onpointerenter='() => HoverMenu("git")'>@T(Lang.WorkbenchViewModel.GitPrefCategory)</Button>
+            <Button Class="tb-menuitem top-git @(_menu.Value == "git" ? "open" : null)" style="@(IsMacOS ? "display:none" : null)" @onclick='() => ToggleMenu("git")' @onpointerenter='() => HoverMenu("git")'>@T(Lang.WorkbenchViewModel.GitPrefCategory)</Button>
             @if (_menu.Value == "git")
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
@@ -357,7 +361,7 @@
             }
         </div>
         <div class="tb-menu-wrap">
-            <Button Class="tb-menuitem @(_menu.Value == "help" ? "open" : null)" @onclick='() => ToggleMenu("help")' @onpointerenter='() => HoverMenu("help")'>@T(Lang.WorkbenchViewModel.MenuHelp)</Button>
+            <Button Class="tb-menuitem @(_menu.Value == "help" ? "open" : null)" style="@(IsMacOS ? "display:none" : null)" @onclick='() => ToggleMenu("help")' @onpointerenter='() => HoverMenu("help")'>@T(Lang.WorkbenchViewModel.MenuHelp)</Button>
             @if (_menu.Value == "help")
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
@@ -550,8 +554,8 @@
             }
         </Button>
     </div>
-    <div class="caption-btns">
-        <Button Class="caption-btn" @onclick="Minimize">
+    <div class="caption-btns" style="@(IsMacOS ? "display:none" : null)">
+        <Button Class="caption-btn" AriaLabel="@T(Lang.TitleBar.MenuMinimize)" @onclick="Minimize">
             <svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                 <path d="M5 12h14" />
             </svg>
@@ -587,6 +591,15 @@
         display: flex;
         flex-shrink: 0;
         align-items: center;
+    }
+
+    .titlebar.macos {
+        padding-left: 0;
+    }
+
+    .traffic-inset {
+        flex: none;
+        align-self: stretch;
     }
 
     .brand {

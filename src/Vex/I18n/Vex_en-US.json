@@ -442,6 +442,21 @@
       "ChapterSetBodyStatus": "Section body synced",
       "InstantBlockUpdated": "Block synced to the document"
     },
+    "MenuBar": {
+      "About": "About Vex",
+      "Settings": "Settings…",
+      "Quit": "Quit Vex",
+      "MenuEdit": "Edit",
+      "Undo": "Undo",
+      "Redo": "Redo",
+      "Cut": "Cut",
+      "Copy": "Copy",
+      "Paste": "Paste",
+      "SelectAll": "Select All",
+      "Export": "Export",
+      "CopyTo": "Copy to",
+      "MenuGit": "Git"
+    },
     "TitleBar": {
       "GitRemoteSettings": "Remote settings…",
       "GitBranchMergeMenu": "Merge branch…",
@@ -451,6 +466,7 @@
       "MenuExportPng": "Export PNG image",
       "MenuWatermark": "Show document watermark",
       "MenuMapAppearance": "Mind map appearance…",
+      "MenuMinimize": "Minimize",
       "MenuMaximize": "Maximize / Restore",
       "MenuCloseDocument": "Close document",
       "MenuEditView": "Editing view",

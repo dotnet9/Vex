@@ -442,6 +442,21 @@
       "ChapterSetBodyStatus": "本節正文已同步",
       "InstantBlockUpdated": "本塊已同步到正文"
     },
+    "MenuBar": {
+      "About": "關於 Vex",
+      "Settings": "設定…",
+      "Quit": "結束 Vex",
+      "MenuEdit": "編輯",
+      "Undo": "撤銷",
+      "Redo": "重做",
+      "Cut": "剪下",
+      "Copy": "拷貝",
+      "Paste": "貼上",
+      "SelectAll": "全選",
+      "Export": "匯出",
+      "CopyTo": "複製到",
+      "MenuGit": "Git"
+    },
     "TitleBar": {
       "GitRemoteSettings": "遠端設定…",
       "GitBranchMergeMenu": "合併分支…",
@@ -451,6 +466,7 @@
       "MenuExportPng": "匯出 PNG 長圖",
       "MenuWatermark": "顯示文件浮水印",
       "MenuMapAppearance": "心智圖樣式…",
+      "MenuMinimize": "最小化",
       "MenuMaximize": "最大化 / 還原",
       "MenuCloseDocument": "關閉文件",
       "MenuEditView": "編輯檢視",

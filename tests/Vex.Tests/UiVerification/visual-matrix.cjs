@@ -25,7 +25,7 @@ if (process.argv.includes('--profiles')) {
       groups.push({key:[theme,width+'x'+height,scale*100].join('-'),width,height,scale,theme,scenes:width === 1440 ? [] : extra})
 if (filter && !groups.some(g=>g.key.includes(filter))) throw Error('Unknown group')
 const selected=groups.filter(g=>g.key.includes(filter))
-const env = {...process.env,NODE_PATH:[path.join(root,'design/tests/node_modules'),process.env.NODE_PATH].filter(Boolean).join(path.delimiter),VEX_PREVIEW_PORT:process.env.VEX_PREVIEW_PORT || '4387'}
+const env = {...process.env,NODE_PATH:[path.join(root,'design/tests/node_modules'),process.env.NODE_PATH].filter(Boolean).join(path.delimiter),VEX_PREVIEW_PORT:process.env.VEX_PREVIEW_PORT || '4387',VEX_PARITY_PLATFORM:process.env.VEX_PARITY_PLATFORM || 'windows'}
 env.VEX_PREVIEW_URL = 'http://127.0.0.1:'+env.VEX_PREVIEW_PORT+'/design/'
 const run = (file,args,options) => new Promise((resolve,reject)=>{
   const p = spawn(file,args,{cwd:root,env:options,stdio:'inherit'})

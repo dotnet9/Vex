@@ -442,6 +442,21 @@
       "ChapterSetBodyStatus": "節の本文を同期しました",
       "InstantBlockUpdated": "ブロックを本文に同期しました"
     },
+    "MenuBar": {
+      "About": "Vex について",
+      "Settings": "設定…",
+      "Quit": "Vex を終了",
+      "MenuEdit": "編集",
+      "Undo": "取り消す",
+      "Redo": "やり直す",
+      "Cut": "カット",
+      "Copy": "コピー",
+      "Paste": "ペースト",
+      "SelectAll": "すべて選択",
+      "Export": "エクスポート",
+      "CopyTo": "共有",
+      "MenuGit": "Git"
+    },
     "TitleBar": {
       "GitRemoteSettings": "リモート設定…",
       "GitBranchMergeMenu": "ブランチをマージ…",
@@ -451,6 +466,7 @@
       "MenuExportPng": "PNG 画像を書き出し",
       "MenuWatermark": "文書の透かしを表示",
       "MenuMapAppearance": "マインドマップの外観…",
+      "MenuMinimize": "最小化",
       "MenuMaximize": "最大化 / 元に戻す",
       "MenuCloseDocument": "文書を閉じる",
       "MenuEditView": "編集ビュー",

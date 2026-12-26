@@ -20,6 +20,8 @@ namespace Vex.Tests.UiVerification;
 [Collection("VexSequential")]
 public sealed class WindowCloseGuardTests
 {
+    static WindowCloseGuardTests() => TitleBar.WindowsChromeOverride = true;
+
     private sealed class Probe(WorkbenchViewModel vm, DocumentTemplates templates) : Application
     {
         public override void OnFrameworkInitializationCompleted()
