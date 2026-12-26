@@ -1,6 +1,9 @@
 <div class="update-window">
     <div class="uw-head">
-        <svg class="uw-logo" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="56" ry="56" fill="#24766B" /><path d="M64 62 L128 198 L192 62" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <svg class="uw-logo" viewBox="0 0 256 256" aria-hidden="true">
+            <rect width="256" height="256" rx="56" ry="56" fill="#24766B" />
+            <path d="M64 62 L128 198 L192 62" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
         <div class="uw-head-text">
             <text class="uw-title">@PhaseTitle()</text>
             <text class="uw-detail">@PhaseDetail()</text>

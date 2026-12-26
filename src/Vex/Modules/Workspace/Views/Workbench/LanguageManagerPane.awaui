@@ -10,7 +10,9 @@
                 @foreach (var project in Store.Projects)
                 {
                     <div @key="project" role="option" aria-selected="@(project == Project)" tabindex="0" class="@(project == Project ? "langmgr-file on" : "langmgr-file")" @onclick="() => SelectProject(project)">
-                        <svg class="langmgr-file-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 2h9l5 5v15H5zM14 2v6h5" /></svg>
+                        <svg class="langmgr-file-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path d="M5 2h9l5 5v15H5zM14 2v6h5" />
+                        </svg>
                         <text class="langmgr-file-name">@project</text>
                         <text class="langmgr-file-count">@T(Lang.LanguageManagerPane.ManagerKeysFormat, Store.Keys(project).Count)</text>
                     </div>
@@ -28,11 +30,16 @@
                     else
                     {
                         <Button Class="btn langmgr-btn langmgr-add" @onclick="OpenAdd">
-                            <svg class="langmgr-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg>
+                            <svg class="langmgr-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
                             <text>@T(Lang.LanguageManagerPane.ManagerAdd)</text>
                         </Button>
                         <Button Class="btn langmgr-btn @(_selectedCulture.Value is null ? null : "danger")" IsEnabled="@HasCustomLanguage" AriaLabel="@T(Lang.LanguageManagerPane.ManagerPickColumnHint)" @onclick="ConfirmDelete">
-                            <svg class="langmgr-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+                            <svg class="langmgr-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                            </svg>
                             <text>@DeleteLabel</text>
                         </Button>
                     }
@@ -44,7 +51,9 @@
                 </div>
                 <div class="langmgr-table">
                     <div class="langmgr-head-row" style="@HeadColumns()">
-                        <div class="langmgr-cell langmgr-key"><text>@T(Lang.LanguageManagerPane.ManagerKeyColumn)</text></div>
+                        <div class="langmgr-cell langmgr-key">
+                            <text>@T(Lang.LanguageManagerPane.ManagerKeyColumn)</text>
+                        </div>
                         @foreach (var culture in Cultures)
                         {
                             var removable = !IsBuiltin(culture);

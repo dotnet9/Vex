@@ -1,37 +1,37 @@
 <div class="ws-toolbar">
     <ViewSwitcher Vm="@Vm" LanguageVersion="@LanguageVersion" />
     <div class="work-actions">
-    @if (_layout?.State.Value == "read")
-    {
-        <TypographyPicker Vm="@Vm" LanguageVersion="@LanguageVersion" />
-        <Button Class="refresh-remote-images" AriaLabel="@T(Lang.WorkbenchToolbar.RefreshRemoteImages)" @onclick="() => Vm.RequestRemoteImagesRefresh()">
+        @if (_layout?.State.Value == "read")
+        {
+            <TypographyPicker Vm="@Vm" LanguageVersion="@LanguageVersion" />
+            <Button Class="refresh-remote-images" AriaLabel="@T(Lang.WorkbenchToolbar.RefreshRemoteImages)" @onclick="() => Vm.RequestRemoteImagesRefresh()">
+                <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
+                </svg>
+            </Button>
+        }
+        <Button Class="layout-trigger @(_layout?.State.Value is "three" or "source-render" or "source-map" or "instant-map" ? "on" : null)" AriaLabel="@T(Lang.WorkbenchToolbar.WSLayoutTitle)" @onclick="ToggleLayouts">
+            <text>@Vm.T(Lang.WorkbenchToolbar.LayoutCurrentFormat, LayoutLabel())</text>
             <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
+                <path d="m6 9 6 6 6-6" />
             </svg>
         </Button>
-    }
-    <Button Class="layout-trigger @(_layout?.State.Value is "three" or "source-render" or "source-map" or "instant-map" ? "on" : null)" AriaLabel="@T(Lang.WorkbenchToolbar.WSLayoutTitle)" @onclick="ToggleLayouts">
-        <text>@Vm.T(Lang.WorkbenchToolbar.LayoutCurrentFormat, LayoutLabel())</text>
-        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-            <path d="m6 9 6 6 6-6" />
-        </svg>
-    </Button>
-    @if (_layoutsOpen.Value)
-    {
-        <div class="menu-dismiss" @onclick="ToggleLayouts"></div>
-        <div class="layout-picker" role="menu">
-            <div class="layout-preset-grid">
-                @foreach (var option in Layouts)
-                {
-                    <Button @key="option.Key" Class="layout-preset preset-@option.Key @(_layout?.State.Value == option.Key ? "on" : null)" role="menuitemradio" aria-checked="@(_layout?.State.Value == option.Key)" @onclick="option.Select">
-                        <span class="layout-miniature">@Miniature(option.Key)</span>
-                        <text class="layout-name">@T(option.Label)</text>
-                        <span class="preset-check">✓</span>
-                    </Button>
-                }
+        @if (_layoutsOpen.Value)
+        {
+            <div class="menu-dismiss" @onclick="ToggleLayouts"></div>
+            <div class="layout-picker" role="menu">
+                <div class="layout-preset-grid">
+                    @foreach (var option in Layouts)
+                    {
+                        <Button @key="option.Key" Class="layout-preset preset-@option.Key @(_layout?.State.Value == option.Key ? "on" : null)" role="menuitemradio" aria-checked="@(_layout?.State.Value == option.Key)" @onclick="option.Select">
+                            <span class="layout-miniature">@Miniature(option.Key)</span>
+                            <text class="layout-name">@T(option.Label)</text>
+                            <span class="preset-check">✓</span>
+                        </Button>
+                    }
+                </div>
             </div>
-        </div>
-    }
+        }
     </div>
 </div>
 

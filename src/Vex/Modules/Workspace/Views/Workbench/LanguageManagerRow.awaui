@@ -1,5 +1,7 @@
 <div class="langmgr-row" style="@Columns">
-    <div class="langmgr-cell langmgr-key"><text>@Row.Key</text></div>
+    <div class="langmgr-cell langmgr-key">
+        <text>@Row.Key</text>
+    </div>
     @for (var index = 0; index < Cultures.Count && index < Row.Values.Length; index++)
     {
         var cultureIndex = index;
