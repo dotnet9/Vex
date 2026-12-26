@@ -1798,7 +1798,7 @@ public sealed partial class WorkbenchView
 
     private async Task OpenFolderAsync()
     {
-        if (Root?.StorageProvider is not { } storage) return;
+        if (Root?.Host?.Platform.Files is not { } storage) return;
         try
         {
             var folder = await storage.OpenFolderAsync(new FilePickerOptions { Title = T(Lang.FileTreeView.OpenFolder) });
@@ -1814,7 +1814,7 @@ public sealed partial class WorkbenchView
 
     private async void OpenFile()
     {
-        if (Root?.StorageProvider is not { } storage) return;
+        if (Root?.Host?.Platform.Files is not { } storage) return;
         try
         {
             var file = await storage.OpenFileAsync(new FilePickerOptions
@@ -1842,7 +1842,7 @@ public sealed partial class WorkbenchView
         {
             if (saveAs || !Vm.HasPath)
             {
-                if (Root?.StorageProvider is not { } storage) return false;
+                if (Root?.Host?.Platform.Files is not { } storage) return false;
                 var file = await storage.SaveFileAsync(new FilePickerOptions
                 {
                     Title = T(Lang.WorkbenchView.WorkbenchSaveAs),
@@ -2003,7 +2003,7 @@ public sealed partial class WorkbenchView
 
     private async Task ImportHtml()
     {
-        if (Root?.StorageProvider is not { } storage) return;
+        if (Root?.Host?.Platform.Files is not { } storage) return;
         try
         {
             var file = await storage.OpenFileAsync(new FilePickerOptions
@@ -2027,7 +2027,7 @@ public sealed partial class WorkbenchView
 
     private async Task ImportConvertedAsync(string title, string filterName, string pattern, Func<Stream, string> convert)
     {
-        if (Root?.StorageProvider is not { } storage) return;
+        if (Root?.Host?.Platform.Files is not { } storage) return;
         try
         {
             var file = await storage.OpenFileAsync(new FilePickerOptions
@@ -2164,7 +2164,7 @@ public sealed partial class WorkbenchView
 
     private async Task ExportAsync(string extension, string label)
     {
-        if (Root?.StorageProvider is not { } storage) return;
+        if (Root?.Host?.Platform.Files is not { } storage) return;
         var name = Path.ChangeExtension(Vm.FileName ?? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle), extension);
         try
         {

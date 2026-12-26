@@ -227,7 +227,7 @@ public sealed partial class SettingsPane
 
     private async void BrowseImageFolder()
     {
-        if (Root?.StorageProvider is not { } storage) return;
+        if (Root?.Host?.Platform.Files is not { } storage) return;
         try
         {
             var folder = await storage.OpenFolderAsync(new AwAUI.Platform.FilePickerOptions { Title = T(Lang.SettingsPane.PrefImageFolder) });
@@ -302,7 +302,7 @@ public sealed partial class SettingsPane
 
     private void BrowseExternalEditor()
     {
-        if (Root?.StorageProvider is not { } storage)
+        if (Root?.Host?.Platform.Files is not { } storage)
         {
             return;
         }
@@ -313,7 +313,7 @@ public sealed partial class SettingsPane
     {
         try
         {
-            if (Root?.StorageProvider is not { } storage) return;
+            if (Root?.Host?.Platform.Files is not { } storage) return;
             var file = await storage.OpenFileAsync(new FilePickerOptions
             {
                 Title = T(Lang.SettingsPane.PrefExternalEditor),
@@ -334,7 +334,7 @@ public sealed partial class SettingsPane
     private void SetDelay(double value) => Vm.SetAutoSave(Vm.AutoSaveEnabled, (int)Math.Round(value) * 1000);
     private async void ChooseMcpDirectory()
     {
-        if (Root?.StorageProvider is not { } storage) return;
+        if (Root?.Host?.Platform.Files is not { } storage) return;
         try
         {
             var folder = await storage.OpenFolderAsync(new AwAUI.Platform.FilePickerOptions { Title = T(Lang.SettingsPane.McpAllowedFolder) });

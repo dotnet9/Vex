@@ -126,9 +126,7 @@ public static class Program
         _ = AwA.Arc.ArcHighlighting.PrewarmAsync(
             ["csharp", "javascript", "typescript", "json", "xml", "html", "css", "bash", "powershell", "yaml", "markdown", "python", "sql", "diff"]);
         return AwAppBuilder.Create()
-            .UsePlatformDetect()
             .UseGpuRenderer(preferGpu)
-            .UseDefaultTextEngine()
             .ConfigureHost((host, ctx) =>
             {
                 host.UseFluentTheme();

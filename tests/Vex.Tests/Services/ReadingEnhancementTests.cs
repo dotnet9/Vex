@@ -16,8 +16,9 @@ public sealed class ReadingEnhancementTests
         var blocks = MarkdownParser.Parse(markdown);
         var footnotes = blocks.OfType<FootnotesBlock>().SingleOrDefault();
         Assert.NotNull(footnotes);
-        Assert.Single(footnotes!.Footnotes);
+        Assert.Equal(2, footnotes!.Footnotes.Length);
         Assert.Contains(footnotes.Footnotes, footnote => footnote.Order == 1);
+        Assert.Contains(footnotes.Footnotes, footnote => footnote.Label == "^note");
     }
 
     [Fact]
