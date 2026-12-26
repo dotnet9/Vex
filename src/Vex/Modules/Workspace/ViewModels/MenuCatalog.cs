@@ -7,15 +7,20 @@ namespace Vex.Modules.Workspace.ViewModels;
 
 public static class MenuCatalog
 {
-    public static NativeMenu Build(WorkbenchViewModel vm, Action<string> openRecent, Action quit)
+    public static NativeMenu Build(WorkbenchViewModel vm, Action<string> openRecent)
     {
         var menu = new NativeMenu();
         menu.Items.Add(Menu("Vex",
         [
-            Cmd(vm, vm.T(Lang.MenuBar.About), "help.about"),
-            Cmd(vm, vm.T(Lang.MenuBar.Settings), "tools.settings"),
-            Sep(),
-            Act(vm.T(Lang.MenuBar.Quit), "Meta+Q", quit),
+            // 应用菜单的系统标准项（关于/服务/隐藏/退出）由框架按角色注入并挂原生动作，
+            // 模型内的同角色项只用于定制标题与快捷键；设置项保留自定义点击（打开应用设置）。
+            new NativeMenuItem(vm.T(Lang.MenuBar.About)) { Role = NativeMenuItemRole.About },
+            new NativeMenuItem(vm.T(Lang.MenuBar.Settings), () => vm.RunCommand("tools.settings"))
+            {
+                Role = NativeMenuItemRole.Preferences,
+                Gesture = "Meta+,",
+            },
+            new NativeMenuItem(vm.T(Lang.MenuBar.Quit)) { Role = NativeMenuItemRole.Quit, Gesture = "Meta+Q" },
         ]));
         menu.Items.Add(Menu(vm.T(Lang.WorkbenchViewModel.MenuFile),
         [
@@ -115,8 +120,6 @@ public static class MenuCatalog
             Cmd(vm, vm.T(Lang.TitleBar.HelpCredits), "help.credits"),
             Cmd(vm, vm.T(Lang.AboutPane.Website), "help.website"),
             Cmd(vm, vm.T(Lang.TitleBar.Feedback), "help.feedback"),
-            Sep(),
-            Cmd(vm, vm.T(Lang.TitleBar.AboutTitle), "help.about"),
         ]));
         return menu;
     }

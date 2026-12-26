@@ -237,7 +237,7 @@ public sealed partial class WorkbenchView
             window.Closing += ConfirmWindowClose;
             if (OperatingSystem.IsMacOS() && !TitleBar.WindowsChromeOverride && Root?.Host?.Platform.MenuBar is { IsSupported: true } menuBar)
             {
-                menuBar.Menu = ViewModels.MenuCatalog.Build(Vm, OpenRecent, window.Close);
+                menuBar.Menu = ViewModels.MenuCatalog.Build(Vm, OpenRecent);
             }
         }
     }
