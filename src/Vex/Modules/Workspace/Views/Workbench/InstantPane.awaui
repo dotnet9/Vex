@@ -28,14 +28,25 @@
                             <div class="selection-bar-item" role="button" @onclick='() => ApplySelectionWrap("`")'>
                                 <text>&lt;&gt;</text>
                             </div>
+                            <div class="selection-bar-item" role="button" aria-label="@T(Lang.EditorPane.Link)" @onclick='() => ApplySelectionLink()'>
+                                <svg class="selection-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                    <path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 5.93" />
+                                    <path d="M14 10a5 5 0 0 0-7.07 0l-2.83 2.83a5 5 0 0 0 7.07 7.07L13 18.07" />
+                                </svg>
+                            </div>
                             <div class="selection-bar-item" role="button" @onclick='() => ApplySelectionHeading(1)'>
                                 <text>H1</text>
                             </div>
                             <div class="selection-bar-item" role="button" @onclick='() => ApplySelectionHeading(2)'>
                                 <text>H2</text>
                             </div>
-                            <div class="selection-bar-item" role="button" @onclick='() => ApplySelectionHeading(3)'>
-                                <text>H3</text>
+                            <div class="selection-bar-item" role="button" aria-label="@T(Lang.EditorPane.UnorderedList)" @onclick='() => ApplySelectionList()'>
+                                <svg class="selection-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                    <path d="M9 6h12M9 12h12M9 18h12" />
+                                    <circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none" />
+                                    <circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none" />
+                                    <circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none" />
+                                </svg>
                             </div>
                         </div>
                     }
@@ -284,20 +295,40 @@
                         </svg>
                     </Button>
                 </div>
-                <Button Class="block-choice act-convert" @ref='ConvertRow' @onpointerenter='() => ScheduleBlockFlyout("convert")' @onclick='() => OpenBlockFlyout("convert")'>
-                    <text>@T(Lang.InstantPane.ElementMenuConvertTo)</text>
-                    <text>›</text>
-                </Button>
-                @if (menuBlock.Kind == "list")
+                @if (BlockMediaKind(menuBlock.Raw) is { } mediaKind)
                 {
-                    <Button Class="block-choice act-toggle-task" @onpointerenter="CloseBlockFlyout" @onclick="() => ToggleBlockTask(menuBlock)">@T(Lang.Shared.ToggleTask)</Button>
+                    <div class="menu-sep" role="separator"></div>
+                    @if (mediaKind == "image")
+                    {
+                        <div class="menu-item act-copy-image-url" @onclick='() => CopyImageUrl(menuBlock)'>@T(Lang.InstantPane.ElementMenuCopyImageUrl)</div>
+                    }
+                    @if (mediaKind == "code")
+                    {
+                        <div class="menu-item act-copy-code" @onclick='() => CopyCodeContent(menuBlock)'>@T(Lang.InstantPane.ElementMenuCopyCode)</div>
+                    }
+                    <div class="menu-item act-copy-source" @onclick="() => CopyBlock(menuBlock)">@T(Lang.InstantPane.ElementMenuCopySource)</div>
+                    <div class="menu-sep" role="separator"></div>
+                    <div class="menu-item act-block-delete" @onclick="() => DeleteBlock(menuBlock)">@T(Lang.InstantPane.DeleteBlock)</div>
                 }
-                <Button Class="block-choice act-insert" @ref='InsertRow' @onpointerenter='() => ScheduleBlockFlyout("insert")' @onclick='() => OpenBlockFlyout("insert")'>
-                    <text>@T(Lang.FormatToolbar.Insert)</text>
-                    <text>›</text>
-                </Button>
-                <div class="menu-sep" role="separator"></div>
-                <Button Class="block-choice act-block-delete" @onpointerenter="CloseBlockFlyout" @onclick="() => DeleteBlock(menuBlock)">@Vm.T(Lang.InstantPane.ElementMenuDeleteFormat, menuBlock.Kind switch { "heading" => T(Lang.InstantPane.ElementMenuBlockHeading), "list" => T(Lang.InstantPane.ElementMenuBlockListItem), _ => T(Lang.InstantPane.ElementMenuBlockParagraph) })</Button>
+                else
+                {
+                    <Button Class="block-choice act-convert" @ref='ConvertRow' @onpointerenter='() => ScheduleBlockFlyout("convert")' @onclick='() => OpenBlockFlyout("convert")'>
+                        <text>@T(Lang.InstantPane.ElementMenuConvertTo)</text>
+                        <text>›</text>
+                    </Button>
+                    @if (menuBlock.Kind == "list")
+                    {
+                        <Button Class="block-choice act-toggle-task" @onpointerenter="CloseBlockFlyout" @onclick="() => ToggleBlockTask(menuBlock)">@T(Lang.Shared.ToggleTask)</Button>
+                        <Button Class="block-choice act-indent" @onpointerenter="CloseBlockFlyout" @onclick="() => IndentBlock(menuBlock, 1)">@T(Lang.InstantPane.ElementMenuIndent)</Button>
+                        <Button Class="block-choice act-outdent" @onpointerenter="CloseBlockFlyout" @onclick="() => IndentBlock(menuBlock, -1)">@T(Lang.InstantPane.ElementMenuOutdent)</Button>
+                    }
+                    <Button Class="block-choice act-insert" @ref='InsertRow' @onpointerenter='() => ScheduleBlockFlyout("insert")' @onclick='() => OpenBlockFlyout("insert")'>
+                        <text>@T(Lang.FormatToolbar.Insert)</text>
+                        <text>›</text>
+                    </Button>
+                    <div class="menu-sep" role="separator"></div>
+                    <Button Class="block-choice act-block-delete" @onpointerenter="CloseBlockFlyout" @onclick="() => DeleteBlock(menuBlock)">@Vm.T(Lang.InstantPane.ElementMenuDeleteFormat, menuBlock.Kind switch { "heading" => T(Lang.InstantPane.ElementMenuBlockHeading), "list" => T(Lang.InstantPane.ElementMenuBlockListItem), _ => T(Lang.InstantPane.ElementMenuBlockParagraph) })</Button>
+                }
             }
             else if (menuBlock.Kind == "table")
             {
@@ -317,6 +348,9 @@
                 <div class="menu-item act-align-left" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.AlignLeft)'>@T(Lang.DocumentGrid.TableColumnAlignLeft)</div>
                 <div class="menu-item act-align-center" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.AlignCenter)'>@T(Lang.DocumentGrid.TableColumnAlignCenter)</div>
                 <div class="menu-item act-align-right" @onclick='() => RunBlockTableAction(menuBlock, Vex.Core.Messaging.MarkdownTableAction.AlignRight)'>@T(Lang.DocumentGrid.TableColumnAlignRight)</div>
+                <div class="menu-sep" role="separator"></div>
+                <div class="menu-item act-table-format" @onclick='() => FormatTableSource(menuBlock)'>@T(Lang.InstantPane.ElementMenuFormatTable)</div>
+                <div class="menu-item act-table-insert" @onclick='() => InsertBelow(menuBlock, SnippetTable())'>@T(Lang.FormatToolbar.InsertTable)</div>
                 <div class="menu-sep" role="separator"></div>
                 <div class="menu-item act-block-copy" @onclick="() => CopyBlock(menuBlock)">@T(Lang.InstantPane.CopyBlock)</div>
                 <div class="menu-item act-block-delete" @onclick="() => DeleteBlock(menuBlock)">@T(Lang.InstantPane.DeleteBlock)</div>
@@ -357,6 +391,15 @@
                     <div class="menu-item act-ins-math" @onclick='() => InsertBelow(menuBlock, SnippetMath())'>@T(Lang.FormatToolbar.MathBlock)</div>
                     <div class="menu-item act-para-above" @onclick="() => InsertParagraphAbove(menuBlock)">@T(Lang.Shared.InsertParagraphAbove)</div>
                     <div class="menu-item act-para-below" @onclick="() => InsertParagraphBelow(menuBlock)">@T(Lang.Shared.InsertParagraphBelow)</div>
+                    <div class="menu-sep" role="separator"></div>
+                    @foreach (var group in Vex.Core.Mermaid.MermaidCatalog.Groups)
+                    {
+                        <div class="menu-group-label">@group</div>
+                        @foreach (var item in Vex.Core.Mermaid.MermaidCatalog.Items.Where(candidate => candidate.Group == group))
+                        {
+                            <div class="menu-item act-ins-mermaid-item" @key="item.Key" @onclick='() => InsertBelow(menuBlock, Vex.Core.Mermaid.MermaidCatalog.Snippet(item.Key))'>@item.Label</div>
+                        }
+                    }
                 }
             </div>
         }
@@ -468,6 +511,11 @@
         font-weight: 600;
         color: var(--fg);
         cursor: pointer;
+    }
+
+    .selection-bar-icon {
+        width: 14px;
+        height: 14px;
     }
 
     .selection-bar-item:hover {

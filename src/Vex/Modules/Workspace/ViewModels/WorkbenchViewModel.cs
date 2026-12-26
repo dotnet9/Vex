@@ -631,6 +631,24 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void ToggleOrderedList(int start) => ToggleLinePrefix(start, "1. ");
 
+    public void ClearFormatting(int start, int length)
+    {
+        var markdown = Store.Markdown;
+        if (start < 0 || length < 0 || start + length > markdown.Length)
+        {
+            return;
+        }
+        var selected = markdown.Substring(start, length);
+        var stripped = selected.Replace("\r\n", "\n").Split('\n').Select(line => System.Text.RegularExpressions.Regex
+                .Replace(line, "^(\\s*)(?:#{1,6}\\s+|>\\s?|(?:[-+*]|\\d+[.)])\\s+(?:\\[[ xX]\\]\\s*)?)", "$1"))
+            .Select(line => System.Text.RegularExpressions.Regex
+                .Replace(line, "\\*\\*([^*]+)\\*\\*|\\*([^*]+)\\*|`([^`]+)`|~~([^~]+)~~|==([^=]+)==", "$1$2$3$4$5"))
+            .ToArray();
+        var replaced = string.Join("\n", stripped);
+        Store.CommitContent(markdown[..start] + replaced + markdown[(start + length)..]);
+        SelectEditorRange(start, replaced.Length);
+    }
+
     public void ToggleTaskList(int start) => ToggleLinePrefix(start, "- [ ] ");
 
     public EditorSelectionInfo EditorSelection()
@@ -1598,20 +1616,25 @@ public sealed class WorkbenchViewModel : ObservableObject
             : label;
     }
 
+    public int PaletteOverflow { get; private set; }
+
     private void RefreshFilteredCommands()
     {
         if (IsQuickOpen)
         {
+            PaletteOverflow = 0;
             _filteredCommands = _quickFiles.Where(path => path.Contains(_paletteQuery, StringComparison.OrdinalIgnoreCase))
                 .Take(80).Select(path => new CommandEntry(path, Path.GetFileName(path), string.Empty, string.Empty, static () => { })).ToArray();
             return;
         }
-        _filteredCommands = _commands.Select(c => c with { Title = T(c.Title) })
+        var matches = _commands.Select(c => c with { Title = T(c.Title) })
             .Where(c => string.IsNullOrWhiteSpace(_paletteQuery) ||
                 _i18n.FormatCulture.CompareInfo.IndexOf(c.Title, _paletteQuery, System.Globalization.CompareOptions.IgnoreCase) >= 0)
-            .Take(40)
+            .ToList();
+        _filteredCommands = matches.Take(40)
             .Select(c => c with { Group = CommandGroupLabel(c.Group) })
             .ToArray();
+        PaletteOverflow = Math.Max(0, matches.Count - _filteredCommands.Count);
     }
 
     public IReadOnlyList<OutlineItem> PresentationSections { get; private set; } = Array.Empty<OutlineItem>();

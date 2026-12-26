@@ -25,6 +25,10 @@
                     }
                 </div>
             }
+            @if (Vm.PaletteOverflow > 0)
+            {
+                <div class="palette-overflow">@Vm.T(Lang.CommandPalette.OverflowHint, Vm.PaletteOverflow)</div>
+            }
         </div>
         <div class="palette-hints">
             <text>@T(Lang.CommandPalette.CommandPaletteHintSelect)</text>
@@ -106,6 +110,13 @@
         justify-content: space-between;
         padding: 8px 10px;
         border-radius: var(--vex-radius-xs, 6px);
+    }
+
+    .palette-overflow {
+        padding: 8px 16px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 11px;
     }
 
     .palette-hints {

@@ -630,6 +630,21 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("view.lines", Lang.TitleBar.ShowLineNumbers, () => Vm.ConfigureWriting(Vm.Writing with { LineNumbers = !Vm.Writing.LineNumbers }));
         Vm.RegisterCommand("view.watermark", Lang.TitleBar.MenuWatermark, () => Vm.ConfigureWriting(Vm.Writing with { ShowWatermark = !Vm.Writing.ShowWatermark }));
         Vm.RegisterCommand("view.commands", Lang.CommandPalette.CommandPaletteSearch, TogglePalette);
+        Vm.RegisterCommand("insert.heading-1", Lang.EditorPane.Heading1, () => ApplyHeadingAtSelection(1));
+        Vm.RegisterCommand("insert.heading-2", Lang.EditorPane.Heading2, () => ApplyHeadingAtSelection(2));
+        Vm.RegisterCommand("insert.heading-3", Lang.FormatToolbar.Heading3, () => ApplyHeadingAtSelection(3));
+        Vm.RegisterCommand("insert.heading-4", Lang.FormatToolbar.Heading4, () => ApplyHeadingAtSelection(4));
+        Vm.RegisterCommand("insert.heading-5", Lang.FormatToolbar.Heading5, () => ApplyHeadingAtSelection(5));
+        Vm.RegisterCommand("insert.heading-6", Lang.FormatToolbar.Heading6, () => ApplyHeadingAtSelection(6));
+        Vm.RegisterCommand("insert.paragraph", Lang.InstantPane.Paragraph, () => ApplyHeadingAtSelection(0));
+        Vm.RegisterCommand("edit.clear-format", Lang.Shared.ClearFormatting, ClearFormattingAtSelection);
+        Vm.RegisterCommand("view.layout-instant", Lang.CommandPalette.LayoutInstant, () => Vm.SetLayout("instant"));
+        Vm.RegisterCommand("view.layout-read", Lang.CommandPalette.LayoutRead, () => Vm.SetLayout("read"));
+        Vm.RegisterCommand("view.layout-map", Lang.CommandPalette.LayoutMap, () => Vm.SetLayout("map"));
+        Vm.RegisterCommand("view.mode-source", Lang.CommandPalette.ModeSource, () => Vm.SetLayout("source"));
+        Vm.RegisterCommand("view.mode-instant", Lang.CommandPalette.ModeInstant, () => Vm.SetLayout("instant"));
+        Vm.RegisterCommand("mcp.settings", Lang.CommandPalette.McpSettings, OpenMcpSettings);
+        Vm.RegisterCommand("mcp.audit", Lang.CommandPalette.McpAudit, OpenMcpSettings);
         Vm.RegisterCommand("file.clear-recent", Lang.TitleBar.ClearRecent, Vm.ClearRecent);
         Vm.RegisterCommand("file.templates", Lang.TitleBar.TemplateFromNewMenu, () => OpenTemplates(false));
         Vm.RegisterCommand("file.save-template", Lang.FileTreeView.TemplateSaveAsMenu, () => OpenTemplates(true));
@@ -723,6 +738,15 @@ public sealed partial class WorkbenchView
     private static readonly KeyGesture LinkGesture = KeyGesture.Parse("Ctrl+K");
     private static readonly KeyGesture UndoGesture = KeyGesture.Parse("Ctrl+Z");
     private static readonly KeyGesture RedoGesture = KeyGesture.Parse("Ctrl+Y");
+    private static readonly KeyGesture SettingsGesture = KeyGesture.Parse("Ctrl+,");
+    private static readonly KeyGesture BoldGesture = KeyGesture.Parse("Ctrl+B");
+    private static readonly KeyGesture ItalicGesture = KeyGesture.Parse("Ctrl+I");
+    private static readonly KeyGesture Heading1Gesture = KeyGesture.Parse("Ctrl+1");
+    private static readonly KeyGesture Heading2Gesture = KeyGesture.Parse("Ctrl+2");
+    private static readonly KeyGesture Heading3Gesture = KeyGesture.Parse("Ctrl+3");
+    private static readonly KeyGesture Heading4Gesture = KeyGesture.Parse("Ctrl+4");
+    private static readonly KeyGesture Heading5Gesture = KeyGesture.Parse("Ctrl+5");
+    private static readonly KeyGesture Heading6Gesture = KeyGesture.Parse("Ctrl+6");
     private static readonly KeyGesture StrikeGesture = KeyGesture.Parse("Ctrl+Shift+5");
     private static readonly KeyGesture HighlightGesture = KeyGesture.Parse("Ctrl+Shift+H");
     private static readonly KeyGesture SuperscriptGesture = KeyGesture.Parse("Ctrl+Shift+=");
@@ -840,6 +864,35 @@ public sealed partial class WorkbenchView
         }
     }
 
+    private int HeadingLevel(KeyEvent e)
+    {
+        if (e.Matches(Heading1Gesture)) return 1;
+        if (e.Matches(Heading2Gesture)) return 2;
+        if (e.Matches(Heading3Gesture)) return 3;
+        if (e.Matches(Heading4Gesture)) return 4;
+        if (e.Matches(Heading5Gesture)) return 5;
+        if (e.Matches(Heading6Gesture)) return 6;
+        return 0;
+    }
+
+    private void ApplyHeadingAtSelection(int level)
+    {
+        var selection = Vm.EditorSelection();
+        Vm.ToggleHeading(selection.StartOffset, selection.Length, level);
+    }
+
+    private void ClearFormattingAtSelection()
+    {
+        var selection = Vm.EditorSelection();
+        Vm.ClearFormatting(selection.StartOffset, selection.Length);
+    }
+
+    private void OpenMcpSettings()
+    {
+        Vm.McpSettingsRequested = true;
+        _settingsVisible.Value = true;
+    }
+
     private void OnGlobalKeyDown(KeyEvent e)
     {
         if (DialogScope.Active(Root) || e.DefaultPrevented) return;
@@ -916,6 +969,27 @@ public sealed partial class WorkbenchView
         else if (e.Matches(CopyPlainGesture))
         {
             _ = CopyPlainTextAsync();
+            e.PreventDefault();
+        }
+        else if (e.Matches(SettingsGesture))
+        {
+            Vm.RunCommand("tools.settings");
+            e.PreventDefault();
+        }
+        else if (e.Matches(BoldGesture))
+        {
+            Vm.RunCommand("edit.bold");
+            e.PreventDefault();
+        }
+        else if (e.Matches(ItalicGesture))
+        {
+            Vm.RunCommand("edit.italic");
+            e.PreventDefault();
+        }
+        else if (HeadingLevel(e) > 0)
+        {
+            var selection = Vm.EditorSelection();
+            Vm.ToggleHeading(selection.StartOffset, selection.Length, HeadingLevel(e));
             e.PreventDefault();
         }
         else if (Vm.FindBarVisible && e.Matches(EscapeGesture))

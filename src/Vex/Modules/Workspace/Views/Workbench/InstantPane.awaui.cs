@@ -1503,6 +1503,104 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         Vm.ToggleHeading(start, length, level);
     }
 
+    private void ApplySelectionLink()
+    {
+        HideSelectionBar();
+        Vm.InsertLinkAtSelection();
+    }
+
+    private void ApplySelectionList()
+    {
+        if (DraftInput() is not { } input) return;
+        var start = (_edit?.Start ?? 0) + input.SelectionStart;
+        HideSelectionBar();
+        Vm.ToggleUnorderedList(start);
+    }
+
+    private void IndentBlock(Vex.Modules.Workspace.ViewModels.InstantBlock block, int direction)
+    {
+        CloseBlockMenu();
+        var fresh = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        if (fresh is null) return;
+        var lines = fresh.Raw.Replace("\r\n", "\n").Split('\n');
+        var changed = lines.Select(line => direction > 0
+            ? (line.Length == 0 ? line : "  " + line)
+            : line.StartsWith("  ", StringComparison.Ordinal) ? line[2..] : line).ToArray();
+        ReplaceBlockRange(fresh, string.Join("\n", changed));
+    }
+
+    private static string? BlockMediaKind(string raw)
+    {
+        var trimmed = raw.TrimStart();
+        if (trimmed.StartsWith("![", StringComparison.Ordinal)) return "image";
+        if (trimmed.StartsWith("$$", StringComparison.Ordinal)) return "math";
+        if (trimmed.StartsWith("```", StringComparison.Ordinal))
+        {
+            return trimmed.StartsWith("```mermaid", StringComparison.Ordinal) ? "mermaid" : "code";
+        }
+        return null;
+    }
+
+    private void CopyImageUrl(Vex.Modules.Workspace.ViewModels.InstantBlock block)
+    {
+        CloseBlockMenu();
+        var match = System.Text.RegularExpressions.Regex.Match(block.Raw, "!\\[[^\\]]*\\]\\(([^)\\s]+)");
+        if (!match.Success) return;
+        if (Root?.Host?.Window.Clipboard is not { } clipboard) return;
+        try
+        {
+            clipboard.SetTextAsync(match.Groups[1].Value);
+            Vm.SetStatus(Vm.T(Lang.WorkbenchView.WorkbenchCopied));
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[InstantPane] {error}", error);
+        }
+    }
+
+    private void CopyCodeContent(Vex.Modules.Workspace.ViewModels.InstantBlock block)
+    {
+        CloseBlockMenu();
+        var lines = block.Raw.Replace("\r\n", "\n").Split('\n');
+        if (lines.Length < 2) return;
+        var inner = string.Join("\n", lines.Skip(1).TakeWhile(line => !line.TrimStart().StartsWith("```", StringComparison.Ordinal)));
+        if (Root?.Host?.Window.Clipboard is not { } clipboard) return;
+        try
+        {
+            clipboard.SetTextAsync(inner);
+            Vm.SetStatus(Vm.T(Lang.WorkbenchView.WorkbenchCopied));
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[InstantPane] {error}", error);
+        }
+    }
+
+    private void FormatTableSource(Vex.Modules.Workspace.ViewModels.InstantBlock block)
+    {
+        CloseBlockMenu();
+        var fresh = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        if (fresh is null) return;
+        var rows = fresh.Raw.Replace("\r\n", "\n").Split('\n')
+            .Where(line => line.Trim().Length > 0).ToArray();
+        if (rows.Length < 2) return;
+        var cells = rows.Select(row => row.Trim().Trim('|').Split('|').Select(cell => cell.Trim()).ToArray()).ToArray();
+        var width = cells.Max(row => row.Length);
+        var widths = new int[width];
+        foreach (var row in cells)
+        {
+            for (var i = 0; i < row.Length; i++) widths[i] = Math.Max(widths[i], row[i].Length);
+        }
+        if (widths.Length > 0) widths[0] = Math.Max(widths[0], 3);
+        var formatted = cells.Select((row, index) =>
+        {
+            if (index == 1) return "| " + string.Join(" | ", widths.Select(w => new string('-', w))) + " |";
+            var padded = Enumerable.Range(0, widths.Length).Select(i => i < row.Length ? row[i].PadRight(widths[i]) : string.Empty.PadRight(widths[i]));
+            return "| " + string.Join(" | ", padded) + " |";
+        }).ToArray();
+        ReplaceBlockRange(fresh, string.Join("\n", formatted));
+    }
+
     private readonly State<bool> _slashVisible = new(false);
     private readonly State<string> _slashQuery = new(string.Empty);
     private int _slashInsertOffset;
