@@ -42,10 +42,9 @@ public sealed class GitBranchManagementTests : IDisposable
     {
         var path = Path.Combine(_root, "种子.md");
         File.WriteAllText(path, "# 种子");
-        using var repo = new LibGit2Sharp.Repository(_root);
-        LibGit2Sharp.Commands.Stage(repo, path);
-        var author = new LibGit2Sharp.Signature("维刻测试", "test@vex.local", DateTimeOffset.Now);
-        repo.Commit("种子提交", author, author, new LibGit2Sharp.CommitOptions());
+        using var git = new GitService(_root);
+        git.EnsureIdentity("维刻测试", "test@vex.local");
+        git.CommitPaths([path], "种子提交");
         return path;
     }
 
@@ -120,11 +119,10 @@ public sealed class GitBranchManagementTests : IDisposable
         Assert.Null(vm.CheckoutBranch("feature"));
         var extra = Path.Combine(_root, "额外.md");
         File.WriteAllText(extra, "额外内容");
-        using (var repo = new LibGit2Sharp.Repository(_root))
+        using (var git = new GitService(_root))
         {
-            LibGit2Sharp.Commands.Stage(repo, extra);
-            var author = new LibGit2Sharp.Signature("维刻测试", "test@vex.local", DateTimeOffset.Now);
-            repo.Commit("额外提交", author, author, new LibGit2Sharp.CommitOptions());
+            git.EnsureIdentity("维刻测试", "test@vex.local");
+            git.CommitPaths([extra], "额外提交");
         }
         Assert.Null(vm.CheckoutBranch("main"));
 

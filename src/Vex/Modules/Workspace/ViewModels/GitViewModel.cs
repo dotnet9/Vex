@@ -971,8 +971,8 @@ public sealed class GitViewModel : ObservableObject
 
     private static bool IsEphemeralPath(string path)
     {
-        var temp = Path.TrimEndingDirectorySeparator(Path.GetTempPath());
-        return Path.TrimEndingDirectorySeparator(path).StartsWith(temp, StringComparison.OrdinalIgnoreCase);
+        var temp = RepoPaths.Resolve(Path.TrimEndingDirectorySeparator(Path.GetTempPath()));
+        return Path.TrimEndingDirectorySeparator(RepoPaths.Resolve(path)).StartsWith(temp, StringComparison.OrdinalIgnoreCase);
     }
 
     private string T(string key) => _i18n.T(key);

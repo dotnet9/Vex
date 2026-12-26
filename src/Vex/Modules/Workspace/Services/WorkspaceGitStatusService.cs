@@ -80,6 +80,6 @@ public sealed class WorkspaceGitStatusService
 
     private static string Normalize(string path)
     {
-        return Path.GetFullPath(path).Replace('/', '\\').TrimEnd('\\');
+        return RepoPaths.Resolve(path).Replace('/', '\\').TrimEnd('\\');
     }
 }

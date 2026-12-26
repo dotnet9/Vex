@@ -46,7 +46,7 @@ public sealed class GitService : IDisposable
     private readonly object _repoGate = new();
     private Repository? _repo;
 
-    public GitService(string repoRoot) => _repoRoot = repoRoot;
+    public GitService(string repoRoot) => _repoRoot = RepoPaths.Resolve(repoRoot);
 
         private Repository Repo()
     {
@@ -55,6 +55,16 @@ public sealed class GitService : IDisposable
             _repo ??= new Repository(_repoRoot);
             return _repo;
         }
+    }
+
+        private static string RelativeOf(Repository repo, string path)
+    {
+        if (!Path.IsPathRooted(path))
+        {
+            return path;
+        }
+        var full = RepoPaths.Resolve(path);
+        return Path.GetRelativePath(repo.Info.WorkingDirectory, full);
     }
 
     public void Dispose()
@@ -67,7 +77,7 @@ public sealed class GitService : IDisposable
     }
 
         public bool Owns(string repoRoot) =>
-        string.Equals(Path.GetFullPath(_repoRoot), Path.GetFullPath(repoRoot), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        string.Equals(RepoPaths.Resolve(_repoRoot), RepoPaths.Resolve(repoRoot), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
         public static bool IsRepository(string path) =>
         !string.IsNullOrWhiteSpace(path) && Directory.Exists(path) && Repository.IsValid(path);
@@ -545,7 +555,7 @@ public sealed class GitService : IDisposable
         var repo = Repo();
         foreach (var path in paths)
         {
-            Commands.Stage(repo, path);
+            Commands.Stage(repo, RelativeOf(repo, path));
         }
         var (missing, name, email) = IdentityOf(repo);
         if (missing)
@@ -573,13 +583,14 @@ public sealed class GitService : IDisposable
         public void Discard(string path)
     {
         var repo = Repo();
-        var inHead = repo.Head.Tip?.Tree[path] != null;
+        var relative = RelativeOf(repo, path);
+        var inHead = repo.Head.Tip?.Tree[relative] != null;
         if (inHead)
         {
-            repo.CheckoutPaths("HEAD", new[] { path }, new CheckoutOptions { CheckoutModifiers = CheckoutModifiers.Force });
+            repo.CheckoutPaths("HEAD", new[] { relative }, new CheckoutOptions { CheckoutModifiers = CheckoutModifiers.Force });
             return;
         }
-        try { repo.Index.Remove(path); }
+        try { repo.Index.Remove(relative); }
         catch (ArgumentException error) { CodeWF.Toolkit.Logging.Logger.Warn($"[GitService] {error.Message}", error); }
         var full = System.IO.Path.Combine(_repoRoot, path.Replace('/', System.IO.Path.DirectorySeparatorChar));
         if (File.Exists(full)) File.Delete(full);
@@ -597,7 +608,15 @@ public sealed class GitService : IDisposable
         {
             options.CredentialsProvider = (_, _, _) => new UsernamePasswordCredentials { Username = pat, Password = string.Empty };
         }
-        repo.Network.Fetch(remote.Name, remote.FetchRefSpecs.Select(refSpec => refSpec.Specification), options);
+        try
+        {
+            repo.Network.Fetch(remote.Name, remote.FetchRefSpecs.Select(refSpec => refSpec.Specification), options);
+        }
+        catch (LibGit2SharpException error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitService] libgit2 fetch failed, falling back to system git: {error.Message}", error);
+            RunSystemGit($"fetch {remote.Name}");
+        }
         var identity = IdentityOf(repo);
         var signature = new Signature(identity.Missing ? "Vex" : identity.Name, identity.Missing ? "vex@local" : identity.Email, DateTimeOffset.Now);
         var result = repo.MergeFetchedRefs(signature, new MergeOptions { FastForwardStrategy = FastForwardStrategy.FastForwardOnly });
@@ -784,23 +803,33 @@ public sealed class GitService : IDisposable
                 PushViaSystemGit(remoteName, pushRef);
                 return;
             }
-            repo.Network.Push(remote, pushRef, new PushOptions
+            try
             {
-                CredentialsProvider = (_, _, _) => new UsernamePasswordCredentials
+                repo.Network.Push(remote, pushRef, new PushOptions
                 {
-                    Username = pat,
-                    Password = string.Empty,
-                },
-            });
+                    CredentialsProvider = (_, _, _) => new UsernamePasswordCredentials
+                    {
+                        Username = pat,
+                        Password = string.Empty,
+                    },
+                });
+            }
+            catch (LibGit2SharpException error)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[GitService] libgit2 push failed, falling back to system git: {error.Message}", error);
+                RunSystemGit($"push {remoteName} {pushRef}");
+            }
         }
     }
 
-        private void PushViaSystemGit(string remoteName, string pushRef)
+        private void PushViaSystemGit(string remoteName, string pushRef) => RunSystemGit($"push {remoteName} {pushRef}");
+
+        private void RunSystemGit(string arguments)
     {
         var psi = new System.Diagnostics.ProcessStartInfo
         {
             FileName = "git",
-            Arguments = $"push {remoteName} {pushRef}",
+            Arguments = arguments,
             WorkingDirectory = _repoRoot,
             RedirectStandardError = true,
             RedirectStandardOutput = true,
@@ -813,7 +842,7 @@ public sealed class GitService : IDisposable
         if (process.ExitCode != 0)
         {
             throw new InvalidOperationException(
-                string.IsNullOrWhiteSpace(error) ? $"git push 退出码 {process.ExitCode}" : error.Trim());
+                string.IsNullOrWhiteSpace(error) ? $"git {arguments} 退出码 {process.ExitCode}" : error.Trim());
         }
     }
 

@@ -40,7 +40,7 @@ public sealed class GitRecentReposTests : IDisposable
         var path = Path.Combine(_root, name);
         Directory.CreateDirectory(path);
         GitService.InitRepository(path);
-        return path;
+        return GitService.FindRepositoryRoot(path) ?? path;
     }
 
     private GitViewModel CreateViewModel(IAppSettingsStore store) =>

@@ -38,7 +38,7 @@ public sealed class DocumentStoreCrossProcessTests : IDisposable
 
     private string TempPath(string name) => Path.Combine(_root, name);
 
-    private static string ProbePath => Path.Combine(AppContext.BaseDirectory, "Vex.CommitProbe.exe");
+    private static string ProbePath => Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "Vex.CommitProbe.exe" : "Vex.CommitProbe");
 
     private Process StartProbe(string path, string content, string gateDirectory, string identity)
     {
