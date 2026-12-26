@@ -50,6 +50,12 @@ $runRoot = Join-Path $WorkRoot ('builds/' + [guid]::NewGuid().ToString('N'))
 $publishRoot = Join-Path $runRoot 'publish/win-x64'
 & (Join-Path $PSScriptRoot 'publish.ps1') -Rid win-x64 -OutputDirectory $publishRoot
 if (-not (Test-Path -LiteralPath (Join-Path $publishRoot 'cli/vex.exe') -PathType Leaf)) { throw '安装包缺少 cli/vex.exe' }
+foreach ($project in 'Vex', 'Vex.Core', 'Vex.Git') {
+    foreach ($culture in 'zh-CN', 'zh-Hant', 'en-US', 'ja-JP') {
+        $languageFile = Join-Path $publishRoot ("i18n/{0}_{1}.json" -f $project, $culture)
+        if (-not (Test-Path -LiteralPath $languageFile -PathType Leaf)) { throw "安装包缺少语言资源：i18n/$project`_$culture.json" }
+    }
+}
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 
 $mainBinary = Join-Path $publishRoot 'Vex.exe'

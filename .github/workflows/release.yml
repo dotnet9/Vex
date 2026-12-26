@@ -102,23 +102,22 @@ jobs:
         run: ./scripts/publish.ps1 -Rid ${{ matrix.rid }}
 
       - name: Verify i18n files
+        if: matrix.rid != 'win-x64'
         shell: pwsh
         run: |
-          $folders = Get-ChildItem -Path . -Recurse -Directory -Filter 'i18n' | Where-Object { (Test-Path (Join-Path $_.FullName 'Vex_zh-CN.json')) }
-          if (-not $folders) { Write-Host "::error::no i18n folder with Vex_zh-CN.json found"; exit 1 }
+          $folder = "temp_files/publish/${{ matrix.rid }}/i18n"
+          if (-not (Test-Path $folder)) { Write-Host "::error::publish i18n folder missing: $folder"; exit 1 }
           $projects = 'Vex', 'Vex.Core', 'Vex.Git'
           $cultures = 'zh-CN', 'zh-Hant', 'en-US', 'ja-JP'
           $missing = @()
-          foreach ($folder in $folders) {
-            foreach ($project in $projects) {
-              foreach ($culture in $cultures) {
-                $name = '{0}_{1}.json' -f $project, $culture
-                if (-not (Test-Path (Join-Path $folder.FullName $name))) { $missing += $name }
-              }
+          foreach ($project in $projects) {
+            foreach ($culture in $cultures) {
+              $name = '{0}_{1}.json' -f $project, $culture
+              if (-not (Test-Path (Join-Path $folder $name))) { $missing += $name }
             }
           }
-          if ($missing) { Write-Host "::error::missing i18n files: $($missing -join ', ')"; exit 1 }
-          Write-Host "i18n files verified in $($folders.Count) folder(s)"
+          if ($missing) { Write-Host "::error::missing i18n files in ${folder}: $($missing -join ', ')"; exit 1 }
+          Write-Host "i18n files verified in $folder"
 
       - name: Package Windows installer
         if: matrix.rid == 'win-x64'
