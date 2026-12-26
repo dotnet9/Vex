@@ -872,7 +872,17 @@ public sealed class GitViewModel : ObservableObject
         Bump();
     }
 
-    public (int Added, int Deleted) CurrentDiffStats => CountDiff(CurrentDiff);
+    public (int Added, int Deleted) CurrentDiffStats
+    {
+        get
+        {
+            if (CurrentDiff is not null) return CountDiff(CurrentDiff);
+            if (SelectedChangePath is not { } path) return (0, 0);
+            var row = Changes.FirstOrDefault(item => item.Path == path);
+            if (row is null || DocumentTextExtractor.IsConvertiblePath(path)) return (0, 0);
+            return row.KindLabel == "D" ? (0, 1) : (1, 0);
+        }
+    }
 
     internal string DiffUnavailableMessage(string path) => DocumentTextExtractor.IsConvertiblePath(path)
         ? Lang.GitImageDiff.GitDocumentDiffFailedNote

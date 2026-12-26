@@ -83,7 +83,7 @@ async function prepare(page, n) {
     await visible('.change-item');
     await page.waitForTimeout(2000);
     if (n === 31 || n === 32) {
-      await click('.change-item[data-git-file="' + (n === 31 ? 0 : 2) + '"]');
+      await click('.change-item[data-git-file="' + (n === 31 ? 4 : 0) + '"]');
       await visible(n === 31 ? '.git-diff' : '.git-image-stage.split');
     } else if (n === 33) {
       await click('[data-git-tab="history"]');

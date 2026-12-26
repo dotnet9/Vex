@@ -36,22 +36,22 @@
                                   
   function seedChanges() {
     return [
-      { path: '笔记/架构设计.md', status: 'M', checked: true,
-        diff: [[' ', '## 架构总览'], [' ', ''], ['-', '编辑器采用单文档模型，视图共享状态。'], ['+', '编辑器采用单文档模型，四视图共享同一份文档状态。'], ['+', '视图间通过 IWorkspaceDocumentState 同步光标与选区。'], [' ', '切换布局时保留当前章节位置与撤销栈。']] },
-      { path: '笔记/模板中心调研.md', status: 'M', checked: true,
-        diff: [[' ', '### 模板格式'], ['-', '模板携带 YAML 元数据（title/kind/standard）。'], ['+', '模板 = 纯 Markdown 文件，分组对应子文件夹，无元数据。'], ['+', '唯一标识 = 分组 + 模板名，同名覆盖仅限我的模板。'], ['+', '   '], [' ', '另存为模板不展示预览，内容取自当前文档。']] },
-      { path: 'assets/截图.png', status: 'A', checked: true,
+      { path: 'assets/截图.png', status: 'M', checked: true,
         diff: [['+', '（图片文件）']] },
+      { path: '数据/迭代计划.xlsx', status: 'M', checked: true,
+        diff: [[' ', '任务\\t负责人\\t状态'], [' ', 'Git 面板\\tAlex\\t完成'], ['-', '文档对比\\tSam\\t待开发'], ['+', '文档对比\\tSam\\t已完成']] },
       { path: '文档/产品需求.docx', status: 'M', checked: true,
         diff: [[' ', '# 产品需求说明'], [' ', '## 工作区'], ['-', '仅支持 Markdown 文档管理。'], ['+', '支持 Markdown 与 Office 文档内容差异。'], ['+', '文件类型由扩展名自动识别。']] },
       { path: '演示/季度计划.pptx', status: 'M', checked: true,
         diff: [[' ', '第 1 页 · 季度计划'], ['-', '完善编辑器体验'], ['+', '完善编辑器与 Git 工作区体验'], [' ', '第 2 页 · 交付计划']] },
-      { path: '数据/迭代计划.xlsx', status: 'M', checked: true,
-        diff: [[' ', '任务\\t负责人\\t状态'], [' ', 'Git 面板\\tAlex\\t完成'], ['-', '文档对比\\tSam\\t待开发'], ['+', '文档对比\\tSam\\t已完成']] },
-      { path: '评审/技术记录.pdf', status: 'M', checked: true,
-        diff: [[' ', '第 1 页 · 技术评审'], ['-', '性能验证尚未完成。'], ['+', '性能验证已完成，结果符合预期。']] },
+      { path: '笔记/架构设计.md', status: 'M', checked: true,
+        diff: [[' ', '## 架构总览'], [' ', ''], ['-', '编辑器采用单文档模型，视图共享状态。'], ['+', '编辑器采用单文档模型，四视图共享同一份文档状态。'], ['+', '视图间通过 IWorkspaceDocumentState 同步光标与选区。'], [' ', '切换布局时保留当前章节位置与撤销栈。']] },
+      { path: '笔记/模板中心调研.md', status: 'M', checked: true,
+        diff: [[' ', '### 模板格式'], ['-', '模板携带 YAML 元数据（title/kind/standard）。'], ['+', '模板 = 纯 Markdown 文件，分组对应子文件夹，无元数据。'], ['+', '唯一标识 = 分组 + 模板名，同名覆盖仅限我的模板。'], ['+', '   '], [' ', '另存为模板不展示预览，内容取自当前文档。']] },
       { path: '草稿/待整理.md', status: '??', checked: false,
-        diff: [['+', '# 待整理'], ['+', '- 阅读视图的断行规则'], ['+', '- 导图摘要长度默认值'], ['+', '- 模板分组的文件夹语义']] }
+        diff: [['+', '# 待整理'], ['+', '- 阅读视图的断行规则'], ['+', '- 导图摘要长度默认值'], ['+', '- 模板分组的文件夹语义']] },
+      { path: '评审/技术记录.pdf', status: 'M', checked: true,
+        diff: [[' ', '第 1 页 · 技术评审'], ['-', '性能验证尚未完成。'], ['+', '性能验证已完成，结果符合预期。']] }
     ];
   }
   function seedHistory() {
@@ -123,8 +123,9 @@
     var controls = '<div class="git-image-toolbar">' + modes.map(function (mode) {
       return '<button type="button" data-git-image-mode="' + mode[0] + '" aria-pressed="' + String(imageDiffMode === mode[0]) + '">' + mode[1] + '</button>';
     }).join('') + '</div>';
-    return controls + '<div class="git-image-stage ' + imageDiffMode + '" style="--git-compare:' + imageDiffPosition + '%;--git-opacity:' + (imageDiffPosition / 100) + '">'
-      + '<div class="git-image-art old" aria-label="旧版图片"></div><div class="git-image-art new" aria-label="修改后图片"></div><span class="git-image-splitter" aria-hidden="true"></span></div>'
+    var stageHeight = Math.min(Math.round((document.querySelector('.app-window')?.getBoundingClientRect().height || window.innerHeight) * 0.56), 460);
+    return controls + '<div class="git-image-stage ' + imageDiffMode + '" style="--git-compare:' + imageDiffPosition + '%;--git-opacity:' + (imageDiffPosition / 100) + ';height:' + stageHeight + 'px">'
+      + '<img class="git-image-art old" src="assets/workbench/git-old.png" alt="旧版图片"><img class="git-image-art new" src="assets/workbench/git-new.png" alt="修改后图片"><span class="git-image-splitter" aria-hidden="true"></span></div>'
       + '<div class="git-image-range"><span>HEAD</span><input type="range" min="0" max="100" value="' + imageDiffPosition + '" data-git-image-position aria-label="图片对比位置"><span>工作区</span></div>';
   }
   function diffHtml(file) {

@@ -246,6 +246,10 @@ public sealed partial class GitPane
 
     private string SyncSub()
     {
+        if (Git.RemoteLabel is null)
+        {
+            return T(Lang.GitPane.GitNoRemoteHint);
+        }
         if (Git.LastSync is { } last)
         {
             return T(Lang.GitPane.GitLastPull) + " " + last;
