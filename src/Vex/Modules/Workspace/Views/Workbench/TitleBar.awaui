@@ -296,75 +296,66 @@
                 </div>
             }
         </div>
-        @if (Vm.IsGitVisible)
-        {
-            <div class="tb-menu-wrap">
-                <Button Class="tb-menuitem top-git @(_menu.Value == "git" ? "open" : null)" @onclick='() => ToggleMenu("git")' @onpointerenter='() => HoverMenu("git")'>@T(Lang.WorkbenchViewModel.GitPrefCategory)</Button>
-                @if (_menu.Value == "git")
-                {
-                    <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
-                    <div class="tb-dropdown git-flyout" role="menu" @ref="_flyout">
-                        <Button Class="tb-item top-changes" @onclick='() => GitAction("changes")'>
-                            <text class="tb-tick"></text>
-                            <text class="tb-label">@T(Lang.GitPane.GitTabChanges)</text>
-                        </Button>
-                        <Button Class="tb-item top-history" @onclick='() => GitAction("history")'>
-                            <text class="tb-tick"></text>
-                            <text class="tb-label">@T(Lang.GitPane.GitTabHistory)</text>
-                        </Button>
-                        @if (Vm.Git.HasRepo)
-                        {
-                            <span class="tb-sep"></span>
-                            <Button Class="tb-item" @onclick='() => GitAction("pull")'>
-                                <text class="tb-tick"></text>
-                                <text class="tb-label">@T(Lang.TitleBar.GitPull)</text>
-                            </Button>
-                            <Button Class="tb-item" @onclick='() => GitAction("push")'>
-                                <text class="tb-tick"></text>
-                                <text class="tb-label">@T(Lang.TitleBar.GitPush)</text>
-                            </Button>
-                            <Button Class="tb-item" @onclick='() => GitAction("fetch")'>
-                                <text class="tb-tick"></text>
-                                <text class="tb-label">@T(Lang.GitPane.GitFetchOrigin)</text>
-                            </Button>
-                            <span class="tb-sep"></span>
-                            <Button Class="tb-item top-create-branch" @onclick='() => GitAction("create")'>
-                                <text class="tb-tick"></text>
-                                <text class="tb-label">@T(Lang.GitPane.GitBranchNew)</text>
-                            </Button>
-                            <Button Class="tb-item top-merge" @onclick='() => GitAction("merge")'>
-                                <text class="tb-tick"></text>
-                                <text class="tb-label">@T(Lang.TitleBar.GitBranchMergeMenu)</text>
-                            </Button>
-                            <Button Class="tb-item top-branches" @onclick='() => GitAction("branches")'>
-                                <text class="tb-tick"></text>
-                                <text class="tb-label">@T(Lang.GitPane.GitBranchManageMenu)</text>
-                            </Button>
-                            <Button Class="tb-item top-tag" @onclick='() => GitAction("tag")'>
-                                <text class="tb-tick"></text>
-                                <text class="tb-label">@T(Lang.GitPane.GitTagCreateMenu)</text>
-                            </Button>
-                            <Button Class="tb-item" @onclick='() => GitAction("push-tag")'>
-                                <text class="tb-tick"></text>
-                                <text class="tb-label">@T(Lang.GitPane.GitTagPushMenu)</text>
-                            </Button>
-                            <span class="tb-sep"></span>
-                            <Button Class="tb-item top-remote" @onclick='() => GitAction("remote")'>
-                                <text class="tb-tick"></text>
-                                <text class="tb-label">@T(Lang.TitleBar.GitRemoteSettings)</text>
-                            </Button>
-                        }
-                        else if (Vm.Git.Folder is not null)
-                        {
-                            <Button Class="tb-item" @onclick='() => GitAction("init")'>
-                                <text class="tb-tick"></text>
-                                <text class="tb-label">@T(Lang.GitPane.GitInitButton)</text>
-                            </Button>
-                        }
-                    </div>
-                }
-            </div>
-        }
+        <div class="tb-menu-wrap">
+            <Button Class="tb-menuitem top-git @(_menu.Value == "git" ? "open" : null)" @onclick='() => ToggleMenu("git")' @onpointerenter='() => HoverMenu("git")'>@T(Lang.WorkbenchViewModel.GitPrefCategory)</Button>
+            @if (_menu.Value == "git")
+            {
+                <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
+                <div class="tb-dropdown git-flyout" role="menu" @ref="_flyout">
+                    <Button Class="tb-item top-changes" @onclick='() => GitAction("changes")'>
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(Lang.GitPane.GitTabChanges)</text>
+                    </Button>
+                    <Button Class="tb-item top-history" @onclick='() => GitAction("history")'>
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(Lang.GitPane.GitTabHistory)</text>
+                    </Button>
+                    <span class="tb-sep"></span>
+                    <Button Class="tb-item top-pull" aria-disabled='@(!Vm.Git.HasRepo ? "true" : "false")' @onclick='() => GitAction("pull")'>
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(Lang.TitleBar.GitPull)</text>
+                    </Button>
+                    <Button Class="tb-item top-push" aria-disabled='@(!Vm.Git.HasRepo ? "true" : "false")' @onclick='() => GitAction("push")'>
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(Lang.TitleBar.GitPush)</text>
+                    </Button>
+                    <Button Class="tb-item top-fetch" aria-disabled='@(!Vm.Git.HasRepo ? "true" : "false")' @onclick='() => GitAction("fetch")'>
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(Lang.GitPane.GitFetchOrigin)</text>
+                    </Button>
+                    <span class="tb-sep"></span>
+                    <Button Class="tb-item top-create-branch" aria-disabled='@(!Vm.Git.HasRepo ? "true" : "false")' @onclick='() => GitAction("create")'>
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(Lang.GitPane.GitBranchNew)</text>
+                    </Button>
+                    <Button Class="tb-item top-merge" aria-disabled='@(!Vm.Git.HasRepo ? "true" : "false")' @onclick='() => GitAction("merge")'>
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(Lang.TitleBar.GitBranchMergeMenu)</text>
+                    </Button>
+                    <Button Class="tb-item top-branches" aria-disabled='@(!Vm.Git.HasRepo ? "true" : "false")' @onclick='() => GitAction("branches")'>
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(Lang.GitPane.GitBranchManageMenu)</text>
+                    </Button>
+                    <Button Class="tb-item top-tag" aria-disabled='@(!Vm.Git.HasRepo ? "true" : "false")' @onclick='() => GitAction("tag")'>
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(Lang.GitPane.GitTagCreateMenu)</text>
+                    </Button>
+                    <Button Class="tb-item top-push-tag" aria-disabled='@(!Vm.Git.HasRepo ? "true" : "false")' @onclick='() => GitAction("push-tag")'>
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(Lang.GitPane.GitTagPushMenu)</text>
+                    </Button>
+                    <span class="tb-sep"></span>
+                    <Button Class="tb-item top-init" aria-disabled='@(Vm.Git.HasRepo || Vm.Git.Folder is null ? "true" : "false")' @onclick='() => GitAction("init")'>
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(Lang.GitPane.GitInitButton)</text>
+                    </Button>
+                    <Button Class="tb-item top-remote" aria-disabled='@(Vm.Git.Folder is null ? "true" : "false")' @onclick='() => GitAction("remote")'>
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(Lang.TitleBar.GitRemoteSettings)</text>
+                    </Button>
+                </div>
+            }
+        </div>
         <div class="tb-menu-wrap">
             <Button Class="tb-menuitem @(_menu.Value == "help" ? "open" : null)" @onclick='() => ToggleMenu("help")' @onpointerenter='() => HoverMenu("help")'>@T(Lang.WorkbenchViewModel.MenuHelp)</Button>
             @if (_menu.Value == "help")
@@ -983,6 +974,13 @@
     }
     .tb-dropdown .tb-item:hover {
         background-color: color-mix(in srgb, var(--accent) 6%, var(--panel));
+    }
+    .tb-dropdown .tb-item[aria-disabled="true"] {
+        color: color-mix(in srgb, var(--fg) 45%, transparent);
+        cursor: not-allowed;
+    }
+    .tb-dropdown .tb-item[aria-disabled="true"]:hover {
+        background-color: transparent;
     }
     .tb-sep {
         flex-shrink: 0;

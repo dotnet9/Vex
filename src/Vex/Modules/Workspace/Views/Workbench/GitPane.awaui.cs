@@ -138,6 +138,7 @@ public sealed partial class GitPane
         Vm.GitActionRequested += OnGitAction;
         Vm.ThemeService.ThemeChanged += ApplyTokenStylesheet;
         ApplyTokenStylesheet();
+        if (Vm.ConsumePendingGitAction() is { } pending) OnGitAction(pending);
     }
 
     protected override void OnUnmount()

@@ -386,14 +386,33 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public event Action<string>? GitActionRequested;
 
+    public bool IsGitActionEnabled(string action) => action switch
+    {
+        "pull" or "push" or "fetch" or "create" or "merge" or "branches" or "tag" or "push-tag" => Git.HasRepo,
+        "init" => !Git.HasRepo && Git.Folder is not null,
+        "remote" => Git.Folder is not null,
+        _ => true,
+    };
+
+    private string? _pendingGitAction;
+
     public void RequestGitAction(string action)
     {
         if (!IsGitVisible)
         {
             ToggleGit();
             if (action is "history" or "changes") Git.SetTab(action);
+            else _pendingGitAction = action;
+            return;
         }
-        else GitActionRequested?.Invoke(action);
+        GitActionRequested?.Invoke(action);
+    }
+
+    internal string? ConsumePendingGitAction()
+    {
+        var action = _pendingGitAction;
+        _pendingGitAction = null;
+        return action;
     }
 
     public void ToggleGit()

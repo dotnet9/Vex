@@ -143,7 +143,7 @@ public sealed partial class TitleBar
             "h" => "help",
             _ => null,
         };
-        if (name is null || (name == "git" && !Vm.IsGitVisible) || Array.IndexOf(MenuOrder, name) < 0) return;
+        if (name is null || Array.IndexOf(MenuOrder, name) < 0) return;
         e.PreventDefault();
         if (_menu.Peek() == name) CloseAllMenus();
         else
@@ -170,6 +170,7 @@ public sealed partial class TitleBar
     private void GitAction(string action)
     {
         CloseAllMenus();
+        if (!Vm.IsGitActionEnabled(action)) return;
         Vm.RequestGitAction(action);
     }
 

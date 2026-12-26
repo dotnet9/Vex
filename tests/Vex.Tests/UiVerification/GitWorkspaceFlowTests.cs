@@ -27,6 +27,110 @@ public sealed class GitWorkspaceFlowTests
     }
 
     [Fact]
+    public void GitMenuIsAlwaysVisibleAndGatesRepositoryActionsByState()
+    {
+        var directory = Directory.CreateTempSubdirectory("vex-git-menu-");
+        var store = new DocumentStore();
+        var files = new FileTreeService(store);
+        var vm = new WorkbenchViewModel(store, files, new I18nService(),
+            new RecentFilesService(Path.Combine(directory.FullName, "recent.json")),
+            new AutoSaveDraftService(Path.Combine(directory.FullName, "drafts")),
+            new ThemeService(), new WorkspaceRootsService(files),
+            new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
+            new AttachmentService());
+        try
+        {
+            AwA.Arc.ArcTheme.Register();
+            var platform = new HeadlessPlatform { DefaultScale = 1 };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1180, 760) });
+            using var renderer = new SoftwareRenderBackend();
+            var clock = new ManualUIClock();
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            var diagnostics = new List<string>();
+            UIRoot? root = null;
+            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    root = host.Root;
+                    root.Clock = clock;
+                    root.Diagnostic += d =>
+                    {
+                        if (d.Severity == DiagnosticSeverity.Error) diagnostics.Add(d.ToString());
+                    };
+                    host.UseFluentTheme();
+                    AwA.Arc.ArcTheme.Attach(host.Root);
+                }
+            };
+            using var session = lifetime.Attach(new Preview(vm), []);
+            Assert.NotNull(root);
+            void Frame()
+            {
+                for (var i = 0; i < 8; i++)
+                {
+                    clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                }
+                Assert.Empty(diagnostics);
+            }
+
+            void Click(string selector, int index = 0)
+            {
+                var box = root.RootElement.CollectByClass(selector)[index].GetBoundingClientRect();
+                var point = new Point(box.X + box.Width / 2, box.Y + box.Height / 2);
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+                Frame();
+            }
+
+            string? Disabled(string selector) => root.RootElement.CollectByClass(selector)[0].GetAttribute("aria-disabled");
+
+            Frame();
+            Assert.False(vm.IsGitVisible);
+            Click("top-git");
+            Assert.Single(root.RootElement.CollectByClass("git-flyout"));
+            Assert.Equal("true", Disabled("top-pull"));
+            Assert.Equal("true", Disabled("top-fetch"));
+            Assert.Equal("true", Disabled("top-tag"));
+            Assert.Equal("true", Disabled("top-init"));
+            Assert.Equal("true", Disabled("top-remote"));
+            Assert.Null(Disabled("top-changes"));
+            Click("top-changes");
+            Frame();
+            Assert.True(vm.IsGitVisible);
+            Assert.Equal("changes", vm.Git.Tab);
+
+            var folder = directory.CreateSubdirectory("菜单样例").FullName;
+            var file = Path.Combine(folder, "文档.md");
+            File.WriteAllText(file, "正文");
+            platform.HeadlessStorageProvider.EnqueueOpenFolder(HeadlessStorageFolder.FromTempPath(folder));
+            Click("git-open-folder");
+            Frame();
+            Assert.Equal(folder, vm.Git.Folder);
+            Assert.False(vm.Git.HasRepo);
+            Click("rail-item", 1);
+            Frame();
+            Assert.False(vm.IsGitVisible);
+            Click("top-git");
+            Assert.Single(root.RootElement.CollectByClass("git-flyout"));
+            Assert.Equal("true", Disabled("top-pull"));
+            Assert.Equal("false", Disabled("top-init"));
+            Assert.Equal("false", Disabled("top-remote"));
+            Click("top-remote");
+            Frame();
+            Assert.True(vm.IsGitVisible);
+            Assert.NotNull(root.RootElement.ByClass("remote-save"));
+            window.TypeKey(PhysicalKey.Escape);
+            Frame();
+            Assert.Empty(root.RootElement.CollectByClass("remote-save"));
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
+    }
+
+    [Fact]
     public void RailNavigationKeepsGitInsideTheFrameAndPreservesTheDocument()
     {
         var directory = Directory.CreateTempSubdirectory("vex-git-flow-");
