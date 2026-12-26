@@ -5,6 +5,13 @@ namespace Vex.Tests.Services;
 
 public sealed class GitPathResolutionTests
 {
+    private static void SeedIdentity(string root)
+    {
+        using var repo = new LibGit2Sharp.Repository(root);
+        repo.Config.Set("user.name", "维刻测试");
+        repo.Config.Set("user.email", "test@vex.local");
+    }
+
     [Fact]
     public void CommitAndDiscardWithAbsolutePathsSucceedUnderAliasedRepositoryRoot()
     {
@@ -12,6 +19,7 @@ public sealed class GitPathResolutionTests
         try
         {
             GitService.InitRepository(root.FullName);
+            SeedIdentity(root.FullName);
             var file = Path.Combine(root.FullName, "baseline.md");
             File.WriteAllText(file, "# baseline" + Environment.NewLine);
             using var git = new GitService(root.FullName);
@@ -42,6 +50,7 @@ public sealed class GitPathResolutionTests
         try
         {
             GitService.InitRepository(root.FullName);
+            SeedIdentity(root.FullName);
             var file = Path.Combine(root.FullName, "图片.png");
             File.WriteAllBytes(file, [1, 2, 3]);
             using var git = new GitService(root.FullName);
