@@ -218,7 +218,7 @@
       "SlashTable": "表格",
       "SlashRule": "分隔線",
       "SlashImage": "圖片",
-      "WBInstantHint": "點擊正文就地編輯 · Ctrl+Enter 完成 · Esc 取消 · Shift+Enter 軟換行 · Ctrl+B 粗體 · Ctrl+I 斜體",
+      "WBInstantHint": "點擊段落就地編輯 · Ctrl+Enter 完成目前區塊 · Esc 撤銷區塊變更",
       "ElementMenuConvertTo": "段落類型",
       "ElementMenuCopyAs": "複製 / 貼上為",
       "ElementMenuCopyAsMarkdown": "複製為 Markdown",

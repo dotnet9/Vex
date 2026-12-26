@@ -218,7 +218,7 @@
       "SlashTable": "表",
       "SlashRule": "区切り線",
       "SlashImage": "画像",
-      "WBInstantHint": "クリックして編集 · Ctrl+Enter 確定 · Esc 取消 · Shift+Enter 改行 · Ctrl+B 太字 · Ctrl+I 斜体",
+      "WBInstantHint": "クリックして編集 · Ctrl+Enter で確定 · Esc でブロックの変更を取消",
       "ElementMenuConvertTo": "段落タイプ",
       "ElementMenuCopyAs": "コピー / 貼り付け",
       "ElementMenuCopyAsMarkdown": "Markdown としてコピー",

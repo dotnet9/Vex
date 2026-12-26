@@ -218,7 +218,7 @@
       "SlashTable": "Table",
       "SlashRule": "Divider",
       "SlashImage": "Image",
-      "WBInstantHint": "Click to edit · Ctrl+Enter finish · Esc cancel · Shift+Enter line break · Ctrl+B bold · Ctrl+I italic",
+      "WBInstantHint": "Click a block to edit · Ctrl+Enter to finish · Esc to cancel block changes",
       "ElementMenuConvertTo": "Paragraph type",
       "ElementMenuCopyAs": "Copy / paste as",
       "ElementMenuCopyAsMarkdown": "Copy as Markdown",
