@@ -17,7 +17,7 @@ if ($LASTEXITCODE -ne 0) { throw "build 失败：$Rid" }
 
 Write-Host "==> NativeAOT publish $Rid -> $output"
 $publishLog = Join-Path ([IO.Path]::GetTempPath()) ("vex-publish-" + $Rid + ".log")
-dotnet publish $projectPath -c Release -r $Rid -p:PublishAot=true -p:BuildProjectReferences=false -o $output 2>&1 | Tee-Object -FilePath $publishLog
+dotnet publish $projectPath -c Release -r $Rid -p:PublishAot=true -o $output 2>&1 | Tee-Object -FilePath $publishLog
 if ($LASTEXITCODE -ne 0) { throw "publish 失败：$Rid" }
 
 $trimWarnings = @(Select-String -LiteralPath $publishLog -Pattern 'warning IL\d+' -AllMatches)
