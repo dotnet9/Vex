@@ -19,7 +19,7 @@ $outputDirectory = if ($OutputDirectory) { [IO.Path]::GetFullPath($OutputDirecto
 $pkgRoot = Join-Path $outputDirectory ("deb-" + $Rid)
 $packageRoot = Join-Path $pkgRoot 'package'
 $debRoot = Join-Path $packageRoot 'DEBIAN'
-$installRoot = Join-Path $packageRoot 'opt\vex'
+$installRoot = Join-Path $packageRoot 'opt/vex'
 
 Write-Host "==> 收集发布产物"
 $source = if ($SourceDirectory) { $publishDirectory } else { Join-Path $publishDirectory $Rid }
@@ -29,7 +29,7 @@ if ((Test-Path $debOutput) -and -not $Force) { throw "产物已存在：$debOutp
 if (Test-Path $pkgRoot) { Remove-Item $pkgRoot -Recurse -Force }
 New-Item -ItemType Directory -Path $debRoot, $installRoot | Out-Null
 
-if (Test-Path $source) { Copy-Item "$source\*" $installRoot -Recurse -Force }
+if (Test-Path $source) { Copy-Item (Join-Path $source '*') $installRoot -Recurse -Force }
 $shaFile = Join-Path $source 'Vex.sha256'
 if (Test-Path $shaFile) { Copy-Item $shaFile (Join-Path $installRoot 'Vex.sha256') -Force }
 
@@ -46,18 +46,18 @@ $control = "Package: vex`nVersion: $Version`nSection: editors`nPriority: optiona
 Set-Content -Path (Join-Path $debRoot 'control') -Value $control -Encoding utf8
 
 Write-Host "==> 写 desktop 入口"
-$appsRoot = Join-Path $packageRoot 'usr\share\applications'
+$appsRoot = Join-Path $packageRoot 'usr/share/applications'
 New-Item -ItemType Directory -Path $appsRoot | Out-Null
 $desktop = "[Desktop Entry]`nName=Vex`nExec=/opt/vex/Vex`nType=Application`nCategories=Office;TextEditor;`nIcon=vex`nMimeType=text/markdown;text/x-markdown;`n"
 Set-Content -Path (Join-Path $appsRoot 'vex.desktop') -Value $desktop -Encoding utf8
 
 Write-Host "==> 安装图标"
-$iconRoot = Join-Path $packageRoot 'usr\share\icons\hicolor\256x256\apps'
+$iconRoot = Join-Path $packageRoot 'usr/share/icons/hicolor/256x256/apps'
 New-Item -ItemType Directory -Path $iconRoot | Out-Null
 Copy-Item (Join-Path $solutionRoot 'logo.png') (Join-Path $iconRoot 'vex.png') -Force
 
 Write-Host "==> 写 MIME 注册"
-$mimeRoot = Join-Path $packageRoot 'usr\share\mime\packages'
+$mimeRoot = Join-Path $packageRoot 'usr/share/mime/packages'
 New-Item -ItemType Directory -Path $mimeRoot | Out-Null
 $mimeXml = "<?xml version=`"1.0`" encoding=`"UTF-8`"?>`n<mime-info xmlns=`"http://www.freedesktop.org/standards/shared-mime-info`">`n  <mime-type type=`"text/markdown`">`n    <sub-class-of type=`"text/plain`"/>`n    <comment>Markdown document</comment>`n    <glob pattern=`"*.md`"/>`n    <glob pattern=`"*.markdown`"/>`n  </mime-type>`n  <mime-type type=`"text/x-markdown`">`n    <sub-class-of type=`"text/plain`"/>`n    <comment>Markdown document</comment>`n    <glob pattern=`"*.mdown`"/>`n  </mime-type>`n</mime-info>`n"
 Set-Content -Path (Join-Path $mimeRoot 'vex.xml') -Value $mimeXml -Encoding utf8

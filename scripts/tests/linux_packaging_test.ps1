@@ -43,7 +43,7 @@ function global:dpkg-deb {
 }
 try {
     New-Item -ItemType Directory -Path (Join-Path $source 'i18n'), (Join-Path $source 'fixture.dSYM/Contents') -Force | Out-Null
-    [IO.File]::WriteAllText((Join-Path $source 'Vex.exe'), 'main binary stub')
+    [IO.File]::WriteAllText((Join-Path $source 'Vex'), 'main binary stub')
     [IO.File]::WriteAllText((Join-Path $source 'vex'), 'cli stub')
     foreach ($project in $global:VexDebProjects) {
         foreach ($culture in $global:VexDebCultures) {
