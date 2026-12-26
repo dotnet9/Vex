@@ -85,15 +85,15 @@ public static class Program
             foreach (var culture in cultures)
             {
                 languageProbe.SetCulture(culture);
-                if (languageProbe.T("Vex.L.TitleBar.WorkbenchLanguage") == "Vex.L.TitleBar.WorkbenchLanguage")
+                if (languageProbe.T(Lang.TitleBar.WorkbenchLanguage) == Lang.TitleBar.WorkbenchLanguage)
                 {
                     throw new InvalidOperationException("App language resources incomplete for " + culture);
                 }
-                if (Vex.Core.Lang.T("Vex.Core.Lang.Workspace.Switched") == "Vex.Core.Lang.Workspace.Switched")
+                if (Vex.Core.Lang.T(Vex.Core.Lang.Workspace.Switched) == Vex.Core.Lang.Workspace.Switched)
                 {
                     throw new InvalidOperationException("Core language resources incomplete for " + culture);
                 }
-                if (Vex.Git.Lang.T("Vex.Git.Lang.Errors.NoOriginRemote") == "Vex.Git.Lang.Errors.NoOriginRemote")
+                if (Vex.Git.Lang.T(Vex.Git.Lang.Errors.NoOriginRemote) == Vex.Git.Lang.Errors.NoOriginRemote)
                 {
                     throw new InvalidOperationException("Git language resources incomplete for " + culture);
                 }
