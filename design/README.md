@@ -65,3 +65,15 @@ node design/tests/snapshot-styles.cjs artifacts/styles-snapshot.json
 2. **纸面允许带色相、铬面保持中性**。`--paper` 随色板微染（indigo 偏冷、amber 偏暖）营造氛围；`--surface/--panel/--sidebar` 等铬面永远中性灰白，不随色板带彩。
 3. **状态色与色板解耦**。danger/success/warning/info 及其淡底全色板同值（红绿黄橙不跟 accent 走）；Git 面板等新增状态语义必须复用这套，不得新造色。
 4. **三处明确解耦清单**：代码高亮只跟明暗主题（LightPlus/DarkPlus 二选，不跟 accent）；导图与图表系列色从 accent 派生序列（`CodeWFMindViewDefaultPalette` 注入点）；遮罩走前景墨色派生（`vex-scrim` = fg 26%/46%），不手写色值。
+
+## 平台差异（`body[data-platform]`）
+
+`preview.js` 按 URL `?platform=` 写入 `body[data-platform]`（缺省 windows）。平台差异只允许出现在这一挂点下：
+
+- **macOS**（权威规则在 `assets/prototype/prototype.css` 末层）：
+  - 红绿灯居左：`.caption-btns` 移到标题栏最前（左内距 13px、12px 圆钮、gap 7px，系统色 `#ff5f57/#febc2e/#28c840`，悬停显示 ×/−/⤢ 符号）；原生实现使用系统红绿灯，原型中的圆点为其示意。
+  - 窗内菜单（`.tb-menu`）隐藏：菜单由 macOS 系统菜单栏承载（App 菜单含关于/设置/退出，另有文件/编辑/视图/Git/帮助）。
+  - 品牌（`.brand`）隐藏：红绿灯占位左上角。
+  - 快捷键标签 `Ctrl+` 显示为 `⌘`（`workbench.js platformShortcutLabels`）。
+  - 外观/语言/大纲三个应用功能钮保留右侧——它们不是窗口控制。
+- **windows / linux**：自绘标题栏（logo + 窗内菜单 + 右侧 −/□/×），无变体规则。

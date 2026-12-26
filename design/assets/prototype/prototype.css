@@ -374,13 +374,15 @@ body[data-platform=windows] .windows-minimal { border-radius:var(--vex-radius-md
 .builtin-readonly .source-scroll textarea { caret-color:transparent; }
 .builtin-readonly .document-title::after { content:'只读'; border:1px solid var(--border); border-radius:var(--vex-radius-2xs); font-size:11px; color:var(--muted); margin-left:10px; padding:1px 5px; }
 .device-tablet [data-layout=three] { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
-body[data-platform=macos]>.app-window>.titlebar>.caption-btns { order:-2; margin:0 4px 0 0!important; flex-direction:row; }
-body[data-platform=macos]>.app-window>.titlebar>.caption-btns>.caption-btn { width:12px; height:12px; }
+body[data-platform=macos]>.app-window>.titlebar>.caption-btns { order:-2; margin:0 4px 0 13px!important; flex-direction:row; gap:7px; align-items:center; padding:0; }
+body[data-platform=macos]>.app-window>.titlebar>.caption-btns>.caption-btn { width:12px; height:12px; min-width:12px; padding:0; border-radius:50%; background:var(--muted); }
 body[data-platform=macos] #caption-btns .close { order:-1; background:#ff5f57; }
 body[data-platform=macos] #caption-btns [data-action=minimize] { background:#febc2e; }
 body[data-platform=macos] #caption-btns [data-action=maximize] { background:#28c840; }
-body[data-platform=macos] .brand { margin-left:2px; }
-body[data-platform=macos] .tb-menuitem:first-child { font-weight:600; }
+body[data-platform=macos] #caption-btns .caption-btn .ico { display:none; }
+body[data-platform=macos] #caption-btns:hover .caption-btn .ico { display:block; width:8px; height:8px; color:rgba(0,0,0,.55); }
+body[data-platform=macos] .brand { display:none; }
+body[data-platform=macos] .tb-menu { display:none; }
 .vex-app-menu { font-weight:600; }
 @keyframes vex-fade-in { from{opacity:0} to{opacity:1} }
 @keyframes vex-menu-in { from{opacity:0;transform:translateY(-4px) scale(.985)} to{opacity:1;transform:none} }

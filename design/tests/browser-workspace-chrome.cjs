@@ -205,6 +205,22 @@ fs.mkdirSync(output, {recursive:true});
     await open('theme=dark&layout=map');
     await page.evaluate(() => VexWorkbench.selectNode(VexWorkbench.state.nodes.find(node => node.kind === 'heading' && !node.isRoot)));
     await shot('chapter-dark');
+    await open('platform=macos&layout=instant');
+    const macos = await page.evaluate(() => {
+      const r = selector => { const el = document.querySelector(selector); return el ? el.getBoundingClientRect().toJSON() : null; };
+      const visible = selector => { const el = document.querySelector(selector); return !!el && getComputedStyle(el).display !== 'none'; };
+      return { captionLeft:r('#caption-btns') ? document.getElementById('caption-btns').getBoundingClientRect().left : null,
+        captionRight:document.getElementById('caption-btns').getBoundingClientRect().right,
+        outlineLeft:document.getElementById('outline-toggle').getBoundingClientRect().left,
+        brandShown:visible('.titlebar .brand'), menuShown:visible('.titlebar .tb-menu'),
+        dots:Array.from(document.querySelectorAll('#caption-btns .caption-btn')).map(el => getComputedStyle(el).borderRadius) };
+    });
+    assert.ok(macos.captionLeft !== null && macos.captionLeft < 60, 'macOS traffic lights sit at the titlebar left edge');
+    assert.ok(!macos.brandShown && !macos.menuShown, 'macOS hides the in-window brand and menus (system menu bar hosts them)');
+    assert.ok(macos.captionRight < macos.outlineLeft, 'macOS keeps appearance/language/outline toggles right of the lights');
+    assert.ok(macos.dots.length === 3 && macos.dots.every(radius => radius.endsWith('50%') || radius === '12px'), 'macOS caption buttons render as round traffic-light dots');
+    await shot('titlebar-macos');
+    await open('layout=instant');
     assert.deepEqual(errors, [], 'Browser runtime errors');
     console.log('PASS: eight view combinations, keyboard/focus, reading width, outline, live status counts, chapter editing/undo, file menu, long names and 800–1440px light/dark layouts.');
     console.log('Screenshots: ' + output);

@@ -10,7 +10,8 @@ const height = Number(env.VEX_PARITY_HEIGHT || 900);
 const scale = Number(env.VEX_PARITY_SCALE || 1);
 const params = new URLSearchParams({preview:'1', lang:env.VEX_PARITY_LANGUAGE || 'zh-CN',
   theme:env.VEX_PARITY_THEME || 'light', palette:env.VEX_PARITY_PALETTE || 'indigo',
-  typography:env.VEX_PARITY_TYPOGRAPHY || 'Simple'});
+  typography:env.VEX_PARITY_TYPOGRAPHY || 'Simple',
+  platform:env.VEX_PARITY_PLATFORM || 'windows'});
 const scenes = [
   '01-instant', '02-source', '03-read', '04-map', '05-source-render', '06-three',
   '07-appearance-menu', '08-preferences', '09-typography-gallery', '10-presentation', '11-templates',

@@ -153,5 +153,23 @@ const collect = page => page.evaluate(arg => {
   await click('#map-settings-button'); await page.waitForTimeout(240);
   await click('.map-node-button'); await page.waitForTimeout(240);
   await dump('map layout, node selected');
+  await open('&platform=macos&layout=instant');
+  console.log('### macos titlebar variant');
+  console.log(await page.evaluate(() => {
+    const row = (label, el) => {
+      if (!el) return `MISS\t${label}`;
+      const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+      const n = v => Math.round(parseFloat(v) * 10) / 10;
+      return [label, s.display === 'none' ? 'hidden' : 'vis', `x${n(r.left)}`, `w${n(r.width)}`, `h${n(r.height)}`,
+        `rad[${n(s.borderRadius.split(' ')[0])}]`, `bg[${s.backgroundColor}]`].join('\t');
+    };
+    return [
+      row('.caption-btns', document.getElementById('caption-btns')),
+      row('.caption-btn.close', document.querySelector('#caption-btns .close')),
+      row('.brand', document.querySelector('.titlebar .brand')),
+      row('.tb-menu', document.querySelector('.titlebar .tb-menu')),
+      row('#outline-toggle', document.getElementById('outline-toggle')),
+    ].join('\n');
+  }));
   await browser.close();
 })().catch(e => { console.error('FAIL:', e.message); process.exit(1); });
