@@ -455,7 +455,11 @@
       "SelectAll": "すべて選択",
       "Export": "エクスポート",
       "CopyTo": "共有",
-      "MenuGit": "Git"
+      "MenuGit": "Git",
+      "Services": "サービス",
+      "Hide": "Vex を隠す",
+      "HideOthers": "ほかを隠す",
+      "ShowAll": "すべて表示"
     },
     "TitleBar": {
       "GitRemoteSettings": "リモート設定…",

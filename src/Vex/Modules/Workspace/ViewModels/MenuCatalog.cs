@@ -13,13 +13,17 @@ public static class MenuCatalog
         menu.Items.Add(Menu("Vex",
         [
             // 应用菜单的系统标准项（关于/服务/隐藏/退出）由框架按角色注入并挂原生动作，
-            // 模型内的同角色项只用于定制标题与快捷键；设置项保留自定义点击（打开应用设置）。
+            // 模型内的同角色项只用于定制标题与快捷键（跟随应用语言）；设置项保留自定义点击（打开应用设置）。
             new NativeMenuItem(vm.T(Lang.MenuBar.About)) { Role = NativeMenuItemRole.About },
             new NativeMenuItem(vm.T(Lang.MenuBar.Settings), () => vm.RunCommand("tools.settings"))
             {
                 Role = NativeMenuItemRole.Preferences,
                 Gesture = "Meta+,",
             },
+            new NativeMenuItem(vm.T(Lang.MenuBar.Services)) { Role = NativeMenuItemRole.Services },
+            new NativeMenuItem(vm.T(Lang.MenuBar.Hide)) { Role = NativeMenuItemRole.Hide },
+            new NativeMenuItem(vm.T(Lang.MenuBar.HideOthers)) { Role = NativeMenuItemRole.HideOthers },
+            new NativeMenuItem(vm.T(Lang.MenuBar.ShowAll)) { Role = NativeMenuItemRole.ShowAll },
             new NativeMenuItem(vm.T(Lang.MenuBar.Quit)) { Role = NativeMenuItemRole.Quit, Gesture = "Meta+Q" },
         ]));
         menu.Items.Add(Menu(vm.T(Lang.WorkbenchViewModel.MenuFile),

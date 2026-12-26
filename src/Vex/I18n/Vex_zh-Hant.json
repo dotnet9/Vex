@@ -455,7 +455,11 @@
       "SelectAll": "全選",
       "Export": "匯出",
       "CopyTo": "複製到",
-      "MenuGit": "Git"
+      "MenuGit": "Git",
+      "Services": "服務",
+      "Hide": "隱藏 Vex",
+      "HideOthers": "隱藏其他",
+      "ShowAll": "全部顯示"
     },
     "TitleBar": {
       "GitRemoteSettings": "遠端設定…",

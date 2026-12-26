@@ -455,7 +455,11 @@
       "SelectAll": "Select All",
       "Export": "Export",
       "CopyTo": "Copy to",
-      "MenuGit": "Git"
+      "MenuGit": "Git",
+      "Services": "Services",
+      "Hide": "Hide Vex",
+      "HideOthers": "Hide Others",
+      "ShowAll": "Show All"
     },
     "TitleBar": {
       "GitRemoteSettings": "Remote settings…",
