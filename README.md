@@ -43,7 +43,7 @@
 
 ## 命令行
 
-把发布包的 `cli` 目录加入 PATH，运行 `vex --help`。
+把发布包的 `cli` 目录加入 PATH，运行 `vex --help`；完整命令与参数见 [CLI 文档](docs/CLI.md)，MCP 客户端配置见 [MCP 接口](docs/MCP接口.md)。
 
 ```text
 vex open notes.md              # 打开文件
