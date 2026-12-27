@@ -134,7 +134,8 @@ public sealed class ExportErrorDialogTests : IDisposable
         File.SetAttributes(target, FileAttributes.ReadOnly);
 
         ExportViaMenu(root, vm, window, clock, platform, target);
-        Assert.Contains("locked.md", root.RootElement.ByClass("dlg-title").TextContent);
+        Assert.Contains(string.Format(vm.T(Lang.WorkbenchView.ExportFailedTitleFormat), "MD"), root.RootElement.ByClass("dlg-title").TextContent);
+        Assert.Contains(string.Format(vm.T(Lang.WorkbenchView.ExportFailedMessageFormat), "locked.md"), root.RootElement.ByClass("dlg-msg").TextContent);
 
         Assert.Empty(root.RootElement.CollectByClass("err-detail"));
         LeftClick(window, Center(root.RootElement.ByClass("toggle-label")));

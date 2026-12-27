@@ -990,7 +990,9 @@ public sealed partial class WorkbenchParityTests : IDisposable
             vm.SetMarkdown("keep changes");
             vm.RunCommand("file.delete");
             Capture("guard-delete", 1180);
-            Click(root.RootElement.ByClass("guard-cancel"));
+            Assert.NotEmpty(root.RootElement.CollectByClass("dlg-title-warn"));
+            var deleteButtons = root.RootElement.CollectByClass("dlg-btn");
+            Click(deleteButtons[0]);
             Assert.Equal("keep changes", vm.Markdown);
             Assert.Equal("disk", File.ReadAllText(guardedPath));
             vm.RunCommand("file.reopen-utf8");

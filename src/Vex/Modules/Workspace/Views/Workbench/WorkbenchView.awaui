@@ -7,7 +7,7 @@
                 <text class="notice-strong">@T(Lang.WorkbenchView.NoticeSaveFailedTitle)</text>
                 <text class="notice-hint">@T(Lang.WorkbenchView.NoticeSaveFailedHint)</text>
             </div>
-            <Button Class="notice-act" @onclick="RetrySave">@T(Lang.WorkbenchView.NoticeRetrySave)</Button>
+            <Button Class="notice-act primary" @onclick="RetrySave">@T(Lang.WorkbenchView.NoticeRetrySave)</Button>
             <Button Class="notice-x" AriaLabel="@T(Lang.WorkbenchView.NoticeDismiss)" @onclick="() => Vm.ClearSaveFailure()">×</Button>
         </div>
     }
@@ -26,7 +26,7 @@
         <div class="notice-row" role="status">
             <div class="notice-msg">
                 <text class="notice-strong">@T(Lang.WorkbenchView.ReviewExternalTitle)</text>
-                <text>@T(Lang.WorkbenchView.NoticeExternalBody)</text>
+                <text class="notice-hint">@T(Lang.WorkbenchView.NoticeExternalBody)</text>
             </div>
             <Button Class="notice-act" @onclick="ShowExternalConflict">@T(Lang.WorkbenchView.NoticeExternalCompare)</Button>
             <Button Class="notice-x" AriaLabel="@T(Lang.WorkbenchView.NoticeDismiss)" @onclick="DismissExternalNotice">×</Button>
@@ -37,7 +37,7 @@
         <div class="notice-row" role="status">
             <div class="notice-msg">
                 <text class="notice-strong">@Vm.T(Lang.WorkbenchView.NoticeDraftsFormat, pendingDrafts.Count)</text>
-                <text>@T(Lang.WorkbenchView.DraftHint)</text>
+                <text class="notice-hint">@T(Lang.WorkbenchView.DraftHint)</text>
             </div>
             <Button Class="notice-act primary" @onclick="() => OpenDraftFile(pendingDrafts[0])">@T(Lang.WorkbenchView.NoticeDraftsOpen)</Button>
             <Button Class="notice-act" @onclick="DismissDraftNotice">@T(Lang.WorkbenchView.DraftLater)</Button>
@@ -119,8 +119,8 @@
                             <Button Class="dlg-btn primary welcome-new" @onclick="NewDocument">@T(Lang.TemplateCenter.TemplateUseNewDocument)</Button>
                             <Button Class="dlg-btn welcome-open" @onclick="OpenFile">@T(Lang.WorkbenchView.WelcomeOpenFile)</Button>
                             <Button Class="dlg-btn welcome-folder" @onclick='() => Vm.RunCommand("file.open-folder")'>@T(Lang.FileTreeView.OpenFolder)</Button>
-                            <Button Class="dlg-btn welcome-add-folder" @onclick="AddWorkspaceFolder">@T(Lang.WorkbenchView.WorkspaceAddRoot)</Button>
                         </div>
+                        <text class="welcome-small">@T(Lang.WorkbenchView.WelcomeSmallNote)</text>
                     </div>
                 }
                 else
@@ -333,7 +333,11 @@
                 <DialogScope Cancel="CancelLink" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(Lang.WorkbenchView.LinkCheckTitle)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CancelLink">×</Button>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CancelLink">
+                        <svg class="dlg-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                        </svg>
+                    </Button>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-msg">@T(Lang.WorkbenchView.LinkCheckMessage)</text>
@@ -354,7 +358,11 @@
                 <DialogScope Cancel="() => CompleteMcpConfirmation(false)" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(Lang.WorkbenchView.McpOperationConfirmationTitle)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="() => CompleteMcpConfirmation(false)">×</Button>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="() => CompleteMcpConfirmation(false)">
+                        <svg class="dlg-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                        </svg>
+                    </Button>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-msg">@T(Lang.WorkbenchView.McpOperationConfirmationMessage)</text>
@@ -379,7 +387,11 @@
                 <DialogScope Cancel="CancelGotoLine" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(Lang.WorkbenchView.GotoLine)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CancelGotoLine">×</Button>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CancelGotoLine">
+                        <svg class="dlg-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                        </svg>
+                    </Button>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-label dlg-label-first">@T(Lang.WorkbenchView.GotoLine)</text>
@@ -399,17 +411,21 @@
                 <DialogScope Cancel="CancelRename" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(Lang.WorkbenchView.RenameFileTitle)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="() => CancelRename()">×</Button>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="() => CancelRename()">
+                        <svg class="dlg-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                        </svg>
+                    </Button>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-label dlg-label-first">@T(Lang.WorkbenchView.RenameFileNameLabel)</text>
-                    <TextBox Class="dlg-input" Text="@_renameValue.Value" TextChanged="OnRenameInput" />
+                    <TextBox Class="dlg-input dlg-input-mono" Text="@_renameValue.Value" TextChanged="OnRenameInput" />
                     @if (!string.IsNullOrEmpty(_renameError.Value))
                     {
                         <text class="dlg-error">@_renameError.Value</text>
                     }
-                    <text class="dlg-label dlg-label-gap">@T(Lang.WorkbenchView.RenameFilePathLabel)</text>
-                    <text class="dlg-path">@Vm.FilePath</text>
+                    <text class="dlg-sub-label">@T(Lang.WorkbenchView.RenameFilePathLabel)</text>
+                    <text class="dlg-path dlg-path-flush">@Vm.FilePath</text>
                     <div class="dlg-actions">
                         <Button Class="dlg-btn" @onclick="() => CancelRename()">@T(Lang.WorkbenchView.Cancel)</Button>
                         <Button Class="dlg-btn primary" @onclick="() => ConfirmRenameAsync()">@T(Lang.FileTreeView.Rename)</Button>
@@ -421,27 +437,23 @@
     @if (_deleteVisible?.Value ?? false)
     {
         <div class="overlay-layer">
-            <div class="app-dialog" role="alertdialog" aria-modal="true">
+            <div class="app-dialog dlg-window" role="alertdialog" aria-modal="true">
                 <DialogScope Cancel="CancelDelete" />
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(Lang.WorkbenchView.DeleteConfirmationTitle)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="() => CancelDelete()">×</Button>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="() => CancelDelete()">
+                        <svg class="dlg-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                        </svg>
+                    </Button>
                 </div>
                 <div class="dlg-body">
-                    <div class="dlg-title dlg-title-warn">
-                        <span class="dlg-ico warn" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                                <polyline points="3 6 5 6 21 6" />
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                            </svg>
-                        </span>
-                        @T(Lang.WorkbenchView.DeleteConfirmationTitle)
-                    </div>
-                    <text class="dlg-msg">@string.Format(T(Lang.WorkbenchView.DeleteConfirmFileFormat), System.IO.Path.GetFileName(_deleteTargetPath))</text>
-                    <text class="dlg-path">@_deleteTargetPath</text>
+                    <div class="dlg-title dlg-title-warn">@string.Format(T(Lang.WorkbenchView.DeleteTargetFormat), System.IO.Path.GetFileName(_deleteTargetPath))</div>
+                    <text class="dlg-msg">@T(Lang.WorkbenchView.DeleteNoticeText)@(Vm.IsDirty ? T(Lang.WorkbenchView.DeleteDirtySuffix) : string.Empty)</text>
+                    <text class="dlg-path">@System.IO.Path.GetFileName(_deleteTargetPath)</text>
                     <div class="dlg-actions">
                         <Button Class="dlg-btn" @onclick="() => CancelDelete()">@T(Lang.WorkbenchView.Cancel)</Button>
-                        <Button Class="dlg-btn danger" @onclick="() => ConfirmDelete()">@T(Lang.DraftRow.Delete)</Button>
+                        <Button Class="dlg-btn danger" @onclick="() => ConfirmDelete()">@T(Lang.WorkbenchView.DeleteAction)</Button>
                     </div>
                 </div>
             </div>
@@ -453,8 +465,12 @@
             <div class="app-dialog" role="alertdialog" aria-modal="true">
                 <DialogScope Cancel="CloseExportError" />
                 <div class="dlg-titlebar">
-                    <text class="dlg-title">@string.Format(T(Lang.WorkbenchView.ExportFailedTitleFormat), _exportErrorTarget.Value)</text>
-                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="() => CloseExportError()">×</Button>
+                    <text class="dlg-title">@string.Format(T(Lang.WorkbenchView.ExportFailedTitleFormat), _exportErrorFormatWord.Value)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="() => CloseExportError()">
+                        <svg class="dlg-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                        </svg>
+                    </Button>
                 </div>
                 <div class="dlg-body">
                     <text class="dlg-msg">@string.Format(T(Lang.WorkbenchView.ExportFailedMessageFormat), _exportErrorTarget.Value)</text>
@@ -528,10 +544,11 @@
         background-color: var(--bg);
     }
 
-    .welcome-kicker { font-size: 12px; color: var(--accent); }
-    .welcome-heading { font-size: 27px; font-weight: 700; margin: 14px 0; }
-    .welcome-note { font-size: 15px; line-height: 1.9; color: var(--muted); }
-    .welcome-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+    .welcome-kicker { font-size: 12px; line-height: 1.6; color: var(--accent); }
+    .welcome-heading { font-size: 27px; line-height: 1.6; font-weight: 700; margin: 16px 0 14px; }
+    .welcome-note { font-size: 15px; line-height: 1.75; color: var(--muted); max-width: 48ch; }
+    .welcome-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0; }
+    .welcome-small { font-size: 11px; line-height: 1.7; color: var(--muted); margin-top: 22px; }
 
     .left-column {
         align-self: stretch;
@@ -634,8 +651,8 @@
         position: relative;
         z-index: 30;
         display: flex;
-        align-items: center;
-        gap: 12px;
+        align-items: flex-start;
+        gap: 10px 14px;
         padding: 10px 16px;
         border-bottom: 1px solid var(--control-border);
         background-color: var(--panel);
@@ -649,13 +666,13 @@
         background-color: var(--status-error-bg);
     }
 
-    .notice-row[data-kind="error"] .notice-msg strong {
+    .notice-row[data-kind="error"] .notice-strong {
         color: var(--status-error);
     }
 
     .notice-msg {
         flex: 1;
-        min-width: 180px;
+        min-width: 0;
         margin: 0;
         font-size: 13px;
     }
@@ -674,7 +691,7 @@
 
     .notice-act {
         min-height: 32px;
-        padding: 2px 12px;
+        padding: 5px 16px;
         font-size: 12px;
     }
 
@@ -684,6 +701,28 @@
         min-height: 26px;
         padding: 0;
         font-size: 14px;
+        background-color: var(--panel);
+    }
+
+    .ws-root .notice-row .notice-act {
+        font-weight: 400;
+        line-height: 1.6;
+        background-color: var(--panel);
+    }
+
+    .ws-root .notice-row .notice-act.primary {
+        font-weight: 600;
+        background-color: var(--accent);
+    }
+
+    .ws-root .notice-row .notice-x {
+        font-weight: 400;
+        line-height: 1;
+    }
+
+    .ws-root .welcome-actions .dlg-btn {
+        min-height: 34px;
+        height: 34px;
     }
 
     .git-mode .titlebar .files-toggle,
@@ -978,7 +1017,7 @@
         align-items: center;
         justify-content: center;
         background-color: var(--scrim);
-        backdrop-filter: blur(3px);
+        backdrop-filter: blur(2px);
     }
 
     .app-dialog {
@@ -986,11 +1025,20 @@
         min-width: 0;
         max-width: calc(100vw - 48px);
         border: 1px solid var(--border);
+        border-radius: var(--vex-radius-md);
+        background-color: var(--surface);
+        color: var(--fg);
+        box-shadow: var(--shadow-pop);
+        overflow: hidden;
+    }
+
+    .ws-root[data-theme="light"] .app-dialog {
+        background-color: #ffffff;
+    }
+
+    .app-dialog.dlg-window {
         border-radius: var(--vex-radius-lg);
         background-color: var(--bg);
-        color: var(--fg);
-        box-shadow: var(--shadow-window);
-        overflow: hidden;
     }
 
     .dlg-titlebar {
@@ -999,27 +1047,37 @@
         display: flex;
         align-items: center;
         padding: 0 0 0 16px;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
         background-color: var(--panel);
     }
 
-    .dlg-close {
+    .ws-root .overlay-layer .app-dialog .dlg-close {
         margin-left: auto;
-        align-self: stretch;
-        width: 44px;
-        min-height: 0;
+        align-self: center;
+        width: 46px;
+        height: 32px;
+        min-width: 46px;
+        min-height: 32px;
         padding: 0;
         border: 0;
-        border-radius: 0;
+        border-radius: 8px;
         background-color: transparent;
-        color: var(--muted);
+        color: var(--fg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
         font-size: 14px;
         line-height: 1;
     }
 
-    .dlg-close:hover {
-        background-color: var(--hover);
-        color: var(--fg);
+    .ws-root .overlay-layer .app-dialog .dlg-close:hover {
+        background-color: var(--danger);
+        color: var(--accent-fg);
+    }
+
+    .dlg-close-icon {
+        width: 14px;
+        height: 14px;
     }
 
     .overlay-layer.review-layer {
@@ -1032,6 +1090,7 @@
         max-width: calc(100vw - 32px);
         max-height: calc(100vh - 32px);
         overflow-y: auto;
+        border-radius: var(--vex-radius-lg);
         background-color: var(--surface);
         font-size: 14px;
         line-height: 1.7;
@@ -1081,6 +1140,10 @@
 
     .review-dialog .dlg-preview {
         margin: 6px 0;
+        padding: 12px;
+        border-radius: var(--vex-radius-xs);
+        font-size: 13px;
+        line-height: 1.7;
     }
 
     .review-dialog .dlg-actions {
@@ -1111,7 +1174,7 @@
 
     .review-heading {
         font-size: 13px;
-        font-weight: 600;
+        font-weight: 700;
         line-height: 1.7;
     }
 
@@ -1144,12 +1207,12 @@
     .review-change {
         align-self: flex-start;
         width: fit-content;
-        height: 19px;
-        margin: 2px 0 2.8px;
+        height: 24px;
+        margin: 0;
         padding-left: 4px;
         border-left: 2px solid var(--accent);
         background-color: var(--accent-soft);
-        line-height: 19px;
+        line-height: 24px;
     }
 
     .review-change.empty {
@@ -1160,15 +1223,14 @@
 
     .dlg-title {
         font-size: var(--fs-body);
+        line-height: 1.6;
         font-weight: 600;
         color: var(--fg);
     }
 
     .dlg-title.dlg-title-warn {
-        display: flex;
-        align-items: center;
-        gap: 10px;
         font-size: 15px;
+        line-height: 1.6;
     }
 
     .dlg-ico {
@@ -1194,29 +1256,53 @@
     .dlg-body {
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        align-items: stretch;
+        gap: 0;
         padding: 22px;
     }
 
     .dlg-label {
         font-size: 12px;
+        line-height: 1.6;
         color: var(--muted);
     }
 
     .dlg-label-first {
-        margin-top: 8px;
+        margin-top: 14px;
+        margin-bottom: 6px;
     }
 
-    .dlg-label-gap {
-        margin-top: 6px;
+    .dlg-sub-label {
+        margin-top: 12px;
+        margin-bottom: 4px;
+        font-size: 11px;
+        line-height: 1.6;
+        font-weight: 600;
+        color: var(--muted);
     }
 
     .dlg-input {
-        height: 32px;
-        font-size: 13px;
+        min-height: 32px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .dlg-input.aw-textbox {
+        border: 1px solid var(--field-border);
+        border-radius: var(--vex-radius-pill);
+        background-color: transparent;
+    }
+
+    .dlg-input.aw-textbox > [part="input"] {
+        padding: 5px 10px;
+    }
+
+    .dlg-input-mono {
+        font-family: var(--mono, "Cascadia Code", Consolas, monospace);
     }
 
     .dlg-error {
+        margin-top: 10px;
         font-size: 12px;
         color: var(--danger);
     }
@@ -1227,18 +1313,30 @@
     }
 
     .dlg-path {
+        margin-top: 12px;
         padding: 8px 10px;
         border: 1px solid var(--border);
         border-radius: var(--vex-radius-md);
         background-color: var(--code-bg);
         font-size: 11px;
+        line-height: 1.6;
         color: var(--muted);
         overflow-wrap: anywhere;
     }
 
+    .dlg-path-flush {
+        margin-top: 0;
+    }
+
     .dlg-msg {
+        margin-top: 10px;
         font-size: 12px;
+        line-height: 1.6;
         color: var(--muted);
+    }
+
+    .dlg-body > .dlg-msg:first-child {
+        margin-top: 0;
     }
 
     .dlg-actions {
@@ -1252,7 +1350,18 @@
 
     .dlg-actions.split > span { display: flex; gap: 8px; }
 
-    .dlg-heading { font-size: 15px; font-weight: 600; color: var(--fg); margin: 0; }
+    .dlg-heading { font-size: 15px; line-height: 1.6; font-weight: 600; color: var(--fg); margin: 0; }
+
+    .ws-root .app-dialog .dlg-btn {
+        font-weight: 400;
+        line-height: 1.6;
+        background-color: var(--panel);
+    }
+
+    .ws-root .app-dialog .dlg-btn.primary {
+        font-weight: 600;
+        background-color: var(--accent);
+    }
 
     .detail-box {
         margin-top: 14px;
@@ -1264,6 +1373,7 @@
 
     .toggle-label {
         font-size: 11px;
+        line-height: 1.6;
         font-weight: 600;
         color: var(--muted);
     }

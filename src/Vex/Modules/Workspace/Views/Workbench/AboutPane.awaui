@@ -59,24 +59,18 @@
                     <div class="about-row">
                         <text class="about-label">@T(Lang.AboutPane.AboutVersionLabel)</text>
                         <div class="about-version-cell">
-                            <Button Class="about-version-badge" AriaLabel="@T(Lang.AboutPane.AboutOpenRelease)" @onclick="OpenRelease">v@(VersionText())</Button>
-                            @if (CompileTimeText() is { Length: > 0 } compiled)
-                            {
-                                <text class="about-value">@compiled</text>
-                            }
+                            <Button Class="about-version-badge" AriaLabel="@T(Lang.AboutPane.AboutOpenRelease)" @onclick="OpenRelease">@VersionText()</Button>
                         </div>
                     </div>
                     <div class="about-row">
                         <text class="about-label">@T(Lang.AboutPane.AboutLicense)</text>
-                        <div class="about-links">
-                            <text class="about-link" role="link" @onclick="ShowLicenses">@T(Lang.AboutPane.AboutLicenseValue)</text>
-                            <text class="about-sep">·</text>
-                            <text class="about-link" role="link" @onclick="ShowLicenses">@T(Lang.AboutPane.AboutThirdPartyLicenses)</text>
+                        <div class="about-license-cell">
+                            <text class="about-license-link" role="link" @onclick="ShowLicenses">@T(Lang.AboutPane.AboutLicenseValue)</text>
                         </div>
                     </div>
                     <div class="about-row">
                         <text class="about-label">@T(Lang.AboutPane.AboutWebsiteLabel)</text>
-                        <div class="about-links">
+                        <div class="about-links about-links-lg">
                             <text class="about-link" role="link" @onclick="OpenWebsite">@T(Lang.AboutPane.Website)</text>
                             <text class="about-sep">·</text>
                             <text class="about-link" role="link" @onclick="OpenRepository">@T(Lang.AboutPane.AboutRepositoryLabel)</text>
@@ -100,7 +94,7 @@
             </div>
             <div class="about-footer">
                 <text>@T(Lang.AboutPane.AboutCopyrightValue)</text>
-                <text>@T(Lang.AboutPane.AboutFramework)</text>
+                <text class="about-framework">@T(Lang.AboutPane.AboutFramework)</text>
             </div>
         </div>
     }
@@ -115,7 +109,7 @@
         align-items: center;
         justify-content: center;
         background-color: var(--scrim);
-        backdrop-filter: blur(3px);
+        backdrop-filter: blur(2px);
     }
 
     .about-box {
@@ -125,8 +119,8 @@
         flex-direction: column;
         border: 1px solid var(--line);
         border-radius: var(--vex-radius-lg);
-        background-color: var(--panel);
-        box-shadow: var(--shadow);
+        background-color: var(--bg);
+        box-shadow: var(--shadow-pop);
         overflow: hidden;
     }
 
@@ -154,27 +148,22 @@
         min-height: 0;
         padding: 0;
         border: 0;
-        border-radius: 6px;
+        border-radius: 8px;
         background-color: transparent;
-        color: var(--muted);
+        color: var(--fg);
         display: flex;
         align-items: center;
         justify-content: center;
     }
 
     .about-close-icon {
-        width: 12px;
-        height: 12px;
+        width: 14px;
+        height: 14px;
     }
 
     .about-close:hover {
-        background-color: var(--hover);
-        color: var(--fg);
-    }
-
-    .about-close:active {
-        background-color: var(--accent-soft);
-        color: var(--accent);
+        background-color: var(--danger);
+        color: var(--accent-fg);
     }
 
     .about-body {
@@ -206,13 +195,14 @@
 
     .about-name {
         font-size: 24px;
+        line-height: 1.6;
         font-weight: 700;
         color: var(--fg);
     }
 
     .about-slogan {
-        font-size: 12px;
-        line-height: 1.7;
+        font-size: 15px;
+        line-height: 27px;
         color: var(--muted);
     }
 
@@ -247,15 +237,33 @@
         gap: 10px;
     }
 
-    .about-version-badge {
+    .ws-root .about-box .about-version-badge {
+        min-height: 0;
         padding: 1px 10px;
-        border-radius: 999px;
         border: 0;
+        border-radius: 999px;
         background-color: var(--accent-soft);
         color: var(--accent);
         font-size: 12px;
+        line-height: 1.8;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
+    }
+
+    .about-license-cell {
+        display: flex;
+        align-items: baseline;
+    }
+
+    .about-license-link {
+        font-size: 12px;
+        color: var(--value);
+        cursor: pointer;
+        text-underline-offset: 3px;
+    }
+
+    .about-license-link:hover {
+        text-decoration: underline;
     }
 
     .about-links {
@@ -265,9 +273,14 @@
         flex-wrap: wrap;
     }
 
+    .about-links-lg {
+        font-size: 15px;
+        line-height: 27px;
+    }
+
     .about-link {
         color: var(--accent);
-        font-size: 12px;
+        font-size: inherit;
         cursor: pointer;
         text-underline-offset: 3px;
     }
@@ -320,7 +333,12 @@
         padding: 14px 0 20px;
         border-top: 1px solid var(--line);
         font-size: 12px;
+        line-height: 1.8;
         color: var(--muted);
+    }
+
+    .about-footer .about-framework {
+        line-height: 1.6;
     }
 
     .about-licenses {

@@ -1,0 +1,248 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using AwA.Arc;
+using AwAUI;
+using AwAUI.Headless;
+using AwAUI.Platform;
+using AwAUI.Render;
+using AwAUI.Text;
+using AwAUI.Themes.Fluent;
+using AwAUI.UI;
+using Vex;
+using Vex.Modules.Appearance.Services;
+using Vex.Modules.Workspace.Services;
+using Vex.Modules.Workspace.ViewModels;
+using Vex.Modules.Workspace.Views.Workbench;
+using Vex.Services;
+using Xunit;
+
+namespace Vex.Tests.UiVerification;
+
+[Collection("VexSequential")]
+public sealed class DialogParityGeometryTests : IDisposable
+{
+    static DialogParityGeometryTests() => Vex.Modules.Workspace.Views.Workbench.TitleBar.WindowsChromeOverride = true;
+
+    private readonly DirectoryInfo _directory;
+    private IDisposable? _session;
+
+    public DialogParityGeometryTests()
+    {
+        _directory = Directory.CreateTempSubdirectory("vex-dialog-geom-");
+        ArcTheme.Register();
+    }
+
+    public void Dispose()
+    {
+        _session?.Dispose();
+        TestDirectory.Delete(_directory);
+    }
+
+    private sealed class Probe(WorkbenchViewModel vm, DocumentTemplates templates) : Application
+    {
+        public override void OnFrameworkInitializationCompleted()
+        {
+            ((SingleViewApplicationLifetime)Lifetime!).MainView = new WorkbenchView { Vm = vm, Templates = templates };
+        }
+    }
+
+    private static WorkbenchViewModel CreateViewModel(string root, AutoSaveDraftService drafts)
+    {
+        var store = new DocumentStore();
+        var files = new FileTreeService(store);
+        return new WorkbenchViewModel(
+            store,
+            files,
+            new I18nService(),
+            new RecentFilesService(Path.Combine(root, "recent.json")),
+            drafts,
+            new ThemeService(),
+            new WorkspaceRootsService(files),
+            new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
+            new AttachmentService());
+    }
+
+    private static string Style(Element element, string property)
+    {
+        var css = element.ComputedStyle;
+        if (css is null) return string.Empty;
+        var value = css.GetType().GetProperty(property, BindingFlags.Public | BindingFlags.Instance)?.GetValue(css);
+        return value?.ToString() ?? string.Empty;
+    }
+
+    private (UIRoot Root, WorkbenchViewModel Vm, HeadlessWindow Window, HeadlessPlatform Platform, ManualUIClock Clock) Mount(bool withDraft = false, bool welcome = false)
+    {
+        var drafts = new AutoSaveDraftService(Path.Combine(_directory.FullName, "drafts"));
+        if (withDraft)
+        {
+            drafts.SaveDraftAsync(Path.Combine(_directory.FullName, "昨日写作手记.md"), "# 昨日写作手记\n\n草稿正文。").GetAwaiter().GetResult();
+        }
+        var platform = new HeadlessPlatform { DefaultScale = 1 };
+        var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
+        using var renderer = new SoftwareRenderBackend();
+        var clock = new ManualUIClock();
+        var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+        UIRoot? root = null;
+        var vm = CreateViewModel(_directory.FullName, drafts);
+        if (welcome) vm.ShowWelcome();
+        var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+        {
+            HostConfiguring = host =>
+            {
+                root = host.Root;
+                root.Clock = clock;
+                host.UseFluentTheme();
+                AwA.Arc.ArcTheme.Attach(host.Root);
+            }
+        };
+        var templates = new DocumentTemplates(Path.Combine(AppContext.BaseDirectory, "Templates"), Path.Combine(_directory.FullName, "templates"));
+        _session = lifetime.Attach(new Probe(vm, templates), []);
+        Pump(platform, clock, 10);
+        return (root!, vm, window, platform, clock);
+    }
+
+    private static void Pump(HeadlessPlatform platform, ManualUIClock clock, int frames)
+    {
+        for (var i = 0; i < frames; i++)
+        {
+            clock.Advance(platform.FrameInterval);
+            platform.RunFrame();
+        }
+    }
+
+    private static void OpenSampleDocument(WorkbenchViewModel vm, HeadlessPlatform platform, ManualUIClock clock, UIRoot root)
+    {
+        var path = Path.Combine(vm.RecentPaths.Count > 0 ? Path.GetDirectoryName(vm.RecentPaths[0])! : Directory.CreateTempSubdirectory("vex-dialog-geom-src-").FullName, "排版与写作.md");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, "正文");
+        vm.OpenPathAsync(path).GetAwaiter().GetResult();
+        Pump(platform, clock, 6);
+    }
+
+    [Fact]
+    public void RenameDialogMatchesPrototypeChrome()
+    {
+        var (root, vm, _, platform, clock) = Mount();
+        OpenSampleDocument(vm, platform, clock, root);
+
+        vm.RunCommand("file.rename");
+        Pump(platform, clock, 6);
+
+        var overlay = Assert.Single(root.RootElement.CollectByClass("overlay-layer"));
+        Assert.Equal(34, overlay.GetBoundingClientRect().Y);
+        var dialog = Assert.Single(root.RootElement.CollectByClass("app-dialog"));
+        Assert.Equal(480, dialog.GetBoundingClientRect().Width);
+        var titlebar = Assert.Single(root.RootElement.CollectByClass("dlg-titlebar"));
+        Assert.Equal(36, titlebar.GetBoundingClientRect().Height);
+        var close = Assert.Single(root.RootElement.CollectByClass("dlg-close"));
+        Assert.Equal(46, close.GetBoundingClientRect().Width);
+        Assert.Equal(32, close.GetBoundingClientRect().Height);
+        Assert.Equal("8px", Style(close, "BorderTopLeftRadius"));
+        var input = Assert.Single(root.RootElement.CollectByClass("dlg-input"));
+        Assert.Equal("999px", Style(input, "BorderTopLeftRadius"));
+        Assert.Contains("Cascadia", Style(input, "FontFamily"), StringComparison.Ordinal);
+
+        var buttons = root.RootElement.CollectByClass("dlg-btn").ToList();
+        Assert.Equal(2, buttons.Count);
+        Assert.Equal("400", Style(buttons[0], "FontWeight"));
+        Assert.Equal("600", Style(buttons[1], "FontWeight"));
+        Assert.True(buttons[0].GetBoundingClientRect().Width < buttons[1].GetBoundingClientRect().Width, "primary button should be wider for 重命名");
+
+        var actionsRect = buttons[0].GetBoundingClientRect();
+        var dialogRect = dialog.GetBoundingClientRect();
+        Assert.True(Math.Abs(dialogRect.Bottom - actionsRect.Bottom - 22) <= 1, $"actions bottom padding {dialogRect.Bottom - actionsRect.Bottom}");
+    }
+
+    [Fact]
+    public void DeleteDialogUsesMiniWindowChromeWithoutIcon()
+    {
+        var (root, vm, _, platform, clock) = Mount();
+        OpenSampleDocument(vm, platform, clock, root);
+
+        vm.RunCommand("file.delete");
+        Pump(platform, clock, 6);
+
+        var dialog = Assert.Single(root.RootElement.CollectByClass("app-dialog"));
+        Assert.Contains("dlg-window", dialog.GetAttribute("class") ?? string.Empty, StringComparison.Ordinal);
+        var warn = Assert.Single(root.RootElement.CollectByClass("dlg-title-warn"));
+        Assert.Empty(warn.ElementChildren);
+        Assert.DoesNotContain("删除确认", warn.TextContent, StringComparison.Ordinal);
+        Assert.Contains(vm.T(Lang.WorkbenchView.DeleteTargetFormat).Split('「')[0], warn.TextContent, StringComparison.Ordinal);
+        var buttons = root.RootElement.CollectByClass("dlg-btn").ToList();
+        Assert.Equal(2, buttons.Count);
+        Assert.Equal("400", Style(buttons[0], "FontWeight"));
+        Assert.Equal("400", Style(buttons[1], "FontWeight"));
+        Assert.Equal("999px", Style(buttons[1], "BorderTopLeftRadius"));
+    }
+
+    [Fact]
+    public void DraftsNoticeUsesFlexStartRowWithPrimaryAction()
+    {
+        var (root, vm, _, platform, clock) = Mount(withDraft: true);
+
+        var notice = root.RootElement.CollectByClass("notice-row").FirstOrDefault();
+        Assert.NotNull(notice);
+        Assert.Contains("flexstart", Style(notice!, "AlignItems").Replace(" ", string.Empty, StringComparison.Ordinal).ToLowerInvariant(), StringComparison.Ordinal);
+        Assert.Equal(63, notice!.GetBoundingClientRect().Height);
+        var primary = Assert.Single(root.RootElement.CollectByClass("notice-act"), node => (node.GetAttribute("class") ?? string.Empty).Contains("primary", StringComparison.Ordinal));
+        Assert.Equal("600", Style(primary, "FontWeight"));
+        var hint = Assert.Single(root.RootElement.CollectByClass("notice-hint"));
+        Assert.StartsWith("12", Style(hint, "FontSize"));
+        Assert.StartsWith("20.8", Style(hint, "LineHeight"));
+    }
+
+    [Fact]
+    public void WelcomeEmptyStateMatchesPrototypeActions()
+    {
+        var (root, vm, _, platform, clock) = Mount(welcome: true);
+        Assert.True(vm.IsWelcome);
+
+        var welcome = Assert.Single(root.RootElement.CollectByClass("workspace-welcome"));
+        var actions = Assert.Single(root.RootElement.CollectByClass("welcome-actions"));
+        var actionsRect = actions.GetBoundingClientRect();
+        var buttons = root.RootElement.CollectByClass("dlg-btn")
+            .Where(node => node.GetBoundingClientRect().Left >= actionsRect.Left - 1 && node.GetBoundingClientRect().Right <= actionsRect.Right + 1)
+            .ToList();
+        Assert.Equal(3, buttons.Count);
+        Assert.All(buttons, button => Assert.Equal(34, button.GetBoundingClientRect().Height));
+        Assert.Equal(34, buttons.Single(button => (button.GetAttribute("class") ?? string.Empty).Contains("primary", StringComparison.Ordinal)).GetBoundingClientRect().Height);
+        Assert.Single(root.RootElement.CollectByClass("welcome-small"));
+        var heading = Assert.Single(root.RootElement.CollectByClass("welcome-heading"));
+        Assert.Equal("1.6", Style(heading, "LineHeight"));
+        var notes = root.RootElement.CollectByClass("welcome-note").ToList();
+        Assert.Equal(2, notes.Count);
+        Assert.All(notes, note =>
+        {
+            Assert.StartsWith("1.75", Style(note, "LineHeight"));
+            Assert.StartsWith("422", Style(note, "MaxWidth").Split('.')[0]);
+        });
+    }
+
+    [Fact]
+    public void ExportErrorDialogUsesFormatWordTitleAndDetailBox()
+    {
+        var (root, vm, _, platform, clock) = Mount();
+        OpenSampleDocument(vm, platform, clock, root);
+        var target = Path.Combine(_directory.FullName, "Vex-指南.pdf");
+        File.WriteAllText(target, "locked");
+        File.SetAttributes(target, FileAttributes.ReadOnly);
+        platform.HeadlessStorageProvider.EnqueueSaveFile(HeadlessStorageFile.FromTempPath(target));
+        vm.RunCommand("file.export-pdf");
+        var deadline = Environment.TickCount64 + 15000;
+        while (root.RootElement.CollectByClass("detail-box").Count == 0 && Environment.TickCount64 < deadline) Pump(platform, clock, 4);
+        Assert.NotEmpty(root.RootElement.CollectByClass("detail-box"));
+
+        var dialog = Assert.Single(root.RootElement.CollectByClass("app-dialog"));
+        var title = root.RootElement.CollectByClass("dlg-title").First();
+        Assert.Contains(string.Format(vm.T(Lang.WorkbenchView.ExportFailedTitleFormat), "PDF"), title.TextContent, StringComparison.Ordinal);
+        var message = Assert.Single(root.RootElement.CollectByClass("dlg-msg"));
+        Assert.Contains(string.Format(vm.T(Lang.WorkbenchView.ExportFailedMessageFormat), "Vex-指南.pdf"), message.TextContent, StringComparison.Ordinal);
+        Assert.Equal(480, dialog.GetBoundingClientRect().Width);
+        var toggle = Assert.Single(root.RootElement.CollectByClass("toggle-label"));
+        Assert.StartsWith("11", Style(toggle, "FontSize"));
+        Assert.Equal("600", Style(toggle, "FontWeight"));
+        File.SetAttributes(target, FileAttributes.Normal);
+    }
+}

@@ -199,12 +199,6 @@ public sealed partial class AboutPane
         return true;
     }
 
-    private string CompileTimeText()
-    {
-        var path = Environment.ProcessPath;
-        return path is { Length: > 0 } ? File.GetLastWriteTime(path).ToString("yyyy-MM-dd HH:mm") : string.Empty;
-    }
-
     private string VersionText()
     {
         var version = Assembly.GetExecutingAssembly().GetName().Version;

@@ -192,16 +192,19 @@ public sealed partial class WorkbenchParityTests
                     }));
                     break;
                 case 19: vm.RunCommand("file.rename"); break;
-                case 20: vm.RunCommand("file.delete"); break;
+                case 20:
+                    vm.SetMarkdown(sample + "\n");
+                    vm.RunCommand("file.delete");
+                    break;
                 case 21: vm.RunCommand("help.about"); break;
                 case 22 or 23:
-                    var locked = Path.Combine(directory.FullName, "export.md");
+                    var locked = Path.Combine(directory.FullName, "Vex-指南.pdf");
                     File.WriteAllText(locked, "locked");
                     using (File.Open(locked, FileMode.Open, FileAccess.Read, FileShare.Read))
                     {
                         File.SetAttributes(locked, FileAttributes.ReadOnly);
                         platform.HeadlessStorageProvider.EnqueueSaveFile(HeadlessStorageFile.FromTempPath(locked));
-                        vm.RunCommand("file.export-md");
+                        vm.RunCommand("file.export-pdf");
                         WaitFor("detail-box");
                     }
                     File.SetAttributes(locked, FileAttributes.Normal);
@@ -297,7 +300,7 @@ public sealed partial class WorkbenchParityTests
             for (var frame = 0; frame < SettleFrames; frame++) Pump();
             Assert.True(control.GetBoundingClientRect().Width > 0, scene);
             Assert.Empty(root.RootElement.CollectByClass("guard-cancel"));
-            Assert.Equal(number == 40 ? "" : sample, vm.Markdown);
+            Assert.Equal(number == 40 ? "" : number == 20 ? sample + "\n" : sample, vm.Markdown);
             Assert.Empty(errors);
             if (number == 16)
             {

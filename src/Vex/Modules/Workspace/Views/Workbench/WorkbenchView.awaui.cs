@@ -50,6 +50,7 @@ public sealed partial class WorkbenchView
     private readonly State<bool> _deleteVisible = new(false);
     private readonly State<string?> _exportError = new((string?)null);
     private readonly State<string> _exportErrorTarget = new(string.Empty);
+    private readonly State<string> _exportErrorFormatWord = new(string.Empty);
     private Func<Task>? _exportRetry;
     private readonly State<bool> _exportDetailExpanded = new(false);
     private readonly State<float> _sidebarWidth = new(226f);
@@ -468,23 +469,6 @@ public sealed partial class WorkbenchView
         var line = text.Split('\n')[0].Trim();
         if (line.Length == 0) return null;
         return line.Length > 120 ? line[..120] : line;
-    }
-
-    private async void AddWorkspaceFolder()
-    {
-        var storage = Root?.Host?.Window.StorageProvider;
-        if (storage is null) return;
-        try
-        {
-            var folder = await storage.OpenFolderAsync(new FilePickerOptions { Title = T(Lang.WorkbenchView.WorkspaceAddRoot) });
-            if (folder is null) return;
-            Vm.MountWorkspaceFolder(folder.Path);
-            EnsureSidebarVisible();
-        }
-        catch (Exception error)
-        {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[AddFolder] {error}", error);
-        }
     }
 
     private readonly State<string> _pendingLink = new(string.Empty);
@@ -1389,13 +1373,8 @@ public sealed partial class WorkbenchView
 
     private void RequestDelete(string path)
     {
-        void ShowConfirmation()
-        {
-            _deleteTargetPath = path;
-            _deleteVisible.Value = true;
-        }
-        if (Vm.Store.IsCurrent(path)) _ = GuardAsync(ShowConfirmation);
-        else ShowConfirmation();
+        _deleteTargetPath = path;
+        _deleteVisible.Value = true;
     }
 
     private void CancelDelete()
@@ -2259,7 +2238,7 @@ public sealed partial class WorkbenchView
             }
             catch (Exception error)
             {
-                ShowExportError(name, error, ExportDefaultAsync);
+                ShowExportError(name, extension, error, ExportDefaultAsync);
                 Vm.SetStatus(Vm.T(Lang.WorkbenchView.ErrorMessageCannotExportFormat, name));
                 return;
             }
@@ -2295,12 +2274,12 @@ public sealed partial class WorkbenchView
         }
         catch (Exception error)
         {
-            ShowExportError(name, error, () => ExportAsync(extension, label));
+            ShowExportError(name, extension, error, () => ExportAsync(extension, label));
             Vm.SetStatus(Vm.T(Lang.WorkbenchView.ErrorMessageCannotExportFormat, name));
         }
     }
 
-    private void ShowExportError(string target, Exception error, Func<Task> retry)
+    private void ShowExportError(string target, string extension, Exception error, Func<Task> retry)
     {
         CodeWF.Toolkit.Logging.Logger.Warn($"[Export] {error}", error);
         var apply = new Action(() => Reactive.Batch(() =>
@@ -2308,6 +2287,7 @@ public sealed partial class WorkbenchView
             _exportRetry = retry;
             _exportError.Value = error.ToString();
             _exportErrorTarget.Value = target;
+            _exportErrorFormatWord.Value = extension.ToUpperInvariant();
             _exportDetailExpanded.Value = false;
         }));
         if (Root?.Host?.Dispatcher is { } dispatcher && !dispatcher.CheckAccess()) dispatcher.Post(apply);
