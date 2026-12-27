@@ -47,7 +47,7 @@
     }
 
     .watermark-text {
-        transform: rotate(-24deg);
+        transform: rotate(-25deg);
         max-width: 270px;
         overflow: hidden;
         text-overflow: ellipsis;

@@ -836,7 +836,9 @@
       "OpenPathLocation": "打开文件位置",
       "RootSortName": "按名称排序（组内）",
       "RootSortModified": "按修改时间排序（组内）",
-      "RootSortDefault": "默认排序（跟随全局）"
+      "RootSortDefault": "默认排序（跟随全局）",
+      "EmptyWorkspaceRoot": "未打开文件夹",
+      "EmptyWorkspaceHint": "还没有打开文档。新建一篇，或打开本地文件开始。"
     },
     "TemplateCenter": {
       "TemplateCenterTitle": "模板中心",

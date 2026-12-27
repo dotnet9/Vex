@@ -39,7 +39,7 @@
         </div>
     }
     <Button Class="root-add" AriaLabel="@T(Lang.TitleBar.AddFolderToWorkspace)" aria-haspopup="menu" aria-expanded="@(_showAddMenu.Value ? "true" : "false")" @onclick="ToggleAddMenu">
-        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 5v14M5 12h14" />
         </svg>
         <text>@T(Lang.WorkbenchView.WorkspaceAddRoot)</text>
@@ -53,9 +53,18 @@
         </svg>
     </Button>
     <Button Class="roots-more files-toggle" AriaLabel="@T(ListMode == "list" ? Lang.WorkbenchView.SwitchToTreeView : Lang.WorkbenchView.SwitchToListView)" @onclick="ToggleListMode">
-        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
-        </svg>
+        @if (ListMode == "list")
+        {
+            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+            </svg>
+        }
+        else
+        {
+            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+            </svg>
+        }
     </Button>
 </div>
 
@@ -190,7 +199,7 @@
     }
 
     .roots-bar .root-add {
-        height: 30px;
+        height: 27px;
         font-size: 12px;
         font-weight: 400;
         justify-content: flex-start;
@@ -198,5 +207,20 @@
         border: none;
         color: var(--fg);
         background-color: transparent;
+    }
+</style>
+
+<style global>
+    .roots-bar .aw-button.root-add {
+        justify-content: flex-start;
+        gap: 6px;
+        height: 27px;
+        min-height: 27px;
+        padding: 0 8px;
+    }
+
+    .roots-bar .aw-button.root-add .panel-icon {
+        width: 13px;
+        height: 13px;
     }
 </style>

@@ -836,7 +836,9 @@
       "OpenPathLocation": "Open file location",
       "RootSortName": "Sort by name (in group)",
       "RootSortModified": "Sort by modified (in group)",
-      "RootSortDefault": "Default (follow global)"
+      "RootSortDefault": "Default (follow global)",
+      "EmptyWorkspaceRoot": "No folder open",
+      "EmptyWorkspaceHint": "No documents yet. Create one, or open a local file to start."
     },
     "TemplateCenter": {
       "TemplateCenterTitle": "Template center",

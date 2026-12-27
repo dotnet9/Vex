@@ -19,9 +19,24 @@
     }
     else
     {
-        <div class="tree-empty" role="button" aria-label="@T(Lang.FileTreeView.OpenFolder)" @onclick="() => OpenFolderRequested?.Invoke()">
-            <div class="tree-empty-dot" aria-hidden="true"></div>
-            <text class="tree-empty-hint">@T(Lang.FileTreeView.OpenFolder)</text>
+        <div class="tree-root-group tree-empty-group" role="group" aria-label="@T(Lang.FileTreeView.EmptyWorkspaceRoot)">
+            <div class="folder-row">
+                <span class="folder-fold" aria-hidden="true">
+                    <svg class="folder-fold-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </span>
+                <text class="folder-title">@T(Lang.FileTreeView.EmptyWorkspaceRoot)</text>
+                <text class="folder-count">0</text>
+                <span class="folder-more" aria-hidden="true">
+                    <svg class="folder-more-ico" viewBox="0 0 24 24">
+                        <circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none" />
+                        <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+                        <circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none" />
+                    </svg>
+                </span>
+            </div>
+            <text class="tree-empty-hint">@T(Lang.FileTreeView.EmptyWorkspaceHint)</text>
         </div>
     }
     @if (_menuVisible.Value)
@@ -189,6 +204,9 @@
 
     .tree-pane .folder-row .folder-fold,
     .tree-pane .folder-row .folder-more {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         flex-shrink: 0;
         min-width: 22px;
         width: 22px;
@@ -376,27 +394,16 @@
 </style>
 
 <style>
-    .tree-empty {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-        margin: 10px 4px;
-        padding: 22px 12px;
-        border: 1px dashed var(--border);
-        border-radius: 10px;
-        cursor: pointer;
-    }
-
-    .tree-empty-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 999px;
-        background-color: var(--accent);
+    .tree-empty-group .folder-row {
+        margin-bottom: 0;
     }
 
     .tree-empty-hint {
-        font-size: 12px;
+        display: block;
+        margin: 6px 0 0;
+        padding: 20px 16px;
+        font-size: 11px;
+        line-height: 18.7px;
         color: var(--muted);
     }
 

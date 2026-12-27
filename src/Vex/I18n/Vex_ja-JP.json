@@ -836,7 +836,9 @@
       "OpenPathLocation": "ファイルの場所を開く",
       "RootSortName": "名前順（グループ内）",
       "RootSortModified": "更新日順（グループ内）",
-      "RootSortDefault": "既定（グローバルに従う）"
+      "RootSortDefault": "既定（グローバルに従う）",
+      "EmptyWorkspaceRoot": "フォルダが開かれていません",
+      "EmptyWorkspaceHint": "まだ文書がありません。新規作成するか、ローカルファイルを開いて始めます。"
     },
     "TemplateCenter": {
       "TemplateCenterTitle": "テンプレート",

@@ -2,6 +2,15 @@
 
 .ws-root{font-family:var(--font);font-size:var(--fs-body)}
 .left-column{background-color:var(--sidebar)}
+.ws-root .left-column{overflow:hidden}
+.ws-root .left-column .panel-tools{padding:4px 12px;gap:0}
+.ws-root .left-column .sidebar-search{flex:0 0 auto;width:100%;padding:0 10px;gap:7px}
+.ws-root .left-column .sidebar-search .panel-icon{width:13px;height:13px}
+.ws-root .left-column .panel-tools .scope-button{position:relative;z-index:5;width:12px;min-width:12px;height:28px;min-height:28px;flex:none;border-radius:6px}
+.ws-root .left-column .panel-tools .scope-button .panel-icon{width:16px;height:16px;flex:none;margin-left:6px}
+.ws-root .left-column .panel-head .panel-close{width:26px;height:26px;min-width:26px;min-height:26px}
+.ws-root .sage-leaf{width:200px;height:300px;opacity:.25}
+.ws-root[data-theme="dark"] .ws-frame .sage-leaf{opacity:.12}
 
 .ws-root .aw-button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:var(--font);font-size:var(--fs-caption);line-height:1.4;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:var(--vex-radius-pill);padding:5px 16px;min-height:32px;white-space:nowrap}
 .ws-root .aw-button:hover{background:var(--panel)}

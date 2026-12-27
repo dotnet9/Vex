@@ -99,6 +99,18 @@ public sealed class FileTreeTests : IDisposable
         var expanded = new List<string>();
         if (expandNotes) expanded.Add(Path.Combine(_workspaceRoot, "notes"));
         if (expandDeep) expanded.Add(Path.Combine(_workspaceRoot, "notes", "deep"));
+        var tree = MountCore(expanded, vm => vm.OpenFolder(_workspaceRoot));
+        if (expandNotes) tree.Pump(10);
+        return tree;
+    }
+
+    private TreeSession MountEmpty()
+    {
+        return MountCore([], _ => { });
+    }
+
+    private TreeSession MountCore(List<string> expanded, Action<WorkbenchViewModel> attach)
+    {
         Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with
         {
             FileListKey = "tree",
@@ -126,12 +138,8 @@ public sealed class FileTreeTests : IDisposable
         var session = lifetime.Attach(new Probe(vm, templates), []);
         var tree = new TreeSession(vm, platform, window, root!, clock, session, renderer);
         tree.Pump();
-        vm.OpenFolder(_workspaceRoot);
+        attach(vm);
         tree.Pump();
-        if (expandNotes)
-        {
-            tree.Pump(10);
-        }
         return tree;
     }
 
@@ -228,6 +236,22 @@ public sealed class FileTreeTests : IDisposable
         Assert.Contains("buried.md", TextOf(rows[3]));
         Assert.Contains("first.md", TextOf(rows[4]));
         Assert.Contains("alpha.md", TextOf(rows[5]));
+    }
+
+    [Fact]
+    public void EmptyWorkspace_RendersPrototypeHeaderAndHint()
+    {
+        using var tree = MountEmpty();
+        var group = tree.Root.RootElement.CollectByClass("tree-empty-group").FirstOrDefault()
+            ?? throw new InvalidOperationException("元素不存在：tree-empty-group");
+        var row = FirstByClass(group, "folder-row");
+        Assert.True(row.Children[0].HasClass("folder-fold"), "空态头部应以折叠钮开头");
+        Assert.Equal("未打开文件夹", TextOf(FirstByClass(row, "folder-title")));
+        Assert.Equal("0", TextOf(FirstByClass(row, "folder-count")));
+        Assert.True(row.Children[^1].HasClass("folder-more"), "空态头部应以更多钮结尾");
+        Assert.InRange(row.GetBoundingClientRect().Height, 29.5f, 30.5f);
+        Assert.Contains("还没有打开文档", TextOf(FirstByClass(group, "tree-empty-hint")));
+        Assert.Empty(tree.Root.RootElement.CollectByClass("tree-empty"));
     }
 
     [Fact]
