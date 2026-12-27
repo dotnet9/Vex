@@ -1253,6 +1253,47 @@
     @media (max-width: 1100px) {
         .titlebar {
             gap: 5px;
+            padding-left: 10px;
+        }
+
+        .titlebar .tb-logo {
+            width: 20px;
+            height: 20px;
+        }
+
+        .tb-brand {
+            font-size: 13px;
+        }
+
+        .titlebar .titlebar-toggle {
+            width: 46px;
+            margin-right: 0;
+        }
+
+        .titlebar .appearance-trigger {
+            width: 32px;
+            margin-right: 3px;
+        }
+
+        .titlebar .language-trigger {
+            width: 32px;
+        }
+
+        .language-anchor {
+            margin-right: 5px;
+        }
+
+        .titlebar .outline-toggle {
+            margin-right: 2px;
+        }
+
+        .titlebar .tb-drag {
+            flex: none;
+            justify-content: flex-start;
+        }
+
+        .tb-actions {
+            margin-left: auto;
         }
 
         .titlebar .tb-document {

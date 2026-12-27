@@ -67,10 +67,7 @@
                             <path d="m15 15 5 5" />
                         </svg>
                         <TextBox Class="filter-text" Text="@_searchQuery.Value" TextChanged="OnSearchQueryChanged" Watermark="@T(_searchBody.Value ? Lang.WorkbenchView.SearchPlaceholder : Lang.WorkbenchView.SidebarFilesFilterPlaceholder)" />
-                        @if (_searchQuery.Value.Length > 0)
-                        {
-                            <Button Class="panel-close" AriaLabel="@T(Lang.OutlinePane.ClearSearch)" @onclick="() => OnSearchQueryChanged(string.Empty)">×</Button>
-                        }
+                        <Button Class="panel-close" AriaLabel="@T(Lang.OutlinePane.ClearSearch)" @onclick="() => OnSearchQueryChanged(string.Empty)">×</Button>
                     </div>
                     <Button Class="panel-close scope-button @(_searchBody.Value ? "on" : null)" AriaLabel="@T(Lang.WorkbenchView.SearchPlaceholder)" @onclick="ToggleSearchScope">
                         <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
