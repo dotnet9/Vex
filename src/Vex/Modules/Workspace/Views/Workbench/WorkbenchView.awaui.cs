@@ -180,7 +180,11 @@ public sealed partial class WorkbenchView
             Root.Input.PreviewKeyDown += OnPresentationKey;
             Root.Input.PreviewPointerDown += GuidePointerDown;
             Root.Input.PreviewPointerUp += GuidePointerUp;
+            Vm.EditActions.FocusResolver = () => Root.FocusManager.FocusedElement;
         }
+        Vm.EditActions.Register(new InputEditTarget(() => Root?.FocusManager.FocusedElement as InputElement, () => Root?.Input.Clipboard));
+        Vm.EditActions.Register(new SourceEditorEditTarget(Vm, () => Root?.Input.Clipboard));
+        Vm.EditActions.Register(new ReaderSelectionEditTarget(Vm, () => PreviewPane.ReaderSelectionCopyQuery?.Invoke(), () => Root?.Input.Clipboard));
         RegisterShellCommands();
         var savedSettings = Vex.Core.Services.AppSettingsStore.Shared.Current;
         if (savedSettings.SidebarWidth is { } width)
@@ -251,6 +255,7 @@ public sealed partial class WorkbenchView
             Root.Input.PreviewPointerDown -= GuidePointerDown;
             Root.Input.PreviewPointerUp -= GuidePointerUp;
         }
+        Vm.EditActions.FocusResolver = null;
         if (_themeService is { } theme)
         {
             theme.ThemeChanged -= OnThemeChanged;
@@ -701,6 +706,10 @@ public sealed partial class WorkbenchView
     private void RegisterEditorCommands()
     {
         var mermaidLabel = T(Lang.FormatToolbar.MenuMermaid);
+        Vm.RegisterCommand("edit.cut", Lang.MenuBar.Cut, () => _ = Vm.EditActions.ExecuteAsync(EditActionKind.Cut), () => Vm.EditActions.CanExecute(EditActionKind.Cut));
+        Vm.RegisterCommand("edit.copy", Lang.MenuBar.Copy, () => _ = Vm.EditActions.ExecuteAsync(EditActionKind.Copy), () => Vm.EditActions.CanExecute(EditActionKind.Copy));
+        Vm.RegisterCommand("edit.paste", Lang.MenuBar.Paste, () => _ = Vm.EditActions.ExecuteAsync(EditActionKind.Paste), () => Vm.EditActions.CanExecute(EditActionKind.Paste));
+        Vm.RegisterCommand("edit.selectall", Lang.MenuBar.SelectAll, () => _ = Vm.EditActions.ExecuteAsync(EditActionKind.SelectAll), () => Vm.EditActions.CanExecute(EditActionKind.SelectAll));
         Vm.RegisterCommand("edit.undo", Lang.FormatToolbar.Undo, () => Vm.Undo());
         Vm.RegisterCommand("edit.redo", Lang.FormatToolbar.Redo, () => Vm.Redo());
         Vm.RegisterCommand("edit.bold", Lang.EditorPane.Bold, () => Vm.WrapAtSelection("**"));

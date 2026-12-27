@@ -79,10 +79,10 @@ public static class MenuCatalog
             Cmd(vm, vm.T(Lang.MenuBar.Undo), "edit.undo", "Meta+Z"),
             Cmd(vm, vm.T(Lang.MenuBar.Redo), "edit.redo", "Meta+Shift+Z"),
             Sep(),
-            Gesture(vm.T(Lang.MenuBar.Cut), "Meta+X"),
-            Gesture(vm.T(Lang.MenuBar.Copy), "Meta+C"),
-            Gesture(vm.T(Lang.MenuBar.Paste), "Meta+V"),
-            Gesture(vm.T(Lang.MenuBar.SelectAll), "Meta+A"),
+            Cmd(vm, vm.T(Lang.MenuBar.Cut), "edit.cut", "Meta+X"),
+            Cmd(vm, vm.T(Lang.MenuBar.Copy), "edit.copy", "Meta+C"),
+            Cmd(vm, vm.T(Lang.MenuBar.Paste), "edit.paste", "Meta+V"),
+            Cmd(vm, vm.T(Lang.MenuBar.SelectAll), "edit.selectall", "Meta+A"),
         ]));
         menu.Items.Add(Menu(vm.T(Lang.WorkbenchViewModel.MenuView),
         [
@@ -167,11 +167,6 @@ public static class MenuCatalog
     private static NativeMenuItem Check(WorkbenchViewModel vm, string text, string command, bool state) => new(text, () => vm.RunCommand(command))
     {
         IsChecked = state,
-    };
-
-    private static NativeMenuItem Gesture(string text, string gesture) => new(text)
-    {
-        Gesture = gesture,
     };
 
     private static NativeMenuItem Act(string text, string gesture, Action action) => new(text, action)

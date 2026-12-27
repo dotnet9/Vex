@@ -1478,10 +1478,16 @@ public sealed class WorkbenchViewModel : ObservableObject
         [Lang.WorkbenchViewModel.GuideTitle6, Lang.WorkbenchViewModel.GuideAct6Step1, Lang.WorkbenchViewModel.GuideAct6Summary],
     ];
 
-    public sealed record CommandEntry(string Key, string Title, string Group, string Gesture, Action Run);
+    public sealed record CommandEntry(string Key, string Title, string Group, string Gesture, Action Run, Func<bool>? CanRun = null);
+
+    public EditActionDispatchService EditActions { get; } = new();
 
     private static readonly Dictionary<string, string> CommandGestures = new()
     {
+        ["edit.cut"] = "Ctrl+X",
+        ["edit.copy"] = "Ctrl+C",
+        ["edit.paste"] = "Ctrl+V",
+        ["edit.selectall"] = "Ctrl+A",
         ["file.new"] = "Ctrl+N",
         ["file.open"] = "Ctrl+O",
         ["file.quick-open"] = "Ctrl+P",
@@ -1524,12 +1530,12 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public int PaletteVersion { get; private set; }
 
-    public void RegisterCommand(string key, string title, Action run)
+    public void RegisterCommand(string key, string title, Action run, Func<bool>? canRun = null)
     {
         if (_commands.Any(c => c.Key == key) is false)
         {
             CommandGestures.TryGetValue(key, out var gesture);
-            _commands.Add(new CommandEntry(key, title, CommandGroupKey(key), gesture ?? string.Empty, run));
+            _commands.Add(new CommandEntry(key, title, CommandGroupKey(key), gesture ?? string.Empty, run, canRun));
         }
     }
 
@@ -1643,6 +1649,7 @@ public sealed class WorkbenchViewModel : ObservableObject
             return;
         }
         var matches = _commands.Select(c => c with { Title = T(c.Title) })
+            .Where(c => c.CanRun?.Invoke() is not false)
             .Where(c => string.IsNullOrWhiteSpace(_paletteQuery) ||
                 _i18n.FormatCulture.CompareInfo.IndexOf(c.Title, _paletteQuery, System.Globalization.CompareOptions.IgnoreCase) >= 0)
             .ToList();
