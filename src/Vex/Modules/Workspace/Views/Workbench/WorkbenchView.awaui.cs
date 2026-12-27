@@ -1062,17 +1062,6 @@ public sealed partial class WorkbenchView
         }
     }
 
-    private string McpToken()
-    {
-        return Vex.Core.Services.AppSettingsStore.Shared.Current.McpAuthorizationToken ?? string.Empty;
-    }
-
-    private void GenerateMcpToken()
-    {
-        Vm.GenerateMcpToken();
-        Vm.SetStatus(T(Lang.WorkbenchView.SettingsMcpTokenGenerated));
-    }
-
     private void ToggleMcp()
     {
         if (_mcpHost is { } running)

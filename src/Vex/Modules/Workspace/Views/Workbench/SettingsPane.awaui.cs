@@ -16,7 +16,6 @@ public sealed partial class SettingsPane
     public WorkbenchViewModel Vm { get; set; } = null!;
     public Action? Closed { get; set; }
     public Action<DraftEntry>? RestoreRequested { get; set; }
-    public Action? GenerateTokenRequested { get; set; }
     public Action? McpToggleRequested { get; set; }
     public Func<IReadOnlyList<Vex.Modules.Mcp.Services.McpAuditEntry>>? AuditProvider { get; set; }
     public Vex.Core.Shell.IFolderLauncher FolderLauncher { get; set; } = Vex.Core.Shell.ShellFolderLauncher.Shared;

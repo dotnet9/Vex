@@ -218,7 +218,7 @@
     }
     @if (_settingsVisible?.Value ?? false)
     {
-        <SettingsPane Vm="@Vm" Closed="ToggleSettings" RestoreRequested="OpenDraft" GenerateTokenRequested="GenerateMcpToken" McpToggleRequested="ToggleMcp" AuditProvider="@(new Func<IReadOnlyList<Vex.Modules.Mcp.Services.McpAuditEntry>>(() => _mcpAudit.MemoryEntries))" />
+        <SettingsPane Vm="@Vm" Closed="ToggleSettings" RestoreRequested="OpenDraft" McpToggleRequested="ToggleMcp" AuditProvider="@(new Func<IReadOnlyList<Vex.Modules.Mcp.Services.McpAuditEntry>>(() => _mcpAudit.MemoryEntries))" />
     }
     @if (_aboutVisible?.Value ?? false)
     {
