@@ -81,6 +81,13 @@ public sealed class TypographyService
         _ => "var(--font)"
     };
 
+    public static string EditorFontStack(string? bodyFont) => bodyFont switch
+    {
+        "serif" => "\"Iowan Old Style\",\"Noto Serif SC\",\"Songti SC\",SimSun,serif",
+        "mono" => "\"Cascadia Code\",\"Cascadia Mono\",Consolas,\"JetBrains Mono\",\"Microsoft YaHei UI\",monospace",
+        _ => "\"Microsoft YaHei\",\"Segoe UI\",\"PingFang SC\",\"Noto Sans CJK SC\",sans-serif",
+    };
+
     public string FontFor(string key) =>
         _custom.Find(spec => spec.Key == key)?.FontFamily ?? "sans";
 

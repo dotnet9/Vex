@@ -144,6 +144,17 @@
                 else if (_section.Value == 1)
                 {
                     <div class="pref-row">
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefBodyFont)</text>
+                        <div class="pref-group body-font-group">
+                            @foreach (var index in BodyFontChoices)
+                            {
+                                <div @key="index" class="@Choice(_bodyFont.Value == BodyFontKeys[index])" role="button" @onclick="() => SetBodyFont(BodyFontKeys[index])">
+                                    <text>@T(BodyFontLabelKeys[index])</text>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="pref-row">
                         <text class="pref-label">@T(Lang.SettingsPane.PrefCodeSize)</text>
                         <Slider Class="pref-slider" Minimum="11" Maximum="24" SmallChange="1" Value="@(Vm.EditorFontSize)" ValueChanged="ChangeFontSize" />
                         <text class="pref-number">@(Vm.EditorFontSize) px</text>

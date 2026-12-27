@@ -272,6 +272,48 @@ public sealed class SettingsStructureTests : IDisposable
         File.WriteAllLines(output, lines);
     }
 
+    [Fact]
+    public void EditorSection_BodyFontChoice_AppliesAndPersists()
+    {
+        var (root, vm, pane, clock, platform, window) = Mount();
+        SelectSection(pane, 1);
+        Pump(root, clock, platform);
+        var text = root.RootElement.ByClass("pref-page").TextContent;
+        Assert.Contains(vm.T(Lang.SettingsPane.PrefBodyFont), text);
+        Assert.Contains(vm.T(Lang.SettingsPane.PrefSystemFont), text);
+        Assert.Contains(vm.T(Lang.SettingsPane.PrefSerifFont), text);
+        Assert.Contains(vm.T(Lang.SettingsPane.PrefMonoFont), text);
+        Assert.Equal("pref-choice on", root.RootElement.ByClass("body-font-group").ElementChildren[0].GetAttribute("class"));
+        ClickElement(root, window, clock, platform, root.RootElement.ByClass("body-font-group").ElementChildren[1]);
+        Assert.Equal("serif", Vex.Core.Services.AppSettingsStore.Shared.Current.BodyFont);
+        Assert.Equal(Vex.Modules.Appearance.Services.TypographyService.EditorFontStack("serif"), vm.EditorFontFamily);
+        var group = root.RootElement.ByClass("body-font-group");
+        Assert.Contains("on", group.ElementChildren[1].GetAttribute("class")!.Split(' '));
+        Assert.DoesNotContain("on", group.ElementChildren[0].GetAttribute("class")!.Split(' '));
+    }
+
+    [Fact]
+    public void EditorSection_BodyFontChoice_RestoresPersistedValue()
+    {
+        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with { BodyFont = "mono" });
+        var (root, vm, pane, clock, platform, window) = Mount();
+        SelectSection(pane, 1);
+        Pump(root, clock, platform);
+        var group = root.RootElement.ByClass("body-font-group");
+        Assert.Contains("on", group.ElementChildren[2].GetAttribute("class")!.Split(' '));
+        Assert.DoesNotContain("on", group.ElementChildren[0].GetAttribute("class")!.Split(' '));
+    }
+
+    private static Element ClickElement(UIRoot root, HeadlessWindow window, ManualUIClock clock, HeadlessPlatform platform, Element element)
+    {
+        var rect = element.GetBoundingClientRect();
+        var point = new AwAUI.Point(rect.X + rect.Width / 2, rect.Y + rect.Height / 2);
+        window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+        window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+        Pump(root, clock, platform);
+        return element;
+    }
+
     private static Element ClickElement(UIRoot root, HeadlessWindow window, ManualUIClock clock, HeadlessPlatform platform, string className)
     {
         var element = root.RootElement.CollectByClass(className).First();

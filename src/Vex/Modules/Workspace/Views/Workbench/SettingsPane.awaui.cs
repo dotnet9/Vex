@@ -57,8 +57,10 @@ public sealed partial class SettingsPane
     private static readonly string[] MotionKeys = [Lang.SettingsPane.MotionFull, Lang.SettingsPane.MotionReduced, Lang.SettingsPane.MotionOff];
     private static readonly string[] RadiusKeys = [Lang.SettingsPane.RadiusSquare, Lang.SettingsPane.RadiusCompact, Lang.SettingsPane.RadiusStandard];
     private static readonly int[] Choices = [0, 1, 2];
-    private static readonly int[] EncodingChoices = [0, 1, 2];
-    private static readonly string[] EncodingKeys = ["utf-8", "utf-8-bom", "GB18030"];
+    private static readonly int[] BodyFontChoices = [0, 1, 2];
+    private static readonly string[] BodyFontKeys = ["system", "serif", "mono"];
+    private static readonly string[] BodyFontLabelKeys = [Lang.SettingsPane.PrefSystemFont, Lang.SettingsPane.PrefSerifFont, Lang.SettingsPane.PrefMonoFont];
+    private static readonly int[] EncodingChoices = [0, 1, 2];    private static readonly string[] EncodingKeys = ["utf-8", "utf-8-bom", "GB18030"];
     private static readonly string[] EncodingLabelKeys = [Lang.SettingsPane.EncodingUtf8, Lang.SettingsPane.EncodingUtf8Bom, Lang.SettingsPane.EncodingGb18030];
     private static readonly int[] NewlineChoices = [0, 1, 2];
     private static readonly string[] NewlineKeys = ["system", "lf", "crlf"];
@@ -95,6 +97,7 @@ public sealed partial class SettingsPane
         RefreshMcpPort();
         _token.Value = Vex.Modules.Mcp.Services.McpTokenService.Current;
         _tokenError.Value = string.Empty;
+        LoadBodyFont();
         LoadLinkSettings();
         UpdateLabels();
         _color.Value = Options.Color;
@@ -389,6 +392,7 @@ public sealed partial class SettingsPane
     private readonly State<string> _token = new(string.Empty);
     private readonly State<bool> _tokenRevealed = new(false);
     private readonly State<string> _tokenError = new(string.Empty);
+    private readonly State<string> _bodyFont = new("system");
 
     private void RefreshMcpPort()
     {
@@ -404,6 +408,19 @@ public sealed partial class SettingsPane
     }
 
     private void ToggleTokenReveal() => _tokenRevealed.Value = !_tokenRevealed.Peek();
+
+    private void LoadBodyFont()
+    {
+        _bodyFont.Value = Vex.Core.Services.AppSettingsStore.Shared.Current.BodyFont ?? "system";
+    }
+
+    private void SetBodyFont(string value)
+    {
+        if (_bodyFont.Peek() == value) return;
+        _bodyFont.Value = value;
+        Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with { BodyFont = value });
+        Vm.SetEditorPreferences(Vm.EditorFontSize, Vex.Modules.Appearance.Services.TypographyService.EditorFontStack(value));
+    }
 
     private void SetMcpToken(string value)
     {
