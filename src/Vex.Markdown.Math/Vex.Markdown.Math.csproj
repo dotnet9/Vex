@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AwAUI" />
+    <PackageReference Include="AwAUI.Arc.StreamMark" />
+    <PackageReference Include="CSharpMath" />
+    <PackageReference Include="CSharpMath.Rendering" />
+    <PackageReference Include="CodeWF.Toolkit.Logging" />
+  </ItemGroup>
+</Project>

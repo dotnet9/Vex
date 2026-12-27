@@ -8,13 +8,14 @@ using CSharpMath.Display.Displays;
 using CSharpMath.Rendering.BackEnd;
 using StreamMark.AwAUI.Extensions;
 
-namespace Vex.Modules.Workspace.Services;
+namespace Vex.FormulaMath;
 
-public sealed class CSharpMathRenderer : IMathRenderer
+public sealed class FormulaRenderer : IMathRenderer
 {
-    public static CSharpMathRenderer Instance { get; } = new();
+    public static FormulaRenderer Instance { get; } = new();
 
     internal const float LayoutPointSize = 100f;
+    internal static readonly Lock DrawGate = new();
     private static readonly Fonts LayoutFonts = new([], LayoutPointSize);
     private static readonly Lock LayoutGate = new();
 
@@ -34,39 +35,42 @@ public sealed class CSharpMathRenderer : IMathRenderer
             {
                 var line = Typesetter.CreateLine(mathList, LayoutFonts, TypesettingContext.Instance,
                     display ? LineStyle.Display : LineStyle.Text);
-                return new CSharpMathLayout(line);
+                return new FormulaLayout(line);
             }
         }
         catch (Exception ex)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[FormulaRenderer] {ex.Message}", ex);
             error = ex.Message;
             return null;
         }
     }
 }
 
-public sealed class CSharpMathLayout : MathLayout
+public sealed class FormulaLayout : MathLayout
 {
     private readonly ListDisplay<Fonts, Glyph> _display;
 
-    internal CSharpMathLayout(ListDisplay<Fonts, Glyph> display)
+    internal FormulaLayout(ListDisplay<Fonts, Glyph> display)
     {
         _display = display;
         _display.Position = new System.Drawing.PointF(0f, 0f);
     }
 
-    public override double Width => _display.Width / CSharpMathRenderer.LayoutPointSize;
-    public override double Ascent => _display.Ascent / CSharpMathRenderer.LayoutPointSize;
-    public override double Descent => _display.Descent / CSharpMathRenderer.LayoutPointSize;
+    internal ListDisplay<Fonts, Glyph> Display => _display;
+
+    public override double Width => _display.Width / FormulaRenderer.LayoutPointSize;
+    public override double Ascent => _display.Ascent / FormulaRenderer.LayoutPointSize;
+    public override double Descent => _display.Descent / FormulaRenderer.LayoutPointSize;
 
     public override void Draw(DrawingContext context, Point origin, double fontSize, Brush foreground)
     {
         var color = foreground is SolidColorBrush solid ? solid.Color : AwAUI.Color.Black;
-        var scale = (float)(fontSize / CSharpMathRenderer.LayoutPointSize);
+        var scale = (float)(fontSize / FormulaRenderer.LayoutPointSize);
         context.Save();
-        context.Translate(origin.X, origin.Y + (float)(Descent * fontSize));
+        context.Translate(origin.X, origin.Y + (float)(Ascent * fontSize));
         context.Transform(new System.Numerics.Matrix3x2(scale, 0f, 0f, -scale, 0f, 0f));
-        _display.Draw(new GraphicsContext(new MathCanvas(context, color), null));
+        _display.Draw(new GraphicsContext(new FormulaCanvas(context, color), null));
         context.Restore();
     }
 }

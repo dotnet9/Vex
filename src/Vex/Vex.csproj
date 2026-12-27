@@ -15,6 +15,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Vex.Markdown.Extra/Vex.Markdown.Extra.csproj" />
+    <ProjectReference Include="../Vex.Markdown.Math/Vex.Markdown.Math.csproj" />
     <ProjectReference Include="..\Vex.Core\Vex.Core.csproj" />
     <ProjectReference Include="..\Vex.Export\Vex.Export.csproj" />
     <ProjectReference Include="..\Vex.Git\Vex.Git.csproj" />
@@ -30,8 +31,6 @@
     <PackageReference Include="AwAUI.Arc.Markdown" />
     <PackageReference Include="AwAUI.Arc.StreamMark" />
     <PackageReference Include="AwAUI.Arc.StreamMark.Mermaid" />
-    <PackageReference Include="CSharpMath" />
-    <PackageReference Include="CSharpMath.Rendering" />
 
     <PackageReference Include="CodeWF.Toolkit.EventBus" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />

@@ -12,6 +12,7 @@ using StreamMark.AwAUI.Images;
 using StreamMark.AwAUI.Themes;
 using StreamMark.Core.Model;
 using StreamMark.Core.Parsing;
+using Vex.FormulaMath;
 
 namespace Vex.Export;
 
@@ -89,6 +90,7 @@ public static class MarkdownPngRenderer
         });
         var baseUri = sourceUri is null ? null : new Uri(sourceUri, ".").AbsoluteUri;
         var hasLocalImages = PreloadLocalImages(document.Markdown, baseUri, images, (int)Math.Ceiling(Math.Max(1, width - 48) * scale));
+        var hasMath = HasMath(document.Markdown);
         using var host = new UIHost(window, renderer, CreateTextEngine(style), platform.Dispatcher);
         host.Root.Clock = clock;
         host.UseFluentTheme();
@@ -97,7 +99,7 @@ public static class MarkdownPngRenderer
         {
             Text = document.Markdown,
             FontSize = style.BodyFontSize,
-            Services = new MarkdownServices { Images = images, Plugins = Markdown.DefaultServices.Plugins },
+            Services = new MarkdownServices { Images = images, Plugins = Markdown.DefaultServices.Plugins, Math = FormulaRenderer.Instance },
             ImageBaseUri = baseUri,
             InlineStyle = "flex-shrink:0;width:100%;",
             OnReady = component =>
@@ -139,6 +141,15 @@ public static class MarkdownPngRenderer
                 for (var settle = 0; settle < 2; settle++)
                 {
                     Thread.Sleep(5);
+                    clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                }
+            }
+            if (hasMath)
+            {
+                for (var settle = 0; settle < 12; settle++)
+                {
+                    Thread.Sleep(15);
                     clock.Advance(platform.FrameInterval);
                     platform.RunFrame();
                 }
@@ -323,6 +334,85 @@ public static class MarkdownPngRenderer
         }
 
         return "Microsoft YaHei UI";
+    }
+
+    private static bool HasMath(string markdown)
+    {
+        if (string.IsNullOrWhiteSpace(markdown) || !markdown.Contains('$')) return false;
+        try
+        {
+            return HasMath(MarkdownParser.Parse(markdown));
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[MarkdownPngRenderer.HasMath] {error.Message}", error);
+            return false;
+        }
+    }
+
+    private static bool HasMath(IEnumerable<MarkdownBlock> blocks)
+    {
+        foreach (var block in blocks)
+        {
+            switch (block)
+            {
+                case MathBlock:
+                    return true;
+                case ParagraphBlock paragraph:
+                    if (HasMathInline(paragraph.Content)) return true;
+                    break;
+                case HeadingBlock heading:
+                    if (HasMathInline(heading.Content)) return true;
+                    break;
+                case TableBlock table:
+                    foreach (var row in table.Rows)
+                    {
+                        foreach (var cell in row.Cells)
+                        {
+                            if (HasMathInline(cell)) return true;
+                        }
+                    }
+                    break;
+                case QuoteBlock quote:
+                    if (HasMath(quote.Children)) return true;
+                    break;
+                case AlertBlock alert:
+                    if (HasMath(alert.Children)) return true;
+                    break;
+                case ListBlock list:
+                    foreach (var item in list.Items)
+                    {
+                        if (HasMath(item.Children)) return true;
+                    }
+                    break;
+                case DefinitionListBlock definitions:
+                    foreach (var entry in definitions.Items)
+                    {
+                        foreach (var term in entry.Terms)
+                        {
+                            if (HasMathInline(term)) return true;
+                        }
+                        if (HasMath(entry.Definitions)) return true;
+                    }
+                    break;
+                case CustomContainerBlock container:
+                    if (HasMath(container.Children)) return true;
+                    break;
+                case HtmlBoxBlock htmlBox:
+                    if (HasMath(htmlBox.Children)) return true;
+                    break;
+            }
+        }
+        return false;
+    }
+
+    private static bool HasMathInline(InlineContent content)
+    {
+        foreach (var obj in content.Objects)
+        {
+            if (obj.Kind == InlineObjectKind.Math) return true;
+        }
+        return false;
     }
 
     private static bool PreloadLocalImages(string markdown, string? baseUri, ImagePipeline images, int decodeWidth)

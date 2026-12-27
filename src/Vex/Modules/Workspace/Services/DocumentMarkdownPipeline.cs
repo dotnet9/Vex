@@ -6,6 +6,7 @@ using StreamMark.AwAUI;
 using StreamMark.AwAUI.Extensions;
 using StreamMark.AwAUI.Images;
 using StreamMark.AwAUI.Plugins;
+using Vex.FormulaMath;
 using Vex.Modules.Appearance.Services;
 
 namespace Vex.Modules.Workspace.Services;
@@ -133,8 +134,8 @@ public sealed class DocumentMarkdownPipeline : IDisposable
         var menuText = new Func<StreamMark.AwAUI.Selection.MarkdownMenuCommand, string>(command =>
             MenuTextResolver?.Invoke(command) ?? StreamMark.AwAUI.Selection.MarkdownContextMenu.DefaultText(command));
         return images is null
-            ? new MarkdownServices { Plugins = plugins, Links = links, Math = CSharpMathRenderer.Instance, ContextMenu = !_instant, MenuText = menuText }
-            : new MarkdownServices { Plugins = plugins, Links = links, Math = CSharpMathRenderer.Instance, Images = images, ContextMenu = !_instant, MenuText = menuText };
+            ? new MarkdownServices { Plugins = plugins, Links = links, Math = FormulaRenderer.Instance, ContextMenu = !_instant, MenuText = menuText }
+            : new MarkdownServices { Plugins = plugins, Links = links, Math = FormulaRenderer.Instance, Images = images, ContextMenu = !_instant, MenuText = menuText };
     }
 
     public void Dispose()

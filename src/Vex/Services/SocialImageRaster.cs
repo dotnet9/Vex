@@ -4,7 +4,7 @@ using AwAUI.Graphics;
 using AwAUI.Imaging;
 using AwAUI.Render;
 using StreamMark.AwAUI.Extensions;
-using Vex.Modules.Workspace.Services;
+using Vex.FormulaMath;
 
 namespace Vex.Services;
 
@@ -36,7 +36,7 @@ public static class SocialImageRaster
     {
         try
         {
-            var renderer = CSharpMathRenderer.Instance;
+            var renderer = FormulaRenderer.Instance;
             var display = latex.Contains('\n') || latex.Length > 40;
             var layout = renderer.Layout(latex, display, out _);
             if (layout is null) return null;

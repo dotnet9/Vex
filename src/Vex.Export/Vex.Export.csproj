@@ -5,6 +5,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Vex.Markdown.Math\Vex.Markdown.Math.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="AwAUI.Arc.Markdown" />
     <PackageReference Include="AwAUI.Arc.StreamMark" />
     <PackageReference Include="AwAUI.Headless" />

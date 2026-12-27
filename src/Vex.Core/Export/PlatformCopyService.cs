@@ -145,7 +145,7 @@ public static class PlatformCopyService
         "<pre><code class=\"language-mermaid\">([\\s\\S]*?)</code></pre>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     private static readonly Regex MathSpanRegex = new(
-        "<span class=\"vex-math\" data-latex=\"([^\"]*)\">[\\s\\S]*?</span>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        "<span class=\"vex-math[^\"]*\" data-latex=\"([^\"]*)\"[^>]*>[\\s\\S]*?</span>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     private static readonly Regex ImageSrcRegex = new(
         "<img\\s+src=\"([^\"]*)\"[^>]*>", RegexOptions.Compiled | RegexOptions.IgnoreCase);

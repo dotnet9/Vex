@@ -4,16 +4,17 @@ using AwAUI;
 using AwAUI.Graphics;
 using CSharpMath.Rendering.FrontEnd;
 using CSharpMathColor = System.Drawing.Color;
+using Path = CSharpMath.Rendering.FrontEnd.Path;
 
-namespace Vex.Modules.Workspace.Services;
+namespace Vex.FormulaMath;
 
-internal sealed class MathCanvas : ICanvas
+internal sealed class FormulaCanvas : ICanvas
 {
     private readonly DrawingContext _context;
     private readonly CSharpMathColor _defaultColor;
     private CSharpMathColor? _currentColor;
 
-    public MathCanvas(DrawingContext context, AwAUI.Color defaultColor)
+    public FormulaCanvas(DrawingContext context, AwAUI.Color defaultColor)
     {
         _context = context;
         _defaultColor = ToCSharpMath(defaultColor);
@@ -30,7 +31,7 @@ internal sealed class MathCanvas : ICanvas
         ? AwAUI.Color.FromRgba(c.R, c.G, c.B, c.A)
         : FromCSharpMath(_defaultColor);
 
-    public Path StartNewPath() => new MathPath(_context, EffectiveColor, CurrentStyle);
+    public Path StartNewPath() => new FormulaPath(_context, EffectiveColor, CurrentStyle);
 
     public void DrawLine(float x1, float y1, float x2, float y2, float lineThickness)
     {
@@ -52,21 +53,21 @@ internal sealed class MathCanvas : ICanvas
     public void Restore() => _context.Restore();
 
     internal static CSharpMathColor ToCSharpMath(AwAUI.Color c) =>
-        CSharpMathColor.FromArgb((int)Math.Round(c.A * 255f), (int)Math.Round(c.R * 255f),
-            (int)Math.Round(c.G * 255f), (int)Math.Round(c.B * 255f));
+        CSharpMathColor.FromArgb((int)MathF.Round(c.A * 255f), (int)MathF.Round(c.R * 255f),
+            (int)MathF.Round(c.G * 255f), (int)MathF.Round(c.B * 255f));
 
     internal static AwAUI.Color FromCSharpMath(CSharpMathColor c) =>
         AwAUI.Color.FromRgba(c.R, c.G, c.B, c.A);
 }
 
-internal sealed class MathPath : Path
+internal sealed class FormulaPath : Path
 {
     private readonly DrawingContext _context;
     private readonly AwAUI.Color _color;
     private readonly PaintStyle _style;
     private readonly PathBuilder _builder = new();
 
-    public MathPath(DrawingContext context, AwAUI.Color color, PaintStyle style)
+    public FormulaPath(DrawingContext context, AwAUI.Color color, PaintStyle style)
     {
         _context = context;
         _color = color;

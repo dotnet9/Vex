@@ -3,10 +3,12 @@ using System.IO;
 using System.Text;
 using System.Threading.Tasks;
 using System.Collections.Immutable;
+using System.Globalization;
 using StreamMark.Core.Model;
 using StreamMark.Core.Parsing;
 using Vex.Core.FrontMatter;
 using Vex.Export;
+using Vex.FormulaMath;
 
 namespace Vex.Core.Export;
 
@@ -41,7 +43,8 @@ public static class ExportService
             if (format is "html" or "htm")
             {
                 var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
-                var body = RenderBlocks(blocks, url => RebaseImage(url, document.FilePath, destination));
+                var context = BuildRenderContext(url => RebaseImage(url, document.FilePath, destination), style);
+                var body = RenderBlocks(blocks, context);
                 await WriteAtomicallyAsync(destination, BuildHtmlDocument(result, body, css, watermark)).ConfigureAwait(false);
                 return;
             }
@@ -73,7 +76,8 @@ public static class ExportService
         {
             var result = FrontMatterService.Parse(document.Markdown);
             var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
-            var body = RenderBlocks(blocks, url => RebaseImage(url, document.FilePath, destination));
+            var context = BuildRenderContext(url => RebaseImage(url, document.FilePath, destination), style);
+            var body = RenderBlocks(blocks, context);
             await WriteAtomicallyAsync(destination,
                 BuildPrintDocument(result, body, printTitle, printFooter, css, style, watermark)).ConfigureAwait(false);
         });
@@ -111,32 +115,41 @@ public static class ExportService
     {
         var result = FrontMatterService.Parse(markdown);
         var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
-        return RenderBlocks(blocks);
+        return RenderBlocks(blocks, BuildRenderContext(null, null));
     }
 
-    private static string RenderBlocks(ImmutableArray<MarkdownBlock> blocks, Func<string, string>? imageUrl = null)
+    private const double DefaultBodyFontSize = 15;
+    private const double MathDisplayFontSizeFactor = 1.15;
+    private const string DefaultBodyColor = "#1f2328";
+
+    private static HtmlRenderContext BuildRenderContext(Func<string, string>? imageUrl, MarkdownExportStyle? style) =>
+        new(imageUrl, style?.BodyFontSize ?? DefaultBodyFontSize, style?.BodyColor ?? DefaultBodyColor);
+
+    private sealed record HtmlRenderContext(Func<string, string>? ImageUrl, double MathFontSize, string MathColor);
+
+    private static string RenderBlocks(ImmutableArray<MarkdownBlock> blocks, HtmlRenderContext context)
     {
         var builder = new StringBuilder();
         foreach (var block in blocks)
         {
-            AppendBlock(builder, block, imageUrl);
+            AppendBlock(builder, block, context);
         }
         return builder.ToString();
     }
 
-    private static void AppendBlock(StringBuilder builder, MarkdownBlock block, Func<string, string>? imageUrl)
+    private static void AppendBlock(StringBuilder builder, MarkdownBlock block, HtmlRenderContext context)
     {
         switch (block)
         {
             case HeadingBlock heading:
                 var level = Math.Clamp(heading.Level, 1, 6);
                 builder.Append("<h").Append(level).Append('>');
-                AppendInline(builder, heading.Content, imageUrl);
+                AppendInline(builder, heading.Content, context);
                 builder.Append("</h").Append(level).Append(">\n");
                 break;
             case ParagraphBlock paragraph:
                 builder.Append("<p>");
-                AppendInline(builder, paragraph.Content, imageUrl);
+                AppendInline(builder, paragraph.Content, context);
                 builder.Append("</p>\n");
                 break;
             case CodeBlock code:
@@ -153,7 +166,7 @@ public static class ExportService
                 builder.Append("<blockquote>\n");
                 foreach (var inner in quote.Children)
                 {
-                    AppendBlock(builder, inner, imageUrl);
+                    AppendBlock(builder, inner, context);
                 }
                 builder.Append("</blockquote>\n");
                 break;
@@ -161,22 +174,22 @@ public static class ExportService
                 builder.Append("<blockquote class=\"alert-").Append(Escape(alert.Kind)).Append("\">\n");
                 foreach (var inner in alert.Children)
                 {
-                    AppendBlock(builder, inner, imageUrl);
+                    AppendBlock(builder, inner, context);
                 }
                 builder.Append("</blockquote>\n");
                 break;
             case ListBlock list:
-                AppendList(builder, list, imageUrl);
+                AppendList(builder, list, context);
                 break;
             case TableBlock table:
-                AppendTable(builder, table, imageUrl);
+                AppendTable(builder, table, context);
                 break;
             case ThematicBreakBlock:
                 builder.Append("<hr>\n");
                 break;
             case MathBlock math:
-                builder.Append("<span class=\"vex-math\" data-latex=\"").Append(Escape(math.Latex))
-                    .Append("\">").Append(Escape(math.Latex)).Append("</span>").Append('\n');
+                AppendMath(builder, math.Latex, display: true, context);
+                builder.Append('\n');
                 break;
             case HtmlBlock html:
                 builder.Append(html.Html).Append('\n');
@@ -186,7 +199,36 @@ public static class ExportService
         }
     }
 
-    private static void AppendList(StringBuilder builder, ListBlock list, Func<string, string>? imageUrl)
+    private static void AppendMath(StringBuilder builder, string latex, bool display, HtmlRenderContext context)
+    {
+        var trimmed = latex.Trim();
+        var fontSize = display ? context.MathFontSize * MathDisplayFontSizeFactor : context.MathFontSize;
+        var graphic = FormulaSvg.TryRender(trimmed, display, fontSize, context.MathColor);
+        if (graphic is null)
+        {
+            builder.Append("<span class=\"vex-math\" data-latex=\"").Append(Escape(trimmed))
+                .Append("\">").Append(Escape(trimmed)).Append("</span>");
+            return;
+        }
+        builder.Append("<span class=\"vex-math");
+        if (display)
+        {
+            builder.Append(" vex-math-block");
+        }
+        builder.Append("\" data-latex=\"").Append(Escape(trimmed)).Append("\" style=\"");
+        if (display)
+        {
+            builder.Append("display:block;text-align:center;margin:12px 0;");
+        }
+        else
+        {
+            builder.Append("display:inline-block;vertical-align:-")
+                .Append(graphic.Descent.ToString("0.##", CultureInfo.InvariantCulture)).Append("px;");
+        }
+        builder.Append("\">").Append(graphic.Svg).Append("</span>");
+    }
+
+    private static void AppendList(StringBuilder builder, ListBlock list, HtmlRenderContext context)
     {
         builder.Append(list.IsOrdered ? "<ol>\n" : "<ul>\n");
         foreach (var item in list.Items)
@@ -199,11 +241,11 @@ public static class ExportService
             {
                 if (inner is ParagraphBlock paragraph && first)
                 {
-                    AppendInline(builder, paragraph.Content, imageUrl);
+                    AppendInline(builder, paragraph.Content, context);
                 }
                 else
                 {
-                    AppendBlock(builder, inner, imageUrl);
+                    AppendBlock(builder, inner, context);
                 }
                 first = false;
             }
@@ -212,7 +254,7 @@ public static class ExportService
         builder.Append(list.IsOrdered ? "</ol>\n" : "</ul>\n");
     }
 
-    private static void AppendTable(StringBuilder builder, TableBlock table, Func<string, string>? imageUrl)
+    private static void AppendTable(StringBuilder builder, TableBlock table, HtmlRenderContext context)
     {
         builder.Append("<table>\n<thead>\n<tr>");
         var header = table.Rows.FirstOrDefault(row => row.IsHeader);
@@ -221,7 +263,7 @@ public static class ExportService
             foreach (var cell in header.Cells)
             {
                 builder.Append("<th>");
-                AppendInline(builder, cell, imageUrl);
+                AppendInline(builder, cell, context);
                 builder.Append("</th>");
             }
         }
@@ -233,7 +275,7 @@ public static class ExportService
             foreach (var cell in row.Cells)
             {
                 builder.Append("<td>");
-                AppendInline(builder, cell, imageUrl);
+                AppendInline(builder, cell, context);
                 builder.Append("</td>");
             }
             builder.Append("</tr>\n");
@@ -241,7 +283,7 @@ public static class ExportService
         builder.Append("</tbody>\n</table>\n");
     }
 
-    private static void AppendInline(StringBuilder builder, InlineContent content, Func<string, string>? imageUrl)
+    private static void AppendInline(StringBuilder builder, InlineContent content, HtmlRenderContext context)
     {
         var text = content.Text;
         var spans = content.Spans.OrderBy(span => span.Start).ToList();
@@ -259,14 +301,13 @@ public static class ExportService
                 if (item.Kind == InlineObjectKind.Image)
                 {
                     var url = item.Value ?? "";
-                    builder.Append("<img src=\"").Append(Escape(imageUrl?.Invoke(url) ?? url))
+                    builder.Append("<img src=\"").Append(Escape(context.ImageUrl?.Invoke(url) ?? url))
                         .Append("\" alt=\"").Append(Escape(item.Alt ?? "")).Append("\">");
                 }
                 else if (item.Kind == InlineObjectKind.TaskCheckbox)
                     builder.Append(item.Flag ? "<input type=\"checkbox\" disabled checked>" : "<input type=\"checkbox\" disabled>");
                 else if (item.Kind == InlineObjectKind.Math)
-                    builder.Append("<span class=\"vex-math\" data-latex=\"").Append(Escape(item.Value ?? ""))
-                        .Append("\">").Append(Escape(item.Value ?? "")).Append("</span>");
+                    AppendMath(builder, item.Value ?? "", display: false, context);
                 else builder.Append(Escape(item.Value ?? item.Alt ?? ""));
                 index++;
                 continue;

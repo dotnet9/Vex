@@ -4,6 +4,7 @@ using System.Net;
 using System.Xml.Linq;
 using StreamMark.Core.Model;
 using StreamMark.Core.Parsing;
+using Vex.FormulaMath;
 
 namespace Vex.Export;
 
@@ -14,6 +15,8 @@ public static class MarkdownDocxExporter
     private const long EmuPerPixelAt96Dpi = 9525;
     private const long MaxImageWidthEmu = 9026L * 635L;
     private const int MaxImageBytes = 32 * 1024 * 1024;
+    private const double MathRasterScale = 2.0;
+    private const double MathDisplayFontSizeFactor = 1.15;
 
     private static readonly XNamespace W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
     private static readonly XNamespace R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -288,6 +291,9 @@ public static class MarkdownDocxExporter
             case CodeBlock code:
                 AddCodeBlock(body, code, style);
                 break;
+            case MathBlock math:
+                AddMathBlock(body, math, style, context);
+                break;
             case ThematicBreakBlock:
                 body.Add(CreateHorizontalRule(style));
                 break;
@@ -505,6 +511,27 @@ public static class MarkdownDocxExporter
         };
     }
 
+    private static void AddMathBlock(XElement body, MathBlock math, MarkdownExportStyle style, DocxExportContext context)
+    {
+        var paragraph = new XElement(W + "p");
+        if (context.TryCreateMathRun(math.Latex, display: true, style, out var run))
+        {
+            paragraph.Add(new XElement(W + "pPr",
+                new XElement(W + "spacing",
+                    new XAttribute(W + "before", "160"),
+                    new XAttribute(W + "after", "160")),
+                new XElement(W + "jc",
+                    new XAttribute(W + "val", "center"))));
+            paragraph.Add(run);
+        }
+        else
+        {
+            paragraph.Add(CreateTextRun(math.Latex));
+        }
+
+        body.Add(paragraph);
+    }
+
     private static void AddCodeBlock(XElement body, CodeBlock code, MarkdownExportStyle style)
     {
         var lines = code.Code.ReplaceLineEndings("\n").Split('\n');
@@ -685,6 +712,17 @@ public static class MarkdownDocxExporter
                     break;
                 case InlineObjectKind.TaskCheckbox:
                     yield return CreateTextRun(item.Flag ? "[x] " : "[ ] ");
+                    break;
+                case InlineObjectKind.Math:
+                    if (context.TryCreateMathRun(item.Value ?? string.Empty, display: false, style, out var mathRun))
+                    {
+                        yield return mathRun;
+                    }
+                    else
+                    {
+                        yield return CreateTextRun(item.Value ?? string.Empty);
+                    }
+
                     break;
                 default:
                     break;
@@ -1178,8 +1216,33 @@ public static class MarkdownDocxExporter
     private sealed class DocxExportContext(string? documentPath)
     {
         private int _imageIndex;
+        private readonly Dictionary<string, MathImagePart> _mathParts = new(StringComparer.Ordinal);
 
         public List<DocxImagePart> ImageParts { get; } = [];
+
+        public bool TryCreateMathRun(string latex, bool display, MarkdownExportStyle style, out XElement run)
+        {
+            run = null!;
+            if (string.IsNullOrWhiteSpace(latex)) return false;
+            var trimmed = latex.Trim();
+            var key = (display ? "block|" : "inline|") + trimmed;
+            if (!_mathParts.TryGetValue(key, out var part))
+            {
+                var fontSize = display ? style.BodyFontSize * MathDisplayFontSizeFactor : style.BodyFontSize;
+                var bitmap = FormulaImage.TryRenderPng(trimmed, display, fontSize, style.BodyColor, style.PageBackgroundColor, MathRasterScale);
+                if (bitmap is null) return false;
+                var imageId = ++_imageIndex;
+                part = new MathImagePart($"rIdImage{imageId}", $"media/image{imageId}.png", bitmap.PixelWidth, bitmap.PixelHeight);
+                _mathParts[key] = part;
+                ImageParts.Add(new DocxImagePart(part.RelationshipId, part.Target, bitmap.Png));
+            }
+
+            var logicalWidth = Math.Max(1, (int)Math.Round(part.PixelWidth / MathRasterScale));
+            var logicalHeight = Math.Max(1, (int)Math.Round(part.PixelHeight / MathRasterScale));
+            var (widthEmu, heightEmu) = CalculateImageSizeEmu(logicalWidth, logicalHeight);
+            run = CreateImageRun(part.RelationshipId, Path.GetFileName(part.Target), trimmed, ++_imageIndex, widthEmu, heightEmu);
+            return true;
+        }
 
         public bool TryCreateImageRun(InlineObject image, out XElement run)
         {
@@ -1306,6 +1369,8 @@ public static class MarkdownDocxExporter
     }
 
     private sealed record DocxImagePart(string RelationshipId, string Target, byte[] Bytes);
+
+    private sealed record MathImagePart(string RelationshipId, string Target, int PixelWidth, int PixelHeight);
 
     private static XDocument BuildWatermarkHeader(MarkdownWatermarkOptions watermark)
     {
