@@ -19,6 +19,7 @@ public sealed partial class SettingsPane
     public Action? McpToggleRequested { get; set; }
     public Func<IReadOnlyList<Vex.Modules.Mcp.Services.McpAuditEntry>>? AuditProvider { get; set; }
     public Vex.Core.Shell.IFolderLauncher FolderLauncher { get; set; } = Vex.Core.Shell.ShellFolderLauncher.Shared;
+    public Vex.Core.Services.IExternalEditorDetector EditorDetector { get; set; } = Vex.Core.Services.ExternalEditorDetectorFactory.Shared;
     private readonly State<int> _section = new(0);
     private readonly State<int> _mcpTab = new(0);
     private readonly State<bool> _editColor = new(false);
@@ -256,7 +257,7 @@ public sealed partial class SettingsPane
         _linkOpenMode.Value = string.IsNullOrWhiteSpace(settings.LinkOpenMode) ? "app" : settings.LinkOpenMode;
         _directoryAction.Value = settings.LinkDirectoryAction ?? "explorer";
         _externalEditorPath = settings.ExternalEditorPath ?? string.Empty;
-        var scanned = Vex.Core.Services.ExternalEditorScanner.Scan();
+        var scanned = EditorDetector.Detect();
         var names = scanned.Select(pair => pair.Name).ToList();
         var paths = scanned.Select(pair => pair.Path).ToList();
         if (!string.IsNullOrWhiteSpace(_externalEditorPath) && !paths.Contains(_externalEditorPath, StringComparer.OrdinalIgnoreCase))

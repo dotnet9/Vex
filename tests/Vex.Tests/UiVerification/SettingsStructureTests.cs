@@ -47,7 +47,7 @@ public sealed class SettingsStructureTests : IDisposable
         }
     }
 
-    private (UIRoot Root, WorkbenchViewModel Vm, SettingsPane Pane, ManualUIClock Clock, HeadlessPlatform Platform, HeadlessWindow Window) Mount()
+    private (UIRoot Root, WorkbenchViewModel Vm, SettingsPane Pane, ManualUIClock Clock, HeadlessPlatform Platform, HeadlessWindow Window) Mount(Vex.Core.Services.IExternalEditorDetector? editorDetector = null)
     {
         var store = new DocumentStore();
         var files = new FileTreeService(store);
@@ -59,7 +59,7 @@ public sealed class SettingsStructureTests : IDisposable
             theme, new WorkspaceRootsService(files),
             new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
             new AttachmentService());
-        var pane = new SettingsPane { Vm = vm };
+        var pane = new SettingsPane { Vm = vm, EditorDetector = editorDetector ?? new Vex.Core.Services.UnknownExternalEditorDetector() };
         var platform = new HeadlessPlatform { DefaultScale = 1 };
         var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1180, 760) });
         using var renderer = new SoftwareRenderBackend();
@@ -237,6 +237,26 @@ public sealed class SettingsStructureTests : IDisposable
     private sealed class FakeFolderLauncher(Func<string, bool> open) : Vex.Core.Shell.IFolderLauncher
     {
         public bool Open(string path) => open(path);
+    }
+
+    private sealed class FakeEditorDetector(params string[] names) : Vex.Core.Services.IExternalEditorDetector
+    {
+        public string Platform => "fake";
+
+        public IReadOnlyList<Vex.Core.Services.ExternalEditorInfo> Detect() =>
+            names.Select((name, index) => new Vex.Core.Services.ExternalEditorInfo(name, "X:\\fake\\" + index + "\\edit.exe")).ToArray();
+    }
+
+    [Fact]
+    public void GeneralSection_ExternalEditorDropdown_PrefillsDetectedEditors()
+    {
+        var detector = new FakeEditorDetector("Fake Editor", "Second Editor");
+        var (root, vm, pane, clock, platform, window) = Mount(detector);
+        SelectSection(pane, 0);
+        Pump(root, clock, platform);
+        var names = ((State<string[]>)typeof(SettingsPane).GetField("_editorNames", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(pane)!).Peek();
+        Assert.Contains("Fake Editor", names);
+        Assert.Contains("Second Editor", names);
     }
 
     private static int? ProbeInt(string name) =>
