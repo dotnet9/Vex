@@ -181,6 +181,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         _statusText = T(Lang.WorkbenchViewModel.WorkbenchReady);
         _titleText = BuildTitle();
         i18n.LanguageChanged += OnLanguageChanged;
+        Detachment.Changed += OnDetachmentChanged;
         EventBus.Default.Subscribe(this);
     }
 
@@ -2462,8 +2463,44 @@ public sealed class WorkbenchViewModel : ObservableObject
             RaisePropertyChanged(nameof(ShowEditor));
             RaisePropertyChanged(nameof(ShowPreview));
             RaisePropertyChanged(nameof(ShowMap));
+            Detachment.AutoReturnExcept(layout);
+            RaisePropertyChanged(nameof(IsViewDetached));
         }
     }
+
+    public ViewDetachmentService Detachment { get; } = new();
+
+    public bool IsViewDetached
+    {
+        get
+        {
+            var slot = ViewDetachmentService.SlotFor(Layout);
+            return slot.Length > 0 && Detachment.IsDetached(slot);
+        }
+    }
+
+    public bool DetachCurrentView()
+    {
+        var slot = ViewDetachmentService.SlotFor(Layout);
+        if (slot.Length == 0 || !Detachment.Detach(slot, DetachmentTitle(slot)))
+        {
+            SetStatus(T(Lang.WorkbenchView.WSFloat) + " · " + T(Lang.WorkbenchView.ErrorMessageActionFailed));
+            return false;
+        }
+        return true;
+    }
+
+    public bool ReturnDetachedView() => Detachment.Return(ViewDetachmentService.SlotFor(Layout));
+
+    public string DetachmentTitle(string slot)
+    {
+        var label = slot == ViewDetachmentService.MapSlot
+            ? T(Lang.WorkbenchToolbar.WSMap)
+            : T(Lang.WorkbenchToolbar.WSRead);
+        return label + " · " + (FileName ?? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle)) + " · Vex";
+    }
+
+    private void OnDetachmentChanged() => RaisePropertyChanged(nameof(IsViewDetached));
 
     private (int Offset, int Length) CaptureCaret()
     {

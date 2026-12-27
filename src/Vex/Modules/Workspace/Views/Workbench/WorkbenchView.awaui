@@ -123,23 +123,30 @@
                 else
                 {
                     <div class="view-area">
-                        @if (_layout.Value == "instant")
+                        @if (Vm.IsViewDetached)
+                        {
+                            <div class="view-detached">
+                                <text class="view-detached-text">@T(Lang.WorkbenchView.WSSeparate)</text>
+                                <Button Class="view-detached-back" @onclick="ReturnDetachedView">@T(Lang.WorkbenchView.WSReturn)</Button>
+                            </div>
+                        }
+                        else if (_layout.Value == "instant")
                         {
                             <InstantPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
                         }
-                        @if (_layout.Value is "three" or "source-render" or "source-map" or "instant-map")
+                        else if (_layout.Value is "three" or "source-render" or "source-map" or "instant-map")
                         {
                             <SplitWorkspace @key="_layout.Value" Vm="@Vm" Layout="@_layout.Value" LanguageVersion="@Vm.LanguageVersion" PreviewResized="ResizePreviewTools" />
                         }
-                        @if (_layout.Value == "source")
+                        else if (_layout.Value == "source")
                         {
                             <EditorPane Vm="@Vm" />
                         }
-                        @if (_layout.Value == "read")
+                        else if (_layout.Value == "read")
                         {
                             <PreviewPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
                         }
-                        @if (_layout.Value == "map")
+                        else if (_layout.Value == "map")
                         {
                             <MapPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
                         }
@@ -527,6 +534,37 @@
         min-height: 0px;
         min-width: 0px;
         display: flex;
+    }
+
+    .view-detached {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background-color: var(--bg);
+    }
+
+    .view-detached-text {
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--muted);
+    }
+
+    .view-detached .view-detached-back {
+        min-height: 30px;
+        padding: 4px 16px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background-color: var(--panel);
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .view-detached .view-detached-back:hover {
+        border-color: var(--accent);
+        color: var(--fg);
     }
 
     .workspace-welcome {

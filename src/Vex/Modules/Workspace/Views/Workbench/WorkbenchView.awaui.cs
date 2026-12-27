@@ -235,6 +235,10 @@ public sealed partial class WorkbenchView
         Vm.LinkConfirmationRequested += ConfirmLink;
         Vm.UpdateWindowMinimizeRequested += MinimizeUpdateWindow;
         Vm.UpdateWindowRestoreRequested += OpenUpdateWindow;
+        if (WindowManager is { SupportsMultipleWindows: true } manager)
+        {
+            Vm.Detachment.HostFactory = request => OpenDetachedViewWindow(manager, request);
+        }
         Vm.PropertyChanged += OnVmPropertyChanged;
         CodeWF.Toolkit.EventBus.EventBus.Default.Subscribe(this);
         Vm.StartWatching();
@@ -277,6 +281,8 @@ public sealed partial class WorkbenchView
         Vm.LinkConfirmationRequested -= ConfirmLink;
         Vm.UpdateWindowMinimizeRequested -= MinimizeUpdateWindow;
         Vm.UpdateWindowRestoreRequested -= OpenUpdateWindow;
+        Vm.Detachment.HostFactory = null;
+        Vm.Detachment.ReturnAll();
         Vm.PropertyChanged -= OnVmPropertyChanged;
         _guideActRun++;
         _guideActTimer?.Dispose();
@@ -2036,6 +2042,48 @@ public sealed partial class WorkbenchView
 
     private Window? _updateWindow;
 
+    private IViewDetachmentWindow OpenDetachedViewWindow(WindowManager manager, ViewDetachmentRequest request)
+    {
+        var key = ViewDetachmentService.WindowKey(request.Slot);
+        var window = manager.OpenOrActivate(key, () =>
+        {
+            var detached = new Window(new WindowOptions
+            {
+                Title = request.Title,
+                Size = new Size(880, 640),
+                Icon = AppIcon.TryLoad(),
+            })
+            {
+                Content = new DetachedViewWindow { Vm = Vm, Slot = request.Slot },
+            };
+            detached.Key = key;
+            return detached;
+        }, HostWindow);
+        return new DetachedWindowHandle(request.Slot, window);
+    }
+
+    private void ReturnDetachedView() => Vm.ReturnDetachedView();
+
+    private sealed class DetachedWindowHandle : IViewDetachmentWindow
+    {
+        private readonly Window _window;
+
+        public DetachedWindowHandle(string slot, Window window)
+        {
+            Slot = slot;
+            _window = window;
+            window.Closed += _ => Closed?.Invoke();
+        }
+
+        public string Slot { get; }
+
+        public event Action? Closed;
+
+        public void Activate() => _window.Activate();
+
+        public void Close() => _window.Close();
+    }
+
     private void MinimizeUpdateWindow() => _updateWindow?.Hide();
 
     private void OpenNewWindow()
@@ -2457,7 +2505,8 @@ public sealed partial class WorkbenchView
         }
         if (e.PropertyName == nameof(WorkbenchViewModel.DraftDetectionVersion)) Invalidate();
         if (e.PropertyName is nameof(WorkbenchViewModel.FocusVersion) or nameof(WorkbenchViewModel.LanguageVersion) or nameof(WorkbenchViewModel.FilePath)
-            or nameof(WorkbenchViewModel.IsGuiding) or nameof(WorkbenchViewModel.IsPresenting) or nameof(WorkbenchViewModel.IsWelcome))
+            or nameof(WorkbenchViewModel.IsGuiding) or nameof(WorkbenchViewModel.IsPresenting) or nameof(WorkbenchViewModel.IsWelcome)
+            or nameof(WorkbenchViewModel.IsViewDetached))
         {
             Invalidate();
         }
