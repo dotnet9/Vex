@@ -19,6 +19,7 @@ public sealed partial class SettingsPane
     public Action? GenerateTokenRequested { get; set; }
     public Action? McpToggleRequested { get; set; }
     public Func<IReadOnlyList<Vex.Modules.Mcp.Services.McpAuditEntry>>? AuditProvider { get; set; }
+    public Vex.Core.Shell.IFolderLauncher FolderLauncher { get; set; } = Vex.Core.Shell.ShellFolderLauncher.Shared;
     private readonly State<int> _section = new(0);
     private readonly State<int> _mcpTab = new(0);
     private readonly State<bool> _editColor = new(false);
@@ -334,6 +335,15 @@ public sealed partial class SettingsPane
 
     private void ToggleAutoSave() => Vm.SetAutoSave(!Vm.AutoSaveEnabled, Vm.AutoSaveDelayMilliseconds);
     private void SetDelay(double value) => Vm.SetAutoSave(Vm.AutoSaveEnabled, (int)Math.Round(value) * 1000);
+
+    private void OpenDataFolder()
+    {
+        var folder = Vex.Core.Shell.DataDirectoryService.Resolve();
+        if (!FolderLauncher.Open(folder))
+        {
+            Vm.SetStatus(T(Lang.GitViewModel.ErrorMessageCannotOpenFolder));
+        }
+    }
     private async void ChooseMcpDirectory()
     {
         if (Root?.Host?.Platform.Files is not { } storage) return;

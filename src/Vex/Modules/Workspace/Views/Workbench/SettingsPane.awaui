@@ -125,6 +125,7 @@
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
+                    <Button Class="pref-data-folder" @onclick="OpenDataFolder">@T(Lang.SettingsPane.PrefOpenDataFolder)</Button>
                     <text class="pref-section">@T(Lang.SettingsPane.DraftsSectionTitle)</text>
                     @if (_drafts.Length == 0)
                     {

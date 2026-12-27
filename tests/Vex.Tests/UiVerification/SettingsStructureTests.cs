@@ -209,6 +209,36 @@ public sealed class SettingsStructureTests : IDisposable
         Assert.Contains(vm.T(Lang.SettingsPane.McpErrorTokenShort), root.RootElement.ByClass("pref-page").TextContent);
     }
 
+    [Fact]
+    public void GeneralSection_OpenDataFolder_InvokesPlatformLauncher()
+    {
+        var (root, vm, pane, clock, platform, window) = Mount();
+        var launched = new List<string>();
+        pane.FolderLauncher = new FakeFolderLauncher(path => { launched.Add(path); return true; });
+        SelectSection(pane, 0);
+        Pump(root, clock, platform);
+        Assert.Contains(vm.T(Lang.SettingsPane.PrefOpenDataFolder), root.RootElement.ByClass("pref-page").TextContent);
+        ClickElement(root, window, clock, platform, "pref-data-folder");
+        Assert.Single(launched);
+        Assert.Equal(Path.GetDirectoryName(SettingsIsolation.StorePath), launched[0]);
+    }
+
+    [Fact]
+    public void GeneralSection_OpenDataFolder_FailureSetsStatus()
+    {
+        var (root, vm, pane, clock, platform, window) = Mount();
+        pane.FolderLauncher = new FakeFolderLauncher(_ => false);
+        SelectSection(pane, 0);
+        Pump(root, clock, platform);
+        ClickElement(root, window, clock, platform, "pref-data-folder");
+        Assert.Equal(vm.T(Lang.GitViewModel.ErrorMessageCannotOpenFolder), vm.StatusText);
+    }
+
+    private sealed class FakeFolderLauncher(Func<string, bool> open) : Vex.Core.Shell.IFolderLauncher
+    {
+        public bool Open(string path) => open(path);
+    }
+
     private static Element TokenInput(UIRoot root)
     {
         var box = root.RootElement.CollectByClass("mcp-token-input").First();
