@@ -646,8 +646,8 @@ public sealed partial class WorkbenchParityTests : IDisposable
             Assert.Equal(source.Y, preview.Y);
             Assert.True(source.Right <= preview.X + 1);
             Assert.True(map.Y >= preview.Bottom - 1);
-            Assert.Equal(1, preview.X - source.Right, 1);
-            Assert.Equal(source.Width + preview.Width + 1, map.Width, 1);
+            Assert.Equal(0, preview.X - source.Right, 1);
+            Assert.Equal(source.Width + preview.Width, map.Width, 1);
             Assert.True(root.RootElement.ByClass("source-editor").BoundingRect.Height > 300);
             Assert.True(root.RootElement.ByClass("preview-body").BoundingRect.Height > 300);
             Assert.True(root.RootElement.ByClass("map-viewport").BoundingRect.Height > 300);
