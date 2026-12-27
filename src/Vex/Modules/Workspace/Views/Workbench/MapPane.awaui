@@ -65,7 +65,7 @@
             }
         </Button>
     </div>
-    <div class="map-viewport" @ref="_viewport" tabindex="0" aria-label="@T(Lang.MapPane.MapViewportHint)" @onpointerdown="OnViewportPointerDown" @onpointermove="OnViewportPointerMove" @onpointerup="OnViewportPointerUp" @onwheel="OnViewportWheel" @onkeydown="OnViewportKeyDown">
+    <div class="map-viewport" @ref="_viewport" tabindex="0" aria-label="@Gesture(T(Lang.MapPane.MapViewportHint))" @onpointerdown="OnViewportPointerDown" @onpointermove="OnViewportPointerMove" @onpointerup="OnViewportPointerUp" @onwheel="OnViewportWheel" @onkeydown="OnViewportKeyDown">
         <PaintSurface Class="map-grid" @ref="_grid" Draw="DrawGrid" />
         @if (!InspectorVisible() && !_settingsVisible.Value && !_appearanceVisible.Value && Graph() is { } minimapGraph && minimapGraph.Width > 0)
         {

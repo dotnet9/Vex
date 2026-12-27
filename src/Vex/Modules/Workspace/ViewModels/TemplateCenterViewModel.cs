@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Vex.Modules.Workspace.Services;
+using Vex.Modules.Workspace.Views.Workbench;
 
 namespace Vex.Modules.Workspace.ViewModels;
 
@@ -237,8 +238,15 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
     {
         if (!CanApply || Preview is not { } preview || Selected is not { } selected) return false;
         workbench.SetMarkdown(preview.Body);
-        workbench.SetStatus(workbench.T(Lang.TemplateCenterViewModel.TemplateAppliedToast, selected.Name));
+        workbench.SetStatus(Gesture(workbench.T(Lang.TemplateCenterViewModel.TemplateAppliedToast, selected.Name)));
         return true;
+    }
+
+    internal static string Gesture(string text)
+    {
+        var mac = TitleBar.MacOSPlatform ?? OperatingSystem.IsMacOS();
+        var formatted = TitleBar.FormatGesture(text, mac);
+        return mac ? formatted.Replace("Ctrl", "⌘") : formatted;
     }
 
     public void Create(DocumentTemplate item)

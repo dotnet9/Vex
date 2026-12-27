@@ -1004,5 +1004,12 @@ public sealed partial class MapPane
 
     private string T(string key) => Vm.T(key);
 
+    private static string Gesture(string text)
+    {
+        var mac = TitleBar.MacOSPlatform ?? OperatingSystem.IsMacOS();
+        var formatted = TitleBar.FormatGesture(text, mac);
+        return mac ? formatted.Replace("Ctrl", "⌘") : formatted;
+    }
+
     private static string F(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 }
