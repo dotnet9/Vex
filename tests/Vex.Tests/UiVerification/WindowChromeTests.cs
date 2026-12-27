@@ -209,6 +209,75 @@ public sealed class WindowChromeTests
     }
 
     [Fact]
+    public void MenuGestureLabels_FollowPlatform()
+    {
+        var directory = Directory.CreateTempSubdirectory("vex-chrome-gesture-");
+        try
+        {
+            var vm = CreateViewModel(directory.FullName);
+            var platform = new HeadlessPlatform { DefaultScale = 1 };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
+            using var renderer = new SoftwareRenderBackend();
+            var clock = new ManualUIClock();
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            UIRoot? root = null;
+            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    root = host.Root;
+                    root.Clock = clock;
+                    host.UseFluentTheme();
+                    AwA.Arc.ArcTheme.Attach(host.Root);
+                }
+            };
+            var templates = new DocumentTemplates(Path.Combine(AppContext.BaseDirectory, "Templates"), Path.Combine(directory.FullName, "templates"));
+            using var session = lifetime.Attach(new Probe(vm, templates), []);
+            void Pump(int frames = 6)
+            {
+                for (var i = 0; i < frames; i++)
+                {
+                    clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                }
+            }
+            void Click(Element element)
+            {
+                var bounds = element.BoundingRect;
+                var point = new Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+            }
+            TitleBar.MacOSPlatform = true;
+            TitleBar.WindowsChromeOverride = true;
+            try
+            {
+                Pump(10);
+                Click(root!.RootElement.CollectByClass("tb-menuitem")[0]);
+                Pump();
+                Assert.Equal("⌘N", root.RootElement.CollectByClass("tb-gesture")[0].TextContent);
+                Assert.Equal("⌘W", root.RootElement.CollectByClass("tb-gesture").Last().TextContent);
+
+                TitleBar.MacOSPlatform = null;
+                Click(root.RootElement.CollectByClass("tb-menuitem")[0]);
+                Click(root.RootElement.CollectByClass("tb-menuitem")[0]);
+                Pump();
+                Assert.Equal("Ctrl+N", root.RootElement.CollectByClass("tb-gesture")[0].TextContent);
+                Assert.Equal("Ctrl+W", root.RootElement.CollectByClass("tb-gesture").Last().TextContent);
+            }
+            finally
+            {
+                TitleBar.MacOSPlatform = null;
+                TitleBar.WindowsChromeOverride = false;
+            }
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
+    }
+
+    [Fact]
     public void CornerHitResolver_MapsCornersAndDefaultsElsewhere()
     {
         Assert.Equal(WindowHitTestKind.ResizeNorthWest, CornerHitResolver.Resolve(4, 4, 1440, 900));

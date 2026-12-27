@@ -117,8 +117,16 @@ public sealed partial class TitleBar
     private Window? CurrentWindow => Root?.Host?.TopLevel;
     private bool IsFullScreen => CurrentWindow?.WindowState == WindowState.FullScreen;
     internal static bool WindowsChromeOverride;
-    public bool IsMacOS => OperatingSystem.IsMacOS() && !WindowsChromeOverride;
+    internal static bool? MacOSPlatform;
+    private static bool IsMacPlatform => MacOSPlatform ?? OperatingSystem.IsMacOS();
+    public bool IsMacOS => IsMacPlatform && !WindowsChromeOverride;
     private readonly State<double> _leadingInset = new(0);
+
+    private string Gesture(string shortcut) => FormatGesture(shortcut, IsMacPlatform);
+
+    internal static string FormatGesture(string shortcut, bool mac) => mac
+        ? shortcut.Replace("Ctrl+", "⌘").Replace("Shift+", "⇧").Replace("Alt+", "⌥")
+        : shortcut;
 
     private string T(string key) => Vm.T(key);
 
