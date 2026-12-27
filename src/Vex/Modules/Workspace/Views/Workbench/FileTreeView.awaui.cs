@@ -605,6 +605,12 @@ public sealed partial class FileTreeView
     private static readonly AwAUI.Svg.SvgDocument DocumentFallbackIcon = AwAUI.Svg.SvgDocument.Parse(
         "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/></svg>");
 
+    private const string FolderChevronOpen = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 9 6 6 6-6\"/></svg>";
+
+    private const string FolderChevronClosed = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 6 6 6-6 6\"/></svg>";
+
+    private const string FolderMoreIcon = "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"5\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"19\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/></svg>";
+
     private Node GitLead(string path)
     {
         var badge = Vm.GitBadgeFor(path);
@@ -662,8 +668,19 @@ public sealed partial class FileTreeView
             };
         }
         var separator = item.Header.LastIndexOf("  ", StringComparison.Ordinal);
-        var folderName = separator < 0 ? item.Header : item.Header[..separator];
         var isDropTarget = _dropTarget.Value == (string)item.Key;
+        var expanded = ExpandedFolders().Contains(item.Key);
+        var fold = new AwAUI.UI.Button
+        {
+            Class = "folder-fold",
+            AriaLabel = T(expanded ? Lang.FileTreeView.FolderFold : Lang.FileTreeView.FolderUnfold),
+            OnClick = e =>
+            {
+                e.StopPropagation();
+                ToggleFolder(item.Key);
+            },
+            Children = [MaterialIcon(expanded ? FolderChevronOpen : FolderChevronClosed, "folder-fold-ico")],
+        };
         return new AwAUI.UI.Div
         {
             Class = isDropTarget ? "folder-row drop-target" : "folder-row",
@@ -671,8 +688,7 @@ public sealed partial class FileTreeView
             Children =
             [
                 GitLead((string)item.Key),
-                MaterialIcon(IconCatalog.ResolveSvg(folderName, isFolder: true, expanded: false, light: !Vm.ThemeService.IsDark), "folder-ico folder-ico-closed"),
-                MaterialIcon(IconCatalog.ResolveSvg(folderName, isFolder: true, expanded: true, light: !Vm.ThemeService.IsDark), "folder-ico folder-ico-open"),
+                fold,
                 new AwAUI.UI.Text(separator < 0 ? item.Header : item.Header[..separator]) { Class = "folder-title" },
                 new AwAUI.UI.Text(separator < 0 ? string.Empty : item.Header[(separator + 2)..]) { Class = "folder-count" },
                 new AwAUI.UI.Button
@@ -684,10 +700,17 @@ public sealed partial class FileTreeView
                         e.StopPropagation();
                         OpenMenu((string)item.Key, false, e.Position);
                     },
-                    Children = [new AwAUI.UI.Text("⋮")],
+                    Children = [MaterialIcon(FolderMoreIcon, "folder-more-ico")],
                 },
             ],
         };
+    }
+
+    private void ToggleFolder(object key)
+    {
+        var keys = new HashSet<object>(ExpandedFolders());
+        if (!keys.Remove(key)) keys.Add(key);
+        OnExpandedKeysChanged(keys);
     }
 
     private Node RenderListRow(object? value)

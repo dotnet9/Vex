@@ -72,7 +72,7 @@
         flex-basis: 0px;
         min-height: 0px;
         overflow-y: auto;
-        padding: 3px 6px;
+        padding: 2px 6px 3px;
     }
 
 </style>
@@ -84,8 +84,12 @@
         background-color: transparent;
     }
 
+    .tree-pane > .tree-root-group {
+        width: calc(100% - 10px);
+    }
+
     .tree-pane > .tree-root-group + .tree-root-group {
-        margin-top: 6px;
+        margin-top: 5px;
     }
 
     .tree-pane .aw-tree-view [part="item"] {
@@ -98,7 +102,6 @@
         gap: 6px;
         border: none;
         min-height: 28px;
-        height: 28px;
         margin-bottom: 1px;
         padding: 0;
         border-radius: 6px;
@@ -160,30 +163,12 @@
     }
 
     .tree-pane .aw-tree-view [part="indicator"] {
-        width: 12px;
-        padding-left: 8px;
-        color: var(--muted);
-        border: none;
-        background-color: transparent;
-        box-shadow: none;
-        outline: none;
-    }
-
-    .tree-pane .aw-tree-view [part="indicator"] * {
-        border: none;
-        background-color: transparent;
-        box-shadow: none;
-        outline: none;
-    }
-
-    .tree-pane .aw-tree-view [part="indicator"]:not([data-state]) {
         display: none;
     }
 
     .tree-pane .aw-tree-view [part="label"] {
         flex: 1;
         min-width: 0;
-        height: 28px;
         overflow: hidden;
     }
 
@@ -193,31 +178,44 @@
         gap: 6px;
         width: 100%;
         min-width: 0;
-        height: 24px;
+        height: 30px;
+        margin-bottom: -1px;
         font-weight: 600;
         font-size: 12px;
         color: var(--fg);
         box-sizing: border-box;
-        padding: 0 8px;
+        padding: 0 10px 0 8px;
     }
 
-    .tree-pane .folder-ico {
+    .tree-pane .folder-row .folder-fold,
+    .tree-pane .folder-row .folder-more {
         flex-shrink: 0;
-        width: 0.85em;
-        height: 0.85em;
+        min-width: 22px;
+        width: 22px;
+        height: 22px;
+        min-height: 22px;
+        margin-left: 0;
+        padding: 0;
+        border: none;
+        border-radius: var(--vex-radius-xs);
         color: var(--muted);
+        background-color: transparent;
     }
 
-    .tree-pane .folder-ico-open {
-        display: none;
+    .tree-pane .folder-row .folder-more {
+        margin-left: auto;
     }
 
-    .tree-pane [aria-expanded="true"] .folder-ico-open {
-        display: block;
+    .tree-pane .folder-row .folder-fold:hover,
+    .tree-pane .folder-row .folder-more:hover {
+        color: var(--fg);
+        background-color: var(--hover);
     }
 
-    .tree-pane [aria-expanded="true"] .folder-ico-closed {
-        display: none;
+    .folder-fold-ico,
+    .folder-more-ico {
+        width: 13px;
+        height: 13px;
     }
 
     .tree-pane .git-lead {
@@ -259,34 +257,18 @@
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
+        line-height: 19.2px;
     }
 
     .folder-count {
         color: var(--muted);
-        font-size: 0.77em;
+        font-size: 10px;
         font-weight: 400;
-        margin-left: 12px;
+        line-height: 16px;
         padding: 0 7px;
         border-radius: 999px;
         background-color: var(--hover);
-        line-height: 16px;
         font-variant-numeric: tabular-nums;
-    }
-
-    .tree-pane .folder-row .folder-more {
-        margin-left: auto;
-        min-width: 24px;
-        width: 24px;
-        height: 24px;
-        min-height: 24px;
-        padding: 0;
-        color: var(--fg);
-        background-color: transparent;
-        border: none;
-    }
-
-    .tree-pane .folder-row .folder-more:hover {
-        background-color: var(--hover);
     }
 
     .tree-pane .file-badge {
@@ -334,7 +316,7 @@
         padding: 0 8px;
     }
 
-    .tree-pane .file-icon { flex-shrink: 0; width: 0.85em; height: 0.85em; }
+    .tree-pane .file-icon { flex-shrink: 0; width: 13px; height: 13px; }
 
     .file-row .file-name {
         font-size: inherit;
@@ -357,10 +339,14 @@
         min-height: 0px;
     }
 
+    .tree-pane .file-list [part="item"] {
+        padding: 0;
+    }
+
     .tree-pane .file-list-row {
         height: 28px;
         min-height: 28px;
-        padding: 0 7px;
+        padding: 0 8px;
         border-radius: 6px;
         color: var(--fg);
     }

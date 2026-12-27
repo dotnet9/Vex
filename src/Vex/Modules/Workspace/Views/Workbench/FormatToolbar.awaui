@@ -300,7 +300,7 @@
         flex: 1;
         min-width: 0;
         height: 100%;
-        padding: 0 20px;
+        padding: 0 20px 0 18px;
         display: flex;
         align-items: center;
         overflow-x: auto;
@@ -524,6 +524,7 @@
         border-radius: 12px;
         box-shadow: 0 16px 42px rgba(0, 0, 0, 0.18);
         overflow: hidden;
+        line-height: 1.6;
     }
 
     .dg-picker .dg-tabs {
@@ -533,7 +534,7 @@
         border-bottom: 1px solid var(--line);
     }
 
-    .dg-picker .dg-tab {
+    .ws-root .dg-picker .dg-tab {
         min-height: 28px;
         padding: 7px 14px 6px;
         border: none;
@@ -543,13 +544,14 @@
         color: var(--muted);
         font-size: 13px;
         font-weight: 400;
+        line-height: 1.6;
     }
 
-    .dg-picker .dg-tab:hover {
+    .ws-root .dg-picker .dg-tab:hover {
         color: var(--fg);
     }
 
-    .dg-picker .dg-tab.on {
+    .ws-root .dg-picker .dg-tab.on {
         color: var(--accent);
         border-bottom: 2px solid var(--accent);
         font-weight: 600;

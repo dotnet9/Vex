@@ -219,40 +219,44 @@
                 </svg>
                 <text class="inspector-kind">@InspectorKind()</text>
                 <Button Class="inspector-close" @onclick="CloseInspector" AriaLabel="@T(Lang.MapPane.ChapterCloseInspector)">
-                    <svg class="inspector-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <svg class="inspector-icon inspector-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                         <path d="M6 6l12 12M18 6L6 18" />
                     </svg>
                 </Button>
             </div>
             <div class="inspector-body">
-                @if (Vm.SelectedMapContent is { } content)
-                {
-                    <text class="map-content-title">@Vm.T(Lang.MapPane.MapFullContent, InspectorKind())</text>
-                    <text class="map-content-full">@content.Text</text>
-                }
-                else
-                {
-                    <text class="inspector-label">@T(Lang.MapPane.ChapterTitleLabel)</text>
-                    <div class="chapter-title-row" @onfocusout="ApplyTitleOnBlur">
-                        <span class="chapter-level">H@(ChapterLevel())</span>
-                        <TextBox Class="chapter-title-input" Id="@(PresentSection is null ? "chapter-title-input" : "slide-chapter-title-input")" @ref="_titleHost" Text="@_titleDraft.Value" TextChanged="OnTitleInput" OnSubmit="ApplyTitleOnSubmit" />
-                    </div>
-                    <div class="chapter-actions">
-                        <Button @onclick="AddSibling" IsEnabled="@AllowSibling()">@T(Lang.MapPane.ChapterAddSiblingBtn)</Button>
-                        <Button @onclick="AddChild" IsEnabled="@AllowChild()">@T(Lang.MapPane.ChapterAddChildBtn)</Button>
-                        <Button @onclick="FocusTitleInput">@T(Lang.MapPane.ChapterRenameBtn)</Button>
-                        <Button @onclick="Promote" IsEnabled="@AllowPromote()">@T(Lang.MapPane.ChapterPromoteBtn)</Button>
-                        <Button @onclick="Demote" IsEnabled="@AllowDemote()">@T(Lang.MapPane.ChapterDemoteBtn)</Button>
-                        <Button @onclick="MoveUp" IsEnabled="@AllowMoveUp()">@T(Lang.MapPane.ChapterMoveUpBtn)</Button>
-                        <Button @onclick="MoveDown" IsEnabled="@AllowMoveDown()">@T(Lang.MapPane.ChapterMoveDownBtn)</Button>
-                        <Button Class="chapter-delete-button" @onclick="RequestDelete" IsEnabled="@AllowDelete()">@T(Lang.MapPane.WSDeleteChapter)</Button>
-                    </div>
-                    <text class="inspector-label">@T(Lang.MapPane.ChapterBodyLabel)</text>
-                    <div @onfocusout="ApplyBodyOnBlur">
-                        <TextBox Class="chapter-body-input" Text="@_bodyDraft.Value" TextChanged="OnBodyInput" AcceptsReturn="true" Watermark="@T(Lang.MapPane.ChapterBodyNote)" />
-                    </div>
-                    <text class="chapter-body-note">@T(Lang.MapPane.ChapterBodyNote)</text>
-                }
+                <div class="inspector-content">
+                    @if (Vm.SelectedMapContent is { } content)
+                    {
+                        <text class="map-content-title">@Vm.T(Lang.MapPane.MapFullContent, InspectorKind())</text>
+                        <text class="map-content-full">@content.Text</text>
+                    }
+                    else
+                    {
+                        <div class="chapter-inspector">
+                            <text class="inspector-label">@T(Lang.MapPane.ChapterTitleLabel)</text>
+                            <div class="chapter-title-row" @onfocusout="ApplyTitleOnBlur">
+                                <span class="chapter-level">H@(ChapterLevel())</span>
+                                <TextBox Class="chapter-title-input" Id="@(PresentSection is null ? "chapter-title-input" : "slide-chapter-title-input")" @ref="_titleHost" Text="@_titleDraft.Value" TextChanged="OnTitleInput" OnSubmit="ApplyTitleOnSubmit" />
+                            </div>
+                            <div class="chapter-actions">
+                                <Button @onclick="AddSibling" IsEnabled="@AllowSibling()">@T(Lang.MapPane.ChapterAddSiblingBtn)</Button>
+                                <Button @onclick="AddChild" IsEnabled="@AllowChild()">@T(Lang.MapPane.ChapterAddChildBtn)</Button>
+                                <Button @onclick="FocusTitleInput">@T(Lang.MapPane.ChapterRenameBtn)</Button>
+                                <Button @onclick="Promote" IsEnabled="@AllowPromote()">@T(Lang.MapPane.ChapterPromoteBtn)</Button>
+                                <Button @onclick="Demote" IsEnabled="@AllowDemote()">@T(Lang.MapPane.ChapterDemoteBtn)</Button>
+                                <Button @onclick="MoveUp" IsEnabled="@AllowMoveUp()">@T(Lang.MapPane.ChapterMoveUpBtn)</Button>
+                                <Button @onclick="MoveDown" IsEnabled="@AllowMoveDown()">@T(Lang.MapPane.ChapterMoveDownBtn)</Button>
+                                <Button Class="chapter-delete-button" @onclick="RequestDelete" IsEnabled="@AllowDelete()">@T(Lang.MapPane.WSDeleteChapter)</Button>
+                            </div>
+                            <text class="inspector-label">@T(Lang.MapPane.ChapterBodyLabel)</text>
+                            <div @onfocusout="ApplyBodyOnBlur">
+                                <TextBox Class="chapter-body-input" Text="@_bodyDraft.Value" TextChanged="OnBodyInput" AcceptsReturn="true" Watermark="@T(Lang.MapPane.ChapterBodyNote)" />
+                            </div>
+                            <text class="chapter-body-note">@T(Lang.MapPane.ChapterBodyNote)</text>
+                        </div>
+                    }
+                </div>
             </div>
             <div class="inspector-foot">
                 <text class="inspector-line">@LineLabel()</text>
@@ -713,7 +717,7 @@
 
     .map-settings-pop.map-display-settings {
         top: 49px;
-        right: clamp(13px, calc(100% - 334px), 121px);
+        right: clamp(13px, calc(100% - 333px), 120px);
         width: min(320px, calc(100% - 27px));
         max-height: min(680px, calc(100% - 56px));
         padding: 14px;
@@ -904,7 +908,7 @@
         top: 45px;
         width: 282px;
         max-width: calc(100% - 20px);
-        max-height: calc(100% - 90px);
+        max-height: calc(100% - 60px);
         display: flex;
         flex-direction: column;
         background-color: var(--surface);
@@ -926,13 +930,18 @@
         flex-shrink: 0;
     }
 
+    .inspector-close-icon {
+        width: 16px;
+        height: 16px;
+    }
+
     .inspector-head {
         flex-shrink: 0;
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 13px;
-        background-color: var(--sidebar);
+        padding: 10px 13px;
+        background-color: var(--panel);
         border-bottom: 1px solid var(--line);
         font-size: 11px;
         color: var(--muted);
@@ -945,23 +954,26 @@
     }
 
     .inspector-body {
-        min-height: 0;
-        flex-shrink: 1;
-        overflow-y: auto;
-        padding: 26px 14px 16px;
+        flex-shrink: 0;
+        padding: 14px;
         display: flex;
         flex-direction: column;
-        gap: 7px;
     }
 
-    .inspector-body > div, .inspector-body > text {
+    .inspector-content {
         flex-shrink: 0;
+        max-height: 230px;
+        overflow-y: auto;
+    }
+
+    .chapter-inspector {
+        padding-top: 12px;
     }
 
     .map-content-title {
         font-size: 13px;
         font-weight: 600;
-        margin-bottom: 5px;
+        line-height: 1.6;
         color: var(--fg);
     }
 
@@ -976,6 +988,8 @@
     .inspector-label {
         color: var(--muted);
         font-size: 11px;
+        line-height: 1.85;
+        margin-bottom: 7px;
     }
 
     .chapter-title-row {
@@ -986,6 +1000,7 @@
 
     .chapter-level {
         font-size: 10px;
+        line-height: 1.85;
         color: var(--accent);
         background-color: var(--accent-soft);
         padding: 5px 7px;
@@ -997,7 +1012,7 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 5px;
-        margin: 4px 0 8px;
+        margin: 11px 0 15px;
     }
 
     .chapter-body-note {
@@ -1215,12 +1230,14 @@
 
     .ws-root .map-settings-body .aw-button.map-settings-reset {
         align-self: flex-start;
-        min-height: 32px;
+        min-height: 36px;
+        margin-top: -2px;
         font-size: 13px;
         font-weight: 600;
+        line-height: 1.6;
         background-color: transparent;
         border: none;
-        padding: 4px 8px;
+        padding: 6px 8px;
         border-radius: 4px;
     }
 
@@ -1240,14 +1257,15 @@
     }
 
     .ws-root .inspector-foot .aw-button.inspector-locate {
-        border-radius: 6px;
-        background-color: var(--sidebar);
-        color: var(--fg);
-        gap: 5px;
-        padding: 4px 8px;
+        border-radius: var(--vex-radius-sm);
+        background-color: var(--panel);
+        color: var(--muted);
+        gap: 6px;
+        padding: 2px 12px;
         min-height: 28px;
         font-size: 12px;
         font-weight: 400;
+        line-height: 1.6;
     }
 
     .ws-root .inspector-body .chapter-body-input {
@@ -1269,6 +1287,8 @@
     .ws-root .inspector-body .chapter-actions .aw-button {
         font-size: 11px;
         font-weight: 400;
+        line-height: 1.85;
+        min-height: 0;
         padding: 5px 4px;
         border: 1px solid var(--line);
         border-radius: 4px;
@@ -1276,7 +1296,7 @@
     }
 
     .ws-root .inspector-body .chapter-actions .aw-button:not(:disabled) {
-        color: var(--fg);
+        color: var(--muted);
     }
 
     .ws-root .inspector-body .chapter-actions .aw-button:hover:not(:disabled) {

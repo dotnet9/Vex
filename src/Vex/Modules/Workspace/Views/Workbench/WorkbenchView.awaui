@@ -250,9 +250,12 @@
                 <DialogScope Cancel="Vm.DismissDetectedDraft" />
                 <div class="dlg-body">
                     <text class="dlg-title">@T(Lang.SettingsPane.DraftsSectionTitle)</text>
-                    <text class="dlg-msg">@T(Lang.WorkbenchView.ReviewRecoveryHint)</text>
-                    <Button Class="review-toggle draft-toggle" @onclick="ToggleDraftPreview">
-                        <text>@(_draftPreviewVisible.Value ? "▾" : "▸") @(draft.FilePath is null ? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle) : System.IO.Path.GetFileName(draft.FilePath))</text>
+                    <text class="review-text">@T(Lang.WorkbenchView.ReviewRecoveryHint)</text>
+                    <Button Class="review-toggle draft-toggle" aria-expanded="@(_draftPreviewVisible.Value ? "true" : "false")" @onclick="ToggleDraftPreview">
+                        <svg class="review-toggle-mark" viewBox="0 0 8 8" width="8" height="8" fill="currentColor">
+                            <path d="M0 0L8 4L0 8Z" />
+                        </svg>
+                        <text>@(draft.FilePath is null ? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle) : System.IO.Path.GetFileName(draft.FilePath))</text>
                     </Button>
                     @if (_draftPreviewVisible.Value)
                     {
@@ -274,30 +277,69 @@
                 <DialogScope Cancel="CancelConflict" />
                 <div class="dlg-body">
                     <text class="dlg-title">@Vm.T(Lang.WorkbenchView.CompareDocument, Vm.FileName ?? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle))</text>
-                    <text class="dlg-msg">@T(Lang.WorkbenchView.ReviewExternalHint)</text>
+                    <text class="review-text">@T(Lang.WorkbenchView.ReviewExternalHint)</text>
                     @if (_comparison is { } comparison)
                     {
-                        <text class="dlg-msg">@(comparison.FirstDifference == 0 ? T(Lang.WorkbenchView.CompareSame) : Vm.T(Lang.WorkbenchView.CompareFirstLine, comparison.FirstDifference))</text>
+                        <text class="review-text">@(comparison.FirstDifference == 0 ? T(Lang.WorkbenchView.CompareSame) : Vm.T(Lang.WorkbenchView.CompareFirstLine, comparison.FirstDifference))</text>
                         <div class="review-versions">
                             <div class="review-column">
-                                <text>@T(Lang.WorkbenchView.ReviewCurrent)</text>
+                                <text class="review-heading">@T(Lang.WorkbenchView.ReviewCurrent)</text>
                                 <div class="review-body">
-                                    <text>@comparison.Context</text>
-                                    <text class="review-change">@(comparison.Current.Length == 0 ? T(Lang.WorkbenchView.CompareEnd) : comparison.Current)</text>
+                                    @if (comparison.ContextStart > 0)
+                                    {
+                                        <text class="review-context">@Vm.T(Lang.WorkbenchView.CompareContext, comparison.ContextStart)</text>
+                                    }
+                                    @foreach (var i in Enumerable.Range(0, comparison.ContextLines.Length))
+                                    {
+                                        <text class="review-line" @key="@("c" + i)">@comparison.ContextLines[i]</text>
+                                    }
+                                    @if (comparison.CurrentLines.Length == 0)
+                                    {
+                                        <text class="review-change">@T(Lang.WorkbenchView.CompareEnd)</text>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var i in Enumerable.Range(0, comparison.CurrentLines.Length))
+                                        {
+                                            <text @key="@("m" + i)" class="@(comparison.CurrentLines[i].Length == 0 ? "review-change empty" : "review-change")">@comparison.CurrentLines[i]</text>
+                                        }
+                                    }
                                 </div>
                             </div>
                             <div class="review-column">
-                                <text>@T(Lang.WorkbenchView.ReviewExternal)</text>
+                                <text class="review-heading">@T(Lang.WorkbenchView.ReviewExternal)</text>
                                 <div class="review-body">
-                                    <text>@comparison.Context</text>
-                                    <text class="review-change">@(comparison.External.Length == 0 ? T(Lang.WorkbenchView.CompareEnd) : comparison.External)</text>
+                                    @if (comparison.ContextStart > 0)
+                                    {
+                                        <text class="review-context">@Vm.T(Lang.WorkbenchView.CompareContext, comparison.ContextStart)</text>
+                                    }
+                                    @foreach (var i in Enumerable.Range(0, comparison.ContextLines.Length))
+                                    {
+                                        <text class="review-line" @key="@("c" + i)">@comparison.ContextLines[i]</text>
+                                    }
+                                    @if (comparison.ExternalLines.Length == 0)
+                                    {
+                                        <text class="review-change">@T(Lang.WorkbenchView.CompareEnd)</text>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var i in Enumerable.Range(0, comparison.ExternalLines.Length))
+                                        {
+                                            <text @key="@("m" + i)" class="@(comparison.ExternalLines[i].Length == 0 ? "review-change empty" : "review-change")">@comparison.ExternalLines[i]</text>
+                                        }
+                                    }
                                 </div>
                             </div>
                         </div>
-                        <Button Class="review-toggle" @onclick="() => _fullComparison.Value = !_fullComparison.Peek()">@T(Lang.WorkbenchView.CompareFull)</Button>
+                        <Button Class="review-toggle" aria-expanded="@(_fullComparison.Value ? "true" : "false")" @onclick="() => _fullComparison.Value = !_fullComparison.Peek()">
+                            <svg class="review-toggle-mark" viewBox="0 0 8 8" width="8" height="8" fill="currentColor">
+                                <path d="M0 0L8 4L0 8Z" />
+                            </svg>
+                            <text>@T(Lang.WorkbenchView.CompareFull)</text>
+                        </Button>
                         @if (_fullComparison.Value)
                         {
-                            <div class="review-versions">
+                            <div class="review-versions review-full">
                                 <div class="review-body">
                                     <text>@_reviewCurrent</text>
                                 </div>
@@ -473,11 +515,13 @@
 
 <style>
     .ws-root {
+        box-sizing: border-box;
         height: 100vh;
         overflow: hidden;
         display: flex;
         flex-direction: column;
-        background-color: var(--bg);
+        padding: 0 1px 1px 0;
+        background-color: var(--panel);
         color: var(--fg);
     }
 
@@ -661,6 +705,7 @@
     .notice-hint {
         display: block;
         font-size: 12px;
+        line-height: 20.8px;
         color: var(--muted);
     }
 
@@ -895,6 +940,10 @@
         color: var(--fg);
     }
 
+    .sidebar-search .filter-text input {
+        padding: 0 1px;
+    }
+
     .search-empty, .search-results {
         flex: 1;
         min-height: 0;
@@ -997,39 +1046,77 @@
 
     .app-dialog.review-dialog {
         width: 620px;
-        max-width: 92vw;
-        max-height: 92vh;
+        max-width: calc(100vw - 32px);
+        max-height: calc(100vh - 32px);
         overflow-y: auto;
-        background: var(--surface);
+        background-color: var(--surface);
+        font-size: 14px;
+        line-height: 1.7;
     }
 
     .review-dialog .dlg-body {
-        gap: 12px;
+        gap: 0;
     }
 
     .review-dialog .dlg-title {
         font-size: 18px;
+        margin-bottom: 8px;
+    }
+
+    .review-dialog .review-text {
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--fg);
+        margin-bottom: 12px;
     }
 
     .review-dialog .review-toggle {
         align-self: flex-start;
+        gap: 4px;
+        margin-top: 12px;
+        min-height: 0;
         font-size: 13px;
+        font-weight: 400;
+        line-height: 1.7;
         color: var(--accent);
         border: none;
-        background: transparent;
+        background-color: transparent;
         padding: 0;
     }
 
-    .review-change {
-        background: var(--accent-soft);
-        border-left: 2px solid var(--accent);
-        padding-left: 8px;
+    .review-dialog .draft-toggle {
+        margin-top: 0;
+    }
+
+    .review-toggle-mark {
+        flex-shrink: 0;
+    }
+
+    .review-toggle[aria-expanded="true"] .review-toggle-mark {
+        transform: rotate(90deg);
+    }
+
+    .review-dialog .dlg-preview {
+        margin: 6px 0;
+    }
+
+    .review-dialog .dlg-actions {
+        gap: 6px;
+        margin-top: 16px;
+    }
+
+    .review-dialog .dlg-actions .aw-button {
+        font-weight: 400;
+        line-height: 1.7;
+    }
+
+    .review-dialog .dlg-actions .aw-button.primary {
+        font-weight: 600;
     }
 
     .review-versions {
         display: flex;
         gap: 12px;
-        height: min(190px, 29vh);
     }
 
     .review-column {
@@ -1037,21 +1124,55 @@
         min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: 8px;
+    }
+
+    .review-heading {
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.7;
     }
 
     .review-body {
-        flex: 1;
-        min-height: 0;
-        min-width: 0;
+        margin: 6px 0;
+        max-height: 180px;
         overflow: auto;
         padding: 12px;
-        gap: 12px;
         border: 1px solid var(--line);
-        border-radius: 6px;
+        border-radius: var(--vex-radius-xs);
         background-color: var(--code-bg);
+        font-size: 14px;
+        line-height: 1.7;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
+    }
+
+    .review-full .review-body {
+        font-size: 13px;
+    }
+
+    .review-context {
+        color: var(--muted);
+    }
+
+    .review-line {
+        min-height: 1.7em;
+    }
+
+    .review-change {
+        align-self: flex-start;
+        width: fit-content;
+        height: 19px;
+        margin: 2px 0 2.8px;
+        padding-left: 4px;
+        border-left: 2px solid var(--accent);
+        background-color: var(--accent-soft);
+        line-height: 19px;
+    }
+
+    .review-change.empty {
+        width: 2px;
+        padding-left: 0;
+        background-color: transparent;
     }
 
     .dlg-title {

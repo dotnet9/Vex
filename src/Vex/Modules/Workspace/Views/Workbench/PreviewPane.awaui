@@ -124,7 +124,7 @@
 
     .workspace-split .preview-body {
         max-width: max(800px, 42vw);
-        padding: 24px clamp(14px, 8%, 32px) 56px;
+        padding: 27px clamp(14px, 8%, 32px) 56px;
     }
 
     .md-frontmatter {

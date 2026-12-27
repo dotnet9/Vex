@@ -76,7 +76,7 @@
                         <Button Class="tb-item file-recent" @onclick='() => ShowSubmenu("recent")' @onpointerenter='() => ScheduleSubmenu("recent")' @onpointerleave="CancelRecentTimers">
                             <text class="tb-tick"></text>
                             <text class="tb-label">@T(Lang.TitleBar.OpenRecent)</text>
-                            <text class="tb-gesture">›</text>
+                            <svg class="tb-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 5 7 7-7 7" /></svg>
                         </Button>
                         @if (_submenu.Value == "recent")
                         {
@@ -111,7 +111,7 @@
                     </Button>
                     <Button Class="tb-item file-save-as" @onclick='() => RunCommand("file.save-as")' @onpointerenter="CloseSubmenu">
                         <text class="tb-tick"></text>
-                        <text class="tb-label">@T(Lang.WorkbenchView.WorkbenchSaveAs)</text>
+                        <text class="tb-label">@T(Lang.TitleBar.MenuSaveAs)</text>
                         <text class="tb-gesture">Ctrl+Shift+S</text>
                     </Button>
                     <Button Class="tb-item save-template" @onclick='() => RunCommand("file.save-template")' @onpointerenter="CloseSubmenu">
@@ -127,20 +127,44 @@
                         <Button Class="tb-item file-export" @onclick='() => ShowSubmenu("export")' @onpointerenter='() => ScheduleSubmenu("export")' @onpointerleave="CancelRecentTimers">
                             <text class="tb-tick"></text>
                             <text class="tb-label">@T(Lang.WorkbenchView.Export)</text>
-                            <text class="tb-gesture">›</text>
+                            <svg class="tb-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 5 7 7-7 7" /></svg>
                         </Button>
                         @if (_submenu.Value == "export")
                         {
                             <div class="tb-dropdown tb-nested export-list" style="@_nestedPosition.Value" role="menu" @ref="_nested">
-                                <Button Class="tb-item export-html" @onclick='() => RunCommand("file.export-html")'>@T(Lang.SettingsPane.WorkbenchExportHtml)</Button>
-                                <Button Class="tb-item export-md" @onclick='() => RunCommand("file.export-md")'>@T(Lang.SettingsPane.WorkbenchExportMd)</Button>
-                                <Button Class="tb-item export-pdf" @onclick='() => RunCommand("file.export-pdf")'>@T(Lang.TitleBar.ExportPdf)</Button>
-                                <Button Class="tb-item export-png" @onclick='() => RunCommand("file.export-png")'>@T(Lang.TitleBar.MenuExportPng)</Button>
-                                <Button Class="tb-item export-docx" @onclick='() => RunCommand("file.export-docx")'>@T(Lang.TitleBar.MenuExportWord)</Button>
+                                <Button Class="tb-item export-html" @onclick='() => RunCommand("file.export-html")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">@T(Lang.SettingsPane.WorkbenchExportHtml)</text>
+                                </Button>
+                                <Button Class="tb-item export-md" @onclick='() => RunCommand("file.export-md")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">@T(Lang.SettingsPane.WorkbenchExportMd)</text>
+                                </Button>
+                                <Button Class="tb-item export-pdf" @onclick='() => RunCommand("file.export-pdf")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">@T(Lang.TitleBar.ExportPdf)</text>
+                                </Button>
+                                <Button Class="tb-item export-png" @onclick='() => RunCommand("file.export-png")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">@T(Lang.TitleBar.MenuExportPng)</text>
+                                </Button>
+                                <Button Class="tb-item export-docx" @onclick='() => RunCommand("file.export-docx")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">@T(Lang.TitleBar.MenuExportWord)</text>
+                                </Button>
                                 <span class="tb-sep"></span>
-                                <Button Class="tb-item copy-wechat" @onclick='() => RunCommand("file.copy-wechat")'>@T(Lang.TitleBar.CopyToWechat)</Button>
-                                <Button Class="tb-item copy-zhihu" @onclick='() => RunCommand("file.copy-zhihu")'>@T(Lang.TitleBar.CopyToZhihu)</Button>
-                                <Button Class="tb-item copy-juejin" @onclick='() => RunCommand("file.copy-juejin")'>@T(Lang.TitleBar.CopyToJuejin)</Button>
+                                <Button Class="tb-item copy-wechat" @onclick='() => RunCommand("file.copy-wechat")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">@T(Lang.TitleBar.CopyToWechat)</text>
+                                </Button>
+                                <Button Class="tb-item copy-zhihu" @onclick='() => RunCommand("file.copy-zhihu")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">@T(Lang.TitleBar.CopyToZhihu)</text>
+                                </Button>
+                                <Button Class="tb-item copy-juejin" @onclick='() => RunCommand("file.copy-juejin")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">@T(Lang.TitleBar.CopyToJuejin)</text>
+                                </Button>
                             </div>
                         }
                     </div>
@@ -148,14 +172,23 @@
                         <Button Class="tb-item file-import" @onclick='() => ShowSubmenu("import")' @onpointerenter='() => ScheduleSubmenu("import")' @onpointerleave="CancelRecentTimers">
                             <text class="tb-tick"></text>
                             <text class="tb-label">@T(Lang.TitleBar.MenuImport)</text>
-                            <text class="tb-gesture">›</text>
+                            <svg class="tb-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 5 7 7-7 7" /></svg>
                         </Button>
                         @if (_submenu.Value == "import")
                         {
                             <div class="tb-dropdown tb-nested import-list" style="@_nestedPosition.Value" role="menu" @ref="_nested">
-                                <Button Class="tb-item import-html" @onclick='() => RunCommand("file.import-html")'>@T(Lang.WorkbenchView.MenuImportHtml)</Button>
-                                <Button Class="tb-item import-pdf" @onclick='() => RunCommand("file.import-pdf")'>@T(Lang.WorkbenchView.MenuImportPdf)</Button>
-                                <Button Class="tb-item import-word" @onclick='() => RunCommand("file.import-word")'>@T(Lang.WorkbenchView.MenuImportWord)</Button>
+                                <Button Class="tb-item import-html" @onclick='() => RunCommand("file.import-html")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">@T(Lang.WorkbenchView.MenuImportHtml)</text>
+                                </Button>
+                                <Button Class="tb-item import-pdf" @onclick='() => RunCommand("file.import-pdf")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">@T(Lang.WorkbenchView.MenuImportPdf)</text>
+                                </Button>
+                                <Button Class="tb-item import-word" @onclick='() => RunCommand("file.import-word")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">@T(Lang.WorkbenchView.MenuImportWord)</text>
+                                </Button>
                             </div>
                         }
                     </div>
@@ -173,15 +206,27 @@
                         <Button Class="tb-item file-reopen-encoding" @onclick='() => ShowSubmenu("encoding")' @onpointerenter='() => ScheduleSubmenu("encoding")' @onpointerleave="CancelRecentTimers">
                             <text class="tb-tick"></text>
                             <text class="tb-label">@T(Lang.TitleBar.MenuReopenWithEncoding)</text>
-                            <text class="tb-gesture">›</text>
+                            <svg class="tb-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 5 7 7-7 7" /></svg>
                         </Button>
                         @if (_submenu.Value == "encoding")
                         {
                             <div class="tb-dropdown tb-nested encoding-list" style="@_nestedPosition.Value" role="menu" @ref="_nested">
-                                <Button Class="tb-item" @onclick='() => RunCommand("file.reopen-utf8")'>UTF-8</Button>
-                                <Button Class="tb-item" @onclick='() => RunCommand("file.reopen-utf8-bom")'>UTF-8 BOM</Button>
-                                <Button Class="tb-item" @onclick='() => RunCommand("file.reopen-gb18030")'>GB18030</Button>
-                                <Button Class="tb-item" @onclick='() => RunCommand("file.reopen-big5")'>Big5</Button>
+                                <Button Class="tb-item" @onclick='() => RunCommand("file.reopen-utf8")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">UTF-8</text>
+                                </Button>
+                                <Button Class="tb-item" @onclick='() => RunCommand("file.reopen-utf8-bom")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">UTF-8 BOM</text>
+                                </Button>
+                                <Button Class="tb-item" @onclick='() => RunCommand("file.reopen-gb18030")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">GB18030</text>
+                                </Button>
+                                <Button Class="tb-item" @onclick='() => RunCommand("file.reopen-big5")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">Big5</text>
+                                </Button>
                             </div>
                         }
                     </div>
@@ -648,6 +693,7 @@
     .ws-root .tb-menu .tb-menuitem {
         background-color: transparent;
         border: none;
+        border-radius: 6px;
         padding: 0 10px;
         min-height: 28px;
         font-size: 14px;
@@ -823,7 +869,7 @@
         transform-origin: top left;
         animation: tb-menu-in 140ms ease-out both;
         left: 0;
-        top: 33px;
+        top: 30px;
         z-index: 150;
         width: max-content;
         min-width: 0;
@@ -936,9 +982,20 @@
 
     .tb-gesture {
         margin-left: auto;
+        min-width: 80px;
         padding-left: 20px;
+        text-align: right;
         font-size: 12px;
+        line-height: 20px;
         font-variant-numeric: tabular-nums;
+        color: var(--muted);
+    }
+
+    .tb-arrow {
+        width: 14px;
+        height: 14px;
+        margin-left: 20px;
+        flex-shrink: 0;
         color: var(--muted);
     }
 
@@ -960,6 +1017,7 @@
         width: 100%;
         min-height: 32px;
         padding: 5px 10px;
+        gap: 8px;
         justify-content: flex-start;
         font-size: 14px;
         font-weight: 400;
@@ -971,8 +1029,11 @@
         white-space: nowrap;
     }
 
+    .tb-dropdown.tb-nested .tb-item {
+        padding-right: 18px;
+    }
+
     .tb-dropdown.recent-list {
-        width: 160px;
         max-height: calc(100vh - 120px);
         overflow-y: auto;
     }
@@ -998,8 +1059,8 @@
     .tb-sep {
         flex-shrink: 0;
         height: 1px;
-        margin-block: 3px;
-        background-color: var(--line);
+        margin: 4px;
+        background-color: var(--border);
     }
 
     .tb-drag {
@@ -1014,8 +1075,9 @@
     }
 
     .tb-document {
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 600;
+        letter-spacing: 0.01em;
         color: var(--fg);
         white-space: nowrap;
         text-overflow: ellipsis;
@@ -1026,12 +1088,12 @@
 
     .save-details {
         position: absolute;
-        left: 16px;
-        top: 40px;
+        left: 17px;
+        top: 96px;
         z-index: 160;
         width: 366px;
         max-width: calc(100vw - 32px);
-        max-height: calc(100vh - 48px);
+        max-height: calc(100vh - 113px);
         overflow-y: auto;
         display: flex;
         flex-direction: column;
@@ -1041,6 +1103,7 @@
         background-color: var(--vex-pop, var(--surface));
         box-shadow: var(--shadow-pop);
         font-size: 12px;
+        line-height: 1.6;
         color: var(--fg);
         animation: tb-menu-in 140ms ease-out both;
     }
@@ -1078,17 +1141,21 @@
     .save-details-body {
         display: flex;
         flex-direction: column;
-        margin-top: 6px;
+        margin-top: 14px;
     }
 
     .save-details-label {
-        margin-top: 10px;
+        margin-top: 12px;
         font-size: 11px;
         color: var(--muted);
     }
 
+    .save-details-body > .save-details-label:first-child {
+        margin-top: 0;
+    }
+
     .save-details-value {
-        margin-top: 2px;
+        margin-top: 3px;
         line-height: 1.6;
         color: var(--fg);
         overflow-wrap: anywhere;
@@ -1144,12 +1211,10 @@
     @keyframes tb-menu-in {
         from {
             opacity: 0;
-            transform: translateY(-4px) scale(0.985);
         }
 
         to {
             opacity: 1;
-            transform: none;
         }
     }
 
