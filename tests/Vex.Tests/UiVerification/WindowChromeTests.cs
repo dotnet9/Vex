@@ -234,7 +234,7 @@ public sealed class WindowChromeTests
     public void WindowChromeWiring_DoesNotReenterHitTestChain()
     {
         Assert.True(TryFindRepoRoot(out var root), "repository root not found");
-        var source = File.ReadAllText(Path.Combine(root, "src", "Vex", "Program.cs"));
+        var source = File.ReadAllText(Path.Combine(root, "src", "Vex", "AppWindowFactory.cs"));
         Assert.DoesNotContain("HitTestWindowRegion", source);
     }
 
