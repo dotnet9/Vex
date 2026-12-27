@@ -15,7 +15,7 @@
         @if (_open.Value)
         {
             <div class="type-dismiss" @onclick="Toggle"></div>
-            <div class="type-gallery" @onkeydown="HandleKey">
+            <div class="type-gallery" data-mode="@Vm.ThemeService.Theme" @onkeydown="HandleKey">
                 @if (_editorVisible.Value)
                 {
                     <div class="type-modal" @onclick="CloseEditor">
@@ -116,13 +116,7 @@
                                 else if (Selected() == theme.Key || Recommended(theme.Key))
                                 {
                                     <div class="type-badge">
-                                        @if (Selected() == theme.Key)
-                                        {
-                                            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
-                                                <path d="M1 6l4 4 6-8" />
-                                            </svg>
-                                        }
-                                        <text>@Vm.T(Selected() == theme.Key ? Lang.TypographyPicker.ChoiceCurrent : Lang.AppearanceMenu.ChoiceRecommended)</text>
+                                        <text>@(Selected() == theme.Key ? "✓ " : "")@Vm.T(Selected() == theme.Key ? Lang.TypographyPicker.ChoiceCurrent : Lang.AppearanceMenu.ChoiceRecommended)</text>
                                     </div>
                                 }
                             </div>
@@ -293,7 +287,26 @@
         return -1;
     }
 
-    private string Colors(TypographyTheme theme) => "--type-color:" + (Vm.ThemeService.IsDark ? theme.DarkColor : theme.LightColor) + ";";
+    private string Colors(TypographyTheme theme) => "--type-color:" + (Vm.ThemeService.IsDark ? theme.DarkColor : theme.LightColor) + ";--type-accent:" + Accent(theme.Key, Vm.ThemeService.IsDark) + ";";
+
+    private static string Accent(string key, bool dark) => (key, dark) switch
+    {
+        ("SoftSage", false) => "#495d59", ("SoftSage", true) => "#9abbac",
+            ("Basic", false) => "#2e587d", ("Basic", true) => "#97BDE0",
+            ("InkBlack", false) => "#5f5347", ("InkBlack", true) => "#D3BC9A",
+            ("GeekBlack", false) => "#212122", ("GeekBlack", true) => "#F8FAFC",
+            ("OrangeHeart", false) => "#844641", ("OrangeHeart", true) => "#ff9380",
+            ("RedScarlet", false) => "#9e2c25", ("RedScarlet", true) => "#ff8e85",
+            ("Yamabuki", false) => "#75581e", ("Yamabuki", true) => "#FFC247",
+            ("LanQing", false) => "#07615c", ("LanQing", true) => "#5EEAD4",
+            ("TenderGreen", false) => "#545455", ("TenderGreen", true) => "#D4D4D4",
+            ("WeChatFormat", false) => "#1f5f59", ("WeChatFormat", true) => "#8AC8B3",
+            ("ColorfulPurple", false) => "#773098", ("ColorfulPurple", true) => "#D8A7F0",
+            ("TechnologyBlue", false) => "#2e587d", ("TechnologyBlue", true) => "#97BDE0",
+            ("Simple", false) => "#343B43", ("Simple", true) => "#DFE3E8",
+            _ => dark ? "#DFE3E8" : "#343B43",
+    };
+
     private static bool Recommended(string key) => key is "SoftSage" or "Basic" or "Simple" or "InkBlack" or "GeekBlack" or "TechnologyBlue" or "WeChatFormat";
 
     private static (string Label, string Purpose) Keys(string key) => key switch
@@ -432,7 +445,7 @@
     .typography-picker .type-trigger {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 7px;
         padding: 0 4px;
         font-size: 12px;
         font-weight: 400;
@@ -467,7 +480,7 @@
     .type-gallery {
         position: fixed;
         top: 112px;
-        right: 12px;
+        right: 13px;
         width: 720px;
         max-width: calc(100vw - 24px);
         height: 680px;
@@ -484,6 +497,14 @@
         color: var(--fg);
     }
 
+    .type-gallery[data-mode="light"] {
+        background-color: #FFFFFF;
+    }
+
+    .type-gallery[data-mode="dark"] {
+        background-color: #141414;
+    }
+
     .ws-toolbar .type-gallery {
         top: 73px;
     }
@@ -494,11 +515,12 @@
         height: 30px;
         margin-left: 2px;
         padding: 3px;
+        gap: 6px;
         flex-shrink: 0;
         border-radius: 14px;
-        background-color: var(--panel);
+        background-color: var(--segmented-track);
         font-size: 12px;
-        margin-bottom: 10px;
+        margin-bottom: 11px;
     }
 
     .type-density .appearance-option {
@@ -506,14 +528,22 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 12px;
+        border-radius: 11px;
         cursor: pointer;
     }
 
     .type-density .appearance-option.active {
         color: var(--accent);
-        background-color: var(--paper);
+        background-color: var(--segmented-thumb);
         font-weight: 600;
+    }
+
+    .type-gallery[data-mode="light"] .type-density .appearance-option.active {
+        box-shadow: 0 1px 4px rgba(27, 29, 46, 0.12);
+    }
+
+    .type-gallery[data-mode="dark"] .type-density .appearance-option.active {
+        box-shadow: 0 0 0 1px rgba(230, 231, 242, 0.07);
     }
 
     .type-cards {
@@ -525,18 +555,16 @@
         flex-wrap: wrap;
         align-content: flex-start;
         gap: 8px;
-        border-top: 1px solid var(--line);
-        padding: 2px 4px 2px 1px;
+        padding: 2px 14px 2px 2px;
     }
 
     .type-card {
         position: relative;
         display: flex;
         flex-direction: column;
-        padding: 9px 11px 7px;
+        padding: 9px 11px 8px;
         width: 162.5px;
         flex-shrink: 0;
-        min-height: 150px;
         overflow: hidden;
         border-radius: 8px;
         border: 1px solid var(--line);
@@ -548,12 +576,16 @@
         border-color: var(--accent);
     }
 
+    .type-card.selected {
+        box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
     .type-card .type-sample {
         font-size: 18.2px;
         font-weight: 650;
         line-height: 1.6;
         margin-bottom: 5px;
-        color: color-mix(in srgb, var(--type-color) 72%, var(--fg));
+        color: var(--type-accent);
     }
 
     .type-purpose {
@@ -569,11 +601,10 @@
     .type-quote {
         font-size: 12px;
         line-height: 1.5;
-        min-height: 55px;
         white-space: normal;
         background-color: color-mix(in srgb, var(--type-color) 6%, var(--paper));
         color: var(--muted);
-        padding: 5px 9px 12px;
+        padding: 6px 9px 13px;
         border-left: 3px solid var(--type-color);
     }
 
@@ -584,17 +615,13 @@
         display: flex;
         align-items: center;
         height: 14px;
-        line-height: 1.2;
+        line-height: 10px;
         background-color: var(--accent);
         color: var(--accent-fg);
         border-radius: 4px;
-        padding: 1px 4px;
+        padding: 2px 4px;
         font-size: 10px;
-    }
-
-    .type-badge svg {
-        width: 10px;
-        height: 10px;
+        font-weight: 600;
     }
 
     .type-card[data-kind="Simple"] .type-sample,
@@ -604,19 +631,16 @@
 
     .type-card[data-kind="Basic"] .type-sample {
         border-bottom: 1px solid var(--line);
-        padding-bottom: 8px;
+        padding-bottom: 8.19px;
     }
 
     .type-card[data-kind="InkBlack"] {
         font-family: var(--serif);
     }
 
-    .type-card[data-kind="InkBlack"] .type-purpose {
-        padding-left: 24px;
-    }
-
     .type-card[data-kind="InkBlack"] .type-sample {
         font-size: 18.85px;
+        font-weight: 600;
     }
 
     .type-card[data-kind="InkBlack"] .type-quote {
@@ -627,31 +651,45 @@
     .type-card[data-kind="OrangeHeart"] .type-sample,
     .type-card[data-kind="RedScarlet"] .type-sample,
     .type-card[data-kind="ColorfulPurple"] .type-sample,
-    .type-card[data-kind="Yamabuki"] .type-sample,
     .type-card[data-kind="LanQing"] .type-sample,
     .type-card[data-kind="TenderGreen"] .type-sample {
         font-size: 21.125px;
         line-height: 1.6;
+        position: relative;
+        top: -1px;
     }
 
     .type-card[data-kind="GeekBlack"] .type-sample {
         border-bottom: 1px dashed var(--type-color);
-        padding-bottom: 7px;
+        padding-bottom: 7.39px;
     }
 
     .type-card[data-kind="ColorfulPurple"] .type-sample,
-    .type-card[data-kind="Yamabuki"] .type-sample,
-    .type-card[data-kind="TechnologyBlue"] .type-sample {
-        padding: 8px 14px;
+    .type-card[data-kind="Yamabuki"] .type-sample {
         background-color: color-mix(in srgb, var(--type-color) 10%, var(--paper));
+    }
+
+    .type-card[data-kind="TechnologyBlue"] .type-sample {
+        background-color: color-mix(in srgb, var(--type-color) 9%, var(--paper));
+    }
+
+    .type-card[data-kind="ColorfulPurple"] .type-sample {
+        padding: 8.45px 14.79px;
+        border-radius: 4px;
+    }
+
+    .type-card[data-kind="Yamabuki"] .type-sample {
+        font-size: 21.125px;
+        line-height: 1.6;
+        padding: 8.6px 14.79px;
         border-radius: 4px;
     }
 
     .type-card[data-kind="SoftSage"] .type-sample {
         font-size: 17.55px;
         line-height: 1.6;
-        padding: 9px 0;
-        background-color: color-mix(in srgb, var(--type-color) 14%, var(--paper));
+        padding: 8.775px 0;
+        background-color: color-mix(in srgb, var(--type-accent) 10%, var(--paper));
         border-radius: 6px;
         text-align: center;
     }
@@ -662,26 +700,36 @@
 
     .type-card[data-kind="WeChatFormat"] .type-sample {
         font-size: 16.25px;
-        padding: 4px 0;
+        padding: 5.5px 0;
         border-top: 1px solid var(--type-color);
         border-bottom: 1px solid var(--type-color);
+        text-align: center;
+        position: relative;
+        top: -1px;
+    }
+
+    .type-card[data-kind="WeChatFormat"] .type-quote {
+        border-left: none;
         text-align: center;
     }
 
     .type-card[data-kind="OrangeHeart"] .type-sample {
-        padding: 6px 14px;
+        padding: 6.34px 14.79px;
         border-left: 4px solid var(--type-color);
     }
 
     .type-card[data-kind="TechnologyBlue"] .type-sample {
-        font-size: 17px;
-        padding: 6px 11px;
+        font-size: 16.9px;
+        padding: 7.61px 11.83px;
+        border-radius: 0 4px 4px 0;
         border-left: 3px solid var(--type-color);
+        position: relative;
+        top: -1px;
     }
 
     .type-card[data-kind="RedScarlet"] .type-sample,
     .type-card[data-kind="LanQing"] .type-sample {
-        padding-bottom: 7px;
+        padding-bottom: 7.39px;
         border-bottom: 2px solid var(--type-color);
     }
 

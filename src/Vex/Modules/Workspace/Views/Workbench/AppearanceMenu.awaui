@@ -64,25 +64,21 @@
                 <div @key="item.Key" class="@(Theme.Palette == item.Key ? "swatch selected" : "swatch")" data-swatch="@item.Key" role="button" @onclick="() => Theme.SetPalette(item.Key)">
                     <div class="swatch-sample">
                         <span class="swatch-panel"></span>
-                        <svg class="swatch-letters" viewBox="0 0 20 15" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M1 14 5 2h1l4 12M3 10h5m4-3q6-2 6 2v5m0-4q-6-1-6 2t6 0" />
-                        </svg>
+                        <text class="swatch-aa">Aa</text>
                         <div class="swatch-lines">
                             <span></span>
                             <span></span>
                         </div>
                         <span class="swatch-accent"></span>
                     </div>
-                    <text>@Vm.T(item.Label)</text>
+                    <text class="swatch-name">@Vm.T(item.Label)</text>
                     @if (item.Recommended)
                     {
                         <text class="recommended">@Vm.T(Lang.AppearanceMenu.ChoiceRecommended)</text>
                     }
                     @if (Theme.Palette == item.Key)
                     {
-                        <svg class="swatch-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M2 8l5 5 7-11" />
-                        </svg>
+                        <text class="swatch-check">✓</text>
                     }
                 </div>
             }
@@ -97,7 +93,7 @@
                         </div>
                         <span class="swatch-accent"></span>
                     </div>
-                    <text>@custom.Name</text>
+                    <text class="swatch-name">@custom.Name</text>
                 </div>
             }
             <Button Class="new-palette" @onclick="Add">
@@ -178,7 +174,7 @@
 <style global>
     .appearance-popup {
         position: fixed;
-        right: 234px;
+        right: 233px;
         top: 36px;
         width: 430px;
         max-height: calc(100vh - 48px);
@@ -186,7 +182,7 @@
         padding: 14px;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 5px;
         z-index: 400;
         background-color: var(--elevated);
         border-radius: 8px;
@@ -196,14 +192,34 @@
         color: var(--fg);
     }
 
+    .appearance-popup[data-mode="light"] {
+        background-color: #FFFFFF;
+    }
+
+    .appearance-popup[data-mode="dark"] {
+        background-color: #141414;
+    }
+
     .appearance-heading {
         font-weight: 600;
         line-height: 20px;
     }
 
+    .appearance-popup > .appearance-switch:nth-child(2) {
+        margin-top: 3px;
+    }
+
+    .appearance-popup > .appearance-heading:nth-child(5) {
+        margin-top: 1px;
+    }
+
+    .appearance-popup > .appearance-switch:nth-child(4) {
+        margin-top: 1px;
+    }
+
     .appearance-popup .new-palette {
         width: 129px;
-        height: 91px;
+        height: 92px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -212,7 +228,13 @@
         font-size: 12px;
         background-color: transparent;
         border: 1px dashed var(--line);
+        border-radius: 6px;
         color: var(--muted);
+    }
+
+    .appearance-popup .new-palette > text {
+        font-size: 11px;
+        font-weight: 400;
     }
 
     .palette-fields {
@@ -240,8 +262,9 @@
         flex-shrink: 0;
         height: 28px;
         padding: 3px;
+        gap: 6px;
         border-radius: 14px;
-        background-color: var(--panel);
+        background-color: var(--segmented-track);
     }
 
     .appearance-option {
@@ -250,13 +273,21 @@
         justify-content: center;
         align-items: center;
         cursor: pointer;
-        border-radius: 12px;
+        border-radius: 11px;
     }
 
     .appearance-option.active {
-        background-color: var(--paper);
+        background-color: var(--segmented-thumb);
         color: var(--accent);
         font-weight: 600;
+    }
+
+    .appearance-popup[data-mode="light"] .appearance-option.active {
+        box-shadow: 0 1px 4px rgba(27, 29, 46, 0.12);
+    }
+
+    .appearance-popup[data-mode="dark"] .appearance-option.active {
+        box-shadow: 0 0 0 1px rgba(230, 231, 242, 0.07);
     }
 
     .appearance-swatches {
@@ -273,7 +304,7 @@
         padding: 7px;
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 6px;
         background-color: var(--paper);
         border: 1px solid var(--line);
         border-radius: 6px;
@@ -285,15 +316,19 @@
     }
 
     .swatch.selected {
-        padding: 6px;
-        border-width: 2px;
+        border-width: 1px;
+        box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .swatch-name {
+        line-height: 16.8px;
     }
 
     .swatch-sample {
         display: flex;
         align-items: center;
         height: 38px;
-        gap: 7px;
+        gap: 8px;
         border: 1px solid var(--line);
         background-color: var(--sample-paper);
         color: var(--sample-fg);
@@ -301,10 +336,16 @@
     }
 
     .swatch-panel {
-        width: 25px;
+        width: 24px;
         height: 100%;
-        border-right: 1px solid var(--line);
+        border-right: 1px solid color-mix(in srgb, var(--sample-fg) 16%, transparent);
         background-color: var(--sample-panel);
+    }
+
+    .swatch-aa {
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 13px;
     }
 
     .swatch-letters {
@@ -316,11 +357,11 @@
         display: flex;
         flex-direction: column;
         gap: 3px;
-        width: 24px;
+        width: 25px;
     }
 
     .swatch-lines span, .swatch-accent {
-        background-color: color-mix(in srgb, var(--sample-fg) 40%, transparent);
+        background-color: color-mix(in srgb, var(--sample-fg) 38%, transparent);
         height: 4px;
         border-radius: 2px;
     }
@@ -332,21 +373,25 @@
 
     .recommended {
         position: absolute;
-        right: 6px;
-        top: 5px;
+        right: 7px;
+        top: 7px;
+        height: 14px;
+        line-height: 10px;
+        padding: 2px 4px;
         color: var(--accent-fg);
         background-color: var(--accent);
-        padding: 0 4px;
         font-size: 10px;
+        font-weight: 600;
         border-radius: 4px;
     }
 
     .swatch-check {
         position: absolute;
         top: 26px;
-        right: 7px;
-        width: 14px;
-        height: 14px;
+        right: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 15px;
         color: var(--accent);
     }
 
