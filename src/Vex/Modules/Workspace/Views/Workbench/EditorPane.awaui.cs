@@ -19,6 +19,7 @@ public sealed partial class EditorPane
     private ObservableStateAdapter<int>? _prefs;
     private ObservableStateAdapter<int>? _focus;
     private CodeEditor? _editor;
+    private IDisposable? _hoverRegistration;
     private readonly State<bool> _selectionActive = new(false);
     private readonly State<bool> _menuVisible = new(false);
     private readonly State<float> _menuX = new(0f);
@@ -52,6 +53,8 @@ public sealed partial class EditorPane
         _draft?.Dispose();
         _prefs?.Dispose();
         _focus?.Dispose();
+        _hoverRegistration?.Dispose();
+        _hoverRegistration = null;
         if (ReferenceEquals(Vm.Store.History.SelectionProbe, _probe))
         {
             Vm.Store.History.SelectionProbe = null;
@@ -82,6 +85,7 @@ public sealed partial class EditorPane
     private void OnReady(CodeEditor editor)
     {
         _editor = editor;
+        _hoverRegistration = editor.Document?.RegisterHoverProvider(new SourceLinkHoverProvider(() => Vm.Markdown));
         _probe = CaptureSelection;
         Vm.Store.History.SelectionProbe = _probe;
         editor.OnCursorSelectionChanged += args =>

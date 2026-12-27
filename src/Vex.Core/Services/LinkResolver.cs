@@ -29,6 +29,12 @@ public static class LinkResolver
 
     public static (string Label, string Url)? AtOffset(string source, int offset)
     {
+        var hit = SpanAtOffset(source, offset);
+        return hit is null ? null : (hit.Value.Label, hit.Value.Url);
+    }
+
+    public static (string Label, string Url, int Start, int End)? SpanAtOffset(string source, int offset)
+    {
         if (source.Length == 0 || offset < 0 || offset > source.Length) return null;
         var start = offset == 0 ? 0 : source.LastIndexOf('\n', offset - 1) + 1;
         var end = source.IndexOf('\n', offset);
@@ -54,7 +60,7 @@ public static class LinkResolver
                 var url = source[(middle + 2)..right].Trim();
                 var title = url.IndexOf(" \"", StringComparison.Ordinal);
                 if (title > 0) url = url[..title];
-                return (source[(nested + 1)..middle], url.Trim('<', '>'));
+                return (source[(nested + 1)..middle], url.Trim('<', '>'), nested, right + 1);
             }
             start = right + 1;
         }
