@@ -793,8 +793,8 @@
     "GitImageDiff": {
       "GitBinaryFileNote": "二进制文件，不展示文本对比",
       "GitDocumentDiffFailedNote": "文档解析失败，无法展示内容对比",
-      "GitImageDiffOld": "旧版本",
-      "GitImageDiffNew": "新版本",
+      "GitImageDiffOld": "HEAD",
+      "GitImageDiffNew": "工作区",
       "GitImageDiffSamePixels": "像素相同，仅元数据变化",
       "GitImageDiffChangedPixels": "像素有变化",
       "GitImageDiffAdded": "新增图片",

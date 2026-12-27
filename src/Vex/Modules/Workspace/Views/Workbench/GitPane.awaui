@@ -51,7 +51,9 @@
                         <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
                     </svg>
                     <text class="git-topname">@Git.RepoName</text>
-                    <text>⌄</text>
+                    <svg class="git-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
                 </Button>
             }
             <Button Class="git-branch" AriaLabel="@T(Lang.GitPane.GitBranchManageMenu)" @onclick='() => OpenChooser("branches")'>
@@ -64,13 +66,31 @@
                     <text class="git-chip-name">@Git.Branch</text>
                     <text class="git-branch-sub">@T(Lang.GitPane.GitCurrentBranch)</text>
                 </div>
-                <text>⌄</text>
+                <svg class="git-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
             </Button>
             @if (Vm.Git.RemoteLabel is { } remote)
             {
                 <span class="git-chip">@remote</span>
             }
             <Button Class="git-sync" @onclick="Sync">
+                @if (Git.RemoteLabel is null || (Vm.Git.AheadBy ?? 0) > 0)
+                {
+                    <svg class="git-sync-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <path d="m17 8-5-5-5 5" />
+                        <path d="M12 3v12" />
+                    </svg>
+                }
+                else
+                {
+                    <svg class="git-sync-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <path d="m7 10 5 5 5-5" />
+                        <path d="M12 15V3" />
+                    </svg>
+                }
                 <text class="git-sync-main">@SyncLabel()</text>
                 @if ((Vm.Git.AheadBy ?? 0) > 0)
                 {
@@ -922,9 +942,22 @@
         gap: 8px;
         margin-left: 6px;
         padding: 6px 14px;
-        border: 1px solid var(--line);
+        border: 1px solid #2f81f7;
         border-radius: 8px;
-        background-color: var(--code-bg);
+        background-color: rgba(47, 129, 247, 0.12);
+    }
+
+    .git-sync-ico {
+        flex: none;
+        width: 13px;
+        height: 13px;
+    }
+
+    .git-topbar .git-chevron {
+        flex: none;
+        width: 14px;
+        height: 14px;
+        color: var(--accent);
     }
 
     .git-sync-main {
@@ -973,17 +1006,18 @@
     .git-pane-splitter {
         flex: none;
         width: 8px;
+        margin-left: -4px;
+        margin-right: -4px;
+        position: relative;
+        z-index: 1;
         cursor: col-resize;
         touch-action: none;
-        padding-left: 3px;
-        padding-right: 3px;
-        background-color: color-mix(in srgb, var(--line) 55%, transparent);
-        background-clip: content-box;
+        border-radius: 2px;
+        background-color: transparent;
     }
 
     .git-pane-splitter:hover {
-        background-color: var(--accent);
-        background-clip: content-box;
+        background-color: color-mix(in srgb, var(--accent) 28%, transparent);
     }
 
     .git-left {
@@ -997,18 +1031,18 @@
     }
 
     .git-left.git-left-auto {
-        width: clamp(292px, calc(38% - 8px), 552px);
+        width: clamp(300px, 38%, 552px);
     }
 
     @media (max-width: 1100px) {
         .git-left.git-left-auto {
-            width: max(222px, calc(34% - 8px));
+            width: max(230px, 34%);
         }
     }
 
     @media (max-width: 760px) {
         .git-left.git-left-auto {
-            width: max(182px, calc(40% - 8px));
+            width: max(182px, 40%);
         }
     }
 
@@ -1079,7 +1113,7 @@
         margin: 8px 10px;
         padding: 0 8px;
         border: 1px solid var(--line);
-        border-radius: 6px;
+        border-radius: 8px;
         background-color: var(--code-bg);
     }
 
@@ -1087,7 +1121,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 4px 14px 6px;
+        padding: 6px 12px 6px 14px;
         font-size: 12px;
         color: var(--muted);
     }
@@ -1245,7 +1279,22 @@
         width: 100%;
         color: var(--fg);
         background-color: var(--code-bg);
+        border-color: var(--field-border);
         border-radius: 8px;
+    }
+
+    .git-commit-box .git-summary > [part="input"] {
+        height: 31px;
+        padding: 5px 10px;
+        min-height: auto;
+        font-size: 14px;
+        line-height: 22.4px;
+    }
+
+    .git-commit-box .git-description > [part="input"] {
+        height: 62px;
+        min-height: auto;
+        padding: 7px 10px;
     }
 
     .git-commit-box .git-description {
@@ -1747,6 +1796,9 @@
 
     .git-empty-hero {
         flex-grow: 1;
+        align-self: center;
+        width: 100%;
+        max-width: 620px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -1777,11 +1829,11 @@
     }
 
     .git-empty-text {
-        font-size: 12.5px;
+        font-size: 12px;
         color: var(--muted);
-        max-width: 420px;
+        max-width: 338px;
         text-align: center;
-        line-height: 1.8;
+        line-height: 21px;
     }
 
     .git-empty-actions {
@@ -1792,7 +1844,8 @@
 
     .git-empty-actions .git-action {
         min-height: 34px;
-        padding: 0 14px;
+        padding: 0 16px;
+        font-size: 12px;
     }
 
     .git-empty-actions .git-action.primary {

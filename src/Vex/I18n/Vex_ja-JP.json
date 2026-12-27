@@ -793,8 +793,8 @@
     "GitImageDiff": {
       "GitBinaryFileNote": "バイナリファイルのためテキスト差分は表示されません",
       "GitDocumentDiffFailedNote": "文書の解析に失敗したため、内容の差分は表示されません",
-      "GitImageDiffOld": "旧バージョン",
-      "GitImageDiffNew": "新バージョン",
+      "GitImageDiffOld": "HEAD",
+      "GitImageDiffNew": "ワークスペース",
       "GitImageDiffSamePixels": "ピクセルは同一（メタデータのみ変更）",
       "GitImageDiffChangedPixels": "ピクセルに変更あり",
       "GitImageDiffAdded": "追加された画像",

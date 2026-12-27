@@ -592,32 +592,57 @@ public sealed partial class WorkbenchParityTests
         if (number == 29) return directory.CreateSubdirectory("plain-root").FullName;
         var gitRoot = directory.CreateSubdirectory("vex-notes").FullName;
         Vex.Git.GitService.InitRepository(gitRoot);
+        const string authorName = "Dotnet9(dotnet9.com)";
+        const string authorEmail = "dotnet9@vex.local";
         using (var seed = new LibGit2Sharp.Repository(gitRoot))
         {
-            seed.Config.Set("user.name", "维刻测试");
-            seed.Config.Set("user.email", "test@vex.local");
+            seed.Config.Set("user.name", authorName);
+            seed.Config.Set("user.email", authorEmail);
         }
         foreach (var folder in new[] { "笔记", "assets", "文档", "演示", "数据", "评审", "草稿" })
             Directory.CreateDirectory(Path.Combine(gitRoot, folder));
         var architecture = Path.Combine(gitRoot, "笔记/架构设计.md");
+        var reading = Path.Combine(gitRoot, "笔记/阅读视图.md");
         var templates = Path.Combine(gitRoot, "笔记/模板中心调研.md");
         var picture = Path.Combine(gitRoot, "assets/截图.png");
         var fixtures = Path.Combine(AppContext.BaseDirectory, "UiVerification", "Fixtures");
         using var git = new Vex.Git.GitService(gitRoot);
         File.WriteAllText(architecture, "## 架构总览\n\n编辑器采用单文档模型，视图共享状态。\n切换布局时保留当前章节位置与撤销栈。\n");
-        git.CommitPaths([architecture], "记录工作区架构");
         File.WriteAllText(templates, "### 模板格式\n模板携带 YAML 元数据（title/kind/standard）。\n\n另存为模板不展示预览，内容取自当前文档。\n");
+        File.WriteAllText(reading, "## 阅读跟随\n\n阅读跟随抢占正文焦点。\n");
         File.Copy(Path.Combine(fixtures, "git-old.png"), picture);
         GitSampleFiles.WriteDocuments(gitRoot, false);
-        git.CommitPaths([templates, picture, Path.Combine(gitRoot, "文档/产品需求.docx"),
-            Path.Combine(gitRoot, "演示/季度计划.pptx"), Path.Combine(gitRoot, "数据/迭代计划.xlsx"),
-            Path.Combine(gitRoot, "评审/技术记录.pdf")], "添加模板调研、图片及文档");
+        var yesterday = DateTimeOffset.Now.Date.AddDays(-1);
+        using (var seed = new LibGit2Sharp.Repository(gitRoot))
+        {
+            LibGit2Sharp.Commands.Stage(seed, "*");
+            var initWhen = yesterday.AddHours(20).AddMinutes(37);
+            var initSignature = new LibGit2Sharp.Signature(authorName, authorEmail, initWhen);
+            var initCommit = seed.Commit("init: 初始化本地仓库", initSignature, initSignature, new LibGit2Sharp.CommitOptions());
+            seed.Tags.Add("v1.0", initCommit);
+            File.WriteAllText(reading, "## 阅读跟随\n\n阅读跟随只更新状态，不抢占正文焦点。\n");
+            LibGit2Sharp.Commands.Stage(seed, "笔记/阅读视图.md");
+            var docsWhen = yesterday.AddHours(21).AddMinutes(4);
+            var docsSignature = new LibGit2Sharp.Signature(authorName, authorEmail, docsWhen);
+            seed.Commit("docs: 整理阅读视图的使用说明", docsSignature, docsSignature, new LibGit2Sharp.CommitOptions());
+            var archiveWhen = DateTimeOffset.Now.AddDays(-3).DateTime;
+            var archiveSignature = new LibGit2Sharp.Signature(authorName, authorEmail, archiveWhen);
+            var archiveBlob = seed.ObjectDatabase.CreateBlob(new MemoryStream(System.Text.Encoding.UTF8.GetBytes("归档旧稿")));
+            var archiveTree = seed.ObjectDatabase.CreateTree(new LibGit2Sharp.TreeDefinition().Add("归档/旧稿.md", archiveBlob, LibGit2Sharp.Mode.NonExecutableFile));
+            var archiveCommit = seed.ObjectDatabase.CreateCommit(archiveSignature, archiveSignature, "archive: 归档旧稿", archiveTree, [], false);
+            seed.Branches.Add("archive/旧稿", archiveCommit);
+            var releaseWhen = DateTimeOffset.Now.AddDays(-8).DateTime;
+            var releaseSignature = new LibGit2Sharp.Signature(authorName, authorEmail, releaseWhen);
+            var releaseBlob = seed.ObjectDatabase.CreateBlob(new MemoryStream(System.Text.Encoding.UTF8.GetBytes("release/2.1")));
+            var releaseTree = seed.ObjectDatabase.CreateTree(new LibGit2Sharp.TreeDefinition().Add("发布/2.1.md", releaseBlob, LibGit2Sharp.Mode.NonExecutableFile));
+            var releaseCommit = seed.ObjectDatabase.CreateCommit(releaseSignature, releaseSignature, "release: 准备 2.1", releaseTree, [], false);
+            seed.Branches.Add("release/2.1", releaseCommit);
+            seed.Branches.Add("draft/流式渲染", seed.Head.Tip);
+        }
         var initial = git.BranchState().Branch;
         if (initial != "main") git.RenameBranch(initial, "main");
-        foreach (var branchName in new[] { "feature/甲", "feature/乙", "dev" }) git.CreateBranch(branchName);
-        git.CheckoutBranch("main");
         File.Copy(Path.Combine(fixtures, "git-new.png"), picture, overwrite: true);
-        File.WriteAllText(architecture, "## 架构总览\n\n编辑器采用单文档模型，四视图共享同一份文档状态。\n通过 IWorkspaceDocumentState 同步光标与选区。\n切换布局时保留当前章节位置与撤销栈。\n");
+        File.WriteAllText(architecture, "## 架构总览\n\n编辑器采用单文档模型，四视图共享同一份文档状态。\n视图间通过 IWorkspaceDocumentState 同步光标与选区。\n切换布局时保留当前章节位置与撤销栈。\n");
         File.WriteAllText(templates, "### 模板格式\n模板 = 纯 Markdown 文件，分组对应子文件夹，无元数据。\n唯一标识 = 分组名 + 模板名，同名覆盖仅限我的模板。\n\n另存为模板不展示预览，内容取自当前文档。\n");
         GitSampleFiles.WriteDocuments(gitRoot, true);
         File.WriteAllText(Path.Combine(gitRoot, "草稿/待整理.md"), "# 待整理\n- 阅读视图的断行规则\n- 导图摘要长度默认值\n- 模板分组的文件夹语义\n");

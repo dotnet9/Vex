@@ -793,8 +793,8 @@
     "GitImageDiff": {
       "GitBinaryFileNote": "Binary file, no text diff available",
       "GitDocumentDiffFailedNote": "Document parsing failed, no content diff available",
-      "GitImageDiffOld": "Old version",
-      "GitImageDiffNew": "New version",
+      "GitImageDiffOld": "HEAD",
+      "GitImageDiffNew": "Workspace",
       "GitImageDiffSamePixels": "Same pixels (metadata only)",
       "GitImageDiffChangedPixels": "Pixels changed",
       "GitImageDiffAdded": "Added image",

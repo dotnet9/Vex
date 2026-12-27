@@ -60,7 +60,10 @@
             <text>@Vm.T(Lang.GitImageDiff.GitImageDiffNew)</text>
         </div>
     }
-    <text class="pref-note">@Vm.T(_note)</text>
+    @if (_left is null || _right is null)
+    {
+        <text class="pref-note">@Vm.T(_note)</text>
+    }
 </div>
 
 @code {
