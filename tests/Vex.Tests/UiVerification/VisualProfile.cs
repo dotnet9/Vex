@@ -120,7 +120,7 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
             {
                 var row = choice.GetBoundingClientRect();
                 Assert.InRange(row.Width, popup.Width - 32, popup.Width - 28);
-                Assert.True(row.Height >= 27 && row.Right <= popup.Right);
+                Assert.True(row.Height >= 17 && row.Height <= 20 && row.Right <= popup.Right);
             }
             Assert.Empty(root.CollectByClass("map-minimap"));
             Assert.InRange(Math.Abs(root.ByClass("map-summary-length").GetBoundingClientRect().Width - 68), 0, pixel);

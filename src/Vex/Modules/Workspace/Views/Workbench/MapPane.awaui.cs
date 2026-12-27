@@ -342,7 +342,7 @@ public sealed partial class MapPane
     private void DrawGrid(AwAUI.Graphics.DrawingContext context, Rect area)
     {
         if (_grid.Current?.ComputedStyle is not { } style) return;
-        var color = style.Color.Value.WithAlpha(0.18f);
+        var color = style.Color.Value.WithAlpha(0.3f);
         for (var y = area.Y + 11f; y < area.Bottom; y += 22f)
         {
             for (var x = area.X + 11f; x < area.Right; x += 22f)

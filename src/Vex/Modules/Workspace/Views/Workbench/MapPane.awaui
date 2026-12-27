@@ -674,7 +674,8 @@
     .map-visibility-options {
         display: flex;
         flex-direction: column;
-        margin: -1px 0 -5px;
+        gap: 11px;
+        margin: 5px 0 0;
     }
 
     .map-settings-row {
@@ -693,7 +694,7 @@
         display: flex;
         flex-direction: column;
         gap: 5px;
-        padding: 11px 12px 13px;
+        padding: 12px;
         background-color: var(--bg);
         border: 1px dashed var(--line);
         border-radius: 6px;
@@ -831,8 +832,8 @@
     }
 
     .inspector-icon {
-        width: 15px;
-        height: 15px;
+        width: 16px;
+        height: 16px;
         flex-shrink: 0;
     }
 
@@ -925,7 +926,7 @@
         font-size: 10px;
         line-height: 1.6;
         color: var(--muted);
-        margin: 5px 0 0;
+        margin: 11px 0 0;
     }
 
     .inspector-foot {
@@ -1112,9 +1113,10 @@
         width: 100%;
         flex-direction: row-reverse;
         justify-content: space-between;
-        min-height: 28px;
-        padding: 0 3px 0 0;
+        min-height: 17.6px;
+        padding: 0;
         font-size: 11px;
+        line-height: 1.6;
         color: var(--fg);
     }
 
@@ -1137,7 +1139,7 @@
     .ws-root .map-settings-body .aw-button.map-settings-reset {
         align-self: flex-start;
         min-height: 36px;
-        margin-top: -2px;
+        margin-top: -4px;
         font-size: 13px;
         font-weight: 600;
         line-height: 1.6;
@@ -1162,6 +1164,10 @@
         border-color: var(--focus-ring);
     }
 
+    .ws-root .chapter-title-row .chapter-title-input > [part="input"] {
+        padding: 4px 7px;
+    }
+
     .ws-root .inspector-foot .aw-button.inspector-locate {
         border-radius: var(--vex-radius-sm);
         background-color: var(--panel);
@@ -1176,6 +1182,7 @@
 
     .ws-root .inspector-body .chapter-body-input {
         width: 100%;
+        height: 85px;
         min-height: 85px;
         max-height: 155px;
         background-color: transparent;
@@ -1184,6 +1191,11 @@
         border-radius: var(--vex-radius-sm);
         font-size: 11.5px;
         line-height: 1.7;
+    }
+
+    .ws-root .inspector-body .chapter-body-input > [part="input"] {
+        height: 83px;
+        padding: 8px;
     }
 
     .ws-root .inspector-body .chapter-body-input:focus-within {
