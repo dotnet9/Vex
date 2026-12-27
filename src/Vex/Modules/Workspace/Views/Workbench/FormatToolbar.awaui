@@ -211,6 +211,20 @@
             </svg>
             <text>@T(Lang.FormatToolbar.WBRead)</text>
             <TypographyPicker Vm="@Vm" LanguageVersion="@LanguageVersion" />
+            <Button Class="toolbar-pin" AriaLabel="@T(Lang.FormatToolbar.WBPinToolbar)" @onclick="TogglePin">
+                @if (Pinned)
+                {
+                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4">
+                        <path d="M9 3h6l-.6 7H9.6zM12 10v10" />
+                    </svg>
+                }
+                else
+                {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                        <path d="M5 3l14 18M10 3h5l-.5 6M12 12v8" fill="none" />
+                    </svg>
+                }
+            </Button>
         </div>
     }
     else
@@ -326,12 +340,35 @@
     }
 
     .preview-tools .format-icon {
+        width: 12px;
+        height: 12px;
+    }
+
+    .edit-options .preview-tools .toolbar-pin {
+        width: 25px;
+        min-width: 25px;
+        height: 25px;
+        min-height: 25px;
+        margin: 0 0 0 auto;
+        padding: 0;
+    }
+
+    .edit-options .preview-tools .toolbar-pin svg {
         width: 14px;
         height: 14px;
     }
 
-    .preview-tools .typography-picker {
-        margin-right: auto;
+    .ws-root .preview-tools .type-trigger {
+        height: 33px;
+        min-height: 33px;
+        padding: 6px 10px;
+        gap: 7px;
+        border: 1px solid transparent;
+    }
+
+    .ws-root .preview-tools .type-chevron {
+        width: 14px;
+        height: 14px;
     }
 
     .edit-options > .typography-picker {
