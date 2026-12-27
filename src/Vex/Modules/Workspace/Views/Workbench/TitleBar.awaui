@@ -76,7 +76,9 @@
                         <Button Class="tb-item file-recent" @onclick='() => ShowSubmenu("recent")' @onpointerenter='() => ScheduleSubmenu("recent")' @onpointerleave="CancelRecentTimers">
                             <text class="tb-tick"></text>
                             <text class="tb-label">@T(Lang.TitleBar.OpenRecent)</text>
-                            <svg class="tb-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 5 7 7-7 7" /></svg>
+                            <svg class="tb-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <path d="m9 5 7 7-7 7" />
+                            </svg>
                         </Button>
                         @if (_submenu.Value == "recent")
                         {
@@ -127,7 +129,9 @@
                         <Button Class="tb-item file-export" @onclick='() => ShowSubmenu("export")' @onpointerenter='() => ScheduleSubmenu("export")' @onpointerleave="CancelRecentTimers">
                             <text class="tb-tick"></text>
                             <text class="tb-label">@T(Lang.WorkbenchView.Export)</text>
-                            <svg class="tb-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 5 7 7-7 7" /></svg>
+                            <svg class="tb-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <path d="m9 5 7 7-7 7" />
+                            </svg>
                         </Button>
                         @if (_submenu.Value == "export")
                         {
@@ -172,7 +176,9 @@
                         <Button Class="tb-item file-import" @onclick='() => ShowSubmenu("import")' @onpointerenter='() => ScheduleSubmenu("import")' @onpointerleave="CancelRecentTimers">
                             <text class="tb-tick"></text>
                             <text class="tb-label">@T(Lang.TitleBar.MenuImport)</text>
-                            <svg class="tb-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 5 7 7-7 7" /></svg>
+                            <svg class="tb-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <path d="m9 5 7 7-7 7" />
+                            </svg>
                         </Button>
                         @if (_submenu.Value == "import")
                         {
@@ -206,7 +212,9 @@
                         <Button Class="tb-item file-reopen-encoding" @onclick='() => ShowSubmenu("encoding")' @onpointerenter='() => ScheduleSubmenu("encoding")' @onpointerleave="CancelRecentTimers">
                             <text class="tb-tick"></text>
                             <text class="tb-label">@T(Lang.TitleBar.MenuReopenWithEncoding)</text>
-                            <svg class="tb-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 5 7 7-7 7" /></svg>
+                            <svg class="tb-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <path d="m9 5 7 7-7 7" />
+                            </svg>
                         </Button>
                         @if (_submenu.Value == "encoding")
                         {
