@@ -991,6 +991,21 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(ReadingZoom));
     }
 
+    public double MapZoom { get; private set; } = 100;
+    public event Action? MapFitRequested;
+    public event Action? MapCenterRequested;
+
+    public void SetMapZoom(double percent)
+    {
+        var value = Math.Clamp(percent, 1, 200);
+        if (MapZoom == value || !double.IsFinite(value)) return;
+        MapZoom = value;
+        RaisePropertyChanged(nameof(MapZoom));
+    }
+
+    public void RequestMapFit() => MapFitRequested?.Invoke();
+    public void RequestMapCenter() => MapCenterRequested?.Invoke();
+
     public IReadOnlyList<TypographyTheme> TypographyThemes => _typographyService.Themes;
 
     public (double Size, double Leading) TypographyMetrics(string key) => _typographyService.GetWritingMetrics(key);

@@ -1605,6 +1605,8 @@
       "ChapterBodyNote": "Edits here sync into the document. Markdown is supported; sub-chapters are kept intact and changes apply when you leave the field.",
       "ChapterAddSiblingBtn": "＋ Sibling",
       "ChapterAddChildBtn": "＋ Sub",
+      "ChapterToolbarSibling": "Sibling",
+      "ChapterToolbarChild": "Subchapter",
       "ChapterRenameBtn": "Rename",
       "ChapterPromoteBtn": "← Promote",
       "ChapterDemoteBtn": "→ Demote",

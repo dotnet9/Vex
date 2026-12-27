@@ -186,13 +186,38 @@ public sealed class HeadlessMapTests : IDisposable
     [Fact]
     public void Map_ShowsZoomDockAndLegend()
     {
-        var (root, _) = MountMap(Sample);
-        var dock = root.RootElement.ByClass("map-controls");
+        var (root, vm) = MountMap(Sample);
+        var dock = root.RootElement.ByClass("map-zoom");
         var texts = CollectTexts(dock);
         Assert.Contains("适应画布", texts);
         Assert.Contains("回到中心", texts);
-        Assert.True(texts.Any(text => text.EndsWith('%')), "缩放值应显示百分比");
+        Assert.Equal(Math.Round(vm.MapZoom) + "%", root.RootElement.ByClass("zoom-value").TextContent);
+        Assert.Single(root.RootElement.ByClass("document-tools").CollectByClass("map-zoom"));
+        Assert.Empty(root.RootElement.ByClass("map-viewport").CollectByClass("map-zoom"));
         Assert.NotNull(root.RootElement.ByClass("map-legend"));
+    }
+
+    [Fact]
+    public void Map_ZoomDockFollowsTheViewModel()
+    {
+        var (root, vm) = MountMap(Sample);
+        var fitted = vm.MapZoom;
+        var scene = root.RootElement.ByClass("map-scene");
+        var width = scene.GetBoundingClientRect().Width;
+        vm.SetMapZoom(fitted * 1.2);
+        for (var i = 0; i < 10 && root.NeedsFrame; i++)
+        {
+            root.RunFrame();
+        }
+        Assert.True(scene.GetBoundingClientRect().Width > width);
+        Assert.Equal(Math.Round(vm.MapZoom) + "%", root.RootElement.ByClass("zoom-value").TextContent);
+        vm.RequestMapFit();
+        for (var i = 0; i < 10 && root.NeedsFrame; i++)
+        {
+            root.RunFrame();
+        }
+        Assert.Equal(fitted, vm.MapZoom);
+        Assert.Equal(width, scene.GetBoundingClientRect().Width, 1);
     }
 
     [Fact]

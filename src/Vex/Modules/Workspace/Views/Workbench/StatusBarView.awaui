@@ -1,21 +1,46 @@
-<div class="@(Layout is "source-render" or "read" ? "document-tools reading-tools" : "document-tools")">
-    @if (Layout is not ("map" or "three" or "source-map" or "instant-map"))
+<div class="document-tools">
+    <text class="document-mode">@ModeLabel()</text>
+    @if (ReadingVisible || MapVisible)
     {
-        <text class="document-mode">@ModeLabel()</text>
-    }
-    @if (Layout is "source-render" or "read")
-    {
-        <div class="reader-zoom">
-            <div class="zoom-tools @(_zoomDragging?.Value ?? false ? "dragging" : null)">
-                <Slider Class="reader-slider" Minimum="50" Maximum="200" SmallChange="5" Value="@(_zoom?.State.Value ?? 100)" ValueChanged="Vm.SetReadingZoom" @onpointerdown="ZoomDragStart" @onpointerup="ZoomDragEnd" />
-                <text class="zoom-value">@ZoomPercent()%</text>
-            </div>
-            <Button Class="reader-reset" AriaLabel="@T(Lang.StatusBarView.PrefZoom)" @onclick="ResetZoom">
-                <svg class="reset-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7">
-                    <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
-                    <rect x="8" y="8" width="8" height="8" rx="1" />
-                </svg>
-            </Button>
+        <div class="document-zoom">
+            @if (ReadingVisible)
+            {
+                <div class="reader-zoom">
+                    <div class="zoom-tools @(_zoomDragging?.Value ?? false ? "dragging" : null)">
+                        <Slider Class="reader-slider" Minimum="50" Maximum="200" SmallChange="5" Value="@(_zoom?.State.Value ?? 100)" ValueChanged="Vm.SetReadingZoom" @onpointerdown="ZoomDragStart" @onpointerup="ZoomDragEnd" />
+                        <text class="zoom-value">@ZoomPercent()%</text>
+                    </div>
+                    <Button Class="reader-reset" AriaLabel="@T(Lang.StatusBarView.PrefZoom)" @onclick="ResetZoom">
+                        <svg class="reset-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7">
+                            <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+                            <rect x="8" y="8" width="8" height="8" rx="1" />
+                        </svg>
+                    </Button>
+                </div>
+            }
+            @if (MapVisible)
+            {
+                <div class="map-zoom">
+                    <div class="zoom-tools @(_zoomDragging?.Value ?? false ? "dragging" : null)" @onpointerdown="ZoomDragStart" @onpointerup="ZoomDragEnd">
+                        <Slider Class="zoom-range" Minimum="1" Maximum="200" Value="@(_mapZoom?.State.Value ?? 100)" ValueChanged="OnMapZoomChanged" />
+                        <text class="zoom-value">@MapZoomPercent()%</text>
+                    </div>
+                    <Button Class="map-reset" AriaLabel="@T(Lang.MapPane.MapFit)" @onclick="Vm.RequestMapFit">
+                        <svg class="reset-icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none">
+                            <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+                            <rect x="8" y="8" width="8" height="8" rx="1" />
+                        </svg>
+                        <text class="map-tool-tip">@T(Lang.MapPane.MapFit)</text>
+                    </Button>
+                    <Button Class="map-reset" AriaLabel="@T(Lang.MapPane.MapCenter)" @onclick="Vm.RequestMapCenter">
+                        <svg class="reset-icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none">
+                            <circle cx="12" cy="12" r="6" />
+                            <path d="M12 2v4m0 12v4M2 12h4m12 0h4" />
+                        </svg>
+                        <text class="map-tool-tip">@T(Lang.MapPane.MapCenter)</text>
+                    </Button>
+                </div>
+            }
         </div>
     }
     @if (ShowCount)
@@ -78,7 +103,13 @@
         pointer-events: auto;
     }
 
-    .reader-zoom {
+    .document-zoom {
+        display: flex;
+        align-items: center;
+    }
+
+    .reader-zoom,
+    .map-zoom {
         height: 28px;
         padding: 0 5px;
         display: flex;
@@ -91,18 +122,21 @@
         color: var(--muted);
     }
 
-    .reader-zoom .reader-slider {
+    .reader-zoom .reader-slider,
+    .map-zoom .zoom-range {
         width: 72px;
         min-width: 72px;
     }
 
-    .reader-zoom .zoom-tools {
+    .reader-zoom .zoom-tools,
+    .map-zoom .zoom-tools {
         position: relative;
         display: flex;
         align-items: center;
     }
 
-    .reader-zoom .zoom-value {
+    .reader-zoom .zoom-value,
+    .map-zoom .zoom-value {
         position: absolute;
         display: none;
         bottom: 30px;
@@ -116,24 +150,53 @@
         pointer-events: none;
     }
 
-    .reader-zoom .zoom-tools.dragging .zoom-value {
+    .reader-zoom .zoom-tools.dragging .zoom-value,
+    .map-zoom .zoom-tools.dragging .zoom-value {
         display: flex;
     }
 
-    .reader-zoom .reader-reset {
+    .reader-zoom .reader-reset,
+    .map-zoom .map-reset {
+        position: relative;
         min-width: 0;
+        width: 28px;
         min-height: 0;
         height: 22px;
+        margin-left: 3px;
         padding: 0 5px;
-        border-radius: var(--vex-radius-xs);
+        border-radius: var(--vex-radius-pill);
         background-color: transparent;
         border: none;
         color: inherit;
     }
 
-    .reader-reset .reset-icon {
-        width: 16px;
-        height: 16px;
+    .reader-reset .reset-icon,
+    .map-reset .reset-icon {
+        width: 18px;
+        height: 18px;
+    }
+
+    .map-zoom .map-reset:hover {
+        background-color: var(--hover);
+        color: var(--accent);
+    }
+
+    .map-zoom .map-tool-tip {
+        position: absolute;
+        display: none;
+        bottom: 30px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        color: var(--tooltip-fg);
+        background-color: var(--tooltip-bg);
+        font-size: 11px;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    .map-zoom .map-reset:hover .map-tool-tip,
+    .map-zoom .map-reset:focus-visible .map-tool-tip {
+        display: flex;
     }
 
     .status-lead {
@@ -149,6 +212,7 @@
         border: 1px solid var(--border);
         border-radius: var(--vex-radius-pill);
         background-color: var(--panel);
+        line-height: 1.6;
     }
 
     .document-word-count {
@@ -203,7 +267,8 @@
     }
 
     @media (max-width: 900px) {
-        .reader-zoom .reader-slider {
+        .reader-zoom .reader-slider,
+        .map-zoom .zoom-range {
             width: 48px;
             min-width: 48px;
         }

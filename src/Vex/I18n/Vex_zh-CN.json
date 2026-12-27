@@ -1605,6 +1605,8 @@
       "ChapterBodyNote": "这里的修改会同步到文章。支持 Markdown，子章节单独保留；离开输入框即同步。",
       "ChapterAddSiblingBtn": "＋ 同级",
       "ChapterAddChildBtn": "＋ 子级",
+      "ChapterToolbarSibling": "同级",
+      "ChapterToolbarChild": "子章节",
       "ChapterRenameBtn": "修改标题",
       "ChapterPromoteBtn": "← 提升",
       "ChapterDemoteBtn": "→ 降级",

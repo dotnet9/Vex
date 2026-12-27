@@ -580,14 +580,14 @@ public sealed partial class WorkbenchParityTests : IDisposable
             Capture("map-panned");
             Assert.InRange(scene.GetBoundingClientRect().X - sceneBounds.X, 54f, 56f);
             Assert.InRange(scene.GetBoundingClientRect().Y - sceneBounds.Y, -21f, -19f);
-            Click(root.RootElement.CollectByClass("zoom-reset")[0]);
+            Click(root.RootElement.CollectByClass("map-reset")[0]);
             Capture("map-fitted");
             var fitted = scene.GetBoundingClientRect();
             var canvas = root.RootElement.ByClass("map-viewport").GetBoundingClientRect();
             Assert.InRange(Math.Abs(fitted.X + fitted.Width / 2 - canvas.X - canvas.Width / 2), 0, 1);
             Assert.InRange(Math.Abs(fitted.Y + fitted.Height / 2 - canvas.Y - canvas.Height / 2), 0, 1);
             Assert.True(fitted.Width > 0 && fitted.Width <= canvas.Width && fitted.Height > 0 && fitted.Height <= canvas.Height);
-            Click(root.RootElement.CollectByClass("zoom-reset")[0]);
+            Click(root.RootElement.CollectByClass("map-reset")[0]);
             Capture("map-fitted-again");
             Assert.Equal(fitted, scene.GetBoundingClientRect());
             var branchCount = root.RootElement.CollectByClass("map-node").Count;

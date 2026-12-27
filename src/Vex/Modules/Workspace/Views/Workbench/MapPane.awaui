@@ -1,16 +1,25 @@
 <div class="map-pane">
     <div class="@(Vm.Writing.MapToolbarPinned ? "map-toolbar" : "map-toolbar unpinned")">
         <div class="map-toolbar-title">
-            <Button Class="toolbar-button add-child" @onclick="AddChild">@T(Lang.MapPane.ChapterAddChildBtn)</Button>
-            <Button Class="toolbar-button" @onclick="AddSibling">@T(Lang.MapPane.ChapterAddSiblingBtn)</Button>
+            <Button Class="toolbar-button add-child" @onclick="AddChild">
+                <svg class="map-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+                <text>@T(Lang.MapPane.ChapterToolbarChild)</text>
+            </Button>
+            <Button Class="toolbar-button" @onclick="AddSibling">
+                <svg class="map-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+                <text>@T(Lang.MapPane.ChapterToolbarSibling)</text>
+            </Button>
             <Button Class="@ToolbarOn(HeadingsOnlyActive())" @onclick="ToggleHeadingsOnly">@T(Lang.MapPane.MapHeadingsOnly)</Button>
         </div>
         <div class="chapter-toolbar">
             <Button Class="@ToolbarOn(_settingsVisible.Value)" AriaLabel="@T(Lang.MapPane.WBMapDisplay)" @onclick="ToggleSettings">
                 <svg class="map-icon" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="8" />
                     <circle cx="12" cy="12" r="3" />
-                    <path d="M12 1v3m0 16v3M1 12h3m16 0h3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                 </svg>
                 <text>@(Vm.MapHeadingsOnly ? T(Lang.MapPane.MapHeadingsOnly) : Vm.T(Lang.MapPane.WBSummaryFormat, Vm.MapSummaryLength))</text>
             </Button>
@@ -112,28 +121,6 @@
             {
                 <span><span class="legend-key alert-key"></span>@T(Lang.MapPane.WBAlertNode)</span>
             }
-        </div>
-        <div class="map-controls vex-zoomdock">
-            <div>
-                <div class="zoom-tools @(_zoomDragging?.Value ?? false ? "dragging" : null)" @onpointerdown="ZoomDragStart" @onpointerup="ZoomDragEnd">
-                    <Slider Class="zoom-range" Minimum="1" Maximum="200" Value="@ZoomPercent()" ValueChanged="OnZoomSliderChanged" />
-                    <text class="zoom-value">@ZoomLabel()</text>
-                </div>
-                <Button Class="zoom-reset" AriaLabel="@T(Lang.MapPane.MapFit)" @onclick="Fit">
-                    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none">
-                        <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
-                        <rect x="8" y="8" width="8" height="8" rx="1" />
-                    </svg>
-                    <text class="map-tool-tip">@T(Lang.MapPane.MapFit)</text>
-                </Button>
-                <Button Class="zoom-reset" AriaLabel="@T(Lang.MapPane.MapCenter)" @onclick="Center">
-                    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none">
-                        <circle cx="12" cy="12" r="6" />
-                        <path d="M12 2v4m0 12v4M2 12h4m12 0h4" />
-                    </svg>
-                    <text class="map-tool-tip">@T(Lang.MapPane.MapCenter)</text>
-                </Button>
-            </div>
         </div>
     </div>
     @if (_settingsVisible.Value || _appearanceVisible.Value)
@@ -344,29 +331,25 @@
         margin-right: auto;
         display: flex;
         align-items: center;
-        gap: 7px;
-    }
-
-    .map-count {
-        font-size: 12px;
-        color: var(--muted);
+        gap: 2px;
     }
 
     .chapter-toolbar {
         flex-shrink: 0;
         display: flex;
         align-items: center;
-        gap: 2px;
+        gap: 6px;
     }
 
     .chapter-toolbar Button, .map-toolbar Button {
-        min-height: 26px;
-        padding: 1px 8px;
-        font-size: 12px;
+        min-height: 28px;
+        padding: 0 7px;
+        font-size: 11px;
+        line-height: 1.6;
     }
 
     .map-toolbar > Button {
-        padding: 1px 10px;
+        padding: 0 8px;
     }
 
     .toolbar-button.on {
@@ -375,7 +358,7 @@
     }
 
     .toolbar-divider {
-        height: 14px;
+        height: 16px;
         width: 1px;
         background-color: var(--line);
     }
@@ -437,17 +420,17 @@
         display: flex;
         align-items: stretch;
         gap: 6px;
-        border-radius: 10px;
-        border: 1.5px solid var(--accent);
+        border-radius: var(--vex-radius-sm);
+        border: 2px solid var(--accent);
         background-color: var(--accent-soft);
         color: var(--fg);
     }
 
     .map-node.root {
+        border-width: 1px;
         background-color: var(--accent);
         color: var(--accent-fg);
         border-color: var(--accent);
-        box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--accent);
     }
 
     .map-node.root .map-node-text {
@@ -456,7 +439,7 @@
 
     .map-node.content .map-node-text {
         color: var(--muted);
-        font-weight: 400;
+        font-weight: 450;
         font-size: 12px;
         line-height: 20px;
     }
@@ -468,7 +451,8 @@
 
     .map-node.selected {
         border-color: var(--accent);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 17%, transparent), 0 7px 18px rgba(42, 62, 49, .08);
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
     }
 
     .map-node-button:focus-visible {
@@ -484,12 +468,9 @@
         min-width: 0px;
         padding: 11px 13px;
         border: none;
+        border-radius: inherit;
         background-color: transparent;
         color: inherit;
-    }
-
-    .map-node.content .map-node-button {
-        padding: 8px 12px;
     }
 
     .map-node-text {
@@ -587,14 +568,15 @@
         position: absolute;
         top: 13px;
         left: 16px;
-        padding: 6px 10px;
+        padding: 7px 10px;
         border: 1px solid var(--line);
-        background-color: var(--paper);
-        border-radius: 7px;
+        background-color: color-mix(in srgb, var(--surface) 90%, transparent);
+        border-radius: 8px;
         display: flex;
         gap: 15px;
         color: var(--muted);
         font-size: 10px;
+        line-height: 16px;
         pointer-events: none;
     }
 
@@ -608,7 +590,7 @@
         width: 7px;
         height: 7px;
         border: 1px solid var(--accent);
-        border-radius: 2px;
+        border-radius: var(--vex-radius-2xs);
     }
 
     .legend-key.content-key {
@@ -617,82 +599,6 @@
 
     .legend-key.alert-key {
         border: 2px solid var(--warning);
-    }
-
-    .map-controls {
-        position: absolute;
-        right: 85px;
-        bottom: 7px;
-        z-index: 6;
-        display: flex;
-        align-items: center;
-        height: 30px;
-        padding: 0 7px;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        background-color: var(--paper);
-    }
-
-    .map-controls > div {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .zoom-tools {
-        position: relative;
-        display: flex;
-        flex: none;
-        width: 70px;
-        height: 24px;
-        align-items: center;
-    }
-
-    .map-controls .zoom-range {
-        width: 70px;
-        min-width: 70px;
-    }
-
-    .map-controls .zoom-value,
-    .map-controls .map-tool-tip {
-        position: absolute;
-        display: none;
-        bottom: 30px;
-        padding: 4px 8px;
-        border-radius: 4px;
-        color: var(--tooltip-fg);
-        background-color: var(--tooltip-bg);
-        font-size: 11px;
-        white-space: nowrap;
-        pointer-events: none;
-    }
-
-    .map-controls .zoom-tools.dragging .zoom-value,
-    .map-controls .zoom-reset:hover .map-tool-tip,
-    .map-controls .zoom-reset:focus-visible .map-tool-tip {
-        display: flex;
-    }
-
-    .map-controls .aw-button.zoom-reset {
-        position: relative;
-        min-width: 24px;
-        width: 24px;
-        min-height: 24px;
-        height: 24px;
-        padding: 0;
-        border: none;
-        border-radius: 4px;
-        background-color: transparent;
-        color: var(--muted);
-    }
-
-    .map-controls .aw-button.zoom-reset:hover {
-        background-color: var(--hover);
-    }
-
-    .map-controls .zoom-reset svg {
-        width: 17px;
-        height: 17px;
     }
 
     .map-pop-dismiss {
@@ -1312,13 +1218,20 @@
     .map-toolbar .toolbar-button {
         height: 28px;
         min-height: 28px;
-        padding: 0 9px;
+        padding: 0 7px;
         gap: 6px;
         background-color: transparent;
-        border: none;
+        border: 1px solid transparent;
         font-weight: 400;
-        font-size: 12px;
+        font-size: 11px;
+        line-height: 1.6;
         color: var(--fg);
+    }
+
+    .map-toolbar-title .toolbar-button {
+        gap: 4px;
+        border: none;
+        border-radius: var(--vex-radius-xs);
     }
 
     .map-toolbar .toolbar-button:hover,
@@ -1331,31 +1244,76 @@
         color: var(--accent);
     }
 
+    .map-toolbar .map-appearance-trigger {
+        height: 32px;
+        min-height: 32px;
+        padding: 4px 8px;
+        gap: 7px;
+        margin-left: 8px;
+        border: none;
+        font-size: 12px;
+    }
+
+    .map-toolbar .map-appearance-trigger .map-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .map-toolbar .map-pin {
+        width: 30px;
+        height: 30px;
+        min-height: 30px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .map-toolbar .map-pin .map-icon {
+        width: 14px;
+        height: 14px;
+    }
+
     .map-toolbar .map-icon {
-        width: 15px;
-        height: 15px;
+        width: 13px;
+        height: 13px;
+    }
+
+    .map-toolbar-title .map-icon {
+        width: 12px;
+        height: 12px;
     }
 
     .map-node .map-level {
-        font-size: 10px;
-        color: var(--muted);
+        flex: none;
         margin-left: auto;
+        font-size: 9px;
+        font-weight: 400;
+        line-height: 14px;
+        color: var(--muted);
+        opacity: 0.7;
+        white-space: nowrap;
     }
 
-    .map-node.root .map-level { color: var(--accent-fg); }
+    .map-node.root .map-level {
+        color: var(--accent-fg);
+        opacity: 0.75;
+    }
+
     .map-pane .map-node .map-collapse {
         position: absolute;
         right: -10px;
-        top: 12px;
-        width: 20px;
-        height: 20px;
-        min-height: 20px;
-        min-width: 20px;
-        border: 1px solid var(--line);
+        top: 50%;
+        transform: translateY(-50%);
+        width: 21px;
+        height: 21px;
+        min-height: 21px;
+        min-width: 21px;
+        border: 1px solid var(--control-border);
         padding: 0;
-        border-radius: 10px;
+        border-radius: 50%;
         color: var(--muted);
         background-color: var(--paper);
+        box-shadow: 0 2px 6px rgba(30, 48, 36, .08);
         font-size: 11px;
+        line-height: 1;
     }
 </style>

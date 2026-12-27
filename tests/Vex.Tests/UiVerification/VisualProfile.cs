@@ -132,9 +132,9 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
             Assert.Empty(root.CollectByClass("map-minimap"));
             var panel = root.ByClass("node-inspector").GetBoundingClientRect();
             var footer = root.ByClass("inspector-foot").GetBoundingClientRect();
-            var controls = root.ByClass("map-controls").GetBoundingClientRect();
+            var viewport = root.ByClass("map-viewport").GetBoundingClientRect();
             Assert.True(footer.Y + footer.Height <= panel.Y + panel.Height + pixel);
-            Assert.True(panel.Y + panel.Height <= controls.Y + pixel);
+            Assert.True(panel.Y + panel.Height <= viewport.Y + viewport.Height + pixel);
             var input = root.ByClass("chapter-title-input").GetBoundingClientRect();
             var row = root.ByClass("chapter-title-row").GetBoundingClientRect();
             Assert.True(input.Width >= (Width <= 1000 ? 195 : 217) - pixel);

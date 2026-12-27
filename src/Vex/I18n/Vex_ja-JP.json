@@ -1605,6 +1605,8 @@
       "ChapterBodyNote": "ここでの編集は本文に同期されます。Markdown 対応、子章はそのまま保持、入力欄を離れると反映されます。",
       "ChapterAddSiblingBtn": "＋ 同階層",
       "ChapterAddChildBtn": "＋ 子章",
+      "ChapterToolbarSibling": "同階層",
+      "ChapterToolbarChild": "子章",
       "ChapterRenameBtn": "タイトル変更",
       "ChapterPromoteBtn": "← 上位へ",
       "ChapterDemoteBtn": "→ 下位へ",

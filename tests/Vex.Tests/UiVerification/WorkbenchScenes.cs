@@ -491,7 +491,7 @@ public sealed partial class WorkbenchParityTests
                 Assert.True(initial.Width >= WaitFor("map-scene").BoundingRect.Width * 0.75f - 1);
                 window.TypeKey(PhysicalKey.Escape);
                 Pump();
-                Click(root.RootElement.CollectByClass("zoom-reset")[0]);
+                Click(root.RootElement.CollectByClass("map-reset")[0]);
                 var fitted = WaitFor("map-scene").GetBoundingClientRect();
                 Assert.True(fitted.Width <= canvas.Width + 1 && fitted.Height <= canvas.Height + 1);
                 vm.SetMapDisplay(47, false, false, false);

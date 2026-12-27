@@ -65,20 +65,24 @@ public sealed partial class MapPane
     protected override void OnMount()
     {
         Vm.PropertyChanged += OnVmPropertyChanged;
+        Vm.MapFitRequested += Fit;
+        Vm.MapCenterRequested += Center;
         RefreshDrafts();
         Root?.RequestAfterLayout(FitForReading);
     }
 
     protected override void OnUnmount()
     {
-        _zoomBubbleTimer?.Dispose();
-        _zoomBubbleTimer = null;
+        Vm.MapFitRequested -= Fit;
+        Vm.MapCenterRequested -= Center;
         Vm.PropertyChanged -= OnVmPropertyChanged;
     }
 
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(WorkbenchViewModel.Writing)) Invalidate();
+        if (e.PropertyName == nameof(WorkbenchViewModel.MapZoom))
+            ApplyZoom((float)(Vm.MapZoom / 100), ViewportCenter());
         if (e.PropertyName == nameof(WorkbenchViewModel.MapVersion)
             || e.PropertyName == nameof(WorkbenchViewModel.MapLayoutVersion)
             || e.PropertyName == nameof(WorkbenchViewModel.MapSettingsVersion)
@@ -384,9 +388,8 @@ public sealed partial class MapPane
 
     private string NodeClass(ChapterMapLayout.Item item)
     {
-        var classes = item.Parent is null
-            ? "map-node root"
-            : IsSelectedNode(item.Node) ? "map-node selected" : "map-node";
+        var selected = item.Parent is null ? !IsAnyNodeSelected() : IsSelectedNode(item.Node);
+        var classes = (item.Parent is null ? "map-node root" : "map-node") + (selected ? " selected" : string.Empty);
         if (item.Parent is not null && item.Node.IsHeading is false)
         {
             classes += " content";
@@ -541,8 +544,10 @@ public sealed partial class MapPane
     private string NodeStyle(ChapterMapLayout.Item item)
     {
         return "left:" + F(item.X) + "px;top:" + F(item.Y) + "px;width:" + F(item.Width)
-            + "px;height:" + F(item.Height) + "px;";
+            + "px;min-height:" + F(item.Height) + "px;";
     }
+
+    private bool IsAnyNodeSelected() => Vm.SelectedChapterStart >= 0 || Vm.SelectedMapContent is not null;
 
     private bool IsSelectedNode(ChapterMapTree.Node node) => node.IsHeading
         ? node.Start >= 0 && Vm.SelectedChapterStart == node.Start
@@ -829,33 +834,6 @@ public sealed partial class MapPane
         e.StopPropagation();
     }
 
-    private readonly State<bool> _zoomDragging = new(false);
-    private System.Threading.Timer? _zoomBubbleTimer;
-
-    private void ZoomDragStart()
-    {
-        _zoomBubbleTimer?.Dispose();
-        _zoomBubbleTimer = null;
-        _zoomDragging.Value = true;
-    }
-
-    private void ZoomDragEnd()
-    {
-        _zoomBubbleTimer?.Dispose();
-        _zoomBubbleTimer = new System.Threading.Timer(_ => Root?.Host?.Dispatcher?.Post(() =>
-        {
-            _zoomDragging.Value = false;
-            Invalidate();
-        }), null, 120, System.Threading.Timeout.Infinite);
-    }
-
-    private void OnZoomSliderChanged(double value)
-    {
-        var next = Math.Clamp((float)value / 100f, ZoomMinimum, ZoomMaximum);
-        var anchor = ViewportCenter();
-        ApplyZoom(next, anchor);
-    }
-
     private void ZoomAt(float factor, Point anchor)
     {
         var next = Math.Clamp(_zoom * factor, ZoomMinimum, ZoomMaximum);
@@ -954,9 +932,15 @@ public sealed partial class MapPane
         var ratio = next / _zoom;
         _panX = anchor.X - (anchor.X - _panX) * ratio;
         _panY = anchor.Y - (anchor.Y - _panY) * ratio;
-        _zoom = next;
+        SetZoom(next);
         BumpMinimap();
         Invalidate();
+    }
+
+    private void SetZoom(float value)
+    {
+        _zoom = value;
+        Vm.SetMapZoom(_zoom * 100);
     }
 
     private void Fit() => FitGraph(false);
@@ -973,7 +957,7 @@ public sealed partial class MapPane
         var verticalPadding = height < 180f ? MathF.Min(24f, height / 4f) : 84f;
         var scale = Math.Clamp(MathF.Min((width - 64f) / MathF.Max(1f, _graph.Width),
             (height - verticalPadding) / MathF.Max(1f, _graph.Height)), readable ? 0.75f : ZoomMinimum, 1f);
-        _zoom = scale;
+        SetZoom(scale);
         _panX = (width - _graph.Width * scale) / 2f;
         _panY = (height - _graph.Height * scale) / 2f;
         if (readable && _graph.Items.Count > 0)
@@ -1017,10 +1001,6 @@ public sealed partial class MapPane
         }
         return (viewport.BoundingRect.Width, viewport.BoundingRect.Height);
     }
-
-    private int ZoomPercent() => (int)MathF.Round(_zoom * 100f);
-
-    private string ZoomLabel() => ZoomPercent().ToString(CultureInfo.InvariantCulture) + "%";
 
     private string T(string key) => Vm.T(key);
 
