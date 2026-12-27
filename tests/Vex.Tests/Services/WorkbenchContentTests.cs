@@ -43,7 +43,7 @@ public sealed class WorkbenchContentTests
         theme.SetSystemDark(false);
         Assert.False(theme.IsDark);
         var colors = new PaletteColors("#ffffff", "#eeeeee", "#000000", "#333399");
-        var custom = new CustomPalette(Guid.NewGuid().ToString("N"), "测试", colors, colors);
+        var custom = new CustomPalette(Guid.NewGuid().ToString("N"), "测试", string.Empty, colors, colors);
         Assert.False(theme.SavePalette(custom with { Light = colors with { Accent = "red;--fg:black" } }));
         Assert.True(theme.SavePalette(custom));
         var persisted = new Vex.Core.Models.AppSettings { PaletteKey = theme.Palette, CustomPalettes = theme.CustomPalettesBlob };

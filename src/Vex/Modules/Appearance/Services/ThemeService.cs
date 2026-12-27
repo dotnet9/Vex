@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using AwAUI.Mvvm;
 
@@ -54,7 +55,7 @@ public sealed class ThemeService : ObservableObject
         {
             var fields = record.Split('|');
             if (fields.Length != 11) continue;
-            var palette = new CustomPalette(fields[0], fields[1],
+            var palette = new CustomPalette(fields[0], fields[1], fields[2],
                 new PaletteColors(fields[3], fields[4], fields[5], fields[6]),
                 new PaletteColors(fields[7], fields[8], fields[9], fields[10]));
             if (palette.IsValid) palettes.Add(palette);
@@ -63,9 +64,12 @@ public sealed class ThemeService : ObservableObject
     }
 
     public string CustomPalettesBlob => string.Join(';', CustomPalettes.Select(palette => string.Join('|',
-        palette.Key, palette.Name, string.Empty,
+        palette.Key, palette.Name, palette.Note ?? string.Empty,
         palette.Light.Paper, palette.Light.Surface, palette.Light.Ink, palette.Light.Accent,
         palette.Dark.Paper, palette.Dark.Surface, palette.Dark.Ink, palette.Dark.Accent)));
+
+    public IReadOnlyList<PaletteAuditIssue> AuditCustomPalette(PaletteColors light, PaletteColors dark) =>
+        [.. PaletteAudit.Issues(light, dark: false), .. PaletteAudit.Issues(dark, dark: true)];
 
     public bool SavePalette(CustomPalette palette)
     {

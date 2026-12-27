@@ -977,7 +977,17 @@
       "WBPaletteColorPaper": "紙面",
       "WBPaletteColorSurface": "パネル",
       "WBPaletteColorInk": "墨色",
-      "WBPaletteColorAccent": "アクセント"
+      "WBPaletteColorAccent": "アクセント",
+      "WBPaletteAuditPass": "✓ コントラストチェックを通過（規則 §5）",
+      "WBPaletteAuditFail": "⚠ {0}",
+      "WBPaletteIssueSeparator": "；",
+      "WBPaletteIssueInkPaper": "本文墨色/紙面のコントラスト {0}:1、≥ 10:1 が必要",
+      "WBPaletteIssueAccentPaper": "アクセント/紙面のコントラスト {0}:1、≥ 3:1 が必要",
+      "WBPaletteIssueAccentSurface": "アクセント/パネルのコントラスト {0}:1、≥ 3:1 が必要",
+      "WBPaletteIssueOnAccent": "アクセント上の文字のコントラスト {0}:1、≥ 4.5:1 が必要",
+      "WBPaletteIssueMutedPaper": "副次文字/紙面のコントラスト {0}:1、≥ 4.5:1 が必要",
+      "WBPaletteIssuePaperLumaLight": "紙面の相対輝度 {0}、ライトは ≥ 0.90 が必要",
+      "WBPaletteIssuePaperLumaDark": "紙面の相対輝度 {0}、ダークは ≤ 0.12 が必要"
     },
     "WorkbenchView": {
       "WSInstantMapHint": "本文を書きながら全体を確認",

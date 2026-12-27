@@ -22,7 +22,7 @@ public sealed record PaletteColors(string Paper, string Surface, string Ink, str
         $"--accent-soft:color-mix(in srgb,{Accent} 10%,{Paper});--hover:color-mix(in srgb,{Ink} 5%,{Paper});";
 }
 
-public sealed record CustomPalette(string Key, string Name, PaletteColors Light, PaletteColors Dark)
+public sealed record CustomPalette(string Key, string Name, string Note, PaletteColors Light, PaletteColors Dark)
 {
     [JsonIgnore]
     public bool IsValid => KeyIsValid(Key) && !string.IsNullOrWhiteSpace(Name)

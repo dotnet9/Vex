@@ -977,7 +977,17 @@
       "WBPaletteColorPaper": "纸面",
       "WBPaletteColorSurface": "面板",
       "WBPaletteColorInk": "墨色",
-      "WBPaletteColorAccent": "强调"
+      "WBPaletteColorAccent": "强调",
+      "WBPaletteAuditPass": "✓ 对比度校验通过（规则 §5）",
+      "WBPaletteAuditFail": "⚠ {0}",
+      "WBPaletteIssueSeparator": "；",
+      "WBPaletteIssueInkPaper": "正文墨色/纸面 对比度 {0}:1，需 ≥ 10:1",
+      "WBPaletteIssueAccentPaper": "强调/纸面 对比度 {0}:1，需 ≥ 3:1",
+      "WBPaletteIssueAccentSurface": "强调/面板 对比度 {0}:1，需 ≥ 3:1",
+      "WBPaletteIssueOnAccent": "强调上的文字 对比度 {0}:1，需 ≥ 4.5:1",
+      "WBPaletteIssueMutedPaper": "次要文字/纸面 对比度 {0}:1，需 ≥ 4.5:1",
+      "WBPaletteIssuePaperLumaLight": "纸面相对亮度 {0}，浅色态需 ≥ 0.90",
+      "WBPaletteIssuePaperLumaDark": "纸面相对亮度 {0}，深色态需 ≤ 0.12"
     },
     "WorkbenchView": {
       "WSInstantMapHint": "写正文，也看全局",

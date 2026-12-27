@@ -6,12 +6,13 @@
     {
         <text class="appearance-heading">@Vm.T(_original == null ? Lang.AppearanceMenu.WBPaletteAdd : Lang.AppearanceMenu.WBPaletteEdit)</text>
         <TextBox Class="palette-name" Text="@_name.Value" TextChanged="Rename" Watermark="@Vm.T(Lang.WorkbenchViewModel.WBPaletteNameHint)" />
+        <TextBox Class="palette-note" Text="@_note.Value" TextChanged="SetNote" Watermark="@Vm.T(Lang.WorkbenchView.WBPaletteNoteHint)" />
         <div class="palette-fields">
             <div class="palette-column">
                 <text>@Vm.T(Lang.AppearanceMenu.WBPaletteGroupLight)</text>
                 <TextBox Text="@_light.Value.Paper" TextChanged="LightPaper" Watermark="@Vm.T(Lang.AppearanceMenu.WBPaletteColorPaper)" />
                 <TextBox Text="@_light.Value.Surface" TextChanged="LightSurface" Watermark="@Vm.T(Lang.AppearanceMenu.WBPaletteColorSurface)" />
-                <TextBox Text="@_light.Value.Ink" TextChanged="LightInk" Watermark="@Vm.T(Lang.AppearanceMenu.WBPaletteColorInk)" />
+                <TextBox Class="palette-ink-light" Text="@_light.Value.Ink" TextChanged="LightInk" Watermark="@Vm.T(Lang.AppearanceMenu.WBPaletteColorInk)" />
                 <TextBox Text="@_light.Value.Accent" TextChanged="LightAccent" Watermark="@Vm.T(Lang.AppearanceMenu.WBPaletteColorAccent)" />
             </div>
             <div class="palette-column palette-labels">
@@ -28,10 +29,8 @@
                 <TextBox Text="@_dark.Value.Accent" TextChanged="DarkAccent" Watermark="@Vm.T(Lang.AppearanceMenu.WBPaletteColorAccent)" />
             </div>
         </div>
-        @if (!_light.Value.IsValid || !_dark.Value.IsValid)
-        {
-            <text>@Vm.T(Lang.AppearanceMenu.CustomColorInvalid)</text>
-        }
+        <text class="palette-report">@Report.Value</text>
+        <text class="palette-report-derive">@Vm.T(Lang.WorkbenchView.WBPaletteReport)</text>
         <div class="palette-fields">
             <Button @onclick="Cancel">@Vm.T(Lang.WorkbenchView.Cancel)</Button>
             <Button Class="palette-save" IsEnabled="@(!string.IsNullOrWhiteSpace(_name.Value) && _light.Value.IsValid && _dark.Value.IsValid)" @onclick="Save">@Vm.T(Lang.SettingsPane.Save)</Button>
@@ -119,9 +118,12 @@
     private static readonly PaletteColors Dark = new("#141414", "#1C1C1C", "#E6E7F2", "#A5B4FC");
     private readonly State<bool> _editing = new(false);
     private readonly State<string> _name = new(string.Empty);
+    private readonly State<string> _note = new(string.Empty);
     private readonly State<PaletteColors> _light = new(Light);
     private readonly State<PaletteColors> _dark = new(Dark);
+    private Computed<string>? _report;
     private CustomPalette? _original;
+    private Computed<string> Report => _report ??= new(ComputeReport);
     private void Add() => Start(null);
     private void Edit() => Start(Theme.CurrentCustom);
     private void Start(CustomPalette? palette)
@@ -130,6 +132,7 @@
         Reactive.Batch(() =>
         {
             _name.Value = palette?.Name ?? string.Empty;
+            _note.Value = palette?.Note ?? string.Empty;
             _light.Value = palette?.Light ?? Light;
             _dark.Value = palette?.Dark ?? Dark;
             _editing.Value = true;
@@ -137,6 +140,21 @@
     }
     private void Cancel() => _editing.Value = false;
     private void Rename(string value) => _name.Value = value;
+    private void SetNote(string value) => _note.Value = value.Length <= 20 ? value : value[..20];
+    private string ComputeReport()
+    {
+        if (!_light.Value.IsValid || !_dark.Value.IsValid)
+        {
+            return Vm.T(Lang.AppearanceMenu.CustomColorInvalid);
+        }
+        var issues = Theme.AuditCustomPalette(_light.Value, _dark.Value);
+        if (issues.Count == 0)
+        {
+            return Vm.T(Lang.AppearanceMenu.WBPaletteAuditPass);
+        }
+        var lines = issues.Select(issue => Vm.T(issue.Key, issue.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
+        return Vm.T(Lang.AppearanceMenu.WBPaletteAuditFail, string.Join(Vm.T(Lang.AppearanceMenu.WBPaletteIssueSeparator), lines));
+    }
     private void LightPaper(string value) => _light.Value = _light.Peek() with { Paper = value };
     private void LightSurface(string value) => _light.Value = _light.Peek() with { Surface = value };
     private void LightInk(string value) => _light.Value = _light.Peek() with { Ink = value };
@@ -148,7 +166,7 @@
     private void Save()
     {
         var key = _original?.Key ?? Guid.NewGuid().ToString("N");
-        if (Theme.SavePalette(new CustomPalette(key, _name.Peek().Trim(), _light.Peek(), _dark.Peek()))) Cancel();
+        if (Theme.SavePalette(new CustomPalette(key, _name.Peek().Trim(), _note.Peek().Trim(), _light.Peek(), _dark.Peek()))) Cancel();
     }
     private void Remove() => Theme.RemoveCustom(Theme.Palette);
     private static readonly (string Key, string Label)[] Densities =
@@ -241,6 +259,12 @@
         display: flex;
         justify-content: flex-end;
         gap: 8px;
+    }
+
+    .appearance-popup .palette-report, .appearance-popup .palette-report-derive {
+        font-size: 11px;
+        line-height: 1.6;
+        color: var(--muted);
     }
 
     .palette-column {

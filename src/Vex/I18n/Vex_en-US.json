@@ -977,7 +977,17 @@
       "WBPaletteColorPaper": "Paper",
       "WBPaletteColorSurface": "Panel",
       "WBPaletteColorInk": "Ink",
-      "WBPaletteColorAccent": "Accent"
+      "WBPaletteColorAccent": "Accent",
+      "WBPaletteAuditPass": "✓ Contrast checks passed (rules §5)",
+      "WBPaletteAuditFail": "⚠ {0}",
+      "WBPaletteIssueSeparator": "; ",
+      "WBPaletteIssueInkPaper": "Body ink/paper contrast {0}:1, needs ≥ 10:1",
+      "WBPaletteIssueAccentPaper": "Accent/paper contrast {0}:1, needs ≥ 3:1",
+      "WBPaletteIssueAccentSurface": "Accent/panel contrast {0}:1, needs ≥ 3:1",
+      "WBPaletteIssueOnAccent": "Text on accent contrast {0}:1, needs ≥ 4.5:1",
+      "WBPaletteIssueMutedPaper": "Muted text/paper contrast {0}:1, needs ≥ 4.5:1",
+      "WBPaletteIssuePaperLumaLight": "Paper relative luminance {0}, light mode needs ≥ 0.90",
+      "WBPaletteIssuePaperLumaDark": "Paper relative luminance {0}, dark mode needs ≤ 0.12"
     },
     "WorkbenchView": {
       "WSInstantMapHint": "Write with the structure in view",
