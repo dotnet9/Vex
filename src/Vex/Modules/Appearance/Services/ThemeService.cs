@@ -25,9 +25,58 @@ public sealed class ThemeService : ObservableObject
         ["terracotta"] = AwA.Arc.ArcAccentPreset.Orange,
     };
 
+    private static readonly System.Collections.Generic.Dictionary<string, (string Light, string Dark)> PaletteAccents = new()
+    {
+        ["graphite"] = ("#3F3F46", "#D4D4D8"),
+        ["indigo"] = ("#4338CA", "#A5B4FC"),
+        ["teal"] = ("#6F8F7D", "#A2BEAD"),
+        ["pine"] = ("#166534", "#86EFAC"),
+        ["sky"] = ("#0369A1", "#7DD3FC"),
+        ["amber"] = ("#B45309", "#FCD34D"),
+        ["crimson"] = ("#BE123C", "#FDA4AF"),
+        ["violet"] = ("#6D28D9", "#C4B5FD"),
+        ["terracotta"] = ("#C2410C", "#FDBA74"),
+    };
+
+    private readonly TypographyService? _typography;
     private string _theme = "light";
     private string _palette = "teal";
     private bool _systemDark;
+
+    public ThemeService(TypographyService? typography = null)
+    {
+        _typography = typography;
+    }
+
+    private void PushAccent()
+    {
+        if (_typography is null) return;
+        var custom = CurrentCustom;
+        if (custom is not null)
+        {
+            _typography.SetPaletteAccent(custom.Light.Accent, custom.Dark.Accent);
+            return;
+        }
+        if (PaletteAccents.TryGetValue(Palette, out var accent))
+        {
+            _typography.SetPaletteAccent(accent.Light, accent.Dark);
+        }
+    }
+
+    private void PushAccentFor(string palette)
+    {
+        if (_typography is null) return;
+        var custom = CustomPalettes.FirstOrDefault(p => p.Key == palette);
+        if (custom is not null)
+        {
+            _typography.SetPaletteAccent(custom.Light.Accent, custom.Dark.Accent);
+            return;
+        }
+        if (PaletteAccents.TryGetValue(palette, out var accent))
+        {
+            _typography.SetPaletteAccent(accent.Light, accent.Dark);
+        }
+    }
 
     public string Mode { get; private set; } = "light";
     public string Density { get; private set; } = "normal";
@@ -61,6 +110,7 @@ public sealed class ThemeService : ObservableObject
             if (palette.IsValid) palettes.Add(palette);
         }
         CustomPalettes = palettes.DistinctBy(p => p.Key).ToArray();
+        PushAccent();
     }
 
     public string CustomPalettesBlob => string.Join(';', CustomPalettes.Select(palette => string.Join('|',
@@ -75,8 +125,15 @@ public sealed class ThemeService : ObservableObject
     {
         if (!palette.IsValid) return false;
         CustomPalettes = [.. CustomPalettes.Where(p => p.Key != palette.Key), palette];
-        if (Palette == palette.Key) ThemeChanged?.Invoke();
-        else SetPalette(palette.Key);
+        if (Palette == palette.Key)
+        {
+            PushAccentFor(palette.Key);
+            ThemeChanged?.Invoke();
+        }
+        else
+        {
+            SetPalette(palette.Key);
+        }
         return true;
     }
 
@@ -129,6 +186,7 @@ public sealed class ThemeService : ObservableObject
 
     public void SetPalette(string palette)
     {
+        if (PaletteKeys.Contains(palette) || CustomPalettes.Any(p => p.Key == palette)) PushAccentFor(palette);
         Palette = palette;
         if (ArcAccents.TryGetValue(palette, out var preset))
         {

@@ -128,21 +128,34 @@ public sealed class TypographyService
 
     public string HeadingStyle(string key) => _custom.Find(spec => spec.Key == key)?.HeadingStyle ?? string.Empty;
 
+    private AwAUI.Color? _paletteAccentLight;
+    private AwAUI.Color? _paletteAccentDark;
+
+    public void SetPaletteAccent(string? light, string? dark)
+    {
+        _paletteAccentLight = light is not null && AwAUI.Color.TryParse(light, out var parsedLight) ? parsedLight : null;
+        _paletteAccentDark = dark is not null && AwAUI.Color.TryParse(dark, out var parsedDark) ? parsedDark : null;
+    }
+
+    private AwAUI.Color? PaletteAccent(bool dark) =>
+        (dark ? _paletteAccentDark : _paletteAccentLight)
+        ?? (dark ? _paletteAccentLight : _paletteAccentDark);
+
     public StreamMark.AwAUI.Themes.StreamMarkTheme ReadingTheme(string key, bool dark)
     {
         var basis = dark ? StreamMark.AwAUI.Themes.StreamMarkTheme.Dark : StreamMark.AwAUI.Themes.StreamMarkTheme.Light;
         var decoration = AwAUI.Color.Parse(Decoration(key, dark));
         var theme = Find(key);
         var hex = dark ? theme?.DarkColor : theme?.LightColor;
-        var accent = hex is not null && AwAUI.Color.TryParse(hex, out var parsed) ? parsed : decoration;
-        var paletteAccent = AwA.Arc.ArcThemeManager.Tokens.Accent;
+        var accent = PaletteAccent(dark)
+            ?? (hex is not null && AwAUI.Color.TryParse(hex, out var parsed) ? parsed : decoration);
         var font = FontFor(key);
         return basis with
         {
             LinkForeground = accent,
-            InlineCodeForeground = accent,
+            InlineCodeForeground = hex is not null && AwAUI.Color.TryParse(hex, out var inlineParsed) ? inlineParsed : decoration,
             ListMarkerForeground = AwAUI.Color.Parse(dark ? "#4B4B4E" : "#D0D0D4"),
-            TableHeaderBackground = paletteAccent.WithAlpha(0.05f),
+            TableHeaderBackground = (PaletteAccent(dark) ?? AwA.Arc.ArcThemeManager.Tokens.Accent).WithAlpha(0.05f),
             TableBorder = AwAUI.Color.Parse(dark ? "#363638" : "#E2E2E4"),
             QuoteBorder = decoration,
             FontFamilies = key == "InkBlack" ? ["Noto Serif SC", "Songti SC", "SimSun", "serif"]

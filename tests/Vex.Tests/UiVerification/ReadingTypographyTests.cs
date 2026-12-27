@@ -185,4 +185,18 @@ public sealed class ReadingTypographyTests : IDisposable
             }
         }
     }
+
+    [Fact]
+    public void ReadingThemeLinkColorFollowsPaletteAccent()
+    {
+        var typography = new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json"));
+        var theme = new ThemeService(typography);
+        theme.SetPalette("indigo");
+        Assert.Equal(AwAUI.Color.Parse("#4338CA"), typography.ReadingTheme("Simple", false).LinkForeground);
+        Assert.Equal(AwAUI.Color.Parse("#A5B4FC"), typography.ReadingTheme("Simple", true).LinkForeground);
+        theme.SetPalette("amber");
+        Assert.Equal(AwAUI.Color.Parse("#B45309"), typography.ReadingTheme("Simple", false).LinkForeground);
+        Assert.Equal(AwAUI.Color.Parse("#FCD34D"), typography.ReadingTheme("Simple", true).LinkForeground);
+        Assert.Equal(AwAUI.Color.Parse("#FCD34D").WithAlpha(0.05f), typography.ReadingTheme("Simple", true).TableHeaderBackground);
+    }
 }
