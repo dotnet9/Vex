@@ -23,8 +23,11 @@ public sealed class TreeProbeTests
         var output = Environment.GetEnvironmentVariable("VEX_PROBE_OUTPUT");
         if (string.IsNullOrWhiteSpace(output)) return;
         var directory = Directory.CreateTempSubdirectory("vex-tree-probe-");
+        SettingsIsolation.Begin();
         try
         {
+            if (Environment.GetEnvironmentVariable("VEX_PROBE_LIST") == "1")
+                Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with { FileListKey = "list" });
             AwA.Arc.ArcTheme.Register();
             var store = new DocumentStore();
             var files = new FileTreeService(store);
@@ -37,9 +40,13 @@ public sealed class TreeProbeTests
                 new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
                 new AttachmentService());
             var folder = directory.CreateSubdirectory("演示文档");
-            foreach (var name in new[] { "Avalonia 跨平台之道", "图文与链接" })
+            foreach (var name in new[] { "Avalonia 跨平台之道", "图文与链接", "一个足够长的文件名用来验证列表模式不会撑宽侧栏栏位" })
                 File.WriteAllText(Path.Combine(folder.FullName, name + ".md"), "# x\n");
             vm.MountRoot(folder.FullName);
+            var second = directory.CreateSubdirectory("写作项目");
+            foreach (var name in new[] { "写作路线图", "发布与元数据" })
+                File.WriteAllText(Path.Combine(second.FullName, name + ".md"), "# x\n");
+            vm.MountRoot(second.FullName);
             var platform = new HeadlessPlatform { DefaultScale = 1 };
             var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
             using var renderer = new SoftwareRenderBackend();
@@ -67,24 +74,32 @@ public sealed class TreeProbeTests
             var entries = new List<object>();
             void Walk(Element element, int depth)
             {
-                if (depth > 7) return;
+                if (depth > 13) return;
                 var rect = element.GetBoundingClientRect();
+                var css = element.ComputedStyle;
                 entries.Add(new
                 {
                     depth,
                     type = element.GetType().Name,
                     classes = string.Join(" ", element.Classes),
+                    part = element.GetAttribute("part"),
+                    text = element.ElementChildren.Count == 0 ? element.TextContent : null,
                     x = Math.Round(rect.X, 2), y = Math.Round(rect.Y, 2),
-                    w = Math.Round(rect.Width, 2), h = Math.Round(rect.Height, 2)
+                    w = Math.Round(rect.Width, 2), h = Math.Round(rect.Height, 2),
+                    font = css?.FontSize, line = css?.LineHeight.ToString(),
+                    pad = css is null ? null : $"{css.PaddingTop} {css.PaddingRight} {css.PaddingBottom} {css.PaddingLeft}",
+                    margin = css is null ? null : $"{css.MarginTop} {css.MarginRight} {css.MarginBottom} {css.MarginLeft}",
+                    gap = css?.RowGap.ToString(), color = css?.Color.ToString(), weight = css?.FontWeight.ToString()
                 });
                 foreach (var child in element.ElementChildren) Walk(child, depth + 1);
             }
-            var pane = root.RootElement.ByClass("tree-pane");
-            Walk(pane, 0);
+            Walk(root.RootElement.ByClass("left-column"), 0);
+            Walk(root.RootElement.ByClass("tree-pane"), 0);
             File.WriteAllText(output, JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true }));
         }
         finally
         {
+            SettingsIsolation.End();
             TestDirectory.Delete(directory);
         }
     }

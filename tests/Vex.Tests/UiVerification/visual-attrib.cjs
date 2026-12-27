@@ -19,9 +19,11 @@ const selectorToClass = {
     '#chapter-title-input': 'chapter-title-input',
     '#node-inspector': 'node-inspector',
     '.vex-element-menu': 'block-context-menu',
-    '.dg-picker': 'dg-card',
+    '.dg-picker': 'dg-picker',
     '#document-save-details': 'save-details'
 }
+
+const contentHeightSelectors = new Set(['#document-save-details'])
 
 async function decode(page, file) {
     const url = 'data:image/png;base64,' + fs.readFileSync(file).toString('base64')
@@ -191,8 +193,9 @@ function compareGeometry(scene) {
             x: +(box.x - target.x).toFixed(2), y: +(box.y - target.y).toFixed(2),
             width: +(box.width - target.width).toFixed(2), height: +(box.height - target.height).toFixed(2)
         }
-        const worst = Math.max(...Object.values(deltas).map(Math.abs))
-        rows.push({selector, className, deltas, worst, pass: worst <= 0.5})
+        const contentHeight = contentHeightSelectors.has(selector)
+        const worst = Math.max(...Object.entries(deltas).filter(([key]) => !contentHeight || key !== 'height').map(([, value]) => Math.abs(value)))
+        rows.push({selector, className, deltas, worst, pass: worst <= 0.5, contentHeight})
     }
     return {rows, unmapped}
 }

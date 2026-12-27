@@ -148,7 +148,7 @@ internal sealed record VisualProfile(int Width, int Height, double Scale, string
         foreach (var name in new[] { "file-row", "grid-lines", "grid-cell", "preview-pane", "preview-body", "instant-pane-root", "file-flyout",
             "export-list", "recent-list", "encoding-list", "git-main", "git-left", "git-right", "git-diff-row", "git-image-cols",
             "palette-box", "palette-input", "palette-hints", "map-summary-length", "map-settings-pop", "node-inspector", "chapter-title-input", "chapter-title-row",
-            "inspector-close", "block-context-menu", "act-block-delete", "save-details", "find-bar", "settings-box", "dg-card" })
+            "inspector-close", "block-context-menu", "act-block-delete", "save-details", "find-bar", "settings-box", "dg-picker", "dg-card" })
         {
             if (root.CollectByClass(name).FirstOrDefault() is not { } element) continue;
             var r = element.GetBoundingClientRect();

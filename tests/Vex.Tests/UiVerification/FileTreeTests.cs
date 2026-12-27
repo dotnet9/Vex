@@ -172,23 +172,21 @@ public sealed class FileTreeTests : IDisposable
     }
 
     [Fact]
-    public void FolderRows_RenderMutedIconColumnBeforeTitle()
+    public void FolderRows_RenderFoldButtonBeforeTitle()
     {
         using var tree = Mount(expandNotes: true);
         var folderRows = tree.Root.RootElement.CollectByClass("folder-row");
         Assert.Equal(3, folderRows.Count);
         Assert.All(folderRows, row =>
         {
-            var icons = row.CollectByClass("folder-ico");
-            Assert.Equal(2, icons.Count);
-            Assert.Contains(icons, icon => icon.HasClass("folder-ico-closed"));
-            Assert.Contains(icons, icon => icon.HasClass("folder-ico-open"));
             Assert.True(row.Children[0].HasClass("git-lead"), "Git 前导槽应位于文件夹行首位");
-            Assert.True(row.Children[1].HasClass("folder-ico"), "图标列应紧跟前导槽");
+            Assert.True(row.Children[1].HasClass("folder-fold"), "折叠按钮应紧跟前导槽");
+            Assert.Single(row.CollectByClass("folder-fold-ico"));
+            Assert.True(row.Children[^1].HasClass("folder-more"), "更多按钮应位于文件夹行末尾");
         });
         var fileRows = tree.Root.RootElement.CollectByClass("file-row");
         Assert.NotEmpty(fileRows);
-        Assert.All(fileRows, row => Assert.Empty(row.CollectByClass("folder-ico")));
+        Assert.All(fileRows, row => Assert.Empty(row.CollectByClass("folder-fold")));
     }
 
     [Fact]
@@ -199,24 +197,19 @@ public sealed class FileTreeTests : IDisposable
         var fileRows = tree.Root.RootElement.CollectByClass("file-row");
         Assert.True(folderRows.Count >= 1 && fileRows.Count >= 1);
 
-        var offsets = new System.Collections.Generic.List<double>();
         foreach (var row in folderRows.Concat(fileRows))
         {
-            var rowRect = row.GetBoundingClientRect();
-            var (min, max) = row.HasClass("folder-row") ? (23.5f, 24.5f) : (27.5f, 28.5f);
-            Assert.InRange(rowRect.Height, min, max);
-            if (rowRect.Width <= 0 || rowRect.X <= 0) continue;
-            var typeIcons = row.CollectByClass("folder-ico")
-                .Concat(row.CollectByClass("file-icon"))
-                .Where(icon => icon.GetBoundingClientRect().Width > 0)
-                .ToList();
-            if (typeIcons.Count == 0) continue;
-            offsets.Add(typeIcons[0].GetBoundingClientRect().X - rowRect.X);
+            var (min, max) = row.HasClass("folder-row") ? (29.5f, 30.5f) : (27.5f, 28.5f);
+            Assert.InRange(row.GetBoundingClientRect().Height, min, max);
         }
-        Assert.True(offsets.Count >= 2, "icon samples");
-        Assert.All(offsets, offset => Assert.True(Math.Abs(offset - offsets[0]) <= 1.0,
-            $"icon slot offset inconsistent: {offset} vs {offsets[0]}"));
+        var foldOffsets = folderRows.Select(row => Offset(row, "folder-fold-ico")).ToList();
+        var iconOffsets = fileRows.Select(row => Offset(row, "file-icon")).ToList();
+        Assert.All(foldOffsets, offset => Assert.InRange(offset, 12.5f, 13.5f));
+        Assert.All(iconOffsets, offset => Assert.InRange(offset, 7.5f, 8.5f));
     }
+
+    private static float Offset(Element row, string cls) =>
+        (float)(FirstByClass(row, cls).GetBoundingClientRect().X - row.GetBoundingClientRect().X);
 
     [Fact]
     public void TreeRows_OrderFoldersBeforeFilesWithCounts()
@@ -243,22 +236,24 @@ public sealed class FileTreeTests : IDisposable
         Assert.True(TryFindRepoRoot(out var repoRoot), "repository root not found");
         var markup = File.ReadAllText(Path.Combine(repoRoot, "src", "Vex", "Modules", "Workspace", "Views", "Workbench", "FileTreeView.awaui"));
         Assert.Contains(".tree-pane .aw-tree-view [part=\"indicator\"]", markup);
-        Assert.Contains("width: 8px;", markup);
-        Assert.Contains("[part=\"indicator\"]:not([data-state])", markup);
-        Assert.Contains(".tree-pane .folder-ico", markup);
-        Assert.Contains("width: 0.85em;", markup);
-        Assert.Contains("height: 0.85em;", markup);
-        Assert.Contains("height: 24px;", markup);
+        Assert.Contains("width: calc(100% - 10px);", markup);
+        Assert.Contains("padding: 2px 6px 3px;", markup);
+        Assert.Contains(".tree-pane .folder-row .folder-fold", markup);
+        Assert.DoesNotContain("folder-ico", markup);
+        Assert.Contains("height: 30px;", markup);
+        Assert.Contains("width: 13px;", markup);
+        Assert.Contains("height: 13px;", markup);
+        Assert.Contains("padding: 0 10px 0 8px;", markup);
         Assert.Contains("color: var(--muted);", markup);
         Assert.Contains("line-height: 16px;", markup);
         Assert.Contains("padding: 0 7px;", markup);
         Assert.Contains("font-variant-numeric: tabular-nums;", markup);
         Assert.Contains("padding-inline-start: 16px;", markup);
         var source = File.ReadAllText(Path.Combine(repoRoot, "src", "Vex", "Modules", "Workspace", "Views", "Workbench", "FileTreeView.awaui.cs"));
-        Assert.Contains("folder-ico-closed", source);
-        Assert.Contains("folder-ico-open", source);
+        Assert.Contains("folder-fold-ico", source);
+        Assert.Contains("folder-more-ico", source);
         Assert.Contains("FileIconCatalog.Load", source);
-        Assert.Contains("folder-ico", source);
+        Assert.Contains("ToggleFolder", source);
         Assert.Contains("SvgDocument.Parse", source);
     }
 

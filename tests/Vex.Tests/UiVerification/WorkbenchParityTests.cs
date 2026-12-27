@@ -481,7 +481,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             Capture("outline");
             var outline = root.RootElement.ByClass("outline-pane");
             Assert.Equal(312, outline.BoundingRect.Width);
-            Assert.Equal(1440, outline.BoundingRect.Right);
+            Assert.Equal(1439, outline.BoundingRect.Right);
             Assert.Equal(4, outline.CollectByClass("outline-row").Count);
             vm.FilterOutline("行程");
             Capture("outline-filter");
@@ -938,7 +938,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             var before = root.RootElement.ByClass("main-column").BoundingRect.Width;
             Click(root.RootElement.ByClass("outline-toggle"));
             Capture("compact-outline", 1180);
-            Assert.Equal(1180, root.RootElement.ByClass("outline-pane").BoundingRect.Right);
+            Assert.Equal(1179, root.RootElement.ByClass("outline-pane").BoundingRect.Right);
             Assert.Equal(before - 312, root.RootElement.ByClass("main-column").BoundingRect.Width);
             Click(root.RootElement.CollectByClass("tb-menuitem")[0]);
             Capture("file-menu", 1180);

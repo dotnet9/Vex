@@ -155,10 +155,10 @@ public sealed partial class WorkbenchParityTests
                 }, TimeSpan.FromSeconds(7)), scene + " missing " + name);
                 return root.RootElement.ByClass(name);
             }
-            void Click(Element element, PointerButtons button = PointerButtons.Left)
+            void Click(Element element, PointerButtons button = PointerButtons.Left, float offsetX = 0, float offsetY = 0)
             {
                 var rect = element.GetBoundingClientRect();
-                var point = new Point(rect.X + rect.Width / 2, rect.Y + rect.Height / 2);
+                var point = new Point(rect.X + rect.Width / 2 + offsetX, rect.Y + rect.Height / 2 + offsetY);
                 window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, button, button, KeyModifiers.None, TimeSpan.Zero));
                 window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, button, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
                 Pump();
@@ -269,7 +269,7 @@ public sealed partial class WorkbenchParityTests
                     Click(heading.ByClass("map-node-button"));
                     break;
                 case 39: Click(WaitFor("tb-document")); break;
-                case 41: Click(WaitFor("plain-paragraph"), PointerButtons.Right); break;
+                case 41: Click(WaitFor("paragraph-text"), PointerButtons.Right, -1); break;
             }
             var control = WaitFor(number switch
             {
@@ -287,6 +287,7 @@ public sealed partial class WorkbenchParityTests
             for (var frame = 0; frame < 10; frame++) Pump();
             root.FocusManager.ClearFocus();
             for (var frame = 0; frame < 3; frame++) Pump();
+            for (var frame = 0; frame < 90; frame++) Pump();
             Assert.True(control.GetBoundingClientRect().Width > 0, scene);
             Assert.Empty(root.RootElement.CollectByClass("guard-cancel"));
             Assert.Equal(number == 40 ? "" : sample, vm.Markdown);
@@ -530,7 +531,7 @@ public sealed partial class WorkbenchParityTests
                 var expected = vm.SelectedChapterStart;
                 var body = vm.ChapterBody(expected);
                 Assert.Contains("带上相机", body);
-                var scroller = WaitFor("inspector-body");
+                var scroller = WaitFor("inspector-content");
                 var note = WaitFor("chapter-body-note");
                 var footer = WaitFor("inspector-foot");
                 if (note.GetBoundingClientRect().Bottom > footer.GetBoundingClientRect().Y + 1)
