@@ -1482,6 +1482,8 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public EditActionDispatchService EditActions { get; } = new();
 
+    public SplitRatioService SplitRatios { get; } = new();
+
     private static readonly Dictionary<string, string> CommandGestures = new()
     {
         ["edit.cut"] = "Ctrl+X",

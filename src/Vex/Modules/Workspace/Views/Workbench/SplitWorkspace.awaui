@@ -1,7 +1,8 @@
 @using AwA.Arc
+@using AwAUI.Platform
 @using Vex.Modules.Workspace.ViewModels
 
-<ResizablePanels Class="workspace-split" InitialRatio="@(Layout == "three" ? 0.478 : 0.5)" MinRatio="0.22" MaxRatio="0.78" Vertical="@(Layout == "three")" RatioChanged="@OuterResize" First="@FirstPane()" Second="@SecondPane()" />
+<ResizablePanels Class="workspace-split" InitialRatio="@InitialRatio()" MinRatio="0.22" MaxRatio="0.78" Vertical="@(Layout == "three")" RatioChanged="@OuterResize" First="@FirstPane()" Second="@SecondPane()" />
 
 @code {
     public WorkbenchViewModel Vm { get; set; } = null!;
@@ -9,9 +10,43 @@
     public string Layout { get; set; } = "source-render";
     public Action<double>? PreviewResized { get; set; }
 
+    private UIRoot? _keyWindow;
+
+    protected override void OnMount()
+    {
+        _keyWindow = Root;
+        if (_keyWindow is not null) _keyWindow.Input.PreviewKeyDown += OnGripPreviewKey;
+    }
+
+    protected override void OnUnmount()
+    {
+        if (_keyWindow is not null) _keyWindow.Input.PreviewKeyDown -= OnGripPreviewKey;
+        _keyWindow = null;
+        Vm.SplitRatios.Flush();
+    }
+
+    private void OnGripPreviewKey(KeyEvent e)
+    {
+        if (_keyWindow is not { } window || e.DefaultPrevented || e.Modifiers != KeyModifiers.Control) return;
+        if (e.Key is not ("ArrowLeft" or "ArrowRight" or "ArrowUp" or "ArrowDown")) return;
+        if (window.FocusManager.FocusedElement?.GetAttribute("data-slot") != "arc-resizable-handle") return;
+        e.StopPropagation();
+        e.PreventDefault();
+        window.Input.DispatchKey(new RawKeyEvent(RawKeyEventType.Down, e.PhysicalKey, KeyModifiers.Shift, false, 0, e.Timestamp, e.Key));
+    }
+
+    private double InitialRatio() => Vm.SplitRatios.InitialFor(Layout, Layout == "three" ? 0.478 : 0.5);
+
     private void OuterResize(double ratio)
     {
+        Vm.SplitRatios.Save(Layout, ratio);
         if (Layout == "source-render") PreviewResized?.Invoke(ratio);
+    }
+
+    private void InnerResize(double ratio)
+    {
+        Vm.SplitRatios.Save("three-inner", ratio);
+        PreviewResized?.Invoke(ratio);
     }
 
     private Node FirstPane() => Layout switch
@@ -22,7 +57,8 @@
             Class = "workspace-split",
                 MinRatio = 0.22,
                 MaxRatio = 0.78,
-                RatioChanged = PreviewResized,
+                InitialRatio = Vm.SplitRatios.InitialFor("three-inner", 0.5),
+                RatioChanged = InnerResize,
                 First = new EditorPane { Vm = Vm },
                 Second = new PreviewPane { Vm = Vm, LanguageVersion = LanguageVersion }
         },
