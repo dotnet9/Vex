@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>WinExe</OutputType>
+    <OutputType Condition="'$(AwAUIHarmonyOS)' == 'true'">Library</OutputType>
+    <OutputType Condition="'$(AwAUIHarmonyOS)' != 'true'">WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>Vex</RootNamespace>
     <AssemblyName>Vex</AssemblyName>
@@ -59,8 +60,9 @@
     <TrimmerRootDescriptor Include="Properties\Trimming\TrimmerRoots.xml" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="AwAUI.Desktop.Windows" Condition="$([System.String]::Copy('$(AwAUIDesktopRuntime)').StartsWith('win'))" />
-    <PackageReference Include="AwAUI.Desktop.macOS" Condition="$([System.String]::Copy('$(AwAUIDesktopRuntime)').StartsWith('osx'))" />
-    <PackageReference Include="AwAUI.Desktop.Linux" Condition="$([System.String]::Copy('$(AwAUIDesktopRuntime)').StartsWith('linux'))" />
+    <Compile Remove="Program.cs" Condition="'$(AwAUIHarmonyOS)' == 'true'" />
+    <PackageReference Include="AwAUI.Desktop.Windows" Condition="'$(AwAUIHarmonyOS)' != 'true' And $([System.String]::Copy('$(AwAUIDesktopRuntime)').StartsWith('win'))" />
+    <PackageReference Include="AwAUI.Desktop.macOS" Condition="'$(AwAUIHarmonyOS)' != 'true' And $([System.String]::Copy('$(AwAUIDesktopRuntime)').StartsWith('osx'))" />
+    <PackageReference Include="AwAUI.Desktop.Linux" Condition="'$(AwAUIHarmonyOS)' != 'true' And $([System.String]::Copy('$(AwAUIDesktopRuntime)').StartsWith('linux'))" />
   </ItemGroup>
 </Project>

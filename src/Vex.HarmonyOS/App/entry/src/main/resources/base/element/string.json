@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Vex entry module"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Vex main ability"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Vex"
+    }
+  ]
+}

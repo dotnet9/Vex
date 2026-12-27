@@ -6,10 +6,12 @@ on:
       - 'scripts/verify_release_installers.ps1'
       - 'scripts/prepare_release_notes.ps1'
       - 'scripts/package-linux-deb.ps1'
+      - 'scripts/publish-harmonyos.ps1'
       - 'scripts/package_macos.sh'
       - 'scripts/tests/release_installers_test.ps1'
       - 'scripts/tests/release_notes_test.ps1'
       - 'scripts/tests/linux_packaging_test.ps1'
+      - 'scripts/tests/harmony_packaging_test.ps1'
       - 'scripts/tests/macos_packaging_test.sh'
       - '.github/workflows/packaging-contract.yml'
   pull_request:
@@ -17,10 +19,12 @@ on:
       - 'scripts/verify_release_installers.ps1'
       - 'scripts/prepare_release_notes.ps1'
       - 'scripts/package-linux-deb.ps1'
+      - 'scripts/publish-harmonyos.ps1'
       - 'scripts/package_macos.sh'
       - 'scripts/tests/release_installers_test.ps1'
       - 'scripts/tests/release_notes_test.ps1'
       - 'scripts/tests/linux_packaging_test.ps1'
+      - 'scripts/tests/harmony_packaging_test.ps1'
       - 'scripts/tests/macos_packaging_test.sh'
       - '.github/workflows/packaging-contract.yml'
 
@@ -48,6 +52,12 @@ jobs:
         env:
           CODEWF_TEST_TMP: ${{ runner.temp }}
         run: ./scripts/tests/linux_packaging_test.ps1
+
+      - name: 验证鸿蒙 NativeAOT 打包契约
+        shell: pwsh
+        env:
+          CODEWF_TEST_TMP: ${{ runner.temp }}
+        run: ./scripts/tests/harmony_packaging_test.ps1
 
   macos-packaging:
     name: macOS 打包契约

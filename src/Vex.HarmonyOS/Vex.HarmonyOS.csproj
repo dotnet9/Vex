@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Vex.HarmonyOS</RootNamespace>
+    <AssemblyName>VexApp</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishAot>true</PublishAot>
+    <NativeLib>Shared</NativeLib>
+    <SelfContained>true</SelfContained>
+    <StripSymbols>true</StripSymbols>
+    <IlcExportUnmanagedEntrypoints>true</IlcExportUnmanagedEntrypoints>
+    <AwAUIHarmonyOS>true</AwAUIHarmonyOS>
+    <AwAUIHarmonyOSIcuMode Condition="'$(AwAUIHarmonyOSIcuMode)' == ''">system</AwAUIHarmonyOSIcuMode>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <AwAUIHarmonyOSLocales>zh-CN;zh-Hant;en-US;ja-JP</AwAUIHarmonyOSLocales>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AwAUI.HarmonyOS.App" />
+    <PackageReference Include="AwAUI.Templates" ExcludeAssets="all" PrivateAssets="all" />
+    <ProjectReference Include="..\Vex\Vex.csproj" />
+    <TrimmerRootDescriptor Include="..\Vex\Properties\Trimming\TrimmerRoots.xml" />
+    <UnmanagedEntryPointsAssembly Include="AwAUI.HarmonyOS" />
+  </ItemGroup>
+</Project>

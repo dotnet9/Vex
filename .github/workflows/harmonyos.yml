@@ -1,0 +1,111 @@
+name: harmonyos
+
+on:
+  workflow_dispatch:
+    inputs:
+      abi:
+        description: 'Target ABI (arm64 for devices, x64 for the emulator)'
+        required: false
+        default: 'arm64'
+        type: choice
+        options:
+          - arm64
+          - x64
+      icu:
+        description: 'ICU globalization mode'
+        required: false
+        default: 'system'
+        type: choice
+        options:
+          - system
+          - trimmed
+          - invariant
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/Vex.HarmonyOS/**'
+      - 'scripts/publish-harmonyos.ps1'
+      - 'scripts/tests/harmony_packaging_test.ps1'
+      - 'Directory.Packages.props'
+      - '.github/workflows/harmonyos.yml'
+
+concurrency:
+  group: harmonyos-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  hap:
+    name: HarmonyOS NativeAOT (${{ inputs.abi || 'arm64' }}, ICU ${{ inputs.icu || 'system' }})
+    runs-on: ubuntu-latest
+    env:
+      HARMONY_ABI: ${{ inputs.abi || 'arm64' }}
+      HARMONY_ICU: ${{ inputs.icu || 'system' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Install HarmonyOS command line tools
+        uses: ErBWs/setup-ohos@v2
+        with:
+          version: '6.1.1.280'
+          cache: true
+
+      - name: Show toolchain
+        shell: bash
+        run: |
+          echo "HOS_SDK_HOME=$HOS_SDK_HOME"
+          echo "OHOS_NDK_HOME=$OHOS_NDK_HOME"
+          "$OHOS_NDK_HOME/native/llvm/bin/clang" --version | head -n 2
+          jq -r '.data | "sdk \(.version) api \(.apiVersion)"' "$HOS_SDK_HOME/default/sdk-pkg.json"
+          command -v hvigorw ohpm node java || true
+          node --version || true
+          java -version 2>&1 | head -n 1 || true
+
+      - name: Cross-compile NativeAOT library
+        shell: pwsh
+        env:
+          DEVECO_SDK_HOME: ${{ env.HOS_SDK_HOME }}
+        run: ./scripts/publish-harmonyos.ps1 -Abi $env:HARMONY_ABI -Icu $env:HARMONY_ICU
+
+      - name: Inspect native library
+        if: always()
+        shell: bash
+        run: |
+          so="temp_files/harmony/${HARMONY_ABI}/publish/VexApp.so"
+          if [ ! -f "$so" ]; then echo "native library not produced"; exit 0; fi
+          ls -la "$so"
+          readelf -h "$so" | grep -E 'Class|Machine|Type|OS/ABI'
+          echo '--- NEEDED'
+          readelf -d "$so" | grep -E 'NEEDED|SONAME'
+          echo '--- exported entry'
+          readelf --dyn-syms -W "$so" | grep -E 'awaui_ohos_app_init' | head -n 3
+
+      - name: Upload native library
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harmonyos-native-${{ env.HARMONY_ABI }}
+          path: temp_files/harmony/${{ env.HARMONY_ABI }}/publish/VexApp.so
+          if-no-files-found: ignore
+
+      - name: Package HAP
+        shell: pwsh
+        env:
+          DEVECO_SDK_HOME: ${{ env.HOS_SDK_HOME }}
+        run: ./scripts/publish-harmonyos.ps1 -Abi $env:HARMONY_ABI -Icu $env:HARMONY_ICU -PublishDirectory temp_files/harmony/$env:HARMONY_ABI/publish -Hap -Force -OutputDirectory artifacts/release
+
+      - name: Upload HAP
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harmonyos-${{ env.HARMONY_ABI }}
+          path: artifacts/release/*
+          if-no-files-found: error

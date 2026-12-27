@@ -31,6 +31,10 @@
     <PackageVersion Include="AwAUI.Desktop.Windows" Version="0.3.24" />
     <PackageVersion Include="AwAUI.Desktop.macOS" Version="0.3.24" />
     <PackageVersion Include="AwAUI.Desktop.Linux" Version="0.3.24" />
+    <PackageVersion Include="AwAUI.HarmonyOS.App" Version="0.3.24" />
+    <PackageVersion Include="AwAUI.HarmonyOS" Version="0.3.24" />
+    <PackageVersion Include="AwAUI.Rhi.Gles" Version="0.3.24" />
+    <PackageVersion Include="AwAUI.Templates" Version="0.3.24" />
     <PackageVersion Include="AwAUI.Arc.StreamMark" Version="0.3.10" />
     <PackageVersion Include="AwAUI.Arc.Highlighting" Version="0.3.10" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />

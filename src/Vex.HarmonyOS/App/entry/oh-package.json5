@@ -1,0 +1,11 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "Vex HarmonyOS entry module",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "libawaui_ohos.so": "file:./src/main/cpp/types/libawaui_ohos"
+  }
+}
