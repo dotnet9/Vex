@@ -442,6 +442,20 @@ public sealed class GitViewModel : ObservableObject
         }
     }
 
+    public string BranchDate(GitService.LocalBranchInfo branch) => FormatBranchTime(branch.LastCommitTime);
+
+    private string FormatBranchTime(DateTimeOffset? when)
+    {
+        if (when is null) return string.Empty;
+        var local = when.Value.ToLocalTime();
+        var days = (DateTimeOffset.Now.Date - local.Date).Days;
+        if (days <= 0) return local.ToString("t", _i18n.FormatCulture);
+        if (days == 1) return T(Lang.GitViewModel.GitYesterday) + " " + local.ToString("t", _i18n.FormatCulture);
+        if (days < 7) return _i18n.T(Lang.GitPane.GitBranchDaysAgoFormat, days);
+        if (days < 14) return T(Lang.GitPane.GitBranchLastWeek);
+        return local.ToString("d", _i18n.FormatCulture);
+    }
+
     public string? ApplyBranch(string action, string source, string name)
     {
         if (action is "create" or "rename" && string.IsNullOrWhiteSpace(name)) return T(Lang.GitViewModel.GitBranchNameInvalid);

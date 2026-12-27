@@ -93,12 +93,19 @@ public sealed partial class GitPane
         Vm.RefreshGitStatus(force: true);
     }
 
+    private string ChooserClass(string mode) => mode switch
+    {
+        "repos" => "git-chooser",
+        "branches" => "git-chooser git-branches",
+        _ => "git-chooser git-branches git-branch-form"
+    };
+
     private string BranchLabel(string mode) => T(mode switch
     {
         "create" => Lang.GitPane.GitBranchCreate,
         "rename" => Lang.GitPane.GitBranchRename,
         "delete" => Lang.GitPane.GitBranchDelete,
-        "merge" => Lang.GitPane.GitMergeButton,
+        "merge" or "merge-pick" => Lang.GitPane.GitMergeButton,
         "repos" => Lang.GitPane.GitRecentRepos,
         _ => Lang.GitPane.GitBranchManageMenu
     });

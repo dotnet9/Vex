@@ -503,12 +503,15 @@
     @if (_chooser.Value is { Length: > 0 } mode)
     {
         <div class="git-menu-dismiss" @onclick="CloseChooser"></div>
-        <div @key="mode" class="@(mode == "branches" ? "git-chooser git-branches" : "git-chooser")" role="dialog" aria-label="@BranchLabel(mode)">
+        <div @key="mode" class="@ChooserClass(mode)" role="dialog" aria-label="@BranchLabel(mode)">
             <DialogScope Cancel="CloseChooser" />
-            <div class="git-chooser-head">
-                <text class="dlg-title">@BranchLabel(mode)</text>
-                <Button Class="git-chooser-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CloseChooser">×</Button>
-            </div>
+            @if (mode != "branches")
+            {
+                <div class="git-chooser-head">
+                    <text class="dlg-title">@BranchLabel(mode)</text>
+                    <Button Class="git-chooser-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CloseChooser">×</Button>
+                </div>
+            }
             @if (mode == "repos")
             {
                 @foreach (var root in Git.RecentRepos)
@@ -522,8 +525,21 @@
             }
             else if (mode == "branches")
             {
-                <TextBox Class="git-branch-query" Text="@_branchSearch.Value" TextChanged="value => _branchSearch.Value = value" Watermark="@T(Lang.GitPane.GitBranchFilter)" />
-                <Button Class="git-new-branch" @onclick='() => OpenChooser("create")'>@T(Lang.GitPane.GitBranchNew)</Button>
+                <div class="git-branch-filter">
+                    <svg class="git-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="10" cy="10" r="6" />
+                        <path d="M14.5 14.5L21 21" />
+                    </svg>
+                    <TextBox Class="git-branch-query" Text="@_branchSearch.Value" TextChanged="value => _branchSearch.Value = value" Watermark="@T(Lang.GitPane.GitBranchFilter)" />
+                </div>
+                <Button Class="git-new-branch" @onclick='() => OpenChooser("create")'>
+                    <svg class="git-new-branch-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <circle cx="6" cy="18" r="3" />
+                        <circle cx="18" cy="6" r="3" />
+                        <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+                    </svg>
+                    <text>@T(Lang.GitPane.GitBranchNewPlain)</text>
+                </Button>
                 <div class="git-branch-options">
                     @{
                         var visibleBranches = _branches.Where(branch => branch.Name.Contains(_branchSearch.Value, System.StringComparison.OrdinalIgnoreCase)).ToList();
@@ -545,16 +561,74 @@
                         <div @key="group.Key" class="git-branch-group-head">@group.Label</div>
                         @foreach (var branch in group.Branches)
                         {
-                            <div @key="branch.Name" class="git-branch-option">
-                                <Button Class="git-checkout" IsEnabled="@(!branch.IsCurrent)" @onclick='() => ApplyBranch("checkout", branch.Name)'>@(branch.IsCurrent ? "✓ " + branch.Name : branch.Name)</Button>
-                                <Button Class="git-rename-branch" @onclick='() => OpenChooser("rename", branch.Name)'>@T(Lang.FileTreeView.Rename)</Button>
+                            <div @key="branch.Name" class="@(branch.IsCurrent ? "git-branch-option current" : "git-branch-option")">
+                                <Button Class="git-checkout" AriaLabel="@branch.Name" @onclick='() => ApplyBranch("checkout", branch.Name)'>
+                                    @if (branch.IsCurrent)
+                                    {
+                                        <svg class="git-row-check on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="m5 13 4 4L19 7" />
+                                        </svg>
+                                    }
+                                    else
+                                    {
+                                        <svg class="git-row-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <circle cx="6" cy="18" r="3" />
+                                            <circle cx="18" cy="6" r="3" />
+                                            <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+                                        </svg>
+                                    }
+                                    <text class="git-branch-row-name">@branch.Name</text>
+                                </Button>
+                                <text class="git-branch-date">@Vm.Git.BranchDate(branch)</text>
+                                <Button Class="git-rename-branch" AriaLabel="@T(Lang.FileTreeView.Rename)" @onclick='() => OpenChooser("rename", branch.Name)'>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                                    </svg>
+                                </Button>
                                 @if (!branch.IsCurrent)
                                 {
-                                    <Button Class="git-merge-branch" @onclick='() => OpenChooser("merge", branch.Name)'>@T(Lang.GitPane.GitMergeButton)</Button>
-                                    <Button Class="git-delete-branch" @onclick='() => OpenChooser("delete", branch.Name)'>@T(Lang.GitPane.GitBranchDelete)</Button>
+                                    <Button Class="git-merge-branch" AriaLabel="@T(Lang.GitPane.GitMergeButton)" @onclick='() => OpenChooser("merge", branch.Name)'>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <circle cx="6" cy="18" r="3" />
+                                            <circle cx="18" cy="6" r="3" />
+                                            <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+                                        </svg>
+                                    </Button>
+                                    <Button Class="git-delete-branch" AriaLabel="@T(Lang.GitPane.GitBranchDelete)" @onclick='() => OpenChooser("delete", branch.Name)'>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <path d="M3 6h18" />
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                        </svg>
+                                    </Button>
                                 }
                             </div>
                         }
+                    }
+                </div>
+                <Button Class="git-merge-entry" @onclick='() => OpenChooser("merge-pick")'>
+                    <svg class="git-merge-entry-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <circle cx="6" cy="18" r="3" />
+                        <circle cx="18" cy="6" r="3" />
+                        <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+                    </svg>
+                    <text>@T(Lang.GitPane.GitMergeFooterBefore)</text>
+                    <text class="git-merge-current">@Git.Branch</text>
+                    <text>@T(Lang.GitPane.GitMergeFooterAfter)</text>
+                </Button>
+            }
+            else if (mode == "merge-pick")
+            {
+                <div class="git-branch-options">
+                    @foreach (var branch in _branches.Where(branch => !branch.IsCurrent))
+                    {
+                        <Button @key="branch.Name" Class="git-checkout git-merge-source" @onclick='() => ApplyBranch("merge", branch.Name)'>
+                            <svg class="git-row-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <circle cx="6" cy="18" r="3" />
+                                <circle cx="18" cy="6" r="3" />
+                                <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
+                            </svg>
+                            <text class="git-branch-row-name">@branch.Name</text>
+                        </Button>
                     }
                 </div>
             }
@@ -786,45 +860,223 @@
         font-weight: 600;
     }
     .git-branch-options {
-        max-height: 294px;
+        max-height: min(42vh, 340px);
         overflow: auto;
+        margin-top: 4px;
     }
 
-    .git-chooser.git-branches {
-        left: min(144px, 16vw);
-        width: min(356px, calc(100% - 156px));
-        background-color: var(--surface);
-        padding: 8px;
+    .git-chooser.git-branches,
+    .git-branch-form {
+        left: 202px;
+        top: 44px;
+        width: 340px;
+        background-color: var(--panel);
+        padding: 6px;
+        gap: 0;
+        box-shadow: var(--shadow, 0 12px 40px rgba(0, 0, 0, 0.22));
+    }
+
+    .git-branch-form {
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .git-branch-filter {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background-color: var(--code-bg);
+    }
+
+    .git-branch-filter .git-filter-icon {
+        flex: none;
+        width: 13px;
+        height: 13px;
+        color: var(--muted);
+    }
+
+    .git-branch-filter .git-branch-query {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        background-color: transparent;
+    }
+
+    .git-branch-filter .git-branch-query > [part="input"] {
+        height: 30px;
+        min-height: 30px;
+        padding: 0;
+        font-size: 12.5px;
+        background-color: transparent;
+    }
+
+    .git-branches .aw-button.git-new-branch {
+        width: 100%;
+        margin-top: 6px;
+        padding: 7px 10px;
+        height: 36px;
+        min-height: 36px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background-color: transparent;
+        color: var(--fg);
+        font-size: 12.5px;
+        font-weight: 600;
+        justify-content: flex-start;
+        gap: 6px;
+    }
+
+    .git-branches .aw-button.git-new-branch:hover {
+        background-color: var(--hover);
+    }
+
+    .git-new-branch-ico {
+        flex: none;
+        width: 12px;
+        height: 12px;
+        color: var(--accent);
+    }
+
+    .git-branches .git-branch-option {
+        min-height: 30px;
+        padding: 0 8px;
+        border-radius: 8px;
+        gap: 8px;
+        justify-content: flex-start;
+    }
+
+    .git-branch-option:hover {
+        background-color: var(--hover);
     }
 
     .git-branches .git-branch-option .aw-button {
         background-color: transparent;
-        padding: 4px 6px;
+        padding: 0;
         border: none;
-        border-radius: var(--vex-radius-xs);
+        min-height: 24px;
+        height: 24px;
+        border-radius: 4px;
         font-weight: 400;
+        font-size: 12.5px;
         color: var(--muted);
     }
 
     .git-branches .git-branch-option .git-checkout {
         flex: 1;
         min-width: 0;
+        height: 30px;
+        min-height: 30px;
         color: var(--fg);
         justify-content: flex-start;
+        gap: 8px;
         overflow: hidden;
     }
 
-    .git-branches .git-branch-option .aw-button:hover {
-        background-color: var(--accent-soft);
+    .git-branches .git-branch-option .git-checkout:hover {
+        background-color: transparent;
+        color: var(--fg);
+    }
+
+    .git-row-check {
+        flex: none;
+        width: 14px;
+        height: 14px;
+        color: var(--muted);
+    }
+
+    .git-row-check.on {
         color: var(--accent);
     }
 
+    .git-branch-row-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .git-branch-date {
+        flex: none;
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
+    }
+
+    .git-branches .git-branch-option .git-rename-branch,
+    .git-branches .git-branch-option .git-merge-branch,
+    .git-branches .git-branch-option .git-delete-branch {
+        flex: none;
+        width: 22px;
+        min-width: 22px;
+        height: 22px;
+        min-height: 22px;
+        padding: 0;
+        justify-content: center;
+        opacity: 0;
+        color: var(--muted);
+    }
+
+    .git-branch-option:hover .git-rename-branch,
+    .git-branch-option:hover .git-merge-branch,
+    .git-branch-option:hover .git-delete-branch {
+        opacity: 1;
+    }
+
+    .git-branch-option.current .git-rename-branch {
+        opacity: 1;
+    }
+
+    .git-branches .git-branch-option .git-rename-branch:hover,
+    .git-branches .git-branch-option .git-merge-branch:hover {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
     .git-branches .git-branch-option .git-delete-branch:hover {
+        background-color: var(--danger-soft);
         color: var(--danger);
     }
+
+    .git-branches .aw-button.git-merge-entry {
+        width: 100%;
+        margin-top: 6px;
+        padding: 8px 10px;
+        height: 36px;
+        min-height: 36px;
+        border: none;
+        border-radius: 8px;
+        background-color: var(--code-bg);
+        color: var(--fg);
+        font-size: 12.5px;
+        font-weight: 400;
+        justify-content: center;
+        gap: 7px;
+    }
+
+    .git-branches .aw-button.git-merge-entry:hover {
+        background-color: var(--hover);
+    }
+
+    .git-merge-entry-ico {
+        flex: none;
+        width: 13px;
+        height: 13px;
+        color: var(--muted);
+    }
+
+    .git-merge-entry .git-merge-current {
+        color: var(--accent);
+        font-weight: 700;
+    }
+
     .git-branch-group-head {
-        padding: 6px 10px 2px;
+        padding: 10px 8px 4px;
         font-size: 11px;
+        line-height: 17.6px;
         font-weight: 600;
         color: var(--muted);
         text-transform: none;

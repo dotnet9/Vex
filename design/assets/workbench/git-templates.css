@@ -324,3 +324,9 @@ body.git-mode #tb-git-menu { display:flex; }
 :root[data-theme="dark"] .git-diff .tk-punctuation { color:#b4b4b4; }
 :root[data-theme="dark"] .git-diff .tk-inserted { color:#4cd676; }
 :root[data-theme="dark"] .git-diff .tk-deleted { color:#ff817a; }
+.tb-branch-row-actions{display:inline-flex;gap:2px;opacity:0;transition:opacity var(--vex-fast) var(--vex-ease)}
+.tb-branch-row:hover .tb-branch-row-actions,.tb-branch-row.kb .tb-branch-row-actions{opacity:1}
+.tb-branch-row-act{width:22px;height:22px;border:0;background:none;border-radius:4px;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.tb-branch-row-act .ico{width:13px;height:13px}
+.tb-branch-row-act:hover{background:var(--hover);color:var(--fg)}
+.tb-branch-row-act.danger:hover{background:var(--danger-soft);color:var(--danger)}

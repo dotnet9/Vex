@@ -611,7 +611,9 @@
   var OCTICON = {
     check: 'M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z',
     branch: 'M9.5 3.25a2.25 2.25 0 1 1 3 2.122V6A2.5 2.5 0 0 1 10 8.5H6a1 1 0 0 0-1 1v1.128a2.251 2.251 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.5 0v1.836A2.493 2.493 0 0 1 6 7h4a1 1 0 0 0 1-1v-.628A2.25 2.25 0 0 1 9.5 3.25Zm-6 0a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Zm8.25-.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5ZM4.25 12a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Z',
-    merge: 'M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z'
+    merge: 'M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z',
+    pencil: 'M11.013 1.427a1.75 1.75 0 0 1 2.474 0l1.086 1.086a1.75 1.75 0 0 1 0 2.474l-8.61 8.61c-.21.21-.47.364-.756.445l-3.251.93a.75.75 0 0 1-1.02-1.02l.93-3.251a1.75 1.75 0 0 1 .445-.758l8.61-8.61Zm.176 4.823L9.75 4.81l-6.286 6.287a.25.25 0 0 0-.064.108l-.558 1.953 1.953-.558a.25.25 0 0 0 .108-.064Zm1.238-3.763a.25.25 0 0 0-.354 0L10.811 3.75l1.439 1.44 1.263-1.263a.25.25 0 0 0 0-.354Z',
+    trash: 'M11 1.75V3h2.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H5V1.75C5 .784 5.784 0 6.75 0h2.5C10.216 0 11 .784 11 1.75ZM4.496 6.675l.66 6.6a.25.25 0 0 0 .249.225h5.19a.25.25 0 0 0 .249-.225l.66-6.6a.75.75 0 0 1 1.492.149l-.66 6.6A1.748 1.748 0 0 1 10.595 15h-5.19a1.75 1.75 0 0 1-1.741-1.575l-.66-6.6a.75.75 0 1 1 1.492-.15ZM6.5 1.75V3h3V1.75a.25.25 0 0 0-.25-.25h-2.5a.25.25 0 0 0-.25.25Z'
   };
   function octIcon(name) { return '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="' + OCTICON[name] + '"/></svg>'; }
   function fmt(text, value) { return String(text).split('{0}').join(value); }
@@ -735,10 +737,14 @@
     rows.forEach(function (item, index) {
       if (item.group !== lastGroup) { lastGroup = item.group; html += '<div class="tb-branch-group">' + esc(groupLabel(item.group)) + '</div>'; }
       var branch = item.branch, isCurrent = branch.name === state.branch;
+      var acts = '<span class="tb-branch-row-actions">'
+        + '<button type="button" class="tb-branch-row-act" data-row-act="rename" title="' + esc(t('重命名…')) + '" aria-label="' + esc(t('重命名…')) + '">' + octIcon('pencil') + '</button>'
+        + (isCurrent ? '' : '<button type="button" class="tb-branch-row-act danger" data-row-act="delete" title="' + esc(t('删除…')) + '" aria-label="' + esc(t('删除…')) + '">' + octIcon('trash') + '</button>')
+        + '</span>';
       html += '<div class="tb-branch-row' + (isCurrent ? ' current' : '') + (index === branchKbIndex ? ' kb' : '') + '" role="option" aria-selected="' + String(isCurrent) + '" tabindex="-1" data-branch-row="' + esc(branch.name) + '">'
         + '<span class="tb-branch-check">' + octIcon(isCurrent ? 'check' : 'branch') + '</span>'
         + '<span class="tb-branch-row-name">' + esc(branch.name) + '</span>'
-        + '<span class="tb-branch-row-date">' + esc(branch.updated || '') + '</span></div>';
+        + '<span class="tb-branch-row-date">' + esc(branch.updated || '') + '</span>' + acts + '</div>';
     });
     if (!html) {
       html = '<div class="tb-branch-empty"><div class="tb-branch-empty-title">' + esc(t('抱歉，找不到这个分支')) + '</div>'
@@ -919,6 +925,18 @@
     }
   });
   branchPop.addEventListener('click', function (event) {
+    var rowAct = event.target.closest('[data-row-act]');
+    if (rowAct) {
+      var name = rowAct.closest('[data-branch-row]').dataset.branchRow;
+      closeBranchPop();
+      if (rowAct.dataset.rowAct === 'rename') openBranchDialog('rename', name, name);
+      else {
+        deleteTarget = name;
+        document.getElementById('git-branch-delete-msg').innerHTML = esc(t('删除分支')) + ' <b>' + esc(name) + '</b>' + esc(t('？'));
+        VexProto.handleAction('dlg-git-branch-delete');
+      }
+      return;
+    }
     var act = event.target.closest('[data-branch-act]');
     if (act) {
       var kind = act.dataset.branchAct;
