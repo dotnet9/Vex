@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using AwAUI;
+using AwAUI.Css.Values;
 using AwAUI.Text.Testing;
 using AwAUI.UI;
 using Vex.Git;
@@ -185,5 +186,33 @@ public sealed class HeadlessGitPaneTests : IDisposable
         var texts = CollectTexts(diff);
         Assert.Contains("新增。", texts);
         Assert.NotEmpty(root.RootElement.CollectByClass("add"));
+    }
+
+    [Fact]
+    public void GitPane_DiffTokensResolveSyntaxColors()
+    {
+        var (root, vm) = Mount();
+        vm.ToggleGit();
+        var change = vm.Git.Changes.Single(item => item.Name == "基线.md");
+        vm.Git.SelectChange(change.Path);
+        for (var i = 0; i < 10 && root.NeedsFrame; i++)
+        {
+            root.RunFrame();
+        }
+        var colors = new Dictionary<string, CssColor>();
+        void Collect(Element element)
+        {
+            if (element.ComputedStyle is { } style)
+            {
+                foreach (var name in element.Classes.Where(item => item.StartsWith("tk", StringComparison.Ordinal)))
+                {
+                    colors.TryAdd(name, style.Color);
+                }
+            }
+            foreach (var child in element.ElementChildren) Collect(child);
+        }
+        Collect(root.RootElement.ByClass("git-diff"));
+        Assert.Contains("tk-keyword", colors.Keys);
+        Assert.NotEqual(colors["tk"], colors["tk-keyword"]);
     }
 }

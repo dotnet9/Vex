@@ -93,6 +93,7 @@ public sealed class PlainTextAndSortTests : IDisposable
         WriteFile(Path.Combine(directory, "中.md"), "# 中\n", new DateTime(2026, 3, 3));
         var service = new FileTreeService(new DocumentStore());
         var tree = service.LoadTree(directory, "modified");
+        Assert.NotNull(tree);
         var names = tree.Children.Select(node => node.Name).ToList();
         Assert.Equal(["旧.md", "中.md", "新.md"], names);
     }

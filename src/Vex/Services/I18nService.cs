@@ -17,7 +17,7 @@ public sealed class I18nService
     private string[] _cultures = [DefaultCulture];
 
     private readonly Dictionary<string, Dictionary<string, string>> _resources = new(StringComparer.Ordinal);
-    private Dictionary<string, string> _current;
+    private Dictionary<string, string> _current = new(StringComparer.Ordinal);
 
     public I18nService()
     {
@@ -100,8 +100,7 @@ public sealed class I18nService
             ?? _resources.GetValueOrDefault(DefaultCulture)
             ?? [];
         Culture = _resources.ContainsKey(preferred) ? preferred : DefaultCulture;
-        LanguageNames = _cultures.Select(name => _resources.GetValueOrDefault(name)
-            .GetValueOrDefault("language", name)).ToArray();
+        LanguageNames = _cultures.Select(name => _resources[name].GetValueOrDefault("language", name)).ToArray();
         SyncEngineCulture(Culture);
         LanguageChanged?.Invoke();
     }

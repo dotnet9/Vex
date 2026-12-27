@@ -28,7 +28,7 @@ public sealed class DocumentMarkdownPipeline : IDisposable
     private MarkdownPreferences _options = new();
     private readonly bool _instant;
     public MarkdownServices Services { get; private set; }
-    public Func<StreamMark.AwAUI.Selection.MarkdownMenuCommand, string>? MenuTextResolver { get; set; }
+    public Func<StreamMark.AwAUI.Selection.MarkdownMenuCommand, string?>? MenuTextResolver { get; set; }
     public Func<StreamMark.Core.Model.CodeBlock, string, bool>? OnDiagramSourceEdit { get; set; }
     public bool MediaZoom => _options.MediaZoom;
 

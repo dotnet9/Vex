@@ -693,7 +693,7 @@ public sealed partial class GitPane
     };
 
     private static string SplitRowKey(DiffBlockRow row) =>
-        "s-" + (row.Left?.ToString() ?? "x") + "-" + (row.Right?.ToString() ?? "x") + "-" + (row.LeftKind?.ToString() ?? "n") + "-" + row.LeftText.GetHashCode(StringComparison.Ordinal).ToString() + "-" + row.RightText.GetHashCode(StringComparison.Ordinal).ToString();
+        "s-" + (row.Left?.ToString() ?? "x") + "-" + (row.Right?.ToString() ?? "x") + "-" + (row.LeftKind?.ToString() ?? "n") + "-" + row.LeftText.GetHashCode(StringComparison.Ordinal).ToString() + "-" + (row.RightText?.GetHashCode(StringComparison.Ordinal).ToString() ?? "x");
 
     private static string UnifiedRowKey(DiffBlockRow row) =>
         "u-" + (row.Left?.ToString() ?? "x") + "-" + (row.Right?.ToString() ?? "x") + "-" + row.Kind + "-" + row.Text.GetHashCode(StringComparison.Ordinal).ToString();
@@ -722,7 +722,7 @@ public sealed partial class GitPane
         }
 
         public string LeftText { get; }
-        public string RightText { get; }
+        public string? RightText { get; }
         public char? LeftKind { get; }
         public char? RightKind { get; }
         public int? Left { get; }

@@ -229,7 +229,7 @@ internal sealed class MonarchBridge
         return extension.Length > 0 && LanguageByExtension.TryGetValue(extension, out var language) ? language : null;
     }
 
-    public bool TryCreateSession(string language, out object? session)
+    public bool TryCreateSession(string language, [NotNullWhen(true)] out object? session)
     {
         session = null;
         if (!IsBound) return false;
@@ -269,14 +269,17 @@ internal sealed class MonarchBridge
     public string KindName(int kind)
     {
         if (_kindNames.TryGetValue(kind, out var name)) return name;
-        try
+        name = string.Empty;
+        if (_kind is { } kindProperty)
         {
-            name = Enum.GetName(_kind.PropertyType, kind)?.ToLowerInvariant() ?? string.Empty;
-        }
-        catch (Exception error)
-        {
-            Logger.Warn("[GitDiffHighlighter] kind name resolve failed: " + kind, error);
-            name = string.Empty;
+            try
+            {
+                name = Enum.GetName(kindProperty.PropertyType, kind)?.ToLowerInvariant() ?? string.Empty;
+            }
+            catch (Exception error)
+            {
+                Logger.Warn("[GitDiffHighlighter] kind name resolve failed: " + kind, error);
+            }
         }
         _kindNames[kind] = name;
         return name;
@@ -286,18 +289,20 @@ internal sealed class MonarchBridge
     public string BuildColorsCss(bool isDark)
     {
         if (_colorCss.TryGetValue(isDark, out var cached)) return cached;
+        if (_kind is not { } kindProperty) return string.Empty;
+        var kindType = kindProperty.PropertyType;
         var css = new StringBuilder();
         try
         {
-            var underlying = Enum.GetValuesAsUnderlyingType(_kind.PropertyType);
+            var underlying = Enum.GetValuesAsUnderlyingType(kindType);
             foreach (var value in underlying)
             {
-                var boxed = Enum.ToObject(_kind.PropertyType, value);
-                var name = Enum.GetName(_kind.PropertyType, boxed);
+                var boxed = Enum.ToObject(kindType, value);
+                var name = Enum.GetName(kindType, boxed);
                 if (name is null) continue;
                 if (_colorGet!.Invoke(null, [boxed, isDark]) is not Color color) continue;
                 css.Append(".git-diff .tk-").Append(name.ToLowerInvariant())
-                    .Append(" { color: #").Append(ToHex(color)).Append("; }");
+                    .Append(" { color: ").Append(ToHex(color)).Append("; }");
             }
         }
         catch (Exception error)

@@ -153,7 +153,7 @@ public sealed partial class InstantPane
     private readonly State<Vex.Modules.Workspace.ViewModels.InstantBlock?> _blockMenu = new((Vex.Modules.Workspace.ViewModels.InstantBlock?)null);
     private readonly State<float> _blockMenuX = new(0f);
     private readonly State<float> _blockMenuY = new(0f);
-    private State<string>? _blockFlyoutState;
+    private State<string?>? _blockFlyoutState;
     private State<string?> _blockFlyout => _blockFlyoutState ??= new State<string?>(() => (string?)null);
     private readonly State<string> _flyoutPosition = new(string.Empty);
     private Ref<Element>? _flyoutPopupReference;

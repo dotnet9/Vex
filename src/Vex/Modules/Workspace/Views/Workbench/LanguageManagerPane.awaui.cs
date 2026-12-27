@@ -63,7 +63,8 @@ public sealed partial class LanguageManagerPane
 
     public void OnAddCultureTextChanged(string text)
     {
-        var match = System.Text.RegularExpressions.Regex.Match(text ?? "", @"\(([A-Za-z]{2,8}(-[A-Za-z0-9]{2,8})?)\)$");
+        if (string.IsNullOrEmpty(text)) return;
+        var match = System.Text.RegularExpressions.Regex.Match(text, @"\(([A-Za-z]{2,8}(-[A-Za-z0-9]{2,8})?)\)$");
         if (match.Success)
         {
             _addCulture.Value = match.Groups[1].Value;
@@ -71,12 +72,10 @@ public sealed partial class LanguageManagerPane
         }
     }
 
-
-
     protected override void OnMount()
     {
         _project.Value = Store.Projects.FirstOrDefault() ?? string.Empty;
-        _rowTemplate = value => RenderRow((LanguageRow)value);
+        _rowTemplate = value => RenderRow((LanguageRow)value!);
         Root?.RequestAfterLayout(FocusDialog);
         RefreshRows();
     }

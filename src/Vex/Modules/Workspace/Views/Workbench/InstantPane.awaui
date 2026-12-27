@@ -394,7 +394,7 @@
                     <div class="menu-sep" role="separator"></div>
                     @foreach (var group in Vex.Core.Mermaid.MermaidCatalog.Groups)
                     {
-                        <div class="menu-group-label">@group</div>
+                        <div class="menu-group-label" @key="@("g:" + group)">@group</div>
                         @foreach (var item in Vex.Core.Mermaid.MermaidCatalog.Items.Where(candidate => candidate.Group == group))
                         {
                             <div class="menu-item act-ins-mermaid-item" @key="item.Key" @onclick='() => InsertBelow(menuBlock, Vex.Core.Mermaid.MermaidCatalog.Snippet(item.Key))'>@item.Label</div>
