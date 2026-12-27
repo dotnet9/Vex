@@ -31,6 +31,7 @@ public sealed partial class WorkbenchView
     private readonly State<bool> _settingsVisible = new(false);
     private readonly State<bool> _fileListVisible = new(true);
     private readonly State<bool> _outlineVisible = new(false);
+    private readonly State<bool> _outlineOverlay = new(false);
     private readonly State<bool> _singleViewFiles = new(false);
 
     private bool FilesVisible => !Vm.IsFocusMode && !_gitVisible.Value
@@ -181,6 +182,7 @@ public sealed partial class WorkbenchView
             Root.Input.PreviewPointerDown += GuidePointerDown;
             Root.Input.PreviewPointerUp += GuidePointerUp;
             Vm.EditActions.FocusResolver = () => Root.FocusManager.FocusedElement;
+            Root.LayoutCompleted += OnLayoutCompleted;
         }
         Vm.EditActions.Register(new InputEditTarget(() => Root?.FocusManager.FocusedElement as InputElement, () => Root?.Input.Clipboard));
         Vm.EditActions.Register(new SourceEditorEditTarget(Vm, () => Root?.Input.Clipboard));
@@ -254,6 +256,7 @@ public sealed partial class WorkbenchView
             Root.Input.PreviewKeyDown -= OnPresentationKey;
             Root.Input.PreviewPointerDown -= GuidePointerDown;
             Root.Input.PreviewPointerUp -= GuidePointerUp;
+            Root.LayoutCompleted -= OnLayoutCompleted;
         }
         Vm.EditActions.FocusResolver = null;
         if (_themeService is { } theme)
@@ -1453,6 +1456,33 @@ public sealed partial class WorkbenchView
     private void OnRootPointerDown(PointerEvent e)
     {
         if (_kbdMode.Value) _kbdMode.Value = false;
+        if (_outlineOverlay.Value && OutlineVisible && Root is { } root
+            && DialogScope.Active(root) is false && _templatesVisible.Peek() is false
+            && _openGuardVisible.Peek() is false && Vm.IsGuiding is false
+            && ClosesOutlineOverlay(e.Position)) ToggleOutline();
+    }
+
+    private void OnLayoutCompleted(UIRoot root)
+    {
+        var width = root.ViewportSize.Width;
+        var sidebar = FilesVisible ? _sidebarWidth.Value : 0f;
+        var overlay = !Vm.IsFocusMode && (width - sidebar - 312f < 640f || (_layout.Value == "three" && width < 1400f));
+        if (_outlineOverlay.Peek() != overlay) _outlineOverlay.Value = overlay;
+    }
+
+    private bool ClosesOutlineOverlay(AwAUI.Point position)
+    {
+        if (Root is null) return false;
+        var overlay = FindByClass(Root.RootElement, "outline-overlay");
+        if (overlay is null) return false;
+        var pane = overlay.GetBoundingClientRect();
+        if (position.X >= pane.X && position.X <= pane.X + pane.Width && position.Y >= pane.Y && position.Y <= pane.Y + pane.Height) return false;
+        foreach (var className in new[] { "main-column", "left-column" })
+        {
+            var region = FindByClass(Root.RootElement, className)?.GetBoundingClientRect();
+            if (region is { } rect && position.X >= rect.X && position.X <= rect.X + rect.Width && position.Y >= rect.Y && position.Y <= rect.Y + rect.Height) return true;
+        }
+        return false;
     }
 
     private void OnRootPointerMove(PointerEvent e)

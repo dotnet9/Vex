@@ -1,4 +1,4 @@
-<div class="outline-pane" data-numbers="@(Vm.OutlineNumbersVisible ? "on" : "off")">
+<div class="outline-pane" role="region" aria-label="@Vm.T(Lang.OutlinePane.OutlineTitle)" data-numbers="@(Vm.OutlineNumbersVisible ? "on" : "off")">
     <div class="panel-head">
         <text class="panel-title">@Vm.T(Lang.OutlinePane.OutlineTitle)</text>
         <Button Class="panel-close" AriaLabel="@Vm.T(Lang.OutlinePane.NavOutlineCollapse)" @onclick="() => Closed?.Invoke()">

@@ -160,7 +160,16 @@
         }
         @if (OutlineVisible)
         {
-            <OutlinePane Vm="@Vm" Closed="ToggleOutline" LanguageVersion="@Vm.LanguageVersion" />
+            @if (_outlineOverlay.Value)
+            {
+                <div class="outline-overlay" role="dialog" aria-label="@T(Lang.OutlinePane.OutlineTitle)">
+                    <OutlinePane Vm="@Vm" Closed="ToggleOutline" LanguageVersion="@Vm.LanguageVersion" />
+                </div>
+            }
+            else
+            {
+                <OutlinePane Vm="@Vm" Closed="ToggleOutline" LanguageVersion="@Vm.LanguageVersion" />
+            }
         }
         @if (Vm.IsPresenting)
         {
@@ -941,6 +950,26 @@
 </style>
 
 <style global>
+    .outline-overlay {
+        position: absolute;
+        z-index: 35;
+        right: 8px;
+        top: 8px;
+        bottom: 8px;
+        width: min(344px, calc(100% - 24px));
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        box-shadow: var(--pop-shadow);
+        background-color: var(--panel);
+        overflow: hidden;
+    }
+
+    .outline-overlay .outline-pane {
+        width: 100%;
+        border-left: none;
+        background-color: transparent;
+    }
+
     .overlay-layer {
         position: fixed;
         inset: 34px 0 0;
