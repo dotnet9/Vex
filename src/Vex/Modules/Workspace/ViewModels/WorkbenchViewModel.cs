@@ -997,8 +997,21 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void SetMapZoom(double percent)
     {
-        var value = Math.Clamp(percent, 1, 200);
+        var limit = IsPresenting && PresentationMapMode ? 300d : 200d;
+        var value = Math.Clamp(percent, 1, limit);
         if (MapZoom == value || !double.IsFinite(value)) return;
+        SetMapZoomCore(value);
+    }
+
+    public void SetPresentationMapZoom(double percent)
+    {
+        var value = Math.Clamp(percent, 15, 300);
+        if (MapZoom == value || !double.IsFinite(value)) return;
+        SetMapZoomCore(value);
+    }
+
+    private void SetMapZoomCore(double value)
+    {
         MapZoom = value;
         RaisePropertyChanged(nameof(MapZoom));
     }
@@ -1790,6 +1803,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     private void BeginPresentation(OutlineItem[] sections)
     {
         if (sections.Length == 0) return;
+        SetPresentationMapMode(false);
         PresentationSections = sections;
         IsPresenting = true;
         PresentationIndex = 0;
@@ -1798,6 +1812,19 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(PresentationSections));
         RaisePropertyChanged(nameof(PresentationIndex));
         RaisePropertyChanged(nameof(CurrentSection));
+    }
+
+    public bool PresentationMapMode { get; private set; }
+
+    public (double Minimum, double Maximum, double Step) PresentationZoomBounds =>
+        PresentationMapMode ? (15d, 300d, 5d) : (100d, 250d, 10d);
+
+    public void SetPresentationMapMode(bool map)
+    {
+        if (PresentationMapMode == map) return;
+        PresentationMapMode = map;
+        RaisePropertyChanged(nameof(PresentationMapMode));
+        RaisePropertyChanged(nameof(PresentationZoomBounds));
     }
 
     public void ExitPresentation()

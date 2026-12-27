@@ -26,18 +26,15 @@
                 <Button Class="deck-mode @(!_map.Value ? "on" : null)" @onclick="ShowContent">@T(Lang.PresentationBar.WBPresentationContent)</Button>
                 <Button Class="deck-mode deck-show-map @(_map.Value ? "on" : null)" @onclick="ShowMap">@T(Lang.PresentationBar.WBPresentationMap)</Button>
             </div>
-            @if (!_map.Value)
-            {
-                <div class="deck-scale">
-                    <Slider Class="deck-range" Minimum="100" Maximum="250" SmallChange="10" Value="@_scale.Value" ValueChanged="SetZoom" />
-                    <Button Class="deck-zoom-reset" AriaLabel="@T(Lang.PresentationBar.WBPresentationZoom)" @onclick="ResetZoom">
-                        <svg class="panel-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7">
-                            <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
-                            <rect x="8" y="8" width="8" height="8" rx="1" />
-                        </svg>
-                    </Button>
-                </div>
-            }
+            <div class="deck-scale">
+                <Slider Class="deck-range" Minimum="@Vm.PresentationZoomBounds.Minimum" Maximum="@Vm.PresentationZoomBounds.Maximum" SmallChange="@Vm.PresentationZoomBounds.Step" Value="@SliderValue()" ValueChanged="SetZoom" AriaLabel="@T(SliderAria())" />
+                <Button Class="deck-zoom-reset" AriaLabel="@T(ResetAria())" @onclick="ResetZoom">
+                    <svg class="panel-icon" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7">
+                        <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+                        <rect x="8" y="8" width="8" height="8" rx="1" />
+                    </svg>
+                </Button>
+            </div>
         </div>
         @if (_outline.Value && _template is not null)
         {

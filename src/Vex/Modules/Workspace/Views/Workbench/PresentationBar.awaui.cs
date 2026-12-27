@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using AwAUI;
+using AwAUI.Mvvm;
 using AwAUI.UI;
 using StreamMark.AwAUI.Extensions;
 using StreamMark.Mermaid;
@@ -17,6 +18,7 @@ public sealed partial class PresentationBar
     private readonly State<bool> _outline = new(true);
     private readonly State<bool> _map = new(false);
     private readonly State<double> _scale = new(150);
+    private ObservableStateAdapter<double>? _mapZoom;
     private readonly DocumentMarkdownPipeline _pipeline = new();
     private static readonly Func<object?, object> SlideKey = value => ((PresentationSlide)value!).Index;
     private Func<object?, Node>? _template;
@@ -27,6 +29,7 @@ public sealed partial class PresentationBar
         _pipeline.MenuTextResolver = command => MarkdownMenuText.Resolve(Vm, command);
         _pipeline.Configure(Vm.Writing.Markdown);
         _pipeline.Update(Vm.FilePath);
+        _mapZoom = ObservableStateAdapter.For(Vm, nameof(WorkbenchViewModel.MapZoom), x => x.MapZoom);
         Vm.PropertyChanged += OnChanged;
         Root?.RequestAfterLayout(FocusDeck);
         Invalidate();
@@ -35,6 +38,9 @@ public sealed partial class PresentationBar
     protected override void OnUnmount()
     {
         Vm.PropertyChanged -= OnChanged;
+        _mapZoom?.Dispose();
+        _mapZoom = null;
+        Vm.SetPresentationMapMode(false);
         _pipeline.Dispose();
     }
 
@@ -43,6 +49,7 @@ public sealed partial class PresentationBar
     private void OnChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(WorkbenchViewModel.PresentationIndex) || !Vm.IsPresenting) return;
+        Vm.SetPresentationMapMode(false);
         _map.Value = false;
         if (_outline.Peek())
         {
@@ -59,10 +66,29 @@ public sealed partial class PresentationBar
     private string T(string key) => Vm.T(key);
     private void Close() => Vm.ExitPresentation();
     private void ToggleOutline() => _outline.Value = !_outline.Peek();
-    private void ShowContent() => _map.Value = false;
-    private void ShowMap() => _map.Value = true;
-    private void SetZoom(double value) => _scale.Value = Math.Clamp(value, 100, 250);
-    private void ResetZoom() => SetZoom(150);
+    private void ShowContent()
+    {
+        Vm.SetPresentationMapMode(false);
+        _map.Value = false;
+    }
+    private void ShowMap()
+    {
+        Vm.SetPresentationMapMode(true);
+        _map.Value = true;
+    }
+    private double SliderValue() => _map.Peek() ? (_mapZoom?.State.Value ?? Vm.MapZoom) : _scale.Value;
+    private string SliderAria() => _map.Peek() ? Lang.Shared.ZoomMap : Lang.PresentationBar.WBPresentationZoom;
+    private string ResetAria() => _map.Peek() ? Lang.MapPane.MapFit : Lang.Shared.ZoomRestoreFont;
+    private void SetZoom(double value)
+    {
+        if (_map.Peek()) Vm.SetPresentationMapZoom(value);
+        else _scale.Value = Math.Clamp(value, 100, 250);
+    }
+    private void ResetZoom()
+    {
+        if (_map.Peek()) Vm.RequestMapFit();
+        else SetZoom(150);
+    }
     private void OnMarkdownReady(AwA.Arc.Markdown markdown)
     {
         if (markdown.View is { } view)
