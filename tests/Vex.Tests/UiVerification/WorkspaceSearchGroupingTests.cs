@@ -156,4 +156,61 @@ public sealed class WorkspaceSearchGroupingTests
             directory.Delete(true);
         }
     }
+
+    [Fact]
+    public void SidebarSearchToolsMatchPrototype()
+    {
+        var directory = Directory.CreateTempSubdirectory("vex-search-tools-");
+        try
+        {
+            var root = directory.CreateSubdirectory("proj-a");
+            File.WriteAllText(Path.Combine(root.FullName, "甲.md"), "# 甲标题\n正文");
+            var vm = CreateViewModel(directory.FullName);
+            vm.MountRoot(root.FullName);
+            var platform = new HeadlessPlatform { DefaultScale = 1 };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
+            using var renderer = new SoftwareRenderBackend();
+            var clock = new ManualUIClock();
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            UIRoot? ui = null;
+            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    ui = host.Root;
+                    ui.Clock = clock;
+                    host.UseFluentTheme();
+                    AwA.Arc.ArcTheme.Attach(host.Root);
+                }
+            };
+            var templates = new DocumentTemplates(Path.Combine(AppContext.BaseDirectory, "Templates"), Path.Combine(directory.FullName, "templates"));
+            using var session = lifetime.Attach(new Probe(vm, templates), []);
+            Pump(platform, clock, 10);
+            var uiRoot = ui!;
+
+            var search = uiRoot.RootElement.ByClass("sidebar-search");
+            Assert.Equal(28, search.BoundingRect.Height);
+            var clear = search.ElementChildren.Single(node => node.Classes.Contains("panel-close"));
+            Assert.Equal((18.0, 18.0), (clear.BoundingRect.Width, clear.BoundingRect.Height));
+            var clearIcon = clear.ElementChildren.Single(node => node.Classes.Contains("panel-icon"));
+            Assert.Equal((13.0, 13.0), (clearIcon.BoundingRect.Width, clearIcon.BoundingRect.Height));
+            var scope = uiRoot.RootElement.ByClass("scope-button");
+            Assert.Equal((12.0, 28.0), (scope.BoundingRect.Width, scope.BoundingRect.Height));
+            var scopeIcon = scope.ElementChildren.Single(node => node.Classes.Contains("panel-icon"));
+            Assert.Equal((16.0, 16.0), (scopeIcon.BoundingRect.Width, scopeIcon.BoundingRect.Height));
+            Assert.Equal(277.0, scopeIcon.BoundingRect.X, 1);
+
+            Click(uiRoot, window, platform, clock, uiRoot.RootElement.ByClass("filter-text"), 2);
+            window.TypeText("甲");
+            Pump(platform, clock, 4);
+            var filterInput = (InputElement)uiRoot.RootElement.ByClass("filter-text").ElementChildren[0];
+            Assert.Equal("甲", filterInput.Value);
+            Click(uiRoot, window, platform, clock, clear, 2);
+            Assert.Equal(string.Empty, filterInput.Value);
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
+    }
 }

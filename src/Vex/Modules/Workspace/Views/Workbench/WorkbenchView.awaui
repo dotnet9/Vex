@@ -62,18 +62,23 @@
                 </div>
                 <div class="panel-tools">
                     <div class="sidebar-search">
-                        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                            <circle cx="10" cy="10" r="6" />
-                            <path d="m15 15 5 5" />
+                        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
                         </svg>
                         <TextBox Class="filter-text" Text="@_searchQuery.Value" TextChanged="OnSearchQueryChanged" Watermark="@T(_searchBody.Value ? Lang.WorkbenchView.SearchPlaceholder : Lang.WorkbenchView.SidebarFilesFilterPlaceholder)" />
-                        <Button Class="panel-close" AriaLabel="@T(Lang.OutlinePane.ClearSearch)" @onclick="() => OnSearchQueryChanged(string.Empty)">×</Button>
+                        <Button Class="panel-close" AriaLabel="@T(Lang.OutlinePane.ClearSearch)" @onclick="() => OnSearchQueryChanged(string.Empty)">
+                            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                            </svg>
+                        </Button>
                     </div>
                     <Button Class="panel-close scope-button @(_searchBody.Value ? "on" : null)" AriaLabel="@T(Lang.WorkbenchView.SearchPlaceholder)" @onclick="ToggleSearchScope">
-                        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                            <path d="M14 2H5v20h14V7zM14 2v5h5" />
-                            <circle cx="10" cy="13" r="3" />
-                            <path d="m12 15 4 4" />
+                        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <circle cx="10.5" cy="10.5" r="6.5" />
+                            <path d="m15.5 15.5 5 5" />
+                            <path d="M8 10.5h5M8 13h3" />
                         </svg>
                     </Button>
                 </div>
