@@ -149,4 +149,29 @@ public sealed class InsertImagePickerTests : IDisposable
         for (var i = 0; i < 10; i++) Pump(root, clock, platform);
         Assert.DoesNotContain("](", vm.Markdown, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void CommandPaletteImageInsertsPickedFile()
+    {
+        var source = Path.Combine(_directory.FullName, "incoming", "shot.jpg");
+        Directory.CreateDirectory(Path.GetDirectoryName(source)!);
+        var bytes = new byte[] { 255, 216, 255, 224, 7, 8, 9 };
+        File.WriteAllBytes(source, bytes);
+        var document = Path.Combine(_directory.FullName, "笔记.md");
+        File.WriteAllText(document, "# 标题\n\n正文。\n");
+        var (root, vm, window, clock, platform) = Mount("# 标题\n\n正文。\n");
+        vm.OpenPathAsync(document).GetAwaiter().GetResult();
+        Pump(root, clock, platform);
+        platform.HeadlessStorageProvider.EnqueueOpenFile(HeadlessStorageFile.FromTempPath(source));
+        vm.RunCommand("insert.image");
+        Assert.True(SpinWait.SpinUntil(() =>
+        {
+            Pump(root, clock, platform);
+            return vm.Markdown.Contains("![shot](assets/shot.jpg)", StringComparison.Ordinal);
+        }, TimeSpan.FromSeconds(7)), "image link missing: " + vm.Markdown);
+        var copied = Path.Combine(Path.GetDirectoryName(document)!, "assets", "shot.jpg");
+        Assert.True(File.Exists(copied));
+        Assert.Equal(bytes, File.ReadAllBytes(copied));
+        Assert.Equal("![shot](assets/shot.jpg)# 标题\n\n正文。\n", vm.Markdown);
+    }
 }

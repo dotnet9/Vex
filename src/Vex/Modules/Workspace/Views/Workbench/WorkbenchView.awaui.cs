@@ -717,7 +717,11 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("edit.ordered-list", Lang.EditorPane.OrderedList, () => Vm.ToggleOrderedList(Vm.EditorSelection().StartOffset));
         Vm.RegisterCommand("edit.task-list", Lang.EditorPane.TaskList, () => Vm.ToggleTaskList(Vm.EditorSelection().StartOffset));
         Vm.RegisterCommand("insert.link", Lang.EditorPane.Link, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"[{T(Lang.McpContractTools.SnippetLink)}](https://example.com)"));
-        Vm.RegisterCommand("insert.image", Lang.FormatToolbar.Image, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"![{T(Lang.FormatToolbar.SnippetImage)}](image.png)"));
+        Vm.RegisterCommand("insert.image", Lang.FormatToolbar.Image, () =>
+        {
+            if (Root?.Host?.Platform.Files is not { } storage) return;
+            _ = ImageInsertService.InsertFromPickerAsync(Vm, storage, T(Lang.FormatToolbar.Image), T(Lang.FormatToolbar.ImageFileTypes));
+        });
         Vm.RegisterCommand("insert.table", Lang.FormatToolbar.Table, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, "\n| | | |\n| --- | --- | --- |\n| | | |\n| | | |\n"));
         Vm.RegisterCommand("insert.code-block", Lang.FormatToolbar.CodeBlock, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, $"\n```\n{T(Lang.McpContractTools.SnippetCode)}\n```\n"));
         Vm.RegisterCommand("insert.math", Lang.FormatToolbar.MathBlock, () => Vm.InsertAt(Vm.EditorSelection().StartOffset, "\n$$\nx^2 + y^2 = z^2\n$$\n"));

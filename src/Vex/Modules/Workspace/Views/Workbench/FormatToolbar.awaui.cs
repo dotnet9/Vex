@@ -415,29 +415,7 @@ public sealed partial class FormatToolbar
     private void InsertImageFromPicker()
     {
         if (Root?.Host?.Platform.Files is not { } storage) return;
-        _ = InsertImageFromPickerAsync(storage);
-    }
-
-    private async Task InsertImageFromPickerAsync(AwAUI.Platform.StorageProvider storage)
-    {
-        try
-        {
-            var file = await storage.OpenFileAsync(new FilePickerOptions
-            {
-                Title = T(Lang.FormatToolbar.Image),
-                FileTypes = { new FilePickerFileType(T(Lang.FormatToolbar.ImageFileTypes))
-                    { Patterns = { "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp" } } }
-            });
-            if (file is null) return;
-            var reference = await Vm.SaveImageReferenceAsync(file.Path);
-            var label = Path.GetFileNameWithoutExtension(file.Path).Replace("[", string.Empty).Replace("]", string.Empty);
-            InsertSnippet($"![{label}]({reference})");
-        }
-        catch (Exception error)
-        {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[InsertImage] {error}", error);
-            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageCannotOpenFile));
-        }
+        _ = ImageInsertService.InsertFromPickerAsync(Vm, storage, T(Lang.FormatToolbar.Image), T(Lang.FormatToolbar.ImageFileTypes));
     }
 
     private void InsertImageSnippet() => InsertSnippet($"![{T(Lang.FormatToolbar.SnippetImage)}](image.png)");
