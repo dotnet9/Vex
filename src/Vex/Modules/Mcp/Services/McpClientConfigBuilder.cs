@@ -51,6 +51,6 @@ public static class McpClientConfigBuilder
 
     public static string DefaultExecutable()
     {
-        return System.IO.Path.Combine(AppContext.BaseDirectory, "Vex.exe");
+        return McpExecutableLocator.Shared.Locate();
     }
 }
