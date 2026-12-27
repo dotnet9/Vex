@@ -144,7 +144,8 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
             item.Summary.Contains(query, StringComparison.OrdinalIgnoreCase) ||
             item.Tags.Any(tag => tag.Contains(query, StringComparison.OrdinalIgnoreCase))).ToArray();
         Tags = filtered.SelectMany(item => item.Tags).GroupBy(tag => tag)
-            .OrderByDescending(group => group.Count()).Select(group => group.Key).ToArray();
+            .OrderByDescending(group => group.Count()).ThenBy(group => group.Key, StringComparer.CurrentCulture)
+            .Select(group => group.Key).ToArray();
         if (!Tags.Contains(ActiveTag)) ActiveTag = "";
         Items = ActiveTag.Length == 0 ? filtered : filtered.Where(item => item.Tags.Contains(ActiveTag)).ToArray();
         Select(Items.FirstOrDefault(item => item.Id == Selected?.Id) ?? Items.FirstOrDefault());

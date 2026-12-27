@@ -1,7 +1,7 @@
 @using Vex.Modules.Workspace.Services
 @using Vex.Modules.Workspace.ViewModels
 
-<div class="@(Center.Selected == Item ? "template-item selected" : "template-item")" role="option" aria-selected="@(Center.Selected == Item)" tabindex="0" @onclick="Choose" @onkeydown="HandleKey">
+<div class="@ItemClass()" role="option" aria-selected="@(Center.Selected == Item)" tabindex="0" @onclick="Choose" @onkeydown="HandleKey">
     <div class="t-head">
         <text class="t-name">@Item.Name</text>
         @if (Item.Metadata.Standard is { Length: > 0 } standard)
@@ -11,18 +11,30 @@
         @if (!Item.BuiltIn)
         {
             <div class="t-actions">
-                <Button Class="t-act" AriaLabel="@T(Lang.TemplateCenter.TemplateEditTitle)" @onclick='() => EditRequested?.Invoke()'>✎</Button>
-                <Button Class="t-act t-delete" AriaLabel="@T(Lang.TemplateCenter.TemplateDeleteBtn)" @onclick='() => DeleteRequested?.Invoke()'>🗑</Button>
+                <Button Class="t-act" AriaLabel="@T(Lang.TemplateCenter.TemplateEditTitle)" @onclick="() => EditRequested?.Invoke()">
+                    <svg class="t-act-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                        <path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z" />
+                    </svg>
+                </Button>
+                <Button Class="t-act t-delete" AriaLabel="@T(Lang.TemplateCenter.TemplateDeleteBtn)" @onclick="() => DeleteRequested?.Invoke()">
+                    <svg class="t-act-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
+                </Button>
             </div>
         }
     </div>
     <text class="t-desc">@Item.Summary</text>
-    <div class="t-tags">
-        @foreach (var tag in Item.Tags.Take(3))
-        {
-            <text @key="tag" class="t-tag">@("# " + tag)</text>
-        }
-    </div>
+    @if (Item.Tags.Length > 0)
+    {
+        <div class="t-tags">
+            @foreach (var tag in Item.Tags.Take(3))
+            {
+                <text @key="tag" class="t-tag">@("# " + tag)</text>
+            }
+        </div>
+    }
 </div>
 
 @code {
@@ -32,6 +44,7 @@
     public Action? DeleteRequested { get; set; }
     protected override void OnMount() => Center.Changed += Invalidate;
     protected override void OnUnmount() => Center.Changed -= Invalidate;
+    private string ItemClass() => "template-item" + (Center.Selected == Item ? " selected" : string.Empty) + (Item.BuiltIn ? string.Empty : " custom");
     private void Choose() => Center.Select(Item);
     private string T(string key) => Center.T(key);
 
@@ -59,7 +72,6 @@
 <style global>
     .template-item {
         position: relative;
-        height: 83px;
         width: 100%;
         padding: 10px 12px 9px 15px;
         gap: 3px;
@@ -68,7 +80,6 @@
         border: 1px solid transparent;
         border-radius: var(--vex-radius-md);
         cursor: pointer;
-        overflow: hidden;
     }
 
     .template-item:hover {
@@ -78,8 +89,6 @@
     .template-item.selected {
         background-color: var(--accent-soft);
         border-color: color-mix(in srgb, var(--accent) 26%, transparent);
-        border-left: 3px solid var(--accent);
-        padding-left: 13px;
     }
 
     .template-item.selected::before {
@@ -93,16 +102,16 @@
         background-color: var(--accent);
     }
 
-    .t-head, .t-tags {
+    .t-head {
         display: flex;
         align-items: center;
         gap: 6px;
-        flex-shrink: 0;
-        overflow: hidden;
+        min-width: 0;
     }
 
     .t-name {
         font-size: 13px;
+        line-height: 1.6;
         font-weight: 600;
         color: var(--fg);
         white-space: nowrap;
@@ -112,29 +121,35 @@
     }
 
     .t-actions {
-        display: none;
-        margin-left: auto;
         flex-shrink: 0;
+        margin-left: auto;
+        display: none;
+        align-items: center;
+        gap: 2px;
     }
 
     .template-item:hover .t-actions, .template-item.selected .t-actions {
         display: inline-flex;
     }
 
-    .template-item.selected .t-standard {
+    .template-item:hover .t-standard, .template-item.custom.selected .t-standard {
         display: none;
     }
 
     .t-act {
         min-width: 0;
         min-height: 0;
+        height: 19px;
         padding: 3px;
         border: none;
         border-radius: var(--vex-radius-md);
         background-color: transparent;
         color: var(--muted);
-        font-size: 13px;
-        line-height: 1;
+    }
+
+    .t-act-icon {
+        width: 13px;
+        height: 13px;
     }
 
     .t-act:hover {
@@ -142,28 +157,46 @@
         background-color: var(--accent-soft);
     }
 
-    .t-desc {
-        flex-shrink: 0;
-        line-height: 1.5;
-        font-size: 11px;
-        color: var(--muted);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+    .t-act.t-delete:hover {
+        color: var(--danger);
+        background-color: color-mix(in srgb, var(--danger) 12%, transparent);
     }
 
-    .t-standard, .t-tag {
+    .t-desc {
+        font-size: 11px;
+        line-height: 1.55;
+        color: var(--muted);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .t-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .t-tag {
+        font-size: 10px;
+        line-height: 16px;
         color: var(--muted);
         background-color: var(--code-bg);
-        font-size: 10px;
-        line-height: 1.4;
-        border-radius: 10px;
+        border-radius: var(--vex-radius-pill);
         padding: 1px 8px;
-        flex-shrink: 0;
     }
 
     .t-standard {
+        flex-shrink: 0;
         margin-left: auto;
+        font-size: 10px;
+        line-height: 16px;
+        font-weight: 500;
+        color: var(--muted);
+        background-color: var(--code-bg);
         border: 1px solid var(--line);
+        border-radius: var(--vex-radius-pill);
+        padding: 1px 8px;
     }
 </style>

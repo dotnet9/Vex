@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using AwAUI.UI;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
@@ -12,9 +13,10 @@ public sealed partial class TemplateCenter
     public Action? Closed { get; set; }
     public Action<DocumentTemplate>? NewRequested { get; set; }
     private static readonly string[] Groups = [Lang.TemplateCenter.TemplateGroupAll, Lang.TemplateCenter.TemplateGroupDev, Lang.TemplateCenter.TemplateGroupOps, Lang.TemplateCenterViewModel.TemplateGroupMy];
-    private static readonly Func<object?, object> RowKey = value => ((DocumentTemplate)value!).Id;
-    private Func<object?, Node>? _row;
     private readonly Ref<Element> _dialog = new();
+    private readonly Ref<Element> _search = new();
+    private readonly Ref<Element> _list = new();
+    private TemplateCenterViewModel.Mode _page;
     private bool _folderPickerOpen;
 
     private void ToggleFolderPicker() => _folderPickerOpen = !_folderPickerOpen;
@@ -25,15 +27,34 @@ public sealed partial class TemplateCenter
         Center.PickFolder(name);
     }
 
+    private void ClearSearch() => Center.Filter("");
+
+    private void BeginEdit() => Center.Begin(TemplateCenterViewModel.Mode.Edit);
+
+    private void BeginDelete() => Center.Begin(TemplateCenterViewModel.Mode.Delete);
+
     protected override void OnMount()
     {
-        _row = Row;
+        _page = Center.Page;
         Center.Changed += OnCenterChanged;
-        Root?.RequestAfterLayout(() => _dialog.Current?.Focus());
+        Root?.RequestAfterLayout(FocusInitial);
         Invalidate();
     }
 
     protected override void OnUnmount() => Center.Changed -= OnCenterChanged;
+
+    private void FocusInitial()
+    {
+        if (Center.Page == TemplateCenterViewModel.Mode.Browse && _search.Current is { } search) search.Focus();
+        else _dialog.Current?.Focus();
+    }
+
+    private void RevealSelected()
+    {
+        if (_list.Current is not { } list) return;
+        var selected = list.ElementChildren.FirstOrDefault(item => item.Classes.Contains("selected"));
+        if (selected is not null) _ = list.ScrollController?.ScrollIntoView(selected, ScrollAlignment.Nearest);
+    }
 
     private void OnCenterChanged()
     {
@@ -41,16 +62,12 @@ public sealed partial class TemplateCenter
         {
             _folderPickerOpen = false;
         }
+        var entered = Center.Page != _page;
+        _page = Center.Page;
         Invalidate();
+        Root?.RequestAfterLayout(entered ? FocusInitial : RevealSelected);
     }
 
-    private Node Row(object? item) => new TemplateRow
-    {
-        Item = (DocumentTemplate)item!,
-        Center = Center,
-        EditRequested = () => Center.Begin(TemplateCenterViewModel.Mode.Edit),
-        DeleteRequested = () => Center.Begin(TemplateCenterViewModel.Mode.Delete),
-    };
     private string T(string key) => Vm.T(key);
     private void Close() => Closed?.Invoke();
     private void Cancel()

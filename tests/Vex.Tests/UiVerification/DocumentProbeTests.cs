@@ -97,6 +97,12 @@ public sealed class DocumentProbeTests
                 window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, actPoint, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
                 for (var i = 0; i < 10; i++) Pump();
             }
+            var command = Environment.GetEnvironmentVariable("VEX_PROBE_COMMAND");
+            if (!string.IsNullOrWhiteSpace(command))
+            {
+                vm.RunCommand(command);
+                for (var i = 0; i < 10; i++) Pump();
+            }
             var clickAria = Environment.GetEnvironmentVariable("VEX_PROBE_CLICK_ARIA");
             if (!string.IsNullOrWhiteSpace(clickAria))
             {
@@ -107,6 +113,20 @@ public sealed class DocumentProbeTests
                 for (var i = 0; i < 10; i++) Pump();
             }
             var lines = new List<string>();
+            var focusClass = Environment.GetEnvironmentVariable("VEX_PROBE_FOCUS_CLASS");
+            if (!string.IsNullOrWhiteSpace(focusClass))
+            {
+                var target = root.RootElement.CollectByClass(focusClass).FirstOrDefault();
+                target = target?.ElementChildren.Count == 1 && target.ElementChildren[0].GetAttribute("part") == "input" ? target.ElementChildren[0] : target;
+                lines.Add($"== focus target {target?.GetType().Name} focusable={target?.IsFocusable} result={(target is null ? "missing" : target.Focus().ToString())}");
+                for (var i = 0; i < 3; i++)
+                {
+                    Pump();
+                    var wrapper = root.RootElement.CollectByClass(focusClass).FirstOrDefault();
+                    var current = wrapper?.ElementChildren.Count == 1 ? wrapper.ElementChildren[0] : wrapper;
+                    lines.Add($"   pump {i}: same={ReferenceEquals(current, target)} focused={root.FocusManager.FocusedElement?.GetType().Name ?? "none"}");
+                }
+            }
             void Describe(Element element, int depth)
             {
                 var rect = element.GetBoundingClientRect();
@@ -117,6 +137,7 @@ public sealed class DocumentProbeTests
                 foreach (var child in element.ElementChildren) Describe(child, depth + 1);
             }
             var anchors = root.RootElement.CollectByClass(anchorClass);
+            lines.Add($"== focused {root.FocusManager.FocusedElement?.GetType().Name ?? "none"} [{string.Join(" ", root.FocusManager.FocusedElement?.Classes ?? [])}] under [{string.Join(" ", root.FocusManager.FocusedElement?.Parent?.Classes ?? [])}]");
             lines.Add($"== anchor {anchorClass} count={anchors.Count}");
             foreach (var anchor in anchors.Take(1)) Describe(anchor, 0);
             if (styleClasses.Length > 0)
