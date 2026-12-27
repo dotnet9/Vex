@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using AwAUI.Platform;
 using AwAUI.UI;
@@ -59,6 +60,17 @@ public sealed partial class TitleBar
     private string SaveDetailsLastSave() => Vm.Store.SavedAtUtc == DateTime.MinValue
         ? T(Lang.TitleBar.SaveDetailsNeverSaved)
         : Vm.Store.SavedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+
+    private string SaveDetailsLocation()
+    {
+        if (!Vm.HasPath) return T(Lang.TitleBar.SaveDetailsLocationNew);
+        if (Vm.ActiveRoot is { } root && Path.GetDirectoryName(root) is { } baseDirectory)
+        {
+            var relative = Path.GetRelativePath(baseDirectory, Path.GetFullPath(Vm.FilePath!));
+            return relative.Replace('\\', '/');
+        }
+        return Vm.FilePath!;
+    }
 
     private void ToggleUpdatePop()
     {

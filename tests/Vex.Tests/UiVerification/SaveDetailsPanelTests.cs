@@ -135,7 +135,7 @@ public sealed class SaveDetailsPanelTests : IDisposable
         Pump(root, clock, platform);
         var panel = root.RootElement.ByClass("save-details");
         Assert.Contains("已保存.md", panel.TextContent);
-        Assert.Contains(path, panel.TextContent);
+        Assert.Contains(_directory.Name + "/已保存.md", panel.TextContent);
         Assert.Contains("已保存", panel.TextContent);
         Assert.DoesNotContain("尚未保存到磁盘", panel.TextContent);
     }

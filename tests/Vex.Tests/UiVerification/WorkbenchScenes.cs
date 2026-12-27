@@ -99,7 +99,12 @@ public sealed partial class WorkbenchParityTests
             }
             var sample = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "parity-sample.md"));
             var filePath = Path.Combine(directory.FullName, "演示文档", "排版与写作.md");
-            if (number != 40) store.SaveAsync(filePath, sample).GetAwaiter().GetResult();
+            if (number != 40)
+            {
+                store.SaveAsync(filePath, sample).GetAwaiter().GetResult();
+                if (number != 20)
+                    store.RestoreSession(store.CaptureSession() with { Baseline = string.Empty, SavedAt = DateTime.MinValue });
+            }
             if (number == 16)
             {
                 recent.Record(Path.Combine(directory.FullName, "演示文档", "数学与化学.md"));
