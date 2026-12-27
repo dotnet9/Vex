@@ -93,6 +93,8 @@ public sealed partial class SettingsPane
         Vm.McpSettingsRequested = false;
         Vm.SelectMcpSettings = () => Select(6);
         RefreshMcpPort();
+        _token.Value = Vex.Modules.Mcp.Services.McpTokenService.Current;
+        _tokenError.Value = string.Empty;
         LoadLinkSettings();
         UpdateLabels();
         _color.Value = Options.Color;
@@ -375,6 +377,9 @@ public sealed partial class SettingsPane
     }
 
     private readonly State<string> _mcpPort = new(string.Empty);
+    private readonly State<string> _token = new(string.Empty);
+    private readonly State<bool> _tokenRevealed = new(false);
+    private readonly State<string> _tokenError = new(string.Empty);
 
     private void RefreshMcpPort()
     {
@@ -387,6 +392,23 @@ public sealed partial class SettingsPane
         {
             Vm.SetMcpPort(port);
         }
+    }
+
+    private void ToggleTokenReveal() => _tokenRevealed.Value = !_tokenRevealed.Peek();
+
+    private void SetMcpToken(string value)
+    {
+        _token.Value = value;
+        _tokenError.Value = Vex.Modules.Mcp.Services.McpTokenService.TrySave(value)
+            ? string.Empty
+            : Vm.T(Lang.SettingsPane.McpErrorTokenShort);
+    }
+
+    private void RegenerateToken()
+    {
+        _token.Value = Vex.Modules.Mcp.Services.McpTokenService.Regenerate();
+        _tokenError.Value = string.Empty;
+        Vm.SetStatus(T(Lang.WorkbenchView.SettingsMcpTokenGenerated));
     }
 
     private async void RunProbe()

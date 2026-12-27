@@ -448,6 +448,30 @@
                             <TextBox Class="pref-input mcp-port-input" Text="@_mcpPort.Value" TextChanged="ApplyMcpPort" />
                         </div>
                         <text class="pref-note">@T(Lang.SettingsPane.McpPortHint)</text>
+                        <div class="pref-row">
+                            <text class="pref-label">@T(Lang.SettingsPane.McpAuthorizationToken)</text>
+                            <div class="pref-token">
+                                <TextBox Class="pref-input mcp-token-input" AriaLabel="@T(Lang.SettingsPane.McpAuthorizationToken)" IsPassword="@(!_tokenRevealed.Value)" Text="@_token.Value" TextChanged="SetMcpToken" />
+                                <div class="mcp-token-actions">
+                                    <Button Class="@(_tokenRevealed.Value ? "mcp-token-action on" : "mcp-token-action")" AriaLabel="@T(Lang.SettingsPane.McpRevealToken)" @onclick="ToggleTokenReveal">
+                                        <svg class="mcp-token-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg>
+                                    </Button>
+                                    <Button Class="mcp-token-action mcp-token-regen" AriaLabel="@T(Lang.SettingsPane.McpGenerateToken)" @onclick="RegenerateToken">
+                                        <svg class="mcp-token-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <path d="M23 4v6h-6" />
+                                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                                        </svg>
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                        @if (_tokenError.Value.Length > 0)
+                        {
+                            <text class="pref-note">@_tokenError.Value</text>
+                        }
                         <text class="pref-section">@T(Lang.SettingsPane.McpAllowedWorkspace)</text>
                         <div class="pref-row">
                             <Button Class="pref-choice @(Vm.McpAccessScope == "CurrentDocument" ? "on" : null)" @onclick='() => Vm.SetMcpAccess("CurrentDocument")'>@T(Lang.SettingsPane.McpScopeCurrentDocument)</Button>
@@ -467,7 +491,6 @@
                         {
                             <text class="pref-note">@directory</text>
                         }
-                        <Button @onclick="() => GenerateTokenRequested?.Invoke()">@T(Lang.SettingsPane.SettingsMcpGenerateToken)</Button>
                         <Button @onclick="() => McpToggleRequested?.Invoke()">@(Vm.McpRunning ? T(Lang.SettingsPane.SettingsMcpDisable) : T(Lang.SettingsPane.SettingsMcpEnable))</Button>
                         <div class="pref-row">
                             <text class="pref-label">@T(Lang.SettingsPane.McpRequireConfirmation)</text>
@@ -782,6 +805,59 @@
         width: 260px;
         margin-bottom: 6px;
         align-self: flex-start;
+    }
+
+    .pref-token {
+        position: relative;
+        width: 180px;
+        flex: none;
+    }
+
+    .pref-token > .pref-input {
+        width: 100%;
+    }
+
+    .pref-token .mcp-token-input.aw-textbox > [part="input"] {
+        padding-right: 65px;
+    }
+
+    .mcp-token-actions {
+        position: absolute;
+        right: 3px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        gap: 1px;
+    }
+
+    .pref-token .mcp-token-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        min-height: 28px;
+        padding: 6px;
+        border: none;
+        border-radius: var(--vex-radius-xs);
+        background-color: transparent;
+        color: inherit;
+        font-weight: 400;
+    }
+
+    .pref-token .mcp-token-action:hover {
+        background-color: var(--hover);
+    }
+
+    .pref-token .mcp-token-action.on {
+        color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
+    .mcp-token-icon {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
     }
 
     .mcp-config-text {

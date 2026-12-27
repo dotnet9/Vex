@@ -29,11 +29,13 @@ public sealed class SettingsStructureTests : IDisposable
     {
         _directory = Directory.CreateTempSubdirectory("vex-settings-structure-");
         ArcTheme.Register();
+        SettingsIsolation.Begin();
     }
 
     public void Dispose()
     {
         _session?.Dispose();
+        SettingsIsolation.End();
         TestDirectory.Delete(_directory);
     }
 
@@ -45,7 +47,7 @@ public sealed class SettingsStructureTests : IDisposable
         }
     }
 
-    private (UIRoot Root, WorkbenchViewModel Vm, SettingsPane Pane, ManualUIClock Clock, HeadlessPlatform Platform) Mount()
+    private (UIRoot Root, WorkbenchViewModel Vm, SettingsPane Pane, ManualUIClock Clock, HeadlessPlatform Platform, HeadlessWindow Window) Mount()
     {
         var store = new DocumentStore();
         var files = new FileTreeService(store);
@@ -76,7 +78,7 @@ public sealed class SettingsStructureTests : IDisposable
         };
         _session = lifetime.Attach(new Preview(pane), []);
         Assert.NotNull(root);
-        return (root!, vm, pane, clock, platform);
+        return (root!, vm, pane, clock, platform, window);
     }
 
     private static void Pump(UIRoot root, ManualUIClock clock, HeadlessPlatform platform, int frames = 8)
@@ -104,7 +106,7 @@ public sealed class SettingsStructureTests : IDisposable
     [Fact]
     public void ImagesSection_ShowsAllImageSettingsWithoutLiteralCode()
     {
-        var (root, vm, pane, clock, platform) = Mount();
+        var (root, vm, pane, clock, platform, window) = Mount();
         SelectSection(pane, 2);
         Pump(root, clock, platform);
         var text = root.RootElement.ByClass("pref-page").TextContent;
@@ -121,7 +123,7 @@ public sealed class SettingsStructureTests : IDisposable
     [Fact]
     public void ExportSection_HasNoImageSettings()
     {
-        var (root, vm, pane, clock, platform) = Mount();
+        var (root, vm, pane, clock, platform, window) = Mount();
         SelectSection(pane, 4);
         Pump(root, clock, platform);
         var text = root.RootElement.ByClass("pref-page").TextContent;
@@ -134,12 +136,13 @@ public sealed class SettingsStructureTests : IDisposable
     [Fact]
     public void McpSection_RendersStandalone()
     {
-        var (root, vm, pane, clock, platform) = Mount();
+        var (root, vm, pane, clock, platform, window) = Mount();
         SelectSection(pane, 6);
         Pump(root, clock, platform);
         var text = root.RootElement.ByClass("pref-page").TextContent;
         Assert.Contains(vm.T(Lang.SettingsStructureTests.McpSettingsDescription), text);
-        Assert.Contains(vm.T(Lang.SettingsPane.SettingsMcpGenerateToken), text);
+        Assert.Contains(vm.T(Lang.SettingsPane.McpAuthorizationToken), text);
+        Assert.False(text.Contains(vm.T(Lang.SettingsPane.SettingsMcpGenerateToken)), "standalone generate button should be replaced by the token field");
         Assert.False(text.Contains(vm.T(Lang.SettingsStructureTests.PrefPdfSize)), "export content leaked into mcp section");
         Assert.False(ContainsLiteralText(root, "} else {"), "literal '} else {' rendered in mcp section");
     }
@@ -147,11 +150,87 @@ public sealed class SettingsStructureTests : IDisposable
     [Fact]
     public void GeneralSection_IsUnaffectedByStructure()
     {
-        var (root, vm, pane, clock, platform) = Mount();
+        var (root, vm, pane, clock, platform, window) = Mount();
         SelectSection(pane, 0);
         Pump(root, clock, platform);
         var text = root.RootElement.ByClass("pref-page").TextContent;
         Assert.Contains(vm.T(Lang.SettingsPane.PrefLanguage), text);
         Assert.False(ContainsLiteralText(root, "} else {"), "literal '} else {' rendered in general section");
+    }
+
+    [Fact]
+    public void McpToken_IsMaskedByDefault_AndRevealTogglesInput()
+    {
+        var (root, vm, pane, clock, platform, window) = Mount();
+        Assert.True(Vex.Modules.Mcp.Services.McpTokenService.TrySave("vex-test-mcp-token-0123456789abcdef"));
+        SelectSection(pane, 6);
+        Pump(root, clock, platform);
+        Assert.Equal("password", TokenInput(root).GetAttribute("type"));
+        ClickElement(root, window, clock, platform, "mcp-token-action");
+        Assert.Equal("text", TokenInput(root).GetAttribute("type"));
+        Assert.Contains("on", root.RootElement.CollectByClass("mcp-token-action").First().GetAttribute("class")!.Split(' '));
+        ClickElement(root, window, clock, platform, "mcp-token-action");
+        Assert.Equal("password", TokenInput(root).GetAttribute("type"));
+        Assert.DoesNotContain("on", root.RootElement.CollectByClass("mcp-token-action").First().GetAttribute("class")!.Split(' '));
+    }
+
+    [Fact]
+    public void McpToken_Regenerate_ReplacesStoredToken()
+    {
+        var (root, vm, pane, clock, platform, window) = Mount();
+        Assert.True(Vex.Modules.Mcp.Services.McpTokenService.TrySave("vex-test-mcp-token-0123456789abcdef"));
+        SelectSection(pane, 6);
+        Pump(root, clock, platform);
+        var stale = Vex.Modules.Mcp.Services.McpTokenService.Current;
+        ClickElement(root, window, clock, platform, "mcp-token-regen");
+        var fresh = Vex.Modules.Mcp.Services.McpTokenService.Current;
+        Assert.NotEqual(stale, fresh);
+        Assert.True(Vex.Modules.Mcp.Services.McpTokenService.IsValid(fresh));
+        Assert.Equal("password", TokenInput(root).GetAttribute("type"));
+    }
+
+    [Fact]
+    public void McpToken_ShortEdit_ShowsErrorAndKeepsStoredToken()
+    {
+        var (root, vm, pane, clock, platform, window) = Mount();
+        Assert.True(Vex.Modules.Mcp.Services.McpTokenService.TrySave("vex-test-mcp-token-0123456789abcdef"));
+        SelectSection(pane, 6);
+        Pump(root, clock, platform);
+        var input = TokenInput(root);
+        var rect = input.GetBoundingClientRect();
+        var point = new AwAUI.Point(rect.X + rect.Width / 2, rect.Y + rect.Height / 2);
+        window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+        window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+        Pump(root, clock, platform);
+        window.TypeText("short-token");
+        Pump(root, clock, platform);
+        Assert.False(Vex.Modules.Mcp.Services.McpTokenService.IsValid("short-token"));
+        Assert.Equal("vex-test-mcp-token-0123456789abcdef", Vex.Modules.Mcp.Services.McpTokenService.Current);
+        Assert.Contains(vm.T(Lang.SettingsPane.McpErrorTokenShort), root.RootElement.ByClass("pref-page").TextContent);
+    }
+
+    private static Element TokenInput(UIRoot root)
+    {
+        var box = root.RootElement.CollectByClass("mcp-token-input").First();
+        return box.ElementChildren[0];
+    }
+
+    private static Element ClickElement(UIRoot root, HeadlessWindow window, ManualUIClock clock, HeadlessPlatform platform, string className)
+    {
+        var element = root.RootElement.CollectByClass(className).First();
+        const float windowBottom = 760f;
+        var bounds = element.GetBoundingClientRect();
+        if (bounds.Y < 0 || bounds.Bottom > windowBottom || bounds.Height <= 0)
+        {
+            var page = root.RootElement.ByClass("pref-page");
+            page.ScrollController.JumpTo(0, page.ScrollController.MaxOffset.Y);
+            Pump(root, clock, platform);
+        }
+        var rect = element.GetBoundingClientRect();
+        var point = new AwAUI.Point(rect.X + rect.Width / 2, rect.Y + rect.Height / 2);
+        window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+        window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+        Pump(root, clock, platform);
+        return element;
     }
 }
