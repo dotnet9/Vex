@@ -128,6 +128,13 @@
         min-width: 72px;
     }
 
+    .ws-root:not([data-theme="dark"]) .reader-zoom .aw-slider [part="track"],
+    .ws-root:not([data-theme="dark"]) .map-zoom .aw-slider [part="track"] {
+        height: 8px;
+        background-color: #efefef;
+        border: 1px solid rgba(0, 0, 0, 0.255);
+    }
+
     .reader-zoom .zoom-tools,
     .map-zoom .zoom-tools {
         position: relative;

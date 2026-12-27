@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using AwA.Arc;
 using StreamMark.AwAUI;
 using StreamMark.AwAUI.Rendering;
@@ -211,7 +212,57 @@ public sealed partial class PreviewPane
     {
         var (size, leading) = Vm.TypographyService.ReadingMetrics(Vm.TypographyKey, Vm.ThemeService.MarkdownDensity);
         size *= Vm.ReadingZoom / 100;
-        return Vm.TypographyService.BuildMarkdownStyle(Vm.TypographyKey, Vm.ThemeService.IsDark, size, leading);
+        var style = Vm.TypographyService.BuildMarkdownStyle(Vm.TypographyKey, Vm.ThemeService.IsDark, size, leading);
+        return AlignHeadingRule(style, size);
+    }
+
+    private StreamMark.AwAUI.Rendering.MarkdownStyle AlignHeadingRule(StreamMark.AwAUI.Rendering.MarkdownStyle style, double size)
+    {
+        if (Vm.TypographyKey != "Simple") return style;
+        if (style.HeadingRules is not { } rules || !rules.TryGetValue(1, out var h1) || h1.BorderColor is null) return style;
+        var computed = BodyRef.Current?.ComputedStyle;
+        var border = computed?.GetCustomPropertyText("--border");
+        var adjusted = new Dictionary<int, StreamMark.AwAUI.Rendering.MarkdownStyle.HeadingRule>(rules)
+        {
+            [1] = h1 with
+            {
+                TopMargin = -size * 0.5,
+                BorderBottomPadding = size * 0.375,
+                BorderColor = border is { Length: > 0 } && AwAUI.Color.TryParse(border, out var parsed) ? parsed : h1.BorderColor,
+            }
+        };
+        return new StreamMark.AwAUI.Rendering.MarkdownStyle
+        {
+            IsDark = style.IsDark,
+            ForegroundColor = style.ForegroundColor,
+            SecondaryForegroundColor = style.SecondaryForegroundColor,
+            LinkForegroundColor = style.LinkForegroundColor,
+            SelectionBackgroundColor = style.SelectionBackgroundColor,
+            CodeBackgroundColor = style.CodeBackgroundColor,
+            CodeBorderColor = style.CodeBorderColor,
+            InlineCodeBackgroundColor = style.InlineCodeBackgroundColor,
+            InlineCodeForegroundColor = style.InlineCodeForegroundColor,
+            ListMarkerForegroundColor = style.ListMarkerForegroundColor,
+            MarkBackgroundColor = style.MarkBackgroundColor,
+            SearchHighlightBackgroundColor = style.SearchHighlightBackgroundColor,
+            SearchCurrentBackgroundColor = style.SearchCurrentBackgroundColor,
+            QuoteBorderColor = style.QuoteBorderColor,
+            TableBorderColor = style.TableBorderColor,
+            TableHeaderBackgroundColor = style.TableHeaderBackgroundColor,
+            HoverBackgroundColor = style.HoverBackgroundColor,
+            FontFamilies = style.FontFamilies,
+            MonospaceFontFamilies = style.MonospaceFontFamilies,
+            FontSize = style.FontSize,
+            LineHeight = style.LineHeight,
+            CodeFontSize = style.CodeFontSize,
+            CodeLineHeight = style.CodeLineHeight,
+            BlockSpacing = style.BlockSpacing,
+            CornerRadius = style.CornerRadius,
+            HeadingRules = adjusted,
+            QuoteBackgroundColor = style.QuoteBackgroundColor,
+            QuoteCornerRadius = style.QuoteCornerRadius,
+            ParagraphTextIndent = style.ParagraphTextIndent,
+        };
     }
 
     private void OnMarkdownReady(Markdown markdown)

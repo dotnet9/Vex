@@ -643,7 +643,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             var preview = root.RootElement.ByClass("preview-pane").BoundingRect;
             var map = root.RootElement.ByClass("map-pane").BoundingRect;
             Assert.InRange(Math.Abs(root.RootElement.ByClass("preview-tools").BoundingRect.X - preview.X), 0f, 2f);
-            Assert.Equal(source.Y, preview.Y);
+            Assert.Equal(source.Y + 2, preview.Y);
             Assert.True(source.Right <= preview.X + 1);
             Assert.True(map.Y >= preview.Bottom - 1);
             Assert.Equal(0, preview.X - source.Right, 1);

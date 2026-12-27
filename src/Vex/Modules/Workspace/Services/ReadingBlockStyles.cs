@@ -101,7 +101,7 @@ internal sealed class ReadingBlockStyles
 
     private static double Overhang(MarkdownBlock block, double size) => size / BaseSize * block switch
     {
-        HeadingBlock { Level: 1 } => 5.6,
+        HeadingBlock { Level: 1 } => 0.6,
         HeadingBlock { Level: 2 } => 0.75,
         HeadingBlock { Level: 3 } => 6.44,
         ParagraphBlock => 0.9,
