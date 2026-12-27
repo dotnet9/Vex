@@ -20,7 +20,7 @@ function New-StubLibrary([int] $machine, [bool] $exported) {
 
 $global:VexHarmonyFixture = @{
     Library = [byte[]] (New-StubLibrary 183 $true); PublishArgs = @(); HvigorArgs = ''; Fail = $false
-    Abi = 'arm64-v8a'; Shims = $true; Machine = 183; Exported = $true
+    Abi = 'arm64-v8a'; Shims = $true; Machine = 183; Exported = $true; LibraryName = 'VexApp.so'
 }
 function global:dotnet {
     $context = $global:VexHarmonyFixture
@@ -29,7 +29,7 @@ function global:dotnet {
         $target = $args[[Array]::IndexOf($args, '-o') + 1]
         New-Item -ItemType Directory -Force -Path $target | Out-Null
         $context.Library = [byte[]] (New-StubLibrary $context.Machine $context.Exported)
-        [IO.File]::WriteAllBytes((Join-Path $target 'VexApp.so'), $context.Library)
+        [IO.File]::WriteAllBytes((Join-Path $target $context.LibraryName), $context.Library)
         if ($context.Shims) {
             foreach ($shim in 'libicuuc.so', 'libicui18n.so') { [IO.File]::WriteAllText((Join-Path $target $shim), 'icu shim stub') }
         }
@@ -136,6 +136,10 @@ try {
     if (-not $failed) { throw '未导出入口函数的产物被放行。' }
     $global:VexHarmonyFixture.Exported = $true
 
+    $global:VexHarmonyFixture.LibraryName = 'libVexApp.so'
+    Remove-Item -LiteralPath (Join-Path $stage 'arm64/publish') -Recurse -Force
+    Invoke-Fixture @{ Abi = 'arm64'; Icu = 'system'; Version = '1.2.3' }
+    $global:VexHarmonyFixture.LibraryName = 'VexApp.so'
     New-Item -ItemType Directory -Force -Path $publish | Out-Null
     [IO.File]::WriteAllBytes((Join-Path $publish 'VexApp.so'), [byte[]] (New-StubLibrary 183 $true))
     foreach ($shim in 'libicuuc.so', 'libicui18n.so') { [IO.File]::WriteAllText((Join-Path $publish $shim), 'icu shim stub') }

@@ -74,7 +74,8 @@ if (-not $PublishDirectory) {
 }
 
 $library = Join-Path $publish 'VexApp.so'
-if (-not (Test-Path -LiteralPath $library -PathType Leaf)) { throw "发布产物缺失：$library" }
+if (-not (Test-Path -LiteralPath $library -PathType Leaf)) { $library = Join-Path $publish 'libVexApp.so' }
+if (-not (Test-Path -LiteralPath $library -PathType Leaf)) { throw "发布产物缺失：$publish 下未找到 VexApp.so 或 libVexApp.so" }
 $bytes = [IO.File]::ReadAllBytes($library)
 if ($bytes.Length -lt 64 -or $bytes[0] -ne 0x7F -or $bytes[1] -ne 0x45 -or $bytes[2] -ne 0x4C -or $bytes[3] -ne 0x46) { throw "产物不是 ELF 文件：$library" }
 if ($bytes[4] -ne 2) { throw "产物不是 64 位 ELF：$library" }

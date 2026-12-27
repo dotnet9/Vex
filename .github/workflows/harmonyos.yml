@@ -79,8 +79,8 @@ jobs:
         if: always()
         shell: bash
         run: |
-          so="temp_files/harmony/${HARMONY_ABI}/publish/VexApp.so"
-          if [ ! -f "$so" ]; then echo "native library not produced"; exit 0; fi
+          so="$(ls temp_files/harmony/${HARMONY_ABI}/publish/*VexApp.so 2>/dev/null | head -n 1)"
+          if [ -z "$so" ]; then echo "native library not produced"; ls -la "temp_files/harmony/${HARMONY_ABI}/publish" 2>/dev/null || true; exit 0; fi
           ls -la "$so"
           readelf -h "$so" | grep -E 'Class|Machine|Type|OS/ABI'
           echo '--- NEEDED'
@@ -93,7 +93,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: harmonyos-native-${{ env.HARMONY_ABI }}
-          path: temp_files/harmony/${{ env.HARMONY_ABI }}/publish/VexApp.so
+          path: temp_files/harmony/${{ env.HARMONY_ABI }}/publish/*VexApp.so
           if-no-files-found: ignore
 
       - name: Package HAP
