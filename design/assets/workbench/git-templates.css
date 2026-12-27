@@ -280,8 +280,7 @@ body.git-mode .structure-splitter, body.git-mode .workspace-main, body.git-mode 
 .git-branch-lines small { font-size:10.5px; color:var(--muted); }
 .git-branch.active { background:var(--hover); }
                            
-#tb-git-menu { display:none; }
-body.git-mode #tb-git-menu { display:inline-flex; }
+#tb-git-menu { display:inline-flex; }
 body.git-mode #tb-git-menu { display:flex; }
 .file-context-menu .menu-sep { min-height:0; height:1px; margin:5px 4px; padding:0; background:var(--border); pointer-events:none; }
 .file-context-menu .menu-sep:hover { background:var(--border); }

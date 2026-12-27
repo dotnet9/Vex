@@ -86,6 +86,7 @@
     '结构与关系':['结构与关系','結構與關係','Structure and relationships','構造と関係'],
     '数据与比较':['数据与比较','資料與比較','Data and comparison','データと比較'],
     '导出 HTML':['导出 HTML','匯出 HTML','Export HTML','HTML に書き出す'],
+    '导出 MD':['导出 MD','匯出 MD','Export MD','MD エクスポート'],
     '导出 PDF':['导出 PDF','匯出 PDF','Export PDF','PDF に書き出す'],
     '导出 PNG 长图':['导出 PNG 长图','匯出 PNG 長圖','Export PNG image','PNG 画像に書き出す'],
     '导出 Word（.docx）':['导出 Word（.docx）','匯出 Word（.docx）','Export Word (.docx)','Word (.docx) に書き出す'],

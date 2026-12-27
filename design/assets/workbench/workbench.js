@@ -1677,6 +1677,22 @@
       "export-html": function (action, item) {
         exportHtml();
       },
+      "export-md": function (action, item) {
+        exportHtml();
+      },
+      "add-folder-to-workspace": function () {
+        var available = Object.keys(ROOT_POOLS).filter(function (key) { return !rootByKey(key); });
+        if (available.length) mountWorkspaceRoot(available[0]); else VexProto.toastKey('ToastRootsMounted');
+      },
+      "export-default": function (action, item) {
+        exportHtml();
+      },
+      "export-png": function (action, item) {
+        instant.finish(); refreshNow(); VexWatermark.preview('PNG · ' + docs[state.doc].name, $('markdown-preview').innerHTML);
+      },
+      "export-docx": function (action, item) {
+        instant.finish(); refreshNow(); VexWatermark.preview('Word · ' + docs[state.doc].name, $('markdown-preview').innerHTML);
+      },
       "export-pdf": function (action, item) {
         instant.finish(); refreshNow(); VexWatermark.preview('PDF · ' + docs[state.doc].name,$('markdown-preview').innerHTML);
       },

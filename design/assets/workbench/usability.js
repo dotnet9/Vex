@@ -5,15 +5,16 @@
   var status = null, details = document.createElement('section');
   details.id = 'document-save-details'; details.className = 'save-details'; details.hidden = true;
   details.setAttribute('role', 'dialog'); details.setAttribute('aria-label', '文档与保存状态');
-  details.innerHTML = '<div class="usability-panel-heading"><strong>文档与保存状态</strong><button type="button" class="icon-button" aria-label="关闭保存详情">×</button></div><dl><dt>当前文件</dt><dd id="save-file-name"></dd><dt>来源位置</dt><dd id="save-source-location"></dd><dt>副本位置</dt><dd>浏览器下载目录，具体位置由浏览器设置决定</dd><dt>最近一次下载</dt><dd id="save-last-export"></dd><dt>恢复草稿</dt><dd id="save-draft-state"></dd></dl><p>本原型通过下载保存 Markdown 副本，不写回来源文件。下载发起后，请在浏览器下载记录中确认完成。</p><button class="btn primary" type="button" id="save-details-retry">保存 Markdown 副本</button>';
+  details.innerHTML = '<div class="usability-panel-heading"><strong>文档与保存状态</strong><button type="button" class="icon-button" aria-label="关闭保存详情">×</button></div><dl><dt>当前文件</dt><dd id="save-file-name"></dd><dt>保存位置</dt><dd id="save-source-location"></dd><dt>保存状态</dt><dd id="save-status"></dd><dt>最近保存</dt><dd id="save-last-export"></dd><dt>恢复草稿</dt><dd id="save-draft-state"></dd></dl><button class="btn primary" type="button" id="save-details-retry">保存</button>';
   document.querySelector('.window-body').appendChild(details);
   function updateSaveDetails() {
     var doc = W.documents[W.state.doc];
     $('save-file-name').textContent = doc.name;
     $('save-source-location').textContent = doc.isNew ? '新建文档，尚未保存到磁盘' : doc.path || (doc.readOnly ? '内置只读文档 / ' : '演示文档 / ') + doc.name;
-    $('save-last-export').textContent = doc.saveError ? '下载失败，当前内容仍在编辑器中。可重试。' : doc.lastExport ? doc.lastExport + ' · 已发起，完成情况请查看浏览器' : '尚未下载副本';
-    $('save-draft-state').textContent = doc.recovered ? '已恢复草稿；恢复不等于已保存，请另存副本' : '当前没有载入恢复草稿';
-    $('save-details-retry').textContent = doc.saveError ? '重试下载副本' : '保存 Markdown 副本';
+    $('save-status').textContent = doc.saveError ? '保存失败' : W.state.dirty ? '有未保存修改' : '已保存';
+    $('save-last-export').textContent = doc.lastExport ? doc.lastExport : '尚未保存';
+    $('save-draft-state').textContent = doc.recovered ? '已恢复草稿；尚未保存，请另存' : '当前没有载入恢复草稿';
+    $('save-details-retry').textContent = '保存';
     $('save-details-retry').disabled = !!doc.readOnly || W.state.emptyWorkspace;
   }
   function openSaveDetails() { if (details.hidden) { updateSaveDetails(); details.hidden = false; details.querySelector('button').focus(); } else { details.hidden = true; } }

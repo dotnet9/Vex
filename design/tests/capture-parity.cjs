@@ -156,6 +156,7 @@ async function prepare(page, n) {
       await click('.titlebar-document');
       return visible('#document-save-details');
     case 41:
+      await page.evaluate(() => document.querySelectorAll('.instant-scroll,.reading-scroll,.source-scroll').forEach(el => el.scrollTo({top:0,left:0,behavior:'instant'})));
       await page.locator('#instant-content p').first().click({button:'right'});
       return visible('.vex-element-menu');
     default: throw new Error('Missing scene ' + n);

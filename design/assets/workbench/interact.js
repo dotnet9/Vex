@@ -79,6 +79,7 @@
       { sep: true },
       { label: '打开…', gesture: 'Ctrl+O', action: 'open' },
       { label: '打开文件夹…', action: 'open-folder' },
+      { label: '添加文件夹到工作区…', action: 'add-folder-to-workspace' },
       { label: '演示文档', action: 'open-samples' },
       { label: '快速打开…', gesture: 'Ctrl+P', action: 'quick-open' },
       { label: '最近打开', sub: [
@@ -94,7 +95,7 @@
       { label: '重命名', act: 'dlg-rename' },
       { sep: true },
       { label: '导出', sub: [
-        { label: '导出 HTML', action: 'export-html' }, { label: '导出 PDF', action: 'export-pdf' },
+        { label: '导出 HTML', action: 'export-html' }, { label: '导出 MD', action: 'export-md' }, { label: '导出 PDF', action: 'export-pdf' },
         { label: '导出 PNG 长图', toast: 'PNG 长图导出（桌面版操作演示）' },
         { label: '导出 Word（.docx）', toast: 'Word 导出（桌面版操作演示）' }, { sep: true },
         { label: '复制到微信公众号', action: 'copy-wechat' },
@@ -113,6 +114,7 @@
         return { label: label, toast: '按 ' + label + ' 重新读取（桌面版操作演示）' };
       })},
       { sep: true }, { label: '从工作区移除…', danger: true, act: 'dlg-delete' },
+      { label: '删除文档…', danger: true, toast: '删除文档（桌面版操作演示）' },
       { label: '关闭文档', gesture: 'Ctrl+W', action: 'close' }
     ]},
     { key: 'view', label: '视图(V)', items: [

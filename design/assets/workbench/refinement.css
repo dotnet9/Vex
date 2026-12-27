@@ -1,5 +1,5 @@
                                                
-:root { --font:'Microsoft YaHei UI','Segoe UI','PingFang SC','Noto Sans CJK SC',sans-serif; }
+:root { --font:'Microsoft YaHei','Segoe UI','PingFang SC','Noto Sans CJK SC',sans-serif; }
 body { font-family:var(--font); font-size:var(--fs-body,14px); }
 :root { --window-control-width:46px; --window-control-height:32px; --window-control-icon:14px; --dialog-titlebar-height:36px; --app-titlebar-height:33px; }
 .app-window > .titlebar { height:var(--app-titlebar-height); min-height:var(--app-titlebar-height); flex:none; gap:12px; }

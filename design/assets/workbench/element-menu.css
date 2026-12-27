@@ -106,3 +106,5 @@
 .format-button .span-glyph.bg { background:var(--accent-soft); color:var(--accent-ink,var(--accent)); border-radius:3px; padding:1px 3px; }
 .format-button .span-chevron { width:10px; height:10px; }
 .format-button.span-tool { display:inline-flex; align-items:center; gap:2px; width:auto; padding:0 6px; }
+.format-button .format-text-label { font-size:12px; font-weight:600; line-height:1; }
+.format-button .format-text-label.sub-label { font-size:10px; vertical-align:sub; }

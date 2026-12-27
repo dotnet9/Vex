@@ -5,7 +5,6 @@
   var sidebar = $('structure-sidebar'), inspector = $('node-inspector');
 
   inspector.setAttribute('aria-label', VexL.t('章节内容'));
-  inspector.querySelector('[data-action="close-inspector"]').remove();
   function sync() {
     var open = !sidebar.classList.contains('collapsed'), overlay = document.querySelector('.workspace').classList.contains('auxiliary-overlay');
     sidebar.setAttribute('role', overlay ? 'dialog' : 'complementary');
