@@ -1214,6 +1214,7 @@
     .instant-hint {
         flex: none;
         font-size: 11px;
+        line-height: 1.6;
         color: var(--muted);
         padding: 9px 20px;
         border-top: 1px solid var(--border);
