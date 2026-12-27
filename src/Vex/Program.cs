@@ -12,6 +12,7 @@ public static class Program
     public static int Main(string[] args)
     {
         VexHost.InitializeLogging();
+        VexApplication.AttachCrashReporting();
         VexApplication.LaunchArgs = args;
         if (args.Length >= 2 && args[0] == "--mcp-bridge")
         {

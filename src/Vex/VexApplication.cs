@@ -21,6 +21,47 @@ public sealed class VexApplication : Application
     internal static WorkbenchViewModel? WorkbenchVmRef;
     internal static Action<Action>? UiPost;
     internal static Action? ActivateMainWindow;
+    internal static I18nService? I18n;
+    private static readonly object CrashReportingGate = new();
+    private static bool _crashReportingAttached;
+
+    internal static void AttachCrashReporting()
+    {
+        lock (CrashReportingGate)
+        {
+            if (_crashReportingAttached) return;
+            _crashReportingAttached = true;
+        }
+        Vex.Core.Services.CrashLog.DumpWritten += NotifyCrashDump;
+    }
+
+    private static void NotifyCrashDump(Vex.Core.Services.CrashDumpRecord record)
+    {
+        if (record.IsTerminating) return;
+        try
+        {
+            var post = UiPost;
+            var workbench = WorkbenchVmRef;
+            if (post is null || workbench is null) return;
+            post(() =>
+            {
+                try
+                {
+                    workbench.SetStatus(I18n is null
+                        ? record.FilePath
+                        : I18n.T(Lang.CrashDump.SavedFormat, record.FilePath));
+                }
+                catch (Exception error)
+                {
+                    CodeWF.Toolkit.Logging.Logger.Warn("[CrashDump] status notify failed.", error);
+                }
+            });
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn("[CrashDump] notify dispatch failed.", error);
+        }
+    }
 
     private static void RegisterLanguageEngine()
     {
@@ -81,7 +122,8 @@ public sealed class VexApplication : Application
             PaletteKey = themeService.Palette,
             CustomPalettes = themeService.CustomPalettesBlob,
         });
-        LanguagePreferences.Apply(provider.GetRequiredService<I18nService>(), appSettings);
+        I18n = provider.GetRequiredService<I18nService>();
+        LanguagePreferences.Apply(I18n, appSettings);
         LegacyRecentImporter.Import(
             provider.GetRequiredService<RecentFilesService>(),
             new Vex.Core.Services.RecentFolderStore());

@@ -1838,6 +1838,9 @@
       "ManagerNote": "Writes i18n/<project>_<language>.json and broadcasts a refresh via I18nManager — no restart needed.",
       "ManagerClose": "Close"
     },
+    "CrashDump": {
+      "SavedFormat": "An unhandled exception occurred. Crash dump saved: {0}"
+    },
     "Common": {}
   }
 }

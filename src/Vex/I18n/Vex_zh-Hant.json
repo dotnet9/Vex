@@ -1838,6 +1838,9 @@
       "ManagerNote": "落盤 i18n/<專案>_<語言>.json 後經 I18nManager 廣播重新整理，無需重啟。",
       "ManagerClose": "關閉"
     },
+    "CrashDump": {
+      "SavedFormat": "發生未處理的例外，當機傾印已儲存：{0}"
+    },
     "Common": {}
   }
 }

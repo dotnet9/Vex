@@ -1838,6 +1838,9 @@
       "ManagerNote": "落盘 i18n/<工程>_<语言>.json 后经 I18nManager 广播刷新，无需重启。",
       "ManagerClose": "关闭"
     },
+    "CrashDump": {
+      "SavedFormat": "发生未处理的异常，崩溃转储已保存：{0}"
+    },
     "Common": {}
   }
 }

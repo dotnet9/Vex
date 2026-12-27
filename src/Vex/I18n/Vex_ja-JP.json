@@ -1838,6 +1838,9 @@
       "ManagerNote": "i18n/<プロジェクト>_<言語>.json に保存し、I18nManager で更新を通知します。再起動は不要です。",
       "ManagerClose": "閉じる"
     },
+    "CrashDump": {
+      "SavedFormat": "未処理の例外が発生しました。クラッシュ ダンプを保存しました: {0}"
+    },
     "Common": {}
   }
 }
