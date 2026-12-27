@@ -275,7 +275,9 @@
                 </div>
                 <Button Class="block-choice act-copyas" @ref='CopyasRow' @onpointerenter='() => ScheduleBlockFlyout("copyas")' @onclick='() => OpenBlockFlyout("copyas")'>
                     <text>@T(Lang.InstantPane.ElementMenuCopyAs)</text>
-                    <text>›</text>
+                    <svg class="block-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path d="m9 5 7 7-7 7" />
+                    </svg>
                 </Button>
                 <div class="block-tools" @onpointerenter="CloseBlockFlyout">
                     <Button Class="block-tool block-tool-disabled" AriaLabel="@T(Lang.EditorPane.Bold)">
@@ -314,7 +316,9 @@
                 {
                     <Button Class="block-choice act-convert" @ref='ConvertRow' @onpointerenter='() => ScheduleBlockFlyout("convert")' @onclick='() => OpenBlockFlyout("convert")'>
                         <text>@T(Lang.InstantPane.ElementMenuConvertTo)</text>
-                        <text>›</text>
+                        <svg class="block-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path d="m9 5 7 7-7 7" />
+                        </svg>
                     </Button>
                     @if (menuBlock.Kind == "list")
                     {
@@ -324,7 +328,9 @@
                     }
                     <Button Class="block-choice act-insert" @ref='InsertRow' @onpointerenter='() => ScheduleBlockFlyout("insert")' @onclick='() => OpenBlockFlyout("insert")'>
                         <text>@T(Lang.FormatToolbar.Insert)</text>
-                        <text>›</text>
+                        <svg class="block-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path d="m9 5 7 7-7 7" />
+                        </svg>
                     </Button>
                     <div class="menu-sep" role="separator"></div>
                     <Button Class="block-choice act-block-delete" @onpointerenter="CloseBlockFlyout" @onclick="() => DeleteBlock(menuBlock)">@Vm.T(Lang.InstantPane.ElementMenuDeleteFormat, menuBlock.Kind switch { "heading" => T(Lang.InstantPane.ElementMenuBlockHeading), "list" => T(Lang.InstantPane.ElementMenuBlockListItem), _ => T(Lang.InstantPane.ElementMenuBlockParagraph) })</Button>
@@ -662,7 +668,7 @@
     }
 
     .instant-heading[data-level="3"] {
-        margin-top: 12px;
+        margin-top: 11px;
         margin-bottom: 0;
         font-size: 1.15em;
     }
@@ -672,12 +678,12 @@
     }
 
     .instant-heading[data-level="3"] + .plain-paragraph {
-        margin-top: -4px;
+        margin-top: -5px;
         padding-top: 0;
     }
 
     .instant-pane-root:not(.reader) .plain-quote {
-        margin-top: 10px;
+        margin-top: 12px;
         margin-bottom: 2px;
     }
 
@@ -1246,6 +1252,7 @@
         justify-content: center;
         background-color: var(--panel);
         font-size: 16px;
+        line-height: 1.5;
     }
 
     .block-tools .aw-button.block-tool.block-tool-disabled {
@@ -1262,15 +1269,23 @@
     }
 
     .block-tool svg {
-        width: 16px;
-        height: 16px;
+        width: 14px;
+        height: 14px;
         fill: none;
         stroke: currentColor;
-        stroke-width: 1.6;
+        stroke-width: 1.7;
+    }
+
+    .block-context-menu .block-expand {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        color: var(--muted);
     }
 
     .block-context-menu .aw-button:hover {
-        background-color: var(--hover);
+        background-color: var(--accent-soft);
+        color: var(--accent);
     }
 
     .block-tools .aw-button.block-tool:hover {
@@ -1339,7 +1354,8 @@
     }
 
     .block-flyout > .menu-item:hover {
-        background: var(--hover);
+        background: var(--accent-soft);
+        color: var(--accent);
     }
 
     .block-flyout > .menu-sep {
