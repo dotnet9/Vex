@@ -45,6 +45,8 @@
       "GitBranchLastWeek": "上週",
       "GitMergeFooterBefore": "選擇要合併到",
       "GitMergeFooterAfter": "的分支",
+      "GitAddToGitignore": "加入到 .gitignore",
+      "GitIgnoredToastFormat": "已將 {0} 加入 .gitignore",
       "GitMergeButton": "合併",
       "GitBranchCopiedToast": "已複製分支名 {0}",
       "GitBranchDeleteConfirmFormat": "刪除分支 {0}？",

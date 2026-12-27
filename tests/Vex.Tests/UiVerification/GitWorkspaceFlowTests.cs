@@ -131,6 +131,108 @@ public sealed class GitWorkspaceFlowTests
     }
 
     [Fact]
+    public void ChangeContextMenuAddsFileToGitignoreOnce()
+    {
+        var directory = Directory.CreateTempSubdirectory("vex-git-ignore-");
+        var store = new DocumentStore();
+        var files = new FileTreeService(store);
+        var vm = new WorkbenchViewModel(store, files, new I18nService(),
+            new RecentFilesService(Path.Combine(directory.FullName, "recent.json")),
+            new AutoSaveDraftService(Path.Combine(directory.FullName, "drafts")),
+            new ThemeService(), new WorkspaceRootsService(files),
+            new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
+            new AttachmentService());
+        try
+        {
+            AwA.Arc.ArcTheme.Register();
+            var platform = new HeadlessPlatform { DefaultScale = 1 };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1180, 760) });
+            using var renderer = new SoftwareRenderBackend();
+            var clock = new ManualUIClock();
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            var diagnostics = new List<string>();
+            UIRoot? root = null;
+            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    root = host.Root;
+                    root.Clock = clock;
+                    root.Diagnostic += d =>
+                    {
+                        if (d.Severity == DiagnosticSeverity.Error) diagnostics.Add(d.ToString());
+                    };
+                    host.UseFluentTheme();
+                    AwA.Arc.ArcTheme.Attach(host.Root);
+                }
+            };
+            using var session = lifetime.Attach(new Preview(vm), []);
+            Assert.NotNull(root);
+            void Frame()
+            {
+                for (var i = 0; i < 8; i++)
+                {
+                    clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                }
+                Assert.Empty(diagnostics);
+            }
+
+            void Click(string selector, int index = 0)
+            {
+                var box = root.RootElement.CollectByClass(selector)[index].GetBoundingClientRect();
+                var point = new Point(box.X + box.Width / 2, box.Y + box.Height / 2);
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+                Frame();
+            }
+
+            Frame();
+            var folder = directory.CreateSubdirectory("忽略样例").FullName;
+            var file = Path.Combine(folder, "文档.md");
+            File.WriteAllText(file, "正文");
+            File.WriteAllText(Path.Combine(folder, "已跟踪.md"), "旧文");
+            platform.HeadlessStorageProvider.EnqueueOpenFolder(HeadlessStorageFolder.FromTempPath(folder));
+            Click("top-git");
+            Click("top-changes");
+            Click("git-open-folder");
+            Frame();
+            Assert.Equal(folder, vm.Git.Folder);
+            Click("git-init-btn");
+            Frame();
+            Assert.True(vm.Git.HasRepo);
+            Assert.Contains(vm.Git.FilteredChanges, row => row.Path == "文档.md");
+            var changeRows = root.RootElement.CollectByClass("change-item");
+            var target = changeRows.First(row => row.TextContent.Contains("文档.md")).GetBoundingClientRect();
+            var rowPoint = new Point(target.X + target.Width / 2, target.Y + target.Height / 2);
+            window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, rowPoint, PointerButtons.Right, PointerButtons.Right, KeyModifiers.None, TimeSpan.Zero));
+            window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, rowPoint, PointerButtons.Right, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+            Frame();
+            var menuLabel = vm.T(Lang.GitPane.GitAddToGitignore);
+            var items = root.RootElement.CollectByClass("menu-item");
+            Assert.Contains(items, item => item.TextContent == menuLabel);
+            var ignore = items.First(item => item.TextContent == menuLabel).GetBoundingClientRect();
+            var ignorePoint = new Point(ignore.X + ignore.Width / 2, ignore.Y + ignore.Height / 2);
+            window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, ignorePoint, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+            window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, ignorePoint, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+            Frame();
+            var gitignore = File.ReadAllText(Path.Combine(folder, ".gitignore"));
+            Assert.Contains("文档.md", gitignore);
+            Assert.DoesNotContain(vm.Git.FilteredChanges, change => change.Path == "文档.md");
+            Assert.Equal(vm.T(Lang.GitPane.GitIgnoredToastFormat, "文档.md"), vm.StatusText);
+            Assert.Null(vm.Git.AddToGitignore("文档.md"));
+            Assert.Single(File.ReadAllLines(Path.Combine(folder, ".gitignore")).Where(line => line == "文档.md"));
+            Assert.Empty(root.RootElement.CollectByClass("git-context-menu"));
+        }
+        finally
+        {
+            vm.Git.Close();
+            vm.StopWatching();
+            directory.Delete(true);
+        }
+    }
+
+    [Fact]
     public void RailNavigationKeepsGitInsideTheFrameAndPreservesTheDocument()
     {
         var directory = Directory.CreateTempSubdirectory("vex-git-flow-");

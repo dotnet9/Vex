@@ -478,6 +478,25 @@ public sealed class GitViewModel : ObservableObject
         }
     }
 
+    public string? AddToGitignore(string path)
+    {
+        if (_git is null)
+        {
+            return T("Lang.GitViewModel.GitErrorNoRepository");
+        }
+        try
+        {
+            _git.AddToGitignore(path);
+            Refresh();
+            return null;
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[GitViewModel] {error}", error);
+            return error.Message;
+        }
+    }
+
     public string? CreateBranch(string name, string? baseBranch = null)
     {
         if (_git is null)

@@ -365,6 +365,20 @@ public sealed partial class GitPane
         _discardVisible.Value = true;
     }
 
+    private void AddChangeToGitignore()
+    {
+        var path = _changeMenuPath.Peek();
+        CloseMenus();
+        var error = Git.AddToGitignore(path);
+        if (error is not null)
+        {
+            Vm.SetStatus(error);
+            return;
+        }
+        Vm.SetStatus(Vm.T(Lang.GitPane.GitIgnoredToastFormat, path));
+        Vm.RefreshGitStatus(force: true);
+    }
+
     private void CancelDiscard() => _discardVisible.Value = false;
 
     private void ConfirmDiscard()

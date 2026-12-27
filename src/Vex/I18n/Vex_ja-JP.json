@@ -45,6 +45,8 @@
       "GitBranchLastWeek": "先週",
       "GitMergeFooterBefore": "ブランチを選択して",
       "GitMergeFooterAfter": "にマージ",
+      "GitAddToGitignore": ".gitignore に追加",
+      "GitIgnoredToastFormat": "{0} を .gitignore に追加しました",
       "GitMergeButton": "マージ",
       "GitBranchCopiedToast": "ブランチ名 {0} をコピーしました",
       "GitBranchDeleteConfirmFormat": "ブランチ {0} を削除しますか？",

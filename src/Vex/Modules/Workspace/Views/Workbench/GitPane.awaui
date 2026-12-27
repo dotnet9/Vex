@@ -678,6 +678,7 @@
         <div class="git-menu-dismiss" @onclick="CloseMenus"></div>
         <div class="git-context-menu" style="position:fixed; left:@(_menuX.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px; top:@(_menuY.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))px;" role="menu">
             <div class="menu-item" @onclick="OpenChangeInExplorer">@T(Lang.GitPane.GitOpenInExplorer)</div>
+            <div class="menu-item" @onclick="AddChangeToGitignore">@T(Lang.GitPane.GitAddToGitignore)</div>
             <div class="menu-item discard-item" @onclick="RequestDiscard">@T(Lang.GitPane.GitDiscardMenu)</div>
         </div>
     }

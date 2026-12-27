@@ -45,6 +45,8 @@
       "GitBranchLastWeek": "Last week",
       "GitMergeFooterBefore": "Choose a branch to merge into",
       "GitMergeFooterAfter": ".",
+      "GitAddToGitignore": "Add to .gitignore",
+      "GitIgnoredToastFormat": "Added {0} to .gitignore",
       "GitMergeButton": "Merge",
       "GitBranchCopiedToast": "Copied branch name {0}",
       "GitBranchDeleteConfirmFormat": "Delete branch {0}?",
