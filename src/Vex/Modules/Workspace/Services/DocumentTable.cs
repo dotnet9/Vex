@@ -43,7 +43,7 @@ public sealed record DocumentTable(string Markdown, string[][] Rows, string[] Co
             .ToArray();
         if (!forDisplay) return new DocumentTable(raw, rows, []);
         var weights = Enumerable.Range(0, columns)
-            .Select(i => Math.Max(4, rows.Max(row => row[i].Sum(c => c > 255 ? 2 : 1))) + 4)
+            .Select(i => rows.Max(row => row[i].Sum(CellUnits)) + 2.333)
             .ToArray();
         var sum = weights.Sum();
         var styles = weights.Select((weight, index) => "width:"
@@ -52,6 +52,13 @@ public sealed record DocumentTable(string Markdown, string[][] Rows, string[] Co
             .ToArray();
         var plain = rows.Select(row => row.Select(ToPlain).ToArray()).ToArray();
         return new DocumentTable(raw, rows, styles, plain);
+    }
+
+    private static double CellUnits(char c)
+    {
+        if (c > 0x2E80) return 1.0;
+        if (char.IsAsciiLetterOrDigit(c)) return 0.56;
+        return c == ' ' ? 0.28 : 0.34;
     }
 
     private static List<string> SplitCells(string line)

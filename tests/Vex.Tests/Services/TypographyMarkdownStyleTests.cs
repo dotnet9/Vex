@@ -79,4 +79,27 @@ public sealed class TypographyMarkdownStyleTests
         Assert.Equal(16 * 1.9, style.LineHeight, 4);
         Assert.Equal(650, Assert.IsType<MarkdownStyle.HeadingRule>(style.HeadingRules![1]).FontWeight);
     }
+
+    [Theory]
+    [InlineData(false, "#D0D0D4", "#E2E2E4")]
+    [InlineData(true, "#4B4B4E", "#363638")]
+    public void ReadingTheme_MarkerAndTableColorsMatchPrototype(bool dark, string marker, string border)
+    {
+        var service = CreateService();
+        var theme = service.ReadingTheme("Simple", dark);
+
+        Assert.Equal(AwAUI.Color.Parse(marker), theme.ListMarkerForeground);
+        Assert.Equal(AwAUI.Color.Parse(border), theme.TableBorder);
+        Assert.Equal(0.05f, theme.TableHeaderBackground.A);
+        var accent = service.Find("Simple")!;
+        Assert.Equal(AwAUI.Color.Parse(dark ? accent.DarkColor : accent.LightColor), theme.LinkForeground);
+        Assert.Equal(AwAUI.Color.Parse(border), H1Border(service, dark));
+    }
+
+    private static AwAUI.Color H1Border(TypographyService service, bool dark)
+    {
+        var style = service.BuildMarkdownStyle("Simple", dark, 16, 1.9);
+        var rule = Assert.IsType<MarkdownStyle.HeadingRule>(style.HeadingRules![1]);
+        return rule.BorderColor!.Value;
+    }
 }

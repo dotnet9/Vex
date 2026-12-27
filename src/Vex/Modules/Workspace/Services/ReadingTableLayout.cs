@@ -15,7 +15,7 @@ internal sealed class ReadingTableLayout
     {
         internal string Position => FormattableString.Invariant($"left:{Left:0.##}px;top:{Top:0.##}px;width:{Width:0.##}px;");
     }
-    private sealed record Entry(TableBlock Block, DocumentTable Table, Element Slot)
+    private sealed record Entry(TableBlock Block, DocumentTable Table, Element Slot, Element Wrapper)
     {
         internal int Key => Block.Key;
     }
@@ -23,6 +23,7 @@ internal sealed class ReadingTableLayout
     private StreamMark.Core.Streaming.DocumentSnapshot? _snapshot;
     private Element? _container;
     private MarkdownStyle? _style;
+    private bool _formatted;
 
     internal IReadOnlyList<Placement> Bars { get; private set; } = [];
 
@@ -38,26 +39,29 @@ internal sealed class ReadingTableLayout
             {
                 item.Slot.SetStyleOverride("visibility", null);
                 item.Slot.SetStyleOverride("height", null);
+                item.Wrapper.SetStyleOverride("margin-bottom", null);
             }
             _tables.Clear();
             _container = container;
             _snapshot = snapshot;
             _style = view?.Style;
+            _formatted = false;
             if (container is not null && snapshot is not null)
             {
                 for (var index = 0; index < snapshot.Count; index++)
                 {
                     if (snapshot[index] is not TableBlock block) continue;
-                    var children = container.ElementChildren[index].ElementChildren;
+                    var wrapper = container.ElementChildren[index];
+                    var children = wrapper.ElementChildren;
                     if (children.Count == 0 || children[0].ElementChildren.Count != 2) continue;
                     var raw = host!.GetSource(0, block.Range.Start, block.Range.Length).TrimEnd('\r', '\n');
                     if (DocumentTable.TryParse(raw) is not { } table) continue;
                     var slot = children[0].ElementChildren[0];
-                    slot.SetStyleOverride("height", "48px");
+                    slot.SetStyleOverride("height", "47px");
                     slot.SetStyleOverride("visibility", "hidden");
-                    _tables.Add(new Entry(block, table, slot));
+                    wrapper.SetStyleOverride("margin-bottom", "-3px");
+                    _tables.Add(new Entry(block, table, slot, wrapper));
                 }
-                if (_tables.Count > 0 && view is not null) FormatCells(view, host!);
             }
         }
         if (body is null || _tables.Count == 0)
@@ -66,6 +70,8 @@ internal sealed class ReadingTableLayout
             Bars = [];
             return true;
         }
+        var changed = false;
+        if (!_formatted && view is not null) changed |= FormatCells(view, host!);
         var origin = body.GetBoundingClientRect();
         List<Placement>? placements = null;
         var count = 0;
@@ -85,14 +91,15 @@ internal sealed class ReadingTableLayout
             placements.Add(new Placement(entry.Key, entry.Table, left, top, box.Width));
             count++;
         }
-        if (placements is null && Bars.Count == count) return false;
+        if (placements is not null || Bars.Count != count) changed = true;
+        if (placements is null && Bars.Count == count) return changed;
         Bars = placements ?? Prefix(count);
         return true;
     }
 
-    private void FormatCells(MarkdownView view, ISelectionHost host)
+    private bool FormatCells(MarkdownView view, ISelectionHost host)
     {
-        if (view.Style is not { } style || view.Services is not { } services) return;
+        if (view.Style is not { } style || view.Services is not { } services) return false;
         var size = style.FontSize * 0.75;
         var cellStyle = new MarkdownStyle
         {
@@ -115,6 +122,7 @@ internal sealed class ReadingTableLayout
         var context = new RenderContext(cellStyle, services, view.Selection, 0, null, imageBaseUri: view.ImageBaseUri);
         var tables = new Dictionary<int, Entry>(_tables.Count);
         foreach (var entry in _tables) tables.Add(entry.Key, entry);
+        var styledTables = new HashSet<int>();
         foreach (var segment in host.RealizedSegments())
         {
             if (segment is not TextSegmentView cell || !tables.TryGetValue(cell.Key.BlockKey, out var entry)) continue;
@@ -135,15 +143,31 @@ internal sealed class ReadingTableLayout
             {
                 var columnStyle = entry.Table.ColumnStyles[column];
                 var width = columnStyle["width:".Length..columnStyle.IndexOf(';')];
+                var borderColor = StreamMark.AwAUI.Rendering.MarkdownStyle.ToCss(style.TableBorderColor);
                 container.SetStyleOverride("flex", "1 1 " + width);
                 container.SetStyleOverride("min-width", "52px");
                 container.SetStyleOverride("padding", "10px 13px");
+                container.SetStyleOverride("border-left", "1px solid " + borderColor);
+                if (column == columns - 1) container.SetStyleOverride("border-right", "1px solid " + borderColor);
                 if (header && column == 0 && container.Parent is { } rowElement)
+                {
                     rowElement.SetStyleOverride("background-color", "var(--accent-soft)");
+                    if (rowElement.Parent is { } tableElement)
+                    {
+                        tableElement.SetStyleOverride("border-top-width", "2px");
+                        styledTables.Add(entry.Key);
+                    }
+                }
+                if (!header && container.Parent is { } bodyRow)
+                {
+                    bodyRow.SetStyleOverride("border-top", "1px solid " + borderColor);
+                    bodyRow.SetStyleOverride("border-bottom", "1px solid " + borderColor);
+                }
             }
             if (entry.Table.Rows[row][column].AsSpan().IndexOfAny("[]<>${}") >= 0) continue;
             cell.Set(context, cell.Key, cell.Content, size, header ? FontWeight.SemiBold : FontWeight.Normal, null, align);
         }
+        return styledTables.Count == _tables.Count;
     }
 
     private List<Placement> Prefix(int count)

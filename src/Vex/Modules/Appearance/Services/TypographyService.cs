@@ -128,13 +128,15 @@ public sealed class TypographyService
         var theme = Find(key);
         var hex = dark ? theme?.DarkColor : theme?.LightColor;
         var accent = hex is not null && AwAUI.Color.TryParse(hex, out var parsed) ? parsed : decoration;
+        var paletteAccent = AwA.Arc.ArcThemeManager.Tokens.Accent;
         var font = FontFor(key);
         return basis with
         {
             LinkForeground = accent,
             InlineCodeForeground = accent,
-            ListMarkerForeground = accent,
-            TableHeaderBackground = accent.WithAlpha(dark ? 0.20f : 0.09f),
+            ListMarkerForeground = AwAUI.Color.Parse(dark ? "#4B4B4E" : "#D0D0D4"),
+            TableHeaderBackground = paletteAccent.WithAlpha(0.05f),
+            TableBorder = AwAUI.Color.Parse(dark ? "#363638" : "#E2E2E4"),
             QuoteBorder = decoration,
             FontFamilies = key == "InkBlack" ? ["Noto Serif SC", "Songti SC", "SimSun", "serif"]
                 : font == "serif" ? ["Noto Serif SC", "Songti SC", "SimSun", "serif"]
@@ -150,7 +152,7 @@ public sealed class TypographyService
         var accent = dark ? theme?.DarkColor : theme?.LightColor;
         var decoration = Decoration(key, dark);
         var baseForeground = ReadingTheme(key, dark).Foreground;
-        var neutralBorder = dark ? "#3D444D" : "#D0D7DE";
+        var neutralBorder = dark ? "#363638" : "#E2E2E4";
         var headingRules = new Dictionary<int, StreamMark.AwAUI.Rendering.MarkdownStyle.HeadingRule>();
         double? paragraphIndent = null;
         AwAUI.Color? quoteBackground = null;

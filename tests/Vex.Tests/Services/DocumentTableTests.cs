@@ -47,6 +47,22 @@ public sealed class DocumentTableTests
     }
 
     [Fact]
+    public void ColumnWidths_FollowMaxContentShare()
+    {
+        var table = DocumentTable.TryParse("| 时间 | 地点 | 说明 |\n| --- | --- | --- |\n| 09:00 | 人民公园 | 喝一碗盖碗茶 |\n| 14:00 | 宽窄巷子 | 沿青砖小巷慢慢走 |")!;
+        Assert.Equal(22.7675, ParseWidth(table.ColumnStyles[0]), 3);
+        Assert.Equal(29.3479, ParseWidth(table.ColumnStyles[1]), 3);
+        Assert.Equal(47.8845, ParseWidth(table.ColumnStyles[2]), 3);
+    }
+
+    private static double ParseWidth(string style)
+    {
+        var start = style.IndexOf(':') + 1;
+        var end = style.IndexOf('%', start);
+        return double.Parse(style[start..end], System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    [Fact]
     public void InlineFormatting_CellsParseKeepingRawText()
     {
         var raw = "| Name | Value |\n| --- | --- |"

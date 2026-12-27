@@ -143,4 +143,46 @@ public sealed class ReadingTypographyTests : IDisposable
         Assert.NotNull(root.RootElement.ByClass("preview-body"));
         Assert.Empty(root.RootElement.CollectByClass("instant-pane-root"));
     }
+
+    [Fact]
+    public void ReaderTable_AppliesPrototypeChrome()
+    {
+        const string document =
+            "# 表格探针\n\n| 时间 | 地点 |\n| --- | --- |\n| 09:00 | 人民公园 |\n| 14:00 | 宽窄巷子 |\n";
+        var (root, vm) = MountWorkbench("light");
+        vm.SetMarkdown(document);
+        vm.SetLayout("read");
+        PumpAll(root);
+        PumpAll(root);
+
+        Assert.NotNull(root.RootElement.ByClass("reader-table-actions"));
+        var slot = root.RootElement.CollectByClass("preview-body")
+            .SelectMany(body => Collect(body))
+            .First(element => element.ComputedStyle?.Visibility == AwAUI.Css.Values.CssVisibility.Hidden);
+        Assert.Equal(AwAUI.Css.Values.SizeValue.FromPx(47), slot.ComputedStyle!.Height);
+        var holder = slot.Parent!;
+        var wrapper = holder.Parent!;
+        Assert.Equal(AwAUI.Css.Values.SizeValue.FromPx(-3), wrapper.ComputedStyle!.MarginBottom);
+        var table = holder.ElementChildren.Single(child => !ReferenceEquals(child, slot));
+        var inner = table.ElementChildren[0];
+        Assert.Equal(2, inner.ComputedStyle!.BorderTopWidth);
+        var header = inner.ElementChildren[0];
+        Assert.Equal(0, header.ComputedStyle!.BorderTopWidth);
+        var bodyRow = inner.ElementChildren[1];
+        Assert.Equal(1, bodyRow.ComputedStyle!.BorderTopWidth);
+        Assert.All(bodyRow.ElementChildren, cell => Assert.Equal(1, cell.ComputedStyle!.BorderLeftWidth));
+        Assert.Equal(1, bodyRow.ElementChildren[^1].ComputedStyle!.BorderRightWidth);
+    }
+
+    private static IEnumerable<Element> Collect(Element element)
+    {
+        yield return element;
+        foreach (var child in element.ElementChildren)
+        {
+            foreach (var nested in Collect(child))
+            {
+                yield return nested;
+            }
+        }
+    }
 }
