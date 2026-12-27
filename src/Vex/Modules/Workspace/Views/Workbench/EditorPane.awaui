@@ -126,10 +126,14 @@
 
     .editor-pane .source-editor {
         flex: 1;
-        width: calc(100% + 3px);
-        margin-left: -3px;
+        width: calc(100% + 4px);
+        margin-left: -4px;
         min-height: 0;
         background-color: var(--paper);
+    }
+
+    .editor-pane .source-editor > *:nth-child(9) {
+        display: none;
     }
 
     .editor-pane .selection-toolbar {
