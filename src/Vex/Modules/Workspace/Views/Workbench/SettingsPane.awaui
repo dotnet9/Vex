@@ -590,28 +590,31 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        border: 1px solid var(--border);
         border-radius: 8px;
         box-shadow: var(--pop-shadow);
         font-size: 14px;
+        line-height: 21px;
         background-color: var(--surface);
         color: var(--fg);
     }
 
     .settings-head {
-        height: 36px;
-        padding: 0 10px 0 16px;
+        height: 37px;
+        padding: 0 0 0 16px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         border-bottom: 1px solid var(--line);
+        font-size: 15px;
         font-weight: 600;
     }
 
     .settings-head .settings-close {
         padding: 0;
-        width: 28px;
-        height: 28px;
-        min-height: 28px;
+        width: 46px;
+        height: 32px;
+        min-height: 32px;
         font-size: 16px;
         background-color: transparent;
         border: none;
@@ -625,7 +628,7 @@
     }
 
     .settings-tabs {
-        width: 149px;
+        width: 148px;
         flex-shrink: 0;
         display: flex;
         flex-direction: column;
@@ -638,7 +641,7 @@
 
     .settings-root[data-language="ja-JP"] .settings-tabs,
     .settings-root[data-language="en-US"] .settings-tabs {
-        width: 192px;
+        width: 191px;
     }
 
     .settings-tabs .pref-tab {
@@ -741,11 +744,12 @@
         flex: 1;
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        gap: 4px;
         overflow-wrap: anywhere;
     }
 
     .pref-note { margin-top: 4px; max-width: 340px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .pref-label .pref-note { margin-top: 0px; }
     .pref-number { min-width: 44px; text-align: right; }
     .draft-command { color: var(--accent); cursor: pointer; }
 
@@ -799,8 +803,27 @@
         font-size: 14px;
     }
 
+    .pref-row .pref-input.aw-textbox > [part="input"] {
+        padding: 5px 9px;
+    }
+
+    .pref-row .pref-input.aw-combobox {
+        padding: 5px 9px;
+    }
+
+    .pref-row .pref-color {
+        padding: 0px;
+    }
+
     .pref-row .pref-color.compact { width: 50px; }
-    .pref-color .pref-chip { width: 100%; height: 12px; }
+    .pref-color .pref-chip {
+        width: 156px;
+        height: 12px;
+        border: 1px solid rgb(119, 119, 119);
+        border-radius: 2px;
+    }
+
+    .pref-color.compact .pref-chip { width: 100%; }
 
     .pref-group.mcp-tabs {
         width: 260px;
@@ -923,7 +946,8 @@
         position: relative;
     }
 
-    .pref-slogan { font-size: 17px; font-weight: 500; }
+    .pref-slogan { font-size: 17px; font-weight: 500; line-height: 25.5px; }
+    .pref-preview .pref-note { margin-top: 0px; line-height: 18px; }
     .pref-preview .watermark-text { position: absolute; top: 74px; transform: rotate(-24deg); }
     .first-mark { left: 96px; }
     .second-mark { right: 22px; }

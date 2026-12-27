@@ -239,10 +239,37 @@ public sealed class SettingsStructureTests : IDisposable
         public bool Open(string path) => open(path);
     }
 
+    private static int? ProbeInt(string name) =>
+        int.TryParse(Environment.GetEnvironmentVariable(name), out var value) ? value : null;
+
     private static Element TokenInput(UIRoot root)
     {
         var box = root.RootElement.CollectByClass("mcp-token-input").First();
         return box.ElementChildren[0];
+    }
+
+    [Fact]
+    public void DumpSettingsGeometry()
+    {
+        var output = Environment.GetEnvironmentVariable("VEX_PROBE_OUTPUT");
+        if (string.IsNullOrWhiteSpace(output)) return;
+        var (root, vm, pane, clock, platform, window) = Mount();
+        SelectSection(pane, ProbeInt("VEX_PROBE_SECTION") ?? 3);
+        Pump(root, clock, platform);
+        var depth = ProbeInt("VEX_PROBE_DEPTH") ?? 6;
+        var lines = new List<string>();
+        void Dump(AwAUI.UI.Element element, int level)
+        {
+            var rect = element.GetBoundingClientRect();
+            var css = element.ComputedStyle;
+            var text = element.ElementChildren.Count == 0 ? element.TextContent : string.Empty;
+            var own = text.Length > 0 ? $" \"{text[..Math.Min(text.Length, 20)]}\"" : string.Empty;
+            lines.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{new string(' ', level * 2)}{element.GetType().Name.Replace("Element", string.Empty)} [{string.Join(" ", element.Classes)}] x={rect.X:F2} y={rect.Y:F2} w={rect.Width:F2} h={rect.Height:F2} fs={css?.FontSize} lh={css?.LineHeight} fw={css?.FontWeight} color={css?.Color} bg={css?.BackgroundColor} mt={css?.MarginTop} ml={css?.MarginLeft} mb={css?.MarginBottom} pt={css?.PaddingTop} pl={css?.PaddingLeft} pb={css?.PaddingBottom} bw={css?.BorderTopWidth} align={css?.AlignItems} justify={css?.JustifyContent} shadow={css?.BoxShadow}{own}"));
+            if (level >= depth) return;
+            foreach (var child in element.ElementChildren) Dump(child, level + 1);
+        }
+        Dump(root.RootElement.ByClass("settings-root"), 0);
+        File.WriteAllLines(output, lines);
     }
 
     private static Element ClickElement(UIRoot root, HeadlessWindow window, ManualUIClock clock, HeadlessPlatform platform, string className)
