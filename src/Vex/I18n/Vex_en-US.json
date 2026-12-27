@@ -897,6 +897,7 @@
       "MathBlock": "Math Block",
       "HorizontalRule": "Horizontal Rule",
       "Image": "Image",
+      "ImageFileTypes": "Image files",
       "TypeDecorationLight": "Decoration (light)",
       "TypeDecorationDark": "Decoration (dark)",
       "TypeLeading": "Line height",

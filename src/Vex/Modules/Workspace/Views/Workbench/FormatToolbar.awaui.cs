@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AwAUI;
 using AwAUI.Mvvm;
+using AwAUI.Platform;
 using AwAUI.Svg;
 using AwAUI.UI;
 using StreamMark.AwAUI.Extensions;
@@ -296,7 +298,7 @@ public sealed partial class FormatToolbar
             case 9: OrderedListLine(); break;
             case 10: TaskLine(); break;
             case 11: InsertLink(); break;
-            case 12: InsertImageSnippet(); break;
+            case 12: InsertImageFromPicker(); break;
             case 13: InsertTable(); break;
             case 14: InsertCodeBlock(); break;
             case 15: InsertMath(); break;
@@ -409,6 +411,34 @@ public sealed partial class FormatToolbar
     private void TaskLine() => Vm.ToggleTaskList(QuerySelection().StartOffset);
 
     private void InsertLink() => InsertSnippet($"[{T(Lang.McpContractTools.SnippetLink)}](https://example.com)");
+
+    private void InsertImageFromPicker()
+    {
+        if (Root?.Host?.Platform.Files is not { } storage) return;
+        _ = InsertImageFromPickerAsync(storage);
+    }
+
+    private async Task InsertImageFromPickerAsync(AwAUI.Platform.StorageProvider storage)
+    {
+        try
+        {
+            var file = await storage.OpenFileAsync(new FilePickerOptions
+            {
+                Title = T(Lang.FormatToolbar.Image),
+                FileTypes = { new FilePickerFileType(T(Lang.FormatToolbar.ImageFileTypes))
+                    { Patterns = { "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp" } } }
+            });
+            if (file is null) return;
+            var reference = await Vm.SaveImageReferenceAsync(file.Path);
+            var label = Path.GetFileNameWithoutExtension(file.Path).Replace("[", string.Empty).Replace("]", string.Empty);
+            InsertSnippet($"![{label}]({reference})");
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[InsertImage] {error}", error);
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageCannotOpenFile));
+        }
+    }
 
     private void InsertImageSnippet() => InsertSnippet($"![{T(Lang.FormatToolbar.SnippetImage)}](image.png)");
 

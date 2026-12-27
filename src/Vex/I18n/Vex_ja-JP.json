@@ -897,6 +897,7 @@
       "MathBlock": "数式ブロック",
       "HorizontalRule": "水平線",
       "Image": "画像",
+      "ImageFileTypes": "画像ファイル",
       "TypeDecorationLight": "装飾色（ライト）",
       "TypeDecorationDark": "装飾色（ダーク）",
       "TypeLeading": "行間",

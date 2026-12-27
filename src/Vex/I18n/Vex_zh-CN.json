@@ -897,6 +897,7 @@
       "MathBlock": "公式块",
       "HorizontalRule": "水平分割线",
       "Image": "图像",
+      "ImageFileTypes": "图片文件",
       "TypeDecorationLight": "装饰色（浅色）",
       "TypeDecorationDark": "装饰色（深色）",
       "TypeLeading": "行距",

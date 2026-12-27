@@ -101,7 +101,7 @@
             }
             @if (SlotVisible(12))
             {
-                <Button Class="format-button" AriaLabel="@T(Lang.FormatToolbar.Image)" @onclick="() => InsertImageSnippet()">
+                <Button Class="format-button" AriaLabel="@T(Lang.FormatToolbar.Image)" @onclick="() => InsertImageFromPicker()">
                     <svg class="format-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                         <rect x="3" y="4" width="18" height="16" rx="2" />
                         <circle cx="8" cy="9" r="1.5" />

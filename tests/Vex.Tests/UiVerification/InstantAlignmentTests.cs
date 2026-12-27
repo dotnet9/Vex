@@ -138,7 +138,7 @@ public sealed class InstantAlignmentTests : IDisposable
         var icon = tool.ElementChildren.OfType<SvgElement>().First();
         Assert.Equal(14, icon.GetBoundingClientRect().Width);
         var copyas = menu.CollectByClass("act-copyas").First();
-        Assert.Single(copyas.ElementChildren.OfType<SvgElement>().Where(item => item.Classes.Contains("block-expand")));
+        Assert.Single(copyas.ElementChildren.OfType<SvgElement>(), item => item.Classes.Contains("block-expand"));
         Assert.Equal(32, menu.CollectByClass("act-convert").First().GetBoundingClientRect().Height);
         LeftClick(window, new Point(20, 500));
         Pump(root, clock, platform);
