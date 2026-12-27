@@ -352,10 +352,10 @@
         <p class="dlg-msg">写入 <span class="mono">Vex-指南.pdf</span> 时被其他程序占用。请关闭可能打开该文件的程序（如 PDF 阅读器）后重试。</p>
         <div class="detail-box">
           <div class="toggle-label" id="err-toggle">▸ 错误详情（点击展开 / 收起）</div>
-          <pre id="err-detail" class="is-hidden">CodeWF.Markdown.ExportException: The process cannot access the file
-'D:\Notes\export\Vex-指南.pdf' because it is being used by another process.
-   at MarkdownDocumentExporter.ExportToPdf(ExportContext ctx)
-   at Vex.Modules.Workspace.ExportService.ExportPdfAsync(String path)</pre>
+          <pre id="err-detail" class="is-hidden">System.UnauthorizedAccessException: Access to the path is denied.
+   at System.IO.FileSystem.MoveFile(String sourceFullPath, String destFullPath, Boolean overwrite)
+   at Vex.Export.MarkdownPdfRenderer.Render(MarkdownExportDocument document, String path, MarkdownExportStyle style, MarkdownWatermarkOptions watermark)
+   at Vex.Core.Export.MarkdownDocumentExporter.ExportPdf(MarkdownExportDocument document, String path, MarkdownExportStyle style, MarkdownWatermarkOptions watermark)</pre>
         </div>
         <div class="dlg-actions">
           <button class="btn" id="err-copy">复制详情</button>
