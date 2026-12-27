@@ -2059,7 +2059,7 @@ public sealed partial class WorkbenchView
         }, HostWindow);
     }
 
-    private void OpenSampleDocument()
+    private async void OpenSampleDocument()
     {
         var folder = Vex.Core.Services.BundledDocuments.SamplesFolder;
         if (!Directory.Exists(folder))
@@ -2067,10 +2067,14 @@ public sealed partial class WorkbenchView
             Vm.SetStatus(T(Lang.WorkbenchView.HelpDetailDocumentNotFound));
             return;
         }
-        if (!Vex.Core.Shell.ShellOpenService.Open(folder))
+        var sample = Directory.EnumerateFiles(folder, "*.md", SearchOption.TopDirectoryOnly)
+            .OrderBy(name => name, StringComparer.CurrentCulture).FirstOrDefault();
+        if (sample is null)
         {
-            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageActionFailed));
+            Vm.SetStatus(T(Lang.WorkbenchView.HelpDetailDocumentNotFound));
+            return;
         }
+        await Vm.OpenPathAsync(sample);
     }
 
     private void OpenFileLocation()
