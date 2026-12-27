@@ -151,6 +151,8 @@ public sealed partial class InstantPane
     private void PreviewTable(DocumentTable table) => _table.Value = table;
 
     private readonly State<Vex.Modules.Workspace.ViewModels.InstantBlock?> _blockMenu = new((Vex.Modules.Workspace.ViewModels.InstantBlock?)null);
+    private readonly State<BlockPreviewRequest?> _blockPreview = new((BlockPreviewRequest?)null);
+    private readonly State<BlockMediaEditRequest?> _mediaEdit = new((BlockMediaEditRequest?)null);
     private readonly State<float> _blockMenuX = new(0f);
     private readonly State<float> _blockMenuY = new(0f);
     private State<string?>? _blockFlyoutState;
@@ -1529,16 +1531,80 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         ReplaceBlockRange(fresh, string.Join("\n", changed));
     }
 
-    private static string? BlockMediaKind(string raw)
+    private static string? BlockMediaKind(string raw) => BlockMediaMenuService.DetectKind(raw);
+
+    private void OpenBlockPreview(Vex.Modules.Workspace.ViewModels.InstantBlock block, string kind)
     {
-        var trimmed = raw.TrimStart();
-        if (trimmed.StartsWith("![", StringComparison.Ordinal)) return "image";
-        if (trimmed.StartsWith("$$", StringComparison.Ordinal)) return "math";
-        if (trimmed.StartsWith("```", StringComparison.Ordinal))
+        var fresh = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        if (fresh is null) return;
+        Reactive.Batch(() =>
         {
-            return trimmed.StartsWith("```mermaid", StringComparison.Ordinal) ? "mermaid" : "code";
+            CancelFlyoutTimers();
+            _blockFlyout.Value = null;
+            _blockMenu.Value = null;
+            _blockPreview.Value = new BlockPreviewRequest(fresh, kind);
+        });
+    }
+
+    private void CloseBlockPreview() => _blockPreview.Value = null;
+
+    private void OpenMediaEditDialog(Vex.Modules.Workspace.ViewModels.InstantBlock block, string mode)
+    {
+        var fresh = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        var token = fresh is null ? null : BlockMediaMenuService.ParseToken(fresh.Raw);
+        if (fresh is null || token is null) return;
+        Reactive.Batch(() =>
+        {
+            CancelFlyoutTimers();
+            _blockFlyout.Value = null;
+            _blockMenu.Value = null;
+            _mediaEdit.Value = new BlockMediaEditRequest(fresh, mode, token.Url, token.Label);
+        });
+    }
+
+    private void CloseMediaEditDialog() => _mediaEdit.Value = null;
+
+    private void CommitMediaEdit(Vex.Modules.Workspace.ViewModels.InstantBlock block, string mode, string url, string label)
+    {
+        _mediaEdit.Value = null;
+        var fresh = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        var token = fresh is null ? null : BlockMediaMenuService.ParseToken(fresh.Raw);
+        if (fresh is null || token is null) return;
+        ReplaceBlockRange(fresh, BlockMediaMenuService.ReplaceToken(fresh.Raw, token, label, url));
+    }
+
+    private async void ReplaceImageFromPicker(Vex.Modules.Workspace.ViewModels.InstantBlock block)
+    {
+        CloseBlockMenu();
+        if (Root?.Host?.Platform.Files is not { } storage) return;
+        try
+        {
+            var file = await storage.OpenFileAsync(new AwAUI.Platform.FilePickerOptions
+            {
+                Title = T(Lang.InstantPane.ElementMenuReplaceImage),
+                FileTypes = { new AwAUI.Platform.FilePickerFileType(T(Lang.FormatToolbar.ImageFileTypes))
+                    { Patterns = { "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp" } } }
+            });
+            if (file is null) return;
+            var fresh = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+            var token = fresh is null ? null : BlockMediaMenuService.ParseToken(fresh.Raw);
+            if (fresh is null || token is null || !token.Image) return;
+            var reference = await Vm.SaveImageReferenceAsync(file.Path);
+            ReplaceBlockRange(fresh, BlockMediaMenuService.ReplaceToken(fresh.Raw, token, token.Label, reference));
         }
-        return null;
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[ReplaceImage] {error}", error);
+            Vm.SetStatus(T(Lang.WorkbenchView.ErrorMessageCannotOpenFile));
+        }
+    }
+
+    private void ExpandDiagram(Vex.Modules.Workspace.ViewModels.InstantBlock block)
+    {
+        CloseBlockMenu();
+        var fresh = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        if (fresh is null || !fresh.Raw.TrimStart().StartsWith("```mermaid", StringComparison.Ordinal)) return;
+        StartEdit(fresh);
     }
 
     private void CopyImageUrl(Vex.Modules.Workspace.ViewModels.InstantBlock block)
@@ -1850,3 +1916,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
 }
 
 internal sealed record InstantHitSegment(int Start, string Text, bool Hit);
+
+internal sealed record BlockPreviewRequest(Vex.Modules.Workspace.ViewModels.InstantBlock Block, string Kind);
+
+internal sealed record BlockMediaEditRequest(Vex.Modules.Workspace.ViewModels.InstantBlock Block, string Mode, string Url, string Label);

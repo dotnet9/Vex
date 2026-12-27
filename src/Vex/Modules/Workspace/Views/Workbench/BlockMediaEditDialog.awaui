@@ -1,0 +1,107 @@
+@using Vex.Modules.Workspace.Services
+@using Vex.Modules.Workspace.ViewModels
+
+<div class="overlay-layer block-media-layer" @onpointerdown="OnLayerPointerDown">
+    <div class="app-dialog block-media-dialog" role="dialog" aria-modal="true" aria-label="@Title">
+        <DialogScope Cancel="Close" />
+        <div class="dlg-titlebar">
+            <text class="dlg-title">@Title</text>
+            <Button Class="dlg-close close-block-media" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="Close">
+                <svg class="dlg-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                    <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+            </Button>
+        </div>
+        <div class="dlg-body">
+            @if (Mode == "link")
+            {
+                <text class="dlg-label">@T(Lang.InstantPane.BlockMediaLinkUrlLabel)</text>
+                <TextBox Class="dlg-input media-url" AriaLabel="@T(Lang.InstantPane.BlockMediaLinkUrlLabel)" Text="@_url.Value" TextChanged="value => _url.Value = value" OnSubmit="e => Save()" />
+            }
+            <text class="dlg-label">@T(LabelKey)</text>
+            <TextBox Class="dlg-input media-label" AriaLabel="@T(LabelKey)" Text="@_label.Value" TextChanged="value => _label.Value = value" OnSubmit="e => Save()" />
+            @if (_error.Peek().Length > 0)
+            {
+                <text class="dlg-error media-error">@_error.Peek()</text>
+            }
+            <div class="dlg-actions">
+                <Button Class="dlg-btn media-cancel" @onclick="Close">@T(Lang.WorkbenchView.Cancel)</Button>
+                <Button Class="dlg-btn primary media-save" @onclick="Save">@T(Lang.InstantPane.BlockMediaSave)</Button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    public string Mode { get; set; } = "label";
+    public string Url { get; set; } = string.Empty;
+    public string Label { get; set; } = string.Empty;
+    public Action<string, string>? Saved { get; set; }
+    public Action? Closed { get; set; }
+
+    private readonly State<string> _url = new(string.Empty);
+    private readonly State<string> _label = new(string.Empty);
+    private readonly State<string> _error = new(string.Empty);
+    private bool _primed;
+
+    public string Title => T(Mode == "link"
+        ? Lang.InstantPane.ElementMenuMediaLinkTitle
+        : Lang.InstantPane.ElementMenuMediaImageTitle);
+
+    private string LabelKey => Mode == "link"
+        ? Lang.InstantPane.BlockMediaLinkTextLabel
+        : Lang.InstantPane.BlockMediaImageLabelLabel;
+
+    private string T(string key) => Vm.T(key);
+
+    protected override void OnMount()
+    {
+        if (_primed) return;
+        _primed = true;
+        _url.Value = Url;
+        _label.Value = Label;
+    }
+
+    private void Save()
+    {
+        var url = _url.Peek().Trim();
+        var label = _label.Peek().Trim();
+        if (Mode == "link" && !BlockMediaMenuService.IsValidUrl(url))
+        {
+            _error.Value = T(Lang.InstantPane.BlockMediaInvalidUrl);
+            return;
+        }
+        if (!BlockMediaMenuService.IsValidLabel(label))
+        {
+            _error.Value = T(Lang.InstantPane.BlockMediaInvalidLabel);
+            return;
+        }
+        Saved?.Invoke(url, label);
+    }
+
+    private void Close() => Closed?.Invoke();
+
+    private void OnLayerPointerDown(PointerEvent e)
+    {
+        if (e.Target != e.CurrentTarget) return;
+        e.PreventDefault();
+        Close();
+    }
+}
+
+<style>
+    .block-media-dialog {
+        width: 520px;
+        max-height: calc(100% - 40px);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .block-media-dialog .dlg-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+</style>

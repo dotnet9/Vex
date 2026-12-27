@@ -302,13 +302,32 @@
                     <div class="menu-sep" role="separator"></div>
                     @if (mediaKind == "image")
                     {
+                        <div class="menu-item act-preview-image" @onclick='() => OpenBlockPreview(menuBlock, "image")'>@T(Lang.InstantPane.ElementMenuPreviewImage)</div>
                         <div class="menu-item act-copy-image-url" @onclick='() => CopyImageUrl(menuBlock)'>@T(Lang.InstantPane.ElementMenuCopyImageUrl)</div>
+                        <div class="menu-item act-replace-image" @onclick='() => ReplaceImageFromPicker(menuBlock)'>@T(Lang.InstantPane.ElementMenuReplaceImage)</div>
+                        <div class="menu-item act-edit-image-label" @onclick='() => OpenMediaEditDialog(menuBlock, "label")'>@T(Lang.InstantPane.ElementMenuEditImageLabel)</div>
+                    }
+                    @if (mediaKind == "math")
+                    {
+                        <div class="menu-item act-preview-math" @onclick='() => OpenBlockPreview(menuBlock, "math")'>@T(Lang.InstantPane.ElementMenuPreviewMath)</div>
+                    }
+                    @if (mediaKind == "mermaid")
+                    {
+                        <div class="menu-item act-preview-diagram" @onclick='() => OpenBlockPreview(menuBlock, "diagram")'>@T(Lang.InstantPane.ElementMenuPreviewDiagram)</div>
                     }
                     @if (mediaKind == "code")
                     {
                         <div class="menu-item act-copy-code" @onclick='() => CopyCodeContent(menuBlock)'>@T(Lang.InstantPane.ElementMenuCopyCode)</div>
                     }
+                    @if (mediaKind == "link")
+                    {
+                        <div class="menu-item act-edit-link" @onclick='() => OpenMediaEditDialog(menuBlock, "link")'>@T(Lang.InstantPane.ElementMenuEditLink)</div>
+                    }
                     <div class="menu-item act-copy-source" @onclick="() => CopyBlock(menuBlock)">@T(Lang.InstantPane.ElementMenuCopySource)</div>
+                    @if (mediaKind == "mermaid")
+                    {
+                        <div class="menu-item act-expand-diagram" @onclick='() => ExpandDiagram(menuBlock)'>@T(Lang.InstantPane.ElementMenuExpandDiagram)</div>
+                    }
                     <div class="menu-sep" role="separator"></div>
                     <div class="menu-item act-block-delete" @onclick="() => DeleteBlock(menuBlock)">@T(Lang.InstantPane.DeleteBlock)</div>
                 }
@@ -424,6 +443,14 @@
                 </div>
             </div>
         </div>
+    }
+    @if (_blockPreview?.Value is { } previewBlock)
+    {
+        <BlockPreviewDialog @key="(previewBlock.Block.Index, previewBlock.Kind)" Vm="@Vm" Block="@previewBlock.Block" Kind="@previewBlock.Kind" Services="@Pipeline.Services" BlockStyle="@BuildCellStyle()" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" LineHeight="@_leading.Value" Closed="CloseBlockPreview" />
+    }
+    @if (_mediaEdit?.Value is { } mediaEdit)
+    {
+        <BlockMediaEditDialog @key="(mediaEdit.Block.Index, mediaEdit.Mode)" Vm="@Vm" Mode="@mediaEdit.Mode" Url="@mediaEdit.Url" Label="@mediaEdit.Label" Saved="@((url, label) => CommitMediaEdit(mediaEdit.Block, mediaEdit.Mode, url, label))" Closed="CloseMediaEditDialog" />
     }
 </div>
 

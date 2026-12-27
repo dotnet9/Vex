@@ -1,0 +1,121 @@
+@using Markdown = AwA.Arc.Markdown
+@using System.Threading.Tasks
+@using AwAUI.Svg
+@using StreamMark.AwAUI.Extensions
+@using StreamMark.AwAUI.Rendering
+@using Vex.Modules.Workspace.Services
+@using Vex.Modules.Workspace.ViewModels
+
+@if (Block is { } block)
+{
+    <div class="overlay-layer block-preview-layer" @onpointerdown="OnLayerPointerDown">
+        <div class="app-dialog block-preview-dialog" role="dialog" aria-modal="true" aria-label="@Title">
+            <DialogScope Cancel="Close" />
+            <div class="dlg-titlebar">
+                <text class="dlg-title">@Title</text>
+                <Button Class="dlg-close close-block-preview" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="Close">
+                    <svg class="dlg-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                        <path d="M6 6l12 12M18 6 6 18" />
+                    </svg>
+                </Button>
+            </div>
+            <div class="dlg-body block-preview-body">
+                @if (Kind == "diagram")
+                {
+                    if (_document?.Value is { } document)
+                    {
+                        <Svg Class="block-preview-svg" Document="@document" />
+                    }
+                }
+                else
+                {
+                    <Markdown @key="(Services, block.Raw)" Text="@block.Raw" StyleOverride="@BlockStyle" BlockSpacing="18" Services="@Services" ImageBaseUri="@ImageBaseUri" FontSize="@FontSize" LineHeight="@LineHeight" />
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    public InstantBlock Block { get; set; } = null!;
+    public string Kind { get; set; } = string.Empty;
+    public MarkdownServices Services { get; set; } = null!;
+    public MarkdownStyle BlockStyle { get; set; } = null!;
+    public string? ImageBaseUri { get; set; }
+    public double FontSize { get; set; }
+    public double LineHeight { get; set; }
+    public Action? Closed { get; set; }
+
+    private readonly State<SvgDocument?> _document = new((SvgDocument?)null);
+    private int _run;
+
+    public string Title => Kind switch
+    {
+        "image" => T(Lang.InstantPane.BlockPreviewImageTitle),
+            "math" => T(Lang.InstantPane.BlockPreviewMathTitle),
+            _ => T(Lang.InstantPane.BlockPreviewDiagramTitle),
+    };
+
+    private string T(string key) => Vm.T(key);
+
+    protected override void OnMount()
+    {
+        if (Kind != "diagram") return;
+        var code = BlockMediaMenuService.DiagramCode(Block.Raw);
+        if (code.Length == 0) return;
+        var style = BlockStyle;
+        var run = ++_run;
+        Task.Run(() => BlockMediaMenuService.RenderDiagramSvg(code, style)).ContinueWith(task =>
+        {
+            SvgDocument? document = null;
+            if (task.IsFaulted)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn("[BlockPreview] " + task.Exception?.GetBaseException().Message, task.Exception);
+            }
+            else
+            {
+                document = task.Result;
+            }
+            var captured = document;
+            Root?.Host?.Dispatcher?.Post(() =>
+            {
+                if (run != _run) return;
+                _document.Value = captured;
+            });
+        });
+    }
+
+    private void Close() => Closed?.Invoke();
+
+    private void OnLayerPointerDown(PointerEvent e)
+    {
+        if (e.Target != e.CurrentTarget) return;
+        e.PreventDefault();
+        Close();
+    }
+}
+
+<style>
+    .block-preview-dialog {
+        width: 520px;
+        max-height: calc(100% - 40px);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .block-preview-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+</style>
+
+<style global>
+    .block-preview-svg {
+        display: block;
+        margin: auto;
+        max-width: 100%;
+    }
+</style>
