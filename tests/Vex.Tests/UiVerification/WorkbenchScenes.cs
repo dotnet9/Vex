@@ -607,9 +607,9 @@ public sealed partial class WorkbenchParityTests
         var picture = Path.Combine(gitRoot, "assets/截图.png");
         var fixtures = Path.Combine(AppContext.BaseDirectory, "UiVerification", "Fixtures");
         using var git = new Vex.Git.GitService(gitRoot);
-        File.WriteAllText(architecture, "## 架构总览\n\n编辑器采用单文档模型，视图共享状态。\n切换布局时保留当前章节位置与撤销栈。\n");
-        File.WriteAllText(templates, "### 模板格式\n模板携带 YAML 元数据（title/kind/standard）。\n\n另存为模板不展示预览，内容取自当前文档。\n");
-        File.WriteAllText(reading, "## 阅读跟随\n\n阅读跟随抢占正文焦点。\n");
+        File.WriteAllText(architecture, "## 架构总览\n\n编辑器采用单文档模型，视图共享状态。\n切换布局时保留当前章节位置与撤销栈。");
+        File.WriteAllText(templates, "### 模板格式\n模板携带 YAML 元数据（title/kind/standard）。\n\n另存为模板不展示预览，内容取自当前文档。");
+        File.WriteAllText(reading, "## 阅读跟随\n\n阅读跟随抢占正文焦点。");
         File.Copy(Path.Combine(fixtures, "git-old.png"), picture);
         GitSampleFiles.WriteDocuments(gitRoot, false);
         var yesterday = DateTimeOffset.Now.Date.AddDays(-1);
@@ -620,7 +620,7 @@ public sealed partial class WorkbenchParityTests
             var initSignature = new LibGit2Sharp.Signature(authorName, authorEmail, initWhen);
             var initCommit = seed.Commit("init: 初始化本地仓库", initSignature, initSignature, new LibGit2Sharp.CommitOptions());
             seed.Tags.Add("v1.0", initCommit);
-            File.WriteAllText(reading, "## 阅读跟随\n\n阅读跟随只更新状态，不抢占正文焦点。\n");
+            File.WriteAllText(reading, "## 阅读跟随\n\n阅读跟随只更新状态，不抢占正文焦点。");
             LibGit2Sharp.Commands.Stage(seed, "笔记/阅读视图.md");
             var docsWhen = yesterday.AddHours(21).AddMinutes(4);
             var docsSignature = new LibGit2Sharp.Signature(authorName, authorEmail, docsWhen);
@@ -642,10 +642,10 @@ public sealed partial class WorkbenchParityTests
         var initial = git.BranchState().Branch;
         if (initial != "main") git.RenameBranch(initial, "main");
         File.Copy(Path.Combine(fixtures, "git-new.png"), picture, overwrite: true);
-        File.WriteAllText(architecture, "## 架构总览\n\n编辑器采用单文档模型，四视图共享同一份文档状态。\n视图间通过 IWorkspaceDocumentState 同步光标与选区。\n切换布局时保留当前章节位置与撤销栈。\n");
-        File.WriteAllText(templates, "### 模板格式\n模板 = 纯 Markdown 文件，分组对应子文件夹，无元数据。\n唯一标识 = 分组名 + 模板名，同名覆盖仅限我的模板。\n\n另存为模板不展示预览，内容取自当前文档。\n");
+        File.WriteAllText(architecture, "## 架构总览\n\n编辑器采用单文档模型，四视图共享同一份文档状态。\n视图间通过 IWorkspaceDocumentState 同步光标与选区。\n切换布局时保留当前章节位置与撤销栈。");
+        File.WriteAllText(templates, "### 模板格式\n模板 = 纯 Markdown 文件，分组对应子文件夹，无元数据。\n唯一标识 = 分组名 + 模板名，同名覆盖仅限我的模板。\n\n另存为模板不展示预览，内容取自当前文档。");
         GitSampleFiles.WriteDocuments(gitRoot, true);
-        File.WriteAllText(Path.Combine(gitRoot, "草稿/待整理.md"), "# 待整理\n- 阅读视图的断行规则\n- 导图摘要长度默认值\n- 模板分组的文件夹语义\n");
+        File.WriteAllText(Path.Combine(gitRoot, "草稿/待整理.md"), "# 待整理\n- 阅读视图的断行规则\n- 导图摘要长度默认值\n- 模板分组的文件夹语义");
         return gitRoot;
     }
 }

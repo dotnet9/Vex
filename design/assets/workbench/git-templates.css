@@ -304,3 +304,23 @@ body.git-mode #tb-git-menu { display:flex; }
 
                                   
 .git-image-stage.split .git-image-splitter{display:none}
+.git-diff .tk-keyword { color:#584cad; }
+.git-diff .tk-string { color:#006b2d; }
+.git-diff .tk-number { color:#9d4700; }
+.git-diff .tk-type, .git-diff .tk-tag { color:#00628b; }
+.git-diff .tk-function { color:#852e2c; }
+.git-diff .tk-property { color:#6e4c00; }
+.git-diff .tk-comment { color:#7d7d7d; }
+.git-diff .tk-punctuation { color:#585858; }
+.git-diff .tk-inserted { color:#007824; }
+.git-diff .tk-deleted { color:#cd1526; }
+:root[data-theme="dark"] .git-diff .tk-keyword { color:#afaaff; }
+:root[data-theme="dark"] .git-diff .tk-string { color:#64cf80; }
+:root[data-theme="dark"] .git-diff .tk-number { color:#f2af48; }
+:root[data-theme="dark"] .git-diff .tk-type, :root[data-theme="dark"] .git-diff .tk-tag { color:#4fc9fe; }
+:root[data-theme="dark"] .git-diff .tk-function { color:#ff9b93; }
+:root[data-theme="dark"] .git-diff .tk-property { color:#deb459; }
+:root[data-theme="dark"] .git-diff .tk-comment { color:#8c8c8c; }
+:root[data-theme="dark"] .git-diff .tk-punctuation { color:#b4b4b4; }
+:root[data-theme="dark"] .git-diff .tk-inserted { color:#4cd676; }
+:root[data-theme="dark"] .git-diff .tk-deleted { color:#ff817a; }

@@ -306,6 +306,12 @@ public sealed class HeadlessGitPaneTests : IDisposable
             root.FocusManager.ClearFocus();
             for (var i = 0; i < 3; i++) Pump();
             var lines = new List<string> { $"== anchor {anchorClass} count={root.RootElement.CollectByClass(anchorClass).Count}" };
+            if (Environment.GetEnvironmentVariable("VEX_GIT_PROBE_ROWS") == "1")
+            {
+                foreach (var hunk in vm.Git.CurrentDiff?.Hunks ?? [])
+                    foreach (var line in hunk.Lines)
+                        lines.Add("== row " + line.Kind + line.Text);
+            }
             void Describe(Element element, int depth)
             {
                 var rect = element.GetBoundingClientRect();

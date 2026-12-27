@@ -139,6 +139,9 @@
     return (format ? '<div class="git-format-hint">' + format + ' · 文本内容差异</div>' : '')
       + '<div class="git-hunk-head">' + esc(hunk) + '</div><div class="git-diff ' + diffMode + '">' + body + '</div>';
   }
+  function diffTextHtml(text) {
+    return /^#{1,6}(\s|$)/.test(text) ? '<span class="tk-keyword">' + esc(text) + '</span>' : esc(text);
+  }
   function unifiedRowsHtml(rows) {
     var left = 1, right = 1, html = '';
     rows.forEach(function (row) {
@@ -150,7 +153,7 @@
       html += '<div class="git-diff-row ' + cls + '">'
         + '<span class="lno">' + lno + '</span><span class="lno">' + rno + '</span>'
         + '<span class="sign">' + (row[0] === ' ' ? '' : row[0]) + '</span>'
-        + '<span class="text">' + esc(row[1]) + '</span></div>';
+        + '<span class="text">' + diffTextHtml(row[1]) + '</span></div>';
     });
     return html;
   }
@@ -182,8 +185,8 @@
       var lno = pair.left ? left++ : '';
       var rno = pair.right ? right++ : '';
       html += '<div class="git-split-row">'
-        + '<div class="git-diff-row ' + lCls + '"><span class="lno">' + lno + '</span><span class="text">' + (pair.left ? esc(pair.left[1]) : '') + '</span></div>'
-        + '<div class="git-diff-row ' + rCls + '"><span class="lno">' + rno + '</span><span class="text">' + (pair.right ? esc(pair.right[1]) : '') + '</span></div>'
+        + '<div class="git-diff-row ' + lCls + '"><span class="lno">' + lno + '</span><span class="text">' + (pair.left ? diffTextHtml(pair.left[1]) : '') + '</span></div>'
+        + '<div class="git-diff-row ' + rCls + '"><span class="lno">' + rno + '</span><span class="text">' + (pair.right ? diffTextHtml(pair.right[1]) : '') + '</span></div>'
         + '</div>';
     });
     return html;

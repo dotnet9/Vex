@@ -115,8 +115,16 @@ public static class TextDiffBuilder
     private static void AppendTail(List<DiffLine> rows, IReadOnlyList<string> oldLines, IReadOnlyList<string> newLines,
         int start, int oldEnd, int newEnd)
     {
-        for (var i = oldEnd; i < oldLines.Count; i++) rows.Add(new DiffLine(' ', oldLines[i]));
-        for (var j = newEnd; j < newLines.Count; j++) rows.Add(new DiffLine(' ', newLines[j]));
+        var oldTail = oldEnd;
+        var newTail = newEnd;
+        while (oldTail < oldLines.Count && newTail < newLines.Count)
+        {
+            rows.Add(new DiffLine(' ', oldLines[oldTail]));
+            oldTail++;
+            newTail++;
+        }
+        for (var i = oldTail; i < oldLines.Count; i++) rows.Add(new DiffLine('-', oldLines[i]));
+        for (var j = newTail; j < newLines.Count; j++) rows.Add(new DiffLine('+', newLines[j]));
     }
 
         public static (int Added, int Deleted) CountRows(IReadOnlyList<string> oldLines, IReadOnlyList<string> newLines)

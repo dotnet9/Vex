@@ -301,7 +301,8 @@
                                         else
                                         {
                                             <div @key="@UnifiedRowKey(row)" class="@RowClass(row.Kind)">
-                                                <span class="lno">@((row.Left ?? row.Right)?.ToString() ?? "")</span>
+                                                <span class="lno">@(row.Left?.ToString() ?? "")</span>
+                                                <span class="lno">@(row.Right?.ToString() ?? "")</span>
                                                 <span class="sign">@(row.Kind == ' ' ? "" : row.Kind.ToString())</span>
                                                 <span class="text">
                                                     @foreach (var pair in row.LeftPieces.Select((piece, tokenIndex) => (piece, tokenIndex)))
@@ -451,7 +452,8 @@
                                                 else
                                                 {
                                                     <div @key="@UnifiedRowKey(row)" class="@RowClass(row.Kind)">
-                                                        <span class="lno">@((row.Left ?? row.Right)?.ToString() ?? "")</span>
+                                                        <span class="lno">@(row.Left?.ToString() ?? "")</span>
+                                                        <span class="lno">@(row.Right?.ToString() ?? "")</span>
                                                         <span class="sign">@(row.Kind == ' ' ? "" : row.Kind.ToString())</span>
                                                         <span class="text">
                                                             @foreach (var pair in row.LeftPieces.Select((piece, tokenIndex) => (piece, tokenIndex)))
@@ -1598,7 +1600,7 @@
     .git-diff-row, .git-hunk-row {
         width: 100%;
         display: grid;
-        grid-template-columns: 38px 18px minmax(0, 1fr);
+        grid-template-columns: 38px 38px 18px minmax(0, 1fr);
         font-size: 11.5px;
         line-height: 1.7;
     }
@@ -1737,7 +1739,7 @@
     }
 
     .git-split-row .split-cell.del {
-        background-color: color-mix(in srgb, var(--danger) 13%, transparent);
+        background-color: color-mix(in srgb, var(--danger) 11%, transparent);
     }
 
     .git-split-row .split-cell.add {
@@ -1776,6 +1778,15 @@
         min-width: 0px;
     }
 
+    .git-diff-row.add .text {
+        color: var(--fg);
+    }
+
+    .git-diff-row.ctx .text,
+    .git-diff-row.del .text {
+        color: var(--muted);
+    }
+
     .git-diff-row.add {
         background-color: color-mix(in srgb, var(--success) 13%, transparent);
     }
@@ -1786,7 +1797,7 @@
     }
 
     .git-diff-row.del {
-        background-color: color-mix(in srgb, var(--danger) 13%, transparent);
+        background-color: color-mix(in srgb, var(--danger) 11%, transparent);
     }
 
     .git-diff-row.del .sign {
