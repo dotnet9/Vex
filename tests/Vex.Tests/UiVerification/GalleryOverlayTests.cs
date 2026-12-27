@@ -16,6 +16,7 @@ using Xunit;
 
 namespace Vex.Tests.UiVerification;
 
+[Collection("VexSequential")]
 public sealed class GalleryOverlayTests
 {
     private const int Width = 1440;
