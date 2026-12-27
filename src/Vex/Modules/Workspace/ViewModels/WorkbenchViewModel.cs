@@ -289,13 +289,6 @@ public sealed class WorkbenchViewModel : ObservableObject
         Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with { IsSidebarVisible = visible });
     }
 
-    public string GenerateMcpToken()
-    {
-        var token = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N").Substring(0, 16);
-        Vex.Core.Services.AppSettingsStore.Shared.Update(s => s with { McpAuthorizationToken = token });
-        return token;
-    }
-
     public void PersistExpansion(IReadOnlyCollection<string> folders)
     {
         Vex.Core.Services.AppSettingsStore.Shared.Update(settings => settings with
