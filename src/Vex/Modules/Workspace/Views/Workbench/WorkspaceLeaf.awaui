@@ -1,18 +1,36 @@
 @using System.IO
+@using AwAUI.Graphics
 @using AwAUI.Imaging
 
-<Image Class="sage-leaf" Source="@Leaf" Width="190" Height="258" />
+<Image Class="sage-leaf" Source="@_leaf" Width="190" Height="258" />
 
 @code {
-    private static readonly ImageSource Leaf = Load();
+    private Bitmap? _leafBitmap;
+    private ImageSource? _leaf;
 
-    private static ImageSource Load()
+    protected override void OnMount()
     {
-        using var stream = typeof(WorkspaceLeaf).Assembly.GetManifestResourceStream("Vex.SageLeaf.png")
-            ?? throw new FileNotFoundException("Vex.SageLeaf.png");
-        using var buffer = new MemoryStream();
-        stream.CopyTo(buffer);
-        return ImageSource.FromBytes(buffer.ToArray(), "vex-sage-leaf.png");
+        try
+        {
+            using var stream = typeof(WorkspaceLeaf).Assembly.GetManifestResourceStream("Vex.SageLeaf.png")
+                ?? throw new FileNotFoundException("Vex.SageLeaf.png");
+            using var buffer = new MemoryStream();
+            stream.CopyTo(buffer);
+            _leafBitmap = PngCodec.Decode(buffer.ToArray());
+            _leaf = ImageSource.FromBitmap(_leafBitmap);
+            Invalidate();
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[SageLeaf] {error}", error);
+        }
+    }
+
+    protected override void OnUnmount()
+    {
+        _leaf = null;
+        _leafBitmap?.Dispose();
+        _leafBitmap = null;
     }
 }
 
