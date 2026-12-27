@@ -1,1 +1,2 @@
 win-x64=2
+linux-musl-arm64=2
