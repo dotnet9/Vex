@@ -21,6 +21,8 @@ namespace Vex.Tests.UiVerification;
 
 public sealed partial class WorkbenchParityTests
 {
+    private const int SettleFrames = 90;
+
     public static TheoryData<string> VisualScenes()
     {
         string[] scenes =
@@ -287,7 +289,7 @@ public sealed partial class WorkbenchParityTests
             for (var frame = 0; frame < 10; frame++) Pump();
             root.FocusManager.ClearFocus();
             for (var frame = 0; frame < 3; frame++) Pump();
-            for (var frame = 0; frame < 90; frame++) Pump();
+            for (var frame = 0; frame < SettleFrames; frame++) Pump();
             Assert.True(control.GetBoundingClientRect().Width > 0, scene);
             Assert.Empty(root.RootElement.CollectByClass("guard-cancel"));
             Assert.Equal(number == 40 ? "" : sample, vm.Markdown);

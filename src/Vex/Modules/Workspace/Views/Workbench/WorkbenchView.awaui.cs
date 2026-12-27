@@ -1982,6 +1982,9 @@ public sealed partial class WorkbenchView
         _conflictVisible.Value = true;
     }
 
+    private string ContextLabel(DocumentComparison comparison) =>
+        comparison.ContextStart > 0 ? Vm.T(Lang.WorkbenchView.CompareContext, comparison.ContextStart) : string.Empty;
+
     private void ShowToast(string message)
     {
         if (string.IsNullOrWhiteSpace(message) || message == Vm.T(Lang.WorkbenchViewModel.WorkbenchReady)) return;

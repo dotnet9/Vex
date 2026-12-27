@@ -1,0 +1,34 @@
+@using System.Linq
+
+<div class="review-column">
+    <text class="review-heading">@Heading</text>
+    <div class="review-body">
+        @if (ContextLabel.Length > 0)
+        {
+            <text class="review-context">@ContextLabel</text>
+        }
+        @foreach (var index in Enumerable.Range(0, Context.Length))
+        {
+            <text class="review-line" @key="@("c" + index)">@Context[index]</text>
+        }
+        @if (Lines.Length == 0)
+        {
+            <text class="review-change">@EndLabel</text>
+        }
+        else
+        {
+            @foreach (var index in Enumerable.Range(0, Lines.Length))
+            {
+                <text @key="@("m" + index)" class="@(Lines[index].Length == 0 ? "review-change empty" : "review-change")">@Lines[index]</text>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    public string Heading { get; set; } = string.Empty;
+    public string ContextLabel { get; set; } = string.Empty;
+    public string[] Context { get; set; } = [];
+    public string[] Lines { get; set; } = [];
+    public string EndLabel { get; set; } = string.Empty;
+}

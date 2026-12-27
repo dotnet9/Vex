@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Reflection;
-using System.Text.Json;
 using AwAUI;
 using AwAUI.Headless;
 using AwAUI.Platform;
@@ -120,27 +119,6 @@ public sealed class DocumentProbeTests
             var anchors = root.RootElement.CollectByClass(anchorClass);
             lines.Add($"== anchor {anchorClass} count={anchors.Count}");
             foreach (var anchor in anchors.Take(1)) Describe(anchor, 0);
-            if (Environment.GetEnvironmentVariable("VEX_PROBE_SCROLL") == "1")
-            {
-                for (var round = 0; round < 4; round++)
-                {
-                    for (var i = 0; i < 40; i++) Pump();
-                    var scrolls = new List<Element>();
-                    void CollectScroll(Element element)
-                    {
-                        if (element.ScrollController is { } controller)
-                        {
-                            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
-                            var opacity = typeof(ScrollController).GetField("_scrollbarOpacity", flags)?.GetValue(controller);
-                            var activity = typeof(ScrollController).GetField("_lastActivity", flags)?.GetValue(controller);
-                            scrolls.Add(element);
-                            lines.Add($"== scroll round={round} [{string.Join(" ", element.Classes)}] opacity={opacity} lastActivity={activity} offsetY={controller.OffsetY}");
-                        }
-                        foreach (var child in element.ElementChildren) CollectScroll(child);
-                    }
-                    CollectScroll(root.RootElement);
-                }
-            }
             if (styleClasses.Length > 0)
             {
                 var all = new List<Element>();
@@ -159,7 +137,11 @@ public sealed class DocumentProbeTests
                     {
                         object? value;
                         try { value = property.GetValue(css); }
-                        catch (Exception exception) { value = "!" + exception.GetType().Name; }
+                        catch (Exception exception)
+                        {
+                            lines.Add($"   {property.Name} = !{exception.GetType().Name}: {exception.Message}");
+                            continue;
+                        }
                         if (value is null) continue;
                         var text = value.ToString() ?? string.Empty;
                         if (text.Length is 0 or > 160) continue;

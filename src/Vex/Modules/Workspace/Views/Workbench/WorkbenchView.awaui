@@ -282,54 +282,8 @@
                     {
                         <text class="review-text">@(comparison.FirstDifference == 0 ? T(Lang.WorkbenchView.CompareSame) : Vm.T(Lang.WorkbenchView.CompareFirstLine, comparison.FirstDifference))</text>
                         <div class="review-versions">
-                            <div class="review-column">
-                                <text class="review-heading">@T(Lang.WorkbenchView.ReviewCurrent)</text>
-                                <div class="review-body">
-                                    @if (comparison.ContextStart > 0)
-                                    {
-                                        <text class="review-context">@Vm.T(Lang.WorkbenchView.CompareContext, comparison.ContextStart)</text>
-                                    }
-                                    @foreach (var i in Enumerable.Range(0, comparison.ContextLines.Length))
-                                    {
-                                        <text class="review-line" @key="@("c" + i)">@comparison.ContextLines[i]</text>
-                                    }
-                                    @if (comparison.CurrentLines.Length == 0)
-                                    {
-                                        <text class="review-change">@T(Lang.WorkbenchView.CompareEnd)</text>
-                                    }
-                                    else
-                                    {
-                                        @foreach (var i in Enumerable.Range(0, comparison.CurrentLines.Length))
-                                        {
-                                            <text @key="@("m" + i)" class="@(comparison.CurrentLines[i].Length == 0 ? "review-change empty" : "review-change")">@comparison.CurrentLines[i]</text>
-                                        }
-                                    }
-                                </div>
-                            </div>
-                            <div class="review-column">
-                                <text class="review-heading">@T(Lang.WorkbenchView.ReviewExternal)</text>
-                                <div class="review-body">
-                                    @if (comparison.ContextStart > 0)
-                                    {
-                                        <text class="review-context">@Vm.T(Lang.WorkbenchView.CompareContext, comparison.ContextStart)</text>
-                                    }
-                                    @foreach (var i in Enumerable.Range(0, comparison.ContextLines.Length))
-                                    {
-                                        <text class="review-line" @key="@("c" + i)">@comparison.ContextLines[i]</text>
-                                    }
-                                    @if (comparison.ExternalLines.Length == 0)
-                                    {
-                                        <text class="review-change">@T(Lang.WorkbenchView.CompareEnd)</text>
-                                    }
-                                    else
-                                    {
-                                        @foreach (var i in Enumerable.Range(0, comparison.ExternalLines.Length))
-                                        {
-                                            <text @key="@("m" + i)" class="@(comparison.ExternalLines[i].Length == 0 ? "review-change empty" : "review-change")">@comparison.ExternalLines[i]</text>
-                                        }
-                                    }
-                                </div>
-                            </div>
+                            <ReviewColumn Heading="@T(Lang.WorkbenchView.ReviewCurrent)" ContextLabel="@ContextLabel(comparison)" Context="comparison.ContextLines" Lines="comparison.CurrentLines" EndLabel="@T(Lang.WorkbenchView.CompareEnd)" />
+                            <ReviewColumn Heading="@T(Lang.WorkbenchView.ReviewExternal)" ContextLabel="@ContextLabel(comparison)" Context="comparison.ContextLines" Lines="comparison.ExternalLines" EndLabel="@T(Lang.WorkbenchView.CompareEnd)" />
                         </div>
                         <Button Class="review-toggle" aria-expanded="@(_fullComparison.Value ? "true" : "false")" @onclick="() => _fullComparison.Value = !_fullComparison.Peek()">
                             <svg class="review-toggle-mark" viewBox="0 0 8 8" width="8" height="8" fill="currentColor">
