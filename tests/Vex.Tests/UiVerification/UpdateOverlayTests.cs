@@ -146,8 +146,15 @@ public sealed class UpdateOverlayTests
                 var total = TotalBytes > 0 ? TotalBytes : Pattern.Length;
                 using var incremental = System.Security.Cryptography.IncrementalHash.CreateHash(
                     System.Security.Cryptography.HashAlgorithmName.SHA256);
-                for (var i = 0; i < total / Pattern.Length; i++) incremental.AppendData(Pattern);
-                if (total % Pattern.Length > 0) incremental.AppendData(Pattern, 0, (int)(total % Pattern.Length));
+                var block = new byte[4096];
+                for (var i = 0; i < block.Length; i++) block[i] = Pattern[i % Pattern.Length];
+                var remaining = total;
+                while (remaining > 0)
+                {
+                    var take = (int)Math.Min(remaining, block.Length);
+                    incremental.AppendData(block, 0, take);
+                    remaining -= take;
+                }
                 var hash = Convert.ToHexString(incremental.GetHashAndReset());
                 var path = request.RequestUri.AbsolutePath;
                 var asset = Path.GetFileName(path.EndsWith(".sha256", StringComparison.Ordinal) ? path[..^".sha256".Length] : path);
@@ -179,7 +186,7 @@ public sealed class UpdateOverlayTests
         {
             while (!gate.IsCompleted)
             {
-                await Task.Delay(20, CancellationToken.None);
+                await Task.Delay(20, cancellationToken);
             }
             if (_position == 0)
             {
@@ -491,8 +498,8 @@ public sealed class UpdateOverlayTests
         Assert.Contains("下载中", h.Root.RootElement.ByClass("update-sub").TextContent, StringComparison.Ordinal);
 
         h.Vm.Update.CancelDownload();
-        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Available));
-        Assert.False(await download);
+        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Available && download.IsCompleted));
+        Assert.False(download.Result);
     }
 
     [Fact]
@@ -509,7 +516,8 @@ public sealed class UpdateOverlayTests
         using var gateClient = new HttpClient(gate);
         var destination = Path.Combine(Path.GetTempPath(), "vex-overlay-test-" + Guid.NewGuid().ToString("N") + ".exe");
         var download = h.Vm.Update.StartDownloadAsync(destination, transport: gateClient);
-        Assert.True(await download);
+        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Ready && download.IsCompleted));
+        Assert.True(download.Result);
         Assert.Equal(UpdatePhase.Ready, h.Vm.Update.Phase);
         h.Pump(4);
         Assert.Contains("下载完成", h.Root.RootElement.ByClass("update-heading").TextContent, StringComparison.Ordinal);
@@ -539,7 +547,7 @@ public sealed class UpdateOverlayTests
         var download = h.Vm.Update.StartDownloadAsync(
             Path.Combine(Path.GetTempPath(), "vex-overlay-test-" + Guid.NewGuid().ToString("N") + ".exe"),
             transport: gateClient);
-        await download;
+        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Ready && download.IsCompleted));
         Assert.Equal(UpdatePhase.Ready, h.Vm.Update.Phase);
         Assert.Equal(20.0, h.Vm.Update.TotalMegabytes, 1);
         Assert.True(h.Vm.Update.ProgressPercent is >= 99 and <= 100);
@@ -582,8 +590,8 @@ public sealed class UpdateOverlayTests
         Assert.Equal(UpdatePhase.Downloading, h.Vm.Update.Phase);
 
         gate.Gate.SetResult();
-        Assert.True(await download);
         Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Ready && download.IsCompleted));
+        Assert.True(download.Result);
         Assert.Empty(h.Root.RootElement.CollectByClass("update-root"));
         File.Delete(destination);
     }
@@ -619,8 +627,8 @@ public sealed class UpdateOverlayTests
         Assert.Contains("linear-gradient", pill.GetAttribute("style") ?? string.Empty, StringComparison.Ordinal);
 
         h.Vm.Update.CancelDownload();
-        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Available));
-        Assert.False(await download);
+        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Available && download.IsCompleted));
+        Assert.False(download.Result);
     }
 
     [Fact]
@@ -651,8 +659,8 @@ public sealed class UpdateOverlayTests
         h.Click(close);
         h.WaitFor("update-exit-confirm");
         h.Click(h.Root.RootElement.ByClass("update-exit-confirm"));
-        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Available));
-        Assert.False(await download);
+        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Available && download.IsCompleted));
+        Assert.False(download.Result);
         File.Delete(destination);
     }
 }
