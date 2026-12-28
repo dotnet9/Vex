@@ -375,7 +375,10 @@ public sealed class DialogParityGeometryTests : IDisposable
                 window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
                 Pump(platform, clock, 8);
             }
-            AwAUI.Imaging.PngCodec.Save(window.Framebuffer, Path.Combine(directory, "s" + section + ".png"));
+            if (window.Framebuffer is { } frame)
+            {
+                AwAUI.Imaging.PngCodec.Save(frame, Path.Combine(directory, "s" + section + ".png"));
+            }
         }
     }
 }
