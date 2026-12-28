@@ -3,7 +3,11 @@
         <DialogScope Cancel="Close" />
         <div class="settings-head">
             <text>@T(Lang.LanguageManagerPane.ManagerTitle)</text>
-            <Button Class="settings-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="Close">×</Button>
+            <Button Class="settings-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="Close">
+                <svg class="settings-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+            </Button>
         </div>
         <div class="langmgr-body">
             <div class="langmgr-files" role="listbox" aria-label="@T(Lang.LanguageManagerPane.ManagerFiles)">
@@ -91,6 +95,41 @@
         justify-content: center;
         padding: 24px;
         background-color: var(--vex-scrim);
+    }
+
+    .langmgr-root .settings-head {
+        height: 36px;
+        padding: 0 0 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .langmgr-root .settings-head .settings-close {
+        padding: 0;
+        width: 46px;
+        height: 32px;
+        min-height: 32px;
+        font-size: 14px;
+        font-weight: 400;
+        background-color: transparent;
+        border: none;
+        border-radius: 0;
+        color: var(--fg);
+    }
+
+    .langmgr-root .settings-head .settings-close:hover {
+        background-color: var(--danger);
+        color: var(--on-accent);
+    }
+
+    .langmgr-root .settings-close-icon {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
     }
 
     .langmgr-box {

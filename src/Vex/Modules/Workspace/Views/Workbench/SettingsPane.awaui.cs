@@ -54,6 +54,7 @@ public sealed partial class SettingsPane
     private readonly Ref<Element> _dialog = new();
     private WritingPreferences Options => Vm.Writing;
     private string T(string key) => Vm.T(key);
+    private string T(string key, params object[] arguments) => Vm.T(key, arguments);
     private static readonly int[] Weights = [300, 400, 700];
     private static readonly string[] MotionKeys = [Lang.SettingsPane.MotionFull, Lang.SettingsPane.MotionReduced, Lang.SettingsPane.MotionOff];
     private static readonly string[] RadiusKeys = [Lang.SettingsPane.RadiusSquare, Lang.SettingsPane.RadiusCompact, Lang.SettingsPane.RadiusStandard];
@@ -225,7 +226,12 @@ public sealed partial class SettingsPane
         if (WritingPreferences.ValidColor(value)) Apply(Options with { Color = value });
     }
 
-    private void SetFolder(string value) => _folder.Value = value;
+    private void SetFolder(string value)
+    {
+        _folder.Value = value;
+        SaveFolder();
+    }
+
     private void SaveFolder()
     {
         if (WritingPreferences.ValidFolder(_folder.Peek())) Apply(Options with { AssetFolder = _folder.Peek() });

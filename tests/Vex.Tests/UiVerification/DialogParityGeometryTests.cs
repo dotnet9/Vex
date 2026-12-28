@@ -315,4 +315,67 @@ public sealed class DialogParityGeometryTests : IDisposable
         Assert.Equal("600", Style(toggle, "FontWeight"));
         File.SetAttributes(target, FileAttributes.Normal);
     }
+
+    [Fact]
+    public void SettingsDialogMatchesPrototypeChrome()
+    {
+        var (root, vm, window, platform, clock) = Mount();
+        OpenSampleDocument(vm, platform, clock, root);
+
+        vm.RunCommand("tools.settings");
+        Pump(platform, clock, 6);
+
+        var head = Assert.Single(root.RootElement.CollectByClass("settings-head"));
+        Assert.Equal(36, head.GetBoundingClientRect().Height);
+        var close = Assert.Single(root.RootElement.CollectByClass("settings-close"));
+        Assert.Equal(46, close.GetBoundingClientRect().Width);
+        Assert.Equal(32, close.GetBoundingClientRect().Height);
+        Assert.Equal("0px", Style(close, "BorderTopLeftRadius"));
+        Assert.Equal("400", Style(close, "FontWeight"));
+        var icon = Assert.Single(root.RootElement.CollectByClass("settings-close-icon"));
+        Assert.Equal(14, icon.GetBoundingClientRect().Width);
+        Assert.Equal(14, icon.GetBoundingClientRect().Height);
+        var tabs = Assert.Single(root.RootElement.CollectByClass("settings-tabs"));
+        Assert.Equal(148, tabs.GetBoundingClientRect().Width);
+        var tab = root.RootElement.CollectByClass("pref-tab").First();
+        Assert.Equal(40, tab.GetBoundingClientRect().Height);
+        var childRow = root.RootElement.CollectByClass("pref-row").First(node => (node.GetAttribute("class") ?? string.Empty).Contains("pref-child", StringComparison.Ordinal));
+        Assert.Equal("4px", Style(childRow, "PaddingLeft"));
+        var group = root.RootElement.CollectByClass("pref-group").First(node => (node.GetAttribute("class") ?? string.Empty).Contains("wide", StringComparison.Ordinal));
+        Assert.Equal(34, group.GetBoundingClientRect().Height);
+        var toggle = root.RootElement.CollectByClass("pref-switch").First();
+        Assert.Equal(34, toggle.GetBoundingClientRect().Width);
+        Assert.Equal(20, toggle.GetBoundingClientRect().Height);
+        var knob = root.RootElement.CollectByClass("switch-knob").First();
+        Assert.Equal(14, knob.GetBoundingClientRect().Width);
+        Assert.Equal(14, knob.GetBoundingClientRect().Height);
+    }
+
+    [Fact]
+    public void CaptureSettingsSectionShots()
+    {
+        var directory = Environment.GetEnvironmentVariable("VEX_SETTINGS_SHOT_DIR");
+        if (string.IsNullOrWhiteSpace(directory)) return;
+        Directory.CreateDirectory(directory);
+        var (root, vm, window, platform, clock) = Mount();
+        OpenSampleDocument(vm, platform, clock, root);
+
+        vm.ThemeService.Set(Environment.GetEnvironmentVariable("VEX_SETTINGS_THEME") ?? "light");
+        Pump(platform, clock, 4);
+        vm.RunCommand("tools.settings");
+        Pump(platform, clock, 8);
+        var tabs = root.RootElement.CollectByClass("pref-tab").ToList();
+        for (var section = 0; section < tabs.Count; section++)
+        {
+            if (section > 0)
+            {
+                var rect = tabs[section].GetBoundingClientRect();
+                var point = new AwAUI.Point(rect.X + rect.Width / 2, rect.Y + rect.Height / 2);
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+                Pump(platform, clock, 8);
+            }
+            AwAUI.Imaging.PngCodec.Save(window.Framebuffer, Path.Combine(directory, "s" + section + ".png"));
+        }
+    }
 }

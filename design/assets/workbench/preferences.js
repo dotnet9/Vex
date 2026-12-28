@@ -7,6 +7,7 @@
   Object.assign(defaults,{watermarkPreview:false,watermarkExport:false,watermarkText:'维刻 Vex',watermarkOpacity:12,watermarkFontSize:21,watermarkColor:'#24766B',watermarkWeight:400});
                                                         
   Object.assign(defaults,{uiDensity:window.VexTheme ? VexTheme.state.density : 'normal',mdSize:window.VexTheme ? VexTheme.state.mdsize : 'normal'});
+  Object.assign(defaults,{linkOpenMode:'app',directoryAction:'explorer',externalEditor:'auto',restoreWorkspace:false,encoding:'utf-8',imagePaste:'file',mediaZoom:true,fileListSize:13,gitIdentityName:'',gitIdentityEmail:''});
   const values = {...defaults};
   for (const key of Object.keys(values)) {
     try {
@@ -36,19 +37,19 @@
   };
   const heading = text => `<h4 class="vex-settings-section">${text}</h4>`;
                                                            
-  const segmented = (key, label, options, note = '') => `<div class="vex-pref-row"><span>${label}${note ? `<small>${note}</small>` : ''}</span><div class="vex-pref-segmented vex-segmented" role="group" aria-label="${esc(label)}" data-vex-segmented="${key}">${options.map(([v, t]) => `<button type="button" data-vex-segmented-value="${esc(v)}" aria-pressed="${String(values[key]) === String(v)}">${esc(t)}</button>`).join('')}</div></div>`;
+  const segmented = (key, label, options, note = '', child = false, wide = false) => `<div class="vex-pref-row${child ? ' vex-pref-child' : ''}"><span>${label}${note ? `<small>${note}</small>` : ''}</span><div class="vex-pref-segmented vex-segmented${wide ? ' vex-segmented-wide' : ''}" role="group" aria-label="${esc(label)}" data-vex-segmented="${key}">${options.map(([v, t]) => `<button type="button" data-vex-segmented-value="${esc(v)}" aria-pressed="${String(values[key]) === String(v)}">${esc(t)}</button>`).join('')}</div></div>`;
                                            
   const folderControl = (key, label) => `<div class="vex-pref-row"><span>${label}</span><span class="vex-pref-folder"><input data-vex-pref="${key}" type="text" aria-label="${esc(label)}" value="${esc(values[key])}"><button type="button" class="vex-icon-button" data-vex-browse="${key}" title="选择目录" aria-label="选择目录">…</button></span></div>`;
   function content() {
     switch (section) {
                                                                    
-      case 'general': return control('startup','启动时',[['empty','空白工作区'],['recent','恢复上次工作区']],'打开 Vex 后首先看到的内容。') + control('autoSave','自动保存',null,'编辑过程中自动写入磁盘，无需手动保存。') + control('saveDelay','停止输入后保存',[[2,'2 秒'],[5,'5 秒'],[10,'10 秒']],'自动保存开启后，停顿多久执行一次写入。',true) + control('recovery','保留恢复草稿',null,'异常退出后可恢复未保存的内容。') + heading('新文档默认值') + control('encoding','编码',['UTF-8','UTF-8 BOM','GB18030'],'仅作用于新建文档，不影响已打开文件。',true) + control('newline','换行符',[['system','跟随系统'],['LF','LF'],['CRLF','CRLF']],'',true);
-      case 'editor': return control('font','编辑区字体',[['system','系统默认'],['serif','系统衬线'],['mono','等宽']]) + control('indent','缩进',[[2,'2 空格'],[4,'4 空格'],[8,'8 空格']]) + heading('代码与源码') + control('codeWrap','代码自动换行') + control('lineNumbers','显示源码行号') + control('outlineNumbers','大纲显示章节序号',null,'文章自带序号时不重复，未手写序号可开。');
-      case 'images': return control('imageCopy','插入时复制图片') + control('imageRelative','使用相对路径') + folderControl('imageFolder','资源目录');
+      case 'general': return control('language','界面语言',[['zh-CN','简体中文'],['zh-Hant','繁體中文'],['en-US','English'],['ja-JP','日本語']]) + control('linkOpenMode','链接打开方式',[['app','应用内优先'],['explorer','资源管理器'],['editor','外部编辑器']]) + control('directoryAction','目录链接',[['tree','加入工作区'],['explorer','资源管理器'],['editor','外部编辑器']]) + `<div class="vex-pref-row"><span>外部编辑器</span><span class="vex-pref-folder"><select data-vex-pref="externalEditor">${[['auto','自动检测'],['vscode','VS Code'],['custom','自定义…']].map(([v,t]) => `<option value="${esc(v)}" ${String(values.externalEditor) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select><button type="button" class="vex-button">浏览…</button></span></div>` + heading('保存与恢复') + control('autoSave','自动保存') + control('saveDelay','停止输入后保存',{range:true,min:1,max:60,unit:' 秒'},'',true) + heading('新文档默认值') + segmented('encoding','保存编码',[['utf-8','UTF-8'],['utf-8-bom','UTF-8 BOM'],['GB18030','GB18030']],'',true,true) + segmented('newline','换行符',[['system','跟随系统'],['lf','LF'],['crlf','CRLF']],'',true,true) + control('restoreWorkspace','启动时恢复上次工作区') + control('recovery','保留恢复草稿') + '<button type="button" class="vex-button vex-button-block">打开应用数据目录</button>' + heading('草稿恢复') + '<p class="vex-pref-note">暂无草稿</p>';
+      case 'editor': return segmented('font','编辑区字体',[['system','系统默认'],['serif','系统衬线'],['mono','等宽']],'',false,true) + control('codeSize','代码字号',{range:true,min:11,max:24,unit:' px'}) + control('fileListSize','文件列表字号',{range:true,min:11,max:20,unit:' px'}) + heading('代码与源码') + control('lineNumbers','显示源码行号') + control('outlineNumbers','大纲显示章节序号') + control('codeWrap','代码自动换行') + control('syntaxHighlight','语法高亮') + control('wordCountVisible','显示词数') + control('watermarkPreview','开启水印') + control('typography','排版主题',[['Simple','简约'],['SoftSage','鼠尾草'],['Basic','文档']]) + control('indent','缩进',{range:true,min:2,max:8,unit:' 空格'},'',true) + control('autoPair','自动配对符号') + control('math','数学公式') + control('chemistry','化学表达式') + control('mermaid','Mermaid 图表') + control('subscript','上下标') + control('highlight','高亮标记') + control('autoLink','自动识别链接') + control('softBreak','单次换行显示为换行');
+      case 'images': return folderControl('imageFolder','资源目录') + segmented('imagePaste','图片粘贴',[['file','保存为文件'],['base64','内嵌 Base64'],['skip','跳过图片']],'剪贴板中的图片如何保存。',false,true) + control('imageCopy','插入时复制图片') + control('imageRelative','使用相对路径') + control('mediaZoom','点击图片放大查看');
       case 'appearance': return segmented('motion','界面动效',[['full','完整'],['reduced','精简'],['off','关闭']],'精简只保留淡入淡出，关闭后所有过渡立即到位。') + segmented('radius','界面圆角',[['square','直角'],['compact','紧凑'],['standard','标准']],'只作用于控件圆角，胶囊与头像保持原形。') + control('watermarkText','水印文字',{maxlength:60}) + control('watermarkFontSize','水印字号',{range:true,min:12,max:36,unit:' px'}) + control('watermarkColor','前景色',{type:'color'}) + control('watermarkWeight','粗细',[[300,'细'],[400,'常规'],[700,'粗']]) + control('watermarkOpacity','不透明度',{range:true,min:0,max:50,unit:'%'}) + '<div class="vex-watermark-sample" aria-label="水印样式预览"><strong>写下想法，看见脉络。</strong><span>维刻 Vex</span></div>';
-      case 'export': return control('exportOpen','导出后打开') + heading('PDF') + control('pdfSize','纸张',['A4','Letter','A5']) + control('pdfMargin','页边距',{range:true,min:10,max:30,unit:' mm'}) + heading('HTML') + control('htmlStyle','保留当前文档排版');
+      case 'export': return '<div class="vex-export-actions"><button type="button" class="vex-button">导出 HTML</button><button type="button" class="vex-button">导出 MD</button></div>' + heading('导出默认') + segmented('pdfSize','纸张',[['A4','A4'],['A5','A5'],['Letter','Letter']]) + control('pdfMargin','页边距',{range:true,min:10,max:30,unit:' mm'}) + segmented('exportFormat','默认格式',[['html','HTML'],['md','MD'],['pdf','PDF'],['png','PNG'],['docx','DOCX']],'',false,true) + `<div class="vex-pref-row"><span>默认目录</span><span class="vex-pref-folder"><input data-vex-pref="exportFolder" type="text" aria-label="默认目录" value="${esc(values.exportFolder)}"><button type="button" class="vex-button">保存</button></span></div>` + control('exportOpen','导出后打开') + control('htmlStyle','保留当前文档排版') + '<div class="vex-export-actions"><button type="button" class="vex-button">立即导出</button></div>';
                                             
-      case 'git': return heading('自动提交') + control('gitAutoCommit','定时自动提交',null,'有变更才提交，无变更自动跳过；只提交到本地仓库，不会自动推送。') + control('gitAutoCommitInterval','提交间隔',{range:true,min:5,max:120,step:5,unit:' 分钟'},'',true) + control('gitAutoCommitMessage','提交信息模板',{maxlength:40},'可用 {date} 占位当前时间。',true) + heading('同步') + '<p class="vex-pref-note">推送与拉取：HTTPS 远程使用访问令牌，无需安装 Git；SSH 远程需系统 Git 环境。</p>';
+      case 'git': return heading('自动提交') + '<p class="vex-pref-note">有变更才提交，无变更自动跳过；只提交到本地仓库，不会自动推送。</p>' + control('gitAutoCommit','定时自动提交') + control('gitAutoCommitInterval','自动提交间隔（分钟）',{range:true,min:5,max:120,step:5,unit:' 分钟'},'',true) + control('gitAutoCommitMessage','提交信息模板',{maxlength:40},'',true) + heading('同步') + '<p class="vex-pref-note">推送与拉取：HTTPS 远程使用访问令牌，无需安装 Git；SSH 远程需系统 Git 环境。</p>' + heading('提交身份') + control('gitIdentityName','用户名 (user.name)',{maxlength:60}) + control('gitIdentityEmail','邮箱 (user.email)',{maxlength:60}) + '<p class="vex-pref-note">仓库未配置提交身份时，提交将自动套用这里填写的信息。</p>';
       case 'mcp': return mcpContent();
       default: return '';
     }
@@ -80,17 +81,17 @@
   function mcpClientPane() {
     const endpoint = `http://127.0.0.1:${values.mcpPort}/mcp/`;
                                                                             
-    if (clientTab === 'http') return '<div class="vex-code-frame" data-language="json"><pre class="vex-code json" id="vex-client-config">' + jsonHighlight(JSON.stringify({mcpServers:{vex:{url:endpoint,headers:{Authorization:'Bearer ' + values.mcpToken}}}},null,2)) + '</pre></div><div class="vex-mcp-actions"><button class="vex-button primary" data-mcp-action="test">测试连接</button></div><p id="vex-test-result" role="status"></p>';
-    return '<div class="vex-code-frame" data-language="json"><pre class="vex-code json">' + jsonHighlight(JSON.stringify({mcpServers:{vex:{command:'vex',args:['mcp','bridge','--endpoint',endpoint],env:{VEX_MCP_TOKEN:values.mcpToken}}}},null,2)) + '</pre></div><div class="vex-mcp-actions"><button class="vex-button" data-mcp-action="read">读取当前文档</button><button class="vex-button" data-mcp-action="write">请求修改文档</button></div><div id="vex-mcp-request"></div>';
+    if (clientTab === 'http') return '<div class="vex-code-frame" data-language="json"><pre class="vex-code json" id="vex-client-config">' + jsonHighlight(JSON.stringify({mcpServers:{vex:{url:endpoint,headers:{Authorization:'Bearer ' + values.mcpToken}}}},null,2)) + '</pre></div><p class="vex-pref-note">此配置使用已保存的服务地址和令牌，适用于支持 HTTP 和请求头的 MCP 客户端。更改服务设置后请先保存。</p><div class="vex-mcp-actions"><button class="vex-button" data-mcp-action="copy">复制配置</button><button class="vex-button primary" data-mcp-action="test">测试连接</button></div><p id="vex-test-result" role="status"></p>';
+    return '<div class="vex-code-frame" data-language="json"><pre class="vex-code json" id="vex-client-config">' + jsonHighlight(JSON.stringify({mcpServers:{vex:{command:'vex',args:['mcp','bridge','--endpoint',endpoint],env:{VEX_MCP_TOKEN:values.mcpToken}}}},null,2)) + '</pre></div><div class="vex-mcp-actions"><button class="vex-button" data-mcp-action="copy">复制配置</button><button class="vex-button" data-mcp-action="read">读取当前文档</button><button class="vex-button" data-mcp-action="write">请求修改文档</button></div><div id="vex-mcp-request"></div>';
   }
   function mcpBody() {
     const status = `<div class="vex-mcp-status" data-state="${mcpState}" role="status"><i></i><span>${esc(mcpMessage)}</span><small style="margin-left:auto;color:var(--muted)">原型演示</small></div>`;
-    if (tab === 'server') return `<label class="vex-pref-row"><span>启用 MCP 服务<small>仅监听 127.0.0.1</small></span><input type="checkbox" role="switch" data-mcp-field="mcpEnabled" ${mcpDraft.mcpEnabled ? 'checked' : ''}></label>` + status + draftRow('mcpPort','端口','number') + `<div class="vex-pref-row"><span>访问令牌</span><span class="vex-token-field"><input data-mcp-field="mcpToken" aria-label="访问令牌" type="password" value="${esc(mcpDraft.mcpToken)}"><span class="vex-token-actions"><button class="vex-icon-button" data-mcp-action="reveal" title="显示或隐藏令牌" aria-label="显示或隐藏令牌" aria-pressed="false">${icon('eye')}</button><button class="vex-icon-button" data-mcp-action="token" title="重新生成令牌" aria-label="重新生成令牌">${icon('refresh')}</button></span></span></div>` + `<label class="vex-pref-row"><span>授权范围</span><select data-mcp-field="mcpScope">${[['document','当前文档'],['folder','工作区文件夹'],['custom','指定目录']].map(([v,t])=>`<option value="${v}" ${mcpDraft.mcpScope === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>` + (mcpDraft.mcpScope === 'folder' ? mcpRootAuthRows() : '') + (mcpDraft.mcpScope === 'custom' ? draftRow('mcpFolder','授权目录') : '') + `<label class="vex-pref-row"><span>修改前确认</span><input type="checkbox" role="switch" data-mcp-field="mcpConfirm" ${mcpDraft.mcpConfirm ? 'checked' : ''}></label><p id="vex-mcp-error" class="vex-field-error" role="alert" ${mcpError ? '' : 'hidden'}>${esc(mcpError)}</p>`;
+    if (tab === 'server') return '<p class="vex-pref-note">允许 AI 客户端通过本机 MCP 接口读取和操作当前文档。</p>' + `<label class="vex-pref-row"><span>启用 MCP 服务<small>仅监听 127.0.0.1</small></span><input type="checkbox" role="switch" data-mcp-field="mcpEnabled" ${mcpDraft.mcpEnabled ? 'checked' : ''}></label>` + status + draftRow('mcpPort','服务端口','number') + '<p class="vex-pref-note">修改后重新启用 MCP 生效</p>' + `<div class="vex-pref-row"><span>访问令牌</span><span class="vex-token-field"><input data-mcp-field="mcpToken" aria-label="访问令牌" type="password" value="${esc(mcpDraft.mcpToken)}"><span class="vex-token-actions"><button class="vex-icon-button" data-mcp-action="reveal" title="显示或隐藏令牌" aria-label="显示或隐藏令牌" aria-pressed="false">${icon('eye')}</button><button class="vex-icon-button" data-mcp-action="token" title="重新生成令牌" aria-label="重新生成令牌">${icon('refresh')}</button></span></span></div>` + `<div class="vex-pref-row"><span>授权范围</span><span class="vex-scope-actions">${[['document','当前文档'],['folder','工作区文件夹'],['custom','指定目录']].map(([v,t])=>`<button type="button" class="vex-button${mcpDraft.mcpScope === v ? ' primary' : ''}" data-mcp-scope="${v}">${t}</button>`).join('')}</span></div>` + (mcpDraft.mcpScope === 'folder' ? mcpRootAuthRows() : '') + (mcpDraft.mcpScope === 'custom' ? draftRow('mcpFolder','授权目录') : '') + `<label class="vex-pref-row"><span>修改前确认</span><input type="checkbox" role="switch" data-mcp-field="mcpConfirm" ${mcpDraft.mcpConfirm ? 'checked' : ''}></label><p id="vex-mcp-error" class="vex-field-error" role="alert" ${mcpError ? '' : 'hidden'}>${esc(mcpError)}</p>`;
     if (tab === 'clients') {
       const subtabs = `<div class="vex-mcp-tabs vex-mcp-subtabs vex-segmented" role="tablist" aria-label="客户端接入方式">${[['http','HTTP 客户端配置'],['stdio','stdio 桥接']].map(([key,label]) => `<button role="tab" data-mcp-sub="${key}" aria-selected="${clientTab === key}">${label}</button>`).join('')}</div>`;
       return status + subtabs + '<div class="vex-mcp-subbody">' + mcpClientPane() + '</div>';
     }
-    return status + `<table class="vex-audit"><thead><tr><th>时间</th><th>操作</th><th>结果</th></tr></thead><tbody>${audit.length ? audit.map(a => `<tr><td>${a.time}</td><td>${esc(a.action)}</td><td>${esc(a.result)}</td></tr>`).join('') : '<tr><td colspan="3">暂无调用记录</td></tr>'}</tbody></table>`;
+    return status + '<div class="vex-pref-row"><span>MCP 审计</span><button type="button" class="vex-button" data-mcp-action="refresh">刷新</button></div>' + `<table class="vex-audit"><thead><tr><th>时间</th><th>操作</th><th>结果</th></tr></thead><tbody>${audit.length ? audit.map(a => `<tr><td>${a.time}</td><td>${esc(a.action)}</td><td>${esc(a.result)}</td></tr>`).join('') : '<tr><td colspan="3">暂无调用记录</td></tr>'}</tbody></table>`;
   }
   function mcpContent() {
     if (adapter.mobile) return '<p>当前设备不提供常驻 MCP 服务。</p>';
@@ -121,7 +122,6 @@
     pane.removeAttribute('aria-labelledby');
     pane.innerHTML = content();
     mountCodeFrames(pane);
-    syncLinkedControls();
     pane.scrollTop = 0;
     if (animate && motionFull()) pane.animate?.([{opacity:.4,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});
   }
@@ -132,19 +132,8 @@
     document.documentElement.dataset.radius = String(values.radius);
     document.documentElement.dataset.codeWrap = String(values.codeWrap);
     if (key.startsWith('watermark')) VexWatermark.apply(values);
-    if (key === 'autoSave') syncLinkedControls();
     adapter.apply?.(key,value,values);
     window.dispatchEvent(new CustomEvent('vex-preference-changed',{detail:{key,value}}));
-  }
-                                                  
-  function syncLinkedControls() {
-    if (!host) return;
-    const delay = host.querySelector('[data-vex-pref="saveDelay"]');
-    if (!delay) return;
-    const enabled = !!values.autoSave;
-    delay.disabled = !enabled;
-    delay.setAttribute('aria-disabled', String(!enabled));
-    delay.closest('.vex-pref-row')?.classList.toggle('is-disabled', !enabled);
   }
   function close() {
     if (!host || host.hidden) return;
@@ -187,6 +176,8 @@
           if (body) { body.innerHTML = mcpBody(); mountCodeFrames(body); }
           return;
         }
+        const scope = event.target.closest('[data-mcp-scope]');
+        if (scope) { mcpDraft.mcpScope = scope.dataset.mcpScope; saveMcp(); const body = host.querySelector('.vex-mcp-body'); if (body) { body.innerHTML = mcpBody(); mountCodeFrames(body); } return; }
         const action = event.target.closest('[data-mcp-action]'); if (action) mcpAction(action.dataset.mcpAction);
       });
       host.addEventListener('input',event => {
@@ -304,6 +295,8 @@
     if (adapter.mobile || query.get('child') === '1') return;
     if (action === 'reveal') { const input = host.querySelector('[data-mcp-field=mcpToken]'); input.type = input.type === 'password' ? 'text' : 'password'; host.querySelector('[data-mcp-action=reveal]').setAttribute('aria-pressed',String(input.type === 'text')); return; }
     if (action === 'token') { mcpDraft.mcpToken = 'vx_' + crypto.randomUUID().replaceAll('-',''); saveMcp(); render(); return; }
+    if (action === 'copy') { const pre = host.querySelector('#vex-client-config'); copy(pre ? pre.textContent : ''); return; }
+    if (action === 'refresh') { record('刷新审计','完成'); render(); return; }
     if (action === 'test') {
       const output = host.querySelector('#vex-test-result'); output.textContent = '正在测试连接…';
       generation++; clearTimeout(testTimer); const revision = generation;

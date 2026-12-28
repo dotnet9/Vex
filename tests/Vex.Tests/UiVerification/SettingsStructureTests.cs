@@ -24,6 +24,7 @@ public sealed class SettingsStructureTests : IDisposable
 {
     private readonly DirectoryInfo _directory;
     private IDisposable? _session;
+    private IDisposable? _secondarySession;
 
     public SettingsStructureTests()
     {
@@ -35,11 +36,12 @@ public sealed class SettingsStructureTests : IDisposable
     public void Dispose()
     {
         _session?.Dispose();
+        _secondarySession?.Dispose();
         SettingsIsolation.End();
         TestDirectory.Delete(_directory);
     }
 
-    private sealed class Preview(SettingsPane pane) : Application
+    private sealed class Preview(AwAUI.UI.Node pane) : Application
     {
         public override void OnFrameworkInitializationCompleted()
         {
@@ -53,6 +55,7 @@ public sealed class SettingsStructureTests : IDisposable
         var files = new FileTreeService(store);
         var theme = new ThemeService();
         theme.SetPalette("indigo");
+        theme.Set(Environment.GetEnvironmentVariable("VEX_SETTINGS_THEME") ?? "light");
         var vm = new WorkbenchViewModel(store, files, new I18nService(),
             new RecentFilesService(Path.Combine(_directory.FullName, "recent.json")),
             new AutoSaveDraftService(Path.Combine(_directory.FullName, "drafts")),
@@ -290,6 +293,79 @@ public sealed class SettingsStructureTests : IDisposable
         }
         Dump(root.RootElement.ByClass("settings-root"), 0);
         File.WriteAllLines(output, lines);
+    }
+
+    [Fact]
+    public void ImagePasteSection_SingleHeadingKnobSwitchesAndWideGroup()
+    {
+        var (root, vm, pane, clock, platform, window) = Mount();
+        SelectSection(pane, 2);
+        Pump(root, clock, platform);
+        var page = root.RootElement.ByClass("pref-page");
+        var heading = vm.T(Lang.SettingsPane.ImagePasteHeading);
+        Assert.Equal(1, page.TextContent.Split(heading).Length - 1);
+        Assert.DoesNotContain(vm.T(Lang.GitPane.SettingsOn), page.TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain(vm.T(Lang.GitPane.SettingsOff), page.TextContent, StringComparison.Ordinal);
+        foreach (var className in new[] { "switch-ImageCopy", "switch-ImageRelative", "switch-MediaZoom" })
+        {
+            var toggle = root.RootElement.CollectByClass(className).First();
+            Assert.Equal("switch-knob", toggle.ElementChildren[0].GetAttribute("class"));
+            Assert.Equal(34, toggle.GetBoundingClientRect().Width);
+            Assert.Equal(20, toggle.GetBoundingClientRect().Height);
+        }
+        var wide = root.RootElement.CollectByClass("pref-group").First(node => (node.GetAttribute("class") ?? string.Empty).Contains("wide", StringComparison.Ordinal));
+        Assert.True(wide.GetBoundingClientRect().Width > 200, $"image paste group should size to content, was {wide.GetBoundingClientRect().Width}");
+        var browse = root.RootElement.CollectByClass("pref-browse-folder").First();
+        Assert.Equal(34, browse.GetBoundingClientRect().Width);
+        Assert.Equal(36, browse.GetBoundingClientRect().Height);
+    }
+
+    [Fact]
+    public void LanguageManagerPane_ReusesSettingsHeadChrome()
+    {
+        var (root, clock, platform) = MountLanguageManager();
+        Pump(root, clock, platform);
+        var head = root.RootElement.ByClass("settings-head");
+        Assert.Equal(36, head.GetBoundingClientRect().Height);
+        var close = root.RootElement.ByClass("settings-close");
+        Assert.Equal(46, close.GetBoundingClientRect().Width);
+        Assert.Equal(32, close.GetBoundingClientRect().Height);
+        Assert.Single(root.RootElement.CollectByClass("settings-close-icon"));
+    }
+
+    private (UIRoot Root, ManualUIClock Clock, HeadlessPlatform Platform) MountLanguageManager()
+    {
+        var store = new DocumentStore();
+        var files = new FileTreeService(store);
+        var theme = new ThemeService();
+        theme.SetPalette("indigo");
+        theme.Set(Environment.GetEnvironmentVariable("VEX_SETTINGS_THEME") ?? "light");
+        var vm = new WorkbenchViewModel(store, files, new I18nService(),
+            new RecentFilesService(Path.Combine(_directory.FullName, "recent-lm.json")),
+            new AutoSaveDraftService(Path.Combine(_directory.FullName, "drafts-lm")),
+            theme, new WorkspaceRootsService(files),
+            new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
+            new AttachmentService());
+        var pane = new LanguageManagerPane { Vm = vm };
+        var platform = new HeadlessPlatform { DefaultScale = 1 };
+        var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1180, 760) });
+        using var renderer = new SoftwareRenderBackend();
+        var clock = new ManualUIClock();
+        var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+        UIRoot? root = null;
+        var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+        {
+            HostConfiguring = host =>
+            {
+                root = host.Root;
+                root.Clock = clock;
+                host.UseFluentTheme();
+                ArcTheme.Attach(host.Root);
+            }
+        };
+        _secondarySession = lifetime.Attach(new Preview(pane), []);
+        Assert.NotNull(root);
+        return (root!, clock, platform);
     }
 
     [Fact]

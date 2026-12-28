@@ -267,7 +267,7 @@ body.device-phone .modal .stat-card strong { font-size:20px; }
 .vex-pref-row input[type=checkbox]:checked { background:var(--accent); }
 .vex-pref-row input[type=checkbox]:checked::before { transform:translateX(14px); }
 .vex-pref-row input[type=range] { width:135px; accent-color:var(--accent); }
-.vex-pref-row output { width:44px; text-align:right; font-variant-numeric:tabular-nums; }
+.vex-pref-row output { min-width:44px; text-align:right; font-variant-numeric:tabular-nums; }
 .vex-pref-folder { display:flex; align-items:center; gap:8px; max-width:48%; min-width:0; }
 .vex-pref-folder input { flex:1 1 auto; width:auto; min-width:70px; max-width:none; }
 .vex-pref-folder .vex-icon-button { width:34px; height:36px; padding:0; border:1px solid var(--border); border-radius:var(--vex-radius-xs); background:var(--bg,var(--surface)); font-size:16px; line-height:1; }
@@ -528,3 +528,11 @@ body[data-platform=macos] .tb-menu { display:none; }
   .app-window { border-radius: 0; }
   .install-window { max-width: calc(100vw - 24px); }
 }
+.vex-pref-row .vex-pref-segmented.vex-segmented-wide { width:auto; max-width:none; }
+.vex-segmented.vex-segmented-wide > button { flex:none; white-space:nowrap; padding:calc(4px * var(--seg-scale)) 10px; font-size:var(--fs-caption,12px); }
+.vex-button-block { width:100%; margin-top:2px; }
+.vex-export-actions { display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin:2px 0 6px; }
+.vex-scope-actions { display:flex; flex:none; gap:8px; }
+.vex-scope-actions .vex-button { min-height:var(--control-h-md,32px); padding:5px 12px; font-size:var(--fs-caption,12px); }
+.vex-pref-row.vex-pref-child { justify-content:flex-start; gap:24px; }
+.vex-pref-row.vex-pref-child > span { flex:1; }
