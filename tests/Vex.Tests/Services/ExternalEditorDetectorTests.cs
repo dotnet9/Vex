@@ -55,6 +55,22 @@ public sealed class ExternalEditorDetectorTests : IDisposable
     }
 
     [Fact]
+    public void WindowsDetector_FindsTraeCnQoderAndRider()
+    {
+        var traeCn = Touch("Programs", "Trae CN", "Trae CN.exe");
+        var qoderCn = Touch("Programs", "Qoder CN", "Qoder CN.exe");
+        var qoder = Touch("Programs", "Qoder", "Qoder.exe");
+        var rider = Touch("JetBrains", "Rider 2024.3", "bin", "rider64.exe");
+        var found = WindowsExternalEditorDetector.ScanIn(_root, _root, _root);
+        Assert.Contains(found, info => info.Name == "Trae CN" && info.Path == traeCn);
+        Assert.Contains(found, info => info.Name == "Qoder" && info.Path == qoderCn);
+        Assert.Contains(found, info => info.Name == "Qoder" && info.Path == qoder);
+        Assert.Contains(found, info => info.Name == "Rider" && info.Path == rider);
+        Assert.Single(found, info => info.Name == "Trae CN");
+        Assert.Single(found, info => info.Path == rider);
+    }
+
+    [Fact]
     public void WindowsDetector_DeduplicatesMissingAndDuplicatePaths()
     {
         var code = Touch("Programs", "Microsoft VS Code", "Code.exe");

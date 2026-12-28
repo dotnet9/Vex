@@ -38,11 +38,14 @@ public sealed class WindowsExternalEditorDetector : IExternalEditorDetector
             ("Sublime Text", Path.Combine(programFiles, "Sublime Text", "sublime_text.exe")),
             ("Notepad++", Path.Combine(programFiles, "Notepad++", "notepad++.exe")),
             ("Trae", Path.Combine(home, "Programs", "Trae", "Trae.exe")),
+            ("Trae CN", Path.Combine(home, "Programs", "Trae CN", "Trae CN.exe")),
             ("Trae CN", Path.Combine(home, "Programs", "Trae CN", "Trae.exe")),
+            ("Qoder", Path.Combine(home, "Programs", "Qoder CN", "Qoder CN.exe")),
+            ("Qoder", Path.Combine(home, "Programs", "Qoder", "Qoder.exe")),
             ("Visual Studio", Path.Combine(programFilesX86, "Microsoft Visual Studio", "Installer", "vswhere.exe")),
         };
-        candidates.AddRange(IdeaCandidates(Path.Combine(home, "JetBrains", "Toolbox", "apps")));
-        candidates.AddRange(IdeaCandidates(Path.Combine(programFiles, "JetBrains")));
+        candidates.AddRange(JetBrainsCandidates(Path.Combine(home, "JetBrains", "Toolbox", "apps")));
+        candidates.AddRange(JetBrainsCandidates(Path.Combine(programFiles, "JetBrains")));
         var results = new List<ExternalEditorInfo>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var candidate in candidates)
@@ -57,7 +60,7 @@ public sealed class WindowsExternalEditorDetector : IExternalEditorDetector
         return results;
     }
 
-    private static IEnumerable<(string Name, string Path)> IdeaCandidates(string baseDirectory)
+    private static IEnumerable<(string Name, string Path)> JetBrainsCandidates(string baseDirectory)
     {
         if (!Path.IsPathFullyQualified(baseDirectory) || !Directory.Exists(baseDirectory)) yield break;
         foreach (var directory in Directory.EnumerateDirectories(baseDirectory, "bin", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, MaxRecursionDepth = 5, AttributesToSkip = FileAttributes.ReparsePoint }))
@@ -65,6 +68,8 @@ public sealed class WindowsExternalEditorDetector : IExternalEditorDetector
             if (!directory.EndsWith("bin", StringComparison.OrdinalIgnoreCase)) continue;
             var idea = Path.Combine(directory, "idea64.exe");
             if (File.Exists(idea)) yield return ("IntelliJ IDEA", idea);
+            var rider = Path.Combine(directory, "rider64.exe");
+            if (File.Exists(rider)) yield return ("Rider", rider);
         }
     }
 
