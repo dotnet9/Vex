@@ -128,7 +128,7 @@ public sealed class GitWorkspaceFlowTests
         }
         finally
         {
-            directory.Delete(true);
+            DeleteTree(directory);
         }
     }
 
@@ -230,7 +230,7 @@ public sealed class GitWorkspaceFlowTests
         {
             vm.Git.Close();
             vm.StopWatching();
-            directory.Delete(true);
+            DeleteTree(directory);
         }
     }
 
@@ -560,7 +560,23 @@ public sealed class GitWorkspaceFlowTests
             vm.StopWatching();
             foreach (var file in directory.EnumerateFiles("*", SearchOption.AllDirectories))
                 if (file.IsReadOnly) file.IsReadOnly = false;
-            directory.Delete(true);
+            DeleteTree(directory);
+        }
+    }
+
+    private static void DeleteTree(DirectoryInfo directory)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                directory.Delete(true);
+                return;
+            }
+            catch (IOException) when (attempt < 10)
+            {
+                System.Threading.Thread.Sleep(200);
+            }
         }
     }
 }
