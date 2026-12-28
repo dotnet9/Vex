@@ -131,6 +131,11 @@ public sealed class GuideBarTests
                 Pump(platform, clock, 4);
                 Click("guide-primary");
                 Assert.True(vm.GuideMode is "result" or "final");
+                if (step >= 1)
+                {
+                    var ghost = root.RootElement.ByClass("guide-ghost");
+                    Assert.True(ghost.TextContent.StartsWith("←", StringComparison.Ordinal), $"result card previous button should carry the arrow prefix: {ghost.TextContent}");
+                }
                 Click("guide-primary");
                 if (step < 5)
                 {

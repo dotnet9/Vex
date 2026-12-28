@@ -486,7 +486,7 @@
             {
                 <div class="upd-pop" role="dialog" aria-label="@T(Lang.TitleBar.HelpChangelog)">
                     <div class="upd-pop-head">
-                        <text class="upd-pop-ver">@Vm.UpdateVersionText</text>
+                        <text class="upd-pop-ver">@Vm.T(Lang.UpdateWindowView.UpdateBubbleTitleFormat, Vm.UpdateVersionText)</text>
                         <text class="upd-pop-date">@(_changelog?.Date ?? string.Empty)</text>
                     </div>
                     <div class="upd-pop-body">

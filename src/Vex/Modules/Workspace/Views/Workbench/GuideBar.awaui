@@ -26,7 +26,7 @@
         {
             @if (Vm.GuideStep > 0)
             {
-                <Button Class="guide-btn guide-ghost" @onclick="() => Vm.PreviousGuideStep()">@T(Lang.GuideBar.GuidePrevious)</Button>
+                <Button Class="guide-btn guide-ghost" @onclick="() => Vm.PreviousGuideStep()">@(Vm.GuideMode is "result" or "final" ? "← " : null)@T(Lang.GuideBar.GuidePrevious)</Button>
             }
             @if (Vm.GuideMode is "result" or "final" && Vm.GuideStep >= Vm.GuideStepCount - 1)
             {

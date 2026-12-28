@@ -88,34 +88,30 @@ public sealed partial class UpdateWindowView
 
     private string PhaseTitle() => _phase.Value switch
     {
-        Phase.Checking => T(Lang.UpdateWindowView.UpdateCheck),
-        Phase.Current => T(Lang.AboutPane.UpdateLatestFormat).Replace("{0}", _latestVersion.Value),
-        Phase.Available => T(Lang.WorkbenchViewModel.UpdateAvailableFormat).Replace("{0}", _latestVersion.Value),
-        Phase.Downloading => T(Lang.UpdateWindowView.UpdateDownloading),
-        Phase.Ready => T(Lang.UpdateWindowView.UpdateReady),
+        Phase.Checking => T(Lang.UpdateWindowView.UpdateCheckingTitle),
+        Phase.Current => T(Lang.UpdateWindowView.UpdateUpToDateTitle),
+        Phase.Available => Vm.T(Lang.UpdateWindowView.UpdateAvailableTitle, _latestVersion.Value),
+        Phase.Downloading => Vm.T(Lang.UpdateWindowView.UpdateDownloadingTitleFormat, _latestVersion.Value),
+        Phase.Ready => T(Lang.UpdateWindowView.UpdateDownloadComplete),
         Phase.Failed => T(Lang.AboutPane.UpdateDownloadFailed),
-        _ => T(Lang.UpdateWindowView.UpdateCheck),
+        _ => T(Lang.UpdateWindowView.UpdateCheckingTitle),
     };
 
-    private string PhaseDetail()
+    private string PhaseDetail() => _phase.Value switch
     {
-        var detail = _phase.Value switch
-        {
-            Phase.Current => T(Lang.UpdateWindowView.UpdateUpToDateDetail),
-            Phase.Available => T(Lang.UpdateWindowView.UpdateAvailableDetail),
-            Phase.Downloading => T(Lang.UpdateWindowView.UpdateDownloadingDetail),
-            Phase.Ready => T(Lang.UpdateWindowView.UpdateReadyDetail),
-            Phase.Failed => T(Lang.UpdateWindowView.UpdateFailedDetail),
-            _ => T(Lang.UpdateWindowView.UpdateCheckingDetail),
-        };
-        return FormattableString.Invariant($"{detail} · v{CurrentVersion}");
-    }
+        Phase.Current => Vm.T(Lang.UpdateWindowView.UpdateCurrentVersion, _latestVersion.Value),
+        Phase.Available => Vm.T(Lang.UpdateWindowView.UpdateCurrentVersionNote, CurrentVersion),
+        Phase.Downloading => T(Lang.UpdateWindowView.UpdateDownloadingDetail),
+        Phase.Ready => Vm.T(Lang.UpdateWindowView.UpdateReadyVerifiedFormat, _latestVersion.Value),
+        Phase.Failed => T(Lang.UpdateWindowView.UpdateFailedDetail),
+        _ => T(Lang.UpdateWindowView.UpdateConnecting),
+    };
 
     private string ProgressStyle() => FormattableString.Invariant($"width:{Math.Clamp(_progressPercent.Value, 0, 100):F0}%;");
 
     private string PrimaryLabel() => _phase.Value switch
     {
-        Phase.Available => T(Lang.UpdateWindowView.UpdateDownload),
+        Phase.Available => T(Lang.UpdateWindowView.UpdateUpgradeNow),
         Phase.Ready => T(Lang.UpdateWindowView.UpdateInstall),
         Phase.Failed => T(Lang.UpdateWindowView.UpdateRetry),
         _ => T(Lang.UpdateWindowView.UpdateCheck),
@@ -211,7 +207,7 @@ public sealed partial class UpdateWindowView
                 _progressPercent.Value = percent;
                 _progressText.Value = Vm.T(Lang.AboutPane.UpdateProgressFormat, $"{percent:F0}% · {speed}");
                 Vm.SetUpdateDownloadProgress(_progressText.Peek());
-                if (ticks % 4 == 0) Vm.SetUpdateStatus(Vm.T(Lang.UpdateWindowView.UpdatePillDownloadingFormat, _latestVersion.Value) + " " + percent + "%", _downloadUrl, _latestVersion.Value);
+                if (ticks % 4 == 0) Vm.SetUpdateStatus(Vm.T(Lang.UpdateWindowView.UpdatePillDownloadingFormat, percent.ToString(System.Globalization.CultureInfo.InvariantCulture)), _downloadUrl, _latestVersion.Value);
             });
             _progressText.Value = Vm.T(Lang.AboutPane.UpdateProgressFormat, "0% · 0 B/s");
             _expectedSha = await UpdateCheckService.DownloadVerifiedAsync(url, file.Path, progress);
