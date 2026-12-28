@@ -29,6 +29,9 @@ public sealed partial class AboutPane
 
     protected override void OnMount()
     {
+        ThirdPartyItems = ThirdPartySources
+            .Select(item => (Name: item.Name.StartsWith("Lang.", StringComparison.Ordinal) ? Vm.T(item.Name) : item.Name, item.License, item.Url))
+            .ToArray();
         _currentVersion = Assembly.GetExecutingAssembly().GetName().Version is { } v
             ? $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}"
             : "0.0.0";
@@ -70,10 +73,10 @@ public sealed partial class AboutPane
 
     private readonly State<bool> _licensesVisible = new(false);
 
-    private static readonly (string Name, string License, string Url)[] ThirdPartyItems =
+    private static readonly (string Name, string License, string Url)[] ThirdPartySources =
     [
-        (Lang.AboutPane.AboutComponentAwAui, string.Empty, "https://www.nuget.org/packages/AwAUI"),
-        (Lang.AboutPane.AboutComponentArc, string.Empty, "https://www.nuget.org/packages/AwAUI.Arc.Markdown"),
+        (Lang.AboutPane.AboutComponentAwAui, string.Empty, string.Empty),
+        (Lang.AboutPane.AboutComponentArc, string.Empty, string.Empty),
         ("Mermaider", string.Empty, "https://www.nuget.org/packages/Mermaider"),
         ("CSharpMath", string.Empty, "https://github.com/verybadcat/CSharpMath"),
         ("SkiaSharp", string.Empty, "https://github.com/mono/SkiaSharp"),
@@ -87,6 +90,8 @@ public sealed partial class AboutPane
         ("VC-LTL", "MIT", "https://github.com/Chuyu-Team/VC-LTL"),
         ("YY-Thunks", "MIT", "https://github.com/Chuyu-Team/YY-Thunks"),
     ];
+
+    private (string Name, string License, string Url)[] ThirdPartyItems { get; set; } = [];
 
     private void ShowLicenses() => _licensesVisible.Value = true;
 

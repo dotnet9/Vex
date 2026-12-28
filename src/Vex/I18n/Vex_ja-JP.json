@@ -1281,10 +1281,10 @@
       "AboutWebsiteLabel": "リンク",
       "AboutBrandLabel": "ブランド",
       "AboutBrandName": "CodeWF",
-      "AboutDescription": "維刻 Vex — AwAUI リライトライン",
+      "AboutDescription": "Windows・Linux・macOS 向けの Markdown 執筆スペース。",
       "AboutVexTitle": "Vex について",
-      "AboutComponentAwAui": "AwAUI（UI フレームワークとエコシステム）",
-      "AboutComponentArc": "AwA.Arc（Markdown / ハイライト / Mermaid レンダリング）",
+      "AboutComponentAwAui": "Avalonia（UI フレームワークとエコシステム）",
+      "AboutComponentArc": "Avalonia（Markdown、コードハイライトと Mermaid レンダリング）",
       "Website": "公式サイト",
       "About": "Vex について",
       "AboutCheckUpdate": "更新を確認",
@@ -1316,10 +1316,10 @@
       "UpdateNoAsset": "このプラットフォームのインストーラーは未提供",
       "UpdateError": "確認失敗：{0}",
       "UpdateProgressFormat": "ダウンロード中 {0}",
-      "AboutFullName": "維刻 Vex",
+      "AboutFullName": "维刻 Vex",
       "AboutLicenseValue": "MIT License",
       "AboutFramework": "Avalonia / .NET",
-      "AboutCopyrightValue": "Copyright © 2026 CodeWF · 維刻 Vex"
+      "AboutCopyrightValue": "Copyright © 2026 CodeWF · 维刻 Vex"
     },
     "ReleaseTags": {
       "UpdateTagNew": "新規",

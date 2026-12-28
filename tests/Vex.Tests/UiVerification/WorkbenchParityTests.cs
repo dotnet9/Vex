@@ -1180,8 +1180,33 @@ public sealed partial class WorkbenchParityTests : IDisposable
             Assert.Contains(vm.T(Lang.AboutPane.AboutShortSlogan), aboutBox.TextContent);
             Assert.Contains(vm.T(Lang.AboutPane.AboutLicenseValue), aboutBox.TextContent);
             Assert.Contains(vm.T(Lang.AboutPane.AboutCopyrightValue), aboutBox.TextContent);
+            Assert.Contains(vm.T(Lang.AboutPane.AboutFramework), aboutBox.TextContent);
+            Assert.DoesNotContain("AwAUI", aboutBox.TextContent);
+            Assert.DoesNotContain("AwA.Arc", aboutBox.TextContent);
+            Assert.DoesNotContain("StreamMark", aboutBox.TextContent);
             Assert.NotNull(aboutBox.ByClass("about-version-badge"));
             Capture("21-dlg-about");
+            Click(aboutBox.ByClass("about-license-link"));
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return root.RootElement.ByClass("about-box").CollectByClass("about-license-row").Count > 0;
+            }, TimeSpan.FromSeconds(2)));
+            var licenseBox = root.RootElement.ByClass("about-box");
+            Assert.Contains(vm.T(Lang.AboutPane.AboutComponentAwAui), licenseBox.TextContent);
+            Assert.Contains(vm.T(Lang.AboutPane.AboutComponentArc), licenseBox.TextContent);
+            Assert.DoesNotContain("Lang.AboutPane.AboutComponent", licenseBox.TextContent);
+            Assert.DoesNotContain("AwAUI", licenseBox.TextContent);
+            Assert.DoesNotContain("AwA.Arc", licenseBox.TextContent);
+            Assert.DoesNotContain("StreamMark", licenseBox.TextContent);
+            Click(licenseBox.ByClass("about-close"));
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return root.RootElement.ByClass("about-box").CollectByClass("about-license-row").Count == 0;
+            }, TimeSpan.FromSeconds(2)));
             Click(root.RootElement.CollectByClass("about-close")[0]);
             var lockedExport = Path.Combine(directory.FullName, "locked-export.md");
             File.WriteAllText(lockedExport, "x");

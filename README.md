@@ -4,7 +4,7 @@
 
 # 维刻 Vex
 
-基于 AwAUI 引擎的本地 Markdown 写作工作区。
+基于 Avalonia 的本地 Markdown 写作工作区。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
