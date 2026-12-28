@@ -183,7 +183,7 @@
         background-color: var(--panel);
         border-bottom: 1px solid var(--line);
     }
-    .template-header .template-close {
+    .template-window .template-header .template-close {
         width: 46px;
         height: 32px;
         min-width: 46px;
@@ -195,7 +195,7 @@
         background-color: transparent;
     }
     .template-close-icon { width: 14px; height: 14px; }
-    .template-header .template-close:hover { background-color: var(--danger); color: var(--accent-fg); }
+    .template-window .template-header .template-close:hover { background-color: var(--danger); color: var(--accent-fg); }
     .template-body { display: flex; flex: 1; min-height: 0; }
     .template-column, .template-preview-col, .template-form {
         display: flex;

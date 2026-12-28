@@ -82,7 +82,7 @@
         overflow: hidden;
     }
 
-    .deck .deck-exit, .deck .deck-zoom-reset, .deck .deck-mode {
+    .ws-frame .deck .deck-exit, .ws-frame .deck .deck-zoom-reset, .ws-frame .deck .deck-mode {
         background-color: transparent;
         border: none;
         min-height: 26px;
@@ -93,11 +93,11 @@
         color: var(--fg);
     }
 
-    .deck .deck-exit {
+    .ws-frame .deck .deck-exit {
         border-radius: var(--vex-radius-xs);
     }
 
-    .deck .deck-exit:hover, .deck .deck-item:hover, .deck .deck-mode:hover {
+    .ws-frame .deck .deck-exit:hover, .ws-frame .deck .deck-item:hover, .ws-frame .deck .deck-mode:hover {
         background-color: var(--hover);
     }
 
@@ -144,7 +144,7 @@
         border-left: 1px solid var(--line);
     }
 
-    .deck-outline .deck-item {
+    .deck .deck-outline .deck-item {
         width: 100%;
         height: 44px;
         border-radius: 0;
@@ -157,7 +157,7 @@
         font-weight: 400;
     }
 
-    .deck-outline .deck-item.selected {
+    .deck .deck-outline .deck-item.selected {
         background-color: var(--accent-soft);
         color: var(--accent);
     }
@@ -189,12 +189,12 @@
         z-index: 10;
     }
 
-    .deck-modes .deck-mode {
+    .deck .deck-modes .deck-mode {
         padding: 0 14px;
         border-radius: 14px;
     }
 
-    .deck-modes .deck-mode.on {
+    .deck .deck-modes .deck-mode.on {
         background-color: var(--paper);
         color: var(--accent);
         font-weight: 600;

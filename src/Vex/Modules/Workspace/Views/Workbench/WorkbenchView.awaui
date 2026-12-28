@@ -735,17 +735,6 @@
         font-size: 12px;
     }
 
-    .notice-x {
-        width: 26px;
-        min-width: 26px;
-        min-height: 26px;
-        padding: 0;
-        border: none;
-        border-radius: 6px;
-        font-size: 14px;
-        background-color: transparent;
-    }
-
     .ws-root .notice-row .notice-act {
         font-weight: 400;
         line-height: 1.6;
@@ -758,10 +747,15 @@
     }
 
     .ws-root .notice-row .notice-x {
-        font-weight: 400;
-        line-height: 1;
+        width: 26px;
+        min-width: 26px;
+        min-height: 26px;
+        padding: 0;
         border: none;
         border-radius: 6px;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1;
         background-color: transparent;
     }
 

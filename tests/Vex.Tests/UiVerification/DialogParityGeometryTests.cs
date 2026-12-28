@@ -192,6 +192,162 @@ public sealed class DialogParityGeometryTests : IDisposable
     }
 
     [Fact]
+    public void OverlayCloseButtonsComputeTransparentChromeWithoutPill()
+    {
+        var (root, vm, window, platform, clock) = Mount();
+        vm.ThemeService.SetPalette("indigo");
+        vm.ThemeService.Set("light");
+        Pump(platform, clock, 4);
+        OpenHeadingDocument(vm, platform, clock, root);
+
+        vm.RunCommand("help.about");
+        Pump(platform, clock, 10);
+        WaitFor(root, platform, clock, "about-box");
+        var aboutClose = Assert.Single(root.RootElement.CollectByClass("about-close"));
+        Assert.Equal(46, aboutClose.GetBoundingClientRect().Width);
+        Assert.Equal(32, aboutClose.GetBoundingClientRect().Height);
+        Assert.Equal("8px", Style(aboutClose, "BorderTopLeftRadius"));
+        Assert.Equal("None", Style(aboutClose, "BorderTopStyle"));
+        Assert.Equal("0px", Style(aboutClose, "PaddingLeft"));
+        var frame = window.Framebuffer;
+        Assert.NotNull(frame);
+        var buttonRect = aboutClose.GetBoundingClientRect();
+        var pixel = frame.GetPixel((int)buttonRect.X + 8, (int)(buttonRect.Y + buttonRect.Height / 2));
+        Assert.True(Math.Abs(pixel.R * 255f - 242f) <= 2f && Math.Abs(pixel.G * 255f - 242f) <= 2f && Math.Abs(pixel.B * 255f - 242f) <= 2f,
+            "about-close renders pill background " + pixel + ", expected transparent over panel 242,242,242");
+        Assert.Equal(46, aboutClose.GetBoundingClientRect().Width);
+        Assert.Equal(32, aboutClose.GetBoundingClientRect().Height);
+        Click(root, window, "about-close");
+        WaitForAbsent(root, platform, clock, "about-box");
+
+        vm.RunCommand("file.templates");
+        Pump(platform, clock, 10);
+        WaitFor(root, platform, clock, "template-window");
+        var templateClose = Assert.Single(root.RootElement.CollectByClass("template-close"));
+        Assert.Equal("8px", Style(templateClose, "BorderTopLeftRadius"));
+        Assert.Equal("None", Style(templateClose, "BorderTopStyle"));
+        Assert.Equal(46, templateClose.GetBoundingClientRect().Width);
+        Assert.Equal(32, templateClose.GetBoundingClientRect().Height);
+        Click(root, window, "template-close");
+        WaitForAbsent(root, platform, clock, "template-window");
+
+        vm.OpenFind(false);
+        Pump(platform, clock, 10);
+        WaitFor(root, platform, clock, "find-bar");
+        var findClose = Assert.Single(root.RootElement.CollectByClass("find-close"));
+        Assert.Equal("3px", Style(findClose, "BorderTopLeftRadius"));
+        Assert.Equal("None", Style(findClose, "BorderTopStyle"));
+        Assert.Equal(32, findClose.GetBoundingClientRect().Width);
+        Assert.Equal(31, findClose.GetBoundingClientRect().Height);
+        var findMode = Assert.Single(root.RootElement.CollectByClass("find-mode"));
+        Assert.Equal(118, findMode.GetBoundingClientRect().Width);
+        var findOption = Assert.Single(root.RootElement.CollectByClass("find-case"));
+        Assert.Equal(29, findOption.GetBoundingClientRect().Width);
+        Assert.Equal(22, findOption.GetBoundingClientRect().Height);
+        Assert.Equal("Solid", Style(findOption, "BorderTopStyle"));
+        Click(root, window, "find-close");
+        WaitForAbsent(root, platform, clock, "find-bar");
+
+        vm.StartGuide();
+        Pump(platform, clock, 10);
+        WaitFor(root, platform, clock, "guide-card");
+        var guideClose = Assert.Single(root.RootElement.CollectByClass("guide-close"));
+        Assert.Equal("4px", Style(guideClose, "BorderTopLeftRadius"));
+        Assert.Equal("None", Style(guideClose, "BorderTopStyle"));
+        Assert.Equal("3px", Style(guideClose, "PaddingLeft"));
+        vm.ExitGuide();
+        WaitForAbsent(root, platform, clock, "guide-card");
+
+        vm.NotifySaveFailure(Path.Combine(_directory.FullName, "通知文档.md"));
+        Pump(platform, clock, 10);
+        WaitFor(root, platform, clock, "notice-row");
+        var noticeX = Assert.Single(root.RootElement.CollectByClass("notice-x"));
+        Assert.Equal("6px", Style(noticeX, "BorderTopLeftRadius"));
+        Assert.Equal("None", Style(noticeX, "BorderTopStyle"));
+        Assert.Equal("0px", Style(noticeX, "PaddingLeft"));
+        Assert.StartsWith("14", Style(noticeX, "FontSize"));
+        Assert.Equal(26, noticeX.GetBoundingClientRect().Width);
+        Assert.Equal(26, noticeX.GetBoundingClientRect().Height);
+        vm.ClearSaveFailure();
+        WaitForAbsent(root, platform, clock, "notice-row");
+
+        vm.StartPresentation();
+        Pump(platform, clock, 10);
+        WaitFor(root, platform, clock, "deck-exit");
+        var deckExit = Assert.Single(root.RootElement.CollectByClass("deck-exit"));
+        Assert.Equal("4px", Style(deckExit, "BorderTopLeftRadius"));
+        Assert.Equal("None", Style(deckExit, "BorderTopStyle"));
+        Assert.Equal("8px", Style(deckExit, "PaddingLeft"));
+        Assert.Equal(26, deckExit.GetBoundingClientRect().Height);
+        Click(root, window, "deck-exit");
+        WaitForAbsent(root, platform, clock, "deck-exit");
+    }
+
+    [Fact]
+    public void CloseButtonRulesKeepRootAncestorSpecificity()
+    {
+        Assert.True(TryFindRepoRoot(out var repo), "repository root not found");
+        var views = Path.Combine(repo, "src", "Vex", "Modules", "Workspace", "Views", "Workbench");
+        var about = File.ReadAllText(Path.Combine(views, "AboutPane.awaui"));
+        Assert.Contains(".about-root .about-titlebar .about-close {", about);
+        Assert.Contains(".about-root .about-titlebar .about-close:hover", about);
+        var templates = File.ReadAllText(Path.Combine(views, "TemplateCenter.awaui"));
+        Assert.Contains(".template-window .template-header .template-close {", templates);
+        Assert.Contains(".template-window .template-header .template-close:hover", templates);
+        var guide = File.ReadAllText(Path.Combine(views, "GuideBar.awaui"));
+        Assert.Contains(".guide-card .guide-meta .guide-close {", guide);
+        Assert.Contains(".guide-card .guide-meta .guide-close:hover", guide);
+        var find = File.ReadAllText(Path.Combine(views, "FindBar.awaui"));
+        Assert.Contains(".main-column .find-bar .aw-button {", find);
+        Assert.Contains(".main-column .find-bar .aw-button:hover", find);
+        Assert.Contains(".main-column .find-bar .find-option {", find);
+        var deck = File.ReadAllText(Path.Combine(views, "PresentationBar.awaui"));
+        Assert.Contains(".ws-frame .deck .deck-exit", deck);
+        Assert.Contains(".ws-frame .deck .deck-mode:hover", deck);
+        var workbench = File.ReadAllText(Path.Combine(views, "WorkbenchView.awaui"));
+        Assert.Contains(".ws-root .notice-row .notice-x {", workbench);
+        Assert.DoesNotContain(".notice-x {", workbench.Replace(".ws-root .notice-row .notice-x {", string.Empty, StringComparison.Ordinal));
+    }
+
+    private static Element WaitFor(UIRoot root, HeadlessPlatform platform, ManualUIClock clock, string className)
+    {
+        Assert.True(SpinWait.SpinUntil(() =>
+        {
+            Pump(platform, clock, 2);
+            return root.RootElement.CollectByClass(className).Count > 0;
+        }, TimeSpan.FromSeconds(7)), "missing " + className);
+        return root.RootElement.ByClass(className);
+    }
+
+    private static void WaitForAbsent(UIRoot root, HeadlessPlatform platform, ManualUIClock clock, string className)
+    {
+        Assert.True(SpinWait.SpinUntil(() =>
+        {
+            Pump(platform, clock, 2);
+            return root.RootElement.CollectByClass(className).Count == 0;
+        }, TimeSpan.FromSeconds(7)), "lingering " + className);
+    }
+
+    private static void OpenHeadingDocument(WorkbenchViewModel vm, HeadlessPlatform platform, ManualUIClock clock, UIRoot root)
+    {
+        var path = Path.Combine(Directory.CreateTempSubdirectory("vex-dialog-geom-doc-").FullName, "演示文档.md");
+        File.WriteAllText(path, "# 第一主题\n\n正文段落。\n\n# 第二主题\n\n更多正文。\n");
+        vm.OpenPathAsync(path).GetAwaiter().GetResult();
+        Pump(platform, clock, 6);
+    }
+
+    private static bool TryFindRepoRoot(out string repo)
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "src")))
+        {
+            directory = directory.Parent;
+        }
+        repo = directory?.FullName ?? string.Empty;
+        return directory is not null;
+    }
+
+    [Fact]
     public void RenameDialogMatchesPrototypeChrome()
     {
         var (root, vm, _, platform, clock) = Mount();

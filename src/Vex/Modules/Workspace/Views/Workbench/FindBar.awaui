@@ -104,7 +104,7 @@
         padding: 0;
         min-height: 0;
     }
-    .find-bar .aw-button {
+    .main-column .find-bar .aw-button {
         padding: 0;
         width: 32px;
         height: 31px;
@@ -118,21 +118,21 @@
         background-color: transparent;
         color: var(--fg);
     }
-    .find-bar .aw-button:hover { background-color: var(--hover); }
-    .find-bar .find-mode { width: 118px; }
+    .main-column .find-bar .aw-button:hover { background-color: var(--hover); }
+    .main-column .find-bar .find-mode { width: 118px; }
     .find-caret { width: 13px; height: 13px; }
     .find-icon { width: 14px; height: 14px; }
-    .find-bar .find-option { width: 29px; height: 22px; font-weight: 600; border: 1px solid var(--line); }
-    .find-bar .find-option.on { color: var(--accent); background-color: var(--accent-soft); border-color: var(--accent); }
+    .main-column .find-bar .find-option { width: 29px; height: 22px; font-weight: 600; border: 1px solid var(--line); }
+    .main-column .find-bar .find-option.on { color: var(--accent); background-color: var(--accent-soft); border-color: var(--accent); }
     .find-actions { width: 200px; padding-left: 6px; }
     .find-actions .find-close { margin-left: auto; }
-    .find-actions .replace-all { width: 44px; }
-    .find-actions .replace-one { width: 110px; margin-left: auto; }
+    .find-bar .find-actions .replace-all { width: 44px; }
+    .find-bar .find-actions .replace-one { width: 110px; margin-left: auto; }
     .find-count { font-size: 11px; color: var(--muted); margin: 0 4px; }
     .find-error { color: var(--danger); font-size: 11px; }
     @media (max-width: 1000px) {
-        .find-bar .find-mode { width: 80px; }
+        .main-column .find-bar .find-mode { width: 80px; }
         .find-actions { width: 128px; }
-        .find-actions .replace-one { width: 75px; }
+        .find-bar .find-actions .replace-one { width: 75px; }
     }
 </style>

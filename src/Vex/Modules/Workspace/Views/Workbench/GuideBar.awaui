@@ -110,7 +110,7 @@
         letter-spacing: -0.02em;
     }
 
-    .guide-meta .guide-close {
+    .guide-card .guide-meta .guide-close {
         padding: 3px;
         border: none;
         border-radius: var(--vex-radius-xs);
@@ -120,7 +120,7 @@
         line-height: 1;
     }
 
-    .guide-meta .guide-close:hover {
+    .guide-card .guide-meta .guide-close:hover {
         background-color: var(--hover);
         color: var(--fg);
     }
