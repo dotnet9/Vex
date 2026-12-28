@@ -1332,10 +1332,10 @@
       "UpdateTagOpt": "改善",
       "UpdateTagFix": "修正",
       "UpdateTagRemove": "削除",
-      "UpdateTagSourceNew": "新增",
-      "UpdateTagSourceOpt": "优化",
-      "UpdateTagSourceFix": "修复",
-      "UpdateTagSourceRemove": "删除"
+      "UpdateTagSourceNew": "新機能",
+      "UpdateTagSourceOpt": "改善",
+      "UpdateTagSourceFix": "修正",
+      "UpdateTagSourceRemove": "削除"
     },
     "SpanTools": {
       "PrefDone": "完了",

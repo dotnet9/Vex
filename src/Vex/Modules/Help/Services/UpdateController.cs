@@ -29,7 +29,7 @@ public enum UpdateFailureKind
     Download,
 }
 
-public sealed record UpdateReleaseEntry(string Tag, string Text);
+public sealed record UpdateReleaseEntry(string Tag, string Label, string Text);
 
 public sealed record UpdateReleaseSection(string Version, string Date, IReadOnlyList<UpdateReleaseEntry> Entries);
 
@@ -54,6 +54,10 @@ public sealed class UpdateController
             UpdateCheckService.UpdateAssetTemplate);
         _uiContext = SynchronizationContext.Current;
     }
+
+    public string? ChangelogLanguage { get; set; }
+
+    public IReadOnlyDictionary<string, string> ChangelogMarkers { get; set; } = new Dictionary<string, string>();
 
     public UpdatePhase Phase { get; private set; } = UpdatePhase.Idle;
 
@@ -164,7 +168,10 @@ public sealed class UpdateController
             RateLimited = false;
             LatestVersion = result.LatestVersion;
             DownloadUrl = result.MatchedAsset?.DownloadUrl;
-            NewerReleases = ParseNewerReleases(Vex.Core.Services.UpdateChangelog.LoadInstalled(), _currentVersion);
+            NewerReleases = ParseNewerReleases(
+                Vex.Core.Services.UpdateChangelog.LoadInstalled(ChangelogLanguage),
+                _currentVersion,
+                ChangelogMarkers);
         }
         else
         {
@@ -315,15 +322,16 @@ public sealed class UpdateController
         }
     }
 
-    public static IReadOnlyList<UpdateReleaseSection> ParseNewerReleases(string? changelog, string currentVersion)
+    public static IReadOnlyList<UpdateReleaseSection> ParseNewerReleases(string? changelog, string currentVersion, IReadOnlyDictionary<string, string> markers)
     {
         var sections = new List<UpdateReleaseSection>();
         if (string.IsNullOrWhiteSpace(changelog) || string.IsNullOrWhiteSpace(currentVersion)) return sections;
+        changelog = changelog.Replace("\r\n", "\n");
         var pattern = new Regex(
             @"\n## V(?<version>\d+(?:\.\d+)+)（(?<date>[^）\n]+)）\n(?<body>[\s\S]*?)(?=\n## V\d+(?:\.\d+)+（|$)",
             RegexOptions.Compiled);
         var entryPattern = new Regex(
-            @"^- (?:[^\[]*)\[(?<tag>新增|优化|修复|删除)\]-(?<text>.*)$",
+            @"^- (?:[^\[]*)\[(?<tag>" + string.Join("|", markers.Keys.Select(Regex.Escape)) + @")\]-(?<text>.*)$",
             RegexOptions.Compiled);
         foreach (Match match in pattern.Matches("\n" + changelog))
         {
@@ -336,8 +344,8 @@ public sealed class UpdateController
                 if (line.Length == 0) continue;
                 var entry = entryPattern.Match(line);
                 entries.Add(entry.Success
-                    ? new UpdateReleaseEntry(entry.Groups["tag"].Value, entry.Groups["text"].Value.Trim())
-                    : new UpdateReleaseEntry(string.Empty, line.StartsWith("- ", StringComparison.Ordinal) ? line[2..].Trim() : line));
+                    ? new UpdateReleaseEntry(markers[entry.Groups["tag"].Value], entry.Groups["tag"].Value, entry.Groups["text"].Value.Trim())
+                    : new UpdateReleaseEntry(string.Empty, string.Empty, line.StartsWith("- ", StringComparison.Ordinal) ? line[2..].Trim() : line));
             }
             sections.Add(new UpdateReleaseSection(version, match.Groups["date"].Value.Trim(), entries));
         }

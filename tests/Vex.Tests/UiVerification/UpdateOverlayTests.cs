@@ -38,6 +38,73 @@ public sealed class UpdateOverlayTests
         }
     }
 
+    [Fact]
+    public void ChangelogMarkersComeFromLanguageResources()
+    {
+        var markers = MarkersFor("en-US");
+        Assert.Equal("new", markers["New"]);
+        Assert.Equal("opt", markers["Improved"]);
+        Assert.Equal("fix", markers["Fixed"]);
+        Assert.Equal("remove", markers["Removed"]);
+        const string changelog = """
+            # Changelog
+
+            ## V99.0.0（2026-12-28）
+
+            - ✨[New]-Added feature entry.
+            - 🔨[Improved]-Improved entry.
+            - 🐛[Fixed]-Fixed entry.
+            - 🗑️[Removed]-Removed entry.
+            """;
+        var sections = UpdateController.ParseNewerReleases(changelog, "3.0.0.9", markers);
+        var entries = sections.Single().Entries;
+        Assert.Equal(["new", "opt", "fix", "remove"], entries.Select(entry => entry.Tag).ToArray());
+        Assert.Equal(["New", "Improved", "Fixed", "Removed"], entries.Select(entry => entry.Label).ToArray());
+    }
+
+    [Fact]
+    public void LocalizedChangelogFilesMatchSourceShape()
+    {
+        Assert.True(TryFindRepoRoot(out var root), "repository root not found");
+        var source = UpdateController.ParseNewerReleases(
+            File.ReadAllText(Path.Combine(root, "docs-bundle", "更新日志.md")), "0", MarkersFor("zh-CN"));
+        Assert.NotEmpty(source);
+        foreach (var culture in new[] { "zh-Hant", "en-US", "ja-JP" })
+        {
+            var path = Path.Combine(root, "docs-bundle", $"更新日志-{culture}.md");
+            Assert.True(File.Exists(path), "missing " + culture);
+            var localized = UpdateController.ParseNewerReleases(File.ReadAllText(path), "0", MarkersFor(culture));
+            Assert.Equal(source.Count, localized.Count);
+            Assert.Equal(
+                source.SelectMany(section => section.Entries).Select(entry => entry.Tag).ToArray(),
+                localized.SelectMany(section => section.Entries).Select(entry => entry.Tag).ToArray());
+            for (var i = 0; i < source.Count; i++)
+            {
+                Assert.Equal(source[i].Version, localized[i].Version);
+                Assert.Equal(source[i].Date, localized[i].Date);
+                Assert.Equal(source[i].Entries.Count, localized[i].Entries.Count);
+            }
+        }
+    }
+
+    private static IReadOnlyDictionary<string, string> MarkersFor(string culture)
+    {
+        var i18n = new I18nService();
+        i18n.SetCulture(culture);
+        return ChangelogMarkers.For(i18n);
+    }
+
+    private static bool TryFindRepoRoot(out string root)
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "src")))
+        {
+            directory = directory.Parent;
+        }
+        root = directory?.FullName ?? string.Empty;
+        return directory is not null;
+    }
+
     private sealed class RedirectHandler : HttpMessageHandler
     {
         public string Mode = "forbidden";
@@ -336,13 +403,13 @@ public sealed class UpdateOverlayTests
     public void ParseNewerReleasesFiltersTypedEntriesNewestFirst()
     {
         var changelog = "# 更新日志\n\n## V9.0.0（2026-02-01）\n\n- ✨[新增]-顶层条目一。\n- 🔨[优化]-顶层条目二。\n- 🐛[修复]-顶层条目三。\n- 🔥[删除]-顶层条目四。\n- [注意]-普通条目原样保留。\n\n## V8.5.0（2026-01-01）\n\n- ✨[新增]-较早条目。\n\n## V3.0.0.9（2025-12-01）\n\n- ✨[新增]-当前版本条目。\n";
-        var sections = UpdateController.ParseNewerReleases(changelog, "3.0.0.9");
+        var sections = UpdateController.ParseNewerReleases(changelog, "3.0.0.9", MarkersFor("zh-CN"));
         Assert.Equal(2, sections.Count);
         Assert.Equal("9.0.0", sections[0].Version);
         Assert.Equal("8.5.0", sections[1].Version);
         Assert.Equal("2026-02-01", sections[0].Date);
         Assert.Equal(
-            [("新增", "顶层条目一。"), ("优化", "顶层条目二。"), ("修复", "顶层条目三。"), ("删除", "顶层条目四。")],
+            [("new", "顶层条目一。"), ("opt", "顶层条目二。"), ("fix", "顶层条目三。"), ("remove", "顶层条目四。")],
             sections[0].Entries.Take(4).Select(e => (e.Tag, e.Text)).ToArray());
         Assert.Equal("[注意]-普通条目原样保留。", sections[0].Entries[4].Text);
         Assert.Equal(string.Empty, sections[0].Entries[4].Tag);
@@ -351,8 +418,9 @@ public sealed class UpdateOverlayTests
     [Fact]
     public void ParseNewerReleasesIgnoresCurrentAndEmptyInput()
     {
-        Assert.Empty(UpdateController.ParseNewerReleases(null, "3.0.0.9"));
-        Assert.Empty(UpdateController.ParseNewerReleases("# 更新日志\n\n## V9.0.0（2026-02-01）\n\n- ✨[新增]-条目。\n", ""));
+        var markers = MarkersFor("zh-CN");
+        Assert.Empty(UpdateController.ParseNewerReleases(null, "3.0.0.9", markers));
+        Assert.Empty(UpdateController.ParseNewerReleases("# 更新日志\n\n## V9.0.0（2026-02-01）\n\n- ✨[新增]-条目。\n", "", markers));
     }
 
     [Fact]

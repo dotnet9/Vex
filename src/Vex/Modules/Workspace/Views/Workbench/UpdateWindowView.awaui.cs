@@ -192,22 +192,4 @@ public sealed partial class UpdateWindowView
             _busy = false;
         }
     }
-
-    private static string TagKey(string tag) => tag switch
-    {
-        "新增" => "new",
-        "优化" => "opt",
-        "修复" => "fix",
-        "删除" => "remove",
-        _ => string.Empty,
-    };
-
-    private string TagText(string tag) => tag switch
-    {
-        "新增" => T(Lang.ReleaseTags.UpdateTagNew),
-        "优化" => T(Lang.ReleaseTags.UpdateTagOpt),
-        "修复" => T(Lang.ReleaseTags.UpdateTagFix),
-        "删除" => T(Lang.ReleaseTags.UpdateTagRemove),
-        _ => tag,
-    };
 }

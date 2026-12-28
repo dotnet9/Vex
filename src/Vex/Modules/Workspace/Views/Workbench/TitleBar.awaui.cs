@@ -78,7 +78,10 @@ public sealed partial class TitleBar
         _updatePopOpen.Value = !_updatePopOpen.Peek();
         if (_updatePopOpen.Peek())
         {
-            _changelog = Vex.Core.Services.UpdateChangelog.Parse(Vex.Core.Services.UpdateChangelog.LoadInstalled(), Vm.UpdateVersionText);
+            _changelog = Vex.Core.Services.UpdateChangelog.Parse(
+                Vex.Core.Services.UpdateChangelog.LoadInstalled(Vm.I18n.Culture),
+                Vm.UpdateVersionText,
+                Vex.Modules.Help.Services.ChangelogMarkers.For(Vm.I18n));
         }
         Invalidate();
     }
@@ -90,7 +93,7 @@ public sealed partial class TitleBar
             ("new", Lang.TitleBar.UpdateGroupNew),
             ("opt", Lang.TitleBar.UpdateGroupOpt),
             ("fix", Lang.TitleBar.UpdateGroupFix),
-            ("rm", Lang.TitleBar.UpdateGroupRm),
+            ("remove", Lang.TitleBar.UpdateGroupRm),
         ];
         var list = new List<(string Key, string Title, IReadOnlyList<Vex.Core.Services.UpdateChangelogEntry> Entries)>();
         foreach (var (key, title) in titles)

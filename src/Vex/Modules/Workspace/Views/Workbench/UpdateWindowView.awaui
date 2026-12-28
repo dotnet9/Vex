@@ -52,9 +52,9 @@
                                     @foreach (var entry in section.Entries)
                                     {
                                         <div @key="entry.Text" class="update-entry">
-                                            @if (TagKey(entry.Tag) is { Length: > 0 } tagKey)
+                                            @if (!string.IsNullOrEmpty(entry.Tag))
                                             {
-                                                <span class="@("update-tag tag-" + tagKey)">@TagText(entry.Tag)</span>
+                                                <span class="@("update-tag tag-" + entry.Tag)">@entry.Label</span>
                                             }
                                             <text class="update-entry-text">@entry.Text</text>
                                         </div>

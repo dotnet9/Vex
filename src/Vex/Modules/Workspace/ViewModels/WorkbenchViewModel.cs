@@ -427,6 +427,8 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private void OnLanguageChanged()
     {
+        Update.ChangelogLanguage = _i18n.Culture;
+        Update.ChangelogMarkers = Vex.Modules.Help.Services.ChangelogMarkers.For(_i18n);
         LanguageVersion++;
         UpdatePaletteQuery(_paletteQuery);
         RaisePropertyChanged(nameof(LanguageVersion));
@@ -1199,6 +1201,8 @@ public sealed class WorkbenchViewModel : ObservableObject
         var controller = new UpdateController(
             version is null ? "0.0.0" : $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}",
             Vex.Modules.Help.Services.UpdateCheckService.CurrentAssetTemplate);
+        controller.ChangelogLanguage = _i18n.Culture;
+        controller.ChangelogMarkers = Vex.Modules.Help.Services.ChangelogMarkers.For(_i18n);
         controller.Changed += OnUpdateStateChanged;
         return controller;
     }

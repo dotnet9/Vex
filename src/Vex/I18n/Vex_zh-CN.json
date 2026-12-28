@@ -1335,7 +1335,7 @@
       "UpdateTagSourceNew": "新增",
       "UpdateTagSourceOpt": "优化",
       "UpdateTagSourceFix": "修复",
-      "UpdateTagSourceRemove": "删除"
+      "UpdateTagSourceRemove": "删除|移除"
     },
     "SpanTools": {
       "PrefDone": "完成",

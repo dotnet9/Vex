@@ -11,22 +11,20 @@ public sealed record UpdateChangelogSection(string Date, IReadOnlyList<UpdateCha
 
 public static class UpdateChangelog
 {
+    public const string KindNew = "new";
+    public const string KindOpt = "opt";
+    public const string KindFix = "fix";
+    public const string KindRemove = "remove";
+
+
     private static readonly Regex SectionRegex = new("^## V[^（]*（(?<date>[^）]*)）", RegexOptions.Multiline | RegexOptions.Compiled);
     private static readonly Regex ItemRegex = new("^- \\[[^]]+\\]-\\s*(?<text>.+)$", RegexOptions.Multiline | RegexOptions.Compiled);
     private static readonly Regex TagRegex = new("^- \\[(?<tag>[^]]+)\\]", RegexOptions.Multiline | RegexOptions.Compiled);
 
-    public static string GroupKey(string tag) => tag switch
-    {
-        "新增" => "new",
-        "优化" => "opt",
-        "修复" => "fix",
-        "移除" => "rm",
-        _ => "opt",
-    };
-
-    public static UpdateChangelogSection? Parse(string? markdown, string version)
+    public static UpdateChangelogSection? Parse(string? markdown, string version, IReadOnlyDictionary<string, string> markers)
     {
         if (string.IsNullOrWhiteSpace(markdown) || string.IsNullOrWhiteSpace(version)) return null;
+        markdown = markdown.Replace("\r\n", "\n");
         var normalized = version.TrimStart('v', 'V').Trim();
         foreach (var match in SectionRegex.Matches(markdown).Cast<Match>())
         {
@@ -42,16 +40,28 @@ public static class UpdateChangelog
                 var lineEnd = body.IndexOf('\n', lineStart) < 0 ? body.Length : body.IndexOf('\n', lineStart);
                 var tagMatch = TagRegex.Match(body[lineStart..lineEnd]);
                 var tag = tagMatch.Success ? tagMatch.Groups["tag"].Value : string.Empty;
-                entries.Add(new UpdateChangelogEntry(GroupKey(tag), item.Groups["text"].Value.Trim()));
+                entries.Add(new UpdateChangelogEntry(KindOf(markers, tag), item.Groups["text"].Value.Trim()));
             }
             return new UpdateChangelogSection(match.Groups["date"].Value, entries);
         }
         return null;
     }
 
-    public static string? LoadInstalled()
+    public static string KindOf(IReadOnlyDictionary<string, string> markers, string tag)
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "docs", "更新日志.md");
-        return File.Exists(path) ? File.ReadAllText(path) : null;
+        return markers.TryGetValue(tag, out var kind) ? kind : KindOpt;
+    }
+
+    public static string? LoadInstalled(string? culture)
+    {
+        var candidates = string.IsNullOrWhiteSpace(culture)
+            ? [Path.Combine("docs", "更新日志.md")]
+            : new[] { Path.Combine("docs", $"更新日志-{culture}.md"), Path.Combine("docs", "更新日志.md") };
+        foreach (var path in candidates)
+        {
+            var full = Path.Combine(AppContext.BaseDirectory, path);
+            if (File.Exists(full)) return File.ReadAllText(full);
+        }
+        return null;
     }
 }
