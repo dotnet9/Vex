@@ -437,7 +437,11 @@
             <div class="app-dialog table-preview">
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(Lang.DocumentGrid.TablePreview)</text>
-                    <Button Class="panel-close close-table" @onclick="CloseTable">@T(Lang.WorkbenchView.Close)</Button>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CloseTable">
+                        <svg class="dlg-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                        </svg>
+                    </Button>
                 </div>
                 <div class="dlg-body">
                     <DocumentGrid @key="(Pipeline.Services, Pipeline.ImageBaseUri)" Vm="@Vm" Table="@preview" Services="@Pipeline.Services" Style="@BuildCellStyle(true)" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" />

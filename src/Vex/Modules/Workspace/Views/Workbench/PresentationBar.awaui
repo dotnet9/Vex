@@ -93,6 +93,10 @@
         color: var(--fg);
     }
 
+    .deck .deck-exit {
+        border-radius: var(--vex-radius-xs);
+    }
+
     .deck .deck-exit:hover, .deck .deck-item:hover, .deck .deck-mode:hover {
         background-color: var(--hover);
     }

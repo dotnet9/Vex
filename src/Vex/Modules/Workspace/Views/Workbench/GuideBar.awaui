@@ -110,24 +110,19 @@
         letter-spacing: -0.02em;
     }
 
-    .guide-close {
-        flex: 0 0 28px;
-        width: 28px;
-        min-width: 28px;
-        height: 28px;
-        min-height: 28px;
-        padding: 0;
+    .guide-meta .guide-close {
+        padding: 3px;
         border: none;
-        border-radius: 50%;
+        border-radius: var(--vex-radius-xs);
         background-color: transparent;
         color: var(--muted);
-        font-size: 17px;
+        font-size: 18px;
         line-height: 1;
     }
 
-    .guide-close:hover {
-        background-color: var(--accent-soft);
-        color: var(--accent);
+    .guide-meta .guide-close:hover {
+        background-color: var(--hover);
+        color: var(--fg);
     }
 
     .guide-desc {

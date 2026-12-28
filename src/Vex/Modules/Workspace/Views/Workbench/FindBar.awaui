@@ -121,7 +121,7 @@
     .find-bar .aw-button:hover { background-color: var(--hover); }
     .find-bar .find-mode { width: 118px; }
     .find-caret { width: 13px; height: 13px; }
-    .find-icon { width: 19px; height: 19px; }
+    .find-icon { width: 14px; height: 14px; }
     .find-bar .find-option { width: 29px; height: 22px; font-weight: 600; border: 1px solid var(--line); }
     .find-bar .find-option.on { color: var(--accent); background-color: var(--accent-soft); border-color: var(--accent); }
     .find-actions { width: 200px; padding-left: 6px; }

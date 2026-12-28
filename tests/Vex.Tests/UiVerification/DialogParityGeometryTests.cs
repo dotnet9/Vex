@@ -122,6 +122,76 @@ public sealed class DialogParityGeometryTests : IDisposable
     }
 
     [Fact]
+    public void GitChooserAndTablePreviewClosesMatchDialogChrome()
+    {
+        var repoRoot = Path.Combine(_directory.FullName, "选择器仓库");
+        Directory.CreateDirectory(repoRoot);
+        Vex.Git.GitService.InitRepository(repoRoot);
+        using (var repo = new LibGit2Sharp.Repository(repoRoot))
+        {
+            repo.Config.Set("user.name", "维刻测试");
+            repo.Config.Set("user.email", "test@vex.local");
+        }
+        File.WriteAllText(Path.Combine(repoRoot, "基线.md"), "# 基线\n");
+        using (var git = new Vex.Git.GitService(repoRoot))
+        {
+            git.CommitPaths([Path.Combine(repoRoot, "基线.md")], "基线提交");
+        }
+
+        var (root, vm, window, platform, clock) = Mount();
+        vm.OpenFolder(repoRoot);
+        vm.ToggleGit();
+        Pump(platform, clock, 10);
+        Click(root, window, "git-branch");
+        Pump(platform, clock, 10);
+        Click(root, window, "git-new-branch");
+        Pump(platform, clock, 10);
+        var chooserClose = Assert.Single(root.RootElement.CollectByClass("git-chooser-close"));
+        Assert.Equal(46, chooserClose.GetBoundingClientRect().Width);
+        Assert.Equal(32, chooserClose.GetBoundingClientRect().Height);
+        Assert.Equal("8px", Style(chooserClose, "BorderTopLeftRadius"));
+        Assert.Equal("rgba(0, 0, 0, 0)", Style(chooserClose, "BackgroundColor"));
+        var chooserIcon = Assert.Single(root.RootElement.CollectByClass("git-chooser-close-icon"));
+        Assert.Equal(14, chooserIcon.GetBoundingClientRect().Width);
+
+        var tablePath = Path.Combine(_directory.FullName, "表格文档.md");
+        File.WriteAllText(tablePath, "| 时间 | 地点 |\n| --- | --- |\n| 09:00 | 人民公园 |\n");
+        vm.ToggleGit();
+        vm.OpenPathAsync(tablePath).GetAwaiter().GetResult();
+        Pump(platform, clock, 6);
+        vm.SetLayout("read");
+        Assert.True(SpinWait.SpinUntil(() =>
+        {
+            Pump(platform, clock, 2);
+            return root.RootElement.CollectByClass("show-table").Count > 0;
+        }, TimeSpan.FromSeconds(7)), "missing show-table");
+        Click(root, window, "show-table");
+        Assert.True(SpinWait.SpinUntil(() =>
+        {
+            Pump(platform, clock, 2);
+            return root.RootElement.CollectByClass("reader-table-dialog").Count > 0;
+        }, TimeSpan.FromSeconds(7)), "missing reader-table-dialog");
+        var dialog = Assert.Single(root.RootElement.CollectByClass("reader-table-dialog"));
+        var titlebar = Assert.Single(dialog.CollectByClass("dlg-titlebar"));
+        Assert.Equal(36, titlebar.GetBoundingClientRect().Height);
+        var close = Assert.Single(dialog.CollectByClass("dlg-close"));
+        Assert.Equal(46, close.GetBoundingClientRect().Width);
+        Assert.Equal(32, close.GetBoundingClientRect().Height);
+        Assert.Equal("8px", Style(close, "BorderTopLeftRadius"));
+        Assert.Equal("rgba(0, 0, 0, 0)", Style(close, "BackgroundColor"));
+        Assert.Equal(14, Assert.Single(dialog.CollectByClass("dlg-close-icon")).GetBoundingClientRect().Width);
+    }
+
+    private static void Click(UIRoot root, HeadlessWindow window, string className)
+    {
+        var element = root.RootElement.ByClass(className);
+        var rect = element.GetBoundingClientRect();
+        var point = new Point(rect.X + rect.Width / 2, rect.Y + rect.Height / 2);
+        window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+        window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+    }
+
+    [Fact]
     public void RenameDialogMatchesPrototypeChrome()
     {
         var (root, vm, _, platform, clock) = Mount();

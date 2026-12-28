@@ -740,8 +740,10 @@
         min-width: 26px;
         min-height: 26px;
         padding: 0;
+        border: none;
+        border-radius: 6px;
         font-size: 14px;
-        background-color: var(--panel);
+        background-color: transparent;
     }
 
     .ws-root .notice-row .notice-act {
@@ -758,6 +760,13 @@
     .ws-root .notice-row .notice-x {
         font-weight: 400;
         line-height: 1;
+        border: none;
+        border-radius: 6px;
+        background-color: transparent;
+    }
+
+    .ws-root .notice-row .notice-x:hover {
+        background-color: var(--hover);
     }
 
     .ws-root .welcome-actions .dlg-btn {

@@ -509,7 +509,11 @@
             {
                 <div class="git-chooser-head">
                     <text class="dlg-title">@BranchLabel(mode)</text>
-                    <Button Class="git-chooser-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CloseChooser">×</Button>
+                    <Button Class="git-chooser-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CloseChooser">
+                        <svg class="git-chooser-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                        </svg>
+                    </Button>
                 </div>
             }
             @if (mode == "repos")
@@ -851,6 +855,25 @@
         align-items: center;
         justify-content: space-between;
         gap: 4px;
+    }
+    .git-chooser .git-chooser-head .git-chooser-close {
+        width: 46px;
+        height: 32px;
+        min-width: 46px;
+        min-height: 32px;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        color: var(--fg);
+        background-color: transparent;
+    }
+    .git-chooser-close-icon {
+        width: 14px;
+        height: 14px;
+    }
+    .git-chooser .git-chooser-head .git-chooser-close:hover {
+        background-color: var(--danger);
+        color: var(--accent-fg);
     }
     .git-chooser .git-choose-repo {
         justify-content: flex-start;

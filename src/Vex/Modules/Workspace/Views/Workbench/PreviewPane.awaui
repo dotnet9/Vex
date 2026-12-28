@@ -39,7 +39,11 @@
             <div class="app-dialog reader-table-dialog" role="dialog" aria-label="@T(Lang.DocumentGrid.TablePreview)">
                 <div class="dlg-titlebar">
                     <text class="dlg-title">@T(Lang.DocumentGrid.TablePreview)</text>
-                    <Button Class="panel-close close-table" @onclick="CloseTablePreview">@T(Lang.WorkbenchView.Close)</Button>
+                    <AwAUI.Controls.Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CloseTablePreview">
+                        <svg class="dlg-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                        </svg>
+                    </AwAUI.Controls.Button>
                 </div>
                 <div class="dlg-body">
                     <DocumentGrid Vm="@Vm" Table="@table" Services="@Pipeline.Services" Style="@BuildMarkdownStyle()" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_typeSize.Value" />
