@@ -342,16 +342,21 @@ public sealed class VexApplication : Application
                 };
                 var mainWindow = desktop.MainWindow;
                 AppWindowFactory.AttachWindowChrome(mainWindow);
-                if (savedSettings.WindowWidth is > 0 and < 100000 and var w && savedSettings.WindowHeight is > 0 and < 100000 and var h)
+                var maximized = savedSettings.IsWindowMaximized == true;
+                if (savedSettings.WindowWidth is > 0 and < 100000 and var w && savedSettings.WindowHeight is > 0 and < 100000 and var h
+                    && savedSettings.WindowX is > -100000 and < 100000 and var x && savedSettings.WindowY is > -100000 and < 100000 and var y)
                 {
                     mainWindow.Resize(new Size((float)w, (float)h));
+                    mainWindow.ApplyPlacement(new WindowPlacement(new Point((float)x, (float)y), new Size((float)w, (float)h), maximized ? WindowState.Maximized : WindowState.Normal));
+                    mainWindow.Opened += window =>
+                    {
+                        if (window.WindowState is not (WindowState.Maximized or WindowState.Minimized))
+                        {
+                            window.EnsureOnScreen();
+                        }
+                    };
                 }
-                if (savedSettings.WindowX is > -100000 and < 100000 and var x && savedSettings.WindowY is > -100000 and < 100000 and var y)
-                {
-                    mainWindow.ApplyPlacement(new WindowPlacement(new Point((float)x, (float)y), mainWindow.ClientSize, WindowState.Normal));
-                    mainWindow.Opened += window => window.EnsureOnScreen();
-                }
-                if (savedSettings.IsWindowMaximized == true)
+                else if (maximized)
                 {
                     mainWindow.WindowState = WindowState.Maximized;
                 }
