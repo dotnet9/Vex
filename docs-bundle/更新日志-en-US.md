@@ -1,5 +1,22 @@
 # Changelog (Vex)
 
+## V3.0.1.0（2026-12-28）
+
+- 🐛[Fixed]-Desktop strips along the top/left edges after maximizing, closing and relaunching (the restore path clamped an already maximized window back on screen).
+- 🐛[Fixed]-Update checks failing with "download failed HTTP 403": the endpoint now follows the releases redirect instead of the anonymous-quota API, and failure copy no longer bleeds across states.
+- 🐛[Fixed]-The About dialog close button rendered as a white pill.
+- 🐛[Fixed]-Several toggles on the image/export preference pages rendered as "on/off" text buttons (the slider was missing).
+- 🐛[Fixed]-Reading tables set their text smaller than the body; table text now matches the body size (Typora style), with the prototype adjusted the same way.
+- 🐛[Fixed]-Changelogs parsed as empty (blank update list) when the checkout used CRLF line endings.
+- 🐛[Fixed]-The About and license dialogs restore the AwAUI / AwA.Arc component naming, and the license list no longer renders raw keys.
+- ✨[New]-Localized changelogs: Simplified Chinese, Traditional Chinese, English and Japanese now switch with the UI language; tag vocabularies live in language resources, so adding a language needs no code changes.
+- 🎨[Improved]-The update window is now an in-app overlay (36px mini titlebar with a thin close button) and closing during a download no longer interrupts it.
+- 🎨[Improved]-All seven preference tabs align with the prototype item by item: the paste-image segmented group, JSON-highlighted MCP config, dropdown text no longer clipped, plus the trimming discussed for each page.
+- 🎨[Improved]-The Git title menu collapses to the prototype's 9 items; external editor detection now covers Trae CN/Qoder/Rider.
+- 🎨[Improved]-The reading toolbar refresh button is gone; the action moved to the image block context menu and the command palette.
+- 🎨[Improved]-The taskbar icon uses the official AwAUI Window.Icon API (replacing the Win32 P/Invoke, effective on every platform).
+- 🎨[Improved]-Dependency updates: AwAUI 0.3.28, AwA.Arc 0.3.11, plus PdfPig/ReverseMarkdown and friends.
+
 ## V3.0.0.9（2026-12-27）
 
 - ✨[New]-Block menu media actions completed: preview/zoom images, formulas and charts (Esc or click the scrim to close), replace image, edit description, edit link, expand source and preview.
