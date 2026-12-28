@@ -4,7 +4,7 @@
 
 # 维刻 Vex
 
-基于 Avalonia 的本地 Markdown 写作工作区。
+基于 AwAUI 引擎的本地 Markdown 写作工作区。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -35,7 +35,7 @@
 - **Git 面板**——内置提交/推送/分支/历史/差异，文件树状态标识
 - **MCP 接口**——AI 客户端通过本机 MCP 协议读写和操作文档
 - **导入**——HTML、Word（.docx）、PDF 转 Markdown
-- **跨平台**——Windows / Linux / macOS
+- **跨平台**——Windows / Linux / macOS / 鸿蒙
 
 ## 安装
 

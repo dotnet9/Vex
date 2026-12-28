@@ -1286,8 +1286,8 @@
       "AboutBrandName": "CodeWF",
       "AboutDescription": "A Markdown writing space for Windows, Linux and macOS.",
       "AboutVexTitle": "About Vex",
-      "AboutComponentAwAui": "Avalonia (UI framework & ecosystem packages)",
-      "AboutComponentArc": "Avalonia (Markdown, syntax highlighting and Mermaid rendering suite)",
+      "AboutComponentAwAui": "AwAUI (UI framework & ecosystem packages)",
+      "AboutComponentArc": "AwA.Arc (Markdown / highlight / Mermaid rendering suite)",
       "Website": "Website",
       "About": "About Vex",
       "AboutCheckUpdate": "Check for updates",
@@ -1321,7 +1321,7 @@
       "UpdateProgressFormat": "Downloading {0}",
       "AboutFullName": "Vex",
       "AboutLicenseValue": "MIT License",
-      "AboutFramework": "Avalonia / .NET",
+      "AboutFramework": "AwAUI / .NET",
       "AboutCopyrightValue": "Copyright © 2026 CodeWF · Vex"
     },
     "ReleaseTags": {

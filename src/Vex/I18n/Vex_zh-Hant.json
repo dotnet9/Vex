@@ -1286,8 +1286,8 @@
       "AboutBrandName": "CodeWF（碼坊）",
       "AboutDescription": "面向 Windows、Linux 與 macOS 的 Markdown 寫作空間。",
       "AboutVexTitle": "關於 Vex",
-      "AboutComponentAwAui": "Avalonia（UI 框架及生態套件）",
-      "AboutComponentArc": "Avalonia（Markdown、程式碼高亮與 Mermaid 轉譯套件）",
+      "AboutComponentAwAui": "AwAUI（UI 框架及生態套件）",
+      "AboutComponentArc": "AwA.Arc（Markdown / 高亮 / Mermaid 轉譯套件）",
       "Website": "官網",
       "About": "關於 Vex",
       "AboutCheckUpdate": "檢查更新",
@@ -1321,7 +1321,7 @@
       "UpdateProgressFormat": "下載中 {0}",
       "AboutFullName": "維刻 Vex",
       "AboutLicenseValue": "MIT License",
-      "AboutFramework": "Avalonia / .NET",
+      "AboutFramework": "AwAUI / .NET",
       "AboutCopyrightValue": "Copyright © 2026 CodeWF · 維刻 Vex"
     },
     "ReleaseTags": {

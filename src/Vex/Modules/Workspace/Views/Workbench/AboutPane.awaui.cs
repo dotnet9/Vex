@@ -75,8 +75,8 @@ public sealed partial class AboutPane
 
     private static readonly (string Name, string License, string Url)[] ThirdPartySources =
     [
-        (Lang.AboutPane.AboutComponentAwAui, string.Empty, string.Empty),
-        (Lang.AboutPane.AboutComponentArc, string.Empty, string.Empty),
+        (Lang.AboutPane.AboutComponentAwAui, string.Empty, "https://www.nuget.org/packages/AwAUI"),
+        (Lang.AboutPane.AboutComponentArc, string.Empty, "https://www.nuget.org/packages/AwAUI.Arc.Markdown"),
         ("Mermaider", string.Empty, "https://www.nuget.org/packages/Mermaider"),
         ("CSharpMath", string.Empty, "https://github.com/verybadcat/CSharpMath"),
         ("SkiaSharp", string.Empty, "https://github.com/mono/SkiaSharp"),
