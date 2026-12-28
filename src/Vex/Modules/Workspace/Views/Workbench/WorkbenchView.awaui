@@ -233,6 +233,10 @@
     {
         <AboutPane Vm="@Vm" Closed="ToggleAbout" InstallRequested="InstallUpdateAsync" />
     }
+    @if (_updateOverlayVisible?.Value ?? false)
+    {
+        <UpdateWindowView Vm="@Vm" ToastRequested="ShowToast" Closed="CloseUpdateOverlay" />
+    }
     @if (_languageManagerVisible?.Value ?? false)
     {
         <LanguageManagerPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" Closed="ToggleLanguageManager" />
@@ -256,6 +260,29 @@
                             <Button Class="dlg-btn guard-discard" @onclick="DiscardAndOpenAsync">@T(Lang.WorkbenchView.DialogDiscardAndSwitch)</Button>
                         </span>
                         <Button Class="dlg-btn guard-cancel" @onclick="CancelGuardOpen">@T(Lang.WorkbenchView.Cancel)</Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (_updateCloseGuardVisible?.Value ?? false)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="alertdialog" aria-modal="true">
+                <DialogScope Cancel="CancelUpdateCloseGuard" />
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@T(Lang.UpdateWindowView.UpdateCheck)</text>
+                    <Button Class="dlg-close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CancelUpdateCloseGuard">
+                        <svg class="dlg-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                        </svg>
+                    </Button>
+                </div>
+                <div class="dlg-body">
+                    <text class="dlg-msg">@T(Lang.WorkbenchView.UpdateDownloadingExitHint)</text>
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn update-exit-cancel" @onclick="CancelUpdateCloseGuard">@T(Lang.WorkbenchView.Cancel)</Button>
+                        <Button Class="dlg-btn primary update-exit-confirm" @onclick="ExitDuringDownload">@T(Lang.WorkbenchView.UpdateDownloadingExitConfirm)</Button>
                     </div>
                 </div>
             </div>

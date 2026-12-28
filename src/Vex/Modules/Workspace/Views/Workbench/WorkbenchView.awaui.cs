@@ -16,6 +16,7 @@ using Vex.Core.Messaging;
 using Vex.Core.Mermaid;
 using Vex.Core.Paste;
 using Vex.Modules.Appearance.Services;
+using Vex.Modules.Help.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Modules.Workspace.ViewModels;
 using Vex.Services;
@@ -41,6 +42,8 @@ public sealed partial class WorkbenchView
 
     private void ToggleOutline() => _outlineVisible.Value = !_outlineVisible.Peek();
     private readonly State<bool> _aboutVisible = new(false);
+    private readonly State<bool> _updateOverlayVisible = new(false);
+    private readonly State<bool> _updateCloseGuardVisible = new(false);
     private readonly State<bool> _languageManagerVisible = new(false);
     private readonly State<bool> _renameVisible = new(false);
     private readonly State<bool> _gotoVisible = new(false);
@@ -239,8 +242,7 @@ public sealed partial class WorkbenchView
         Vm.FolderRequested += OnFolderRequested;
         Vm.DocumentRequested += OnDocumentRequested;
         Vm.LinkConfirmationRequested += ConfirmLink;
-        Vm.UpdateWindowMinimizeRequested += MinimizeUpdateWindow;
-        Vm.UpdateWindowRestoreRequested += OpenUpdateWindow;
+        Vm.Update.Changed += OnUpdateControllerChanged;
         if (WindowManager is { SupportsMultipleWindows: true } manager)
         {
             Vm.Detachment.HostFactory = request => OpenDetachedViewWindow(manager, request);
@@ -285,8 +287,7 @@ public sealed partial class WorkbenchView
         Vm.FolderRequested -= OnFolderRequested;
         Vm.DocumentRequested -= OnDocumentRequested;
         Vm.LinkConfirmationRequested -= ConfirmLink;
-        Vm.UpdateWindowMinimizeRequested -= MinimizeUpdateWindow;
-        Vm.UpdateWindowRestoreRequested -= OpenUpdateWindow;
+        Vm.Update.Changed -= OnUpdateControllerChanged;
         Vm.Detachment.HostFactory = null;
         Vm.Detachment.ReturnAll();
         Vm.PropertyChanged -= OnVmPropertyChanged;
@@ -526,10 +527,24 @@ public sealed partial class WorkbenchView
     {
         if (_closeApproved) return true;
         if (_switching || _openGuardVisible.Peek()) return false;
+        if (Vm.Update.IsDownloading)
+        {
+            _updateCloseGuardVisible.Value = true;
+            return false;
+        }
         if (Vm.IsGuiding) Vm.ExitGuide();
         if (!Vm.IsDirty) return true;
         _ = GuardAsync(CloseApproved, message: T(Lang.WorkbenchView.DialogExitHint));
         return false;
+    }
+
+    private void CancelUpdateCloseGuard() => _updateCloseGuardVisible.Value = false;
+
+    private void ExitDuringDownload()
+    {
+        _updateCloseGuardVisible.Value = false;
+        Vm.Update.CancelDownload();
+        CloseApproved();
     }
 
     private void CloseApproved()
@@ -675,7 +690,7 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("view.git", Lang.GitPane.GitNavRepository, ToggleGit);
         Vm.RegisterCommand("tools.settings", Lang.WorkbenchViewModel.SettingsTitle, ToggleSettings);
         Vm.RegisterCommand("help.about", Lang.TitleBar.AboutTitle, ToggleAbout);
-        Vm.RegisterCommand("help.check-update", Lang.UpdateWindowView.UpdateCheck, OpenUpdateWindow);
+        Vm.RegisterCommand("help.check-update", Lang.UpdateWindowView.UpdateCheck, ShowUpdateOverlay);
         Vm.RegisterCommand("help.website", Lang.AboutPane.Website, () => OpenHelpUrl("https://codewf.com"));
         Vm.RegisterCommand("help.feedback", Lang.TitleBar.Feedback, () => OpenHelpUrl("https://github.com/dotnet9/Vex/issues"));
         Vm.RegisterCommand("help.guide", Lang.TitleBar.OnboardingGuide, StartGuide);
@@ -2024,30 +2039,27 @@ public sealed partial class WorkbenchView
         Invalidate();
     }
 
-    public void OpenUpdateWindow()
+    private void ShowUpdateOverlay()
     {
-        if (WindowManager is not { } manager)
-        {
-            ToggleAbout();
-            return;
-        }
-        _updateWindow = manager.OpenOrActivate("update-window", () =>
-        {
-            var window = new Window(new WindowOptions
-            {
-                Title = T(Lang.UpdateWindowView.UpdateCheck),
-                Size = new Size(620, 620),
-                Icon = AppIcon.TryLoad(),
-            })
-            {
-                Content = new UpdateWindowView { Vm = Vm },
-            };
-            window.Key = "update-window";
-            return window;
-        }, HostWindow);
+        _updateOverlayVisible.Value = true;
+        _ = Vm.Update.EnsureCheckedAsync();
     }
 
-    private Window? _updateWindow;
+    private void CloseUpdateOverlay() => _updateOverlayVisible.Value = false;
+
+    private void OnUpdateControllerChanged()
+    {
+        var update = Vm.Update;
+        if (_lastSeenUpdatePhase == UpdatePhase.Downloading && update.Phase == UpdatePhase.Ready
+            && !_updateOverlayVisible.Peek())
+        {
+            ShowToast(T(Lang.UpdateWindowView.UpdateReadyToast));
+        }
+        _lastSeenUpdatePhase = update.Phase;
+        Invalidate();
+    }
+
+    private UpdatePhase _lastSeenUpdatePhase;
 
     private IViewDetachmentWindow OpenDetachedViewWindow(WindowManager manager, ViewDetachmentRequest request)
     {
@@ -2090,8 +2102,6 @@ public sealed partial class WorkbenchView
 
         public void Close() => _window.Close();
     }
-
-    private void MinimizeUpdateWindow() => _updateWindow?.Hide();
 
     private void OpenNewWindow()
     {

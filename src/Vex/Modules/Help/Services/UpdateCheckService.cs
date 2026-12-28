@@ -8,13 +8,14 @@ using System.Security.Cryptography;
 using System.Runtime.InteropServices;
 using CodeWF.Toolkit.Logging;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Vex.Modules.Help.Services;
 
 public sealed record UpdateAssetInfo(string Name, string DownloadUrl, long Size);
 
-public sealed record UpdateCheckResult(bool HasUpdate, string LatestVersion, string? CurrentVersion, UpdateAssetInfo? MatchedAsset, string? Error);
+public sealed record UpdateCheckResult(bool HasUpdate, string LatestVersion, string? CurrentVersion, UpdateAssetInfo? MatchedAsset, string? Error, bool RateLimited = false);
 
 public sealed record DownloadProgressReport(long ReceivedBytes, long? TotalBytes, double BytesPerSecond);
 
@@ -37,6 +38,12 @@ public sealed class UpdateCheckService
     private readonly string _owner;
     private readonly string _repository;
     private readonly string _assetNameTemplate;
+    private static readonly TimeSpan CacheLifetime = TimeSpan.FromMinutes(10);
+    private static readonly object SharedGate = new();
+    private static Task<UpdateCheckResult>? _sharedCheck;
+    private static UpdateCheckResult? _sharedResult;
+    private static DateTimeOffset _sharedAt;
+    private static string _sharedVersion = string.Empty;
 
     public UpdateCheckService(string owner, string repository, string assetNameTemplate)
     {
@@ -45,16 +52,141 @@ public sealed class UpdateCheckService
         _assetNameTemplate = assetNameTemplate;
     }
 
-    public async Task<UpdateCheckResult> CheckAsync(string currentVersion)
+    public static string LatestReleaseUrl => $"https://github.com/{UpdateOwner}/{UpdateRepository}/releases/latest";
+
+    public static string ApiLatestUrl => $"https://api.github.com/repos/{UpdateOwner}/{UpdateRepository}/releases/latest";
+
+    public static string ReleasePageUrl(string version) => $"https://github.com/{UpdateOwner}/{UpdateRepository}/releases/tag/v{version}";
+
+    public static string? ParseLatestTagFromLocation(string? location)
+    {
+        if (string.IsNullOrWhiteSpace(location)) return null;
+        if (!Uri.TryCreate(location, UriKind.Absolute, out var uri) &&
+            !Uri.TryCreate("https://github.com" + (location.StartsWith('/') ? location : "/" + location), UriKind.Absolute, out uri)) return null;
+        var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return segments.Length >= 2 && segments[^2] == "tag" ? segments[^1].TrimStart('v', 'V') : null;
+    }
+
+    public Task<UpdateCheckResult?> TryReuseRecentCheckAsync(string currentVersion)
+    {
+        lock (SharedGate)
+        {
+            if (_sharedResult is { } result && _sharedVersion == currentVersion
+                && DateTimeOffset.UtcNow - _sharedAt < CacheLifetime)
+            {
+                return Task.FromResult<UpdateCheckResult?>(result);
+            }
+        }
+        return Task.FromResult<UpdateCheckResult?>(null);
+    }
+
+    private static HttpClient CreateClient(HttpMessageHandler? transport)
+    {
+        var client = transport is null ? new HttpClient() : new HttpClient(transport, disposeHandler: false);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Vex-Update-Check");
+        return client;
+    }
+
+    private static HttpClient CreateNoRedirectClient(HttpMessageHandler? transport)
+    {
+        var client = transport is null
+            ? new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, PooledConnectionLifetime = TimeSpan.FromMinutes(2) })
+            : new HttpClient(transport, disposeHandler: false);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Vex-Update-Check");
+        return client;
+    }
+
+    private async Task<UpdateCheckResult?> CheckViaLatestRedirectAsync(string currentVersion, HttpMessageHandler? transport)
     {
         try
         {
-            using var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("Vex-Update-Check");
+            using var client = CreateNoRedirectClient(transport);
+            using var request = new HttpRequestMessage(HttpMethod.Get, LatestReleaseUrl);
+            using var response = await client.SendAsync(request);
+            var location = response.StatusCode is System.Net.HttpStatusCode.Found or System.Net.HttpStatusCode.MovedPermanently
+                or System.Net.HttpStatusCode.TemporaryRedirect or System.Net.HttpStatusCode.PermanentRedirect
+                ? response.Headers.Location?.ToString() : null;
+            var latest = ParseLatestTagFromLocation(location);
+            if (latest is null || Version.TryParse(latest, out _) is false) return null;
+            var hasUpdate = CompareVersions(latest, currentVersion) > 0;
+            UpdateAssetInfo? matched = null;
+            if (hasUpdate && _assetNameTemplate is { Length: > 0 })
+            {
+                var name = _assetNameTemplate.Replace("{version}", latest, StringComparison.Ordinal);
+                matched = new UpdateAssetInfo(
+                    name,
+                    $"https://github.com/{UpdateOwner}/{UpdateRepository}/releases/download/v{latest}/{name}",
+                    0);
+            }
+            return new UpdateCheckResult(hasUpdate, latest, currentVersion, matched, null);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException or UriFormatException)
+        {
+            Logger.Warn($"[Update.Check] redirect endpoint unavailable: {exception.Message}", exception);
+            return null;
+        }
+    }
+
+    public Task<UpdateCheckResult> CheckAsync(string currentVersion, bool force = false, HttpMessageHandler? transport = null)
+    {
+        if (transport is not null) return CheckUnsharedAsync(currentVersion, transport);
+        lock (SharedGate)
+        {
+            if (!force && _sharedResult is { } cached && _sharedVersion == currentVersion
+                && DateTimeOffset.UtcNow - _sharedAt < CacheLifetime)
+            {
+                return Task.FromResult(cached);
+            }
+            if (_sharedCheck is { } running && _sharedVersion == currentVersion)
+            {
+                return running;
+            }
+            var started = new TaskCompletionSource<UpdateCheckResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _sharedCheck = started.Task;
+            _ = RunSharedCheckAsync(currentVersion, started);
+            return started.Task;
+        }
+    }
+
+    private static async Task RunSharedCheckAsync(string currentVersion, TaskCompletionSource<UpdateCheckResult> completion)
+    {
+        var result = await new UpdateCheckService(UpdateOwner, UpdateRepository, UpdateAssetTemplate)
+            .CheckUnsharedAsync(currentVersion, SharedCheckTransport);
+        lock (SharedGate)
+        {
+            _sharedResult = result.Error is null ? result : null;
+            _sharedVersion = currentVersion;
+            _sharedAt = DateTimeOffset.UtcNow;
+            _sharedCheck = null;
+        }
+        completion.TrySetResult(result);
+    }
+
+    internal static HttpMessageHandler? SharedCheckTransport;
+
+    internal static void ResetSharedCheckCache()
+    {
+        lock (SharedGate)
+        {
+            _sharedCheck = null;
+            _sharedResult = null;
+            _sharedVersion = string.Empty;
+            _sharedAt = DateTimeOffset.MinValue;
+        }
+    }
+
+    private async Task<UpdateCheckResult> CheckUnsharedAsync(string currentVersion, HttpMessageHandler? transport)
+    {
+        var redirect = await CheckViaLatestRedirectAsync(currentVersion, transport);
+        if (redirect is not null) return redirect;
+        try
+        {
+            using var client = CreateClient(transport);
             using var response = await client.GetAsync($"https://api.github.com/repos/{_owner}/{_repository}/releases/latest");
             if (!response.IsSuccessStatusCode)
             {
-                return new UpdateCheckResult(false, string.Empty, currentVersion, null, "HTTP " + (int)response.StatusCode);
+                return new UpdateCheckResult(false, string.Empty, currentVersion, null, "HTTP " + (int)response.StatusCode,
+                    RateLimited: (int)response.StatusCode is 403 or 429);
             }
             await using var stream = await response.Content.ReadAsStreamAsync();
             using var document = await JsonDocument.ParseAsync(stream);
@@ -88,12 +220,12 @@ public sealed class UpdateCheckService
     }
 
     public static async Task<string> DownloadVerifiedAsync(string url, string destination,
-        IProgress<DownloadProgressReport>? progress = null, HttpClient? transport = null)
+        IProgress<DownloadProgressReport>? progress = null, HttpClient? transport = null, CancellationToken cancellationToken = default)
     {
         using var owned = transport is null ? new HttpClient() : null;
         if (owned is not null) owned.DefaultRequestHeaders.UserAgent.ParseAdd("Vex-Update-Check");
         var client = transport ?? owned!;
-        var checksum = await client.GetStringAsync(url + ".sha256");
+        var checksum = await client.GetStringAsync(url + ".sha256", cancellationToken);
         var fields = checksum.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         var asset = Path.GetFileName(new Uri(url).LocalPath);
         if (fields.Length != 2 || fields[1].TrimStart('*') != asset || fields[0].Length != 64 || !fields[0].All(Uri.IsHexDigit))
@@ -102,7 +234,7 @@ public sealed class UpdateCheckService
         var temporary = destination + "." + Guid.NewGuid().ToString("N") + ".partial";
         try
         {
-            await DownloadFileAsync(client, url, temporary, progress);
+            await DownloadFileAsync(client, url, temporary, progress, cancellationToken);
             if (!await VerifySha256Async(temporary, expected)) throw new InvalidDataException();
             File.Move(temporary, destination, overwrite: true);
             return expected;
@@ -114,9 +246,9 @@ public sealed class UpdateCheckService
     }
 
     private static async Task DownloadFileAsync(HttpClient client, string url, string destination,
-        IProgress<DownloadProgressReport>? progress)
+        IProgress<DownloadProgressReport>? progress, CancellationToken cancellationToken)
     {
-        using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+        using var response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         response.EnsureSuccessStatusCode();
         var total = response.Content.Headers.ContentLength;
         var stopwatch = Stopwatch.StartNew();
@@ -126,7 +258,7 @@ public sealed class UpdateCheckService
         await using var source = await response.Content.ReadAsStreamAsync();
         await using var target = File.Create(destination);
         int read;
-        while ((read = await source.ReadAsync(buffer)) > 0)
+        while ((read = await source.ReadAsync(buffer, cancellationToken)) > 0)
         {
             await target.WriteAsync(buffer.AsMemory(0, read));
             received += read;

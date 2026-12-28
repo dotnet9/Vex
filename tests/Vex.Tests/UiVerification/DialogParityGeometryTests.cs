@@ -191,6 +191,44 @@ public sealed class DialogParityGeometryTests : IDisposable
         window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
     }
 
+    private sealed class ForbiddenHandler : System.Net.Http.HttpMessageHandler
+    {
+        protected override Task<System.Net.Http.HttpResponseMessage> SendAsync(System.Net.Http.HttpRequestMessage request, CancellationToken cancellationToken)
+            => Task.FromResult(new System.Net.Http.HttpResponseMessage(System.Net.HttpStatusCode.Forbidden));
+    }
+
+    [Fact]
+    public void UpdateOverlayCaptionButtonsMatchDialogChrome()
+    {
+        var (root, vm, _, platform, clock) = Mount();
+        Vex.Modules.Help.Services.UpdateCheckService.SharedCheckTransport = new ForbiddenHandler();
+        Vex.Modules.Help.Services.UpdateCheckService.ResetSharedCheckCache();
+        try
+        {
+            vm.RunCommand("help.check-update");
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                Pump(platform, clock, 2);
+                return root.RootElement.CollectByClass("update-window").Count > 0;
+            }, TimeSpan.FromSeconds(7)), "missing update overlay");
+            var window = Assert.Single(root.RootElement.CollectByClass("update-window"));
+            var titlebar = Assert.Single(window.CollectByClass("update-titlebar"));
+            Assert.Equal(36, titlebar.GetBoundingClientRect().Height);
+            var caption = Assert.Single(window.CollectByClass("update-caption-btn"));
+            Assert.Contains("close", caption.GetAttribute("class") ?? string.Empty, StringComparison.Ordinal);
+            Assert.Equal(46, caption.GetBoundingClientRect().Width);
+            Assert.Equal(32, caption.GetBoundingClientRect().Height);
+            Assert.Equal("8px", Style(caption, "BorderTopLeftRadius"));
+            Assert.Equal("rgba(0, 0, 0, 0)", Style(caption, "BackgroundColor"));
+            Assert.Equal(14, caption.CollectByClass("update-caption-icon")[0].GetBoundingClientRect().Width);
+        }
+        finally
+        {
+            Vex.Modules.Help.Services.UpdateCheckService.SharedCheckTransport = null;
+            Vex.Modules.Help.Services.UpdateCheckService.ResetSharedCheckCache();
+        }
+    }
+
     [Fact]
     public void OverlayCloseButtonsComputeTransparentChromeWithoutPill()
     {

@@ -561,6 +561,7 @@
       "MenuFocusMode": "專注模式",
       "MenuTypewriterMode": "打字機模式",
       "AboutCheckUpdateLabel": "更新",
+      "UpdatePillFoundTip": "發現新版本，點擊查看更新日誌",
       "LanguageSimplifiedChinese": "簡體中文",
       "LanguageTraditionalChinese": "繁體中文",
       "LanguageEnglish": "English",
@@ -1180,6 +1181,8 @@
       "MenuImportWord": "從 Word 匯入…",
       "DialogSaveAndExit": "儲存",
       "DialogExitHint": "是否儲存變更？",
+      "UpdateDownloadingExitHint": "更新正在下載，結束將取消下載。",
+      "UpdateDownloadingExitConfirm": "結束並取消下載",
       "DialogContinueEditing": "取消",
       "DialogDiscardAndExit": "丟棄",
       "DialogSwitchHint": "是否儲存變更？",
@@ -1250,7 +1253,6 @@
       "UpdateBubbleTitleFormat": "V{0} 更新日誌",
       "UpdateBubbleOthers": "其他",
       "UpdateBackgroundToast": "下載繼續進行 · 進度見標題列「更新」按鈕",
-      "UpdateMinimizedToast": "已最小化 · 下載繼續，進度見標題列「更新」按鈕",
       "UpdateReadyToast": "新版本已就緒 · 點擊標題列「重啟以更新」",
       "UpdateCheck": "檢查更新",
       "UpdateCheckingTitle": "正在檢查更新…",
@@ -1267,7 +1269,11 @@
       "UpdateDownloadingDetail": "正在下載更新套件",
       "UpdateFailedDetail": "操作失敗，可重試",
       "UpdateCheckingDetail": "正在檢查 GitHub Releases",
-      "UpdateMinimize": "最小化"
+      "UpdateLaunchingInstaller": "正在啟動安裝程式…",
+      "UpdateCheckFailedTitle": "檢查失敗，請重試。",
+      "UpdateRateLimitedSub": "更新源暫時限流，請稍後重試",
+      "UpdateDownloadSubFormat": "已下載 {0} MB / {1} MB · 約 {2} 分鐘",
+      "UpdateDownloadSubBytesFormat": "已下載 {0} MB / {1} MB"
     },
     "AboutPane": {
       "UpdateInstallingHint": "更新套件已下載並驗證完成。啟動後 Vex 將結束，安裝將在獨立安裝程式中繼續。",

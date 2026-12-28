@@ -74,6 +74,7 @@ public sealed partial class TitleBar
 
     private void ToggleUpdatePop()
     {
+        if (Vm.UpdateVersionText.Length == 0) return;
         _updatePopOpen.Value = !_updatePopOpen.Peek();
         if (_updatePopOpen.Peek())
         {
@@ -112,7 +113,62 @@ public sealed partial class TitleBar
 
     private void DismissUpdate() => _dismissedUpdate.Value = Vm.UpdateVersionText;
 
-    private void RestoreUpdateWindow() => Vm.RestoreUpdateWindow();
+    private Vex.Modules.Help.Services.UpdatePhase PillPhase => Vm.Update.Phase;
+
+    private bool UpdateToastVisible => PillPhase == Vex.Modules.Help.Services.UpdatePhase.Available;
+
+    private bool UpdatePillVisible => PillPhase
+        is Vex.Modules.Help.Services.UpdatePhase.Downloading
+        or Vex.Modules.Help.Services.UpdatePhase.Ready
+        or Vex.Modules.Help.Services.UpdatePhase.Installing
+        or Vex.Modules.Help.Services.UpdatePhase.Available
+        or Vex.Modules.Help.Services.UpdatePhase.Failed;
+
+    private string UpdatePillClass => PillPhase
+        is Vex.Modules.Help.Services.UpdatePhase.Ready or Vex.Modules.Help.Services.UpdatePhase.Installing
+        ? "update-pill ready" : "update-pill";
+
+    private int PillPercent => Math.Min(99, Vm.Update.ProgressPercent);
+
+    private string UpdatePillStyle => PillPhase == Vex.Modules.Help.Services.UpdatePhase.Downloading
+        ? FormattableString.Invariant($"background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 74%, var(--fg)) {PillPercent}%, var(--accent) {PillPercent}%);")
+        : string.Empty;
+
+    private string UpdatePillText() => PillPhase switch
+    {
+        Vex.Modules.Help.Services.UpdatePhase.Downloading => Vm.T(Lang.UpdateWindowView.UpdatePillDownloadingFormat,
+            PillPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        Vex.Modules.Help.Services.UpdatePhase.Ready or Vex.Modules.Help.Services.UpdatePhase.Installing => T(Lang.UpdateWindowView.UpdatePillReady),
+        _ => T(Lang.TitleBar.AboutCheckUpdateLabel),
+    };
+
+    private string UpdatePillTip => PillPhase switch
+    {
+        Vex.Modules.Help.Services.UpdatePhase.Downloading => T(Lang.UpdateWindowView.UpdatePillDownloadingTip),
+        Vex.Modules.Help.Services.UpdatePhase.Ready or Vex.Modules.Help.Services.UpdatePhase.Installing => T(Lang.UpdateWindowView.UpdatePillReadyTip),
+        _ => Vm.Update.LatestVersion.Length > 0
+            ? Vm.T(Lang.TitleBar.UpdatePillFoundTipFormat, Vm.Update.LatestVersion)
+            : T(Lang.TitleBar.UpdatePillFoundTip),
+    };
+
+    private void PillClicked()
+    {
+        if (PillPhase is Vex.Modules.Help.Services.UpdatePhase.Downloading
+            or Vex.Modules.Help.Services.UpdatePhase.Ready
+            or Vex.Modules.Help.Services.UpdatePhase.Installing)
+        {
+            _updatePopOpen.Value = false;
+            RunCommand("help.check-update");
+            return;
+        }
+        ToggleUpdatePop();
+    }
+
+    private void PopGo()
+    {
+        _updatePopOpen.Value = false;
+        RunCommand("help.check-update");
+    }
 
     private Window? CurrentWindow => Root?.Host?.TopLevel;
     private bool IsFullScreen => CurrentWindow?.WindowState == WindowState.FullScreen;
@@ -134,6 +190,7 @@ public sealed partial class TitleBar
     {
         Vm.ShowDocumentDetails = () => _saveDetailsOpen.Value = true;
         Vm.PropertyChanged += OnDocumentChanged;
+        Vm.Update.Changed += OnUpdatePillChanged;
         if (Root is not null) Root.Input.PreviewKeyDown += OnAcceleratorKey;
         if (IsMacOS && CurrentWindow is { } window)
         {
@@ -147,6 +204,7 @@ public sealed partial class TitleBar
         Vm.ShowDocumentDetails = null;
         if (Root is not null) Root.Input.PreviewKeyDown -= OnAcceleratorKey;
         Vm.PropertyChanged -= OnDocumentChanged;
+        Vm.Update.Changed -= OnUpdatePillChanged;
         if (IsMacOS && CurrentWindow is { } window) window.TitleBarInsetsChanged -= OnTitleBarInsetsChanged;
         CancelRecentTimers();
     }
@@ -190,11 +248,14 @@ public sealed partial class TitleBar
         if (e.PropertyName is nameof(WorkbenchViewModel.IsGuiding) or nameof(WorkbenchViewModel.GuideMode) or nameof(WorkbenchViewModel.GuideStep))
             CloseAllMenus();
         if (e.PropertyName is nameof(WorkbenchViewModel.FileName) or nameof(WorkbenchViewModel.IsDirty)
-            or nameof(WorkbenchViewModel.IsWelcome) or nameof(WorkbenchViewModel.UpdateVersionText))
+            or nameof(WorkbenchViewModel.IsWelcome) or nameof(WorkbenchViewModel.UpdateVersionText)
+            or nameof(WorkbenchViewModel.UpdateDownloadProgressText))
         {
             Invalidate();
         }
     }
+
+    private void OnUpdatePillChanged() => Invalidate();
 
     private static readonly string[] MenuOrder = ["file", "view", "git", "help"];
 

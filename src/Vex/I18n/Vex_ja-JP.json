@@ -561,6 +561,7 @@
       "MenuFocusMode": "集中モード",
       "MenuTypewriterMode": "タイプライターモード",
       "AboutCheckUpdateLabel": "更新",
+      "UpdatePillFoundTip": "新バージョンを検出。クリックで更新履歴を表示",
       "LanguageSimplifiedChinese": "简体中文",
       "LanguageTraditionalChinese": "繁體中文",
       "LanguageEnglish": "English",
@@ -1180,6 +1181,8 @@
       "MenuImportWord": "Word からインポート…",
       "DialogSaveAndExit": "保存",
       "DialogExitHint": "変更を保存しますか？",
+      "UpdateDownloadingExitHint": "更新をダウンロード中です。終了するとダウンロードはキャンセルされます。",
+      "UpdateDownloadingExitConfirm": "終了してダウンロードをキャンセル",
       "DialogContinueEditing": "キャンセル",
       "DialogDiscardAndExit": "破棄",
       "DialogSwitchHint": "変更を保存しますか？",
@@ -1250,7 +1253,6 @@
       "UpdateBubbleTitleFormat": "V{0} 更新履歴",
       "UpdateBubbleOthers": "その他",
       "UpdateBackgroundToast": "ダウンロードは継続中 · 進行状況はタイトルバーの「更新」ボタンに表示",
-      "UpdateMinimizedToast": "最小化しました · ダウンロードは継続中。進行状況はタイトルバーの「更新」ボタンに表示",
       "UpdateReadyToast": "新バージョンの準備ができました · タイトルバーの「再起動して更新」をクリック",
       "UpdateCheck": "更新確認",
       "UpdateCheckingTitle": "更新を確認中…",
@@ -1267,7 +1269,11 @@
       "UpdateDownloadingDetail": "更新パッケージをダウンロード中",
       "UpdateFailedDetail": "操作に失敗しました。再試行できます",
       "UpdateCheckingDetail": "GitHub Releases を確認中",
-      "UpdateMinimize": "最小化"
+      "UpdateLaunchingInstaller": "インストーラーを起動中…",
+      "UpdateCheckFailedTitle": "確認に失敗しました。再試行してください。",
+      "UpdateRateLimitedSub": "更新元がレート制限中です。しばらくしてから再試行してください",
+      "UpdateDownloadSubFormat": "ダウンロード済み {0} / {1} MB · 約 {2} 分",
+      "UpdateDownloadSubBytesFormat": "ダウンロード済み {0} / {1} MB"
     },
     "AboutPane": {
       "UpdateInstallingHint": "更新パッケージのダウンロードと検証が完了しました。インストーラー起動後に Vex が終了し、別のインストーラーで続行します。",

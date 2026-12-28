@@ -453,24 +453,14 @@
             }
         </div>
     </div>
-    @if (!string.IsNullOrWhiteSpace(Vm.UpdateDownloadUrl) && Vm.UpdateVersionText.Length > 0)
+    @if (UpdatePillVisible)
     {
         <div class="upd-pill-wrap">
-            @if (Vm.UpdateWindowMinimized)
-            {
-                <Button Class="update-pill downloading" AriaLabel="@T(Lang.UpdateWindowView.UpdateDownloading)" @onclick="RestoreUpdateWindow">
-                    <span class="update-dot"></span>
-                    <text>@(Vm.UpdateDownloadProgressText.Length > 0 ? Vm.UpdateDownloadProgressText : T(Lang.UpdateWindowView.UpdateDownloading))</text>
-                </Button>
-            }
-            else
-            {
-                <Button Class="update-pill" AriaLabel="@Vm.T(Lang.TitleBar.UpdatePillFoundTipFormat, Vm.UpdateVersionText)" @onclick="ToggleUpdatePop">
-                    <span class="update-dot"></span>
-                    <text>@T(Lang.TitleBar.AboutCheckUpdateLabel)</text>
-                </Button>
-            }
-            @if (_updatePopOpen.Value)
+            <Button Class="@UpdatePillClass" AriaLabel="@UpdatePillTip" @onclick="PillClicked" style="@UpdatePillStyle">
+                <span class="update-dot"></span>
+                <text>@UpdatePillText()</text>
+            </Button>
+            @if (_updatePopOpen.Value && Vm.UpdateVersionText.Length > 0)
             {
                 <div class="upd-pop" role="dialog" aria-label="@T(Lang.TitleBar.HelpChangelog)">
                     <div class="upd-pop-head">
@@ -498,12 +488,12 @@
                     </div>
                     <div class="upd-pop-foot">
                         <Button Class="upd-pop-log" @onclick='() => RunCommand("help.changelog")'>@T(Lang.TitleBar.UpdateBubbleFullLog) ↗</Button>
-                        <Button Class="primary upd-pop-go" @onclick='() => RunCommand("help.about")'>@T(Lang.TitleBar.UpdateBubbleGo)</Button>
+                        <Button Class="primary upd-pop-go" @onclick="PopGo">@T(Lang.TitleBar.UpdateBubbleGo)</Button>
                     </div>
                 </div>
             }
         </div>
-        @if (_dismissedUpdate.Value != Vm.UpdateVersionText)
+        @if (UpdateToastVisible && _dismissedUpdate.Value != Vm.UpdateVersionText)
         {
             <div class="update-toast">
                 <text @onclick="ShowUpdate">@Vm.T(Lang.TitleBar.UpdateFoundToastFormat, Vm.UpdateVersionText)</text>

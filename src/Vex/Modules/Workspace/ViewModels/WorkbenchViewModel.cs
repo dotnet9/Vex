@@ -14,6 +14,7 @@ using Vex.Core.Outline;
 using Vex.Core.Services;
 using Vex.Export;
 using Vex.Modules.Appearance.Services;
+using Vex.Modules.Help.Services;
 using Vex.Modules.Workspace.Services;
 using Vex.Services;
 
@@ -1188,25 +1189,50 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public string UpdateVersionText { get; private set; } = string.Empty;
 
+    private UpdateController? _update;
+
+    public UpdateController Update => _update ??= WireUpdate();
+
+    private UpdateController WireUpdate()
+    {
+        var version = typeof(WorkbenchViewModel).Assembly.GetName().Version;
+        var controller = new UpdateController(
+            version is null ? "0.0.0" : $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}",
+            Vex.Modules.Help.Services.UpdateCheckService.CurrentAssetTemplate);
+        controller.Changed += OnUpdateStateChanged;
+        return controller;
+    }
+
+    private void OnUpdateStateChanged()
+    {
+        var update = Update;
+        switch (update.Phase)
+        {
+            case UpdatePhase.Available when update.LatestVersion.Length > 0 && update.DownloadUrl is not null:
+                SetUpdateStatus(
+                    T(Lang.WorkbenchViewModel.UpdateAvailableFormat).Replace("{0}", update.LatestVersion),
+                    update.DownloadUrl,
+                    update.LatestVersion);
+                break;
+            case UpdatePhase.Current:
+                SetUpdateStatus(
+                    T(Lang.AboutPane.UpdateLatestFormat).Replace("{0}", update.LatestVersion),
+                    null,
+                    update.LatestVersion);
+                break;
+        }
+        SetUpdateDownloadProgress(update.Phase == UpdatePhase.Downloading
+            ? T(Lang.UpdateWindowView.UpdatePillDownloadingFormat,
+                Math.Min(99, update.ProgressPercent).ToString(System.Globalization.CultureInfo.InvariantCulture))
+            : string.Empty);
+    }
+
     public async Task CheckForUpdateSilentlyAsync()
     {
         try
         {
             await Task.Delay(TimeSpan.FromSeconds(8));
-            var service = new Vex.Modules.Help.Services.UpdateCheckService(
-                Vex.Modules.Help.Services.UpdateCheckService.UpdateOwner,
-                Vex.Modules.Help.Services.UpdateCheckService.UpdateRepository,
-                Vex.Modules.Help.Services.UpdateCheckService.CurrentAssetTemplate);
-            var version = typeof(WorkbenchViewModel).Assembly.GetName().Version;
-            var current = version is null ? "0.0.0" : $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
-            var result = await service.CheckAsync(current);
-            if (result.HasUpdate && result.MatchedAsset is not null)
-            {
-                SetUpdateStatus(
-                    T(Lang.WorkbenchViewModel.UpdateAvailableFormat).Replace("{0}", result.LatestVersion),
-                    result.MatchedAsset.DownloadUrl,
-                    result.LatestVersion);
-            }
+            await Update.EnsureCheckedAsync();
         }
         catch (Exception error)
         {
@@ -1224,29 +1250,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(UpdateVersionText));
     }
 
-    public bool UpdateWindowMinimized { get; private set; }
-
     public string UpdateDownloadProgressText { get; private set; } = string.Empty;
-
-    public event Action? UpdateWindowMinimizeRequested;
-
-    public event Action? UpdateWindowRestoreRequested;
-
-    public void MinimizeUpdateWindow()
-    {
-        if (UpdateWindowMinimized) return;
-        UpdateWindowMinimized = true;
-        RaisePropertyChanged(nameof(UpdateWindowMinimized));
-        UpdateWindowMinimizeRequested?.Invoke();
-    }
-
-    public void RestoreUpdateWindow()
-    {
-        if (!UpdateWindowMinimized) return;
-        UpdateWindowMinimized = false;
-        RaisePropertyChanged(nameof(UpdateWindowMinimized));
-        UpdateWindowRestoreRequested?.Invoke();
-    }
 
     public void SetUpdateDownloadProgress(string text)
     {

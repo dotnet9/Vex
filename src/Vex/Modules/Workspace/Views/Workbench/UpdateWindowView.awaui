@@ -1,232 +1,406 @@
-<div class="update-window">
-    <div class="uw-head">
-        <svg class="uw-logo" viewBox="0 0 256 256" aria-hidden="true">
-            <rect width="256" height="256" rx="56" ry="56" fill="#24766B" />
-            <path d="M64 62 L128 198 L192 62" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <div class="uw-head-text">
-            <text class="uw-title">@PhaseTitle()</text>
-            <text class="uw-detail">@PhaseDetail()</text>
+<div class="update-root">
+    <div class="update-window" role="dialog" aria-modal="true" aria-label="@T(Lang.UpdateWindowView.UpdateCheck)">
+        <DialogScope Cancel="CloseOverlay" />
+        <div class="update-titlebar">
+            <text class="update-title">@T(Lang.UpdateWindowView.UpdateCheck)</text>
+            <span class="update-caption-btns">
+                <Button Class="update-caption-btn close" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="CloseOverlay">
+                    <svg class="update-caption-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path d="M6 6l12 12M18 6 6 18" />
+                    </svg>
+                </Button>
+            </span>
         </div>
-        @if (_phase.Value == Phase.Downloading)
-        {
-            <Button Class="uw-minimize" AriaLabel="@T(Lang.UpdateWindowView.UpdateMinimize)" @onclick="MinimizeWindow">@T(Lang.UpdateWindowView.UpdateMinimize)</Button>
-        }
-    </div>
-    @if (_phase.Value == Phase.Downloading)
-    {
-        <div class="uw-progress">
-            <div class="uw-progress-track">
-                <div class="uw-progress-fill" style="@ProgressStyle()"></div>
-            </div>
-            <text class="uw-progress-text">@_progressText.Value</text>
-        </div>
-    }
-    @if (_groups.Length > 0)
-    {
-        <div class="uw-log">
-            @foreach (var group in _groups)
-            {
-                <div @key="group.Key" class="uw-group">
-                    <text class="uw-group-title">@group.Title</text>
-                    @foreach (var entry in group.Entries)
+        <div class="update-body">
+            <div class="update-hero">
+                <svg class="update-icon" viewBox="0 0 256 256" aria-hidden="true">
+                    <rect width="256" height="256" rx="56" ry="56" fill="#24766B" />
+                    <path d="M64 62 L128 198 L192 62" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <div class="update-copy" role="status" aria-live="polite" aria-atomic="true">
+                    <text class="update-heading">@PhaseTitle()</text>
+                    @if (PhaseSub() is { Length: > 0 } sub)
                     {
-                        <div @key="entry.Text" class="uw-entry">
-                            <span class="uw-tag @("tag-" + group.Key)">@group.TagText</span>
-                            <text class="uw-entry-text">@entry.Text</text>
-                        </div>
+                        <text class="update-sub">@sub</text>
                     }
                 </div>
+            </div>
+            @if (IsDownloading)
+            {
+                <div class="update-progress">
+                    <div class="update-progress-track">
+                        <div class="update-progress-bar" style="@ProgressStyle()"></div>
+                    </div>
+                    <text class="update-progress-num">@ProgressText()</text>
+                </div>
             }
+            @if (Vm.Update.NewerReleases.Count > 0)
+            {
+                <div class="update-changes">
+                    <div class="update-list">
+                        @foreach (var section in Vm.Update.NewerReleases)
+                        {
+                            <div @key="section.Version" class="update-release">
+                                @if (Vm.Update.NewerReleases.Count > 1)
+                                {
+                                    <div class="update-version">
+                                        <text class="update-version-name">V@(section.Version)</text>
+                                        <text class="update-date">@Vm.T(Lang.UpdateWindowView.UpdateReleasedOn, section.Date)</text>
+                                    </div>
+                                }
+                                <div class="update-entries">
+                                    @foreach (var entry in section.Entries)
+                                    {
+                                        <div @key="entry.Text" class="update-entry">
+                                            @if (TagKey(entry.Tag) is { Length: > 0 } tagKey)
+                                            {
+                                                <span class="@("update-tag tag-" + tagKey)">@TagText(entry.Tag)</span>
+                                            }
+                                            <text class="update-entry-text">@entry.Text</text>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+            <div class="update-actions">
+                @foreach (var action in Actions())
+                {
+                    <Button @key="action.Key" Class="@(action.Primary ? "update-action primary" : "update-action")" @onclick="action.Run">@action.Label</Button>
+                }
+            </div>
         </div>
-    }
-    <div class="uw-actions">
-        <Button Class="uw-secondary" @onclick="OpenRelease">@T(Lang.UpdateWindowView.UpdateReleasePage)</Button>
-        <Button Class="uw-primary" @onclick="RunPrimary">@PrimaryLabel()</Button>
     </div>
 </div>
 
 <style>
+    .update-root {
+        position: fixed;
+        inset: 34px 0 0;
+        z-index: 2500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--scrim);
+        backdrop-filter: blur(2px);
+    }
+
     .update-window {
         display: flex;
         flex-direction: column;
-        gap: 14px;
-        width: 100%;
-        height: 100%;
-        padding: 22px 24px;
-        background-color: var(--panel);
+        width: min(620px, calc(100% - 32px));
+        max-height: min(86vh, 760px);
+        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--line) 80%, var(--accent) 20%);
+        border-radius: 14px;
+        background-color: var(--bg);
+        box-shadow: 0 24px 80px color-mix(in srgb, var(--fg) 20%, transparent), 0 3px 12px color-mix(in srgb, var(--fg) 7%, transparent);
+    }
+
+    .update-titlebar {
+        position: relative;
+        z-index: 2;
+        height: 36px;
+        min-height: 36px;
+        display: flex;
+        align-items: center;
+        padding-left: 14px;
+        border-bottom: 1px solid var(--line);
+        background-color: color-mix(in srgb, var(--surface) 92%, var(--accent-soft) 8%);
+    }
+
+    .update-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--fg);
+    }
+
+    .update-caption-btns {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        align-self: stretch;
+    }
+
+    .update-body {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 28px 30px 26px;
         overflow-y: auto;
     }
 
-    .uw-head {
+    .update-hero {
         display: flex;
-        align-items: center;
-        gap: 12px;
+        align-items: flex-start;
+        gap: 17px;
     }
 
-    .uw-dot {
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background-color: var(--muted);
+    .update-icon {
+        width: 48px;
+        height: 48px;
+        flex-basis: 48px;
         flex-shrink: 0;
     }
 
-    .uw-dot.available,
-    .uw-dot.downloading {
-        background-color: var(--accent);
-    }
-
-    .uw-dot.ready {
-        background-color: var(--success, #2da44e);
-    }
-
-    .uw-dot.failed {
-        background-color: var(--danger, #c2452d);
-    }
-
-    .uw-logo {
-        width: 42px;
-        height: 42px;
-        border-radius: 10px;
-        flex-shrink: 0;
-    }
-
-    .uw-minimize {
-        margin-left: auto;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background-color: transparent;
-        color: var(--fg);
-        padding: 6px 14px;
-        font-size: 12.5px;
-        white-space: nowrap;
-        flex: none;
-    }
-
-    .uw-minimize:hover {
-        background-color: var(--accent-soft);
-        color: var(--accent);
-    }
-
-    .uw-head-text {
+    .update-copy {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 3px;
+        min-width: 0;
+        padding-top: 2px;
     }
 
-    .uw-title {
-        font-size: 16px;
-        font-weight: 650;
+    .update-heading {
+        display: block;
+        font-size: 19px;
+        line-height: 1.4;
+        font-weight: 700;
+        letter-spacing: -.025em;
         color: var(--fg);
     }
 
-    .uw-detail {
-        font-size: 12px;
+    .update-sub {
+        display: block;
+        margin-top: 6px;
+        font-size: 13px;
+        line-height: 1.75;
         color: var(--muted);
+        overflow-wrap: anywhere;
     }
 
-    .uw-progress {
+    .update-progress {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 14px;
     }
 
-    .uw-progress-track {
+    .update-progress-track {
         flex: 1;
-        height: 6px;
-        border-radius: 3px;
-        background-color: var(--hover);
+        height: 8px;
+        border-radius: var(--vex-radius-sm);
+        background-color: color-mix(in srgb, var(--accent) 12%, var(--line));
         overflow: hidden;
     }
 
-    .uw-progress-fill {
+    .update-progress-bar {
         height: 100%;
-        border-radius: 3px;
+        width: 100%;
+        min-width: 0;
+        transform-origin: 0 50%;
         background-color: var(--accent);
+        transition: transform var(--vex-instant) linear;
     }
 
-    .uw-progress-text {
+    .update-progress-num {
+        flex: 0 0 auto;
         font-size: 12px;
         color: var(--muted);
-        min-width: 110px;
-        text-align: right;
+        font-variant-numeric: tabular-nums;
     }
 
-    .uw-log {
+    .update-changes {
+        padding: 14px 15px;
+        border: 1px solid var(--line);
+        border-radius: var(--vex-radius-lg);
+        background-color: color-mix(in srgb, var(--panel) 70%, var(--surface));
+    }
+
+    .update-list {
         display: flex;
         flex-direction: column;
+        gap: 16px;
+        padding-top: 0;
+    }
+
+    .update-release {
+        min-width: 0;
+    }
+
+    .update-version {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
         gap: 12px;
-        flex: 1;
-        min-height: 0;
-        overflow-y: auto;
+        padding-bottom: 7px;
+        border-bottom: 1px solid var(--line);
     }
 
-    .uw-group {
+    .update-version-name {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--fg);
+    }
+
+    .update-date {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .update-entries {
+        margin: 9px 0 0;
+        padding: 0;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 7px;
+        list-style: none;
     }
 
-    .uw-group-title {
-        font-size: 12px;
-        font-weight: 650;
-        color: var(--muted);
-    }
-
-    .uw-entry {
+    .update-entry {
         display: flex;
         align-items: flex-start;
         gap: 8px;
-    }
-
-    .uw-tag {
-        flex-shrink: 0;
-        font-size: 11px;
-        padding: 1px 7px;
-        border-radius: 4px;
-        background-color: var(--accent-soft);
-        color: var(--accent);
-    }
-
-    .uw-tag.tag-fix {
-        background-color: color-mix(in srgb, #2da44e 14%, transparent);
-        color: #2da44e;
-    }
-
-    .uw-tag.tag-rm {
-        background-color: color-mix(in srgb, #c2452d 14%, transparent);
-        color: #c2452d;
-    }
-
-    .uw-entry-text {
         font-size: 13px;
+        line-height: 1.65;
         color: var(--fg);
-        line-height: 20px;
     }
 
-    .uw-actions {
+    .update-tag {
+        margin-top: 2px;
+        flex: 0 0 auto;
+        padding: 2px 7px;
+        border-radius: var(--vex-radius-pill);
+        font-size: 11px;
+        line-height: 1.5;
+        font-weight: 600;
+        color: var(--fg);
+    }
+
+    .update-tag.tag-new {
+        background-color: var(--success-soft);
+        color: var(--success);
+    }
+
+    .update-tag.tag-opt {
+        background-color: var(--info-soft);
+        color: var(--info);
+    }
+
+    .update-tag.tag-fix {
+        background-color: var(--warning-soft);
+        color: var(--warning);
+    }
+
+    .update-tag.tag-remove {
+        background-color: var(--danger-soft);
+        color: var(--danger);
+    }
+
+    .update-entry-text {
+        font-size: 13px;
+        line-height: 1.65;
+        color: var(--fg);
+    }
+
+    .update-actions {
         display: flex;
         justify-content: flex-end;
         gap: 10px;
+        padding-top: 2px;
     }
 
-    .uw-secondary {
+    .update-actions:empty {
+        display: none;
+    }
+
+    @media (max-width: 560px) {
+        .update-window {
+            width: calc(100% - 20px);
+        }
+
+        .update-body {
+            padding: 20px 18px;
+            gap: 17px;
+        }
+
+        .update-hero {
+            gap: 12px;
+        }
+
+        .update-icon {
+            width: 40px;
+            height: 40px;
+            flex-basis: 40px;
+        }
+
+        .update-heading {
+            font-size: 17px;
+        }
+
+        .update-actions {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<style global>
+    .update-root .update-titlebar .update-caption-btn {
+        width: 46px;
+        min-width: 46px;
+        height: 32px;
+        min-height: 32px;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background-color: transparent;
+        color: var(--fg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .update-root .update-titlebar .update-caption-btn:hover {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
+    .update-root .update-titlebar .update-caption-btn.close:hover {
+        background-color: var(--danger);
+        color: var(--on-accent);
+    }
+
+    .update-root .update-titlebar .update-caption-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .update-root .update-actions .update-action {
+        min-width: 104px;
+        min-height: 36px;
+        height: 36px;
+        padding: 8px 16px;
         border: 1px solid var(--border);
         border-radius: 8px;
         background-color: transparent;
         color: var(--fg);
-        padding: 8px 16px;
         font-size: 13px;
+        font-weight: 400;
+        box-shadow: none;
     }
 
-    .uw-primary {
-        border: none;
-        border-radius: 8px;
-        background-color: var(--accent);
-        color: var(--on-accent, #ffffff);
-        padding: 8px 18px;
-        font-size: 13px;
+    .update-root .update-actions .update-action:hover {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
+    .update-root .update-actions .update-action.primary {
+        border-color: var(--primary);
+        background-color: var(--primary);
+        color: var(--on-primary);
         font-weight: 600;
+        box-shadow: 0 3px 9px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    .update-root .update-actions .update-action.primary:hover {
+        background-color: var(--primary-hover, var(--primary));
+        color: var(--on-primary);
+    }
+
+    @media (max-width: 560px) {
+        .update-root .update-actions .update-action {
+            flex: 1 1 auto;
+        }
     }
 </style>

@@ -1,11 +1,8 @@
 using System;
-using System.Collections.Generic;
-using System.IO;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
-using AwAUI;
-using AwAUI.Platform;
 using AwAUI.UI;
 using Vex.Modules.Help.Services;
 using Vex.Modules.Workspace.ViewModels;
@@ -14,162 +11,129 @@ namespace Vex.Modules.Workspace.Views.Workbench;
 
 public sealed partial class UpdateWindowView
 {
-    private enum Phase
-    {
-        Idle,
-        Checking,
-        Current,
-        Available,
-        Downloading,
-        Ready,
-        Failed,
-    }
-
     public WorkbenchViewModel Vm { get; set; } = null!;
 
-    private readonly State<Phase> _phase = new(Phase.Idle);
-    private readonly State<string> _progressText = new(string.Empty);
-    private readonly State<double> _progressPercent = new(0);
-    private readonly State<string> _latestVersion = new(string.Empty);
-    private string? _downloadUrl;
-    private string? _installerPath;
-    private string _expectedSha = string.Empty;
-    private bool _busy;
-    private UpdateCheckService? _service;
-    private readonly WindowsUpdateInstaller _installer = new();
-    private (string Key, string TagText, string Title, IReadOnlyList<Vex.Core.Services.UpdateChangelogEntry> Entries)[] _groups = [];
+    public Action<string>? ToastRequested { get; set; }
 
-    protected override void OnMount()
-    {
-        _service = new UpdateCheckService(
-            UpdateCheckService.UpdateOwner,
-            UpdateCheckService.UpdateRepository,
-            UpdateCheckService.CurrentAssetTemplate);
-        RebuildChangelog();
-        _ = RunCheckAsync();
-    }
+    public Action? Closed { get; set; }
+
+    private bool _busy;
+
+    private sealed record UpdateAction(string Key, string Label, bool Primary, Action Run);
 
     private string T(string key) => Vm.T(key);
-
-    private void MinimizeWindow() => Vm.MinimizeUpdateWindow();
 
     private string CurrentVersion => Assembly.GetExecutingAssembly().GetName().Version is { } v
         ? $"{v.Major}.{v.Minor}.{v.Build}.{v.Revision}"
         : "0.0.0";
 
-    private void RebuildChangelog()
+    protected override void OnMount()
     {
-        var section = Vex.Core.Services.UpdateChangelog.Parse(
-            Vex.Core.Services.UpdateChangelog.LoadInstalled(), _latestVersion.Value.Length > 0 ? _latestVersion.Value : Vm.UpdateVersionText);
-        if (section is null)
-        {
-            _groups = [];
-            return;
-        }
-        (string, string)[] titles =
-        [
-            ("new", T(Lang.TitleBar.UpdateGroupNew)),
-            ("opt", T(Lang.TitleBar.UpdateGroupOpt)),
-            ("fix", T(Lang.TitleBar.UpdateGroupFix)),
-            ("rm", T(Lang.TitleBar.UpdateGroupRm)),
-        ];
-        var list = new List<(string, string, string, IReadOnlyList<Vex.Core.Services.UpdateChangelogEntry>)>();
-        foreach (var (key, title) in titles)
-        {
-            var entries = new List<Vex.Core.Services.UpdateChangelogEntry>();
-            foreach (var entry in section.Entries)
-            {
-                if (entry.Group == key) entries.Add(entry);
-            }
-            if (entries.Count > 0) list.Add((key, title, title, entries));
-        }
-        _groups = list.ToArray();
+        Vm.Update.Changed += OnUpdateChanged;
+        _ = Vm.Update.EnsureCheckedAsync();
     }
 
-    private string PhaseTitle() => _phase.Value switch
+    protected override void OnUnmount() => Vm.Update.Changed -= OnUpdateChanged;
+
+    private void OnUpdateChanged() => Invalidate();
+
+    private UpdatePhase Phase => Vm.Update.Phase;
+
+    private bool IsDownloading => Phase == UpdatePhase.Downloading;
+
+    private void CloseOverlay()
     {
-        Phase.Checking => T(Lang.UpdateWindowView.UpdateCheckingTitle),
-        Phase.Current => T(Lang.UpdateWindowView.UpdateUpToDateTitle),
-        Phase.Available => Vm.T(Lang.UpdateWindowView.UpdateAvailableTitle, _latestVersion.Value),
-        Phase.Downloading => Vm.T(Lang.UpdateWindowView.UpdateDownloadingTitleFormat, _latestVersion.Value),
-        Phase.Ready => T(Lang.UpdateWindowView.UpdateDownloadComplete),
-        Phase.Failed => T(Lang.AboutPane.UpdateDownloadFailed),
+        if (Vm.Update.IsDownloading)
+        {
+            ToastRequested?.Invoke(T(Lang.UpdateWindowView.UpdateBackgroundToast));
+        }
+        Closed?.Invoke();
+    }
+
+    private string PhaseTitle() => Phase switch
+    {
+        UpdatePhase.Checking => T(Lang.UpdateWindowView.UpdateCheckingTitle),
+        UpdatePhase.Current => T(Lang.UpdateWindowView.UpdateUpToDateTitle),
+        UpdatePhase.Available => Vm.T(Lang.UpdateWindowView.UpdateAvailableTitle, Vm.Update.LatestVersion),
+        UpdatePhase.Downloading => Vm.T(Lang.UpdateWindowView.UpdateDownloadingTitleFormat, Vm.Update.LatestVersion),
+        UpdatePhase.Ready => T(Lang.UpdateWindowView.UpdateDownloadComplete),
+        UpdatePhase.Installing => T(Lang.UpdateWindowView.UpdateLaunchingInstaller),
+        UpdatePhase.Failed when Vm.Update.Failure == UpdateFailureKind.Check => T(Lang.UpdateWindowView.UpdateCheckFailedTitle),
+        UpdatePhase.Failed => T(Lang.AboutPane.UpdateDownloadFailed),
         _ => T(Lang.UpdateWindowView.UpdateCheckingTitle),
     };
 
-    private string PhaseDetail() => _phase.Value switch
+    private string PhaseSub() => Phase switch
     {
-        Phase.Current => Vm.T(Lang.UpdateWindowView.UpdateCurrentVersion, _latestVersion.Value),
-        Phase.Available => Vm.T(Lang.UpdateWindowView.UpdateCurrentVersionNote, CurrentVersion),
-        Phase.Downloading => T(Lang.UpdateWindowView.UpdateDownloadingDetail),
-        Phase.Ready => Vm.T(Lang.UpdateWindowView.UpdateReadyVerifiedFormat, _latestVersion.Value),
-        Phase.Failed => T(Lang.UpdateWindowView.UpdateFailedDetail),
-        _ => T(Lang.UpdateWindowView.UpdateConnecting),
+        UpdatePhase.Checking => T(Lang.UpdateWindowView.UpdateConnecting),
+        UpdatePhase.Current => Vm.T(Lang.UpdateWindowView.UpdateCurrentVersion, Vm.Update.LatestVersion),
+        UpdatePhase.Available => Vm.T(Lang.UpdateWindowView.UpdateCurrentVersionNote, CurrentVersion),
+        UpdatePhase.Downloading => DownloadSub(),
+        UpdatePhase.Ready => Vm.T(Lang.UpdateWindowView.UpdateReadyVerifiedFormat, Vm.Update.LatestVersion),
+        UpdatePhase.Installing => T(Lang.AboutPane.UpdateInstallingHint),
+        UpdatePhase.Failed when Vm.Update.RateLimited => T(Lang.UpdateWindowView.UpdateRateLimitedSub),
+        _ => string.Empty,
     };
 
-    private string ProgressStyle() => FormattableString.Invariant($"width:{Math.Clamp(_progressPercent.Value, 0, 100):F0}%;");
-
-    private string PrimaryLabel() => _phase.Value switch
+    private string DownloadSub()
     {
-        Phase.Available => T(Lang.UpdateWindowView.UpdateUpgradeNow),
-        Phase.Ready => T(Lang.UpdateWindowView.UpdateInstall),
-        Phase.Failed => T(Lang.UpdateWindowView.UpdateRetry),
-        _ => T(Lang.UpdateWindowView.UpdateCheck),
+        var update = Vm.Update;
+        if (update.TotalMegabytes > 0)
+        {
+            return update.EstimatedMinutes is { } minutes
+                ? Vm.T(Lang.UpdateWindowView.UpdateDownloadSubFormat,
+                    update.ReceivedMegabytes.ToString("0.0", CultureInfo.InvariantCulture),
+                    update.TotalMegabytes.ToString("0.0", CultureInfo.InvariantCulture),
+                    minutes.ToString("0.#", CultureInfo.InvariantCulture))
+                : Vm.T(Lang.UpdateWindowView.UpdateDownloadSubBytesFormat,
+                    update.ReceivedMegabytes.ToString("0.0", CultureInfo.InvariantCulture),
+                    update.TotalMegabytes.ToString("0.0", CultureInfo.InvariantCulture));
+        }
+        return Vm.T(Lang.AboutPane.UpdateProgressFormat, $"{update.ProgressPercent}%");
+    }
+
+    private string ProgressStyle() => FormattableString.Invariant(
+        $"transform:scaleX({Math.Clamp(Vm.Update.ProgressPercent, 0, 100) / 100.0:0.###};)");
+
+    private string ProgressText() => $"{Math.Clamp(Vm.Update.ProgressPercent, 0, 100)}%";
+
+    private UpdateAction[] Actions() => Phase switch
+    {
+        UpdatePhase.Checking or UpdatePhase.Installing => [],
+        UpdatePhase.Current =>
+        [
+            new("check", T(Lang.UpdateWindowView.UpdateCheck), false, RetryCheck),
+        ],
+        UpdatePhase.Available =>
+        [
+            new("later", T(Lang.UpdateWindowView.UpdateLater), false, CloseOverlay),
+            new("upgrade", T(Lang.UpdateWindowView.UpdateUpgradeNow), true, StartDownload),
+        ],
+        UpdatePhase.Downloading =>
+        [
+            new("cancel", T(Lang.WorkbenchView.Cancel), false, CancelDownload),
+        ],
+        UpdatePhase.Ready =>
+        [
+            new("later", T(Lang.UpdateWindowView.UpdateLater), false, CloseOverlay),
+            new("install", T(Lang.UpdateWindowView.UpdateInstall), true, InstallNow),
+        ],
+        UpdatePhase.Failed =>
+        [
+            new("retry", T(Lang.UpdateWindowView.UpdateRetry), true, Retry),
+        ],
+        _ => [],
     };
 
-    private void RunPrimary()
+    private void RetryCheck() => _ = CheckAsync();
+
+    private async Task CheckAsync()
     {
         if (_busy) return;
-        switch (_phase.Value)
-        {
-            case Phase.Available when _downloadUrl is not null:
-                _ = RunDownloadAsync(_downloadUrl);
-                break;
-            case Phase.Ready when _installerPath is not null:
-                _ = RunInstallAsync(_installerPath, _expectedSha);
-                break;
-            default:
-                _ = RunCheckAsync();
-                break;
-        }
-    }
-
-    private void OpenRelease() =>
-        Vex.Core.Shell.ShellOpenService.Open(
-            _latestVersion.Value.Length > 0
-                ? $"https://github.com/dotnet9/Vex/releases/tag/v{_latestVersion.Value}"
-                : "https://github.com/dotnet9/Vex/releases");
-
-    private async Task RunCheckAsync()
-    {
-        if (_service is null || _busy) return;
         _busy = true;
-        _phase.Value = Phase.Checking;
         try
         {
-            var result = await _service.CheckAsync(CurrentVersion);
-            if (result.Error is not null)
-            {
-                _latestVersion.Value = string.Empty;
-                _phase.Value = Phase.Failed;
-            }
-            else if (result.HasUpdate && result.MatchedAsset is not null)
-            {
-                _latestVersion.Value = result.LatestVersion;
-                _downloadUrl = result.MatchedAsset.DownloadUrl;
-                RebuildChangelog();
-                _phase.Value = Phase.Available;
-            }
-            else
-            {
-                _latestVersion.Value = result.LatestVersion;
-                _phase.Value = Phase.Current;
-            }
-        }
-        catch (Exception error)
-        {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[UpdateWindow] {error}", error);
-            _phase.Value = Phase.Failed;
+            await Vm.Update.EnsureCheckedAsync(force: true);
         }
         finally
         {
@@ -177,47 +141,35 @@ public sealed partial class UpdateWindowView
         }
     }
 
-    private async Task RunDownloadAsync(string url)
+    private void Retry()
     {
+        if (Vm.Update.Failure == UpdateFailureKind.Check) RetryCheck();
+        else StartDownload();
+    }
+
+    private void CancelDownload() => Vm.Update.CancelDownload();
+
+    private void StartDownload() => _ = RunDownloadAsync();
+
+    private async Task RunDownloadAsync()
+    {
+        if (_busy || Vm.Update.DownloadUrl is null) return;
         var storage = Root?.Host?.Window.StorageProvider;
-        if (storage is null)
-        {
-            _phase.Value = Phase.Failed;
-            return;
-        }
+        if (storage is null) return;
         _busy = true;
         try
         {
-            var fileName = url.Split('/').Last();
-            var file = await storage.SaveFileAsync(new FilePickerOptions
+            var file = await storage.SaveFileAsync(new AwAUI.Platform.FilePickerOptions
             {
                 Title = T(Lang.UpdateWindowView.UpdateDownload),
-                SuggestedFileName = fileName,
+                SuggestedFileName = Vm.Update.DownloadUrl.Split('/').Last(),
             });
-            if (file is null)
-            {
-                return;
-            }
-            _phase.Value = Phase.Downloading;
-            var ticks = 0;
-            var progress = new Progress<DownloadProgressReport>(report =>
-            {
-                ticks++;
-                var (percent, speed) = UpdateCheckService.FormatProgressParts(report);
-                _progressPercent.Value = percent;
-                _progressText.Value = Vm.T(Lang.AboutPane.UpdateProgressFormat, $"{percent:F0}% · {speed}");
-                Vm.SetUpdateDownloadProgress(_progressText.Peek());
-                if (ticks % 4 == 0) Vm.SetUpdateStatus(Vm.T(Lang.UpdateWindowView.UpdatePillDownloadingFormat, percent.ToString(System.Globalization.CultureInfo.InvariantCulture)), _downloadUrl, _latestVersion.Value);
-            });
-            _progressText.Value = Vm.T(Lang.AboutPane.UpdateProgressFormat, "0% · 0 B/s");
-            _expectedSha = await UpdateCheckService.DownloadVerifiedAsync(url, file.Path, progress);
-            _installerPath = file.Path;
-            _phase.Value = Phase.Ready;
+            if (file is null) return;
+            await Vm.Update.StartDownloadAsync(file.Path);
         }
         catch (Exception error)
         {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[UpdateWindow] {error}", error);
-            _phase.Value = Phase.Failed;
+            CodeWF.Toolkit.Logging.Logger.Warn($"[UpdateOverlay] {error}", error);
         }
         finally
         {
@@ -225,47 +177,37 @@ public sealed partial class UpdateWindowView
         }
     }
 
-    private async Task RunInstallAsync(string installerPath, string expected)
+    private void InstallNow() => _ = RunInstallAsync();
+
+    private async Task RunInstallAsync()
     {
+        if (_busy) return;
         _busy = true;
         try
         {
-            if (!await UpdateCheckService.VerifySha256Async(installerPath, expected))
-            {
-                _phase.Value = Phase.Failed;
-                return;
-            }
-            if (!OperatingSystem.IsWindows())
-            {
-                var opener = OperatingSystem.IsMacOS() ? "/usr/bin/open" : "xdg-open";
-                using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(opener)
-                {
-                    UseShellExecute = false,
-                    ArgumentList = { Path.GetFullPath(installerPath) },
-                });
-                if (process is null) throw new IOException(installerPath);
-                await process.WaitForExitAsync();
-                return;
-            }
-            var result = await _installer.InstallAsync(installerPath);
-            if (result.ShouldExitApplication)
-            {
-                new Vex.Core.Services.UpdateResumeMarker().Write();
-                Vm.SetStatus(T(Lang.AboutPane.UpdateInstallerReady));
-            }
-            else
-            {
-                Vm.SetStatus(T(Lang.AboutPane.UpdateInstallerNotReady).Replace("{0}", installerPath));
-            }
-        }
-        catch (Exception error)
-        {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[UpdateWindow] {error}", error);
-            _phase.Value = Phase.Failed;
+            await Vm.Update.InstallAsync();
         }
         finally
         {
             _busy = false;
         }
     }
+
+    private static string TagKey(string tag) => tag switch
+    {
+        "新增" => "new",
+        "优化" => "opt",
+        "修复" => "fix",
+        "删除" => "remove",
+        _ => string.Empty,
+    };
+
+    private string TagText(string tag) => tag switch
+    {
+        "新增" => T(Lang.ReleaseTags.UpdateTagNew),
+        "优化" => T(Lang.ReleaseTags.UpdateTagOpt),
+        "修复" => T(Lang.ReleaseTags.UpdateTagFix),
+        "删除" => T(Lang.ReleaseTags.UpdateTagRemove),
+        _ => tag,
+    };
 }
