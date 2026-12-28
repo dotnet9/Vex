@@ -303,7 +303,7 @@ public sealed class ReaderSelectionTests : IDisposable
         Assert.True(longCell.Width > shortCell.Width, $"first {shortCell}, second {longCell}");
         var normal = Advance("正文");
         var small = Advance("选择这段正文");
-        Assert.InRange(small / normal, 0.68f, 0.82f);
+        Assert.InRange(small / normal, 0.95f, 1.05f);
         vm.SetReadingZoom(150);
         PumpAll(platform, clock, root);
         Assert.InRange(Advance("选择这段正文") / small, 1.38f, 1.62f);

@@ -749,7 +749,7 @@ a:hover { text-decoration: underline; }
 .md-body h6 { font-size: 12px; }
 .md-body ul, .md-body ol { padding-left: 22px; margin: 8px 0; }
 .md-body li { margin: 3px 0; }
-.md-body table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size:12px; border-radius: 6px; overflow: hidden; }
+.md-body table { border-collapse: collapse; width: 100%; margin: 14px 0; border-radius: 6px; overflow: hidden; }
 .md-body th, .md-body td { border: 1px solid color-mix(in srgb, var(--accent) 12%, var(--border)); padding: 6px 12px; text-align: left; }
 .md-body th { background: color-mix(in srgb, var(--accent) 8%, var(--surface, #fff)); font-weight: 600; color: var(--typography-accent); }
 .md-body hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }

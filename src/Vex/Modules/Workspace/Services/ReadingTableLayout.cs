@@ -100,7 +100,7 @@ internal sealed class ReadingTableLayout
     private bool FormatCells(MarkdownView view, ISelectionHost host)
     {
         if (view.Style is not { } style || view.Services is not { } services) return false;
-        var size = style.FontSize * 0.75;
+        var size = style.FontSize;
         var cellStyle = new MarkdownStyle
         {
             FontSize = size,
