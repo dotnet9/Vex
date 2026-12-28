@@ -253,6 +253,7 @@
       "ElementMenuReplaceImage": "Replace image…",
       "ElementMenuEditImageLabel": "Edit description…",
       "ElementMenuEditLink": "Edit link…",
+      "ElementMenuRefreshContent": "Refresh content",
       "ElementMenuExpandDiagram": "Expand source and preview",
       "BlockPreviewImageTitle": "Image preview",
       "BlockPreviewMathTitle": "Formula preview",
@@ -1788,7 +1789,6 @@
       "WSSourceMap": "Source + map",
       "WSInstantMap": "Live editing + map",
       "WSThree": "Source + preview + map",
-      "RefreshRemoteImages": "Refresh remote images",
       "LayoutCurrentFormat": "Layout: {0}"
     },
     "MermaidLabels": {

@@ -253,6 +253,7 @@
       "ElementMenuReplaceImage": "替换图片…",
       "ElementMenuEditImageLabel": "修改描述…",
       "ElementMenuEditLink": "编辑链接…",
+      "ElementMenuRefreshContent": "刷新内容",
       "ElementMenuExpandDiagram": "展开源码与预览",
       "BlockPreviewImageTitle": "图片预览",
       "BlockPreviewMathTitle": "公式预览",
@@ -1788,7 +1789,6 @@
       "WSSourceMap": "源码 + 导图",
       "WSInstantMap": "即时编辑 + 导图",
       "WSThree": "三视图",
-      "RefreshRemoteImages": "刷新远程图片",
       "LayoutCurrentFormat": "布局：{0}"
     },
     "MermaidLabels": {

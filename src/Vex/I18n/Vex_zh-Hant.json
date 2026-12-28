@@ -253,6 +253,7 @@
       "ElementMenuReplaceImage": "取代圖片…",
       "ElementMenuEditImageLabel": "修改描述…",
       "ElementMenuEditLink": "編輯連結…",
+      "ElementMenuRefreshContent": "重新整理內容",
       "ElementMenuExpandDiagram": "展開原始碼與預覽",
       "BlockPreviewImageTitle": "圖片預覽",
       "BlockPreviewMathTitle": "公式預覽",
@@ -1788,7 +1789,6 @@
       "WSSourceMap": "原始碼 + 心智圖",
       "WSInstantMap": "即時編輯 + 心智圖",
       "WSThree": "原始碼 + 預覽 + 心智圖",
-      "RefreshRemoteImages": "重新整理遠端圖片",
       "LayoutCurrentFormat": "版面：{0}"
     },
     "MermaidLabels": {

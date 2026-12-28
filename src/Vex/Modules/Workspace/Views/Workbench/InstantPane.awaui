@@ -306,6 +306,7 @@
                         <div class="menu-item act-copy-image-url" @onclick='() => CopyImageUrl(menuBlock)'>@T(Lang.InstantPane.ElementMenuCopyImageUrl)</div>
                         <div class="menu-item act-replace-image" @onclick='() => ReplaceImageFromPicker(menuBlock)'>@T(Lang.InstantPane.ElementMenuReplaceImage)</div>
                         <div class="menu-item act-edit-image-label" @onclick='() => OpenMediaEditDialog(menuBlock, "label")'>@T(Lang.InstantPane.ElementMenuEditImageLabel)</div>
+                        <div class="menu-item act-refresh-content" @onclick="RefreshBlockContent">@T(Lang.InstantPane.ElementMenuRefreshContent)</div>
                     }
                     @if (mediaKind == "math")
                     {

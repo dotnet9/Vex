@@ -253,6 +253,7 @@
       "ElementMenuReplaceImage": "画像を置き換え…",
       "ElementMenuEditImageLabel": "説明を編集…",
       "ElementMenuEditLink": "リンクを編集…",
+      "ElementMenuRefreshContent": "内容を更新",
       "ElementMenuExpandDiagram": "ソースとプレビューを展開",
       "BlockPreviewImageTitle": "画像プレビュー",
       "BlockPreviewMathTitle": "数式プレビュー",
@@ -1788,7 +1789,6 @@
       "WSSourceMap": "ソース + マップ",
       "WSInstantMap": "ライブ編集 + マップ",
       "WSThree": "ソース + プレビュー + マップ",
-      "RefreshRemoteImages": "リモート画像を更新",
       "LayoutCurrentFormat": "レイアウト：{0}"
     },
     "MermaidLabels": {

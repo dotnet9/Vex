@@ -135,6 +135,12 @@ public sealed partial class WorkbenchView
         _ = Vm.ReloadFromDiskAsync();
     }
 
+    private void RefreshRemoteDocumentImages()
+    {
+        Vm.RequestRemoteImagesRefresh();
+        Vm.SetStatus(T(Lang.StatusBarView.StatusPreviewRefreshed));
+    }
+
     private void CloseTemplates() => _templatesVisible.Value = false;
 
     private void CreateFromTemplate(DocumentTemplate item)
@@ -692,6 +698,7 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("view.motion", Lang.TitleBar.MenuInterfaceMotion, () => Vm.ConfigureWriting(Vm.Writing with { Motion = Vm.Writing.Motion == 0 ? 2 : 0 }));
         Vm.RegisterCommand("view.autopair", Lang.TitleBar.MenuAutoPair, () => Vm.ConfigureWriting(Vm.Writing with { AutoPair = !Vm.Writing.AutoPair }));
         Vm.RegisterCommand("view.refresh-preview", Lang.TitleBar.RefreshPreview, () => RefreshPreview());
+        Vm.RegisterCommand("view.refresh-remote-images", Lang.InstantPane.ElementMenuRefreshContent, () => RefreshRemoteDocumentImages());
         Vm.RegisterCommand("view.fullscreen", Lang.TitleBar.MenuFullScreen, ToggleFullScreen);
         RegisterEditorCommands();
     }

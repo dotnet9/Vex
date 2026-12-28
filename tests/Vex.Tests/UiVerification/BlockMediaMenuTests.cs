@@ -311,6 +311,58 @@ public sealed class BlockMediaMenuTests : IDisposable
     }
 
     [Fact]
+    public void ImageMenuRefreshContentTriggersRemoteImagesRefreshChain()
+    {
+        var (root, vm, window, clock, platform) = Mount("![成都街头](assets/pic.png)\n\n正文段落");
+        var refreshes = 0;
+        vm.RemoteImagesRefreshRequested += () => refreshes++;
+        OpenBlockMenu(root, window, clock, platform, "instant-block", 0);
+        Assert.Single(root.RootElement.CollectByClass("act-refresh-content"));
+        LeftClick(window, Center(root.RootElement.ByClass("act-refresh-content")));
+        Pump(root, clock, platform);
+        Assert.Empty(root.RootElement.CollectByClass("block-context-menu"));
+        Assert.Equal(1, refreshes);
+        Assert.Equal(vm.T(Lang.StatusBarView.StatusPreviewRefreshed), vm.StatusText);
+    }
+
+    [Fact]
+    public void ParagraphMenuHasNoRefreshContentItem()
+    {
+        var (root, _, window, clock, platform) = Mount("正文段落");
+        OpenBlockMenu(root, window, clock, platform, "instant-block", 0);
+        Assert.Empty(root.RootElement.CollectByClass("act-refresh-content"));
+    }
+
+    [Fact]
+    public void CommandPaletteRegistersRefreshRemoteImagesAndExecutesChain()
+    {
+        var (root, vm, window, clock, platform) = Mount("![成都街头](assets/pic.png)\n\n正文段落");
+        var refreshes = 0;
+        vm.RemoteImagesRefreshRequested += () => refreshes++;
+        vm.OpenPalette();
+        vm.UpdatePaletteQuery(vm.T(Lang.InstantPane.ElementMenuRefreshContent));
+        var entry = Assert.Single(vm.FilteredCommands, command => command.Key == "view.refresh-remote-images");
+        Assert.Equal(vm.T(Lang.InstantPane.ElementMenuRefreshContent), entry.Title);
+        vm.RunCommand("view.refresh-remote-images");
+        Assert.Equal(1, refreshes);
+        Assert.Equal(vm.T(Lang.StatusBarView.StatusPreviewRefreshed), vm.StatusText);
+    }
+
+    [Fact]
+    public void ReadLayoutToolbarDropsRefreshRemoteImagesButton()
+    {
+        var (root, vm, window, clock, platform) = Mount("![成都街头](assets/pic.png)\n\n正文段落");
+        var refreshes = 0;
+        vm.RemoteImagesRefreshRequested += () => refreshes++;
+        vm.SetLayout("read");
+        Pump(root, clock, platform);
+        Assert.NotNull(root.RootElement.ByClass("ws-toolbar"));
+        Assert.Empty(root.RootElement.CollectByClass("refresh-remote-images"));
+        vm.RunCommand("view.refresh-remote-images");
+        Assert.Equal(1, refreshes);
+    }
+
+    [Fact]
     public void DumpBlockMediaDialogShots()
     {
         var output = Environment.GetEnvironmentVariable("VEX_PROBE_MEDIA_OUT");

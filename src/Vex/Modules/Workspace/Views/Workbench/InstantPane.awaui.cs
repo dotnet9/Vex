@@ -75,6 +75,7 @@ public sealed partial class InstantPane
         Vm.ThemeService.ThemeChanged += RefreshTypography;
         Vm.OutlineNavigated += ScrollToHeading;
         Vm.InlineStyleApplied += SelectStyledText;
+        Vm.RemoteImagesRefreshRequested += OnRemoteImagesRefresh;
         EventBus.Default.Subscribe(this);
         Root?.RequestAfterLayout(HookOutlineSync);
         RefreshFindHighlights();
@@ -144,6 +145,7 @@ public sealed partial class InstantPane
         Vm.ThemeService.ThemeChanged -= RefreshTypography;
         Vm.OutlineNavigated -= ScrollToHeading;
         Vm.InlineStyleApplied -= SelectStyledText;
+        Vm.RemoteImagesRefreshRequested -= OnRemoteImagesRefresh;
         Pipeline.Dispose();
         EventBus.Default.Unsubscribe(this);
     }
@@ -1640,6 +1642,19 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         {
             CodeWF.Toolkit.Logging.Logger.Warn($"[InstantPane] {error}", error);
         }
+    }
+
+    private void RefreshBlockContent()
+    {
+        CloseBlockMenu();
+        Vm.RequestRemoteImagesRefresh();
+        Vm.SetStatus(T(Lang.StatusBarView.StatusPreviewRefreshed));
+    }
+
+    private void OnRemoteImagesRefresh()
+    {
+        Pipeline.RefreshRemoteImages();
+        Invalidate();
     }
 
     private void FormatTableSource(Vex.Modules.Workspace.ViewModels.InstantBlock block)
