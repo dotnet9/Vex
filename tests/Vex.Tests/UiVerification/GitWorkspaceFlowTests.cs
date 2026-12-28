@@ -94,8 +94,10 @@ public sealed class GitWorkspaceFlowTests
             Assert.Equal("true", Disabled("top-tag"));
             Assert.Equal("true", Disabled("top-init"));
             Assert.Equal("true", Disabled("top-remote"));
-            Assert.Null(Disabled("top-changes"));
-            Click("top-changes");
+            Click("menu-dismiss");
+            Frame();
+            Assert.Empty(root.RootElement.CollectByClass("git-flyout"));
+            vm.ToggleGit();
             Frame();
             Assert.True(vm.IsGitVisible);
             Assert.Equal("changes", vm.Git.Tab);
@@ -193,8 +195,8 @@ public sealed class GitWorkspaceFlowTests
             File.WriteAllText(file, "正文");
             File.WriteAllText(Path.Combine(folder, "已跟踪.md"), "旧文");
             platform.HeadlessStorageProvider.EnqueueOpenFolder(HeadlessStorageFolder.FromTempPath(folder));
-            Click("top-git");
-            Click("top-changes");
+            vm.ToggleGit();
+            Frame();
             Click("git-open-folder");
             Frame();
             Assert.Equal(folder, vm.Git.Folder);
@@ -221,7 +223,7 @@ public sealed class GitWorkspaceFlowTests
             Assert.DoesNotContain(vm.Git.FilteredChanges, change => change.Path == "文档.md");
             Assert.Equal(vm.T(Lang.GitPane.GitIgnoredToastFormat, "文档.md"), vm.StatusText);
             Assert.Null(vm.Git.AddToGitignore("文档.md"));
-            Assert.Single(File.ReadAllLines(Path.Combine(folder, ".gitignore")).Where(line => line == "文档.md"));
+            Assert.Single(File.ReadAllLines(Path.Combine(folder, ".gitignore")), line => line == "文档.md");
             Assert.Empty(root.RootElement.CollectByClass("git-context-menu"));
         }
         finally
@@ -377,8 +379,7 @@ public sealed class GitWorkspaceFlowTests
             Assert.Single(root.RootElement.CollectByClass("tag-name"));
             window.TypeKey(PhysicalKey.Escape);
             Frame();
-            Click("top-git");
-            Click("top-branches");
+            Click("git-branch");
             Assert.Single(root.RootElement.CollectByClass("git-chooser"));
             window.TypeKey(PhysicalKey.Escape);
             Frame();

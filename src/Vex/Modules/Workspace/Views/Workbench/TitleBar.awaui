@@ -361,15 +361,6 @@
             {
                 <div class="menu-dismiss" @onclick="CloseAllMenus"></div>
                 <div class="tb-dropdown git-flyout" role="menu" @ref="_flyout">
-                    <Button Class="tb-item top-changes" @onclick='() => GitAction("changes")'>
-                        <text class="tb-tick"></text>
-                        <text class="tb-label">@T(Lang.GitPane.GitTabChanges)</text>
-                    </Button>
-                    <Button Class="tb-item top-history" @onclick='() => GitAction("history")'>
-                        <text class="tb-tick"></text>
-                        <text class="tb-label">@T(Lang.GitPane.GitTabHistory)</text>
-                    </Button>
-                    <span class="tb-sep"></span>
                     <Button Class="tb-item top-pull" aria-disabled='@(!Vm.Git.HasRepo ? "true" : "false")' @onclick='() => GitAction("pull")'>
                         <text class="tb-tick"></text>
                         <text class="tb-label">@T(Lang.TitleBar.GitPull)</text>
@@ -391,10 +382,7 @@
                         <text class="tb-tick"></text>
                         <text class="tb-label">@T(Lang.TitleBar.GitBranchMergeMenu)</text>
                     </Button>
-                    <Button Class="tb-item top-branches" aria-disabled='@(!Vm.Git.HasRepo ? "true" : "false")' @onclick='() => GitAction("branches")'>
-                        <text class="tb-tick"></text>
-                        <text class="tb-label">@T(Lang.GitPane.GitBranchManageMenu)</text>
-                    </Button>
+                    <span class="tb-sep"></span>
                     <Button Class="tb-item top-tag" aria-disabled='@(!Vm.Git.HasRepo ? "true" : "false")' @onclick='() => GitAction("tag")'>
                         <text class="tb-tick"></text>
                         <text class="tb-label">@T(Lang.GitPane.GitTagCreateMenu)</text>
