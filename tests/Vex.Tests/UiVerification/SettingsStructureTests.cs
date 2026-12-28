@@ -131,6 +131,8 @@ public sealed class SettingsStructureTests : IDisposable
         Pump(root, clock, platform);
         var text = root.RootElement.ByClass("pref-page").TextContent;
         Assert.Contains(vm.T(Lang.SettingsStructureTests.PrefPdfSize), text);
+        Assert.DoesNotContain(vm.T(Lang.SettingsPane.WorkbenchExportHtml), text);
+        Assert.DoesNotContain(vm.T(Lang.SettingsPane.WorkbenchExportMd), text);
         Assert.False(text.Contains(vm.T(Lang.SettingsStructureTests.PrefImageCopy)), "image copy switch leaked into export section");
         Assert.False(text.Contains(vm.T(Lang.SettingsStructureTests.PrefMediaZoom)), "media zoom switch leaked into export section");
         Assert.False(ContainsLiteralText(root, "} else {"), "literal '} else {' rendered in export section");
@@ -145,9 +147,48 @@ public sealed class SettingsStructureTests : IDisposable
         var text = root.RootElement.ByClass("pref-page").TextContent;
         Assert.Contains(vm.T(Lang.SettingsStructureTests.McpSettingsDescription), text);
         Assert.Contains(vm.T(Lang.SettingsPane.McpAuthorizationToken), text);
+        Assert.Contains(vm.T(Lang.SettingsPane.McpServerEnabled), text);
+        var enableSwitch = Assert.Single(root.RootElement.CollectByClass("switch-McpRunning"));
+        Assert.Equal("switch-knob", enableSwitch.ElementChildren[0].GetAttribute("class"));
+        Assert.Single(root.RootElement.CollectByClass("mcp-scope-actions"));
+        var status = Assert.Single(root.RootElement.CollectByClass("mcp-status"));
+        Assert.Equal("stopped", status.GetAttribute("data-state"));
         Assert.False(text.Contains(vm.T(Lang.SettingsPane.SettingsMcpGenerateToken)), "standalone generate button should be replaced by the token field");
         Assert.False(text.Contains(vm.T(Lang.SettingsStructureTests.PrefPdfSize)), "export content leaked into mcp section");
         Assert.False(ContainsLiteralText(root, "} else {"), "literal '} else {' rendered in mcp section");
+    }
+
+    [Fact]
+    public void McpClientsSection_HighlightsJsonConfig()
+    {
+        var (root, vm, pane, clock, platform, window) = Mount();
+        SelectSection(pane, 6);
+        Pump(root, clock, platform);
+        typeof(SettingsPane).GetMethod("SelectMcpTab", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .Invoke(pane, new object[] { 1 });
+        Pump(root, clock, platform);
+        Assert.NotEmpty(root.RootElement.CollectByClass("jx-key"));
+        Assert.NotEmpty(root.RootElement.CollectByClass("jx-string"));
+        Assert.Single(root.RootElement.CollectByClass("vex-code-frame"));
+        Assert.Single(root.RootElement.CollectByClass("md-code-header"));
+        Assert.Single(root.RootElement.CollectByClass("md-code-language"));
+        Assert.Equal(3, root.RootElement.CollectByClass("md-code-tool").Count);
+    }
+
+    [Fact]
+    public void McpSection_CustomScope_ShowsFolderInput()
+    {
+        var (root, vm, pane, clock, platform, window) = Mount();
+        SelectSection(pane, 6);
+        Pump(root, clock, platform);
+        Assert.Empty(root.RootElement.CollectByClass("mcp-folder-input"));
+        vm.SetMcpAccess("CustomFolder", _directory.FullName);
+        Pump(root, clock, platform);
+        Assert.Single(root.RootElement.CollectByClass("mcp-folder-input"));
+        Assert.DoesNotContain(vm.T(Lang.SettingsPane.McpErrorFolderAbsolute), root.RootElement.ByClass("pref-page").TextContent);
+        vm.SetMcpAccess("CurrentDocument");
+        Pump(root, clock, platform);
+        Assert.Empty(root.RootElement.CollectByClass("mcp-folder-input"));
     }
 
     [Fact]
@@ -157,7 +198,8 @@ public sealed class SettingsStructureTests : IDisposable
         SelectSection(pane, 0);
         Pump(root, clock, platform);
         var text = root.RootElement.ByClass("pref-page").TextContent;
-        Assert.Contains(vm.T(Lang.SettingsPane.PrefLanguage), text);
+        Assert.Contains(vm.T(Lang.SettingsPane.PrefLinkOpenMode), text);
+        Assert.DoesNotContain(vm.T(Lang.SettingsPane.DraftsSectionTitle), text);
         Assert.False(ContainsLiteralText(root, "} else {"), "literal '} else {' rendered in general section");
     }
 

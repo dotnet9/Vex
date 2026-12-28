@@ -607,9 +607,7 @@
       "McpToolGitCommit": "Git commit changes",
       "McpToolGitPush": "Git push to remote",
       "McpToolGitTag": "Git create tag",
-      "GitPrefAutoCommitHeading": "Auto commit",
       "GitPrefAutoCommit": "Scheduled auto commit",
-      "GitPrefAutoCommitNote": "Commits only when there are changes and skips automatically otherwise; commits stay local, never pushed automatically.",
       "GitPrefMessageTemplate": "Commit message template",
       "GitPrefSyncHeading": "Sync",
       "GitPrefSyncNote": "Push and pull: HTTPS remotes use an access token, no Git installation needed; SSH remotes require a system Git installation.",
@@ -742,7 +740,6 @@
       "PrefExportFolder": "Default folder",
       "PrefExportOpen": "Open after export",
       "PrefHtmlStyle": "Keep document styling",
-      "PrefLanguage": "Interface language",
       "PrefMcpSave": "Save to apply MCP changes",
       "PrefWatermark": "Document watermark",
       "PrefWatermarkPreview": "Enable watermark",
@@ -783,14 +780,10 @@
       "WorkbenchExportHtml": "Export HTML",
       "WorkbenchExportMd": "Export MD",
       "DraftsSectionTitle": "Draft recovery",
-      "DraftNone": "No drafts",
       "SettingsFontSize": "Editor font size",
       "SettingsAutoSave": "Auto save",
-      "SettingsTypography": "Typography",
       "SettingsMcp": "MCP",
       "SettingsMcpGenerateToken": "Generate Token",
-      "SettingsMcpEnable": "Enable",
-      "SettingsMcpDisable": "Disable",
       "GitPrefIdentityHeading": "Commit Identity",
       "GitPrefIdentityName": "Name (user.name)",
       "GitPrefIdentityEmail": "Email (user.email)",
@@ -808,15 +801,17 @@
       "ExportDefaultFormat": "Default Format",
       "ExportDefaultDirectory": "Default Directory",
       "ExportOpenAfter": "Open After Export",
-      "ExportDefaultRun": "Export Now",
       "ImagePasteHeading": "Image Paste",
-      "ImagePasteNote": "How pasted images are saved.",
       "ImagePasteFile": "Save as File",
       "ImagePasteBase64": "Embed Base64",
       "ImagePasteSkip": "Skip Images",
       "McpPort": "Server port",
       "McpPortHint": "Re-enable MCP after changing to apply",
-      "McpWriteTest": "Write test"
+      "McpWriteTest": "Write test",
+      "McpCodeLanguage": "Code language",
+      "CodeDownload": "Download code",
+      "CodeWrapToggle": "Toggle wrap",
+      "CodeCopy": "Copy code"
     },
     "GitImageDiff": {
       "GitBinaryFileNote": "Binary file, no text diff available",
@@ -1384,8 +1379,7 @@
       "SortFiles": "Reverse name order"
     },
     "DraftRow": {
-      "Delete": "Delete…",
-      "DraftRestoreButton": "Restore as unsaved document"
+      "Delete": "Delete…"
     },
     "FindBar": {
       "Find": "Find…",

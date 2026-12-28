@@ -118,6 +118,8 @@ public sealed partial class WorkbenchParityTests : IDisposable
                     PngCodec.Save(window.Framebuffer, Path.Combine(output, name + ".png"));
                 }
             }
+            static bool ContainsText(Element node, string value) =>
+                node is TextNodeElement text && text.Text == value || node.Children.Any(child => ContainsText(child, value));
 
             Capture("01-instant");
             Assert.NotNull(root);
@@ -720,10 +722,29 @@ public sealed partial class WorkbenchParityTests : IDisposable
             Assert.Equal(beforeDeck, vm.Markdown);
             Click(root.RootElement.ByClass("rail-bottom"));
             Capture("general-preferences");
-            Click(root.RootElement.ByClass("pref-language"));
+            Click(root.RootElement.ByClass("settings-close"));
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return root.RootElement.CollectByClass("settings-box").Count == 0;
+            }, TimeSpan.FromSeconds(3)), "settings did not close");
+            Click(root.RootElement.ByClass("language-trigger"));
             Capture("preferences-language-list");
-            window.TypeKey(PhysicalKey.End);
-            window.TypeKey(PhysicalKey.Enter);
+            Click(root.RootElement.CollectByClass("language-option")[4]);
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return root.RootElement.CollectByClass("language-list").Count == 0;
+            }, TimeSpan.FromSeconds(3)), "language list did not close");
+            Click(root.RootElement.ByClass("rail-bottom"));
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return root.RootElement.CollectByClass("settings-head").Count > 0;
+            }, TimeSpan.FromSeconds(3)), "settings did not reopen");
             Capture("japanese-preferences");
             Assert.Equal("ja-JP", vm.I18n.Culture);
             Assert.True(ContainsText(root.RootElement.ByClass("settings-head"), vm.T(Lang.SettingsPane.PreferencesTitle)));
@@ -904,31 +925,18 @@ public sealed partial class WorkbenchParityTests : IDisposable
             Assert.Equal("源码输入", File.ReadAllText(saved));
             var recoveryPath = Path.Combine(directory.FullName, "draft.md");
             drafts.SaveDraftAsync(recoveryPath, "恢复内容").GetAwaiter().GetResult();
-            static bool ContainsText(Element node, string value) =>
-                node is TextNodeElement text && text.Text == value || node.Children.Any(child => ContainsText(child, value));
-            Element RestoreButton()
-            {
-                var button = root.RootElement.CollectByClass("draft-row")
-                    .Single(row => ContainsText(row, Path.GetFileName(recoveryPath))).ByClass("draft-restore");
-                root.RootElement.ByClass("pref-page").ScrollController!.ScrollIntoView(button, ScrollAlignment.Center);
-                Capture("draft-scrolled");
-                return button;
-            }
             vm.SetMarkdown("保留修改");
-            Click(root.RootElement.ByClass("rail-bottom"));
-            Capture("draft-list");
-            Click(RestoreButton());
+            vm.PreviewDraft(drafts.TryReadDraft(recoveryPath)!);
             Capture("draft-confirm");
-            Click(root.RootElement.ByClass("guard-cancel"));
+            Click(root.RootElement.ByClass("draft-discard"));
             Capture("draft-cancel");
             Assert.True(vm.IsDirty);
             Assert.Equal("保留修改", vm.Markdown);
-            Assert.NotNull(drafts.TryReadDraft(recoveryPath));
-            Click(root.RootElement.ByClass("rail-bottom"));
+            Assert.Null(drafts.TryReadDraft(recoveryPath));
+            drafts.SaveDraftAsync(recoveryPath, "恢复内容").GetAwaiter().GetResult();
+            vm.PreviewDraft(drafts.TryReadDraft(recoveryPath)!);
             Capture("draft-reopen");
-            Click(RestoreButton());
-            Capture("draft-confirm-again");
-            Click(root.RootElement.ByClass("guard-discard"));
+            Click(root.RootElement.ByClass("review-dialog").CollectByClass("dlg-btn").Last());
             Capture("draft-restored");
             Assert.Equal("恢复内容", vm.Markdown);
             Assert.False(vm.HasPath);
@@ -1272,41 +1280,16 @@ public sealed partial class WorkbenchParityTests : IDisposable
             var lateDraft = Path.Combine(directory.FullName, "draft-late.md");
             drafts.SaveDraftAsync(lateDraft, "收尾草稿").GetAwaiter().GetResult();
             vm.SetMarkdown("现有内容");
-            Click(root.RootElement.ByClass("rail-bottom"));
-            Capture("settings-draft-list");
-            Element? LateDraftRow() => root.RootElement.CollectByClass("draft-row")
-                .FirstOrDefault(row => ContainsText(row, Path.GetFileName(lateDraft)));
-            var guardShown = false;
-            for (var attempt = 0; attempt < 4 && !guardShown; attempt++)
+            vm.PreviewDraft(drafts.TryReadDraft(lateDraft)!);
+            Capture("settings-draft-dialog");
+            Assert.Contains(Path.GetFileName(lateDraft), root.RootElement.ByClass("review-dialog").TextContent, StringComparison.Ordinal);
+            Click(root.RootElement.ByClass("review-dialog").CollectByClass("dlg-btn").Last());
+            Assert.True(SpinWait.SpinUntil(() =>
             {
-                if (!vm.IsDirty) vm.SetMarkdown("现有内容");
-                var row = LateDraftRow();
-                if (row is null)
-                {
-                    Click(root.RootElement.ByClass("rail-bottom"));
-                    for (var frame = 0; frame < 10; frame++)
-                    {
-                        clock.Advance(platform.FrameInterval);
-                        platform.RunFrame();
-                    }
-                    row = LateDraftRow();
-                }
-                if (row is not null)
-                {
-                    root.RootElement.ByClass("pref-page").ScrollController!.ScrollIntoView(row, ScrollAlignment.Center);
-                    Capture("late-draft-scrolled");
-                    Click(row.ByClass("draft-restore"));
-                }
-                guardShown = SpinWait.SpinUntil(() =>
-                {
-                    clock.Advance(platform.FrameInterval);
-                    platform.RunFrame();
-                    return root.RootElement.CollectByClass("guard-cancel").Count > 0;
-                }, TimeSpan.FromSeconds(3));
-            }
-            Assert.True(guardShown, $"guard dialog missing: dirty={vm.IsDirty} rows={root.RootElement.CollectByClass("draft-row").Count} conflict={root.RootElement.CollectByClass("conflict-cancel").Count} length={vm.Markdown.Length}");
-            Capture("settings-draft-guard");
-            Click(root.RootElement.CollectByClass("guard-cancel")[0]);
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+                return vm.Markdown == "收尾草稿" && root.RootElement.CollectByClass("review-dialog").Count == 0;
+            }, TimeSpan.FromSeconds(5)), $"late draft not restored: markdown={vm.Markdown.Length}, dialogs={root.RootElement.CollectByClass("overlay-layer").Count}");
             for (var attempt = 0; attempt < 4 && root.RootElement.CollectByClass("notice-x").Count > 0; attempt++)
             {
                 Click(root.RootElement.CollectByClass("notice-x")[0]);

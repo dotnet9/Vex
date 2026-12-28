@@ -567,10 +567,6 @@ public sealed partial class WorkbenchView
         }, message: Vm.T(Lang.WorkbenchView.RemoveRootUnsavedConfirmFormat, Path.GetFileName(path)));
     }
 
-    private void OpenDraft(DraftEntry draft) =>
-        _ = GuardAsync(() => Vm.RestoreDraftAsUnsaved(draft),
-            string.IsNullOrEmpty(draft.FilePath) ? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle) : draft.FilePath);
-
     private Task GuardAsync(Action action, string? target = null, string? message = null) =>
         GuardAsync(_ =>
         {

@@ -607,9 +607,7 @@
       "McpToolGitCommit": "Git 提交變更",
       "McpToolGitPush": "Git 推送到遠端",
       "McpToolGitTag": "Git 打 tag",
-      "GitPrefAutoCommitHeading": "自動提交",
       "GitPrefAutoCommit": "定時自動提交",
-      "GitPrefAutoCommitNote": "有變更才提交，無變更自動跳過；只提交到本地儲存庫，不會自動推送。",
       "GitPrefMessageTemplate": "提交訊息範本",
       "GitPrefSyncHeading": "同步",
       "GitPrefSyncNote": "推送與拉取：HTTPS 遠端使用存取權杖，無需安裝 Git；SSH 遠端需系統 Git 環境。",
@@ -742,7 +740,6 @@
       "PrefExportFolder": "預設目錄",
       "PrefExportOpen": "匯出後開啟",
       "PrefHtmlStyle": "保留目前文件排版",
-      "PrefLanguage": "介面語言",
       "PrefMcpSave": "MCP 變更需點選儲存",
       "PrefWatermark": "文件浮水印",
       "PrefWatermarkPreview": "開啟浮水印",
@@ -783,14 +780,10 @@
       "WorkbenchExportHtml": "匯出 HTML",
       "WorkbenchExportMd": "匯出 MD",
       "DraftsSectionTitle": "草稿恢復",
-      "DraftNone": "暫無草稿",
       "SettingsFontSize": "編輯器字號",
       "SettingsAutoSave": "自動儲存",
-      "SettingsTypography": "排版主題",
       "SettingsMcp": "MCP",
       "SettingsMcpGenerateToken": "產生權杖",
-      "SettingsMcpEnable": "啟用",
-      "SettingsMcpDisable": "停用",
       "GitPrefIdentityHeading": "提交識別",
       "GitPrefIdentityName": "名稱 (user.name)",
       "GitPrefIdentityEmail": "信箱 (user.email)",
@@ -808,15 +801,17 @@
       "ExportDefaultFormat": "預設格式",
       "ExportDefaultDirectory": "預設目錄",
       "ExportOpenAfter": "匯出後開啟",
-      "ExportDefaultRun": "立即匯出",
       "ImagePasteHeading": "圖片貼上",
-      "ImagePasteNote": "剪貼簿中的圖片如何儲存。",
       "ImagePasteFile": "存為檔案",
       "ImagePasteBase64": "內嵌 Base64",
       "ImagePasteSkip": "略過圖片",
       "McpPort": "服務連接埠",
       "McpPortHint": "修改後重新啟用 MCP 生效",
-      "McpWriteTest": "寫入測試"
+      "McpWriteTest": "寫入測試",
+      "McpCodeLanguage": "程式碼語言",
+      "CodeDownload": "下載程式碼",
+      "CodeWrapToggle": "切換換行",
+      "CodeCopy": "複製程式碼"
     },
     "GitImageDiff": {
       "GitBinaryFileNote": "二進位檔案，不展示文字對比",
@@ -1384,8 +1379,7 @@
       "SortFiles": "切換名稱排序"
     },
     "DraftRow": {
-      "Delete": "刪除…",
-      "DraftRestoreButton": "恢復為未儲存文件"
+      "Delete": "刪除…"
     },
     "FindBar": {
       "Find": "尋找…",

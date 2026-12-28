@@ -15,7 +15,6 @@ public sealed partial class SettingsPane
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
     public Action? Closed { get; set; }
-    public Action<DraftEntry>? RestoreRequested { get; set; }
     public Action? McpToggleRequested { get; set; }
     public Func<IReadOnlyList<Vex.Modules.Mcp.Services.McpAuditEntry>>? AuditProvider { get; set; }
     public Vex.Core.Shell.IFolderLauncher FolderLauncher { get; set; } = Vex.Core.Shell.ShellFolderLauncher.Shared;
@@ -47,10 +46,6 @@ public sealed partial class SettingsPane
 
     private void SelectMcpClientTab(int index) => _mcpClientTab.Value = index;
     private string[] _weights = [];
-    private DraftEntry[] _drafts = [];
-    private static readonly Func<object?, object> DraftKey = item => ((DraftEntry)item!).StorageName ?? item!;
-    private Func<object?, Node>? _draftTemplate;
-    private DraftEntry? _selectedDraft;
     private readonly Ref<Element> _dialog = new();
     private WritingPreferences Options => Vm.Writing;
     private string T(string key) => Vm.T(key);
@@ -110,8 +105,7 @@ public sealed partial class SettingsPane
         _gitAutoMinutes.Value = Vm.Git.AutoCommitIntervalMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture);
         _gitAutoTemplate.Value = Vm.Git.AutoCommitMessage;
         _exportDirectory.Value = Vm.DefaultExportDirectory;
-        _draftTemplate = RenderDraft;
-        _drafts = Vm.ListDrafts().ToArray();
+        if (Vm.McpAccessScope == "CustomFolder") _mcpFolderInput.Value = Vm.McpDirectory ?? string.Empty;
         Vm.PropertyChanged += OnPropertyChanged;
         Root?.RequestAfterLayout(FocusDialog);
         Invalidate();
@@ -148,7 +142,8 @@ public sealed partial class SettingsPane
         }
         if (e.PropertyName is nameof(WorkbenchViewModel.Writing) or nameof(WorkbenchViewModel.EditorFontSize)
             or nameof(WorkbenchViewModel.AutoSaveDelayMilliseconds) or nameof(WorkbenchViewModel.TypographyKey)
-            or nameof(WorkbenchViewModel.McpStatusText) or nameof(WorkbenchViewModel.McpRequireConfirmation)
+            or nameof(WorkbenchViewModel.McpStatusText) or nameof(WorkbenchViewModel.McpRunning)
+            or nameof(WorkbenchViewModel.McpRequireConfirmation)
             or nameof(WorkbenchViewModel.McpAccessScope) or nameof(WorkbenchViewModel.PreferencesVersion)) Invalidate();
     }
 
@@ -369,6 +364,70 @@ public sealed partial class SettingsPane
     }
 
     private void ToggleMcpConfirmation() => Vm.SetMcpRequireConfirmation(!Vm.McpRequireConfirmation);
+
+    private readonly State<string> _mcpFolderInput = new(string.Empty);
+    private readonly State<string> _mcpFolderError = new(string.Empty);
+    private readonly State<bool> _mcpCodeWrap = new(false);
+    private static readonly System.Text.RegularExpressions.Regex JsonTokenPattern = new("(\"(?:\\\\.|[^\\\\\"])*\")(\\s*:)?", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    private readonly record struct JsonSegment(string Text, string Kind);
+
+    private static IEnumerable<JsonSegment> JsonSegments(string body)
+    {
+        var cursor = 0;
+        foreach (System.Text.RegularExpressions.Match match in JsonTokenPattern.Matches(body))
+        {
+            if (match.Index > cursor) yield return new JsonSegment(body[cursor..match.Index], string.Empty);
+            yield return match.Groups[2].Success
+                ? new JsonSegment(match.Groups[1].Value, "key")
+                : new JsonSegment(match.Groups[1].Value, "string");
+            if (match.Groups[2].Value.Length > 0) yield return new JsonSegment(match.Groups[2].Value, string.Empty);
+            cursor = match.Index + match.Length;
+        }
+        if (cursor < body.Length) yield return new JsonSegment(body[cursor..], string.Empty);
+    }
+
+    private string McpCodeClass() => _mcpCodeWrap.Value ? "vex-code json code-wrap" : "vex-code json";
+
+    private void ToggleMcpCodeWrap() => _mcpCodeWrap.Value = !_mcpCodeWrap.Peek();
+
+    private void SetMcpCustomFolder(string value)
+    {
+        _mcpFolderInput.Value = value;
+        var path = value.Trim();
+        if (System.IO.Path.IsPathFullyQualified(path) && System.IO.Directory.Exists(path))
+        {
+            Vm.SetMcpAccess("CustomFolder", path);
+            _mcpFolderError.Value = string.Empty;
+        }
+        else
+        {
+            _mcpFolderError.Value = T(Lang.SettingsPane.McpErrorFolderAbsolute);
+        }
+        Invalidate();
+    }
+
+    private async void DownloadMcpConfig(State<string> config, string name)
+    {
+        if (Root?.Host?.Platform.Files is not { } storage) return;
+        try
+        {
+            var file = await storage.SaveFileAsync(new FilePickerOptions
+            {
+                Title = T(Lang.SettingsPane.CodeDownload),
+                SuggestedFileName = name,
+                DefaultExtension = "json",
+                FileTypes = { new FilePickerFileType(T(Lang.SettingsPane.CodeDownload)) { Patterns = { "*.json" } } }
+            });
+            if (file is null) return;
+            await System.IO.File.WriteAllTextAsync(file.Path, config.Peek());
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Mcp.Config] {error.Message}", error);
+        }
+    }
+
     private string McpTabClass(int index) => _mcpTab.Value == index ? "pref-choice on" : "pref-choice";
     private void SelectMcpTab(int index)
     {
@@ -512,30 +571,6 @@ public sealed partial class SettingsPane
         _auditEntries = AuditProvider is { } provider
             ? [.. provider().Reverse()]
             : [];
-        Invalidate();
-    }
-    private Node RenderDraft(object? item) => new DraftRow
-    {
-        Vm = Vm, Draft = (DraftEntry)item!, Selected = SelectDraft, Restored = RestoreDraft, Deleted = DeleteDraft
-    };
-
-    private void SelectDraft(DraftEntry draft)
-    {
-        _selectedDraft = _selectedDraft == draft ? null : draft;
-        Invalidate();
-    }
-
-    private void RestoreDraft(DraftEntry draft)
-    {
-        Close();
-        RestoreRequested?.Invoke(draft);
-    }
-
-    private void DeleteDraft(DraftEntry draft)
-    {
-        Vm.DeleteDraft(draft);
-        _selectedDraft = null;
-        _drafts = Vm.ListDrafts().ToArray();
         Invalidate();
     }
 

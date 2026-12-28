@@ -369,16 +369,44 @@ public sealed class DialogParityGeometryTests : IDisposable
         {
             if (section > 0)
             {
-                var rect = tabs[section].GetBoundingClientRect();
-                var point = new AwAUI.Point(rect.X + rect.Width / 2, rect.Y + rect.Height / 2);
-                window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
-                window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+                ClickCenter(window, tabs[section]);
                 Pump(platform, clock, 8);
             }
-            if (window.Framebuffer is { } frame)
-            {
-                AwAUI.Imaging.PngCodec.Save(frame, Path.Combine(directory, "s" + section + ".png"));
-            }
+            SaveShot(window, directory, "s" + section);
+            if (section == 6) CaptureMcpSubTabs(vm, root, window, directory, platform, clock);
+        }
+    }
+
+    private static void CaptureMcpSubTabs(WorkbenchViewModel vm, UIRoot root, HeadlessWindow window, string directory, HeadlessPlatform platform, ManualUIClock clock)
+    {
+        void Pick(string label, string suffix)
+        {
+            var expected = vm.T(label);
+            var target = root.RootElement.CollectByClass("pref-choice").FirstOrDefault(node => node.TextContent == expected)
+                ?? root.RootElement.CollectByClass("pref-tab").First(node => node.TextContent == expected);
+            ClickCenter(window, target);
+            Pump(platform, clock, 8);
+            SaveShot(window, directory, suffix);
+        }
+        Pick(Lang.SettingsPane.PrefMcpClients, "s6-clients-http");
+        Pick(Lang.SettingsPane.McpStdioBridge, "s6-clients-stdio");
+        Pick(Lang.SettingsPane.McpTabAudit, "s6-audit");
+        Pick(Lang.SettingsPane.PrefMcpServer, "s6-server-again");
+    }
+
+    private static void ClickCenter(HeadlessWindow window, Element element)
+    {
+        var rect = element.GetBoundingClientRect();
+        var point = new AwAUI.Point(rect.X + rect.Width / 2, rect.Y + rect.Height / 2);
+        window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
+        window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+    }
+
+    private static void SaveShot(HeadlessWindow window, string directory, string name)
+    {
+        if (window.Framebuffer is { } frame)
+        {
+            AwAUI.Imaging.PngCodec.Save(frame, Path.Combine(directory, name + ".png"));
         }
     }
 }

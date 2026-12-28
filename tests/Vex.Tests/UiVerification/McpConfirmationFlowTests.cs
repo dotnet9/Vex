@@ -123,9 +123,8 @@ public sealed class McpConfirmationFlowTests : IDisposable
             Click(window, tabs[6]);
             Pump(platform, appRoot!, 8);
 
-            var enableButton = FindButtonByLabel(appRoot, "启用");
-            Assert.NotNull(enableButton);
-            Click(window, enableButton!);
+            var enableSwitch = appRoot.RootElement.CollectByClass("switch-McpRunning").First();
+            Click(window, enableSwitch);
             Pump(platform, appRoot!, 8);
             Assert.True(vm.McpRunning, "启用后 MCP 服务应处于运行状态 status=" + vm.StatusText);
 
@@ -157,9 +156,8 @@ public sealed class McpConfirmationFlowTests : IDisposable
             Assert.Contains("\"isError\":true", thirdResult);
             Assert.Contains("rejected", thirdResult);
 
-            var disableButton = FindButtonByLabel(appRoot, "停用");
-            Assert.NotNull(disableButton);
-            Click(window, disableButton!);
+            var disableSwitch = appRoot.RootElement.CollectByClass("switch-McpRunning").First();
+            Click(window, disableSwitch);
             Pump(platform, appRoot!, 8);
             Assert.False(vm.McpRunning);
         }
@@ -230,42 +228,6 @@ public sealed class McpConfirmationFlowTests : IDisposable
         var point = new Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
         window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
         window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
-    }
-
-    private static Element? FindButtonByLabel(UIRoot root, string label)
-    {
-        var stack = new Stack<Element>();
-        stack.Push(root.RootElement);
-        while (stack.Count > 0)
-        {
-            var current = stack.Pop();
-            if (current is ButtonElement && LabelOf(current) == label)
-            {
-                return current;
-            }
-            for (var i = current.Children.Count - 1; i >= 0; i--)
-            {
-                stack.Push(current.Children[i]);
-            }
-        }
-        return null;
-    }
-
-    private static string LabelOf(Element element)
-    {
-        if (element is TextNodeElement text)
-        {
-            return text.Text;
-        }
-        foreach (var child in element.Children)
-        {
-            var value = LabelOf(child);
-            if (value.Length > 0)
-            {
-                return value;
-            }
-        }
-        return string.Empty;
     }
 
     private static string UndoCall(int id)

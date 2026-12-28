@@ -607,9 +607,7 @@
       "McpToolGitCommit": "Git コミット",
       "McpToolGitPush": "Git プッシュ",
       "McpToolGitTag": "Git タグ作成",
-      "GitPrefAutoCommitHeading": "自動コミット",
       "GitPrefAutoCommit": "定時自動コミット",
-      "GitPrefAutoCommitNote": "変更があるときだけコミットし、なければ自動的にスキップします。ローカルへのコミットのみで、自動プッシュはしません。",
       "GitPrefMessageTemplate": "コミットメッセージのテンプレート",
       "GitPrefSyncHeading": "同期",
       "GitPrefSyncNote": "プッシュとプル：HTTPS リモートはアクセストークンを使用し、Git のインストールは不要です。SSH リモートにはシステムの Git が必要です。",
@@ -742,7 +740,6 @@
       "PrefExportFolder": "既定のフォルダー",
       "PrefExportOpen": "出力後に開く",
       "PrefHtmlStyle": "文書スタイルを保持",
-      "PrefLanguage": "表示言語",
       "PrefMcpSave": "MCP の変更は保存で適用",
       "PrefWatermark": "文書の透かし",
       "PrefWatermarkPreview": "透かしを有効化",
@@ -783,14 +780,10 @@
       "WorkbenchExportHtml": "HTML エクスポート",
       "WorkbenchExportMd": "MD エクスポート",
       "DraftsSectionTitle": "下書きの復元",
-      "DraftNone": "下書きはありません",
       "SettingsFontSize": "エディター文字サイズ",
       "SettingsAutoSave": "自動保存",
-      "SettingsTypography": "タイポグラフィ",
       "SettingsMcp": "MCP",
       "SettingsMcpGenerateToken": "トークン生成",
-      "SettingsMcpEnable": "有効化",
-      "SettingsMcpDisable": "無効化",
       "GitPrefIdentityHeading": "コミット識別",
       "GitPrefIdentityName": "名前 (user.name)",
       "GitPrefIdentityEmail": "メール (user.email)",
@@ -808,15 +801,17 @@
       "ExportDefaultFormat": "既定フォーマット",
       "ExportDefaultDirectory": "既定フォルダー",
       "ExportOpenAfter": "エクスポート後に開く",
-      "ExportDefaultRun": "今すぐエクスポート",
       "ImagePasteHeading": "画像ペースト",
-      "ImagePasteNote": "クリップボードの画像の保存方法。",
       "ImagePasteFile": "ファイルに保存",
       "ImagePasteBase64": "Base64 埋め込み",
       "ImagePasteSkip": "画像をスキップ",
       "McpPort": "サーバーポート",
       "McpPortHint": "変更後 MCP を再有効化すると反映されます",
-      "McpWriteTest": "書き込みテスト"
+      "McpWriteTest": "書き込みテスト",
+      "McpCodeLanguage": "コード言語",
+      "CodeDownload": "コードをダウンロード",
+      "CodeWrapToggle": "折り返し切り替え",
+      "CodeCopy": "コードをコピー"
     },
     "GitImageDiff": {
       "GitBinaryFileNote": "バイナリファイルのためテキスト差分は表示されません",
@@ -1384,8 +1379,7 @@
       "SortFiles": "名前の並び順を切替"
     },
     "DraftRow": {
-      "Delete": "削除…",
-      "DraftRestoreButton": "未保存ドキュメントとして復元"
+      "Delete": "削除…"
     },
     "FindBar": {
       "Find": "検索…",

@@ -607,9 +607,7 @@
       "McpToolGitCommit": "Git 提交变更",
       "McpToolGitPush": "Git 推送到远端",
       "McpToolGitTag": "Git 打 tag",
-      "GitPrefAutoCommitHeading": "自动提交",
       "GitPrefAutoCommit": "定时自动提交",
-      "GitPrefAutoCommitNote": "有变更才提交，无变更自动跳过；只提交到本地仓库，不会自动推送。",
       "GitPrefMessageTemplate": "提交信息模板",
       "GitPrefSyncHeading": "同步",
       "GitPrefSyncNote": "推送与拉取：HTTPS 远程使用访问令牌，无需安装 Git；SSH 远程需系统 Git 环境。",
@@ -742,7 +740,6 @@
       "PrefExportFolder": "默认目录",
       "PrefExportOpen": "导出后打开",
       "PrefHtmlStyle": "保留当前文档排版",
-      "PrefLanguage": "界面语言",
       "PrefMcpSave": "MCP 更改需点击保存",
       "PrefWatermark": "文档水印",
       "PrefWatermarkPreview": "开启水印",
@@ -783,14 +780,10 @@
       "WorkbenchExportHtml": "导出 HTML",
       "WorkbenchExportMd": "导出 MD",
       "DraftsSectionTitle": "草稿恢复",
-      "DraftNone": "暂无草稿",
       "SettingsFontSize": "编辑器字号",
       "SettingsAutoSave": "自动保存",
-      "SettingsTypography": "排版主题",
       "SettingsMcp": "MCP",
       "SettingsMcpGenerateToken": "生成令牌",
-      "SettingsMcpEnable": "启用",
-      "SettingsMcpDisable": "停用",
       "GitPrefIdentityHeading": "提交身份",
       "GitPrefIdentityName": "用户名 (user.name)",
       "GitPrefIdentityEmail": "邮箱 (user.email)",
@@ -808,15 +801,17 @@
       "ExportDefaultFormat": "默认格式",
       "ExportDefaultDirectory": "默认目录",
       "ExportOpenAfter": "导出后打开",
-      "ExportDefaultRun": "立即导出",
       "ImagePasteHeading": "图片粘贴",
-      "ImagePasteNote": "剪贴板中的图片如何保存。",
       "ImagePasteFile": "保存为文件",
       "ImagePasteBase64": "内嵌 Base64",
       "ImagePasteSkip": "跳过图片",
       "McpPort": "服务端口",
       "McpPortHint": "修改后重新启用 MCP 生效",
-      "McpWriteTest": "写入测试"
+      "McpWriteTest": "写入测试",
+      "McpCodeLanguage": "代码语言",
+      "CodeDownload": "下载代码",
+      "CodeWrapToggle": "切换换行",
+      "CodeCopy": "复制代码"
     },
     "GitImageDiff": {
       "GitBinaryFileNote": "二进制文件，不展示文本对比",
@@ -1384,8 +1379,7 @@
       "SortFiles": "切换名称排序"
     },
     "DraftRow": {
-      "Delete": "删除",
-      "DraftRestoreButton": "恢复为未保存文档"
+      "Delete": "删除"
     },
     "FindBar": {
       "Find": "查找…",

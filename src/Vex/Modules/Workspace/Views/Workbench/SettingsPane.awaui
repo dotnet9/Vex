@@ -73,10 +73,6 @@
                 @if (_section.Value == 0)
                 {
                     <div class="pref-row">
-                        <text class="pref-label">@T(Lang.SettingsPane.PrefLanguage)</text>
-                        <ComboBox Class="pref-input pref-language" ItemsSource="@Vm.I18n.LanguageNames" SelectedIndex="@Vm.I18n.SelectedIndex" SelectedIndexChanged="Vm.I18n.Select" />
-                    </div>
-                    <div class="pref-row">
                         <text class="pref-label">@T(Lang.SettingsPane.PrefLinkOpenMode)</text>
                         <ComboBox Class="pref-input" ItemsSource="@_fileActions" SelectedIndex="@Array.FindIndex(LinkOpenModes, option => option.Key == _linkOpenMode.Value)" SelectedIndexChanged="SelectLinkAction" />
                     </div>
@@ -143,20 +139,6 @@
                         </Button>
                     </div>
                     <Button Class="pref-data-folder" @onclick="OpenDataFolder">@T(Lang.SettingsPane.PrefOpenDataFolder)</Button>
-                    <text class="pref-section">@T(Lang.SettingsPane.DraftsSectionTitle)</text>
-                    @if (_drafts.Length == 0)
-                    {
-                        <text class="pref-note">@T(Lang.SettingsPane.DraftNone)</text>
-                    }
-                    else if (_draftTemplate is not null)
-                    {
-                        <ItemsRepeater @key="Vm.LanguageVersion" ItemsSource="@_drafts" ItemHeight="44" ItemTemplate="@_draftTemplate" ItemKey="@DraftKey" Style="height:132px;flex-shrink:0;border:none;padding:0;background-color:transparent;" />
-                    }
-                    @if (_selectedDraft is { } preview)
-                    {
-                        <text class="pref-note">@preview.FilePath</text>
-                        <text>@preview.Markdown</text>
-                    }
                 }
                 else if (_section.Value == 1)
                 {
@@ -217,10 +199,6 @@
                         <Button Class="@(Options.ShowWatermark ? "pref-switch on switch-ShowWatermark" : "pref-switch switch-ShowWatermark")" @onclick="() => Apply(Options with { ShowWatermark = !Options.ShowWatermark })">
                             <span class="switch-knob"></span>
                         </Button>
-                    </div>
-                    <div class="pref-row">
-                        <text class="pref-label">@T(Lang.SettingsPane.SettingsTypography)</text>
-                        <TypographyPicker Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />
                     </div>
                     <div class="pref-row pref-child">
                         <text class="pref-label">@T(Lang.SettingsPane.PrefIndent)</text>
@@ -288,7 +266,6 @@
                     <div class="pref-row options">
                         <div class="pref-label">
                             <text>@T(Lang.SettingsPane.ImagePasteHeading)</text>
-                            <text class="pref-note">@T(Lang.SettingsPane.ImagePasteNote)</text>
                         </div>
                         <div class="pref-group wide">
                             @foreach (var index in ImagePasteChoices)
@@ -385,8 +362,6 @@
                 }
                 else if (_section.Value == 4)
                 {
-                    <Button @onclick='() => Run("file.export-html")'>@T(Lang.SettingsPane.WorkbenchExportHtml)</Button>
-                    <Button @onclick='() => Run("file.export-md")'>@T(Lang.SettingsPane.WorkbenchExportMd)</Button>
                     <text class="pref-section">@T(Lang.SettingsPane.ExportDefaultsHeading)</text>
                     <div class="pref-row">
                         <text class="pref-label">@T(Lang.SettingsStructureTests.PrefPdfSize)</text>
@@ -432,12 +407,9 @@
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
-                    <Button @onclick='() => Run("file.export-default")'>@T(Lang.SettingsPane.ExportDefaultRun)</Button>
                 }
                 else if (_section.Value == 5)
                 {
-                    <text class="pref-section">@T(Lang.SettingsPane.GitPrefAutoCommitHeading)</text>
-                    <text class="pref-note">@T(Lang.SettingsPane.GitPrefAutoCommitNote)</text>
                     <div class="pref-row">
                         <text class="pref-label">@T(Lang.SettingsPane.GitPrefAutoCommit)</text>
                         <Button Class="@(_gitAutoOn.Value ? "pref-switch on toggle-autocommit" : "pref-switch toggle-autocommit")" @onclick="ToggleGitAutoCommit">
@@ -483,7 +455,19 @@
                     @if (_mcpTab.Value == 0)
                     {
                         <text>@T(Lang.SettingsStructureTests.McpSettingsDescription)</text>
-                        <text class="pref-note">@Vm.McpStatusText</text>
+                        <div class="pref-row">
+                            <div class="pref-label">
+                                <text>@T(Lang.SettingsPane.McpServerEnabled)</text>
+                                <text class="pref-note">@T(Lang.SettingsPane.McpServerEnabledNote)</text>
+                            </div>
+                            <Button Class="@(Vm.McpRunning ? "pref-switch on switch-McpRunning" : "pref-switch switch-McpRunning")" @onclick="() => McpToggleRequested?.Invoke()">
+                                <span class="switch-knob"></span>
+                            </Button>
+                        </div>
+                        <div class="mcp-status" data-state="@(Vm.McpRunning ? "running" : "stopped")" role="status">
+                            <span class="mcp-status-dot"></span>
+                            <span class="mcp-status-text">@Vm.McpStatusText</span>
+                        </div>
                         <div class="pref-row">
                             <text class="pref-label">@T(Lang.SettingsPane.McpPort)</text>
                             <TextBox Class="pref-input mcp-port-input" Text="@_mcpPort.Value" TextChanged="ApplyMcpPort" />
@@ -513,26 +497,37 @@
                         {
                             <text class="pref-note">@_tokenError.Value</text>
                         }
-                        <text class="pref-section">@T(Lang.SettingsPane.McpAllowedWorkspace)</text>
                         <div class="pref-row">
-                            <Button Class="pref-choice @(Vm.McpAccessScope == "CurrentDocument" ? "on" : null)" @onclick='() => Vm.SetMcpAccess("CurrentDocument")'>@T(Lang.SettingsPane.McpScopeCurrentDocument)</Button>
-                            <Button Class="pref-choice @(Vm.McpAccessScope == "CurrentFolder" ? "on" : null)" @onclick='() => Vm.SetMcpAccess("CurrentFolder")'>@T(Lang.SettingsPane.McpScopeCurrentFolder)</Button>
-                            <Button Class="pref-choice @(Vm.McpAccessScope == "CustomFolder" ? "on" : null)" @onclick="ChooseMcpDirectory">@T(Lang.SettingsPane.McpScopeCustomFolder)</Button>
-                        </div>
-                        @foreach (var root in Vm.MountedRootPaths)
-                        {
-                            <div @key="root" class="pref-row">
-                                <text class="pref-label">@root</text>
-                                <Button Class="@(Vm.McpRootAllowed(root) ? "pref-switch on" : "pref-switch")" AriaLabel="@root" @onclick="() => Vm.ToggleMcpRoot(root)">
-                                    <span class="switch-knob"></span>
-                                </Button>
+                            <text class="pref-label">@T(Lang.SettingsPane.McpAllowedWorkspace)</text>
+                            <div class="mcp-scope-actions">
+                                <Button Class="pref-choice @(Vm.McpAccessScope == "CurrentDocument" ? "on" : null)" @onclick='() => Vm.SetMcpAccess("CurrentDocument")'>@T(Lang.SettingsPane.McpScopeCurrentDocument)</Button>
+                                <Button Class="pref-choice @(Vm.McpAccessScope == "CurrentFolder" ? "on" : null)" @onclick='() => Vm.SetMcpAccess("CurrentFolder")'>@T(Lang.SettingsPane.McpScopeCurrentFolder)</Button>
+                                <Button Class="pref-choice @(Vm.McpAccessScope == "CustomFolder" ? "on" : null)" @onclick="ChooseMcpDirectory">@T(Lang.SettingsPane.McpScopeCustomFolder)</Button>
                             </div>
-                        }
-                        @if (Vm.McpDirectory is { } directory)
+                        </div>
+                        @if (Vm.McpAccessScope is "CurrentFolder" or "SelectedRoots")
                         {
-                            <text class="pref-note">@directory</text>
+                            @foreach (var root in Vm.MountedRootPaths)
+                            {
+                                <div @key="root" class="pref-row">
+                                    <text class="pref-label">@root</text>
+                                    <Button Class="@(Vm.McpRootAllowed(root) ? "pref-switch on" : "pref-switch")" AriaLabel="@root" @onclick="() => Vm.ToggleMcpRoot(root)">
+                                        <span class="switch-knob"></span>
+                                    </Button>
+                                </div>
+                            }
                         }
-                        <Button @onclick="() => McpToggleRequested?.Invoke()">@(Vm.McpRunning ? T(Lang.SettingsPane.SettingsMcpDisable) : T(Lang.SettingsPane.SettingsMcpEnable))</Button>
+                        @if (Vm.McpAccessScope == "CustomFolder")
+                        {
+                            <div class="pref-row">
+                                <text class="pref-label">@T(Lang.SettingsPane.McpAllowedFolder)</text>
+                                <TextBox Class="pref-input mcp-folder-input" Text="@_mcpFolderInput.Value" TextChanged="SetMcpCustomFolder" />
+                            </div>
+                            @if (_mcpFolderError.Value.Length > 0)
+                            {
+                                <text class="pref-note">@_mcpFolderError.Value</text>
+                            }
+                        }
                         <div class="pref-row">
                             <text class="pref-label">@T(Lang.SettingsPane.McpRequireConfirmation)</text>
                             <Button Class="@(Vm.McpRequireConfirmation ? "pref-switch on switch-McpRequireConfirmation" : "pref-switch switch-McpRequireConfirmation")" @onclick="ToggleMcpConfirmation">
@@ -553,7 +548,46 @@
                         @if (_mcpClientTab.Value == 0)
                         {
                             <text class="pref-note">@T(Lang.SettingsPane.PrefMcpClientHint)</text>
-                            <text class="mcp-config-text">@_httpConfig.Value</text>
+                            <div class="vex-code-frame" data-language="json">
+                                <div class="md-code-header">
+                                    <input class="md-code-language" value="json" placeholder="text" readonly aria-label="@T(Lang.SettingsPane.McpCodeLanguage)" />
+                                    <div class="md-code-tools" role="group">
+                                        <Button Class="md-code-tool" AriaLabel="@T(Lang.SettingsPane.CodeDownload)" @onclick='() => DownloadMcpConfig(_httpConfig, "vex-mcp-http")'>
+                                            <svg class="md-code-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M12 3v12" />
+                                                <path d="M7 10l5 5 5-5" />
+                                                <path d="M5 21h14" />
+                                            </svg>
+                                        </Button>
+                                        <Button Class="md-code-tool" AriaLabel="@T(Lang.SettingsPane.CodeWrapToggle)" @onclick="ToggleMcpCodeWrap">
+                                            <svg class="md-code-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M4 6h16" />
+                                                <path d="M4 12h12a3 3 0 0 1 0 6h-4" />
+                                                <path d="M12 15l-3 3 3 3" />
+                                            </svg>
+                                        </Button>
+                                        <Button Class="md-code-tool" AriaLabel="@T(Lang.SettingsPane.CodeCopy)" @onclick="CopyHttpConfig">
+                                            <svg class="md-code-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <rect x="9" y="9" width="12" height="12" rx="2" />
+                                                <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+                                            </svg>
+                                        </Button>
+                                    </div>
+                                </div>
+                                <text class="@McpCodeClass()">
+                                    @foreach (var (segment, index) in JsonSegments(_httpConfig.Value).Select((item, i) => (item, i)))
+                                    {
+                                        @if (segment.Kind.Length == 0)
+                                        {
+                                            @segment.Text
+                                        }
+                                        else
+                                        {
+                                            <span @key="index" class="jx-@segment.Kind">@segment.Text</span>
+                                        }
+                                    }
+                                </text>
+                            </div>
                             <Button Class="mcp-copy-http" @onclick="CopyHttpConfig">@T(Lang.SettingsPane.PrefMcpCopyConfig)</Button>
                             <div class="pref-row">
                                 <text class="pref-label">@T(Lang.SettingsPane.McpTestConnection)</text>
@@ -562,7 +596,46 @@
                         }
                         else
                         {
-                            <text class="mcp-config-text">@_stdioConfig.Value</text>
+                            <div class="vex-code-frame" data-language="json">
+                                <div class="md-code-header">
+                                    <input class="md-code-language" value="json" placeholder="text" readonly aria-label="@T(Lang.SettingsPane.McpCodeLanguage)" />
+                                    <div class="md-code-tools" role="group">
+                                        <Button Class="md-code-tool" AriaLabel="@T(Lang.SettingsPane.CodeDownload)" @onclick='() => DownloadMcpConfig(_stdioConfig, "vex-mcp-stdio")'>
+                                            <svg class="md-code-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M12 3v12" />
+                                                <path d="M7 10l5 5 5-5" />
+                                                <path d="M5 21h14" />
+                                            </svg>
+                                        </Button>
+                                        <Button Class="md-code-tool" AriaLabel="@T(Lang.SettingsPane.CodeWrapToggle)" @onclick="ToggleMcpCodeWrap">
+                                            <svg class="md-code-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M4 6h16" />
+                                                <path d="M4 12h12a3 3 0 0 1 0 6h-4" />
+                                                <path d="M12 15l-3 3 3 3" />
+                                            </svg>
+                                        </Button>
+                                        <Button Class="md-code-tool" AriaLabel="@T(Lang.SettingsPane.CodeCopy)" @onclick="CopyStdioConfig">
+                                            <svg class="md-code-tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <rect x="9" y="9" width="12" height="12" rx="2" />
+                                                <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+                                            </svg>
+                                        </Button>
+                                    </div>
+                                </div>
+                                <text class="@McpCodeClass()">
+                                    @foreach (var (segment, index) in JsonSegments(_stdioConfig.Value).Select((item, i) => (item, i)))
+                                    {
+                                        @if (segment.Kind.Length == 0)
+                                        {
+                                            @segment.Text
+                                        }
+                                        else
+                                        {
+                                            <span @key="index" class="jx-@segment.Kind">@segment.Text</span>
+                                        }
+                                    }
+                                </text>
+                            </div>
                             <Button Class="mcp-copy-stdio" @onclick="CopyStdioConfig">@T(Lang.SettingsPane.PrefMcpCopyConfig)</Button>
                             <div class="pref-row">
                                 <text class="pref-label">@T(Lang.SettingsPane.McpReadDocument)</text>
@@ -817,7 +890,6 @@
     .pref-note { margin-top: 4px; max-width: 340px; color: var(--muted); font-size: 12px; line-height: 1.6; }
     .pref-label .pref-note { margin-top: 0px; }
     .pref-number { min-width: 44px; text-align: right; }
-    .draft-command { color: var(--accent); cursor: pointer; }
 
     .pref-group {
         width: 196px;
@@ -902,11 +974,11 @@
     }
 
     .pref-row .pref-input.aw-textbox > [part="input"] {
-        padding: 5px 9px;
+        padding: 2px 9px;
     }
 
     .pref-row .pref-input.aw-combobox {
-        padding: 5px 9px;
+        padding: 2px 9px;
     }
 
     .pref-row .pref-color {
@@ -982,20 +1054,144 @@
         flex-shrink: 0;
     }
 
-    .mcp-config-text {
-        padding: 8px 10px;
-        border: 1px solid var(--line);
-        border-radius: 6px;
+    .settings-root { --code-key: #267f99; --code-string: #a31515; }
+
+    .ws-root[data-theme="dark"] .settings-root { --code-key: #4ec9b0; --code-string: #ce9178; }
+
+    .settings-root .mcp-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        line-height: 19.5px;
+        margin: 0 0 18px;
+    }
+
+    .pref-row + .mcp-status { margin-top: 12px; }
+
+    .settings-root .mcp-status-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+    .settings-root .mcp-status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background-color: var(--muted);
+        flex-shrink: 0;
+    }
+
+    .settings-root .mcp-status[data-state="running"] .mcp-status-dot {
+        background-color: var(--success);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 9%, transparent);
+    }
+
+    .settings-root .mcp-status[data-state="error"] { color: var(--danger); }
+
+    .settings-root .mcp-scope-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: none;
+    }
+
+    .settings-root .mcp-scope-actions .pref-choice {
+        flex: none;
+        height: 32px;
+        min-height: 32px;
+        padding: 0 12px;
+        font-size: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--vex-radius-xs);
+        background-color: var(--bg);
+        color: var(--fg);
+        white-space: nowrap;
+    }
+
+    .settings-root .mcp-scope-actions .pref-choice.on {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+    }
+
+    .settings-root .vex-code-frame {
+        margin: 14px 0;
+        border: 1px solid var(--border);
+        border-radius: var(--vex-radius-xs);
         background-color: var(--code-bg);
-        color: var(--editor-fg);
+    }
+
+    .settings-root .vex-code-frame .md-code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0;
+        padding: 6px 10px 0;
+    }
+
+    .settings-root .md-code-language {
+        box-sizing: border-box;
+        width: 150px;
+        max-width: 45%;
+        height: 24px;
+        padding: 2px 0;
+        border: 0;
+        border-bottom: 1px solid var(--control-border);
+        text-align: left;
+        color: var(--muted);
+        background-color: transparent;
         font-family: var(--mono, "Cascadia Code", Consolas, monospace);
-        font-size: 11px;
-        line-height: 1.5;
+        font-size: 12px;
+        line-height: 18px;
+    }
+
+    .settings-root .md-code-tools {
+        display: flex;
+        gap: 2px;
+        flex-shrink: 0;
+    }
+
+    .settings-root .md-code-tool {
+        width: 26px;
+        height: 24px;
+        min-height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--vex-radius-2xs, 4px);
+        background-color: transparent;
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+    }
+
+    .settings-root .md-code-tool:hover {
+        color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
+    .settings-root .md-code-tool-icon {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+    }
+
+    .settings-root .vex-code-frame .vex-code {
+        margin: 0;
+        padding: 12px 16px;
+        font-family: var(--mono, "Cascadia Code", Consolas, monospace);
+        font-size: 14px;
+        line-height: 21px;
+        white-space: pre;
+        overflow-x: auto;
+    }
+
+    .settings-root .vex-code-frame .vex-code.code-wrap {
         white-space: pre-wrap;
         overflow-wrap: anywhere;
-        max-height: 120px;
-        overflow-y: auto;
+        overflow-x: hidden;
     }
+
+    .settings-root .vex-code.json .jx-key { color: var(--code-key); }
+    .settings-root .vex-code.json .jx-string { color: var(--code-string); }
 
     .mcp-audit-head {
         display: flex;
