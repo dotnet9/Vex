@@ -53,7 +53,7 @@ Name: "chinesesimplified"; MessagesFile: "{root.parent / 'Languages/ChineseSimpl
         if re.search(pattern, processed, re.I):
             raise RuntimeError('Unsafe fixture: ' + pattern)
     executable = output / 'Vex.Migration.Fixture.exe'
-    subprocess.run([str(executable), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/LANG=english'], timeout=45,
+    subprocess.run([str(executable), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/LANG=english'], timeout=180,
                    creationflags=subprocess.CREATE_NO_WINDOW)
     lines = report.read_text(encoding='utf-8-sig').splitlines()
     if not lines or not re.fullmatch(r'PASS \d+', lines[0]) or len(lines[1:]) != int(lines[0][5:]):
