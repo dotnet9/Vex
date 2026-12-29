@@ -301,6 +301,11 @@ public sealed class UpdateOverlayTests
             }, TimeSpan.FromSeconds(10));
         }
 
+        public bool WaitForDownloadState(Func<bool> condition)
+        {
+            return SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(10));
+        }
+
         public void Click(Element element)
         {
             var rect = element.GetBoundingClientRect();
@@ -498,7 +503,7 @@ public sealed class UpdateOverlayTests
         Assert.Contains("下载中", h.Root.RootElement.ByClass("update-sub").TextContent, StringComparison.Ordinal);
 
         h.Vm.Update.CancelDownload();
-        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Available && download.IsCompleted));
+        Assert.True(h.WaitForDownloadState(() => h.Vm.Update.Phase == UpdatePhase.Available && download.IsCompleted));
         Assert.False(download.Result);
     }
 
@@ -516,7 +521,7 @@ public sealed class UpdateOverlayTests
         using var gateClient = new HttpClient(gate);
         var destination = Path.Combine(Path.GetTempPath(), "vex-overlay-test-" + Guid.NewGuid().ToString("N") + ".exe");
         var download = h.Vm.Update.StartDownloadAsync(destination, transport: gateClient);
-        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Ready && download.IsCompleted));
+        Assert.True(h.WaitForDownloadState(() => h.Vm.Update.Phase == UpdatePhase.Ready && download.IsCompleted));
         Assert.True(download.Result);
         Assert.Equal(UpdatePhase.Ready, h.Vm.Update.Phase);
         h.Pump(4);
@@ -547,7 +552,7 @@ public sealed class UpdateOverlayTests
         var download = h.Vm.Update.StartDownloadAsync(
             Path.Combine(Path.GetTempPath(), "vex-overlay-test-" + Guid.NewGuid().ToString("N") + ".exe"),
             transport: gateClient);
-        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Ready && download.IsCompleted));
+        Assert.True(h.WaitForDownloadState(() => h.Vm.Update.Phase == UpdatePhase.Ready && download.IsCompleted));
         Assert.Equal(UpdatePhase.Ready, h.Vm.Update.Phase);
         Assert.Equal(20.0, h.Vm.Update.TotalMegabytes, 1);
         Assert.True(h.Vm.Update.ProgressPercent is >= 99 and <= 100);
@@ -559,7 +564,7 @@ public sealed class UpdateOverlayTests
         using var h = new Harness(new RedirectHandler { Mode = "forbidden" });
         h.OpenOverlay();
         h.WaitFor("update-root");
-        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Failed));
+        Assert.True(h.WaitForDownloadState(() => h.Vm.Update.Phase == UpdatePhase.Failed));
         h.Pump(4);
         Assert.Contains("检查失败，请重试。", h.Root.RootElement.ByClass("update-heading").TextContent, StringComparison.Ordinal);
         Assert.Contains("更新源暂时限流", h.Root.RootElement.ByClass("update-sub").TextContent, StringComparison.Ordinal);
@@ -590,7 +595,7 @@ public sealed class UpdateOverlayTests
         Assert.Equal(UpdatePhase.Downloading, h.Vm.Update.Phase);
 
         gate.Gate.SetResult();
-        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Ready && download.IsCompleted));
+        Assert.True(h.WaitForDownloadState(() => h.Vm.Update.Phase == UpdatePhase.Ready && download.IsCompleted));
         Assert.True(download.Result);
         Assert.Empty(h.Root.RootElement.CollectByClass("update-root"));
         File.Delete(destination);
@@ -627,7 +632,7 @@ public sealed class UpdateOverlayTests
         Assert.Contains("linear-gradient", pill.GetAttribute("style") ?? string.Empty, StringComparison.Ordinal);
 
         h.Vm.Update.CancelDownload();
-        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Available && download.IsCompleted));
+        Assert.True(h.WaitForDownloadState(() => h.Vm.Update.Phase == UpdatePhase.Available && download.IsCompleted));
         Assert.False(download.Result);
     }
 
@@ -659,7 +664,7 @@ public sealed class UpdateOverlayTests
         h.Click(close);
         h.WaitFor("update-exit-confirm");
         h.Click(h.Root.RootElement.ByClass("update-exit-confirm"));
-        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Available && download.IsCompleted));
+        Assert.True(h.WaitForDownloadState(() => h.Vm.Update.Phase == UpdatePhase.Available && download.IsCompleted));
         Assert.False(download.Result);
         File.Delete(destination);
     }
