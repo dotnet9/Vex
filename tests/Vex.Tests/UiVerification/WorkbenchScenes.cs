@@ -212,6 +212,7 @@ public sealed partial class WorkbenchParityTests
                     break;
                 case 24: vm.NotifySaveFailure(filePath); break;
                 case 25 or 26:
+                    vm.SetMarkdown(sample + "\n");
                     File.WriteAllText(filePath, sample + "\n\n## 来自外部的补充\n");
                     var cancel = WaitFor("conflict-cancel");
                     if (number == 26) Click(cancel);

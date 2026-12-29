@@ -1079,19 +1079,10 @@ public sealed partial class WorkbenchParityTests : IDisposable
             {
                 clock.Advance(platform.FrameInterval);
                 platform.RunFrame();
-                return root.RootElement.CollectByClass("conflict-load").Count > 0;
+                return vm.Markdown == "外部版本" && !vm.HasExternalChanges;
             }, TimeSpan.FromSeconds(5)));
-            Assert.Equal("原文", vm.Markdown);
-            Capture("root-external-choice", 1180);
-            Assert.Equal(2, root.RootElement.CollectByClass("review-body").Count);
-            Assert.Contains("外部版本", root.RootElement.CollectByClass("review-body")[1].TextContent);
-            Click(root.RootElement.ByClass("conflict-load"));
-            Assert.True(SpinWait.SpinUntil(() =>
-            {
-                clock.Advance(platform.FrameInterval);
-                platform.RunFrame();
-                return vm.Markdown == "外部版本" && !vm.HasExternalChanges && root.RootElement.CollectByClass("conflict-load").Count == 0;
-            }, TimeSpan.FromSeconds(5)));
+            Assert.Empty(root.RootElement.CollectByClass("conflict-load"));
+            Assert.Empty(root.RootElement.CollectByClass("review-body"));
             vm.SetMarkdown("未保存修改");
             Capture("root-before-remove", 1180);
             void RootMenu()
@@ -1248,6 +1239,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             File.SetAttributes(saveTarget, FileAttributes.Normal);
             Click(root.RootElement.CollectByClass("notice-x")[0]);
             var watchedFile = saveTarget;
+            vm.SetMarkdown("本地未保存的修改");
             File.WriteAllText(watchedFile, vm.Markdown + "\n\n## 来自外部的补充\n");
             Assert.True(SpinWait.SpinUntil(() =>
             {
