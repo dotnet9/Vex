@@ -332,7 +332,10 @@ public sealed partial class WorkbenchView
             if (Root is null) return;
             Vm.Handle(command);
             if (!_switching && !Vm.Store.Saving && WorkspaceRootsService.ContainsFile(command.RootPath, Vm.FilePath) && Vm.HasExternalChanges)
-                ShowExternalConflict();
+            {
+                if (Vm.Store.IsDirty) ShowExternalConflict();
+                else _ = Vm.ReloadFromDiskAsync();
+            }
             Vm.RefreshGitStatus();
         });
     }
