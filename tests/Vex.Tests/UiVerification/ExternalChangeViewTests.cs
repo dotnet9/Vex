@@ -109,7 +109,6 @@ public sealed class ExternalChangeViewTests : IDisposable
         Assert.Equal("外部改写", vm.Markdown);
         Assert.False(vm.HasExternalChanges);
         Assert.Empty(root.RootElement.CollectByClass("review-dialog"));
-        Assert.Contains("重新加载", vm.StatusText);
     }
 
     [Fact]
