@@ -6,6 +6,7 @@
 - 🐛[Fixed]-The Windows/Linux/macOS portable archives shipped .pdb/.dbg debug symbol files.
 - 🐛[Fixed]-The first-level children of an expanded folder were flush with the folder row; they now follow the prototype indent.
 - 🐛[Fixed]-On Windows 10/Server systems without DWM chrome the window had no visible border, and the title bar gained explicit drag and double-click fallbacks.
+- 🐛[Fixed]-External change detection silently loads new content for unedited documents; the compare dialog only appears when unsaved edits exist.
 - 🎨[Improved]-The Linux build base is aligned to Debian 11 (glibc 2.31), covering Ubuntu 20.04-era distros again.
 
 ## V3.0.1.0（2026-12-28）
