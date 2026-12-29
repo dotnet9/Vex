@@ -173,10 +173,6 @@
         padding-inline-start: 16px;
     }
 
-    .tree-pane .aw-tree-view > [part="item"] > [part="group"] {
-        padding-inline-start: 0;
-    }
-
     .tree-pane .aw-tree-view [part="indicator"] {
         display: none;
     }

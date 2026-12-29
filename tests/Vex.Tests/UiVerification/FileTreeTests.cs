@@ -273,6 +273,7 @@ public sealed class FileTreeTests : IDisposable
         Assert.Contains("padding: 0 7px;", markup);
         Assert.Contains("font-variant-numeric: tabular-nums;", markup);
         Assert.Contains("padding-inline-start: 16px;", markup);
+        Assert.DoesNotContain("> [part=\"item\"] > [part=\"group\"]", markup);
         var source = File.ReadAllText(Path.Combine(repoRoot, "src", "Vex", "Modules", "Workspace", "Views", "Workbench", "FileTreeView.awaui.cs"));
         Assert.Contains("folder-fold-ico", source);
         Assert.Contains("folder-more-ico", source);
