@@ -1,6 +1,7 @@
 :root{--pad-xs:4px;--pad-sm:6px;--pad-md:10px;--pad-lg:14px;--fs-caption:12px;--fs-body:14px;--fs-title:20px;--vex-fast:140ms;--vex-instant:120ms;--vex-exit:180ms;--vex-duration:220ms;--vex-slow:260ms;--vex-ease:cubic-bezier(.2,.8,.2,1);--vex-radius-2xs:2px;--vex-radius-xs:4px;--vex-radius-sm:6px;--vex-radius-md:8px;--vex-radius-lg:10px;--vex-radius-pill:999px;--control-h-md:32px;--vex-pop:var(--surface,var(--panel));--vex-pop-shadow:var(--shadow-pop);--vex-window-shadow:var(--shadow-window);--focus-ring:color-mix(in srgb,var(--accent) 76%,transparent)}
 
 .ws-root{font-family:var(--font);font-size:var(--fs-body)}
+.ws-root.no-system-border{box-shadow:inset 0 0 0 1px var(--border)}
 .left-column{background-color:var(--sidebar)}
 .ws-root .left-column{overflow:hidden}
 .ws-root .left-column .panel-tools{padding:4px 12px;gap:0}
