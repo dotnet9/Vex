@@ -131,6 +131,8 @@ jobs:
       - name: Bootstrap container
         shell: bash
         run: |
+          echo 'deb http://deb.debian.org/debian bullseye main' > /etc/apt/sources.list
+          rm -f /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources
           apt-get update
           pkgs=$(dpkg --get-selections | awk '$2 == "install" { printf "%s/bullseye ", $1 }')
           apt-get -o APT::Get::allow-downgrades=true install -y --no-install-recommends $pkgs
