@@ -56,6 +56,11 @@ foreach ($project in 'Vex', 'Vex.Core', 'Vex.Git') {
         if (-not (Test-Path -LiteralPath $languageFile -PathType Leaf)) { throw "安装包缺少语言资源：i18n/$project`_$culture.json" }
     }
 }
+
+Write-Host '==> Win7 导入表门禁'
+& (Join-Path $PSScriptRoot 'verify-win7-imports.ps1') -Directory $publishRoot
+if ($LASTEXITCODE -ne 0) { throw "Win7 导入表门禁失败：exit $LASTEXITCODE" }
+
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 
 $mainBinary = Join-Path $publishRoot 'Vex.exe'
@@ -96,6 +101,7 @@ Set-Content -Path (Join-Path $runRoot 'build-result.json') -Value $record -Encod
 
 
 Write-Host '==> 打包绿色版压缩包'
+Get-ChildItem -Path $publishRoot -Recurse -Include *.pdb, *.dbg, *.dSYM -File | Remove-Item -Force
 $portableZip = Join-Path $OutputDirectory ("Vex-v$Version-win-x64.zip")
 Compress-Archive -Path (Join-Path $publishRoot '*') -DestinationPath $portableZip -Force
 $archive = [IO.Compression.ZipFile]::OpenRead($portableZip)

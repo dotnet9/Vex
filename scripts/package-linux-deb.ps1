@@ -75,7 +75,7 @@ Write-Host "SHA256: $hash"
 Write-Host '==> 打包绿色版压缩包'
 $publishSource = $source
 $portableTar = Join-Path $outputDirectory ("Vex-v$Version-$Rid.tar.gz")
-tar --force-local -czf $portableTar -C ($publishSource.Replace([char]92, '/')) .
+tar --force-local --exclude='*.pdb' --exclude='*.dbg' --exclude='*.dSYM' -czf $portableTar -C ($publishSource.Replace([char]92, '/')) .
 if ($LASTEXITCODE -ne 0) { throw "tar 打包失败：$Rid" }
 $tarHash = (Get-FileHash -LiteralPath $portableTar -Algorithm SHA256).Hash.ToLowerInvariant()
 Set-Content -Path "$portableTar.sha256" -Value "$tarHash  $(Split-Path $portableTar -Leaf)" -Encoding ascii

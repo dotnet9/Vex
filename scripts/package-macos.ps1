@@ -38,6 +38,7 @@ Write-Host "SHA256: $hash"
 
 Write-Host '==> 打包绿色版压缩包'
 $publishSource = Join-Path $publishDirectory $Rid
+Get-ChildItem -Path $publishSource -Recurse -Include *.pdb, *.dbg, *.dSYM -File | Remove-Item -Force
 $portableZip = Join-Path $outputDirectory ("Vex-$Version-$Rid.zip")
 Compress-Archive -Path (Join-Path $publishSource "*") -DestinationPath $portableZip -Force
 $zipHash = (Get-FileHash -LiteralPath $portableZip -Algorithm SHA256).Hash.ToLowerInvariant()
