@@ -1,0 +1,371 @@
+
+    .edit-options {
+        height: 36px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0;
+        min-width: 0;
+        overflow-x: auto;
+        position: relative;
+        border-bottom: 1px solid var(--line);
+        background-color: var(--panel);
+    }
+
+    .edit-options.floating {
+        position: absolute;
+        top: 36px;
+        left: 0;
+        right: 0;
+        z-index: 15;
+    }
+
+    .edit-options.floating.hidden-bar {
+        height: 5px;
+        overflow: hidden;
+        background-color: transparent;
+        border: none;
+    }
+
+    .edit-options.floating.hidden-bar > * {
+        visibility: hidden;
+    }
+
+    .edit-options.floating.hidden-bar.revealed-bar {
+        height: 36px;
+    }
+
+    .edit-options.floating.hidden-bar.revealed-bar > * {
+        visibility: visible;
+    }
+
+    .edit-options .toolbar-pin {
+        width: 28px;
+        min-width: 28px;
+        height: 26px;
+        padding: 0;
+        color: var(--fg);
+        background-color: transparent;
+        border: none;
+        margin-right: 20px;
+    }
+
+    .edit-options .toolbar-pin svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .edit-options .toolbar-pin:hover {
+        color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
+    .edit-options .preview-tools {
+        flex: 0 0 50%;
+    }
+
+    .format-scroll, .preview-tools {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        padding: 0 20px 0 18px;
+        display: flex;
+        align-items: center;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+    }
+
+    @media (max-width: 1240px) {
+        .edit-options .format-toolbar {
+            gap: 2px;
+        }
+
+        .edit-options .format-scroll {
+            padding: 0 8px;
+        }
+    }
+
+    .preview-tools {
+        padding: 0 10px;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .preview-tools .format-icon {
+        width: 12px;
+        height: 12px;
+    }
+
+    .edit-options .preview-tools .toolbar-pin {
+        width: 25px;
+        min-width: 25px;
+        height: 25px;
+        min-height: 25px;
+        margin: 0 0 0 auto;
+        padding: 0;
+    }
+
+    .edit-options .preview-tools .toolbar-pin svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .ws-root .preview-tools .type-trigger {
+        height: 33px;
+        min-height: 33px;
+        padding: 6px 10px;
+        gap: 7px;
+        border: 1px solid transparent;
+    }
+
+    .ws-root .preview-tools .type-chevron {
+        width: 14px;
+        height: 14px;
+    }
+
+    .edit-options > .typography-picker {
+        margin-right: 20px;
+    }
+
+    .format-toolbar {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        gap: 3px;
+    }
+
+    .ws-root .format-toolbar .format-button, .ws-root .span-tools .format-button {
+        width: 30px;
+        min-height: 30px;
+        padding: 0;
+        border: none;
+        border-radius: 6px;
+        background-color: transparent;
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--muted);
+    }
+
+    .ws-root .format-toolbar .format-button:hover, .ws-root .span-tools .format-button:hover {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .format-more .format-more-glyph {
+        font-size: 16px;
+        letter-spacing: 1px;
+        line-height: 1;
+    }
+
+    .format-overflow-dismiss {
+        position: fixed;
+        left: 0;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 89;
+    }
+
+    .format-overflow {
+        position: fixed;
+        z-index: 90;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 260px;
+        gap: 4px;
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background-color: var(--panel);
+        box-shadow: var(--vex-pop-shadow, var(--shadow-pop));
+    }
+
+    .format-overflow .format-overflow-item {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        width: auto;
+        height: 32px;
+        padding: 0 6px;
+        border: none;
+        border-radius: 4px;
+        background-color: transparent;
+        color: var(--fg);
+        font-size: 12px;
+        font-weight: 400;
+        text-align: left;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .format-overflow .format-overflow-item:hover {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .format-divider {
+        width: 1px;
+        height: 18px;
+        background-color: var(--line);
+        margin: 0 5px;
+    }
+
+    .format-button .format-icon {
+        width: 16px;
+        height: 16px;
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .format-toolbar .band-heading {
+        min-width: 75px;
+        height: 26px;
+        min-height: 26px;
+        padding: 0 6px;
+        border: 1px solid var(--field-border);
+        border-radius: 4px;
+        background-color: transparent;
+        color: var(--fg);
+        font-size: 12px;
+    }
+
+    .format-toolbar .band-heading:hover {
+        background-color: transparent;
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .format-toolbar .band-heading:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+    }
+
+    .dg-dismiss {
+        position: fixed;
+        left: 0;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 998;
+    }
+
+    .dg-picker {
+        position: fixed;
+        z-index: 999;
+        background-color: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: 0 16px 42px rgba(0, 0, 0, 0.18);
+        overflow: hidden;
+        line-height: 1.6;
+    }
+
+    .dg-picker .dg-tabs {
+        display: flex;
+        gap: 4px;
+        padding: 12px 14px 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .ws-root .dg-picker .dg-tab {
+        min-height: 28px;
+        padding: 7px 14px 6px;
+        border: none;
+        border-bottom: 2px solid transparent;
+        border-radius: 6px 6px 0 0;
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    .ws-root .dg-picker .dg-tab:hover {
+        color: var(--fg);
+    }
+
+    .ws-root .dg-picker .dg-tab.on {
+        color: var(--accent);
+        border-bottom: 2px solid var(--accent);
+        background-color: var(--bg);
+        font-weight: 600;
+    }
+
+    .dg-picker .dg-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 12px 14px 14px;
+        height: 375px;
+        overflow-y: auto;
+    }
+
+    .dg-picker .dg-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 6px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background-color: var(--bg);
+        color: var(--fg);
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    .dg-picker .dg-card:hover {
+        border-color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
+    .dg-picker .dg-label {
+        max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .dg-picker .dg-thumb {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 120px;
+        flex-shrink: 0;
+        border-radius: 5px;
+        background-color: var(--hover);
+        overflow: hidden;
+    }
+
+    .dg-picker .dg-thumb-svg {
+        max-width: 100%;
+        max-height: 116px;
+    }
+
+    @media (max-width: 900px) {
+        .dg-picker .dg-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .format-toolbar .format-text-label {
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+    }
+
+    .format-toolbar .sub-label {
+        vertical-align: sub;
+        font-size: 10px;
+    }

@@ -1,0 +1,276 @@
+
+    .about-root {
+        position: fixed;
+        inset: 34px 0 0;
+        z-index: 2500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--scrim);
+        backdrop-filter: blur(2px);
+    }
+
+    .about-box {
+        width: min(480px, calc(100% - 32px));
+        max-height: calc(100% - 48px);
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--line);
+        border-radius: var(--vex-radius-lg);
+        background-color: var(--bg);
+        box-shadow: var(--shadow-pop);
+        overflow: hidden;
+    }
+
+    .about-titlebar {
+        height: 36px;
+        min-height: 36px;
+        display: flex;
+        align-items: center;
+        padding: 0 0 0 16px;
+        border-bottom: 1px solid var(--line);
+        background-color: var(--panel);
+    }
+
+    .about-title {
+        font-size: var(--fs-body);
+        font-weight: 600;
+        color: var(--fg);
+    }
+
+    .about-root .about-titlebar .about-close {
+        margin-left: auto;
+        align-self: center;
+        width: 46px;
+        height: 32px;
+        min-width: 46px;
+        min-height: 0;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background-color: transparent;
+        color: var(--fg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .about-close-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .about-root .about-titlebar .about-close:hover {
+        background-color: var(--danger);
+        color: var(--accent-fg);
+    }
+
+    .about-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 0;
+        overflow: auto;
+    }
+
+    .about-hero {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 28px 32px 0;
+    }
+
+    .about-logo {
+        width: 64px;
+        height: 64px;
+        flex-shrink: 0;
+    }
+
+    .about-id {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .about-name {
+        font-size: 24px;
+        line-height: 1.6;
+        font-weight: 700;
+        color: var(--fg);
+    }
+
+    .about-slogan {
+        font-size: 15px;
+        line-height: 27px;
+        color: var(--muted);
+    }
+
+    .about-rows {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        align-items: baseline;
+        gap: 10px 24px;
+        padding: 22px 32px 0;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .about-row {
+        display: contents;
+    }
+
+    .about-label {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .about-value {
+        font-size: 12px;
+        color: var(--value);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .about-version-cell {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+    }
+
+    .ws-root .about-box .about-version-badge {
+        min-height: 0;
+        padding: 1px 10px;
+        border: 0;
+        border-radius: 999px;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-size: 12px;
+        line-height: 1.8;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .about-license-cell {
+        display: flex;
+        align-items: baseline;
+    }
+
+    .about-license-link {
+        font-size: 12px;
+        color: var(--value);
+        cursor: pointer;
+        text-underline-offset: 3px;
+    }
+
+    .about-license-link:hover {
+        text-decoration: underline;
+    }
+
+    .about-links {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .about-links-lg {
+        font-size: 15px;
+        line-height: 27px;
+    }
+
+    .about-link {
+        color: var(--accent);
+        font-size: inherit;
+        cursor: pointer;
+        text-underline-offset: 3px;
+    }
+
+    .about-link:hover {
+        text-decoration: underline;
+    }
+
+    .about-sep {
+        color: var(--muted);
+    }
+
+    .about-description {
+        font-size: 12px;
+        color: var(--muted);
+        padding: 0 32px;
+    }
+
+    .about-update {
+        font-size: 12px;
+        color: var(--accent);
+        min-height: 16px;
+        padding: 0 32px;
+    }
+
+    .about-actions {
+        display: flex;
+        gap: 8px;
+        padding: 0 32px;
+    }
+
+    .about-act {
+        min-height: 32px;
+        padding: 2px 12px;
+        font-size: 12px;
+    }
+
+    .about-progress {
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        padding: 0 32px;
+    }
+
+    .about-footer {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+        margin: 22px 32px 0;
+        padding: 14px 0 20px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        line-height: 1.8;
+        color: var(--muted);
+    }
+
+    .about-footer .about-framework {
+        line-height: 1.6;
+    }
+
+    .about-licenses {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 18px 32px 0;
+    }
+
+    .about-license-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 6px 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+    }
+
+    .about-license-name {
+        font-size: 12px;
+        color: var(--fg);
+    }
+
+    .about-license-meta {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .about-license-note {
+        font-size: 11px;
+        line-height: 1.7;
+        color: var(--muted);
+        padding: 14px 32px 20px;
+    }

@@ -1,0 +1,13 @@
+
+    .roots-bar .aw-button.root-add {
+        justify-content: flex-start;
+        gap: 6px;
+        height: 27px;
+        min-height: 27px;
+        padding: 0 8px;
+    }
+
+    .roots-bar .aw-button.root-add .panel-icon {
+        width: 13px;
+        height: 13px;
+    }

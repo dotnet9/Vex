@@ -325,24 +325,33 @@ public sealed class DialogParityGeometryTests : IDisposable
     public void CloseButtonRulesKeepRootAncestorSpecificity()
     {
         Assert.True(TryFindRepoRoot(out var repo), "repository root not found");
+        static string ReadViewStyles(string viewsDir, string fileBase)
+        {
+            var css = File.ReadAllText(Path.Combine(viewsDir, fileBase + ".awaui"));
+            var scoped = Path.Combine(viewsDir, fileBase + ".awaui.css");
+            if (File.Exists(scoped)) css += "\n" + File.ReadAllText(scoped);
+            var global = Path.Combine(viewsDir, fileBase + ".awaui.global.css");
+            if (File.Exists(global)) css += "\n" + File.ReadAllText(global);
+            return css;
+        }
         var views = Path.Combine(repo, "src", "Vex", "Modules", "Workspace", "Views", "Workbench");
-        var about = File.ReadAllText(Path.Combine(views, "AboutPane.awaui"));
+        var about = ReadViewStyles(views, "AboutPane");
         Assert.Contains(".about-root .about-titlebar .about-close {", about);
         Assert.Contains(".about-root .about-titlebar .about-close:hover", about);
-        var templates = File.ReadAllText(Path.Combine(views, "TemplateCenter.awaui"));
+        var templates = ReadViewStyles(views, "TemplateCenter");
         Assert.Contains(".template-window .template-header .template-close {", templates);
         Assert.Contains(".template-window .template-header .template-close:hover", templates);
-        var guide = File.ReadAllText(Path.Combine(views, "GuideBar.awaui"));
+        var guide = ReadViewStyles(views, "GuideBar");
         Assert.Contains(".guide-card .guide-meta .guide-close {", guide);
         Assert.Contains(".guide-card .guide-meta .guide-close:hover", guide);
-        var find = File.ReadAllText(Path.Combine(views, "FindBar.awaui"));
+        var find = ReadViewStyles(views, "FindBar");
         Assert.Contains(".main-column .find-bar .aw-button {", find);
         Assert.Contains(".main-column .find-bar .aw-button:hover", find);
         Assert.Contains(".main-column .find-bar .find-option {", find);
-        var deck = File.ReadAllText(Path.Combine(views, "PresentationBar.awaui"));
+        var deck = ReadViewStyles(views, "PresentationBar");
         Assert.Contains(".ws-frame .deck .deck-exit", deck);
         Assert.Contains(".ws-frame .deck .deck-mode:hover", deck);
-        var workbench = File.ReadAllText(Path.Combine(views, "WorkbenchView.awaui"));
+        var workbench = ReadViewStyles(views, "WorkbenchView");
         Assert.Contains(".ws-root .notice-row .notice-x {", workbench);
         Assert.DoesNotContain(".notice-x {", workbench.Replace(".ws-root .notice-row .notice-x {", string.Empty, StringComparison.Ordinal));
     }

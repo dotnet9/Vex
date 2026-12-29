@@ -1,0 +1,30 @@
+
+    .outline-pane {
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        width: 312px;
+        min-height: 0;
+        border-left: 1px solid var(--line);
+        background-color: var(--sidebar, var(--panel));
+    }
+
+    .structure-list {
+        flex: 1;
+        min-height: 0;
+        padding: 6px;
+    }
+
+    .outline-pane .structure-list [part="item"] {
+        border-bottom: none;
+    }
+
+    .outline-empty {
+        font-size: 12px;
+        color: var(--muted);
+        padding: 22px 12px;
+    }
+
+    .outline-pane[data-numbers="off"] .outline-number {
+        display: none;
+    }

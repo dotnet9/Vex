@@ -26,31 +26,3 @@
     }
     protected override void OnUnmount() => _options?.Dispose();
 }
-
-<style global>
-    .watermark-layer {
-        position: absolute;
-        inset: 0;
-        overflow: hidden;
-        pointer-events: none;
-        display: flex;
-        flex-wrap: wrap;
-        align-content: flex-start;
-    }
-
-    .watermark-tile {
-        height: 180px;
-        width: 280px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-
-    .watermark-text {
-        transform: rotate(-25deg);
-        max-width: 270px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-</style>

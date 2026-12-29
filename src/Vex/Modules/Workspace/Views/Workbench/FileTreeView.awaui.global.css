@@ -1,0 +1,329 @@
+
+    .tree-pane .aw-tree-view {
+        border: none;
+        padding: 0;
+        background-color: transparent;
+    }
+
+    .tree-pane > .tree-root-group {
+        width: calc(100% - 10px);
+    }
+
+    .tree-pane > .tree-root-group + .tree-root-group {
+        margin-top: 5px;
+    }
+
+    .tree-pane .aw-tree-view [part="item"] {
+        width: 100%;
+    }
+
+    .tree-pane .aw-tree-view [part="row"] {
+        box-sizing: border-box;
+        width: 100%;
+        gap: 6px;
+        border: none;
+        min-height: 28px;
+        margin-bottom: 1px;
+        padding: 0;
+        border-radius: 6px;
+        color: var(--fg);
+        font-size: 12.5px;
+    }
+
+    .tree-pane .file-preview {
+        z-index: 260;
+        width: 300px;
+        max-height: 280px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background-color: var(--panel);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .tree-pane .file-preview-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+    }
+
+    .tree-pane .file-preview-body {
+        contain: layout;
+        overflow: hidden;
+        white-space: pre-wrap;
+        font-family: var(--mono, "Cascadia Code", Consolas, monospace);
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--fg);
+    }
+
+    .tree-pane .aw-tree-view [part="row"][data-selected="true"] {
+        box-shadow: inset 3px 0 0 var(--accent);
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+    }
+
+    .tree-pane .folder-row.drop-target {
+        outline: 2px dashed var(--accent);
+        outline-offset: -2px;
+        border-radius: var(--vex-radius-xs);
+    }
+
+    .tree-pane .aw-tree-view [part="group"] {
+        padding-inline-start: 16px;
+    }
+
+    .tree-pane .aw-tree-view [part="indicator"] {
+        display: none;
+    }
+
+    .tree-pane .aw-tree-view [part="label"] {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .tree-pane .folder-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        min-width: 0;
+        height: 30px;
+        margin-bottom: -1px;
+        font-weight: 600;
+        font-size: 12px;
+        color: var(--fg);
+        box-sizing: border-box;
+        padding: 0 10px 0 8px;
+    }
+
+    .tree-pane .folder-row .folder-fold,
+    .tree-pane .folder-row .folder-more {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        min-width: 22px;
+        width: 22px;
+        height: 22px;
+        min-height: 22px;
+        margin-left: 0;
+        padding: 0;
+        border: none;
+        border-radius: var(--vex-radius-xs);
+        color: var(--muted);
+        background-color: transparent;
+    }
+
+    .tree-pane .folder-row .folder-more {
+        margin-left: auto;
+    }
+
+    .tree-pane .folder-row .folder-fold:hover,
+    .tree-pane .folder-row .folder-more:hover {
+        color: var(--fg);
+        background-color: var(--hover);
+    }
+
+    .folder-fold-ico,
+    .folder-more-ico {
+        width: 13px;
+        height: 13px;
+    }
+
+    .tree-pane .git-lead {
+        flex-shrink: 0;
+        width: 0.85em;
+        height: 0.85em;
+    }
+
+    .tree-pane .git-lead-none {
+        display: none;
+    }
+
+    .tree-pane .git-lead-m {
+        color: var(--warning, #b45309);
+    }
+
+    .tree-pane .git-lead-a {
+        color: var(--success, #15803d);
+    }
+
+    .tree-pane .git-lead-d {
+        color: var(--danger, #be123c);
+    }
+
+    .tree-pane .git-lead-r {
+        color: var(--accent);
+    }
+
+    .tree-pane .git-lead-c {
+        color: var(--warning, #b45309);
+    }
+
+    .tree-pane .git-lead-t {
+        color: var(--muted);
+    }
+
+    .folder-title {
+        white-space: nowrap;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 19.2px;
+    }
+
+    .folder-count {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 400;
+        line-height: 16px;
+        padding: 0 7px;
+        border-radius: 999px;
+        background-color: var(--hover);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tree-pane .file-badge {
+        flex-shrink: 0;
+        width: 14px;
+        height: 14px;
+        padding: 0;
+        border-radius: 3px;
+        color: transparent;
+        font-size: 0.7em;
+        line-height: 14px;
+        text-align: center;
+        font-weight: 700;
+    }
+
+    .tree-pane .file-badge.git-m {
+        color: var(--warning, #b45309);
+    }
+
+    .tree-pane .file-badge.git-a {
+        color: var(--success, #15803d);
+    }
+
+    .tree-pane .file-badge.git-d {
+        color: var(--danger, #be123c);
+    }
+
+    .tree-pane .file-badge.git-r,
+    .tree-pane .file-badge.git-c {
+        color: var(--accent);
+    }
+
+    .tree-pane .file-badge.git-u {
+        color: var(--muted);
+    }
+
+    .tree-pane .file-row {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        width: 100%;
+        height: 28px;
+        box-sizing: border-box;
+        padding: 0 8px;
+    }
+
+    .tree-pane .file-icon { flex-shrink: 0; width: 13px; height: 13px; }
+
+    .file-row .file-name {
+        font-size: inherit;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--fg);
+    }
+
+    .tree-pane.list-mode {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tree-pane .file-list {
+        flex-grow: 1;
+        flex-shrink: 1;
+        flex-basis: 0px;
+        min-height: 0px;
+    }
+
+    .tree-pane .file-list [part="item"] {
+        padding: 0;
+    }
+
+    .tree-pane .file-list-row {
+        height: 28px;
+        min-height: 28px;
+        padding: 0 8px;
+        border-radius: 6px;
+        color: var(--fg);
+    }
+
+    .tree-pane .file-list-row.selected {
+        border-left: 3px solid var(--accent);
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+    }
+
+    .tree-pane .file-list-path {
+        margin-left: auto;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 0.77em;
+        font-weight: 400;
+        color: var(--muted);
+    }
+
+    .tree-pane .file-list-row.selected .file-list-path {
+        color: var(--accent);
+    }
+
+    .tree-menu-dismiss {
+        position: fixed;
+        inset: 0;
+        z-index: 319;
+    }
+
+    .file-context-menu {
+        position: fixed;
+        z-index: 320;
+        min-width: 148px;
+        padding: 6px;
+        border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+        border-radius: var(--vex-radius-md);
+        background-color: var(--vex-pop, var(--panel));
+        box-shadow: var(--shadow-pop);
+    }
+
+    .file-context-menu .menu-item {
+        min-height: 32px;
+        padding: 5px 10px;
+        font-size: 14px;
+        line-height: 22px;
+        color: var(--fg);
+        border-radius: var(--vex-radius-xs);
+    }
+
+    .file-context-menu .menu-item:hover {
+        color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
+    .tree-pane .aw-tree-view {
+        width: 100%;
+    }

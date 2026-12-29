@@ -1,0 +1,68 @@
+
+    .update-root .update-titlebar .update-caption-btn {
+        width: 46px;
+        min-width: 46px;
+        height: 32px;
+        min-height: 32px;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+        background-color: transparent;
+        color: var(--fg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .update-root .update-titlebar .update-caption-btn:hover {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
+    .update-root .update-titlebar .update-caption-btn.close:hover {
+        background-color: var(--danger);
+        color: var(--on-accent);
+    }
+
+    .update-root .update-titlebar .update-caption-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .update-root .update-actions .update-action {
+        min-width: 104px;
+        min-height: 36px;
+        height: 36px;
+        padding: 8px 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background-color: transparent;
+        color: var(--fg);
+        font-size: 13px;
+        font-weight: 400;
+        box-shadow: none;
+    }
+
+    .update-root .update-actions .update-action:hover {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
+    .update-root .update-actions .update-action.primary {
+        border-color: var(--primary);
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font-weight: 600;
+        box-shadow: 0 3px 9px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    .update-root .update-actions .update-action.primary:hover {
+        background-color: var(--primary-hover, var(--primary));
+        color: var(--on-primary);
+    }
+
+    @media (max-width: 560px) {
+        .update-root .update-actions .update-action {
+            flex: 1 1 auto;
+        }
+    }

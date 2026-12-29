@@ -1,0 +1,175 @@
+
+    .guide-light-tip {
+        position: fixed;
+        z-index: 2001;
+        box-sizing: border-box;
+        max-width: min(360px, calc(100vw - 24px));
+        padding: 7px 11px;
+        border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+        border-radius: 999px;
+        color: var(--fg);
+        background-color: color-mix(in srgb, var(--panel) 94%, var(--accent) 6%);
+        box-shadow: var(--shadow-pop);
+        font-size: 12px;
+        line-height: 1.45;
+        white-space: nowrap;
+        pointer-events: none;
+    }
+
+    .guide-light-tip[data-placed="false"] {
+        visibility: hidden;
+    }
+
+    .guide-card {
+        position: fixed;
+        z-index: 2002;
+        box-sizing: border-box;
+        overflow: hidden;
+        width: 376px;
+        max-width: calc(100vw - 32px);
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: var(--vex-radius-lg);
+        background-color: var(--panel);
+        color: var(--fg);
+        box-shadow: var(--shadow-pop);
+    }
+
+    .guide-card[data-mode="intro"],
+    .guide-card[data-mode="result"],
+    .guide-card[data-mode="final"] {
+        width: 408px;
+    }
+
+    .guide-card.guide-center {
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .guide-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 28px;
+    }
+
+    .guide-titlebar {
+        min-width: 0;
+        color: var(--fg);
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+    }
+
+    .guide-card .guide-meta .guide-close {
+        padding: 3px;
+        border: none;
+        border-radius: var(--vex-radius-xs);
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    .guide-card .guide-meta .guide-close:hover {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
+    .guide-desc {
+        display: block;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.75;
+    }
+
+    .guide-card[data-mode="live"] .guide-desc {
+        color: var(--fg);
+    }
+
+    .guide-actions {
+        position: relative;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+    }
+
+    .story-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-right: auto;
+    }
+
+    .story-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background-color: var(--border);
+    }
+
+    .story-dot.passed {
+        background-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    }
+
+    .story-dot.current {
+        width: 18px;
+        background-color: var(--accent);
+    }
+
+    .story-count {
+        font-size: 11px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .story-flex {
+        flex: 1 1 auto;
+    }
+
+    .guide-actions .guide-btn {
+        min-height: 32px;
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+    }
+
+    .guide-actions .guide-primary {
+        border: 1px solid var(--accent);
+        background-color: var(--accent);
+        color: var(--accent-fg);
+        font-weight: 600;
+    }
+
+    .guide-actions .guide-primary:hover {
+        background-color: var(--accent-hover);
+        border-color: var(--accent-hover);
+    }
+
+    .guide-actions .guide-ghost {
+        border: 1px solid var(--border);
+        background-color: var(--panel);
+        color: var(--muted);
+    }
+
+    .guide-actions .guide-ghost:hover {
+        border-color: var(--accent);
+        color: var(--fg);
+    }
+
+    @media (max-width: 760px) {
+        .guide-card,
+        .guide-card[data-mode="intro"],
+        .guide-card[data-mode="result"],
+        .guide-card[data-mode="final"] {
+            width: calc(100% - 32px);
+        }
+    }

@@ -1,0 +1,192 @@
+
+    .deck {
+        position: fixed;
+        inset: 0;
+        z-index: 500;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--paper);
+        color: var(--fg);
+        outline: none;
+    }
+
+    .deck-header {
+        display: flex;
+        align-items: center;
+        height: 33px;
+        flex-shrink: 0;
+        padding: 0 10px;
+        font-size: 13px;
+        border-bottom: 1px solid var(--line);
+        background-color: var(--panel);
+    }
+
+    .deck-header .deck-filename {
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    .ws-frame .deck .deck-exit, .ws-frame .deck .deck-zoom-reset, .ws-frame .deck .deck-mode {
+        background-color: transparent;
+        border: none;
+        min-height: 26px;
+        height: 26px;
+        padding: 0 8px;
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--fg);
+    }
+
+    .ws-frame .deck .deck-exit {
+        border-radius: var(--vex-radius-xs);
+    }
+
+    .ws-frame .deck .deck-exit:hover, .ws-frame .deck .deck-item:hover, .ws-frame .deck .deck-mode:hover {
+        background-color: var(--hover);
+    }
+
+    .deck-stage, .deck-page {
+        display: flex;
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .deck-page {
+        flex-direction: column;
+    }
+
+    .deck-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .deck-article {
+        width: 100%;
+        max-width: 1120px;
+        padding: 32px 52px 64px;
+        flex-shrink: 0;
+    }
+
+    .deck-title {
+        color: var(--fg);
+        font-weight: 700;
+        line-height: 1.45;
+        margin-bottom: 24px;
+    }
+
+    .deck-outline {
+        width: 280px;
+        max-width: 40%;
+        min-height: 0;
+        background-color: var(--panel);
+        border-left: 1px solid var(--line);
+    }
+
+    .deck .deck-outline .deck-item {
+        width: 100%;
+        height: 44px;
+        border-radius: 0;
+        padding: 0 12px;
+        background-color: transparent;
+        border: none;
+        justify-content: flex-start;
+        color: var(--fg);
+        font-size: 13px;
+        font-weight: 400;
+    }
+
+    .deck .deck-outline .deck-item.selected {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .deck-label {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+    }
+
+    .deck-label[data-level="2"] { padding-left: 10px; }
+    .deck-label[data-level="3"] { padding-left: 20px; }
+    .deck-label[data-level="4"] { padding-left: 30px; }
+    .deck-label[data-level="5"] { padding-left: 40px; }
+    .deck-label[data-level="6"] { padding-left: 50px; }
+
+    .deck-modes, .deck-scale {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        bottom: 14px;
+        left: calc(50% - 56px);
+        background-color: var(--panel);
+        border-radius: 16px;
+        height: 32px;
+        border: 1px solid var(--line);
+        box-shadow: var(--pop-shadow);
+        padding: 3px;
+        z-index: 10;
+    }
+
+    .deck .deck-modes .deck-mode {
+        padding: 0 14px;
+        border-radius: 14px;
+    }
+
+    .deck .deck-modes .deck-mode.on {
+        background-color: var(--paper);
+        color: var(--accent);
+        font-weight: 600;
+    }
+
+    .deck-scale {
+        right: 12px;
+        left: auto;
+        transform: none;
+        background-color: var(--paper);
+    }
+
+    .deck-page:has(+ .deck-toggle:not(.open)) .deck-scale {
+        right: 42px;
+    }
+
+    .deck-scale .deck-range { width: 70px; }
+
+    .deck-stage .deck-toggle {
+        position: absolute;
+        bottom: 18px;
+        right: 8px;
+        width: 24px;
+        height: 24px;
+        min-height: 24px;
+        padding: 0;
+        color: var(--muted);
+        border-radius: 12px;
+        background-color: var(--paper);
+        transform: rotate(180deg);
+    }
+
+    .deck-toggle.open {
+        right: min(248px, calc(40% - 32px));
+        transform: none;
+    }
+
+    .deck-progress {
+        height: 2px;
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        background-color: var(--accent);
+    }
+
+    .deck .map-toolbar, .deck .map-legend, .deck .map-collapse, .deck .chapter-inspector {
+        display: none;
+    }

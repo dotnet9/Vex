@@ -28,37 +28,3 @@ else
 
     private void OpenResult() => Open(Row);
 }
-
-<style global>
-    .search-results .search-file {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        background-color: transparent;
-        border: none;
-        gap: 0;
-        padding: 4px 10px;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
-        color: var(--fg);
-        font-size: 12px;
-    }
-
-    .search-results .search-file:hover { background-color: var(--hover); }
-    .search-results .search-hit { padding-left: 30px; font-size: 11px; font-weight: 400; }
-
-    .search-file-name, .search-file-root, .hit-suffix, .hit-prefix, .hit-match {
-        min-width: 0;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        overflow: hidden;
-        line-height: 18px;
-    }
-
-    .search-file-name { flex: 1; }
-    .search-file-root, .search-total { margin-right: 8px; font-weight: 400; color: var(--muted); }
-    .search-hit .search-file-root, .search-total { flex-shrink: 0; }
-    .hit-match { background-color: var(--accent-soft); color: var(--accent); border-radius: 3px; padding: 0 1px; }
-    .hit-suffix { flex: 1; }
-</style>

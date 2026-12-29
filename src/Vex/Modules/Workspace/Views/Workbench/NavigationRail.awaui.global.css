@@ -1,0 +1,72 @@
+
+    .nav-rail {
+        flex-shrink: 0;
+        width: 57px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 10px 0 0 1px;
+        background-color: var(--panel);
+        border-right: 1px solid var(--line);
+    }
+
+    .nav-rail .rail-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        width: 44px;
+        height: 48px;
+        padding: 0;
+        border: none;
+        border-radius: 6px;
+        background-color: transparent;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1;
+        font-weight: 400;
+    }
+
+    .rail-item .rail-badge {
+        position: absolute;
+        top: 5px;
+        right: 7px;
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background-color: var(--accent);
+    }
+
+    .rail-item:hover {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
+    .rail-item.on {
+        background-color: var(--selected);
+        color: var(--accent);
+    }
+
+    .rail-item .rail-icon {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .rail-item .rail-text {
+        font-size: 11px;
+        line-height: 1;
+    }
+
+    .nav-rail .rail-bottom {
+        margin-top: auto;
+        height: 40px;
+        flex-shrink: 0;
+    }

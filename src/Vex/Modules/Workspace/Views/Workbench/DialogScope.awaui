@@ -65,7 +65,3 @@
         e.PreventDefault();
     }
 }
-
-<style>
-    .dialog-marker { display: none; }
-</style>

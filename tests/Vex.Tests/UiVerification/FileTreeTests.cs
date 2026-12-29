@@ -258,7 +258,17 @@ public sealed class FileTreeTests : IDisposable
     public void FileTreeStyles_DeclarePrototypeAlignment()
     {
         Assert.True(TryFindRepoRoot(out var repoRoot), "repository root not found");
-        var markup = File.ReadAllText(Path.Combine(repoRoot, "src", "Vex", "Modules", "Workspace", "Views", "Workbench", "FileTreeView.awaui"));
+        var views = Path.Combine(repoRoot, "src", "Vex", "Modules", "Workspace", "Views", "Workbench");
+        static string ReadViewStyles(string dir, string fileBase)
+        {
+            var css = File.ReadAllText(Path.Combine(dir, fileBase + ".awaui"));
+            var scoped = Path.Combine(dir, fileBase + ".awaui.css");
+            if (File.Exists(scoped)) css += "\n" + File.ReadAllText(scoped);
+            var global = Path.Combine(dir, fileBase + ".awaui.global.css");
+            if (File.Exists(global)) css += "\n" + File.ReadAllText(global);
+            return css;
+        }
+        var markup = ReadViewStyles(views, "FileTreeView");
         Assert.Contains(".tree-pane .aw-tree-view [part=\"indicator\"]", markup);
         Assert.Contains("width: calc(100% - 10px);", markup);
         Assert.Contains("padding: 2px 6px 3px;", markup);

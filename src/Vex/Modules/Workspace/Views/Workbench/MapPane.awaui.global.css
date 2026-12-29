@@ -1,0 +1,247 @@
+
+    .ws-root .map-settings-row .map-summary-length {
+        flex: 0 0 68px;
+        min-width: 68px;
+        font-size: 11px;
+        height: 30px;
+        min-height: 30px;
+        border: 1px solid var(--field-border);
+        padding: 0;
+        background-color: transparent;
+        border-radius: var(--vex-radius-pill);
+    }
+
+    .ws-root .map-settings-row .map-summary-length input {
+        padding: 5px 7px;
+        font-size: 11px;
+    }
+
+    .ws-root .map-settings-row .map-summary-length:focus-within {
+        border-color: var(--focus-ring);
+    }
+
+    .ws-root .map-display-settings .aw-button.inspector-close {
+        width: 30px;
+        height: 30px;
+        color: var(--fg);
+    }
+
+    .ws-root .map-display-settings .aw-checkbox.map-content-toggle {
+        width: 100%;
+        flex-direction: row-reverse;
+        justify-content: space-between;
+        min-height: 17.6px;
+        padding: 0;
+        font-size: 11px;
+        line-height: 1.6;
+        color: var(--fg);
+    }
+
+    .ws-root .map-content-toggle > [part="indicator"] {
+        width: 13px;
+        height: 13px;
+        border-radius: 2px;
+    }
+
+    .ws-root .map-content-toggle[data-state="checked"] > [part="indicator"] {
+        border-color: var(--accent);
+        background-color: var(--accent);
+    }
+
+    .ws-root .map-content-toggle[data-state="checked"] > [part="indicator"] > [part="mark"] {
+        width: 5px;
+        height: 9px;
+    }
+
+    .ws-root .map-settings-body .aw-button.map-settings-reset {
+        align-self: flex-start;
+        min-height: 36px;
+        margin-top: -4px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.6;
+        background-color: transparent;
+        border: none;
+        padding: 6px 8px;
+        border-radius: 4px;
+    }
+
+    .ws-root .chapter-title-row .chapter-title-input {
+        min-width: 0px;
+        height: 36px;
+        background-color: var(--surface);
+        border: 1px solid var(--field-border);
+        flex: 1 1 0px;
+        width: auto;
+        font-size: 12px;
+        border-radius: var(--vex-radius-pill);
+    }
+
+    .ws-root .chapter-title-row .chapter-title-input:focus-within {
+        border-color: var(--focus-ring);
+    }
+
+    .ws-root .chapter-title-row .chapter-title-input > [part="input"] {
+        padding: 4px 7px;
+    }
+
+    .ws-root .inspector-foot .aw-button.inspector-locate {
+        border-radius: var(--vex-radius-sm);
+        background-color: var(--panel);
+        color: var(--muted);
+        gap: 6px;
+        padding: 2px 12px;
+        min-height: 28px;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    .ws-root .inspector-body .chapter-body-input {
+        width: 100%;
+        height: 85px;
+        min-height: 85px;
+        max-height: 155px;
+        background-color: transparent;
+        color: var(--fg);
+        border: 1px solid var(--field-border);
+        border-radius: var(--vex-radius-sm);
+        font-size: 11.5px;
+        line-height: 1.7;
+    }
+
+    .ws-root .inspector-body .chapter-body-input > [part="input"] {
+        height: 83px;
+        padding: 8px;
+    }
+
+    .ws-root .inspector-body .chapter-body-input:focus-within {
+        border-color: var(--focus-ring);
+    }
+
+    .ws-root .inspector-body .chapter-actions .aw-button {
+        font-size: 11px;
+        font-weight: 400;
+        line-height: 1.85;
+        min-height: 0;
+        padding: 5px 4px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background-color: transparent;
+    }
+
+    .ws-root .inspector-body .chapter-actions .aw-button:not(:disabled) {
+        color: var(--muted);
+    }
+
+    .ws-root .inspector-body .chapter-actions .aw-button:hover:not(:disabled) {
+        border-color: var(--accent);
+        color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
+    .ws-root .inspector-body .chapter-actions .aw-button.chapter-delete-button:hover:not(:disabled) {
+        color: var(--danger);
+    }
+
+    .map-toolbar .toolbar-button {
+        height: 28px;
+        min-height: 28px;
+        padding: 0 7px;
+        gap: 6px;
+        background-color: transparent;
+        border: 1px solid transparent;
+        font-weight: 400;
+        font-size: 11px;
+        line-height: 1.6;
+        color: var(--fg);
+    }
+
+    .map-toolbar-title .toolbar-button {
+        gap: 4px;
+        border: none;
+        border-radius: var(--vex-radius-xs);
+    }
+
+    .map-toolbar .toolbar-button:hover,
+    .map-toolbar .toolbar-button.on {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+
+    .map-toolbar .add-child {
+        color: var(--accent);
+    }
+
+    .map-toolbar .map-appearance-trigger {
+        height: 32px;
+        min-height: 32px;
+        padding: 4px 8px;
+        gap: 7px;
+        margin-left: 8px;
+        border: none;
+        font-size: 12px;
+    }
+
+    .map-toolbar .map-appearance-trigger .map-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .map-toolbar .map-pin {
+        width: 30px;
+        height: 30px;
+        min-height: 30px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .map-toolbar .map-pin .map-icon {
+        width: 14px;
+        height: 14px;
+    }
+
+    .map-toolbar .map-icon {
+        width: 13px;
+        height: 13px;
+    }
+
+    .map-toolbar-title .map-icon {
+        width: 12px;
+        height: 12px;
+    }
+
+    .map-node .map-level {
+        flex: none;
+        margin-left: auto;
+        font-size: 9px;
+        font-weight: 400;
+        line-height: 14px;
+        color: var(--muted);
+        opacity: 0.7;
+        white-space: nowrap;
+    }
+
+    .map-node.root .map-level {
+        color: var(--accent-fg);
+        opacity: 0.75;
+    }
+
+    .map-pane .map-node .map-collapse {
+        position: absolute;
+        right: -10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 21px;
+        height: 21px;
+        min-height: 21px;
+        min-width: 21px;
+        border: 1px solid var(--control-border);
+        padding: 0;
+        border-radius: 50%;
+        color: var(--muted);
+        background-color: var(--paper);
+        box-shadow: 0 2px 6px rgba(30, 48, 36, .08);
+        font-size: 11px;
+        line-height: 1;
+    }

@@ -95,27 +95,3 @@
         Close();
     }
 }
-
-<style>
-    .block-preview-dialog {
-        width: 520px;
-        max-height: calc(100% - 40px);
-        display: flex;
-        flex-direction: column;
-    }
-
-    .block-preview-body {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow: auto;
-        overscroll-behavior: contain;
-    }
-</style>
-
-<style global>
-    .block-preview-svg {
-        display: block;
-        margin: auto;
-        max-width: 100%;
-    }
-</style>
