@@ -1,0 +1,26 @@
+# Vex
+
+> 维刻 Vex——本地优先的 Markdown 写作空间:即时编辑、阅读、思维导图、Git、导出与本机 MCP/CLI,面向 AI 可编程。桌面端内置 MCP 服务(34 个工具),发布包附带 vex CLI。
+
+## 文档
+
+- [项目总览](https://github.com/dotnet9/Vex/blob/main/README.md):README.md
+- [快速开始](https://github.com/dotnet9/Vex/blob/main/docs/bundle/快速开始.md):快速开始.md
+- [CLI reference](https://github.com/dotnet9/Vex/blob/main/docs/CLI.md):CLI.md
+- [MCP interface contract](https://github.com/dotnet9/Vex/blob/main/docs/MCP接口.md):MCP接口.md
+- [.NET 历史与版本关系](https://github.com/dotnet9/Vex/blob/main/docs/bundle/samples/.NET 历史与版本关系.md):.NET 历史与版本关系.md
+- [Avalonia 跨平台之道](https://github.com/dotnet9/Vex/blob/main/docs/bundle/samples/Avalonia 跨平台之道.md):Avalonia 跨平台之道.md
+- [AwAUI 架构分享](https://github.com/dotnet9/Vex/blob/main/docs/bundle/samples/AwAUI 架构分享.md):AwAUI 架构分享.md
+- [C# 语言之美](https://github.com/dotnet9/Vex/blob/main/docs/bundle/samples/C# 语言之美.md):C# 语言之美.md
+- [Mermaid 图表图鉴](https://github.com/dotnet9/Vex/blob/main/docs/bundle/samples/Mermaid 图表图鉴.md):Mermaid 图表图鉴.md
+- [主题设计笔记](https://github.com/dotnet9/Vex/blob/main/docs/bundle/samples/主题设计笔记.md):主题设计笔记.md
+- [图文与链接](https://github.com/dotnet9/Vex/blob/main/docs/bundle/samples/图文与链接.md):图文与链接.md
+- [排版与写作](https://github.com/dotnet9/Vex/blob/main/docs/bundle/samples/排版与写作.md):排版与写作.md
+- [数学与化学](https://github.com/dotnet9/Vex/blob/main/docs/bundle/samples/数学与化学.md):数学与化学.md
+- [完整文档(llms-full.txt)](/llms-full.txt):上述全部文档全文
+
+## 自动化入口
+
+- MCP 服务:应用内设置 → MCP 启用后,端点 http://127.0.0.1:17891/mcp/(Bearer 令牌),34 个工具读写当前文档与 Git
+- CLI:发布包 cli 目录的 vex 命令(git/convert/export/wechat/new/open)
+- Agent Skill:仓库 .agents/skills/vex-automation/SKILL.md
