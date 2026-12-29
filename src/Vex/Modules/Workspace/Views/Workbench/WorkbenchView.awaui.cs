@@ -394,6 +394,7 @@ public sealed partial class WorkbenchView
                 _theme.Value = theme.Theme;
                 _palette.Value = theme.Palette;
                 CustomColors.Value = theme.CurrentCustom?.Colors(theme.IsDark).Styles() ?? string.Empty;
+                SyncAiWindowPalette();
             });
             if (HostWindow is { } window)
             {
@@ -2109,6 +2110,14 @@ public sealed partial class WorkbenchView
         public void Close() => _window.Close();
     }
 
+    private void SyncAiWindowPalette()
+    {
+        if (_aiWindow?.Content is AiWindowView view)
+        {
+            view.ApplyTheme(_theme.Value, _palette.Value, CustomColors.Value);
+        }
+    }
+
     private void ToggleAi()
     {
         if (_aiWindow is { } window) window.Close();
@@ -2125,7 +2134,7 @@ public sealed partial class WorkbenchView
         }
         manager.OpenOrActivate("ai-assistant", () =>
         {
-            var view = new AiWindowView { Vm = Vm, OpenSettingsRequested = OpenAiSettings };
+            var view = new AiWindowView { Vm = Vm, OpenSettingsRequested = OpenAiSettings, ThemeAttr = _theme.Value, PaletteAttr = _palette.Value, CustomStyle = CustomColors.Value };
             var window = new Window(new WindowOptions
             {
                 Title = T(Lang.AiWindow.Title),
@@ -2138,7 +2147,11 @@ public sealed partial class WorkbenchView
             };
             window.NonClientHitTest = point =>
                 CornerHitResolver.Resolve(point.X, point.Y, window.ClientSize.Width, window.ClientSize.Height);
-            window.Opened += _ => WindowIcon.ApplyTo(window);
+            window.Opened += _ =>
+            {
+                WindowIcon.ApplyTo(window);
+                SyncAiWindowPalette();
+            };
             view.CloseRequested += () => window.Close();
             window.Closed += _ =>
             {

@@ -239,8 +239,7 @@
 
     .ai-input-row {
         flex-shrink: 0;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        display: flex;
         gap: 7px;
         padding: 9px 11px 11px;
         border-top: 1px solid var(--line);

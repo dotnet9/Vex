@@ -68,7 +68,7 @@ public sealed class AiAssistantUiTests : IDisposable
         public AiPreview(WorkbenchViewModel vm)
         {
             _vm = vm;
-            View = new AiWindowView { Vm = vm };
+            View = new AiWindowView { Vm = vm, ThemeAttr = "light", PaletteAttr = "teal" };
         }
 
         public override void OnFrameworkInitializationCompleted()

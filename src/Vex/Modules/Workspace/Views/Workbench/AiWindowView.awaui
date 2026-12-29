@@ -15,6 +15,7 @@
         </div>
     </div>
     <div class="ai-context" role="group" aria-label="@T(Lang.AiWindow.ContextGroup)">
+        <span class="ai-context-label">@T(Lang.AiWindow.ContextGroup)</span>
         @foreach (var mode in ContextChoices)
         {
             <div @key="mode" class="@ContextChipClass(mode)" role="button" tabindex="0" @onclick="() => SetContext(mode)">
@@ -35,10 +36,6 @@
         }
     </div>
     <div class="ai-msgs">
-        @if (Vm.Ai.Messages.Count == 0)
-        {
-            <text class="ai-greeting">@T(Lang.AiWindow.Greeting)</text>
-        }
         @foreach (var entry in Vm.Ai.Messages)
         {
             <div @key="entry.Id" class="ai-entry @entry.Role">

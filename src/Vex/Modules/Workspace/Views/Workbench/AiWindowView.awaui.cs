@@ -22,6 +22,9 @@ public sealed partial class AiWindowView
     public WorkbenchViewModel Vm { get; set; } = null!;
     public Action? OpenSettingsRequested { get; set; }
     public Action? CloseRequested { get; set; }
+    public string ThemeAttr { get; set; } = "light";
+    public string PaletteAttr { get; set; } = "teal";
+    public string CustomStyle { get; set; } = string.Empty;
 
     private readonly State<AiContextMode> _context = new(AiContextMode.Document);
     private readonly State<string> _input = new(string.Empty);
@@ -38,6 +41,22 @@ public sealed partial class AiWindowView
 
     private void CloseWindow() => CloseRequested?.Invoke();
 
+    public void ApplyTheme(string theme, string palette, string customStyle)
+    {
+        ThemeAttr = theme;
+        PaletteAttr = palette;
+        CustomStyle = customStyle;
+        ApplyThemeAttributes();
+    }
+
+    private void ApplyThemeAttributes()
+    {
+        if (Root is not { } root) return;
+        root.RootElement.SetAttributeOverride("data-theme", ThemeAttr);
+        root.RootElement.SetAttributeOverride("data-palette", PaletteAttr);
+        root.RootElement.SetAttributeOverride("style", CustomStyle);
+    }
+
     private void OnTitlebarPointerDown(PointerEvent e)
     {
         if (e.Button != AwAUI.Platform.PointerButtons.Left) return;
@@ -50,6 +69,7 @@ public sealed partial class AiWindowView
 
     protected override void OnMount()
     {
+        ApplyThemeAttributes();
         Vm.Ai.Changed += OnAiChanged;
         Vm.Ai.CatalogChanged += OnAiChanged;
         Invalidate();
