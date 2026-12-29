@@ -13,6 +13,12 @@
         </svg>
         <text class="rail-text">@Vm.T(Lang.WorkbenchViewModel.GitPrefCategory)</text>
     </Button>
+    <Button Class="rail-item @(AiVisible ? "on" : null)" AriaLabel="@Vm.T(Lang.NavigationRail.AiAssistant)" @onclick="() => AiToggleRequested?.Invoke()">
+        <svg class="rail-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+        </svg>
+        <text class="rail-text">@Vm.T(Lang.NavigationRail.AiShort)</text>
+    </Button>
     <Button Class="rail-item rail-bottom" @onclick="() => SettingsRequested?.Invoke()">
         <svg class="rail-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="3" />

@@ -64,6 +64,10 @@ html[data-motion="reduced"] .ai-status .dot, html[data-motion="off"] .ai-status 
 .vex-ai-prov-row.sel { border-color:color-mix(in srgb,var(--accent) 45%,var(--border)); background:var(--accent-soft); }
 .vex-ai-prov-name { font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .vex-ai-prov-row small { margin-left:auto; color:var(--muted); font-size:11px; flex:none; }
+.vex-ai-prov-del { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:6px; color:var(--muted); cursor:pointer; flex:none; opacity:0; transition:opacity 120ms, background 120ms, color 120ms; }
+.vex-ai-prov-row:hover .vex-ai-prov-del, .vex-ai-prov-row.sel .vex-ai-prov-del { opacity:1; }
+.vex-ai-prov-del:hover { background:rgba(208,69,60,0.14); color:var(--danger,#d0453c); }
+.vex-ai-prov-del svg { width:13px; height:13px; }
 .vex-ai-dot { width:8px; height:8px; border-radius:50%; flex:none; }
 .vex-ai-dot.ok { background:var(--success, #2e9e5b); }
 .vex-ai-dot.warn { background:var(--warning, #d99a2b); }

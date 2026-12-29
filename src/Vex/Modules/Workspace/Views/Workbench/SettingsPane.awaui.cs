@@ -594,8 +594,6 @@ public sealed partial class SettingsPane
     private readonly State<bool> _aiKeyRevealed = new(false);
     private readonly State<string> _aiProbeText = new(string.Empty);
     private readonly State<string> _aiNewModel = new(string.Empty);
-    private readonly State<string> _aiRenamingModel = new(string.Empty);
-    private readonly State<string> _aiRenameText = new(string.Empty);
     private readonly State<string> _aiSelectedProvider = new(string.Empty);
 
     private void SelectAiProvider(string id)
@@ -628,12 +626,10 @@ public sealed partial class SettingsPane
         Invalidate();
     }
 
-    private void RemoveAiProvider()
+    private void RemoveAiProvider(string providerId)
     {
-        var current = SelectedAiProvider();
-        if (current is null) return;
-        Vm.Ai.RemoveProvider(current.Id);
-        _aiSelectedProvider.Value = string.Empty;
+        Vm.Ai.RemoveProvider(providerId);
+        if (_aiSelectedProvider.Peek() == providerId) _aiSelectedProvider.Value = string.Empty;
         Invalidate();
     }
 
@@ -680,50 +676,6 @@ public sealed partial class SettingsPane
         if (current is null) return;
         Vm.Ai.SetModelEnabled(current.Id, modelId, enabled);
         Invalidate();
-    }
-
-    private void BeginAiModelRename(string modelId)
-    {
-        var current = SelectedAiProvider();
-        var model = current?.Models.FirstOrDefault(m => m.Id == modelId);
-        if (model is null) return;
-        _aiRenamingModel.Value = modelId;
-        _aiRenameText.Value = model.Name;
-        Invalidate();
-    }
-
-    private void SetAiRenameText(string value) => _aiRenameText.Value = value;
-
-    private void ConfirmAiModelRename()
-    {
-        var current = SelectedAiProvider();
-        var modelId = _aiRenamingModel.Peek();
-        var name = _aiRenameText.Value.Trim();
-        if (current is not null && modelId.Length > 0 && name.Length > 0)
-        {
-            Vm.Ai.RenameModel(current.Id, modelId, name);
-        }
-        _aiRenamingModel.Value = string.Empty;
-        Invalidate();
-    }
-
-    private void CancelAiModelRename()
-    {
-        _aiRenamingModel.Value = string.Empty;
-        Invalidate();
-    }
-
-    private void ActivateAiModel(string modelId)
-    {
-        var current = SelectedAiProvider();
-        if (current is null) return;
-        Vm.Ai.Activate(current.Id, modelId);
-        Invalidate();
-    }
-
-    private bool IsAiModelActive(string modelId)
-    {
-        return Vm.Ai.ActiveProviderId == SelectedAiProviderId() && Vm.Ai.ActiveModelId == modelId;
     }
 
     private async void RunAiProbe()

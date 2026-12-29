@@ -141,7 +141,8 @@ const DEMO_PROVIDERS = JSON.stringify([
   ok(/请先填写/.test(await page.locator('#vex-ai-test-result').textContent() || ''), 'test without fields guides to fill');
 
   const rowsBeforeDelete = await page.locator('.vex-ai-prov-row').count();
-  await page.locator('[data-ai-del-provider]').click();
+  await page.locator('.vex-ai-prov-row.sel .vex-ai-prov-del').click();
+  await page.waitForTimeout(150);
   ok(await page.locator('.vex-ai-prov-row').count() === rowsBeforeDelete - 1, 'provider delete removes the row');
 
   await page.keyboard.press('Escape');

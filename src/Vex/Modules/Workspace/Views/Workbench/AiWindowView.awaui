@@ -2,6 +2,18 @@
 @using Vex.Modules.Workspace.ViewModels
 
 <div class="ai-window">
+    <div class="ai-titlebar" @onpointerdown="OnTitlebarPointerDown">
+        <svg class="ai-titlebar-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+        </svg>
+        <text class="ai-titlebar-title">@T(Lang.AiWindow.Title)</text>
+        <div class="ai-titlebar-spacer"></div>
+        <div class="ai-titlebar-close" role="button" tabindex="0" aria-label="@T(Lang.WorkbenchView.Close)" @onclick="CloseWindow">
+            <svg class="ai-titlebar-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+        </div>
+    </div>
     <div class="ai-context" role="group" aria-label="@T(Lang.AiWindow.ContextGroup)">
         @foreach (var mode in ContextChoices)
         {

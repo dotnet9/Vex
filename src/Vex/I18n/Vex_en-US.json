@@ -839,7 +839,8 @@
       "AiCancel": "Cancel",
       "AiProbeOk": "Connected",
       "AiProbeFailed": "Connection failed",
-      "AiTestingConnection": "Testing connection…"
+      "AiTestingConnection": "Testing connection…",
+      "AiModelsAvailable": "{0} models"
     },
     "GitImageDiff": {
       "GitBinaryFileNote": "Binary file, no text diff available",
@@ -1398,7 +1399,9 @@
     },
     "NavigationRail": {
       "NavSettings": "Settings",
-      "SidebarFiles": "Files"
+      "SidebarFiles": "Files",
+      "AiAssistant": "AI assistant",
+      "AiShort": "AI"
     },
     "OutlinePane": {
       "NavOutlineCollapse": "Collapse outline",

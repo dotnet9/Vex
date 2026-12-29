@@ -21,6 +21,7 @@ public sealed partial class AiWindowView
 {
     public WorkbenchViewModel Vm { get; set; } = null!;
     public Action? OpenSettingsRequested { get; set; }
+    public Action? CloseRequested { get; set; }
 
     private readonly State<AiContextMode> _context = new(AiContextMode.Document);
     private readonly State<string> _input = new(string.Empty);
@@ -32,6 +33,20 @@ public sealed partial class AiWindowView
     private static readonly string[] QuickKinds = ["polish", "translate", "continue", "summarize"];
 
     private string T(string key) => Vm.T(key);
+
+    private Window? CurrentWindow => Root?.Host?.TopLevel;
+
+    private void CloseWindow() => CloseRequested?.Invoke();
+
+    private void OnTitlebarPointerDown(PointerEvent e)
+    {
+        if (e.Button != AwAUI.Platform.PointerButtons.Left) return;
+        for (var target = e.Target; target is not null; target = target.Parent)
+        {
+            if (target.GetAttribute("class")?.Contains("ai-titlebar-close") == true) return;
+        }
+        CurrentWindow?.BeginDragMove();
+    }
 
     protected override void OnMount()
     {

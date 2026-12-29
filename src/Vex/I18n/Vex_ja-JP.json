@@ -839,7 +839,8 @@
       "AiCancel": "キャンセル",
       "AiProbeOk": "接続成功",
       "AiProbeFailed": "接続失敗",
-      "AiTestingConnection": "接続テスト中…"
+      "AiTestingConnection": "接続テスト中…",
+      "AiModelsAvailable": "{0} モデル利用可能"
     },
     "GitImageDiff": {
       "GitBinaryFileNote": "バイナリファイルのためテキスト差分は表示されません",
@@ -1398,7 +1399,9 @@
     },
     "NavigationRail": {
       "NavSettings": "設定",
-      "SidebarFiles": "ファイル"
+      "SidebarFiles": "ファイル",
+      "AiAssistant": "AI アシスタント",
+      "AiShort": "AI"
     },
     "OutlinePane": {
       "NavOutlineCollapse": "アウトラインを閉じる",

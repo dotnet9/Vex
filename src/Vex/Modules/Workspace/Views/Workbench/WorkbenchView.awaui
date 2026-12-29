@@ -44,7 +44,7 @@
         </div>
     }
     <div class="ws-frame" data-layout="@_layout.Value">
-        <NavigationRail Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" GitVisible="@_gitVisible.Value" McpRunning="@_mcpRunning.Value" FileListToggleRequested="ToggleFileList" GitToggleRequested="ToggleGit" SettingsRequested="ToggleSettings" />
+        <NavigationRail Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" GitVisible="@_gitVisible.Value" AiVisible="@_aiVisible.Value" McpRunning="@_mcpRunning.Value" FileListToggleRequested="ToggleFileList" GitToggleRequested="ToggleGit" AiToggleRequested="ToggleAi" SettingsRequested="ToggleSettings" />
         @if (_gitVisible.Value)
         {
             <GitPane Vm="@Vm" LanguageVersion="@Vm.LanguageVersion" />

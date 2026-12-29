@@ -839,7 +839,8 @@
       "AiCancel": "取消",
       "AiProbeOk": "連接成功",
       "AiProbeFailed": "連接失敗",
-      "AiTestingConnection": "正在測試連接…"
+      "AiTestingConnection": "正在測試連接…",
+      "AiModelsAvailable": "{0} 個模型可用"
     },
     "GitImageDiff": {
       "GitBinaryFileNote": "二進位檔案，不展示文字對比",
@@ -1398,7 +1399,9 @@
     },
     "NavigationRail": {
       "NavSettings": "設定",
-      "SidebarFiles": "檔案"
+      "SidebarFiles": "檔案",
+      "AiAssistant": "AI 助手",
+      "AiShort": "AI"
     },
     "OutlinePane": {
       "NavOutlineCollapse": "收起文件大綱",

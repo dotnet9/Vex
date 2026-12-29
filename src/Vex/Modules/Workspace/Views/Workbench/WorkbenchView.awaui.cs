@@ -175,6 +175,8 @@ public sealed partial class WorkbenchView
         return (row.File.FilePath, row.Hit?.Line ?? 0);
     };
     private readonly State<string> _theme = new("light");
+    private readonly State<bool> _aiVisible = new(false);
+    private Window? _aiWindow;
     private readonly State<string> _palette = new("graphite");
     private readonly State<string> _layout = new("instant");
     private readonly State<bool> _gitVisible = new(false);
@@ -2107,8 +2109,15 @@ public sealed partial class WorkbenchView
         public void Close() => _window.Close();
     }
 
+    private void ToggleAi()
+    {
+        if (_aiWindow is { } window) window.Close();
+        else OpenAiAssistant();
+    }
+
     private void OpenAiAssistant()
     {
+        if (_aiWindow is not null) return;
         if (WindowManager is not { SupportsMultipleWindows: true } manager)
         {
             Vm.SetStatus(T(Lang.AiWindow.MultiWindowUnsupported));
@@ -2116,18 +2125,42 @@ public sealed partial class WorkbenchView
         }
         manager.OpenOrActivate("ai-assistant", () =>
         {
+            var view = new AiWindowView { Vm = Vm, OpenSettingsRequested = OpenAiSettings };
             var window = new Window(new WindowOptions
             {
                 Title = T(Lang.AiWindow.Title),
-                Size = new Size(420, 580),
+                Size = new Size(360, 560),
+                Decorations = WindowDecorations.ExtendClientArea,
                 Icon = AppIcon.TryLoad(),
             })
             {
-                Content = new AiWindowView { Vm = Vm, OpenSettingsRequested = OpenAiSettings },
+                Content = view,
             };
+            window.NonClientHitTest = point =>
+                CornerHitResolver.Resolve(point.X, point.Y, window.ClientSize.Width, window.ClientSize.Height);
+            window.Opened += _ => WindowIcon.ApplyTo(window);
+            view.CloseRequested += () => window.Close();
+            window.Closed += _ =>
+            {
+                _aiWindow = null;
+                RunOnUi(() =>
+                {
+                    _aiVisible.Value = false;
+                    Invalidate();
+                });
+            };
+            _aiWindow = window;
+            _aiVisible.Value = true;
             window.Key = "ai-assistant";
             return window;
         }, HostWindow);
+    }
+
+    private void RunOnUi(Action action)
+    {
+        var dispatcher = Root?.Host?.Dispatcher;
+        if (dispatcher is null) { action(); return; }
+        dispatcher.Post(action);
     }
 
     private void OpenAiSettings()

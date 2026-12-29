@@ -129,12 +129,12 @@
       html += '<div class="vex-ai-prov-list" role="listbox" aria-label="供应商">' + providers.map(p => {
         const enabled = p.models.filter(m => m.enabled).length;
         const sel = current && p.id === current.id;
-        return `<button type="button" class="vex-ai-prov-row${sel ? ' sel' : ''}" data-ai-provider="${esc(p.id)}" role="option" aria-selected="${!!sel}">${aiDot(p.status)}<span class="vex-ai-prov-name">${esc(p.name)}</span><small>${enabled} 个模型可用</small></button>`;
+        return `<div class="vex-ai-prov-row${sel ? ' sel' : ''}" data-ai-provider="${esc(p.id)}" role="option" aria-selected="${!!sel}" tabindex="0">${aiDot(p.status)}<span class="vex-ai-prov-name">${esc(p.name)}</span><small>${enabled} 个模型可用</small><span class="vex-ai-prov-del" data-ai-provider-del="${esc(p.id)}" role="button" tabindex="0" aria-label="删除供应商" title="删除供应商">${icon('x')}</span></div>`;
       }).join('') + '</div>';
     }
     if (current) {
       html += '<div class="vex-ai-detail">';
-      html += `<div class="vex-ai-detail-head"><strong>${esc(current.name)}</strong><button class="vex-button" data-ai-del-provider>删除供应商</button></div>`;
+      html += `<div class="vex-ai-detail-head"><strong>${esc(current.name)}</strong></div>`;
       html += '<label class="vex-pref-row"><span>名称</span><input data-ai-provider-field="name" type="text" value="' + esc(current.name) + '" aria-label="名称"></label>';
       html += '<label class="vex-pref-row"><span>地址</span><input data-ai-provider-field="baseUrl" type="text" value="' + esc(current.baseUrl) + '" placeholder="https://your-provider/v1" aria-label="地址"></label>';
       html += '<label class="vex-pref-row"><span>密钥</span><span class="vex-token-field"><input data-ai-provider-field="apiKey" aria-label="密钥" type="password" value="' + esc(current.apiKey) + '" placeholder="sk-…"><span class="vex-token-actions"><button class="vex-icon-button" data-ai-action="reveal" title="显示或隐藏密钥" aria-label="显示或隐藏密钥" aria-pressed="false">' + icon('eye') + '</button></span></span></label>';
@@ -230,6 +230,15 @@
         const scope = event.target.closest('[data-mcp-scope]');
         if (scope) { mcpDraft.mcpScope = scope.dataset.mcpScope; saveMcp(); const body = host.querySelector('.vex-mcp-body'); if (body) { body.innerHTML = mcpBody(); mountCodeFrames(body); } return; }
         const action = event.target.closest('[data-mcp-action]'); if (action) mcpAction(action.dataset.mcpAction);
+        const provDel = event.target.closest('[data-ai-provider-del]');
+        if (provDel) {
+          event.stopPropagation();
+          const delId = provDel.dataset.aiProviderDel;
+          let list = aiProviders();
+          list = list.filter(p => p.id !== delId);
+          if (aiSelected === delId) aiSelected = list[0]?.id || '';
+          aiSaveProviders(list); render(); adapter.toast?.('供应商已删除'); return;
+        }
         const provRow = event.target.closest('[data-ai-provider]');
         if (provRow) { aiSelected = provRow.dataset.aiProvider; render(); return; }
         if (event.target.closest('[data-ai-add-provider]')) {
@@ -237,12 +246,6 @@
           const id = 'prov-' + Date.now().toString(36) + Math.floor(Math.random() * 1000);
           list.push({ id, name: '供应商 ' + (list.length + 1), baseUrl: '', apiKey: '', status: 'untested', models: [] });
           aiSelected = id; aiSaveProviders(list); render(); return;
-        }
-        if (event.target.closest('[data-ai-del-provider]')) {
-          let list = aiProviders();
-          list = list.filter(p => p.id !== aiSelected);
-          aiSelected = list[0]?.id || '';
-          aiSaveProviders(list); render(); adapter.toast?.('供应商已删除'); return;
         }
         const modelDel = event.target.closest('[data-ai-model-del]');
         if (modelDel) {

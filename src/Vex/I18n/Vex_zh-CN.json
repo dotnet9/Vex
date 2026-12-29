@@ -839,7 +839,8 @@
       "AiCancel": "取消",
       "AiProbeOk": "连接成功",
       "AiProbeFailed": "连接失败",
-      "AiTestingConnection": "正在测试连接…"
+      "AiTestingConnection": "正在测试连接…",
+      "AiModelsAvailable": "{0} 个模型可用"
     },
     "GitImageDiff": {
       "GitBinaryFileNote": "二进制文件，不展示文本对比",
@@ -1398,7 +1399,9 @@
     },
     "NavigationRail": {
       "NavSettings": "设置",
-      "SidebarFiles": "文件"
+      "SidebarFiles": "文件",
+      "AiAssistant": "AI 助手",
+      "AiShort": "AI"
     },
     "OutlinePane": {
       "NavOutlineCollapse": "收起文档大纲",
