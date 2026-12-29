@@ -75,10 +75,6 @@ jobs:
         include:
           - rid: win-x64
             os: windows-latest
-          - rid: linux-x64
-            os: ubuntu-latest
-          - rid: linux-arm64
-            os: ubuntu-24.04-arm
           - rid: osx-x64
             os: macos-15-intel
           - rid: osx-arm64
@@ -92,17 +88,67 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Install NativeAOT prerequisites (linux)
-        if: startsWith(matrix.rid, 'linux')
-        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
-
       - name: Publish ${{ matrix.rid }}
         if: matrix.rid != 'win-x64'
         shell: pwsh
         run: ./scripts/publish.ps1 -Rid ${{ matrix.rid }}
 
+      - name: Package Windows installer
+        if: matrix.rid == 'win-x64'
+        shell: pwsh
+        run: ./scripts/package_windows.ps1 -Version '${{ env.VERSION }}'
+
+      - name: Package macOS dmg
+        if: startsWith(matrix.rid, 'osx')
+        shell: pwsh
+        run: ./scripts/package-macos.ps1 -Rid ${{ matrix.rid }} -Version '${{ env.VERSION }}'
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.rid }}
+          path: |
+            artifacts/release/Vex-*
+            temp_files/packages/Vex-*
+          if-no-files-found: error
+
+  publish-linux:
+    name: publish ${{ matrix.rid }} (glibc 2.31)
+    needs: [version, windows-installer-contract]
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-latest
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    container: debian:11
+    steps:
+      - name: Bootstrap container
+        shell: bash
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates wget gnupg git clang zlib1g-dev
+          wget -q https://packages.microsoft.com/config/debian/11/packages-microsoft-prod.deb -O /tmp/packages-microsoft-prod.deb
+          dpkg -i /tmp/packages-microsoft-prod.deb || apt-get update
+          apt-get install -y powershell
+
+      - uses: actions/checkout@v4
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Publish ${{ matrix.rid }}
+        shell: pwsh
+        run: ./scripts/publish.ps1 -Rid ${{ matrix.rid }}
+
       - name: Verify i18n files
-        if: matrix.rid != 'win-x64'
         shell: pwsh
         run: |
           $folder = "temp_files/publish/${{ matrix.rid }}/i18n"
@@ -119,20 +165,9 @@ jobs:
           if ($missing) { Write-Host "::error::missing i18n files in ${folder}: $($missing -join ', ')"; exit 1 }
           Write-Host "i18n files verified in $folder"
 
-      - name: Package Windows installer
-        if: matrix.rid == 'win-x64'
-        shell: pwsh
-        run: ./scripts/package_windows.ps1 -Version '${{ env.VERSION }}'
-
       - name: Package Linux deb
-        if: startsWith(matrix.rid, 'linux')
         shell: pwsh
         run: ./scripts/package-linux-deb.ps1 -Rid ${{ matrix.rid }} -Version '${{ env.VERSION }}'
-
-      - name: Package macOS dmg
-        if: startsWith(matrix.rid, 'osx')
-        shell: pwsh
-        run: ./scripts/package-macos.ps1 -Rid ${{ matrix.rid }} -Version '${{ env.VERSION }}'
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -145,7 +180,7 @@ jobs:
 
   verify-and-release:
     name: verify installers & release
-    needs: [version, publish]
+    needs: [version, publish, publish-linux]
     env:
       VERSION: ${{ needs.version.outputs.version }}
     runs-on: windows-latest
