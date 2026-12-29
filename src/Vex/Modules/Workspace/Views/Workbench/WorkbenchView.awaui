@@ -74,7 +74,7 @@
                             </svg>
                         </Button>
                     </div>
-                    <Button Class="panel-close scope-button @(_searchBody.Value ? "on" : null)" AriaLabel="@T(Lang.WorkbenchView.SearchPlaceholder)" @onclick="ToggleSearchScope">
+                    <Button Class="panel-close scope-button @(_searchBody.Value ? "on" : null)" AriaLabel="@T(Lang.FileTreeView.SearchBodyToggle)" @onclick="ToggleSearchScope">
                         <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
                             <circle cx="10.5" cy="10.5" r="6.5" />
                             <path d="m15.5 15.5 5 5" />

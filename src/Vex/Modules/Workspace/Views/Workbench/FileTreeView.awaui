@@ -28,13 +28,7 @@
                 </span>
                 <text class="folder-title">@T(Lang.FileTreeView.EmptyWorkspaceRoot)</text>
                 <text class="folder-count">0</text>
-                <span class="folder-more" aria-hidden="true">
-                    <svg class="folder-more-ico" viewBox="0 0 24 24">
-                        <circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none" />
-                        <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
-                        <circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none" />
-                    </svg>
-                </span>
+
             </div>
             <text class="tree-empty-hint">@T(Lang.FileTreeView.EmptyWorkspaceHint)</text>
         </div>

@@ -609,7 +609,6 @@ public sealed partial class FileTreeView
 
     private const string FolderChevronClosed = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 6 6 6-6 6\"/></svg>";
 
-    private const string FolderMoreIcon = "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"5\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"19\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/></svg>";
 
     private Node GitLead(string path)
     {
@@ -691,17 +690,6 @@ public sealed partial class FileTreeView
                 fold,
                 new AwAUI.UI.Text(separator < 0 ? item.Header : item.Header[..separator]) { Class = "folder-title" },
                 new AwAUI.UI.Text(separator < 0 ? string.Empty : item.Header[(separator + 2)..]) { Class = "folder-count" },
-                new AwAUI.UI.Button
-                {
-                    Class = "folder-more",
-                    AriaLabel = T(Lang.FileTreeView.StatusViewMore),
-                    OnClick = e =>
-                    {
-                        e.StopPropagation();
-                        OpenMenu((string)item.Key, false, e.Position);
-                    },
-                    Children = [MaterialIcon(FolderMoreIcon, "folder-more-ico")],
-                },
             ],
         };
     }
