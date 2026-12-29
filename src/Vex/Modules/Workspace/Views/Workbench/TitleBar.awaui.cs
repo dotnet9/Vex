@@ -460,4 +460,27 @@ public sealed partial class TitleBar
     private void ToggleMaximize() => CurrentWindow?.ToggleMaximize();
 
     private void Close() => CurrentWindow?.Close();
+
+    private void OnDragPointerDown(PointerEvent e)
+    {
+        if (e.Button != AwAUI.Platform.PointerButtons.Left) return;
+        if (PressOriginatesFromDocument(e)) return;
+        CurrentWindow?.BeginDragMove();
+    }
+
+    private void OnDragDoubleClick(PointerEvent e)
+    {
+        if (PressOriginatesFromDocument(e)) return;
+        ToggleMaximize();
+    }
+
+    private bool PressOriginatesFromDocument(PointerEvent e)
+    {
+        for (var target = e.Target; target is not null; target = target.Parent)
+        {
+            if (target.Classes.Contains("tb-document")) return true;
+            if (target == e.CurrentTarget) break;
+        }
+        return false;
+    }
 }
