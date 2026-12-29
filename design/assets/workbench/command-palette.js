@@ -46,6 +46,7 @@
   C('帮助', '更新日志', 'dlg-doc', null, { arg: '更新日志' }); C('帮助', '鸣谢', 'dlg-doc', null, { arg: '鸣谢' });
   C('帮助', '检查更新', 'dlg-update'); C('帮助', '关于 Vex', 'dlg-about');
   C('设置', '偏好设置', 'preferences'); C('设置', 'MCP 服务配置', 'preferences-mcp'); C('设置', 'MCP 调用审计', 'mcp-audit');
+  C('AI', 'AI 助手', 'open-ai'); C('AI', 'AI 润色选区', 'ai-polish'); C('AI', 'AI 翻译选区', 'ai-translate'); C('AI', 'AI 续写', 'ai-continue'); C('AI', 'AI 摘要全文', 'ai-summarize');
 
   function dispatch(item) {
     if (item.toast) { VexProto.toast(item.toast); return; }

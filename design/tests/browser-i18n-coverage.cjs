@@ -7,12 +7,12 @@ const BASE = process.env.VEX_PREVIEW_URL || 'http://127.0.0.1:4317/design/';
 const CJK = /[\u3400-\u9fff]/;
 const ALLOW_TEXT = new Set(['简体中文', '繁體中文', '日本語', 'English', '中', '繁', '日']);
                                               
-const CONTENT_ROOTS = '.proto-toast,[class*=toast],.instant-scroll,.reading-scroll,.source-scroll,.md-body,.map-stage,#map-viewport,.structure-sidebar,.sidebar-inner,.node-inspector,.vex-watermark-sample,#about-copyright,.lang-chip,#update-list .update-entries span:not(.update-tag),.upd-quote,#upd-pop-body,.document-title,.titlebar-document,.chapter-rename,#upd-pill-wrap .upd-pop,#about-title,.slogan';
+  const CONTENT_ROOTS = '.proto-toast,[class*=toast],.instant-scroll,.reading-scroll,.source-scroll,.md-body,.map-stage,#map-viewport,.structure-sidebar,.sidebar-inner,.node-inspector,.vex-watermark-sample,#about-copyright,.lang-chip,#update-list .update-entries span:not(.update-tag),.upd-quote,#upd-pop-body,.document-title,.titlebar-document,.chapter-rename,#upd-pill-wrap .upd-pop,#about-title,.slogan,.ai-msgs';
 
-function probe() {
+  function probe() {
                                    
   const ALLOW_TEXT = new Set(['简体中文', '繁體中文', '日本語', 'English', '中', '繁', '日']);
-  const CONTENT_ROOTS = '.proto-toast,[class*=toast],.instant-scroll,.reading-scroll,.source-scroll,.md-body,.map-stage,#map-viewport,.structure-sidebar,.sidebar-inner,.node-inspector,.vex-watermark-sample,#about-copyright,.lang-chip,#update-list .update-entries span:not(.update-tag),.upd-quote,#upd-pop-body,.document-title,.titlebar-document,.chapter-rename,#upd-pill-wrap .upd-pop,#about-title,.slogan';
+  const CONTENT_ROOTS = '.proto-toast,[class*=toast],.instant-scroll,.reading-scroll,.source-scroll,.md-body,.map-stage,#map-viewport,.structure-sidebar,.sidebar-inner,.node-inspector,.vex-watermark-sample,#about-copyright,.lang-chip,#update-list .update-entries span:not(.update-tag),.upd-quote,#upd-pop-body,.document-title,.titlebar-document,.chapter-rename,#upd-pill-wrap .upd-pop,#about-title,.slogan,.ai-msgs';
   const CJK = /[\u3400-\u9fff]/;
   const violations = [];
   const seen = new Set();
@@ -53,7 +53,7 @@ function probe() {
   await collect('base');
   const menus = await page.locator('.tb-menuitem').count();
   for (let i = 0; i < menus; i++) { await page.locator('.tb-menuitem').nth(i).click(); await page.waitForTimeout(220); await collect('menu' + i); await page.keyboard.press('Escape'); await page.waitForTimeout(120); }
-  for (const cat of ['general', 'editor', 'images', 'appearance', 'export', 'mcp']) {
+  for (const cat of ['general', 'editor', 'images', 'appearance', 'export', 'mcp', 'ai']) {
     await page.evaluate(c => VexPreferences.open(c), cat); await page.waitForTimeout(350);
     await collect('pref-' + cat);
     await page.evaluate(() => VexPreferences.close()); await page.waitForTimeout(300);

@@ -312,6 +312,17 @@
       });
       const divider = () => { const rule = document.createElement('i'); rule.className = 'vex-selection-rule'; return rule; };
       bar.append(divider());
+      const aiButton = document.createElement('button');
+      aiButton.type = 'button'; aiButton.title = 'AI 助手'; aiButton.setAttribute('aria-label', 'AI 助手');
+      aiButton.innerHTML = svg('sparkles');
+      aiButton.onclick = () => {
+        const current = context();
+        const text = current ? (current.dom ? String(getSelection()) : source.value.slice(source.selectionStart, source.selectionEnd)) : '';
+        if (window.VexAiPanel) VexAiPanel.openWithSelection(text);
+        hide();
+      };
+      bar.append(aiButton);
+      bar.append(divider());
       [['size', '字号'], ['fg', '文字颜色'], ['bg', '背景颜色']].forEach(([kind, label], index) => {
         const button = document.createElement('button');
         button.type = 'button'; button.title = label; button.setAttribute('aria-label', label);

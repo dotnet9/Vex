@@ -3,7 +3,7 @@
   'use strict';
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const query = new URLSearchParams(location.search), isolated = query.get('preview') === '1';
-  const defaults = {language:'zh-CN', startup:'empty', autoSave:false, saveDelay:2, recovery:true, encoding:'UTF-8', newline:'system', size:16, font:'system', codeSize:13, indent:2, autoPair:true, codeWrap:false, lineNumbers:true, outlineNumbers:false, focus:false, typewriter:false, math:true, chemistry:true, mermaid:true, subscript:true, highlight:true, autoLink:true, softBreak:true, imageCopy:true, imageRelative:true, imageFolder:'assets', theme:'light', palette:'teal', typography:'Simple', compact:false, zoom:100, wordCountVisible:true, motion:'full', radius:'standard', toolbarPin:true, exportFormat:'html', exportFolder:'文档所在目录', exportOpen:true, pdfSize:'A4', pdfMargin:20, htmlStyle:true, gitAutoCommit:false, gitAutoCommitInterval:30, gitAutoCommitMessage:'auto: {date}', mcpEnabled:false, mcpPort:17891, mcpToken:'vx_preview_local_token_for_demo', mcpScope:'document', mcpFolder:'', mcpRootAuth:[], mcpConfirm:true};
+  const defaults = {language:'zh-CN', startup:'empty', autoSave:false, saveDelay:2, recovery:true, encoding:'UTF-8', newline:'system', size:16, font:'system', codeSize:13, indent:2, autoPair:true, codeWrap:false, lineNumbers:true, outlineNumbers:false, focus:false, typewriter:false, math:true, chemistry:true, mermaid:true, subscript:true, highlight:true, autoLink:true, softBreak:true, imageCopy:true, imageRelative:true, imageFolder:'assets', theme:'light', palette:'teal', typography:'Simple', compact:false, zoom:100, wordCountVisible:true, motion:'full', radius:'standard', toolbarPin:true, exportFormat:'html', exportFolder:'文档所在目录', exportOpen:true, pdfSize:'A4', pdfMargin:20, htmlStyle:true, gitAutoCommit:false, gitAutoCommitInterval:30, gitAutoCommitMessage:'auto: {date}', mcpEnabled:false, mcpPort:17891, mcpToken:'vx_preview_local_token_for_demo', mcpScope:'document', mcpFolder:'', mcpRootAuth:[], mcpConfirm:true, aiBaseUrl:'', aiApiKey:'', aiModel:'', aiTemperature:0.7};
   Object.assign(defaults,{watermarkPreview:false,watermarkExport:false,watermarkText:'维刻 Vex',watermarkOpacity:12,watermarkFontSize:21,watermarkColor:'#24766B',watermarkWeight:400});
                                                         
   Object.assign(defaults,{uiDensity:window.VexTheme ? VexTheme.state.density : 'normal',mdSize:window.VexTheme ? VexTheme.state.mdsize : 'normal'});
@@ -26,7 +26,7 @@
   let adapter = {}, host, releaseOverlay, section = 'general', tab = 'server', clientTab = 'http', closeTimer, testTimer, generation = 0;
   let mcpState = 'stopped', mcpMessage = '服务已停止', audit = [], request = null, mcpDraft, mcpSaveTimer, serviceTimer, serviceRevision = 0, mcpError = '';
                                                         
-  const categories = [['general','通用与文件','file'],['editor','编辑器','edit'],['images','图片','image'],['appearance','窗口与动效','palette'],['export','导出','export'],['git','Git','git-branch'],['mcp','MCP','terminal']];
+  const categories = [['general','通用与文件','file'],['editor','编辑器','edit'],['images','图片','image'],['appearance','窗口与动效','palette'],['export','导出','export'],['git','Git','git-branch'],['mcp','MCP','terminal'],['ai','AI','sparkles']];
   const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   const control = (key, label, options, note = '', child = false) => {
     const value = values[key], prefix = `<label class="vex-pref-row${child ? ' vex-pref-child' : ''}"><span>${label}${note ? `<small>${note}</small>` : ''}</span>`;
@@ -51,6 +51,7 @@
                                             
       case 'git': return control('gitAutoCommit','定时自动提交') + control('gitAutoCommitInterval','自动提交间隔（分钟）',{range:true,min:5,max:120,step:5,unit:' 分钟'},'',true) + control('gitAutoCommitMessage','提交信息模板',{maxlength:40},'',true) + heading('同步') + '<p class="vex-pref-note">推送与拉取：HTTPS 远程使用访问令牌，无需安装 Git；SSH 远程需系统 Git 环境。</p>' + heading('提交身份') + control('gitIdentityName','用户名 (user.name)',{maxlength:60}) + control('gitIdentityEmail','邮箱 (user.email)',{maxlength:60}) + '<p class="vex-pref-note">仓库未配置提交身份时，提交将自动套用这里填写的信息。</p>';
       case 'mcp': return mcpContent();
+      case 'ai': return aiContent();
       default: return '';
     }
   }
@@ -97,6 +98,17 @@
     if (adapter.mobile) return '<p>当前设备不提供常驻 MCP 服务。</p>';
     if (query.get('child') === '1') return '<p>文档窗口不运行 MCP 服务。</p>';
     return mcpTabsHtml() + '<div class="vex-mcp-body">' + mcpBody() + '</div>';
+  }
+  function aiContent() {
+    return '<div class="vex-ai-form">'
+      + '<p class="vex-pref-note">兼容 OpenAI 协议；本地模型填 Ollama / LM Studio 地址。</p>'
+      + '<label class="vex-pref-row"><span>地址</span><input data-ai-field="aiBaseUrl" type="text" value="' + esc(values.aiBaseUrl) + '" placeholder="https://api.deepseek.com/v1" aria-label="地址"></label>'
+      + '<label class="vex-pref-row"><span>密钥</span><span class="vex-token-field"><input data-ai-field="aiApiKey" aria-label="密钥" type="password" value="' + esc(values.aiApiKey) + '" placeholder="sk-…"><span class="vex-token-actions"><button class="vex-icon-button" data-ai-action="reveal" title="显示或隐藏密钥" aria-label="显示或隐藏密钥" aria-pressed="false">' + icon('eye') + '</button></span></span></label>'
+      + '<label class="vex-pref-row"><span>模型</span><input data-ai-field="aiModel" type="text" value="' + esc(values.aiModel) + '" placeholder="deepseek-chat" aria-label="模型"></label>'
+      + '<label class="vex-pref-row"><span>温度</span><span class="vex-range"><input type="range" data-vex-pref="aiTemperature" data-unit="" min="0" max="2" step="0.1" value="' + esc(values.aiTemperature) + '"><output>' + esc(values.aiTemperature) + '</output></span></label>'
+      + '<div class="vex-mcp-actions"><button class="vex-button primary" data-ai-action="test">测试连接</button><button class="vex-button" data-ai-action="open-panel">打开 AI 面板</button></div>'
+      + '<p id="vex-ai-test-result" role="status"></p>'
+      + '</div>';
   }
                                              
   function mcpRootAuthRows() {
@@ -179,6 +191,13 @@
         const scope = event.target.closest('[data-mcp-scope]');
         if (scope) { mcpDraft.mcpScope = scope.dataset.mcpScope; saveMcp(); const body = host.querySelector('.vex-mcp-body'); if (body) { body.innerHTML = mcpBody(); mountCodeFrames(body); } return; }
         const action = event.target.closest('[data-mcp-action]'); if (action) mcpAction(action.dataset.mcpAction);
+        const aiAction = event.target.closest('[data-ai-action]');
+        if (aiAction) {
+          const kind = aiAction.dataset.aiAction;
+          if (kind === 'reveal') { const field = host.querySelector('[data-ai-field=aiApiKey]'); field.type = field.type === 'password' ? 'text' : 'password'; aiAction.setAttribute('aria-pressed', String(field.type === 'text')); }
+          else if (kind === 'open-panel') { close(); if (window.VexAiPanel) VexAiPanel.show(); }
+          else if (kind === 'test') aiTestConnection();
+        }
       });
       host.addEventListener('input',event => {
         const el = event.target;
@@ -187,6 +206,7 @@
           const key = el.dataset.vexPref;
           set(key,typeof defaults[key] === 'number' ? Number(el.value) : el.value);
         }
+        if (el.dataset.aiField) set(el.dataset.aiField, el.value);
         if (el.dataset.mcpField && !['checkbox','select-one'].includes(el.type)) {
           mcpDraft[el.dataset.mcpField] = el.value;
           clearTimeout(mcpSaveTimer);
@@ -326,5 +346,22 @@
     if (event.ctrlKey || event.metaKey) event.stopImmediatePropagation();
   },true);
   window.addEventListener('vex-language-changed', () => { if (host && !host.hidden) { render(true); if (window.VexL) VexL.sync(host); } });
-  window.VexPreferences = {values,open,close,set,configure(value) { adapter = value; for (const [key,value] of Object.entries(values)) set(key,value,false); if (values.mcpEnabled) { mcpDraft = {...values}; saveMcp(); } }};
+  function aiTestConnection() {
+    const output = host.querySelector('#vex-ai-test-result');
+    if (!output) return;
+    const ready = String(values.aiBaseUrl || '').trim() && String(values.aiApiKey || '').trim() && String(values.aiModel || '').trim();
+    if (!ready) { output.textContent = '请先填写服务地址、密钥与模型'; return; }
+    output.textContent = '正在测试连接…';
+    generation++; clearTimeout(testTimer); const revision = generation;
+    testTimer = setTimeout(() => {
+      if (revision !== generation || !output.isConnected) return;
+      const scenario = query.get('aiScenario');
+      const result = scenario === 'unauthorized' ? '连接失败：密钥无效'
+        : scenario === 'timeout' ? '连接超时，请重试'
+        : scenario === 'network' ? '连接失败：无法访问服务'
+        : '连接成功，模型可用';
+      output.textContent = result;
+    },500);
+  }
+  window.VexPreferences = {values,open,close,set,get adapter() { return adapter; },configure(value) { adapter = value; for (const [key,value] of Object.entries(values)) set(key,value,false); if (values.mcpEnabled) { mcpDraft = {...values}; saveMcp(); } }};
 })();
