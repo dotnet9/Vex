@@ -4,6 +4,8 @@
 
 - ✨[新增]-Windows 7 x64 相容恢復：VC-LTL + YY-Thunks 連結期注入，發布帶 Win7 匯入表門檻。
 - 🐛[修復]-Windows/Linux/macOS 綠色壓縮套件混入 .pdb/.dbg 除錯符號檔。
+- 🐛[修復]-檔案樹展開目錄的首層子項縮排對齊原型。
+- 🐛[修復]-Windows 10/Server 等無 DWM 描邊系統上視窗無邊框；標題列拖動與雙擊增加顯式兜底。
 - 🎨[優化]-Linux 構建底座對齊 Debian 11（glibc 2.31），產物重新覆蓋 Ubuntu 20.04 等舊發行版。
 
 ## V3.0.1.0（2026-12-28）

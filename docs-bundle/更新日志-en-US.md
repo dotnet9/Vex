@@ -4,6 +4,8 @@
 
 - ✨[New]-Windows 7 x64 compatibility restored: VC-LTL + YY-Thunks link-time injection, with a Win7 import table gate on published archives.
 - 🐛[Fixed]-The Windows/Linux/macOS portable archives shipped .pdb/.dbg debug symbol files.
+- 🐛[Fixed]-The first-level children of an expanded folder were flush with the folder row; they now follow the prototype indent.
+- 🐛[Fixed]-On Windows 10/Server systems without DWM chrome the window had no visible border, and the title bar gained explicit drag and double-click fallbacks.
 - 🎨[Improved]-The Linux build base is aligned to Debian 11 (glibc 2.31), covering Ubuntu 20.04-era distros again.
 
 ## V3.0.1.0（2026-12-28）
