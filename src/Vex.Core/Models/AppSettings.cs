@@ -87,6 +87,14 @@ public sealed record AppSettings
 
     public bool? McpRequireConfirmation { get; init; }
 
+    public string? AiProviders { get; init; }
+
+    public string? AiActiveProvider { get; init; }
+
+    public string? AiActiveModel { get; init; }
+
+    public double? AiTemperature { get; init; }
+
     public string? EditorFontFamily { get; init; }
 
     public string? WorkbenchLayout { get; init; }

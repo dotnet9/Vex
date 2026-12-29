@@ -46,6 +46,10 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private const string McpAllowedWorkspacePath = nameof(AppSettings.McpAllowedWorkspacePath);
     private const string McpAllowedRoots = nameof(AppSettings.McpAllowedRoots);
     private const string McpRequireConfirmation = nameof(AppSettings.McpRequireConfirmation);
+    private const string AiProviders = nameof(AppSettings.AiProviders);
+    private const string AiActiveProvider = nameof(AppSettings.AiActiveProvider);
+    private const string AiActiveModel = nameof(AppSettings.AiActiveModel);
+    private const string AiTemperature = nameof(AppSettings.AiTemperature);
     private const string WorkbenchView = nameof(AppSettings.WorkbenchView);
     private const string WorkspaceLayout = nameof(AppSettings.WorkspaceLayout);
     private const string EditMode = nameof(AppSettings.EditMode);
@@ -290,6 +294,10 @@ public sealed class AppSettingsStore : IAppSettingsStore
             McpAllowedWorkspacePath = Get<string>(configuration, McpAllowedWorkspacePath),
             McpAllowedRoots = Get<string>(configuration, McpAllowedRoots),
             McpRequireConfirmation = Get<bool?>(configuration, McpRequireConfirmation),
+            AiProviders = LoadSecret(Get<string>(configuration, AiProviders)),
+            AiActiveProvider = Get<string>(configuration, AiActiveProvider),
+            AiActiveModel = Get<string>(configuration, AiActiveModel),
+            AiTemperature = Get<double?>(configuration, AiTemperature),
             EditorFontFamily = Get<string>(configuration, EditorFontFamily),
             WorkbenchLayout = Get<string>(configuration, WorkbenchLayout),
             WorkspaceRoots = GetList<string>(configuration, WorkspaceRoots),
@@ -422,6 +430,10 @@ public sealed class AppSettingsStore : IAppSettingsStore
                 [McpAllowedWorkspacePath] = settings.McpAllowedWorkspacePath,
                 [McpAllowedRoots] = settings.McpAllowedRoots,
                 [McpRequireConfirmation] = settings.McpRequireConfirmation,
+                [AiProviders] = SaveSecret(settings.AiProviders),
+                [AiActiveProvider] = settings.AiActiveProvider,
+                [AiActiveModel] = settings.AiActiveModel,
+                [AiTemperature] = settings.AiTemperature,
                 [EditorFontFamily] = settings.EditorFontFamily,
                 [WorkbenchLayout] = settings.WorkbenchLayout,
                 [WorkspaceRoots] = settings.WorkspaceRoots is { } roots ? string.Join(";", roots) : null,
