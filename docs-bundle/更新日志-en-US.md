@@ -1,5 +1,11 @@
 # Changelog (Vex)
 
+## V3.0.2.0（2026-12-29）
+
+- ✨[New]-Windows 7 x64 compatibility restored: VC-LTL + YY-Thunks link-time injection, with a Win7 import table gate on published archives.
+- 🐛[Fixed]-The Windows/Linux/macOS portable archives shipped .pdb/.dbg debug symbol files.
+- 🎨[Improved]-The Linux build base is aligned to Debian 11 (glibc 2.31), covering Ubuntu 20.04-era distros again.
+
 ## V3.0.1.0（2026-12-28）
 
 - 🐛[Fixed]-Desktop strips along the top/left edges after maximizing, closing and relaunching (the restore path clamped an already maximized window back on screen).
