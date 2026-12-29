@@ -132,11 +132,8 @@ jobs:
         shell: bash
         run: |
           apt-get update
-          apt-get -o APT::Get::allow-downgrades=true install -y ca-certificates/bullseye
-          echo 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20250601T000000Z/ bullseye main' > /etc/apt/sources.list
-          rm -f /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources
-          apt-get -o Acquire::Check-Valid-Until=false -o Acquire::Retries=5 update
-          apt-get -o APT::Get::allow-downgrades=true dist-upgrade -y
+          pkgs=$(dpkg --get-selections | awk '$2 == "install" { printf "%s/bullseye ", $1 }')
+          apt-get -o APT::Get::allow-downgrades=true install -y --no-install-recommends $pkgs
           apt-get install -y --no-install-recommends git clang zlib1g-dev
           case "$(uname -m)" in
             x86_64) pwsh_pkg=powershell-7.4.6-linux-x64.tar.gz ;;
