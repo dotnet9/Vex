@@ -7,6 +7,10 @@ const CAPTURE = process.env.VEX_CAPTURE_DIR || path.join(os.tmpdir(), 'vex-ai-ve
 fs.mkdirSync(CAPTURE, { recursive: true });
 const failures = [];
 const ok = (cond, label) => { if (cond) console.log('  PASS ' + label); else { failures.push(label); console.error('  FAIL ' + label); } };
+const DEMO_PROVIDERS = JSON.stringify([
+  { id: 'prov-a', name: '供应商 A', baseUrl: 'https://a.example/v1', apiKey: 'sk-demo-a', status: 'untested', models: [ { id: 'demo-large', name: 'demo-large', enabled: true }, { id: 'demo-small', name: 'demo-small', enabled: true } ] },
+  { id: 'prov-b', name: '本地推理', baseUrl: '', apiKey: '', status: 'untested', models: [] }
+]);
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -20,8 +24,24 @@ const ok = (cond, label) => { if (cond) console.log('  PASS ' + label); else { f
   ok(await page.locator('#instant-pane').isVisible(), 'main document still visible (no takeover)');
   ok(await page.evaluate(() => parseInt(getComputedStyle(document.querySelector('.window-body')).paddingRight, 10) === 0), 'main window layout untouched');
 
-  await page.evaluate(() => { VexPreferences.set('aiBaseUrl', 'https://api.deepseek.com/v1'); VexPreferences.set('aiApiKey', 'sk-demo'); VexPreferences.set('aiModel', 'deepseek-chat'); });
-  ok(await page.evaluate(() => document.querySelector('#ai-workspace .ai-config-note').hidden), 'config banner hidden when configured');
+  await page.evaluate(json => { VexPreferences.set('aiProvidersJson', json); VexPreferences.set('aiActiveProvider', 'prov-a'); VexPreferences.set('aiActiveModel', 'demo-large'); }, DEMO_PROVIDERS);
+  ok(await page.evaluate(() => document.querySelector('#ai-workspace .ai-config-note').hidden), 'config banner hidden with active model');
+
+  const chip = page.locator('.ai-model-chip-label');
+  ok((await chip.textContent() || '').includes('供应商 A · demo-large'), 'model chip shows active provider and model');
+  await page.locator('[data-ai-models]').click();
+  await page.waitForTimeout(180);
+  ok(await page.locator('.ai-model-menu').isVisible(), 'model menu opens');
+  ok(await page.locator('.ai-model-menu-item').count() >= 2, 'menu lists enabled models across providers');
+  ok(await page.locator('.ai-model-menu-group').first().textContent() === '供应商 A', 'menu groups by provider');
+  await page.locator('.ai-model-menu-item').filter({ hasText: 'demo-small' }).click();
+  await page.waitForTimeout(180);
+  ok((await chip.textContent() || '').includes('demo-small'), 'picking a model updates the chip');
+  ok(await page.evaluate(() => VexPreferences.values.aiActiveModel === 'demo-small'), 'picked model persists to preferences');
+  await page.locator('[data-ai-models]').click();
+  await page.waitForTimeout(150);
+  await page.locator('.ai-model-menu-item').filter({ hasText: 'demo-large' }).click();
+  await page.waitForTimeout(150);
 
   const opBtn = page.locator('[data-ai-op]').filter({ hasText: '转到阅读视图' }).first();
   await opBtn.click();
@@ -45,7 +65,7 @@ const ok = (cond, label) => { if (cond) console.log('  PASS ' + label); else { f
   await page.mouse.up();
   await page.waitForTimeout(150);
   const boxAfter = await page.locator('#ai-workspace').boundingBox();
-  ok(Math.abs(boxAfter.x - (bar.x + 150 - (bar.x + 150 - boxAfter.x))) >= 0 && boxAfter.x < bar.x - 100, 'window draggable across the page');
+  ok(boxAfter.x < bar.x - 100, 'window draggable across the page');
   const appBox = await page.locator('.app-window').boundingBox();
   ok(boxAfter.x + boxAfter.width > appBox.x, 'window floats over the app frame');
   await page.screenshot({ path: path.join(CAPTURE, 'ai-float-light.png') });
@@ -85,7 +105,7 @@ const ok = (cond, label) => { if (cond) console.log('  PASS ' + label); else { f
     return last && last.querySelectorAll('[data-ai-op]').length >= 2;
   }), 'intent reply carries matched op chips');
 
-  await page.evaluate(() => { VexPreferences.set('aiBaseUrl', ''); VexPreferences.set('aiApiKey', ''); VexPreferences.set('aiModel', ''); });
+  await page.evaluate(() => { VexPreferences.set('aiActiveProvider', ''); VexPreferences.set('aiActiveModel', ''); });
   await page.locator('[data-ai-clear]').click();
   await page.locator('[data-ai-run="translate"]').click();
   await page.waitForTimeout(300);
@@ -95,23 +115,35 @@ const ok = (cond, label) => { if (cond) console.log('  PASS ' + label); else { f
   await page.waitForTimeout(300);
   ok(await page.locator('.vex-settings').isVisible(), 'config banner opens AI settings');
 
-  await page.evaluate(() => VexPreferences.open('ai'));
-  await page.waitForTimeout(350);
-  ok(await page.locator('[data-ai-field=aiBaseUrl]').count() === 1, 'settings AI page renders');
-  await page.locator('[data-ai-action=test]').click();
-  await page.waitForTimeout(200);
-  const missing = await page.locator('#vex-ai-test-result').textContent();
-  ok(/填写/.test(missing || ''), 'test connection without config guides to fill fields');
-  await page.evaluate(() => { VexPreferences.set('aiBaseUrl', 'https://api.deepseek.com/v1'); VexPreferences.set('aiApiKey', 'sk-demo'); VexPreferences.set('aiModel', 'deepseek-chat'); });
+  await page.evaluate(json => { VexPreferences.set('aiProvidersJson', json); VexPreferences.set('aiActiveProvider', 'prov-a'); VexPreferences.set('aiActiveModel', 'demo-large'); }, DEMO_PROVIDERS);
   await page.waitForTimeout(250);
+  ok(await page.locator('.vex-ai-prov-row').count() === 2, 'provider list renders both providers');
+  ok(await page.locator('.vex-ai-detail [data-ai-provider-field=name]').count() === 1, 'provider detail form renders');
+  await page.locator('[data-ai-add-provider]').click();
+  ok(await page.locator('.vex-ai-prov-row').count() === 3, 'adding a provider appends to the list');
+  await page.locator('[data-ai-provider-field=name]').fill('供应商 C');
+  await page.locator('[data-ai-provider-field=baseUrl]').fill('https://c.example/v1');
+  await page.locator('[data-ai-provider-field=apiKey]').fill('sk-c');
+  await page.locator('[data-ai-new-model]').fill('demo-c-1');
+  await page.locator('[data-ai-confirm-model]').click();
+  ok(await page.locator('.vex-ai-model-row').count() === 1, 'model row appears after add');
   await page.locator('[data-ai-action=test]').click();
-  await page.waitForFunction(() => {
-    const text = document.querySelector('#vex-ai-test-result').textContent || '';
-    return /连接/.test(text) && !/正在/.test(text);
-  }, null, { timeout: 5000 });
-  const okText = await page.locator('#vex-ai-test-result').textContent();
-  ok(/连接成功/.test(okText || ''), 'test connection success');
+  await page.waitForFunction(() => /连接成功/.test(document.querySelector('#vex-ai-test-result').textContent || ''), null, { timeout: 5000 });
+  ok(await page.locator('.vex-ai-dot.ok').count() >= 1, 'successful test turns provider dot ok');
+  const persisted = await page.evaluate(() => JSON.parse(VexPreferences.values.aiProvidersJson));
+  const providerC = persisted.find(p => p.name === '供应商 C');
+  ok(providerC && providerC.baseUrl === 'https://c.example/v1' && providerC.models[0] && providerC.models[0].name === 'demo-c-1', 'provider edits persist to preferences');
   await page.screenshot({ path: path.join(CAPTURE, 'ai-settings-light.png') });
+
+  await page.locator('[data-ai-add-provider]').click();
+  await page.locator('[data-ai-action=test]').click();
+  await page.waitForTimeout(150);
+  ok(/请先填写/.test(await page.locator('#vex-ai-test-result').textContent() || ''), 'test without fields guides to fill');
+
+  const rowsBeforeDelete = await page.locator('.vex-ai-prov-row').count();
+  await page.locator('[data-ai-del-provider]').click();
+  ok(await page.locator('.vex-ai-prov-row').count() === rowsBeforeDelete - 1, 'provider delete removes the row');
+
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
 
@@ -128,8 +160,10 @@ const ok = (cond, label) => { if (cond) console.log('  PASS ' + label); else { f
   await page.evaluate(() => VexAiPanel.show());
   await page.waitForTimeout(200);
 
-  await page.screenshot({ path: path.join(CAPTURE, 'ai-float-dark.png'), clip: undefined });
-  await page.evaluate(() => VexL.set('en-US'));
+  await page.evaluate(() => { VexTheme.setMode('dark'); });
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: path.join(CAPTURE, 'ai-float-dark.png') });
+  await page.evaluate(() => { VexTheme.setMode('light'); VexL.set('en-US'); });
   await page.waitForTimeout(500);
   const railLabel = await page.locator('#mode-ai').getAttribute('aria-label');
   ok(!/[\u3400-\u9fff]/.test(railLabel || ''), 'rail label translated in en-US');
@@ -142,5 +176,5 @@ const ok = (cond, label) => { if (cond) console.log('  PASS ' + label); else { f
     console.error('verify-ai failed (' + failures.length + '): ' + failures.join(' | '));
     process.exit(1);
   }
-  console.log('PASS: floating AI window verified, screenshots in ' + CAPTURE);
+  console.log('PASS: multi-provider AI experience verified, screenshots in ' + CAPTURE);
 })().catch(e => { console.error(e); process.exit(1); });

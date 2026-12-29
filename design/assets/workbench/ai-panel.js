@@ -8,9 +8,25 @@
   var query = new URLSearchParams(location.search);
   var prefs = function () { return window.VexPreferences || { values: {} }; };
   var adapter = null;
-  var configured = function () {
+  function providers() {
+    try {
+      var list = JSON.parse((prefs().values || {}).aiProvidersJson || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (error) { return []; }
+  }
+  function activeSelection() {
     var values = prefs().values || {};
-    return !!(String(values.aiBaseUrl || '').trim() && String(values.aiApiKey || '').trim() && String(values.aiModel || '').trim());
+    var providerId = values.aiActiveProvider, modelId = values.aiActiveModel;
+    if (!providerId || !modelId) return null;
+    var provider = providers().find(function (item) { return item.id === providerId; });
+    if (!provider) return null;
+    var model = provider.models ? provider.models.find(function (item) { return item.id === modelId && item.enabled; }) : null;
+    return model ? { provider: provider, model: model } : null;
+  }
+  var configured = function () {
+    var active = activeSelection();
+    if (!active) return false;
+    return !!(String(active.provider.baseUrl || '').trim() && String(active.provider.apiKey || '').trim());
   };
   function docApi() {
     if (adapter && adapter.getText && adapter.replaceText) return adapter;
@@ -84,6 +100,7 @@
     html += '</div>';
     html += '<div class="ai-msgs" id="ai-msgs" aria-live="polite"></div>';
     html += '<button type="button" class="ai-config-note" data-ai-open-settings hidden>' + esc(t('未配置 AI 服务 · 点击打开设置')) + '</button>';
+    html += '<div class="ai-model-bar"><button type="button" class="ai-model-chip" data-ai-models aria-haspopup="listbox" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"/></svg><span class="ai-model-chip-label"></span><svg class="ico ai-model-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div>';
     html += '<div class="ai-input-row">';
     html += '<textarea id="ai-input" class="ai-input" rows="2" placeholder="' + esc(t('向 AI 描述要做什么，或直接提问…')) + '" aria-label="' + esc(t('AI 助手')) + '"></textarea>';
     html += '<div class="ai-send-col">';
@@ -205,7 +222,76 @@
     paintDiagrams(host);
     var banner = pane.querySelector('.ai-config-note');
     if (banner) banner.hidden = configured();
+    var chipLabel = pane.querySelector('.ai-model-chip-label');
+    if (chipLabel) {
+      var active = activeSelection();
+      chipLabel.textContent = active ? label(active.provider.name) + ' · ' + active.model.name : t('尚未配置模型');
+    }
     if (window.VexL) VexL.sync(pane);
+  }
+
+  function label(text) {
+    return window.VexL ? VexL.label(text) : text;
+  }
+
+  function closeModelMenu() {
+    var menu = pane.querySelector('.ai-model-menu');
+    if (menu) menu.remove();
+    var chip = pane.querySelector('[data-ai-models]');
+    if (chip) chip.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleModelMenu() {
+    var existing = pane.querySelector('.ai-model-menu');
+    if (existing) { closeModelMenu(); return; }
+    var chip = pane.querySelector('[data-ai-models]');
+    if (!chip) return;
+    var menu = document.createElement('div');
+    menu.className = 'ai-model-menu';
+    menu.setAttribute('role', 'listbox');
+    var list = providers().filter(function (provider) { return provider.models && provider.models.some(function (model) { return model.enabled; }); });
+    var active = activeSelection();
+    if (!list.length) {
+      var empty = document.createElement('button');
+      empty.type = 'button';
+      empty.className = 'ai-model-menu-item';
+      empty.textContent = t('尚未配置模型');
+      empty.addEventListener('click', function () { closeModelMenu(); if (window.VexPreferences) VexPreferences.open('ai'); });
+      menu.appendChild(empty);
+    } else {
+      list.forEach(function (provider) {
+        var header = document.createElement('div');
+        header.className = 'ai-model-menu-group';
+        header.textContent = label(provider.name);
+        menu.appendChild(header);
+        provider.models.filter(function (model) { return model.enabled; }).forEach(function (model) {
+          var item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'ai-model-menu-item' + (active && active.provider.id === provider.id && active.model.id === model.id ? ' on' : '');
+          item.setAttribute('role', 'option');
+          item.setAttribute('aria-selected', String(!!(active && active.provider.id === provider.id && active.model.id === model.id)));
+          item.innerHTML = '<span class="ai-model-menu-name"></span><span class="ai-model-menu-check">✓</span>';
+          item.querySelector('.ai-model-menu-name').textContent = model.name;
+          item.addEventListener('click', function () {
+            if (window.VexPreferences) {
+              VexPreferences.set('aiActiveProvider', provider.id);
+              VexPreferences.set('aiActiveModel', model.id);
+            }
+            closeModelMenu();
+            render();
+          });
+          menu.appendChild(item);
+        });
+      });
+    }
+    pane.appendChild(menu);
+    chip.setAttribute('aria-expanded', 'true');
+    var rect = chip.getBoundingClientRect();
+    var paneRect = pane.getBoundingClientRect();
+    var top = rect.top - paneRect.top - menu.offsetHeight - 6;
+    if (top < 8) top = rect.bottom - paneRect.top + 6;
+    menu.style.left = Math.max(8, rect.left - paneRect.left) + 'px';
+    menu.style.top = Math.round(top) + 'px';
   }
 
   var diagramSerial = 0;
@@ -393,6 +479,8 @@
   }
 
   function handleClick(event) {
+    var modelChip = event.target.closest('[data-ai-models]');
+    if (modelChip) { toggleModelMenu(); return; }
     var chipEl = event.target.closest('[data-ai-context]');
     if (chipEl) {
       contextMode = chipEl.getAttribute('data-ai-context');
@@ -441,8 +529,16 @@
   document.addEventListener('keydown', function (event) {
     if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
     if (pane.hidden) return;
+    if (pane.querySelector('.ai-model-menu')) { closeModelMenu(); return; }
     hideAi();
   });
+  document.addEventListener('pointerdown', function (event) {
+    var menu = pane.querySelector('.ai-model-menu');
+    if (!menu) return;
+    if (menu.contains(event.target)) return;
+    if (event.target.closest && event.target.closest('[data-ai-models]')) return;
+    closeModelMenu();
+  }, true);
   window.addEventListener('vex-language-changed', function () {
     build();
     render();
