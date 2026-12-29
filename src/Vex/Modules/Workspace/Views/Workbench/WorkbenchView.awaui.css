@@ -1,0 +1,97 @@
+
+    .ws-root {
+        box-sizing: border-box;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        padding: 0 1px 1px 0;
+        background-color: var(--panel);
+        color: var(--fg);
+    }
+
+    .ws-frame {
+        position: relative;
+        flex-grow: 1;
+        flex-shrink: 1;
+        flex-basis: 0px;
+        min-height: 0px;
+        display: flex;
+    }
+
+    .main-column {
+        flex-grow: 1;
+        flex-shrink: 1;
+        flex-basis: 0px;
+        min-width: 0px;
+        min-height: 0px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .view-area {
+        flex-grow: 1;
+        flex-shrink: 1;
+        flex-basis: 0px;
+        min-height: 0px;
+        min-width: 0px;
+        display: flex;
+    }
+
+    .view-detached {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background-color: var(--bg);
+    }
+
+    .view-detached-text {
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--muted);
+    }
+
+    .view-detached .view-detached-back {
+        min-height: 30px;
+        padding: 4px 16px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background-color: var(--panel);
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .view-detached .view-detached-back:hover {
+        border-color: var(--accent);
+        color: var(--fg);
+    }
+
+    .workspace-welcome {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        align-items: center;
+        justify-content: center;
+        padding: 32px;
+        text-align: center;
+        background-color: var(--bg);
+    }
+
+    .welcome-kicker { font-size: 12px; line-height: 1.6; color: var(--accent); }
+    .welcome-heading { font-size: 27px; line-height: 1.6; font-weight: 700; margin: 16px 0 14px; }
+    .welcome-note { font-size: 15px; line-height: 1.75; color: var(--muted); max-width: 48ch; }
+    .welcome-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0; }
+    .welcome-small { font-size: 11px; line-height: 1.7; color: var(--muted); margin-top: 22px; }
+
+    .left-column {
+        align-self: stretch;
+        overflow: hidden;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        min-height: 0px;
+    }

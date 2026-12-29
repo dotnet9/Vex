@@ -184,9 +184,17 @@ public sealed class WorkbenchViewModel : ObservableObject
         i18n.LanguageChanged += OnLanguageChanged;
         Detachment.Changed += OnDetachmentChanged;
         EventBus.Default.Subscribe(this);
+        Ai = new AiViewModel(this, Vex.Core.Services.AppSettingsStore.Shared);
+        Ai.CommandRunner = key =>
+        {
+            RunCommand(key);
+            return true;
+        };
     }
 
     public GitViewModel Git { get; }
+
+    public AiViewModel Ai { get; }
 
     public WorkbenchViewModel CreateWindowSession()
     {
@@ -1587,6 +1595,8 @@ public sealed class WorkbenchViewModel : ObservableObject
     internal Action? ShowDocumentDetails { get; set; }
     internal Action? ShowMcpSettings { get; set; }
     internal bool McpSettingsRequested { get; set; }
+
+    internal bool AiSettingsRequested { get; set; }
     internal Action? SelectMcpSettings { get; set; }
     internal Action? ShowAbout { get; set; }
 

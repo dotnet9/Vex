@@ -1,3 +1,4 @@
+@using System.Linq
 @using Vex.Modules.Appearance.Services
 
 <div class="settings-root" data-language="@Vm.I18n.Culture">
@@ -67,6 +68,12 @@
                         <path d="M12 19h8" />
                     </svg>
                     <text>@T(Lang.SettingsPane.SettingsMcp)</text>
+                </Button>
+                <Button Class="@Active(7)" @onclick="() => Select(7)">
+                    <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+                    </svg>
+                    <text>@T(Lang.SettingsPane.AiCategory)</text>
                 </Button>
             </div>
             <div @key="_section.Value" class="pref-page">
@@ -678,571 +685,117 @@
                         }
                     }
                 }
+                else if (_section.Value == 7)
+                {
+                    <div class="pref-row">
+                        <text class="pref-label">@T(Lang.SettingsPane.AiIntro)</text>
+                        <Button Class="pref-browse ai-add-provider" @onclick="AddAiProvider">@T(Lang.SettingsPane.AiAddProvider)</Button>
+                    </div>
+                    @if (!Vm.Ai.Providers.Any())
+                    {
+                        <text class="pref-note">@T(Lang.SettingsPane.AiNoProviders)</text>
+                    }
+                    else
+                    {
+                        <div class="ai-provider-list">
+                            @foreach (var provider in Vm.Ai.Providers)
+                            {
+                                <div @key="provider.Id" class="@(SelectedAiProviderId() == provider.Id ? "ai-provider-row sel" : "ai-provider-row")" role="button" tabindex="0" @onclick="() => SelectAiProvider(provider.Id)">
+                                    <span class="ai-provider-dot @AiDotClass(provider.Id)"></span>
+                                    <text class="ai-provider-name">@provider.Name</text>
+                                    <text class="ai-provider-count">@provider.Models.Count(m => m.Enabled)</text>
+                                </div>
+                            }
+                        </div>
+                    }
+                    @if (SelectedAiProvider() is { } aiProvider)
+                    {
+                        <div class="ai-provider-detail">
+                            <div class="pref-row">
+                                <text class="pref-label">@T(Lang.SettingsPane.AiName)</text>
+                                <TextBox Class="pref-input" Text="@aiProvider.Name" TextChanged="SetAiProviderName" />
+                            </div>
+                            <div class="pref-row">
+                                <text class="pref-label">@T(Lang.SettingsPane.AiUrl)</text>
+                                <TextBox Class="pref-input" Text="@aiProvider.BaseUrl" TextChanged="SetAiProviderUrl" Watermark="@T(Lang.SettingsPane.AiUrlPlaceholder)" />
+                            </div>
+                            <div class="pref-row">
+                                <text class="pref-label">@T(Lang.SettingsPane.AiKey)</text>
+                                <div class="pref-token">
+                                    <TextBox Class="pref-input mcp-token-input" AriaLabel="@T(Lang.SettingsPane.AiKey)" IsPassword="@(!_aiKeyRevealed.Value)" Text="@aiProvider.ApiKey" TextChanged="SetAiProviderKey" />
+                                    <div class="mcp-token-actions">
+                                        <Button Class="@(_aiKeyRevealed.Value ? "mcp-token-action on" : "mcp-token-action")" AriaLabel="@T(Lang.SettingsPane.AiRevealKey)" @onclick="ToggleAiKeyReveal">
+                                            <svg class="mcp-token-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                                <circle cx="12" cy="12" r="3" />
+                                            </svg>
+                                        </Button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="pref-row">
+                                <text class="pref-label">@T(Lang.SettingsPane.AiTemperature)</text>
+                                <Slider Class="pref-slider" Minimum="0" Maximum="2" SmallChange="0.1" Value="@Vm.Ai.Temperature" ValueChanged="SetAiTemperature" />
+                                <text class="pref-number">@Vm.Ai.Temperature</text>
+                            </div>
+                            <text class="pref-section">@T(Lang.SettingsPane.AiModelsHeading)</text>
+                            @if (aiProvider.Models.Count == 0)
+                            {
+                                <text class="pref-note">@T(Lang.SettingsPane.AiNoModels)</text>
+                            }
+                            else
+                            {
+                                <div class="ai-model-list">
+                                    @foreach (var model in aiProvider.Models)
+                                    {
+                                        <div @key="model.Id" class="ai-model-row">
+                                            @if (_aiRenamingModel.Value == model.Id)
+                                            {
+                                                <TextBox Class="pref-input ai-model-rename" Text="@_aiRenameText.Value" TextChanged="SetAiRenameText" />
+                                                <Button Class="pref-browse" @onclick="ConfirmAiModelRename">@T(Lang.SettingsPane.AiConfirm)</Button>
+                                                <Button Class="pref-browse" @onclick="CancelAiModelRename">@T(Lang.SettingsPane.AiCancel)</Button>
+                                            }
+                                            else
+                                            {
+                                                <text class="ai-model-name">@model.Name</text>
+                                                @if (IsAiModelActive(model.Id))
+                                                {
+                                                    <text class="ai-model-active">@T(Lang.SettingsPane.AiCurrentModel)</text>
+                                                }
+                                                <div class="ai-model-actions">
+                                                    <Button Class="pref-choice" @onclick="() => BeginAiModelRename(model.Id)" AriaLabel="@T(Lang.SettingsPane.AiRenameModel)">
+                                                        <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z" /></svg>
+                                                    </Button>
+                                                    <Button Class="pref-choice" @onclick="() => RemoveAiModel(model.Id)" AriaLabel="@T(Lang.SettingsPane.AiDeleteModel)">
+                                                        <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                                                    </Button>
+                                                    <Button Class="pref-choice" @onclick="() => ActivateAiModel(model.Id)">@T(Lang.SettingsPane.AiSetCurrent)</Button>
+                                                    <Button Class="@(model.Enabled ? "pref-switch on" : "pref-switch")" AriaLabel="@model.Name" @onclick="() => SetAiModelEnabled(model.Id, !model.Enabled)">
+                                                        <span class="switch-knob"></span>
+                                                    </Button>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            <div class="pref-row pref-child">
+                                <TextBox Class="pref-input" Text="@_aiNewModel.Value" TextChanged="SetAiNewModel" Watermark="@T(Lang.SettingsPane.AiNewModelName)" />
+                                <Button Class="pref-browse ai-add-model" @onclick="AddAiModel">@T(Lang.SettingsPane.AiAddModel)</Button>
+                            </div>
+                            <text class="pref-note">@_aiProbeText.Value</text>
+                            <div class="pref-row">
+                                <Button Class="pref-browse ai-test-btn" @onclick="RunAiProbe">@T(Lang.SettingsPane.AiTestConnection)</Button>
+                                <Button Class="pref-browse ai-open-panel" @onclick="OpenAiPanelFromSettings">@T(Lang.SettingsPane.AiOpenPanel)</Button>
+                            </div>
+                            <div class="pref-row">
+                                <text class="pref-label">@T(Lang.SettingsPane.AiDeleteProvider)</text>
+                                <Button Class="pref-browse ai-del-provider" @onclick="RemoveAiProvider">@T(Lang.SettingsPane.AiDeleteProvider)</Button>
+                            </div>
+                        </div>
+                    }
+                }
             </div>
         </div>
     </div>
 </div>
-
-<style global>
-    .settings-root {
-        position: fixed;
-        inset: 0;
-        z-index: 2500;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 24px;
-        background-color: var(--vex-scrim);
-    }
-
-    .settings-box {
-        width: 675px;
-        height: 700px;
-        max-width: calc(100% - 32px);
-        max-height: calc(100% - 32px);
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        box-shadow: var(--pop-shadow);
-        font-size: 14px;
-        line-height: 21px;
-        background-color: var(--surface);
-        color: var(--fg);
-    }
-
-    .settings-head {
-        height: 36px;
-        padding: 0 0 0 16px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        border-bottom: 1px solid var(--line);
-        font-size: 15px;
-        font-weight: 600;
-    }
-
-    .settings-root .settings-head .settings-close {
-        padding: 0;
-        width: 46px;
-        height: 32px;
-        min-height: 32px;
-        font-size: 14px;
-        font-weight: 400;
-        background-color: transparent;
-        border: none;
-        border-radius: 0;
-        color: var(--fg);
-    }
-
-    .settings-root .settings-head .settings-close:hover {
-        background-color: var(--danger);
-        color: var(--on-accent);
-    }
-
-    .settings-close-icon {
-        width: 14px;
-        height: 14px;
-        flex-shrink: 0;
-    }
-
-    .settings-body {
-        display: flex;
-        flex: 1;
-        min-height: 0;
-    }
-
-    .settings-tabs {
-        width: 148px;
-        flex-shrink: 0;
-        display: flex;
-        flex-direction: column;
-        padding: 18px 10px;
-        gap: 3px;
-        overflow-y: auto;
-        background-color: var(--panel);
-        border-right: 1px solid var(--line);
-    }
-
-    .settings-root[data-language="ja-JP"] .settings-tabs,
-    .settings-root[data-language="en-US"] .settings-tabs {
-        width: 191px;
-    }
-
-    .settings-tabs .pref-tab {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        height: 40px;
-        min-height: 40px;
-        gap: 10px;
-        font-size: 14px;
-        font-weight: 400;
-        color: var(--muted);
-        border: none;
-        background-color: transparent;
-        padding: 0 12px;
-        border-radius: var(--vex-radius-xs);
-    }
-
-    .settings-tabs .pref-tab:hover {
-        background-color: var(--hover);
-    }
-
-    .settings-tabs .pref-tab.on {
-        color: var(--accent);
-        background-color: var(--accent-soft);
-        font-weight: 600;
-    }
-
-    .pref-tab .pref-icon {
-        width: 17px;
-        height: 17px;
-        flex-shrink: 0;
-    }
-
-    .pref-page {
-        flex: 1;
-        min-width: 0;
-        padding: 20px;
-        overflow-y: auto;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .pref-page > * { flex-shrink: 0; }
-    .pref-section {
-        margin: 24px 0 8px;
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--muted);
-    }
-
-    .pref-row .pref-switch {
-        width: 34px;
-        height: 20px;
-        min-width: 34px;
-        min-height: 20px;
-        padding: 0;
-        border: none;
-        border-radius: var(--vex-radius-pill);
-        background-color: var(--border);
-        position: relative;
-        flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: flex-start;
-    }
-
-    .pref-row .pref-switch.on {
-        background-color: var(--accent);
-    }
-
-    .switch-knob {
-        position: absolute;
-        left: 3px;
-        top: 3px;
-        width: 14px;
-        height: 14px;
-        border-radius: 999px;
-        background-color: #fff;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-    }
-
-    .pref-row .pref-switch.on .switch-knob {
-        transform: translateX(14px);
-    }
-
-    .pref-row {
-        min-height: 53px;
-        padding: 10px 0;
-        display: flex;
-        align-items: center;
-        gap: 24px;
-        border-bottom: 1px solid var(--line);
-    }
-
-    .pref-row.options { min-height: 65px; }
-
-    .pref-row.pref-child {
-        padding-left: 4px;
-    }
-
-    .pref-row.pref-child::before {
-        content: '';
-        flex: none;
-        width: 1px;
-        align-self: stretch;
-        background-color: var(--border);
-        margin: 0 14px 0 0;
-    }
-
-    .pref-label {
-        min-width: 0;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        overflow-wrap: anywhere;
-    }
-
-    .pref-note { margin-top: 4px; max-width: 340px; color: var(--muted); font-size: 12px; line-height: 1.6; }
-    .pref-label .pref-note { margin-top: 0px; }
-    .pref-number { min-width: 44px; text-align: right; }
-
-    .pref-group {
-        width: 196px;
-        height: 34px;
-        border-radius: 17px;
-        display: flex;
-        background-color: color-mix(in srgb, var(--fg) 5%, var(--elevated));
-        padding: 3px;
-        gap: 2px;
-    }
-
-    .pref-group.wide {
-        width: auto;
-        max-width: none;
-        align-self: flex-end;
-    }
-
-    .pref-group.wide .pref-choice {
-        flex: none;
-        padding: 0 10px;
-        font-size: 12px;
-        white-space: nowrap;
-    }
-
-    .pref-choice {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 14px;
-        color: var(--muted);
-        font-size: 13px;
-        cursor: pointer;
-    }
-
-    .pref-choice.on {
-        color: var(--accent);
-        background-color: var(--paper);
-        font-weight: 600;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-    }
-
-    .pref-row .pref-slider { width: 135px; }
-
-    .pref-editor-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-width: 0;
-    }
-
-    .pref-editor-row .pref-input { min-width: 0; }
-    .pref-browse { flex: none; }
-
-    .pref-row .pref-browse-folder {
-        width: 34px;
-        height: 36px;
-        min-height: 36px;
-        padding: 0;
-        border: 1px solid var(--border);
-        border-radius: var(--vex-radius-xs);
-        background-color: var(--bg);
-        color: var(--fg);
-        font-size: 16px;
-        font-weight: 400;
-        flex: none;
-    }
-
-    .pref-row .pref-browse-folder:hover {
-        border-color: var(--accent);
-        color: var(--accent);
-    }
-    .pref-row .pref-input, .pref-row .pref-color {
-        width: 180px;
-        height: 32px;
-        min-height: 32px;
-        border-radius: 4px;
-        background-color: transparent;
-        border: 1px solid var(--control-border);
-        color: var(--fg);
-        font-size: 14px;
-    }
-
-    .pref-row .pref-input.aw-textbox > [part="input"] {
-        padding: 2px 9px;
-    }
-
-    .pref-row .pref-input.aw-combobox {
-        padding: 2px 9px;
-    }
-
-    .pref-row .pref-color {
-        padding: 0px;
-    }
-
-    .pref-row .pref-color.compact { width: 50px; }
-    .pref-color .pref-chip {
-        width: 156px;
-        height: 12px;
-        border: 1px solid rgb(119, 119, 119);
-        border-radius: 2px;
-    }
-
-    .pref-color.compact .pref-chip { width: 100%; }
-
-    .pref-group.mcp-tabs {
-        width: 260px;
-        margin-bottom: 6px;
-        align-self: flex-start;
-    }
-
-    .pref-token {
-        position: relative;
-        width: 180px;
-        flex: none;
-    }
-
-    .pref-token > .pref-input {
-        width: 100%;
-    }
-
-    .pref-token .mcp-token-input.aw-textbox > [part="input"] {
-        padding-right: 65px;
-    }
-
-    .mcp-token-actions {
-        position: absolute;
-        right: 3px;
-        top: 50%;
-        transform: translateY(-50%);
-        display: flex;
-        gap: 1px;
-    }
-
-    .pref-token .mcp-token-action {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 28px;
-        height: 28px;
-        min-height: 28px;
-        padding: 6px;
-        border: none;
-        border-radius: var(--vex-radius-xs);
-        background-color: transparent;
-        color: inherit;
-        font-weight: 400;
-    }
-
-    .pref-token .mcp-token-action:hover {
-        background-color: var(--hover);
-    }
-
-    .pref-token .mcp-token-action.on {
-        color: var(--accent);
-        background-color: var(--accent-soft);
-    }
-
-    .mcp-token-icon {
-        width: 16px;
-        height: 16px;
-        flex-shrink: 0;
-    }
-
-    .settings-root { --code-key: #267f99; --code-string: #a31515; }
-
-    .ws-root[data-theme="dark"] .settings-root { --code-key: #4ec9b0; --code-string: #ce9178; }
-
-    .settings-root .mcp-status {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
-        line-height: 19.5px;
-        margin: 0 0 18px;
-    }
-
-    .pref-row + .mcp-status { margin-top: 12px; }
-
-    .settings-root .mcp-status-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-
-    .settings-root .mcp-status-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 999px;
-        background-color: var(--muted);
-        flex-shrink: 0;
-    }
-
-    .settings-root .mcp-status[data-state="running"] .mcp-status-dot {
-        background-color: var(--success);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 9%, transparent);
-    }
-
-    .settings-root .mcp-status[data-state="error"] { color: var(--danger); }
-
-    .settings-root .mcp-scope-actions {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex: none;
-    }
-
-    .settings-root .mcp-scope-actions .pref-choice {
-        flex: none;
-        height: 32px;
-        min-height: 32px;
-        padding: 0 12px;
-        font-size: 12px;
-        border: 1px solid var(--border);
-        border-radius: var(--vex-radius-xs);
-        background-color: var(--bg);
-        color: var(--fg);
-        white-space: nowrap;
-    }
-
-    .settings-root .mcp-scope-actions .pref-choice.on {
-        background-color: var(--accent);
-        border-color: var(--accent);
-        color: var(--on-accent);
-    }
-
-    .settings-root .vex-code-frame {
-        margin: 14px 0;
-        border: 1px solid var(--border);
-        border-radius: var(--vex-radius-xs);
-        background-color: var(--code-bg);
-    }
-
-    .settings-root .vex-code-frame .md-code-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin: 0;
-        padding: 6px 10px 0;
-    }
-
-    .settings-root .md-code-language {
-        box-sizing: border-box;
-        width: 150px;
-        max-width: 45%;
-        height: 24px;
-        padding: 2px 0;
-        border: 0;
-        border-bottom: 1px solid var(--control-border);
-        text-align: left;
-        color: var(--muted);
-        background-color: transparent;
-        font-family: var(--mono, "Cascadia Code", Consolas, monospace);
-        font-size: 12px;
-        line-height: 18px;
-    }
-
-    .settings-root .md-code-tools {
-        display: flex;
-        gap: 2px;
-        flex-shrink: 0;
-    }
-
-    .settings-root .md-code-tool {
-        width: 26px;
-        height: 24px;
-        min-height: 24px;
-        padding: 0;
-        border: 0;
-        border-radius: var(--vex-radius-2xs, 4px);
-        background-color: transparent;
-        color: var(--muted);
-        display: grid;
-        place-items: center;
-    }
-
-    .settings-root .md-code-tool:hover {
-        color: var(--accent);
-        background-color: var(--accent-soft);
-    }
-
-    .settings-root .md-code-tool-icon {
-        width: 14px;
-        height: 14px;
-        flex-shrink: 0;
-    }
-
-    .settings-root .vex-code-frame .vex-code {
-        margin: 0;
-        padding: 12px 16px;
-        font-family: var(--mono, "Cascadia Code", Consolas, monospace);
-        font-size: 14px;
-        line-height: 21px;
-        white-space: pre;
-        overflow-x: auto;
-    }
-
-    .settings-root .vex-code-frame .vex-code.code-wrap {
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-        overflow-x: hidden;
-    }
-
-    .settings-root .vex-code.json .jx-key { color: var(--code-key); }
-    .settings-root .vex-code.json .jx-string { color: var(--code-string); }
-
-    .mcp-audit-head {
-        display: flex;
-        gap: 10px;
-        padding: 6px 0;
-        border-bottom: 1px solid var(--line);
-        color: var(--muted);
-        font-size: 12px;
-    }
-
-    .mcp-audit-head > text:first-child { width: 64px; flex-shrink: 0; }
-    .mcp-audit-head > text:nth-child(2) { width: 88px; flex-shrink: 0; }
-
-    .mcp-audit-list {
-        display: flex;
-        flex-direction: column;
-        max-height: 300px;
-        overflow-y: auto;
-    }
-
-    .mcp-audit-row {
-        display: flex;
-        gap: 10px;
-        padding: 5px 0;
-        border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
-        font-size: 12px;
-        line-height: 1.4;
-    }
-
-    .mcp-audit-row > text:first-child { width: 64px; flex-shrink: 0; color: var(--muted); }
-    .mcp-audit-row > text:nth-child(2) { width: 88px; flex-shrink: 0; }
-    .mcp-audit-row > text:last-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-
-    .pref-preview {
-        min-height: 140px;
-        margin-top: 18px;
-        padding: 26px 20px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 10px;
-        border: 1px solid var(--border);
-        border-radius: var(--vex-radius-xs);
-        background-color: var(--paper);
-        overflow: hidden;
-        position: relative;
-    }
-
-    .pref-slogan { font-size: 17px; font-weight: 500; line-height: 25.5px; }
-    .pref-preview .pref-note { margin-top: 0px; line-height: 18px; }
-    .pref-preview .watermark-text { position: absolute; top: 74px; transform: rotate(-24deg); }
-    .first-mark { left: 96px; }
-    .second-mark { right: 22px; }
-</style>

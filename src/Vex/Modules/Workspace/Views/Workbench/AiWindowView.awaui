@@ -1,0 +1,147 @@
+@using AwA.Arc
+@using Vex.Modules.Workspace.ViewModels
+
+<div class="ai-window">
+    <div class="ai-context" role="group" aria-label="@T(Lang.AiWindow.ContextGroup)">
+        @foreach (var mode in ContextChoices)
+        {
+            <div @key="mode" class="@ContextChipClass(mode)" role="button" tabindex="0" @onclick="() => SetContext(mode)">
+                <text>@T(ContextLabelKey(mode))</text>
+            </div>
+        }
+        <div class="ai-context-spacer"></div>
+        <div class="ai-clear" role="button" tabindex="0" @onclick="ClearChat">
+            <text>@T(Lang.AiWindow.ClearConversation)</text>
+        </div>
+    </div>
+    <div class="ai-quick" role="group" aria-label="@T(Lang.AiWindow.QuickGroup)">
+        @foreach (var kind in QuickKinds)
+        {
+            <div @key="kind" class="ai-quick-btn" role="button" tabindex="0" @onclick="() => RunQuick(kind)">
+                <text>@QuickLabel(kind)</text>
+            </div>
+        }
+    </div>
+    <div class="ai-msgs">
+        @if (Vm.Ai.Messages.Count == 0)
+        {
+            <text class="ai-greeting">@T(Lang.AiWindow.Greeting)</text>
+        }
+        @foreach (var entry in Vm.Ai.Messages)
+        {
+            <div @key="entry.Id" class="ai-entry @entry.Role">
+                @if (entry.Role == "user")
+                {
+                    <div class="ai-bubble user-bubble"><text>@entry.Text</text></div>
+                }
+                else
+                {
+                    @if (entry.Done && !entry.NeedsConfigure)
+                    {
+                        <div class="ai-bubble assistant-bubble" @key="@($"{entry.Id}:{entry.Version}")">
+                            @if (PipelineFor(entry.Id) is { } pipeline)
+                            {
+                                <Markdown Text="@entry.Text" Services="@pipeline.Services" ImageBaseUri="@pipeline.ImageBaseUri" OnLinkClicked="OnBubbleLinkClicked" />
+                            }
+                            else
+                            {
+                                <text>@entry.Text</text>
+                            }
+                        </div>
+                        @if (entry.Stopped)
+                        {
+                            <text class="ai-status">@T(Lang.AiWindow.StoppedStatus)</text>
+                        }
+                        @if (entry.IsResult)
+                        {
+                            <div class="ai-actions" role="group" aria-label="@T(Lang.AiWindow.ApplyGroup)">
+                                <div class="ai-action" role="button" tabindex="0" @onclick='() => CopyResult(entry.Text)'><text>@T(Lang.AiWindow.CopyResult)</text></div>
+                                <div class="ai-action" role="button" tabindex="0" @onclick='() => ReplaceSelection(entry.Text)'><text>@T(Lang.AiWindow.ReplaceSelection)</text></div>
+                                <div class="ai-action" role="button" tabindex="0" @onclick='() => InsertResult(entry.Text)'><text>@T(Lang.AiWindow.InsertAtCursor)</text></div>
+                            </div>
+                        }
+                        @if (entry.Ops.Count > 0)
+                        {
+                            <div class="ai-actions" role="group" aria-label="@T(Lang.AiWindow.OpsGroup)">
+                                @foreach (var op in entry.Ops)
+                                {
+                                    <div @key="op" class="ai-op" role="button" tabindex="0" @onclick="() => ExecuteOp(op)">
+                                        <text>@ActionLabel(op)</text>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                    else if (entry.NeedsConfigure)
+                    {
+                        <div class="ai-bubble assistant-bubble"><text>@entry.Text</text></div>
+                        <div class="ai-action ai-open-settings" role="button" tabindex="0" @onclick="OpenAiSettings"><text>@T(Lang.AiWindow.OpenSettings)</text></div>
+                    }
+                    else
+                    {
+                        <div class="ai-bubble assistant-bubble"><text>@entry.Text</text></div>
+                        @if (!entry.Done)
+                        {
+                            <text class="ai-status">@T(Lang.AiWindow.GeneratingStatus)</text>
+                        }
+                        else if (entry.Stopped)
+                        {
+                            <text class="ai-status">@T(Lang.AiWindow.StoppedStatus)</text>
+                        }
+                        else if (entry.Error is not null)
+                        {
+                            <text class="ai-status ai-error">@entry.Error</text>
+                        }
+                    }
+                }
+            </div>
+        }
+    </div>
+    @if (!Vm.Ai.HasActiveModel())
+    {
+        <div class="ai-config-note" role="button" tabindex="0" @onclick="OpenAiSettings">
+            <text>@T(Lang.AiWindow.ConfigBanner)</text>
+        </div>
+    }
+    <div class="ai-model-bar">
+        <div class="ai-model-chip" role="button" tabindex="0" aria-label="@T(Lang.AiWindow.ChooseModel)" @onclick="ToggleModelMenu">
+            <svg class="ai-model-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+            </svg>
+            <text class="ai-model-label">@ActiveModelLabel()</text>
+            <svg class="ai-model-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="m6 9 6 6 6-6" />
+            </svg>
+        </div>
+        @if (_modelMenu.Value)
+        {
+            <div class="ai-model-menu" role="listbox">
+                @foreach (var pair in PickableModels())
+                {
+                    <div @key="@($"{pair.Provider.Id}:{pair.Model.Id}")" class="ai-model-item" role="option" tabindex="0" @onclick="() => PickModel(pair.Provider, pair.Model)">
+                        <text class="ai-model-item-name">@pair.Model.Name</text>
+                        @if (Vm.Ai.ActiveModelId == pair.Model.Id)
+                        {
+                            <text class="ai-model-check">✓</text>
+                        }
+                    </div>
+                }
+                @if (!PickableModels().Any())
+                {
+                    <div class="ai-model-item"><text>@T(Lang.AiWindow.NoModels)</text></div>
+                }
+            </div>
+        }
+    </div>
+    <div class="ai-input-row">
+        <TextBox Class="ai-input" AriaLabel="@T(Lang.AiWindow.Title)" Watermark="@T(Lang.AiWindow.InputPlaceholder)" Text="@_input.Value" TextChanged="SetInput" />
+        @if (Vm.Ai.IsStreaming)
+        {
+            <div class="ai-stop" role="button" tabindex="0" @onclick="StopStream"><text>@T(Lang.AiWindow.Stop)</text></div>
+        }
+        else
+        {
+            <div class="ai-send" role="button" tabindex="0" @onclick="Send"><text>@T(Lang.AiWindow.Send)</text></div>
+        }
+    </div>
+</div>

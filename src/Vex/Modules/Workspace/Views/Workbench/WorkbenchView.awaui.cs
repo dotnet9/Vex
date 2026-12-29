@@ -641,6 +641,7 @@ public sealed partial class WorkbenchView
 
     private void RegisterShellCommands()
     {
+        Vm.RegisterCommand("ai.assistant", Lang.AiWindow.Title, OpenAiAssistant);
         Vm.RegisterCommand("file.new", Lang.FileTreeView.WorkbenchNew, NewDocument);
         Vm.RegisterCommand("file.close", Lang.TitleBar.MenuCloseDocument, NewDocument);
         Vm.RegisterCommand("file.open", Lang.FileTreeView.OpenFile, OpenFile);
@@ -2104,6 +2105,35 @@ public sealed partial class WorkbenchView
         public void Activate() => _window.Activate();
 
         public void Close() => _window.Close();
+    }
+
+    private void OpenAiAssistant()
+    {
+        if (WindowManager is not { SupportsMultipleWindows: true } manager)
+        {
+            Vm.SetStatus(T(Lang.AiWindow.MultiWindowUnsupported));
+            return;
+        }
+        manager.OpenOrActivate("ai-assistant", () =>
+        {
+            var window = new Window(new WindowOptions
+            {
+                Title = T(Lang.AiWindow.Title),
+                Size = new Size(420, 580),
+                Icon = AppIcon.TryLoad(),
+            })
+            {
+                Content = new AiWindowView { Vm = Vm, OpenSettingsRequested = OpenAiSettings },
+            };
+            window.Key = "ai-assistant";
+            return window;
+        }, HostWindow);
+    }
+
+    private void OpenAiSettings()
+    {
+        Vm.AiSettingsRequested = true;
+        ToggleSettings();
     }
 
     private void OpenNewWindow()

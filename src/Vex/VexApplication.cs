@@ -93,6 +93,7 @@ public sealed class VexApplication : Application
         services.AddSingleton<AttachmentService>();
         services.AddSingleton<ThemeService>();
         services.AddSingleton<Vex.Core.Services.IAppSettingsStore>(Vex.Core.Services.AppSettingsStore.Shared);
+        services.AddSingleton<Vex.Core.Ai.IAiChatClient>(new Vex.Core.Ai.OpenAiCompatibleChatClient());
         services.AddSingleton(new RecentFilesService(Path.Combine(dataRoot, "recent-files.json")));
         services.AddSingleton(new AutoSaveDraftService(Path.Combine(dataRoot, "Drafts")));
         services.AddSingleton<WorkbenchViewModel>();
@@ -129,6 +130,7 @@ public sealed class VexApplication : Application
             new Vex.Core.Services.RecentFolderStore());
 
         var workbenchVm = provider.GetRequiredService<WorkbenchViewModel>();
+        workbenchVm.Ai.UseClient(provider.GetRequiredService<Vex.Core.Ai.IAiChatClient>());
         WorkbenchVmRef = workbenchVm;
         workbenchVm.SetLayout(savedSettings.WorkbenchLayout ?? (savedSettings.IsSourceMode == true
             ? savedSettings.IsPreviewVisible == true ? "source-render" : "source"

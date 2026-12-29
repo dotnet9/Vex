@@ -16,6 +16,7 @@ public sealed partial class SettingsPane
     public WorkbenchViewModel Vm { get; set; } = null!;
     public Action? Closed { get; set; }
     public Action? McpToggleRequested { get; set; }
+    public Action? OpenAiAssistantRequested { get; set; }
     public Func<IReadOnlyList<Vex.Modules.Mcp.Services.McpAuditEntry>>? AuditProvider { get; set; }
     public Vex.Core.Shell.IFolderLauncher FolderLauncher { get; set; } = Vex.Core.Shell.ShellFolderLauncher.Shared;
     public Vex.Core.Services.IExternalEditorDetector EditorDetector { get; set; } = Vex.Core.Services.ExternalEditorDetectorFactory.Shared;
@@ -91,6 +92,9 @@ public sealed partial class SettingsPane
         if (Vm.McpSettingsRequested) Select(6);
         Vm.McpSettingsRequested = false;
         Vm.SelectMcpSettings = () => Select(6);
+        if (Vm.AiSettingsRequested) Select(7);
+        Vm.AiSettingsRequested = false;
+        Vm.Ai.CatalogChanged += OnAiCatalogChanged;
         RefreshMcpPort();
         _token.Value = Vex.Modules.Mcp.Services.McpTokenService.Current;
         _tokenError.Value = string.Empty;
@@ -114,7 +118,13 @@ public sealed partial class SettingsPane
     protected override void OnUnmount()
     {
         Vm.SelectMcpSettings = null;
+        Vm.Ai.CatalogChanged -= OnAiCatalogChanged;
         Vm.PropertyChanged -= OnPropertyChanged;
+    }
+
+    private void OnAiCatalogChanged()
+    {
+        RunOnUi(Invalidate);
     }
     private string[] _fileActions = [];
     private string[] _folderActions = [];
@@ -578,5 +588,159 @@ public sealed partial class SettingsPane
     {
         Close();
         Vm.RunCommand(command);
+    }
+
+    private readonly Dictionary<string, string> _aiProbeStatus = [];
+    private readonly State<bool> _aiKeyRevealed = new(false);
+    private readonly State<string> _aiProbeText = new(string.Empty);
+    private readonly State<string> _aiNewModel = new(string.Empty);
+    private readonly State<string> _aiRenamingModel = new(string.Empty);
+    private readonly State<string> _aiRenameText = new(string.Empty);
+    private readonly State<string> _aiSelectedProvider = new(string.Empty);
+
+    private void SelectAiProvider(string id)
+    {
+        _aiSelectedProvider.Value = id;
+        Invalidate();
+    }
+
+    private string SelectedAiProviderId()
+    {
+        var selected = _aiSelectedProvider.Peek();
+        if (selected.Length > 0 && Vm.Ai.Providers.Any(p => p.Id == selected)) return selected;
+        return Vm.Ai.Providers.FirstOrDefault()?.Id ?? string.Empty;
+    }
+
+    private Vex.Core.Ai.AiProvider? SelectedAiProvider()
+    {
+        return Vex.Core.Ai.AiProviderCatalog.FindProvider(Vm.Ai.Providers, SelectedAiProviderId());
+    }
+
+    private string AiDotClass(string providerId)
+    {
+        return _aiProbeStatus.TryGetValue(providerId, out var status) ? status : "warn";
+    }
+
+    private void AddAiProvider()
+    {
+        Vm.Ai.AddProvider(T(Lang.SettingsPane.AiProviderDefaultName) + " " + (Vm.Ai.Providers.Count + 1));
+        _aiSelectedProvider.Value = Vm.Ai.Providers[^1].Id;
+        Invalidate();
+    }
+
+    private void RemoveAiProvider()
+    {
+        var current = SelectedAiProvider();
+        if (current is null) return;
+        Vm.Ai.RemoveProvider(current.Id);
+        _aiSelectedProvider.Value = string.Empty;
+        Invalidate();
+    }
+
+    private void SetAiProviderName(string value) => UpdateSelectedAiProvider(value, null, null);
+
+    private void SetAiProviderUrl(string value) => UpdateSelectedAiProvider(null, value, null);
+
+    private void SetAiProviderKey(string value) => UpdateSelectedAiProvider(null, null, value);
+
+    private void UpdateSelectedAiProvider(string? name, string? baseUrl, string? apiKey)
+    {
+        var current = SelectedAiProvider();
+        if (current is null) return;
+        Vm.Ai.UpdateProvider(current.Id, name, baseUrl, apiKey);
+    }
+
+    private void ToggleAiKeyReveal() => _aiKeyRevealed.Value = !_aiKeyRevealed.Peek();
+
+    private void SetAiTemperature(double value) => Vm.Ai.SetTemperature(Math.Round(value, 2));
+
+    private void SetAiNewModel(string value) => _aiNewModel.Value = value;
+
+    private void AddAiModel()
+    {
+        var current = SelectedAiProvider();
+        var name = _aiNewModel.Value.Trim();
+        if (current is null || name.Length == 0) return;
+        Vm.Ai.AddModel(current.Id, "model-" + DateTime.Now.ToString("yyyyMMddHHmmssfff", System.Globalization.CultureInfo.InvariantCulture), name);
+        _aiNewModel.Value = string.Empty;
+        Invalidate();
+    }
+
+    private void RemoveAiModel(string modelId)
+    {
+        var current = SelectedAiProvider();
+        if (current is null) return;
+        Vm.Ai.RemoveModel(current.Id, modelId);
+        Invalidate();
+    }
+
+    private void SetAiModelEnabled(string modelId, bool enabled)
+    {
+        var current = SelectedAiProvider();
+        if (current is null) return;
+        Vm.Ai.SetModelEnabled(current.Id, modelId, enabled);
+        Invalidate();
+    }
+
+    private void BeginAiModelRename(string modelId)
+    {
+        var current = SelectedAiProvider();
+        var model = current?.Models.FirstOrDefault(m => m.Id == modelId);
+        if (model is null) return;
+        _aiRenamingModel.Value = modelId;
+        _aiRenameText.Value = model.Name;
+        Invalidate();
+    }
+
+    private void SetAiRenameText(string value) => _aiRenameText.Value = value;
+
+    private void ConfirmAiModelRename()
+    {
+        var current = SelectedAiProvider();
+        var modelId = _aiRenamingModel.Peek();
+        var name = _aiRenameText.Value.Trim();
+        if (current is not null && modelId.Length > 0 && name.Length > 0)
+        {
+            Vm.Ai.RenameModel(current.Id, modelId, name);
+        }
+        _aiRenamingModel.Value = string.Empty;
+        Invalidate();
+    }
+
+    private void CancelAiModelRename()
+    {
+        _aiRenamingModel.Value = string.Empty;
+        Invalidate();
+    }
+
+    private void ActivateAiModel(string modelId)
+    {
+        var current = SelectedAiProvider();
+        if (current is null) return;
+        Vm.Ai.Activate(current.Id, modelId);
+        Invalidate();
+    }
+
+    private bool IsAiModelActive(string modelId)
+    {
+        return Vm.Ai.ActiveProviderId == SelectedAiProviderId() && Vm.Ai.ActiveModelId == modelId;
+    }
+
+    private async void RunAiProbe()
+    {
+        var provider = SelectedAiProvider();
+        if (provider is null) return;
+        _aiProbeText.Value = T(Lang.SettingsPane.AiTestingConnection);
+        Invalidate();
+        var result = await Vm.Ai.ProbeProviderAsync(provider.Id);
+        _aiProbeStatus[provider.Id] = result.Ok ? "ok" : "fail";
+        _aiProbeText.Value = (result.Ok ? T(Lang.SettingsPane.AiProbeOk) : T(Lang.SettingsPane.AiProbeFailed)) + " · " + result.Detail;
+        RunOnUi(Invalidate);
+    }
+
+    private void OpenAiPanelFromSettings()
+    {
+        Close();
+        OpenAiAssistantRequested?.Invoke();
     }
 }
