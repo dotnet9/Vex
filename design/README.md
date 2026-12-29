@@ -13,7 +13,7 @@ node design/scripts/verify.cjs     # 静态检查：脚本可解析、引用文�
 
 ## 维护纪律（改 docs 后必读）
 
-- **修改 `docs-bundle/更新日志.md`、`docs-bundle/鸣谢.md` 或版本号后，必须依次运行**
+- **修改 `docs/bundle/更新日志.md`、`docs/bundle/鸣谢.md` 或版本号后，必须依次运行**
   `node design/scripts/sync.cjs`（重生成原型副本）→ `node design/scripts/verify.cjs`（门禁）；
   安装器内嵌另运行 `python scripts/installer/embed_changelog.py --regen` + 无参校验。
   三者数据源相同，漏跑任何一步都会在 CI 或安装器里出现逐字不一致（质量门禁同时校验版本与日志首节一致）。

@@ -55,7 +55,7 @@ public sealed class OutlineOverlayTests : IDisposable
             new WorkspaceRootsService(files),
             new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
             new AttachmentService());
-        var folder = _directory.CreateSubdirectory("演示文档");
+        var folder = _directory.CreateSubdirectory("samples");
         var path = Path.Combine(folder.FullName, "排版与写作.md");
         File.WriteAllText(path, "# 标题一\n\n## 标题二\n\n正文。\n");
         vm.OpenPathAsync(path).GetAwaiter().GetResult();

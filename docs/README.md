@@ -1,6 +1,6 @@
 # Vex 文档索引与编制规范
 
-本目录收录维刻 Vex 的需求、设计与验收文档。随包用户文档在 [docs-bundle/](../docs-bundle/)，界面样式唯一事实源在 [design/](../design/)，仓库工作约定见 [AGENTS.md](../AGENTS.md)。
+本目录收录维刻 Vex 的需求、设计与验收文档。随包用户文档在 [docs/bundle/](../docs/bundle/)，界面样式唯一事实源在 [design/](../design/)，仓库工作约定见 [AGENTS.md](../AGENTS.md)。
 
 ## 1 文档清单
 
@@ -34,7 +34,7 @@
 
 ### 2.2 单一事实源
 
-- 版本号只在 `Directory.Build.props` 与 `docs-bundle/更新日志.md` 维护，其他文档不钉版本号。
+- 版本号只在 `Directory.Build.props` 与 `docs/bundle/更新日志.md` 维护，其他文档不钉版本号。
 - 协作、提交与代码纪律以 [AGENTS.md](../AGENTS.md) 为唯一真值，本目录文档只引用不复制。
 - 界面样式事实只在 `design/` 原型；排版键位语义见[排版规范.md](排版规范.md)。
 
@@ -44,11 +44,11 @@
 
 ### 2.4 格式与门禁
 
-- 文档行尾随仓库统一；`docs-bundle/` 的更新日志与鸣谢带 UTF-8 BOM，属既有口径勿改动。
-- 修改 `docs-bundle/更新日志.md`、`docs-bundle/鸣谢.md` 或版本号后，必须依次运行 `node design/scripts/sync.cjs` 与 `node design/scripts/verify.cjs`（质量门禁逐字比对生成物）。
+- 文档行尾随仓库统一；`docs/bundle/` 的更新日志与鸣谢带 UTF-8 BOM，属既有口径勿改动。
+- 修改 `docs/bundle/更新日志.md`、`docs/bundle/鸣谢.md` 或版本号后，必须依次运行 `node design/scripts/sync.cjs` 与 `node design/scripts/verify.cjs`（质量门禁逐字比对生成物）。
 - 文件改名或增删时，应同步维护 `README.md`、`Vex.slnx` 与各文档互链。
 
 ## 3 修改流程
 
-1. 先定事实归属：产品需求与设计 → 本目录；随包用户文档 → `docs-bundle/`；AI 过程记录 → 仓外临时目录，不入仓。
+1. 先定事实归属：产品需求与设计 → 本目录；随包用户文档 → `docs/bundle/`；AI 过程记录 → 仓外临时目录，不入仓。
 2. 修改后运行 `node design/scripts/verify.cjs` 并自检全仓 Markdown 链接无断链。

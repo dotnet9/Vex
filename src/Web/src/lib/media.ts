@@ -59,9 +59,9 @@ export const media = (base: string) => {
     'outline-reading': '大纲导航与阅读跟随',
     'appearance-themes': '外观切换',
   };
-  const recording = recordings[base] ? `图片/${recordings[base]}.gif` : null;
+  const recording = recordings[base] ? `images/${recordings[base]}.gif` : null;
   if (recording && exists(recording)) return { src: assetUrl(recording), animated: true };
-  const current = currentShots[base] ? `图片/${currentShots[base]}.png` : null;
+  const current = currentShots[base] ? `images/${currentShots[base]}.png` : null;
   return current && exists(current)
     ? { src: assetUrl(current), animated: false }
     : pickMedia([`${base}.gif`, `${base}.png`]);

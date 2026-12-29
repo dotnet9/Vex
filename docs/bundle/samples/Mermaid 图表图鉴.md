@@ -1,6 +1,6 @@
 ﻿# Mermaid 图表图鉴
 
-![从 C# 文档模型到 Avalonia 界面](图片/dotnet-avalonia-pipeline.svg)
+![从 C# 文档模型到 Avalonia 界面](images/dotnet-avalonia-pipeline.svg)
 
 用图表说明 C# 对象、.NET 服务与 Avalonia 桌面交互，比把每个细节塞进一段话更容易阅读。本页收录当前渲染器支持的 33 类图表，每种保留一个可直接编辑的短示例。
 

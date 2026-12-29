@@ -109,8 +109,9 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
 
     public string FolderLabel(string name) => name switch
     {
-        "dev" => T(Lang.TemplateCenter.TemplateGroupDev),
-        "ops" => T(Lang.TemplateCenter.TemplateGroupOps),
+        "develop" => T(Lang.TemplateCenter.TemplateGroupDev),
+        "operations" => T(Lang.TemplateCenter.TemplateGroupOps),
+        "my" => T(Lang.TemplateCenterViewModel.TemplateGroupMy),
         _ => name,
     };
 
@@ -177,7 +178,7 @@ public sealed class TemplateCenterViewModel(WorkbenchViewModel workbench, Docume
         {
             var entry = mode == Mode.Edit ? Selected : null;
             Name = entry?.Name ?? (mode == Mode.Save ? _pendingName : null) ?? Path.GetFileNameWithoutExtension(workbench.FileName) ?? "";
-            Folder = entry?.Group ?? T(Lang.TemplateCenterViewModel.TemplateGroupMy);
+            Folder = entry?.Group ?? "my";
             Body = entry?.Body ?? (mode == Mode.Save ? _pendingBody : null) ?? workbench.Markdown;
             Keywords = entry is null ? "" : string.Join(", ", entry.Tags);
             if (mode == Mode.Save)

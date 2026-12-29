@@ -2,7 +2,7 @@
 
 C# 是语言，.NET 是运行平台与开发工具生态。这里围绕一个 Avalonia 文档工作区，观察类型、模式匹配、集合与异步如何配合。版本关系见 [.NET 历史与版本关系](.NET%20历史与版本关系.md)。
 
-![C# 语言篇封面](图片/csharp-cover.svg)
+![C# 语言篇封面](images/csharp-cover.svg)
 
 ## 用 record 表达不可变数据
 

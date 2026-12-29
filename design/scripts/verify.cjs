@@ -83,12 +83,12 @@ for (const asset of ['prototype/palettes.js','prototype/desktop-resources.js','p
 assert.equal(prototype.VexTypes.length, 13, 'Prototype exposes the thirteen finalized typographies');
 assert.equal(prototype.VexPalettes.length, 9, 'Prototype exposes the nine finalized palettes');
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/generated/documents-data.js'), 'utf8'), sandbox);
-for (const [key, file] of [['thanks','docs-bundle/鸣谢.md'], ['changelog','docs-bundle/更新日志.md']]) {
+for (const [key, file] of [['thanks','docs/bundle/鸣谢.md'], ['changelog','docs/bundle/更新日志.md']]) {
   assert.equal(sandbox.window.VexDocuments[key].text, fs.readFileSync(path.join(root, '..', file), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n'));
 }
 const changelog = sandbox.window.VexDocuments.changelog.text;
-const quickStart = path.resolve(root, '../docs-bundle/快速开始.md');
-const media = [...fs.readFileSync(quickStart, 'utf8').matchAll(/!\[[^\]]*\]\((图片\/[^)]+)\)/g)];
+const quickStart = path.resolve(root, '../docs/bundle/快速开始.md');
+const media = [...fs.readFileSync(quickStart, 'utf8').matchAll(/!\[[^\]]*\]\((images\/[^)]+)\)/g)];
 assert.ok(media.length >= 12, 'Quick start illustrates the supported workflows');
 for (const [, file] of media) {
   const content = fs.readFileSync(path.resolve(path.dirname(quickStart), file));
@@ -99,7 +99,7 @@ assert.ok(Array.isArray(sandbox.window.VexSamples), 'Samples data is generated')
 for (const sample of sandbox.window.VexSamples) {
   const file = path.resolve(root, sample.path);
   const sampleDir = sample.path.slice(0, sample.path.lastIndexOf('/') + 1);
-  const text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replaceAll('(图片/', '(' + sampleDir + '图片/');
+  const text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replaceAll('(images/', '(' + sampleDir + 'images/');
   assert.equal(sample.text, text, 'Prototype and packaged sample stay in sync: '+sample.name);
   for (const image of sample.text.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g))
     assert.ok(fs.existsSync(path.resolve(root, image[1])), 'Local sample image exists');

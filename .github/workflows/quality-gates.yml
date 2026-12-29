@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - 'design/**'
-      - 'docs-bundle/**'
+      - 'docs/bundle/**'
       - 'scripts/installer/**'
       - 'Directory.Build.props'
       - 'Directory.Packages.props'
@@ -37,16 +37,16 @@ jobs:
         run: |
           $version = ([regex]::Match((Get-Content Directory.Build.props -Raw), '<Version>([^<]+)</Version>')).Groups[1].Value
           if (-not $version) { throw 'Directory.Build.props is missing <Version>' }
-          $changelog = (Get-Content docs-bundle/更新日志.md -Raw) -replace '^﻿', ''
+          $changelog = (Get-Content docs/bundle/更新日志.md -Raw) -replace '^﻿', ''
           $pattern = '^## V' + [regex]::Escape($version) + '（[^）]+）'
-          if ($changelog -notmatch "(?m)$pattern") { throw "docs-bundle/更新日志.md has no section for version $version" }
+          if ($changelog -notmatch "(?m)$pattern") { throw "docs/bundle/更新日志.md has no section for version $version" }
           Write-Output "version $version has a changelog section"
       - name: Bundle documents exist
         shell: pwsh
         run: |
-          foreach ($file in @('docs-bundle/快速开始.md', 'docs-bundle/更新日志.md', 'docs-bundle/鸣谢.md')) {
+          foreach ($file in @('docs/bundle/快速开始.md', 'docs/bundle/更新日志.md', 'docs/bundle/鸣谢.md')) {
             if (-not (Test-Path $file)) { throw "bundle document missing: $file" }
           }
-          $samples = Get-ChildItem 'docs-bundle/演示文档' -Filter *.md
+          $samples = Get-ChildItem 'docs/bundle/samples' -Filter *.md
           if ($samples.Count -lt 8) { throw "demo documents missing: only $($samples.Count) found" }
-          if (-not (Test-Path 'docs-bundle/演示文档/图片/dotnet-avalonia-pipeline.svg')) { throw 'demo images missing' }
+          if (-not (Test-Path 'docs/bundle/samples/images/dotnet-avalonia-pipeline.svg')) { throw 'demo images missing' }

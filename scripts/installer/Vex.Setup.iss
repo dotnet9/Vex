@@ -10,7 +10,7 @@
 
 #define VexBrandDirectory ExtractFilePath(__PATHFILENAME__)
 
-#define VexChangelogPath ExtractFilePath(__PATHFILENAME__) + "..\..\docs-bundle\更新日志.md"
+#define VexChangelogPath ExtractFilePath(__PATHFILENAME__) + "..\..\docs/bundle\更新日志.md"
 
 #define VexWebsite "https://vex.codewf.com/"
 

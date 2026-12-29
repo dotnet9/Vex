@@ -29,8 +29,9 @@ public sealed class AiViewModelTests : IDisposable
 
     public void Dispose()
     {
-        SettingsIsolation.Begin();
         Directory.Delete(_workspace, recursive: true);
+        if (File.Exists(SettingsIsolation.StorePath)) File.Delete(SettingsIsolation.StorePath);
+        SettingsIsolation.Begin();
     }
 
     private static WorkbenchViewModel CreateVm()

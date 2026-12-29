@@ -51,7 +51,7 @@ public sealed class GalleryOverlayTests
                 new WorkspaceRootsService(files),
                 new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
                 new AttachmentService());
-            var folder = directory.CreateSubdirectory("演示文档");
+            var folder = directory.CreateSubdirectory("samples");
             foreach (var filename in new[] { "排版与写作" })
             {
                 File.WriteAllText(Path.Combine(folder.FullName, filename + ".md"), string.Empty);

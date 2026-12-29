@@ -4,7 +4,7 @@ public static class BundledDocuments
 {
     internal static string FolderOverride { get; set; } = string.Empty;
 
-    public static string SamplesFolder => Path.Combine(Folder, "演示文档");
+    public static string SamplesFolder => Path.Combine(Folder, "samples");
 
     public static string Folder
     {

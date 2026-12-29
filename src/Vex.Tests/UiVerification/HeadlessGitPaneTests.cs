@@ -250,7 +250,7 @@ public sealed class HeadlessGitPaneTests : IDisposable
                 new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
                 new AttachmentService());
             var sample = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "parity-sample.md"));
-            var folder = directory.CreateSubdirectory("演示文档");
+            var folder = directory.CreateSubdirectory("samples");
             foreach (var filename in new[] { ".NET 历史与版本关系", "Avalonia 跨平台之道", "C# 语言之美", "Mermaid 图表图鉴", "主题设计笔记", "图文与链接", "排版与写作", "数学与化学" })
                 File.WriteAllText(Path.Combine(folder.FullName, filename + ".md"), string.Empty);
             vm.MountRoot(folder.FullName);

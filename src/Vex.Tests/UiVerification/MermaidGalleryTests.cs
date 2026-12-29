@@ -50,7 +50,7 @@ public sealed class MermaidGalleryTests : IDisposable
 
     private static string GalleryMarkdown()
     {
-        var path = Path.Combine(AppContext.BaseDirectory, "docs", "演示文档", "Mermaid 图表图鉴.md");
+        var path = Path.Combine(AppContext.BaseDirectory, "docs", "samples", "Mermaid 图表图鉴.md");
         Assert.True(File.Exists(path), "gallery document missing: " + path);
         return File.ReadAllText(path);
     }

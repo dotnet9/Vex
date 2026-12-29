@@ -55,15 +55,15 @@ public sealed class TitleBarMenuProbeTests
                 foreach (var filename in filenames) File.WriteAllText(Path.Combine(folder.FullName, filename + ".md"), string.Empty);
                 vm.MountRoot(folder.FullName);
             }
-            AddRoot("演示文档", [".NET 历史与版本关系", "Avalonia 跨平台之道", "C# 语言之美", "Mermaid 图表图鉴", "主题设计笔记", "图文与链接", "排版与写作", "数学与化学"]);
+            AddRoot("samples", [".NET 历史与版本关系", "Avalonia 跨平台之道", "C# 语言之美", "Mermaid 图表图鉴", "主题设计笔记", "图文与链接", "排版与写作", "数学与化学"]);
             AddRoot("写作项目", ["写作路线图", "发布与元数据", "素材清单", "访谈纪要"]);
             var sample = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "parity-sample.md"));
-            var filePath = Path.Combine(directory.FullName, "演示文档", "排版与写作.md");
+            var filePath = Path.Combine(directory.FullName, "samples", "排版与写作.md");
             store.SaveAsync(filePath, sample).GetAwaiter().GetResult();
             if (scene == 16)
             {
-                recent.Record(Path.Combine(directory.FullName, "演示文档", "数学与化学.md"));
-                recent.Record(Path.Combine(directory.FullName, "演示文档", "图文与链接.md"));
+                recent.Record(Path.Combine(directory.FullName, "samples", "数学与化学.md"));
+                recent.Record(Path.Combine(directory.FullName, "samples", "图文与链接.md"));
                 recent.Record(filePath);
             }
             vm.SetLayout("instant");

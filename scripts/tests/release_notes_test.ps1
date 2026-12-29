@@ -23,9 +23,9 @@ try {
     Invoke-CheckedGit -C $checkout config user.name 'Release test'
     Invoke-CheckedGit -C $checkout config user.email 'release-test@example.invalid'
     Invoke-CheckedGit -C $checkout config core.autocrlf false
-    New-Item -ItemType Directory -Path (Join-Path $checkout 'docs-bundle') -Force | Out-Null
-    Set-Content -LiteralPath (Join-Path $checkout 'docs-bundle/更新日志.md') -Encoding utf8 -Value "# 更新日志`n`n## V1.2.30（2026-10-20）`n`n- 😄[新增]-错误版本内容`n- 🐛[修复]-正确版本内容（v1.2.3）`n- ❌[删除]-移除重复入口（v1.2.3）`n- 🔨[优化]-旧版内容（v1.2.2）"
-    Invoke-CheckedGit -C $checkout add docs-bundle/更新日志.md
+    New-Item -ItemType Directory -Path (Join-Path $checkout 'docs/bundle') -Force | Out-Null
+    Set-Content -LiteralPath (Join-Path $checkout 'docs/bundle/更新日志.md') -Encoding utf8 -Value "# 更新日志`n`n## V1.2.30（2026-10-20）`n`n- 😄[新增]-错误版本内容`n- 🐛[修复]-正确版本内容（v1.2.3）`n- ❌[删除]-移除重复入口（v1.2.3）`n- 🔨[优化]-旧版内容（v1.2.2）"
+    Invoke-CheckedGit -C $checkout add docs/bundle/更新日志.md
     Invoke-CheckedGit -C $checkout commit --quiet -m '无关提交标题'
     $tagBody = "Vex 1.2.3`n`n完整中文附注说明`n`n- 第一项`n- 第二项"
     $tagFile = Join-Path $fixture 'tag.md'

@@ -91,7 +91,7 @@ public sealed class SampleDocumentFlowTests : IDisposable
     public void OpenSamplesCommand_LoadsFirstSampleInApp()
     {
         var docs = _directory.CreateSubdirectory("docs");
-        var samples = docs.CreateSubdirectory("演示文档");
+        var samples = docs.CreateSubdirectory("samples");
         File.WriteAllText(Path.Combine(samples.FullName, "b-样例.md"), "# 乙");
         File.WriteAllText(Path.Combine(samples.FullName, "a-样例.md"), "# 甲样例正文");
         Vex.Core.Services.BundledDocuments.FolderOverride = docs.FullName;

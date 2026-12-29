@@ -26,15 +26,15 @@ jobs:
         run: dotnet build Vex.slnx -c Debug --nologo
 
       - name: Core tests
-        run: dotnet run --project tests/Vex.Core.Tests -c Debug --no-build 2>&1 | Tee-Object -FilePath core-tests.log
+        run: dotnet run --project src/Vex.Core.Tests -c Debug --no-build 2>&1 | Tee-Object -FilePath core-tests.log
         shell: pwsh
 
       - name: Export tests
-        run: dotnet run --project tests/Vex.Export.Tests -c Debug --no-build 2>&1 | Tee-Object -FilePath export-tests.log
+        run: dotnet run --project src/Vex.Export.Tests -c Debug --no-build 2>&1 | Tee-Object -FilePath export-tests.log
         shell: pwsh
 
       - name: Workbench tests
-        run: dotnet run --project tests/Vex.Tests -c Debug --no-build 2>&1 | Tee-Object -FilePath workbench-tests.log
+        run: dotnet run --project src/Vex.Tests -c Debug --no-build 2>&1 | Tee-Object -FilePath workbench-tests.log
         shell: pwsh
 
       - name: Emit failing test names

@@ -3,14 +3,14 @@
     "repo": "https://github.com/dotnet9/Vex",
     "repoPath": "../..",
     "slug": "vex",
-    "changelog": "docs-bundle/更新日志.md",
+    "changelog": "docs/bundle/更新日志.md",
     "logo": [
       "logo.svg",
       "logo.png",
       "logo.ico"
     ],
     "docRoots": [
-      "docs-bundle"
+      "docs/bundle"
     ],
     "extraDocs": [
       "README.md"
@@ -36,7 +36,7 @@
     "order": [
       "README.md",
       "快速开始.md",
-      "图片/截图说明.md",
+      "images/截图说明.md",
       "Markdown功能示例.md",
       "Markdown行内样式.md",
       "MCP接口.md",
@@ -79,7 +79,7 @@
       "Markdown行内样式.md": "Markdown 行内样式"
     },
     "exclude": [
-      "演示文档"
+      "samples"
     ]
   }
 }

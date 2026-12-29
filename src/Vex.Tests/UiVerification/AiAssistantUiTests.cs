@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using AwAUI;
 using AwAUI.Headless;
 using AwAUI.Platform;
+using AwAUI.Imaging;
 using AwAUI.Render;
 using AwAUI.Text;
 using AwAUI.Themes.Fluent;
@@ -29,10 +30,12 @@ public sealed class AiAssistantUiTests : IDisposable
     public AiAssistantUiTests()
     {
         SettingsIsolation.Begin();
+        if (File.Exists(SettingsIsolation.StorePath)) File.Delete(SettingsIsolation.StorePath);
     }
 
     public void Dispose()
     {
+        if (File.Exists(SettingsIsolation.StorePath)) File.Delete(SettingsIsolation.StorePath);
         SettingsIsolation.Begin();
     }
 
@@ -138,6 +141,128 @@ public sealed class AiAssistantUiTests : IDisposable
     }
 
     [Fact]
+    public void CapturesAiSurfacesWhenRequested()
+    {
+        var outDir = Environment.GetEnvironmentVariable("VEX_AI_CAPTURE");
+        if (string.IsNullOrWhiteSpace(outDir))
+        {
+            Assert.Skip("Set VEX_AI_CAPTURE to capture AI surface screenshots.");
+            return;
+        }
+        Directory.CreateDirectory(outDir);
+        var directory = Directory.CreateTempSubdirectory("vex-ai-shot-");
+        try
+        {
+            var vm = CreateVm(directory.FullName);
+            SeedActiveProvider(vm, "prov", "供应商 A");
+            vm.Ai.AddModel(vm.Ai.Providers[0].Id, "m-small", "demo-small");
+            vm.Store.CommitContent("# 演示标题\n\n正文段落，用于浮窗消息渲染对照。\n");
+
+            var platform = new HeadlessPlatform { DefaultScale = 1 };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(360, 560) });
+            using var renderer = new SoftwareRenderBackend();
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            UIRoot? appRoot = null;
+            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    appRoot = host.Root;
+                    host.Root.Clock = _clock;
+                    host.UseFluentTheme();
+                }
+            };
+            using var session = lifetime.Attach(new AiPreview(vm), []);
+            Pump(platform, appRoot!, 12);
+
+            void Snap(string name)
+            {
+                for (var i = 0; i < 10; i++)
+                {
+                    _clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                    appRoot!.RunFrame();
+                }
+                Assert.NotNull(window.Framebuffer);
+                PngCodec.Save(window.Framebuffer, Path.Combine(outDir, name + ".png"));
+            }
+
+            Snap("ai-window-light");
+            vm.Ai.RunQuickActionAsync("summarize", AiContextMode.Document).Wait();
+            Snap("ai-window-stream-done");
+            VmThemeSet(vm, "dark");
+            Snap("ai-window-dark");
+            VmThemeSet(vm, "light");
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void CapturesAiSettingsWhenRequested()
+    {
+        var outDir = Environment.GetEnvironmentVariable("VEX_AI_CAPTURE");
+        if (string.IsNullOrWhiteSpace(outDir))
+        {
+            Assert.Skip("Set VEX_AI_CAPTURE to capture AI settings screenshots.");
+            return;
+        }
+        Directory.CreateDirectory(outDir);
+        var directory = Directory.CreateTempSubdirectory("vex-ai-shot-");
+        try
+        {
+            var workVm = CreateVm(directory.FullName);
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            SeedActiveProvider(workVm, "prov", "供应商 A");
+            var workPlatform = new HeadlessPlatform { DefaultScale = 1 };
+            var workWindow = (HeadlessWindow)workPlatform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
+            using var workRenderer = new SoftwareRenderBackend();
+            UIRoot? workRoot = null;
+            var workLifetime = new SingleViewApplicationLifetime(workWindow, workPlatform, workRenderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    workRoot = host.Root;
+                    workRoot.Clock = _clock;
+                    host.UseFluentTheme();
+                }
+            };
+            using var workSession = workLifetime.Attach(new WorkbenchPreview(workVm), []);
+            for (var i = 0; i < 12; i++)
+            {
+                _clock.Advance(workPlatform.FrameInterval);
+                workPlatform.RunFrame();
+                workRoot!.RunFrame();
+            }
+            Click(workWindow, workRoot!.RootElement.ByClass("rail-bottom"));
+            for (var i = 0; i < 8; i++)
+            {
+                _clock.Advance(workPlatform.FrameInterval);
+                workPlatform.RunFrame();
+                workRoot!.RunFrame();
+            }
+            var tabs = workRoot.RootElement.CollectByClass("pref-tab");
+            Click(workWindow, tabs[7]);
+            for (var i = 0; i < 10; i++)
+            {
+                _clock.Advance(workPlatform.FrameInterval);
+                workPlatform.RunFrame();
+                workRoot!.RunFrame();
+            }
+            Assert.NotNull(workWindow.Framebuffer);
+            PngCodec.Save(workWindow.Framebuffer, Path.Combine(outDir, "ai-settings-light.png"));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    private static void VmThemeSet(WorkbenchViewModel vm, string mode) => vm.ThemeService.Set(mode);
+
+    [Fact]
     public void AiSettings_ProviderAndModelCrud_RendersAndPersists()
     {
         var directory = Directory.CreateTempSubdirectory("vex-ai-crud-");
@@ -189,6 +314,7 @@ public sealed class AiAssistantUiTests : IDisposable
 
             vm.Ai.RenameModel(providerId, "m-large", "demo-large-renamed");
             Pump(platform, appRoot!, 8);
+            Assert.Contains("demo-large-renamed", vm.Ai.Providers[0].Models[0].Name);
             Assert.Contains("demo-large-renamed", appRoot.RootElement.CollectByClass("ai-model-row")[0].TextContent);
 
             var switches = appRoot.RootElement.CollectByClass("ai-model-row")[0].CollectByClass("pref-switch");
@@ -202,15 +328,17 @@ public sealed class AiAssistantUiTests : IDisposable
 
             vm.Ai.Activate(providerId, "m-large");
             Pump(platform, appRoot!, 8);
-            Assert.Single(appRoot.RootElement.CollectByClass("ai-model-active"));
+            Assert.Equal("m-large", vm.Ai.ActiveModelId);
+            Assert.Single(appRoot.RootElement.CollectByClass("ai-provider-del"));
+            Assert.Single(appRoot.RootElement.CollectByClass("ai-model-del"));
+            Assert.Single(appRoot.RootElement.CollectByClass("rail-item"), el => el.GetAttribute("aria-label")?.Contains("AI") == true);
 
-            var modelActions = appRoot.RootElement.CollectByClass("ai-model-row")[0].CollectByClass("pref-choice");
-            Assert.True(modelActions.Count >= 2, "模型行应包含重命名与删除按钮");
-            Click(window, modelActions[1]);
+            var delButton = appRoot.RootElement.CollectByClass("ai-model-row")[0].CollectByClass("ai-model-del").First();
+            Click(window, delButton);
             Pump(platform, appRoot!, 8);
             Assert.Empty(vm.Ai.Providers[0].Models);
 
-            Click(window, appRoot.RootElement.ByClass("ai-del-provider"));
+            Click(window, appRoot.RootElement.CollectByClass("ai-provider-row").First().CollectByClass("ai-provider-del").First());
             Pump(platform, appRoot!, 8);
             Assert.Empty(vm.Ai.Providers);
             Assert.Empty(appRoot.RootElement.CollectByClass("ai-provider-row"));

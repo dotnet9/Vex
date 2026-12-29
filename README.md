@@ -13,11 +13,11 @@
 ## 截图
 
 <div align="center">
-<img src="docs-bundle/图片/工作区与大纲.png" width="720" alt="工作区与大纲" />
+<img src="docs/bundle/图片/工作区与大纲.png" width="720" alt="工作区与大纲" />
 <p><sub>文件列表 + 即时编辑 + 大纲导航</sub></p>
-<img src="docs-bundle/图片/源码对照.png" width="720" alt="源码对照" />
+<img src="docs/bundle/图片/源码对照.png" width="720" alt="源码对照" />
 <p><sub>源码与实时预览分屏</sub></p>
-<img src="docs-bundle/图片/思维导图.png" width="720" alt="思维导图" />
+<img src="docs/bundle/图片/思维导图.png" width="720" alt="思维导图" />
 <p><sub>文章结构思维导图</sub></p>
 </div>
 
@@ -39,7 +39,7 @@
 
 ## 安装
 
-从 [Releases](https://github.com/dotnet9/Vex/releases) 下载安装包或绿色版，详细步骤见 [快速开始](docs-bundle/快速开始.md)。
+从 [Releases](https://github.com/dotnet9/Vex/releases) 下载安装包或绿色版，详细步骤见 [快速开始](docs/bundle/快速开始.md)。
 
 ## 命令行
 
@@ -60,7 +60,7 @@ vex git push main
 
 ## 文档
 
-- [快速开始](docs-bundle/快速开始.md)
+- [快速开始](docs/bundle/快速开始.md)
 - [需求文档](docs/需求文档.md)
 - [概要设计](docs/概要设计.md)
 - [详细设计](docs/详细设计.md)

@@ -29,7 +29,7 @@ if ($LASTEXITCODE -eq 0) {
     }
 }
 if ([string]::IsNullOrWhiteSpace($body)) {
-    $updateLog = Join-Path $root 'docs-bundle/更新日志.md'
+    $updateLog = Join-Path $root 'docs/bundle/更新日志.md'
     if (Test-Path -LiteralPath $updateLog -PathType Leaf) {
         $lines = [Collections.Generic.List[string]]::new()
         $groupVersion = ''

@@ -2,9 +2,9 @@
 
 Avalonia 为 .NET 桌面应用提供声明式布局、属性绑定、模板与跨平台渲染。本文以文档工作区为例说明职责划分；目标是 Windows、macOS 和 Linux 桌面，不涉及移动端布局。
 
-![从文档状态到 Avalonia 视图的流程](图片/dotnet-avalonia-pipeline.svg)
+![从文档状态到 Avalonia 视图的流程](images/dotnet-avalonia-pipeline.svg)
 
-![Avalonia 篇封面](图片/avalonia-cover.svg)
+![Avalonia 篇封面](images/avalonia-cover.svg)
 
 ## 把窗口拆成可以理解的视图
 

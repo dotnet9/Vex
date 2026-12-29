@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ISS_PATH = ROOT / 'scripts' / 'installer' / 'Vex.Setup.iss'
-MD_PATH = ROOT / 'docs-bundle' / '更新日志.md'
+MD_PATH = ROOT / 'docs/bundle' / '更新日志.md'
 FUNC_HEAD = 'function VChangelogEmbedded: String;'
 MAX_STATEMENT = 1200
 

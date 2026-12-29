@@ -67,11 +67,11 @@ public sealed class UpdateOverlayTests
     {
         Assert.True(TryFindRepoRoot(out var root), "repository root not found");
         var source = UpdateController.ParseNewerReleases(
-            File.ReadAllText(Path.Combine(root, "docs-bundle", "更新日志.md")), "0", MarkersFor("zh-CN"));
+            File.ReadAllText(Path.Combine(root, "docs/bundle", "更新日志.md")), "0", MarkersFor("zh-CN"));
         Assert.NotEmpty(source);
         foreach (var culture in new[] { "zh-Hant", "en-US", "ja-JP" })
         {
-            var path = Path.Combine(root, "docs-bundle", $"更新日志-{culture}.md");
+            var path = Path.Combine(root, "docs/bundle", $"更新日志-{culture}.md");
             Assert.True(File.Exists(path), "missing " + culture);
             var localized = UpdateController.ParseNewerReleases(File.ReadAllText(path), "0", MarkersFor(culture));
             Assert.Equal(source.Count, localized.Count);
