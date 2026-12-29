@@ -5,6 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="AwAUI" Version="0.3.28" />
+    <PackageVersion Include="VC-LTL" Version="5.3.1" />
+    <PackageVersion Include="YY-Thunks" Version="1.2.4-beta.2" />
     <PackageVersion Include="AwAUI.Arc.Editor.Controls" Version="0.3.11" />
     <PackageVersion Include="AwAUI.Arc.Markdown" Version="0.3.11" />
     <PackageVersion Include="AwAUI.Arc.StreamMark" Version="0.3.11" />

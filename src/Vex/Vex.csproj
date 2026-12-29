@@ -3,6 +3,7 @@
     <OutputType Condition="'$(AwAUIHarmonyOS)' == 'true'">Library</OutputType>
     <OutputType Condition="'$(AwAUIHarmonyOS)' != 'true'">WinExe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
+    <TargetFramework Condition="'$(RuntimeIdentifier)' != '' And $(RuntimeIdentifier.StartsWith('win'))">net11.0-windows</TargetFramework>
     <RootNamespace>Vex</RootNamespace>
     <AssemblyName>Vex</AssemblyName>
     <ApplicationIcon>..\..\logo.ico</ApplicationIcon>
@@ -34,6 +35,8 @@
 
     <PackageReference Include="CodeWF.Toolkit.EventBus" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="VC-LTL" />
+    <PackageReference Include="YY-Thunks" />
   </ItemGroup>
   <ItemGroup>
     <None Update="I18n\Vex_zh-CN.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="i18n\Vex_zh-CN.json" />

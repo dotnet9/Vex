@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <TargetFramework Condition="'$(RuntimeIdentifier)' != '' And $(RuntimeIdentifier.StartsWith('win'))">net11.0-windows</TargetFramework>
     <OutputType>Exe</OutputType>
     <AssemblyName>vex</AssemblyName>
     <PackageId>Vex.Console</PackageId>
@@ -11,5 +12,7 @@
     <ProjectReference Include="../Vex.Git/Vex.Git.csproj" />
     <Compile Include="../Vex/Cli/GitCli.cs" Link="GitCli.cs" />
     <Compile Include="../Vex/Cli/Commands.cs" Link="Commands.cs" />
+    <PackageReference Include="VC-LTL" />
+    <PackageReference Include="YY-Thunks" />
   </ItemGroup>
 </Project>
