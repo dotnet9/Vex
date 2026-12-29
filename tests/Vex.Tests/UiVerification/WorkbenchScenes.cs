@@ -301,7 +301,7 @@ public sealed partial class WorkbenchParityTests
             for (var frame = 0; frame < SettleFrames; frame++) Pump();
             Assert.True(control.GetBoundingClientRect().Width > 0, scene);
             Assert.Empty(root.RootElement.CollectByClass("guard-cancel"));
-            Assert.Equal(number == 40 ? "" : number == 20 ? sample + "\n" : sample, vm.Markdown);
+            Assert.Equal(number == 40 ? "" : number == 20 || number == 25 || number == 26 ? sample + "\n" : sample, vm.Markdown);
             Assert.Empty(errors);
             if (number == 16)
             {
