@@ -196,6 +196,1544 @@ Mermaid 图表在阅读和即时编辑中均可单击展开上方源码卡片并
 
 问题报告见 [贡献与安全](https://github.com/dotnet9/Vex/blob/main/docs/贡献与安全.md)，当前验证覆盖和限制见 [验收与已知限制](https://github.com/dotnet9/Vex/blob/main/docs/验收与已知限制.md)。
 
+## 快速开始(docs/bundle/快速开始.md)
+
+# Vex 快速开始
+
+维刻 Vex · 写下想法，看见脉络。本文覆盖 2.4.1.0 的安装、写作、偏好和备份；学习源码从 [文档入口](https://github.com/dotnet9/Vex/blob/main/docs/仓库学习文档.md) 开始。
+
+## 1. 安装与升级
+
+从 [GitHub Releases](https://github.com/dotnet9/Vex/releases/latest) 下载系统和架构对应的安装包与 `.sha256`，核对后安装。
+
+| 平台 | 正式文件名 | 安装方式 |
+| --- | --- | --- |
+| Windows x64 | `Vex-v<版本>-win-x64-setup.exe` | 当前用户安装，可选桌面快捷方式及 Markdown 打开候选 |
+| Linux x64 / arm64 | `Vex-v<版本>-linux-x64.deb` / `Vex-v<版本>-linux-arm64.deb` | Debian 包管理器，架构分别为 amd64 / arm64 |
+| macOS Intel / Apple Silicon | `Vex-<版本>-osx-x64.dmg` / `Vex-<版本>-osx-arm64.dmg` | 挂载，将 Vex.app 拖到 Applications，复制结束后推出镜像 |
+
+正式交付为上述五个 RID 的 NativeAOT 安装包。签名、Gatekeeper 及系统兼容性以对应版本说明和实机结果为准。浏览器安装原型仅用于演示。
+
+Windows 关联选项注册 `.md`、`.markdown`、`.mdown` 的打开候选与右键入口，尊重系统默认应用选择；可在系统设置中选择默认程序。取消该选项后，应用启动不会自行重新注册。旧全用户安装的迁移和异常处理见 [安装与发布](https://github.com/dotnet9/Vex/blob/main/docs/安装与发布.md)。
+
+从帮助菜单或关于界面检查更新。应用匹配安装包并验证 SHA256；Windows 等待安装器窗口就绪后才请求退出，安装前处理未保存内容。Linux、macOS 的复制、授权与替换由系统完成。
+
+## 2. 开始写作
+
+1. 从“文件 / 新建”开始，或打开已有文件。支持 `.md`、`.markdown`、`.mdown`、`.txt`。
+2. 打开文件夹可浏览和筛选目录；直接打开单个文件时也会加载同目录文档。每个进程始终只有一份当前文档，切换文件会同步所有视图。
+3. 首次启动默认源码模式；在顶部布局菜单选择“即时编辑”后，点击正文即可直接输入，应用会记住你的选择。`Ctrl+Enter` 完成本块，`Esc` 取消本块修改。代码块编辑时可在下方修改语言。需要完整 Markdown 时切换“源码”。
+4. 网页内容粘贴优先将剪贴板 HTML 转为 Markdown，无 HTML 时回落普通文本。格式工具可插入标题、列表、链接、图片、代码和表格。
+5. `Ctrl+F` 查找，`Ctrl+H` 替换，支持大小写、整词、正则、计数与循环提示；`Enter` 或 `F3` 下一个，`Shift+Enter` 或 `Shift+F3` 上一个。
+6. 保存或另存为；取消目的地不会视为保存成功。新文档使用默认编码和换行，已有文档保留其实际编码与原文换行。
+
+![工作区：左侧文件列表、中间即时编辑正文、右侧文档大纲](images/工作区与大纲.png)
+
+![查找与替换：命中计数、上一个与下一个、替换与全部替换、大小写 / 整词 / 正则开关](images/查找与替换.png)
+
+首次练习可另存 [Markdown 功能示例](https://github.com/dotnet9/Vex/blob/main/docs/Markdown功能示例.md)。源码和即时编辑共用正文撤销历史，筛选、查找、章节表单等输入框有自己的文本撤销。
+
+“文件 / 演示文档”会在新的 Vex 进程中打开随程序发布的 `docs/samples` 目录，包含 .NET 历史与版本关系、C# 语言、Avalonia 跨平台、排版、图文、数学与化学、Mermaid 图表、主题设计八份文档。本地插图无需联网；文件列表、目录折叠、编辑和另存为都使用普通文档流程。
+
+“帮助 / 更新日志”和“帮助 / 鸣谢”会启动新的 Vex 进程，打开随应用发布的文档。“关于”里的更新日志使用同一入口。新窗口沿用普通文档的编辑、保存、另存为和关闭流程；当前窗口的内容保持原状。
+
+Mermaid 图表在阅读和即时编辑中均可单击展开上方源码卡片并立即输入；改完点击正文会提交并收起源码，阅读位置保持。源码视图可编辑同一份围栏代码。随包图鉴包含 33 类图表，其中包括 Venn、TreeView 与自建扩展家族示例。
+
+## 3. 结构、布局与演示
+
+> 2026-11-08 采集：以下动图展示的菜单与阅读大纲修复纳入 1.21.1.2；采集时版本元数据为 1.21.1.1，安装包以对应 GitHub Release 为准。
+
+![在即时、源码对照、阅读和导图间切换](images/四视图切换.gif)
+
+阅读模式中，点击大纲章节会定位到对应标题；点击已选中的章节也可再次定位。大纲列表支持 Enter / Space 激活。滚动阅读时，当前章节高亮随视口更新；它不会反向触发导航，也不会抢正文的键盘焦点。鼠标位于大纲或大纲正在接收键盘操作时，不主动滚动大纲列表。
+
+![大纲点击定位与阅读位置跟随](images/大纲导航与阅读跟随.gif)
+
+顶部中央布局入口提供即时、源码、阅读、导图、源码＋阅读、源码＋导图、即时＋导图、三视图八种组合。布局和排版面板选择后保持展开，按 Esc 或点击外部关闭。源码和即时输入全局互斥。当前界面未开放单独分离视图的入口；“文件 / 新建窗口”打开的是完整的新工作区。阅读与导图视图的右下角有悬浮缩放坞：拖动条调整正文缩放或导图倍率，百分比只在拖动时以气泡浮出，滚轮与平移同样回写拖动条。
+
+![选择视图：八种布局组合的画廊面板](images/布局切换.png)
+
+![源码＋阅读：左半改写 Markdown，右半同步呈现排版](images/源码对照.png)
+
+左侧为文件列表，右侧为文档大纲，两侧均可用标题栏关闭按钮收起；字数与缩放工具悬浮在右下角。点击大纲定位，导图节点支持重命名和章节操作：双击 / F2 改标题，Enter 新建同级，Tab 新建子章；工具栏、详情和拖动调整层级与顺序。移动携带子章，删除需要确认，正文修改可撤销。
+
+![思维导图：按标题与段落摘要展开的文章结构](images/思维导图.png)
+
+文件夹和大纲折叠、树 / 列表、排序、宽度、辅助页签和布局会记入配置。搜索临时显示折叠项，清除搜索后恢复主动折叠状态。
+
+点击“演示”或 `F6` 进入正文 / 文档大纲 / 导图；`D / O / M` 切换模式，左右键或 PageUp / PageDown 翻节，`+ / -` 或右下角缩放坞拖动条调整倍率（10% 一档，旁边按钮还原进入时的大小），阅读 / 导图切换胶囊与缩放坞悬浮在底部同一根轴线上。导图可平移、缩放、折叠，双击或 Enter 进入章节。`Esc` 或 `F6` 退出，恢复原布局与全文位置。
+
+![演示模式：整屏正文配右侧文档大纲](images/演示模式.png)
+
+“帮助 / 新手引导”提供六步临时演练，完成或跳过后恢复原文、历史和布局。演练中的副本与正式文章分开保存。
+
+单阅读正文的宽度会随当前窗口扩展，最大为当前显示器宽度的一半，并考虑 DPI 与内容缩放；源码＋预览等组合布局保留各自的栏宽规则。
+
+## 4. 外观与偏好
+
+标题栏外观入口选择浅色、深色、跟随系统及 **9 套配色**；正文排版面板提供 **13 套独立效果卡片**。推荐与全部方案都可达，方向键只浏览，确认或点击才应用。界面语言为简体中文、繁体中文、英文、日文。
+
+![外观：界面密度、明暗模式与九套配色](images/外观与配色.png)
+
+![正文排版：十三套效果卡片与渲染密度](images/正文排版.png)
+
+从左下角“设置”或 `Ctrl+,`（macOS `⌘+,`）进入通用与文件、编辑器、图片、外观、导出、MCP 六类设置。常规偏好自动保存，MCP 设置需点击保存后生效。
+
+![偏好设置：通用与文件页](images/偏好设置.png)
+
+- 正文和代码字号、缩进、换行、语法、内容缩放和字数独立设置，不重写正文。正文按规则 §11 的 13 / 15 / 17 档渲染，默认 15px。
+- 内容缩放（50–200%）、导图倍率（1–200%）与演示倍率（100–250%）各记各的，跨会话保留；改一处不动其它。
+- 图片可复制到文档资源目录并使用相对路径，同名不同内容生成新文件。移动文章时同时移动附件。
+- 动效可关闭；预览水印与导出水印独立。MCP 默认关闭，连接和权限见 [MCP 接口](../docs/MCP接口.md)。
+
+## 5. 保存、草稿与外部变更
+
+自动保存默认关闭。开启后只写已有路径、且磁盘内容仍等于上次保存基线的文档；未命名文档仍需手动保存。恢复草稿默认启用，用于异常中断恢复，不能取代正式保存和备份。
+
+保存、导出或草稿失败会保留正文并持续提示，可分别重试；取消不显示成功。自动保存关闭时，发现外部变化后可先比较，再选择保留当前、另存副本或载入外部版本；开启自动保存时，外部文件变更会自动载入。两种情况下均可通过撤销找回载入前的内容。恢复草稿先预览全文，再创建独立未保存文档，不直接覆盖来源文件。
+
+关闭和切换遇到未保存内容时按提示保存、放弃或取消。正常关闭时，保存成功或明确放弃后会清理本会话草稿，下次启动不提示恢复；取消关闭会继续保留编辑。异常退出留下的草稿才会触发恢复提示，清理失败时不能假报正常退出成功。当前手动保存不是完整事务备份，重要资料应另行备份。
+
+## 6. 导出与分享
+
+“文件 / 导出”支持 Markdown、HTML、PDF、PNG、Word（.docx）；可设置默认格式、目录、HTML 样式、PDF 纸张和边距、水印。导出生成副本，不改变原文未保存状态。PDF 正文选择、附件嵌入、离线查看及复杂图表应实际打开目标文件检查。
+
+![导出设置：导出后打开、PDF 纸张与边距、HTML 排版](images/导出设置.png)
+
+“文件 / 复制到公众号、知乎、稀土掘金”写入富 HTML 剪贴板，再手动粘贴到网页编辑器。网站可能过滤样式，检查目标呈现后再发布；复制操作不会自动对外发布文章。
+
+## 7. 数据位置与备份
+
+| 数据 | 当前位置 / 解析规则 | 备份建议 |
+| --- | --- | --- |
+| Markdown 与附件 | 用户选择的目录 | 复制整个目录，保留相对路径 |
+| 偏好与折叠状态 | `AppConfigHelper.GetDefaultConfigPath()` 解析的 XML，可为程序旁 `.config` / `.dll.config` | 关闭应用后确认实际位置再复制，不假定统一在用户目录 |
+| 最近文件 | `LocalApplicationData/CodeWF/Vex/recent-files.txt` | 按需备份，仅含导航记录 |
+| 恢复草稿 | `LocalApplicationData/Vex/Drafts`，Windows 通常 `%LOCALAPPDATA%\Vex\Drafts` | 关闭应用后复制，恢复后及时另存 Markdown |
+| MCP 审计 | `LocalApplicationData/Vex/mcp-audit.jsonl` 及轮转文件 | 按需保存并脱敏 |
+
+各系统特殊目录由运行时解析。MCP 令牌的存储与脱敏要求见 [MCP 接口](../docs/MCP接口.md)；分享配置、日志、环境变量和备份前先脱敏。随包快速开始、更新日志和鸣谢属于程序资源，不是个人文档。
+
+问题报告见 [贡献与安全](https://github.com/dotnet9/Vex/blob/main/docs/贡献与安全.md)，当前验证覆盖和限制见 [验收与已知限制](https://github.com/dotnet9/Vex/blob/main/docs/验收与已知限制.md)。
+
+## CLI(docs/CLI.md)
+
+# Vex 命令行（CLI）
+
+发布包 `cli` 目录提供独立的 `vex` 可执行文件；把该目录加入 PATH 即可在控制台执行。主程序可执行文件（Windows 为 `Vex.exe`，Linux 与 macOS 为 `Vex`）同样接受 `git` / `convert` / `export` / `wechat` 命令与下述内部参数；`open` 与文件路径参数按图形界面启动规则处理。命令执行后不启动界面（`open`、`new` 除外），结果以带前缀的行输出到控制台。
+
+退出码：`0` 成功，`1` 执行失败（stderr 输出 `VEX-ERROR` / `GIT-ERROR` / `MCP-BRIDGE-ERROR` 前缀），`2` 用法错误（stderr 打印用法）。成功结果输出机器可读前缀：转换与新建输出 `VEX-OUTPUT <路径>`，Git 输出 `GIT-STATUS`、`GIT-CHANGE`、`GIT-DIFF`、`GIT-COMMIT`、`GIT-BRANCH`、`GIT-EXEC` 行并以 `GIT-STATUS PASS`、`GIT-LOG PASS` 等结尾。
+
+## 命令一览
+
+| 命令 | 说明 |
+| --- | --- |
+| `vex help`（`--help`、`-h` 等价） | 显示用法 |
+| `vex version`（`--version` 等价） | 显示程序集版本号 |
+| `vex git [-C <仓库>] status` | 分支、领先 / 落后与变更列表 |
+| `vex git [-C <仓库>] log [-n <1–500>]` | 提交历史，缺省 30 条 |
+| `vex git [-C <仓库>] diff [路径]` | 工作区改动补丁；无路径时输出全部变更 |
+| `vex git [-C <仓库>] commit -m <说明> (--all \| -- <路径>...)` | 提交全部或指定路径 |
+| `vex git [-C <仓库>] push [分支]` | 推送当前或指定分支 |
+| `vex git [-C <仓库>] pull` | 拉取并快进合并 |
+| `vex git [-C <仓库>] branch [<名称>]` | 列出本地分支；带名称时创建 |
+| `vex git [-C <仓库>] tag <名称>` | 创建标签 |
+| `vex git [-C <仓库>] push-tag <名称>` | 推送标签 |
+| `vex git [-C <仓库>] push --tag <名称>` | 推送标签的等价写法 |
+| `vex convert <输入.md/.markdown/.mdown/.txt> <输出.html/.docx/.png/.pdf> [--force]` | 按输出扩展名转换 Markdown |
+| `vex convert <输入.html/.htm> <输出.md/.markdown> [--force]` | HTML 反向转 Markdown |
+| `vex export <输入.md> [-f html\|pdf\|docx\|png] [-o 输出] [--force]` | 导出单文件副本 |
+| `vex wechat <输入.md> [输出.html \| -o 输出.html] [--target wechat\|zhihu\|juejin] [--theme <排版键>]` | 生成面向自媒体的排版 HTML 文件 |
+| `vex new [file.md]` | 无参数新建文档窗口；带 `.md` / `.markdown` / `.mdown` / `.txt` 名创建空文件 |
+| `vex open <路径>` | 在 Vex 窗口中打开文件 |
+
+`-C` 缺省为当前目录，向上查找仓库根；`log -n` 数量限 1–500。`convert` 与 `export` 同目录临时文件写入后原子替换，自动创建输出目录；目标已存在且无 `--force` 时输出 `VEX-EXISTS` 并以退出码 1 结束。`export` 格式依次取 `-f` / `--format`、输出扩展名，再缺省 `html`；`wechat` 输出缺省为输入同名 `.wechat.html`，`--theme` 使用应用正文排版键。`new` 对已存在文件按冲突失败处理。`vex new`（无参数）与 `vex open` 在已有运行实例时直接转发并退出，否则拉起同发布包的主程序；`vex` 遇到非命令参数打印用法退出，主程序则按图形界面规则把文件路径转发给运行实例。
+
+## 示例
+
+```bash
+# 查看仓库状态与最近 20 条提交
+vex git status
+vex git -C ~/works/notes log -n 20
+
+# 提交指定路径并推送
+vex git commit -m "docs: fix typos" -- docs/a.md
+vex git push main
+
+# 转换、导出与自媒体 HTML
+vex convert 报告.md 报告.docx
+vex export 文章.md -f pdf -o out/文章.pdf
+vex wechat 文章.md -o 文章.公众号.html --target wechat
+
+# 新建文档并在 Vex 中打开
+vex new 随笔.md
+vex open 随笔.md
+```
+
+## Git 凭据与语言
+
+- HTTPS 远程推送 / 拉取使用环境变量 `VEX_GIT_PAT` 作为访问令牌（用户名 = 令牌，密码为空）；SSH 远程及 libgit2 推送失败时回退系统 `git` 命令。
+- Git 输出文案跟随应用已保存的界面语言设置。
+
+## 主程序内部参数
+
+| 参数 | 说明 |
+| --- | --- |
+| `--git-run <仓库> <动作> [参数] [路径CSV]` | `vex git` 的内部执行形态；动作为 `status` / `commit` / `diff` / `push` / `pull` / `branch` / `tag` / `push-tag` / `log`，`commit` 的路径以逗号分隔 |
+| `--mcp-bridge [端口] [令牌]` | MCP stdio 桥接，见 [MCP 接口](MCP接口.md) |
+| `--verify-runtime <目录>` | NativeAOT 发布自检：校验随包文档、模板、图标与三工程 × 四语资源后向指定目录写 `verify-runtime.txt` |
+| `--software` | 禁用 GPU 渲染启动界面 |
+| `--devtools` | 启动时打开开发工具面板 |
+
+经主程序执行时，运行日志（含 CLI 异常）与图形界面共用本地应用数据 `Vex/logs` 目录的按日滚动文件。
+
+## MCP 接口(docs/MCP接口.md)
+
+# MCP 使用与接口说明
+
+Vex 内置本机 MCP 服务，让支持该连接方式的 AI 客户端读取、编辑和保存当前 Markdown 文档。本文是工具契约、连接方式与安全机制的唯一登记处，与当前源码逐项对应。
+
+## 启用与连接
+
+1. 在设置 → MCP 的「服务」页生成访问令牌、选择端口与授权范围。
+2. 点击「启用」，状态显示运行中及端点地址；仅监听本机回环地址 127.0.0.1，端口限 1024–65535，默认 17891。端口被占用时启动失败并提示更换；修改端口须停用后重新启用生效。
+3. 在「客户端」页复制 HTTP 或 stdio 桥接配置，填入 AI 客户端；HTTP 页签内置「测试连接」与「读取当前文档」探针，stdio 页签内置「写入测试」探针。
+4. 先用只读工具验证，再放开写操作。
+
+独立文档预览窗口不提供 MCP 服务；新手引导进行中所有工具直接失败。
+
+端点为 `http://127.0.0.1:<端口>/mcp/`，仅接受 HTTP POST JSON-RPC：路径不符返回 404，令牌不符返回 401，请求体超过 1 MiB 返回 413，响应一律 `application/json`。服务默认关闭。
+
+## 客户端配置
+
+「客户端」页按已保存的服务地址与令牌生成以下两种形态，可一键复制；修改服务设置后先保存再复制。
+
+HTTP 客户端（需支持自定义请求头）：
+
+```json
+{
+  "mcpServers": {
+    "vex": {
+      "url": "http://127.0.0.1:17891/mcp/",
+      "headers": { "Authorization": "Bearer <令牌>" }
+    }
+  }
+}
+```
+
+stdio 客户端经主程序内置桥接转 HTTP，无需外部脚本。桥接随客户端进程启动，逐行读取 stdin 的 JSON-RPC 请求转发到服务端点，把响应写回 stdout；令牌优先取第三个参数，其次取环境变量 `VEX_MCP_TOKEN`：
+
+```json
+{
+  "mcpServers": {
+    "vex": {
+      "command": "<安装目录>/Vex",
+      "args": ["--mcp-bridge", "17891"],
+      "env": { "VEX_MCP_TOKEN": "<令牌>" }
+    }
+  }
+}
+```
+
+`command` 指向安装目录下的主程序可执行文件；设置页生成的配置优先写入当前进程真实路径，无法取得时回退按平台命名（Windows `Vex.exe`，Linux 与 macOS `Vex`）。桥接参数与退出码见 [CLI](CLI.md)。不要把真实令牌提交进仓库或贴进截图。
+
+## 协议
+
+支持 `initialize`、`ping`、`tools/list`、`tools/call` 四个方法；无 `id` 的通知请求不产生 JSON-RPC 响应（HTTP 响应体为空）。`initialize` 返回协议版本 `2025-06-18`、服务名 `vex`、能力 `tools.listChanged=false`。JSON-RPC 错误码：-32700 解析失败、-32600 请求非法、-32601 方法不存在、-32602 参数非法。工具层失败仍返回 HTTP 200，以 `result.isError=true` 与 `content[0].text` 表达；客户端须同时检查 JSON-RPC error 与工具层 error，用户拒绝、文档变化、路径越界或文件失败都不应视为成功。
+
+## 访问范围与路径检查
+
+授权范围四档：**当前文档**（默认）、**当前文件夹**（当前文档所在目录，无文档时为工作区根）、**指定目录**（绝对路径）、**工作区根按根勾选**（多根工作区逐根授权）。
+
+- 勾选工作区根后进入受限模式：仅 `vex_list_files`、`vex_open_document`、`vex_create_document` 与 `vex_git_*` 可用，且 Git 工具要求当前 Git 仓库根位于授权根内；其余工具一律拒绝。
+- 路径必须为绝对路径且是受支持的 Markdown 文件；相对解析越出授权目录（`..`、根化路径）拒绝；路径各段与授权根本身存在符号链接时拒绝，防止经链接逃逸。
+- 路径比较与归一化按操作系统规则：Windows 大小写不敏感，Linux 与 macOS 区分大小写。
+
+## 确认与撤销
+
+`vex_replace_current_document`、`vex_apply_text_edit`、`vex_insert_text`、`vex_replace_selection`、`vex_replace_text`、`vex_undo`、`vex_redo`、`vex_create_document`、`vex_open_document`、`vex_save_current_document`、`vex_ui_copy_rendered_html` 十一个动作按「修改前确认」开关弹出确认对话框，选择执行或取消，并可勾选「本次运行内记住此选择」（执行＝始终允许，取消＝始终拒绝）。关闭开关后动作直接执行，但访问范围检查仍然有效，不构成新的任意文件授权。记忆随服务停用失效（停用即重建确认门），停用服务会拒绝未决确认。文档编辑可经 `vex_undo` / `vex_redo` 或界面撤销历史回退。
+
+服务不提供删除文件、系统打印、任意外站访问、任意进程启动等能力；界面命令经静态白名单，不构成对整机的远程操控。
+
+## 工具清单（34 个）
+
+无参数工具传空对象；偏移与长度按 .NET 字符串 UTF-16 码元计数，不能直接使用 UTF-8 字节偏移，文本变化后应重新读取再计算。工具实现与参数 schema 见 [McpContractTools.cs](../src/Vex/Modules/Mcp/Services/McpContractTools.cs)。
+
+### Git（当前文档所在仓库）
+
+| 工具 | 参数 / 用途 |
+| --- | --- |
+| vex_git_status | 无参数；分支、领先 / 落后与变更列表 |
+| vex_git_commit | `summary` 必填、`description` 可选；提交当前工作区变更 |
+| vex_git_push | 无参数；推送当前分支 |
+| vex_git_tag | `name` 必填、`push` 可选布尔；在当前提交创建标签并可选推送 |
+| vex_git_pull | 无参数；拉取并快进合并当前分支 |
+
+### 读取与列表
+
+| 工具 | 参数 / 用途 |
+| --- | --- |
+| vex_get_current_document | 无参数；当前文档内容、路径、文件名与脏状态 |
+| vex_get_document_outline | 无参数；标题大纲（层级、编号、标题、行号） |
+| vex_get_selection | 无参数；当前选区偏移（UTF-16）与文本 |
+| vex_get_rendered_html | 无参数；当前文档渲染后的 HTML 正文 |
+| vex_get_app_status | 无参数；状态文本、布局、主题、配色、排版、语言、文档与字数 |
+| vex_get_operation_audit | 无参数；最近至多 50 行审计记录及其文件路径 |
+| vex_list_files | 无参数；授权范围内 Markdown 文件递归列表（跳过隐藏、系统与重解析点） |
+
+### 文档编辑与文件
+
+| 工具 | 参数 / 用途 |
+| --- | --- |
+| vex_replace_current_document | `markdown` 必填、`reason` 可选；整体替换正文，可撤销 |
+| vex_apply_text_edit | `startOffset`、`length`、`replacement` 必填、`reason` 可选；区间替换，越界拒绝 |
+| vex_insert_text | `text` 必填、`offset` 可选（缺省追加文末） |
+| vex_replace_selection | `text` 必填、`reason` 可选；替换编辑器当前选区 |
+| vex_replace_text | `find`、`replacement` 必填、`replace_all` 可选；目标不唯一且未全选时拒绝 |
+| vex_undo / vex_redo | 无参数；撤销 / 重做文档编辑 |
+| vex_open_document | `path` 必填、`encodingName` 可选；当前文档有未保存内容时拒绝 |
+| vex_create_document | `path`、`content` 必填、`overwrite`、`reason` 可选；默认拒绝覆盖已有文件 |
+| vex_save_current_document | 无参数；未命名文档拒绝，必要时走既有保存流程 |
+| vex_refresh_preview | 无参数；以当前正文刷新预览 |
+
+### 界面
+
+| 工具 | 参数 / 用途 |
+| --- | --- |
+| vex_ui_get_state | 无参数；布局、明暗、配色、排版、语言、专注 / 打字机、Git 面板与字数 |
+| vex_ui_set_theme | `themeKey`：`system` / `light` / `dark` |
+| vex_ui_set_typography | `typographyKey` 必填；应用正文排版键，未知键拒绝 |
+| vex_ui_set_language | `cultureName`：`zh-CN` / `zh-Hant` / `en-US` / `ja-JP` |
+| vex_ui_set_layout | 六个可选布尔：`sidebarVisible`、`statusBarVisible`、`previewVisible`、`sourceMode`、`lineNumbersVisible`、`compactLayout`；未知键拒绝 |
+| vex_ui_show_sidebar_tab | `tab`：`files` / `outline` |
+| vex_ui_open_panel | `panel`：`find` / `replace` / `properties` / `wordCount` / `mcpSettings` / `changelog` / `thanks` / `about` |
+| vex_ui_refresh_preview | 无参数；经界面命令通道刷新预览 |
+| vex_ui_apply_editor_command | `command` 必填；白名单含 undo、redo、bold、italic、strikethrough、highlight、inline_code、heading1–heading6、unordered_list、ordered_list、task_list、quote、insert_link、insert_table、insert_code_block、insert_math、insert_rule、insert_footnote |
+| vex_ui_export_current_document | `format`：`HTML` / `PDF` / `PNG` / `Word`；写到源文件旁的同名副本，不经导出对话框 |
+| vex_ui_copy_rendered_html | `target`：`wechat` / `zhihu` / `juejin`；复制富 HTML 剪贴板，`juejin` 额外返回 Markdown 文本 |
+
+## 令牌、配置与审计
+
+- 令牌由设置页生成，48 个十六进制字符，保存于应用配置 XML 字段；写盘时加 `dpapi:` 前缀，Windows 经 DPAPI 按当前用户加密，其他平台仅 Base64 编码未加密。客户端配置、环境变量、剪贴板与备份都可能含令牌，换机与分享前先脱敏。
+- 配置写入经命名互斥体（`Local\Vex.AppSettings.Write`，最多等待 2 秒）跨进程互斥，避免图形界面与命令行进程并发写互相覆盖。
+- 审计追加写入本地应用数据 `Vex/mcp-audit.jsonl`（Windows 通常 `%LOCALAPPDATA%\Vex\mcp-audit.jsonl`），超过 1 MiB 轮转为 `.1.jsonl`；内存保留最近 100 条，设置 → MCP →「审计」页可查看。审计可能含敏感路径与内容摘要，备份需脱敏。
+
+## 源码与验证
+
+| 文件 | 职责 |
+| --- | --- |
+| [McpProtocol.cs](../src/Vex.Core/Mcp/McpProtocol.cs) | JSON-RPC 方法分发、工具注册与错误码 |
+| [McpHostService.cs](../src/Vex/Modules/Mcp/Services/McpHostService.cs) | HttpListener 生命周期、Bearer 鉴权与请求体限制 |
+| [McpContractTools.cs](../src/Vex/Modules/Mcp/Services/McpContractTools.cs) | 34 个工具的 schema、范围检查与实现 |
+| [McpConfirmationGate.cs](../src/Vex/Modules/Mcp/Services/McpConfirmationGate.cs) | 确认对话框与本次运行记忆 |
+| [McpAuditService.cs](../src/Vex/Modules/Mcp/Services/McpAuditService.cs) | 审计内存与磁盘轮转 |
+| [McpClientConfigBuilder.cs](../src/Vex/Modules/Mcp/Services/McpClientConfigBuilder.cs) | 两种客户端配置生成 |
+| [McpConnectionProbe.cs](../src/Vex/Modules/Mcp/Services/McpConnectionProbe.cs) | 测试连接、读取与写入探针 |
+| [McpBridge.cs](../src/Vex/Cli/McpBridge.cs) | stdio 桥接进程 |
+| [AppSettingsStore.cs](../src/Vex.Core/Services/AppSettingsStore.cs) | 配置持久化、令牌加密与跨进程互斥 |
+| [SettingsPane.awaui](../src/Vex/Modules/Workspace/Views/Workbench/SettingsPane.awaui) | MCP 设置页（服务 / 客户端 / 审计） |
+
+验证覆盖：协议分发与错误码（`tests/Vex.Core.Tests/McpProtocolTests.cs`）、宿主鉴权与请求限制（`tests/Vex.Tests/Services/McpHostServiceTests.cs`）、确认门与审计、桥接往返与令牌解析（`tests/Vex.Tests/Cli/McpBridgeTests.cs`）、配置生成（`tests/Vex.Tests/Services/McpClientConfigBuilderTests.cs`）与界面确认流（`tests/Vex.Tests/UiVerification/McpConfirmationFlowTests.cs`）。真实客户端按 HTTP 与 stdio 两条路径分别联调，并在 Windows、Linux、macOS 确认令牌加密差异与端口行为。
+
+## 国际化(docs/国际化.md)
+
+# 国际化与文案
+
+Vex 界面文案全部来自语言资源文件，源代码不写字符串字面量，也不写代码注释（许可声明例外）。本文是语言资源的格式规范与工作流程的唯一登记处。
+
+## 文件与位置
+
+每个工程携带自己的语言资源，位于该工程 `I18n/` 目录：
+
+| 文件 | 说明 |
+| --- | --- |
+| `I18n/{Project}_zh-CN.json` | 简体中文，键集的基准语言 |
+| `I18n/{Project}_zh-Hant.json` | 繁体中文 |
+| `I18n/{Project}_en-US.json` | 英语 |
+| `I18n/{Project}_ja-JP.json` | 日语 |
+
+`{Project}` 为工程名（`Vex`、`Vex.Core`、`Vex.Git` 等）。新增语言：在设置 → 语言管理中「添加语言」，或复制任一语言文件后改文件名中的文化段；管理器保存后立即生效，无需重启。
+
+## JSON 结构
+
+```json
+{
+  "cultureName": "zh-CN",
+  "language": "简体中文",
+  "description": "简体中文语言资源",
+  "Lang": {
+    "FileTreeView": {
+      "SearchBodyToggle": "全文搜索（正文与文件名）"
+    },
+    "AiWindow": {
+      "Title": "AI 助手"
+    }
+  }
+}
+```
+
+- 顶层 `cultureName` / `language` / `description` 标识语言；`Lang` 是唯一键空间。
+- 第二层为组名（视图、ViewModel 或功能域），第三层为键名。键名用 PascalCase，值内插值用 `{0}`、`{1}` 顺序占位符。
+- 四个语言的键集必须一致：以 zh-CN 为基准新增键后，其余三个语言补齐同键。键集不一致会触发源生成器诊断 `VEXLANG002`，编译失败。
+
+## 代码中的使用
+
+源生成器扫描各工程的 zh-CN 资源，生成强类型键类：代码以 `Lang.组名.键名` 引用键，再经 `T()` 取当前语言文案（支持 `T(key, args)` 填充占位符）。禁止出现其他形式的字符串文案；新增界面文案时先加键再写代码。
+
+## 校验
+
+- 语言管理器保存时校验 JSON 结构与键集一致性，异常键标红并阻止保存。
+- 构建：缺 zh-CN 基准键的工程报 `VEXLANG002`；引用不存在的键为编译错误。
+
+## 排版规范(docs/排版规范.md)
+
+# 排版规范
+
+本文定义排版主题（`src/Vex/Styles/typography-themes.json`，13 套）的主题 Key 如何应用到 Markdown 元素，以及即时编辑与阅读两个渲染通道的一致口径。数据源：主题 JSON 的 `rules` 文本 + `design/assets/workbench/editing.css` 变体 + 两通道解析代码（`TypographyService.BuildBlockCss` / `TypographyService.BuildMarkdownStyle`）。
+
+## 双通道
+
+| 通道 | 渲染方式 | 排版落点 |
+| --- | --- | --- |
+| 即时编辑（含源码共用编辑器） | DOM 块（`.instant-heading` / `.plain-quote` / `.plain-paragraph` 等） | 根元素 `data-typography` 属性 + 组件内镜像 CSS（12 套内建主题）+ `BuildBlockCss` 生成 CSS（自定义主题） |
+| 阅读 | 单个 StreamMark `Markdown` 实例（canvas 自绘） | `StyleOverride` 直传 `MarkdownStyle`（`BuildMarkdownStyle` 解析主题 rules 为 per-level `HeadingRule` / 引用底色 / 段落缩进） |
+
+两通道从同一份主题 `rules` 文本解析，语义一一对应（见下表）。主题切换经 `@key` 重挂生效。
+
+## 元素 × 主题 Key 矩阵
+
+| MD 元素 | 主题 Key（rules 属性） | 编辑通道落点 | 阅读通道落点 |
+| --- | --- | --- | --- |
+| 正文基底 | `BODY{--type-size;--type-leading;font-family}` | `.instant-blocks` 内联 style + `[data-typography]` 字体族镜像 | `MarkdownStyle.FontSize`（含缩放）/`LineHeight`/`Leading`/`FontFamilies` |
+| h1–h6 字号 | `BODY hN{font-size:Xem}` | `.instant-heading[data-level=N]`（容器） | `HeadingRule.FontSizeScale × FontSize`（含缩放） |
+| h1–h6 字重 | `BODY hN{font-weight}` | `.heading-label` | `HeadingRule.FontWeight` |
+| h1–h6 对齐 | `BODY hN{text-align}` | `.heading-label` | `HeadingRule.Alignment`（canvas 文本对齐） |
+| h1–h6 颜色 | `BODY hN{color}` | `.heading-label` | `HeadingRule.Foreground` |
+| h1–h6 边框/底色/圆角 | `BODY hN{border-bottom/border-left/background/border-radius}` | `.heading-label` / `[data-heading]` 变体规则 | `HeadingRule.Border*` / `Background*`（外层 Div 包装样式） |
+| h1–h6 顶距 | `BODY hN{margin-top}` | 容器 | `HeadingRule.TopMargin` |
+| blockquote | `BODY blockquote{border-left/background/border-radius/color/padding}` | `.plain-quote .paragraph-text` | `QuoteBorder` 色 + `QuoteBackgroundColor`/`QuoteCornerRadius`/`Foreground` |
+| p 缩进/对齐 | `BODY p{text-indent;text-align}` | `.plain-paragraph` | `ParagraphTextIndent`（首行缩进，ParagraphStyle.TextIndent）/ 默认左对齐 |
+| 链接 | `BODY a{color}` + `LinkForeground` | 行内 span / StreamMark 链接 | `Style.LinkForeground`（主题 accent） |
+| 行内代码 | `BODY code{color/background}` | `.instant-block` 行内样式 | `Style.InlineCodeForeground/BackgroundColor` |
+| 列表标记 | 列表标记色 | 列表 DOM | `Style.ListMarkerForeground` |
+| 表头底色 | `BODY th{background}` | `DocumentGrid` 表头 | `Style.TableHeaderBackground` |
+| 表格边框 | `BODY td{border-color}` | `DocumentGrid` 边框 | `Style.TableBorder` |
+| H1/H2 默认下边框 | 无规则时 | `[data-heading]` 变体规则 | `Style.TableBorderColor`（StreamMark 内建 L1/L2 下边框） |
+| 代码块 | `BODY pre/code` | 代码块组件 | `Style.CodeBackground/Border/CodeFontSize/CodeLineHeight` |
+| 选中高亮 | — | 搜索高亮类 | `Style.SelectionBackground/SearchHighlightBackground/SearchCurrentBackground` |
+
+## 颜色变量解析
+
+| 变量/函数 | 编辑通道（CSS 原生） | 阅读通道（`TypographyService.ResolveColor`） |
+| --- | --- | --- |
+| `var(--typography-accent)` | CSS 变量（内联 style 注入主题 light/dark 色） | 主题 `LightColor`/`DarkColor`（按明暗取） |
+| `var(--type-decoration)` | 同上（装饰色，可独立于 accent） | `Decoration(key, dark)`（缺省回落 accent） |
+| `var(--fg)` | 正文前景 CSS 变量 | 当前明暗的正文字色 |
+| `var(--border)` | 边框 CSS 变量 | 中性边框（light `#D0D7DE` / dark `#3D444D`） |
+| `color-mix(in srgb, X N%, transparent)` | CSS 原生混色 | `X` 解析（accent/decoration/色值）后 `WithAlpha(N/100)` |
+| 直接色值 `#RGB/#RRGGBB` | 原生 | `Color.TryParse` |
+
+## 已知能力边界
+
+- **标题字体族不可单独覆盖**：阅读通道 canvas 文字使用全局 `FontFamilies`（主题 `font-family` 应用于整篇，含标题；但无法给标题单独指定字体栈）。
+- **frontmatter 卡片不在主题 rules 范围**：置顶元数据卡走排版主题外的固定样式。
+- **自定义主题（user-*）双通道同权**：rules 解析器对内建与自定义主题一视同仁；内建 12 套在编辑通道另有手写镜像 CSS 像素冻结（阅读通道的 `BuildMarkdownStyle` 对内建主题同样生效，两通道个别属性的像素口径以手写 CSS 为编辑侧真值）。
+- **12 套内建主题的编辑侧残差**：个别 rules 属性（如 Simple 的 `h1{font-weight:650}`）在手写镜像 CSS 中未覆盖，属编辑侧残差，对照原型裁决时以原型为准。
+
+## 明确不在范围
+
+- 云端同步、发布流程、导出 CSS（导出走 `BuildExportCss`，独立口径）。
+- Mermaid/RaTeX 图表内部排版（由图表组件自身主题接管）。
+
+## 需求文档(docs/需求文档.md)
+
+# Vex 需求文档
+
+> 骨架对标 GB/T 8567 软件需求规格说明。约束强度用语见 [README 2.1](README.md)。
+
+## 1 引言
+
+### 1.1 编写目的
+
+维刻 Vex 面向写作者、开发者和知识工作者，提供围绕本地 Markdown 的写作、结构整理、阅读、演示和分享工作区。本规格是 Vex 的产品基线，定义功能需求、非功能需求及其验收条件；实现技术与平台策略按本文与 [概要设计](概要设计.md)、[详细设计](详细设计.md) 的约定执行。界面与交互以 [design 原型](../design/README.md) 为唯一样式事实源。
+
+### 1.2 范围
+
+| 范围 | 要求 |
+| --- | --- |
+| 平台 | Windows、Linux、macOS 桌面；鸿蒙提供 CI 构建的 NativeAOT 原生库与未签名 HAP |
+| 正式分发 | Windows x64 EXE；Linux x64 / arm64 DEB；macOS x64 / arm64 DMG；每包配套 SHA256；鸿蒙 HAP 待签名链接入后补入同口径 |
+| 文档模型 | 每个进程一份当前 Markdown，文件列表负责切换；多个视图和独立窗口共享它 |
+| 数据归属 | 用户本地文件、附件和配置；草稿只是故障恢复辅助 |
+| 范围之外 | 云端同步、多人实时协作、独立多文档标签、iOS / Android、自动发布文章、任意电脑远程控制、导图文件格式导入导出（OPML/XMind/draw.io 等，原型未定义，属有意裁剪）、导图 minimap 与内置模型管理（模型推荐与自动下载；本地模型经用户配置的 OpenAI 兼容端点接入，属有意裁剪） |
+
+设置、最近项与自定义主题按无缝升级口径迁移（见 docs/bundle/更新日志.md）。原型用于设计与对照，不是运行时。
+
+### 1.3 参考资料
+
+- 界面与交互真值：[design/README](../design/README.md)
+- 架构与实现约定：[概要设计](概要设计.md)、[详细设计](详细设计.md)
+- 随包用户文档：[docs/bundle/快速开始.md](../docs/bundle/快速开始.md)
+
+### 1.4 术语与编号
+
+- FR-xx 表示功能需求，NFR-xx 表示非功能需求；编号在 [需求追踪](#4-需求与实现追踪) 中与实现入口、验证工程对应。
+- 四视图指即时编辑、源码、阅读、章节导图；八种布局见 FR-05。
+
+## 2 总体描述
+
+### 2.1 用户场景
+
+| 场景 | 主要流程 | 完成标准 |
+| --- | --- | --- |
+| 写一篇文章 | 新建 → 即时编辑 / 源码 → 保存 | 内容与所选路径一致，取消和失败仍保留内容 |
+| 整理知识目录 | 打开文件夹 → 筛选 → 打开 → 折叠文件 / 大纲 | 重启恢复主动选择的折叠状态，切换不丢未保存内容 |
+| 调整文章结构 | 导图 / 章节详情 → 改名、改正文、移动层级和顺序 | 同一 Markdown 同步变化，修改能撤销和重做 |
+| 阅读与讲解 | 切换阅读 / 对照布局 → 演示 → 返回 | 位置和布局恢复，演示导航不写入正文历史 |
+| 对外分享 | 选排版 → 导出 / 复制到目标平台 | 实际文件可读，导出失败可重试，导出不代替正文保存 |
+| AI 辅助 | 配置 AI 服务（在线 API 或本地端点）→ 选区动作 / 面板对话 → 流式预览 → 确认落稿；外部 agent 走本机 MCP → 只读验证 → 确认修改 | 三件套配置保存生效，流式可中断，落稿可撤销；MCP 鉴权、目录范围、确认、撤销和审计有效 |
+
+## 3 具体需求
+
+### 3.1 功能需求
+
+| 编号 | 需求 | 关键验收条件 |
+| --- | --- | --- |
+| FR-01 | 新建、打开、保存、另存、改名、删除及最近记录 | 支持 `.md`、`.markdown`、`.mdown`、`.txt`；保留实际路径与编码；取消不显示成功；删除明确目标并确认 |
+| FR-02 | 打开文件夹、文件筛选、排序与树 / 列表导航 | 切换文件先处理未保存内容；文件监视发现变化后提供选择，不能静默覆盖当前编辑 |
+| FR-03 | 即时编辑、源码编辑及统一历史 | 即时编辑 `Ctrl+Enter` 完成、`Esc` 取消本块；源码 / 即时输入器互斥；格式、章节及 MCP 正文修改可撤销 |
+| FR-04 | 格式工具、查找替换与剪贴板 | 常用标题、列表、任务、引用、代码、表格、链接、图片和行内格式；查找支持大小写、整词、正则、计数及循环提示；HTML 粘贴转 Markdown |
+| FR-05 | 四种视图、八种布局及独立视图窗口 | 即时、源码、阅读、章节导图共享原文；布局、缩放和定位不改变正文；独立视图窗口底层保留，界面按原型开放入口；窗口铬层随平台：Windows/Linux 自绘标题栏（logo、窗内菜单、右侧窗口钮），macOS 原生红绿灯居左、品牌与窗内菜单隐藏（菜单由系统菜单栏承载：App 菜单、文件、编辑、视图、Git、帮助），外观/语言/大纲三切换钮保留右侧 |
+| FR-06 | 文档大纲及章节详情 | 大纲位于右侧栏，章节详情悬浮于导图；定位与编辑语义分开；章节拖动携带子章；CRLF、同名标题、标题前插入内容不破坏结构识别 |
+| FR-07 | Markdown 渲染与图片 | 支持任务、表格、脚注、公式、化学表达、Mermaid 等引擎能力；GitHub Alerts 五类提示块（NOTE/TIP/IMPORTANT/WARNING/CAUTION，旧 INFO/WARNING 写法兼容）；七项语法可设置；附件使用相对路径时保留目录关系，同名不同内容不覆盖 |
+| FR-08 | 自动保存、恢复草稿与外部冲突保护 | 自动保存默认关闭，只写已有文件且磁盘仍为保存基线；草稿可全文预览，恢复为独立未保存文档；失败持续提示并支持重试 |
+| FR-09 | 用户操作状态持久化 | 文件夹折叠、大纲折叠、导航模式、排序、辅助页签、宽度、布局、外观和编辑偏好写入配置；搜索临时展开不覆盖用户折叠选择 |
+| FR-10 | 主题、配色、正文排版与四语 | 浅色 / 深色 / 跟随系统，9 套配色、13 套正文排版（13 / 15 / 17 三档）；中文简体、中文繁体、英语、日语；切换不重置正文、历史和选中文件 |
+| FR-11 | 演示、新手引导、专注及打字机模式 | 演示正文 / 大纲 / 导图可导航；退出恢复全文锚点；引导完成或跳过后恢复原文、历史、布局和原独立窗口 |
+| FR-12 | 导出及自媒体复制 | Markdown、HTML、PDF、PNG、Word；微信公众号、知乎、稀土掘金富 HTML 复制；实际检查图片、字体、分页和目标平台效果；不自动对外发布 |
+| FR-13 | 检查更新及原生安装 | 匹配平台资产、校验 SHA256；Windows 确认安装器窗口就绪后才退出；注册打开候选尊重安装选项及系统默认应用设置 |
+| FR-14 | 本机 MCP | 默认关闭，回环监听，Bearer Token，34 个白名单工具；路径范围、必要确认、UI 线程执行及审计；接口契约见 [MCP 接口](MCP接口.md) |
+| FR-15 | 多文件夹工作区 | 文件列表可同时挂载多个文件夹根：侧栏底部「添加文件夹」追加、根右键「从工作区移除」（只移出软件，不删除磁盘文件；移除含未保存文档的根先走未保存保护）与「重试监听」；每根独立折叠与组内排序并随会话恢复；文件行可拖拽到其他根完成移动（投放即改归属，不触碰磁盘）；文件归属各根，保存、图片落地与导出路径跟随所属根；MCP「工作区文件夹」授权按根勾选，默认仅当前文档所在根；查找跨根并在结果行标注所属根 |
+| FR-16 | 前置元数据（Front matter） | 文档顶部 `---` 元数据块在阅读与即时视图渲染为置顶元数据卡（键值表，风格随排版主题），源码保持原样文本；复制到公众号 / 知乎 / 掘金时自动剥离；HTML 与 PDF 导出渲染为文档头部信息 |
+| FR-17 | 侧栏全文搜索 | 文件列表筛选支持「全文」范围：跨根搜索正文与文件名，结果按根分组，含文件行、命中行摘要（≤3 行，带行号与高亮）与计数；点击打开对应文档 |
+| FR-18 | 内置 AI 助手 | 多供应商多模型配置：每个供应商含名称 / 地址 / 密钥与模型列表，兼容 OpenAI 协议的在线 API 与本地端点（如 Ollama、LM Studio），供应商可增删、模型可启停，会话内选择当前模型；测试连接；选区动作（润色 / 翻译 / 续写 / 摘要）；独立悬浮会话窗（桌面实现可拖出主窗体外）流式对话，输出随流式渲染并可中断，可执行全软件操作（视图 / 导出 / Git / 外观 / 演示等）；结果复制 / 替换选区 / 插入光标三路落稿 | 未配置时动作给出配置引导而非静默失败；测试连接给出明确结果；供应商增删与模型启停即时生效并持久化；中断后已产出内容可采纳或放弃；悬浮窗拖动与关闭不影响主窗体状态；落稿三路正确并汇入统一历史可撤销；密钥脱敏存储，不进日志与审计明文 |
+
+#### 3.1.1 多文件夹工作区专项
+
+- 添加 / 移除是**工作区动作**：添加经系统文件夹选择对话框，移除不触碰磁盘；最后一个根被移除后，当前草稿保留在窗口，列表进入空工作区形态（唯一动作为「添加文件夹」）。
+- 根的身份贯穿全链路：文件归属决定保存 / 图片 / 导出路径；文件监听按根隔离，断开可在根菜单「重试监听」；会话快照带版本，恢复根列表、折叠与组内排序，启动行为（恢复上次 / 空白）在偏好中配置。
+- 「打开文件夹」保留替换语义；跨根查找为增强而非替换：结果行标注所属根，空根在查找时隐藏。
+
+#### 3.1.2 Markdown 和表格专项
+
+表格列宽依据表头和正文内容分配，短名称列收窄，长解释列获得空间；不能默认等分，也不应为填满区域拉宽短列。空间不足时换行或在表格内部横向滚动。使用"负责方 / 职责 / 示例"等长短内容混合样本，检查单视图、三视图及深浅模式。
+
+代码、长链接、宽表格、复杂公式和图表不能覆盖其他正文或按钮。PDF 正文可选取，图片嵌入及离线读取需要逐格式检查；不能从浏览器预览推导所有导出格式等价。
+
+#### 3.1.3 数据失败处理专项
+
+保存、导出、草稿分别展示失败和重试入口。继续输入不能清除尚未解决的失败标记；取消重试不能显示成功。恢复、切换、退出及更新交接均须经过未保存保护。恢复草稿不能取代用户备份；保存采用同目录临时文件原子替换并串行化进程内写入，但不承诺跨进程事务或断电持久化。
+
+### 3.2 非功能需求
+
+| 编号 | 目标 | 验收方法 |
+| --- | --- | --- |
+| NFR-01 | 与 `design` 原型在布局、资源、交互、动效和安装流程上高度一致，目标 ≥98% | 同尺寸、同状态、同语言和主题截图比较，按字体容差与统计范围判定；应用和各系统安装器分别记录 |
+| NFR-02 | 连续输入与布局切换保持可用，长文派生工作避免占满 UI | 记录文档规模、机器、运行时、构建类型及负载；分开计量冷启动、连续输入、视图切换和渲染 |
+| NFR-03 | 动效可关闭且不引起正文逐帧重排 | 检查中间帧、最终状态、快速显隐、移出视觉树及开关切换后的任务和订阅释放 |
+| NFR-04 | 多语言、键盘、最小窗口、多 DPI 与跨屏可用 | 检查焦点恢复、Esc、长翻译、滚动和按钮可达性；真实中文输入法另行实机验证 |
+| NFR-05 | 本地数据和权限可解释 | 故障保留内容；MCP 默认关闭且不越界；Token 与备份脱敏；卸载不主动删除用户 Markdown |
+| NFR-06 | 可维护、可原生发布 | 中央包版本、可追溯许可、全链 NativeAOT 元数据；框架与自研基础库一律 NuGet 消费；三平台在对应原生 runner 构建，鸿蒙在 Linux runner 交叉编译，ICU、ABI 与入口导出经脚本门禁 |
+
+98% 是明确目标，不作为未经测量的宣传结论；截图统计范围、字体容差定义与跨平台实机边界以实测记录为准。
+
+## 4 需求与实现追踪
+
+| 编号 | 实现入口（src/） | 验证（src/ 测试工程） |
+| --- | --- | --- |
+| FR-01 | Vex/Modules/Workspace/Services/DocumentStore.cs、ViewModels/WorkbenchViewModel.cs、Views/Workbench/WorkbenchView.awaui | Vex.Tests/Services/DocumentStoreTests、UiVerification/WorkbenchParityTests（保存/另存/删除/最近） |
+| FR-02 | Modules/Workspace/Services/FileTreeService.cs、Views/Workbench/FileTreeView.awaui、WorkspaceRootsBar.awaui | Services/FileTreeServiceTests、FileTreeSortTests、UiVerification/WorkbenchParityTests（监视冲突选择） |
+| FR-03 | Views/Workbench/InstantPane.awaui、EditorPane.awaui | UiVerification/TableContextMenuTests、BlockDragTests、WorkbenchParityTests（块编辑与撤销） |
+| FR-04 | Views/Workbench/FormatToolbar.awaui、FindBar.awaui、Core/Paste/HtmlPasteConverter | Services/FindReplaceServiceTests、HtmlPasteConverterTests、UiVerification/InstantSearchHighlightTests |
+| FR-05 | Views/Workbench/WorkbenchToolbar.awaui、SplitWorkspace.awaui、DocumentWindowView.awaui | UiVerification/HeadlessMountTests（8 布局）、WorkbenchParityTests |
+| FR-06 | Views/Workbench/OutlinePane.awaui、MapPane.awaui、Core/Outline/OutlineService | Core.Tests/OutlineServiceTests、UiVerification/HeadlessMapTests、OutlineOpenPathProbeTests |
+| FR-07 | StreamMark 生态渲染、Core/Mermaid/MermaidCatalog.cs、附件服务 | Core.Tests/MermaidCatalogTests、UiVerification/OutlineOpenPathProbeTests（相对图片/代码高亮） |
+| FR-08 | Modules/Workspace/Services/AutoSaveDraftService.cs | Services/AutoSaveDraftServiceTests、UiVerification/WorkbenchParityTests（草稿恢复/外部冲突） |
+| FR-09 | Core/Services/AppSettingsStore.cs、Models/AppSettings.cs | Core.Tests/AppSettingsStoreCompatTests、UiVerification/WorkbenchParityTests（折叠/布局/外观恢复） |
+| FR-10 | Modules/Appearance/Services/ThemeService.cs、TypographyService.cs、Vex/I18n/I18nService.cs | Services/ThemeServiceTests、TypographyServiceTests、TypographyCustomTests、UiVerification/WorkbenchParityTests（四语/配色/排版） |
+| FR-11 | Modules/Workspace/ViewModels/PresentationDeck.cs、Views/Workbench/GuideBar.awaui | UiVerification/GuideBarTests、WorkbenchParityTests（演示/专注/打字机） |
+| FR-12 | Core/Export/ExportService.cs、PlatformCopyService.cs、Modules/Workspace/Views/Workbench 导出入口 | Core.Tests/ExportServiceTests、ExportWatermarkTests、WechatPublishAuditTests、UiVerification/WorkbenchParityTests（五格式/三平台） |
+| FR-13 | Modules/Help/Services/UpdateCheckService.cs、scripts/installer/Vex.Setup.iss | Services/UpdateCheckTests、UpdateSourceTests、scripts/tests 安装契约与迁移验证 |
+| FR-14 | Modules/Mcp/（McpContractTools、McpConfirmationGate、McpHostService、Cli/McpBridge） | Services/McpProtocolTests、McpHostServiceTests、UiVerification/McpConfirmationFlowTests、WorkbenchParityTests（MCP 导出授权） |
+| FR-15 | Modules/Workspace/Services/WorkspaceRootsService.cs、WorkspaceFileWatcher.cs | Services/WorkspaceRootsServiceTests、WorkspaceFileWatcherTests、UiVerification/WorkbenchParityTests（多根挂载/移除/跨根拖拽/重试监听） |
+| FR-16 | Core/FrontMatter/FrontMatterService.cs、Views/Workbench/InstantPane.awaui、PreviewPane.awaui、Core/Export/ExportService.cs | Core.Tests/FrontMatterServiceTests、UiVerification/HeadlessMountTests（元数据卡） |
+| FR-17 | Modules/Workspace/Services/FullTextSearchService.cs | Services/FullTextSearchServiceTests、UiVerification/WorkbenchParityTests（跨根全文搜索） |
+| FR-18 | Core/Ai（OpenAI 兼容流式客户端、SSE 解析与供应商目录）、Modules/Workspace/Views/Workbench/AiPane.awaui、ViewModels/AiViewModel、SettingsPane AI 页 | Core.Tests/AiChatClientTests（SSE 解析 / 请求序列化 / 异常映射）、SseParserTests、AiSettingsStoreTests（供应商目录加密落盘）、UiVerification/WorkbenchParityTests（AI 面板与设置页） |
+
+## 概要设计(docs/概要设计.md)
+
+# Vex 概要设计
+
+> 骨架对标 GB/T 8567 概要设计说明书。产品语义以[需求文档](需求文档.md)为准，模块落地约定见[详细设计](详细设计.md)。
+
+## 1 引言
+
+### 1.1 编写目的
+
+定义系统的分层结构、模块职责、运行模型与关键数据流，作为详细设计与实现的组织基线。
+
+### 1.2 设计基线
+
+维刻 Vex 基于 AwAUI 引擎实现：.NET 11 + AwAUI（NuGet 最新版，含预览版，禁自编译），共享库一律 NuGet 消费，包版本集中在 `Directory.Packages.props`。design 原型是界面与交互的唯一样式事实源；原型用于设计与对照，不是运行时。
+
+### 1.3 系统边界
+
+系统边界包括本地文档、系统剪贴板与文件选择、应用配置、恢复草稿、GitHub 更新资产、可选本机 MCP 与用户配置的 AI 服务端点。
+
+```mermaid
+flowchart TB
+  User[用户：菜单 / 键盘 / 拖放] --> Shell[Shell：工作流与窗口协调]
+  AI[本机 AI 客户端] --> MCP[MCP：鉴权 / 范围 / 确认]
+  MCP --> Shell
+  Shell --> Assistant[AI 助手：悬浮会话窗 / 文档与全应用操作]
+  Assistant --> ExtAI[AI 服务：OpenAI 兼容 / 本地端点]
+  Shell --> State[当前 Markdown / 文件身份 / 共享历史]
+  State --> Views[即时编辑 / 源码 / 阅读 / 章节导图]
+  Views --> State
+  Shell --> IO[文件 / 自动保存 / 草稿 / 导出]
+  IO --> Local[用户文件与本地数据]
+  Shell --> Preferences[配置 / 外观 / 语言 / 动效]
+  Preferences --> Views
+  Shell --> Update[更新服务与系统安装器]
+```
+
+## 2 总体设计
+
+### 2.1 运行和文档模型
+
+一份当前文档由三种互补状态表达：
+
+- `DocumentSnapshot` 表达文件身份、编码和原文，供打开、保存及重载使用。
+- 共享原文状态广播当前 Markdown 与路径，供视图同步；相同正文但路径不同也要更新。
+- 统一编辑历史保存跨源码、即时编辑、章节与 MCP 操作的撤销 / 重做。
+
+文件列表不是多个独立会话，切换文件后各视图一同更新；源码与即时编辑共用编辑器席位。八种布局为 `instant`、`source`、`read`、`map`、`source-render`、`source-map`、`instant-map`、`three`。产品定位单文档：切换必先处理未保存内容。
+
+### 2.2 技术选型
+
+| 能力 | 实现 | 设计含义 |
+| --- | --- | --- |
+| 桌面 UI | AwAUI + CSS 主题（原型令牌反向同步） | 跨平台自绘，全链 NativeAOT |
+| 源码编辑 | AwAUI.Arc.Editor 或自研编辑元素（尖峰拍板） | IME、选区、撤销为验收重点 |
+| Markdown 渲染 | AwAUI.Arc.StreamMark 家族（Mermaid / RaTeX / TextMate） | 流式渲染与 33 图表家族覆盖 |
+| Markdown 模型 / 章节 / 导出数据层 | 纯逻辑层 | 框架无关，直接复用 |
+| Git | LibGit2Sharp（Vex.Git 拷入） | 注意 AOT 兼容面 |
+| MCP | 自研 HTTP JSON-RPC 宿主（`Vex.Core/Mcp` + `Modules/Mcp`），stdio 经内置 `--mcp-bridge` 转 HTTP | 源生成序列化保 AOT，契约见 [MCP 接口](MCP接口.md) |
+| 工具基础设施 | Toolkit Core / Lang / EventBus / Files / Logging | 配置、事件、日志基础能力 |
+| 原型 | HTML / CSS / JS 与本地 vendor 资源 | Node 仅预览和验证需要 |
+
+来源与许可随资产迁入在鸣谢文档登记。
+
+## 3 系统结构
+
+### 3.1 分层与模块职责
+
+| 层 / 目录 | 主要职责 | 依赖约束 |
+| --- | --- | --- |
+| `src/Vex.Core` | 类型化模型、服务契约、偏好约束、消息、Markdown 块模型与章节解析 | 零 UI 框架 using，架构测试锁定 |
+| `src/Vex.Core/Ai` | OpenAI 兼容流式客户端、SSE 解析与动作 prompt 构造 | 零 UI 框架 using；HttpClient 与源生成序列化 |
+| `src/Vex.Git` | LibGit2Sharp 封装、凭据、diff | 零 UI 依赖 |
+| `src/Vex/Modules/Shell` | 主窗口、导航、菜单、设置、保护、演示和各工作流协调 | 通过服务处理文件 / 导出；通过 VM 和消息驱动视图 |
+| `src/Vex/Modules/Workspace` | 文档 I/O、共享原文、历史、编辑渲染与导出 | 章节和视图修改最终回写同一 Markdown |
+| `src/Vex/Modules/Appearance` | 明暗、配色、正文排版与密度状态 | UI 配色与正文纸面独立 |
+| `src/Vex/Modules/Help` | 随包帮助、关于、更新检查和安装交接 | 对应平台资产与 SHA256 校验 |
+| `src/Vex/Modules/Mcp` | HTTP / JSON-RPC、工具、权限、确认和审计 | 工作区动作转 UI 线程；不能任意执行系统命令 |
+| `I18n`、`Styles`、动效令牌 | 四语、语义资源、动效与生命周期 | 资源切换不创建正文历史 |
+
+服务与 ViewModel 集中在一个依赖注入注册表；视图只留接线，业务一律进 VM / Service。UI 更新经调度器抽象，后台事件不得直接创建或修改界面元素。
+
+## 4 接口设计
+
+### 4.1 关键数据流（内部接口）
+
+- 编辑和派生视图：用户编辑 → 视图提交 Markdown → 统一历史记录 → 共享状态广播 → 其他视图同步 → 大纲 / 统计延迟派生。格式与章节动作显式分组，导航、主题、布局不进入正文历史。
+- 打开、保存和异常恢复：请求 → 未保存保护 → 文件服务读取快照 → 更新路径、基线与共享原文 → 刷新文件导航和派生视图。保存成功才更新磁盘基线；失败、取消不冒充成功。
+- 配置与导航记忆：用户主动调整 → 部分更新配置 → 落盘；搜索临时展开和临时隐藏不覆盖主动偏好。
+
+### 4.2 数据存储边界
+
+| 数据 | 位置 | 生命周期 |
+| --- | --- | --- |
+| Markdown 与附件 | 用户指定目录 | 用户自行管理、备份 |
+| 配置 | 应用配置文件 | 常规偏好即时保存，MCP 与 AI 服务设置保存生效，密钥经脱敏加密存储 |
+| 最近文件 | 本地应用数据 | 导航辅助，不是文档副本 |
+| 恢复草稿 | 本地应用数据草稿目录 | 每进程会话隔离；恢复和清理显式协调 |
+| MCP 审计 | 本地应用数据 JSONL 及轮转文件 | 可能含敏感路径与内容摘要，备份需脱敏 |
+| 随包文档 | 帮助、更新日志、演示目录 | 构建时复制，独立进程按普通文档打开 |
+| 开发与验证输出 | 仓外临时目录（`temp_files`） | 可重新生成，不是用户备份 |
+
+Linux / macOS 特殊目录由 .NET 解析，不套用 Windows 路径。Token 属普通配置字段，审计与备份须脱敏。外部系统接口（更新资产、本机 MCP、Git）的设计约定见[详细设计](详细设计.md)。
+
+## 5 运行与质量
+
+解决方案收录主程序（Vex、Vex.Core、Vex.Git、Vex.Generators）与独立测试工程；目标 `net11.0`，平台专属 TFM 细分按工程需要声明。三平台原生 runner NativeAOT 编译，分别生成 EXE、DEB、DMG 和校验文件。鸿蒙由 `Vex.HarmonyOS` 承接：`PublishAot` 共享库把主程序程序集交叉编译为 `libVexApp.so`，导出 `awaui_ohos_app_init` 并挂载与桌面共用的 `VexApplication`（单视图生命周期），`Program` 只承担桌面宿主入口；ArkTS / NAPI 宿主壳不入仓，构建时取自与框架同版本锁定的 `AwAUI.Templates` 包，仓内仅保留 Vex 的包名、图标、权限与 ABI 配置；鸿蒙构建图的中间产物隔离在 `obj/harmony`、`bin/harmony`。Win7 x64 兼容走 VC-LTL + YY-Thunks 链接期注入（两层包引用，发布门禁扫导入表）。
+
+验证分层：Core 单测 → AwAUI.Headless 控件与 golden 图 → UiVerification 场景 → 性能计时 → 原型走查 → 原生 runner → 实机验收。各层证据解决的问题不同，不能用离屏测试推出整应用视觉一致或跨平台实机无缺陷。
+
+扩展代码时优先维持三个不变量：所有正文修改汇入共享历史；用户操作状态经类型化配置持久化；失败、取消和内容身份变化不冒充成功。
+
+## 详细设计(docs/详细设计.md)
+
+# Vex 详细设计
+
+> 骨架对标 GB/T 8567 详细设计说明书。产品语义以[需求文档](需求文档.md)为准，界面真值以 [design 原型](../design/README.md)为准。
+
+## 1 引言
+
+本文描述 Vex 的目标架构与实现约定，实现入口随里程碑补录，不把规划写成保证。
+
+## 2 程序系统结构
+
+### 2.1 技术基线与依赖策略
+
+- .NET 11 + AwAUI。框架及其生态包（AwAUI.Arc.* 等）一律 NuGet 最新版本（含预览版），随上游升级；禁止自编译、禁止工程内源码引用，框架本地克隆仅作开发期离线参考，不入仓不入文档。
+- 包版本集中在 `Directory.Packages.props`，启用传递依赖版本锁定；升级框架只改版本号。
+- 自研基础库（Toolkit Core / Lang / EventBus / Files / Logging）NuGet 消费。
+
+### 2.2 工程结构与命名
+
+工程与命名空间统一 `Vex.*`：
+
+| 工程 | 内容 |
+| --- | --- |
+| `src/Vex` | 主程序：UI 壳、模块编排、MCP 宿主 |
+| `src/Vex.Core` | 纯逻辑：模型、服务契约、消息、偏好、Markdown 块模型、章节解析与 AI 流式客户端；架构测试强制零 UI 框架 using |
+| `src/Vex.Git` | Git 能力（LibGit2Sharp 封装） |
+| `src/Vex.Generators` | 命令目录源生成 |
+| `src/Vex.Core.Tests` 等(与产品工程平铺,解决方案目录 tests 组织) | 一切测试与验证代码；产品工程零测试代码 |
+
+资产拷入纪律：逐文件进行、禁止批量字符串手术；拷入即改命名空间归属，不保留双份真值。
+
+### 2.3 分层与装配
+
+- 模块划分沿用 Shell / Workspace / Appearance / Help / Mcp（职责见[概要设计](概要设计.md)）。
+- 服务与 VM 集中单例注册表装配；视图（`.awaui` 及其代码后置）只处理焦点、尺寸与视图事件，状态由 ViewModel 持有。
+- ViewModel 约定：Dispatcher、文件对话框、通知、颜色四类框架能力经接口抽象；状态通知走 AwAUI.Mvvm 的直接通知与命令。
+- 调度器抽象贯穿后台事件到 UI 更新；同步上下文由框架宿主提供。
+
+## 3 模块设计说明
+
+### 3.1 编辑与渲染内核
+
+- 首选生态：源码编辑用 AwAUI.Arc.Editor（含高亮），Markdown 渲染用 AwAUI.Arc.StreamMark 家族（Mermaid / RaTeX / TextMate），即时编辑基于生态组件二次组装。
+- 拍板闸门（尖峰期验证）：中文输入法组合态实机手感；五万字文档连续输入与滚动帧率、内存；三平台 NativeAOT 发布与启动；原型核心样式（令牌 / 密度 / 配色）反向同步可行。通过则生态路线转正；不达标回退自研：基于框架文本栈的富排版布局（样式跨度、命中测试、增量排版）与自定义文本输入客户端（IME 接入点）构建编辑元素，渲染走自绘层。
+- 框架无关部分：Markdown.Core 块模型、标题扫描与章节区间语义、Mermaid 自研九家族 SVG 生成层（纯字符串）、导出数据层、i18n 四语 JSON 与键枚举生成、排版主题目录数据、Vex.Core / Vex.Git 全部。
+- SVG 呈现：Mermaid 源码 → SVG 字符串 → 框架 SVG 能力呈现（具体组件随尖峰评估）；明暗配色沿用「不改写用户源码显式样式」的解析语义，主题切换复用同一 SVG 布局。
+- 渲染纪律：Markdown 渲染结果与正文分离，正文是唯一来源；流式渲染、图表视口按需物化、等待出图保留高度、缓存以源码加配色为键。
+
+### 3.2 原型反向同步
+
+design 原型是布局、资源、交互、动效、安装流程的唯一样式事实源（NFR-01 ≥98%）。令牌、配色、排版目录、密度档位从原型资产转换成应用侧 CSS 变量与资源，实现不发明原型没有的样式；原型侧与实现侧的生成、校验脚本随目录带入并保持门禁有效。
+
+关键几何以原型为准：标题栏、菜单浮层、即时正文与阅读区宽度、横留白、悬浮缩放坞与字数工具的合流位置等，测量须明确 DPI 与截图尺寸。
+
+### 3.3 状态、保护与配置语义
+
+以下产品语义为既定行为：
+
+- 统一历史：全文快照、连续输入按时间与长度阈值分组、显式分组打断、撤销栈上限、引导暂存 Capture / Restore；视图重建不重置用户历史。
+- 保护状态：保存 / 导出 / 草稿失败分离提示与重试；外部变更提供双版本比较；恢复草稿创建独立未保存文档；退出与更新交接经过未保存保护；取消重试不显示成功。
+- 草稿：路径哈希加会话标识为键，延迟写入，先临时文件后原子替换；失败保留待重试快照；它是故障恢复机制，不是备份。
+- 自动保存磁盘真值：开启时磁盘为唯一真值（静默落盘、外部修改静默载入），关闭时保留比较与拒绝覆盖。
+- 配置：类型化偏好部分更新，进程内锁合并指定字段；折叠身份用规范化路径与标题祖先链，不用行号；搜索临时展开、模型重建、窄窗临时隐藏不写回。
+- 保存原子性：同目录唯一临时文件写入后原子替换，逐路径进程内写锁；不承诺跨进程事务或断电持久化。
+
+默认值表（文件、编辑、渲染、显示、导出、MCP 各项）以拷入的偏好服务源码为准，文档不复制常量。
+
+### 3.4 外观、语言与动效
+
+- 四语 JSON 嵌入 + 键枚举强类型映射生成，全局语言通知切 UI 线程重建受影响视图；UI 文案零硬编码，生成映射之外不手工维护第二份真值。
+- 明暗 system / light / dark；配色、排版、密度三处独立持久化；令牌集中在资源层，切换不重置正文、历史和选中文件。
+- 动效时长与曲线集中于令牌，关闭动效归零；同一调度周期的可见性通知合并，隐藏、离树、关闭开关时取消任务并解除订阅；不逐帧改变布局属性。
+
+### 3.5 导出、更新与 MCP
+
+- 导出走共享渲染管线生成 Markdown / HTML / PDF / PNG / Word 副本，富文本复制面向公众号 / 知乎 / 掘金并自动剥离前置元数据；导出不改变保存基线，各格式分页、字体与图表需实物复核。
+- 更新：GitHub 资产匹配 + SHA256 校验；Windows 等安装器窗口实际显示后再交接退出，下载完成不等于已安装；Linux / macOS 由系统处理；鸿蒙后续走 HAP 资产。
+- MCP：自研 HTTP JSON-RPC 宿主（`Vex.Core/Mcp`，HttpListener + System.Text.Json 源生成保 AOT 安全）、回环监听、Bearer Token、工具白名单、路径范围、必要确认、确认后目标复核、UI 线程执行、审计 JSONL 轮转；stdio 客户端经主程序内置 `--mcp-bridge` 转 HTTP。工具 schema 与连接示例见 [MCP 接口](MCP接口.md)，命令行与内部参数见 [CLI](CLI.md)，设计文档不重复 schema。
+- AI 助手：OpenAI 兼容流式客户端置于 `Vex.Core/Ai`（HttpClient + 手写 SSE 解析 + System.Text.Json 源生成保 AOT 安全）；供应商目录（名称 / 地址 / 密钥 / 模型列表，支持多供应商多模型）存类型化配置，目录整体复用配置存储的脱敏加密字段落盘，会话内选择当前供应商与模型；选区动作与会话窗对话共用同一客户端与 prompt 构造，翻译目标语言跟随界面语言；会话窗为独立悬浮窗，桌面实现为独立窗口、可拖出主窗体外，流式输出按节流刷新；操作面与 MCP 工具注册表同源（内嵌动作复用 `McpContractTools` 的全应用工具：视图 / 布局 / 主题 / 导出 / Git 等），复制 / 替换选区 / 插入光标三路落稿汇入统一历史可撤销；不做内置模型管理，本地模型经用户配置的 OpenAI 兼容端点（如 Ollama / LM Studio）接入。
+
+## 4 构建、发布与验证
+
+- NativeAOT 三平台：win-x64 EXE、linux-x64 / arm64 DEB、macos-x64 / arm64 DMG，各配 SHA256；非单文件模式，裁剪与元数据选项集中于发布脚本。
+- 鸿蒙：`scripts/publish-harmonyos.ps1` 以 `-r linux-musl-arm64`（真机、平板、2-in-1）或 `linux-musl-x64`（模拟器）交叉编译，链接器由 `AwAUI.HarmonyOS` 包内 targets 切换到 OpenHarmony NDK；`PublishAot` 只在 `Vex.HarmonyOS` 工程内声明，不作为全局属性传播；ICU 取 `system`（链接系统 libicu，随包分发垫片）或 `trimmed`（裁剪数据进 rawfile）。产物门禁校验 ELF64 架构与 `awaui_ohos_app_init` 导出，再由 hvigorw 打出 HAP 并配 SHA256。CI 工作流 `harmonyos` 在 Linux runner 取得命令行工具链后执行该脚本，输出未签名 HAP（`-unsigned` 后缀）；签名需开发者证书、Profile 与口令，未配置前鸿蒙不进入正式分发资产与更新链。
+- 鸿蒙真机就绪约束（未签名 HAP 产出后逐项验证，未验证前不视为已支持）：签名材料经环境变量注入不入仓，bundle 名按 `com.codewf.vex` 预留；分层语言资源、模板与排版主题须随 HAP 资源目录打包并经平台文件服务按沙箱路径解析，不得沿用桌面相对路径；数据、草稿、日志与崩溃转储目录全部落在应用沙箱；文件选择、打开文件夹与定位入口依赖 Picker 返回通道，无返回值时隐藏；Git 面板依赖 libgit2 的 musl arm64 原生库，未随包前隐藏入口；`targetSdkVersion` 随工具链基线锁定，升级须重跑 `harmonyos` 工作流并做真机回归（启动、打开与保存、四格式导出、主题与语言切换、外接键盘快捷键）。裁剪警告零回归门禁按 `scripts/aot-trim-warning-baseline.txt` 的 RID 基线执行。
+- Win7 x64 兼容：VC-LTL 5.3.1 + YY-Thunks 1.2.4-beta.2 两个包在 NativeAOT 链接期换 CRT 并 thunk Win8+ 静态导入，`scripts/verify-win7-imports.ps1` 门禁断言发布目录无 api-set 与 Win8+ 导入；Windows 发布按 RID 切 `net11.0-windows` TFM 以导入两包 targets。
+- 验证分层：Core 单测 → 框架 headless 控件与 golden 图 → UiVerification 场景模式 → 性能计时（冷启动、连续输入、布局切换、渲染）→ 原型走查 → 原生 runner → 实机验收。每个功能落地即配验证模式；框架 DevTools 与 agent 截图闭环用于开发期自检，不替代分层证据。
+
+## 5 协作与提交纪律
+
+协作、提交与代码纪律以仓库 [AGENTS.md](../AGENTS.md) 为唯一真值：仅 main 分支、英文 Conventional Commits、提交与推送逐次请示、全部 git 操作经 Vex 程序执行、零注释、catch 必须记录日志、构建与验证中间产物放仓外 `temp_files`、开源仓隐私管制。本文不重复维护这些约定。
+
+## 版本记录(docs/bundle/更新日志.md)
+
+# 更新日志（维刻 Vex）
+
+## V3.0.2.0（2026-12-29）
+
+- ✨[新增]-Windows 7 x64 兼容恢复：VC-LTL + YY-Thunks 链接期注入，发布带 Win7 导入表门禁。
+- 🐛[修复]-Windows/Linux/macOS 绿色压缩包混入 .pdb/.dbg 调试符号文件。
+- 🐛[修复]-文件树展开目录的首层子项缩进对齐原型。
+- 🐛[修复]-Windows 10/Server 等无 DWM 描边系统上窗体无边框；标题栏拖动与双击增加显式兜底。
+- 🐛[修复]-外部修改检测：未编辑的文档静默载入新内容，仅在存在未保存修改时弹出比较对话框。
+- 🎨[优化]-Linux 构建底座对齐 Debian 11（glibc 2.31），产物重新覆盖 Ubuntu 20.04 等旧发行版。
+
+## V3.0.1.0（2026-12-28）
+
+- 🐛[修复]-最大化关闭程序后重启，窗口左/上边缘露出桌面的缝隙（恢复时误对已最大化窗口做屏内钳位）。
+- 🐛[修复]-检查更新报「下载失败 HTTP 403」：检查端点改走 releases 重定向，不再受匿名配额限制，失败文案不再串台。
+- 🐛[修复]-关于对话框右上角关闭按钮显示为白色药丸。
+- 🐛[修复]-设置图片/导出页多个开关渲染成「开/关」文字按钮（滑块丢失）。
+- 🐛[修复]-阅读表格文字比正文小一号，现与正文同大（向 Typora 靠齐），原型同步调整。
+- 🐛[修复]-仓库以 CRLF 检出时更新日志解析为空、更新清单空白。
+- 🐛[修复]-关于与许可对话框组件命名恢复为 AwAUI / AwA.Arc，并修复许可清单渲染裸键名的问题。
+- ✨[新增]-更新日志多语言：简体中文/繁体中文/英文/日文四份随界面语言切换，标记词汇进入语言资源，扩展新语言无需改代码。
+- 🎨[优化]-检查更新窗改为应用内浮层形态（36px 标题栏+细线关闭钮），下载中关闭不打断下载。
+- 🎨[优化]-设置对话框七个标签页逐项对齐原型：图片粘贴三选组、MCP 配置 JSON 高亮、下拉不再裁字，并精简各页冗余控件。
+- 🎨[优化]-Git 顶菜单收敛为原型 9 项；外部编辑器探测补 Trae CN/Qoder/Rider。
+- 🎨[优化]-阅读工具栏「刷新远程图片」按钮移除，功能移至图片块右键菜单与命令面板。
+- 🎨[优化]-任务栏图标改用 AwAUI 官方 Window.Icon API（替换 Win32 P/Invoke，跨平台生效）。
+- 🎨[优化]-依赖升级：AwAUI 0.3.28、AwA.Arc 0.3.11、PdfPig/ReverseMarkdown 等跟进最新。
+
+## V3.0.0.9（2026-12-27）
+
+- ✨[新增]-块菜单媒体动作补齐：图片/公式/图表可预览放大（Esc 与点击遮罩关闭），支持替换图片、修改描述、编辑链接、展开源码与预览。
+- ✨[新增]-编辑动作分发：命令面板与系统菜单的剪切/复制/粘贴/全选按焦点目标生效（输入框、源码编辑器、阅读选区），焦点不在可编辑目标时自动隐藏。
+- ✨[新增]-偏好页「编辑区字体」三选（系统默认/衬线/等宽）并真实作用于源码编辑器；MCP 访问令牌改掩码输入，支持显示/隐藏与重新生成；新增「打开应用数据目录」按钮。
+- ✨[新增]-外部编辑器自动探测：扫描 PATH/vswhere/JetBrains Toolbox 中的 VS Code、Trae、Visual Studio、IDEA 并预填下拉。
+- ✨[新增]-工具栏「图片」与命令面板插入图片均弹文件选择，按偏好复制入资源目录并插入相对链接。
+- ✨[新增]-窄窗下大纲自动转为浮层（Esc 与点击正文关闭）；分隔条支持 Ctrl+方向键/Home/End 键盘微调并按布局持久化；放映导图缩放放开至 15%～300%。
+- ✨[新增]-源码编辑器 Ctrl+Click 打开光标处链接并支持悬停提示；Git 变更行右键新增「添加到 .gitignore」。
+- ✨[新增]-自定义配色支持描述备注与对比度审计报告（问题清单逐条显示、随输入刷新）。
+- ✨[新增]-崩溃记录完善：未捕获异常写入数据目录 crash 子目录（异常全文/版本/系统/时间，保留最近 10 份），非致命崩溃经状态栏提示。
+- ✨[新增]-阅读/导图可分离到独立窗口并与主窗共享同一份原文（底层能力，入口后续开放）；「打开演示文档」改为应用内打开。
+- 🐛[修复]-数学公式渲染基线：行内公式上浮、块级公式顶部被裁的问题修正；HTML/PNG/PDF/Word 四格式导出公式与预览渲染一致（HTML 内联自包含 SVG）。
+- 🐛[修复]-MCP 客户端 stdio 配置在 Linux/macOS 生成错误的可执行文件名，现按平台给出真实路径。
+- 🎨[优化]-原型像素对齐两轮 20 批：41 场景 × 双主题全部场景扣字体容差 ≥98.03（浅色均值 99.14、深色 99.01），覆盖阅读表格与块间距、源码栏、状态栏、标题栏菜单、对话框家族、外观与导图弹层、即时编辑、文件侧栏、Git 面板（提交框/diff 着色/分支下拉）、小窗壳层等。
+- 🎨[优化]-阅读区链接色、表头底色与任务框跟随当前主题配色；即时编辑提示条行距对齐原型。
+- 🎨[优化]-系统菜单勾选态与最近文件列表实时刷新，语言切换即时生效，无需重启。
+- 🎨[优化]-快捷键提示按平台显示 ⌘/Ctrl；「帮助」文档迁入 MCP 接口与命令行说明，快速开始链接全部指向本仓。
+
+## V3.0.0.8（2026-12-26）
+
+- 🎨[优化]-Git 菜单常驻对齐原型：未开文件夹与未建仓库时菜单保持可见，仓库动作按状态置灰，未建库态可直接进入远程设置；面板关闭时菜单动作照常执行。
+
+## V3.0.0.7（2026-12-19）
+
+- ✨[新增]-导出失败错误弹窗：失败原因可展开查看完整详情并一键复制，定位文件占用与权限问题更直接。
+- ✨[新增]-文档与保存状态面板：点击标题栏文档名即可查看当前文件、保存位置、保存状态、最近保存与恢复草稿。
+- ✨[新增]-老版本无缝升级：应用内更新源切换至正式仓库，2.x（Avalonia 版）可直接升级到 3.x；设置文件名、格式、路径三不变，主题/语言/排版/密度/窗口/Git/MCP 配置升级后自动生效。
+- ✨[新增]-最近文件与最近文件夹从旧版数据目录只读导入一次，旧文件保留不动。
+- 🐛[修复]-旧版自定义调色板与自定义排版按原有格式读写（11/9 字段格式），升级后自定义主题不丢。
+- 🎨[优化]-本地数据目录统一为 %LOCALAPPDATA%\Vex（设置/最近项/草稿/日志/崩溃记录/模板/MCP 审计），不再产生并行目录；单实例管道更名与旧版隔离。
+- 🎨[优化]-文件菜单对齐原型条目：「复制 Markdown」自菜单移至命令面板；侧栏宽度恢复原型标准；更新提示位置贴近原型。
+- ✨[新增]-即时编辑跨块拖选：编辑模式下可跨块拖选并复制连续 Markdown；选区与逐块编辑互斥，Esc 清除选区。
+- ✨[新增]-新手引导六幕剧本：即时编辑、大纲与导图、排版、Mermaid、演示、保存与分享，按真实操作完成推进。
+- 🎨[优化]-关于对话框与帮助菜单对齐原型：Logo、中文名、口号、版本徽章（直达发布页）、编译时间、许可与链接行、版权页脚；帮助菜单新增检查更新、官方网站、反馈。
+- 🎨[优化]-查找反馈：无匹配显示「当前正文无匹配」，有匹配显示「{0} 处匹配」；阅读与导图布局不再显示替换行。
+- 🐛[修复]-查找输入防抖重复订阅导致的高亮刷新竞态。
+
+## V3.0.0.6（2026-12-19）
+
+- 🐛[修复]-无边框窗体恢复边缘缩放与标题栏双击最大化/还原（自绘标题栏声明拖拽区并改用扩展客户区装饰）。
+- 🐛[修复]-大纲打开时按任意键都会收起的条件丢失问题，现在仅 Escape 收起。
+- 🐛[修复]-整窗水平滚动条与导航栏设置按钮被裁：右键菜单坐标钳制到视口、Git 差异菜单锚定回面板、根节点溢出兜底。
+- ✨[新增]-链接点击体系：网页/本地文件/目录/相对路径全面可点，相对链接按文档目录解析；.md 应用内打开，目录与文件可交资源管理器或外部编辑器。
+- ✨[新增]-设置新增「链接打开方式」（应用内优先/资源管理器/外部编辑器）与外部编辑器自动扫描（VS Code/Trae/Visual Studio/IntelliJ IDEA）。
+- ✨[新增]-导出水印：HTML/PNG/PDF 导出按水印偏好平铺旋转文本（Word 暂不支持，后续版本跟进）。
+- ✨[新增]-导入 PDF 与 Word：PDF 逐页提取、docx 标题样式映射为 Markdown 标题。
+- ✨[新增]-阅读视图排版主题应用：11 套主题的标题配色与装饰、引用装饰条进入 Markdown 渲染路径。
+- ✨[新增]-文件面板列表/树形切换（列表模式含 git 徽标、拖拽与右键），自定义排版字体选择持久化。
+- ✨[新增]-引导 live 门禁与聚光光标：步骤交互完成后解锁「继续」，会话布局快照恢复。
+- 🎨[优化]-查找命中在阅读/预览视图中自动滚动定位。
+
+## V3.0.0.5（2026-12-19）
+
+- ✨[新增]-引导导览升级为故事卡四模式（intro/live/result/final），步骤点、上一步、多分片聚光遮罩与指示环一并到位。
+- ✨[新增]-更新胶囊点击弹出锚定日志层：按新增/优化/修复/移除分组着色，含完整日志与立即更新入口。
+- ✨[新增]-菜单补齐原型全集：新建窗口（Ctrl+Shift+N）、演示文档、导入（HTML 可用）、选择编码重新打开、显示词数、界面动效、全屏（F11）、打开文件位置、从工作区移除。
+- ✨[新增]-快捷键对齐原型：Ctrl+K 插入链接（自动包裹选区）、Ctrl+Z/Y、行内代码/删除线/高亮/上下标五条格式键、Alt+F/V/H 菜单加速键、斜杠聚焦文件过滤、F11 全屏。
+- ✨[新增]-文件面板排序菜单（单选带勾）、右键菜单 32px 行与 accent 悬停、拖拽悬停虚线高亮、列表/树按钮位。
+- ✨[新增]-工具条溢出菜单：窄窗按 5/8 槽位收纳按钮，两列弹层与方向键漫游；Mermaid 选择器改锚定浮层，分组页签加 110px 实渲染缩略图。
+- ✨[新增]-状态栏改浮动芯片与右下 toast（1900ms 自动消失），切换窄窗档自动收起文件导航并提示。
+- 🐛[修复]-文件树层级缩进恢复每层 16px、根子项顶格，与原型一致。
+- 🐛[修复]-UTF-8 BOM 文件不再把 front matter 混入大纲；预览相对路径 svg/png 正常加载（failed 卡根因消除）；代码块恢复 Monarch 语法高亮。
+- 🎨[优化]-默认配色改为 teal；标题栏 34px 对齐原型（Git 菜单仅 Git 模式显示、下拉按内容自适应、菜单行 32px/14px）；布局选择器改四列缩略图；命令面板显示分组与手势；设置开关改 36×20 拨动、编码/换行符归位通用与文件；模板中心胶囊分组与行悬停操作；排版面板卡片与 430px 自定义模态；状态栏/断点/水印预览等逐像素对齐。
+
+## V2.4.1.0（2026-12-13）
+
+- ✨[新增]-块拖拽排序支持 Esc 键取消：拖拽中按 Esc 立即终止并清理指示线，文档顺序不变。（V2.4.1.0）
+- 🐛[修复]-阅读模式选区三合一：跨列表项拖选漏选、表格框选无效、代码块行命中错段，复制拼接一并修正。（V2.4.1.0）
+- 🐛[修复]-真机表格仍无法选择的三根：虚拟化装饰器致表格识别落空、分帧续建漏注册选区、惰性块重建致注册表失联。（V2.4.1.0）
+- 🐛[修复]-阅读视图首按正文视口整体平移：关闭预览滚动器的焦点 BringIntoView，拖动落点恢复准确。（V2.4.1.0）
+- 🔧[工程]-还原被注释清理误伤的安装脚本，同步快照校验值，安装器契约测试恢复通过。（V2.4.1.0）
+- 🔧[工程]-库级测试工程恢复可编译，两例过紧断言按实际口径校准。（V2.4.1.0）
+- 🔧[工程]-注释清理器覆盖面强化：新增 Shell/T4 清理，兼容 CSS、Astro 与内嵌脚本，不再误伤 Inno 常量。（V2.4.1.0）
+- 🔧[工程]-阅读右键校验兼容新旧正文控件，代码块复制菜单按设计放行。（V2.4.1.0）
+
+## V2.4.0.0（2026-12-11）
+
+- ✨[新增]-Mermaid 图表家族扩至 33 类（对齐 Mermaid 12.1.0 官方全集）：新增纯 .NET 自建渲染层，补齐泳道、用例、ZenUML 时序、Agent 流程、鱼骨、Wardley 地图、Cynefin 框架、事件建模、网格布局九类（Mermaider 库未覆盖且上游无排期）；自建家族与库端图型共用同一管线——明暗主题跟随、LRU 缓存、放大查看、公众号复制转图全部自动生效；图鉴新增「结构与流程扩展」分组，插入片段与命令面板同步扩容，四语言文案齐备。（V2.4.0.0）
+- 🐛[修复]-自建家族视觉自检轮七项：鱼骨图层级换算错误致全部类别并进第一根刺；ZenUML 独立行 @return 回执误画实线、嵌套方法调用缺调用箭头；Agent 流程虚线与加粗边整类丢失（边门槛不认 -.->/==> 记号）、节点到容器引用边被过滤误丢、容器遮盖成员边；用例图 actor 标签带语法引号、include/extend 修饰边干扰分层致用例散落边界外；事件建模画布底部大片留白；Cynefin 迁移边盖住域内条目；Wardley 标注与组件标签重叠。（V2.4.0.0）
+- 📦[依赖]-Avalonia 全家桶 12.2.1；Semi.Avalonia 12.2.0-beta2（对齐 Avalonia 12.2 线）；TextMateSharp 3.0.1 转正式；ModelContextProtocol 三包 2.4.1；Svg.Skia 5.2.5 与 Svg.Controls.Skia.Avalonia 12.2.0.1；Ursa.Themes.Semi 2.3.2；ReverseMarkdown 6.4.1、PdfPig 12 月 alpha、测试栈三件随升；ImageSharp 守 3.1 尾版（3.2 起构建期 license 校验拦截）；SkiaSharp/HarfBuzzSharp 维持 Win7 兼容冻结线不动。（V2.4.0.0）
+
+## V2.2.2.5（2026-12-08）
+
+- ✨[新增]-最近打开菜单新增「最近文件夹」分区：打开文件夹（工作区）自动记录，最多 5 条、去重置顶，点击整目录进工作区；目录已消失自动移出并提示（四语言）；「清空最近记录」文件与文件夹一起清。（V2.2.2.5）
+- 🐛[修复]-预览里点击链接一次弹出两个浏览器 Tab：打开逻辑在段控件自身与挂接层各存一份、同一段落两条路径叠加执行；收敛为打开唯一归属段控件，挂接层只上报宿主（防钓鱼确认语义不变）；新增真鼠标回归钉。（V2.2.2.5）
+- 🐛[修复]-外部改写文档引用的图片后预览不更新（切走再切回才刷新）：图片按引用精确重载——外部文件变化按路径匹配在树图片，重算缓存键（含文件大小+写入时间）重新解码；工作区事件流（JIT 事件 / AOT 10 秒指纹轮询）与单文件监视双路触发，未引用实例零成本。（V2.2.2.5）
+- ⚡[优化]-文件监视稳健性三件：AOT 下单文件监视禁用 FileSystemWatcher 事件监控（此前沿用，本应用曾有随机无栈崩溃史且 AOT 无栈可查），改 10 秒周期戳检查（与文件树指纹轮询同频，稳态零开销）；JIT 上同款轮询兜底 FSW 静默死亡（溢出后停止抛事件，官方确认 bug dotnet/runtime#81226）；全部 FSW 事件处理器补守卫（回调抛未捕获异常会终止进程，#41737 设计行为），Error 自动重启链保留。（V2.2.2.5）
+- ⚡[优化]-scroll-drag 门禁场景 CI 稳定性三修：探针先开文档再切阅读布局（干净配置新用户默认即时编辑、预览面板不存在导致 CI 必空引用）、命名控件缺失自证、失败时把探针输出逐行写进错误注解与步骤摘要。（V2.2.2.5）
+
+## V2.2.2.4（2026-12-06）
+
+- 🐛[修复]-块拖拽排序「出生即死」四连：把手被显示面切换孤儿化（SetDisplay 的 Clear 不补回常驻件——悬停时 IsVisible 置真、控件游离树外，界面永不出现）；ButtonBase 类处理器把 PointerPressed 标成已处理（默认订阅永远轮不到，拖拽循环从未启动）；把手提示本地化死键（四语 JSON 齐全而生成字段缺失，代码硬编码中文）；插入指示线从未绘制（AdornerLayer 只排布带 AdornedElement 的子项，补上声明后偏移更新又与排布对不上账——改为容器自持覆盖层 Canvas）。新增 record-reorder 探针：真鼠标全程六状态，钉「把手可见挂树 / 按下出指示线 / 松手撤线 / 落位改序 / 撤销逐字节还原」五条不变量，接入发布校验与 CI（UiVerification 十四场景）。（V2.2.2.4）
+- 🐛[修复]-即时编辑删除图片后大白占位：含图段落属常驻编辑，图片语法被删掉后 HasImageSyntax 转 false 使行内图片宿主的守卫短路——此前只注入、从不撤下，828×518 的 Image 兄弟悬在可见编辑层上不回收。注入改双向（以编辑框实时文本判定语法，消失即清 presenter.ImageUrl 并撤位图层），守卫放宽到「编辑中」；新增 InlineImageDeleteReclaimTests 回归钉。（V2.2.2.4）
+- 🐛[修复]-公众号复制样式对齐编辑器沙盒：引用块不再被公众号替换成自带青绿引用组件（改由 section 携带左边框与主题底色）；全部底色改 background-color 长写（公众号剥 background 简写，此前表头底色丢失、代码块落到编辑器默认底色）；二级标题底线跟随主题逐级标题色（此前固定灰色边框色）；表格对齐阅读视图（表头底色加粗、正文行只留横向行线，不再全网格竖线）；半透明主题色按白底合成不透明 6 位色（公众号不解析 8 位 #AARRGGBB）。（V2.2.2.4）
+- 🐛[修复]-阅读估高三修：脚注组按「条数×行数」估高（此前 Markdig 的脚注组 SourceSpan 覆盖整篇，按源码长度估出 13 万像素，独占首帧滚动条总高三成多）；跨切换高度缓存只收真实量测并按「块指纹+样式签名+量测宽度桶」分桶（此前估值与零宽度首帧的量测被当成实测回写，换排版主题后旧高度串进新排版）；行内文本宽度不再用 Inline.ToString()（返回的是类型全名，脚注回链被量成一串类型名）。（V2.2.2.4）
+- ⚡[优化]-按类型估高对逐块实测画像校准：正文按渲染文本宽度折行（全角 1em/ASCII 0.5em/空白 0.25em）、表格按行数加单元格字符量、标题按字号经验系数；其余类型合计偏差 −36%→−3.3%，巨文档首帧滚动条总高与真实值差 0.16%（此前 15%），快拖全程总高波动 33%→不足 1%。（V2.2.2.4）
+- ⚡[优化]-发布门禁新增两个场景：scroll-drag（滚动条快拖不卡死——巨文档按住滑块 20 大步往返，钉拖动全程物化集合保持窗口化、单步不破 5 秒天花板、拖完视口全覆盖，逐块估高画像落 artifacts）；record-reorder（块拖拽把手真鼠标全程五条不变量）。两场景随发布校验脚本与 CI 运行，UiVerification 升至十四场景。（V2.2.2.4）
+
+## V2.2.2.3（2026-12-01）
+
+- 🐛[修复]-围栏补全语言污染：敲 ```csharp 回车，右下角语言框只显示语言名（此前核心把整行重复拼接，语言提取成 csharp```csharp`` ）；含反引号的语言按 CommonMark 判非法围栏直接不转换；反引号退出自动配对（``` 键入流优先，不再补出第四枚 `）；旧段落失焦提交不再把原文写回代码块正文。（V2.2.2.3）
+- 🐛[修复]-即时编辑字体错位：纯文本段落编辑态与渲染态的字体族/字号/行高完全一致（此前自绘段控件路径进编辑必落兜底分支，进出编辑文字明显跳动）。（V2.2.2.3）
+- ✨[新增]-块首待办标记：行首 [] / [ ] / [x] 加空格当场转复选框列表项，勾选态随标记，回车自动续项。（V2.2.2.3）
+- ✨[新增]-代码块语言框改只读显示语言名（Typora 式带底色悬浮），点击才进入编辑，误粘贴不再污染语言。（V2.2.2.3）
+- ⚡[优化]-切换文档强制退出编辑中的块，未提交的编辑内容不再并入新文档。（V2.2.2.3）
+- 🐛[修复]-开启自动保存后切换文件静默保存，不再弹确认框打断节奏。（V2.2.2.3）
+- 🐛[修复]-文件列表改资源管理器式自然排序：10- 正确排在 1- 与 2- 之后，数字段按值比较。（V2.2.2.3）
+- 🐛[修复]-Git 徽章向上发现仓库根：子目录打开的工作区即时显示徽章，不再需要手动点一下 Git 菜单。（V2.2.2.3）
+
+## V2.2.2.2（2026-11-30）
+
+- ⚡[优化]-长代码首载三修：超大代码块不再双倍分词（此前同步全量分词后丢弃、后台再分一次且第一遍打在 UI 线程）；行少字符多的压缩代码不再高亮为空；高亮换装保持选区与换行状态。（V2.2.2.2）
+- ⚡[优化]-正文图片分桶解码：按显示宽度降采样（只降不升），4000px 截图稳态内存约 48MB→3MB；加载失败 30 秒负缓存，滚动重物化不再重复发起失败请求；启用远程图片磁盘缓存（此前未配置目录，远程图每次重新下载），二次打开秒出、断网可看。（V2.2.2.2）
+- ⚡[优化]-阅读增量渲染引用反向索引：标题增删即时刷新 [TOC]（此前 TOC 陈旧标题不更新）；带脚注/链接引用的长文档局部编辑不再整篇全量重渲染（脚注文档此前永远全量）。（V2.2.2.2）
+- ✨[新增]-即时编辑 slash 菜单：段落空行输入 / 弹出块类型菜单（标题/列表/待办/代码块/引用/表格/分隔线/图片），继续打字实时过滤、方向键+Enter 确认、Esc 关闭。（V2.2.2.2）
+- ✨[新增]-即时编辑图片文件拖放：从资源管理器拖图进编辑器，按落点位置插入并自动复制进 assets/。（V2.2.2.2）
+- ✨[新增]-粘贴网页内容转 Markdown 升级：粘贴级联（图片→HTML→文本智能分流）；转换损失以分类明细提示（如「样式与脚本×2、图片×1」）；缺 src 图片纳入损失清单。（V2.2.2.2）
+- 📦[依赖]-PdfPig 跟新 alpha、ReverseMarkdown 6.3.1；中央包清单移除 3 个零引用死条目（DI 由框架自带、Xaml.Loader 与 System.Drawing.Common 无消费）。（V2.2.2.2）
+
+## V2.2.2.0（2026-11-25）
+
+- ⚡[优化]-阅读视图默认全量布局：普通文档不再走窗口虚拟化，整篇量测排列，窗口判定漂移造成的「滚动出现空白带」随架构退场；超长流式文档仍可显式开启虚拟化，延迟建块阈值改为可配置（原硬编码 200 块）。（V2.2.2.0）
+- 🐛[修复]-「拖动阅读后点击正文，视口上移」三修：点击正文两侧留白/块间空隙不再把光标与视口拽到文档末段（「点正文末尾之下落末段」的 Typora 语义保留）；揭示块不再为露出底边或对齐块顶整体滚动，块顶可见时视口保持不动；预览跟随编辑器光标改「跟随不抢屏」——目标行在视口内不挪动，阅读中点任务框等正文变化不再把视口拽向编辑器光标。（V2.2.2.0）
+- 🐛[修复]-即时编辑撤销栈统一并精确恢复选区；Esc 原子取消编辑不再把半成品写回正文，Raw 块同步修正。（V2.2.2.0）
+- 🐛[修复]-清除格式改按 Markdown 语义解析，不再误伤行内语法结构。（V2.2.2.0）
+- 🐛[修复]-代码块回写保留围栏标记与嵌套上下文，编辑代码不再丢失 ``` 语言标注。（V2.2.2.0）
+- 🐛[修复]-表格单元格内换行转 HTML 换行不再破坏表格结构，补齐单元格间 Tab / Shift+Tab 网格导航。（V2.2.2.0）
+- 🐛[修复]-纯文本粘贴等待期间校验文档与选区，慢粘贴不再把内容写错位置。（V2.2.2.0）
+- 🐛[修复]-Markdown 配对续行修正，即时编辑长文档输入开销降低。（V2.2.2.0）
+- 🐛[修复]-源码视图搜索缓存：重复查找不再全篇重扫，全部命中项持久高亮，替换后高亮随新偏移刷新。（V2.2.2.0）
+- 🐛[修复]-Mermaid 图表渲染失败可重试，重试不再被流式渲染的旧一代结果干扰。（V2.2.2.0）
+- 🐛[修复]-脑图节点身份稳定：深层节点布局漂移与提示块错位修复。（V2.2.2.0）
+- ⚡[优化]-公式纳入查找高亮与拖选复制：查找命中覆盖公式内容，跨块选择复制不再丢公式。（V2.2.2.0）
+- ⚡[优化]-图片后台解码：大图不再阻塞正文渲染；远程图片缓存失效统一入口。（V2.2.2.0）
+- ⚡[优化]-阅读长文滚动定位改前缀索引 + 二分查找，拖动滚动条更跟手。（V2.2.2.0）
+- ⚡[优化]-新用户默认进入即时编辑模式；源码视图使用偏好独立记忆，两种模式互不覆盖。（V2.2.2.0）
+- ⚡[优化]-键盘可达与无障碍补齐：常用操作补键盘路径与常驻提示，交互控件补自动化名称与焦点反馈。（V2.2.2.0）
+- 📦[依赖]-Avalonia 12.1.6→12.2.0；自研组件库升级 12.2.0.1（版本线切换 12.2.0.x，首个发布版）；Svg 全家桶、Mermaider 0.18、ReactiveUI 28、SkiaSharp/HarfBuzzSharp 最新预览随升；钉 Avalonia.Skia 与主版本一致，修复 SVG 传递依赖把 Skia 适配层拽在旧版导致的类型加载崩溃。（V2.2.2.0）
+- 🔧[工程]-维刻官网迁入本仓 src/Web 同仓维护，文档 / 更新日志 / 设计原型改动即改即发（部署改手工上传）；提交/推送分层门禁落地——pre-commit 秒级静态检查 + 增量编译、分支推送构建 + 三套 xunit、tag 全量发布门禁不变；UiVerification 演示场景断言随阅读默认全量布局更新（整篇物化替代虚拟化窗口计数）。（V2.2.2.0）
+
+## V2.2.1.0（2026-11-24）
+
+- ✨[新增]-文件树 Git 状态标识（前导状态槽，VS 经典语言）：受管干净挂灰锁、修改/重命名红勾、新增绿加号、未跟踪空槽（不受管控即无字形）；文件夹只聚合变更字形。常驻采集服务四触发源刷新——工作区快照、文件监控、文档落盘、Git 变更操作（面板提交与 MCP git 工具即时通知，提交不改工作区内容也能即时清徽章）。（V2.2.1.0）
+- ⚡[优化]-Git 面板变更行：octicon 图标 + 行级增删统计（+/− 绿红计数）+ 彩色状态词列，替换旧 18px 描边框加 6px 色点；补 Conflicted 冲突映射（FileStatus.Conflicted 此前被吞）。（V2.2.1.0）
+- ✨[新增]-Git 面板分支管理全套（对齐 GitHub Desktop）：顶栏同步按钮随状态换动作——无远程「发布仓库」/ 领先「推送 origin ↑n」/ 落后「拉取 origin ↓n」/ 同步「获取 origin」，同步态可点不再禁用；仓库下拉在多开目录与附加根间切换；分支下拉带筛选与三组分组（默认/最近/其他），新建（可选基分支）/ 切换 / 重命名 / 复制分支名 / 删除（确认弹层）/ 合并到当前分支；标题栏新增 Git 应用菜单（仅 Git 模式显示）；打 tag / 推送 tag 移到历史提交右键。（V2.2.1.0）
+- ⚡[优化]-阅读模式 front matter 元数据卡改 GitHub 风格键值表：两列键值表、行分隔线、tags/categories 圆角徽章；全部文本可选中复制，纳入 Ctrl+C 级联。（V2.2.1.0）
+- 🐛[修复]-阅读复制链路重构：Ctrl+C 级联生效（块内原生选择此前无声失效）；无选区按键不再兜底复制整篇；默认右键菜单退役（宿主显式开启时仅「复制选中文本」）。（V2.2.1.0）
+- 🐛[修复]-即时编辑滚动条拖不动：空白点击落光标的 Tunnel 处理器放行 ScrollBar 按下，thumb 恢复拖动。（V2.2.1.0）
+- 🐛[修复]-跨块编辑在 650ms 撤销合并窗口内被静默吞掉：栈顶不可延伸时补压独立撤销条目，撤销不再丢失；附多类型块混合大文档压测。（V2.2.1.0）
+- 🐛[修复]-流式 Markdown 内核 front matter 冻结违约：文档首行 --- 被切分器按主题分隔线冻结，违反「前缀解析≡整篇解析」；修复为整块悬置到闭合行一次冻结（规格 §3.2 F5）。流式等价性测试与基准同步迁入本仓。（V2.2.1.0）
+- 🐛[修复]-库内嵌 i18n JSON 双 BOM：整体解析失败退化为原始键名；剥除坏 BOM 加写入自校验。（V2.2.1.0）
+- 🐛[修复]-Win7 AOT 文件树周期刷新兜底：FileSystemWatcher 禁用后目录变更不感知；改目录指纹检查，稳态零开销。（V2.2.1.0）
+- 🐛[修复]-Git 网络操作冻结界面：推送/拉取/获取此前在 UI 线程同步执行 LibGit2Sharp 传输（可达秒级～分钟级）；移入后台线程，按钮即点即回，完成后 toast 回执。（V2.2.1.0）
+- 🐛[修复]-Git 模式打开/切换目录面板不跟随：面板仍显示旧仓库上下文；现订阅工作区切换事件重建——换仓库根刷新面板，非仓库目录回初始化英雄区，附加根只进仓库下拉。（V2.2.1.0）
+- 🔧[工程]-门禁：更新日志类别断言改通配形状校验（每条必须带 [类别] 标签，类别不再枚举追修）；Git 徽章 UI 验证场景（git-badges）与等价性测试入库，全量 333+ 测试绿。（V2.2.1.0）
+- 🔧[工程]-门禁与场景：popup-layout 场景对齐标题栏「3 常驻 + Git 仅 Git 模式显示」口径（Git 项文件模式下折叠，不参与布局量测与弹层遍历）；verify-release 本地工件路径随 temp_files 约定修正——此前本地发布门禁在 CI 之外必失败（工件根仍在仓内 artifacts）。（V2.2.1.0）
+
+## V2.2.0.0（2026-11-21）
+
+- ✨[新增]-Win7 x64 兼容：.NET 11 NativeAOT 主线构建可在 Windows 7 上正常启动运行——VC-LTL 5.3.1（CRT 从 UCRT api-set 换 msvcrt.dll）+ YY-Thunks 1.2.4-beta.2（Win8+ API 链接期 thunk）+ 垫片 DLL `api-ms-win-core-synch-l1-2-0.dll`（105KB，SRWLock+CONDITION_VARIABLE 模拟 futex，覆盖 libSkiaSharp/av_libglesv2 官方预编译库的残留导入）。PE 导入表实测 0 个 api-ms 残留，Win11 不受影响（API Set schema 优先），Win7 x64 真机启动进入主界面。（V2.2.0.0）
+- ❌[删除]-win7-archive 分支正式退役删除——主线已兼容 Win7，冻结线不再需要。（V2.2.0.0）
+- 🔧[工程]-发布门禁：pre-push 钩子强制本地验证——推送 v* 或 lib-v* tag 时先跑与 CI 同源的本地验证（构建 + 三套 xunit + UiVerification 十二场景 + win-x64 AOT 发布 + 三大 AOT 验证器），失败即阻止推送。（V2.2.0.0）
+- 🐛[修复]-外观菜单密度切换：已打开弹层的控件随密度即时变宽窄（宽度改资源绑定），修复「Already-open appearance controls update immediately」验证。（V2.2.0.0）
+- 📄[文档]-新增《博客_Win7兼容》：介绍 .NET 11 NativeAOT Win7 兼容的根因定位与三层方案。（V2.2.0.0）
+
+- ⚡[优化]-即时编辑每键热路径去 O(全文)：`MarkdownLiveTextBuffer` 缓存全文与组区间，纯文本编辑只重算被编辑组片段并拼接回写（旧路径每键整篇 `Write` ×2——宿主选区回读再序列化一次）。库层基准 229KB/3000 段 **1.76 → 0.08 ms/键（22×）、分配 303 → 22 MB（14×）**；22KB 分配 68 → 4 MB。顺带修复回写保真两处预存缺陷：组 canonical 成员间不再插空行（编辑紧列表不再变松散列表）、引用内标题回写保留 `##` 级别。（V2.2.0.0）
+- ⚡[优化]-即时编辑排版重建裁剪：常态打字（无选区/无组合输入）跳过逐 span 选区切分，显示缓冲改池化数组，run 解析按源码引用缓存。成本分解登记：9.7KB 段落 Parse 0.12ms vs `TextLayout` 整体重排 8.0ms（占 98%）——逐行增量排版（差异点所在行重排）需自建行级布局引擎，列为一期专项列车。（V2.2.0.0）
+- ⚡[优化]-即时编辑撤销接入宿主同款分组策略（650ms/32 字符并组）与内存预算（200 条 + 8M 字符双上限，超限从最旧丢弃）：长文档下撤销栈不再放大到 200 份全文；外部改写自身成组、其后键入另起新组。（V2.2.0.0）
+- ✨[新增]-外部改写对齐式替换：`ApplyExternalEdit` 按组 canonical 前缀/后缀匹配，未变组复用模型与视图、只重建受影响中段；预览勾选任务回写在即时编辑布局此前被静默丢弃，现同样转发并保留编辑态、光标与撤销历史。（V2.2.0.0）
+- ✨[新增]-剪贴板贴图：Ctrl+V 检测剪贴板图片（资源管理器文件复制与系统截图 PNG 位图），按图片偏好落 `assets/paste-时间戳.png` 并插入 Markdown 链接；未命中图片回落默认文本粘贴。（V2.2.0.0）
+- ✨[新增]-窗口位置持久化：记住上次正常态左上角（设备像素），跨屏/改分辨率启动夹回所在屏幕工作区保持标题栏可达；无记录保持首次启动居中。（V2.2.0.0）
+- 🐛[修复]-三处 i18n 缺口：命令面板水印与按键提示、悬浮工具条视图徽标（随文化切换刷新）、GitService 六条用户可见异常（改稳定错误码 + UI 按码本地化）——此前切英文/日文后这些界面仍是中文。（V2.2.0.0）
+- 🐛[修复]-界面密度接入弹层几何：设置卡 675×700、设置左栏 147、外观菜单 430、Mermaid 图鉴滚动区 375 改随三档密度 ±6% 缩放（新增五枚 `VexUi*` 令牌）；移除工具带一处连续重复分隔线。（V2.2.0.0）
+- 🧹[清理]-移除状态栏退役残留死代码：ShellStatusViewModel（DI/构造参数/属性）与 VexStatusBadge 控件、控件主题及仅其使用的语义键（BorderBrush 被 vex-switch 复用保留）。（V2.2.0.0）
+- 📄[文档]-基准报告登记每键热路径与排版成本分解两轮数据；验收文档新增「IME / DPI 实机验收清单」（含本轮窗口位置持久化与剪贴板贴图的实机项），修正 §7 界面密度行的过时表述。（V2.2.0.0）
+
+- 🐛[修复]-MCP 设置「测试连接」按钮白字浅底不可读：`Button.primary` 双处定义级联冲突（WorkbenchStyles 只钉白字+光环、Shell 主题定实心底、mcp-pill 浅底黑字互相覆盖），按原型 `.vex-button.primary` 在最高特异性选择器补全实心 accent 底 + accent 描边 + on-accent 字。（V2.2.0.0）
+- ⚡[优化]-预览滚动兜底改块级比例：目标块未物化时按「块索引+块内进度÷总块数」估计（旧 caretLine/lineCount 行数比例在块高差异大时偏差可达数屏）；已渲染块仍走精确落点。`PreviewScrollRatio` 退役。（V2.2.0.0）
+- ⚡[优化]-即时编辑撤销改操作式：纯文本键入压块级翻转条目（内存 O(块)），撤销直接翻回块文本同步该块视图，不再整篇重建；翻转失败回退整篇快照；视图切换经内部条目通道保留粒度。（V2.2.0.0）
+- ✨[功能]-代码块编辑态常驻：失焦不再翻回渲染态（编辑态视觉与预览同形，Typora 对齐）；Esc 恢复进入前内容、Ctrl+Enter 显式提交不变；Mermaid 源码覆盖保持翻态。（V2.2.0.0）
+- ✨[功能]-http 图片编辑态内嵌：远程图异步加载（磁盘缓存/32MB 上限/SVG 栅格化/GIF 首帧），就绪重排补绘，失败 30s 冷却；修复图片不可得时正文被透明占位凭空消失的缺陷——回退显示源码。（V2.2.0.0）
+- 📄[文档]-新增《测试文档》（docs/测试文档.md）：19 模块 220 个白盒手工测试场景，每场景前提/操作/预期四段结构，附环境准备、本地替代设施（裸仓库、MCP JSON-RPC 脚本）、快捷键全表与 18 条已知限制对照。（V2.2.0.0）
+- 📄[文档]-基准报告登记逐行排版评估（Avalonia master 公开 TextRunCache #21030，升级后小改动接入；12.0.2 无此 API，自建行级引擎挂起）与 rope/令牌单源化/即时视图查找替换结论。（V2.2.0.0）
+
+- ⚡[优化]-即时编辑排版接入 `TextRunCache` 增量重排（Avalonia 12.1.6 起 TextLayout 直接接受）：段落末尾追加 13.27 → 4.48 ms/次（3×）、分配 4× 降；失效策略三条（全局 shaping 签名/叠绘几何变化全量失效、文本变化回退到脏点行首、文本未变不失效）；等价性测试五场景（追加/中插/中删/行内码/图片回退）逐字符一致。更正前评：Vex 实际引用 12.1.6（含此 API），"待升级"前提不存在。（V2.2.0.0）
+- ✨[功能]-即时编辑器标题对齐随排版主题：阅读视图已由 HeadingRenderer 绑定对齐资源，编辑框此前始终左对齐——现按文章排版数据（SoftSage 等标题居中主题）在打字时即保持对齐。（V2.2.0.0）
+- 🛡[数据保护]-正文保存改原子写：手动/自动/另存为统一"临时文件+替换"，断电不再截断原文；自动保存保留独占读校验语义（校验与替换间极小竞窗由外部修改流程兜底），「保存非事务性」验收项收敛。（V2.2.0.0）
+- 🛡[安全]-MCP 访问令牌静态加密：Windows DPAPI(CurrentUser)/其他平台 Base64 兜底，dpapi: 前缀自描述、旧明文自动迁移；收敛「Token 未使用系统凭据库」Windows 部分。（V2.2.0.0）
+- 🛡[数据保护]-配置读-改-写加跨进程互斥（Local\Vex.AppSettings.Write，2 秒超时退化）：多实例并存不再丢键，「配置只有进程内锁」收敛。（V2.2.0.0）
+- 🐛[修复]-语言菜单宽度接入密度令牌（VexUiLanguageMenuWidth）。（V2.2.0.0）
+
+- 📦[依赖]-全量 NuGet 升级核查与升级：Semi.Avalonia(.ColorPicker) 12.1.0.2、SkiaSharp 4.159.0-rc/HarfBuzzSharp 15.0.0-rc（配套预览）、CodeWF.Toolkit 1.1.10；Markdig/Ursa/Avalonia/AvaloniaEdit/Mermaid/Svg.Skia/PdfPig/ReverseMarkdown/LibGit2Sharp/MCP/AnimatedImage/CSharpMath/TextMateSharp 3.0.0-preview 核查均为最新。ReactiveUI.Avalonia 保持 12.1.7（14.7.1 为 Avalonia 11 旧线：TFM net6/net7/ns2.0、依赖 Avalonia 11，勿升）；CodeWF.Avalonia.Controls 12.2.51 因 WindowedStackPanel 宽度回归（金丝雀单测钉住 width=0）回退 12.1.6.5，待库侧修复。AOT 发布裁剪警告 **156 → 135**，门禁基线可收紧。（V2.2.0.0）
+- ✅[验证]-升级后 NativeAOT 三大验证器全 PASS：UI 断言（即时/源码/阅读 64 次渲染零操作错误、大纲导航/阅读章节通过）、布局验证（滚动风暴视口零空白带）、运行时冒烟（四语/图标/样本/Mermaid 24）；xunit 160+14+62 全绿。（V2.2.0.0）
+
+- 📦[发布]-补齐库包上架流水线：迁移后 Markdown/Lite/Core/MindView 四库的 NuGet 上架链路缺失（feed 最新仍是迁移前旧库仓发的 12.1.6.5/12.2.51），新增 publish-nuget.yml（lib-v* tag 触发 → pack 四库 → nuget/login@v1 可信发布）；四库版本统一 12.1.6.9，lib-v12.1.6.9 发布已成功上架 nuget.org（Trusted Publishing 已为 Vex 仓库配置四包策略；Core 为首个发布版本）。CodeWF.Avalonia.Controls 12.1.6.9 已上架并升级引用；12.2 系列错误版本线可用 libs 仓 unlist 输入下架。（V2.2.0.0）
+- ✨[功能]-即时编辑块拖拽排序：块悬停右上角出现 ⠿ 把手，拖动时 2px accent 插入指示线跟随，松手落位（模型移动+整篇重建，标题前置装饰/引用分组随序刷新），撤销栈压落位前快照可回。（V2.2.0.0）
+- 🐛[修复]-块拖拽把手提示走库内本地化（新增 EditorReorderGripToolTip 四语键），不再硬编码中文。（V2.2.0.0）
+- 🔧[门禁]-AOT 裁剪警告基线 156 → 135（升级后实测下降，门禁随之收紧）。（V2.2.0.0）
+
+## V2.1.0.1（2026-11-20）
+
+- 📦[发布]-迁入库版本线分离：Markdown / Markdown.Lite / Markdown.Core / MindView 四个库包沿用 CodeWF.Avalonia 的 12.1.6.x 版本线（本次 12.1.6.6），在各库 csproj 内覆写版本；应用本体保持独立版本号 2.1.0.1。（V2.1.0.1）
+- 📦[发布]-库包自带说明文档：Directory.Build.props 补 PackageReadmeFile / PackageIcon，Markdown 三包新增包级 README，MindView README 修正版本归属并入包分发。（V2.1.0.1）
+- 🐛[修复]-更新流程回归绿灯恢复：离屏验证工程按文件链接组源码，补入 ShellUpdateViewModel 新依赖的 UpdateResumeMarker.cs，51 个更新与安装交接场景全部通过。（V2.1.0.1）
+- 📄[文档]-Markdown 流式规格（流式规则.md）与性能基线（基准报告.md）随包迁入 docs/ 维护。（V2.1.0.1）
+
+## V2.1.0.0（2026-11-20）
+
+- 🐛[修复]-大纲侧栏悬浮形态移除：窄窗/三视图/缩放过程中的 640/1400 宽度阈值不再把大纲切成悬浮卡，源码、阅读、导图、三视图与全屏一律坞设为占布局列宽（Splitter 可拖 280–480），正文列自行让位。（V2.1.0.0）
+- 🐛[修复]-阅读视图视口下沿大片空白：窗口化虚拟面板的窗口判定按量测前缓存高度计算，延迟建块/图片加载使上方块变高后真实位置整体下移，视口内条目漏物化而「永远物化」的重块画在更远处（5.1C 宽行内码长文滚动可见）。量测后按真实条带高度重放窗口判定、漏网条目当帧补物化（三轮封顶），整类漂移闭环在单次量测内；两新单测钉住「视口覆盖不变量」。（V2.1.0.0）
+- ✅[验证]-`--verify-layout` 布局真值探针上线：三档窗幅 × 四种布局断言大纲坞设与正文贴底，阅读跳章/逐屏/渲染中滚动风暴/缩放窗幅全程断言视口零空白带，附整窗截图。（V2.1.0.0）
+
+## V2.0.0.0（2026-11-19）
+
+- 🔁[重构]-Markdown/MindView 五工程迁入主仓 src/ 平铺并统一目录名与工程名全称（CodeWF.Avalonia.*），slnx 新增 /Tests/ 虚目录归组测试工程；即时编辑按 muya/Typora 模型完成路线一重构：拆/合/转换/缩进语义收回 Core 纯逻辑层（107 单测），结构操作增量更新（热路径消灭整表重建），纯文本块单表面常驻（失焦不翻渲染态）。（V2.0.0.0）
+- ✨[新增]-即时编辑行内图片与数学单表面渲染：`![alt](url)`/`$...$` 提交后内嵌叠绘（CSharpMath 矢量排版），光标进入语法区间显源码；块首标记转换族：`#`~`###### `→标题、`-/*/＋ `→无序、`N./N)`→有序（编号跟随输入）、`> `→引用（嵌套加深）、` ```lang `+回车→围栏代码块补全。（V2.0.0.0）
+- ✨[新增]-列表 Tab/Shift+Tab 键盘缩进降级、代码块内 Tab 缩进（选中多行整段）、Ctrl+Click 打开链接；Mermaid 图鉴选择器：24 类图表分组网格+弹层经典 TabControl 视觉。（V2.0.0.0）
+- 🐛[修复]-空白文档三层焦点缺陷：SetText 聚焦先于宿主重建（焦点随 ClearItems 丢失）、切布局同文本短路不武装挂起聚焦、同步 Focus 在可见性传播完成前静默失败——真实键盘回车/打字全链路恢复。（V2.0.0.0）
+- 🐛[修复]-空文档光标不可见：空源码渲染转换产出空 TextLayout（光标 0 高）+ 空文本编辑框 0 宽 + 块高塌陷——透明空格撑行高、MinWidth 与层高兜底。（V2.0.0.0）
+- 🐛[修复]-中文输入法激活时回车静默失效：IME 激活下按键以 Key.ImeProcessed 到达，按 PhysicalKey 归一化恢复回车/边界导航/合并。（V2.0.0.0）
+- 🐛[修复]-引用内回车续行断出独立引用框（Source 未继承）；文件重命名后列表滞留旧名（RenamedFrom 就地更新树节点）；重命名弹窗双关闭钮与主按钮黑字；工具带宽栏溢出误判与选区浮条锚点偏移。（V2.0.0.0）
+- ✅[验证]-107 单测（含 muya spec 翻译与围栏/标记转换矩阵）；真实键盘（window.KeyPress 焦点路由管线）与 IME 形态探针入 fix-regression；vex 全量 807 断言+AOT 冒烟+真机 PostMessage 链路截图验证全绿。（V2.0.0.0）
+
+## V1.26.0.0（2026-11-17）
+
+- ✨[新增]-命令面板（F1）：全部编辑/插入/格式/视图/帮助命令的检索与执行，菜单收敛后的全命令入口，键盘 ↑↓/Enter/Esc 全循环。（v1.26.0.0）
+- ✨[新增]-Mermaid 图鉴选择器：24 类图表按语义分组网格，缩略图真实渲染（Mermaider 管线），工具带与命令面板双入口。（v1.26.0.0）
+- ✨[新增]-写作工具带四组重构：历史（撤销/重做）| 行内（加粗/斜体/删除线/高亮/行内码）| 段落结构（正文+标题 1~6 档位下拉/引用/列表三键）| 插入对象（链接/图片/表格/代码/公式/图鉴/分割线/脚注）| span 三键。（v1.26.0.0）
+- ✨[新增]-源引用架构：自研库（CodeWF.Avalonia/CodeWF.Toolkit）以 libs/ submodule 源引用参与编译，Vex 不再消费自研 NuGet 包；CI 两个构建 workflow 检出 submodule；NuGet 打包降级为库发布管道（供 Vox 与外部消费者）。（v1.26.0.0）
+- ⚡[优化]-菜单收敛 6→3（文件/视图/帮助）：编辑/插入/段落/格式/工具退役——平台复制并入「文件→导出」子菜单，自动配对归「视图」，与原型 1117 改版轮对齐。（v1.26.0.0）
+- ⚡[优化]-AOT 发布启用尺寸优化偏好与同形方法体折叠；布局锚点 parity 度量上线（原型 layout-anchors ±2px 结构比对，像素分保留为监控报表）。（v1.26.0.0）
+- 🐛[修复]-MSIX 用户包误带调试符号：复制发布目录时过滤 .pdb/.dbg，对齐安装器与 deb/dmg 口径。（v1.26.0.0）
+- 🐛[修复]-`--git-run` 四参形态（仓库+动作+参数）未被解析：tag/push-tag 动作不可达，落空拉起完整 GUI 常驻等待；补模式后创建/推送通道探针全通。（v1.26.0.0）
+- ⚡[优化]-AOT 裁剪告警基线 135→156：源编译使库代码反射注记缺口显形（包消费时代被包边界遮蔽）；下次列车补注记收敛。（v1.26.0.0）
+- ✅[验证]-六模式 harness（vex/desktop-parity/elements/git-real/layout-parity/prototype-chrome）全绿；AOT 发布产物 --verify-runtime 通过。（v1.26.0.0）
+
+## V1.25.0.0（2026-11-16）
+
+- ✨[新增]-Git 面板「放弃更改」右键确认流：受跟踪文件还原、未跟踪文件移除，统一删除确认浮层拦截。（v1.25.0.0）
+- ✨[新增]-偏好设置 Git 页支持配置提交身份（用户名/邮箱）：仓库身份缺失时提交自动补配仓库级 user.name/email，不再阻断新用户首次提交。（v1.25.0.0）
+- ✨[新增]-MCP 新增 vex_git_pull 工具（快进拉取并回报合入数）；vex_git_push/tag 接入已存 PAT，HTTPS 私有仓库经 MCP 推送可用。（v1.25.0.0）
+- ⚡[优化]-Git 面板视觉层次：顶栏分区底色形成头-体两段式、页签选中 pill 底、状态标志同色淡底四态可分、提交按钮勾线图标、diff 删除/上下文正文弱化、hunk 头强调色、diff 横向滚动恢复原型合同。（v1.25.0.0）
+- ⚡[优化]-分支按钮恢复原型三项下拉（打 tag…/推送 tag…/分支管理），tag 表单预置同时推送勾选；tag 名称正则校验与无提交拦截。（v1.25.0.0）
+- 🐛[修复]-Git 基座共享仓库句柄被 HasCommits/HasIdentityGap/EnsureIdentity 以 using 误释放（LibGit2Sharp 对象已释放异常，GUI 提交与 --git-run tag 动作不可用）；--git-run tag 动作改等待真实完成，失败透出而非无条件报成功。（v1.25.0.0）
+- 🐛[修复]-原型删除状态字形损坏（"2"→减号）与 git-chip 缺失样式（顶栏状态芯片渲染为裸 span），样式事实源回归。（v1.25.0.0）
+## V1.24.1.0（2026-11-16）
+
+- ⚡[优化]-AOT 发布启用尺寸优化偏好与同形方法体折叠：主程序 186.1MB→177.0MB（约 -5%），裁剪告警 135 条持平基线，门禁与运行时冒烟全绿。（v1.24.1.0）
+- 🐛[修复]-MSIX 用户包误带调试符号：复制发布目录时过滤 .pdb/.dbg（对齐安装器与 deb/dmg 同一口径），用户包不再多背近 900MB 无用文件。（v1.24.1.0）
+- 🐛[修复]-`--git-run` 四参形态（仓库+动作+参数）未被解析：tag/push-tag 动作不可达，四参调用落空拉起完整 GUI 常驻等待；补模式后创建/推送通道探针全通。（v1.24.1.0）
+
+## V1.24.0.0（2026-11-16）
+
+- ✨[新增]-Git 管理面板：GitHub Desktop 式文件/Git 双模式、变更/历史双页签、Unified/Split 双 Diff、勾选提交、tag 创建与推送、滚动分页、右键「打开所在目录」、diff 行级虚拟化渲染。（v1.24.0.0）
+- ✨[新增]-MCP 新增 vex_git_status/commit/push/tag 四工具；新增 --git-run 执行通道（Vex 程序作为仓库 git 操作统一入口）。（v1.24.0.0）
+- 🐛[修复]-NativeAOT 发布版浏览历史/写文件随机崩溃：LibGit2Sharp Diff 生成管线在 AOT 抛无栈 NRE（fail-fast），改托管 Myers diff 实现；仓库句柄改常驻复用。（v1.24.0.0）
+- 🐛[修复]-FileSystemWatcher 事件管线 AOT 随机 NRE：AOT 发布禁用事件监控，文件列表依赖打开扫描与手动刷新。（v1.24.0.0）
+- 🐛[修复]-全局未处理异常落盘 %LocalAppData%/Vex/crash/（AOT fail-fast 无事件日志托管栈，三钩子兜底）。（v1.24.0.0）
+- 🐛[修复]-Git 面板细节：Split 视图不显示、点击变更列表卡顿（LCS 行数退化+后台采集）、列表字体对齐文件列表（12.5 不加粗）、左右分隔可拖拽、历史滚动分页、引导聚光跟移标题栏。（v1.24.0.0）
+- ⚡[优化]-测试框架迁移 xunit.v3 4.0.3（MTP 可执行 runner，退役 Test.Sdk 与 VSTest runner）。（v1.24.0.0）
+- ⚡[优化]-原型同步分支下拉与 tag 弹层。（v1.24.0.0）
+- ✅[验证]-AOT 双场景（面板交互/真实仓库逐提交点击）全绿进入发布。（v1.24.0.0）
+
+## V1.23.1.0（2026-11-12）
+
+- 🐛[修复]-设置偏好导航标签字号接密度令牌（11-03 重构误删 14/21 本地值致掉回继承，三档密度联动恢复）。（v1.23.1.0）
+- 🐛[修复]-放大对话框在切文档/切布局时自动关闭，遮罩不再滞留挡住新内容（随库 12.1.6.4）。（v1.23.1.0）
+- ⚡[优化]-依赖升级：.NET 11 GA 三件（Extensions DI/Logging、System.Drawing）、SourceLink GA、TestSdk 18.12、CodeWF.Avalonia 12.1.6.4（含 Mermaider 0.16）。（v1.23.1.0）
+
+
+
+## V1.23.0.0（2026-11-11）
+
+- ✨[新增]-阅读视图点击图片与 Mermaid 图表弹出放大对话框（Esc/点遮罩关闭，明暗主题跟随，卡片底色兜底链保证不透底）；即时编辑点击图片不再消失，图上方展开源码框实时预览（Typora 式，Enter/外点提交、Esc 取消）。（v1.23.0.0）
+- ✨[新增]-文件树右键新增「复制路径」：树形/列表两视图对文件项复制完整绝对路径并 toast 反馈。（v1.23.0.0）
+- 🐛[修复]-MCP「测试连接」HTTP 406：补 Accept 双媒体类型（官方 SDK 按 Streamable HTTP 规范强制校验）。（v1.23.0.0）
+- 🐛[修复]-升级 CodeWF.Avalonia 12.1.6.3：统一文本提示宽高确定性钉死（根治最近文件提示单行硬裁/只显示盘符的弹窗首测竞态）；表格单元格字号/行高与正文同源；阅读态图表/媒体交互分治；图片 Typora 式源码编辑入库。（v1.23.0.0）
+- ⚡[优化]-删除 App 侧表格字号独立档（BodySize×0.75），排版档位切换全站一致。（v1.23.0.0）
+
+## V1.22.0.0（2026-11-11）
+
+- ✨[新增]-MCP 服务协议层迁移官方 C# SDK（ModelContextProtocol.AspNetCore 2.4.0）：进程内 Kestrel 承载 Streamable HTTP，握手、会话分配、协议版本协商由官方传输接管（Stateful 会话 + Bearer 鉴权照旧）；工具/资源业务分发与写入确认、调用审计不变，stdio 桥升级为携带会话与协议版本头、支持 SSE 帧解包。（v1.22.0.0）
+- ⚡[优化]-升级 CodeWF.Avalonia 12.1.6.2：象限图统一化先于 CSS 变量内联执行（12.1.6.1 顺序缺陷修复）；AOT 裁剪告警基线下调 149→135。（v1.22.0.0）
+- 🐛[修复]-切换流取消按钮显式 32 高/16 圆角、退出流维持 36/18（不再依赖 DataContext 时序）；象限图断言改同色系容差口径；harness 跟上阅读收侧栏行为。（v1.22.0.0）
+
+## V1.21.4.1（2026-11-10）
+
+- ⚡[优化]-跟随上游 Avalonia 12.1.6 与 CodeWF.Avalonia 12.1.6.1（Avalonia 官方全家桶同步；Prism 与 TreeDataGrid 版本不变）。
+- ⚡[优化]-配色目录随库 12.1.6.1 同步重生成。
+
+## V1.21.4.0（2026-11-10）
+
+- 🐛[修复]-升级 CodeWF.Avalonia 12.1.5.11：象限图统一化配色方向修正——四格统一为浅强调色底与强调色描边（上一版误用趋近底色的中性填充，观感近乎无填充）。
+- ⚡[优化]-配色目录随库 12.1.5.11 同步重生成。
+
+## V1.21.3.0（2026-11-10）
+
+- 🐛[修复]-最近打开文件悬停提示显示完整路径且自动折行，不再被屏幕边缘裁切；菜单项恢复「文件名 - 父目录」文案。
+- 🐛[修复]-升级 CodeWF.Avalonia 12.1.5.10：导图节点/折叠钮提示改统一文本提示（暗色不再黑底单行裁切）；象限图渲染对齐原型（四格同色浅底、清晰描边、直角）；提示折行本地限宽保险。
+- ⚡[优化]-原型配色目录随库 12.1.5.10 同步重生成。
+
+## V1.21.2.0（2026-11-10）
+
+- 🐛[修复]-升级 CodeWF.Avalonia 12.1.5.9：源码编辑器「代码自动换行」开关真实生效——关=横向滚动、开=软换行（此前 AvaloniaEdit 还原硬编码横滚基准，开关永远无效）；导图可读适配垂直跟随编辑行所在章节，首视不再缩到全貌。
+- ⚡[优化]-导图初始视野改为可读适配（75%~100%，根节点钉左），「适应画布」按钮保留全貌；尺寸变化重适配保持对焦。
+- 🐛[修复]-偏好设置导航选中项文字改文字级强调色（对比度 ≥4.5:1），随九套配色与明暗主题自动求解。
+- ⚡[优化]-原型与实现同步评审定版：源码长行口径（默认横滚）、暗色折叠钮/占位符可见性、画布外幽灵点击区清理；设计导航移除未使用的画廊两页并清理全部引用。
+- ⚡[优化]-原型 i18n 全量收口（偏好设置/更新弹窗/章节与导图工具条/布局切换/状态字数约 160 处），新增 en-US 界面壳层无中文残留门禁与生成令牌对比度门禁。
+
+## V1.21.1.5（2026-11-10）
+
+- ⚡[优化]-标题栏更新药丸降级为幽灵样式（强调色软底、描边与圆点），不再以实底抢占主操作焦点；下载进度态保持实底读数。
+- ⚡[优化]-进入阅读模式自动收起文件导航，回到编辑或导图恢复原状；阅读更专注，手动展开不受影响。
+- ✨[新增]-导图缩放坞新增「回到中心」按钮：保持当前缩放把根节点带回视口中心偏左，平移画布后不再迷失。
+- ⚡[优化]-偏好设置「停止输入后保存」随「自动保存」开关联动禁用，编码与换行符随「新文档默认值」分组呈现。
+- ✨[新增]-补齐格式快捷键：Ctrl+K 链接、Ctrl+Shift+` 行内代码、Ctrl+Shift+5 删除线、Ctrl+Shift+H 高亮、Ctrl+Shift+加减号上下标。
+- 🐛[修复]-升级 CodeWF.Avalonia 12.1.5.8：修复大纲面板在多窗快速重建下的容器越界崩溃；深色模式引用块底色加深一档，边界更清晰。
+- 🐛[修复]-重命名与另存为统一自绘对话框：重命名接入文件菜单与右键，另存为弃用系统输入框；键盘焦点环全局统一。
+
+## V1.21.1.4（2026-11-09）
+
+- ⚡[优化]-大纲侧栏接入共享库 MarkdownOutlinePanel，与 Vox 共用同一实现；展开持久化与导航行为不变，历史折叠配置继续生效。
+- 🐛[修复]-最近打开文件的悬浮提示显示完整路径：提示宽度以本地值写入压过主题默认，超长自动折行不再被硬裁。
+- ⚡[优化]-升级 CodeWF.Avalonia 12.1.5.6：大纲面板、章节编号与文本级提取（含退化扫描）下沉共享库；长文本提示、导图适配与默认配色 teal 口径同步统一。
+
+## V1.21.1.3（2026-11-08）
+
+- 🐛[修复]-升级 CodeWF.Avalonia 12.1.5.4，修复即时编辑 Ctrl+Enter 被文本框默认换行抢先处理、破坏段落与行内样式的问题。
+- 🐛[修复]-阅读与即时编辑中的表格本地图片恢复正常测量和显示，并补充实际文章双图回归。
+- ⚡[优化]-标题栏外观与语言图标缩小 2px，保留原有点击区域。
+
+## V1.21.1.2（2026-11-08）
+
+- 🐛[修复]-常规标题菜单、级联菜单与正文菜单取消固定宽度，按内容自然测量，保留屏幕边界约束；多语言标题保持单行显示。
+- 🐛[修复]-大纲选中状态与显式导航分离，修复点击已选章节无效和离屏标题定位；同名标题按源码行区分，支持 Enter / Space 重复激活。
+- ⚡[优化]-阅读视口变化同步当前章节高亮，不反向触发跳转或抢正文焦点；用户操作大纲时不主动挪动列表。
+- ⚡[优化]-更新 README、快速开始和整组真实控件截图，增加四视图、大纲阅读跟随及外观切换动图，补齐离线文档 GIF 打包。
+- ✅[验证]-补充菜单布局、大纲实际点击、重复导航、阅读跟随及 NativeAOT 窗口回归，保留可空类型与 C# 预览特性支持。
+
+## V1.21.1.1（2026-11-08）
+
+- ⚡[优化]-升级自研库和公开 NuGet 依赖，包含 SkiaSharp、HarfBuzzSharp 与 PdfPig 预览版本。
+- 🐛[修复]-补全多根工作区验证夹具，修正编辑器模板、显示器信息和可选排版键的可空边界。
+- 🐛[修复]-博客 YAML 头在阅读和即时视图显示为元数据卡，分类、标签、日期及原始分隔符保持完整；修复弹层状态颜色资源的画刷转换异常。
+- 🐛[修复]-首次运行尚无草稿目录时，清理不存在的草稿不再误报保存失败；原生界面门禁同时检查操作错误提示。
+- ✅[验证]-将可空警告作为编译错误，保持 C# 预览特性支持；新增实际 NativeAOT 窗口、文档与四语明暗布局验证，并隔离验证配置。
+
+## V1.21.0.0（2026-11-05）
+
+- ✨[新增]-标题栏「更新」药丸：发现新版本常驻标题栏，随状态变形为下载进度与重启提醒，配色切换实时跟随。
+- ✨[新增]-更新日志气泡：版本、日期、[系统要求]引用块与新增/优化/修复/删除分组条目一目了然，可直达完整日志或立即更新。
+- ✨[新增]-更新窗支持最小化：下载转后台继续进行，进度转标题栏药丸，完成后提醒重启安装。
+
+## V1.20.2.0（2026-11-03）
+
+- ⚡[优化]-界面密度联动侧栏、导航、工具条、查找条、菜单、弹层、偏好设置和导图工具的操作空间；正常档保留原型基线，正文、源码及文件列表的独立字号设置保持有效。
+- ⚡[优化]-密度切换使用 Avalonia 原生批量资源更新，一次通知动态绑定，避免逐项写资源引发重复刷新。
+- ⚡[优化]-明暗模式使用主题字典与动态资源绑定，停止重复应用正文排版；九张配色卡和十三张排版卡复用内容，切换时更新颜色。
+- 🐛[修复]-菜单与弹层重新打开时使用最新密度；标题菜单保留独立内距，表头混色与强调色投影自动跟随配色。
+- 🐛[修复]-下载更新时进度条与品牌、状态文案重叠；检查更新和下载弹层统一品牌标识，并约束弹窗边界。
+- ✅[验证]-新增密度联动、单次资源通知、主题零资源重写、预览卡片复用及配色／排版组合回归，并接入 GitHub Actions。
+
+## V1.20.1.1（2026-11-03）
+
+- ⚡[优化]-自研库统一使用 CodeWF.Avalonia 12.2.48.1 正式 NuGet 包，移除候选源码固定配置；共享库测试统一使用 xunit.v3。
+- ⚡[优化]-PDF 导入依赖升级至 PdfPig 0.1.17-alpha-202611030024-c46d2。
+- ⚡[优化]-主分支发布基于 .NET 11 RC 与 Avalonia 12.1.5，集中管理框架及依赖版本。（win7-archive 分支已随 2026-11-21 主线 Win7 兼容落地而删除。）
+
+## V1.20.1.0（2026-11-02）
+
+- 🐛[修复]-分别保存普通窗口尺寸与最大化状态，修复启动后拖动标题栏仍保持最大化尺寸的问题；兼容旧版误保存的屏幕尺寸，最小化和全屏关闭不再覆盖普通尺寸。
+- 🐛[修复]-标题栏下方恢复原型完整边框颜色的 1px 分隔线，提高浅色与深色配色下的清晰度。
+
+## V1.20.0.0（2026-11-02）
+
+- ✨[新增]-演示文档围绕 C#、.NET 与 Avalonia 重新编排，补充 .NET 历史及 C#/.NET 版本关系，覆盖 Markdown 元素与 24 类 Mermaid 图表（含 Venn、TreeView）。
+- ⚡[优化]-源码与即时编辑共用库端选区浮条和样式面板，校准悬浮位置、文字基线与图标，保留选区、焦点和撤销语义。
+- 🐛[修复]-混排字号在插入光标、选择文字时裁切同一行小字，以及彩色文字选中后前景不可读的问题。
+- 🐛[修复]-阅读和即时编辑中单击 Mermaid 即可编辑图表上方的独立源码卡片，点击正文自动提交并收起，连续切换图表保留修改，阅读位置不跳回文首；移除额外编辑入口与操作提示。
+- ⚡[优化]-单阅读正文最大宽度随当前显示器扩展至屏宽的一半，结合 DPI 与内容缩放换算，窄窗自动收缩；组合布局保持原有阅读栏规格。
+- 🐛[修复]-草稿恢复区分异常退出与正常关闭：正常保存或放弃后清理本会话草稿，取消关闭继续保留编辑；异常退出的草稿仍可预览恢复。
+- 🐛[修复]-恢复文件列表与树形视图的 Markdown 类型图标，并同步浏览器原型。
+- ⚡[优化]-校准侧栏关闭状态、标题栏未保存标记、排版勾选、滑块、偏好弹层阴影与即时表格圆角，补充右键菜单鼠标、滚轮与键盘回归。
+- ⚡[优化]-六个自研库依赖统一升级至 CodeWF.Avalonia 12.2.48 正式 NuGet 包，移除候选源码固定配置，正式构建直接从公共源还原。
+
+## V1.19.0.0（2026-11-02）
+
+- ✨[新增]-表格与图片接入自研库公开模型：表格工具直接消费 MarkdownTableData/MarkdownTableBlock、图片走库端自适应尺寸策略，退役 LayoutUpdated 扫描控件树的临时实现；表格预览自适应窗口，旧工具条残留清理。
+- ✨[新增]-即时编辑菜单以 AXAML + ViewModel 重构：复用库端 Semi 标准菜单项模板，命令由 MarkdownElementMenuViewModel 提供，上下文源码行由库绑定供给；源码复制改声明式命令并删除重复快捷键处理。
+- ✨[新增]-选区浮条跟随文字端点：跨段选区端点精确化，反向选区、滚动与布局切换跟随回归覆盖。
+- ✨[新增]-演示文档七篇重写：以 C# 与 Avalonia 为主线的技术文章配 SVG 插图，内容取自微软官方文档与 Avalonia 官网。
+- ⚡[优化]-大纲覆盖布局按原型落位：800px 窗口大纲 344px、四边 8px，侧栏图标统一画布与选中前景。
+- ⚡[优化]-外观与排版全面对齐原型实测：配色卡片符号与悬停前景、十三种排版预览的字体引用与装饰、工作台排版卡片、代码块圆角与内距逐项校准。
+- ⚡[优化]-偏好设置打磨：滑块实心滑钮与轨道、窗口/动效分类文案、窗内对话框去重复外框与外层阴影、焦点环亚像素取样修正。
+- ⚡[优化]-菜单键盘语义与视觉精修：右键菜单亚像素溢出修复、标题菜单逐项取整累计偏移消除、格式溢出菜单文字布局、菜单键盘导航与输入顺序回归。
+- ⚡[优化]-长文档完整滚动与八种布局切换性能测量入回归（实测数据记录，非达标声明）。
+- 🐛[修复]-源码视图文末块操作越界，覆盖 LF/CRLF × 有无尾换行的段落与表格回归。
+- 🐛[修复]-导图预览忽略明暗主题分支色表；图表源码展开与虚拟化后的点击定位修复。
+- 🐛[修复]-导航文字自然行高恢复，日语短标签不再换行。
+- 🐛[修复]-NuGet 本地源移出仓库根治 CI 还原 NU1301（更新流程回归多日红的真因）。
+- ⚡[优化]-依赖升级自研库 12.2.46 与 Toolkit 1.1.2 正式包（表格工具模型、即时菜单抢占修复、源码行号基线对齐、导图六外观等 34 项库端修订随版进入）。
+
+## V1.18.1.0（2026-10-30）
+
+- 🐛[修复]-状态栏缩放坞改编译绑定，消除 8 条 AOT 裁剪告警（win-x64 曾被零回归门禁拦下）。
+- ⚡[优化]-面板间距对齐原型齐平拼贴：4px 间隙退役为 1px 发丝缝，面板直角、无描边投影。
+- ⚡[优化]-铬面配色归位：标题栏/左柱/侧栏/大纲/窗格头走 Surface 令牌与纸面拉开档位，通知条基座与缩放坞同步。
+- 🐛[修复]-原型三视图补 vertical 分隔方向，渲染与树语义一致（经确认以实现的两行结构为准）。
+
+## V1.18.0.0（2026-10-30）
+
+- ✨[新增]-标签行迁顶栏：三视图页签（图标 + 文字，活动项正文色加 2px 底部短线）与右侧编辑模式下拉按原型落到标题栏下方一行。
+- ✨[新增]-文件列表五键排序菜单：互斥单选、选中项强调软底，弹层规格对齐原型 .files-sort-menu。
+- ⚡[优化]-提示浮层配色按原型纯反转：深色提示为墨底纸字，随明暗与配色翻转，修复暗色下黑字不可读。
+- ⚡[优化]-阅读/导图缩放坞收进状态栏缩放槽（原型 .statusbar-zoom），窗格内悬浮坞退役，还原钮分别重置正文缩放与适应画布。
+- ⚡[优化]-外观菜单色卡勾选移至卡片右下角，与原型 ::after 位置一致。
+- 🐛[修复]-组合布局预览边距按原型分档（单窗格 30/52/88、组合 24/32/56），不再共用同值。
+
+## V1.17.0.0（2026-10-30）
+
+- ✨[新增]-源码视图当前行两件套：色条垫底、行号列强调加粗，行高与行号随写字号档（13/15/17 × 1.75）同步伸缩。
+- ✨[新增]-源码视图语法符号降调：井号、围栏、强调定界符、链接括号、列表与表格记号统一灰调，标题/引用/代码/链接按语义色，"符号退后、内容向前"（自研库 12.2.31）。
+- ✨[新增]-打字机模式光标行跟随：开启后光标行保持视口垂直居中，配合滚动越过文档尾（自研库 12.2.31）。
+- ✨[新增]-导图画布拖拽光标改抓手/握拳，常态与拖动中形态随原型（自研库 12.2.31）。
+- ✨[新增]-窗口级导航栏（文件/大纲/搜索/设置）取代块角折叠钮；重命名对话框接入统一焦点配方并补路径块面。
+- ✨[新增]-查找条补正则、区分大小写、整词匹配开关与「上一个」按钮；文件列表改 Typora 式单行形态并带五键排序。
+- ⚡[优化]-界面骨架精修一轮：标题栏去重入口换纯图标、侧栏补面板头并统一两栏口径、状态栏改 28px 通栏占位行、窗格头 36px 标签行、全局滚动条 9px 透明轨道 5px 内缩滑块。
+- ⚡[优化]-交互态补齐：输入族按原型分档补焦点环、键盘焦点 2px 强调外环、主按钮光晕与图标悬停/按压态、菜单键盘导航语义。
+- ⚡[优化]-阅读与编辑内边距逐边对齐原型实测值，深色主题选中文本恢复可读（选区底随九配色派生）。
+- ⚡[优化]-通知条危险态：存错/导出错/草稿错/读错四类转危险配色并升级读屏 alert，恢复草稿与外部版本保持中性。
+- ⚡[优化]-文件空态改强调色圆点横排，加载失败重试改强调色文字钮；导图工具行单行横滚接管窄窗。
+- 🐛[修复]-已删除排版键不再导致启动崩溃，回退简约排版。
+- 🐛[修复]-导图样式弹层压画布时视口避让与精确还原、步骤标签空提示开屏崩溃、更新日志区独立滚动按钮钉底。
+- 🐛[修复]-源码编辑区字号随排版档后行高未跟的错位；长代码横向滚动条拖动不再误改文档。
+- ⚡[优化]-依赖升级 CodeWF.Avalonia 12.2.31：长代码分块排版、选区值坐标、块状态存储、标题 HeadingLevel 无障碍、ToolTipHelper、代码块工具条与本地化刷新修复。
+
+## V1.16.0.0（2026-10-29）
+
+- ✨[新增]-正文排版与导图样式弹层改为「选中即收」：应用后稍候自动收起让出画布看效果，导图触发钮回显「结构 · 风格」当前组合，收起后不必重开弹层。
+- ✨[新增]-查找条补正则、区分大小写、整词匹配三个开关，原型与实现同步落地。
+- ✨[新增]-缤纷导图分支色接入图表 series 八色板：明暗两套与 Mermaid 图同源同族，解决缤纷档整体偏素。
+- ⚡[优化]-专业化排版基线：半像素字号清零、字重收敛 400/600/700 三档、控件高度归 4pt 网格并与字段档统一（自研库 12.2.26 同频）。
+- ⚡[优化]-形状语言纪律：全站裸写胶囊圆角归入 pill 令牌随「界面圆角」缩放；图标统一 1.7 线宽、小图标按比例轻描。
+- ⚡[优化]-遮罩派生阶梯：对话框与引导遮罩底色浓度随主题走，暗色更深更沉，修复单值遮罩暗色偏浅。
+- ⚡[优化]-默认配色从靛蓝改为青碧，与品牌标识绿同族；已选其他配色的用户不受影响。
+- 🐛[修复]-偏好设置观感七处对齐原型：资源目录输入框回归正常方角、「仅监听 127.0.0.1」左对齐、MCP 控件与客户端按钮去胶囊化、下拉箭头收敛至 12×12 并与文字垂直居中、外观表单行高收紧、导图工具条文字去加粗。
+- 🐛[修复]-导图样式弹层压住画布时视口自动避让、关闭精确还原，选完结构不再被弹层挡住预览。
+
+## V1.15.1.0（2026-10-28）
+
+- ✨[新增]-文件树以工作区为根并接入文件类型图标，目录改按需加载，新增目录服务层与缓存监控，大目录展开不再一次性铺满全树。
+- ✨[新增]-元素菜单补齐原型「文字格式」「插入」子菜单，五项行内动作首次可达。
+- ✨[新增]-查找条补「上一个」按钮，动作与开关度量按原型分档。
+- ✨[新增]-导图样式弹层改为结构、风格两排同屏，风格卡补说明文案，选完结构即点亮下一排。
+- ✨[新增]-MCP 操作审计表改用 CodeWF.Avalonia.DataGrid，几何压回原型。
+- ✨[新增]-检查更新对话框的更新日志按原型类型化：分节表头加四档语义胶囊，换上品牌 Logo，文案改为「新版来了 + 当前版本」，日志移到按钮上方并常驻展开。
+- ⚡[优化]-阅读缩放改为整篇布局缩放，最大档不再截断段落与图表。
+- ⚡[优化]-Toast 提示按原型落到窗口底部，长文案自动换行并居中。
+- ⚡[优化]-窄窗口进三视图时自动收起文件导航，并提示如何再打开。
+- ⚡[优化]-自定义主题编辑弹层补 H2 装饰档位，四档照原型落到渲染资源。
+- ⚡[优化]-依赖升级 CodeWF.Avalonia 12.2.24：Markdown、Lite、Lang 同步升包，启动时代码高亮预热。
+- 🐛[修复]-退出演示不再用演示几何的采样覆盖全文锚点，长文档阅读位置准确回到退出前的章节。
+- 🐛[修复]-图表数据色板与填充色板同取原型 series 令牌；配色生成器画布三键改读去色温后的派生值，暗色画布不再整体偏蓝偏棕。
+- 🐛[修复]-导出排版查表走 Resolver，尺寸档按三档语义判定。
+- 🐛[修复]-自定义配色与排版浮层四语文案收口，修正 HEX 回写与校验。
+
+## V1.13.0（2026-10-27）
+
+- ✨[新增]-自动保存开启时以磁盘为唯一真值：外部程序修改当前文件静默自动载入，载入前内容可撤销找回，全程不再出现「检测到外部版本 · 请先比较」类阻断提示；停止输入的防抖窗口内还有未落盘键入时同样静默载入，并以 toast 告知未保存的修改已随载入丢弃。
+- ✨[新增]-偏好设置外观分区新增「界面动效」与「界面圆角」三档分段控件，切换即时生效。
+- ⚡[优化]-依赖升级 CodeWF.Avalonia 12.2.18：流式新块淡入、快照差分增量刷新，AOT 裁剪告警门禁全量收敛。
+- ⚡[优化]-全部分段控件收进库内共享 SegmentedPanel：轨道、指示块、弹层浮起底色与排版弹层度量逐项对齐原型。
+- 🐛[修复]-阅读排版弹层二次点击可收起；导图样式弹层结构与配色对齐原型；演示底部进度条按真实强调色渲染。
+- 🐛[修复]-安装包维护页不再重复罗列安装位置、展开态不留空信息卡，内嵌更新日志与文档逐字同步；安装脚本行尾归一化。
+
+## V1.12.0（2026-10-27）
+
+- ✨[新增]-阅读与导图视图加悬浮缩放坞：与演示模式共用同一枚纯拖动条控件，去掉 A−/A+ 与常驻百分比，百分比只在拖动时以气泡浮在滑块上方，滚轮与平移改的倍率一并回写拖动条。
+- ✨[新增]-底部悬浮件共轴：左右折叠钮、居中「阅读 / 导图」胶囊、右下角缩放坞的中心线严格共线，位置与窗口密度无关；演示模式同步。
+- ✨[新增]-缩放跨会话持久化：内容缩放（50–200%）、导图倍率（1–200%）、演示倍率（100–250%）各写各的键，改一处不动其余，写盘后换新实例重读验证。
+- ✨[新增]-演示 `+ / -` 逐档调倍率、还原按钮回到进入时的大小；演示标题栏只显文件名，与原型一致。
+- ⚡[优化]-演示视图术语四语统一为「阅读 / 导图」；演示 chrome（标题栏高度、分段胶囊、大纲折叠手柄）逐项对齐原型，十场景逐像素对照复核。
+- ⚡[优化]-依赖升级 CodeWF.Avalonia 12.2.13：阅读锚点 Save/Restore 按块序号与块内比例定位、导图缩放量程改由宿主 MinZoom/MaxZoom 掌握。
+- 🐛[修复]-退出演示后长文档阅读位置停在偏移的章节：落锚后等布局收尾再复验块序号，偏移未收敛则重新定位，长文离屏块保持虚拟化。
+
+## V1.11.0（2026-10-25）
+
+- ✨[新增]-发布新增各平台绿色版压缩包：Windows 与 macOS 为 zip、Linux 为 tar.gz，与对应安装包出自同一份产物并附各自的 SHA-256 校验文件，不想安装的用户解压即用；Release 资产因此从五包五校验扩为十包十校验。
+- ✨[新增]-安装包维护页按原型重排：已安装行只报本机版本与安装日期，第二行改为事实陈述「安装包 <版本号>」并在右侧标注发布日期、附上「查看更新日志」强调入口——点击后窗口加宽，右栏展开随包的这份更新日志，默认只展开最新一节，更早版本可折叠查看；「打开」彻底移除，右下角唯一一颗执行按钮跟随安装详情里的单选在「升级 / 修复安装 / 卸载」之间切换（卸载降为文字按钮），整页强调色随之落在所选操作上。
+- 🐛[修复]-维护页的更新日志栏切坏中文条目——Inno 的 Pos 把非 ASCII 字符按两个单元计数，而取子串按一个字符计，日期括号与标签后的连字符因此落在错位上；改用逐字符定位，发布日期与「[新增] 正文」的切分恢复干净。
+- 🐛[修复]-直接打开程序时不再自动载入随包的六份演示文档——未带参数的启动只留一份空白文档，文件列表由用户自己打开决定；演示文档仍可从「文件 → 演示文档」打开，工作区恢复开关的行为不变。
+
+## V1.10.0（2026-10-25）
+
+- ✨[新增]-窗口改成块状布局：标题栏白底、正文区灰画布，文件栏、编辑视图、大纲各自成为圆角描边块，边缘留 10px、块间留 4px，界面层级一眼可辨。
+- ✨[新增]-底部状态栏退役，改为悬浮在正文下方的圆角胶囊：中间是「源码 / 阅读 / 导图 / 即时」分段直选，右端显示字数；布局画廊在胶囊正上方打开。
+- ✨[新增]-文件与大纲的折叠按钮移到块角（展开时贴块内下角、折叠时贴窗边），位置随窗口宽度实时跟随。
+- ✨[新增]-视图分栏可拖拽：源码／预览／导图之间与上下分栏都能拖动，比例按布局分别记住，键盘可用方向键 5% 微调、Home/End 撞边界。
+- ✨[新增]-「工具」菜单并入「文件」：偏好设置、字数统计、平台复制、MCP 直接在文件菜单展开，顶级菜单由七个减为六个；视图菜单去掉与底部胶囊重复的开关。
+- ✨[新增]-正文排版弹层改为 4 列 3 行卡片，预览去掉多余标记，说明与引用各占固定行数，三种界面密度下都无需滚动即可看到「新增排版」。
+- ✨[新增]-查找条独立成块，与视图块同宽；文件列表的排序、刷新、折叠快捷钮移到搜索框正下方。
+- ✨[新增]-元素菜单双入口与表格结构引擎：20 项表格结构操作、段落转换、块的插入删除、任务勾选切换与粘贴为纯文本，操作后光标回到原单元格。
+- ⚡[优化]-标题栏窗口控制改用随带的 Lucide 矢量图标，大纲收起钮补悬停反馈与无障碍名称。
+- ⚡[优化]-依赖升级 CodeWF.Avalonia 12.2.9：排版目录等比缩放、导图卡片原型化、整窗浮层槽；Mermaid 图表配色与密度联动对齐原型。
+- ⚡[优化]-界面密度三档（紧凑 / 正常 / 宽松）进入偏好与外观菜单；配色卡补外扩强调环，弹出层箭头统一并触发文字垂直居中。
+- ⚡[优化]-右侧辅助栏收敛为单一大纲面板，文章信息改由属性对话框承载，章节详情悬浮回到导图右上角。
+- ⚡[优化]-阅读窗格题注按原型重排（题注居左、排版入口居中、钉住钮居右），表格工具与预览节奏对齐原型实测尺寸。
+- ⚡[优化]-排版画廊重写：每张卡片独立预览、方向键浏览，选择后不再关闭面板；导图样式弹层改 3 列网格。
+- ⚡[优化]-退出与切换文档的未保存提示按系统保存框重绘（保存 + 丢弃 / 取消），其余弹层宽度统一收敛到 480、620 两档，弹层背景统一为白色。
+- ⚡[优化]-偏好设置按原型分六类：编辑器页精简、资源目录与前景色带选择器、导出页改页边距拖拽、MCP 客户端与审计改分段页签并补测试连接与 stdio 桥接，审计改三列倒序表格。
+- 🐛[修复]-退出演示后阅读视图只剩当前章节正文——现在退出瞬间无条件回落全文，后续任何显露都渲染整篇。
+- 🐛[修复]-Native AOT 版本启动即因 libSkiaSharp 崩溃——导图点阵改用位图贴片。
+- 🐛[修复]-查找替换条右侧被裁掉，计数徽章、Aa、全字匹配与关闭钮恢复完整可见；导图样式弹层重新可打开。
+- 🐛[修复]-更新日志与鸣谢窗体在单实例转发时跨线程崩溃。
+- 🐛[修复]-切换文档后正文滚动位置不复位、界面密度与排版改动只在启动时生效等问题。
+
+## V1.9.0（2026-10-22）
+
+- ✨[新增]-状态栏中央新增「源码 / 阅读 / 导图」三段直选，「更多」打开完整布局画廊。
+- ✨[新增]-源码、阅读、导图三处工具条可「钉住」：默认钉住常驻，取消后悬浮自动隐藏，状态会被记住；新手引导期间自动全程钉住。
+- ✨[新增]-演示字号改为 A− / 拖动条 / A+ 加百分比读数，1.0–2.5 实时缩放正文。
+- ✨[新增]-新手引导：第 3 幕真实展开「外观」面板提示密度与配色；第 4 幕等图表真正出图再继续；第 5 幕改用轻提示；引导卡换成点状进度与上一步/继续/下一步。
+- ✨[新增]-文档水印支持字号、前景色、粗细与实时样例，阅读 / 即时 / 演示 / 导出一致。
+- ✨[新增]-界面配色支持新增 / 编辑 / 删除用户配色（双明暗 4 色，其余语义键自动派生）。
+- ✨[新增]-导图支持六种布局（单侧树形 / 双侧平衡 / 中心放射 / 向下树形 / 目录树 / 鱼骨图）与六种样式（清雅 / 缤纷 / 线框 / 胶囊 / 脉络 / 黑白），随设置持久化。
+- ✨[新增]-阅读视图表格悬停出现「复制 Markdown / 下载 CSV / 预览表格」；图表支持双击进入源码编辑与实时预览，保存可撤销。
+- ✨[新增]-排版画廊支持新增 / 删除自定义排版（基于简约派生，供渲染与导出使用）。
+- ✨[新增]-文件菜单支持从 HTML / Word / PDF 导入为未保存文档，并新增「保存全部」入口。
+- ✨[新增]-单实例运行：再次打开文件会转到已开窗口，不再重复开进程；文档保存逐路径写入锁。
+- 🔨[优化]-偏好设置去掉「设置已保存 / 完成」页脚，改值即生效；外观页集中动效与水印参数。
+- 🔨[优化]-状态栏字数入口改为打开文章统计浮层；阅读与即时表格铺满正文宽度。
+
+## V1.8.0（2026-10-22）
+
+- ✨[新增]-标题栏新增「外观」菜单：浅色、深色、跟随系统三档明暗与精选配色即点即换，选择会被记住。
+- ⚡[优化]-界面配色接入共享配色注册表，与 CodeWF 组件库共用同一套品牌配色，明暗模式下的文字对比度更稳定。
+## V1.7.3（2026-10-21）
+
+- ✨[新增]-从“文件 / 演示文档”打开随程序附带的写作、图文、公式和图表样例，离线也能阅读和练习。（v1.7.2）
+- ✨[新增]-提供独立的 Windows 安装包制作脚本，方便修改代码后自行制作安装包。（v1.7.1）
+- ⚡[优化]-安装进度条平滑前进，减少闪白和卡顿；关闭系统动画后直接显示实际进度。（v1.7.2）
+- ⚡[优化]-重新整理更新日志，按日期集中展示，用更易懂的文字说明变化。（v1.7.2）
+- ⚡[优化]-官网入口统一使用 vex.codewf.com，帮助菜单、关于窗口和安装页面都可访问。（v1.7.2）
+- ⚡[优化]-更新日志、鸣谢在独立窗口打开，支持像普通文档一样编辑，不打断当前写作。（v1.7.2）
+- ⚡[优化]-加快图表较多的文档切换，优先显示正在阅读的图表；图表随页面宽度完整缩放，不再出现内部滚动条。（v1.7.2）
+- ⚡[优化]-图表采用浅紫节点与柔和的多色配色，饼图、时间线和桑基图更易区分，深色模式也能清楚阅读。（v1.7.2）
+- ⚡[优化]-调整顶部菜单、外观和语言选择、排版与视图面板，以及偏好设置、关于和更新窗口的布局。（v1.7.1）
+- ⚡[优化]-菜单和弹出面板的出现更自然，关闭动效后立即响应操作。（v1.7.1）
+- ⚡[优化]-统一文件区、文档结构和辅助面板，提供 16 套配色与 27 套正文排版。（v1.7.0）
+- ⚡[优化]-记住文件夹和文档结构的折叠状态、面板宽度、排序与页签，搜索结束后恢复原来的展开状态。（v1.7.0）
+- ⚡[优化]-保存、导出和草稿恢复失败时保留提示，支持重试；外部修改和退出前更清楚地保护未保存内容。（v1.7.0）
+- ⚡[优化]-统一各平台的绿色品牌图标和安装界面，提供 Windows、Linux 和 macOS 安装包。（v1.7.0）
+- 🐛[修复]-桑基图两侧的文字和数字完整显示，较长的标签也不会被边缘裁掉。
+- 🐛[修复]-安装包正确显示电脑上已安装的版本，不再把它显示成安装包的新版本。（v1.7.2）
+- 🐛[修复]-补齐安装窗口右上角的边框，改善“打开”等按钮圆角的锯齿。（v1.7.2）
+- 🐛[修复]-演示中来回切换章节能及时更新内容，退出演示后准确回到长文档原来的阅读位置。（v1.7.2）
+- 🐛[修复]-修正切换语言时的异常，以及长文档退出演示后阅读位置偏移的问题。（v1.7.0）
+
+## V1.6.5（2026-10-20）
+
+- ✨[新增]-补齐七组桌面菜单，以及脚注、上下标、高亮和多种图表模板。
+- ✨[新增]-偏好设置集中管理工作区恢复、自动保存、草稿、字体、图片、水印和导出选项。
+- ⚡[优化]-自动保存保留文件原有编码，并检查外部修改；同名图片内容不同时分别保存。
+- ⚡[优化]-PDF 导出支持选择纸张、页边距和文字水印，导出后可定位文件。
+- ⚡[优化]-MCP 设置分为服务、客户端配置和操作审计三个页签，连接信息更清楚。
+- ⚡[优化]-Windows 安装窗口默认保持简洁，可按需展开安装选项和已有安装详情。
+- 🐛[修复]-修正保存偏好后部分编码、换行选项变空的问题。
+
+## V1.6.4（2026-10-19）
+
+- ✨[新增]-文件导航与文档结构分别放在左右两侧，记住文档结构的显示和布局。
+- ⚡[优化]-补齐文件排序、折叠与文件夹右键操作，改善文档显示和工作区使用体验。
+
+## V1.6.3（2026-10-17）
+
+- ✨[新增]-正文和导图支持演示，按 F6 进入；退出后恢复原布局和阅读位置。（v1.6.0）
+- ⚡[优化]-Windows 默认安装到当前用户目录；升级旧版时保留设置，迁移取消或失败后停止安装，避免重复安装。
+- ⚡[优化]-阅读、即时编辑和演示中的图片随正文宽度缩放，表格自动分配列宽，浅深色下更易阅读。
+- ⚡[优化]-帮助菜单和关于窗口共用检查更新入口，关闭后再次打开可继续下载或安装。（v1.6.1）
+- ⚡[优化]-网页表格可直接阅读，保留单元格内的换行、列表和文字格式。（v1.6.0）
+- ⚡[优化]-统一中文字体、标题行距、正文留白和工具栏图标，纯阅读时隐藏编辑操作。（v1.6.0）
+- 🐛[修复]-改善安装窗口在浅色桌面上的边框、阴影和按钮显示。（v1.6.2）
+- 🐛[修复]-修正部分 Windows 安装包无法打开的问题。（v1.6.1）
+- 🐛[修复]-更新安装失败、超时或取消时保留正在运行的 Vex，支持重试和查看安装文件。（v1.6.1）
+- 🐛[修复]-修正长文档退出演示后跳到其他章节，以及点击文档结构后目标未进入可见区域的问题。（v1.6.0）
+- 🐛[修复]-改善即时编辑的跨段选择、复制与替换，以及拖动更新日志滚动条时的卡顿。（v1.6.0）
+- ❌[删除]-发布下载中移除便携 ZIP，统一提供各平台安装包。（v1.6.0）
+
+## V1.5.9（2026-10-16）
+
+- ⚡[优化]-插入菜单直接列出常用命令，较小屏幕也能查看完整菜单。
+- ⚡[优化]-即时编辑只在当前编辑段落显示源码，其他段落保持排版，减少重复内容。
+- ⚡[优化]-扩大宽屏正文区域，调整正文、代码和状态栏字号，文件列表更紧凑。
+- ⚡[优化]-安装时可选择是否把 Vex 加入 Markdown 打开方式，之后启动不会擅自重新注册。（v1.5.8）
+- ⚡[优化]-记住视图、导图、自动配对、动效、专注和打字机模式的设置；切换文档时减少重复加载。（v1.5.8）
+- 🐛[修复]-修正拖动侧栏分隔线后出现空白、正文错位，以及 MCP 设置无法关闭的问题。
+- 🐛[修复]-修正浅色背景下代码文字不清楚的问题。
+- 🐛[修复]-修正部分系统下文件路径识别错误，以及按钮悬停后文字不清楚的问题。（v1.5.8）
+- 🐛[修复]-切换语言后，编辑器右键菜单和内置窗口也及时更新。（v1.5.6）
+- ❌[删除]-移除当时重复的源码并排预览入口，源码与阅读分别提供独立视图。
+
+## V1.5.5（2026-10-15）
+
+- ✨[新增]-导图支持全文、折叠、缩放和定位，可调整段落摘要长度。
+- ✨[新增]-提供可交互的新手引导，演练结束后恢复原来的文档和设置。
+- ⚡[优化]-工作区按编辑、阅读和导图组织，编辑区可选择即时编辑或源码。
+- ⚡[优化]-标题栏集中选择配色、浅深模式和语言，并分别记住选择。
+- ⚡[优化]-表格根据内容分配列宽，减少右侧多余空白；即时编辑支持跨段撤销和重做。
+- 🐛[修复]-改善 macOS 下语言和内置帮助文档的加载。
+
+## V1.5.4（2026-10-14）
+
+- ✨[新增]-发现新版后可直接下载安装包，支持取消、重试和下载完整性检查。
+- ⚡[优化]-简体中文、繁体中文、英文和日文可直接切换，界面模式与配色分别保存。
+- ⚡[优化]-表格按内容分配列宽，窄窗口和长词也能正常显示。
+- ⚡[优化]-安装包提供 Markdown 文件图标和打开方式候选，保留用户原有默认应用。
+- 🐛[修复]-修正主窗口顶部多余空白，以及关于和未保存提示无法正常打开的问题。
+
+## V1.5.3（2026-10-08）
+
+- ⚡[优化]-文件树改为紧凑单行显示，统一层级缩进和图文对齐，长文件名省略，完整信息可悬停查看。
+- ⚡[优化]-调整标题栏、侧栏页签、文件行和状态栏的间距及配色。（v1.5.2）
+- 🐛[修复]-修正连续切换文档时可能出现的显示异常。
+- 🐛[修复]-修正侧栏显示却没有宽度、文件行配色异常，以及未修改文档被误判为已修改的问题。（v1.5.2）
+
+## V1.5.1（2026-10-07）
+
+- ✨[新增]-输入成对符号、快速打开文档、拖入图片、复制为纯文本，以及点击任务框修改完成状态。（v1.5.0）
+- ✨[新增]-专注模式隐藏干扰区域，打字机模式让当前输入行保持在视野中部。（v1.5.0）
+- ⚡[优化]-查找、文件重命名、文档属性等操作集中在应用内弹窗完成，减少独立窗口。（v1.5.0）
+- ⚡[优化]-重命名时自动选中文件名，支持 Enter 确认和 Esc 取消。（v1.5.0）
+- ⚡[优化]-主题、菜单、侧栏和状态栏更协调，动效可统一关闭。（v1.5.0）
+- 🐛[修复]-修复上一版本安装包未能正常生成的问题。
+
+## V1.4.0（2026-10-06）
+
+- ✨[新增]-正文可显示 Mermaid 流程图、时序图等图表。
+- ⚡[优化]-未保存确认、错误提示和文件重命名统一在应用内显示。
+- ⚡[优化]-保存、导出、复制和重命名完成后给出简短提示，不打断继续写作。
+- 🐛[修复]-改善深色模式启动时闪白，以及部分主题颜色不一致的问题。
+
+## V1.3.4（2026-10-04）
+
+- ✨[新增]-提供 Windows x64、Linux x64/ARM64、macOS Intel/Apple Silicon 五种安装包。
+- ✨[新增]-关于窗口可检查新版并打开下载页面。（v1.3.1）
+- ⚡[优化]-优化各平台启动与内存使用，尚未支持的操作会给出明确提示。（v1.3.3）
+- ⚡[优化]-设置和应用数据保存到各系统的标准目录，首次启动时迁移旧数据并保留备份。（v1.3.2）
+
+## V1.3.0（2026-10-02）
+
+- ✨[新增]-MCP 支持查找替换、撤销重做、列出文件和新建文档，AI 操作可在应用中继续撤销。
+- ✨[新增]-MCP 可读取授权范围内的文档，提供常见 AI 客户端的连接说明。
+- ✨[新增]-MCP 操作审计会保留到重启后，状态栏实时显示服务是否运行。
+- ✨[新增]-MCP 本地服务可连接 AI 客户端，读取和编辑授权文档，重要操作先确认。（v1.2.0）
+- ✨[新增]-可打开整个文件夹，自动刷新新增、删除和重命名的文件，并恢复上次工作区。（v1.2.0）
+- 🐛[修复]-改善 Windows 安装后的设置保存，避免重启后主题等偏好丢失。
+- 🐛[修复]-修正正式版本中部分菜单无法点击，以及图片说明、大纲角标和代码文字不清楚的问题。（v1.2.0）
+- 🐛[修复]-多个窗口同时使用时，保存自己的设置不会覆盖其他窗口刚做的修改。（v1.2.0）
+- 🐛[修复]-MCP 打开其他文档前先确认未保存内容，修正更新日志无法打开的问题。（v1.2.0）
+
+## V1.1.2.3（2026-06-08）
+
+- ⚡[优化]-简化并放大 Vex 图标，任务栏小尺寸下更容易辨认。
+- ⚡[优化]-统一内置中文帮助和文档入口，减少重复内容。（v1.1.2.2）
+- 🐛[修复]-文件夹中的文档变化会及时刷新，MCP 设置和操作提示随界面语言切换。（v1.1.2.2）
+
+## V1.1.2.1（2026-06-02）
+
+- ✨[新增]-更新应用图标，改善任务栏和窗口中的显示。
+- ⚡[优化]-调整菜单、页签、滚动条和提示框，浅深色下更协调。
+- ⚡[优化]-最近文件可悬停查看完整路径，同名文件更容易区分。
+- ⚡[优化]-关于和鸣谢窗口更紧凑，网站与文档链接可直接打开。
+
+## V1.1.2（2026-05-27）
+
+- ✨[新增]-从网页粘贴内容时，可优先转换为 Markdown。
+- ✨[新增]-支持导出 Word 文档，导出后可打开文件所在位置。（v1.1.1）
+- ⚡[优化]-PDF 正文可选择和复制，PDF 与 Word 保留图片，方便离线阅读。
+- ⚡[优化]-复制到微信公众号、知乎和稀土掘金时保留当前排版、图片和表格样式。（v1.1.1）
+- 🐛[修复]-修正同一行中加粗、斜体和删除线显示不正确，以及中文加粗失效的问题。
+- 🐛[修复]-限制查找栏的超长输入，避免撑乱界面；修正网页粘贴时出现原始 HTML 的问题。（v1.1.1）
+
+## V0.1.0（2026-05-22）
+
+- ✨[新增]-提供 Markdown 编辑、预览、文件列表和文档大纲。
+- ✨[新增]-支持新建、打开、保存、另存为、重命名与删除文档。
+- ✨[新增]-支持查找替换、区分大小写、整词和正则匹配。
+- ✨[新增]-支持自动延续列表与缩进，以及任务列表、代码高亮和本地图片。
+- ✨[新增]-支持 HTML、打印预览、PNG、PDF 和 Word 导出，以及复制到常见写作平台。
+- ✨[新增]-提供配色、正文排版、行号、状态栏和窗口置顶选项。
+- ✨[新增]-提供新手引导、快速开始、鸣谢，以及简体中文、繁体中文、英文和日文界面。
+- ⚡[优化]-外部修改会自动刷新，存在未保存内容时先保护当前编辑。
+- ⚡[优化]-改善长文档的统计、文档结构扫描、查找和预览响应。
+
+## 鸣谢与素材许可(docs/bundle/鸣谢.md)
+
+# 鸣谢
+
+感谢以下开源项目及其维护者对 Vex 的支持。
+
+## 界面与编辑
+
+[Avalonia](https://www.nuget.org/packages/Avalonia), [Avalonia.AvaloniaEdit](https://www.nuget.org/packages/Avalonia.AvaloniaEdit), [Semi.Avalonia](https://www.nuget.org/packages/Semi.Avalonia), [Irihi.Ursa.Themes.Semi](https://www.nuget.org/packages/Irihi.Ursa.Themes.Semi), [CodeWF.Avalonia.Controls](https://www.nuget.org/packages/CodeWF.Avalonia.Controls)
+
+源码编辑器的主题来自 [Semi.Avalonia.AvaloniaEdit](https://www.nuget.org/packages/Semi.Avalonia.AvaloniaEdit)。这一项不是开源项目：铱泓科技以闭源免费包的形式提供，采用其《免费软件开发工具最终用户许可协议》，仅可原样随 Vex 分发。
+
+## Markdown 与导图
+
+[CodeWF.Avalonia.Markdown](https://www.nuget.org/packages/CodeWF.Avalonia.Markdown), [CodeWF.Avalonia.MindView](https://www.nuget.org/packages/CodeWF.Avalonia.MindView)
+
+## 应用与基础能力
+
+[Microsoft.Extensions.DependencyInjection](https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection), [ReactiveUI.Avalonia](https://www.nuget.org/packages/ReactiveUI.Avalonia), [System.Reactive](https://www.nuget.org/packages/System.Reactive), [CodeWF.Toolkit.Core](https://www.nuget.org/packages/CodeWF.Toolkit.Core), [CodeWF.Toolkit.EventBus](https://www.nuget.org/packages/CodeWF.Toolkit.EventBus), [CodeWF.Toolkit.Files](https://www.nuget.org/packages/CodeWF.Toolkit.Files), [CodeWF.Avalonia.Lang](https://www.nuget.org/packages/CodeWF.Avalonia.Lang)
+
+## Win7 兼容
+
+[VC-LTL](https://github.com/Chuyu-Team/VC-LTL), [YY-Thunks](https://github.com/Chuyu-Team/YY-Thunks)（Chuyu Team）
+
+win-x64 构建可在 Windows 7 x64 上正常运行（2026-11-21 起 Avalonia 线，2026-12-29 起本线）。
+
+## 文件树图标
+
+[Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) 5.35.0，采用 MIT 许可，Copyright (c) 2025 Material Extensions。图标、主题、来源与完整许可保存在 `src/Vex/Assets/FileIcons` 并随程序分发。
+
+---
+
+Vex 由社区贡献者共同维护，CodeWF 提供项目支持。
+
 ## CLI reference(docs/CLI.md)
 
 # Vex 命令行（CLI）

@@ -866,7 +866,6 @@
       "CopyPath": "パスをコピー",
       "Rename": "名前を変更",
       "DocumentList": "文書リスト",
-      "StatusViewMore": "その他",
       "FolderFold": "フォルダーを折りたたむ",
       "FolderUnfold": "フォルダーを展開",
       "DocumentStateModified": "変更あり",
@@ -890,7 +889,8 @@
       "RootSortModified": "更新日順（グループ内）",
       "RootSortDefault": "既定（グローバルに従う）",
       "EmptyWorkspaceRoot": "フォルダが開かれていません",
-      "EmptyWorkspaceHint": "まだ文書がありません。新規作成するか、ローカルファイルを開いて始めます。"
+      "EmptyWorkspaceHint": "まだ文書がありません。新規作成するか、ローカルファイルを開いて始めます。",
+      "SearchBodyToggle": "全文検索（本文とファイル名）"
     },
     "TemplateCenter": {
       "TemplateCenterTitle": "テンプレート",

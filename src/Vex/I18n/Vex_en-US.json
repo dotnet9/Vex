@@ -866,7 +866,6 @@
       "CopyPath": "Copy Path",
       "Rename": "Rename",
       "DocumentList": "Document List",
-      "StatusViewMore": "More",
       "FolderFold": "Collapse folder",
       "FolderUnfold": "Expand folder",
       "DocumentStateModified": "Modified",
@@ -890,7 +889,8 @@
       "RootSortModified": "Sort by modified (in group)",
       "RootSortDefault": "Default (follow global)",
       "EmptyWorkspaceRoot": "No folder open",
-      "EmptyWorkspaceHint": "No documents yet. Create one, or open a local file to start."
+      "EmptyWorkspaceHint": "No documents yet. Create one, or open a local file to start.",
+      "SearchBodyToggle": "Full-text search (content and file names)"
     },
     "TemplateCenter": {
       "TemplateCenterTitle": "Template center",

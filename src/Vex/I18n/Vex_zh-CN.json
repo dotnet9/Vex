@@ -866,7 +866,6 @@
       "CopyPath": "复制路径",
       "Rename": "重命名",
       "DocumentList": "文档列表",
-      "StatusViewMore": "更多",
       "FolderFold": "折叠文件夹",
       "FolderUnfold": "展开文件夹",
       "DocumentStateModified": "已修改",
@@ -890,7 +889,8 @@
       "RootSortModified": "按修改时间排序（组内）",
       "RootSortDefault": "默认排序（跟随全局）",
       "EmptyWorkspaceRoot": "未打开文件夹",
-      "EmptyWorkspaceHint": "还没有打开文档。新建一篇，或打开本地文件开始。"
+      "EmptyWorkspaceHint": "还没有打开文档。新建一篇，或打开本地文件开始。",
+      "SearchBodyToggle": "全文搜索（正文与文件名）"
     },
     "TemplateCenter": {
       "TemplateCenterTitle": "模板中心",

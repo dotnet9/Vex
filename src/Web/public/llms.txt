@@ -6,6 +6,16 @@
 
 - [项目总览](https://github.com/dotnet9/Vex/blob/main/README.md):README.md
 - [快速开始](https://github.com/dotnet9/Vex/blob/main/docs/bundle/快速开始.md):快速开始.md
+- [快速开始](https://github.com/dotnet9/Vex/blob/main/docs/bundle/快速开始.md):快速开始.md
+- [CLI](https://github.com/dotnet9/Vex/blob/main/docs/CLI.md):CLI.md
+- [MCP 接口](https://github.com/dotnet9/Vex/blob/main/docs/MCP接口.md):MCP接口.md
+- [国际化](https://github.com/dotnet9/Vex/blob/main/docs/国际化.md):国际化.md
+- [排版规范](https://github.com/dotnet9/Vex/blob/main/docs/排版规范.md):排版规范.md
+- [需求文档](https://github.com/dotnet9/Vex/blob/main/docs/需求文档.md):需求文档.md
+- [概要设计](https://github.com/dotnet9/Vex/blob/main/docs/概要设计.md):概要设计.md
+- [详细设计](https://github.com/dotnet9/Vex/blob/main/docs/详细设计.md):详细设计.md
+- [版本记录](https://github.com/dotnet9/Vex/blob/main/docs/bundle/更新日志.md):更新日志.md
+- [鸣谢与素材许可](https://github.com/dotnet9/Vex/blob/main/docs/bundle/鸣谢.md):鸣谢.md
 - [CLI reference](https://github.com/dotnet9/Vex/blob/main/docs/CLI.md):CLI.md
 - [MCP interface contract](https://github.com/dotnet9/Vex/blob/main/docs/MCP接口.md):MCP接口.md
 - [.NET 历史与版本关系](https://github.com/dotnet9/Vex/blob/main/docs/bundle/samples/.NET 历史与版本关系.md):.NET 历史与版本关系.md
