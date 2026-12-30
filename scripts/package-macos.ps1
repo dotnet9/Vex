@@ -28,8 +28,14 @@ Set-Content -Path (Join-Path $appRoot 'Contents\Info.plist') -Value $infoPlist -
 
 Write-Host "==> 打包 dmg（需要 hdiutil，macOS 环境执行）"
 $dmgOutput = Join-Path $outputDirectory ("Vex-$Version-$Rid.dmg")
-hdiutil create -volname "维刻 Vex" -srcfolder $bundleRoot -ov -format UDZO $dmgOutput
-if ($LASTEXITCODE -ne 0) { throw 'hdiutil 失败，请在 macOS 中执行打包步骤' }
+$createOk = $false
+for ($attempt = 1; $attempt -le 3; $attempt++) {
+    hdiutil create -volname "维刻 Vex" -srcfolder $bundleRoot -ov -format UDZO $dmgOutput
+    if ($LASTEXITCODE -eq 0) { $createOk = $true; break }
+    Write-Host "hdiutil create attempt $attempt failed (Resource busy is a known runner flake), retrying in 5s"
+    Start-Sleep -Seconds 5
+}
+if (-not $createOk) { throw 'hdiutil 失败，请在 macOS 中执行打包步骤' }
 Write-Host "==> 生成 SHA256"
 $hash = (Get-FileHash -LiteralPath $dmgOutput -Algorithm SHA256).Hash.ToLowerInvariant()
 Set-Content -Path "$dmgOutput.sha256" -Value "$hash  $(Split-Path $dmgOutput -Leaf)" -Encoding ascii

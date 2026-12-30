@@ -181,12 +181,15 @@ jobs:
             rm -f /tmp/pwsh.tar.gz
             sleep 5
           done
-          tar -tzf /tmp/pwsh.tar.gz > /dev/null
+          tar -tzf /tmp/pwsh.tar.gz > /dev/null || { echo "::error::pwsh tarball integrity check failed"; exit 1; }
+          echo "downloaded tar.gz: $(stat -c%s /tmp/pwsh.tar.gz) bytes"
           mkdir -p /opt/pwsh
           tar -xzf /tmp/pwsh.tar.gz -C /opt/pwsh
           chmod 755 /opt/pwsh/pwsh
-          test $(stat -c%s /opt/pwsh/pwsh) -gt 10000000
-          echo "exec diag: uid=$(id -u) mode=$(stat -c%A /opt/pwsh/pwsh) mount=$(findmnt -no OPTIONS -T /opt/pwsh/pwsh 2>/dev/null || echo '?')"
+          size=$(stat -c%s /opt/pwsh/pwsh)
+          echo "extracted pwsh: $size bytes, mode $(stat -c%A /opt/pwsh/pwsh)"
+          if [ "$size" -le 10000000 ]; then echo "::error::pwsh binary too small: $size bytes (truncated download)"; exit 1; fi
+          echo "exec diag: uid=$(id -u) mount=$(findmnt -no OPTIONS -T /opt/pwsh/pwsh 2>/dev/null || echo '?')"
           if /opt/pwsh/pwsh --version; then
             echo "/opt/pwsh" >> $GITHUB_PATH
           else
