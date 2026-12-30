@@ -13,11 +13,11 @@
 ## 截图
 
 <div align="center">
-<img src="docs/bundle/图片/工作区与大纲.png" width="720" alt="工作区与大纲" />
+<img src="docs/bundle/images/工作区与大纲.png" width="720" alt="工作区与大纲" />
 <p><sub>文件列表 + 即时编辑 + 大纲导航</sub></p>
-<img src="docs/bundle/图片/源码对照.png" width="720" alt="源码对照" />
+<img src="docs/bundle/images/源码对照.png" width="720" alt="源码对照" />
 <p><sub>源码与实时预览分屏</sub></p>
-<img src="docs/bundle/图片/思维导图.png" width="720" alt="思维导图" />
+<img src="docs/bundle/images/思维导图.png" width="720" alt="思维导图" />
 <p><sub>文章结构思维导图</sub></p>
 </div>
 

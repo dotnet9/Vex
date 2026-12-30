@@ -6,14 +6,6 @@
 .ai-title .ico { width:15px; height:15px; color:var(--accent); }
 .ai-demo-note { font-size:10px; color:var(--muted); background:var(--code-bg); border:1px solid var(--border); border-radius:var(--vex-radius-pill); padding:1px 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; pointer-events:none; }
 .ai-top-spacer { flex:1; pointer-events:none; }
-.ai-context { flex:none; display:flex; align-items:center; gap:5px; padding:8px 12px 0; flex-wrap:wrap; }
-.ai-context-label { font-size:11px; color:var(--muted); }
-.ai-chip { border:1px solid var(--border); background:var(--code-bg); color:var(--muted); font-size:11px; border-radius:var(--vex-radius-pill); padding:3px 9px; cursor:pointer; }
-.ai-chip:hover { color:var(--fg); }
-.ai-chip.on { color:var(--accent); border-color:color-mix(in srgb,var(--accent) 35%,var(--border)); background:var(--accent-soft); }
-.ai-quick { flex:none; display:flex; align-items:center; gap:5px; padding:8px 12px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
-.ai-quick .btn { height:25px; padding:0 9px; font-size:11.5px; }
-.ai-quick .ai-clear { margin-left:auto; }
 
 .ai-msgs { flex:1; min-height:0; overflow:auto; padding:10px 12px; display:flex; flex-direction:column; gap:9px; }
 .ai-msg { max-width:94%; display:flex; flex-direction:column; gap:3px; }
@@ -39,11 +31,28 @@ html[data-motion="reduced"] .ai-status .dot, html[data-motion="off"] .ai-status 
 
 .ai-config-note { flex:none; display:block; width:100%; box-sizing:border-box; text-align:center; font-size:11px; color:var(--muted); background:var(--code-bg); border:none; border-top:1px solid var(--border); padding:5px 10px; cursor:pointer; }
 .ai-config-note:hover { color:var(--accent); }
-.ai-input-row { flex:none; display:flex; gap:7px; padding:9px 11px 11px; border-top:1px solid var(--border); background:var(--statusbar-bg); }
-.ai-input { flex:1; min-height:40px; max-height:104px; resize:none; font:inherit; font-size:12.5px; line-height:1.55; color:var(--fg); background:var(--code-bg); border:1px solid var(--border); border-radius:var(--vex-radius-md); padding:7px 9px; }
-.ai-input:focus { outline:none; border-color:var(--accent); }
-.ai-send-col { display:flex; flex-direction:column; gap:5px; justify-content:flex-end; }
-.ai-send-col .btn { min-width:56px; }
+.ai-dock { flex:none; padding:9px 11px 11px; background:var(--statusbar-bg); border-top:1px solid var(--border); }
+.ai-composer { border:1px solid var(--border); border-radius:var(--vex-radius-md); background:var(--code-bg); display:flex; flex-direction:column; }
+.ai-composer:focus-within { border-color:var(--accent); }
+.ai-input-row { display:flex; align-items:flex-end; padding:7px 9px 4px; }
+.ai-input { flex:1; width:100%; min-height:40px; max-height:104px; resize:none; font:inherit; font-size:12.5px; line-height:1.55; color:var(--fg); background:transparent; border:none; padding:0; }
+.ai-input:focus { outline:none; }
+.ai-input-tools { display:flex; align-items:center; gap:6px; padding:6px; }
+.ai-tools-spacer { flex:1; }
+.ai-tool-chip { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; flex:none; border:1px solid var(--border); background:var(--code-bg); color:var(--muted); font-size:11.5px; border-radius:var(--vex-radius-pill); padding:4px 10px; cursor:pointer; }
+.ai-tool-chip .ico { width:12px; height:12px; color:var(--muted); flex:none; }
+.ai-tool-chip:hover { color:var(--fg); }
+.ai-tool-chip:hover .ico { color:var(--fg); }
+.ai-tool-chip.accent { color:var(--accent); border-color:color-mix(in srgb,var(--accent) 35%,var(--border)); background:var(--accent-soft); }
+.ai-tool-chip.accent .ico { color:var(--accent); }
+.ai-tool-chip.on { color:var(--accent); border-color:color-mix(in srgb,var(--accent) 35%,var(--border)); background:var(--accent-soft); }
+.ai-tool-chip.on .ico { color:var(--accent); }
+.ai-topbar .ai-clear { height:24px; padding:0 8px; font-size:11px; background:none; border:none; color:var(--muted); cursor:pointer; white-space:nowrap; flex:none; }
+.ai-topbar .ai-clear:hover { color:var(--fg); }
+.ai-send-round { flex:none; width:32px; height:32px; border-radius:999px; border:none; background:var(--accent); color:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+.ai-send-round svg { width:16px; height:16px; }
+.ai-send-round:disabled { opacity:.45; cursor:default; }
+.ai-send-round.stop { background:var(--code-bg); color:var(--fg); border:1px solid var(--border); }
 
 .vex-ai-form .vex-pref-row { display:block; min-height:0; border-bottom:none; padding:0; margin:0 0 10px; }
 .vex-ai-form .vex-pref-row > span:first-child { display:block; margin:0 0 5px; font-size:12px; font-weight:600; color:var(--fg); }
@@ -58,6 +67,10 @@ html[data-motion="reduced"] .ai-status .dot, html[data-motion="off"] .ai-status 
 .vex-ai-head { display:flex; align-items:flex-start; gap:10px; justify-content:space-between; }
 .vex-ai-head .vex-pref-note { margin:0; flex:1; min-width:0; }
 .vex-ai-head .vex-button { flex:none; height:28px; font-size:12px; padding:0 10px; }
+.vex-ai-preset-row { display:block; margin:0 0 10px; }
+.vex-ai-preset-row .vex-ai-field-label { display:block; margin:0 0 5px; font-size:12px; font-weight:600; color:var(--fg); }
+.vex-ai-preset-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.vex-ai-preset-chip { height:26px; font-size:12px; padding:0 10px; }
 .vex-ai-prov-list { display:flex; flex-direction:column; gap:4px; margin:2px 0 12px; }
 .vex-ai-prov-row { display:flex; align-items:center; gap:8px; width:100%; box-sizing:border-box; border:1px solid var(--border); background:var(--code-bg); border-radius:var(--vex-radius-md); padding:7px 10px; font-size:12px; color:var(--fg); cursor:pointer; text-align:left; }
 .vex-ai-prov-row:hover { background:var(--hover); }
@@ -89,16 +102,27 @@ html[data-motion="reduced"] .ai-status .dot, html[data-motion="off"] .ai-status 
 .vex-ai-add-row input:focus { outline:none; border-color:var(--accent); }
 .vex-ai-add-row .vex-button { flex:none; height:28px; font-size:12px; padding:0 10px; }
 
-.ai-model-bar { flex:none; display:flex; align-items:center; padding:0 12px 8px; background:var(--statusbar-bg); }
-.ai-model-chip { display:inline-flex; align-items:center; gap:6px; max-width:100%; border:1px solid var(--border); background:var(--code-bg); color:var(--fg); font-size:11.5px; border-radius:var(--vex-radius-pill); padding:4px 10px; cursor:pointer; }
+.ai-model-chip { display:inline-flex; align-items:center; gap:6px; min-width:0; flex-shrink:1; overflow:hidden; white-space:nowrap; border:1px solid var(--border); background:var(--code-bg); color:var(--fg); font-size:11.5px; border-radius:var(--vex-radius-pill); padding:4px 10px; cursor:pointer; }
 .ai-model-chip .ico { width:12px; height:12px; color:var(--accent); flex:none; }
 .ai-model-chip-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .ai-model-chip .ai-model-caret { width:10px; height:10px; color:var(--muted); }
-.ai-model-menu { position:absolute; z-index:40; min-width:200px; max-width:calc(100% - 16px); max-height:260px; overflow:auto; background:var(--panel); border:1px solid var(--border); border-radius:var(--vex-radius-md); box-shadow:var(--shadow-pop, 0 16px 48px rgba(0,0,0,.30)); padding:5px; display:flex; flex-direction:column; gap:2px; }
-.ai-model-menu-group { font-size:10.5px; color:var(--muted); padding:5px 8px 2px; }
-.ai-model-menu-item { display:flex; align-items:center; gap:8px; width:100%; box-sizing:border-box; border:none; background:none; color:var(--fg); font-size:12px; border-radius:var(--vex-radius-sm, 6px); padding:6px 8px; cursor:pointer; text-align:left; }
+.ai-model-menu { position:absolute; z-index:40; min-width:240px; max-width:calc(100% - 16px); max-height:300px; overflow:auto; background:var(--panel); border:1px solid var(--border); border-radius:var(--vex-radius-md); box-shadow:var(--shadow-pop, 0 16px 48px rgba(0,0,0,.30)); padding:6px; display:flex; flex-direction:column; gap:2px; }
+.ai-mode-menu { position:absolute; z-index:40; min-width:230px; max-width:calc(100% - 16px); background:var(--panel); border:1px solid var(--border); border-radius:var(--vex-radius-md); box-shadow:var(--shadow-pop, 0 16px 48px rgba(0,0,0,.30)); padding:6px; display:flex; flex-direction:column; gap:2px; }
+.ai-mode-menu-item { display:flex; align-items:center; gap:8px; width:100%; box-sizing:border-box; border:none; background:none; color:var(--fg); font-size:12px; border-radius:var(--vex-radius-sm, 6px); padding:7px 9px; cursor:pointer; text-align:left; }
+.ai-mode-menu-item:hover { background:var(--hover); }
+.ai-mode-menu-item.on { background:var(--accent-soft); color:var(--accent); }
+.ai-mode-menu-ico { width:13px; height:13px; color:var(--muted); flex:none; }
+.ai-mode-menu-item.on .ai-mode-menu-ico { color:var(--accent); }
+.ai-mode-menu-name { flex:none; font-weight:600; }
+.ai-mode-menu-desc { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:11px; }
+.ai-mode-menu-check { visibility:hidden; flex:none; font-size:11px; }
+.ai-mode-menu-item.on .ai-mode-menu-check { visibility:visible; }
+.ai-model-menu-item { display:flex; align-items:center; gap:8px; width:100%; box-sizing:border-box; border:none; background:none; color:var(--fg); font-size:12px; border-radius:var(--vex-radius-sm, 6px); padding:7px 9px; cursor:pointer; text-align:left; }
 .ai-model-menu-item:hover { background:var(--hover); }
 .ai-model-menu-item.on { background:var(--accent-soft); color:var(--accent); }
-.ai-model-menu-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ai-model-menu-ico { width:13px; height:13px; color:var(--accent); flex:none; }
+.ai-model-menu-item.on .ai-model-menu-ico { color:var(--accent); }
+.ai-model-menu-name { flex:none; max-width:60%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+.ai-model-menu-desc { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:11px; }
 .ai-model-menu-check { visibility:hidden; flex:none; font-size:11px; }
 .ai-model-menu-item.on .ai-model-menu-check { visibility:visible; }

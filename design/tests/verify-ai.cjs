@@ -33,7 +33,7 @@ const DEMO_PROVIDERS = JSON.stringify([
   await page.waitForTimeout(180);
   ok(await page.locator('.ai-model-menu').isVisible(), 'model menu opens');
   ok(await page.locator('.ai-model-menu-item').count() >= 2, 'menu lists enabled models across providers');
-  ok(await page.locator('.ai-model-menu-group').first().textContent() === '供应商 A', 'menu groups by provider');
+  ok(await page.locator('.ai-model-menu-item').filter({ hasText: 'demo-large' }).locator('.ai-model-menu-desc').first().textContent() === '供应商 A', 'menu item shows provider description');
   await page.locator('.ai-model-menu-item').filter({ hasText: 'demo-small' }).click();
   await page.waitForTimeout(180);
   ok((await chip.textContent() || '').includes('demo-small'), 'picking a model updates the chip');
@@ -42,6 +42,28 @@ const DEMO_PROVIDERS = JSON.stringify([
   await page.waitForTimeout(150);
   await page.locator('.ai-model-menu-item').filter({ hasText: 'demo-large' }).click();
   await page.waitForTimeout(150);
+
+  ok(await page.locator('[data-ai-mode]').isVisible(), 'permission chip visible in tools row');
+  ok(await page.locator('[data-ai-plan]').isVisible(), 'plan chip visible in tools row');
+  ok(await page.locator('.ai-input-tools .ai-model-chip').isVisible(), 'model chip lives in tools row under the input');
+  ok(await page.locator('.ai-topbar [data-ai-clear]').isVisible(), 'clear conversation lives in the titlebar');
+  const inputBox = await page.locator('#ai-input').boundingBox();
+  const toolsBox = await page.locator('.ai-input-tools').boundingBox();
+  ok(Math.abs(inputBox.width - toolsBox.width) < 24, 'input spans the tools row width');
+  await page.locator('[data-ai-mode]').click();
+  await page.waitForTimeout(180);
+  ok(await page.locator('.ai-mode-menu').isVisible(), 'permission menu opens');
+  ok(await page.locator('.ai-mode-menu-item').count() === 4, 'permission menu lists four tiers');
+  ok(await page.locator('.ai-mode-menu-item').filter({ hasText: '在有风险时询问' }).count() === 1, 'tier items carry descriptions');
+  ok(await page.locator('.ai-mode-menu-item.on').count() === 1, 'default tier marked with a check');
+  await page.locator('.ai-mode-menu-item').filter({ hasText: '计划模式' }).click();
+  await page.waitForTimeout(180);
+  ok((await page.locator('[data-ai-mode] [data-ai-mode-label]').textContent() || '').includes('计划模式'), 'picking plan updates the permission chip');
+  ok(await page.evaluate(() => (document.querySelector('[data-ai-plan]').className || '').includes('on')), 'plan chip highlights when plan mode is on');
+  ok(await page.evaluate(() => VexPreferences.values.aiPermissionMode === 'plan'), 'permission mode persists to preferences');
+  await page.locator('[data-ai-plan]').click();
+  await page.waitForTimeout(150);
+  ok(await page.evaluate(() => VexPreferences.values.aiPermissionMode === 'auto'), 'plan chip toggles back to auto');
 
   const opBtn = page.locator('[data-ai-op]').filter({ hasText: '转到阅读视图' }).first();
   await opBtn.click();
@@ -70,7 +92,9 @@ const DEMO_PROVIDERS = JSON.stringify([
   ok(boxAfter.x + boxAfter.width > appBox.x, 'window floats over the app frame');
   await page.screenshot({ path: path.join(CAPTURE, 'ai-float-light.png') });
 
-  await page.locator('[data-ai-run="summarize"]').click();
+  await page.locator('#ai-input').fill('总结这篇文档');
+  await page.locator('#ai-input').press('Enter');
+  ok(true, 'Enter submits the chat input');
   await page.waitForTimeout(300);
   ok(await page.locator('#ai-stop').isVisible(), 'stop button visible during stream');
   await page.locator('#ai-stop').click();
@@ -78,7 +102,8 @@ const DEMO_PROVIDERS = JSON.stringify([
   ok(!await page.locator('#ai-stop').isVisible(), 'stop button hides after stop');
   ok(await page.locator('#ai-workspace .ai-status').count() >= 1, 'stopped status shown with partial output');
 
-  await page.locator('[data-ai-run="polish"]').click();
+  await page.locator('#ai-input').fill('润色一下全文');
+  await page.locator('#ai-send').click();
   await page.waitForFunction(() => {
     const msgs = document.querySelectorAll('#ai-workspace .ai-msg.assistant');
     const last = msgs[msgs.length - 1];
@@ -107,7 +132,8 @@ const DEMO_PROVIDERS = JSON.stringify([
 
   await page.evaluate(() => { VexPreferences.set('aiActiveProvider', ''); VexPreferences.set('aiActiveModel', ''); });
   await page.locator('[data-ai-clear]').click();
-  await page.locator('[data-ai-run="translate"]').click();
+  await page.locator('#ai-input').fill('翻译成英文');
+  await page.locator('#ai-send').click();
   await page.waitForTimeout(300);
   ok(await page.locator('[data-ai-open-settings]').count() >= 1, 'unconfigured flow shows open-settings guidance');
   ok(await page.locator('.ai-config-note').isVisible(), 'config banner visible when unconfigured');
@@ -139,6 +165,12 @@ const DEMO_PROVIDERS = JSON.stringify([
   await page.locator('[data-ai-action=test]').click();
   await page.waitForTimeout(150);
   ok(/请先填写/.test(await page.locator('#vex-ai-test-result').textContent() || ''), 'test without fields guides to fill');
+
+  ok(await page.locator('.vex-ai-preset-chip').count() >= 5, 'preset chips render from config catalog');
+  await page.locator('.vex-ai-preset-chip').first().click();
+  await page.waitForTimeout(150);
+  const presetProvider = await page.evaluate(() => { const list = JSON.parse(VexPreferences.values.aiProvidersJson); const row = document.querySelector('.vex-ai-prov-row.sel'); return { count: list.length, name: row ? row.querySelector('.vex-ai-prov-name').textContent : '' }; });
+  ok(presetProvider.count >= 5 && /1|一/.test(presetProvider.name), 'preset chip adds pre-filled provider');
 
   const rowsBeforeDelete = await page.locator('.vex-ai-prov-row').count();
   await page.locator('.vex-ai-prov-row.sel .vex-ai-prov-del').click();

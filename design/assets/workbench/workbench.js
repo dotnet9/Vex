@@ -1161,12 +1161,6 @@
     document.querySelectorAll('.content-area > section').forEach(function (pane) { pane.classList.remove('pane-enter'); void pane.offsetWidth; if (!pane.hidden) pane.classList.add('pane-enter'); });
     $('map-settings').hidden = true; $('map-settings-button').setAttribute('aria-expanded', 'false');
                                                               
-    if (view === 'read') {
-      if (state.sidebar) { state.readCollapsedNav = true; if (VexProto.handleAction) VexProto.handleAction('toggle-sidebar'); }
-    } else if (state.readCollapsedNav) {
-      state.readCollapsedNav = false;
-      if (!state.sidebar && VexProto.handleAction) VexProto.handleAction('toggle-sidebar');
-    }
     if (view === 'mindmap' && !state.mapVisited) { state.mapVisited = true; requestAnimationFrame(function () { requestAnimationFrame(function () { fit(true); }); }); }
     window.dispatchEvent(new CustomEvent('vex-view-changed', { detail: { view: view, editMode: state.editMode } }));
   }

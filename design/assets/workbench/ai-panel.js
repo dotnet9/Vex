@@ -38,10 +38,17 @@
     };
   }
 
-  var contextMode = 'document';
   var lastSelection = null;
   var messages = [];
   var streamTimer = 0, paintTimer = 0, placed = false;
+  var MODES = {
+    plan: { name: '计划模式', desc: '编辑前先出计划。', icon: '#i-plan' },
+    confirm: { name: '变更前确认', desc: '改文件前先问我。', icon: '#i-alert' },
+    auto: { name: '自主模式', desc: '在有风险时询问。', icon: '#i-shield' },
+    full: { name: '完全访问', desc: '减少确认次数。', icon: '#i-shield-check' }
+  };
+  var permissionMode = (window.VexPreferences && VexPreferences.values.aiPermissionMode) || 'auto';
+  if (!MODES[permissionMode]) permissionMode = 'auto';
 
   var OPS = {
     read: { label: '转到阅读视图', action: 'view-read' },
@@ -75,38 +82,32 @@
     { re: /专注|focus/i, reply: '进入专注模式，弱化界面只留正文；F8 也可以随时切换。', ops: ['focus'] }
   ];
 
-  function chip(key, label) {
-    return '<button type="button" class="ai-chip" data-ai-context="' + key + '" aria-pressed="' + (contextMode === key) + '">' + esc(label) + '</button>';
-  }
-
   function build() {
     var html = '';
     html += '<header class="ai-topbar">';
     html += '<span class="ai-title"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"/></svg><span>' + esc(t('AI 助手')) + '</span></span>';
     html += '<span class="ai-demo-note">' + esc(t('原型演示：使用内置演示响应，不发起真实请求')) + '</span>';
     html += '<span class="ai-top-spacer"></span>';
+    html += '<button type="button" class="btn ai-clear" data-ai-clear>' + esc(t('清空对话')) + '</button>';
     html += '<button type="button" class="icon-button" data-ai-close aria-label="' + esc(t('关闭')) + '"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>';
     html += '</header>';
-    html += '<div class="ai-context" role="group" aria-label="' + esc(t('上下文')) + '">';
-    html += '<span class="ai-context-label">' + esc(t('上下文')) + '</span>';
-    html += chip('selection', t('当前选区')) + chip('document', t('全文')) + chip('none', t('无上下文'));
-    html += '</div>';
-    html += '<div class="ai-quick" role="group" aria-label="' + esc(t('快捷动作')) + '">';
-    html += '<button type="button" class="btn" data-ai-run="polish">' + esc(t('润色')) + '</button>';
-    html += '<button type="button" class="btn" data-ai-run="translate">' + esc(t('翻译')) + '</button>';
-    html += '<button type="button" class="btn" data-ai-run="continue">' + esc(t('续写')) + '</button>';
-    html += '<button type="button" class="btn" data-ai-run="summarize">' + esc(t('摘要')) + '</button>';
-    html += '<button type="button" class="btn ai-clear" data-ai-clear>' + esc(t('清空对话')) + '</button>';
-    html += '</div>';
     html += '<div class="ai-msgs" id="ai-msgs" aria-live="polite"></div>';
     html += '<button type="button" class="ai-config-note" data-ai-open-settings hidden>' + esc(t('未配置 AI 服务 · 点击打开设置')) + '</button>';
-    html += '<div class="ai-model-bar"><button type="button" class="ai-model-chip" data-ai-models aria-haspopup="listbox" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"/></svg><span class="ai-model-chip-label"></span><svg class="ico ai-model-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div>';
+    html += '<div class="ai-dock">';
+    html += '<div class="ai-composer">';
     html += '<div class="ai-input-row">';
     html += '<textarea id="ai-input" class="ai-input" rows="2" placeholder="' + esc(t('向 AI 描述要做什么，或直接提问…')) + '" aria-label="' + esc(t('AI 助手')) + '"></textarea>';
-    html += '<div class="ai-send-col">';
-    html += '<button type="button" class="btn primary" id="ai-send">' + esc(t('发送')) + '</button>';
-    html += '<button type="button" class="btn" id="ai-stop" hidden>' + esc(t('停止')) + '</button>';
-    html += '</div></div>';
+    html += '</div>';
+    html += '<div class="ai-input-tools">';
+    html += '<button type="button" class="ai-tool-chip" data-ai-mode aria-haspopup="listbox" aria-expanded="false"><svg class="ico ai-tool-ico" aria-hidden="true"><use href="#i-shield"/></svg><span data-ai-mode-label></span><svg class="ico ai-model-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>';
+    html += '<button type="button" class="ai-tool-chip" data-ai-plan><svg class="ico ai-tool-ico" aria-hidden="true"><use href="#i-plan"/></svg><span>' + esc(t('计划')) + '</span></button>';
+    html += '<span class="ai-tools-spacer"></span>';
+    html += '<button type="button" class="ai-model-chip" data-ai-models aria-haspopup="listbox" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-sparkles"/></svg><span class="ai-model-chip-label"></span><svg class="ico ai-model-caret" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>';
+    html += '<button type="button" class="ai-send-round" id="ai-send" aria-label="' + esc(t('发送')) + '" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>';
+    html += '<button type="button" class="ai-send-round stop" id="ai-stop" aria-label="' + esc(t('停止')) + '" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button>';
+    html += '</div>';
+    html += '</div>';
+    html += '</div>';
     pane.innerHTML = html;
     wireDrag();
   }
@@ -227,6 +228,18 @@
       var active = activeSelection();
       chipLabel.textContent = active ? label(active.provider.name) + ' · ' + active.model.name : t('尚未配置模型');
     }
+    var modeChip = pane.querySelector('[data-ai-mode]');
+    if (modeChip) {
+      var mode = MODES[permissionMode] || MODES.auto;
+      var modeText = modeChip.querySelector('[data-ai-mode-label]');
+      if (modeText) modeText.textContent = t(mode.name);
+      var modeIcon = modeChip.querySelector('.ai-tool-ico use');
+      if (modeIcon) modeIcon.setAttribute('href', mode.icon);
+      var modeChipEl = pane.querySelector('[data-ai-mode]');
+      if (modeChipEl) modeChipEl.classList.toggle('accent', permissionMode !== 'auto');
+    }
+    var planChip = pane.querySelector('[data-ai-plan]');
+    if (planChip) planChip.classList.toggle('on', permissionMode === 'plan');
     if (window.VexL) VexL.sync(pane);
   }
 
@@ -239,6 +252,52 @@
     if (menu) menu.remove();
     var chip = pane.querySelector('[data-ai-models]');
     if (chip) chip.setAttribute('aria-expanded', 'false');
+  }
+
+  function closeModeMenu() {
+    var menu = pane.querySelector('.ai-mode-menu');
+    if (menu) menu.remove();
+    var chip = pane.querySelector('[data-ai-mode]');
+    if (chip) chip.setAttribute('aria-expanded', 'false');
+  }
+
+  function setPermissionMode(mode) {
+    if (!MODES[mode]) return;
+    permissionMode = mode;
+    if (window.VexPreferences) VexPreferences.set('aiPermissionMode', mode);
+    closeModeMenu();
+    render();
+  }
+
+  function toggleModeMenu() {
+    var existing = pane.querySelector('.ai-mode-menu');
+    if (existing) { closeModeMenu(); return; }
+    var chip = pane.querySelector('[data-ai-mode]');
+    if (!chip) return;
+    var menu = document.createElement('div');
+    menu.className = 'ai-mode-menu';
+    menu.setAttribute('role', 'listbox');
+    Object.keys(MODES).forEach(function (key) {
+      var mode = MODES[key];
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'ai-mode-menu-item' + (permissionMode === key ? ' on' : '');
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(permissionMode === key));
+      item.innerHTML = '<svg class="ico ai-mode-menu-ico" aria-hidden="true"><use href="' + mode.icon + '"/></svg><span class="ai-mode-menu-name"></span><span class="ai-mode-menu-desc"></span><span class="ai-mode-menu-check">✓</span>';
+      item.querySelector('.ai-mode-menu-name').textContent = t(mode.name);
+      item.querySelector('.ai-mode-menu-desc').textContent = t(mode.desc);
+      item.addEventListener('click', function () { setPermissionMode(key); });
+      menu.appendChild(item);
+    });
+    pane.appendChild(menu);
+    chip.setAttribute('aria-expanded', 'true');
+    var rect = chip.getBoundingClientRect();
+    var paneRect = pane.getBoundingClientRect();
+    var top = rect.top - paneRect.top - menu.offsetHeight - 6;
+    if (top < 8) top = rect.bottom - paneRect.top + 6;
+    menu.style.left = Math.max(8, rect.left - paneRect.left) + 'px';
+    menu.style.top = Math.round(top) + 'px';
   }
 
   function toggleModelMenu() {
@@ -260,18 +319,15 @@
       menu.appendChild(empty);
     } else {
       list.forEach(function (provider) {
-        var header = document.createElement('div');
-        header.className = 'ai-model-menu-group';
-        header.textContent = label(provider.name);
-        menu.appendChild(header);
         provider.models.filter(function (model) { return model.enabled; }).forEach(function (model) {
           var item = document.createElement('button');
           item.type = 'button';
           item.className = 'ai-model-menu-item' + (active && active.provider.id === provider.id && active.model.id === model.id ? ' on' : '');
           item.setAttribute('role', 'option');
           item.setAttribute('aria-selected', String(!!(active && active.provider.id === provider.id && active.model.id === model.id)));
-          item.innerHTML = '<span class="ai-model-menu-name"></span><span class="ai-model-menu-check">✓</span>';
+          item.innerHTML = '<svg class="ai-model-menu-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span class="ai-model-menu-name"></span><span class="ai-model-menu-desc"></span><span class="ai-model-menu-check">✓</span>';
           item.querySelector('.ai-model-menu-name').textContent = model.name;
+          item.querySelector('.ai-model-menu-desc').textContent = label(provider.name);
           item.addEventListener('click', function () {
             if (window.VexPreferences) {
               VexPreferences.set('aiActiveProvider', provider.id);
@@ -313,19 +369,24 @@
   }
 
   function contextLabel() {
-    if (contextMode === 'selection') return t('当前选区');
-    if (contextMode === 'document') return t('全文');
-    return t('无上下文');
+    var sel = currentSelectionText();
+    return sel && sel.trim() ? t('当前选区') : t('全文');
   }
 
   function setStreaming(on) {
     var stop = pane.querySelector('#ai-stop');
     var send = pane.querySelector('#ai-send');
+    var input = pane.querySelector('#ai-input');
     if (stop) stop.hidden = !on;
-    if (send) send.disabled = on;
+    if (send) {
+      send.hidden = on;
+      send.disabled = on || !String(input && input.value || '').trim();
+    }
   }
   function startStream(demoKey, ops, fullText) {
-    var reply = { role: 'assistant', text: '', done: false, result: true, full: fullText || DEMOS[demoKey] || DEMOS.chat, ops: ops || [] };
+    var body = fullText || DEMOS[demoKey] || DEMOS.chat;
+    if (permissionMode === 'plan') body = t(MODES.plan.name) + '：' + t(MODES.plan.desc) + '\n1. ' + t('读取当前文档与选区') + '\n2. ' + t('生成修改方案并先确认') + '\n3. ' + t('确认后落稿，可撤销') + '\n\n' + body;
+    var reply = { role: 'assistant', text: '', done: false, result: true, full: body, ops: ops || [] };
     messages.push(reply);
     setStreaming(true);
     render();
@@ -361,12 +422,6 @@
 
   function runAction(kind) {
     if (streamTimer) return;
-    if (kind === 'summarize') contextMode = 'document';
-    if (contextMode === 'selection' && (!lastSelection || !lastSelection.text)) {
-      var grabbed = currentSelectionText();
-      if (grabbed) lastSelection = { text: grabbed };
-    }
-    if (contextMode === 'selection' && (!lastSelection || !lastSelection.text)) { toast(t('没有可用选区，请先选中文字')); return; }
     if (!ensureConfigured()) return;
     messages.push({ role: 'user', text: t(PROMPTS[kind]) || PROMPTS[kind], who: contextLabel() });
     startStream(kind);
@@ -390,7 +445,7 @@
     render();
   }
   function seed() {
-    messages = [{ role: 'assistant', text: t('你好，我是维刻 AI 助手。选中文字后可以一键润色、翻译、续写、摘要，也可以直接输入问题。'), done: true, ops: ['dark', 'git', 'read'] }];
+    messages = [{ role: 'assistant', text: t('你好，我是维刻 AI 助手。可以直接输入问题，或让我操作软件。'), done: true, ops: ['dark', 'git', 'read'] }];
   }
   function toast(text) {
     if (window.VexProto && VexProto.toast) VexProto.toast(text);
@@ -455,7 +510,6 @@
     pane.hidden = false;
     placeDefault();
     syncRail();
-    renderContext();
     var input = pane.querySelector('#ai-input');
     if (input) input.focus({ preventScroll: true });
   }
@@ -464,35 +518,22 @@
     pane.hidden = true;
     syncRail();
   }
-  function renderContext() {
-    pane.querySelectorAll('[data-ai-context]').forEach(function (chipEl) {
-      var key = chipEl.getAttribute('data-ai-context');
-      var on = key === contextMode;
-      chipEl.classList.toggle('on', on);
-      chipEl.setAttribute('aria-pressed', String(on));
-      if (key === 'selection' && lastSelection && lastSelection.text) chipEl.title = t('已选中 {0} 字').replace('{0}', lastSelection.text.length);
-      else if (key === 'document') {
-        var api = docApi();
-        chipEl.title = api ? t('全文 {0} 字').replace('{0}', api.getText().length) : '';
-      } else chipEl.title = '';
-    });
-  }
 
   function handleClick(event) {
     var modelChip = event.target.closest('[data-ai-models]');
-    if (modelChip) { toggleModelMenu(); return; }
-    var chipEl = event.target.closest('[data-ai-context]');
-    if (chipEl) {
-      contextMode = chipEl.getAttribute('data-ai-context');
-      if (contextMode === 'selection' && (!lastSelection || !lastSelection.text)) {
-        var text = currentSelectionText();
-        if (text) lastSelection = { text: text };
+    if (modelChip) {
+      if (!configured()) {
+        if (window.VexPreferences) VexPreferences.open('ai');
+        return;
       }
-      renderContext();
+      closeModeMenu();
+      toggleModelMenu();
       return;
     }
-    var run = event.target.closest('[data-ai-run]');
-    if (run) { runAction(run.getAttribute('data-ai-run')); return; }
+    var modeChip = event.target.closest('[data-ai-mode]');
+    if (modeChip) { closeModelMenu(); toggleModeMenu(); return; }
+    var planChip = event.target.closest('[data-ai-plan]');
+    if (planChip) { setPermissionMode(permissionMode === 'plan' ? 'auto' : 'plan'); return; }
     if (event.target.closest('[data-ai-clear]')) { clearConversation(); return; }
     if (event.target.closest('[data-ai-close]')) { hideAi(); return; }
     if (event.target.closest('[data-ai-open-settings]')) {
@@ -520,6 +561,12 @@
   seed();
   render();
   pane.addEventListener('click', handleClick);
+  pane.addEventListener('input', function (event) {
+    if (event.target && event.target.id === 'ai-input') {
+      var send = pane.querySelector('#ai-send');
+      if (send) send.disabled = !String(event.target.value || '').trim();
+    }
+  });
   pane.addEventListener('keydown', function (event) {
     if (event.target && event.target.id === 'ai-input' && event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
@@ -529,10 +576,15 @@
   document.addEventListener('keydown', function (event) {
     if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
     if (pane.hidden) return;
+    if (pane.querySelector('.ai-mode-menu')) { closeModeMenu(); return; }
     if (pane.querySelector('.ai-model-menu')) { closeModelMenu(); return; }
     hideAi();
   });
   document.addEventListener('pointerdown', function (event) {
+    var modeMenu = pane.querySelector('.ai-mode-menu');
+    if (modeMenu) {
+      if (!modeMenu.contains(event.target) && !(event.target.closest && event.target.closest('[data-ai-mode]'))) closeModeMenu();
+    }
     var menu = pane.querySelector('.ai-model-menu');
     if (!menu) return;
     if (menu.contains(event.target)) return;
@@ -576,7 +628,6 @@
     hide: hideAi,
     openWithSelection: function (text) {
       if (text && String(text).trim()) lastSelection = { text: String(text) };
-      contextMode = lastSelection ? 'selection' : 'document';
       showAi();
     },
     setAdapter: function (value) { adapter = value; },

@@ -123,6 +123,11 @@
     const current = aiSelectedProvider();
     let html = '<div class="vex-ai-form">';
     html += '<div class="vex-ai-head"><p class="vex-pref-note">兼容 OpenAI 协议；本地模型填 Ollama / LM Studio 地址。</p><button class="vex-button primary" data-ai-add-provider>添加供应商</button></div>';
+    const presets = Array.isArray(window.VexAiPresets) ? window.VexAiPresets : [];
+    if (presets.length) {
+      const presetLabel = index => { const raw = '预设 ' + index; return window.VexL ? VexL.label(raw) : raw; };
+      html += '<div class="vex-ai-preset-row"><span class="vex-ai-field-label">' + esc(window.VexL ? VexL.label('快速添加预设') : '快速添加预设') + '</span><div class="vex-ai-preset-chips">' + presets.map((p, i) => `<button type="button" class="vex-button vex-ai-preset-chip" data-ai-preset="${esc(p.id)}">${esc(presetLabel(i + 1))}</button>`).join('') + '</div></div>';
+    }
     if (!providers.length) {
       html += '<p class="vex-pref-note">还没有供应商，先添加一个。</p>';
     } else {
@@ -241,6 +246,20 @@
         }
         const provRow = event.target.closest('[data-ai-provider]');
         if (provRow) { aiSelected = provRow.dataset.aiProvider; render(); return; }
+        const presetChip = event.target.closest('[data-ai-preset]');
+        if (presetChip) {
+          const index = (window.VexAiPresets || []).findIndex(p => p.id === presetChip.dataset.aiPreset);
+          const preset = index >= 0 ? window.VexAiPresets[index] : null;
+          if (preset) {
+            const raw = '预设 ' + (index + 1);
+            const name = window.VexL ? VexL.label(raw) : raw;
+            const list = aiProviders();
+            const id = 'prov-' + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+            list.push({ id, name, baseUrl: preset.baseUrl, apiKey: '', status: 'untested', models: (preset.models || []).map(m => ({ id: 'model-' + Date.now().toString(36) + Math.floor(Math.random() * 1000) + list.length, name: m, enabled: true })) });
+            aiSelected = id; aiSaveProviders(list); render();
+          }
+          return;
+        }
         if (event.target.closest('[data-ai-add-provider]')) {
           const list = aiProviders();
           const id = 'prov-' + Date.now().toString(36) + Math.floor(Math.random() * 1000);

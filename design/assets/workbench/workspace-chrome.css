@@ -382,6 +382,11 @@ html.js .appearance-choices .palette-card-tools{position:absolute;top:5px;right:
                                                 
 .sidebar-search{width:100%;height:28px;background:transparent;border:1px solid var(--control-border);border-radius:var(--vex-radius-pill);padding:0 10px;transition:border-color var(--vex-fast),box-shadow var(--vex-fast)}
 .sidebar-search .clear-search{border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;width:18px;height:18px;border-radius:var(--vex-radius-xs);padding:0}
+.sidebar-search{position:relative;padding-right:52px}
+.search-scope-tag{position:absolute;right:28px;top:50%;transform:translateY(-50%);font-size:10px;line-height:1;color:var(--muted);cursor:pointer;user-select:none;white-space:nowrap}
+.search-scope-tag:hover{color:var(--accent)}
+.search-scope-tag[aria-pressed="true"]{color:var(--accent);font-weight:600}
+.sidebar-search input{padding-right:56px}
 .sidebar-search .clear-search:hover{color:var(--fg);background:var(--hover)}
                 
 #find-count{font-size:11px;color:var(--muted);background:var(--panel);border-radius:var(--vex-radius-lg);padding:3px 9px}
