@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Text.Json;
 using Microsoft.CodeAnalysis;
@@ -9,32 +8,33 @@ using Microsoft.CodeAnalysis;
 namespace Vex.LangGen;
 
 [Generator]
-public sealed class LangGenerator : ISourceGenerator
+public sealed class LangGenerator : IIncrementalGenerator
 {
     private static readonly DiagnosticDescriptor MissingLangNode = new(
         "VEXLANG002", "Invalid language resource",
         "Missing 'Lang' node under '{0}' in '{1}'", "Vex.LangGen",
-        DiagnosticSeverity.Error, isEnabledByDefault: true);
+        Microsoft.CodeAnalysis.DiagnosticSeverity.Error, isEnabledByDefault: true);
 
-    public void Initialize(GeneratorInitializationContext context)
+    public void Initialize(IncrementalGeneratorInitializationContext context)
     {
+        var sources = context.AdditionalTextsProvider
+            .Where(static file => file.Path.EndsWith("_zh-CN.json", StringComparison.Ordinal))
+            .Select(static (file, token) => new LangSource(file.Path, file.GetText(token)?.ToString() ?? string.Empty));
+
+        context.RegisterSourceOutput(sources, static (context, source) =>
+            Emit(context, ProjectName(source.Path), source.Text, Path.GetFileNameWithoutExtension(source.Path)));
     }
 
-    public void Execute(GeneratorExecutionContext context)
+    internal sealed record LangSource(string Path, string Text);
+
+    private static string ProjectName(string path)
     {
-        foreach (var file in context.AdditionalFiles)
-        {
-            var fileName = Path.GetFileName(file.Path);
-            var separator = fileName.LastIndexOf('_');
-            if (separator <= 0 || !fileName.EndsWith("_zh-CN.json", StringComparison.Ordinal)) continue;
-            var project = fileName.Substring(0, separator);
-            var text = file.GetText(context.CancellationToken)?.ToString();
-            if (text is null) continue;
-            Emit(context, project, text.TrimStart('\uFEFF'), Path.GetFileNameWithoutExtension(file.Path));
-        }
+        var fileName = Path.GetFileName(path);
+        var separator = fileName.LastIndexOf('_');
+        return separator <= 0 ? string.Empty : fileName.Substring(0, separator);
     }
 
-    private static void Emit(GeneratorExecutionContext context, string project, string text, string hintName)
+    private static void Emit(SourceProductionContext context, string project, string text, string hintName)
     {
         JsonDocument document;
         try
@@ -49,8 +49,7 @@ public sealed class LangGenerator : ISourceGenerator
         using (document)
         {
             var root = document.RootElement;
-            var node = root;
-                        if (!node.TryGetProperty("Lang", out var tree))
+            if (!root.TryGetProperty("Lang", out var tree))
             {
                 Report(context, hintName, "VEXLANG002", $"Missing 'Lang' node under '{project}' in {hintName}.");
                 return;
@@ -91,10 +90,10 @@ public sealed class LangGenerator : ISourceGenerator
         }
     }
 
-    private static void Report(GeneratorExecutionContext context, string hintName, string id, string message)
+    private static void Report(SourceProductionContext context, string hintName, string id, string message)
     {
         context.ReportDiagnostic(Diagnostic.Create(
             new DiagnosticDescriptor(id, "Language resource error", message, "Vex.LangGen",
-                DiagnosticSeverity.Error, isEnabledByDefault: true), Location.None));
+                Microsoft.CodeAnalysis.DiagnosticSeverity.Error, isEnabledByDefault: true), Location.None));
     }
 }
