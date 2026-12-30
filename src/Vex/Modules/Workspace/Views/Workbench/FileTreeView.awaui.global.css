@@ -139,8 +139,9 @@
 
     .tree-pane .git-lead {
         flex-shrink: 0;
-        width: 0.85em;
-        height: 0.85em;
+        width: 0.64em;
+        height: 0.64em;
+        margin-right: -4px;
     }
 
     .tree-pane .git-lead-none {
