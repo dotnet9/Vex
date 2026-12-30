@@ -142,12 +142,17 @@ jobs:
             aarch64) pwsh_pkg=powershell-7.4.6-linux-arm64.tar.gz ;;
             *) echo "unsupported arch"; exit 1 ;;
           esac
-          wget -q "https://github.com/PowerShell/PowerShell/releases/download/v7.4.6/$pwsh_pkg" -O /tmp/pwsh.tar.gz
+          for attempt in 1 2 3; do
+            wget -q "https://github.com/PowerShell/PowerShell/releases/download/v7.4.6/$pwsh_pkg" -O /tmp/pwsh.tar.gz && break
+            rm -f /tmp/pwsh.tar.gz
+            sleep 5
+          done
+          tar -tzf /tmp/pwsh.tar.gz > /dev/null
           mkdir -p /opt/pwsh
           tar -xzf /tmp/pwsh.tar.gz -C /opt/pwsh
+          test -x /opt/pwsh/pwsh && test $(stat -c%s /opt/pwsh/pwsh) -gt 10000000
           ln -sf /opt/pwsh/pwsh /usr/local/bin/pwsh
           echo "/opt/pwsh" >> $GITHUB_PATH
-          ls -la /opt/pwsh/pwsh /usr/local/bin/pwsh
           pwsh --version
 
       - uses: actions/checkout@v4
