@@ -190,6 +190,7 @@ jobs:
           size=$(stat -c%s /opt/pwsh/pwsh)
           echo "extracted pwsh apphost: $size bytes, mode $(stat -c%A /opt/pwsh/pwsh)"
           if [ "$size" -lt 60000 ]; then echo "::error::pwsh apphost too small: $size bytes"; exit 1; fi
+          apt-get install -y --no-install-recommends libicu67 || { echo "::error::libicu67 install failed (pwsh requires ICU)"; exit 1; }
           if /opt/pwsh/pwsh --version; then
             echo "/opt/pwsh" >> $GITHUB_PATH
           else
