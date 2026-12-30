@@ -184,9 +184,19 @@ jobs:
           tar -tzf /tmp/pwsh.tar.gz > /dev/null
           mkdir -p /opt/pwsh
           tar -xzf /tmp/pwsh.tar.gz -C /opt/pwsh
-          test -x /opt/pwsh/pwsh && test $(stat -c%s /opt/pwsh/pwsh) -gt 10000000
-          echo "/opt/pwsh" >> $GITHUB_PATH
-          /opt/pwsh/pwsh --version
+          chmod 755 /opt/pwsh/pwsh
+          test $(stat -c%s /opt/pwsh/pwsh) -gt 10000000
+          echo "exec diag: uid=$(id -u) mode=$(stat -c%A /opt/pwsh/pwsh) mount=$(findmnt -no OPTIONS -T /opt/pwsh/pwsh 2>/dev/null || echo '?')"
+          if /opt/pwsh/pwsh --version; then
+            echo "/opt/pwsh" >> $GITHUB_PATH
+          else
+            echo "direct exec failed, retrying from /usr/local"
+            mkdir -p /usr/local/lib/pwsh
+            tar -xzf /tmp/pwsh.tar.gz -C /usr/local/lib/pwsh
+            chmod 755 /usr/local/lib/pwsh/pwsh
+            ln -sf /usr/local/lib/pwsh/pwsh /usr/local/bin/pwsh
+            /usr/local/bin/pwsh --version
+          fi
 
       - name: Publish ${{ matrix.rid }}
         shell: pwsh
