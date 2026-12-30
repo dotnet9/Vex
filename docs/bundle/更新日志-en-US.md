@@ -1,5 +1,11 @@
 ﻿# Changelog (Vex)
 
+## V3.0.3.3（2026-12-30）
+
+- 🐛[Fixed]-The title bar drags again: fixed the dead title bar and the missing double-click maximize on Windows Server 2022 RDP; the whole bar is draggable, and dragging a maximized window restores it under the pointer and keeps following it.
+- 🐛[Fixed]-"Upgrade now" starts the download right away: the save-location dialog is gone, the installer lands in the app updates folder with old setups pruned, and a verified download continues into the install, which restarts the app automatically.
+- 🐛[Fixed]-Reading view scrolling: documents with tables no longer trigger constant re-layouts, the wheel works over the end-of-document blank area and the side gutters, and invalid scroll offsets are guarded.
+
 ## V3.0.3.0（2026-12-30）
 
 - ✨[New]-The AI chat input was rebuilt in the ZCode style: the text box spans the full width while the permission level, model picker and send button live in a tools row below; Enter submits and Shift+Enter inserts a newline; the round send button dims when empty.
