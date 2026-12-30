@@ -153,12 +153,6 @@ jobs:
           pkgs=$(dpkg --get-selections | awk '$2 == "install" { printf "%s/bullseye ", $1 }')
           apt-get -o APT::Get::allow-downgrades=true install -y --no-install-recommends $pkgs
           apt-get install -y --no-install-recommends git clang zlib1g-dev wget ca-certificates
-          wget -q https://packages.microsoft.com/config/debian/11/packages-microsoft-prod.deb -O /tmp/packages-microsoft-prod.deb
-          dpkg -i /tmp/packages-microsoft-prod.deb
-          rm -f /tmp/packages-microsoft-prod.deb
-          apt-get update
-          apt-get install -y --no-install-recommends powershell
-          pwsh --version
 
       - uses: actions/checkout@v4
 
@@ -187,6 +181,34 @@ jobs:
           }
           if ($missing) { Write-Host "::error::missing i18n files in ${folder}: $($missing -join ', ')"; exit 1 }
           Write-Host "i18n files verified in $folder"
+
+      - name: Install PowerShell (x64 via apt)
+        if: matrix.rid == 'linux-x64'
+        shell: bash
+        run: |
+          wget -q https://packages.microsoft.com/config/debian/11/packages-microsoft-prod.deb -O /tmp/packages-microsoft-prod.deb
+          dpkg -i /tmp/packages-microsoft-prod.deb
+          rm -f /tmp/packages-microsoft-prod.deb
+          apt-get update
+          apt-get install -y --no-install-recommends powershell
+          pwsh --version
+
+      - name: Install PowerShell (arm64 via release tarball)
+        if: matrix.rid == 'linux-arm64'
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            wget -q "https://github.com/PowerShell/PowerShell/releases/download/v7.4.6/powershell-7.4.6-linux-arm64.tar.gz" -O /tmp/pwsh.tar.gz && break
+            rm -f /tmp/pwsh.tar.gz
+            sleep 5
+          done
+          test -s /tmp/pwsh.tar.gz
+          tar -tzf /tmp/pwsh.tar.gz > /dev/null
+          mkdir -p /opt/pwsh
+          tar -xzf /tmp/pwsh.tar.gz -C /opt/pwsh
+          test -x /opt/pwsh/pwsh && test $(stat -c%s /opt/pwsh/pwsh) -gt 10000000
+          echo "/opt/pwsh" >> $GITHUB_PATH
+          pwsh --version
 
       - name: Package Linux deb
         shell: pwsh
