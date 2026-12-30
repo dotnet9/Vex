@@ -53,43 +53,34 @@ public sealed class WindowChromeTests
     }
 
     [Fact]
-    public void TitleBarDragRegion_IsDeclared()
+    public void TitleBarDragWiring_LivesOnBarRootAndKeepsNativeRegionsOut()
     {
-        var directory = Directory.CreateTempSubdirectory("vex-chrome-");
-        try
-        {
-            var vm = CreateViewModel(directory.FullName);
-            var platform = new HeadlessPlatform { DefaultScale = 1 };
-            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
-            using var renderer = new SoftwareRenderBackend();
-            var clock = new ManualUIClock();
-            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
-            UIRoot? root = null;
-            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
-            {
-                HostConfiguring = host =>
-                {
-                    root = host.Root;
-                    root.Clock = clock;
-                    host.UseFluentTheme();
-                    AwA.Arc.ArcTheme.Attach(host.Root);
-                }
-            };
-            var templates = new DocumentTemplates(Path.Combine(AppContext.BaseDirectory, "Templates"), Path.Combine(directory.FullName, "templates"));
-            using var session = lifetime.Attach(new Probe(vm, templates), []);
-            for (var i = 0; i < 10; i++)
-            {
-                clock.Advance(platform.FrameInterval);
-                platform.RunFrame();
-            }
-            var drag = root!.RootElement.ByClass("tb-drag");
-            Assert.NotNull(drag);
-            Assert.Equal("drag", drag.GetAttribute("data-window-region"));
-        }
-        finally
-        {
-            directory.Delete(true);
-        }
+        Assert.True(TryFindRepoRoot(out var root), "repository root not found");
+        var markup = File.ReadAllText(Path.Combine(root, "src", "Vex", "Modules", "Workspace", "Views", "Workbench", "TitleBar.awaui"));
+        var code = File.ReadAllText(Path.Combine(root, "src", "Vex", "Modules", "Workspace", "Views", "Workbench", "TitleBar.awaui.cs"));
+        Assert.Contains("@onpointerdown=\"OnDragPointerDown\"", markup, StringComparison.Ordinal);
+        Assert.Contains("@onpointermove=\"OnDragPointerMove\"", markup, StringComparison.Ordinal);
+        Assert.Contains("@onpointerup=\"OnDragPointerUp\"", markup, StringComparison.Ordinal);
+        Assert.Contains("@onclick=\"OnBarClick\"", markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("@ondblclick", markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-window-region", markup, StringComparison.Ordinal);
+        Assert.Contains("SetPointerCapture", code, StringComparison.Ordinal);
+        Assert.Contains("_dragWindow.Position", code, StringComparison.Ordinal);
+        Assert.Contains("e.ClickCount < 2", code, StringComparison.Ordinal);
+        Assert.Contains("window.GetPlacement()", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("BeginDragMove", code, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ReadingWheelWiring_OverridesNativePathWithBodyGuard()
+    {
+        Assert.True(TryFindRepoRoot(out var root), "repository root not found");
+        var markup = File.ReadAllText(Path.Combine(root, "src", "Vex", "Modules", "Workspace", "Views", "Workbench", "PreviewPane.awaui"));
+        var code = File.ReadAllText(Path.Combine(root, "src", "Vex", "Modules", "Workspace", "Views", "Workbench", "PreviewPane.awaui.cs"));
+        Assert.Contains("@onwheel=\"OnPreviewWheel\"", markup, StringComparison.Ordinal);
+        Assert.Contains("InPreviewBody(e.Target)", code, StringComparison.Ordinal);
+        Assert.Contains("float.IsFinite", code, StringComparison.Ordinal);
+        Assert.Contains("e.PreventDefault()", code, StringComparison.Ordinal);
     }
 
     [Fact]

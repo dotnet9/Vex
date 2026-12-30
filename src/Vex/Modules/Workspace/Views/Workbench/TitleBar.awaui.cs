@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using AwAUI;
 using AwAUI.Platform;
 using AwAUI.UI;
 using Vex.Modules.Workspace.ViewModels;
@@ -460,26 +461,93 @@ public sealed partial class TitleBar
 
     private void Close() => CurrentWindow?.Close();
 
+    private readonly Ref<Element> _bar = new();
+    private const float DragThreshold = 2f;
+    private Window? _dragWindow;
+    private Point _dragOrigin;
+    private Point _dragPointer;
+    private Point _dragApplied;
+    private bool _dragActive;
+
     private void OnDragPointerDown(PointerEvent e)
     {
         if (e.Button != AwAUI.Platform.PointerButtons.Left) return;
-        if (PressOriginatesFromDocument(e)) return;
-        CurrentWindow?.BeginDragMove();
-    }
-
-    private void OnDragDoubleClick(PointerEvent e)
-    {
-        if (PressOriginatesFromDocument(e)) return;
-        ToggleMaximize();
-    }
-
-    private bool PressOriginatesFromDocument(PointerEvent e)
-    {
-        for (var target = e.Target; target is not null; target = target.Parent)
+        if (PressOriginatesFromInteractive(e)) return;
+        var window = CurrentWindow;
+        if (window is null) return;
+        _dragWindow = window;
+        _dragPointer = e.Position;
+        _dragApplied = default;
+        _dragActive = false;
+        if (window.WindowState == WindowState.Maximized)
         {
-            if (target.Classes.Contains("tb-document")) return true;
-            if (target == e.CurrentTarget) break;
+            var restore = window.GetPlacement();
+            var maximizedSize = window.ClientSize;
+            window.ToggleMaximize();
+            var restoredSize = window.ClientSize;
+            var valid = restore.Size.Width > 0 && restore.Size.Height > 0 && maximizedSize.Width > 0 && maximizedSize.Height > 0;
+            var ratioX = valid ? Math.Clamp(e.Position.X / maximizedSize.Width, 0f, 1f) : 0.5f;
+            var ratioY = valid ? Math.Clamp(e.Position.Y / maximizedSize.Height, 0f, 1f) : 0.1f;
+            _dragApplied = new Point(ratioX * restoredSize.Width - e.Position.X, ratioY * restoredSize.Height - e.Position.Y);
+            _dragActive = true;
+        }
+        _dragOrigin = window.Position;
+        _bar.Current?.SetPointerCapture(e.PointerId);
+    }
+
+    private void OnDragPointerMove(PointerEvent e)
+    {
+        if (_dragWindow is null) return;
+        if (!e.Buttons.HasFlag(AwAUI.Platform.PointerButtons.Left))
+        {
+            EndDrag(e.PointerId);
+            return;
+        }
+        var moved = e.Position - _dragPointer + _dragApplied;
+        if (!_dragActive)
+        {
+            if (Math.Abs(moved.X) < DragThreshold && Math.Abs(moved.Y) < DragThreshold) return;
+            _dragActive = true;
+        }
+        _dragApplied = moved;
+        _dragWindow.Position = _dragOrigin + moved;
+    }
+
+    private void OnBarClick(PointerEvent e)
+    {
+        if (e.ClickCount < 2) return;
+        if (PressOriginatesFromInteractive(e)) return;
+        CurrentWindow?.ToggleMaximize();
+    }
+
+    private void OnDragPointerUp(PointerEvent e)
+    {
+        if (_dragWindow is null) return;
+        EndDrag(e.PointerId);
+    }
+
+    private void EndDrag(long pointerId)
+    {
+        _dragWindow = null;
+        _dragActive = false;
+        _bar.Current?.ReleasePointerCapture(pointerId);
+    }
+
+    private bool PressOriginatesFromInteractive(PointerEvent e)
+    {
+        for (var target = e.Target; target is not null && target != e.CurrentTarget; target = target.Parent)
+        {
+            if (IsInteractiveTitleBarElement(target)) return true;
         }
         return false;
+    }
+
+    private static bool IsInteractiveTitleBarElement(Element element)
+    {
+        var classes = element.Classes;
+        if (classes.Contains("tb-document") || classes.Contains("aw-button")) return true;
+        if (classes.Contains("menu-dismiss") || classes.Contains("update-toast")) return true;
+        if (classes.Contains("appearance-popup")) return true;
+        return element.GetAttribute("role") is "button" or "menu" or "dialog" or "menuitem";
     }
 }
