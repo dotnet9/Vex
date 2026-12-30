@@ -186,7 +186,7 @@ jobs:
           tar -xzf /tmp/pwsh.tar.gz -C /opt/pwsh
           test -x /opt/pwsh/pwsh && test $(stat -c%s /opt/pwsh/pwsh) -gt 10000000
           echo "/opt/pwsh" >> $GITHUB_PATH
-          pwsh --version
+          /opt/pwsh/pwsh --version
 
       - name: Publish ${{ matrix.rid }}
         shell: pwsh
