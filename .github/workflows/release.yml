@@ -146,6 +146,9 @@ jobs:
           mkdir -p /opt/pwsh
           tar -xzf /tmp/pwsh.tar.gz -C /opt/pwsh
           ln -sf /opt/pwsh/pwsh /usr/local/bin/pwsh
+          echo "/opt/pwsh" >> $GITHUB_PATH
+          ls -la /opt/pwsh/pwsh /usr/local/bin/pwsh
+          pwsh --version
 
       - uses: actions/checkout@v4
 
