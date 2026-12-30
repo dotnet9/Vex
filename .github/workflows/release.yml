@@ -10,14 +10,24 @@ on:
         description: 'Version without v prefix, e.g. 3.0.0.5'
         required: true
         type: string
+      dry_run:
+        description: 'Verify the release pipeline without publishing'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   version:
     name: resolve version
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       version: ${{ steps.v.outputs.version }}
     steps:
@@ -41,6 +51,7 @@ jobs:
   windows-installer-contract:
     name: Windows installer contract
     runs-on: windows-latest
+    timeout-minutes: 30
     env:
       PYTHONUTF8: '1'
       PYTHONIOENCODING: utf-8
@@ -67,6 +78,7 @@ jobs:
   publish:
     name: publish ${{ matrix.rid }}
     needs: [version, windows-installer-contract]
+    timeout-minutes: 60
     env:
       VERSION: ${{ needs.version.outputs.version }}
     strategy:
@@ -115,6 +127,7 @@ jobs:
   publish-linux:
     name: publish ${{ matrix.rid }} (glibc 2.31)
     needs: [version, windows-installer-contract]
+    timeout-minutes: 60
     env:
       VERSION: ${{ needs.version.outputs.version }}
     strategy:
@@ -191,6 +204,7 @@ jobs:
   verify-and-release:
     name: verify installers & release
     needs: [version, publish, publish-linux]
+    timeout-minutes: 30
     env:
       VERSION: ${{ needs.version.outputs.version }}
     runs-on: windows-latest
@@ -230,6 +244,7 @@ jobs:
         run: ./scripts/prepare_release_notes.ps1 -Version '${{ env.VERSION }}' -OutputPath artifacts/release-body.md
 
       - name: Create GitHub release
+        if: inputs.dry_run != 'true'
         uses: softprops/action-gh-release@v2
         with:
           name: Vex v${{ env.VERSION }}
