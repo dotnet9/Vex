@@ -58,16 +58,16 @@ public sealed class SourceLinkClickTests : IDisposable
     }
 
     [Fact]
-    public async Task CtrlClick_LocalRelativeLink_OpensInApp()
+    public void CtrlClick_LocalRelativeLink_OpensInApp()
     {
         var document = Path.Combine(_workspaceRoot, "笔记.md");
-        await File.WriteAllTextAsync(document, LocalDocument);
-        await File.WriteAllTextAsync(Path.Combine(_workspaceRoot, "指南.md"), "指南正文\n");
+        File.WriteAllText(document, LocalDocument);
+        File.WriteAllText(Path.Combine(_workspaceRoot, "指南.md"), "指南正文\n");
         var (root, vm, window, clock, platform) = Mount();
         vm.SetLayout("source");
         Pump(platform, clock, 8);
         Assert.NotNull(root.RootElement.ByClass("source-editor"));
-        await vm.OpenPathAsync(document);
+        vm.OpenPathAsync(document).GetAwaiter().GetResult();
         PumpAll(platform, clock, root);
         var point = FindLinkPoint(root, vm, window, platform, clock);
         Assert.True(point is not null, "link line not found");
@@ -80,15 +80,15 @@ public sealed class SourceLinkClickTests : IDisposable
     }
 
     [Fact]
-    public async Task CtrlClick_MismatchedWebLink_RaisesConfirmation()
+    public void CtrlClick_MismatchedWebLink_RaisesConfirmation()
     {
         var document = Path.Combine(_workspaceRoot, "笔记.md");
-        await File.WriteAllTextAsync(document, WebDocument);
+        File.WriteAllText(document, WebDocument);
         var (root, vm, window, clock, platform) = Mount();
         vm.SetLayout("source");
         Pump(platform, clock, 8);
         Assert.NotNull(root.RootElement.ByClass("source-editor"));
-        await vm.OpenPathAsync(document);
+        vm.OpenPathAsync(document).GetAwaiter().GetResult();
         PumpAll(platform, clock, root);
         var point = FindLinkPoint(root, vm, window, platform, clock);
         Assert.True(point is not null, "link line not found");
@@ -104,15 +104,15 @@ public sealed class SourceLinkClickTests : IDisposable
     }
 
     [Fact]
-    public async Task PlainClick_Link_DoesNotOpenOrConfirm()
+    public void PlainClick_Link_DoesNotOpenOrConfirm()
     {
         var document = Path.Combine(_workspaceRoot, "笔记.md");
-        await File.WriteAllTextAsync(document, LocalDocument);
-        await File.WriteAllTextAsync(Path.Combine(_workspaceRoot, "指南.md"), "指南正文\n");
+        File.WriteAllText(document, LocalDocument);
+        File.WriteAllText(Path.Combine(_workspaceRoot, "指南.md"), "指南正文\n");
         var (root, vm, window, clock, platform) = Mount();
         vm.SetLayout("source");
         Pump(platform, clock, 8);
-        await vm.OpenPathAsync(document);
+        vm.OpenPathAsync(document).GetAwaiter().GetResult();
         PumpAll(platform, clock, root);
         var point = FindLinkPoint(root, vm, window, platform, clock);
         Assert.True(point is not null, "link line not found");
@@ -218,16 +218,16 @@ public sealed class SourceLinkClickTests : IDisposable
     }
 
     [Fact]
-    public async Task HoverProvider_ShowsLinkMarkdown_OnlyOnLinkSpan()
+    public void HoverProvider_ShowsLinkMarkdown_OnlyOnLinkSpan()
     {
         var provider = new SourceLinkHoverProvider(() => LocalDocument);
-        var hover = await provider.ProvideHoverAsync(null!, new AwA.Arc.Editor.TextPosition(1, 5), CancellationToken.None);
+        var hover = provider.ProvideHoverAsync(null!, new AwA.Arc.Editor.TextPosition(1, 5), CancellationToken.None).GetAwaiter().GetResult();
         Assert.NotNull(hover);
         Assert.Contains("快速开始", hover!.Markdown);
         Assert.Contains("指南.md", hover.Markdown);
         Assert.Equal(1, hover.Range!.Value.StartLineNumber);
         Assert.Equal(1, hover.Range!.Value.EndLineNumber);
-        var tail = await provider.ProvideHoverAsync(null!, new AwA.Arc.Editor.TextPosition(3, 1), CancellationToken.None);
+        var tail = provider.ProvideHoverAsync(null!, new AwA.Arc.Editor.TextPosition(3, 1), CancellationToken.None).GetAwaiter().GetResult();
         Assert.Null(tail);
     }
 }

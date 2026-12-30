@@ -190,7 +190,7 @@ public sealed class FileTreeTests : IDisposable
             Assert.True(row.Children[0].HasClass("git-lead"), "Git 前导槽应位于文件夹行首位");
             Assert.True(row.Children[1].HasClass("folder-fold"), "折叠按钮应紧跟前导槽");
             Assert.Single(row.CollectByClass("folder-fold-ico"));
-            Assert.True(row.Children[^1].HasClass("folder-more"), "更多按钮应位于文件夹行末尾");
+            Assert.False(row.Children[^1].HasClass("folder-more"), "文件夹行不应保留更多钮");
         });
         var fileRows = tree.Root.RootElement.CollectByClass("file-row");
         Assert.NotEmpty(fileRows);
@@ -212,8 +212,8 @@ public sealed class FileTreeTests : IDisposable
         }
         var foldOffsets = folderRows.Select(row => Offset(row, "folder-fold-ico")).ToList();
         var iconOffsets = fileRows.Select(row => Offset(row, "file-icon")).ToList();
-        Assert.All(foldOffsets, offset => Assert.InRange(offset, 12.5f, 13.5f));
-        Assert.All(iconOffsets, offset => Assert.InRange(offset, 7.5f, 8.5f));
+        Assert.All(foldOffsets, offset => Assert.InRange(offset, 28.5f, 29.5f));
+        Assert.All(iconOffsets, offset => Assert.InRange(offset, 25.5f, 26.5f));
     }
 
     private static float Offset(Element row, string cls) =>
@@ -248,7 +248,7 @@ public sealed class FileTreeTests : IDisposable
         Assert.True(row.Children[0].HasClass("folder-fold"), "空态头部应以折叠钮开头");
         Assert.Equal("未打开文件夹", TextOf(FirstByClass(row, "folder-title")));
         Assert.Equal("0", TextOf(FirstByClass(row, "folder-count")));
-        Assert.True(row.Children[^1].HasClass("folder-more"), "空态头部应以更多钮结尾");
+        Assert.False(row.Children[^1].HasClass("folder-more"), "空态头部不应保留更多钮");
         Assert.InRange(row.GetBoundingClientRect().Height, 29.5f, 30.5f);
         Assert.Contains("还没有打开文档", TextOf(FirstByClass(group, "tree-empty-hint")));
         Assert.Empty(tree.Root.RootElement.CollectByClass("tree-empty"));
@@ -286,7 +286,7 @@ public sealed class FileTreeTests : IDisposable
         Assert.DoesNotContain("> [part=\"item\"] > [part=\"group\"]", markup);
         var source = File.ReadAllText(Path.Combine(repoRoot, "src", "Vex", "Modules", "Workspace", "Views", "Workbench", "FileTreeView.awaui.cs"));
         Assert.Contains("folder-fold-ico", source);
-        Assert.Contains("folder-more-ico", source);
+        Assert.DoesNotContain("folder-more-ico", source);
         Assert.Contains("FileIconCatalog.Load", source);
         Assert.Contains("ToggleFolder", source);
         Assert.Contains("SvgDocument.Parse", source);

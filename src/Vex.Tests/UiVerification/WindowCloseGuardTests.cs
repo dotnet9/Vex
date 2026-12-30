@@ -66,7 +66,7 @@ public sealed class WindowCloseGuardTests
     }
 
     [Fact]
-    public async Task ClosingDirtyRestoredDraftShowsGuardAndDraftRestoresNextSession()
+    public void ClosingDirtyRestoredDraftShowsGuardAndDraftRestoresNextSession()
     {
         var directory = Directory.CreateTempSubdirectory("vex-close-guard-");
         try
@@ -74,9 +74,9 @@ public sealed class WindowCloseGuardTests
             var path = Path.Combine(directory.FullName, "来源.md");
             File.WriteAllText(path, "磁盘内容");
             var drafts = new AutoSaveDraftService(Path.Combine(directory.FullName, "drafts"));
-            await drafts.SaveDraftAsync(path, "待恢复正文");
+            drafts.SaveDraftAsync(path, "待恢复正文").GetAwaiter().GetResult();
             var vm = CreateViewModel(directory.FullName);
-            await vm.OpenPathAsync(path);
+            vm.OpenPathAsync(path).GetAwaiter().GetResult();
             vm.RestoreDetectedDraft();
             Assert.Equal("待恢复正文", vm.Markdown);
             var platform = new HeadlessPlatform { DefaultScale = 1 };

@@ -46,7 +46,7 @@ public sealed class ImageDropUiTests : IDisposable
         }
     }
 
-    private async Task<(UIRoot Root, WorkbenchViewModel Vm, HeadlessWindow Window, ManualUIClock Clock, HeadlessPlatform Platform)>
+    private (UIRoot Root, WorkbenchViewModel Vm, HeadlessWindow Window, ManualUIClock Clock, HeadlessPlatform Platform)
         MountWithDocument(string documentPath)
     {
         var store = new DocumentStore();
@@ -59,7 +59,7 @@ public sealed class ImageDropUiTests : IDisposable
             theme, new WorkspaceRootsService(files),
             new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
             new AttachmentService());
-        await vm.OpenPathAsync(documentPath);
+        vm.OpenPathAsync(documentPath).GetAwaiter().GetResult();
         var templates = new DocumentTemplates(Path.Combine(AppContext.BaseDirectory, "Templates"), Path.Combine(_directory.FullName, "templates"));
         var platform = new HeadlessPlatform { DefaultScale = 1 };
         var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
@@ -102,13 +102,13 @@ public sealed class ImageDropUiTests : IDisposable
     }
 
     [Fact]
-    public async Task DropImageOnBlock_InsertsSingleReferenceAndCopiesAsset()
+    public void DropImageOnBlock_InsertsSingleReferenceAndCopiesAsset()
     {
         var documentPath = Path.Combine(_directory.FullName, "doc.md");
-        await File.WriteAllTextAsync(documentPath, "第一段\n\n第二段");
+        File.WriteAllText(documentPath, "第一段\n\n第二段");
         var imagePath = Path.Combine(_directory.FullName, "pic name.png");
-        await File.WriteAllBytesAsync(imagePath, [1, 2, 3, 4]);
-        var (root, vm, window, clock, platform) = await MountWithDocument(documentPath);
+        File.WriteAllBytes(imagePath, [1, 2, 3, 4]);
+        var (root, vm, window, clock, platform) = MountWithDocument(documentPath);
         var blocks = root.RootElement.CollectByClass("instant-block");
         Assert.True(blocks.Count >= 2, "blocks=" + blocks.Count);
         var rect = blocks[1].GetBoundingClientRect();

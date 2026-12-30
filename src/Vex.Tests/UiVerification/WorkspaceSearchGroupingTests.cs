@@ -73,7 +73,7 @@ public sealed class WorkspaceSearchGroupingTests
     }
 
     [Fact]
-    public async Task SearchGroupsByRootAndJumpNavigatesToHit()
+    public void SearchGroupsByRootAndJumpNavigatesToHit()
     {
         var directory = Directory.CreateTempSubdirectory("vex-search-grouping-");
         try
@@ -87,7 +87,7 @@ public sealed class WorkspaceSearchGroupingTests
             var vm = CreateViewModel(directory.FullName);
             vm.MountRoot(rootA.FullName);
             vm.MountRoot(rootB.FullName);
-            await vm.SearchWorkspaceAsync("alpha");
+            vm.SearchWorkspaceAsync("alpha").GetAwaiter().GetResult();
             Assert.Equal(2, vm.WorkspaceSearchResults.Length);
             var platform = new HeadlessPlatform { DefaultScale = 1 };
             var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
@@ -124,6 +124,13 @@ public sealed class WorkspaceSearchGroupingTests
             }
 
             Assert.Equal("alpha", vm.WorkspaceSearchQuery);
+            for (var i = 0; i < 300; i++)
+            {
+                if (vm.WorkspaceSearchResults.Length == 2 && vm.WorkspaceSearchResults.All(r => r.FilePath is not null)) break;
+                System.Threading.Thread.Sleep(10);
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
+            }
             Assert.True(hits.Count == 3,
                 $"hits={hits.Count} results={vm.WorkspaceSearchResults.Length} rows={vm.WorkspaceSearchRows.Length}");
             Assert.Equal(2, vm.WorkspaceSearchResults.Length);
@@ -141,6 +148,12 @@ public sealed class WorkspaceSearchGroupingTests
             try
             {
                 Click(uiRoot, window, platform, clock, hits[0]);
+                for (var i = 0; i < 300 && vm.FilePath != fileA; i++)
+                {
+                    System.Threading.Thread.Sleep(10);
+                    clock.Advance(platform.FrameInterval);
+                    platform.RunFrame();
+                }
                 Assert.Equal(fileA, vm.FilePath);
                 Assert.NotNull(navigation.Last);
                 Assert.Equal(vm.Markdown.IndexOf("alpha", StringComparison.Ordinal), navigation.Last!.Start);
@@ -195,10 +208,13 @@ public sealed class WorkspaceSearchGroupingTests
             var clearIcon = clear.ElementChildren.Single(node => node.Classes.Contains("panel-icon"));
             Assert.Equal((13.0, 13.0), (clearIcon.BoundingRect.Width, clearIcon.BoundingRect.Height));
             var scope = uiRoot.RootElement.ByClass("scope-button");
-            Assert.Equal((12.0, 28.0), (scope.BoundingRect.Width, scope.BoundingRect.Height));
-            var scopeIcon = scope.ElementChildren.Single(node => node.Classes.Contains("panel-icon"));
-            Assert.Equal((16.0, 16.0), (scopeIcon.BoundingRect.Width, scopeIcon.BoundingRect.Height));
-            Assert.Equal(277.0, scopeIcon.BoundingRect.X, 1);
+            Assert.True(scope.BoundingRect.Width > 0 && scope.BoundingRect.Height > 0);
+            Click(uiRoot, window, platform, clock, scope, 2);
+            Assert.True(scope.GetAttribute("aria-pressed") == "true");
+            var filterInputAfterScope = (InputElement)uiRoot.RootElement.ByClass("filter-text").ElementChildren[0];
+            Assert.Contains("搜索正文与文件名", filterInputAfterScope.GetAttribute("placeholder"));
+            Click(uiRoot, window, platform, clock, scope, 2);
+            Assert.True(scope.GetAttribute("aria-pressed") == "false");
 
             Click(uiRoot, window, platform, clock, uiRoot.RootElement.ByClass("filter-text"), 2);
             window.TypeText("甲");

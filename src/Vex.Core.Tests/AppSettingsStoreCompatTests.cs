@@ -18,7 +18,7 @@ public sealed class AppSettingsStoreCompatTests : IDisposable
 
     public void Dispose()
     {
-        AppSettingsStore.ConfigFilePathOverride = string.Empty;
+        AppSettingsStore.ConfigFilePathOverride = TestSettingsGuard.ProcessDefaultPath;
         var directory = Path.GetDirectoryName(_storePath)!;
         if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
     }

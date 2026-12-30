@@ -602,7 +602,7 @@ public sealed class UpdateOverlayTests
     }
 
     [Fact]
-    public async Task TitleBarPillFollowsPhaseMachine()
+    public void TitleBarPillFollowsPhaseMachine()
     {
         var handler = new RedirectHandler { Mode = "current" };
         using var h = new Harness(handler);
@@ -612,7 +612,7 @@ public sealed class UpdateOverlayTests
         h.Pump(4);
         Assert.Empty(h.Root.RootElement.CollectByClass("update-pill"));
         handler.Mode = "available";
-        await h.Vm.Update.EnsureCheckedAsync(force: true);
+        h.Vm.Update.EnsureCheckedAsync(force: true).GetAwaiter().GetResult();
         Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Available));
         h.Pump(4);
         var pill = h.WaitFor("update-pill");

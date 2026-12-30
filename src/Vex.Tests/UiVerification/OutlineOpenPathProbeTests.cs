@@ -26,7 +26,7 @@ public sealed class OutlineOpenPathProbeTests
     }
 
     [Fact]
-    public async Task OutlinePopulatesAfterRealOpenPath()
+    public void OutlinePopulatesAfterRealOpenPath()
     {
         var directory = Directory.CreateTempSubdirectory("vex-outline-");
         try
@@ -52,7 +52,7 @@ public sealed class OutlineOpenPathProbeTests
             };
             var padding = string.Concat(Enumerable.Repeat("填充段落，用于让文件读取走异步路径。\r\n", 250000));
             var path = Path.Combine(directory.FullName, "probe.md");
-            await File.WriteAllTextAsync(path, "\uFEFF" + string.Join("\r\n", lines) + "\r\n" + padding);
+            File.WriteAllText(path, "\uFEFF" + string.Join("\r\n", lines) + "\r\n" + padding);
             var vm = new WorkbenchViewModel(
                 new DocumentStore(),
                 new FileTreeService(new DocumentStore()),
@@ -65,7 +65,7 @@ public sealed class OutlineOpenPathProbeTests
                 new AttachmentService());
             var extracted = Vex.Core.Outline.OutlineService.Extract(File.ReadAllText(path));
             Assert.Equal(3, extracted.Count);
-            await vm.OpenPathAsync(path);
+            vm.OpenPathAsync(path).GetAwaiter().GetResult();
             var platform = new HeadlessPlatform { DefaultScale = 1 };
             var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
             using var renderer = new SoftwareRenderBackend();

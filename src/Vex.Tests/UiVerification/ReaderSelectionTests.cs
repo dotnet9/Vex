@@ -311,7 +311,7 @@ public sealed class ReaderSelectionTests : IDisposable
     }
 
     [Fact]
-    public async Task ReadingActions_TargetTheVisibleTableAndReleaseStaleControls()
+    public void ReadingActions_TargetTheVisibleTableAndReleaseStaleControls()
     {
         const string second = "| 表二 | 备注 |\n| --- | --- |\n| **乙** | 末行 |";
         var (root, vm, window, clock, platform, host) = MountReaderWithView(Sample + "\n\n" + second);
@@ -328,7 +328,7 @@ public sealed class ReaderSelectionTests : IDisposable
         Assert.Equal(3, buttons.Count);
         Assert.True(buttons[0].GetBoundingClientRect().Bottom <= Segments(host).First(s => s.Text == "表二").Element!.GetBoundingClientRect().Top);
         Click(buttons[0]);
-        Assert.Equal(second, await root.Input.Clipboard!.GetTextAsync());
+        Assert.Equal(second, root.Input.Clipboard!.GetTextAsync().GetAwaiter().GetResult());
         var path = Path.Combine(_workspaceRoot, "table.csv");
         platform.HeadlessStorageProvider.EnqueueSaveFile(HeadlessStorageFile.FromTempPath(path));
         Click(buttons[1]);
@@ -403,7 +403,7 @@ public sealed class ReaderSelectionTests : IDisposable
     }
 
     [Fact]
-    public async Task CtrlC_CopiesNativeSelectionToClipboard()
+    public void CtrlC_CopiesNativeSelectionToClipboard()
     {
         var (root, _, window, clock, platform, host) = MountReaderWithView(Sample);
         var segment = Segments(host).First(item => item.Text.Contains("甲乙丙丁"));
@@ -416,7 +416,7 @@ public sealed class ReaderSelectionTests : IDisposable
         PumpAll(platform, clock, root);
 
         var clipboard = root.Input.Clipboard ?? throw new InvalidOperationException("clipboard unavailable");
-        var text = await clipboard.GetTextAsync();
+        var text = clipboard.GetTextAsync().GetAwaiter().GetResult();
         Assert.Contains("甲乙丙丁", text);
     }
 

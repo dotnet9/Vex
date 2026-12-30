@@ -67,7 +67,7 @@ public sealed class ExternalConflictCancelTests
     }
 
     [Fact]
-    public async Task CancelConflictKeepsMemoryEditsAndOriginalFile()
+    public void CancelConflictKeepsMemoryEditsAndOriginalFile()
     {
         var directory = Directory.CreateTempSubdirectory("vex-conflict-cancel-");
         try
@@ -78,7 +78,7 @@ public sealed class ExternalConflictCancelTests
             var vm = CreateViewModel(directory.FullName);
             vm.MountRoot(rootDirectory.FullName);
             vm.NewDocument();
-            await vm.OpenPathAsync(path);
+            vm.OpenPathAsync(path).GetAwaiter().GetResult();
             vm.SetMarkdown("local edit");
             File.WriteAllText(path, "external");
             Assert.True(vm.HasExternalChanges);

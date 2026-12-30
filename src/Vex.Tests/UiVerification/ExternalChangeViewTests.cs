@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using AwAUI;
 using AwAUI.Headless;
 using AwAUI.Platform;
@@ -91,6 +92,19 @@ public sealed class ExternalChangeViewTests : IDisposable
         }
     }
 
+    private void PumpUntil(ManualUIClock clock, HeadlessPlatform platform, UIRoot root, Func<bool> condition, string message)
+    {
+        for (var i = 0; i < 600; i++)
+        {
+            if (condition()) return;
+            clock.Advance(platform.FrameInterval);
+            platform.RunFrame();
+            root.RunFrame();
+            Thread.Sleep(5);
+        }
+        Assert.True(condition(), message);
+    }
+
     [Fact]
     public void CleanBufferSilentlyReloadsExternalChange()
     {
@@ -104,7 +118,8 @@ public sealed class ExternalChangeViewTests : IDisposable
 
         File.WriteAllText(path, "外部改写");
         EventBus.Default.Publish(new WorkspaceFilesChangedCommand(_root));
-        Pump(clock, platform, 8);
+        PumpUntil(clock, platform, root, () => vm.Markdown == "外部改写", "净缓冲应在静默重载后收敛到磁盘内容");
+        Pump(clock, platform, 4);
 
         Assert.Equal("外部改写", vm.Markdown);
         Assert.False(vm.HasExternalChanges);
@@ -125,7 +140,7 @@ public sealed class ExternalChangeViewTests : IDisposable
 
         File.WriteAllText(path, "外部改写");
         EventBus.Default.Publish(new WorkspaceFilesChangedCommand(_root));
-        Pump(clock, platform, 8);
+        PumpUntil(clock, platform, root, () => vm.HasExternalChanges && root.RootElement.CollectByClass("review-dialog").Count > 0, "脏缓冲应弹出冲突评审框");
 
         Assert.True(vm.HasExternalChanges);
         Assert.True(vm.IsDirty);

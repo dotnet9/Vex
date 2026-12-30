@@ -92,16 +92,16 @@ public sealed class InstantTableConsistencyTests : IDisposable
     private const string OnePixelPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
     [Fact]
-    public async Task OpenPathAsync_AutoMountsDocumentDirectory_WhenNoWorkspace()
+    public void OpenPathAsync_AutoMountsDocumentDirectory_WhenNoWorkspace()
     {
         var sub = Directory.CreateDirectory(Path.Combine(_directory.FullName, "sub"));
         var document = Path.Combine(_directory.FullName, "a.md");
-        await File.WriteAllTextAsync(document, "# 文档\n");
-        await File.WriteAllTextAsync(Path.Combine(sub.FullName, "b.md"), "子文档\n");
+        File.WriteAllText(document, "# 文档\n");
+        File.WriteAllText(Path.Combine(sub.FullName, "b.md"), "子文档\n");
 
         var (root, vm, clock, platform) = Mount();
         Pump(root, clock, platform);
-        await vm.OpenPathAsync(document);
+        vm.OpenPathAsync(document).GetAwaiter().GetResult();
 
         Assert.True(vm.MountedRootPaths.Count > 0, "document directory should auto-mount");
         Assert.True(vm.TreeRoot is not null, "tree should be loaded");
@@ -117,12 +117,12 @@ public sealed class InstantTableConsistencyTests : IDisposable
     }
 
     [Fact]
-    public async Task DocumentGrid_RichCell_ProducesRenderedSvg()
+    public void DocumentGrid_RichCell_ProducesRenderedSvg()
     {
         var images = Directory.CreateDirectory(Path.Combine(_directory.FullName, "图片")).FullName;
-        await File.WriteAllBytesAsync(Path.Combine(images, "源码对照.png"), Convert.FromBase64String(OnePixelPng));
+        File.WriteAllBytes(Path.Combine(images, "源码对照.png"), Convert.FromBase64String(OnePixelPng));
         var documentPath = Path.Combine(_directory.FullName, "doc.md");
-        await File.WriteAllTextAsync(documentPath, "| 列 |\n| --- |\n| ![源码](图片/源码对照.png) |\n");
+        File.WriteAllText(documentPath, "| 列 |\n| --- |\n| ![源码](图片/源码对照.png) |\n");
 
         var store = new DocumentStore();
         var files = new FileTreeService(store);
@@ -132,7 +132,7 @@ public sealed class InstantTableConsistencyTests : IDisposable
             new RecentFilesService(Path.Combine(_directory.FullName, "recent.json")),
             new AutoSaveDraftService(Path.Combine(_directory.FullName, "drafts")),
             theme, new WorkspaceRootsService(files), typography, new AttachmentService());
-        await vm.OpenPathAsync(documentPath);
+        vm.OpenPathAsync(documentPath).GetAwaiter().GetResult();
         var pipeline = new DocumentMarkdownPipeline();
         pipeline.Configure(vm.Writing.Markdown);
         pipeline.Update(documentPath);
@@ -189,12 +189,12 @@ public sealed class InstantTableConsistencyTests : IDisposable
     }
 
     [Fact]
-    public async Task InlineTextView_LoadsLocalImageWithoutFailedSlots()
+    public void InlineTextView_LoadsLocalImageWithoutFailedSlots()
     {
         var images = Directory.CreateDirectory(Path.Combine(_directory.FullName, "图片")).FullName;
-        await File.WriteAllBytesAsync(Path.Combine(images, "表格图.png"), Convert.FromBase64String(OnePixelPng));
+        File.WriteAllBytes(Path.Combine(images, "表格图.png"), Convert.FromBase64String(OnePixelPng));
         var documentPath = Path.Combine(_directory.FullName, "doc.md");
-        await File.WriteAllTextAsync(documentPath, "| 列 |\n| --- |\n| ![表格图](图片/表格图.png) |\n");
+        File.WriteAllText(documentPath, "| 列 |\n| --- |\n| ![表格图](图片/表格图.png) |\n");
 
         var pipeline = new DocumentMarkdownPipeline();
         pipeline.Configure(new MarkdownPreferences());
