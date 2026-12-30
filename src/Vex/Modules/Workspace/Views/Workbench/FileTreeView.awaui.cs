@@ -621,6 +621,7 @@ public sealed partial class FileTreeView
             "R" => new AwAUI.UI.Svg(GitModifiedIcon) { Class = "git-lead git-lead-r" },
             "!" => new AwAUI.UI.Svg(GitConflictedIcon) { Class = "git-lead git-lead-c" },
             "T" => new AwAUI.UI.Svg(GitTrackedIcon) { Class = "git-lead git-lead-t" },
+            "?" => new AwAUI.UI.Svg(GitAddedIcon) { Class = "git-lead git-lead-a" },
             _ => new AwAUI.UI.Div { Class = "git-lead git-lead-none" },
         };
     }

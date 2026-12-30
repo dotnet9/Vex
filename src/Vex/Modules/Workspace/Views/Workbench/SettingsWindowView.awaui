@@ -1,0 +1,3 @@
+<div class="settings-window" @onpointerdown="OnWindowPointerDown">
+    <SettingsPane Vm="@Vm" Closed="OnPaneClosed" McpToggleRequested="OnMcpToggle" OpenAiAssistantRequested="OnOpenAiAssistant" AuditProvider="OnAudit" />
+</div>

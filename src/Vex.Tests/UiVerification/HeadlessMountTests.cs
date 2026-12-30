@@ -230,7 +230,7 @@ public sealed class HeadlessMountTests : IDisposable
         Console.WriteLine("[DIAG] frame children=" + string.Join(",", frameEl.Children.Select(c => c.Tag + "/" + string.Join("/", c.Classes))));
         Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("editor-pane"));
         Assert.NotNull(root.RootElement.ByClass("preview-pane"));
-        Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("left-column"));
+        Assert.NotNull(root.RootElement.ByClass("left-column"));
     }
 
     [Fact]

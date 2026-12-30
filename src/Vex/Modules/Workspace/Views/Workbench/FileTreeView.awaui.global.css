@@ -144,7 +144,7 @@
     }
 
     .tree-pane .git-lead-none {
-        display: none;
+        visibility: hidden;
     }
 
     .tree-pane .git-lead-m {

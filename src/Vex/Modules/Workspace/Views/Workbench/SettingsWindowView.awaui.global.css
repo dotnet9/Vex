@@ -1,0 +1,23 @@
+    .settings-window { width: 100%; height: 100%; display: flex; }
+
+    .settings-window .settings-root {
+        position: relative;
+        inset: auto;
+        z-index: auto;
+        flex: 1;
+        display: flex;
+        align-items: stretch;
+        justify-content: stretch;
+        padding: 0;
+        background-color: transparent;
+    }
+
+    .settings-window .settings-box {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }

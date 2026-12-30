@@ -349,6 +349,20 @@
     }
 
     .sidebar-search:focus-within { border-color: var(--accent); }
+    .search-scope-tag {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        font-size: 10px;
+        line-height: 1;
+        color: var(--muted);
+        cursor: pointer;
+        user-select: none;
+        white-space: nowrap;
+    }
+
+    .search-scope-tag:hover { color: var(--accent); }
+    .search-scope-tag.on { color: var(--accent); font-weight: 600; }
 
     .panel-tools .panel-close {
         width: 24px;

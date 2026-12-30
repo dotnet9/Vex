@@ -36,7 +36,7 @@ public sealed partial class WorkbenchView
     private readonly State<bool> _singleViewFiles = new(false);
 
     private bool FilesVisible => !Vm.IsFocusMode && !_gitVisible.Value
-        && (_layout.Value == "read" ? _singleViewFiles.Value : _fileListVisible.Value);
+        && (_fileListVisible.Value);
 
     private bool OutlineVisible => !Vm.IsFocusMode && !_gitVisible.Value && _outlineVisible.Value;
 
@@ -238,7 +238,7 @@ public sealed partial class WorkbenchView
         {
             if (Vm.SelectMcpSettings is { } select) select();
             else Vm.McpSettingsRequested = true;
-            _settingsVisible.Value = true;
+            OpenSettingsWindow();
         };
         Vm.WriteClipboardHtml = async html => Root?.Host?.Window.Clipboard is { } clipboard && await clipboard.SetHtmlAsync(html);
         Vm.FolderRequested += OnFolderRequested;
@@ -470,7 +470,7 @@ public sealed partial class WorkbenchView
 
     private void EnsureSidebarVisible()
     {
-        var visibility = _layout.Peek() == "read" ? _singleViewFiles : _fileListVisible;
+        var visibility = _fileListVisible;
         if (!visibility.Peek()) visibility.Value = true;
     }
 
@@ -921,7 +921,7 @@ public sealed partial class WorkbenchView
     private void OpenMcpSettings()
     {
         Vm.McpSettingsRequested = true;
-        _settingsVisible.Value = true;
+        OpenSettingsWindow();
     }
 
     private void OnGlobalKeyDown(KeyEvent e)
@@ -1646,7 +1646,7 @@ public sealed partial class WorkbenchView
         if (Vm.IsPresenting || Vm.IsGuiding) return false;
         if (tab != "hidden" && Vm.IsFocusMode) Vm.ToggleFocusMode();
         if (tab != "hidden" && Vm.IsGitVisible) Vm.ToggleGit();
-        var files = _layout.Peek() == "read" ? _singleViewFiles : _fileListVisible;
+        var files = _fileListVisible;
         files.Value = tab == "files";
         _outlineVisible.Value = tab == "outline";
         return tab switch
@@ -1666,7 +1666,7 @@ public sealed partial class WorkbenchView
             Vm.SetSidebarVisible(true);
             return;
         }
-        var visibility = _layout.Peek() == "read" ? _singleViewFiles : _fileListVisible;
+        var visibility = _fileListVisible;
         visibility.Value = !visibility.Peek();
         if (visibility == _fileListVisible) Vm.SetSidebarVisible(_fileListVisible.Peek());
     }
@@ -1676,8 +1676,79 @@ public sealed partial class WorkbenchView
 
     private void ToggleSettings()
     {
-        _settingsVisible.Value = !_settingsVisible.Value;
+        if (_settingsWindow is { } window) { window.Close(); return; }
+        if (_settingsVisible.Value) { _settingsVisible.Value = false; Invalidate(); return; }
+        OpenSettingsWindow();
     }
+
+    private Window? _settingsWindow;
+
+    private void OpenSettingsWindow()
+    {
+        if (_settingsWindow is not null) return;
+        if (WindowManager is not { SupportsMultipleWindows: true } manager)
+        {
+            _settingsVisible.Value = true;
+            Invalidate();
+            return;
+        }
+        manager.OpenOrActivate("app-settings", () =>
+        {
+            var view = new SettingsWindowView
+            {
+                Vm = Vm,
+                McpToggleRequested = ToggleMcp,
+                OpenAiAssistantRequested = OpenAiAssistant,
+                AuditProvider = () => _mcpAudit.MemoryEntries,
+                ThemeAttr = _theme.Value,
+                PaletteAttr = _palette.Value,
+                CustomStyle = CustomColors.Value,
+            };
+            var window = new Window(new WindowOptions
+            {
+                Title = T(Lang.WorkbenchViewModel.SettingsTitle),
+                Size = new Size(675, 700),
+                StartupLocation = WindowStartupLocation.CenterOwner,
+                Decorations = WindowDecorations.ExtendClientArea,
+            })
+            {
+                Content = view,
+            };
+            window.NonClientHitTest = point =>
+                CornerHitResolver.Resolve(point.X, point.Y, window.ClientSize.Width, window.ClientSize.Height);
+            window.Opened += _ =>
+            {
+                window.EnsureOnScreen();
+                SyncSettingsWindowPalette();
+            };
+            view.CloseRequested += () => window.Close();
+            window.Closed += _ =>
+            {
+                _settingsWindow = null;
+                RunOnUi(() =>
+                {
+                    Vm.ThemeService.ThemeChanged -= OnSettingsWindowThemeChanged;
+                    _settingsVisible.Value = false;
+                    Invalidate();
+                });
+            };
+            Vm.ThemeService.ThemeChanged += OnSettingsWindowThemeChanged;
+            _settingsWindow = window;
+            _settingsVisible.Value = true;
+            window.Key = "app-settings";
+            return window;
+        }, HostWindow);
+    }
+
+    private void SyncSettingsWindowPalette()
+    {
+        if (_settingsWindow?.Content is SettingsWindowView view)
+        {
+            view.ApplyTheme(_theme.Value, _palette.Value, CustomColors.Value);
+        }
+    }
+
+    private void OnSettingsWindowThemeChanged() => SyncSettingsWindowPalette();
 
     private void ToggleGit()
     {
@@ -2179,7 +2250,7 @@ public sealed partial class WorkbenchView
     private void OpenAiSettings()
     {
         Vm.AiSettingsRequested = true;
-        ToggleSettings();
+        OpenSettingsWindow();
     }
 
     private void OpenNewWindow()
@@ -2571,22 +2642,11 @@ public sealed partial class WorkbenchView
                 Vm.ClearPendingCaret();
                 Root?.RequestAfterLayout(() => Vm.RestoreCaret(pending.Offset, pending.Length));
             }
-            if (previousLayout == "read" && _layout.Value != "read" && _readSavedFiles is { } savedFiles)
-            {
-                _readSavedFiles = null;
-                _fileListVisible.Value = savedFiles;
-            }
             if (_layout.Value == "three" && FilesVisible && !_gitVisible.Peek()
                 && (HostWindow?.ClientSize.Width ?? float.MaxValue) < 1250)
             {
                 ToggleFileList();
                 ShowToast(T(Lang.WorkbenchView.ToastFileNavCollapsed));
-            }
-            if (_layout.Value == "read" && previousLayout != "read" && _singleViewFiles.Peek())
-            {
-                _readSavedFiles = _fileListVisible.Peek();
-                _singleViewFiles.Value = false;
-                if (!_gitVisible.Peek() && !Vm.IsFocusMode) ShowToast(T(Lang.WorkbenchView.ToastFileNavCollapsed));
             }
         }
         if (e.PropertyName == nameof(WorkbenchViewModel.IsGitVisible))

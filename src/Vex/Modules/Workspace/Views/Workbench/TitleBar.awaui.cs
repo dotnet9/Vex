@@ -124,8 +124,7 @@ public sealed partial class TitleBar
         is Vex.Modules.Help.Services.UpdatePhase.Downloading
         or Vex.Modules.Help.Services.UpdatePhase.Ready
         or Vex.Modules.Help.Services.UpdatePhase.Installing
-        or Vex.Modules.Help.Services.UpdatePhase.Available
-        or Vex.Modules.Help.Services.UpdatePhase.Failed;
+        or Vex.Modules.Help.Services.UpdatePhase.Available;
 
     private string UpdatePillClass => PillPhase
         is Vex.Modules.Help.Services.UpdatePhase.Ready or Vex.Modules.Help.Services.UpdatePhase.Installing

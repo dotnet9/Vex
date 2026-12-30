@@ -61,7 +61,7 @@ public sealed class ReadCollapseTests
     }
 
     [Fact]
-    public void ReadLayout_CollapsesFileNavOnEnterAndRestoresOnLeave()
+    public void ReadLayout_LeavesFileNavToUserToggle()
     {
         var directory = Directory.CreateTempSubdirectory("vex-read-collapse-");
         try
@@ -91,25 +91,20 @@ public sealed class ReadCollapseTests
             Assert.NotEmpty(root!.RootElement.CollectByClass("left-column"));
             vm.SetLayout("read");
             Pump(platform, clock, 10);
+            Assert.NotEmpty(root.RootElement.CollectByClass("left-column"));
+            Assert.Throws<InvalidOperationException>(() => root.RootElement.ByClass("proto-toast-text"));
+            Click(window, root.RootElement.ByClass("files-toggle"));
+            Pump(platform, clock, 10);
+            Assert.Empty(root.RootElement.CollectByClass("left-column"));
+            vm.SetLayout("source");
+            Pump(platform, clock, 10);
+            Assert.Empty(root.RootElement.CollectByClass("left-column"));
+            vm.SetLayout("read");
+            Pump(platform, clock, 10);
             Assert.Empty(root.RootElement.CollectByClass("left-column"));
             Click(window, root.RootElement.ByClass("files-toggle"));
             Pump(platform, clock, 10);
             Assert.NotEmpty(root.RootElement.CollectByClass("left-column"));
-            vm.SetLayout("source");
-            Pump(platform, clock, 10);
-            Assert.NotEmpty(root.RootElement.CollectByClass("left-column"));
-            vm.SetLayout("read");
-            Pump(platform, clock, 10);
-            Assert.Empty(root.RootElement.CollectByClass("left-column"));
-            var toast = root.RootElement.ByClass("proto-toast-text");
-            Assert.NotNull(toast);
-            Assert.Equal(vm.T(Lang.WorkbenchView.ToastFileNavCollapsed), toast.TextContent);
-            vm.SetLayout("source");
-            Pump(platform, clock, 10);
-            Assert.NotEmpty(root.RootElement.CollectByClass("left-column"));
-            vm.SetLayout("read");
-            Pump(platform, clock, 10);
-            Assert.Empty(root.RootElement.CollectByClass("left-column"));
             vm.SetLayout("source");
             Pump(platform, clock, 10);
             Assert.NotEmpty(root.RootElement.CollectByClass("left-column"));

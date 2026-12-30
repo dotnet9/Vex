@@ -73,14 +73,8 @@
                                 <line x1="18" y1="6" x2="6" y2="18" />
                             </svg>
                         </Button>
+                        <span class="search-scope-tag scope-button @(_searchBody.Value ? "on" : null)" role="button" tabindex="0" aria-pressed="@(_searchBody.Value ? "true" : "false")" title="@T(Lang.FileTreeView.SearchBodyToggle)" aria-label="@T(Lang.FileTreeView.SearchBodyToggle)" @onclick="ToggleSearchScope">@T(Lang.WorkbenchView.SearchBodyTag)</span>
                     </div>
-                    <Button Class="panel-close scope-button @(_searchBody.Value ? "on" : null)" AriaLabel="@T(Lang.FileTreeView.SearchBodyToggle)" @onclick="ToggleSearchScope">
-                        <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-                            <circle cx="10.5" cy="10.5" r="6.5" />
-                            <path d="m15.5 15.5 5 5" />
-                            <path d="M8 10.5h5M8 13h3" />
-                        </svg>
-                    </Button>
                 </div>
                 @if (string.IsNullOrWhiteSpace(_searchQuery.Value) || _searchBody.Value is false)
                 {
