@@ -161,27 +161,6 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Publish ${{ matrix.rid }}
-        shell: pwsh
-        run: ./scripts/publish.ps1 -Rid ${{ matrix.rid }}
-
-      - name: Verify i18n files
-        shell: pwsh
-        run: |
-          $folder = "temp_files/publish/${{ matrix.rid }}/i18n"
-          if (-not (Test-Path $folder)) { Write-Host "::error::publish i18n folder missing: $folder"; exit 1 }
-          $projects = 'Vex', 'Vex.Core', 'Vex.Git'
-          $cultures = 'zh-CN', 'zh-Hant', 'en-US', 'ja-JP'
-          $missing = @()
-          foreach ($project in $projects) {
-            foreach ($culture in $cultures) {
-              $name = '{0}_{1}.json' -f $project, $culture
-              if (-not (Test-Path (Join-Path $folder $name))) { $missing += $name }
-            }
-          }
-          if ($missing) { Write-Host "::error::missing i18n files in ${folder}: $($missing -join ', ')"; exit 1 }
-          Write-Host "i18n files verified in $folder"
-
       - name: Install PowerShell (x64 via apt)
         if: matrix.rid == 'linux-x64'
         shell: bash
@@ -202,13 +181,33 @@ jobs:
             rm -f /tmp/pwsh.tar.gz
             sleep 5
           done
-          test -s /tmp/pwsh.tar.gz
           tar -tzf /tmp/pwsh.tar.gz > /dev/null
           mkdir -p /opt/pwsh
           tar -xzf /tmp/pwsh.tar.gz -C /opt/pwsh
           test -x /opt/pwsh/pwsh && test $(stat -c%s /opt/pwsh/pwsh) -gt 10000000
           echo "/opt/pwsh" >> $GITHUB_PATH
           pwsh --version
+
+      - name: Publish ${{ matrix.rid }}
+        shell: pwsh
+        run: ./scripts/publish.ps1 -Rid ${{ matrix.rid }}
+
+      - name: Verify i18n files
+        shell: pwsh
+        run: |
+          $folder = "temp_files/publish/${{ matrix.rid }}/i18n"
+          if (-not (Test-Path $folder)) { Write-Host "::error::publish i18n folder missing: $folder"; exit 1 }
+          $projects = 'Vex', 'Vex.Core', 'Vex.Git'
+          $cultures = 'zh-CN', 'zh-Hant', 'en-US', 'ja-JP'
+          $missing = @()
+          foreach ($project in $projects) {
+            foreach ($culture in $cultures) {
+              $name = '{0}_{1}.json' -f $project, $culture
+              if (-not (Test-Path (Join-Path $folder $name))) { $missing += $name }
+            }
+          }
+          if ($missing) { Write-Host "::error::missing i18n files in ${folder}: $($missing -join ', ')"; exit 1 }
+          Write-Host "i18n files verified in $folder"
 
       - name: Package Linux deb
         shell: pwsh
