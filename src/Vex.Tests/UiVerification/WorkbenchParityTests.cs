@@ -176,6 +176,14 @@ public sealed partial class WorkbenchParityTests : IDisposable
                 window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
                 window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.Left, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
             }
+            void ClickRight(Element element)
+            {
+                var bounds = element.GetBoundingClientRect();
+                var point = new Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, point, PointerButtons.Right, PointerButtons.Right, KeyModifiers.None, TimeSpan.Zero));
+                window.SendPointer(new RawPointerEvent(RawPointerEventType.Up, PointerType.Mouse, 1, point, PointerButtons.None, PointerButtons.Right, KeyModifiers.None, TimeSpan.Zero));
+            }
+
             void Drag(Point start, Point end)
             {
                 window.SendPointer(new RawPointerEvent(RawPointerEventType.Down, PointerType.Mouse, 1, start, PointerButtons.Left, PointerButtons.Left, KeyModifiers.None, TimeSpan.Zero));
@@ -484,7 +492,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             if (OperatingSystem.IsWindows())
             {
                 // macOS 无头环境停留在全文范围（GAP-X08），文件夹行不可达
-                Click(root.RootElement.CollectByClass("folder-more")[0]);
+                ClickRight(root.RootElement.CollectByClass("folder-row")[0]);
                 Capture("folder-menu");
                 Assert.Single(root.RootElement.CollectByClass("file-context-menu"));
                 Click(root.RootElement.ByClass("tree-menu-dismiss"));
