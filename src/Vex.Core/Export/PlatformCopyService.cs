@@ -238,25 +238,29 @@ public static class PlatformCopyService
         var borderColor = style?.BorderColor ?? BorderColor;
         var quoteBackground = style?.QuoteBackgroundColor ?? QuoteBackground;
         var codeBackground = style?.CodeBackgroundColor ?? CodeBackground;
+        var codeBorderColor = style?.CodeBorderColor is { Length: > 0 } codeBorder ? "border:1px solid " + codeBorder + ";" : string.Empty;
+        var monoFamily = "font-family:" + (style?.MonoFontFamily ?? "Consolas,monospace") + ";";
+        var codeFontSize = style?.CodeFontSize is double codeFont && codeFont > 0 ? codeFont : fontSize * 0.86;
         var inlineCodeBackground = style?.InlineCodeBackgroundColor ?? "#f0f0f2";
         var inlineCodeColor = style?.InlineCodeForegroundColor is { Length: > 0 } foreground ? "color:" + foreground + ";" : string.Empty;
         var tableHeaderBackground = style?.TableHeaderBackgroundColor ?? quoteBackground;
         var preColor = style?.CodeForegroundColor is { Length: > 0 } codeForeground ? "color:" + codeForeground + ";" : string.Empty;
+        var headings = style?.HeadingStyles is { Count: 6 } headingStyles ? headingStyles : null;
         var styles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["h1"] = "margin:30px 0 18px;font-size:" + FormatNumber(fontSize * 1.6) + "px;font-weight:700;line-height:1.4;text-align:center;color:" + accent + ";",
-            ["h2"] = "margin:26px 0 15px;font-size:" + FormatNumber(fontSize * 1.3) + "px;font-weight:700;line-height:1.4;color:" + accent + ";border-left:4px solid " + accent + ";padding-left:10px;",
-            ["h3"] = "margin:22px 0 12px;font-size:" + FormatNumber(fontSize * 1.15) + "px;font-weight:700;color:" + accent + ";",
-            ["h4"] = "margin:20px 0 10px;font-size:" + FormatNumber(fontSize) + "px;font-weight:700;color:" + headingColor + ";",
-            ["h5"] = "margin:18px 0 10px;font-size:" + FormatNumber(fontSize * 0.92) + "px;font-weight:600;color:" + headingColor + ";",
-            ["h6"] = "margin:18px 0 10px;font-size:" + FormatNumber(fontSize * 0.86) + "px;font-weight:600;color:" + mutedColor + ";",
+            ["h1"] = HeadingStyle(headings, 0, fontSize, 1.6, "margin:30px 0 18px;", "text-align:center;color:" + accent + ";"),
+            ["h2"] = HeadingStyle(headings, 1, fontSize, 1.3, "margin:26px 0 15px;", "color:" + accent + ";border-left:4px solid " + accent + ";padding-left:10px;"),
+            ["h3"] = HeadingStyle(headings, 2, fontSize, 1.15, "margin:22px 0 12px;", "color:" + accent + ";"),
+            ["h4"] = HeadingStyle(headings, 3, fontSize, 1.0, "margin:20px 0 10px;", "color:" + headingColor + ";"),
+            ["h5"] = HeadingStyle(headings, 4, fontSize, 0.92, "margin:18px 0 10px;", "color:" + headingColor + ";font-weight:600;"),
+            ["h6"] = HeadingStyle(headings, 5, fontSize, 0.86, "margin:18px 0 10px;", "color:" + mutedColor + ";font-weight:600;"),
             ["p"] = "margin:0 0 " + paragraphLine + ";line-height:" + paragraphLine + ";letter-spacing:0;",
-            ["blockquote"] = "margin:0 0 16px;padding:10px 16px;border-left:3px solid " + accent + ";background:" + quoteBackground + ";color:" + mutedColor + ";",
-            ["pre"] = "white-space:pre-wrap;background:" + codeBackground + ";padding:14px 16px;border-radius:6px;overflow-wrap:anywhere;font-size:" + FormatNumber(fontSize * 0.86) + "px;line-height:1.6;" + preColor,
-            ["code"] = "font-family:Consolas,monospace;background:" + inlineCodeBackground + ";padding:2px 5px;border-radius:4px;font-size:" + FormatNumber(fontSize * 0.86) + "px;" + inlineCodeColor,
-            ["table"] = "width:100%;border-collapse:collapse;margin:0 0 16px;font-size:" + FormatNumber(fontSize * 0.9) + "px;",
-            ["th"] = "border:1px solid " + borderColor + ";padding:8px 12px;background:" + tableHeaderBackground + ";text-align:left;font-weight:600;",
-            ["td"] = "border:1px solid " + borderColor + ";padding:8px 12px;",
+            ["blockquote"] = "margin:0 0 16px;padding:9px 14px 8px;border-left:3px solid " + (style?.QuoteBorderColor ?? accent) + ";" + QuoteBackgroundDeclaration(quoteBackground) + "color:" + (style?.BodyColor ?? BodyColor) + ";",
+            ["pre"] = "white-space:pre-wrap;background:" + codeBackground + ";" + codeBorderColor + monoFamily + "padding:12px 14px;border-radius:6px;word-break:break-word;font-size:" + FormatNumber(codeFontSize) + "px;line-height:" + FormatNumber(style?.CodeLineHeight ?? 1.55) + ";" + preColor,
+            ["code"] = monoFamily + "background:" + inlineCodeBackground + ";padding:2px 5px;border-radius:4px;font-size:" + FormatNumber(fontSize * 0.86) + "px;" + inlineCodeColor,
+            ["table"] = "width:100%;border-collapse:collapse;margin:0 0 16px;font-size:" + FormatNumber(fontSize * 0.9) + "px;border-top:2px solid " + accent + ";",
+            ["th"] = "border-bottom:2px solid " + borderColor + ";padding:8px 12px;background:" + tableHeaderBackground + ";text-align:left;font-weight:600;",
+            ["td"] = "border-bottom:1px solid " + borderColor + ";padding:8px 12px;",
             ["a"] = "color:" + accent + ";text-decoration:none;font-weight:500;",
             ["img"] = "max-width:100%;height:auto;border-radius:6px;display:block;margin:0 auto 16px;",
             ["ul"] = "margin:0 0 16px;padding-left:26px;list-style-type:disc;",
@@ -269,8 +273,82 @@ public static class PlatformCopyService
             ["figure"] = "margin:0 0 16px;text-align:center;",
             ["figcaption"] = "font-size:" + FormatNumber(fontSize * 0.75) + "px;color:" + mutedColor + ";text-align:center;",
         };
-        return styles.Aggregate(body, (current, entry) =>
+        var styled = styles.Aggregate(body, (current, entry) =>
             OpeningTag.Replace(current, match => ApplyStyle(match, entry.Key, entry.Value)));
+        styled = ClearCodeInsidePre(styled, monoFamily);
+        styled = styled.Replace("<blockquote", "<section").Replace("</blockquote>", "</section>");
+        styled = ApplyTaskCheckboxes(styled, accent, mutedColor);
+        styled = ApplyAlertColors(styled, accent);
+        return styled;
+    }
+
+    private static string QuoteBackgroundDeclaration(string quoteBackground) =>
+        string.IsNullOrEmpty(quoteBackground) ? string.Empty : "background:" + quoteBackground + ";";
+
+    private static string ApplyTaskCheckboxes(string body, string accent, string mutedColor)
+    {
+        return body
+            .Replace("<input type=\"checkbox\" disabled checked>",
+                "<span style=\"color:" + accent + ";font-weight:700;\">✔</span>")
+            .Replace("<input type=\"checkbox\" disabled>",
+                "<span style=\"color:" + mutedColor + ";\">□</span>");
+    }
+
+    private static readonly Regex AlertSection = new(
+        "<section\\b(?<attrs>[^>]*)class=\"alert-(?<kind>[A-Za-z]+)\"(?<rest>[^>]*)>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private static string ApplyAlertColors(string body, string accent)
+    {
+        return AlertSection.Replace(body, match =>
+        {
+            var kind = match.Groups["kind"].Value.ToUpperInvariant();
+            var color = kind switch
+            {
+                "TIP" => "#1A7F37",
+                "IMPORTANT" => "#8250DF",
+                "WARNING" => "#9A6700",
+                "CAUTION" => "#CF222E",
+                _ => accent,
+            };
+            var attrs = match.Groups["attrs"].Value + match.Groups["rest"].Value;
+            var styleMarker = attrs.IndexOf("style=\"", StringComparison.OrdinalIgnoreCase);
+            if (styleMarker >= 0)
+            {
+                var valueStart = styleMarker + "style=\"".Length;
+                var valueEnd = attrs.IndexOf('"', valueStart);
+                if (valueEnd >= valueStart)
+                {
+                    var existing = attrs[valueStart..valueEnd];
+                    var updated = Regex.Replace(existing, "border-left:3px solid[^;]*;", "border-left:3px solid " + color + ";");
+                    attrs = attrs[..styleMarker] + "style=\"" + updated + "\"" + attrs[(valueEnd + 1)..];
+                }
+            }
+            return "<section" + attrs + ">" +
+                   "<p style=\"margin:0 0 6px;font-weight:700;color:" + color + ";\">💡 " + kind + "</p>";
+        });
+    }
+
+    private static string HeadingStyle(IReadOnlyList<Vex.Export.MarkdownHeadingExportStyle>? headings, int index, double fontSize,
+        double fallbackScale, string margin, string fallback)
+    {
+        var rule = headings is { Count: 6 } ? headings[index] : null;
+        if (rule is null) return margin + "font-size:" + FormatNumber(fontSize * fallbackScale) + "px;font-weight:700;line-height:1.4;" + fallback;
+        var css = margin
+            + "font-size:" + FormatNumber(rule.FontSize) + "px;"
+            + "font-weight:" + rule.FontWeight + ";line-height:1.4;"
+            + "color:" + rule.Foreground + ";";
+        if (rule.BorderLeft is { Length: > 0 } left) css += "border-left:" + left + ";padding-left:10px;";
+        if (rule.BorderBottom is { Length: > 0 } bottom) css += "border-bottom:" + bottom + ";padding-bottom:8px;";
+        if (rule.Center) css += "text-align:center;";
+        return css;
+    }
+
+    private static readonly Regex CodeInsidePre = new("(<pre\\b[^>]*>\\s*<code\\b[^>]*?style=\")([^\"]*)(\")", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private static string ClearCodeInsidePre(string body, string monoFamily)
+    {
+        const string inner = "font-size:inherit;background:transparent;color:inherit;padding:0;border-radius:0;";
+        return CodeInsidePre.Replace(body, match => match.Groups[1].Value + inner + match.Groups[3].Value);
     }
 
     private static string CollectExternalLinksIntoFootnotes(string body, double fontSize, double leading, string mutedColor, string headingColor)

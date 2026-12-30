@@ -269,6 +269,181 @@ public sealed class TypographyService
             paragraphIndent);
     }
 
+    public Vex.Export.MarkdownExportStyle BuildPlatformExportStyle(string key, string density, bool dark = false)
+    {
+        var (size, leading) = ReadingMetrics(key, density);
+        var style = BuildMarkdownStyle(key, dark, size, leading);
+        var theme = ReadingTheme(key, dark);
+        var headings = BuildExportHeadings(key, dark, size, style);
+        return new Vex.Export.MarkdownExportStyle(
+            string.Join(",", theme.FontFamilies),
+            string.Join(",", theme.MonospaceFontFamilies),
+            Math.Round(size, 1),
+            Math.Round(style.HeadingFontSize(1), 1),
+            Math.Round(style.HeadingFontSize(2), 1),
+            Math.Round(style.HeadingFontSize(3), 1),
+            Math.Round(style.HeadingFontSize(4), 1),
+            Math.Round(style.HeadingFontSize(5), 1),
+            Math.Round(style.HeadingFontSize(6), 1),
+            Math.Round(style.CodeFontSize, 1),
+            Math.Round(size * 0.9, 1),
+            Math.Round(leading, 2),
+            "#ffffff",
+            OpaqueHex(style.ForegroundColor),
+            "#1f2328",
+            OpaqueHex(style.SecondaryForegroundColor),
+            OpaqueHex(style.TableBorderColor),
+            OpaqueHex(style.CodeBackgroundColor),
+            OpaqueHex(style.ForegroundColor),
+            OpaqueHex(style.InlineCodeBackgroundColor),
+            OpaqueHex(theme.InlineCodeForeground),
+            OpaqueHex(theme.LinkForeground),
+            OpaqueHex(theme.TableHeaderBackground),
+            OpaqueHex(theme.QuoteBorder))
+        {
+            QuoteBackgroundColor = ResolveQuoteBackground(key, dark, theme),
+            CodeBorderColor = OpaqueHex(style.CodeBorderColor),
+            CodeLineHeight = 1.55,
+            HeadingStyles = headings,
+        };
+    }
+
+    private List<Vex.Export.MarkdownHeadingExportStyle> BuildExportHeadings(
+        string key, bool dark, double size, StreamMark.AwAUI.Rendering.MarkdownStyle style)
+    {
+        var theme = Find(key);
+        var accent = dark ? theme?.DarkColor : theme?.LightColor;
+        var decoration = Decoration(key, dark);
+        var neutralBorder = dark ? "#363638" : "#E2E2E4";
+        var baseForeground = ReadingTheme(key, dark).Foreground;
+        var parsed = new Dictionary<int, (double? Scale, int? Weight, AwAUI.Text.TextAlign? Align, AwAUI.Color? Fg,
+            string? Left, string? Bottom, double? TopMargin)>();
+        if (theme is not null)
+        {
+            foreach (var (selectorGroup, declarations) in ParseRuleBlocks(theme.Rules))
+            foreach (var selector in selectorGroup.Split(','))
+            {
+                var name = selector.Trim();
+                var level = name.Length == 7 && name.StartsWith("BODY h", StringComparison.Ordinal) && char.IsAsciiDigit(name[6])
+                    ? name[6] - '0'
+                    : default(int?);
+                if (level is not { } headingLevel) continue;
+                var emSize = size;
+                double? scale = null;
+                int? weight = null;
+                AwAUI.Text.TextAlign? align = null;
+                AwAUI.Color? fg = null;
+                string? left = null;
+                string? bottom = null;
+                double? topMargin = null;
+                foreach (var (property, value) in ParseDeclarations(declarations))
+                {
+                    switch (property)
+                    {
+                        case "font-size" when value.EndsWith("em")
+                            && double.TryParse(value[..^2], System.Globalization.CultureInfo.InvariantCulture, out var emValue):
+                            scale = emValue;
+                            break;
+                        case "font-weight" when int.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out var weightValue):
+                            weight = weightValue;
+                            break;
+                        case "color":
+                            fg = ResolveColor(value, accent, decoration, dark)
+                                ?? (value == "var(--fg)" ? baseForeground : null);
+                            break;
+                        case "text-align":
+                            align = value switch
+                            {
+                                "center" => AwAUI.Text.TextAlign.Center,
+                                "right" => AwAUI.Text.TextAlign.Right,
+                                _ => AwAUI.Text.TextAlign.Left,
+                            };
+                            break;
+                        case "border-left" or "border-bottom":
+                            var parts = value.Split(' ', 3);
+                            if (parts.Length == 3
+                                && double.TryParse(parts[0].TrimEnd("px"), System.Globalization.CultureInfo.InvariantCulture, out var thickness))
+                            {
+                                var resolvedBorder = ResolveColor(parts[2], accent, decoration, dark)
+                                    ?? (parts[2] == "var(--border)" ? AwAUI.Color.Parse(neutralBorder) : (AwAUI.Color?)null);
+                                if (resolvedBorder is { } borderColor)
+                                {
+                                    var css = BorderCss(thickness, borderColor);
+                                    if (property == "border-left") left = css;
+                                    else bottom = css;
+                                }
+                            }
+                            break;
+                        case "margin-top" when value.EndsWith("em")
+                            && double.TryParse(value[..^2], System.Globalization.CultureInfo.InvariantCulture, out var marginEm):
+                            topMargin = marginEm * size;
+                            break;
+                    }
+                }
+                if (parsed.TryGetValue(headingLevel, out var existing))
+                {
+                    parsed[headingLevel] = (existing.Scale ?? scale, existing.Weight ?? weight, existing.Align ?? align,
+                        existing.Fg ?? fg, existing.Left ?? left, existing.Bottom ?? bottom, existing.TopMargin ?? topMargin);
+                }
+                else
+                {
+                    parsed[headingLevel] = (scale, weight, align, fg, left, bottom, topMargin);
+                }
+            }
+        }
+        if (key == "Simple" && parsed.TryGetValue(1, out var first))
+        {
+            parsed[1] = first with { Scale = 2 };
+        }
+        if (key == "Simple" && parsed.TryGetValue(2, out var second))
+        {
+            parsed[2] = second with { Left = null, Bottom = null, Scale = 1.4 };
+        }
+        var result = new List<Vex.Export.MarkdownHeadingExportStyle>(6);
+        for (var level = 1; level <= 6; level++)
+        {
+            var rule = parsed.TryGetValue(level, out var found) ? found : default;
+            var fontSize = (rule.Scale ?? level switch { 1 => 1.75, 2 => 1.5, 3 => 1.25, 4 => 1.1, _ => 1.0 }) * size;
+            var foreground = rule.Fg ?? style.ForegroundColor;
+            result.Add(new Vex.Export.MarkdownHeadingExportStyle(
+                Math.Round(fontSize, 1),
+                rule.Weight ?? 700,
+                OpaqueHex(foreground),
+                rule.Left,
+                rule.Bottom,
+                rule.Align == AwAUI.Text.TextAlign.Center,
+                rule.TopMargin.HasValue ? Math.Round(rule.TopMargin.Value, 1) : 0));
+        }
+        return result;
+    }
+
+    private string ResolveQuoteBackground(string key, bool dark, StreamMark.AwAUI.Themes.StreamMarkTheme theme)
+    {
+        var themeEntry = Find(key);
+        if (themeEntry is null) return string.Empty;
+        var accent = dark ? themeEntry.DarkColor : themeEntry.LightColor;
+        var decoration = Decoration(key, dark);
+        foreach (var (selectorGroup, declarations) in ParseRuleBlocks(themeEntry.Rules))
+        {
+            if (!selectorGroup.Split(',').Any(selector => selector.Trim() == "BODY blockquote")) continue;
+            foreach (var (property, value) in ParseDeclarations(declarations))
+            {
+                if (property is "background" or "background-color"
+                    && ResolveColor(value, accent, decoration, dark) is { } color)
+                {
+                    return OpaqueHex(color);
+                }
+            }
+        }
+        return string.Empty;
+    }
+
+    private static string OpaqueHex(AwAUI.Color color) =>
+        Vex.Export.MarkdownExportStyle.ToOpaqueHex(StreamMark.AwAUI.Rendering.MarkdownStyle.ToCss(color));
+
+    private static string BorderCss(double thickness, AwAUI.Color color) =>
+        FormattableString.Invariant($"{thickness:0.#}px solid {OpaqueHex(color)}");
+
     private static StreamMark.AwAUI.Rendering.MarkdownStyle.HeadingRule BuildHeadingRule(
         string declarations, int level, double size, string? accent, string decoration, string neutralBorder,
         bool dark, AwAUI.Color baseForeground)
@@ -389,7 +564,12 @@ public sealed class TypographyService
             if (baseColor is null || !AwAUI.Color.TryParse(baseColor, out var parsed)) return null;
             return parsed.WithAlpha((float)(percent / 100.0));
         }
-        if (token.StartsWith("var(")) return null;
+        if (token.StartsWith("var("))
+        {
+            return token == "var(--typography-accent)" && AwAUI.Color.TryParse(accent, out var varAccent) ? varAccent
+                : token == "var(--type-decoration)" && AwAUI.Color.TryParse(decoration, out var varDecoration) ? varDecoration
+                : (AwAUI.Color?)null;
+        }
         return AwAUI.Color.TryParse(token, out var direct) ? direct : null;
     }
 

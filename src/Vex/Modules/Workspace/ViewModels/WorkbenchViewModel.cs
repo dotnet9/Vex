@@ -462,14 +462,11 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     private MarkdownExportStyle BuildExportStyle(bool? dark)
     {
-        var metrics = _typographyService.ReadingMetrics(TypographyKey, ThemeService.MarkdownDensity);
-        var accent = _typographyService.Decoration(TypographyKey, false);
-        return MarkdownExportStyle.Resolve(TypographyKey, ThemeService.MarkdownDensity) with
+        var isDark = dark ?? ThemeService.Theme == "dark";
+        return (isDark
+                ? MarkdownExportStyle.Resolve(TypographyKey, ThemeService.MarkdownDensity)
+                : _typographyService.BuildPlatformExportStyle(TypographyKey, ThemeService.MarkdownDensity)) with
         {
-            BodyFontSize = metrics.Size,
-            LineHeightRatio = metrics.Leading,
-            LinkColor = accent,
-            QuoteBorderColor = accent,
             PdfSize = PdfSize,
             PdfMargin = PdfMargin
         };
@@ -1617,7 +1614,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         var metrics = TypographyMetrics(TypographyKey);
         return new PlatformCopyRequest(Markdown, ProfileFor(target),
             metrics.Size, metrics.Leading, TypographyAccentColor(ThemeService.IsDark), Store.FilePath,
-            MarkdownExportStyle.Resolve(TypographyKey, ThemeService.MarkdownDensity));
+            _typographyService.BuildPlatformExportStyle(TypographyKey, ThemeService.MarkdownDensity, dark: false));
     }
 
     internal static string BuildPlatformHtml(Vex.Core.Export.SocialCopyTarget target, PlatformCopyRequest request)

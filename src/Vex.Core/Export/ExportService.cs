@@ -111,21 +111,25 @@ public static class ExportService
         var rebased = new Uri(destination).MakeRelativeUri(image);
         return rebased.IsAbsoluteUri ? url : rebased.OriginalString;
     }
-    public static string RenderBodyHtml(string markdown)
+    public static string RenderBodyHtml(string markdown, Func<string, string, string>? codeHighlighter = null)
     {
         var result = FrontMatterService.Parse(markdown);
         var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
-        return RenderBlocks(blocks, BuildRenderContext(null, null));
+        return RenderBlocks(blocks, BuildRenderContext(null, null, codeHighlighter ?? CodeHighlighter));
     }
+
+    public static Func<string, string, string>? CodeHighlighter { get; set; }
 
     private const double DefaultBodyFontSize = 15;
     private const double MathDisplayFontSizeFactor = 1.15;
     private const string DefaultBodyColor = "#1f2328";
 
-    private static HtmlRenderContext BuildRenderContext(Func<string, string>? imageUrl, MarkdownExportStyle? style) =>
-        new(imageUrl, style?.BodyFontSize ?? DefaultBodyFontSize, style?.BodyColor ?? DefaultBodyColor);
+    private static HtmlRenderContext BuildRenderContext(Func<string, string>? imageUrl, MarkdownExportStyle? style,
+        Func<string, string, string>? codeHighlighter = null) =>
+        new(imageUrl, style?.BodyFontSize ?? DefaultBodyFontSize, style?.BodyColor ?? DefaultBodyColor, codeHighlighter);
 
-    private sealed record HtmlRenderContext(Func<string, string>? ImageUrl, double MathFontSize, string MathColor);
+    private sealed record HtmlRenderContext(Func<string, string>? ImageUrl, double MathFontSize, string MathColor,
+        Func<string, string, string>? CodeHighlighter);
 
     private static string RenderBlocks(ImmutableArray<MarkdownBlock> blocks, HtmlRenderContext context)
     {
@@ -159,7 +163,10 @@ public static class ExportService
                     builder.Append(" class=\"language-").Append(Escape(language)).Append('"');
                 }
                 builder.Append('>');
-                builder.Append(Escape(code.Code));
+                var highlighted = context.CodeHighlighter is { } highlighter && code.Language is { Length: > 0 } codeLanguage
+                    ? highlighter(codeLanguage, code.Code)
+                    : null;
+                builder.Append(highlighted ?? Escape(code.Code));
                 builder.Append("</code></pre>\n");
                 break;
             case QuoteBlock quote:

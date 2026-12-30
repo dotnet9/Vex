@@ -30,8 +30,15 @@ public static class VexHost
     {
         AwA.Arc.ArcTheme.Register();
         AwA.Arc.ArcHighlighting.Enable();
+        Vex.Core.Export.ExportService.CodeHighlighter = Vex.Services.CodeHighlightHtmlExporter.Highlight;
         _ = AwA.Arc.ArcHighlighting.PrewarmAsync(
             ["csharp", "javascript", "typescript", "json", "xml", "html", "css", "bash", "powershell", "yaml", "markdown", "python", "sql", "diff"]);
+    }
+
+    public static void EnableExportHighlighting()
+    {
+        AwA.Arc.ArcHighlighting.Enable();
+        Vex.Core.Export.ExportService.CodeHighlighter = Vex.Services.CodeHighlightHtmlExporter.Highlight;
     }
 
     public static void Configure(UIHost host)

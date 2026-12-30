@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Vex.Core.Export;
 using Vex.Core.Paste;
 using Vex.Export;
@@ -38,9 +39,12 @@ public static class Commands
             if (args is ["--git-run", ..]) return GitCli.Run(args);
             if (args is ["git", .. var git]) return RunGit(git);
             if (args is ["convert", _, _] or ["convert", _, _, "--force"])
+            {
+                VexHost.EnableExportHighlighting();
                 return ConvertFile(args[1], args[2], args.Length == 4);
-            if (args is ["export", var input, .. var options]) return Export(input, options);
-            if (args is ["wechat", var article, .. var wechatOptions]) return ExportWechat(article, wechatOptions);
+            }
+            if (args is ["export", var input, .. var options]) return ExportWithHighlighting(input, options, Export);
+            if (args is ["wechat", var article, .. var wechatOptions]) return ExportWithHighlighting(article, wechatOptions, ExportWechat);
             if (args is ["new", var name])
             {
                 if (Path.GetExtension(name).ToLowerInvariant() is not (".md" or ".markdown" or ".mdown" or ".txt")) return Invalid();
@@ -131,6 +135,12 @@ public static class Commands
         return Invalid();
     }
 
+    private static int ExportWithHighlighting(string input, string[] options, Func<string, string[], int> exporter)
+    {
+        VexHost.EnableExportHighlighting();
+        return exporter(input, options);
+    }
+
     private static int ExportWechat(string input, string[] options)
     {
         string? output = null;
@@ -169,11 +179,25 @@ public static class Commands
         var directory = Path.GetDirectoryName(output)!;
         Directory.CreateDirectory(directory);
         var profile = SocialCopyProfiles.Resolve(target);
-        var style = theme is null ? null : MarkdownExportStyle.Resolve(theme, null);
+        var style = ResolveCliExportStyle(theme);
         var html = PlatformCopyService.BuildHtml(File.ReadAllText(input), profile, style: style);
         File.WriteAllText(output, html, new System.Text.UTF8Encoding(false));
         Console.WriteLine("VEX-OUTPUT " + output);
         return 0;
+    }
+
+    private static MarkdownExportStyle? ResolveCliExportStyle(string? variant)
+    {
+        var catalogPath = Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json");
+        if (!File.Exists(catalogPath)) return variant is null ? null : MarkdownExportStyle.Resolve(variant, null);
+        var typography = new Vex.Modules.Appearance.Services.TypographyService(catalogPath);
+        var key = variant is null
+            ? typography.Themes.FirstOrDefault()?.Key
+            : typography.Themes.FirstOrDefault(item =>
+                string.Equals(item.Key, variant, StringComparison.OrdinalIgnoreCase))?.Key;
+        return key is null
+            ? variant is null ? null : MarkdownExportStyle.Resolve(variant, null)
+            : typography.BuildPlatformExportStyle(key, "normal");
     }
 
     private static int ConvertFile(string input, string output, bool overwrite)

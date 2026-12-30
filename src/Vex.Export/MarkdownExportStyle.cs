@@ -1,4 +1,15 @@
+using System.Globalization;
+
 namespace Vex.Export;
+
+public sealed record MarkdownHeadingExportStyle(
+    double FontSize,
+    int FontWeight,
+    string Foreground,
+    string? BorderLeft,
+    string? BorderBottom,
+    bool Center,
+    double TopMargin);
 
 public sealed record MarkdownExportStyle(
     string BodyFontFamily,
@@ -33,6 +44,50 @@ public sealed record MarkdownExportStyle(
     public string PdfSize { get; init; } = "A4";
     public double PdfMargin { get; init; } = 10;
     public string QuoteBackgroundColor { get; init; } = PageBackgroundColor;
+    public string CodeBorderColor { get; init; } = string.Empty;
+    public double CodeLineHeight { get; init; } = 1.55;
+    public IReadOnlyList<MarkdownHeadingExportStyle> HeadingStyles { get; init; } = [];
+
+    public static string ToOpaqueHex(string color)
+    {
+        var value = color.Trim();
+        if (value.StartsWith('#'))
+        {
+            var hex = value[1..];
+            if (hex.Length == 6) return "#" + hex.ToUpperInvariant();
+            if (hex.Length == 8)
+            {
+                var alpha = int.Parse(hex[..2], System.Globalization.NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255d;
+                return BlendOverWhite(hex[2..], alpha);
+            }
+            return "#000000";
+        }
+        if (value.StartsWith("rgba(", StringComparison.OrdinalIgnoreCase) || value.StartsWith("rgb(", StringComparison.OrdinalIgnoreCase))
+        {
+            var inner = value[(value.IndexOf('(') + 1)..].TrimEnd(')', ' ');
+            var parts = inner.Split(',');
+            if (parts.Length >= 3
+                && double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var r)
+                && double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var g)
+                && double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var b))
+            {
+                var alpha = parts.Length >= 4
+                    && double.TryParse(parts[3].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var a) ? a : 1d;
+                return BlendOverWhite($"{(int)Math.Round(r):X2}{(int)Math.Round(g):X2}{(int)Math.Round(b):X2}", alpha);
+            }
+        }
+        return "#000000";
+    }
+
+    private static string BlendOverWhite(string hexRgb, double alpha)
+    {
+        var r = int.Parse(hexRgb[..2], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        var g = int.Parse(hexRgb[2..4], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        var b = int.Parse(hexRgb[4..6], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        return $"#{Blend(r, alpha):X2}{Blend(g, alpha):X2}{Blend(b, alpha):X2}";
+
+        static int Blend(int channel, double alpha) => Math.Clamp((int)Math.Round(channel * alpha + 255 * (1 - alpha)), 0, 255);
+    }
 
     public static MarkdownExportStyle Resolve(string? typographyTheme, string? typographySize)
     {

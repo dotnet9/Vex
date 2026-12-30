@@ -84,15 +84,59 @@ public sealed class PlatformCopyServiceTests
     [Fact]
     public void BuildHtml_ThemeStyleReplacesColorsAcrossElements()
     {
+        const string doc = "# 标题一\n\n行内代码 `var y = 2;` 与 [链接](https://example.com/a)。\n\n> 引用\n\n```csharp\nvar x = 1;\n```\n\n| 列一 | 列二 |\n| --- | --- |\n| 甲 | 乙 |\n";
         var style = Vex.Export.MarkdownExportStyle.Resolve("orangeheart", null);
-        var html = PlatformCopyService.BuildHtml(Sample, SocialCopyProfiles.Wechat, 15, 1.9, "#ef7060", style: style);
+        var html = PlatformCopyService.BuildHtml(doc, SocialCopyProfiles.Wechat, 15, 1.9, "#ef7060", style: style);
         Assert.Contains("color:#2f251e", html);
         Assert.Contains("background:#fffaf5;", html);
-        Assert.Contains("border:1px solid #fed7aa", html);
-        Assert.Contains("background:#ffedd5", html);
+        Assert.Contains("border-bottom:1px solid #fed7aa", html);
+        Assert.Contains("background:#fff7ed", html);
         Assert.Contains("color:#7c2d12", html);
         Assert.Contains("background:#2f1d12", html);
+        Assert.Contains("background:transparent", html);
+        Assert.DoesNotContain("<blockquote", html);
         Assert.DoesNotContain("#30343b", html);
+    }
+
+    [Fact]
+    public void BuildHtml_CodeInsidePreIsTransparentAndHighlighted()
+    {
+        Vex.Core.Export.ExportService.CodeHighlighter = (language, code) =>
+            "<span style=\"color:#D73A49\">" + System.Net.WebUtility.HtmlEncode(code.Split('\n')[0]) + "</span>";
+        try
+        {
+            var html = PlatformCopyService.BuildHtml(Sample, SocialCopyProfiles.Wechat);
+            Assert.Contains("color:#D73A49", html);
+            Assert.Contains("background:transparent", html);
+        }
+        finally
+        {
+            Vex.Core.Export.ExportService.CodeHighlighter = null;
+        }
+    }
+
+    [Fact]
+    public void BuildHtml_TaskListUsesGlyphsAndAlertGetsInlineColor()
+    {
+        const string doc = "- [x] 已完成项\n- [ ] 待办项\n\n> [!TIP]\n> 提示内容\n";
+        var html = PlatformCopyService.BuildHtml(doc, SocialCopyProfiles.Wechat, 15, 1.9, "#789889");
+        Assert.Contains("✔", html);
+        Assert.Contains("□", html);
+        Assert.DoesNotContain("<input", html);
+        Assert.Contains("border-left:3px solid #1A7F37", html);
+        Assert.Contains("💡 TIP", html);
+        Assert.DoesNotContain("color:#6b7280;\">\n", html);
+    }
+
+    [Fact]
+    public void BuildHtml_QuoteKeepsBodyColorWithoutFakeBackground()
+    {
+        const string doc = "> 引用正文\n";
+        var style = Vex.Export.MarkdownExportStyle.Resolve("orangeheart", null) with { QuoteBackgroundColor = string.Empty };
+        var html = PlatformCopyService.BuildHtml(doc, SocialCopyProfiles.Wechat, 15, 1.9, "#ef7060", style: style);
+        Assert.DoesNotContain("background:;", html);
+        Assert.Contains("border-left:3px solid #fb923c", html);
+        Assert.DoesNotContain("color:#6b5a4c;\">\n", html);
     }
 
     [Fact]
