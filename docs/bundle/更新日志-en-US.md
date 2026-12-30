@@ -1,4 +1,16 @@
-# Changelog (Vex)
+﻿# Changelog (Vex)
+
+## V3.0.3.0（2026-12-30）
+
+- ✨[New]-The AI chat input was rebuilt in the ZCode style: the text box spans the full width while the permission level, model picker and send button live in a tools row below; Enter submits and Shift+Enter inserts a newline; the round send button dims when empty.
+- ✨[New]-Four AI permission tiers: Plan mode, Confirm before changes, Autonomous and Full access, persisted in settings; Plan mode drafts a step-by-step plan first.
+- ✨[New]-Preferences now open as a native single-instance window with header dragging and live theme and palette sync, no longer hidden behind the AI floating window.
+- ✨[New]-Quick-add presets in the AI settings page: DeepSeek, GLM, Kimi, Qwen, OpenAI, Ollama and LM Studio pre-fill in one click, and a successful test connection activates the first enabled model.
+- ✨[New]-The AI client can fetch the /models list with URL normalization.
+- 🐛[Fixed]-Settings reads no longer silently wipe the configuration: transient failures retry, corrupt files are quarantined and a warning is logged.
+- 🐛[Fixed]-Reading layout no longer collapses the file list; its visibility is fully user-controlled and persists.
+- 🐛[Fixed]-AI model row switches now style correctly, the update pill no longer appears offline, and the unconfigured hint reflects the active model.
+- ⚡[Improved]-The model dropdown is a rich menu with icon, name, provider description and check; theme intent words cover white/bright variants; context follows the selection automatically with a source label.
 
 ## V3.0.2.0（2026-12-29）
 
