@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using AwAUI.UI;
@@ -154,18 +153,13 @@ public sealed partial class UpdateWindowView
     private async Task RunDownloadAsync()
     {
         if (_busy || Vm.Update.DownloadUrl is null) return;
-        var storage = Root?.Host?.Window.StorageProvider;
-        if (storage is null) return;
         _busy = true;
         try
         {
-            var file = await storage.SaveFileAsync(new AwAUI.Platform.FilePickerOptions
+            if (await Vm.Update.StartDefaultDownloadAsync())
             {
-                Title = T(Lang.UpdateWindowView.UpdateDownload),
-                SuggestedFileName = Vm.Update.DownloadUrl.Split('/').Last(),
-            });
-            if (file is null) return;
-            await Vm.Update.StartDownloadAsync(file.Path);
+                await Vm.Update.InstallAsync();
+            }
         }
         catch (Exception error)
         {

@@ -538,6 +538,60 @@ public sealed class UpdateOverlayTests
     }
 
     [Fact]
+    public void ResolveSetupDestinationUsesFileNameAndPrunesStaleInstallers()
+    {
+        var root = Directory.CreateTempSubdirectory("vex-update-dest-");
+        try
+        {
+            var stale = Path.Combine(root.FullName, "Vex-v1.0.0.0-win-x64-setup.exe");
+            var partial = Path.Combine(root.FullName, "Vex-v1.0.0.0-win-x64-setup.exeabcd.partial");
+            var current = Path.Combine(root.FullName, "Vex-v9.9.9.9-win-x64-setup.exe");
+            File.WriteAllText(stale, "old");
+            File.WriteAllText(partial, "partial");
+            File.WriteAllText(current, "keep");
+            var destination = UpdateController.ResolveSetupDestination(null, "9.9.9.9", root.FullName);
+            Assert.Equal(current, destination);
+            Assert.False(File.Exists(stale));
+            Assert.False(File.Exists(partial));
+            Assert.True(File.Exists(current));
+        }
+        finally
+        {
+            root.Delete(true);
+        }
+    }
+
+    [Fact]
+    public async Task OverlayUpgradeNowDownloadsToUpdatesDirectoryWithoutPicker()
+    {
+        var handler = new RedirectHandler { Mode = "available" };
+        using var h = new Harness(handler);
+        h.OpenOverlay();
+        h.WaitFor("update-root");
+        Assert.True(h.WaitForState(() => h.Vm.Update.Phase == UpdatePhase.Available));
+
+        var root = Directory.CreateTempSubdirectory("vex-update-default-");
+        try
+        {
+            h.Vm.Update.UpdatesDirectory = root.FullName;
+            var gate = new DownloadGateHandler { TotalBytes = 32 };
+            gate.Gate.SetResult();
+            using var gateClient = new HttpClient(gate);
+            var download = h.Vm.Update.StartDefaultDownloadAsync(transport: gateClient);
+            Assert.True(h.WaitForDownloadState(() => h.Vm.Update.Phase == UpdatePhase.Ready && download.IsCompleted));
+            Assert.True(download.Result);
+            var fileName = h.Vm.Update.DownloadUrl!.Split('/').Last();
+            var destination = Path.Combine(root.FullName, fileName);
+            Assert.Equal(destination, h.Vm.Update.InstallerPath);
+            Assert.True(File.Exists(destination));
+        }
+        finally
+        {
+            root.Delete(true);
+        }
+    }
+
+    [Fact]
     public async Task OverlayDownloadSubShowsMegabytesWhenTotalKnown()
     {
         var handler = new RedirectHandler { Mode = "available" };

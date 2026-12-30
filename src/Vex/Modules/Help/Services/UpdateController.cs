@@ -212,6 +212,47 @@ public sealed class UpdateController
         }
     }
 
+    public string? UpdatesDirectory { get; set; }
+
+    public Task<bool> StartDefaultDownloadAsync(IProgress<DownloadProgressReport>? progress = null, HttpClient? transport = null)
+        => StartDownloadAsync(ResolveSetupDestination(), progress, transport);
+
+    public string ResolveSetupDestination()
+    {
+        var root = UpdatesDirectory ?? Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "updates");
+        return ResolveSetupDestination(DownloadUrl, _currentVersion, root);
+    }
+
+    public static string ResolveSetupDestination(string? downloadUrl, string currentVersion, string rootDirectory)
+    {
+        Directory.CreateDirectory(rootDirectory);
+        var fileName = downloadUrl?.Split('/').Last() ?? $"Vex-v{currentVersion}-win-x64-setup.exe";
+        PruneStaleInstallers(rootDirectory, fileName);
+        return Path.Combine(rootDirectory, fileName);
+    }
+
+    private static void PruneStaleInstallers(string directory, string keep)
+    {
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(directory))
+            {
+                var name = Path.GetFileName(file);
+                var stale = name.EndsWith(".partial", StringComparison.OrdinalIgnoreCase)
+                    || (name.StartsWith("Vex-v", StringComparison.Ordinal)
+                        && name.EndsWith("-setup.exe", StringComparison.Ordinal)
+                        && !string.Equals(name, keep, StringComparison.OrdinalIgnoreCase));
+                if (!stale) continue;
+                File.Delete(file);
+            }
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Update.Controller] prune: {error.Message}", error);
+        }
+    }
+
     private sealed class InlineProgress(Action<DownloadProgressReport> handler) : IProgress<DownloadProgressReport>
     {
         public void Report(DownloadProgressReport value) => handler(value);
