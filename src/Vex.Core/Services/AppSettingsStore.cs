@@ -50,6 +50,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private const string AiActiveProvider = nameof(AppSettings.AiActiveProvider);
     private const string AiActiveModel = nameof(AppSettings.AiActiveModel);
     private const string AiTemperature = nameof(AppSettings.AiTemperature);
+    private const string AiPermissionMode = nameof(AppSettings.AiPermissionMode);
     private const string WorkbenchView = nameof(AppSettings.WorkbenchView);
     private const string WorkspaceLayout = nameof(AppSettings.WorkspaceLayout);
     private const string EditMode = nameof(AppSettings.EditMode);
@@ -298,6 +299,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
             AiActiveProvider = Get<string>(configuration, AiActiveProvider),
             AiActiveModel = Get<string>(configuration, AiActiveModel),
             AiTemperature = Get<double?>(configuration, AiTemperature),
+            AiPermissionMode = Get<string>(configuration, AiPermissionMode),
             EditorFontFamily = Get<string>(configuration, EditorFontFamily),
             WorkbenchLayout = Get<string>(configuration, WorkbenchLayout),
             WorkspaceRoots = GetList<string>(configuration, WorkspaceRoots),
@@ -434,6 +436,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
                 [AiActiveProvider] = settings.AiActiveProvider,
                 [AiActiveModel] = settings.AiActiveModel,
                 [AiTemperature] = settings.AiTemperature,
+                [AiPermissionMode] = settings.AiPermissionMode,
                 [EditorFontFamily] = settings.EditorFontFamily,
                 [WorkbenchLayout] = settings.WorkbenchLayout,
                 [WorkspaceRoots] = settings.WorkspaceRoots is { } roots ? string.Join(";", roots) : null,
@@ -470,16 +473,39 @@ public sealed class AppSettingsStore : IAppSettingsStore
 
         private static IReadOnlyDictionary<string, string> ReadConfiguration()
     {
+        var path = ConfigFilePath;
+        if (!File.Exists(path)) return new Dictionary<string, string>();
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return JsonSerializer.Deserialize(File.ReadAllText(path), AppSettingsJsonContext.Default.DictionaryStringString)
+                    ?? new Dictionary<string, string>(StringComparer.Ordinal);
+            }
+            catch (Exception ex) when (attempt < 4 && ex is IOException or UnauthorizedAccessException)
+            {
+                System.Threading.Thread.Sleep(40 * (attempt + 1));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+            {
+                Quarantine(path);
+                CodeWF.Toolkit.Logging.Logger.Warn($"[Settings.Load] 读取失败，已隔离原文件并回退默认配置：{ex.Message}", ex);
+                return new Dictionary<string, string>();
+            }
+        }
+    }
+
+    private static void Quarantine(string path)
+    {
         try
         {
-            var path = ConfigFilePath;
-            if (!File.Exists(path)) return new Dictionary<string, string>();
-            return JsonSerializer.Deserialize(File.ReadAllText(path), AppSettingsJsonContext.Default.DictionaryStringString)
-                ?? new Dictionary<string, string>(StringComparer.Ordinal);
+            var quarantine = path + ".recovery-" + DateTime.Now.ToString("yyyyMMddHHmmss", System.Globalization.CultureInfo.InvariantCulture) + ".json";
+            File.Copy(path, quarantine, overwrite: true);
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Settings.Load] 原文件已备份至 {quarantine}");
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        catch (Exception copyError)
         {
-            return new Dictionary<string, string>();
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Settings.Load] 损坏文件备份失败：{copyError.Message}", copyError);
         }
     }
 

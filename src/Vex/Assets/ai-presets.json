@@ -1,0 +1,46 @@
+{
+  "providers": [
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "baseUrl": "https://api.deepseek.com",
+      "models": ["deepseek-chat", "deepseek-reasoner"]
+    },
+    {
+      "id": "glm",
+      "name": "GLM",
+      "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+      "models": ["glm-4-flash", "glm-4-plus", "glm-4-air"]
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi",
+      "baseUrl": "https://api.moonshot.cn/v1",
+      "models": ["kimi-latest", "moonshot-v1-8k", "moonshot-v1-32k"]
+    },
+    {
+      "id": "qwen",
+      "name": "Qwen",
+      "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "models": ["qwen-turbo", "qwen-plus", "qwen-max"]
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "baseUrl": "https://api.openai.com/v1",
+      "models": ["gpt-4o", "gpt-4o-mini"]
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama (local)",
+      "baseUrl": "http://127.0.0.1:11434/v1",
+      "models": []
+    },
+    {
+      "id": "lmstudio",
+      "name": "LM Studio (local)",
+      "baseUrl": "http://127.0.0.1:1234/v1",
+      "models": []
+    }
+  ]
+}

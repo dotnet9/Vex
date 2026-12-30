@@ -815,6 +815,7 @@
       "CodeCopy": "复制代码",
       "AiCategory": "AI",
       "AiIntro": "兼容 OpenAI 协议的服务均可接入；本地模型填 Ollama / LM Studio 地址。",
+      "AiPresetsLabel": "快速添加预设",
       "AiAddProvider": "添加供应商",
       "AiNoProviders": "还没有供应商，先添加一个。",
       "AiProviderDefaultName": "供应商",
@@ -890,7 +891,8 @@
       "RootSortDefault": "默认排序（跟随全局）",
       "EmptyWorkspaceRoot": "未打开文件夹",
       "EmptyWorkspaceHint": "还没有打开文档。新建一篇，或打开本地文件开始。",
-      "SearchBodyToggle": "全文搜索（正文与文件名）"
+      "SearchBodyToggle": "全文搜索（正文与文件名）",
+      "SearchPlaceholder": "搜索正文与文件名…"
     },
     "TemplateCenter": {
       "TemplateCenterTitle": "模板中心",
@@ -1238,7 +1240,7 @@
       "WorkbenchPasteConverted": "已从 HTML 转换粘贴",
       "WorkbenchPasteLossFormat": "已从 HTML 转换粘贴：{0} 个内嵌图片与 {1} 处颜色样式无法保留",
       "WorkbenchCopied": "已复制到剪贴板",
-      "SearchPlaceholder": "全文搜索…",
+      "SearchPlaceholder": "搜索正文与文件名…",
       "LayoutSourceRender": "源码+预览",
       "LayoutSourceMap": "源码+导图",
       "LayoutInstantMap": "即时+导图",
@@ -1263,7 +1265,8 @@
       "ExportErrorDetailToggle": "错误详情（点击展开 / 收起）",
       "ExportErrorCopyDetail": "复制详情",
       "GuideGateWrongFormat": "这次选「{0}」",
-      "AppearanceTooltip": "外观：主题与配色"
+      "AppearanceTooltip": "外观：主题与配色",
+      "SearchBodyTag": "正文"
     },
     "UpdateWindowView": {
       "UpdateDownloadComplete": "下载完成",
@@ -1921,17 +1924,10 @@
     "Common": {},
     "AiWindow": {
       "Title": "AI 助手",
-      "ContextGroup": "上下文",
       "ContextSelection": "当前选区",
       "ContextDocument": "全文",
-      "ContextNone": "无上下文",
-      "QuickGroup": "快捷动作",
-      "QuickPolish": "润色",
-      "QuickTranslate": "翻译",
-      "QuickContinue": "续写",
-      "QuickSummarize": "摘要",
       "ClearConversation": "清空对话",
-      "Greeting": "你好，我是维刻 AI 助手。选中文字后可以一键润色、翻译、续写、摘要，也可以直接输入问题或让我操作软件。",
+      "Greeting": "你好，我是维刻 AI 助手。可以直接输入问题，或让我操作软件。",
       "GeneratingStatus": "正在生成…",
       "StoppedStatus": "已停止生成",
       "CopyResult": "复制结果",
@@ -1948,13 +1944,8 @@
       "Stop": "停止",
       "OpenSettings": "打开设置",
       "NeedConfigure": "尚未配置 AI 服务，请先在偏好设置的 AI 页填写地址、密钥并添加模型。",
-      "NoSelection": "没有可用选区，请先选中文字",
       "SystemPrompt": "你是维刻 Vex 内的写作助手，回答使用与用户相同的语言，输出 Markdown。只做与写作和当前文档相关的事。",
       "ContextPrefix": "以下是当前文档的上下文：",
-      "PromptPolish": "润色以下内容",
-      "PromptTranslate": "翻译以下内容",
-      "PromptContinue": "续写本文",
-      "PromptSummarize": "摘要全文",
       "EmptyReply": "服务返回了空内容。",
       "MissingProvider": "供应商不存在",
       "NeedFields": "请先填写地址与密钥，并添加模型",
@@ -1974,7 +1965,19 @@
       "ErrorAuth": "密钥无效或未授权",
       "ErrorRejected": "服务拒绝了请求",
       "ErrorProtocol": "响应格式无效",
-      "IntentPatterns": "view-read=阅读|阅读视图|转到阅读;insert-table=表格|插入表格;export-html=导出;open-git=git|提交|推送;presentation=演示;theme-dark=深色|暗色|夜间;theme-light=浅色;focus=专注"
+      "IntentPatterns": "view-read=阅读|阅读视图|转到阅读;insert-table=表格|插入表格;export-html=导出;open-git=git|提交|推送;presentation=演示;theme-dark=深色|暗色|夜间;theme-light=浅色|白色|亮色;focus=专注",
+      "NoSelection": "没有可用选区，请先选中文字",
+      "ModePlan": "计划模式",
+      "ModePlanDesc": "编辑前先出计划。",
+      "ModeConfirm": "变更前确认",
+      "ModeConfirmDesc": "改文件前先问我。",
+      "ModeAuto": "自主模式",
+      "ModeAutoDesc": "在有风险时询问。",
+      "ModeFull": "完全访问",
+      "ModeFullDesc": "减少确认次数。",
+      "PlanChip": "计划",
+      "PlanDirective": "在执行任何修改类操作前，先给出分步计划并征求确认，确认后再执行。",
+      "ModeChipLabel": "权限层级"
     }
   }
 }

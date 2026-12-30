@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -8,11 +9,12 @@ using Vex.Core.Services;
 
 namespace Vex.Modules.Workspace.ViewModels;
 
-public enum AiContextMode
+public enum AiPermissionMode
 {
-    Selection,
-    Document,
-    None
+    Auto,
+    Plan,
+    ConfirmEach,
+    FullAccess
 }
 
 public sealed class AiChatEntry
@@ -25,6 +27,7 @@ public sealed class AiChatEntry
     public bool IsResult { get; set; }
     public bool NeedsConfigure { get; set; }
     public string? Error { get; set; }
+    public string? ContextKind { get; set; }
     public long Version { get; set; }
     public IReadOnlyList<string> Ops { get; set; } = [];
 }
@@ -46,6 +49,12 @@ public sealed class AiViewModel
     {
         Vm = vm;
         _settings = settings;
+        _messages.Add(new AiChatEntry
+        {
+            Text = vm.T(Lang.AiWindow.Greeting),
+            Done = true,
+            Ops = ["theme-dark", "open-git", "view-read"],
+        });
     }
 
     public WorkbenchViewModel Vm { get; }
@@ -63,6 +72,32 @@ public sealed class AiViewModel
     public string? ActiveModelId => _settings.Current.AiActiveModel;
     public double Temperature => _settings.Current.AiTemperature ?? 0.7;
 
+    public AiPermissionMode PermissionMode => ParsePermissionMode(_settings.Current.AiPermissionMode);
+
+    public void SetPermissionMode(AiPermissionMode mode)
+    {
+        var text = mode switch
+        {
+            AiPermissionMode.Plan => "plan",
+            AiPermissionMode.ConfirmEach => "confirm",
+            AiPermissionMode.FullAccess => "full",
+            _ => "auto"
+        };
+        _settings.Update(s => s with { AiPermissionMode = text });
+        RaiseNow();
+    }
+
+    private static AiPermissionMode ParsePermissionMode(string? text)
+    {
+        return text switch
+        {
+            "plan" => AiPermissionMode.Plan,
+            "confirm" => AiPermissionMode.ConfirmEach,
+            "full" => AiPermissionMode.FullAccess,
+            _ => AiPermissionMode.Auto
+        };
+    }
+
     public AiProvider? ActiveProvider() => AiProviderCatalog.FindProvider(Providers, ActiveProviderId);
     public AiModelOption? ActiveModel()
     {
@@ -76,6 +111,31 @@ public sealed class AiViewModel
     public bool HasActiveModel() => ActiveConfig() is not null;
 
     public void AddProvider(string name) => Mutate(list => AiProviderCatalog.AddProvider(list, name));
+
+    public IReadOnlyList<AiProviderPreset> Presets => _presets ??= LoadPresets();
+
+    private IReadOnlyList<AiProviderPreset>? _presets;
+
+    private static IReadOnlyList<AiProviderPreset> LoadPresets()
+    {
+        try
+        {
+            var path = Path.Combine(AppContext.BaseDirectory, "Assets", "ai-presets.json");
+            return AiPresetsFile.Parse(File.ReadAllText(path));
+        }
+        catch (IOException error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[AiViewModel] presets: {error.Message}", error);
+            return [];
+        }
+    }
+
+    public void AddProviderFromPreset(string presetId)
+    {
+        var preset = Presets.FirstOrDefault(p => p.Id == presetId);
+        if (preset is null) return;
+        Mutate(list => AiProviderCatalog.AddProviderFromPreset(list, preset));
+    }
 
     public void RemoveProvider(string providerId)
     {
@@ -156,7 +216,7 @@ public sealed class AiViewModel
         return result;
     }
 
-    public async Task SendAsync(string userText, AiContextMode mode)
+    public async Task SendAsync(string userText)
     {
         if (IsStreaming) return;
         userText = userText.Trim();
@@ -169,42 +229,11 @@ public sealed class AiViewModel
             RaiseNow();
             return;
         }
-        var context = ContextText(mode);
-        if (mode == AiContextMode.Selection && string.IsNullOrWhiteSpace(context))
-        {
-            Vm.SetStatus(Vm.T(Lang.AiWindow.NoSelection));
-            return;
-        }
-        _messages.Add(new AiChatEntry { Role = "user", Text = userText });
+        var selection = Vm.EditorSelection().Text ?? string.Empty;
+        var hasSelection = selection.Trim().Length > 0;
+        var context = hasSelection ? selection : Vm.Markdown;
+        _messages.Add(new AiChatEntry { Role = "user", Text = userText, ContextKind = hasSelection ? "selection" : "document" });
         await StreamAssistantAsync(config, BuildPrompt(userText, context), MatchActions(userText).Select(action => action.Kind).ToList()).ConfigureAwait(true);
-    }
-
-    public async Task RunQuickActionAsync(string kind, AiContextMode mode)
-    {
-        if (IsStreaming) return;
-        var promptKey = kind switch
-        {
-            "polish" => Lang.AiWindow.PromptPolish,
-            "translate" => Lang.AiWindow.PromptTranslate,
-            "continue" => Lang.AiWindow.PromptContinue,
-            "summarize" => Lang.AiWindow.PromptSummarize,
-            _ => Lang.AiWindow.PromptPolish
-        };
-        var config = ActiveConfig();
-        if (config is null)
-        {
-            _messages.Add(new AiChatEntry { Text = Vm.T(Lang.AiWindow.NeedConfigure), Done = true, NeedsConfigure = true, Version = NextVersion() });
-            RaiseNow();
-            return;
-        }
-        var context = ContextText(mode);
-        if (mode == AiContextMode.Selection && string.IsNullOrWhiteSpace(context))
-        {
-            Vm.SetStatus(Vm.T(Lang.AiWindow.NoSelection));
-            return;
-        }
-        _messages.Add(new AiChatEntry { Role = "user", Text = Vm.T(promptKey), Version = NextVersion() });
-        await StreamAssistantAsync(config, BuildPrompt(Vm.T(promptKey), context), Array.Empty<string>()).ConfigureAwait(true);
     }
 
     public void ClearConversation()
@@ -216,19 +245,13 @@ public sealed class AiViewModel
 
     public void Stop() => _streamCts?.Cancel();
 
-    private string ContextText(AiContextMode mode)
-    {
-        return mode switch
-        {
-            AiContextMode.Selection => Vm.EditorSelection().Text ?? string.Empty,
-            AiContextMode.Document => Vm.Markdown,
-            _ => string.Empty
-        };
-    }
-
     private List<AiChatMessage> BuildPrompt(string userText, string context)
     {
         var list = new List<AiChatMessage> { new("system", Vm.T(Lang.AiWindow.SystemPrompt)) };
+        if (PermissionMode == AiPermissionMode.Plan)
+        {
+            list.Add(new AiChatMessage("system", Vm.T(Lang.AiWindow.PlanDirective)));
+        }
         if (!string.IsNullOrWhiteSpace(context))
         {
             list.Add(new AiChatMessage("user", Vm.T(Lang.AiWindow.ContextPrefix) + "\n" + context));

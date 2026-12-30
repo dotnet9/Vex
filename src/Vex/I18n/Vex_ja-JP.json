@@ -815,6 +815,7 @@
       "CodeCopy": "コードをコピー",
       "AiCategory": "AI",
       "AiIntro": "OpenAI 互換のサービスなら接続できます。ローカルモデルは Ollama / LM Studio のエンドポイントを指定します。",
+      "AiPresetsLabel": "プリセット追加",
       "AiAddProvider": "プロバイダーを追加",
       "AiNoProviders": "プロバイダーがありません。まず追加してください。",
       "AiProviderDefaultName": "プロバイダー",
@@ -890,7 +891,8 @@
       "RootSortDefault": "既定（グローバルに従う）",
       "EmptyWorkspaceRoot": "フォルダが開かれていません",
       "EmptyWorkspaceHint": "まだ文書がありません。新規作成するか、ローカルファイルを開いて始めます。",
-      "SearchBodyToggle": "全文検索（本文とファイル名）"
+      "SearchBodyToggle": "全文検索（本文とファイル名）",
+      "SearchPlaceholder": "本文とファイル名を検索…"
     },
     "TemplateCenter": {
       "TemplateCenterTitle": "テンプレート",
@@ -1238,7 +1240,7 @@
       "WorkbenchPasteConverted": "HTML から変換して貼り付けました",
       "WorkbenchPasteLossFormat": "HTML から貼り付け：{0} 個の埋め込み画像と {1} 箇所の色スタイルは保持できませんでした",
       "WorkbenchCopied": "クリップボードにコピーしました",
-      "SearchPlaceholder": "全文検索…",
+      "SearchPlaceholder": "本文とファイル名を検索…",
       "LayoutSourceRender": "ソース+プレビュー",
       "LayoutSourceMap": "ソース+マップ",
       "LayoutInstantMap": "インスタント+マップ",
@@ -1263,7 +1265,8 @@
       "ExportErrorDetailToggle": "エラー詳細（クリックで展開 / 折りたたみ）",
       "ExportErrorCopyDetail": "詳細をコピー",
       "GuideGateWrongFormat": "今回は「{0}」を選択",
-      "AppearanceTooltip": "外観：テーマと配色"
+      "AppearanceTooltip": "外観：テーマと配色",
+      "SearchBodyTag": "本文"
     },
     "UpdateWindowView": {
       "UpdateDownloadComplete": "ダウンロード完了",
@@ -1921,17 +1924,10 @@
     "Common": {},
     "AiWindow": {
       "Title": "AI アシスタント",
-      "ContextGroup": "コンテキスト",
       "ContextSelection": "現在の選択",
       "ContextDocument": "全文",
-      "ContextNone": "コンテキストなし",
-      "QuickGroup": "クイック操作",
-      "QuickPolish": "推敲",
-      "QuickTranslate": "翻訳",
-      "QuickContinue": "続きを書く",
-      "QuickSummarize": "要約",
       "ClearConversation": "会話をクリア",
-      "Greeting": "こんにちは、維刻の AI アシスタントです。文字を選択してワンクリックで推敲・翻訳・続き執筆・要約ができます。質問やアプリ操作の依頼もどうぞ。",
+      "Greeting": "こんにちは、維刻の AI アシスタントです。質問やアプリ操作の依頼をどうぞ。",
       "GeneratingStatus": "生成中…",
       "StoppedStatus": "生成を停止しました",
       "CopyResult": "結果をコピー",
@@ -1948,13 +1944,8 @@
       "Stop": "停止",
       "OpenSettings": "設定を開く",
       "NeedConfigure": "AI サービスが未設定です。環境設定の AI ページでアドレス・キーを入力し、モデルを追加してください。",
-      "NoSelection": "選択範囲がありません。先に文字を選択してください",
       "SystemPrompt": "あなたは Vex 内の執筆アシスタントです。ユーザーと同じ言語で Markdown 形式で答え、執筆と現在の文書に関する作業に限定してください。",
       "ContextPrefix": "以下は現在の文書のコンテキストです:",
-      "PromptPolish": "以下を推敲してください",
-      "PromptTranslate": "以下を翻訳してください",
-      "PromptContinue": "この文の続きを書いて",
-      "PromptSummarize": "文書を要約してください",
       "EmptyReply": "サービスが空の応答を返しました。",
       "MissingProvider": "プロバイダーが見つかりません",
       "NeedFields": "先にアドレスとキーを入力し、モデルを追加してください",
@@ -1974,7 +1965,19 @@
       "ErrorAuth": "キーが無効または未認証です",
       "ErrorRejected": "サービスにリクエストを拒否されました",
       "ErrorProtocol": "応答形式が不正です",
-      "IntentPatterns": "view-read=閲読;insert-table=表;export-html=書き出し|エクスポート;open-git=git|コミット|プッシュ;presentation=プレゼン;theme-dark=ダーク|夜間;theme-light=ライト;focus=フォーカス"
+      "IntentPatterns": "view-read=閲読;insert-table=表;export-html=書き出し|エクスポート;open-git=git|コミット|プッシュ;presentation=プレゼン;theme-dark=ダーク|夜間;theme-light=ライト|白;focus=フォーカス",
+      "NoSelection": "選択範囲がありません。先に文字を選択してください",
+      "ModePlan": "計画モード",
+      "ModePlanDesc": "編集の前に計画を出します。",
+      "ModeConfirm": "変更前に確認",
+      "ModeConfirmDesc": "ファイル変更前に確認します。",
+      "ModeAuto": "自主モード",
+      "ModeAutoDesc": "リスク時に尋ねます。",
+      "ModeFull": "フルアクセス",
+      "ModeFullDesc": "確認を減らします。",
+      "PlanChip": "計画",
+      "PlanDirective": "修正操作の前に計画を示し、確認を取ってから実行します。",
+      "ModeChipLabel": "権限レベル"
     }
   }
 }

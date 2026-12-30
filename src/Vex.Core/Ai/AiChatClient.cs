@@ -12,6 +12,7 @@ public interface IAiChatClient
     IAsyncEnumerable<string> StreamChatAsync(AiEndpointConfig config, IReadOnlyList<AiChatMessage> messages, CancellationToken cancellationToken = default);
     Task<string> ChatAsync(AiEndpointConfig config, IReadOnlyList<AiChatMessage> messages, CancellationToken cancellationToken = default);
     Task<AiEndpointProbeResult> ProbeAsync(AiEndpointConfig config, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<string>> ListModelsAsync(AiEndpointConfig config, CancellationToken cancellationToken = default);
 }
 
 public sealed class OpenAiCompatibleChatClient : IAiChatClient, IDisposable
@@ -43,7 +44,16 @@ public sealed class OpenAiCompatibleChatClient : IAiChatClient, IDisposable
         var request = CreateRequest(config, BuildBody(config, messages, stream: true), eventStream: true);
         using var response = await SendCoreAsync(request, cancellationToken).ConfigureAwait(false);
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
-        var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+        Stream stream;
+        try
+        {
+            stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception error) when (error is HttpRequestException or IOException)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[AiChatClient] stream open: {error.Message}", error);
+            throw new AiChatException(AiChatFailureKind.Network, "stream open failed");
+        }
         using var reader = new StreamReader(stream, Encoding.UTF8);
         var parser = new SseParser();
         var buffer = new char[2048];
@@ -70,8 +80,22 @@ public sealed class OpenAiCompatibleChatClient : IAiChatClient, IDisposable
                     CodeWF.Toolkit.Logging.Logger.Warn($"[AiChatClient] first chunk timeout: {error.Message}", error);
                     throw new AiChatException(AiChatFailureKind.Timeout, "first chunk timeout");
                 }
+                catch (Exception error) when (error is HttpRequestException or IOException)
+                {
+                    CodeWF.Toolkit.Logging.Logger.Warn($"[AiChatClient] stream read: {error.Message}", error);
+                    throw new AiChatException(AiChatFailureKind.Network, "stream interrupted");
+                }
                 if (read == 0) break;
-                var text = new string(buffer, 0, read);
+                string text;
+                try
+                {
+                    text = new string(buffer, 0, read);
+                }
+                catch (Exception error) when (error is HttpRequestException or IOException)
+                {
+                    CodeWF.Toolkit.Logging.Logger.Warn($"[AiChatClient] stream read: {error.Message}", error);
+                    throw new AiChatException(AiChatFailureKind.Network, "stream interrupted");
+                }
                 foreach (var payload in parser.Feed(text))
                 {
                     if (payload == DoneToken)
@@ -108,6 +132,43 @@ public sealed class OpenAiCompatibleChatClient : IAiChatClient, IDisposable
         var content = ParseMessageContent(body);
         if (string.IsNullOrEmpty(content)) throw new AiChatException(AiChatFailureKind.Protocol, "empty response");
         return content;
+    }
+
+    public async Task<IReadOnlyList<string>> ListModelsAsync(AiEndpointConfig config, CancellationToken cancellationToken = default)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, new Uri(BuildModelsUrl(config.BaseUrl)));
+        request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + config.ApiKey);
+        using var response = await SendCoreAsync(request, cancellationToken).ConfigureAwait(false);
+        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+        var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        return ParseModelIds(body);
+    }
+
+    internal static string BuildModelsUrl(string baseUrl)
+    {
+        var trimmed = baseUrl.Trim().TrimEnd('/');
+        return trimmed.EndsWith("/chat/completions", StringComparison.Ordinal)
+            ? trimmed[..^"/chat/completions".Length] + "/models"
+            : trimmed + "/models";
+    }
+
+    private static IReadOnlyList<string> ParseModelIds(string body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            if (!document.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array) return [];
+            return data.EnumerateArray()
+                .Select(item => item.TryGetProperty("id", out var id) ? id.GetString() : null)
+                .Where(id => !string.IsNullOrEmpty(id))
+                .Cast<string>()
+                .ToList();
+        }
+        catch (JsonException error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Debug($"[AiChatClient] models parse: {error.Message}");
+            throw new AiChatException(AiChatFailureKind.Protocol, "models parse failed");
+        }
     }
 
     public async Task<AiEndpointProbeResult> ProbeAsync(AiEndpointConfig config, CancellationToken cancellationToken = default)

@@ -49,6 +49,34 @@ public sealed class AiChatClientTests
         }
     }
 
+    private sealed class InterruptedStream : Stream
+    {
+        private bool _first = true;
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => 64;
+        public override long Position { get => 0; set => throw new NotSupportedException(); }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (_first)
+            {
+                _first = false;
+                var payload = Encoding.UTF8.GetBytes("data: {\"choices\":[{\"delta\":{\"content\":\"你\"}}]}\n\n");
+                Array.Copy(payload, 0, buffer, offset, Math.Min(payload.Length, count));
+                return Math.Min(payload.Length, count);
+            }
+            throw new IOException("connection reset");
+        }
+
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
     private sealed class ThrowingHandler : HttpMessageHandler
     {
         private readonly Exception _error;
@@ -176,6 +204,35 @@ public sealed class AiChatClientTests
         Assert.Contains("Invalid API key", probe.Detail);
     }
 
+    [Theory]
+    [InlineData("https://provider.example/v1", "https://provider.example/v1/models")]
+    [InlineData("https://provider.example", "https://provider.example/models")]
+    [InlineData("https://provider.example/v1/chat/completions", "https://provider.example/v1/models")]
+    public async Task ModelsUrlIsNormalized(string baseUrl, string expected)
+    {
+        var handler = new StubHandler(_ => Json("{\"data\":[]}"));
+        using var client = new OpenAiCompatibleChatClient(handler);
+        await client.ListModelsAsync(new AiEndpointConfig(baseUrl, "k", "m"));
+        Assert.Equal(expected, handler.Requests[0].RequestUri?.ToString());
+    }
+
+    [Fact]
+    public async Task ListModelsParsesModelIds()
+    {
+        var handler = new StubHandler(_ => Json("{\"data\":[{\"id\":\"m-a\"},{\"id\":\"m-b\"},{\"broken\":true}]}"));
+        using var client = new OpenAiCompatibleChatClient(handler);
+        var models = await client.ListModelsAsync(Config);
+        Assert.Equal(new[] { "m-a", "m-b" }, models);
+    }
+
+    [Fact]
+    public async Task ListModelsProtocolErrorThrows()
+    {
+        var handler = new StubHandler(_ => Json("not-json"));
+        using var client = new OpenAiCompatibleChatClient(handler);
+        await Assert.ThrowsAsync<AiChatException>(() => client.ListModelsAsync(Config));
+    }
+
     [Fact]
     public async Task StreamWithoutDoneTokenStillYieldsBufferedTail()
     {
@@ -183,6 +240,23 @@ public sealed class AiChatClientTests
         using var client = new OpenAiCompatibleChatClient(handler);
         var deltas = await CollectAsync(client.StreamChatAsync(Config, [new AiChatMessage("user", "hi")]));
         Assert.Equal(new[] { "尾" }, deltas);
+    }
+
+    [Fact]
+    public async Task StreamReadInterruptionMapsToNetwork()
+    {
+        var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StreamContent(new InterruptedStream()),
+        });
+        using var client = new OpenAiCompatibleChatClient(handler);
+        var error = await Assert.ThrowsAsync<AiChatException>(async () =>
+        {
+            await foreach (var _ in client.StreamChatAsync(Config, [new AiChatMessage("user", "hi")]))
+            {
+            }
+        });
+        Assert.Equal(AiChatFailureKind.Network, error.Kind);
     }
 
     [Fact]

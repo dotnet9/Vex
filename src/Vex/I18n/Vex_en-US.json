@@ -815,6 +815,7 @@
       "CodeCopy": "Copy code",
       "AiCategory": "AI",
       "AiIntro": "Any OpenAI-compatible service works; local models use an Ollama or LM Studio endpoint.",
+      "AiPresetsLabel": "Quick add presets",
       "AiAddProvider": "Add provider",
       "AiNoProviders": "No providers yet — add one first.",
       "AiProviderDefaultName": "Provider",
@@ -890,7 +891,8 @@
       "RootSortDefault": "Default (follow global)",
       "EmptyWorkspaceRoot": "No folder open",
       "EmptyWorkspaceHint": "No documents yet. Create one, or open a local file to start.",
-      "SearchBodyToggle": "Full-text search (content and file names)"
+      "SearchBodyToggle": "Full-text search (content and file names)",
+      "SearchPlaceholder": "Search content and file names…"
     },
     "TemplateCenter": {
       "TemplateCenterTitle": "Template center",
@@ -1238,7 +1240,7 @@
       "WorkbenchPasteConverted": "Pasted as converted Markdown",
       "WorkbenchPasteLossFormat": "Pasted from HTML: {0} embedded images and {1} color styles could not be kept",
       "WorkbenchCopied": "Copied to clipboard",
-      "SearchPlaceholder": "Search in files…",
+      "SearchPlaceholder": "Search content and file names…",
       "LayoutSourceRender": "Source+Preview",
       "LayoutSourceMap": "Source+Map",
       "LayoutInstantMap": "Instant+Map",
@@ -1263,7 +1265,8 @@
       "ExportErrorDetailToggle": "Error details (click to expand / collapse)",
       "ExportErrorCopyDetail": "Copy details",
       "GuideGateWrongFormat": "This time choose “{0}”",
-      "AppearanceTooltip": "Appearance: themes & palette"
+      "AppearanceTooltip": "Appearance: themes & palette",
+      "SearchBodyTag": "Body"
     },
     "UpdateWindowView": {
       "UpdateDownloadComplete": "Download complete",
@@ -1921,17 +1924,10 @@
     "Common": {},
     "AiWindow": {
       "Title": "AI assistant",
-      "ContextGroup": "Context",
       "ContextSelection": "Selection",
       "ContextDocument": "Full document",
-      "ContextNone": "No context",
-      "QuickGroup": "Quick actions",
-      "QuickPolish": "Polish",
-      "QuickTranslate": "Translate",
-      "QuickContinue": "Continue",
-      "QuickSummarize": "Summarize",
       "ClearConversation": "Clear conversation",
-      "Greeting": "Hi, I am the Vex AI assistant. Select text to polish, translate, continue or summarize it with one click — or ask me to operate the app.",
+      "Greeting": "Hi, I am the Vex AI assistant. Ask me anything, or let me operate the app.",
       "GeneratingStatus": "Generating…",
       "StoppedStatus": "Generation stopped",
       "CopyResult": "Copy result",
@@ -1948,13 +1944,8 @@
       "Stop": "Stop",
       "OpenSettings": "Open settings",
       "NeedConfigure": "No AI service configured yet. Fill in the URL and key on the AI page in Preferences and add a model.",
-      "NoSelection": "No selection available — select some text first",
       "SystemPrompt": "You are the writing assistant inside Vex. Answer in the same language as the user and use Markdown. Stick to writing and the current document.",
       "ContextPrefix": "Here is the current document context:",
-      "PromptPolish": "Polish the following text",
-      "PromptTranslate": "Translate the following text",
-      "PromptContinue": "Continue writing",
-      "PromptSummarize": "Summarize the document",
       "EmptyReply": "The service returned an empty response.",
       "MissingProvider": "Provider not found",
       "NeedFields": "Fill in the URL and key, then add a model",
@@ -1974,7 +1965,19 @@
       "ErrorAuth": "Invalid or unauthorized API key",
       "ErrorRejected": "The service rejected the request",
       "ErrorProtocol": "Invalid response format",
-      "IntentPatterns": "view-read=read|reading view;insert-table=table;export-html=export;open-git=git|commit|push;presentation=present|presentation;theme-dark=dark|night;theme-light=light;focus=focus"
+      "IntentPatterns": "view-read=read|reading view;insert-table=table;export-html=export;open-git=git|commit|push;presentation=present|presentation;theme-dark=dark|night;theme-light=light|bright;focus=focus",
+      "NoSelection": "No selection available — select some text first",
+      "ModePlan": "Plan mode",
+      "ModePlanDesc": "Draft a plan before acting.",
+      "ModeConfirm": "Confirm before changes",
+      "ModeConfirmDesc": "Ask before changing files.",
+      "ModeAuto": "Autonomous mode",
+      "ModeAutoDesc": "Ask on risky actions.",
+      "ModeFull": "Full access",
+      "ModeFullDesc": "Fewer confirmations.",
+      "PlanChip": "Plan",
+      "PlanDirective": "Before any modifying action, present a step-by-step plan and ask for confirmation first.",
+      "ModeChipLabel": "Permission level"
     }
   }
 }

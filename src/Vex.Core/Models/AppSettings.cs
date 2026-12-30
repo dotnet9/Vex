@@ -95,6 +95,8 @@ public sealed record AppSettings
 
     public double? AiTemperature { get; init; }
 
+    public string? AiPermissionMode { get; init; }
+
     public string? EditorFontFamily { get; init; }
 
     public string? WorkbenchLayout { get; init; }

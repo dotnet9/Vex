@@ -31,6 +31,8 @@ public sealed record AiModelOption(string Id, string Name, bool Enabled);
 
 public sealed record AiProvider(string Id, string Name, string BaseUrl, string ApiKey, IReadOnlyList<AiModelOption> Models);
 
+public sealed record AiProviderPreset(string Id, string Name, string BaseUrl, IReadOnlyList<string> Models);
+
 public static class AiProviderCatalog
 {
     public static string Serialize(IReadOnlyList<AiProvider> providers)
@@ -65,6 +67,21 @@ public static class AiProviderCatalog
     public static AiProvider? FindProvider(IReadOnlyList<AiProvider> providers, string? providerId)
     {
         return string.IsNullOrEmpty(providerId) ? null : providers.FirstOrDefault(p => p.Id == providerId);
+    }
+
+    public static IReadOnlyList<AiProvider> AddProviderFromPreset(IReadOnlyList<AiProvider> providers, AiProviderPreset preset)
+    {
+        var next = providers.ToList();
+        next.Add(new AiProvider("prov-" + Guid.NewGuid().ToString("N"), preset.Name, preset.BaseUrl, string.Empty,
+            preset.Models.Select(m => new AiModelOption(m, m, true)).ToList()));
+        return next;
+    }
+
+    public static IReadOnlyList<AiProvider> AddBlankProvider(IReadOnlyList<AiProvider> providers, string name)
+    {
+        var next = providers.ToList();
+        next.Add(new AiProvider("prov-" + Guid.NewGuid().ToString("N"), name, string.Empty, string.Empty, []));
+        return next;
     }
 
     public static IReadOnlyList<AiProvider> AddProvider(IReadOnlyList<AiProvider> providers, string name)

@@ -691,6 +691,18 @@
                         <text class="pref-note">@T(Lang.SettingsPane.AiIntro)</text>
                         <Button Class="pref-browse ai-add-provider" @onclick="AddAiProvider">@T(Lang.SettingsPane.AiAddProvider)</Button>
                     </div>
+                    @if (Vm.Ai.Presets.Count > 0)
+                    {
+                        <div class="ai-preset-row">
+                            <text class="vex-ai-field-label">@T(Lang.SettingsPane.AiPresetsLabel)</text>
+                            <div class="ai-preset-chips">
+                                @foreach (var preset in Vm.Ai.Presets)
+                                {
+                                    <Button @key="preset.Id" Class="pref-browse ai-preset-chip" @onclick='() => AddAiProviderFromPreset(preset.Id)'>@preset.Name</Button>
+                                }
+                            </div>
+                        </div>
+                    }
                     @if (!Vm.Ai.Providers.Any())
                     {
                         <text class="pref-note">@T(Lang.SettingsPane.AiNoProviders)</text>

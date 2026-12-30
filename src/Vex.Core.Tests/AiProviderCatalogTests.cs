@@ -82,6 +82,38 @@ public sealed class AiProviderCatalogTests
     }
 
     [Fact]
+    public void AddProviderFromPresetPreFillsNameUrlAndModels()
+    {
+        var preset = new AiProviderPreset("deepseek", "DeepSeek", "https://api.deepseek.com", ["deepseek-chat", "deepseek-reasoner"]);
+        var next = AiProviderCatalog.AddProviderFromPreset(Sample(), preset);
+        Assert.Equal(2, next.Count);
+        Assert.Equal("DeepSeek", next[1].Name);
+        Assert.Equal("https://api.deepseek.com", next[1].BaseUrl);
+        Assert.Equal(string.Empty, next[1].ApiKey);
+        Assert.Equal(2, next[1].Models.Count);
+        Assert.All(next[1].Models, m => Assert.True(m.Enabled));
+    }
+
+    [Fact]
+    public void PresetFileParsesProvidersAndToleratesBrokenJson()
+    {
+        const string json = """
+            {
+              "providers": [
+                { "id": "deepseek", "name": "DeepSeek", "baseUrl": "https://api.deepseek.com", "models": ["deepseek-chat"] },
+                { "id": "blank", "name": "NoUrl", "baseUrl": "", "models": [] }
+              ]
+            }
+            """;
+        var presets = AiPresetsFile.Parse(json);
+        Assert.Single(presets);
+        Assert.Equal("deepseek", presets[0].Id);
+        Assert.Equal("DeepSeek", presets[0].Name);
+        Assert.Equal(["deepseek-chat"], presets[0].Models);
+        Assert.Empty(AiPresetsFile.Parse("{broken"));
+    }
+
+    [Fact]
     public void DeserializeToleratesCorruptAndBlankBlobs()
     {
         Assert.Empty(AiProviderCatalog.Deserialize("not json {"));

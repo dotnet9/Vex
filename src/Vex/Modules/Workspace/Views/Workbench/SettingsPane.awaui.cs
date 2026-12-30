@@ -626,6 +626,13 @@ public sealed partial class SettingsPane
         Invalidate();
     }
 
+    private void AddAiProviderFromPreset(string presetId)
+    {
+        Vm.Ai.AddProviderFromPreset(presetId);
+        _aiSelectedProvider.Value = Vm.Ai.Providers[^1].Id;
+        Invalidate();
+    }
+
     private void RemoveAiProvider(string providerId)
     {
         Vm.Ai.RemoveProvider(providerId);
@@ -687,6 +694,11 @@ public sealed partial class SettingsPane
         var result = await Vm.Ai.ProbeProviderAsync(provider.Id);
         _aiProbeStatus[provider.Id] = result.Ok ? "ok" : "fail";
         _aiProbeText.Value = (result.Ok ? T(Lang.SettingsPane.AiProbeOk) : T(Lang.SettingsPane.AiProbeFailed)) + " · " + result.Detail;
+        if (result.Ok && Vm.Ai.ActiveModel() is null)
+        {
+            var firstEnabled = provider.Models.FirstOrDefault(m => m.Enabled);
+            if (firstEnabled is not null) Vm.Ai.Activate(provider.Id, firstEnabled.Id);
+        }
         RunOnUi(Invalidate);
     }
 

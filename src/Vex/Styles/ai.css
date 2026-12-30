@@ -24,6 +24,12 @@
     .vex-ai-field .pref-slider { width: 100%; }
     .vex-ai-actions-row { display: flex; gap: 8px; margin-top: 4px; }
     .ai-models-head { display: block; margin: 10px 0 4px; }
+    .ai-add-row { display: flex; gap: 6px; margin: 6px 0 2px; }
+    .ai-add-row .pref-input { flex: 1; min-width: 0; }
+    .ai-add-row .pref-browse { flex: none; height: 28px; font-size: 12px; padding: 0 10px; }
+    .ai-preset-row { display: block; margin: 0 0 10px; }
+    .ai-preset-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ai-preset-chip { height: 26px; font-size: 12px; padding: 0 10px; }
     .ai-model-del { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; color: var(--muted); cursor: pointer; flex-shrink: 0; }
     .ai-model-del:hover { background-color: var(--danger-soft, rgba(208, 69, 60, 0.14)); color: var(--danger, #d0453c); }
     .ai-model-list { display: flex; flex-direction: column; gap: 4px; }

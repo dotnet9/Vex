@@ -86,6 +86,11 @@ public sealed class AiViewModelTests : IDisposable
         {
             return Task.FromException<AiEndpointProbeResult>(_error);
         }
+
+        public Task<IReadOnlyList<string>> ListModelsAsync(AiEndpointConfig config, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<IReadOnlyList<string>>([]);
+        }
     }
 
     [Fact]
@@ -119,6 +124,27 @@ public sealed class AiViewModelTests : IDisposable
     }
 
     [Fact]
+    public void MatchActions_ThemeVariantsCoverWhiteBrightAndNight()
+    {
+        var vm = CreateVm();
+        Assert.Contains("theme-light", vm.Ai.MatchActions("切换白色主题").Select(action => action.Kind));
+        Assert.Contains("theme-light", vm.Ai.MatchActions("亮色模式").Select(action => action.Kind));
+        Assert.Contains("theme-light", vm.Ai.MatchActions("浅色").Select(action => action.Kind));
+        Assert.Contains("theme-dark", vm.Ai.MatchActions("夜间模式").Select(action => action.Kind));
+        Assert.Contains("theme-dark", vm.Ai.MatchActions("切深色").Select(action => action.Kind));
+        Assert.DoesNotContain("theme-light", vm.Ai.MatchActions("深色主题").Select(action => action.Kind));
+    }
+
+    [Fact]
+    public async Task SendAsync_AttachesIntentOpsToEntry()
+    {
+        var (vm, _) = SeedActive(CreateVm());
+        vm.Ai.UseClient(new SequencedClient(["好"]));
+        await vm.Ai.SendAsync("切换白色主题");
+        Assert.Contains("theme-light", vm.Ai.Messages[^1].Ops);
+    }
+
+    [Fact]
     public void DisableActiveModel_ClearsActiveSelection()
     {
         var (vm, providerId) = SeedActive(CreateVm());
@@ -145,7 +171,7 @@ public sealed class AiViewModelTests : IDisposable
     {
         var (vm, _) = SeedActive(CreateVm());
         vm.Ai.UseClient(new ThrowingClient(new AiChatException(AiChatFailureKind.Auth, "Invalid API key")));
-        await vm.Ai.SendAsync("你好", AiContextMode.None);
+        await vm.Ai.SendAsync("你好");
         var last = vm.Ai.Messages[^1];
         Assert.True(last.Done);
         Assert.NotNull(last.Error);
@@ -154,17 +180,18 @@ public sealed class AiViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task SendAsync_NoneModeSkipsSelectionQueryAndAppendsReply()
+    public async Task SendAsync_AppendsReplyWithAutoContextKind()
     {
         var (vm, _) = SeedActive(CreateVm());
         vm.Store.CommitContent("# 标题\n");
         var stub = new SequencedClient(["第一段", "第二段"]);
         vm.Ai.UseClient(stub);
-        await vm.Ai.SendAsync("写点内容", AiContextMode.None);
+        await vm.Ai.SendAsync("写点内容");
         Assert.Equal("第一段第二段", vm.Ai.Messages[^1].Text);
         Assert.True(vm.Ai.Messages[^1].Done);
         Assert.False(vm.Ai.IsStreaming);
-        Assert.Contains("写点内容", vm.Store.Markdown is var _ ? vm.Ai.Messages[0].Text : string.Empty);
+        Assert.Contains("写点内容", vm.Ai.Messages[^2].Text);
+        Assert.Equal("document", vm.Ai.Messages[^2].ContextKind);
     }
 
     private sealed class SequencedClient : IAiChatClient
@@ -193,6 +220,11 @@ public sealed class AiViewModelTests : IDisposable
         public Task<AiEndpointProbeResult> ProbeAsync(AiEndpointConfig config, CancellationToken cancellationToken = default)
         {
             return Task.FromResult(new AiEndpointProbeResult(true, config.Model));
+        }
+
+        public Task<IReadOnlyList<string>> ListModelsAsync(AiEndpointConfig config, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<IReadOnlyList<string>>([]);
         }
     }
 }

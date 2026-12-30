@@ -8,32 +8,14 @@
         </svg>
         <text class="ai-titlebar-title">@T(Lang.AiWindow.Title)</text>
         <div class="ai-titlebar-spacer"></div>
+        <div class="ai-titlebar-clear" role="button" tabindex="0" aria-label="@T(Lang.AiWindow.ClearConversation)" title="@T(Lang.AiWindow.ClearConversation)" @onclick="ClearChat">
+            <text>@T(Lang.AiWindow.ClearConversation)</text>
+        </div>
         <div class="ai-titlebar-close" role="button" tabindex="0" aria-label="@T(Lang.WorkbenchView.Close)" @onclick="CloseWindow">
             <svg class="ai-titlebar-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                 <path d="M6 6l12 12M18 6 6 18" />
             </svg>
         </div>
-    </div>
-    <div class="ai-context" role="group" aria-label="@T(Lang.AiWindow.ContextGroup)">
-        <span class="ai-context-label">@T(Lang.AiWindow.ContextGroup)</span>
-        @foreach (var mode in ContextChoices)
-        {
-            <div @key="mode" class="@ContextChipClass(mode)" role="button" tabindex="0" @onclick="() => SetContext(mode)">
-                <text>@T(ContextLabelKey(mode))</text>
-            </div>
-        }
-        <div class="ai-context-spacer"></div>
-        <div class="ai-clear" role="button" tabindex="0" @onclick="ClearChat">
-            <text>@T(Lang.AiWindow.ClearConversation)</text>
-        </div>
-    </div>
-    <div class="ai-quick" role="group" aria-label="@T(Lang.AiWindow.QuickGroup)">
-        @foreach (var kind in QuickKinds)
-        {
-            <div @key="kind" class="ai-quick-btn" role="button" tabindex="0" @onclick="() => RunQuick(kind)">
-                <text>@QuickLabel(kind)</text>
-            </div>
-        }
     </div>
     <div class="ai-msgs">
         @foreach (var entry in Vm.Ai.Messages)
@@ -41,6 +23,10 @@
             <div @key="entry.Id" class="ai-entry @entry.Role">
                 @if (entry.Role == "user")
                 {
+                    @if (entry.ContextKind is { } contextKind)
+                    {
+                        <text class="ai-entry-context">@T(contextKind == "selection" ? Lang.AiWindow.ContextSelection : Lang.AiWindow.ContextDocument)</text>
+                    }
                     <div class="ai-bubble user-bubble"><text>@entry.Text</text></div>
                 }
                 else
@@ -112,45 +98,153 @@
             <text>@T(Lang.AiWindow.ConfigBanner)</text>
         </div>
     }
-    <div class="ai-model-bar">
-        <div class="ai-model-chip" role="button" tabindex="0" aria-label="@T(Lang.AiWindow.ChooseModel)" @onclick="ToggleModelMenu">
-            <svg class="ai-model-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
-            </svg>
-            <text class="ai-model-label">@ActiveModelLabel()</text>
-            <svg class="ai-model-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                <path d="m6 9 6 6 6-6" />
-            </svg>
-        </div>
-        @if (_modelMenu.Value)
-        {
-            <div class="ai-model-menu" role="listbox">
-                @foreach (var pair in PickableModels())
+    <div class="ai-dock">
+        <div class="ai-composer">
+            <div class="ai-input-row">
+                <div class="ai-input-wrap">
+                    <TextBox Class="ai-input" AcceptsReturn="true" AriaLabel="@T(Lang.AiWindow.Title)" Watermark="@T(Lang.AiWindow.InputPlaceholder)" Text="@_input.Value" TextChanged="SetInput" @ref="_inputRef" />
+                </div>
+            </div>
+            <div class="ai-input-tools">
+                <div class="ai-tool-chip" role="button" tabindex="0" aria-label="@T(Lang.AiWindow.ModeChipLabel)" aria-haspopup="listbox" aria-expanded="@(_modeMenu.Value ? "true" : "false")" @onclick="ToggleModeMenu">
+                    @if (Vm.Ai.PermissionMode == AiPermissionMode.Plan)
+                    {
+                        <svg class="ai-tool-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" />
+                            <line x1="9.5" y1="19" x2="14.5" y2="19" />
+                            <line x1="10.5" y1="21.5" x2="13.5" y2="21.5" />
+                        </svg>
+                    }
+                    else if (Vm.Ai.PermissionMode == AiPermissionMode.ConfirmEach)
+                    {
+                        <svg class="ai-tool-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path d="M12 4 21 19H3z" />
+                            <line x1="12" y1="10" x2="12" y2="13.5" />
+                            <line x1="12" y1="16.2" x2="12" y2="16.3" />
+                        </svg>
+                    }
+                    else if (Vm.Ai.PermissionMode == AiPermissionMode.FullAccess)
+                    {
+                        <svg class="ai-tool-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path d="M12 3.5 19 6v5c0 4.4-3 7.8-7 9.5-4-1.7-7-5.1-7-9.5V6z" />
+                            <path d="m9.2 11.8 2 2 3.6-3.6" />
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg class="ai-tool-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                            <path d="M12 3.5 19 6v5c0 4.4-3 7.8-7 9.5-4-1.7-7-5.1-7-9.5V6z" />
+                        </svg>
+                    }
+                    <text class="ai-tool-label">@T(ModeNameKey())</text>
+                    <svg class="ai-model-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </div>
+                <div class="ai-tool-chip @(Vm.Ai.PermissionMode == AiPermissionMode.Plan ? "on" : "")" role="button" tabindex="0" aria-label="@T(Lang.AiWindow.PlanChip)" @onclick="TogglePlanMode">
+                    <svg class="ai-tool-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" />
+                        <line x1="9.5" y1="19" x2="14.5" y2="19" />
+                        <line x1="10.5" y1="21.5" x2="13.5" y2="21.5" />
+                    </svg>
+                    <text class="ai-tool-label">@T(Lang.AiWindow.PlanChip)</text>
+                </div>
+                <div class="ai-tools-spacer"></div>
+                <div class="ai-model-chip" role="button" tabindex="0" aria-label="@T(Lang.AiWindow.ChooseModel)" aria-haspopup="listbox" aria-expanded="@(_modelMenu.Value ? "true" : "false")" @onclick="ToggleModelMenu">
+                    <svg class="ai-model-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+                    </svg>
+                    <text class="ai-model-label">@ActiveModelLabel()</text>
+                    <svg class="ai-model-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </div>
+                @if (Vm.Ai.IsStreaming)
                 {
-                    <div @key="@($"{pair.Provider.Id}:{pair.Model.Id}")" class="ai-model-item" role="option" tabindex="0" @onclick="() => PickModel(pair.Provider, pair.Model)">
-                        <text class="ai-model-item-name">@pair.Model.Name</text>
-                        @if (Vm.Ai.ActiveModelId == pair.Model.Id)
-                        {
-                            <text class="ai-model-check">✓</text>
-                        }
+                    <div class="ai-send-round stop" role="button" tabindex="0" aria-label="@T(Lang.AiWindow.Stop)" @onclick="StopStream">
+                        <svg class="ai-send-ico" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="7" y="7" width="10" height="10" rx="2" />
+                        </svg>
                     </div>
                 }
-                @if (!PickableModels().Any())
+                else
                 {
-                    <div class="ai-model-item"><text>@T(Lang.AiWindow.NoModels)</text></div>
+                    <div class="ai-send-round @(string.IsNullOrWhiteSpace(_input.Value) ? "dim" : "")" role="button" tabindex="0" aria-label="@T(Lang.AiWindow.Send)" @onclick="Send">
+                        <svg class="ai-send-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 19V5" />
+                            <path d="m5 12 7-7 7 7" />
+                        </svg>
+                    </div>
                 }
             </div>
-        }
-    </div>
-    <div class="ai-input-row">
-        <TextBox Class="ai-input" AriaLabel="@T(Lang.AiWindow.Title)" Watermark="@T(Lang.AiWindow.InputPlaceholder)" Text="@_input.Value" TextChanged="SetInput" />
-        @if (Vm.Ai.IsStreaming)
-        {
-            <div class="ai-stop" role="button" tabindex="0" @onclick="StopStream"><text>@T(Lang.AiWindow.Stop)</text></div>
-        }
-        else
-        {
-            <div class="ai-send" role="button" tabindex="0" @onclick="Send"><text>@T(Lang.AiWindow.Send)</text></div>
-        }
+            @if (_modeMenu.Value)
+            {
+                <div class="ai-mode-menu" role="listbox">
+                    @foreach (var mode in ModeChoices())
+                    {
+                        <div @key="mode.Key" class="ai-mode-item @(Vm.Ai.PermissionMode == mode.Value ? "on" : "")" role="option" tabindex="0" aria-selected="@(Vm.Ai.PermissionMode == mode.Value ? "true" : "false")" @onclick="() => PickMode(mode.Value)">
+                            @if (mode.Value == AiPermissionMode.Plan)
+                            {
+                                <svg class="ai-mode-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                    <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2h5c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3z" />
+                                    <line x1="9.5" y1="19" x2="14.5" y2="19" />
+                                    <line x1="10.5" y1="21.5" x2="13.5" y2="21.5" />
+                                </svg>
+                            }
+                            else if (mode.Value == AiPermissionMode.ConfirmEach)
+                            {
+                                <svg class="ai-mode-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                    <path d="M12 4 21 19H3z" />
+                                    <line x1="12" y1="10" x2="12" y2="13.5" />
+                                    <line x1="12" y1="16.2" x2="12" y2="16.3" />
+                                </svg>
+                            }
+                            else if (mode.Value == AiPermissionMode.FullAccess)
+                            {
+                                <svg class="ai-mode-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                    <path d="M12 3.5 19 6v5c0 4.4-3 7.8-7 9.5-4-1.7-7-5.1-7-9.5V6z" />
+                                    <path d="m9.2 11.8 2 2 3.6-3.6" />
+                                </svg>
+                            }
+                            else
+                            {
+                                <svg class="ai-mode-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                    <path d="M12 3.5 19 6v5c0 4.4-3 7.8-7 9.5-4-1.7-7-5.1-7-9.5V6z" />
+                                </svg>
+                            }
+                            <text class="ai-mode-name">@T(ModeNameKey(mode.Value))</text>
+                            <text class="ai-mode-desc">@T(ModeDescKey(mode.Value))</text>
+                            @if (Vm.Ai.PermissionMode == mode.Value)
+                            {
+                                <text class="ai-model-check">✓</text>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            @if (_modelMenu.Value)
+            {
+                <div class="ai-model-menu" role="listbox">
+                    @foreach (var pair in PickableModels())
+                    {
+                        <div @key="@($"{pair.Provider.Id}:{pair.Model.Id}")" class="ai-model-item" role="option" tabindex="0" aria-selected="@(Vm.Ai.ActiveModelId == pair.Model.Id ? "true" : "false")" @onclick="() => PickModel(pair.Provider, pair.Model)">
+                            <svg class="ai-model-item-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+                            </svg>
+                            <text class="ai-model-item-name">@pair.Model.Name</text>
+                            <text class="ai-model-item-desc">@pair.Provider.Name</text>
+                            @if (Vm.Ai.ActiveModelId == pair.Model.Id)
+                            {
+                                <text class="ai-model-check">✓</text>
+                            }
+                        </div>
+                    }
+                    @if (!PickableModels().Any())
+                    {
+                        <div class="ai-model-item"><text>@T(Lang.AiWindow.NoModels)</text></div>
+                    }
+                </div>
+            }
+        </div>
     </div>
 </div>

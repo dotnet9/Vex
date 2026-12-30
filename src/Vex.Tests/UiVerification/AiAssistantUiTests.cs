@@ -68,7 +68,14 @@ public sealed class AiAssistantUiTests : IDisposable
         public AiPreview(WorkbenchViewModel vm)
         {
             _vm = vm;
-            View = new AiWindowView { Vm = vm, ThemeAttr = "light", PaletteAttr = "teal" };
+            View = new AiWindowView { Vm = vm, ThemeAttr = vm.ThemeService.Theme, PaletteAttr = vm.ThemeService.Palette };
+            vm.ThemeService.ThemeChanged += OnThemeChanged;
+        }
+
+        private void OnThemeChanged()
+        {
+            var theme = _vm.ThemeService;
+            View.ApplyTheme(theme.Theme, theme.Palette, theme.CurrentCustom?.Colors(theme.IsDark).Styles() ?? string.Empty);
         }
 
         public override void OnFrameworkInitializationCompleted()
@@ -100,6 +107,37 @@ public sealed class AiAssistantUiTests : IDisposable
         {
             await Task.Yield();
             return "ok";
+        }
+
+        public Task<IReadOnlyList<string>> ListModelsAsync(AiEndpointConfig config, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<IReadOnlyList<string>>([]);
+        }
+    }
+
+    private sealed class GatedStubClient : IAiChatClient
+    {
+        public async IAsyncEnumerable<string> StreamChatAsync(AiEndpointConfig config, IReadOnlyList<AiChatMessage> messages, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            await Task.Yield();
+            yield return "部分输出";
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken).ConfigureAwait(true);
+            yield break;
+        }
+
+        public Task<string> ChatAsync(AiEndpointConfig config, IReadOnlyList<AiChatMessage> messages, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult("ok");
+        }
+
+        public Task<AiEndpointProbeResult> ProbeAsync(AiEndpointConfig config, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult(new AiEndpointProbeResult(true, config.Model));
+        }
+
+        public Task<IReadOnlyList<string>> ListModelsAsync(AiEndpointConfig config, CancellationToken cancellationToken = default)
+        {
+            return Task.FromResult<IReadOnlyList<string>>([]);
         }
     }
 
@@ -138,6 +176,28 @@ public sealed class AiAssistantUiTests : IDisposable
             Pump(platform, root, 1);
         }
         Assert.True(condition(), message);
+    }
+
+    private static void Wheel(HeadlessWindow window, Element element, float deltaY, int times)
+    {
+        var bounds = element.GetBoundingClientRect();
+        var point = new Point(bounds.X + bounds.Width / 2, Math.Min(bounds.Y + bounds.Height / 2, bounds.Y + 40));
+        for (var i = 0; i < times; i++)
+        {
+            window.SendPointer(RawPointerEvent.CreateWheel(point, 0, deltaY, AwAUI.Platform.WheelDeltaMode.Pixel, precise: true, AwAUI.Platform.ScrollPhase.None, AwAUI.Platform.ScrollPhase.None, PointerButtons.None, KeyModifiers.None, TimeSpan.Zero));
+        }
+    }
+
+    private (HeadlessWindow Window, UIRoot Root) OpenSettingsWindowUi(HeadlessPlatform platform, HeadlessWindow workWindow, UIRoot workRoot, ManualUIClock clock)
+    {
+        Click(workWindow, workRoot.RootElement.ByClass("rail-bottom"));
+        for (var i = 0; i < 10; i++)
+        {
+            clock.Advance(platform.FrameInterval);
+            platform.RunFrame();
+            workRoot.RunFrame();
+        }
+        return (workWindow, workRoot);
     }
 
     [Fact]
@@ -188,7 +248,7 @@ public sealed class AiAssistantUiTests : IDisposable
             }
 
             Snap("ai-window-light");
-            vm.Ai.RunQuickActionAsync("summarize", AiContextMode.Document).Wait();
+            vm.Ai.SendAsync("总结全文").Wait();
             Snap("ai-window-stream-done");
             VmThemeSet(vm, "dark");
             Snap("ai-window-dark");
@@ -287,61 +347,108 @@ public sealed class AiAssistantUiTests : IDisposable
             Assert.NotNull(appRoot);
             Pump(platform, appRoot!, 12);
 
-            Click(window, appRoot!.RootElement.ByClass("rail-bottom"));
-            Pump(platform, appRoot!, 8);
-            var tabs = appRoot.RootElement.CollectByClass("pref-tab");
+            var (settingsWindow, settingsRoot) = OpenSettingsWindowUi(platform, window, appRoot!, _clock);
+            var tabs = settingsRoot.RootElement.CollectByClass("pref-tab");
             Assert.True(tabs.Count >= 8, "设置页应有八个分区标签");
-            Click(window, tabs[7]);
-            Pump(platform, appRoot!, 8);
+            Click(settingsWindow, tabs[7]);
+            Pump(platform, settingsRoot, 8);
 
             Assert.Empty(vm.Ai.Providers);
-            Click(window, appRoot.RootElement.ByClass("ai-add-provider"));
-            Pump(platform, appRoot!, 8);
+            Click(settingsWindow, settingsRoot.RootElement.ByClass("ai-add-provider"));
+            Pump(platform, settingsRoot, 8);
             Assert.Single(vm.Ai.Providers);
-            var rows = appRoot.RootElement.CollectByClass("ai-provider-row");
+            var rows = settingsRoot.RootElement.CollectByClass("ai-provider-row");
             Assert.Single(rows);
             Assert.Contains("供应商 1", rows[0].TextContent);
 
             var providerId = vm.Ai.Providers[0].Id;
             vm.Ai.UpdateProvider(providerId, "供应商 A", "https://a.example/v1", "sk-a");
             vm.Ai.AddModel(providerId, "m-large", "demo-large");
-            Pump(platform, appRoot!, 8);
-            Assert.Single(appRoot.RootElement.CollectByClass("ai-model-row"));
-            Assert.Contains("供应商 A", appRoot.RootElement.CollectByClass("ai-provider-row")[0].TextContent);
+            Pump(platform, settingsRoot, 8);
+            Assert.Single(settingsRoot.RootElement.CollectByClass("ai-model-row"));
+            Assert.Contains("供应商 A", settingsRoot.RootElement.CollectByClass("ai-provider-row")[0].TextContent);
 
             var stored = Vex.Core.Services.AppSettingsStore.Shared.Current;
             Assert.Contains("https://a.example/v1", AiProviderCatalog.Deserialize(stored.AiProviders)[0].BaseUrl);
 
             vm.Ai.RenameModel(providerId, "m-large", "demo-large-renamed");
-            Pump(platform, appRoot!, 8);
+            Pump(platform, settingsRoot, 8);
             Assert.Contains("demo-large-renamed", vm.Ai.Providers[0].Models[0].Name);
-            Assert.Contains("demo-large-renamed", appRoot.RootElement.CollectByClass("ai-model-row")[0].TextContent);
+            Assert.Contains("demo-large-renamed", settingsRoot.RootElement.CollectByClass("ai-model-row")[0].TextContent);
 
-            var switches = appRoot.RootElement.CollectByClass("ai-model-row")[0].CollectByClass("pref-switch");
+            var switches = settingsRoot.RootElement.CollectByClass("ai-model-row")[0].CollectByClass("pref-switch");
             Assert.Single(switches);
-            Click(window, switches[0]);
-            Pump(platform, appRoot!, 8);
+            Click(settingsWindow, switches[0]);
+            Pump(platform, settingsRoot, 8);
             Assert.False(vm.Ai.Providers[0].Models[0].Enabled);
-            Click(window, switches[0]);
-            Pump(platform, appRoot!, 8);
+            Click(settingsWindow, switches[0]);
+            Pump(platform, settingsRoot, 8);
             Assert.True(vm.Ai.Providers[0].Models[0].Enabled);
 
             vm.Ai.Activate(providerId, "m-large");
-            Pump(platform, appRoot!, 8);
+            Pump(platform, settingsRoot, 8);
             Assert.Equal("m-large", vm.Ai.ActiveModelId);
-            Assert.Single(appRoot.RootElement.CollectByClass("ai-provider-del"));
-            Assert.Single(appRoot.RootElement.CollectByClass("ai-model-del"));
-            Assert.Single(appRoot.RootElement.CollectByClass("rail-item"), el => el.GetAttribute("aria-label")?.Contains("AI") == true);
+            Assert.Single(settingsRoot.RootElement.CollectByClass("ai-provider-del"));
+            Assert.Single(settingsRoot.RootElement.CollectByClass("ai-model-del"));
+            Assert.Single(appRoot!.RootElement.CollectByClass("rail-item"), el => el.GetAttribute("aria-label")?.Contains("AI") == true);
 
-            var delButton = appRoot.RootElement.CollectByClass("ai-model-row")[0].CollectByClass("ai-model-del").First();
-            Click(window, delButton);
-            Pump(platform, appRoot!, 8);
+            var delButton = settingsRoot.RootElement.CollectByClass("ai-model-row")[0].CollectByClass("ai-model-del").First();
+            Click(settingsWindow, delButton);
+            Pump(platform, settingsRoot, 8);
             Assert.Empty(vm.Ai.Providers[0].Models);
 
-            Click(window, appRoot.RootElement.CollectByClass("ai-provider-row").First().CollectByClass("ai-provider-del").First());
-            Pump(platform, appRoot!, 8);
+            Click(settingsWindow, settingsRoot.RootElement.CollectByClass("ai-provider-row").First().CollectByClass("ai-provider-del").First());
+            Pump(platform, settingsRoot, 8);
             Assert.Empty(vm.Ai.Providers);
-            Assert.Empty(appRoot.RootElement.CollectByClass("ai-provider-row"));
+            Assert.Empty(settingsRoot.RootElement.CollectByClass("ai-provider-row"));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AiSettings_PresetChips_AddPreFilledProvider()
+    {
+        var directory = Directory.CreateTempSubdirectory("vex-ai-preset-");
+        try
+        {
+            var vm = CreateVm(directory.FullName);
+            var platform = new HeadlessPlatform { DefaultScale = 1 };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
+            using var renderer = new SoftwareRenderBackend();
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            UIRoot? appRoot = null;
+            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    appRoot = host.Root;
+                    host.Root.Clock = _clock;
+                    host.UseFluentTheme();
+                }
+            };
+            using var session = lifetime.Attach(new WorkbenchPreview(vm), []);
+            Assert.NotNull(appRoot);
+            Pump(platform, appRoot!, 12);
+
+            var (settingsWindow, settingsRoot) = OpenSettingsWindowUi(platform, window, appRoot!, _clock);
+            Click(settingsWindow, settingsRoot.RootElement.CollectByClass("pref-tab")[7]);
+            Pump(platform, settingsRoot, 8);
+
+            var chips = settingsRoot.RootElement.CollectByClass("ai-preset-chip");
+            Assert.True(chips.Count >= 5, "预设芯片应来自配置文件目录");
+            Assert.Equal(vm.Ai.Presets.Count, chips.Count);
+
+            var preset = vm.Ai.Presets[0];
+            Click(settingsWindow, chips[0]);
+            Pump(platform, settingsRoot, 8);
+            Assert.Single(vm.Ai.Providers);
+            Assert.Equal(preset.Name, vm.Ai.Providers[0].Name);
+            Assert.Equal(preset.BaseUrl, vm.Ai.Providers[0].BaseUrl);
+            Assert.Equal(preset.Models.Count, vm.Ai.Providers[0].Models.Count);
+            Assert.All(vm.Ai.Providers[0].Models, m => Assert.True(m.Enabled));
         }
         finally
         {
@@ -375,21 +482,23 @@ public sealed class AiAssistantUiTests : IDisposable
             using var session = lifetime.Attach(new WorkbenchPreview(vm), []);
             Pump(platform, appRoot!, 12);
 
-            Click(window, appRoot!.RootElement.ByClass("rail-bottom"));
-            Pump(platform, appRoot!, 8);
-            Click(window, appRoot.RootElement.CollectByClass("pref-tab")[7]);
-            Pump(platform, appRoot!, 8);
+            var (settingsWindow, settingsRoot) = OpenSettingsWindowUi(platform, window, appRoot!, _clock);
+            Click(settingsWindow, settingsRoot.RootElement.CollectByClass("pref-tab")[7]);
+            Pump(platform, settingsRoot, 8);
 
-            Click(window, appRoot.RootElement.ByClass("ai-add-provider"));
-            Pump(platform, appRoot!, 8);
+            Click(settingsWindow, settingsRoot.RootElement.ByClass("ai-add-provider"));
+            Pump(platform, settingsRoot, 8);
             var providerId = vm.Ai.Providers[0].Id;
             vm.Ai.UpdateProvider(providerId, "供应商 A", "https://a.example/v1", "sk-a");
             vm.Ai.AddModel(providerId, "m-large", "demo-large");
-            Pump(platform, appRoot!, 8);
+            Pump(platform, settingsRoot, 8);
 
-            Click(window, appRoot.RootElement.ByClass("ai-test-btn"));
-            PumpUntil(platform, appRoot!, () => vm.Ai.Providers.Count > 0 && stub.ProbeCalls >= 1, "测试连接应调用探针");
+            Wheel(settingsWindow, settingsRoot.RootElement.ByClass("settings-body"), -400, 3);
+            Pump(platform, settingsRoot, 8);
+            Click(settingsWindow, settingsRoot.RootElement.ByClass("ai-test-btn"));
+            PumpUntil(platform, settingsRoot, () => stub.ProbeCalls >= 1 && vm.Ai.ActiveModelId == "m-large", "测试连接成功后应自动激活启用模型");
             Assert.True(stub.ProbeCalls >= 1);
+            Assert.Equal("m-large", vm.Ai.ActiveModelId);
         }
         finally
         {
@@ -431,7 +540,7 @@ public sealed class AiAssistantUiTests : IDisposable
 
             aiPreview.View.SetInput("帮我转到阅读视图");
             Pump(platform, appRoot!, 4);
-            Click(window, appRoot.RootElement.ByClass("ai-send"));
+            Click(window, appRoot.RootElement.ByClass("ai-send-round"));
             PumpUntil(platform, appRoot!, () => vm.Ai.Messages.Count >= 2 && vm.Ai.Messages[^1].Done, "流式回复应在有限帧内完成");
             Pump(platform, appRoot!, 4);
             Assert.Equal("修改完成", vm.Ai.Messages[^1].Text);
@@ -443,7 +552,8 @@ public sealed class AiAssistantUiTests : IDisposable
             var ops = appRoot.RootElement.CollectByClass("ai-op");
             Assert.True(ops.Count >= 1, "回复应携带软件操作 chips");
             vm.RegisterCommand("view.layout-read", "layout-read", () => vm.SetLayout("read"));
-            Click(window, ops[0]);
+            var readChip = ops.First(el => el.TextContent.Contains("转到阅读视图", StringComparison.Ordinal));
+            Click(window, readChip);
             Pump(platform, appRoot!, 8);
             Assert.Equal("read", vm.Layout);
 
@@ -491,12 +601,328 @@ public sealed class AiAssistantUiTests : IDisposable
 
             unconfiguredPreview.View.SetInput("你好");
             Pump(platform, appRoot!, 4);
-            Click(window, appRoot.RootElement.ByClass("ai-send"));
+            Click(window, appRoot.RootElement.ByClass("ai-send-round"));
             PumpUntil(platform, appRoot!, () => vm.Ai.Messages.Count >= 2 && vm.Ai.Messages[^1].Done, "未配置回复应即时完成");
             Pump(platform, appRoot!, 4);
             Assert.True(vm.Ai.Messages[^1].NeedsConfigure);
             Assert.Contains("AI", appRoot.RootElement.CollectByClass("assistant-bubble")[^1].TextContent);
             Assert.NotNull(appRoot.RootElement.ByClass("ai-open-settings"));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AiWindow_ModelMenu_RendersRichItemsAndPicks()
+    {
+        var directory = Directory.CreateTempSubdirectory("vex-ai-menu-");
+        try
+        {
+            var vm = CreateVm(directory.FullName);
+            SeedActiveProvider(vm, "prov", "供应商 A");
+            var providerId = vm.Ai.Providers[0].Id;
+            vm.Ai.AddModel(providerId, "m-small", "demo-small");
+            var platform = new HeadlessPlatform { DefaultScale = 1 };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
+            using var renderer = new SoftwareRenderBackend();
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            UIRoot? appRoot = null;
+            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    appRoot = host.Root;
+                    host.Root.Clock = _clock;
+                    host.UseFluentTheme();
+                }
+            };
+            using var session = lifetime.Attach(new AiPreview(vm), []);
+            Assert.NotNull(appRoot);
+            Pump(platform, appRoot!, 12);
+
+            Click(window, appRoot!.RootElement.ByClass("ai-model-chip"));
+            Pump(platform, appRoot!, 6);
+            var menu = appRoot.RootElement.ByClass("ai-model-menu");
+            var items = menu.CollectByClass("ai-model-item");
+            Assert.True(items.Count >= 2, "菜单应列出全部启用模型");
+            Assert.All(items, item =>
+            {
+                Assert.Contains("供应商 A", item.TextContent);
+                Assert.NotNull(item.CollectByClass("ai-model-item-ico").FirstOrDefault());
+            });
+            var activeItem = items.First(item => item.CollectByClass("ai-model-check").Count > 0);
+            Assert.Contains("demo-large", activeItem.TextContent);
+            Assert.Contains("demo-large", appRoot.RootElement.ByClass("ai-model-label").TextContent);
+
+            var other = items.First(item => item.TextContent.Contains("demo-small", StringComparison.Ordinal));
+            Click(window, other);
+            Pump(platform, appRoot!, 6);
+            Assert.Equal("m-small", vm.Ai.ActiveModelId);
+            Assert.Contains("demo-small", appRoot.RootElement.ByClass("ai-model-label").TextContent);
+            Assert.Empty(appRoot.RootElement.CollectByClass("ai-model-menu"));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AiWindow_ModelMenu_OpensWithEnabledModelWithoutActive_AndRequestsSettingsWithoutAny()
+    {
+        var directory = Directory.CreateTempSubdirectory("vex-ai-menu-gate-");
+        try
+        {
+            var vm = CreateVm(directory.FullName);
+            vm.Ai.AddProvider("供应商 A");
+            var providerId = vm.Ai.Providers[0].Id;
+            vm.Ai.UpdateProvider(providerId, "供应商 A", "https://a.example/v1", "sk-a");
+            vm.Ai.AddModel(providerId, "m-large", "demo-large");
+            var platform = new HeadlessPlatform { DefaultScale = 1 };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
+            using var renderer = new SoftwareRenderBackend();
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            UIRoot? appRoot = null;
+            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    appRoot = host.Root;
+                    host.Root.Clock = _clock;
+                    host.UseFluentTheme();
+                }
+            };
+            var preview = new AiPreview(vm);
+            var settingsCalls = 0;
+            preview.View.OpenSettingsRequested += () => settingsCalls++;
+            using var session = lifetime.Attach(preview, []);
+            Assert.NotNull(appRoot);
+            Pump(platform, appRoot!, 12);
+
+            Click(window, appRoot!.RootElement.ByClass("ai-model-chip"));
+            Pump(platform, appRoot!, 6);
+            Assert.NotNull(appRoot.RootElement.ByClass("ai-model-menu"));
+            Click(window, appRoot.RootElement.ByClass("ai-model-chip"));
+            Pump(platform, appRoot!, 6);
+            Assert.Empty(appRoot.RootElement.CollectByClass("ai-model-menu"));
+
+            vm.Ai.RemoveProvider(providerId);
+            Pump(platform, appRoot!, 4);
+            Click(window, appRoot.RootElement.ByClass("ai-model-chip"));
+            Pump(platform, appRoot!, 6);
+            Assert.Empty(appRoot.RootElement.CollectByClass("ai-model-menu"));
+            Assert.Equal(1, settingsCalls);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AiWindow_ModeMenu_FourTiers_PersistAndPlanChipToggles()
+    {
+        var directory = Directory.CreateTempSubdirectory("vex-ai-mode-");
+        try
+        {
+            var vm = CreateVm(directory.FullName);
+            SeedActiveProvider(vm, "prov", "供应商 A");
+            var platform = new HeadlessPlatform { DefaultScale = 1 };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
+            using var renderer = new SoftwareRenderBackend();
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            UIRoot? appRoot = null;
+            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    appRoot = host.Root;
+                    host.Root.Clock = _clock;
+                    host.UseFluentTheme();
+                }
+            };
+            using var session = lifetime.Attach(new AiPreview(vm), []);
+            Assert.NotNull(appRoot);
+            Pump(platform, appRoot!, 12);
+
+            Assert.Equal(AiPermissionMode.Auto, vm.Ai.PermissionMode);
+            Click(window, appRoot!.RootElement.CollectByClass("ai-tool-chip")[1]);
+            Pump(platform, appRoot!, 6);
+            Assert.Equal(AiPermissionMode.Plan, vm.Ai.PermissionMode);
+            var planChip = appRoot.RootElement.CollectByClass("ai-tool-chip")[1];
+            Assert.Contains("on", planChip.GetAttribute("class") ?? string.Empty, StringComparison.Ordinal);
+            var stored = Vex.Core.Services.AppSettingsStore.Shared.Current;
+            Assert.Equal("plan", stored.AiPermissionMode);
+
+            Click(window, appRoot.RootElement.CollectByClass("ai-tool-chip")[0]);
+            Pump(platform, appRoot!, 6);
+            var items = appRoot.RootElement.CollectByClass("ai-mode-item");
+            Assert.Equal(4, items.Count);
+            Assert.All(items, item => Assert.NotNull(item.CollectByClass("ai-mode-desc").FirstOrDefault()));
+            var onItem = items.First(item => item.CollectByClass("ai-model-check").Count > 0);
+            Assert.Contains("计划模式", onItem.TextContent);
+
+            Click(window, items.First(item => item.TextContent.Contains("完全访问", StringComparison.Ordinal)));
+            Pump(platform, appRoot!, 6);
+            Assert.Equal(AiPermissionMode.FullAccess, vm.Ai.PermissionMode);
+            Assert.Empty(appRoot.RootElement.CollectByClass("ai-mode-menu"));
+            Assert.Equal("full", Vex.Core.Services.AppSettingsStore.Shared.Current.AiPermissionMode);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AiWindow_Enter_SubmitsAndShiftEnterKeepsLine()
+    {
+        var directory = Directory.CreateTempSubdirectory("vex-ai-enter-");
+        try
+        {
+            var vm = CreateVm(directory.FullName);
+            SeedActiveProvider(vm, "prov", "供应商 A");
+            var stub = new StubAiClient();
+            vm.Ai.UseClient(stub);
+            var platform = new HeadlessPlatform { DefaultScale = 1 };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
+            using var renderer = new SoftwareRenderBackend();
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            UIRoot? appRoot = null;
+            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    appRoot = host.Root;
+                    host.Root.Clock = _clock;
+                    host.UseFluentTheme();
+                }
+            };
+            var preview = new AiPreview(vm);
+            using var session = lifetime.Attach(preview, []);
+            Assert.NotNull(appRoot);
+            Pump(platform, appRoot!, 12);
+
+            preview.View.SetInput("你好");
+            Pump(platform, appRoot!, 4);
+            Click(window, appRoot!.RootElement.ByClass("ai-input"));
+            Pump(platform, appRoot!, 4);
+            window.TypeKey(PhysicalKey.Enter);
+            Pump(platform, appRoot!, 6);
+            Assert.True(vm.Ai.Messages.Count >= 2, "回车应提交消息");
+            Assert.Equal("你好", vm.Ai.Messages[^2].Text);
+
+            preview.View.SetInput("第二行");
+            Pump(platform, appRoot!, 4);
+            window.TypeKey(PhysicalKey.Enter, KeyModifiers.Shift);
+            Pump(platform, appRoot!, 6);
+            Assert.True(vm.Ai.Messages.Count == 3,
+                $"count={vm.Ai.Messages.Count} last=[{vm.Ai.Messages[^1].Role}|{vm.Ai.Messages[^1].Text}] prev=[{vm.Ai.Messages[^2].Role}|{vm.Ai.Messages[^2].Text}]");
+            Assert.Equal("你好", vm.Ai.Messages[^2].Text);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AiWindow_SendRound_DimsWhenEmptyAndSendsWithText()
+    {
+        var directory = Directory.CreateTempSubdirectory("vex-ai-send-");
+        try
+        {
+            var vm = CreateVm(directory.FullName);
+            SeedActiveProvider(vm, "prov", "供应商 A");
+            var stub = new StubAiClient();
+            vm.Ai.UseClient(stub);
+            var platform = new HeadlessPlatform { DefaultScale = 1 };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
+            using var renderer = new SoftwareRenderBackend();
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            UIRoot? appRoot = null;
+            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    appRoot = host.Root;
+                    host.Root.Clock = _clock;
+                    host.UseFluentTheme();
+                }
+            };
+            var preview = new AiPreview(vm);
+            using var session = lifetime.Attach(preview, []);
+            Assert.NotNull(appRoot);
+            Pump(platform, appRoot!, 12);
+
+            var send = appRoot!.RootElement.ByClass("ai-send-round");
+            Assert.Contains("dim", send.GetAttribute("class") ?? string.Empty, StringComparison.Ordinal);
+            var before = vm.Ai.Messages.Count;
+            Click(window, send);
+            Pump(platform, appRoot!, 4);
+            Assert.Equal(before, vm.Ai.Messages.Count);
+
+            preview.View.SetInput("你好");
+            Pump(platform, appRoot!, 4);
+            Assert.DoesNotContain("dim", appRoot.RootElement.ByClass("ai-send-round").GetAttribute("class") ?? string.Empty, StringComparison.Ordinal);
+            Click(window, appRoot.RootElement.ByClass("ai-send-round"));
+            PumpUntil(platform, appRoot!, () => vm.Ai.Messages.Count >= 2 && vm.Ai.Messages[^1].Done, "圆钮应能发送");
+            Assert.Equal("user", vm.Ai.Messages[^2].Role);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AiWindow_StopRound_StopsStreamingAndKeepsPartial()
+    {
+        var directory = Directory.CreateTempSubdirectory("vex-ai-stop-");
+        try
+        {
+            var vm = CreateVm(directory.FullName);
+            SeedActiveProvider(vm, "prov", "供应商 A");
+            vm.Ai.UseClient(new GatedStubClient());
+            var platform = new HeadlessPlatform { DefaultScale = 1 };
+            var window = (HeadlessWindow)platform.CreateWindow(new WindowOptions { Size = new Size(1440, 900) });
+            using var renderer = new SoftwareRenderBackend();
+            var fonts = new FontCollection { SystemFonts = SystemFonts.Default };
+            UIRoot? appRoot = null;
+            var lifetime = new SingleViewApplicationLifetime(window, platform, renderer, new DefaultTextEngine(fonts))
+            {
+                HostConfiguring = host =>
+                {
+                    appRoot = host.Root;
+                    host.Root.Clock = _clock;
+                    host.UseFluentTheme();
+                }
+            };
+            var preview = new AiPreview(vm);
+            using var session = lifetime.Attach(preview, []);
+            Assert.NotNull(appRoot);
+            Pump(platform, appRoot!, 12);
+
+            preview.View.SetInput("讲个长故事");
+            Pump(platform, appRoot!, 4);
+            Click(window, appRoot.RootElement.ByClass("ai-send-round"));
+            PumpUntil(platform, appRoot!, () =>
+            {
+                var streaming = vm.Ai.IsStreaming && vm.Ai.Messages.Count >= 2 && !vm.Ai.Messages[^1].Done;
+                if (!streaming) return false;
+                var stop = appRoot.RootElement.CollectByClass("ai-send-round").FirstOrDefault(el => (el.GetAttribute("class") ?? string.Empty).Contains("stop", StringComparison.Ordinal));
+                return stop is not null;
+            }, "流式中应出现停止圆钮");
+            Assert.Contains("部分输出", vm.Ai.Messages[^1].Text);
+
+            var stopButton = appRoot.RootElement.CollectByClass("ai-send-round").First(el => (el.GetAttribute("class") ?? string.Empty).Contains("stop", StringComparison.Ordinal));
+            Click(window, stopButton);
+            PumpUntil(platform, appRoot!, () => vm.Ai.Messages[^1].Done, "停止后流式应结束");
+            Assert.True(vm.Ai.Messages[^1].Stopped);
+            Assert.Contains("部分输出", vm.Ai.Messages[^1].Text);
+            Assert.NotNull(appRoot.RootElement.ByClass("ai-send-round"));
         }
         finally
         {
