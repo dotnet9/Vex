@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using AwA.Arc;
 using StreamMark.AwAUI;
 using StreamMark.AwAUI.Rendering;
@@ -384,13 +385,56 @@ public sealed partial class PreviewPane
         _press = press;
     }
 
+    private bool _wheelHookWarned;
+
     private void OnPreviewWheel(WheelEvent e)
     {
-        if (!e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control)) return;
+        if (e.Modifiers.HasFlag(AwAUI.Platform.KeyModifiers.Control))
+        {
+            e.PreventDefault();
+            var step = e.DeltaY < 0 ? 10 : -10;
+            var next = Math.Clamp(Vm.ReadingZoom + step, 50, 200);
+            if (next != Vm.ReadingZoom) Vm.SetReadingZoom(next);
+            return;
+        }
+        if (_scrollController is null)
+        {
+            if (!_wheelHookWarned)
+            {
+                _wheelHookWarned = true;
+                CodeWF.Toolkit.Logging.Logger.Warn("[PreviewPane] wheel dropped: reading scroll controller is not hooked");
+            }
+            return;
+        }
+        if (InPreviewBody(e.Target))
+        {
+            var inner = e.Target?.GetScrollContainer();
+            if (inner is not null && !ReferenceEquals(inner, _scrollController)) return;
+        }
         e.PreventDefault();
-        var step = e.DeltaY < 0 ? 10 : -10;
-        var next = Math.Clamp(Vm.ReadingZoom + step, 50, 200);
-        if (next != Vm.ReadingZoom) Vm.SetReadingZoom(next);
+        var offsetX = _scrollController.OffsetX;
+        var before = _scrollController.OffsetY;
+        var target = before + e.DeltaY;
+        if (!float.IsFinite((float)offsetX) || !float.IsFinite((float)target))
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[PreviewPane] wheel ignored on non-finite offset: x={offsetX} target={target}");
+            return;
+        }
+        _scrollController.JumpTo(offsetX, target);
+        var applied = _scrollController.OffsetY;
+        if (Math.Abs(applied - before) <= 0.001 && Math.Abs(target - before) > 0.5)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[PreviewPane] wheel write had no effect: target={target:0.#} offset={applied:0.#}");
+        }
+    }
+
+    private static bool InPreviewBody(Element? target)
+    {
+        for (var node = target; node is not null; node = node.Parent)
+        {
+            if (node.Classes.Contains("preview-body")) return true;
+        }
+        return false;
     }
 
     private void OnLinkClicked(LinkClickedEventArgs args)

@@ -71,7 +71,11 @@ internal sealed class ReadingTableLayout
             return true;
         }
         var changed = false;
-        if (!_formatted && view is not null) changed |= FormatCells(view, host!);
+        if (!_formatted && view is not null)
+        {
+            _formatted = FormatCells(view, host!);
+            changed |= _formatted;
+        }
         var origin = body.GetBoundingClientRect();
         List<Placement>? placements = null;
         var count = 0;
