@@ -186,10 +186,10 @@ jobs:
           mkdir -p /opt/pwsh
           tar -xzf /tmp/pwsh.tar.gz -C /opt/pwsh
           chmod 755 /opt/pwsh/pwsh
+          test -f /opt/pwsh/pwsh.dll || { echo "::error::pwsh.dll missing from tarball"; exit 1; }
           size=$(stat -c%s /opt/pwsh/pwsh)
-          echo "extracted pwsh: $size bytes, mode $(stat -c%A /opt/pwsh/pwsh)"
-          if [ "$size" -le 10000000 ]; then echo "::error::pwsh binary too small: $size bytes (truncated download)"; exit 1; fi
-          echo "exec diag: uid=$(id -u) mount=$(findmnt -no OPTIONS -T /opt/pwsh/pwsh 2>/dev/null || echo '?')"
+          echo "extracted pwsh apphost: $size bytes, mode $(stat -c%A /opt/pwsh/pwsh)"
+          if [ "$size" -lt 60000 ]; then echo "::error::pwsh apphost too small: $size bytes"; exit 1; fi
           if /opt/pwsh/pwsh --version; then
             echo "/opt/pwsh" >> $GITHUB_PATH
           else
