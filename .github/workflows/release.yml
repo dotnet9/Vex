@@ -136,7 +136,7 @@ jobs:
           apt-get update
           pkgs=$(dpkg --get-selections | awk '$2 == "install" { printf "%s/bullseye ", $1 }')
           apt-get -o APT::Get::allow-downgrades=true install -y --no-install-recommends $pkgs
-          apt-get install -y --no-install-recommends git clang zlib1g-dev
+          apt-get install -y --no-install-recommends git clang zlib1g-dev wget ca-certificates
           case "$(uname -m)" in
             x86_64) pwsh_pkg=powershell-7.4.6-linux-x64.tar.gz ;;
             aarch64) pwsh_pkg=powershell-7.4.6-linux-arm64.tar.gz ;;
