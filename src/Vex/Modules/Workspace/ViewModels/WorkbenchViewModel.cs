@@ -2871,6 +2871,86 @@ public sealed class WorkbenchViewModel : ObservableObject
         await SaveAsAsync(Store.FilePath!);
     }
 
+    public async Task<Vex.Core.Import.ImportPreview?> AnalyzeImportAsync(string path)
+    {
+        if (IsGuiding) return null;
+        try
+        {
+            return await Task.Run(() => Vex.Core.Import.ImportService.Analyze(path));
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Import] {Path.GetFileName(path)}: {error.Message}", error);
+            SetStatus(T(Lang.WorkbenchView.ImportFailedFormat, Path.GetFileName(path)));
+            return null;
+        }
+    }
+
+    public async Task<string?> ImportToWorkspaceAsync(Vex.Core.Import.ImportPreview preview)
+    {
+        try
+        {
+            var targetPath = BuildImportTargetPath(preview.SourcePath);
+            var imagePaths = new Dictionary<int, string>();
+            foreach (var image in preview.Images)
+            {
+                imagePaths[image.Index] = await _attachmentService.SaveImageAsync(targetPath, image.Bytes, image.FileName);
+            }
+            var markdown = Vex.Core.Import.ImportService.MergeImages(preview.Markdown, imagePaths);
+            await File.WriteAllTextAsync(targetPath, markdown, new System.Text.UTF8Encoding(false));
+            if (!_rootsService.Roots.Any(root => WorkspaceRootsService.ContainsFile(root.Path, targetPath)))
+            {
+                EnsureWatcher(Path.GetDirectoryName(Path.GetFullPath(targetPath))!);
+            }
+            _recentFiles.Record(targetPath);
+            SetStatus(T(Lang.WorkbenchView.ImportDoneFormat, Path.GetFileName(targetPath)));
+            return targetPath;
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Import] {Path.GetFileName(preview.SourcePath)}: {error.Message}", error);
+            SetStatus(T(Lang.WorkbenchView.ImportFailedFormat, Path.GetFileName(preview.SourcePath)));
+            return null;
+        }
+    }
+
+    private static string BuildImportTargetPath(string sourcePath)
+    {
+        var directory = Path.GetDirectoryName(Path.GetFullPath(sourcePath))!;
+        var baseName = Path.GetFileNameWithoutExtension(sourcePath);
+        var candidate = Path.Combine(directory, baseName + ".md");
+        var suffix = 1;
+        while (File.Exists(candidate))
+        {
+            candidate = Path.Combine(directory, baseName + "-" + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".md");
+            suffix++;
+        }
+        return candidate;
+    }
+
+    public void OpenWithSystemApp(string path)
+    {
+        try
+        {
+            using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = Path.GetFullPath(path),
+                UseShellExecute = true,
+            });
+            if (process is null)
+            {
+                SetStatus(T(Lang.WorkbenchView.ImportOpenExternalFailedFormat, Path.GetFileName(path)));
+                return;
+            }
+            SetStatus(T(Lang.WorkbenchView.ImportOpenedExternalFormat, Path.GetFileName(path)));
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[OpenExternal] {Path.GetFileName(path)}: {error.Message}", error);
+            SetStatus(T(Lang.WorkbenchView.ImportOpenExternalFailedFormat, Path.GetFileName(path)));
+        }
+    }
+
     public async Task SaveAsAsync(string path)
     {
         var previous = Store.FilePath;

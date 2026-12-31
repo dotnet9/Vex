@@ -25,6 +25,7 @@ public sealed partial class FileTreeView
     public string FilterQuery { get; set; } = string.Empty;
     public Action? OpenFolderRequested { get; set; }
     public Action<string>? RemoveRequested { get; set; }
+    public Action<string>? ImportRequested { get; set; }
     public Action<string>? RenameRequested { get; set; }
     public Action<string>? DeleteRequested { get; set; }
     public Action<string>? SaveTemplateRequested { get; set; }
@@ -337,6 +338,26 @@ public sealed partial class FileTreeView
         }
     }
 
+    private void ImportFromMenu()
+    {
+        var path = _menuPath.Value;
+        CloseContextMenu();
+        if (path.Length > 0 && File.Exists(path))
+        {
+            ImportRequested?.Invoke(path);
+        }
+    }
+
+    private void OpenExternalFromMenu()
+    {
+        var path = _menuPath.Value;
+        CloseContextMenu();
+        if (path.Length > 0 && File.Exists(path))
+        {
+            Vm.OpenWithSystemApp(path);
+        }
+    }
+
     private void SaveTemplateFromMenu()
     {
         var path = _menuPath.Value;
@@ -393,9 +414,21 @@ public sealed partial class FileTreeView
 
     private void OnTreeSelected(object? key)
     {
-        if (key is string path && File.Exists(path) && DocumentStore.IsMarkdownFile(path))
+        if (key is not string path || !File.Exists(path))
+        {
+            return;
+        }
+        if (DocumentStore.IsMarkdownFile(path))
         {
             Vm.RequestOpen(path);
+        }
+        else if (Vex.Core.Import.ImportService.IsImportCandidate(path))
+        {
+            ImportRequested?.Invoke(path);
+        }
+        else if (Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            Vm.OpenWithSystemApp(path);
         }
     }
 

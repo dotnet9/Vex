@@ -211,7 +211,8 @@ public static class Commands
         var from = Path.GetExtension(input).ToLowerInvariant();
         var to = Path.GetExtension(output).ToLowerInvariant();
         if ((from, to) is not ((".md" or ".markdown" or ".mdown" or ".txt", ".html" or ".htm" or ".png" or ".docx" or ".pdf" or ".pptx") or
-            (".html" or ".htm", ".md" or ".markdown"))) return Invalid();
+            (".html" or ".htm", ".md" or ".markdown") or
+            (".docx", ".md" or ".markdown"))) return Invalid();
         if (!File.Exists(input)) throw new FileNotFoundException(null, input);
         if (File.Exists(output) && !overwrite)
         {
@@ -225,6 +226,21 @@ public static class Commands
         {
             switch (to)
             {
+                case ".md" or ".markdown" when from is ".docx":
+                    {
+                        var preview = Vex.Core.Import.ImportService.Analyze(input);
+                        var imagePaths = new System.Collections.Generic.Dictionary<int, string>();
+                        foreach (var image in preview.Images)
+                        {
+                            var assetsDirectory = Path.Combine(directory, "assets");
+                            Directory.CreateDirectory(assetsDirectory);
+                            var assetPath = Path.Combine(assetsDirectory, image.FileName);
+                            File.WriteAllBytes(assetPath, image.Bytes);
+                            imagePaths[image.Index] = "assets/" + image.FileName;
+                        }
+                        File.WriteAllText(temp, Vex.Core.Import.ImportService.MergeImages(preview.Markdown, imagePaths), new System.Text.UTF8Encoding(false));
+                        break;
+                    }
                 case ".md":
                 case ".markdown":
                     File.WriteAllText(temp, new HtmlPasteConverter().Convert(File.ReadAllText(input)));

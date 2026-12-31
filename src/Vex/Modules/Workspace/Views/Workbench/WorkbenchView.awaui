@@ -78,7 +78,7 @@
                 </div>
                 @if (string.IsNullOrWhiteSpace(_searchQuery.Value) || _searchBody.Value is false)
                 {
-                    <FileTreeView Vm="@Vm" SelectedPath="@Vm.FilePath" LanguageVersion="@Vm.LanguageVersion" ListMode="@_fileListMode.Value" FilterQuery="@_searchQuery.Value" RemoveRequested="RequestRemoveRoot" RenameRequested="RequestRename" DeleteRequested="RequestDelete" SaveTemplateRequested="SaveTemplateForFile" OpenFolderRequested="() => _ = OpenFolderAsync()" />
+                    <FileTreeView Vm="@Vm" SelectedPath="@Vm.FilePath" LanguageVersion="@Vm.LanguageVersion" ListMode="@_fileListMode.Value" FilterQuery="@_searchQuery.Value" RemoveRequested="RequestRemoveRoot" ImportRequested="ImportFromTree" RenameRequested="RequestRename" DeleteRequested="RequestDelete" SaveTemplateRequested="SaveTemplateForFile" OpenFolderRequested="() => _ = OpenFolderAsync()" />
                 }
                 else if (_searchResults?.State.Value is { Length: > 0 } results)
                 {
@@ -254,6 +254,37 @@
                             <Button Class="dlg-btn guard-discard" @onclick="DiscardAndOpenAsync">@T(Lang.WorkbenchView.DialogDiscardAndSwitch)</Button>
                         </span>
                         <Button Class="dlg-btn guard-cancel" @onclick="CancelGuardOpen">@T(Lang.WorkbenchView.Cancel)</Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (_importPreview.Value is { } importPreview)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="dialog" aria-modal="true">
+                <DialogScope Cancel="CancelImport" />
+                <div class="dlg-body">
+                    <text class="dlg-heading">@T(Lang.WorkbenchView.ImportTitle)</text>
+                    <text class="dlg-msg">@string.Format(T(Lang.WorkbenchView.ImportConfirmFormat), System.IO.Path.GetFileName(importPreview.SourcePath))</text>
+                    @if (importPreview.Images.Count > 0)
+                    {
+                        <text class="dlg-msg">@string.Format(T(Lang.WorkbenchView.ImportImagesFormat), importPreview.Images.Count)</text>
+                    }
+                    @if (importPreview.LostImages > 0)
+                    {
+                        <text class="dlg-msg">@string.Format(T(Lang.WorkbenchView.ImportLossFormat), importPreview.LostImages)</text>
+                    }
+                    @if (importPreview.LostColors > 0)
+                    {
+                        <text class="dlg-msg">@string.Format(T(Lang.WorkbenchView.ImportColorLossFormat), importPreview.LostColors)</text>
+                    }
+                    <text class="dlg-path">@importPreview.SourcePath</text>
+                    <div class="dlg-actions split">
+                        <span>
+                            <Button Class="dlg-btn primary import-confirm" @onclick="ConfirmImport">@T(Lang.WorkbenchView.ImportConfirmButton)</Button>
+                        </span>
+                        <Button Class="dlg-btn guard-cancel" @onclick="CancelImport">@T(Lang.WorkbenchView.Cancel)</Button>
                     </div>
                 </div>
             </div>

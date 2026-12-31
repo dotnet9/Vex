@@ -60,6 +60,7 @@ public sealed partial class WorkbenchView
     private readonly State<float> _sidebarWidth = new(226f);
     private readonly State<bool> _conflictVisible = new(false);
     private readonly State<bool> _openGuardVisible = new(false);
+    private readonly State<Vex.Core.Import.ImportPreview?> _importPreview = new(null);
     private readonly State<bool> _draftPreviewVisible = new(false);
     private ObservableStateAdapter<long>? _draftDetectionAdapter;
     private State<long>? _draftDetection;
@@ -573,6 +574,37 @@ public sealed partial class WorkbenchView
         _pendingTransition = null;
         _guardMessage = string.Empty;
         _openGuardVisible.Value = false;
+    }
+
+    private async Task RequestImportAsync(string path)
+    {
+        var preview = await Vm.AnalyzeImportAsync(path);
+        if (preview is not null)
+        {
+            _importPreview.Value = preview;
+        }
+    }
+
+    private void ImportFromTree(string path) => _ = RequestImportAsync(path);
+
+    private void CancelImport()
+    {
+        _importPreview.Value = null;
+    }
+
+    private void ConfirmImport()
+    {
+        var preview = _importPreview.Value;
+        _importPreview.Value = null;
+        if (preview is null) return;
+        _ = OnWorkbench(async () =>
+        {
+            var markdownPath = await Vm.ImportToWorkspaceAsync(preview);
+            if (markdownPath is not null)
+            {
+                await Vm.OpenPathAsync(markdownPath);
+            }
+        });
     }
 
     private void RequestRemoveRoot(string path)

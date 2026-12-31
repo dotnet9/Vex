@@ -10,6 +10,7 @@ public sealed class FileNode
     public string Name { get; init; } = string.Empty;
     public string FullPath { get; init; } = string.Empty;
     public bool IsDirectory { get; init; }
+    public bool IsDocument { get; init; }
     public DateTimeOffset LastWriteTime { get; init; }
     public DateTimeOffset CreationTime { get; init; }
     public IReadOnlyList<FileNode> Children { get; init; } = [];
@@ -39,7 +40,7 @@ public sealed class FileTreeService
     {
         if (node.IsDirectory is false)
         {
-            return 1;
+            return node.IsDocument ? 1 : 0;
         }
         var total = 0;
         foreach (var child in node.Children)
@@ -91,7 +92,7 @@ public sealed class FileTreeService
             {
                 continue;
             }
-            if (!DocumentStore.IsMarkdownFile(file.Name))
+            if (!DocumentStore.IsMarkdownFile(file.Name) && !DocumentStore.IsAttachmentFile(file.Name))
             {
                 continue;
             }
@@ -111,6 +112,7 @@ public sealed class FileTreeService
                     Name = entry.Name,
                     FullPath = entry.Info.FullName,
                     IsDirectory = false,
+                    IsDocument = DocumentStore.IsMarkdownFile(entry.Name),
                     LastWriteTime = new DateTimeOffset(entry.Info.LastWriteTimeUtc),
                     CreationTime = new DateTimeOffset(entry.Info.CreationTimeUtc),
                     Children = [],

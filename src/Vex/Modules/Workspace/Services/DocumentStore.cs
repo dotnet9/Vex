@@ -138,6 +138,12 @@ public sealed class DocumentStore
         return SupportedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
     }
 
+    public static bool IsAttachmentFile(string path)
+    {
+        var extension = Path.GetExtension(path).ToLowerInvariant();
+        return extension is ".html" or ".htm" or ".docx" or ".pdf";
+    }
+
     public async Task<DocumentSnapshot> OpenAsync(string path, bool reload = false, string? reviewed = null,
         Encoding? selectedEncoding = null)
     {

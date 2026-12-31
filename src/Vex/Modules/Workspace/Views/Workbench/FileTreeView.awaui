@@ -40,6 +40,14 @@
             @if (_menuIsFile.Value)
             {
                 <div class="menu-item" @onclick="() => OpenFromMenu()">@T(Lang.FileTreeView.OpenFile)</div>
+                @if (Vex.Core.Import.ImportService.IsImportCandidate(_menuPath.Value))
+                {
+                    <div class="menu-item" @onclick="ImportFromMenu">@T(Lang.FileTreeView.ImportAsMarkdown)</div>
+                }
+                @if (_menuPath.Value.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                {
+                    <div class="menu-item" @onclick="OpenExternalFromMenu">@T(Lang.FileTreeView.OpenExternal)</div>
+                }
                 <div class="menu-item" @onclick="() => RenameFromMenu()">@T(Lang.FileTreeView.Rename)</div>
                 <div class="menu-item" @onclick="() => DeleteFromMenu()">@T(Lang.FileTreeView.MenuDeleteDocument)</div>
                 <div class="menu-item" @onclick="() => SaveTemplateFromMenu()">@T(Lang.FileTreeView.TemplateSaveAsMenu)</div>
