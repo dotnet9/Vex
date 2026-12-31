@@ -456,8 +456,13 @@ public sealed class WorkbenchViewModel : ObservableObject
     public Task WriteExportAsync(string format, string outputPath, bool? dark = null, PptxExportMode pptxMode = PptxExportMode.Image)
     {
         var document = new MarkdownExportDocument(Store.Markdown, Store.FilePath);
-        var css = format == "html" && HtmlTypographyExport ? _typographyService.BuildExportCss(TypographyKey, dark ?? ThemeService.Theme == "dark") : null;
-        return ExportService.ExportAsync(document, format, outputPath, css, BuildExportStyle(dark), WatermarkExport(), pptxMode);
+        var isDark = dark ?? ThemeService.IsDark;
+        var css = format == "html" && HtmlTypographyExport ? _typographyService.BuildExportCss(TypographyKey, isDark) : null;
+        var (metricsSize, metricsLeading) = _typographyService.ReadingMetrics(TypographyKey, ThemeService.MarkdownDensity);
+        var markdownStyle = format is "png" or "pdf" or "pptx"
+            ? _typographyService.BuildMarkdownStyle(TypographyKey, isDark, metricsSize, metricsLeading)
+            : null;
+        return ExportService.ExportAsync(document, format, outputPath, css, BuildExportStyle(dark), WatermarkExport(), pptxMode, markdownStyle, isDark);
     }
 
     private MarkdownExportStyle BuildExportStyle(bool? dark)

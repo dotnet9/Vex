@@ -79,7 +79,9 @@ public static class MarkdownDocumentExporter
         string savePath,
         MarkdownExportStyle? style = null,
         MarkdownWatermarkOptions? watermark = null,
-        PptxExportMode pptxMode = PptxExportMode.Image)
+        PptxExportMode pptxMode = PptxExportMode.Image,
+        object? markdownStyle = null,
+        bool dark = false)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(savePath);
@@ -87,16 +89,16 @@ public static class MarkdownDocumentExporter
         switch (kind)
         {
             case ExportKind.Png:
-                ExportPng(document, savePath, style, null, watermark);
+                ExportPng(document, savePath, style, null, watermark, markdownStyle);
                 break;
             case ExportKind.Word:
                 ExportWord(document, savePath, style, watermark);
                 break;
             case ExportKind.Pdf:
-                MarkdownPdfRenderer.Render(document, savePath, style, watermark);
+                MarkdownPdfRenderer.Render(document, savePath, style, watermark, markdownStyle, dark);
                 break;
             case ExportKind.PowerPoint:
-                MarkdownPptxExporter.Export(document, savePath, style, pptxMode, watermark);
+                MarkdownPptxExporter.Export(document, savePath, style, pptxMode, watermark, markdownStyle, dark);
                 break;
             case ExportKind.Html:
                 throw new NotSupportedException($"Export kind {kind} is not available in Vex.Export.");
@@ -120,12 +122,13 @@ public static class MarkdownDocumentExporter
         string path,
         MarkdownExportStyle? style = null,
         MarkdownPngExportOptions? options = null,
-        MarkdownWatermarkOptions? watermark = null)
+        MarkdownWatermarkOptions? watermark = null,
+        object? markdownStyle = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
-        MarkdownPngRenderer.Render(document, path, style, options, watermark);
+        MarkdownPngRenderer.Render(document, path, style, options, watermark, markdownStyle);
     }
 
     public static void ExportWord(MarkdownExportDocument document, string path, MarkdownExportStyle? style = null, MarkdownWatermarkOptions? watermark = null)

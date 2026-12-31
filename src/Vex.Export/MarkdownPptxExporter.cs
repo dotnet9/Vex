@@ -44,12 +44,15 @@ public static class MarkdownPptxExporter
         string path,
         MarkdownExportStyle? exportStyle = null,
         PptxExportMode mode = PptxExportMode.Image,
-        MarkdownWatermarkOptions? watermark = null)
+        MarkdownWatermarkOptions? watermark = null,
+        object? markdownStyle = null,
+        bool dark = false)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
         var style = exportStyle ?? MarkdownExportStyle.Resolve(null, null);
+        var styleOverride = MarkdownPngRenderer.AsMarkdownStyle(markdownStyle);
         var fallbackTitle = Path.GetFileNameWithoutExtension(document.FileName);
         var slides = MarkdownSlideSlicer.Create(document.Markdown, fallbackTitle);
         var media = new List<byte[]>();
@@ -57,7 +60,7 @@ public static class MarkdownPptxExporter
         foreach (var slide in slides)
         {
             var builtSlide = mode == PptxExportMode.Image
-                ? BuildImageSlide(slide, document, style, watermark, media)
+                ? BuildImageSlide(slide, document, style, watermark, media, styleOverride, dark)
                 : BuildTextSlide(slide, document, style, media);
             built.Add(builtSlide);
         }
@@ -69,20 +72,23 @@ public static class MarkdownPptxExporter
         MarkdownExportDocument document,
         MarkdownExportStyle style,
         MarkdownWatermarkOptions? watermark,
-        List<byte[]> media)
+        List<byte[]> media,
+        StreamMark.AwAUI.Rendering.MarkdownStyle? markdownStyle,
+        bool dark)
     {
         var options = new MarkdownPngExportOptions
         {
             Width = (int)SlideWidthLogical,
             Height = (int)SlideHeightLogical,
             Scale = SlideRenderScale,
-            DarkTheme = false,
+            DarkTheme = dark,
             TrimToContent = false,
             Title = slide.Title
         };
         using var content = MarkdownPngRenderer.RenderFrame(
             new MarkdownExportDocument(slide.Content, document.FilePath),
-            style, options, (int)SlideWidthLogical, (int)SlideHeightLogical, SlideRenderScale, watermark: watermark);
+            style, options, (int)SlideWidthLogical, (int)SlideHeightLogical, SlideRenderScale, watermark: watermark,
+            markdownStyle: markdownStyle);
         media.Add(EncodeCanvas(content, style));
         var name = $"image{media.Count}.png";
         var shapes = Picture(2, "rId2", 0, 0, SlideWidthEmu, SlideHeightEmu);
@@ -532,25 +538,34 @@ public static class MarkdownPptxExporter
         host.Mount(root);
         window.Show();
         host.RequestFrame();
-        for (var frame = 0; frame < 8; frame++)
-        {
-            clock.Advance(platform.FrameInterval);
-            platform.RunFrame();
-        }
-        var source = window.Framebuffer ?? throw new InvalidOperationException();
-        var bitmap = new Bitmap(new AwAUI.PixelSize(source.Width, source.Height), source.Format);
+        byte[] png;
         try
         {
-            for (var y = 0; y < bitmap.Height; y++)
+            for (var frame = 0; frame < 8; frame++)
             {
-                source.GetRow(y).CopyTo(bitmap.GetRow(y));
+                clock.Advance(platform.FrameInterval);
+                platform.RunFrame();
             }
-            return PngCodec.Encode(bitmap);
+            var source = window.Framebuffer ?? throw new InvalidOperationException();
+            var bitmap = new Bitmap(new AwAUI.PixelSize(source.Width, source.Height), source.Format);
+            try
+            {
+                for (var y = 0; y < bitmap.Height; y++)
+                {
+                    source.GetRow(y).CopyTo(bitmap.GetRow(y));
+                }
+                png = PngCodec.Encode(bitmap);
+            }
+            finally
+            {
+                bitmap.Dispose();
+            }
         }
         finally
         {
-            bitmap.Dispose();
+            window.Dispose();
         }
+        return png;
     }
 
     private static void WritePackage(string path, List<PptxSlide> slides, List<byte[]> media)

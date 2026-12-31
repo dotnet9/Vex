@@ -10,7 +10,10 @@ internal static class MarkdownPdfRenderer
     private const int Width = 900;
     private const int Height = 1280;
 
-    public static void Render(MarkdownExportDocument document, string path, MarkdownExportStyle? style, MarkdownWatermarkOptions? watermark = null)
+    public static void Render(MarkdownExportDocument document, string path, MarkdownExportStyle? style,
+        MarkdownWatermarkOptions? watermark = null,
+        object? markdownStyle = null,
+        bool dark = false)
     {
         var destination = Path.GetFullPath(path);
         Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
@@ -18,7 +21,8 @@ internal static class MarkdownPdfRenderer
         try
         {
             var text = new PdfTextLayer();
-            using var frame = MarkdownPngRenderer.RenderFrame(document, style, new MarkdownPngExportOptions(), Width, Height, 1, text, watermark);
+            var options = new MarkdownPngExportOptions { DarkTheme = dark };
+            using var frame = MarkdownPngRenderer.RenderFrame(document, style, options, Width, Height, 1, text, watermark, MarkdownPngRenderer.AsMarkdownStyle(markdownStyle));
             using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write))
                 Write(output, frame, text, style);
             File.Move(temporary, destination, true);

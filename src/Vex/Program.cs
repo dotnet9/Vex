@@ -22,6 +22,7 @@ public static class Program
         {
             Vex.Core.Export.CliExportHooks.EnableHighlighting = VexHost.EnableExportHighlighting;
             Vex.Core.Export.CliExportHooks.ResolveStyle = VexHost.ResolveCliStyle;
+            Vex.Core.Export.CliExportHooks.ResolveMarkdownStyle = VexHost.ResolveCliMarkdownStyle;
             return Vex.Cli.Commands.Run(args);
         }
         if (args is ["--verify-runtime", var runtimeDirectory])

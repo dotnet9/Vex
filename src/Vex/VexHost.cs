@@ -56,6 +56,20 @@ public static class VexHost
             : typography.BuildPlatformExportStyle(key, "normal");
     }
 
+    public static StreamMark.AwAUI.Rendering.MarkdownStyle? ResolveCliMarkdownStyle(string? variant)
+    {
+        var catalogPath = Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json");
+        if (!File.Exists(catalogPath)) return null;
+        var typography = new Vex.Modules.Appearance.Services.TypographyService(catalogPath);
+        var key = variant is null
+            ? typography.Themes.FirstOrDefault()?.Key
+            : typography.Themes.FirstOrDefault(item =>
+                string.Equals(item.Key, variant, StringComparison.OrdinalIgnoreCase))?.Key;
+        if (key is null) return null;
+        var (size, leading) = typography.ReadingMetrics(key, "normal");
+        return typography.BuildMarkdownStyle(key, dark: false, size, leading);
+    }
+
     public static void Configure(UIHost host)
     {
         host.UseFluentTheme();

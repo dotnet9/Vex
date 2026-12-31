@@ -25,7 +25,8 @@ public static class MarkdownPngRenderer
         string path,
         MarkdownExportStyle? exportStyle = null,
         MarkdownPngExportOptions? options = null,
-        MarkdownWatermarkOptions? watermark = null)
+        MarkdownWatermarkOptions? watermark = null,
+        object? markdownStyle = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -41,7 +42,7 @@ public static class MarkdownPngRenderer
         var temporaryPath = $"{fullPath}.{Guid.NewGuid():N}.tmp";
         try
         {
-            using var frame = RenderFrame(document, exportStyle, options, width, height, scale, watermark: watermark);
+            using var frame = RenderFrame(document, exportStyle, options, width, height, scale, watermark: watermark, markdownStyle: AsMarkdownStyle(markdownStyle));
             using var trimmed = options.TrimToContent
                 ? TrimBottomPadding(frame, options.DarkTheme ? "#202020" : style.PageBackgroundColor, (int)Math.Round(24 * scale))
                 : frame;
@@ -57,6 +58,9 @@ public static class MarkdownPngRenderer
         }
     }
 
+    internal static StreamMark.AwAUI.Rendering.MarkdownStyle? AsMarkdownStyle(object? value) =>
+        value as StreamMark.AwAUI.Rendering.MarkdownStyle;
+
     internal static Bitmap RenderFrame(
         MarkdownExportDocument document,
         MarkdownExportStyle? exportStyle,
@@ -65,7 +69,8 @@ public static class MarkdownPngRenderer
         int height,
         double scale,
         PdfTextLayer? textLayer = null,
-        MarkdownWatermarkOptions? watermark = null)
+        MarkdownWatermarkOptions? watermark = null,
+        StreamMark.AwAUI.Rendering.MarkdownStyle? markdownStyle = null)
     {
         var style = exportStyle ?? MarkdownExportStyle.Resolve(null, null);
         if (Math.Ceiling(width * scale) * Math.Ceiling(height * scale) > 64_000_000)
@@ -119,6 +124,10 @@ public static class MarkdownPngRenderer
                 (options.DarkTheme ? "#202020" : style.PageBackgroundColor) + ";",
             Children = [markdown]
         };
+        if (markdownStyle is not null)
+        {
+            markdown.StyleOverride = markdownStyle;
+        }
         var root = watermark is { Enabled: true }
             ? new Div
             {
@@ -185,6 +194,10 @@ public static class MarkdownPngRenderer
             CodeWF.Toolkit.Logging.Logger.Warn($"[Export] {error}", error);
             bitmap.Dispose();
             throw;
+        }
+        finally
+        {
+            window.Dispose();
         }
     }
 
