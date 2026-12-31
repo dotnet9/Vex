@@ -170,7 +170,7 @@
                             <circle cx="18" cy="6" r="3" />
                             <path d="M6 3v12M18 9a9 9 0 0 1-9 9" />
                         </svg>
-                        <TextBox Class="git-filter-input git-compare" IsEnabled="false" Watermark="@T(Lang.GitPane.GitCompareBranchPlaceholder)" AriaLabel="@T(Lang.GitPane.GitCompareBranchLabel)" />
+                        <TextBox Class="git-filter-input git-compare" Disabled="true" Watermark="@T(Lang.GitPane.GitCompareBranchPlaceholder)" AriaLabel="@T(Lang.GitPane.GitCompareBranchLabel)" />
                     </div>
                     <div class="git-list">
                         @if (Vm.Git.History.Count > 0)
