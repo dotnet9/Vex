@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using AwAUI.Themes.Fluent;
 using AwAUI.UI;
 
@@ -39,6 +40,20 @@ public static class VexHost
     {
         AwA.Arc.ArcHighlighting.Enable();
         Vex.Core.Export.ExportService.CodeHighlighter = Vex.Services.CodeHighlightHtmlExporter.Highlight;
+    }
+
+    public static Vex.Export.MarkdownExportStyle? ResolveCliStyle(string? variant)
+    {
+        var catalogPath = Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json");
+        if (!File.Exists(catalogPath)) return variant is null ? null : Vex.Export.MarkdownExportStyle.Resolve(variant, null);
+        var typography = new Vex.Modules.Appearance.Services.TypographyService(catalogPath);
+        var key = variant is null
+            ? typography.Themes.FirstOrDefault()?.Key
+            : typography.Themes.FirstOrDefault(item =>
+                string.Equals(item.Key, variant, StringComparison.OrdinalIgnoreCase))?.Key;
+        return key is null
+            ? variant is null ? null : Vex.Export.MarkdownExportStyle.Resolve(variant, null)
+            : typography.BuildPlatformExportStyle(key, "normal");
     }
 
     public static void Configure(UIHost host)

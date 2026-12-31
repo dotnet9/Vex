@@ -20,6 +20,8 @@ public static class Program
         }
         if (args is ["git" or "convert" or "export" or "wechat" or "--git-run" or "--help" or "-h" or "--version" or "version", ..] or ["new", _])
         {
+            Vex.Core.Export.CliExportHooks.EnableHighlighting = VexHost.EnableExportHighlighting;
+            Vex.Core.Export.CliExportHooks.ResolveStyle = VexHost.ResolveCliStyle;
             return Vex.Cli.Commands.Run(args);
         }
         if (args is ["--verify-runtime", var runtimeDirectory])

@@ -40,7 +40,7 @@ public static class Commands
             if (args is ["git", .. var git]) return RunGit(git);
             if (args is ["convert", _, _] or ["convert", _, _, "--force"])
             {
-                VexHost.EnableExportHighlighting();
+                Vex.Core.Export.CliExportHooks.EnableHighlighting?.Invoke();
                 return ConvertFile(args[1], args[2], args.Length == 4);
             }
             if (args is ["export", var input, .. var options]) return ExportWithHighlighting(input, options, Export);
@@ -139,7 +139,7 @@ public static class Commands
 
     private static int ExportWithHighlighting(string input, string[] options, Func<string, string[], int> exporter)
     {
-        VexHost.EnableExportHighlighting();
+        Vex.Core.Export.CliExportHooks.EnableHighlighting?.Invoke();
         return exporter(input, options);
     }
 
@@ -188,19 +188,9 @@ public static class Commands
         return 0;
     }
 
-    private static MarkdownExportStyle? ResolveCliExportStyle(string? variant)
-    {
-        var catalogPath = Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json");
-        if (!File.Exists(catalogPath)) return variant is null ? null : MarkdownExportStyle.Resolve(variant, null);
-        var typography = new Vex.Modules.Appearance.Services.TypographyService(catalogPath);
-        var key = variant is null
-            ? typography.Themes.FirstOrDefault()?.Key
-            : typography.Themes.FirstOrDefault(item =>
-                string.Equals(item.Key, variant, StringComparison.OrdinalIgnoreCase))?.Key;
-        return key is null
-            ? variant is null ? null : MarkdownExportStyle.Resolve(variant, null)
-            : typography.BuildPlatformExportStyle(key, "normal");
-    }
+    private static MarkdownExportStyle? ResolveCliExportStyle(string? variant) =>
+        Vex.Core.Export.CliExportHooks.ResolveStyle?.Invoke(variant)
+            ?? (variant is null ? null : MarkdownExportStyle.Resolve(variant, null));
 
     private static int ConvertFile(string input, string output, bool overwrite, Vex.Export.PptxExportMode pptxMode = Vex.Export.PptxExportMode.Image)
     {
