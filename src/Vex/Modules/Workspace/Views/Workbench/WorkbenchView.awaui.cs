@@ -2465,9 +2465,17 @@ public sealed partial class WorkbenchView
 
     private void FinishExport(string target)
     {
-        if (Vm.ExportOpenAfter && !Vex.Core.Shell.ShellOpenService.Open(target))
+        if (Vm.ExportOpenAfter)
         {
-            CodeWF.Toolkit.Logging.Logger.Warn($"[Export.Open] 无法打开导出文件：{target}");
+            if (!Vex.Core.Shell.ShellOpenService.Open(target))
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[Export.Open] 无法打开导出文件：{target}");
+            }
+            return;
+        }
+        if (!Vex.Core.Shell.ShellOpenService.Locate(target))
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Export.Locate] 无法在资源管理器中定位导出文件：{target}");
         }
     }
 
