@@ -212,8 +212,8 @@ public sealed class FileTreeTests : IDisposable
         }
         var foldOffsets = folderRows.Select(row => Offset(row, "folder-fold-ico")).ToList();
         var iconOffsets = fileRows.Select(row => Offset(row, "file-icon")).ToList();
-        Assert.All(foldOffsets, offset => Assert.InRange(offset, 28.5f, 29.5f));
-        Assert.All(iconOffsets, offset => Assert.InRange(offset, 25.5f, 26.5f));
+        Assert.All(foldOffsets, offset => Assert.InRange(offset, 21.5f, 22.5f));
+        Assert.All(iconOffsets, offset => Assert.InRange(offset, 18.5f, 19.5f));
     }
 
     private static float Offset(Element row, string cls) =>
