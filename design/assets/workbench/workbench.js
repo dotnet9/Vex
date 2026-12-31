@@ -1687,6 +1687,9 @@
       "export-docx": function (action, item) {
         instant.finish(); refreshNow(); VexWatermark.preview('Word · ' + docs[state.doc].name, $('markdown-preview').innerHTML);
       },
+      "export-pptx": function (action, item) {
+        instant.finish(); refreshNow(); openLayer('pptx');
+      },
       "export-pdf": function (action, item) {
         instant.finish(); refreshNow(); VexWatermark.preview('PDF · ' + docs[state.doc].name,$('markdown-preview').innerHTML);
       },
@@ -2109,6 +2112,14 @@
   if ($('err-retry')) $('err-retry').onclick = function () {
     $('layer-error').querySelector('[data-close]').click();
     VexProto.handleAction('export-pdf');
+  };
+  if ($('pptx-mode-image')) $('pptx-mode-image').onclick = function () {
+    $('layer-pptx').querySelector('[data-close]').click();
+    VexWatermark.preview('PPT 图片版 · ' + docs[state.doc].name, $('markdown-preview').innerHTML);
+  };
+  if ($('pptx-mode-text')) $('pptx-mode-text').onclick = function () {
+    $('layer-pptx').querySelector('[data-close]').click();
+    VexWatermark.preview('PPT 文本版 · ' + docs[state.doc].name, $('markdown-preview').innerHTML);
   };
   document.addEventListener('keydown', function (event) {
     if (event.key === 'F6' && !event.isComposing) { event.preventDefault(); startPresentation(); return; }

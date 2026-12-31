@@ -15,9 +15,9 @@ public static class Commands
         vex git [-C <repo>] commit -m <message> (--all | -- <path>...)
         vex git [-C <repo>] push [branch] | pull | branch [<name>]
         vex git [-C <repo>] tag <name> | push-tag <name> | push --tag <name>
-        vex convert <input.md|.markdown|.mdown|.txt> <output.html|.docx|.png|.pdf> [--force]
+        vex convert <input.md|.markdown|.mdown|.txt> <output.html|.docx|.png|.pdf|.pptx> [--force]
         vex convert <input.html|.htm> <output.md|.markdown> [--force]
-        vex export <input.md> [-f html|pdf|docx|png] [-o path] [--force]
+        vex export <input.md> [-f html|pdf|docx|png|pptx] [-o path] [--pptx-mode image|text] [--force]
         vex wechat <input.md> [output.html | -o output.html] [--target wechat|zhihu|juejin] [--theme <typography-key>]
         vex open <path> | new [file.md]
         """;
@@ -84,7 +84,7 @@ public static class Commands
 
     private static int Export(string input, string[] options)
     {
-        string? format = null, output = null;
+        string? format = null, output = null, pptxMode = null;
         var overwrite = false;
         for (var i = 0; i < options.Length; i++)
         {
@@ -98,13 +98,15 @@ public static class Commands
             var value = options[++i];
             if (option is "-f" or "--format" && format is null) format = value.ToLowerInvariant();
             else if (option is "-o" or "--output" && output is null) output = value;
+            else if (option is "--pptx-mode" && pptxMode is null) pptxMode = value.ToLowerInvariant();
             else return Invalid();
         }
         format ??= output is null ? "html" : Path.GetExtension(output).TrimStart('.').ToLowerInvariant();
-        if (format is not ("html" or "pdf" or "docx" or "png")) return Invalid();
+        if (format is not ("html" or "pdf" or "docx" or "png" or "pptx")) return Invalid();
+        if (pptxMode is not null && pptxMode is not ("image" or "text")) return Invalid();
         output ??= Path.ChangeExtension(input, format);
         if (!string.Equals("." + format, Path.GetExtension(output), StringComparison.OrdinalIgnoreCase)) return Invalid();
-        return ConvertFile(input, output, overwrite);
+        return ConvertFile(input, output, overwrite, pptxMode == "text" ? Vex.Export.PptxExportMode.Text : Vex.Export.PptxExportMode.Image);
     }
 
     private static int Invalid()
@@ -200,13 +202,13 @@ public static class Commands
             : typography.BuildPlatformExportStyle(key, "normal");
     }
 
-    private static int ConvertFile(string input, string output, bool overwrite)
+    private static int ConvertFile(string input, string output, bool overwrite, Vex.Export.PptxExportMode pptxMode = Vex.Export.PptxExportMode.Image)
     {
         input = Path.GetFullPath(input);
         output = Path.GetFullPath(output);
         var from = Path.GetExtension(input).ToLowerInvariant();
         var to = Path.GetExtension(output).ToLowerInvariant();
-        if ((from, to) is not ((".md" or ".markdown" or ".mdown" or ".txt", ".html" or ".htm" or ".png" or ".docx" or ".pdf") or
+        if ((from, to) is not ((".md" or ".markdown" or ".mdown" or ".txt", ".html" or ".htm" or ".png" or ".docx" or ".pdf" or ".pptx") or
             (".html" or ".htm", ".md" or ".markdown"))) return Invalid();
         if (!File.Exists(input)) throw new FileNotFoundException(null, input);
         if (File.Exists(output) && !overwrite)
@@ -227,7 +229,7 @@ public static class Commands
                     break;
                 default:
                     var document = new MarkdownExportDocument(File.ReadAllText(input), input);
-                    ExportService.ExportAsync(document, to[1..], temp).GetAwaiter().GetResult();
+                    ExportService.ExportAsync(document, to[1..], temp, watermark: null, pptxMode: pptxMode).GetAwaiter().GetResult();
                     break;
             }
             File.Move(temp, output, overwrite);

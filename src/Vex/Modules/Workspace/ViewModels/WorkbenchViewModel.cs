@@ -324,7 +324,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void SetExportDefaults(string format, string directory, bool openAfter)
     {
-        DefaultExportFormat = format is "html" or "pdf" or "png" or "docx" or "md" ? format : "html";
+        DefaultExportFormat = format is "html" or "pdf" or "png" or "docx" or "md" or "pptx" ? format : "html";
         DefaultExportDirectory = directory is not null && Directory.Exists(directory) ? directory : string.Empty;
         ExportOpenAfter = openAfter;
         PreferencesVersion++;
@@ -453,11 +453,11 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public Task ExportMarkdownAsync(string outputPath) => ExportAsync("md", outputPath);
 
-    public Task WriteExportAsync(string format, string outputPath, bool? dark = null)
+    public Task WriteExportAsync(string format, string outputPath, bool? dark = null, PptxExportMode pptxMode = PptxExportMode.Image)
     {
         var document = new MarkdownExportDocument(Store.Markdown, Store.FilePath);
         var css = format == "html" && HtmlTypographyExport ? _typographyService.BuildExportCss(TypographyKey, dark ?? ThemeService.Theme == "dark") : null;
-        return ExportService.ExportAsync(document, format, outputPath, css, BuildExportStyle(dark), WatermarkExport());
+        return ExportService.ExportAsync(document, format, outputPath, css, BuildExportStyle(dark), WatermarkExport(), pptxMode);
     }
 
     private MarkdownExportStyle BuildExportStyle(bool? dark)
@@ -477,9 +477,9 @@ public sealed class WorkbenchViewModel : ObservableObject
             ? new MarkdownWatermarkOptions(WatermarkText, Writing.Opacity, Writing.Size, Writing.Weight, Writing.Color)
             : null;
 
-    public async Task ExportAsync(string format, string outputPath, bool? dark = null)
+    public async Task ExportAsync(string format, string outputPath, bool? dark = null, PptxExportMode pptxMode = PptxExportMode.Image)
     {
-        await WriteExportAsync(format, outputPath, dark);
+        await WriteExportAsync(format, outputPath, dark, pptxMode);
         SetStatus(T(Lang.WorkbenchViewModel.WorkbenchExportedFormat, Path.GetFileName(outputPath)));
     }
 

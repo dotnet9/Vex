@@ -97,7 +97,8 @@
       { label: '导出', sub: [
         { label: '导出 HTML', action: 'export-html' }, { label: '导出 MD', action: 'export-md' }, { label: '导出 PDF', action: 'export-pdf' },
         { label: '导出 PNG 长图', toast: 'PNG 长图导出（桌面版操作演示）' },
-        { label: '导出 Word（.docx）', toast: 'Word 导出（桌面版操作演示）' }, { sep: true },
+        { label: '导出 Word（.docx）', toast: 'Word 导出（桌面版操作演示）' },
+        { label: '导出 PowerPoint（.pptx）', action: 'export-pptx' }, { sep: true },
         { label: '复制到微信公众号', action: 'copy-wechat' },
         { label: '复制到知乎', action: 'copy-zhihu' },
         { label: '复制到稀土掘金', action: 'copy-juejin' }

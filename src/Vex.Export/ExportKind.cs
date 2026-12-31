@@ -5,5 +5,6 @@ public enum ExportKind
     Png,
     Pdf,
     Word,
-    Html
+    Html,
+    PowerPoint
 }

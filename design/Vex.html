@@ -373,6 +373,20 @@
       </div>
     </div>
 
+    <div class="overlay win-layer" id="layer-pptx" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pptx-title">
+        <div class="mini-titlebar"><span id="pptx-title">导出 PowerPoint（.pptx）</span><span class="caption-btns"><button class="caption-btn close" data-close><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="dialog-content">
+          <p class="dlg-msg">选择 PPT 导出版本：图片版与阅读视图完全一致，文本版可在 PowerPoint 中继续编辑文字。</p>
+          <div class="dlg-actions">
+            <button class="btn primary" id="pptx-mode-image">图片版（高保真）</button>
+            <button class="btn" id="pptx-mode-text">文本版（可编辑）</button>
+            <button class="btn" data-close="已取消 PPT 导出">取消</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
                  
     <div class="overlay win-layer" id="layer-delete" hidden>
       <div class="mini-window" role="dialog" aria-modal="true" aria-labelledby="delete-title" data-l10n-label="删除确认">

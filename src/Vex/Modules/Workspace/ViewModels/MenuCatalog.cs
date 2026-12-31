@@ -79,6 +79,7 @@ public static class MenuCatalog
                 Cmd(source, source.T(Lang.TitleBar.ExportPdf), "file.export-pdf"),
                 Cmd(source, source.T(Lang.TitleBar.MenuExportPng), "file.export-png"),
                 Cmd(source, source.T(Lang.TitleBar.MenuExportWord), "file.export-docx"),
+                Cmd(source, source.T(Lang.TitleBar.MenuExportPptx), "file.export-pptx"),
             ]),
             Sub(source.T(Lang.MenuBar.CopyTo),
             [

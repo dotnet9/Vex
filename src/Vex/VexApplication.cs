@@ -419,6 +419,7 @@ public sealed class VexApplication : Application
         "PNG" => "png",
         "Markdown" => "md",
         "Word" => "docx",
+        "PPTX" => "pptx",
         "HTML" => "html",
         _ => "html",
     };
@@ -429,6 +430,7 @@ public sealed class VexApplication : Application
         "png" => "PNG",
         "md" => "Markdown",
         "docx" => "Word",
+        "pptx" => "PPTX",
         _ => "HTML",
     };
 

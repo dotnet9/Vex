@@ -78,7 +78,8 @@ public static class MarkdownDocumentExporter
         ExportKind kind,
         string savePath,
         MarkdownExportStyle? style = null,
-        MarkdownWatermarkOptions? watermark = null)
+        MarkdownWatermarkOptions? watermark = null,
+        PptxExportMode pptxMode = PptxExportMode.Image)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentException.ThrowIfNullOrWhiteSpace(savePath);
@@ -93,6 +94,9 @@ public static class MarkdownDocumentExporter
                 break;
             case ExportKind.Pdf:
                 MarkdownPdfRenderer.Render(document, savePath, style, watermark);
+                break;
+            case ExportKind.PowerPoint:
+                MarkdownPptxExporter.Export(document, savePath, style, pptxMode, watermark);
                 break;
             case ExportKind.Html:
                 throw new NotSupportedException($"Export kind {kind} is not available in Vex.Export.");

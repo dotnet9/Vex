@@ -282,6 +282,25 @@
             </div>
         </div>
     }
+    @if (_pptxModeVisible.Value)
+    {
+        <div class="overlay-layer">
+            <div class="app-dialog" role="dialog" aria-modal="true">
+                <DialogScope Cancel="CancelPptxMode" />
+                <div class="dlg-titlebar">
+                    <text class="dlg-title">@T(Lang.TitleBar.MenuExportPptx)</text>
+                </div>
+                <div class="dlg-body">
+                    <text class="dlg-msg">@T(Lang.WorkbenchView.PptxModeHint)</text>
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn primary pptx-mode-image" @onclick="() => PickPptxMode(Vex.Export.PptxExportMode.Image)">@T(Lang.WorkbenchView.PptxModeImage)</Button>
+                        <Button Class="dlg-btn pptx-mode-text" @onclick="() => PickPptxMode(Vex.Export.PptxExportMode.Text)">@T(Lang.WorkbenchView.PptxModeText)</Button>
+                        <Button Class="dlg-btn pptx-mode-cancel" @onclick="CancelPptxMode">@T(Lang.WorkbenchView.Cancel)</Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
     @if (!(_openGuardVisible?.Value ?? false) && !Vm.IsGuiding && (_draftDetection?.Value ?? 0) > 0 && Vm.DetectedDraft is { } draft)
     {
         <div class="overlay-layer review-layer">

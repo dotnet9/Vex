@@ -15,7 +15,7 @@
   C('文件', '新建', 'new', 'Ctrl+N'); C('文件', '从模板新建', 'new-from-template'); C('文件', '新建窗口', 'new-window', 'Ctrl+Shift+N');
   C('文件', '打开', 'open', 'Ctrl+O'); C('文件', '打开文件夹', 'open-folder'); C('文件', '打开演示文档', 'open-samples'); C('文件', '快速打开', 'quick-open', 'Ctrl+P');
   C('文件', '保存', 'save', 'Ctrl+S'); C('文件', '另存为', 'save-as', 'Ctrl+Shift+S'); C('文件', '另存为模板', 'save-as-template'); C('文件', '重命名', 'dlg-rename');
-  C('文件', '导出 HTML', 'export-html'); C('文件', '导出 MD', 'export-md'); C('文件', '导出 PDF', 'export-pdf'); C('文件', '导出 PNG 长图', 'export-png'); C('文件', '导出 Word（.docx）', 'export-docx'); C('文件', '导出', 'export-default'); C('文件', '打印预览', 'print', 'Ctrl+Shift+P');
+  C('文件', '导出 HTML', 'export-html'); C('文件', '导出 MD', 'export-md'); C('文件', '导出 PDF', 'export-pdf'); C('文件', '导出 PNG 长图', 'export-png'); C('文件', '导出 Word（.docx）', 'export-docx'); C('文件', '导出 PowerPoint（.pptx）', 'export-pptx'); C('文件', '导出', 'export-default'); C('文件', '打印预览', 'print', 'Ctrl+Shift+P');
   C('文件', '关闭文档', 'close', 'Ctrl+W'); C('文件', '从工作区移除', 'dlg-delete');
   C('编辑', '撤销', 'undo', 'Ctrl+Z'); C('编辑', '重做', 'redo', 'Ctrl+Y');
   C('编辑', '剪切', 'cut', 'Ctrl+X'); C('编辑', '复制', 'copy', 'Ctrl+C'); C('编辑', '粘贴', 'paste', 'Ctrl+V');

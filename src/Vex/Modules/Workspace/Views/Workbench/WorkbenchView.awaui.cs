@@ -44,6 +44,7 @@ public sealed partial class WorkbenchView
     private readonly State<bool> _aboutVisible = new(false);
     private readonly State<bool> _updateOverlayVisible = new(false);
     private readonly State<bool> _updateCloseGuardVisible = new(false);
+    private readonly State<bool> _pptxModeVisible = new(false);
     private readonly State<bool> _languageManagerVisible = new(false);
     private readonly State<bool> _renameVisible = new(false);
     private readonly State<bool> _gotoVisible = new(false);
@@ -682,6 +683,7 @@ public sealed partial class WorkbenchView
         RegisterExport("pdf", Lang.TitleBar.ExportPdf);
         RegisterExport("png", Lang.TitleBar.MenuExportPng);
         RegisterExport("docx", Lang.TitleBar.MenuExportWord);
+        Vm.RegisterCommand("file.export-pptx", Lang.TitleBar.MenuExportPptx, () => _pptxModeVisible.Value = true);
         RegisterExportDefault();
         Vm.RegisterCommand("file.copy-md", Lang.DocumentGrid.TableCopyMarkdown, () => _ = CopyDocumentAsync(null));
         Vm.RegisterCommand("file.copy-plain", Lang.WorkbenchView.CopyPlainText, () => _ = CopyPlainTextAsync());
@@ -2471,6 +2473,11 @@ public sealed partial class WorkbenchView
 
     private async Task ExportAsync(string extension, string label)
     {
+        if (extension == "pptx")
+        {
+            await ExportPptxAsync(Vex.Export.PptxExportMode.Image);
+            return;
+        }
         if (Root?.Host?.Platform.Files is not { } storage) return;
         var name = Path.ChangeExtension(Vm.FileName ?? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle), extension);
         try
@@ -2490,6 +2497,39 @@ public sealed partial class WorkbenchView
         catch (Exception error)
         {
             ShowExportError(name, extension, error, () => ExportAsync(extension, label));
+            Vm.SetStatus(Vm.T(Lang.WorkbenchView.ErrorMessageCannotExportFormat, name));
+        }
+    }
+
+    private void CancelPptxMode() => _pptxModeVisible.Value = false;
+
+    private void PickPptxMode(Vex.Export.PptxExportMode mode)
+    {
+        _pptxModeVisible.Value = false;
+        _ = ExportPptxAsync(mode);
+    }
+
+    private async Task ExportPptxAsync(Vex.Export.PptxExportMode mode)
+    {
+        if (Root?.Host?.Platform.Files is not { } storage) return;
+        var label = Lang.TitleBar.MenuExportPptx;
+        var name = Path.ChangeExtension(Vm.FileName ?? T(Lang.WorkbenchViewModel.WorkbenchUntitledTitle), "pptx");
+        try
+        {
+            var file = await storage.SaveFileAsync(new FilePickerOptions
+            {
+                Title = T(label),
+                SuggestedFileName = name,
+                DefaultExtension = "pptx",
+                FileTypes = { new FilePickerFileType(T(label)) { Patterns = { "*.pptx" } } }
+            });
+            if (file is null) return;
+            await Vm.ExportAsync("pptx", file.Path, null, mode);
+            FinishExport(file.Path);
+        }
+        catch (Exception error)
+        {
+            ShowExportError(name, "pptx", error, () => ExportPptxAsync(mode));
             Vm.SetStatus(Vm.T(Lang.WorkbenchView.ErrorMessageCannotExportFormat, name));
         }
     }

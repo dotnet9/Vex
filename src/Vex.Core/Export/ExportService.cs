@@ -33,7 +33,8 @@ public static class ExportService
         ExportAsync(new MarkdownExportDocument(markdown), "html", outputPath);
 
     public static Task ExportAsync(MarkdownExportDocument document, string format, string outputPath,
-        string? css = null, MarkdownExportStyle? style = null, MarkdownWatermarkOptions? watermark = null)
+        string? css = null, MarkdownExportStyle? style = null, MarkdownWatermarkOptions? watermark = null,
+        Vex.Export.PptxExportMode pptxMode = Vex.Export.PptxExportMode.Image)
     {
         var destination = EnsureExportDestination(document, outputPath);
         if (format == "md") return WriteAtomicallyAsync(destination, document.Markdown);
@@ -53,6 +54,7 @@ public static class ExportService
                 "pdf" => ExportKind.Pdf,
                 "png" => ExportKind.Png,
                 "docx" => ExportKind.Word,
+                "pptx" => ExportKind.PowerPoint,
                 _ => throw new ArgumentOutOfRangeException(nameof(format))
             };
             if (result.Entries.Count > 0)
@@ -64,7 +66,7 @@ public static class ExportService
                 header.Append('\n').Append(result.Body);
                 document = new MarkdownExportDocument(header.ToString(), document.FilePath, document.FileName);
             }
-            MarkdownDocumentExporter.Export(document, kind, destination, style, watermark);
+            MarkdownDocumentExporter.Export(document, kind, destination, style, watermark, pptxMode);
         });
     }
 
