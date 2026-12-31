@@ -162,4 +162,48 @@ public sealed class ExportServiceTests : IDisposable
         var html = await File.ReadAllTextAsync(output);
         Assert.Contains("max-width:820px", html, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task ExportHtml_AppliesHighlighterAndMermaidResolver()
+    {
+        var originalHighlighter = ExportService.CodeHighlighter;
+        var originalResolver = ExportService.MermaidSvgResolver;
+        try
+        {
+            ExportService.CodeHighlighter = (language, code) => "<span style=\"color:#123456\">" + code + "</span>";
+            ExportService.MermaidSvgResolver = _ => "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"></svg>";
+            var output = Path.Combine(_root, "diagram.html");
+            await ExportService.ExportHtmlAsync("```csharp\nvar value = 1;\n```\n\n```mermaid\nflowchart LR\n A --> B\n```\n", output);
+
+            var html = await File.ReadAllTextAsync(output);
+            Assert.Contains("color:#123456", html, StringComparison.Ordinal);
+            Assert.Contains("<div class=\"vex-mermaid\">", html, StringComparison.Ordinal);
+            Assert.Contains("<svg", html, StringComparison.Ordinal);
+        }
+        finally
+        {
+            ExportService.CodeHighlighter = originalHighlighter;
+            ExportService.MermaidSvgResolver = originalResolver;
+        }
+    }
+
+    [Fact]
+    public async Task ExportHtml_MermaidResolverMissFallsBackToCodeBlock()
+    {
+        var originalResolver = ExportService.MermaidSvgResolver;
+        try
+        {
+            ExportService.MermaidSvgResolver = _ => null;
+            var output = Path.Combine(_root, "fallback.html");
+            await ExportService.ExportHtmlAsync("```mermaid\nflowchart LR\n A --> B\n```\n", output);
+
+            var html = await File.ReadAllTextAsync(output);
+            Assert.DoesNotContain("<div class=\"vex-mermaid\">", html, StringComparison.Ordinal);
+            Assert.Contains("language-mermaid", html, StringComparison.Ordinal);
+        }
+        finally
+        {
+            ExportService.MermaidSvgResolver = originalResolver;
+        }
+    }
 }

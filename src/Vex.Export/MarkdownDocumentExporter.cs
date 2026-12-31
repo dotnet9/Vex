@@ -1,7 +1,13 @@
 namespace Vex.Export;
 
+public sealed record ExportRasterImage(byte[] Bytes, int Width, int Height);
+
 public static class MarkdownDocumentExporter
 {
+    public static Func<StreamMark.AwAUI.Plugins.IMarkdownPlugin[]>? DiagramPlugins { get; set; }
+
+    public static Func<string, ExportRasterImage?>? MermaidImageProvider { get; set; }
+
     public static void ExportMarkdown(
         string markdown,
         ExportKind kind,

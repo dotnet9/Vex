@@ -260,13 +260,14 @@ public sealed partial class VexMermaidDiagramRenderer : IDiagramRenderer
 
 internal sealed class VexMermaidPlugin(
     VexMermaidDiagramRenderer renderer,
-    Func<CodeBlock, string, bool>? onDiagramSourceEdit = null) : IMarkdownPlugin
+    Func<CodeBlock, string, bool>? onDiagramSourceEdit = null,
+    bool showActions = true) : IMarkdownPlugin
 {
     public string Name => "Vex.Mermaid";
 
     public void Configure(MarkdownPluginBuilder builder)
     {
         builder.AddDiagramRenderer(renderer);
-        builder.AddFenceView("mermaid", _ => new VexDiagramBlockView(onDiagramSourceEdit));
+        builder.AddFenceView("mermaid", _ => new VexDiagramBlockView(onDiagramSourceEdit, showActions));
     }
 }

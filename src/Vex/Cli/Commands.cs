@@ -41,7 +41,11 @@ public static class Commands
             if (args is ["convert", _, _] or ["convert", _, _, "--force"])
             {
                 Vex.Core.Export.CliExportHooks.EnableHighlighting?.Invoke();
-                return ConvertFile(args[1], args[2], args.Length == 4);
+                var to = Path.GetExtension(args[2]).TrimStart('.').ToLowerInvariant();
+                var css = to is "html" or "htm" ? Vex.Core.Export.CliExportHooks.ExportCss?.Invoke(null, false) : null;
+                var style = Vex.Core.Export.CliExportHooks.ResolveStyle?.Invoke(null);
+                var markdownStyle = Vex.Core.Export.CliExportHooks.ResolveMarkdownStyle?.Invoke(null);
+                return ConvertFile(args[1], args[2], args.Length == 4, style: style, markdownStyle: markdownStyle, css: css);
             }
             if (args is ["export", var input, .. var options]) return ExportWithHighlighting(input, options, Export);
             if (args is ["wechat", var article, .. var wechatOptions]) return ExportWithHighlighting(article, wechatOptions, ExportWechat);
@@ -107,9 +111,10 @@ public static class Commands
         if (pptxMode is not null && pptxMode is not ("image" or "text")) return Invalid();
         output ??= Path.ChangeExtension(input, format);
         if (!string.Equals("." + format, Path.GetExtension(output), StringComparison.OrdinalIgnoreCase)) return Invalid();
-        var style = theme is null ? null : Vex.Core.Export.CliExportHooks.ResolveStyle?.Invoke(theme);
-        var markdownStyle = theme is null ? null : Vex.Core.Export.CliExportHooks.ResolveMarkdownStyle?.Invoke(theme);
-        return ConvertFile(input, output, overwrite, pptxMode == "text" ? Vex.Export.PptxExportMode.Text : Vex.Export.PptxExportMode.Image, style, markdownStyle);
+        var style = Vex.Core.Export.CliExportHooks.ResolveStyle?.Invoke(theme);
+        var markdownStyle = Vex.Core.Export.CliExportHooks.ResolveMarkdownStyle?.Invoke(theme);
+        var css = format is "html" or "htm" ? Vex.Core.Export.CliExportHooks.ExportCss?.Invoke(theme, false) : null;
+        return ConvertFile(input, output, overwrite, pptxMode == "text" ? Vex.Export.PptxExportMode.Text : Vex.Export.PptxExportMode.Image, style, markdownStyle, css);
     }
 
     private static int Invalid()
@@ -198,7 +203,8 @@ public static class Commands
     private static int ConvertFile(string input, string output, bool overwrite,
         Vex.Export.PptxExportMode pptxMode = Vex.Export.PptxExportMode.Image,
         MarkdownExportStyle? style = null,
-        object? markdownStyle = null)
+        object? markdownStyle = null,
+        string? css = null)
     {
         input = Path.GetFullPath(input);
         output = Path.GetFullPath(output);
@@ -225,7 +231,7 @@ public static class Commands
                     break;
                 default:
                     var document = new MarkdownExportDocument(File.ReadAllText(input), input);
-                    ExportService.ExportAsync(document, to[1..], temp, style: style, watermark: null, pptxMode: pptxMode,
+                    ExportService.ExportAsync(document, to[1..], temp, css: css, style: style, watermark: null, pptxMode: pptxMode,
                         markdownStyle: markdownStyle).GetAwaiter().GetResult();
                     break;
             }

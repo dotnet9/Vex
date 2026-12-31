@@ -72,8 +72,13 @@ internal static class MarkdownPdfRenderer
             if (end < last)
             {
                 var cut = end;
-                while (cut > end - 120 && !Blank(frame, cut - 1)) cut--;
-                if (cut > end - 120) end = cut;
+                while (cut > end - 120 && !Blank(frame, cut - 1) && !Uniform(frame, cut - 1)) cut--;
+                if (cut > end - 120)
+                {
+                    var bandEnd = cut;
+                    while (cut > end - 120 && Uniform(frame, cut - 1)) cut--;
+                    end = cut == bandEnd || Blank(frame, bandEnd - 1) ? cut : (cut + bandEnd) / 2;
+                }
             }
             var rows = end - start;
             var image = Start();
@@ -105,6 +110,16 @@ internal static class MarkdownPdfRenderer
         var row = frame.GetRow(y);
         for (var i = 4; i < Width * 4; i += 4)
             if (row[i] != row[0] || row[i + 1] != row[1] || row[i + 2] != row[2]) return false;
+        return true;
+    }
+
+    private static bool Uniform(Bitmap frame, int y)
+    {
+        if (y <= 0) return false;
+        var row = frame.GetRow(y);
+        var above = frame.GetRow(y - 1);
+        for (var i = 0; i < Width * 4; i += 4)
+            if (row[i] != above[i] || row[i + 1] != above[i + 1] || row[i + 2] != above[i + 2]) return false;
         return true;
     }
 

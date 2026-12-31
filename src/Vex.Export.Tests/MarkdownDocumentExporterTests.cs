@@ -313,4 +313,44 @@ public sealed class MarkdownDocumentExporterTests : IDisposable
         var read = stream.Read(buffer, 0, buffer.Length);
         return buffer[..read];
     }
+
+    private const string TinyPngBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+    [Fact]
+    public void ExportDocx_EmbedsMermaidRasterFromProvider()
+    {
+        var originalProvider = MarkdownDocumentExporter.MermaidImageProvider;
+        try
+        {
+            MarkdownDocumentExporter.MermaidImageProvider = code => new ExportRasterImage(Convert.FromBase64String(TinyPngBase64), 120, 60);
+            var output = Path.Combine(_root, "diagram.docx");
+            MarkdownDocumentExporter.ExportMarkdown("# 图\n\n```mermaid\nflowchart LR\n A --> B\n```\n", ExportKind.Word, output);
+
+            using var archive = ZipFile.OpenRead(output);
+            Assert.Contains(archive.Entries, entry => entry.FullName.StartsWith("word/media/image", StringComparison.Ordinal));
+        }
+        finally
+        {
+            MarkdownDocumentExporter.MermaidImageProvider = originalProvider;
+        }
+    }
+
+    [Fact]
+    public void ExportDocx_MermaidWithoutProviderKeepsCodeBlock()
+    {
+        var originalProvider = MarkdownDocumentExporter.MermaidImageProvider;
+        try
+        {
+            MarkdownDocumentExporter.MermaidImageProvider = null;
+            var output = Path.Combine(_root, "plain.docx");
+            MarkdownDocumentExporter.ExportMarkdown("```mermaid\nflowchart LR\n A --> B\n```\n", ExportKind.Word, output);
+
+            using var archive = ZipFile.OpenRead(output);
+            Assert.DoesNotContain(archive.Entries, entry => entry.FullName.StartsWith("word/media/", StringComparison.Ordinal));
+        }
+        finally
+        {
+            MarkdownDocumentExporter.MermaidImageProvider = originalProvider;
+        }
+    }
 }

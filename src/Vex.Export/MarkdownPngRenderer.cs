@@ -99,12 +99,20 @@ public static class MarkdownPngRenderer
         using var host = new UIHost(window, renderer, CreateTextEngine(style), platform.Dispatcher);
         host.Root.Clock = clock;
         host.UseFluentTheme();
-        StreamMark.AwAUI.Selection.ISelectionHost? selection = null;
+        var selection = default(StreamMark.AwAUI.Selection.ISelectionHost?);
+        var extraPlugins = MarkdownDocumentExporter.DiagramPlugins?.Invoke() ?? [];
         var markdown = new Markdown
         {
             Text = document.Markdown,
             FontSize = style.BodyFontSize,
-            Services = new MarkdownServices { Images = images, Plugins = Markdown.DefaultServices.Plugins, Math = FormulaRenderer.Instance },
+            Services = new MarkdownServices
+            {
+                Images = images,
+                Plugins = [.. Markdown.DefaultServices.Plugins, .. extraPlugins],
+                Math = FormulaRenderer.Instance,
+                CodeBlocks = new CodeBlockOptions { ShowDownload = false },
+                ContextMenu = false,
+            },
             ImageBaseUri = baseUri,
             InlineStyle = "flex-shrink:0;width:100%;",
             OnReady = component =>

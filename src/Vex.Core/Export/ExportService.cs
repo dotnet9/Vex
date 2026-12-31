@@ -45,7 +45,7 @@ public static class ExportService
             if (format is "html" or "htm")
             {
                 var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
-                var context = BuildRenderContext(url => RebaseImage(url, document.FilePath, destination), style);
+                var context = BuildRenderContext(url => RebaseImage(url, document.FilePath, destination), style, CodeHighlighter);
                 var body = RenderBlocks(blocks, context);
                 await WriteAtomicallyAsync(destination, BuildHtmlDocument(result, body, css, watermark)).ConfigureAwait(false);
                 return;
@@ -79,7 +79,7 @@ public static class ExportService
         {
             var result = FrontMatterService.Parse(document.Markdown);
             var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
-            var context = BuildRenderContext(url => RebaseImage(url, document.FilePath, destination), style);
+            var context = BuildRenderContext(url => RebaseImage(url, document.FilePath, destination), style, CodeHighlighter);
             var body = RenderBlocks(blocks, context);
             await WriteAtomicallyAsync(destination,
                 BuildPrintDocument(result, body, printTitle, printFooter, css, style, watermark)).ConfigureAwait(false);
@@ -123,6 +123,8 @@ public static class ExportService
 
     public static Func<string, string, string>? CodeHighlighter { get; set; }
 
+    public static Func<string, string?>? MermaidSvgResolver { get; set; }
+
     private const double DefaultBodyFontSize = 15;
     private const double MathDisplayFontSizeFactor = 1.15;
     private const string DefaultBodyColor = "#1f2328";
@@ -160,6 +162,17 @@ public static class ExportService
                 builder.Append("</p>\n");
                 break;
             case CodeBlock code:
+                if (code.Language is { Length: > 0 } diagramLanguage
+                    && (diagramLanguage.Trim() is "mermaid" or "mmd")
+                    && MermaidSvgResolver is { } mermaidResolver)
+                {
+                    var diagram = mermaidResolver(code.Code);
+                    if (!string.IsNullOrWhiteSpace(diagram))
+                    {
+                        builder.Append("<div class=\"vex-mermaid\">").Append(diagram).Append("</div>\n");
+                        break;
+                    }
+                }
                 builder.Append("<pre><code");
                 if (code.Language is { Length: > 0 } language)
                 {
@@ -623,7 +636,7 @@ public static class ExportService
         """;
 
 
-    public const string DefaultCss = "body{max-width:820px;margin:40px auto;padding:0 24px;font-family:sans-serif;line-height:1.7;color:#1f2328}pre{background:#f3f3f3;padding:12px;border-radius:8px;overflow:auto}code{font-family:monospace}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}blockquote{border-left:3px solid #ccc;margin:0;padding-left:14px;color:#555}";
+    public const string DefaultCss = "body{max-width:820px;margin:40px auto;padding:0 24px;font-family:sans-serif;line-height:1.7;color:#1f2328}pre{background:#f3f3f3;padding:12px;border-radius:8px;overflow:auto}code{font-family:monospace}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}blockquote{border-left:3px solid #ccc;margin:0;padding-left:14px;color:#555}.vex-mermaid{margin:16px 0;text-align:center}.vex-mermaid svg{max-width:100%;height:auto}";
 
     private const int WatermarkTileCount = 64;
 

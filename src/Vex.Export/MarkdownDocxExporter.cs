@@ -289,6 +289,11 @@ public static class MarkdownDocxExporter
                 AddQuote(body, alert.Children, style, context, depth);
                 break;
             case CodeBlock code:
+                if (IsDiagramFence(code) && context.TryCreateDiagramRun(code.Code, out var diagramRun))
+                {
+                    body.Add(new XElement(W + "p", diagramRun));
+                    break;
+                }
                 AddCodeBlock(body, code, style);
                 break;
             case MathBlock math:
@@ -531,6 +536,11 @@ public static class MarkdownDocxExporter
 
         body.Add(paragraph);
     }
+
+    private static bool IsDiagramFence(CodeBlock code) =>
+        MarkdownDocumentExporter.MermaidImageProvider is not null
+        && code.Language is { Length: > 0 } language
+        && language.Trim() is "mermaid" or "mmd";
 
     private static void AddCodeBlock(XElement body, CodeBlock code, MarkdownExportStyle style)
     {
@@ -1240,6 +1250,27 @@ public static class MarkdownDocxExporter
             var logicalWidth = Math.Max(1, (int)Math.Round(part.PixelWidth / MathRasterScale));
             var logicalHeight = Math.Max(1, (int)Math.Round(part.PixelHeight / MathRasterScale));
             var (widthEmu, heightEmu) = CalculateImageSizeEmu(logicalWidth, logicalHeight);
+            run = CreateImageRun(part.RelationshipId, Path.GetFileName(part.Target), trimmed, ++_imageIndex, widthEmu, heightEmu);
+            return true;
+        }
+
+        public bool TryCreateDiagramRun(string code, out XElement run)
+        {
+            run = null!;
+            if (string.IsNullOrWhiteSpace(code)) return false;
+            var trimmed = code.Trim();
+            var key = "diagram|" + trimmed;
+            if (!_mathParts.TryGetValue(key, out var part))
+            {
+                var image = MarkdownDocumentExporter.MermaidImageProvider?.Invoke(trimmed);
+                if (image is null) return false;
+                var imageId = ++_imageIndex;
+                part = new MathImagePart($"rIdImage{imageId}", $"media/image{imageId}.png", image.Width, image.Height);
+                _mathParts[key] = part;
+                ImageParts.Add(new DocxImagePart(part.RelationshipId, part.Target, image.Bytes));
+            }
+
+            var (widthEmu, heightEmu) = CalculateImageSizeEmu(part.PixelWidth, part.PixelHeight);
             run = CreateImageRun(part.RelationshipId, Path.GetFileName(part.Target), trimmed, ++_imageIndex, widthEmu, heightEmu);
             return true;
         }

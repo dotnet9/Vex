@@ -12,8 +12,16 @@ public static class CodeHighlightHtmlExporter
 {
     public static string? Highlight(string language, string code)
     {
-        if (!ArcHighlighting.IsEnabled) return null;
-        if (!MarkdownCodeHighlighter.Shared.SupportsLanguage(language)) return null;
+        if (!ArcHighlighting.IsEnabled)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[CodeHighlightHtmlExporter] highlighting disabled, fallback plain: {language}");
+            return null;
+        }
+        if (!MarkdownCodeHighlighter.Shared.SupportsLanguage(language))
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[CodeHighlightHtmlExporter] language unsupported, fallback plain: {language}");
+            return null;
+        }
         try
         {
             using var session = MarkdownCodeHighlighter.Shared.CreateSession(language, HighlightThemeKind.Light);

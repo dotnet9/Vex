@@ -13,7 +13,7 @@ using StreamMark.Core.Model;
 
 namespace Vex.Modules.Workspace.Services;
 
-internal sealed class VexDiagramBlockView(Func<CodeBlock, string, bool>? onSourceEdit) : BlockView
+internal sealed class VexDiagramBlockView(Func<CodeBlock, string, bool>? onSourceEdit, bool showActions = true) : BlockView
 {
     private const double HeaderHeight = 34;
     private const double Padding = 14;
@@ -21,6 +21,8 @@ internal sealed class VexDiagramBlockView(Func<CodeBlock, string, bool>? onSourc
     private const string ShowCodeState = "vex.diagram.code";
 
     private static readonly Action<PointerEvent> StopPointerDown = static e => e.StopPropagation();
+
+    private readonly bool _showActions = showActions;
 
     private readonly record struct DiagramRenderKey(
         IDiagramRenderer? Renderer,
@@ -218,15 +220,18 @@ internal sealed class VexDiagramBlockView(Func<CodeBlock, string, bool>? onSourc
         var fg = MarkdownStyle.ToCss(style.ForegroundColor);
 
         var buttons = new NodeList(4);
-        if (_diagram is not null)
+        if (_showActions)
         {
-            buttons.Add(BuildActionButton("Fullscreen", "⛶", muted, OpenFullscreen));
-        }
-        buttons.Add(BuildActionButton(_showCode ? "Show diagram" : "Show source", _showCode ? "◈" : "</>", muted, ToggleShowCode));
-        buttons.Add(BuildActionButton(_copied ? "Copied" : "Copy", _copied ? "✓" : "⧉", muted, () => _ = CopyAsync()));
-        if (_diagram is not null && onSourceEdit is not null)
-        {
-            buttons.Add(BuildActionButton(_editingSource ? "Apply source" : "Edit source", _editingSource ? "✓" : "✎", muted, ToggleSourceEdit));
+            if (_diagram is not null)
+            {
+                buttons.Add(BuildActionButton("Fullscreen", "⛶", muted, OpenFullscreen));
+            }
+            buttons.Add(BuildActionButton(_showCode ? "Show diagram" : "Show source", _showCode ? "◈" : "</>", muted, ToggleShowCode));
+            buttons.Add(BuildActionButton(_copied ? "Copied" : "Copy", _copied ? "✓" : "⧉", muted, () => _ = CopyAsync()));
+            if (_diagram is not null && onSourceEdit is not null)
+            {
+                buttons.Add(BuildActionButton(_editingSource ? "Apply source" : "Edit source", _editingSource ? "✓" : "✎", muted, ToggleSourceEdit));
+            }
         }
 
         Node body;
