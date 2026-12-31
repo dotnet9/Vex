@@ -221,7 +221,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
             CodeFontSize = Get<double?>(configuration, CodeFontSize),
             IndentSize = Get<int?>(configuration, IndentSize),
             CodeWrap = Get<bool?>(configuration, CodeWrap),
-            BodyFont = Choice(configuration, BodyFont, "system", "serif", "mono"),
+            BodyFont = FontFamilyChoice(configuration, BodyFont),
             SyntaxMath = Get<bool?>(configuration, SyntaxMath),
             SyntaxChemistry = Get<bool?>(configuration, SyntaxChemistry),
             SyntaxDiagrams = Get<bool?>(configuration, SyntaxDiagrams),
@@ -238,7 +238,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
             ContentZoom = Get<double?>(configuration, ContentZoom),
             MapZoom = Get<double?>(configuration, MapZoom),
             PresentationScale = Get<double?>(configuration, PresentationScale),
-            ExportFormat = Choice(configuration, ExportFormat, "HTML", "PDF", "Markdown", "PNG", "Word"),
+            ExportFormat = Choice(configuration, ExportFormat, "HTML", "PDF", "Markdown", "PNG", "Word", "PPTX"),
             ExportFolder = Get<string>(configuration, ExportFolder),
         TemplatesPath = Get<string>(configuration, TemplatesPath),
         GitUserName = Get<string>(configuration, GitUserName),
@@ -529,6 +529,14 @@ public sealed class AppSettingsStore : IAppSettingsStore
     {
         var value = Get<string>(configuration, key);
         return value is not null && values.Contains(value, StringComparer.Ordinal) ? value : fallback;
+    }
+
+    private static string FontFamilyChoice(IReadOnlyDictionary<string, string> configuration, string key)
+    {
+        var value = Get<string>(configuration, key);
+        if (string.IsNullOrWhiteSpace(value)) return "system";
+        var normalized = value.Trim().Trim('\'', '"');
+        return normalized is "system" or "serif" or "mono" ? normalized : normalized;
     }
 
     private static IReadOnlyList<T>? GetList<T>(IReadOnlyDictionary<string, string> configuration, string key)

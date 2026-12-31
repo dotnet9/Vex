@@ -1,5 +1,6 @@
 @using Vex.Modules.Workspace.ViewModels
 @using Vex.Modules.Appearance.Services
+@using System.Threading.Tasks
 @using AwAUI.Mvvm
 
 @if (Vm.TypographyThemes.Count > 0)
@@ -49,7 +50,7 @@
                                     <div class="pref-group type-editor-group">
                                         @foreach (var font in Fonts)
                                         {
-                                            <div @key="font.Key" class="@ChoiceClass(_font.Value, font.Key)" role="button" @onclick="() => _font.Value = font.Key">
+                                            <div @key="font.Key" class="@ChoiceClass(_font.Value, font.Key)" role="button" @onclick="() => SelectPresetFont(font.Key)">
                                                 <text>@T(font.Label)</text>
                                             </div>
                                         }
@@ -76,6 +77,20 @@
                                             </div>
                                         }
                                     </div>
+                                </div>
+                            </div>
+                            <div class="type-editor-field">
+                                <text class="type-editor-label">@T(Lang.TypographyPicker.TypeSystemFontLabel)</text>
+                                @if (_systemFonts.Value.Length > 0)
+                                {
+                                    <ComboBox Class="type-editor-combo" ItemsSource="@_systemFonts.Value" SelectedIndex="@FontComboIndex()" SelectedIndexChanged="SelectSystemFont" AriaLabel="@T(Lang.TypographyPicker.TypeSystemFontLabel)" />
+                                }
+                                else
+                                {
+                                    <text class="type-editor-font-hint">@T(Lang.TypographyPicker.TypeSystemFontScanning)</text>
+                                }
+                                <div class="type-editor-font-preview" style="@FontPreviewStyle()">
+                                    <text>@T(Lang.AboutPane.AboutShortSlogan)</text>
                                 </div>
                             </div>
                             @if (_editorError.Value.Length > 0)
@@ -146,6 +161,8 @@
     private readonly State<string> _font = new("sans");
     private readonly State<string> _leading = new("1.9");
     private readonly State<string> _heading = new("bar");
+    private readonly State<string[]> _systemFonts = new([]);
+    private bool _fontsRequested;
     private readonly State<int> _cursor = new(-1);
     private readonly State<string> _editorError = new(string.Empty);
     private ObservableStateAdapter<string>? _key;
@@ -361,6 +378,7 @@
         _heading.Value = "bar";
         _editorError.Value = string.Empty;
         _editorVisible.Value = true;
+        LoadSystemFonts();
     }
 
     private void OpenEditor(string key)
@@ -382,6 +400,56 @@
         _heading.Value = DetectHeadingStyle(theme.Rules);
         _editorError.Value = string.Empty;
         _editorVisible.Value = true;
+        LoadSystemFonts();
+    }
+
+    private void LoadSystemFonts()
+    {
+        if (_fontsRequested) return;
+        _fontsRequested = true;
+        var dispatcher = Root?.Host?.Dispatcher;
+        Task.Run(() =>
+        {
+            var families = SystemFontCatalogFactory.Shared.GetFamilies().Select(family => family.Name).ToArray();
+            dispatcher?.Post(() =>
+            {
+                _systemFonts.Value = families;
+                Invalidate();
+            });
+        });
+    }
+
+    private void SelectPresetFont(string key) => _font.Value = key;
+
+    private void SelectSystemFont(int index)
+    {
+        var fonts = _systemFonts.Value;
+        if (index < 0 || index >= fonts.Length) return;
+        _font.Value = fonts[index];
+    }
+
+    private int FontComboIndex()
+    {
+        var fonts = _systemFonts.Value;
+        var font = _font.Peek();
+        for (var i = 0; i < fonts.Length; i++)
+        {
+            if (string.Equals(fonts[i], font, StringComparison.OrdinalIgnoreCase)) return i;
+        }
+        return -1;
+    }
+
+    private string FontPreviewStyle()
+    {
+        var font = TypographyService.NormalizeFontFamily(_font.Peek());
+        var stack = font switch
+        {
+            "serif" => "var(--serif)",
+            "mono" => "var(--mono)",
+            "sans" => "var(--font)",
+            _ => "\"" + font.Replace("\"", "'") + "\",var(--font)"
+        };
+        return "font-family:" + stack + ";";
     }
 
     private static string DetectHeadingStyle(string rules)

@@ -71,22 +71,45 @@ public sealed class TypographyService
         return "BODY{font-family:" + FontStack(fontFamily) + "}\n" + rules + "\n" + HeadingDecorationCss(headingStyle);
     }
 
-    public static string NormalizeFontFamily(string? fontFamily) =>
-        fontFamily is "serif" or "mono" ? fontFamily : "sans";
-
-    public static string FontStack(string fontFamily) => NormalizeFontFamily(fontFamily) switch
+    public static string NormalizeFontFamily(string? fontFamily)
     {
-        "serif" => "var(--serif)",
-        "mono" => "var(--mono)",
-        _ => "var(--font)"
-    };
+        if (string.IsNullOrWhiteSpace(fontFamily) || fontFamily is "sans") return "sans";
+        if (fontFamily is "serif" or "mono") return fontFamily;
+        return fontFamily.Trim();
+    }
 
-    public static string EditorFontStack(string? bodyFont) => bodyFont switch
+    public static bool IsExplicitFontFamily(string? fontFamily) =>
+        NormalizeFontFamily(fontFamily) is not ("sans" or "serif" or "mono");
+
+    public static string FontStack(string fontFamily)
     {
-        "serif" => "\"Iowan Old Style\",\"Noto Serif SC\",\"Songti SC\",SimSun,serif",
-        "mono" => "\"Cascadia Code\",\"Cascadia Mono\",Consolas,\"JetBrains Mono\",\"Microsoft YaHei UI\",monospace",
-        _ => "\"Microsoft YaHei\",\"Segoe UI\",\"PingFang SC\",\"Noto Sans CJK SC\",sans-serif",
-    };
+        var normalized = NormalizeFontFamily(fontFamily);
+        return normalized switch
+        {
+            "serif" => "var(--serif)",
+            "mono" => "var(--mono)",
+            "sans" => "var(--font)",
+            _ => "\"" + normalized.Replace("\"", "'") + "\",\"Microsoft YaHei UI\",\"Segoe UI\",\"PingFang SC\",\"Noto Sans CJK SC\",sans-serif"
+        };
+    }
+
+    public static string EditorFontStack(string? bodyFont)
+    {
+        if (string.IsNullOrWhiteSpace(bodyFont) || bodyFont == "system")
+        {
+            return "\"Microsoft YaHei\",\"Segoe UI\",\"PingFang SC\",\"Noto Sans CJK SC\",sans-serif";
+        }
+        if (bodyFont == "serif")
+        {
+            return "\"Iowan Old Style\",\"Noto Serif SC\",\"Songti SC\",SimSun,serif";
+        }
+        if (bodyFont == "mono")
+        {
+            return "\"Cascadia Code\",\"Cascadia Mono\",Consolas,\"JetBrains Mono\",\"Microsoft YaHei UI\",monospace";
+        }
+        var family = bodyFont.Trim().Trim('\'', '"');
+        return "\"" + family.Replace("\"", "'") + "\",\"Microsoft YaHei\",\"Segoe UI\",\"PingFang SC\",\"Noto Sans CJK SC\",sans-serif";
+    }
 
     public string FontFor(string key) =>
         _custom.Find(spec => spec.Key == key)?.FontFamily ?? "sans";
@@ -149,7 +172,7 @@ public sealed class TypographyService
         var hex = dark ? theme?.DarkColor : theme?.LightColor;
         var accent = PaletteAccent(dark)
             ?? (hex is not null && AwAUI.Color.TryParse(hex, out var parsed) ? parsed : decoration);
-        var font = FontFor(key);
+        var font = NormalizeFontFamily(FontFor(key));
         return basis with
         {
             LinkForeground = accent,
@@ -161,7 +184,8 @@ public sealed class TypographyService
             FontFamilies = key == "InkBlack" ? ["Noto Serif SC", "Songti SC", "SimSun", "serif"]
                 : font == "serif" ? ["Noto Serif SC", "Songti SC", "SimSun", "serif"]
                 : font == "mono" ? ["Cascadia Code", "Cascadia Mono", "Consolas", "monospace"]
-                : ["Microsoft YaHei UI", "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "sans-serif"],
+                : font == "sans" ? ["Microsoft YaHei UI", "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "sans-serif"]
+                : [font, "Microsoft YaHei UI", "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "sans-serif"],
             MonospaceFontFamilies = ["Cascadia Code", "Cascadia Mono", "Consolas", "monospace"]
         };
     }

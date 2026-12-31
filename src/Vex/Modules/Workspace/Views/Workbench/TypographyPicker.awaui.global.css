@@ -435,3 +435,27 @@
         min-height: 28px;
         font-size: 12px;
     }
+
+    .type-editor-combo {
+        width: 100%;
+        height: 28px;
+        min-height: 28px;
+        font-size: 12px;
+    }
+
+    .type-editor-font-hint {
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    .type-editor-font-preview {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background-color: var(--panel);
+        font-size: 13px;
+        color: var(--fg);
+        contain: layout style;
+    }

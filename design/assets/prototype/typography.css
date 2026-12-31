@@ -49,6 +49,7 @@
 .td-row input[type="text"]{min-height:28px;padding:4px 8px;border:1px solid var(--control-border);border-radius:var(--vex-radius-pill);background:transparent;color:var(--fg)}
 .td-row input[type="color"]{width:52px;height:28px;padding:0;border:1px solid var(--control-border);border-radius:var(--vex-radius-xs);background:none;cursor:pointer}
 .td-row select{min-height:28px;padding:4px 8px;border:1px solid var(--control-border);border-radius:var(--vex-radius-pill);background:transparent;color:var(--fg);cursor:pointer}
+.td-preview{padding:9px 12px;border:1px solid var(--border);border-radius:6px;background:var(--panel,var(--paper));font-size:13px;color:var(--fg)}
 .td-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
                                                 
 #typography-panel .typography-density{display:flex;align-items:center;gap:10px;flex:none;padding:2px 2px 10px;border-bottom:1px solid var(--border,var(--line))}

@@ -4,7 +4,7 @@
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const demoProviders = [{id:'demo-a',name:'供应商 A',baseUrl:'',apiKey:'',status:'untested',models:[{id:'demo-large',name:'demo-large',enabled:true},{id:'demo-small',name:'demo-small',enabled:false}]}];
   const query = new URLSearchParams(location.search), isolated = query.get('preview') === '1';
-  const defaults = {language:'zh-CN', startup:'empty', autoSave:false, saveDelay:2, recovery:true, encoding:'UTF-8', newline:'system', size:16, font:'system', codeSize:13, indent:2, autoPair:true, codeWrap:false, lineNumbers:true, outlineNumbers:false, focus:false, typewriter:false, math:true, chemistry:true, mermaid:true, subscript:true, highlight:true, autoLink:true, softBreak:true, imageCopy:true, imageRelative:true, imageFolder:'assets', theme:'light', palette:'teal', typography:'Simple', compact:false, zoom:100, wordCountVisible:true, motion:'full', radius:'standard', toolbarPin:true, exportFormat:'html', exportFolder:'文档所在目录', exportOpen:true, pdfSize:'A4', pdfMargin:20, htmlStyle:true, gitAutoCommit:false, gitAutoCommitInterval:30, gitAutoCommitMessage:'auto: {date}', mcpEnabled:false, mcpPort:17891, mcpToken:'vx_preview_local_token_for_demo', mcpScope:'document', mcpFolder:'', mcpRootAuth:[], mcpConfirm:true, aiProvidersJson:JSON.stringify(demoProviders), aiActiveProvider:'demo-a', aiActiveModel:'demo-large', aiTemperature:0.7};
+  const defaults = {language:'zh-CN', startup:'empty', autoSave:false, saveDelay:2, recovery:true, encoding:'UTF-8', newline:'system', size:16, font:'system', sysfont:'', codeSize:13, indent:2, autoPair:true, codeWrap:false, lineNumbers:true, outlineNumbers:false, focus:false, typewriter:false, math:true, chemistry:true, mermaid:true, subscript:true, highlight:true, autoLink:true, softBreak:true, imageCopy:true, imageRelative:true, imageFolder:'assets', theme:'light', palette:'teal', typography:'Simple', compact:false, zoom:100, wordCountVisible:true, motion:'full', radius:'standard', toolbarPin:true, exportFormat:'html', exportFolder:'文档所在目录', exportOpen:true, pdfSize:'A4', pdfMargin:20, htmlStyle:true, gitAutoCommit:false, gitAutoCommitInterval:30, gitAutoCommitMessage:'auto: {date}', mcpEnabled:false, mcpPort:17891, mcpToken:'vx_preview_local_token_for_demo', mcpScope:'document', mcpFolder:'', mcpRootAuth:[], mcpConfirm:true, aiProvidersJson:JSON.stringify(demoProviders), aiActiveProvider:'demo-a', aiActiveModel:'demo-large', aiTemperature:0.7};
   Object.assign(defaults,{watermarkPreview:false,watermarkExport:false,watermarkText:'维刻 Vex',watermarkOpacity:12,watermarkFontSize:21,watermarkColor:'#24766B',watermarkWeight:400});
                                                         
   Object.assign(defaults,{uiDensity:window.VexTheme ? VexTheme.state.density : 'normal',mdSize:window.VexTheme ? VexTheme.state.mdsize : 'normal'});
@@ -45,10 +45,13 @@
     switch (section) {
                                                                    
       case 'general': return control('linkOpenMode','链接打开方式',[['app','应用内优先'],['explorer','资源管理器'],['editor','外部编辑器']]) + control('directoryAction','目录链接',[['tree','加入工作区'],['explorer','资源管理器'],['editor','外部编辑器']]) + `<div class="vex-pref-row"><span>外部编辑器</span><span class="vex-pref-folder"><select data-vex-pref="externalEditor">${[['auto','自动检测'],['vscode','VS Code'],['custom','自定义…']].map(([v,t]) => `<option value="${esc(v)}" ${String(values.externalEditor) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select><button type="button" class="vex-button">浏览…</button></span></div>` + heading('保存与恢复') + control('autoSave','自动保存') + control('saveDelay','停止输入后保存',{range:true,min:1,max:60,unit:' 秒'},'',true) + heading('新文档默认值') + segmented('encoding','保存编码',[['utf-8','UTF-8'],['utf-8-bom','UTF-8 BOM'],['GB18030','GB18030']],'',true,true) + segmented('newline','换行符',[['system','跟随系统'],['lf','LF'],['crlf','CRLF']],'',true,true) + control('restoreWorkspace','启动时恢复上次工作区') + control('recovery','保留恢复草稿') + '<button type="button" class="vex-button vex-button-block">打开应用数据目录</button>';
-      case 'editor': return segmented('font','编辑区字体',[['system','系统默认'],['serif','系统衬线'],['mono','等宽']],'',false,true) + control('codeSize','代码字号',{range:true,min:11,max:24,unit:' px'}) + control('fileListSize','文件列表字号',{range:true,min:11,max:20,unit:' px'}) + heading('代码与源码') + control('lineNumbers','显示源码行号') + control('outlineNumbers','大纲显示章节序号') + control('codeWrap','代码自动换行') + control('syntaxHighlight','语法高亮') + control('wordCountVisible','显示词数') + control('watermarkPreview','开启水印') + control('indent','缩进',{range:true,min:2,max:8,unit:' 空格'},'',true) + control('autoPair','自动配对符号') + control('math','数学公式') + control('chemistry','化学表达式') + control('mermaid','Mermaid 图表') + control('subscript','上下标') + control('highlight','高亮标记') + control('autoLink','自动识别链接') + control('softBreak','单次换行显示为换行');
+      case 'editor': return segmented('font','编辑区字体',[['system','系统默认'],['serif','系统衬线'],['mono','等宽']],'',false,true)
+        + control('sysfont','系统字体',[['','不使用'],['微软雅黑','微软雅黑'],['苹方','苹方'],['思源黑体','思源黑体'],['思源宋体','思源宋体'],['霞鹜文楷','霞鹜文楷'],['宋体','宋体'],['Cascadia Code','Cascadia Code'],['Consolas','Consolas'],['Arial','Arial']])
+        + '<div class="vex-pref-row"><span>字体预览</span><span class="vex-font-preview" data-vex-font-preview>写下想法，看见脉络。Aa Bb 012</span></div>'
+        + control('codeSize','代码字号',{range:true,min:11,max:24,unit:' px'}) + control('fileListSize','文件列表字号',{range:true,min:11,max:20,unit:' px'}) + heading('代码与源码') + control('lineNumbers','显示源码行号') + control('outlineNumbers','大纲显示章节序号') + control('codeWrap','代码自动换行') + control('syntaxHighlight','语法高亮') + control('wordCountVisible','显示词数') + control('watermarkPreview','开启水印') + control('indent','缩进',{range:true,min:2,max:8,unit:' 空格'},'',true) + control('autoPair','自动配对符号') + control('math','数学公式') + control('chemistry','化学表达式') + control('mermaid','Mermaid 图表') + control('subscript','上下标') + control('highlight','高亮标记') + control('autoLink','自动识别链接') + control('softBreak','单次换行显示为换行');
       case 'images': return folderControl('imageFolder','资源目录') + segmented('imagePaste','图片粘贴',[['file','保存为文件'],['base64','内嵌 Base64'],['skip','跳过图片']],'',false,true) + control('imageCopy','插入时复制图片') + control('imageRelative','使用相对路径') + control('mediaZoom','点击图片放大查看');
       case 'appearance': return segmented('motion','界面动效',[['full','完整'],['reduced','精简'],['off','关闭']],'精简只保留淡入淡出，关闭后所有过渡立即到位。') + segmented('radius','界面圆角',[['square','直角'],['compact','紧凑'],['standard','标准']],'只作用于控件圆角，胶囊与头像保持原形。') + control('watermarkText','水印文字',{maxlength:60}) + control('watermarkFontSize','水印字号',{range:true,min:12,max:36,unit:' px'}) + control('watermarkColor','前景色',{type:'color'}) + control('watermarkWeight','粗细',[[300,'细'],[400,'常规'],[700,'粗']]) + control('watermarkOpacity','不透明度',{range:true,min:0,max:50,unit:'%'}) + '<div class="vex-watermark-sample" aria-label="水印样式预览"><strong>写下想法，看见脉络。</strong><span>维刻 Vex</span></div>';
-      case 'export': return heading('导出默认') + segmented('pdfSize','纸张',[['A4','A4'],['A5','A5'],['Letter','Letter']]) + control('pdfMargin','页边距',{range:true,min:10,max:30,unit:' mm'}) + segmented('exportFormat','默认格式',[['html','HTML'],['md','MD'],['pdf','PDF'],['png','PNG'],['docx','DOCX']],'',false,true) + `<div class="vex-pref-row"><span>默认目录</span><span class="vex-pref-folder"><input data-vex-pref="exportFolder" type="text" aria-label="默认目录" value="${esc(values.exportFolder)}"><button type="button" class="vex-button">保存</button></span></div>` + control('exportOpen','导出后打开') + control('htmlStyle','保留当前文档排版');
+      case 'export': return heading('导出默认') + segmented('pdfSize','纸张',[['A4','A4'],['A5','A5'],['Letter','Letter']]) + control('pdfMargin','页边距',{range:true,min:10,max:30,unit:' mm'}) + segmented('exportFormat','默认格式',[['html','HTML'],['md','MD'],['pdf','PDF'],['png','PNG'],['docx','DOCX'],['pptx','PPTX']],'',false,true) + `<div class="vex-pref-row"><span>默认目录</span><span class="vex-pref-folder"><input data-vex-pref="exportFolder" type="text" aria-label="默认目录" value="${esc(values.exportFolder)}"><button type="button" class="vex-button">保存</button></span></div>` + control('exportOpen','导出后打开') + control('htmlStyle','保留当前文档排版');
                                             
       case 'git': return control('gitAutoCommit','定时自动提交') + control('gitAutoCommitInterval','自动提交间隔（分钟）',{range:true,min:5,max:120,step:5,unit:' 分钟'},'',true) + control('gitAutoCommitMessage','提交信息模板',{maxlength:40},'',true) + heading('同步') + '<p class="vex-pref-note">推送与拉取：HTTPS 远程使用访问令牌，无需安装 Git；SSH 远程需系统 Git 环境。</p>' + heading('提交身份') + control('gitIdentityName','用户名 (user.name)',{maxlength:60}) + control('gitIdentityEmail','邮箱 (user.email)',{maxlength:60}) + '<p class="vex-pref-note">仓库未配置提交身份时，提交将自动套用这里填写的信息。</p>';
       case 'mcp': return mcpContent();
@@ -178,6 +181,7 @@
     pane.removeAttribute('aria-labelledby');
     pane.innerHTML = content();
     mountCodeFrames(pane);
+    if (section === 'editor') syncFontPreview();
     pane.scrollTop = 0;
     if (animate && motionFull()) pane.animate?.([{opacity:.4,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});
   }
@@ -190,6 +194,13 @@
     if (key.startsWith('watermark')) VexWatermark.apply(values);
     adapter.apply?.(key,value,values);
     window.dispatchEvent(new CustomEvent('vex-preference-changed',{detail:{key,value}}));
+  }
+  function syncFontPreview() {
+    const preview = host?.querySelector('[data-vex-font-preview]');
+    if (!preview) return;
+    const sysfont = values.sysfont;
+    const preset = values.font;
+    preview.style.fontFamily = sysfont ? '"' + sysfont + '"' : preset === 'serif' ? 'Georgia, "Noto Serif SC", serif' : preset === 'mono' ? 'Consolas, monospace' : 'inherit';
   }
   function close() {
     if (!host || host.hidden) return;
@@ -313,6 +324,7 @@
       host.addEventListener('change',event => {
         const el = event.target;
         if (el.dataset.vexPref) { const key = el.dataset.vexPref; set(key,el.type === 'checkbox' ? el.checked : typeof defaults[key] === 'number' ? Number(el.value) : el.value); }
+        if (el.dataset.vexPref === 'sysfont' || el.dataset.vexPref === 'font') syncFontPreview();
         if (el.dataset.mcpField) { mcpDraft[el.dataset.mcpField] = el.type === 'checkbox' ? el.checked : el.value; saveMcp(); if (el.dataset.mcpField === 'mcpScope') render(); }
         if (el.dataset.aiModelToggle) {
           const list = aiProviders();

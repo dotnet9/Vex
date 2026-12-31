@@ -161,6 +161,23 @@
                         </div>
                     </div>
                     <div class="pref-row">
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefSystemFontList)</text>
+                        @if (_systemFonts.Value.Length > 0)
+                        {
+                            <ComboBox Class="pref-input body-font-combo" ItemsSource="@_systemFonts.Value" SelectedIndex="@BodyFontComboIndex()" SelectedIndexChanged="SelectSystemFont" AriaLabel="@T(Lang.SettingsPane.PrefSystemFontList)" />
+                        }
+                        else
+                        {
+                            <text class="pref-hint">@T(Lang.SettingsPane.PrefSystemFontScanning)</text>
+                        }
+                    </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefFontPreview)</text>
+                        <div class="body-font-preview" style="@BodyFontPreviewStyle()">
+                            <text>@T(Lang.AboutPane.AboutShortSlogan)</text>
+                        </div>
+                    </div>
+                    <div class="pref-row">
                         <text class="pref-label">@T(Lang.SettingsPane.PrefCodeSize)</text>
                         <Slider Class="pref-slider" Minimum="11" Maximum="24" SmallChange="1" Value="@(Vm.EditorFontSize)" ValueChanged="ChangeFontSize" />
                         <text class="pref-number">@(Vm.EditorFontSize) px</text>

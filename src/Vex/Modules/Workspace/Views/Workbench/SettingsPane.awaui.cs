@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Threading.Tasks;
 using AwAUI;
 using AwAUI.UI;
 using AwAUI.Platform;
@@ -63,8 +64,8 @@ public sealed partial class SettingsPane
     private static readonly int[] NewlineChoices = [0, 1, 2];
     private static readonly string[] NewlineKeys = ["system", "lf", "crlf"];
     private static readonly string[] NewlineLabelKeys = [Lang.SettingsPane.NewlineSystem, Lang.SettingsPane.NewlineLf, Lang.SettingsPane.NewlineCrlf];
-    private static readonly int[] ExportFormatChoices = [0, 1, 2, 3, 4];
-    private static readonly string[] ExportFormatKeys = ["html", "md", "pdf", "png", "docx"];
+    private static readonly int[] ExportFormatChoices = [0, 1, 2, 3, 4, 5];
+    private static readonly string[] ExportFormatKeys = ["html", "md", "pdf", "png", "docx", "pptx"];
     private static readonly int[] ImagePasteChoices = [0, 1, 2];
     private static readonly string[] ImagePasteModeKeys = ["file", "base64", "skip"];
     private static readonly string[] ImagePasteLabelKeys = [Lang.SettingsPane.ImagePasteFile, Lang.SettingsPane.ImagePasteBase64, Lang.SettingsPane.ImagePasteSkip];
@@ -488,6 +489,55 @@ public sealed partial class SettingsPane
     private void LoadBodyFont()
     {
         _bodyFont.Value = Vex.Core.Services.AppSettingsStore.Shared.Current.BodyFont ?? "system";
+        LoadSystemFonts();
+    }
+
+    private readonly State<string[]> _systemFonts = new([]);
+    private bool _systemFontsRequested;
+
+    private void LoadSystemFonts()
+    {
+        if (_systemFontsRequested) return;
+        _systemFontsRequested = true;
+        Task.Run(() =>
+        {
+            var families = Vex.Modules.Appearance.Services.SystemFontCatalogFactory.Shared
+                .GetFamilies()
+                .Select(family => family.Name)
+                .ToArray();
+            RunOnUi(() => _systemFonts.Value = families);
+        });
+    }
+
+    private void SelectSystemFont(int index)
+    {
+        var fonts = _systemFonts.Value;
+        if (index < 0 || index >= fonts.Length) return;
+        SetBodyFont(fonts[index]);
+    }
+
+    private int BodyFontComboIndex()
+    {
+        var fonts = _systemFonts.Value;
+        var font = _bodyFont.Peek();
+        for (var i = 0; i < fonts.Length; i++)
+        {
+            if (string.Equals(fonts[i], font, StringComparison.OrdinalIgnoreCase)) return i;
+        }
+        return -1;
+    }
+
+    private string BodyFontPreviewStyle()
+    {
+        var font = _bodyFont.Peek();
+        var stack = font switch
+        {
+            "serif" => "var(--serif)",
+            "mono" => "var(--mono)",
+            "system" => "var(--font)",
+            _ => "\"" + font.Replace("\"", "'") + "\",var(--font)"
+        };
+        return "font-family:" + stack + ";";
     }
 
     private void SetBodyFont(string value)

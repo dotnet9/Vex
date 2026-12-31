@@ -649,3 +649,5 @@ html.js .appearance-choices .palette-card-tools{position:absolute;top:5px;right:
 .appearance-choices .palette-card-tools button{position:relative}
 .appearance-choices .palette-card-tools button::before{content:'';position:absolute;inset:-2px}
 .vex-zoomdock .zoom-reset::after{content:'';position:absolute;left:-5px;right:-5px;top:-4px;bottom:-4px}
+
+.vex-font-preview{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid var(--vex-hairline);border-radius:6px;background:color-mix(in srgb,var(--fg) 4%,transparent);font-size:13px;color:var(--vex-ink)}

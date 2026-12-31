@@ -560,3 +560,21 @@
     .pref-preview .watermark-text { position: absolute; top: 74px; transform: rotate(-24deg); }
     .first-mark { left: 96px; }
     .second-mark { right: 22px; }
+
+    .pref-hint {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .body-font-preview {
+        width: 100%;
+        max-width: 420px;
+        box-sizing: border-box;
+        padding: 10px 14px;
+        border: 1px solid var(--control-border);
+        border-radius: 6px;
+        background-color: var(--panel);
+        font-size: 14px;
+        color: var(--fg);
+        contain: layout style;
+    }

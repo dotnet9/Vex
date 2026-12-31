@@ -16,7 +16,7 @@
       key: 'user-' + c.id, label: c.name || '自定义', en: 'Custom', variant: 'custom', custom: c,
       light: c.light, dark: c.dark,
       rules: 'BODY{--type-decoration:' + deco + ';--type-solid:' + deco + ';--type-on-accent:#fff;--type-size:16px;--type-leading:' + c.leading + '}'
-        + (c.font === 'serif' ? 'BODY{font-family:var(--serif,"Noto Serif SC",serif)}' : c.font === 'mono' ? 'BODY{font-family:var(--mono,"Cascadia Code",monospace)}' : '')
+        + (c.sysfont ? 'BODY{font-family:"' + c.sysfont + '","Microsoft YaHei UI","Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif}' : c.font === 'serif' ? 'BODY{font-family:var(--serif,"Noto Serif SC",serif)}' : c.font === 'mono' ? 'BODY{font-family:var(--mono,"Cascadia Code",monospace)}' : '')
         + 'BODY h1{font-weight:650}BODY h2{color:var(--fg)}'
         + ({ none: 'BODY h2{border:0;padding:0;background:none}',
              underline: 'BODY h2{border-bottom:2px solid var(--type-decoration);padding-bottom:.35em;background:none}',
@@ -82,6 +82,8 @@
     + '<div class="td-row"><label>字体<select data-tf="font"><option value="sans">无衬线</option><option value="serif">衬线</option><option value="mono">等宽</option></select></label>'
     + '<label>行距<select data-tf="leading"><option value="1.7">紧凑 1.7</option><option value="1.9">正常 1.9</option><option value="2.1">舒展 2.1</option></select></label>'
     + '<label>H2 装饰<select data-tf="h2"><option value="leftBar">左竖线</option><option value="underline">下划线</option><option value="tint">色块</option><option value="none">无</option></select></label></div>'
+    + '<div class="td-row"><label>系统字体<select data-tf="sysfont"><option value="">不使用</option>' + ['微软雅黑', '苹方', '思源黑体', '思源宋体', '霞鹜文楷', '宋体', 'Cascadia Code', 'Consolas', 'Arial'].map(function (name) { return '<option value="' + name + '">' + name + '</option>'; }).join('') + '</select></label>'
+    + '<div class="td-preview" data-tf="preview">写下想法，看见脉络。Aa Bb 012</div>'
     + '<div class="td-actions"><button type="button" class="btn" id="td-cancel">取消</button><button type="button" class="btn primary" id="td-apply">保存并应用</button></div></div>';
   document.body.append(dialog);
   var editingId = null;
@@ -89,14 +91,23 @@
   function openDialog(theme) {
     editingId = theme ? theme.custom.id : null;
     dialog.querySelector('#typography-dialog-title').textContent = theme ? '编辑排版' : '新增排版';
-    var c = theme ? theme.custom : { name: '', light: '#2C7A7B', dark: '#7FD1CC', deco: '#B7791F', decoDark: '#F6C667', font: 'sans', leading: '1.9', h2: 'leftBar' };
+    var c = theme ? theme.custom : { name: '', light: '#2C7A7B', dark: '#7FD1CC', deco: '#B7791F', decoDark: '#F6C667', font: 'sans', leading: '1.9', h2: 'leftBar', sysfont: '' };
     field('name').value = c.name || '';
     field('light').value = c.light; field('dark').value = c.dark;
     field('deco').value = c.deco; field('decoDark').value = c.decoDark;
     field('font').value = c.font; field('leading').value = String(c.leading); field('h2').value = c.h2;
+    field('sysfont').value = c.sysfont || '';
+    updatePreview();
     dialog.hidden = false;
     field('name').focus();
   }
+  function updatePreview() {
+    var sysfont = field('sysfont').value;
+    var preset = field('font').value;
+    var stack = sysfont ? '"' + sysfont + '"' : preset === 'serif' ? 'var(--serif, Georgia, serif)' : preset === 'mono' ? 'var(--mono, Consolas, monospace)' : 'inherit';
+    field('preview').style.fontFamily = stack;
+  }
+  dialog.addEventListener('change', function (event) { if (event.target.matches('[data-tf="sysfont"],[data-tf="font"]')) updatePreview(); });
   function closeDialog() { dialog.hidden = true; editingId = null; }
   dialog.querySelector('#td-cancel').onclick = closeDialog;
   dialog.querySelector('#td-apply').onclick = function () {
@@ -105,7 +116,7 @@
       name: field('name').value.trim() || '自定义',
       light: field('light').value.toUpperCase(), dark: field('dark').value.toUpperCase(),
       deco: field('deco').value.toUpperCase(), decoDark: field('decoDark').value.toUpperCase(),
-      font: field('font').value, leading: field('leading').value, h2: field('h2').value
+      font: field('font').value, leading: field('leading').value, h2: field('h2').value, sysfont: field('sysfont').value
     };
     if (editingId) customs = customs.map(function (c) { return c.id === editingId ? record : c; });
     else customs = customs.concat([record]);
