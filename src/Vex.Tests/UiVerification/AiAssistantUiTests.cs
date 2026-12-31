@@ -174,6 +174,7 @@ public sealed class AiAssistantUiTests : IDisposable
         {
             if (condition()) return;
             Pump(platform, root, 1);
+            System.Threading.Thread.Sleep(1);
         }
         Assert.True(condition(), message);
     }
