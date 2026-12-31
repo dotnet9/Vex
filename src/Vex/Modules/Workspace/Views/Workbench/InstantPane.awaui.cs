@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using AwAUI;
 using AwA.Arc;
@@ -9,6 +10,7 @@ using StreamMark.AwAUI.Extensions;
 using System.Threading.Tasks;
 using AwAUI.Mvvm;
 using AwAUI.UI;
+using Vex.Core.FrontMatter;
 using Vex.Modules.Workspace.ViewModels;
 using Vex.Modules.Workspace.Services;
 using StreamMark.AwAUI.Rendering;
@@ -42,6 +44,33 @@ public sealed partial class InstantPane
     private ScrollController? _scrollController;
     private readonly State<double> _size = new(16);
     private readonly State<double> _leading = new(30);
+    private readonly State<bool> _frontMatterExpanded = new(false);
+
+    private void ToggleFrontMatter() => _frontMatterExpanded.Value = !_frontMatterExpanded.Value;
+
+    private string? CoverSource(string cover)
+    {
+        if (string.IsNullOrWhiteSpace(cover)) return null;
+        var candidate = cover.Trim().Trim('"', '\'');
+        if (Uri.TryCreate(candidate, UriKind.Absolute, out var uri)
+            && (uri.Scheme is "http" or "https" || uri.IsFile))
+        {
+            return uri.IsFile ? uri.LocalPath : candidate;
+        }
+        if (Vm.FilePath is not { } documentPath) return null;
+        var directory = Path.GetDirectoryName(documentPath);
+        if (string.IsNullOrEmpty(directory)) return null;
+        var full = Path.Combine(directory, candidate);
+        return File.Exists(full) ? full : null;
+    }
+
+    private string ChipClass(string kind) => "fm-chip fm-chip-" + kind;
+
+    private string FrontMatterMoreLabel(int count)
+    {
+        var template = T(_frontMatterExpanded.Value ? Lang.InstantPane.FrontMatterLess : Lang.InstantPane.FrontMatterMore);
+        return template + " (" + count.ToString(System.Globalization.CultureInfo.CurrentCulture) + ")";
+    }
 
     private readonly State<int> _activeIndex = new(-1);
     private readonly State<string> _draft = new(string.Empty);

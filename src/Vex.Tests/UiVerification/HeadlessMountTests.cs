@@ -377,7 +377,7 @@ public sealed class HeadlessMountTests : IDisposable
     public void Workbench_FrontMatter_RendersCardInInstantAndRead()
     {
         var (root, vm) = MountWorkbench("light");
-        vm.SetMarkdown("---\ntitle: 测试文档\ntags: 笔记\n---\n\n# 标题\n\n正文。\n");
+        vm.SetMarkdown("---\ntitle: 测试文档\ntags: 笔记\nslug: hello\n---\n\n# 标题\n\n正文。\n");
         for (var i = 0; i < 10 && root.NeedsFrame; i++)
         {
             root.RunFrame();
@@ -385,9 +385,11 @@ public sealed class HeadlessMountTests : IDisposable
 
         var card = root.RootElement.ByClass("md-frontmatter");
         var texts = CollectTexts(card);
-        Assert.Contains("元数据", texts);
-        Assert.Contains("title", texts);
         Assert.Contains("测试文档", texts);
+        Assert.Contains("笔记", texts);
+        Assert.Contains("更多属性 (1)", texts);
+        Assert.DoesNotContain("hello", texts);
+        Assert.DoesNotContain("元数据", texts);
 
         vm.SetLayout("read");
         for (var i = 0; i < 10; i++)
@@ -395,6 +397,6 @@ public sealed class HeadlessMountTests : IDisposable
             root.RunFrame();
         }
         var readCard = root.RootElement.ByClass("md-frontmatter");
-        Assert.Contains("tags", CollectTexts(readCard));
+        Assert.Contains("笔记", CollectTexts(readCard));
     }
 }

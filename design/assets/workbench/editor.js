@@ -80,14 +80,30 @@
       if (i === 0 && line.trim() === '---') {
         const end = lines.findIndex((l, n) => n > 0 && /^(---|\.\.\.)\s*$/.test(l));
         if (end > 0) {
-                                                                         
+
           const meta = lines.slice(1, end);
           const raw = lines.slice(start, end + 1).join('\n') + '\n\n';
-          const rows = meta.map(l => {
+          const entries = meta.map(l => {
             const m = /^([A-Za-z][\w-]*)\s*:\s*(.*)$/.exec(l);
-            return m ? `<tr><th>${esc(m[1])}</th><td>${esc(m[2])}</td></tr>` : `<tr><td colspan="2">${esc(l)}</td></tr>`;
-          }).join('');
-          add('frontmatter', start, end + 1, `<section class="md-frontmatter" contenteditable="false" data-markdown="${esc(raw)}"><strong>元数据</strong><table>${rows}</table></section>`);
+            return m ? [m[1], m[2]] : null;
+          }).filter(Boolean);
+          const isImage = v => /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico)(\?|#|$)/i.test(v.trim());
+          const pick = re => (entries.find(([k]) => re.test(k)) || [])[1] || '';
+          const cover = entries.filter(([k, v]) => /^(cover|banner|image)$/i.test(k) && isImage(v)).map(([, v]) => v)[0] || '';
+          const title = pick(/^title$/i);
+          const splitList = v => v.replace(/^\[|\]$/g, '').split(/[,，;；、]/).map(s => s.trim()).filter(Boolean);
+          const chips = [];
+          entries.filter(([k]) => /^categor(y|ies)$/i.test(k)).forEach(([, v]) => splitList(v).forEach(t => chips.push(['category', t])));
+          entries.filter(([k]) => /^(tag|tags|keywords)$/i.test(k)).forEach(([, v]) => splitList(v).forEach(t => chips.push(['tag', t])));
+          const date = pick(/^date$/i);
+          if (date) chips.push(['date', date]);
+          const known = /^(cover|banner|image|title|categor(y|ies)|tag|tags|keywords|date)$/i;
+          const others = entries.filter(([k, v]) => !known.test(k) || (/^(cover|banner|image)$/i.test(k) && !isImage(v)));
+          const coverHtml = cover ? `<img class="fm-cover" src="${esc(cover)}" alt="封面">` : '';
+          const titleHtml = title ? `<div class="fm-doc-title">${esc(title)}</div>` : '';
+          const chipsHtml = chips.length ? `<div class="fm-chips">${chips.map(([kind, label]) => `<span class="fm-chip fm-chip-${kind}">${esc(label)}</span>`).join('')}</div>` : '';
+          const othersHtml = others.length ? `<div class="fm-more" role="button" onclick="const o=this.closest('.md-frontmatter').querySelector('.fm-others');if(o)o.hidden=!o.hidden;">更多属性 (${others.length})</div><div class="fm-others" hidden>${others.map(([k, v]) => `<div class="fm-row"><span class="fm-key">${esc(k)}</span><span class="fm-value">${esc(v)}</span></div>`).join('')}</div>` : '';
+          add('frontmatter', start, end + 1, `<section class="md-frontmatter" contenteditable="false" data-markdown="${esc(raw)}">${coverHtml}${titleHtml}${chipsHtml}${othersHtml}</section>`);
           i = end + 1; continue;
         }
       }

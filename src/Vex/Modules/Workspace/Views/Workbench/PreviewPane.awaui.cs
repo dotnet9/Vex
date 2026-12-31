@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using AwA.Arc;
 using StreamMark.AwAUI;
@@ -7,6 +8,7 @@ using StreamMark.AwAUI.Rendering;
 using AwAUI.Mvvm;
 using AwAUI.UI;
 using CodeWF.Toolkit.EventBus;
+using Vex.Core.FrontMatter;
 using Vex.Core.Messaging;
 using StreamMark.AwAUI.Extensions;
 using StreamMark.Mermaid;
@@ -70,6 +72,33 @@ public sealed partial class PreviewPane
     private AwAUI.Css.Cascade.CascadeStyleSheet? _typographySheet;
     private readonly State<double> _typeSize = new(16);
     private readonly State<double> _typeLeading = new(30.4);
+    private readonly State<bool> _frontMatterExpanded = new(false);
+
+    private void ToggleFrontMatter() => _frontMatterExpanded.Value = !_frontMatterExpanded.Value;
+
+    private string? CoverSource(string cover)
+    {
+        if (string.IsNullOrWhiteSpace(cover)) return null;
+        var candidate = cover.Trim().Trim('"', '\'');
+        if (Uri.TryCreate(candidate, UriKind.Absolute, out var uri)
+            && (uri.Scheme is "http" or "https" || uri.IsFile))
+        {
+            return uri.IsFile ? uri.LocalPath : candidate;
+        }
+        if (Vm.FilePath is not { } documentPath) return null;
+        var directory = Path.GetDirectoryName(documentPath);
+        if (string.IsNullOrEmpty(directory)) return null;
+        var full = Path.Combine(directory, candidate);
+        return File.Exists(full) ? full : null;
+    }
+
+    private string ChipClass(string kind) => "fm-chip fm-chip-" + kind;
+
+    private string FrontMatterMoreLabel(int count)
+    {
+        var template = T(_frontMatterExpanded.Value ? Lang.InstantPane.FrontMatterLess : Lang.InstantPane.FrontMatterMore);
+        return template + " (" + count.ToString(System.Globalization.CultureInfo.CurrentCulture) + ")";
+    }
 
     protected override void OnMount()
     {

@@ -1,4 +1,5 @@
 @using Markdown = AwA.Arc.Markdown
+@using Vex.Core.FrontMatter
 
 <div class="@(Reader ? "instant-pane-root reader" : "instant-pane-root")" data-typography="@Vm.TypographyKey" data-heading="@Vm.TypographyService.HeadingStyle(Vm.TypographyKey)" data-editing="@(_activeIndex.Value >= 0 ? "true" : "false")" data-dragging="@(_dragVisible.Value ? "true" : "false")">
     <div class="instant-blocks" @ref="_scroll" style="@BodyStyle()" @onpointerdown="e => RecordPress(e)" @onpointermove="OnContainerPointerMove" @onpointerup="OnContainerPointerUp" @onkeydown="OnDragKeyDown" @ondragover="OnImageDragOver" @ondrop="OnImageDrop">
@@ -68,13 +69,43 @@
             else if (IsFrontMatterBlock(block))
             {
                 <div @key="block.Index" class="instant-block">
+                    @{
+                        var layout = FrontMatterCardLayout.Create(Vm.FrontMatterEntries);
+                    }
                     <div class="md-frontmatter">
-                        <text class="fm-title">@T(Lang.InstantPane.FrontMatterTitle)</text>
-                        @foreach (var entry in Vm.FrontMatterEntries)
+                        @if (CoverSource(layout.Cover) is { } cover)
                         {
-                            <div @key="entry.Key" class="fm-row">
-                                <text class="fm-key">@entry.Key</text>
-                                <text class="fm-value">@entry.Value</text>
+                            <Image Class="fm-cover" Source="@cover" Alt="@T(Lang.InstantPane.FrontMatterCoverAlt)" Width="600" Height="200" />
+                        }
+                        @if (layout.Title.Length > 0)
+                        {
+                            <text class="fm-doc-title">@layout.Title</text>
+                        }
+                        @if (layout.Chips.Count > 0)
+                        {
+                            <div class="fm-chips">
+                                @foreach (var chip in layout.Chips)
+                                {
+                                    <span @key="chip.Kind + chip.Label" class="@ChipClass(chip.Kind)">
+                                        <text>@chip.Label</text>
+                                    </span>
+                                }
+                            </div>
+                        }
+                        @if (layout.Others.Count > 0)
+                        {
+                            @if (_frontMatterExpanded.Value)
+                            {
+                                @foreach (var entry in layout.Others)
+                                {
+                                    <div @key="entry.Key" class="fm-row">
+                                        <text class="fm-key">@entry.Key</text>
+                                        <text class="fm-value">@entry.Value</text>
+                                    </div>
+                                }
+                            }
+                            <div class="fm-more" role="button" @onclick="ToggleFrontMatter">
+                                <text>@FrontMatterMoreLabel(layout.Others.Count)</text>
                             </div>
                         }
                     </div>

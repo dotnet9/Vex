@@ -75,7 +75,7 @@
     .md-frontmatter {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 6px;
         padding: 10px 14px 12px;
         margin-bottom: 14px;
         border: 1px solid var(--line);
@@ -84,11 +84,62 @@
         background-color: var(--panel);
     }
 
-    .fm-title {
+    .fm-cover {
+        width: 100%;
+        border-radius: 6px;
+        background-color: var(--hover);
+    }
+
+    .fm-doc-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--fg);
+        line-height: 1.5;
+    }
+
+    .fm-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .fm-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 10px;
+        border-radius: 999px;
         font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.02em;
+        line-height: 18px;
+        background-color: var(--hover);
         color: var(--muted);
+    }
+
+    .fm-chip-category {
+        background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+        color: var(--accent);
+    }
+
+    .fm-chip-tag {
+        background-color: var(--hover);
+        color: var(--fg);
+    }
+
+    .fm-chip-date {
+        background-color: transparent;
+        color: var(--muted);
+        border: 1px solid var(--line);
+    }
+
+    .fm-more {
+        align-self: flex-start;
+        font-size: 11px;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 2px 0;
+    }
+
+    .fm-more:hover {
+        color: var(--accent);
     }
 
     .fm-row {

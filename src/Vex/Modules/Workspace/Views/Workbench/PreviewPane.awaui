@@ -1,4 +1,5 @@
 @using AwA.Arc
+@using Vex.Core.FrontMatter
 
 <div class="preview-pane" data-typography="@Vm.TypographyKey" data-heading="@Vm.TypographyService.HeadingStyle(Vm.TypographyKey)" style="@AccentStyle()">
     <div class="preview-scroll" @onpointerdown="e => RecordPress(e)" @onwheel="OnPreviewWheel">
@@ -11,13 +12,41 @@
             {
                 @if (Vm.FrontMatterEntries is { Count: > 0 } entries)
                 {
+                    var layout = FrontMatterCardLayout.Create(entries);
                     <div class="md-frontmatter">
-                        <text class="fm-title">@T(Lang.InstantPane.FrontMatterTitle)</text>
-                        @foreach (var entry in entries)
+                        @if (CoverSource(layout.Cover) is { } cover)
                         {
-                            <div @key="entry.Key" class="fm-row">
-                                <text class="fm-key">@entry.Key</text>
-                                <text class="fm-value">@entry.Value</text>
+                            <Image Class="fm-cover" Source="@cover" Alt="@T(Lang.InstantPane.FrontMatterCoverAlt)" Width="600" Height="200" />
+                        }
+                        @if (layout.Title.Length > 0)
+                        {
+                            <text class="fm-doc-title">@layout.Title</text>
+                        }
+                        @if (layout.Chips.Count > 0)
+                        {
+                            <div class="fm-chips">
+                                @foreach (var chip in layout.Chips)
+                                {
+                                    <span @key="chip.Kind + chip.Label" class="@ChipClass(chip.Kind)">
+                                        <text>@chip.Label</text>
+                                    </span>
+                                }
+                            </div>
+                        }
+                        @if (layout.Others.Count > 0)
+                        {
+                            @if (_frontMatterExpanded.Value)
+                            {
+                                @foreach (var entry in layout.Others)
+                                {
+                                    <div @key="entry.Key" class="fm-row">
+                                        <text class="fm-key">@entry.Key</text>
+                                        <text class="fm-value">@entry.Value</text>
+                                    </div>
+                                }
+                            }
+                            <div class="fm-more" role="button" @onclick="ToggleFrontMatter">
+                                <text>@FrontMatterMoreLabel(layout.Others.Count)</text>
                             </div>
                         }
                     </div>
