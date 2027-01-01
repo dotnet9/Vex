@@ -41,8 +41,16 @@ public static class ExportService
         if (format == "md") return WriteAtomicallyAsync(destination, document.Markdown);
         return Task.Run(async () =>
         {
-            var result = FrontMatterService.Parse(document.Markdown);
-            if (format is "html" or "htm")
+        var result = FrontMatterService.Parse(document.Markdown);
+        if (format == "epub")
+        {
+            var epubTitle = result.Entries.FirstOrDefault(entry => entry.Key.Equals("title", StringComparison.OrdinalIgnoreCase))?.Value
+                ?? (document.FileName is { Length: > 0 } fileName ? Path.GetFileNameWithoutExtension(fileName) : null);
+            await EpubExporter.ExportAsync(document.Markdown, destination, epubTitle,
+                url => ResolveImageBytes(url, document.FilePath), language: null).ConfigureAwait(false);
+            return;
+        }
+        if (format is "html" or "htm")
             {
                 var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
                 var context = BuildRenderContext(url => RebaseImage(url, document.FilePath, destination), style, CodeHighlighter);
@@ -114,11 +122,34 @@ public static class ExportService
         var rebased = new Uri(destination).MakeRelativeUri(image);
         return rebased.IsAbsoluteUri ? url : rebased.OriginalString;
     }
+
+    private static byte[]? ResolveImageBytes(string url, string? source)
+    {
+        if (source is null || Uri.TryCreate(url, UriKind.Absolute, out var absolute) && !absolute.IsFile) return null;
+        try
+        {
+            var baseUri = new Uri(Path.GetFullPath(source) + Path.DirectorySeparatorChar);
+            var file = Uri.UnescapeDataString(new Uri(baseUri, url).LocalPath);
+            return File.Exists(file) ? File.ReadAllBytes(file) : null;
+        }
+        catch (Exception error) when (error is UriFormatException or IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
     public static string RenderBodyHtml(string markdown, Func<string, string, string>? codeHighlighter = null)
     {
         var result = FrontMatterService.Parse(markdown);
         var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
         return RenderBlocks(blocks, BuildRenderContext(null, null, codeHighlighter ?? CodeHighlighter));
+    }
+
+    public static string RenderBodyHtml(string markdown, Func<string, string>? imageUrl,
+        Func<string, string, string>? codeHighlighter = null)
+    {
+        var result = FrontMatterService.Parse(markdown);
+        var blocks = MarkdownParser.Parse(result.Body.Replace("\r\n", "\n"));
+        return RenderBlocks(blocks, BuildRenderContext(imageUrl, null, codeHighlighter ?? CodeHighlighter));
     }
 
     public static Func<string, string, string>? CodeHighlighter { get; set; }

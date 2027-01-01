@@ -15,7 +15,7 @@ public static class Commands
         vex git [-C <repo>] commit -m <message> (--all | -- <path>...)
         vex git [-C <repo>] push [branch] | pull | branch [<name>]
         vex git [-C <repo>] tag <name> | push-tag <name> | push --tag <name>
-        vex convert <input.md|.markdown|.mdown|.txt> <output.html|.docx|.png|.pdf|.pptx> [--force]
+        vex convert <input.md|.markdown|.mdown|.txt> <output.html|.docx|.png|.pdf|.pptx|.epub> [--force]
         vex convert <input.html|.htm> <output.md|.markdown> [--force]
         vex export <input.md> [-f html|pdf|docx|png|pptx] [-o path] [--pptx-mode image|text] [--theme <typography-key>] [--force]
         vex wechat <input.md> [output.html | -o output.html] [--target wechat|zhihu|juejin] [--theme <typography-key>]
@@ -210,7 +210,7 @@ public static class Commands
         output = Path.GetFullPath(output);
         var from = Path.GetExtension(input).ToLowerInvariant();
         var to = Path.GetExtension(output).ToLowerInvariant();
-        if ((from, to) is not ((".md" or ".markdown" or ".mdown" or ".txt", ".html" or ".htm" or ".png" or ".docx" or ".pdf" or ".pptx") or
+        if ((from, to) is not ((".md" or ".markdown" or ".mdown" or ".txt", ".html" or ".htm" or ".png" or ".docx" or ".pdf" or ".pptx" or ".epub") or
             (".html" or ".htm", ".md" or ".markdown") or
             (".docx", ".md" or ".markdown"))) return Invalid();
         if (!File.Exists(input)) throw new FileNotFoundException(null, input);

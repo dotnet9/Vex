@@ -6,5 +6,6 @@ public enum ExportKind
     Pdf,
     Word,
     Html,
-    PowerPoint
+    PowerPoint,
+    Epub
 }
