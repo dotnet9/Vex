@@ -242,7 +242,6 @@
         }
     </div>
 }
-
 @if (_tableSelection.Value is not null)
 {
     <div class="overlay-layer">

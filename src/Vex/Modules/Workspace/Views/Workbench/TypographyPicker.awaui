@@ -445,9 +445,9 @@
         var stack = font switch
         {
             "serif" => "var(--serif)",
-            "mono" => "var(--mono)",
-            "sans" => "var(--font)",
-            _ => "\"" + font.Replace("\"", "'") + "\",var(--font)"
+                "mono" => "var(--mono)",
+                "sans" => "var(--font)",
+                _ => "\"" + font.Replace("\"", "'") + "\",var(--font)"
         };
         return "font-family:" + stack + ";";
     }

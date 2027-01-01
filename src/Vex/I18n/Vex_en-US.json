@@ -1283,6 +1283,7 @@
       "HistoryEmpty": "No local history yet",
       "HistoryRestored": "Version restored",
       "HistoryDiffLabel": "Version comparison",
+      "HistoryDiffTruncated": "The diff exceeds 400 lines; only the first 400 are shown.",
       "WorkbenchThemeDark": "Dark",
       "WorkbenchThemeLight": "Light",
       "WorkbenchCopyMd": "Copy MD",

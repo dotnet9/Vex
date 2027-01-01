@@ -1283,6 +1283,7 @@
       "HistoryEmpty": "暂无本地历史版本",
       "HistoryRestored": "已恢复历史版本",
       "HistoryDiffLabel": "版本对比",
+      "HistoryDiffTruncated": "差异超过 400 行，仅显示前 400 行。",
       "WorkbenchThemeDark": "深色",
       "WorkbenchThemeLight": "浅色",
       "WorkbenchCopyMd": "复制 MD",

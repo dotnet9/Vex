@@ -1283,6 +1283,7 @@
       "HistoryEmpty": "ローカル履歴はまだありません",
       "HistoryRestored": "履歴バージョンを復元しました",
       "HistoryDiffLabel": "バージョン比較",
+      "HistoryDiffTruncated": "差分が 400 行を超えたため、先頭 400 行のみ表示しています。",
       "WorkbenchThemeDark": "ダーク",
       "WorkbenchThemeLight": "ライト",
       "WorkbenchCopyMd": "MD コピー",

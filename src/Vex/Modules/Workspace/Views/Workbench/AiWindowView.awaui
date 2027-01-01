@@ -27,7 +27,9 @@
                     {
                         <text class="ai-entry-context">@T(contextKind == "selection" ? Lang.AiWindow.ContextSelection : Lang.AiWindow.ContextDocument)</text>
                     }
-                    <div class="ai-bubble user-bubble"><text>@entry.Text</text></div>
+                    <div class="ai-bubble user-bubble">
+                        <text>@entry.Text</text>
+                    </div>
                 }
                 else
                 {
@@ -50,9 +52,15 @@
                         @if (entry.IsResult)
                         {
                             <div class="ai-actions" role="group" aria-label="@T(Lang.AiWindow.ApplyGroup)">
-                                <div class="ai-action" role="button" tabindex="0" @onclick='() => CopyResult(entry.Text)'><text>@T(Lang.AiWindow.CopyResult)</text></div>
-                                <div class="ai-action" role="button" tabindex="0" @onclick='() => ReplaceSelection(entry.Text)'><text>@T(Lang.AiWindow.ReplaceSelection)</text></div>
-                                <div class="ai-action" role="button" tabindex="0" @onclick='() => InsertResult(entry.Text)'><text>@T(Lang.AiWindow.InsertAtCursor)</text></div>
+                                <div class="ai-action" role="button" tabindex="0" @onclick='() => CopyResult(entry.Text)'>
+                                    <text>@T(Lang.AiWindow.CopyResult)</text>
+                                </div>
+                                <div class="ai-action" role="button" tabindex="0" @onclick='() => ReplaceSelection(entry.Text)'>
+                                    <text>@T(Lang.AiWindow.ReplaceSelection)</text>
+                                </div>
+                                <div class="ai-action" role="button" tabindex="0" @onclick='() => InsertResult(entry.Text)'>
+                                    <text>@T(Lang.AiWindow.InsertAtCursor)</text>
+                                </div>
                             </div>
                         }
                         @if (entry.Ops.Count > 0)
@@ -69,12 +77,18 @@
                     }
                     else if (entry.NeedsConfigure)
                     {
-                        <div class="ai-bubble assistant-bubble"><text>@entry.Text</text></div>
-                        <div class="ai-action ai-open-settings" role="button" tabindex="0" @onclick="OpenAiSettings"><text>@T(Lang.AiWindow.OpenSettings)</text></div>
+                        <div class="ai-bubble assistant-bubble">
+                            <text>@entry.Text</text>
+                        </div>
+                        <div class="ai-action ai-open-settings" role="button" tabindex="0" @onclick="OpenAiSettings">
+                            <text>@T(Lang.AiWindow.OpenSettings)</text>
+                        </div>
                     }
                     else
                     {
-                        <div class="ai-bubble assistant-bubble"><text>@entry.Text</text></div>
+                        <div class="ai-bubble assistant-bubble">
+                            <text>@entry.Text</text>
+                        </div>
                         @if (!entry.Done)
                         {
                             <text class="ai-status">@T(Lang.AiWindow.GeneratingStatus)</text>
@@ -241,7 +255,9 @@
                     }
                     @if (!PickableModels().Any())
                     {
-                        <div class="ai-model-item"><text>@T(Lang.AiWindow.NoModels)</text></div>
+                        <div class="ai-model-item">
+                            <text>@T(Lang.AiWindow.NoModels)</text>
+                        </div>
                     }
                 </div>
             }
