@@ -75,6 +75,13 @@
                     </svg>
                     <text>@T(Lang.SettingsPane.AiCategory)</text>
                 </Button>
+                <Button Class="@Active(8)" @onclick="() => Select(8)">
+                    <svg class="pref-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <rect x="2" y="6" width="20" height="12" rx="2" />
+                        <path d="M6 10h1M10 10h1M14 10h1M18 10h1M6 14h12" />
+                    </svg>
+                    <text>@T(Lang.SettingsPane.ShortcutCategory)</text>
+                </Button>
             </div>
             <div @key="_section.Value" class="pref-page">
                 @if (_section.Value == 0)
@@ -815,6 +822,34 @@
                             </div>
                         </div>
                     }
+                }
+                else if (_section.Value == 8)
+                {
+                    <div class="pref-row">
+                        <text class="pref-label">@T(Lang.SettingsPane.ShortcutHint)</text>
+                        <Button Class="pref-browse shortcut-reset-all" @onclick="ResetAllShortcuts">@T(Lang.SettingsPane.ShortcutResetAll)</Button>
+                    </div>
+                    <div @key="_shortcutErrorsVersion.Peek()" class="shortcut-list">
+                        @foreach (var pair in Vex.Core.Services.ShortcutService.Defaults)
+                        {
+                            var commandKey = pair.Key;
+                            <div @key="commandKey" class="pref-row pref-child shortcut-row">
+                                <div class="pref-label shortcut-name">
+                                    <text>@(Vm.CommandTitle(commandKey) ?? commandKey)</text>
+                                    <text class="shortcut-key-name">@commandKey</text>
+                                </div>
+                                <TextBox Class="pref-input shortcut-input" Text="@ShortcutDraft(commandKey)" TextChanged="value => SetShortcutDraft(commandKey, value)" />
+                                <div class="shortcut-actions">
+                                    <Button Class="pref-browse shortcut-apply" @onclick='() => ApplyShortcut(commandKey)'>@T(Lang.SettingsPane.ShortcutApply)</Button>
+                                    <Button Class="pref-browse shortcut-reset" @onclick='() => ResetShortcut(commandKey)'>@T(Lang.SettingsPane.ShortcutReset)</Button>
+                                </div>
+                                @if (ShortcutError(commandKey) is { } shortcutError)
+                                {
+                                    <text class="dlg-error shortcut-error">@shortcutError</text>
+                                }
+                            </div>
+                        }
+                    </div>
                 }
             </div>
         </div>

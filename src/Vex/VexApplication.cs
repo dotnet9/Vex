@@ -18,6 +18,8 @@ namespace Vex;
 public sealed class VexApplication : Application
 {
     internal static string[] LaunchArgs = Array.Empty<string>();
+    internal static readonly Vex.Core.Services.StartupBenchmark Startup = new();
+    private static int _firstDocumentMarked;
     internal static WorkbenchViewModel? WorkbenchVmRef;
     internal static Action<Action>? UiPost;
     internal static Action? ActivateMainWindow;
@@ -98,6 +100,7 @@ public sealed class VexApplication : Application
         services.AddSingleton(new AutoSaveDraftService(Path.Combine(dataRoot, "Drafts")));
         services.AddSingleton(new ReadingPositionStore(Path.Combine(dataRoot, "reading-positions.json")));
         services.AddSingleton(new DocumentHistoryStore(Path.Combine(dataRoot, "history")));
+        services.AddSingleton(new Vex.Core.Services.QuickNoteService(Path.Combine(dataRoot, "quick-notes.md")));
         services.AddSingleton<WorkbenchViewModel>();
         var provider = services.BuildServiceProvider();
         var themeService = provider.GetRequiredService<ThemeService>();
@@ -239,6 +242,19 @@ public sealed class VexApplication : Application
             }
         }
         _ = workbenchVm.CheckForUpdateSilentlyAsync();
+        workbenchVm.Shortcuts.Load(DeserializeAssignments(savedSettings.ShortcutOverrides));
+        workbenchVm.Shortcuts.Changed += () => appSettings.Update(s => s with
+        {
+            ShortcutOverrides = System.Text.Json.JsonSerializer.Serialize(
+                workbenchVm.Shortcuts.SnapshotOverrides(), Vex.Serialization.VexJsonContext.Default.DictionaryStringString),
+        });
+        workbenchVm.DocumentOpened += () =>
+        {
+            if (System.Threading.Interlocked.Exchange(ref _firstDocumentMarked, 1) == 0)
+            {
+                Startup.Mark("first-document");
+            }
+        };
         if (LaunchArgs.Contains(Vex.Core.Services.SingleInstance.NewDocumentArgument))
         {
             workbenchVm.NewDocument();
@@ -409,6 +425,7 @@ public sealed class VexApplication : Application
                 };
                 break;
         }
+        Startup.Mark("ui-ready");
     }
 
     private static void SaveWindowBounds(Window window)
@@ -439,6 +456,7 @@ public sealed class VexApplication : Application
         "Markdown" => "md",
         "Word" => "docx",
         "PPTX" => "pptx",
+        "EPUB" => "epub",
         "HTML" => "html",
         _ => "html",
     };
@@ -450,6 +468,7 @@ public sealed class VexApplication : Application
         "md" => "Markdown",
         "docx" => "Word",
         "pptx" => "PPTX",
+        "epub" => "EPUB",
         _ => "HTML",
     };
 

@@ -1,0 +1,7 @@
+  .shortcut-list { display: flex; flex-direction: column; gap: 6px; }
+  .shortcut-row { flex-wrap: wrap; align-items: center; gap: 10px; }
+  .shortcut-name { display: flex; flex-direction: column; gap: 1px; min-width: 200px; }
+  .shortcut-key-name { font-size: 11px; color: var(--muted); font-family: Consolas, monospace; }
+  .shortcut-input { width: 160px; }
+  .shortcut-actions { display: flex; gap: 6px; }
+  .shortcut-error { flex-basis: 100%; }

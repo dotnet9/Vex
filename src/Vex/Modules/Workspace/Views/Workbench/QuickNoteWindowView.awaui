@@ -1,0 +1,69 @@
+@using System.IO
+@using Vex.Modules.Workspace.ViewModels
+
+<div class="quick-note" @onkeydown="OnKey">
+    <div class="quick-note-head">
+        <text class="quick-note-title">@T(Lang.WorkbenchView.QuickNoteTitle)</text>
+        <text class="quick-note-hint">@T(Lang.WorkbenchView.QuickNoteHint)</text>
+    </div>
+    <TextBox Class="quick-note-input" AriaLabel="@T(Lang.WorkbenchView.QuickNoteTitle)" Text="@_draft.Value" TextChanged="value => _draft.Value = value" AcceptsReturn="true" />
+    <div class="quick-note-actions">
+        <Button Class="quick-note-append" @onclick="AppendDraft">@T(Lang.WorkbenchView.QuickNoteAppend)</Button>
+        <Button Class="quick-note-clear" @onclick="ClearDraft">@T(Lang.WorkbenchView.QuickNoteClear)</Button>
+        <Button Class="quick-note-open" @onclick="OpenFile">@T(Lang.WorkbenchView.QuickNoteOpenFile)</Button>
+    </div>
+    @if (_status.Value.Length > 0)
+    {
+        <text class="quick-note-status">@_status.Value</text>
+    }
+</div>
+
+@code {
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    public Action? Closed { get; set; }
+
+    private readonly State<string> _draft = new(string.Empty);
+    private readonly State<string> _status = new(string.Empty);
+
+    private string T(string key) => Vm.T(key);
+
+    private void OnKey(AwAUI.UI.KeyEvent e)
+    {
+        if (e.Key != "Escape") return;
+        AppendDraft();
+        e.PreventDefault();
+        Closed?.Invoke();
+    }
+
+    private void AppendDraft()
+    {
+        var content = _draft.Value.Trim();
+        if (content.Length == 0)
+        {
+            _status.Value = T(Lang.WorkbenchView.QuickNoteEmpty);
+            return;
+        }
+        _status.Value = Vm.QuickNotes.Append(content)
+            ? T(Lang.WorkbenchView.QuickNoteAppended)
+            : T(Lang.WorkbenchView.ErrorMessageActionFailed);
+        if (_status.Value == T(Lang.WorkbenchView.QuickNoteAppended))
+        {
+            _draft.Value = string.Empty;
+        }
+    }
+
+    private void ClearDraft()
+    {
+        _draft.Value = string.Empty;
+        _status.Value = string.Empty;
+    }
+
+    private void OpenFile()
+    {
+        if (File.Exists(Vm.QuickNotes.FilePath))
+        {
+            Vm.RequestOpen(Vm.QuickNotes.FilePath);
+            Closed?.Invoke();
+        }
+    }
+}

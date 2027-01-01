@@ -173,7 +173,8 @@ public sealed class WorkbenchViewModel : ObservableObject
         RecentFilesService recentFiles, AutoSaveDraftService drafts, ThemeService themeService,
         WorkspaceRootsService rootsService, TypographyService typographyService, AttachmentService attachmentService,
         WorkspaceGitStatusService? gitStatusService = null, RecentFolderStore? recentFolders = null,
-        ReadingPositionStore? readingPositions = null, DocumentHistoryStore? documentHistory = null)
+        ReadingPositionStore? readingPositions = null, DocumentHistoryStore? documentHistory = null,
+        Vex.Core.Services.QuickNoteService? quickNotes = null)
     {
         Store = store;
         _fileTree = fileTree;
@@ -182,6 +183,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         _recentFolders = recentFolders ?? new RecentFolderStore();
         _readingPositions = readingPositions ?? new ReadingPositionStore();
         _documentHistory = documentHistory ?? new DocumentHistoryStore(Path.Combine(Vex.Core.Services.VexData.Root, "history"));
+        QuickNotes = quickNotes ?? new Vex.Core.Services.QuickNoteService(Path.Combine(Vex.Core.Services.VexData.Root, "quick-notes.md"));
         _historyTimer = new System.Threading.Timer(_ => MaybeSnapshotPeriodicHistory(DateTime.UtcNow),
             null, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
         _drafts = drafts;
@@ -194,6 +196,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         _statusText = T(Lang.WorkbenchViewModel.WorkbenchReady);
         _titleText = BuildTitle();
         i18n.LanguageChanged += OnLanguageChanged;
+        Shortcuts.Changed += RefreshCommands;
         Detachment.Changed += OnDetachmentChanged;
         EventBus.Default.Subscribe(this);
         Ai = new AiViewModel(this, Vex.Core.Services.AppSettingsStore.Shared);
@@ -336,7 +339,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public void SetExportDefaults(string format, string directory, bool openAfter)
     {
-        DefaultExportFormat = format is "html" or "pdf" or "png" or "docx" or "md" or "pptx" ? format : "html";
+        DefaultExportFormat = format is "html" or "pdf" or "png" or "docx" or "md" or "pptx" or "epub" ? format : "html";
         DefaultExportDirectory = directory is not null && Directory.Exists(directory) ? directory : string.Empty;
         ExportOpenAfter = openAfter;
         PreferencesVersion++;
@@ -734,6 +737,11 @@ public sealed class WorkbenchViewModel : ObservableObject
     public void OpenMarkdownLink(string url, string? label = null, bool requiresConfirmation = false, string? documentPath = null)
     {
         if (IsGuiding) return;
+        if (url.StartsWith("wiki:", StringComparison.Ordinal))
+        {
+            OpenWikiLink(Uri.UnescapeDataString(url["wiki:".Length..]));
+            return;
+        }
         var resolved = LinkResolver.Resolve(url, documentPath ?? Store.FilePath);
         var settings = AppSettingsStore.Shared.Current;
         try
@@ -769,6 +777,18 @@ public sealed class WorkbenchViewModel : ObservableObject
             CodeWF.Toolkit.Logging.Logger.Warn($"[Link] {error}", error);
             SetStatus(T(Lang.WorkbenchView.ErrorMessageActionFailed));
         }
+    }
+
+    private void OpenWikiLink(string target)
+    {
+        var roots = MountedRootPaths.ToList();
+        var resolved = Vex.Core.Services.WikiLinkResolver.Resolve(target, Store.FilePath, roots);
+        if (resolved is null)
+        {
+            SetStatus(T(Lang.WorkbenchView.WikiLinkMissingFormat, target));
+            return;
+        }
+        _ = OpenPathAsync(resolved);
     }
 
     public void InsertLinkAtSelection()
@@ -1404,6 +1424,10 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public ReadingPositionStore ReadingPositions => _readingPositions;
 
+    public Vex.Core.Services.QuickNoteService QuickNotes { get; }
+
+    public Action? ShowQuickNote { get; set; }
+
     public void RecordReadingPosition(int offset)
     {
         if (!Store.HasPath) return;
@@ -1417,6 +1441,8 @@ public sealed class WorkbenchViewModel : ObservableObject
         _pendingReadingOffset = null;
         return value;
     }
+
+    public event Action? DocumentOpened;
 
     public bool IsHistoryVisible { get; private set; }
     public int HistoryVersion { get; private set; }
@@ -1576,7 +1602,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         get
         {
             var result = FrontMatterService.Parse(Store.Markdown);
-            return result.Body;
+            return WikiLinkResolver.Patch(result.Body, target => "wiki:" + Uri.EscapeDataString(target));
         }
     }
 
@@ -1629,33 +1655,15 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public sealed record CommandEntry(string Key, string Title, string Group, string Gesture, Action Run, Func<bool>? CanRun = null);
 
+    public Vex.Core.Services.ShortcutService Shortcuts { get; } = new();
+
+    public int ShortcutVersion { get; private set; }
+
+    public string? CommandTitle(string key) => _commands.FirstOrDefault(command => command.Key == key)?.Title;
+
     public EditActionDispatchService EditActions { get; } = new();
 
     public SplitRatioService SplitRatios { get; } = new();
-
-    private static readonly Dictionary<string, string> CommandGestures = new()
-    {
-        ["edit.cut"] = "Ctrl+X",
-        ["edit.copy"] = "Ctrl+C",
-        ["edit.paste"] = "Ctrl+V",
-        ["edit.selectall"] = "Ctrl+A",
-        ["file.new"] = "Ctrl+N",
-        ["file.open"] = "Ctrl+O",
-        ["file.quick-open"] = "Ctrl+P",
-        ["file.save"] = "Ctrl+S",
-        ["file.save-as"] = "Ctrl+Shift+S",
-        ["file.print"] = "Ctrl+Shift+P",
-        ["file.close"] = "Ctrl+W",
-        ["view.commands"] = "F1",
-        ["view.find"] = "Ctrl+F",
-        ["view.replace"] = "Ctrl+H",
-        ["view.goto-line"] = "Ctrl+G",
-        ["view.present"] = "F6",
-        ["view.focus"] = "F8",
-        ["file.new-window"] = "Ctrl+Shift+N",
-        ["file.copy-plain"] = "Ctrl+Shift+C",
-        ["view.fullscreen"] = "F11",
-    };
 
     private static string CommandGroupKey(string key) => key.Split('.')[0] switch
     {
@@ -1685,11 +1693,38 @@ public sealed class WorkbenchViewModel : ObservableObject
     {
         if (_commands.Any(c => c.Key == key) is false)
         {
-            CommandGestures.TryGetValue(key, out var gesture);
-            _commands.Add(new CommandEntry(key, title, CommandGroupKey(key), gesture ?? string.Empty, run, canRun));
+            _commands.Add(new CommandEntry(key, title, CommandGroupKey(key), Shortcuts.GestureOf(key), run, canRun));
         }
     }
 
+    public bool RebindShortcut(string commandKey, string gesture)
+    {
+        if (!Shortcuts.TryRebind(commandKey, gesture))
+        {
+            SetStatus(T(Lang.WorkbenchView.ShortcutConflict));
+            return false;
+        }
+        return true;
+    }
+
+    public void ResetShortcuts()
+    {
+        Shortcuts.ResetAll();
+    }
+
+    private void RefreshCommands()
+    {
+        for (var index = 0; index < _commands.Count; index++)
+        {
+            var command = _commands[index];
+            _commands[index] = command with { Gesture = Shortcuts.GestureOf(command.Key) };
+        }
+        ShortcutVersion++;
+        RaisePropertyChanged(nameof(ShortcutVersion));
+        RefreshFilteredCommands();
+        PaletteVersion++;
+        RaisePropertyChanged(nameof(PaletteVersion));
+    }
     public void OpenPalette(bool files = false)
     {
         IsQuickOpen = files;
@@ -2963,10 +2998,24 @@ public sealed class WorkbenchViewModel : ObservableObject
         RecordHistorySnapshot();
         lock (_historyGate) _lastHistoryContent = null;
         _pendingReadingOffset = null;
-        await Store.OpenAsync(path, selectedEncoding: selectedEncoding);
+        var advice = Vex.Core.Services.LargeFilePolicy.Advise(new FileInfo(path).Length);
+        var progress = new Progress<double>(percent =>
+            SetStatus(T(Lang.WorkbenchView.WorkbenchOpeningFormat,
+                percent.ToString("0", System.Globalization.CultureInfo.InvariantCulture))));
+        await Store.OpenAsync(path, selectedEncoding: selectedEncoding, progress: progress);
         CancelScheduledWrites();
         _restoring = null;
         RaisePropertyChanged(nameof(Markdown));
+        if (advice is not null)
+        {
+            SetStatus(advice.Level switch
+            {
+                Vex.Core.Services.LargeFileLevel.Warning => T(Lang.WorkbenchView.LargeFileWarningFormat,
+                    advice.Megabytes.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)),
+                _ => T(Lang.WorkbenchView.LargeFileNoticeFormat,
+                    advice.Megabytes.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)),
+            });
+        }
         var draft = RecoveryDrafts ? _drafts.TryReadDraft(path, Store.Markdown) : null;
         if (draft is not null)
         {
@@ -3007,6 +3056,7 @@ public sealed class WorkbenchViewModel : ObservableObject
                 OpenFolder(documentDirectory);
             }
         }
+        DocumentOpened?.Invoke();
     }
 
     public async Task SaveAsync()

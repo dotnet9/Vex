@@ -762,7 +762,7 @@ public sealed partial class WorkbenchParityTests : IDisposable
             vm.I18n.Select(0);
             Capture("preferences-language-reset");
             var tabs = root.RootElement.CollectByClass("pref-tab");
-            Assert.Equal(8, tabs.Count);
+            Assert.Equal(9, tabs.Count);
             Click(tabs[4]);
             Capture("export-settings");
             Click(root.RootElement.CollectByClass("pref-tab")[3]);

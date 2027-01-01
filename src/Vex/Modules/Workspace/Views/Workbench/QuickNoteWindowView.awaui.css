@@ -1,0 +1,29 @@
+    .quick-note {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        height: 100%;
+        padding: 16px;
+        box-sizing: border-box;
+    }
+
+    .quick-note-head {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+    }
+
+    .quick-note-title { font-size: 15px; font-weight: 700; }
+
+    .quick-note-hint { font-size: 11px; color: var(--muted); }
+
+    .quick-note-input {
+        flex: 1 1 auto;
+        min-height: 220px;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .quick-note-actions { display: flex; gap: 8px; }
+
+    .quick-note-status { font-size: 11px; color: var(--muted); }

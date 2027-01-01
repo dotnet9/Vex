@@ -164,6 +164,10 @@
                                     <text class="tb-tick"></text>
                                     <text class="tb-label">@T(Lang.TitleBar.MenuExportPptx)</text>
                                 </Button>
+                                <Button Class="tb-item export-epub" @onclick='() => RunCommand("file.export-epub")'>
+                                    <text class="tb-tick"></text>
+                                    <text class="tb-label">@T(Lang.TitleBar.MenuExportEpub)</text>
+                                </Button>
                                 <span class="tb-sep"></span>
                                 <Button Class="tb-item copy-wechat" @onclick='() => RunCommand("file.copy-wechat")'>
                                     <text class="tb-tick"></text>

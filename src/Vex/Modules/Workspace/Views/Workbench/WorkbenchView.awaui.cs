@@ -190,6 +190,8 @@ public sealed partial class WorkbenchView
 
     protected override void OnMount()
     {
+        AssignGestures();
+        Vm.Shortcuts.Changed += AssignGestures;
         if (Root is not null)
         {
             Root.Input.PreviewKeyDown += OnPresentationKey;
@@ -236,6 +238,7 @@ public sealed partial class WorkbenchView
         _themeService.ThemeChanged += OnThemeChanged;
         Vm.ChangeSidebar = ChangeSidebar;
         Vm.ShowAbout = () => _aboutVisible.Value = true;
+        Vm.ShowQuickNote = ToggleQuickNote;
         Vm.ShowMcpSettings = () =>
         {
             if (Vm.SelectMcpSettings is { } select) select();
@@ -292,6 +295,7 @@ public sealed partial class WorkbenchView
         Vm.DocumentRequested -= OnDocumentRequested;
         Vm.LinkConfirmationRequested -= ConfirmLink;
         Vm.Update.Changed -= OnUpdateControllerChanged;
+        Vm.Shortcuts.Changed -= AssignGestures;
         Vm.Detachment.HostFactory = null;
         Vm.Detachment.ReturnAll();
         Vm.PropertyChanged -= OnVmPropertyChanged;
@@ -721,6 +725,8 @@ public sealed partial class WorkbenchView
         RegisterExport("pdf", Lang.TitleBar.ExportPdf);
         RegisterExport("png", Lang.TitleBar.MenuExportPng);
         RegisterExport("docx", Lang.TitleBar.MenuExportWord);
+        RegisterExport("epub", Lang.TitleBar.MenuExportEpub);
+        Vm.RegisterCommand("view.quick-note", Lang.WorkbenchView.QuickNoteTitle, ToggleQuickNote);
         Vm.RegisterCommand("file.export-pptx", Lang.TitleBar.MenuExportPptx, () => _pptxModeVisible.Value = true);
         RegisterExportDefault();
         Vm.RegisterCommand("file.copy-md", Lang.DocumentGrid.TableCopyMarkdown, () => _ = CopyDocumentAsync(null));
@@ -800,39 +806,93 @@ public sealed partial class WorkbenchView
         }
     }
 
-    private static readonly KeyGesture SaveGesture = KeyGesture.Parse("Ctrl+S");
-    private static readonly KeyGesture NewGesture = KeyGesture.Parse("Ctrl+N");
-    private static readonly KeyGesture CloseDocumentGesture = KeyGesture.Parse("Ctrl+W");
-    private static readonly KeyGesture OpenGesture = KeyGesture.Parse("Ctrl+O");
-    private static readonly KeyGesture SaveAsGesture = KeyGesture.Parse("Ctrl+Shift+S");
-    private static readonly KeyGesture PaletteGesture = KeyGesture.Parse("F1");
-    private static readonly KeyGesture LinkGesture = KeyGesture.Parse("Ctrl+K");
-    private static readonly KeyGesture UndoGesture = KeyGesture.Parse("Ctrl+Z");
-    private static readonly KeyGesture RedoGesture = KeyGesture.Parse("Ctrl+Y");
-    private static readonly KeyGesture SettingsGesture = KeyGesture.Parse("Ctrl+,");
-    private static readonly KeyGesture BoldGesture = KeyGesture.Parse("Ctrl+B");
-    private static readonly KeyGesture ItalicGesture = KeyGesture.Parse("Ctrl+I");
-    private static readonly KeyGesture Heading1Gesture = KeyGesture.Parse("Ctrl+1");
-    private static readonly KeyGesture Heading2Gesture = KeyGesture.Parse("Ctrl+2");
-    private static readonly KeyGesture Heading3Gesture = KeyGesture.Parse("Ctrl+3");
-    private static readonly KeyGesture Heading4Gesture = KeyGesture.Parse("Ctrl+4");
-    private static readonly KeyGesture Heading5Gesture = KeyGesture.Parse("Ctrl+5");
-    private static readonly KeyGesture Heading6Gesture = KeyGesture.Parse("Ctrl+6");
-    private static readonly KeyGesture StrikeGesture = KeyGesture.Parse("Ctrl+Shift+5");
-    private static readonly KeyGesture HighlightGesture = KeyGesture.Parse("Ctrl+Shift+H");
-    private static readonly KeyGesture SuperscriptGesture = KeyGesture.Parse("Ctrl+Shift+=");
-    private static readonly KeyGesture SubscriptGesture = KeyGesture.Parse("Ctrl+Shift+-");
-    private static readonly KeyGesture PrintGesture = KeyGesture.Parse("Ctrl+Shift+P");
-    private static readonly KeyGesture CopyPlainGesture = KeyGesture.Parse("Ctrl+Shift+C");
-    private static readonly KeyGesture QuickOpenGesture = KeyGesture.Parse("Ctrl+P");
-    private static readonly KeyGesture FocusGesture = KeyGesture.Parse("F8");
-    private static readonly KeyGesture FullScreenGesture = KeyGesture.Parse("F11");
-    private static readonly KeyGesture NewWindowGesture = KeyGesture.Parse("Ctrl+Shift+N");
-    private static readonly KeyGesture GotoGesture = KeyGesture.Parse("Ctrl+G");
-    private static readonly KeyGesture FindGesture = KeyGesture.Parse("Ctrl+F");
-    private static readonly KeyGesture ReplaceGesture = KeyGesture.Parse("Ctrl+H");
-    private static readonly KeyGesture EscapeGesture = KeyGesture.Parse("Escape");
-    private static readonly KeyGesture PasteGesture = KeyGesture.Parse("Ctrl+V");
+    private KeyGesture SaveGesture;
+    private KeyGesture NewGesture;
+    private KeyGesture CloseDocumentGesture;
+    private KeyGesture OpenGesture;
+    private KeyGesture SaveAsGesture;
+    private KeyGesture PaletteGesture;
+    private KeyGesture LinkGesture;
+    private KeyGesture UndoGesture;
+    private KeyGesture RedoGesture;
+    private KeyGesture SettingsGesture;
+    private KeyGesture BoldGesture;
+    private KeyGesture ItalicGesture;
+    private KeyGesture Heading1Gesture;
+    private KeyGesture Heading2Gesture;
+    private KeyGesture Heading3Gesture;
+    private KeyGesture Heading4Gesture;
+    private KeyGesture Heading5Gesture;
+    private KeyGesture Heading6Gesture;
+    private KeyGesture StrikeGesture;
+    private KeyGesture HighlightGesture;
+    private KeyGesture SuperscriptGesture;
+    private KeyGesture SubscriptGesture;
+    private KeyGesture PrintGesture;
+    private KeyGesture CopyPlainGesture;
+    private KeyGesture QuickOpenGesture;
+    private KeyGesture FocusGesture;
+    private KeyGesture FullScreenGesture;
+    private KeyGesture QuickNoteGesture;
+    private KeyGesture NewWindowGesture;
+    private KeyGesture GotoGesture;
+    private KeyGesture FindGesture;
+    private KeyGesture ReplaceGesture;
+    private KeyGesture EscapeGesture;
+    private KeyGesture PasteGesture;
+
+    private KeyGesture GestureFor(string commandKey, string fallback)
+    {
+        var gesture = Vm.Shortcuts.GestureOf(commandKey);
+        if (gesture.Length == 0) gesture = fallback;
+        try
+        {
+            return KeyGesture.Parse(gesture);
+        }
+        catch
+        {
+            return KeyGesture.Parse(fallback);
+        }
+    }
+
+    private void AssignGestures()
+    {
+        SaveGesture = GestureFor("file.save", "Ctrl+S");
+        NewGesture = GestureFor("file.new", "Ctrl+N");
+        CloseDocumentGesture = GestureFor("file.close", "Ctrl+W");
+        OpenGesture = GestureFor("file.open", "Ctrl+O");
+        SaveAsGesture = GestureFor("file.save-as", "Ctrl+Shift+S");
+        PaletteGesture = GestureFor("view.commands", "F1");
+        LinkGesture = GestureFor("", "Ctrl+K");
+        UndoGesture = GestureFor("", "Ctrl+Z");
+        RedoGesture = GestureFor("", "Ctrl+Y");
+        SettingsGesture = GestureFor("", "Ctrl+,");
+        BoldGesture = GestureFor("", "Ctrl+B");
+        ItalicGesture = GestureFor("", "Ctrl+I");
+        Heading1Gesture = GestureFor("", "Ctrl+1");
+        Heading2Gesture = GestureFor("", "Ctrl+2");
+        Heading3Gesture = GestureFor("", "Ctrl+3");
+        Heading4Gesture = GestureFor("", "Ctrl+4");
+        Heading5Gesture = GestureFor("", "Ctrl+5");
+        Heading6Gesture = GestureFor("", "Ctrl+6");
+        StrikeGesture = GestureFor("", "Ctrl+Shift+5");
+        HighlightGesture = GestureFor("", "Ctrl+Shift+H");
+        SuperscriptGesture = GestureFor("", "Ctrl+Shift+=");
+        SubscriptGesture = GestureFor("", "Ctrl+Shift+-");
+        PrintGesture = GestureFor("file.print", "Ctrl+Shift+P");
+        CopyPlainGesture = GestureFor("file.copy-plain", "Ctrl+Shift+C");
+        QuickOpenGesture = GestureFor("file.quick-open", "Ctrl+P");
+        FocusGesture = GestureFor("view.focus", "F8");
+        FullScreenGesture = GestureFor("view.fullscreen", "F11");
+        QuickNoteGesture = GestureFor("view.quick-note", "F9");
+        NewWindowGesture = GestureFor("file.new-window", "Ctrl+Shift+N");
+        GotoGesture = GestureFor("view.goto-line", "Ctrl+G");
+        FindGesture = GestureFor("view.find", "Ctrl+F");
+        ReplaceGesture = GestureFor("view.replace", "Ctrl+H");
+        EscapeGesture = GestureFor("", "Escape");
+        PasteGesture = GestureFor("", "Ctrl+V");
+        Invalidate();
+    }
 
     private void OnPresentationKey(KeyEvent e)
     {
@@ -1025,6 +1085,11 @@ public sealed partial class WorkbenchView
         else if (e.Matches(FullScreenGesture))
         {
             ToggleFullScreen();
+            e.PreventDefault();
+        }
+        else if (e.Matches(QuickNoteGesture))
+        {
+            ToggleQuickNote();
             e.PreventDefault();
         }
         else if (e.Matches(GotoGesture))
@@ -2178,6 +2243,38 @@ public sealed partial class WorkbenchView
     }
 
     private UpdatePhase _lastSeenUpdatePhase;
+
+    private Window? _quickNoteWindow;
+
+    private void ToggleQuickNote()
+    {
+        if (_quickNoteWindow is { } existing)
+        {
+            existing.Activate();
+            return;
+        }
+        var window = new Window(new WindowOptions
+        {
+            Title = T(Lang.WorkbenchView.QuickNoteTitle),
+            Size = new Size(420, 480),
+            Icon = AppIcon.TryLoad(),
+        })
+        {
+            Content = new QuickNoteWindowView
+            {
+                Vm = Vm,
+                Closed = () =>
+                {
+                    _quickNoteWindow?.Close();
+                    _quickNoteWindow = null;
+                },
+            },
+        };
+        window.Topmost = true;
+        window.Closed += _ => _quickNoteWindow = null;
+        _quickNoteWindow = window;
+        window.Show();
+    }
 
     private IViewDetachmentWindow OpenDetachedViewWindow(WindowManager manager, ViewDetachmentRequest request)
     {
