@@ -36,9 +36,23 @@ public sealed class OpenProgressTests : IDisposable
             new ThemeService(),
             new WorkspaceRootsService(new FileTreeService(new DocumentStore())),
             new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
-            new AttachmentService());
+            new AttachmentService(),
+            recentFolders: new Vex.Core.Services.RecentFolderStore(),
+            readingPositions: new ReadingPositionStore(Path.Combine(_root, "reading-positions.json")),
+            documentHistory: new DocumentHistoryStore(Path.Combine(_root, "history")),
+            quickNotes: new Vex.Core.Services.QuickNoteService(Path.Combine(_root, "quick-notes.md")));
         _sessions.Add(vm);
         return vm;
+    }
+
+    [Fact]
+    public async Task OpenPathAsync_MissingFileShowsStatusInsteadOfThrowing()
+    {
+        var vm = CreateVm();
+        var missing = Path.Combine(_root, "no-such-file.md");
+        await vm.OpenPathAsync(missing);
+        Assert.Null(vm.FilePath);
+        Assert.False(vm.IsDirty);
     }
 
     [Fact]

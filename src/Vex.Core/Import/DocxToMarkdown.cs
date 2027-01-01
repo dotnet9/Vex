@@ -236,8 +236,9 @@ public static class DocxToMarkdown
             imageIndexByRelationship[id] = index;
             inline.Append(ImagePlaceholderPrefix).Append(index).Append("}}");
         }
-        catch
+        catch (Exception error)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[DocxImport] {entryPath}: {error.Message}", error);
             skippedImages++;
         }
     }

@@ -292,6 +292,27 @@ public sealed class ImportServiceTests
         Assert.Equal("前 ![](assets/a.png) 中 ![](assets/b.jpg) 后 ", merged);
     }
 
+    [Fact]
+    public void Analyze_GbkHtmlWithoutBomDecodesCorrectly()
+    {
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+        var source = Path.Combine(_root, "gbk.html");
+        File.WriteAllBytes(source, System.Text.Encoding.GetEncoding("GB18030").GetBytes(
+            "<html><head><meta charset=\"gbk\"></head><body><p>中文正文测试</p></body></html>"));
+        var preview = ImportService.Analyze(source);
+        Assert.Contains("中文正文测试", preview.Markdown, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Analyze_Utf8HtmlWithoutBomUnchanged()
+    {
+        var source = Path.Combine(_root, "utf8.html");
+        File.WriteAllBytes(source, new System.Text.UTF8Encoding(false).GetBytes(
+            "<html><body><p>无 BOM 的 UTF-8 正文</p></body></html>"));
+        var preview = ImportService.Analyze(source);
+        Assert.Contains("无 BOM 的 UTF-8 正文", preview.Markdown, StringComparison.Ordinal);
+    }
+
     private static byte[] BuildDocxForImport()
     {
         const string imageParagraph = """<w:p><w:r><w:drawing><a:graphic><a:graphicData><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:blipFill><a:blip r:embed="rIdImage1"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></w:drawing></w:r></w:p>""";

@@ -35,7 +35,11 @@ public sealed class ReadingPositionStoreTests : IDisposable
             new ThemeService(),
             new WorkspaceRootsService(new FileTreeService(new DocumentStore())),
             new TypographyService(Path.Combine(AppContext.BaseDirectory, "Styles", "typography-themes.json")),
-            new AttachmentService());
+            new AttachmentService(),
+            recentFolders: new Vex.Core.Services.RecentFolderStore(),
+            readingPositions: new ReadingPositionStore(Path.Combine(_root, "reading-positions.json")),
+            documentHistory: new DocumentHistoryStore(Path.Combine(_root, "history")),
+            quickNotes: new Vex.Core.Services.QuickNoteService(Path.Combine(_root, "quick-notes.md")));
         _sessions.Add(vm);
         return vm;
     }
