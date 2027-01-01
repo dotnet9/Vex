@@ -11,6 +11,7 @@ public static class Program
 {
     public static int Main(string[] args)
     {
+        VexApplication.Startup.Begin();
         VexHost.InitializeLogging();
         VexApplication.AttachCrashReporting();
         VexApplication.LaunchArgs = args;

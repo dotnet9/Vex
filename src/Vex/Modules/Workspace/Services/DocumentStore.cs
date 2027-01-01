@@ -165,11 +165,11 @@ public sealed class DocumentStore
     }
 
     public async Task<DocumentSnapshot> OpenAsync(string path, bool reload = false, string? reviewed = null,
-        Encoding? selectedEncoding = null)
+        Encoding? selectedEncoding = null, IProgress<double>? progress = null)
     {
         var document = _documentId;
         var before = Markdown;
-        var bytes = await File.ReadAllBytesAsync(path);
+        var bytes = await ReadWithProgressAsync(path, progress);
         var fallback = reload && Encoding.CodePage is not (65001 or 1200 or 1201 or 12000 or 12001)
             ? Encoding : new UTF8Encoding(false);
         var requested = selectedEncoding ?? fallback;
@@ -205,6 +205,48 @@ public sealed class DocumentStore
         if (document != _documentId || Markdown != before) throw new IOException(path);
         if (reload && (!IsCurrent(path) || reviewed is not null && reviewed != markdown)) throw new DocumentConflictException(path);
         return Apply(path, markdown, selectedEncoding ?? decoded, resetHistory: !reload, new DiskState(SHA256.HashData(bytes), lossy));
+    }
+
+    private static async Task<byte[]> ReadWithProgressAsync(string path, IProgress<double>? progress)
+    {
+        if (progress is null) return await File.ReadAllBytesAsync(path);
+        await using var stream = new FileStream(path, new FileStreamOptions
+        {
+            Access = FileAccess.Read,
+            Options = FileOptions.Asynchronous | FileOptions.SequentialScan,
+        });
+        if (stream.Length <= 0)
+        {
+            progress.Report(100);
+            return [];
+        }
+        var buffer = new byte[1024 * 1024];
+        var chunks = new System.Collections.Generic.List<byte[]>();
+        var total = 0;
+        var lastReported = -1d;
+        int read;
+        while ((read = await stream.ReadAsync(buffer)) > 0)
+        {
+            var chunk = new byte[read];
+            Buffer.BlockCopy(buffer, 0, chunk, 0, read);
+            chunks.Add(chunk);
+            total += read;
+            var percent = Math.Round(100d * total / stream.Length, 0);
+            if (percent > lastReported)
+            {
+                lastReported = percent;
+                progress.Report(percent);
+            }
+        }
+        progress.Report(100);
+        var bytes = new byte[total];
+        var offset = 0;
+        foreach (var chunk in chunks)
+        {
+            Buffer.BlockCopy(chunk, 0, bytes, offset, chunk.Length);
+            offset += chunk.Length;
+        }
+        return bytes;
     }
 
     private static bool TryDecodeGb18030(byte[] bytes, out string text)

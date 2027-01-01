@@ -93,10 +93,12 @@ if (-not (Test-Path -LiteralPath $installerPath -PathType Leaf)) { throw "安装
 Write-Host '==> 生成 SHA256'
 $hash = (Get-FileHash -LiteralPath $installerPath -Algorithm SHA256).Hash.ToLowerInvariant()
 Set-Content -Path "$installerPath.sha256" -Value "$hash  $(Split-Path $installerPath -Leaf)" -Encoding ascii
+$installerMb = [Math]::Round((Get-Item -LiteralPath $installerPath).Length / 1MB, 2)
 Write-Host "SHA256: $hash"
+Write-Host "Size: $installerMb MB"
 
 New-Item -ItemType Directory -Force -Path $runRoot | Out-Null
-$record = @{ version = $Version; installer = $installerPath; sha256 = $hash } | ConvertTo-Json -Compress
+$record = @{ version = $Version; installer = $installerPath; sha256 = $hash; installerMb = $installerMb } | ConvertTo-Json -Compress
 Set-Content -Path (Join-Path $runRoot 'build-result.json') -Value $record -Encoding utf8
 
 
