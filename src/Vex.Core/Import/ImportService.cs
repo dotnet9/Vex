@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using Vex.Core.Paste;
 
 namespace Vex.Core.Import;
@@ -11,6 +13,8 @@ public sealed record ImportPreview(
 
 public static class ImportService
 {
+    private static readonly Regex CharsetPattern = new("charset\\s*=\\s*[\"']?([\\w-]+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     public static bool IsImportCandidate(string path)
     {
         var extension = Path.GetExtension(path).ToLowerInvariant();
@@ -23,7 +27,7 @@ public static class ImportService
         var extension = Path.GetExtension(path).ToLowerInvariant();
         if (extension is ".html" or ".htm")
         {
-            var html = File.ReadAllText(path);
+            var html = ReadHtml(path);
             var result = new HtmlPasteConverter().Analyze(html);
             return new ImportPreview(path, "html", result.Markdown, [], result.LostImages, result.LostColors);
         }
@@ -36,6 +40,48 @@ public static class ImportService
             return new ImportPreview(path, "docx", result.Markdown, images, result.SkippedImages, 0);
         }
         throw new NotSupportedException("Unsupported import source: " + extension);
+    }
+
+    private static string ReadHtml(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
+        {
+            return Encoding.UTF8.GetString(bytes[3..]);
+        }
+        if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
+        {
+            return Encoding.Unicode.GetString(bytes[2..]);
+        }
+        if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
+        {
+            return Encoding.BigEndianUnicode.GetString(bytes[2..]);
+        }
+        var declared = DetectDeclaredCharset(bytes);
+        if (declared is not null)
+        {
+            var normalized = declared.ToLowerInvariant() switch
+            {
+                "gb2312" or "gbk" or "gb18030" => "GB18030",
+                var name => name,
+            };
+            try
+            {
+                return Encoding.GetEncoding(normalized).GetString(bytes);
+            }
+            catch (Exception error)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[Import] charset {declared}: {error.Message}", error);
+            }
+        }
+        return Encoding.UTF8.GetString(bytes);
+    }
+
+    private static string? DetectDeclaredCharset(byte[] bytes)
+    {
+        var probe = bytes.Length > 2048 ? bytes[..2048] : bytes;
+        var match = CharsetPattern.Match(Encoding.Latin1.GetString(probe));
+        return match.Success ? match.Groups[1].Value : null;
     }
 
     public static string MergeImages(string markdown, IReadOnlyDictionary<int, string> imagePaths)
