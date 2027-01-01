@@ -15,5 +15,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Vex.Export/Vex.Export.csproj" />
+    <ProjectReference Include="../../src/Vex.Core/Vex.Core.csproj" />
   </ItemGroup>
 </Project>

@@ -44,6 +44,7 @@ public sealed class ReadingPositionStore
         if (!_loadable || string.IsNullOrWhiteSpace(filePath) || offset < 0) return;
         lock (_gate)
         {
+            EnsureLoaded();
             _positions[Normalize(filePath)] = new ReadingPositionEntry(offset, ++_sequence);
             while (_positions.Count > MaxEntries)
             {

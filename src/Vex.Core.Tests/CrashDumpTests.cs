@@ -123,9 +123,12 @@ public sealed class CrashDumpTests : IDisposable
     }
 
     [Fact]
-    public void DefaultRootUsesApplicationDataVexCrash()
+    public void DefaultRootUsesDataRootCrashSubdirectory()
     {
-        Assert.EndsWith(Path.Combine("Vex", "crash"), CrashDumpWriter.DefaultRoot());
-        Assert.EndsWith(Path.Combine("Vex", "crash"), CrashLog.Directory);
+        var separator = Path.DirectorySeparatorChar.ToString();
+        Assert.EndsWith(separator + "crash", CrashDumpWriter.DefaultRoot(), StringComparison.Ordinal);
+        Assert.EndsWith(separator + "crash", CrashLog.Directory, StringComparison.Ordinal);
+        Assert.StartsWith(VexData.Root, CrashDumpWriter.DefaultRoot(), StringComparison.Ordinal);
+        Assert.StartsWith(VexData.Root, CrashLog.Directory, StringComparison.Ordinal);
     }
 }

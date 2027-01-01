@@ -20,4 +20,6 @@ public static class VexData
     }
 
     internal static void ResetForTests() => _root = null;
+
+    internal static void SetRootForTests(string root) => _root = root;
 }

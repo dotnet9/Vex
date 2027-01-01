@@ -7,16 +7,18 @@ namespace Vex.Tests.Services;
 public sealed class VexDataTests : IDisposable
 {
     private readonly string _marker;
+    private readonly bool _markerExisted;
 
     public VexDataTests()
     {
         _marker = Path.Combine(AppContext.BaseDirectory, "Vex-data");
+        _markerExisted = Directory.Exists(_marker);
     }
 
     public void Dispose()
     {
-        VexData.ResetForTests();
-        if (Directory.Exists(_marker)) Directory.Delete(_marker);
+        VexData.SetRootForTests(TestLoggingBoot.TestDataRoot);
+        if (!_markerExisted && Directory.Exists(_marker)) Directory.Delete(_marker);
     }
 
     [Fact]

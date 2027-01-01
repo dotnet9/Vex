@@ -151,6 +151,7 @@ public sealed class DocumentHistoryStore
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[DocumentHistory] {Path.GetFileName(path)}: {error.Message}", error);
             return null;
         }
     }
