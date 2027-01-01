@@ -76,6 +76,23 @@ public sealed class AppSettingsStoreCompatTests : IDisposable
     }
 
     [Fact]
+    public void ExportFormatPersistedValuesRoundTrip()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(_storePath)!);
+        File.WriteAllText(_storePath, JsonSerializer.Serialize(new Dictionary<string, string>
+        {
+            ["ExportFormat"] = "EPUB",
+        }));
+        Assert.Equal("EPUB", new AppSettingsStore().Current.ExportFormat);
+
+        File.WriteAllText(_storePath, JsonSerializer.Serialize(new Dictionary<string, string>
+        {
+            ["ExportFormat"] = "HTML",
+        }));
+        Assert.Equal("HTML", new AppSettingsStore().Current.ExportFormat);
+    }
+
+    [Fact]
     public void UpdatePersistsNewKeysForOtherConsumers()
     {
         var store = new AppSettingsStore();

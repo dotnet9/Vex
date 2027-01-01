@@ -22,7 +22,7 @@
 | `vex git [-C <仓库>] push --tag <名称>` | 推送标签的等价写法 |
 | `vex convert <输入.md/.markdown/.mdown/.txt> <输出.html/.docx/.png/.pdf/.pptx> [--force]` | 按输出扩展名转换 Markdown |
 | `vex convert <输入.html/.htm> <输出.md/.markdown> [--force]` | HTML 反向转 Markdown |
-| `vex export <输入.md> [-f html\|pdf\|docx\|png\|pptx] [-o 输出] [--pptx-mode image\|text] [--theme <排版键>] [--force]` | 导出单文件副本，`--theme` 使用应用正文排版键，缺省回退默认排版键 |
+| `vex export <输入.md> [-f html\|pdf\|docx\|png\|pptx\|epub] [-o 输出] [--pptx-mode image\|text] [--theme <排版键>] [--force]` | 导出单文件副本（含 EPUB 电子书），`--theme` 使用应用正文排版键，缺省回退默认排版键 |
 | `vex wechat <输入.md> [输出.html \| -o 输出.html] [--target wechat\|zhihu\|juejin] [--theme <排版键>]` | 生成面向自媒体的排版 HTML 文件 |
 | `vex new [file.md]` | 无参数新建文档窗口；带 `.md` / `.markdown` / `.mdown` / `.txt` 名创建空文件 |
 | `vex open <路径>` | 在 Vex 窗口中打开文件 |

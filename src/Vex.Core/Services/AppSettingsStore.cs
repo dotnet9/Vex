@@ -243,7 +243,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
             ContentZoom = Get<double?>(configuration, ContentZoom),
             MapZoom = Get<double?>(configuration, MapZoom),
             PresentationScale = Get<double?>(configuration, PresentationScale),
-            ExportFormat = Choice(configuration, ExportFormat, "HTML", "PDF", "Markdown", "PNG", "Word", "PPTX"),
+            ExportFormat = Choice(configuration, ExportFormat, "HTML", "HTML", "PDF", "Markdown", "PNG", "Word", "PPTX", "EPUB"),
             ExportFolder = Get<string>(configuration, ExportFolder),
         TemplatesPath = Get<string>(configuration, TemplatesPath),
         GitUserName = Get<string>(configuration, GitUserName),

@@ -1,5 +1,7 @@
 using System.IO.Compression;
 using System.Text;
+using System.Xml;
+using System.Xml.Linq;
 using Vex.Core.Export;
 using Xunit;
 
@@ -51,6 +53,54 @@ public sealed class EpubExporterTests : IDisposable
 
     private static CompressionLevel GetCompression(ZipArchiveEntry entry) =>
         entry.CompressedLength == entry.Length ? CompressionLevel.NoCompression : CompressionLevel.Optimal;
+
+    [Fact]
+    public void Export_OverwritesExistingFileOnSecondRun()
+    {
+        var path = Path.Combine(_root, Path.GetRandomFileName() + ".epub");
+        EpubExporter.Export("# 第一版", path);
+        var firstLength = new FileInfo(path).Length;
+        EpubExporter.Export("# 第二版内容更长一些", path);
+        Assert.True(new FileInfo(path).Length > 0);
+        Assert.NotEqual(firstLength, new FileInfo(path).Length);
+        using var archive = ZipFile.Open(path, ZipArchiveMode.Read);
+        Assert.Contains("第二版内容更长一些", Text(archive, "OEBPS/document.xhtml"), StringComparison.Ordinal);
+        Assert.Empty(Directory.GetFiles(_root, "*.tmp"));
+    }
+
+    private static XDocument StructuredText(ZipArchive archive, string name)
+    {
+        using var reader = new StringReader(Text(archive, name));
+        using var xml = XmlReader.Create(reader, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null });
+        return XDocument.Load(xml);
+    }
+
+    [Fact]
+    public void NavAnchors_MatchHeadingIdsInDocument()
+    {
+        var path = Export("# 第一章\n\n正文\n\n## 小节\n\n### 三级\n\n#### 四级不进目录\n\n## 第二章");
+        using var archive = ZipFile.Open(path, ZipArchiveMode.Read);
+        var document = StructuredText(archive, "OEBPS/document.xhtml");
+        var nav = StructuredText(archive, "OEBPS/nav.xhtml");
+        var tocNcx = StructuredText(archive, "OEBPS/toc.ncx");
+        var documentIds = document.Descendants()
+            .Where(element => element.Attribute("id") is not null)
+            .Select(element => element.Attribute("id")!.Value)
+            .ToList();
+        Assert.Equal(["h1", "h2", "h3", "h4"], documentIds);
+        var navHrefs = nav.Descendants("{http://www.w3.org/1999/xhtml}a")
+            .Select(anchor => anchor.Attribute("href")!.Value)
+            .ToList();
+        Assert.Equal(4, navHrefs.Count);
+        Assert.All(navHrefs, href => Assert.StartsWith("document.xhtml#", href));
+        Assert.Equal(documentIds, navHrefs.Select(href => href.Split('#')[1]).ToList());
+        var ncxSources = tocNcx.Descendants("{http://www.daisy.org/z3986/2005/ncx/}content")
+            .Select(content => content.Attribute("src")!.Value)
+            .ToList();
+        Assert.Equal(5, ncxSources.Count);
+        Assert.Equal("document.xhtml", ncxSources[0]);
+        Assert.Equal(documentIds, ncxSources.Skip(1).Select(href => href.Split('#')[1]).ToList());
+    }
 
     [Fact]
     public void Container_PointsAtPackage()

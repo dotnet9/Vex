@@ -17,7 +17,7 @@ public static class Commands
         vex git [-C <repo>] tag <name> | push-tag <name> | push --tag <name>
         vex convert <input.md|.markdown|.mdown|.txt> <output.html|.docx|.png|.pdf|.pptx|.epub> [--force]
         vex convert <input.html|.htm> <output.md|.markdown> [--force]
-        vex export <input.md> [-f html|pdf|docx|png|pptx] [-o path] [--pptx-mode image|text] [--theme <typography-key>] [--force]
+        vex export <input.md> [-f html|pdf|docx|png|pptx|epub] [-o path] [--pptx-mode image|text] [--theme <typography-key>] [--force]
         vex wechat <input.md> [output.html | -o output.html] [--target wechat|zhihu|juejin] [--theme <typography-key>]
         vex open <path> | new [file.md]
         """;
@@ -107,7 +107,7 @@ public static class Commands
             else return Invalid();
         }
         format ??= output is null ? "html" : Path.GetExtension(output).TrimStart('.').ToLowerInvariant();
-        if (format is not ("html" or "pdf" or "docx" or "png" or "pptx")) return Invalid();
+        if (format is not ("html" or "pdf" or "docx" or "png" or "pptx" or "epub")) return Invalid();
         if (pptxMode is not null && pptxMode is not ("image" or "text")) return Invalid();
         output ??= Path.ChangeExtension(input, format);
         if (!string.Equals("." + format, Path.GetExtension(output), StringComparison.OrdinalIgnoreCase)) return Invalid();
@@ -246,7 +246,7 @@ public static class Commands
                     File.WriteAllText(temp, new HtmlPasteConverter().Convert(File.ReadAllText(input)));
                     break;
                 default:
-                    var document = new MarkdownExportDocument(File.ReadAllText(input), input);
+                    var document = new MarkdownExportDocument(File.ReadAllText(input), input, Path.GetFileName(input));
                     ExportService.ExportAsync(document, to[1..], temp, css: css, style: style, watermark: null, pptxMode: pptxMode,
                         markdownStyle: markdownStyle).GetAwaiter().GetResult();
                     break;

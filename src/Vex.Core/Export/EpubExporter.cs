@@ -14,7 +14,7 @@ using Vex.Core.FrontMatter;
 
 namespace Vex.Core.Export;
 
-public sealed record EpubChapter(string Title, int Level);
+public sealed record EpubChapter(string Title, int Level, string Anchor = "");
 
 public sealed record EpubImage(string SourcePath, string EntryPath, byte[] Bytes);
 
@@ -22,7 +22,39 @@ public static class EpubExporter
 {
     public const string MimeType = "application/epub+zip";
 
-    private static readonly Regex ImagePattern = new(@"!\[([^\]]*)\]\(([^)\s]+)\)", RegexOptions.Compiled);
+    private static readonly Regex ImagePattern = new(@"!\[([^\]]*)\]\(\s*(?:<([^>]+)>|([^)\s]+))(?:\s+""[^""]*"")?\s*\)", RegexOptions.Compiled);
+
+    private static string ImageSource(Match match) =>
+        match.Groups[2].Success ? match.Groups[2].Value : match.Groups[3].Value;
+
+    private static List<(int Start, int End)> FenceRanges(string markdown)
+    {
+        var ranges = new List<(int, int)>();
+        var inFence = false;
+        var fenceCharacter = '\0';
+        var fenceStart = 0;
+        var lineStart = 0;
+        for (var index = 0; index <= markdown.Length; index++)
+        {
+            if (index != markdown.Length && markdown[index] != '\n') continue;
+            var line = markdown[lineStart..index];
+            var trimmed = line.TrimStart();
+            if (!inFence && (trimmed.StartsWith("```", StringComparison.Ordinal) || trimmed.StartsWith("~~~", StringComparison.Ordinal)))
+            {
+                inFence = true;
+                fenceCharacter = trimmed[0];
+                fenceStart = lineStart;
+            }
+            else if (inFence && trimmed.StartsWith(fenceCharacter) && trimmed.Trim().Length == 3)
+            {
+                ranges.Add((fenceStart, Math.Min(index + 1, markdown.Length)));
+                inFence = false;
+            }
+            lineStart = index + 1;
+        }
+        if (inFence) ranges.Add((fenceStart, markdown.Length));
+        return ranges;
+    }
 
     public static Task ExportAsync(string markdown, string outputPath, string? title = null,
         Func<string, byte[]?>? imageResolver = null, string? language = null) =>
@@ -43,7 +75,7 @@ public static class EpubExporter
             ?? CultureInfo.CurrentUICulture.Name;
         var images = CollectImages(markdown, imageResolver);
         var rewritten = RewriteImages(markdown, images);
-        var body = ExportService.RenderBodyHtml(rewritten);
+        var body = AnchorHeadings(ExportService.RenderBodyHtml(rewritten));
         var chapters = ExtractChapters(rewritten);
         var uuid = ComputeUuid(markdown, bookTitle);
         var modified = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
@@ -53,23 +85,39 @@ public static class EpubExporter
         var ncx = BuildTocNcx(bookTitle, uuid, chapters);
         var css = ExportService.DefaultCss;
 
-        using var archive = ZipFile.Open(destination, ZipArchiveMode.Create);
-        var mimeTypeEntry = archive.CreateEntry("mimetype", CompressionLevel.NoCompression);
-        using (var writer = new StreamWriter(mimeTypeEntry.Open(), new UTF8Encoding(false)))
+        var temporary = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
         {
-            writer.Write(MimeType);
+            using (var archive = ZipFile.Open(temporary, ZipArchiveMode.Create))
+            {
+                var mimeTypeEntry = archive.CreateEntry("mimetype", CompressionLevel.NoCompression);
+                using (var writer = new StreamWriter(mimeTypeEntry.Open(), new UTF8Encoding(false)))
+                {
+                    writer.Write(MimeType);
+                }
+                WriteEntry(archive, "META-INF/container.xml", BuildContainer());
+                WriteEntry(archive, "OEBPS/content.opf", opf);
+                WriteEntry(archive, "OEBPS/document.xhtml", xhtml);
+                WriteEntry(archive, "OEBPS/nav.xhtml", nav);
+                WriteEntry(archive, "OEBPS/toc.ncx", ncx);
+                WriteEntry(archive, "OEBPS/style.css", css);
+                foreach (var image in images)
+                {
+                    var entry = archive.CreateEntry("OEBPS/" + image.EntryPath, CompressionLevel.Optimal);
+                    using var stream = entry.Open();
+                    stream.Write(image.Bytes, 0, image.Bytes.Length);
+                }
+            }
+            File.Move(temporary, destination, overwrite: true);
         }
-        WriteEntry(archive, "META-INF/container.xml", BuildContainer());
-        WriteEntry(archive, "OEBPS/content.opf", opf);
-        WriteEntry(archive, "OEBPS/document.xhtml", xhtml);
-        WriteEntry(archive, "OEBPS/nav.xhtml", nav);
-        WriteEntry(archive, "OEBPS/toc.ncx", ncx);
-        WriteEntry(archive, "OEBPS/style.css", css);
-        foreach (var image in images)
+        catch (Exception error)
         {
-            var entry = archive.CreateEntry("OEBPS/" + image.EntryPath, CompressionLevel.Optimal);
-            using var stream = entry.Open();
-            stream.Write(image.Bytes, 0, image.Bytes.Length);
+            CodeWF.Toolkit.Logging.Logger.Warn($"[EpubExporter] {Path.GetFileName(destination)}: {error.Message}", error);
+            throw;
+        }
+        finally
+        {
+            if (File.Exists(temporary)) File.Delete(temporary);
         }
     }
 
@@ -87,16 +135,20 @@ public static class EpubExporter
         if (imageResolver is null) return [];
         var images = new List<EpubImage>();
         var seen = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var fences = FenceRanges(markdown);
+        bool InFence(int index) => fences.Any(range => index >= range.Start && index < range.End);
         foreach (Match match in ImagePattern.Matches(markdown))
         {
-            var source = match.Groups[2].Value;
+            if (InFence(match.Index)) continue;
+            var source = ImageSource(match);
             if (source.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
                 || source.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
                 || source.StartsWith("data:", StringComparison.OrdinalIgnoreCase)) continue;
             if (seen.ContainsKey(source)) continue;
             var bytes = imageResolver(source);
             if (bytes is null || bytes.Length == 0) continue;
-            var extension = Path.GetExtension(source) is { Length: > 0 } existing ? existing.ToLowerInvariant() : ".png";
+            var cleanSource = source.Split('?', '#')[0];
+            var extension = Path.GetExtension(cleanSource) is { Length: > 0 } existing ? existing.ToLowerInvariant() : ".png";
             var entryPath = "images/img" + (seen.Count + 1) + extension;
             seen[source] = entryPath;
             images.Add(new EpubImage(source, entryPath, bytes));
@@ -107,23 +159,43 @@ public static class EpubExporter
     public static string RewriteImages(string markdown, IReadOnlyList<EpubImage> images)
     {
         if (images.Count == 0) return markdown;
+        var fences = FenceRanges(markdown);
         return ImagePattern.Replace(markdown, match =>
         {
-            var source = match.Groups[2].Value;
+            if (fences.Any(range => match.Index >= range.Start && match.Index < range.End)) return match.Value;
+            var source = ImageSource(match);
             var image = images.FirstOrDefault(item => string.Equals(item.SourcePath, source, StringComparison.OrdinalIgnoreCase));
             return image is null ? match.Value : "![" + match.Groups[1].Value + "](" + image.EntryPath + ")";
         });
     }
 
+    private static readonly Regex HeadingAnchorPattern = new("<h([1-3])>", RegexOptions.Compiled);
+
     public static IReadOnlyList<EpubChapter> ExtractChapters(string markdown)
     {
         var body = FrontMatterService.Parse(markdown).Body.Replace("\r\n", "\n");
         var blocks = MarkdownParser.Parse(body);
-        return blocks.OfType<HeadingBlock>()
-            .Where(heading => heading.Level is >= 1 and <= 3)
-            .Select(heading => new EpubChapter(InlineText(heading.Content), heading.Level))
-            .Where(chapter => chapter.Title.Length > 0)
-            .ToList();
+        var counter = 0;
+        var chapters = new List<EpubChapter>();
+        foreach (var heading in blocks.OfType<HeadingBlock>())
+        {
+            if (heading.Level is < 1 or > 3) continue;
+            counter++;
+            var title = InlineText(heading.Content);
+            if (title.Length == 0) continue;
+            chapters.Add(new EpubChapter(title, heading.Level, "h" + counter.ToString(CultureInfo.InvariantCulture)));
+        }
+        return chapters;
+    }
+
+    private static string AnchorHeadings(string body)
+    {
+        var counter = 0;
+        return HeadingAnchorPattern.Replace(body, match =>
+        {
+            counter++;
+            return "<h" + match.Groups[1].Value + " id=\"h" + counter.ToString(CultureInfo.InvariantCulture) + "\">";
+        });
     }
 
     public static string BuildChapterXhtml(string title, string body)
@@ -156,7 +228,8 @@ public static class EpubExporter
             builder.Append("<ol>\n");
             foreach (var chapter in chapters)
             {
-                builder.Append("<li><a href=\"document.xhtml\">").Append(Escape(chapter.Title)).Append("</a></li>\n");
+                builder.Append("<li><a href=\"document.xhtml#").Append(chapter.Anchor).Append("\">")
+                    .Append(Escape(chapter.Title)).Append("</a></li>\n");
             }
             builder.Append("</ol>\n");
         }
@@ -178,7 +251,7 @@ public static class EpubExporter
         {
             builder.Append("<navPoint id=\"navpoint-").Append(index + 2).Append("\" playOrder=\"").Append(index + 2)
                 .Append("\"><navLabel><text>").Append(Escape(chapters[index].Title))
-                .Append("</text></navLabel><content src=\"document.xhtml\"/></navPoint>\n");
+                .Append("</text></navLabel><content src=\"document.xhtml#").Append(chapters[index].Anchor).Append("\"/></navPoint>\n");
         }
         builder.Append("</navMap>\n</ncx>\n");
         return builder.ToString();
