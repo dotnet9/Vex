@@ -111,6 +111,18 @@ public sealed class AppSettingsStoreCompatTests : IDisposable
     }
 
     [Fact]
+    public void UpdatePersistsUpdateToggleAndLastDocumentPath()
+    {
+        var store = new AppSettingsStore();
+        store.Update(s => s with { AutoCheckUpdates = false, LastDocumentPath = @"D:\笔记\demo.md" });
+
+        var reloaded = new AppSettingsStore().Current;
+
+        Assert.False(reloaded.AutoCheckUpdates);
+        Assert.Equal(@"D:\笔记\demo.md", reloaded.LastDocumentPath);
+    }
+
+    [Fact]
     public void PartialUpdateKeepsOtherFields()
     {
         var store = new AppSettingsStore();

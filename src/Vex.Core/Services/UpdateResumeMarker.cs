@@ -53,7 +53,5 @@ public sealed class UpdateResumeMarker
 
     private string MarkerPath => Path.Combine(_directory, "update-resume.txt");
 
-    private static string DefaultDirectory() => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Vex");
+    private static string DefaultDirectory() => VexData.Root;
 }

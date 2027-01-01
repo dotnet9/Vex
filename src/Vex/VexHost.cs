@@ -32,8 +32,7 @@ public static class VexHost
             EnableConsole = false,
             File = new CodeWF.Toolkit.Logging.FileLogOptions
             {
-                DirectoryPath = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "logs"),
+                DirectoryPath = Path.Combine(Vex.Core.Services.VexData.Root, "logs"),
                 RetentionDays = 30,
                 MaxFileSizeBytes = 100L * 1024 * 1024,
                 FileNameTemplate = "{Date}.log",

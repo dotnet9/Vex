@@ -26,8 +26,7 @@ public sealed class CrashDumpWriter
         _processId = processId ?? (() => Environment.ProcessId);
     }
 
-    public static string DefaultRoot() => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "crash");
+    public static string DefaultRoot() => Path.Combine(VexData.Root, "crash");
 
     public CrashDumpRecord? Write(string channel, Exception? exception, bool isTerminating = false)
     {

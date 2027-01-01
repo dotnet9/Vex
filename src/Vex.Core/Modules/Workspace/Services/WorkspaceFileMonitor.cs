@@ -163,7 +163,7 @@ public sealed class WorkspaceFileMonitor : IDisposable
             Console.WriteLine(dump);
             try
             {
-                var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "crash");
+                var dir = Path.Combine(Vex.Core.Services.VexData.Root, "crash");
                 Directory.CreateDirectory(dir);
                 File.WriteAllText(Path.Combine(dir, "monitor-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".log"), dump);
             }
@@ -195,7 +195,7 @@ public sealed class WorkspaceFileMonitor : IDisposable
             Console.WriteLine(dump);
             try
             {
-                var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "crash");
+                var dir = Path.Combine(Vex.Core.Services.VexData.Root, "crash");
                 Directory.CreateDirectory(dir);
                 File.WriteAllText(Path.Combine(dir, "monitor-queue-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".log"), dump);
             }

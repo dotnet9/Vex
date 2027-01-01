@@ -219,8 +219,7 @@ public sealed class UpdateController
 
     public string ResolveSetupDestination()
     {
-        var root = UpdatesDirectory ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "updates");
+        var root = UpdatesDirectory ?? Path.Combine(Vex.Core.Services.VexData.Root, "updates");
         return ResolveSetupDestination(DownloadUrl, _currentVersion, root);
     }
 

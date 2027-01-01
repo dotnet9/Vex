@@ -59,6 +59,7 @@ public sealed record AppSettings
     public bool? HasSeenOnboardingGuide { get; init; }
 
     public string? LastWorkspaceFolderPath { get; init; }
+    public string? LastDocumentPath { get; init; }
 
         public IReadOnlyList<string>? WorkspaceExtraFolders { get; init; }
 
@@ -129,6 +130,7 @@ public sealed record AppSettings
 
     
     public bool? RestoreWorkspace { get; init; }
+    public bool? AutoCheckUpdates { get; init; }
     public bool? AutoSave { get; init; }
     public int? AutoSaveDelay { get; init; }
     public bool? RecoveryDrafts { get; init; }

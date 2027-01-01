@@ -18,7 +18,7 @@ public sealed class RecentFolderStore
     private readonly object _gate = new();
 
     public RecentFolderStore()
-        : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "recent-folders.json"))
+        : this(Path.Combine(VexData.Root, "recent-folders.json"))
     {
     }
 

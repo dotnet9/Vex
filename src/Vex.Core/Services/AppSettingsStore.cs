@@ -12,8 +12,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
     internal static string ConfigFilePathOverride { get; set; } = string.Empty;
 
     internal static string ConfigFilePath =>
-        ConfigFilePathOverride.Length > 0 ? ConfigFilePathOverride : Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "settings.json");
+        ConfigFilePathOverride.Length > 0 ? ConfigFilePathOverride : Path.Combine(VexData.Root, "settings.json");
 
     private const string ThemeKey = nameof(AppSettings.ThemeKey);
     private const string PaletteKey = nameof(AppSettings.PaletteKey);
@@ -76,6 +75,8 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private const string CollapsedOutlineSections = nameof(AppSettings.CollapsedOutlineSections);
 
     private const string RestoreWorkspace = nameof(AppSettings.RestoreWorkspace);
+    private const string AutoCheckUpdates = nameof(AppSettings.AutoCheckUpdates);
+    private const string LastDocumentPath = nameof(AppSettings.LastDocumentPath);
     private const string AutoSave = nameof(AppSettings.AutoSave);
     private const string AutoSaveDelay = nameof(AppSettings.AutoSaveDelay);
     private const string RecoveryDrafts = nameof(AppSettings.RecoveryDrafts);
@@ -212,6 +213,8 @@ public sealed class AppSettingsStore : IAppSettingsStore
             CollapsedFolders = Get<string>(configuration, CollapsedFolders),
             CollapsedOutlineSections = Get<string>(configuration, CollapsedOutlineSections),
             RestoreWorkspace = Get<bool?>(configuration, RestoreWorkspace),
+            AutoCheckUpdates = Get<bool?>(configuration, AutoCheckUpdates),
+            LastDocumentPath = Get<string>(configuration, LastDocumentPath),
             AutoSave = Get<bool?>(configuration, AutoSave),
             AutoSaveDelay = Get<int?>(configuration, AutoSaveDelay),
             RecoveryDrafts = Get<bool?>(configuration, RecoveryDrafts),
@@ -349,6 +352,8 @@ public sealed class AppSettingsStore : IAppSettingsStore
                 [CollapsedFolders] = settings.CollapsedFolders,
                 [CollapsedOutlineSections] = settings.CollapsedOutlineSections,
                 [RestoreWorkspace] = settings.RestoreWorkspace,
+                [AutoCheckUpdates] = settings.AutoCheckUpdates,
+                [LastDocumentPath] = settings.LastDocumentPath,
                 [AutoSave] = settings.AutoSave,
                 [AutoSaveDelay] = settings.AutoSaveDelay,
                 [RecoveryDrafts] = settings.RecoveryDrafts,
