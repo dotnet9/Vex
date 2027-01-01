@@ -2,11 +2,36 @@ using Vex.Core.Messaging;
 
 namespace Vex.Modules.Workspace.Services;
 
-public sealed record ParsedTable(string[][] Rows, string[] Align);
+public sealed record ParsedTable(string[][] Rows, string[] Align, int[]? Dashes = null);
 
 public sealed record TableHit(int Start, int Length, string Raw, int Row, int Column);
 
 public sealed record ChangedTable(string Raw, int Row, int Column);
+
+public sealed class TableCellComparer : System.Collections.Generic.IComparer<string>
+{
+    public static readonly TableCellComparer Instance = new();
+
+    public int Compare(string? left, string? right)
+    {
+        left ??= string.Empty;
+        right ??= string.Empty;
+        var leftNumber = TryNumber(left, out var a);
+        var rightNumber = TryNumber(right, out var b);
+        if (leftNumber && rightNumber) return a.CompareTo(b);
+        if (leftNumber) return -1;
+        if (rightNumber) return 1;
+        return string.Compare(left, right, StringComparison.CurrentCulture);
+    }
+
+    private static bool TryNumber(string text, out double value)
+    {
+        var trimmed = text.Trim().TrimEnd('%');
+        return double.TryParse(trimmed, System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out value)
+            && trimmed.Length > 0;
+    }
+}
 
 public static class MarkdownElementOperations
 {
@@ -24,17 +49,23 @@ public static class MarkdownElementOperations
         var align = separators.Select(cell => cell.StartsWith(':')
             ? (cell.EndsWith(':') ? "center" : "left")
             : (cell.EndsWith(':') ? "right" : "")).ToArray();
-        return new ParsedTable([.. rows], align);
+        var dashes = separators.Select(cell => cell.Count(current => current == '-')).ToArray();
+        return new ParsedTable([.. rows], align, dashes);
     }
 
     public static string SerializeTable(ParsedTable table)
     {
-        var separators = table.Align.Select(align => align switch
+        var separators = table.Align.Select((align, index) =>
         {
-            "left" => ":---",
-            "center" => ":---:",
-            "right" => "---:",
-            _ => "---",
+            var count = Math.Max(3, table.Dashes is { } dashes && index < dashes.Length ? dashes[index] : 3);
+            var body = new string('-', count);
+            return align switch
+            {
+                "left" => ":" + body,
+                "center" => ":" + body + ":",
+                "right" => body + ":",
+                _ => body,
+            };
         }).ToArray();
         var rows = new List<string[]> { table.Rows[0], separators };
         rows.AddRange(table.Rows.Skip(1));
@@ -54,6 +85,7 @@ public static class MarkdownElementOperations
             MarkdownTableAction.ColLeft => column > 0,
             MarkdownTableAction.ColRight => column < table.Align.Length - 1,
             MarkdownTableAction.ColDelete => table.Align.Length > 1,
+            MarkdownTableAction.SortAsc or MarkdownTableAction.SortDesc => table.Rows.Length > 1,
             _ => true,
         };
     }
@@ -63,6 +95,7 @@ public static class MarkdownElementOperations
         if (!CanTable(table, action, row, column)) return null;
         var rows = table.Rows.Select(current => current.ToArray()).ToArray();
         var align = aligns();
+        var dashes = table.Dashes is { } sourceDashes ? sourceDashes.ToArray() : null;
         string[] EmptyRow() => align.Select(_ => "").ToArray();
         string[][] mutated = rows;
         switch (action)
@@ -87,11 +120,13 @@ public static class MarkdownElementOperations
                     if (action == MarkdownTableAction.ColAfter) column++;
                     mutated = rows.Select(current => current.Take(column).Concat([""]).Concat(current.Skip(column)).ToArray()).ToArray();
                     align = align.Take(column).Concat([""]).Concat(align.Skip(column)).ToArray();
+                    if (dashes is not null) dashes = dashes.Take(column).Concat([3]).Concat(dashes.Skip(column)).ToArray();
                     break;
                 }
             case MarkdownTableAction.ColDelete:
                 mutated = rows.Select(current => current.Where((_, index) => index != column).ToArray()).ToArray();
                 align = align.Where((_, index) => index != column).ToArray();
+                if (dashes is not null) dashes = dashes.Where((_, index) => index != column).ToArray();
                 column = Math.Min(column, align.Length - 1);
                 break;
             case MarkdownTableAction.ColLeft or MarkdownTableAction.ColRight:
@@ -99,14 +134,27 @@ public static class MarkdownElementOperations
                     var next = action == MarkdownTableAction.ColLeft ? column - 1 : column + 1;
                     foreach (var current in mutated) (current[column], current[next]) = (current[next], current[column]);
                     (align[column], align[next]) = (align[next], align[column]);
+                    if (dashes is not null) (dashes[column], dashes[next]) = (dashes[next], dashes[column]);
                     column = next;
                     break;
                 }
             case MarkdownTableAction.AlignLeft: align[column] = "left"; break;
             case MarkdownTableAction.AlignCenter: align[column] = "center"; break;
             case MarkdownTableAction.AlignRight: align[column] = "right"; break;
+            case MarkdownTableAction.SortAsc or MarkdownTableAction.SortDesc:
+                {
+                    if (mutated.Length <= 1) return null;
+                    var head = mutated[0];
+                    var body = mutated.Skip(1).ToArray();
+                    var ordered = action == MarkdownTableAction.SortAsc
+                        ? body.OrderBy(candidate => candidate[column], TableCellComparer.Instance)
+                        : body.OrderByDescending(candidate => candidate[column], TableCellComparer.Instance);
+                    mutated = new[] { head }.Concat(ordered).ToArray();
+                    row = 1;
+                    break;
+                }
         }
-        return new ChangedTable(SerializeTable(new ParsedTable(mutated, align)), row, column);
+        return new ChangedTable(SerializeTable(new ParsedTable(mutated, align, dashes)), row, column);
 
         string[] aligns() => table.Align.ToArray();
     }

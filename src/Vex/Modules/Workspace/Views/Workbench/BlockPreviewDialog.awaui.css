@@ -12,3 +12,8 @@
         overflow: auto;
         overscroll-behavior: contain;
     }
+
+    .block-math-source {
+        min-height: 96px;
+        font-family: monospace;
+    }

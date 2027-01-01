@@ -144,6 +144,7 @@ public sealed partial class InstantPane
             break;
         }
         Vm.UpdateOutlineFollow(start);
+        Vm.RecordReadingPosition(start);
     }
 
     protected override void OnUnmount()
@@ -458,9 +459,20 @@ public sealed partial class InstantPane
         if (gridBlock?.Table is not { } source) return;
         var mutation = DocumentTableOperations.Apply(source, action, row, column);
         if (mutation is null) return;
-        var serialized = DocumentTableOperations.Serialize(
-            new DocumentTable(source.Markdown, mutation.Rows, mutation.ColumnStyles));
+        var serialized = DocumentTableOperations.Serialize(source with
+        {
+            Rows = mutation.Rows,
+            ColumnStyles = mutation.ColumnStyles,
+            ColumnDashes = mutation.ColumnDashes,
+        });
         ReplaceBlockRange(gridBlock, serialized);
+    }
+
+    private void ResizeTableColumn(Vex.Modules.Workspace.ViewModels.InstantBlock block, int column, int dashes)
+    {
+        var gridBlock = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        if (gridBlock is null) return;
+        Vm.ResizeBlockTableColumn(gridBlock, column, dashes);
     }
 
     private void ConvertBlock(Vex.Modules.Workspace.ViewModels.InstantBlock block, string kind)
@@ -1099,6 +1111,7 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
             Pipeline.Configure(Vm.Writing.Markdown);
             Pipeline.Update(Vm.FilePath);
             Invalidate();
+            if (e.PropertyName == nameof(WorkbenchViewModel.FilePath)) Root?.RequestAfterLayout(RevealReadingPosition);
         }
         if (e.PropertyName is nameof(WorkbenchViewModel.TypographyKey) or nameof(WorkbenchViewModel.ReadingZoom) or nameof(WorkbenchViewModel.TypographyThemes))
         {
@@ -1123,6 +1136,17 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
     }
 
     private Element? _located;
+
+    private void RevealReadingPosition()
+    {
+        if (_scroll.Current is not { } scroll || scroll.Children.Count == 0) return;
+        if (Vm.ConsumePendingReadingOffset() is not { } offset) return;
+        var blocks = Blocks();
+        var block = blocks.FirstOrDefault(item => item.Start <= offset && item.End >= offset)
+            ?? blocks.LastOrDefault(item => item.Start < offset);
+        if (block is null || block.Index >= scroll.Children.Count) return;
+        _ = scroll.ScrollController.ScrollIntoView(scroll.Children[block.Index], ScrollAlignment.Nearest);
+    }
 
     private void RevealFindMatch()
     {
@@ -1602,6 +1626,13 @@ if (!Reader && (_edit is not null || _activeIndex.Peek() >= 0)) return;
         var token = fresh is null ? null : BlockMediaMenuService.ParseToken(fresh.Raw);
         if (fresh is null || token is null) return;
         ReplaceBlockRange(fresh, BlockMediaMenuService.ReplaceToken(fresh.Raw, token, label, url));
+    }
+
+    private void CommitMathEdit(Vex.Modules.Workspace.ViewModels.InstantBlock block, string raw)
+    {
+        var fresh = Blocks().FirstOrDefault(candidate => candidate.Index == block.Index);
+        if (fresh is null || raw.Length == 0) return;
+        ReplaceBlockRange(fresh, raw);
     }
 
     private async void ReplaceImageFromPicker(Vex.Modules.Workspace.ViewModels.InstantBlock block)

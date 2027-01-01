@@ -13,11 +13,8 @@
             </Button>
         </div>
         <div class="dlg-body">
-            @if (Mode == "link")
-            {
-                <text class="dlg-label">@T(Lang.InstantPane.BlockMediaLinkUrlLabel)</text>
-                <TextBox Class="dlg-input media-url" AriaLabel="@T(Lang.InstantPane.BlockMediaLinkUrlLabel)" Text="@_url.Value" TextChanged="value => _url.Value = value" OnSubmit="e => Save()" />
-            }
+            <text class="dlg-label">@T(UrlLabelKey)</text>
+            <TextBox Class="dlg-input media-url" AriaLabel="@T(UrlLabelKey)" Text="@_url.Value" TextChanged="value => _url.Value = value" OnSubmit="e => Save()" />
             <text class="dlg-label">@T(LabelKey)</text>
             <TextBox Class="dlg-input media-label" AriaLabel="@T(LabelKey)" Text="@_label.Value" TextChanged="value => _label.Value = value" OnSubmit="e => Save()" />
             @if (_error.Peek().Length > 0)
@@ -53,6 +50,10 @@
         ? Lang.InstantPane.BlockMediaLinkTextLabel
         : Lang.InstantPane.BlockMediaImageLabelLabel;
 
+    private string UrlLabelKey => Mode == "link"
+        ? Lang.InstantPane.BlockMediaLinkUrlLabel
+        : Lang.InstantPane.BlockMediaImageUrlLabel;
+
     private string T(string key) => Vm.T(key);
 
     protected override void OnMount()
@@ -67,7 +68,7 @@
     {
         var url = _url.Peek().Trim();
         var label = _label.Peek().Trim();
-        if (Mode == "link" && !BlockMediaMenuService.IsValidUrl(url))
+        if (!BlockMediaMenuService.IsValidUrl(url))
         {
             _error.Value = T(Lang.InstantPane.BlockMediaInvalidUrl);
             return;

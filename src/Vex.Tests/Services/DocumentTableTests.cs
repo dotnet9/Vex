@@ -185,4 +185,49 @@ public sealed class DocumentTableTests
         Assert.Equal(24, wide.Rows[0].Length);
         Assert.Null(DocumentTable.TryParse(BuildTable(1, 25)));
     }
+
+    [Fact]
+    public void DashCountsParseAsWidthHints()
+    {
+        var table = DocumentTable.TryParse("| 短 | 长 |\n| --- | ---------- |\n| a | b |")!;
+        Assert.Equal(new[] { 3, 10 }, table.ColumnDashes);
+    }
+
+    [Fact]
+    public void DashHintsWidenColumnShare()
+    {
+        var plain = DocumentTable.TryParse("| A | B |\n| --- | --- |\n| alpha | beta |")!;
+        var hinted = DocumentTable.TryParse("| A | B |\n| --- | -------------------- |\n| alpha | beta |")!;
+        Assert.True(WidthPercent(hinted, 1) > WidthPercent(plain, 1));
+        Assert.True(WidthPercent(hinted, 0) < WidthPercent(plain, 0));
+    }
+
+    [Fact]
+    public void SerializePreservesDashCounts()
+    {
+        var table = DocumentTable.TryParse("| A | B |\n| --- | -------- |\n| 1 | 2 |")!;
+        var serialized = DocumentTableOperations.Serialize(table);
+        Assert.Contains("| -------- |", serialized, StringComparison.Ordinal);
+        Assert.Contains("| --- |", serialized, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ResizeColumnWritesDashRunAndKeepsAlignment()
+    {
+        var table = DocumentTable.TryParse("| A | B |\n| :--- | ---: |\n| 1 | 2 |")!;
+        var resized = table.ResizeColumn(1, 20)!;
+        Assert.Contains("| ---: |".Replace("---", new string('-', 20)), resized, StringComparison.Ordinal);
+        Assert.Contains(":---", resized, StringComparison.Ordinal);
+        var reparsed = DocumentTable.TryParse(resized)!;
+        Assert.Equal(20, reparsed.ColumnDashes![1]);
+        Assert.Equal(3, reparsed.ColumnDashes[0]);
+        Assert.Null(table.ResizeColumn(0, 3));
+    }
+
+    private static double WidthPercent(DocumentTable table, int column)
+    {
+        var style = table.ColumnStyles[column];
+        var value = style["width:".Length..].Split(';')[0].TrimEnd('%');
+        return double.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+    }
 }

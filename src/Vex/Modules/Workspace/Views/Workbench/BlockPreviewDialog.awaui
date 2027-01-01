@@ -31,6 +31,15 @@
                 {
                     <Markdown @key="(Services, block.Raw)" Text="@block.Raw" StyleOverride="@BlockStyle" BlockSpacing="18" Services="@Services" ImageBaseUri="@ImageBaseUri" FontSize="@FontSize" LineHeight="@LineHeight" />
                 }
+                @if (Kind == "math")
+                {
+                    <text class="dlg-label">@T(Lang.InstantPane.BlockMathSourceLabel)</text>
+                    <TextBox Class="dlg-input block-math-source" AriaLabel="@T(Lang.InstantPane.BlockMathSourceLabel)" Text="@_source.Value" TextChanged="value => _source.Value = value" AcceptsReturn="true" />
+                    <div class="dlg-actions">
+                        <Button Class="dlg-btn media-cancel" @onclick="Close">@T(Lang.WorkbenchView.Cancel)</Button>
+                        <Button Class="dlg-btn primary media-save" @onclick="ApplyMathSource">@T(Lang.InstantPane.BlockMediaSave)</Button>
+                    </div>
+                }
             </div>
         </div>
     </div>
@@ -46,8 +55,11 @@
     public double FontSize { get; set; }
     public double LineHeight { get; set; }
     public Action? Closed { get; set; }
+    public Action<string>? MathSaved { get; set; }
 
     private readonly State<SvgDocument?> _document = new((SvgDocument?)null);
+    private readonly State<string> _source = new(string.Empty);
+    private bool _sourcePrimed;
     private int _run;
 
     public string Title => Kind switch
@@ -61,6 +73,15 @@
 
     protected override void OnMount()
     {
+        if (Kind == "math")
+        {
+            if (!_sourcePrimed)
+            {
+                _sourcePrimed = true;
+                _source.Value = MathSourceOf(Block.Raw);
+            }
+            return;
+        }
         if (Kind != "diagram") return;
         var code = BlockMediaMenuService.DiagramCode(Block.Raw);
         if (code.Length == 0) return;
@@ -84,6 +105,25 @@
                 _document.Value = captured;
             });
         });
+    }
+
+    private void ApplyMathSource()
+    {
+        var source = _source.Peek().Trim();
+        if (source.Length == 0) return;
+        var original = Block.Raw.Replace("\r\n", "\n").Trim();
+        var compact = !original.Contains('\n') && !source.Contains('\n');
+        MathSaved?.Invoke(compact ? "$$" + source + "$$" : "$$\n" + source + "\n$$");
+        Close();
+    }
+
+    private static string MathSourceOf(string raw)
+    {
+        var text = raw.Replace("\r\n", "\n").Trim();
+        if (!text.StartsWith("$$", StringComparison.Ordinal)) return text;
+        var inner = text[2..];
+        if (inner.EndsWith("$$", StringComparison.Ordinal)) inner = inner[..^2];
+        return inner.Trim();
     }
 
     private void Close() => Closed?.Invoke();

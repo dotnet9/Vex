@@ -1,3 +1,4 @@
+using Vex.Core.Messaging;
 using Vex.Modules.Workspace.Services;
 using Xunit;
 
@@ -321,5 +322,74 @@ public sealed class DocumentTableOperationsTests
         var mutation = DocumentTableOperations.Apply(legacy, TableAction.RowAbove, 1, 0)!;
         Assert.Null(mutation.Plain);
         Assert.Equal(3, mutation.Rows.Length);
+    }
+
+    [Fact]
+    public void ColSortAsc_OrdersNumericallyNotLexicographically()
+    {
+        var table = DocumentTable.TryParse("| N | T |\n| --- | --- |\n| 10 | b |\n| 2 | a |\n| 1 | c |")!;
+        var mutation = DocumentTableOperations.Apply(table, TableAction.ColSortAsc, 1, 0)!;
+        Assert.Equal(new[] { "1", "2", "10" }, mutation.Rows.Skip(1).Select(row => row[0]).ToArray());
+        Assert.Equal(new[] { "c", "a", "b" }, mutation.Rows.Skip(1).Select(row => row[1]).ToArray());
+        Assert.Equal("N", mutation.Rows[0][0]);
+    }
+
+    [Fact]
+    public void ColSortDesc_ReversesNumericOrder()
+    {
+        var table = DocumentTable.TryParse("| N |\n| --- |\n| 2 |\n| 10 |\n| 1 |")!;
+        var mutation = DocumentTableOperations.Apply(table, TableAction.ColSortDesc, 1, 0)!;
+        Assert.Equal(new[] { "10", "2", "1" }, mutation.Rows.Skip(1).Select(row => row[0]).ToArray());
+    }
+
+    [Fact]
+    public void ColSort_KeepsPlainInSyncAndSnapSelection()
+    {
+        var table = DocumentTable.TryParse("| N | T |\n| --- | --- |\n| 2 | a |\n| 1 | b |")!;
+        var mutation = DocumentTableOperations.Apply(table, TableAction.ColSortAsc, 2, 0)!;
+        Assert.NotNull(mutation.Plain);
+        Assert.Equal(new[] { "1", "2" }, mutation.Plain!.Skip(1).Select(row => row[0]).ToArray());
+        Assert.Equal(1, mutation.Row);
+    }
+
+    [Fact]
+    public void ColSort_SingleDataRowNoBodyReturnsNull()
+    {
+        var table = new DocumentTable("| N |\n| --- |", [["N"]], [""]);
+        Assert.Null(DocumentTableOperations.Apply(table, TableAction.ColSortAsc, 0, 0));
+    }
+
+    [Fact]
+    public void CoreChangeTable_SortsAscendingNumerically()
+    {
+        var table = MarkdownElementOperations.ParseTable("| N | T |\n| --- | --- |\n| 10 | b |\n| 2 | a |\n| 1 | c |")!;
+        var changed = MarkdownElementOperations.ChangeTable(table, MarkdownTableAction.SortAsc, 1, 0)!;
+        Assert.True(changed.Raw.IndexOf("| 1 ", StringComparison.Ordinal) < changed.Raw.IndexOf("| 2 ", StringComparison.Ordinal));
+        Assert.True(changed.Raw.IndexOf("| 2 ", StringComparison.Ordinal) < changed.Raw.IndexOf("| 10 ", StringComparison.Ordinal));
+        Assert.Equal(1, changed.Row);
+    }
+
+    [Fact]
+    public void CoreChangeTable_SortKeepsDashHintsAndAlignment()
+    {
+        var table = MarkdownElementOperations.ParseTable("| N | T |\n| :--- | -------: |\n| 2 | a |\n| 1 | b |")!;
+        var changed = MarkdownElementOperations.ChangeTable(table, MarkdownTableAction.SortAsc, 1, 0)!;
+        Assert.Contains(":---", changed.Raw, StringComparison.Ordinal);
+        Assert.Contains(new string('-', 7) + ":", changed.Raw, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CoreChangeTable_SortWithoutBodyReturnsNull()
+    {
+        var headerOnly = new ParsedTable([["N"]], [""]);
+        Assert.Null(MarkdownElementOperations.ChangeTable(headerOnly, MarkdownTableAction.SortAsc, 0, 0));
+    }
+
+    [Fact]
+    public void ColSort_PreservesDashWidthHints()
+    {
+        var table = DocumentTable.TryParse("| N | T |\n| --- | -------- |\n| 2 | a |\n| 1 | b |")!;
+        var mutation = DocumentTableOperations.Apply(table, TableAction.ColSortAsc, 1, 0)!;
+        Assert.Equal(new[] { 3, 8 }, mutation.ColumnDashes);
     }
 }

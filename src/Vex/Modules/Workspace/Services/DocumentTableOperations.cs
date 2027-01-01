@@ -19,6 +19,8 @@ public enum TableAction
     AlignLeft,
     AlignCenter,
     AlignRight,
+    ColSortAsc,
+    ColSortDesc,
     CellClear,
     ToParagraph,
     TableCopy,
@@ -29,7 +31,7 @@ public enum TableAction
 }
 
 public sealed record TableMutation(string[][] Rows, string[] ColumnStyles, int Row, int Column,
-    string? Raw = null, string[][]? Plain = null);
+    string? Raw = null, string[][]? Plain = null, int[]? ColumnDashes = null);
 
 public static class DocumentTableOperations
 {
@@ -63,6 +65,7 @@ public static class DocumentTableOperations
         var rows = table.Rows.Select(current => current.ToArray()).ToArray();
         var styles = table.ColumnStyles.ToArray();
         var plain = table.Plain?.Select(current => current.ToArray()).ToArray();
+        var dashes = table.ColumnDashes?.ToArray();
         var columns = styles.Length;
 
         if (row < 0 || row >= rows.Length || column < 0 || column >= columns) return null;
@@ -96,6 +99,7 @@ public static class DocumentTableOperations
                     var at = action == TableAction.ColBefore ? column : column + 1;
                     rows = rows.Select(current => InsertCell(current, at)).ToArray();
                     styles = InsertCell(styles, at);
+                    if (dashes is not null) dashes = InsertDash(dashes, at);
                     plain = plain is null ? null : plain.Select(current => InsertCell(current, at)).ToArray();
                     column = at;
                     break;
@@ -104,6 +108,7 @@ public static class DocumentTableOperations
                 if (columns <= 1) return null;
                 rows = rows.Select(current => current.Where((_, index) => index != column).ToArray()).ToArray();
                 styles = styles.Where((_, index) => index != column).ToArray();
+                if (dashes is not null) dashes = dashes.Where((_, index) => index != column).ToArray();
                 plain = plain is null
                     ? null
                     : plain.Select(current => current.Where((_, index) => index != column).ToArray()).ToArray();
@@ -119,6 +124,7 @@ public static class DocumentTableOperations
                         foreach (var current in plain) (current[column], current[next]) = (current[next], current[column]);
                     }
                     (styles[column], styles[next]) = (styles[next], styles[column]);
+                    if (dashes is not null) (dashes[column], dashes[next]) = (dashes[next], dashes[column]);
                     column = next;
                     break;
                 }
@@ -131,28 +137,48 @@ public static class DocumentTableOperations
             case TableAction.AlignRight:
                 styles[column] = "right";
                 break;
+            case TableAction.ColSortAsc or TableAction.ColSortDesc:
+                {
+                    if (rows.Length <= 1) return null;
+                    var head = rows[0];
+                    var headPlain = plain is null ? null : plain[0];
+                    var body = rows.Skip(1).Select((current, index) => (Current: current, Index: index))
+                        .OrderBy(pair => pair.Current[column], TableCellComparer.Instance)
+                        .ToArray();
+                    if (action == TableAction.ColSortDesc) body = body.Reverse().ToArray();
+                    rows = new[] { head }.Concat(body.Select(pair => pair.Current)).ToArray();
+                    if (plain is not null)
+                    {
+                        plain = new[] { headPlain! }.Concat(body.Select(pair => plain[pair.Index + 1])).ToArray();
+                    }
+                    row = 1;
+                    break;
+                }
             case TableAction.CellClear:
                 rows[row][column] = string.Empty;
                 if (plain is not null) plain[row][column] = string.Empty;
                 break;
             case TableAction.ToParagraph:
-                return new TableMutation(rows, styles, row, column, ToParagraph(rows), plain);
+                return new TableMutation(rows, styles, row, column, ToParagraph(rows), plain, dashes);
             case TableAction.TableCopy or TableAction.TableFormat:
-                return new TableMutation(rows, styles, row, column, SerializeText(rows, styles), plain);
+                return new TableMutation(rows, styles, row, column, SerializeText(rows, styles, dashes), plain, dashes);
             case TableAction.TableDelete:
-                return new TableMutation(rows, styles, row, column, string.Empty, plain);
+                return new TableMutation(rows, styles, row, column, string.Empty, plain, dashes);
             case TableAction.TableCsv:
                 return new TableMutation(rows, styles, row, column,
-                    new DocumentTable(table.Markdown, rows, styles).ToCsv(), plain);
+                    new DocumentTable(table.Markdown, rows, styles).ToCsv(), plain, dashes);
             case TableAction.TableInsert:
                 return new TableMutation(rows, styles, row, column,
-                    MarkdownTableInsertion.Create(new TableDimensions(3, 3), _ => string.Empty), plain);
+                    MarkdownTableInsertion.Create(new TableDimensions(3, 3), _ => string.Empty), plain, dashes);
             default:
                 return null;
         }
 
-        return new TableMutation(rows, styles, row, column, null, plain);
+        return new TableMutation(rows, styles, row, column, null, plain, dashes);
     }
+
+    private static int[] InsertDash(int[] dashes, int at) =>
+        dashes.Take(at).Concat([3]).Concat(dashes.Skip(at)).ToArray();
 
     private static string[][] InsertRow(string[][] rows, int at, int columns) =>
         rows.Take(at).Concat([Enumerable.Repeat(string.Empty, columns).ToArray()]).Concat(rows.Skip(at)).ToArray();
@@ -160,20 +186,25 @@ public static class DocumentTableOperations
     private static string[] InsertCell(string[] cells, int at) =>
         cells.Take(at).Concat([""]).Concat(cells.Skip(at)).ToArray();
 
-    private static string SerializeText(string[][] rows, string[] styles) =>
-        Serialize(new DocumentTable(string.Empty, rows, styles));
+    private static string SerializeText(string[][] rows, string[] styles, int[]? dashes = null) =>
+        Serialize(new DocumentTable(string.Empty, rows, styles, null, dashes));
 
     private static string ToParagraph(string[][] rows) =>
         string.Join("\n", rows.Select(current => string.Join(" ", current)));
 
     public static string Serialize(DocumentTable table)
     {
-        var separators = table.ColumnStyles.Select(style => AlignmentOf(style) switch
+        var separators = table.ColumnStyles.Select((style, index) =>
         {
-            "left" => ":---",
-            "center" => ":---:",
-            "right" => "---:",
-            _ => "---",
+            var count = Math.Max(3, table.ColumnDashes is { } dashes && index < dashes.Length ? dashes[index] : 3);
+            var body = new string('-', count);
+            return AlignmentOf(style) switch
+            {
+                "left" => ":" + body,
+                "center" => ":" + body + ":",
+                "right" => body + ":",
+                _ => body,
+            };
         }).ToArray();
         var rows = new List<string[]> { table.Rows[0], separators };
         rows.AddRange(table.Rows.Skip(1));

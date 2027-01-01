@@ -29,6 +29,23 @@
                                 <TextBox Class="cell-input" Text="@_value.Value" TextChanged="OnCellInput" OnSubmit="OnCellSubmit" />
                             </div>
                         }
+                        else if (rowNumber == 0)
+                        {
+                            <div @key="column" class="grid-cell grid-head-cell" style="@Table.ColumnStyles[column]" @onpointerdown="e => OnCellPointerDown(e, rowNumber, column)" @onclick="() => BeginCell(rowNumber, column)">
+                                @if (HasRichSyntax(row[column]))
+                                {
+                                    <InlineTextView Text="@row[column]" Services="@Services" Style="@Style" ImageBaseUri="@ImageBaseUri" FontSize="@FontSize" />
+                                }
+                                else
+                                {
+                                    <text>@row[column]</text>
+                                }
+                                @if (Block is not null)
+                                {
+                                    <div class="grid-col-resizer" @onpointerdown="e => BeginColumnResize(e, column)" @onpointermove="OnColumnResizeMove" @onpointerup="OnColumnResizeUp"></div>
+                                }
+                            </div>
+                        }
                         else if (HasRichSyntax(row[column]))
                         {
                             <div @key="column" class="grid-cell grid-cell-rich" style="@Table.ColumnStyles[column]" @onpointerdown="e => OnCellPointerDown(e, rowNumber, column)" @onclick="() => BeginCell(rowNumber, column)">
@@ -63,6 +80,9 @@
             <div class="menu-item act-align-left" @onclick="() => Apply(TableAction.AlignLeft)">@Vm.T(Lang.DocumentGrid.TableColumnAlignLeft)</div>
             <div class="menu-item act-align-center" @onclick="() => Apply(TableAction.AlignCenter)">@Vm.T(Lang.DocumentGrid.TableColumnAlignCenter)</div>
             <div class="menu-item act-align-right" @onclick="() => Apply(TableAction.AlignRight)">@Vm.T(Lang.DocumentGrid.TableColumnAlignRight)</div>
+            <div class="menu-sep" role="separator"></div>
+            <div class="menu-item act-col-sort-asc @(Table.Rows.Length > 1 ? null : "menu-item-disabled")" @onclick="() => Apply(TableAction.ColSortAsc)">@Vm.T(Lang.DocumentGrid.TableColumnSortAsc)</div>
+            <div class="menu-item act-col-sort-desc @(Table.Rows.Length > 1 ? null : "menu-item-disabled")" @onclick="() => Apply(TableAction.ColSortDesc)">@Vm.T(Lang.DocumentGrid.TableColumnSortDesc)</div>
         </div>
     }
 </div>
@@ -77,6 +97,7 @@
     public bool Reader { get; set; }
     public Action<DocumentTable>? Preview { get; set; }
     public Action<Vex.Modules.Workspace.ViewModels.InstantBlock, int, int, TableAction>? ApplyAction { get; set; }
+    public Action<Vex.Modules.Workspace.ViewModels.InstantBlock, int, int>? ResizeColumn { get; set; }
     public Vex.Modules.Workspace.ViewModels.InstantBlock? Block { get; set; }
     public int LanguageVersion { get; set; }
 
@@ -170,6 +191,85 @@
     }
 
     private void CloseCellMenu() => _menuVisible.Value = false;
+
+    private int _resizeColumn = -1;
+    private long _resizePointerId = -1;
+    private float _resizeStartX;
+    private float _resizeStartWidth;
+    private int _resizeStartDashes;
+    private Element? _resizeCell;
+
+    private void BeginColumnResize(PointerEvent e, int column)
+    {
+        if (Reader || Block is null || e.Button != AwAUI.Platform.PointerButtons.Left) return;
+        e.PreventDefault();
+        e.StopPropagation();
+        if (e.CurrentTarget is not Element handle || handle.Parent is not Element cell) return;
+        var width = cell.GetBoundingClientRect().Width;
+        if (width <= 0f) return;
+        _resizeColumn = column;
+        _resizePointerId = e.PointerId;
+        _resizeStartX = e.Position.X;
+        _resizeStartWidth = width;
+        _resizeStartDashes = Table.ColumnDashes is { } dashes && column < dashes.Length
+            ? Math.Max(3, dashes[column]) : 3;
+        _resizeCell = cell;
+        handle.SetPointerCapture(e.PointerId);
+    }
+
+    private void OnColumnResizeMove(PointerEvent e)
+    {
+        if (_resizeColumn < 0 || e.PointerId != _resizePointerId) return;
+        var width = Math.Max(36f, _resizeStartWidth + (e.Position.X - _resizeStartX));
+        ApplyLiveColumnWidth(width);
+        e.PreventDefault();
+        e.StopPropagation();
+    }
+
+    private void OnColumnResizeUp(PointerEvent e)
+    {
+        if (_resizeColumn < 0 || e.PointerId != _resizePointerId) return;
+        if (e.CurrentTarget is Element handle) handle.ReleasePointerCapture(e.PointerId);
+        var width = Math.Max(36f, _resizeStartWidth + (e.Position.X - _resizeStartX));
+        var column = _resizeColumn;
+        var block = Block;
+        var startDashes = _resizeStartDashes;
+        ClearLiveColumnWidth();
+        _resizeColumn = -1;
+        _resizePointerId = -1;
+        _resizeCell = null;
+        var dashes = Math.Clamp((int)MathF.Round(startDashes * width / _resizeStartWidth), 3, 400);
+        if (dashes != startDashes) ResizeColumn?.Invoke(block, column, dashes);
+    }
+
+    private void ApplyLiveColumnWidth(float width)
+    {
+        var rows = RowElements();
+        var style = FormattableString.Invariant($"width:{width:0.#}px;flex-basis:{width:0.#}px;");
+        foreach (var row in rows)
+        {
+            if (_resizeColumn < row.Children.Count) row.Children[_resizeColumn].SetStyleOverride("width", style);
+        }
+    }
+
+    private void ClearLiveColumnWidth()
+    {
+        foreach (var row in RowElements())
+        {
+            if (_resizeColumn >= 0 && _resizeColumn < row.Children.Count) row.Children[_resizeColumn].SetStyleOverride("width", null);
+        }
+    }
+
+    private List<Element> RowElements()
+    {
+        var rows = new List<Element>();
+        if (_resizeCell is null) return rows;
+        var cursor = _resizeCell.Parent;
+        while (cursor is not null && !(cursor.GetAttribute("class") ?? string.Empty).Contains("grid-lines")) cursor = cursor.Parent;
+        if (cursor is null) return rows;
+        rows.AddRange(cursor.Children.Where(child => (child.GetAttribute("class") ?? string.Empty).Contains("grid-row")));
+        return rows;
+    }
 
     private void Apply(TableAction action)
     {

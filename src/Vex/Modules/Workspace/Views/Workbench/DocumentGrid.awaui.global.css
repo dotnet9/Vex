@@ -54,6 +54,24 @@
         font-weight: 600;
     }
 
+    .grid-head-cell {
+        position: relative;
+    }
+
+    .grid-col-resizer {
+        position: absolute;
+        top: 0;
+        right: -5px;
+        width: 10px;
+        height: 100%;
+        touch-action: none;
+        z-index: 2;
+    }
+
+    .grid-col-resizer:hover {
+        background-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+
     .grid-editing .cell-input {
         font-size: var(--grid-cell-size, 13px);
         line-height: 1.9;

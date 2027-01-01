@@ -15,4 +15,6 @@ public enum MarkdownTableAction
     AlignLeft,
     AlignCenter,
     AlignRight,
+    SortAsc,
+    SortDesc,
 }

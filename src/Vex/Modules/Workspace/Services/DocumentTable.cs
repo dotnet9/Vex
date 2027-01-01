@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Vex.Modules.Workspace.Services;
 
-public sealed record DocumentTable(string Markdown, string[][] Rows, string[] ColumnStyles, string[][]? Plain = null)
+public sealed record DocumentTable(string Markdown, string[][] Rows, string[] ColumnStyles, string[][]? Plain = null, int[]? ColumnDashes = null)
 {
     private const string RichCharacters = "*_`[]<>$\\~=^&{";
     private const int MaxLines = 100;
@@ -42,8 +42,9 @@ public sealed record DocumentTable(string Markdown, string[][] Rows, string[] Co
             .Concat(lines.Skip(2).Select(line => PaddedCells(SplitCells(line), columns)))
             .ToArray();
         if (!forDisplay) return new DocumentTable(raw, rows, []);
+        var dashes = separators.Select(cell => cell.Count(current => current == '-')).ToArray();
         var weights = Enumerable.Range(0, columns)
-            .Select(i => rows.Max(row => row[i].Sum(CellUnits)) + 2.333)
+            .Select(i => Math.Max(rows.Max(row => row[i].Sum(CellUnits)) + 2.333, dashes[i]))
             .ToArray();
         var sum = weights.Sum();
         var styles = weights.Select((weight, index) => "width:"
@@ -51,7 +52,7 @@ public sealed record DocumentTable(string Markdown, string[][] Rows, string[] Co
                 + (alignments[index].Length == 0 ? "" : "text-align:" + alignments[index] + ";"))
             .ToArray();
         var plain = rows.Select(row => row.Select(ToPlain).ToArray()).ToArray();
-        return new DocumentTable(raw, rows, styles, plain);
+        return new DocumentTable(raw, rows, styles, plain, dashes);
     }
 
     private static double CellUnits(char c)
@@ -63,8 +64,7 @@ public sealed record DocumentTable(string Markdown, string[][] Rows, string[] Co
 
     private static List<string> SplitCells(string line)
     {
-        var cells = new List<string>();
-        var value = new StringBuilder();
+        var cells = new List<string>();        var value = new StringBuilder();
         var ticks = 0;
         var math = 0;
         for (var i = 0; i < line.Length; i++)
@@ -141,6 +141,23 @@ public sealed record DocumentTable(string Markdown, string[][] Rows, string[] Co
     }
 
     public Task ExportAsync(string path) => File.WriteAllTextAsync(path, ToCsv(), new UTF8Encoding(true));
+
+    public string? ResizeColumn(int column, int dashes)
+    {
+        if (column < 0 || column >= ColumnStyles.Length) return null;
+        var newline = Markdown.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        var lines = Markdown.ReplaceLineEndings("\n").Split('\n');
+        if (lines.Length < 2) return null;
+        var cells = SplitCells(lines[1]);
+        if (column >= cells.Count) return null;
+        var cell = cells[column].Trim();
+        var left = cell.StartsWith(':') ? ":" : string.Empty;
+        var right = cell.Length > 1 && cell.EndsWith(':') ? ":" : string.Empty;
+        cells[column] = left + new string('-', Math.Clamp(dashes, 3, 400)) + right;
+        lines[1] = "| " + string.Join(" | ", cells) + " |";
+        var output = string.Join(newline, lines);
+        return output == Markdown ? null : output;
+    }
 
     public string ToCsv() => string.Join("\r\n", Rows.Select(row => string.Join(",", row.Select(Escape))));
 

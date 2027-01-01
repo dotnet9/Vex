@@ -220,7 +220,7 @@
                             <path d="M2 11h6" />
                         </svg>
                     </div>
-                    <DocumentGrid @key="(Pipeline.Services, Pipeline.ImageBaseUri)" Vm="@Vm" Table="@table" Reader="@Reader" Preview="PreviewTable" Block="@block" ApplyAction="ApplyTableAction" LanguageVersion="@LanguageVersion" Services="@Pipeline.Services" Style="@BuildCellStyle(true)" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@Math.Max(11, _size.Value * 0.75)" />
+                    <DocumentGrid @key="(Pipeline.Services, Pipeline.ImageBaseUri)" Vm="@Vm" Table="@table" Reader="@Reader" Preview="PreviewTable" Block="@block" ApplyAction="ApplyTableAction" ResizeColumn="ResizeTableColumn" LanguageVersion="@LanguageVersion" Services="@Pipeline.Services" Style="@BuildCellStyle(true)" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@Math.Max(11, _size.Value * 0.75)" />
                 </div>
             }
             else if (block.Kind == "toc")
@@ -482,7 +482,7 @@
     }
     @if (_blockPreview?.Value is { } previewBlock)
     {
-        <BlockPreviewDialog @key="(previewBlock.Block.Index, previewBlock.Kind)" Vm="@Vm" Block="@previewBlock.Block" Kind="@previewBlock.Kind" Services="@Pipeline.Services" BlockStyle="@BuildCellStyle()" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" LineHeight="@_leading.Value" Closed="CloseBlockPreview" />
+        <BlockPreviewDialog @key="(previewBlock.Block.Index, previewBlock.Kind)" Vm="@Vm" Block="@previewBlock.Block" Kind="@previewBlock.Kind" Services="@Pipeline.Services" BlockStyle="@BuildCellStyle()" ImageBaseUri="@Pipeline.ImageBaseUri" FontSize="@_size.Value" LineHeight="@_leading.Value" MathSaved="@((raw) => CommitMathEdit(previewBlock.Block, raw))" Closed="CloseBlockPreview" />
     }
     @if (_mediaEdit?.Value is { } mediaEdit)
     {

@@ -140,6 +140,29 @@ public sealed class BlockMediaMenuTests : IDisposable
     }
 
     [Fact]
+    public void MathPreviewShowsEditableSourceAndAppliesWriteBack()
+    {
+        var (root, vm, window, clock, platform) = Mount("$$E=mc^2$$\n\n正文段落");
+        OpenBlockMenu(root, window, clock, platform, "instant-block", 0);
+        Assert.Single(root.RootElement.CollectByClass("act-preview-math"));
+        LeftClick(window, Center(root.RootElement.ByClass("act-preview-math")));
+        Pump(root, clock, platform);
+        Assert.Empty(root.RootElement.CollectByClass("block-context-menu"));
+        Assert.Single(root.RootElement.CollectByClass("block-preview-dialog"));
+        var sourceBox = root.RootElement.ByClass("block-math-source");
+        Assert.NotNull(sourceBox);
+        LeftClick(window, Center(sourceBox));
+        Pump(root, clock, platform);
+        window.TypeKey(PhysicalKey.KeyA, KeyModifiers.Control);
+        window.SendText("F=ma");
+        Pump(root, clock, platform);
+        LeftClick(window, Center(root.RootElement.ByClass("media-save")));
+        Pump(root, clock, platform);
+        Assert.Empty(root.RootElement.CollectByClass("block-preview-dialog"));
+        Assert.Contains("$$F=ma$$", vm.Markdown, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ImagePreviewOpensAndEscapeCloses()
     {
         var (root, _, window, clock, platform) = Mount("![成都街头](assets/pic.png)\n\n正文段落");
@@ -176,7 +199,7 @@ public sealed class BlockMediaMenuTests : IDisposable
         Pump(root, clock, platform);
         Assert.Single(root.RootElement.CollectByClass("block-media-dialog"));
         Assert.Single(root.RootElement.CollectByClass("media-label"));
-        Assert.Empty(root.RootElement.CollectByClass("media-url"));
+        Assert.Single(root.RootElement.CollectByClass("media-url"));
         LeftClick(window, Center(root.RootElement.ByClass("media-label")));
         Pump(root, clock, platform);
         window.TypeKey(PhysicalKey.KeyA, KeyModifiers.Control);
@@ -186,6 +209,25 @@ public sealed class BlockMediaMenuTests : IDisposable
         Pump(root, clock, platform);
         Assert.Empty(root.RootElement.CollectByClass("block-media-dialog"));
         Assert.Contains("![新描述](assets/pic.png)", vm.Markdown, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void EditImageUrlCommitsAddress()
+    {
+        var (root, vm, window, clock, platform) = Mount("![封面](assets/old.png)\n\n正文段落");
+        OpenBlockMenu(root, window, clock, platform, "instant-block", 0);
+        LeftClick(window, Center(root.RootElement.ByClass("act-edit-image-label")));
+        Pump(root, clock, platform);
+        LeftClick(window, Center(root.RootElement.ByClass("media-url")));
+        Pump(root, clock, platform);
+        window.TypeKey(PhysicalKey.KeyA, KeyModifiers.Control);
+        window.SendText("assets/new.png");
+        Pump(root, clock, platform);
+        LeftClick(window, Center(root.RootElement.ByClass("media-save")));
+        Pump(root, clock, platform);
+        Assert.Empty(root.RootElement.CollectByClass("block-media-dialog"));
+        Assert.Contains("![封面](assets/new.png)", vm.Markdown, StringComparison.Ordinal);
+        Assert.DoesNotContain("assets/old.png", vm.Markdown, StringComparison.Ordinal);
     }
 
     [Fact]

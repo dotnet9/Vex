@@ -98,6 +98,9 @@
                         <div class="menu-item act-align-left" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.AlignLeft)'>@T(Lang.DocumentGrid.TableColumnAlignLeft)</div>
                         <div class="menu-item act-align-center" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.AlignCenter)'>@T(Lang.DocumentGrid.TableColumnAlignCenter)</div>
                         <div class="menu-item act-align-right" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.AlignRight)'>@T(Lang.DocumentGrid.TableColumnAlignRight)</div>
+                        <div class="menu-sep" role="separator"></div>
+                        <div class="menu-item act-col-sort-asc" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.SortAsc)'>@T(Lang.DocumentGrid.TableColumnSortAsc)</div>
+                        <div class="menu-item act-col-sort-desc" @onclick='() => RunTableAction(Vex.Core.Messaging.MarkdownTableAction.SortDesc)'>@T(Lang.DocumentGrid.TableColumnSortDesc)</div>
                     }
                 </div>
             }
