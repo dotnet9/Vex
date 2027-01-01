@@ -21,13 +21,17 @@ public static class BlockMediaMenuService
     public static string? DetectKind(string raw)
     {
         var trimmed = raw.TrimStart();
-        if (trimmed.StartsWith("![", StringComparison.Ordinal)) return "image";
+        if (trimmed.StartsWith("![", StringComparison.Ordinal))
+        {
+            return ImageToken.Match(trimmed).Success ? "image" : null;
+        }
         if (trimmed.StartsWith("$$", StringComparison.Ordinal)) return "math";
         if (trimmed.StartsWith("```", StringComparison.Ordinal))
         {
             return trimmed.StartsWith("```mermaid", StringComparison.Ordinal) ? "mermaid" : "code";
         }
-        return LinkToken.Match(trimmed).Success ? "link" : null;
+        var link = LinkToken.Match(trimmed);
+        return link.Success && !link.Groups[1].Value.StartsWith("!", StringComparison.Ordinal) ? "link" : null;
     }
 
     public static BlockMediaToken? ParseToken(string raw)
@@ -41,7 +45,7 @@ public static class BlockMediaMenuService
             return new BlockMediaToken(offset + match.Index, match.Length, match.Groups[1].Value, match.Groups[2].Value, true);
         }
         var link = LinkToken.Match(trimmed);
-        if (!link.Success) return null;
+        if (!link.Success || link.Groups[1].Value.StartsWith("!", StringComparison.Ordinal)) return null;
         return new BlockMediaToken(offset + link.Index, link.Length, link.Groups[1].Value, link.Groups[2].Value, false);
     }
 

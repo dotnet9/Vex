@@ -1,5 +1,6 @@
 @using Markdown = AwA.Arc.Markdown
 @using Vex.Core.FrontMatter
+@using Vex.Modules.Workspace.Services
 
 <div class="@(Reader ? "instant-pane-root reader" : "instant-pane-root")" data-typography="@Vm.TypographyKey" data-heading="@Vm.TypographyService.HeadingStyle(Vm.TypographyKey)" data-editing="@(_activeIndex.Value >= 0 ? "true" : "false")" data-dragging="@(_dragVisible.Value ? "true" : "false")">
     <div class="instant-blocks" @ref="_scroll" style="@BodyStyle()" @onpointerdown="e => RecordPress(e)" @onpointermove="OnContainerPointerMove" @onpointerup="OnContainerPointerUp" @onkeydown="OnDragKeyDown" @ondragover="OnImageDragOver" @ondrop="OnImageDrop">
@@ -336,7 +337,7 @@
                         <div class="menu-item act-preview-image" @onclick='() => OpenBlockPreview(menuBlock, "image")'>@T(Lang.InstantPane.ElementMenuPreviewImage)</div>
                         <div class="menu-item act-copy-image-url" @onclick='() => CopyImageUrl(menuBlock)'>@T(Lang.InstantPane.ElementMenuCopyImageUrl)</div>
                         <div class="menu-item act-replace-image" @onclick='() => ReplaceImageFromPicker(menuBlock)'>@T(Lang.InstantPane.ElementMenuReplaceImage)</div>
-                        <div class="menu-item act-edit-image-label" @onclick='() => OpenMediaEditDialog(menuBlock, "label")'>@T(Lang.InstantPane.ElementMenuEditImageLabel)</div>
+                        <div class="menu-item act-edit-image-label @(BlockMediaMenuService.ParseToken(menuBlock.Raw) is null ? "menu-item-disabled" : null)" @onclick='() => OpenMediaEditDialog(menuBlock, "label")'>@T(Lang.InstantPane.ElementMenuEditImageLabel)</div>
                         <div class="menu-item act-refresh-content" @onclick="RefreshBlockContent">@T(Lang.InstantPane.ElementMenuRefreshContent)</div>
                     }
                     @if (mediaKind == "math")
@@ -353,7 +354,7 @@
                     }
                     @if (mediaKind == "link")
                     {
-                        <div class="menu-item act-edit-link" @onclick='() => OpenMediaEditDialog(menuBlock, "link")'>@T(Lang.InstantPane.ElementMenuEditLink)</div>
+                        <div class="menu-item act-edit-link @(BlockMediaMenuService.ParseToken(menuBlock.Raw) is null ? "menu-item-disabled" : null)" @onclick='() => OpenMediaEditDialog(menuBlock, "link")'>@T(Lang.InstantPane.ElementMenuEditLink)</div>
                     }
                     <div class="menu-item act-copy-source" @onclick="() => CopyBlock(menuBlock)">@T(Lang.InstantPane.ElementMenuCopySource)</div>
                     @if (mediaKind == "mermaid")
