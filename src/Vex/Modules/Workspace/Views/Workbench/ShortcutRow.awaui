@@ -1,0 +1,90 @@
+@using Vex.Core.Services
+@using Vex.Modules.Workspace.ViewModels
+@using AwAUI.UI
+
+<div class="pref-row pref-child shortcut-row">
+    <div class="pref-label shortcut-name">
+        <text>@(Vm.CommandTitle(CommandKey) ?? CommandKey)</text>
+        <text class="shortcut-key-name">@CommandKey</text>
+    </div>
+    <TextBox Class="pref-input shortcut-input" Text="@_draft.Value" TextChanged="OnDraftChanged" />
+    <div class="shortcut-actions">
+        <Button Class="pref-browse shortcut-apply" @onclick="Apply">@T(Lang.SettingsPane.ShortcutApply)</Button>
+        <Button Class="pref-browse shortcut-reset" @onclick="Reset">@T(Lang.SettingsPane.ShortcutReset)</Button>
+    </div>
+    @if (_error.Value.Length > 0)
+    {
+        <text class="dlg-error shortcut-error">@_error.Value</text>
+    }
+</div>
+
+@code {
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    public string CommandKey { get; set; } = string.Empty;
+
+    private readonly State<string> _draft = new(string.Empty);
+    private readonly State<string> _error = new(string.Empty);
+    private bool _initialized;
+
+    private string T(string key) => Vm.T(key);
+
+    protected override void OnMount()
+    {
+        if (_initialized) return;
+        _initialized = true;
+        _draft.Value = Vm.Shortcuts.GestureOf(CommandKey);
+        Vm.Shortcuts.Changed += OnShortcutsChanged;
+    }
+
+    protected override void OnUnmount()
+    {
+        Vm.Shortcuts.Changed -= OnShortcutsChanged;
+    }
+
+    private void OnShortcutsChanged()
+    {
+        _error.Value = string.Empty;
+        _draft.Value = Vm.Shortcuts.GestureOf(CommandKey);
+        Invalidate();
+    }
+
+    private void OnDraftChanged(string value)
+    {
+        _draft.Value = value;
+        _error.Value = string.Empty;
+    }
+
+    private void Apply()
+    {
+        var gesture = _draft.Value.Trim();
+        if (gesture.Length > 0)
+        {
+            try
+            {
+                KeyGesture.Parse(gesture);
+            }
+            catch (Exception error)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[Shortcuts] {CommandKey}: {error.Message}", error);
+                _error.Value = T(Lang.SettingsPane.ShortcutInvalidFormat);
+                return;
+            }
+        }
+        if (Vm.Shortcuts.ConflictingCommand(CommandKey, gesture) is { } conflict)
+        {
+            _error.Value = string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                T(Lang.SettingsPane.ShortcutConflictFormat), Vm.CommandTitle(conflict) ?? conflict);
+            return;
+        }
+        Vm.RebindShortcut(CommandKey, gesture);
+        _error.Value = string.Empty;
+        _draft.Value = Vm.Shortcuts.GestureOf(CommandKey);
+    }
+
+    private void Reset()
+    {
+        Vm.Shortcuts.Reset(CommandKey);
+        _error.Value = string.Empty;
+        _draft.Value = Vm.Shortcuts.GestureOf(CommandKey);
+    }
+}

@@ -829,25 +829,10 @@
                         <text class="pref-label">@T(Lang.SettingsPane.ShortcutHint)</text>
                         <Button Class="pref-browse shortcut-reset-all" @onclick="ResetAllShortcuts">@T(Lang.SettingsPane.ShortcutResetAll)</Button>
                     </div>
-                    <div @key="_shortcutErrorsVersion.Peek()" class="shortcut-list">
-                        @foreach (var pair in Vex.Core.Services.ShortcutService.Defaults)
+                    <div class="shortcut-list">
+                        @foreach (var pair in Vex.Core.Services.ShortcutService.Defaults.Where(pair => pair.Key != "view.escape"))
                         {
-                            var commandKey = pair.Key;
-                            <div @key="commandKey" class="pref-row pref-child shortcut-row">
-                                <div class="pref-label shortcut-name">
-                                    <text>@(Vm.CommandTitle(commandKey) ?? commandKey)</text>
-                                    <text class="shortcut-key-name">@commandKey</text>
-                                </div>
-                                <TextBox Class="pref-input shortcut-input" Text="@ShortcutDraft(commandKey)" TextChanged="value => SetShortcutDraft(commandKey, value)" />
-                                <div class="shortcut-actions">
-                                    <Button Class="pref-browse shortcut-apply" @onclick='() => ApplyShortcut(commandKey)'>@T(Lang.SettingsPane.ShortcutApply)</Button>
-                                    <Button Class="pref-browse shortcut-reset" @onclick='() => ResetShortcut(commandKey)'>@T(Lang.SettingsPane.ShortcutReset)</Button>
-                                </div>
-                                @if (ShortcutError(commandKey) is { } shortcutError)
-                                {
-                                    <text class="dlg-error shortcut-error">@shortcutError</text>
-                                }
-                            </div>
+                            <ShortcutRow @key="pair.Key" Vm="@Vm" CommandKey="@pair.Key" />
                         }
                     </div>
                 }

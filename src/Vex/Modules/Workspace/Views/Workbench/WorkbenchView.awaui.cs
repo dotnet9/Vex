@@ -849,8 +849,9 @@ public sealed partial class WorkbenchView
         {
             return KeyGesture.Parse(gesture);
         }
-        catch
+        catch (Exception error)
         {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Shortcuts] {commandKey} '{gesture}': {error.Message}", error);
             return KeyGesture.Parse(fallback);
         }
     }
@@ -863,22 +864,22 @@ public sealed partial class WorkbenchView
         OpenGesture = GestureFor("file.open", "Ctrl+O");
         SaveAsGesture = GestureFor("file.save-as", "Ctrl+Shift+S");
         PaletteGesture = GestureFor("view.commands", "F1");
-        LinkGesture = GestureFor("", "Ctrl+K");
-        UndoGesture = GestureFor("", "Ctrl+Z");
-        RedoGesture = GestureFor("", "Ctrl+Y");
-        SettingsGesture = GestureFor("", "Ctrl+,");
-        BoldGesture = GestureFor("", "Ctrl+B");
-        ItalicGesture = GestureFor("", "Ctrl+I");
-        Heading1Gesture = GestureFor("", "Ctrl+1");
-        Heading2Gesture = GestureFor("", "Ctrl+2");
-        Heading3Gesture = GestureFor("", "Ctrl+3");
-        Heading4Gesture = GestureFor("", "Ctrl+4");
-        Heading5Gesture = GestureFor("", "Ctrl+5");
-        Heading6Gesture = GestureFor("", "Ctrl+6");
-        StrikeGesture = GestureFor("", "Ctrl+Shift+5");
-        HighlightGesture = GestureFor("", "Ctrl+Shift+H");
-        SuperscriptGesture = GestureFor("", "Ctrl+Shift+=");
-        SubscriptGesture = GestureFor("", "Ctrl+Shift+-");
+        LinkGesture = GestureFor("edit.link", "Ctrl+K");
+        UndoGesture = GestureFor("edit.undo", "Ctrl+Z");
+        RedoGesture = GestureFor("edit.redo", "Ctrl+Y");
+        SettingsGesture = GestureFor("view.settings", "Ctrl+,");
+        BoldGesture = GestureFor("edit.bold", "Ctrl+B");
+        ItalicGesture = GestureFor("edit.italic", "Ctrl+I");
+        Heading1Gesture = GestureFor("edit.heading1", "Ctrl+1");
+        Heading2Gesture = GestureFor("edit.heading2", "Ctrl+2");
+        Heading3Gesture = GestureFor("edit.heading3", "Ctrl+3");
+        Heading4Gesture = GestureFor("edit.heading4", "Ctrl+4");
+        Heading5Gesture = GestureFor("edit.heading5", "Ctrl+5");
+        Heading6Gesture = GestureFor("edit.heading6", "Ctrl+6");
+        StrikeGesture = GestureFor("edit.strikethrough", "Ctrl+Shift+5");
+        HighlightGesture = GestureFor("edit.highlight", "Ctrl+Shift+H");
+        SuperscriptGesture = GestureFor("edit.superscript", "Ctrl+Shift+=");
+        SubscriptGesture = GestureFor("edit.subscript", "Ctrl+Shift+-");
         PrintGesture = GestureFor("file.print", "Ctrl+Shift+P");
         CopyPlainGesture = GestureFor("file.copy-plain", "Ctrl+Shift+C");
         QuickOpenGesture = GestureFor("file.quick-open", "Ctrl+P");
@@ -889,8 +890,8 @@ public sealed partial class WorkbenchView
         GotoGesture = GestureFor("view.goto-line", "Ctrl+G");
         FindGesture = GestureFor("view.find", "Ctrl+F");
         ReplaceGesture = GestureFor("view.replace", "Ctrl+H");
-        EscapeGesture = GestureFor("", "Escape");
-        PasteGesture = GestureFor("", "Ctrl+V");
+        EscapeGesture = GestureFor("view.escape", "Escape");
+        PasteGesture = GestureFor("edit.paste", "Ctrl+V");
         Invalidate();
     }
 

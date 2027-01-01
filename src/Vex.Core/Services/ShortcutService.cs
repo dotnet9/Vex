@@ -12,6 +12,20 @@ public sealed class ShortcutService
         ["edit.copy"] = "Ctrl+C",
         ["edit.paste"] = "Ctrl+V",
         ["edit.selectall"] = "Ctrl+A",
+        ["edit.undo"] = "Ctrl+Z",
+        ["edit.redo"] = "Ctrl+Y",
+        ["edit.bold"] = "Ctrl+B",
+        ["edit.italic"] = "Ctrl+I",
+        ["edit.strikethrough"] = "Ctrl+Shift+5",
+        ["edit.highlight"] = "Ctrl+Shift+H",
+        ["edit.superscript"] = "Ctrl+Shift+=",
+        ["edit.subscript"] = "Ctrl+Shift+-",
+        ["edit.heading1"] = "Ctrl+1",
+        ["edit.heading2"] = "Ctrl+2",
+        ["edit.heading3"] = "Ctrl+3",
+        ["edit.heading4"] = "Ctrl+4",
+        ["edit.heading5"] = "Ctrl+5",
+        ["edit.heading6"] = "Ctrl+6",
         ["file.new"] = "Ctrl+N",
         ["file.open"] = "Ctrl+O",
         ["file.quick-open"] = "Ctrl+P",
@@ -29,6 +43,7 @@ public sealed class ShortcutService
         ["file.copy-plain"] = "Ctrl+Shift+C",
         ["view.fullscreen"] = "F11",
         ["view.quick-note"] = "F9",
+        ["view.escape"] = "Escape",
     };
 
     private readonly object _gate = new();

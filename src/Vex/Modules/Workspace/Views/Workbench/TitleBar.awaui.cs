@@ -181,11 +181,18 @@ public sealed partial class TitleBar
     public bool IsMacOS => IsMacPlatform && !WindowsChromeOverride;
     private readonly State<double> _leadingInset = new(0);
 
-    private string Gesture(string shortcut) => FormatGesture(shortcut, IsMacPlatform);
+    private string Gesture(string commandKey, string fallback)
+    {
+        var gesture = Vm.Shortcuts.GestureOf(commandKey);
+        if (gesture.Length == 0) gesture = fallback;
+        return FormatGesture(gesture, IsMacPlatform);
+    }
 
     internal static string FormatGesture(string shortcut, bool mac) => mac
         ? shortcut.Replace("Ctrl+", "⌘").Replace("Shift+", "⇧").Replace("Alt+", "⌥")
         : shortcut;
+
+    private void OnShortcutsChanged() => Invalidate();
 
     private string T(string key) => Vm.T(key);
 
@@ -194,6 +201,7 @@ public sealed partial class TitleBar
         Vm.ShowDocumentDetails = () => _saveDetailsOpen.Value = true;
         Vm.PropertyChanged += OnDocumentChanged;
         Vm.Update.Changed += OnUpdatePillChanged;
+        Vm.Shortcuts.Changed += OnShortcutsChanged;
         if (Root is not null) Root.Input.PreviewKeyDown += OnAcceleratorKey;
         if (IsMacOS && CurrentWindow is { } window)
         {
@@ -208,6 +216,7 @@ public sealed partial class TitleBar
         if (Root is not null) Root.Input.PreviewKeyDown -= OnAcceleratorKey;
         Vm.PropertyChanged -= OnDocumentChanged;
         Vm.Update.Changed -= OnUpdatePillChanged;
+        Vm.Shortcuts.Changed -= OnShortcutsChanged;
         if (IsMacOS && CurrentWindow is { } window) window.TitleBarInsetsChanged -= OnTitleBarInsetsChanged;
         CancelRecentTimers();
     }
