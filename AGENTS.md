@@ -8,13 +8,13 @@
 - 提交信息用英文，遵循 Conventional Commits：`feat:` / `fix:` / `docs:` / `refactor:` / `test:` / `chore:` / `releas~~e:` 前缀，标题约 15 个~~单词以内，细节写正文。
 - 提交、推送前逐次请示用户；授权不跨轮、不跨任务。
 - 全部 git 操作（commit / push / tag）经 Vex 程序执行（--git-run、面板或 MCP），不直接使用命令行 git 工具。
-- 构建与验证中间产物放 `E:\github\temp_files`，不入仓。
+- 构建与验证中间产物放本机临时目录（路径随机器约定，不写入仓库与文档），不入仓。
 
 ## 参考仓
 
-- 实现 AwAUI 用法前先查两仓现成用法，避免自研重复造轮子：
-  - `E:\github\3Apps\AwAUI`：框架源码 + samples（WorkspaceApp 自绘窗体/TitleBar/多窗）+ templates。
-  - `E:\github\3Apps\awam`：成品任务管理器（ArcDesign 主题、Loc i18n、AppStyles 内嵌 CSS、Headless 预览工具、菜单与上下文菜单）。
+- 实现 AwAUI 用法前先查现成用法，避免自研重复造轮子。一律写在线地址，不记录本机绝对路径（换机会失效）：
+  - AwAUI 框架：https://github.com/AwAUI/AwAUI （框架源码 + samples 自绘窗体/TitleBar/多窗 + templates）。
+  - awam：成品任务管理器（ArcDesign 主题、Loc i18n、AppStyles 内嵌 CSS、Headless 预览工具、菜单与上下文菜单），见 AwAUI 组织 https://github.com/AwAUI 。
 
 ## 官方文档
 
