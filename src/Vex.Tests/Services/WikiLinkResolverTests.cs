@@ -51,6 +51,110 @@ public sealed class WikiLinkResolverTests : IDisposable
     }
 
     [Fact]
+    public void Patch_LeavesFencedCodeBlocksUntouched()
+    {
+        var markdown = "前 [[页面]]\n\n```csharp\n[[nodiscard]] 用法\n```\n\n尾 [[另页]]";
+        var patched = WikiLinkResolver.Patch(markdown, target => "wiki:" + Uri.EscapeDataString(target));
+        Assert.Contains("[[nodiscard]]", patched, StringComparison.Ordinal);
+        Assert.Contains("[页面](wiki:", patched, StringComparison.Ordinal);
+        Assert.Contains("[另页](wiki:", patched, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Patch_LeavesInlineCodeUntouched()
+    {
+        var markdown = "矩阵 `[[1 2];[3 4]]` 与 [[页面]]";
+        var patched = WikiLinkResolver.Patch(markdown, target => "wiki:" + Uri.EscapeDataString(target));
+        Assert.Contains("`[[1 2];[3 4]]`", patched, StringComparison.Ordinal);
+        Assert.Contains("[页面](wiki:", patched, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Patch_LeavesEscapedBracketsUntouched()
+    {
+        var markdown = "转义 \\[[不转换]] 与 [[转换]]";
+        var patched = WikiLinkResolver.Patch(markdown, target => "wiki:" + Uri.EscapeDataString(target));
+        Assert.Contains("\\[[不转换]]", patched, StringComparison.Ordinal);
+        Assert.Contains("[转换](wiki:", patched, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Patch_PreservesCrLfLineEndings()
+    {
+        var markdown = "a [[x]]\r\n```js\n[[keep]]\r\n```\r\nb";
+        var patched = WikiLinkResolver.Patch(markdown, _ => "wiki:x");
+        Assert.Contains("\r\n", patched, StringComparison.Ordinal);
+        Assert.Contains("[[keep]]", patched, StringComparison.Ordinal);
+        Assert.Contains("[x](wiki:x)", patched, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Resolve_RejectsEscapingRelativePaths()
+    {
+        var current = Path.Combine(_root, "current.md");
+        File.WriteAllText(current, "x");
+        var outside = Path.Combine(Path.GetTempPath(), "vex-wiki-outside-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(outside);
+        File.WriteAllText(Path.Combine(outside, "escape.md"), "e");
+        try
+        {
+            Assert.Null(WikiLinkResolver.Resolve("../escape/escape.md", current, []));
+        }
+        finally
+        {
+            TestDirectory.Delete(outside);
+        }
+    }
+
+    [Fact]
+    public void Resolve_RejectsAbsolutePathCandidates()
+    {
+        var current = Path.Combine(_root, "current.md");
+        File.WriteAllText(current, "x");
+        Assert.Null(WikiLinkResolver.Resolve("C:/Windows/notepad.exe", current, [_root]));
+        Assert.Null(WikiLinkResolver.Resolve("/etc/hosts", current, [_root]));
+    }
+
+    [Fact]
+    public void Resolve_AmbiguousNameReturnsNull()
+    {
+        var current = Path.Combine(_root, "current.md");
+        File.WriteAllText(current, "x");
+        var first = Directory.CreateDirectory(Path.Combine(_root, "a"));
+        var second = Directory.CreateDirectory(Path.Combine(_root, "b"));
+        File.WriteAllText(Path.Combine(first.FullName, "dup.md"), "1");
+        File.WriteAllText(Path.Combine(second.FullName, "dup.md"), "2");
+        Assert.Null(WikiLinkResolver.Resolve("dup", current, [_root]));
+    }
+
+    [Fact]
+    public void Resolve_StripFragmentFromTarget()
+    {
+        var current = Path.Combine(_root, "current.md");
+        var guide = Path.Combine(_root, "Guide.md");
+        File.WriteAllText(current, "x");
+        File.WriteAllText(guide, "g");
+        Assert.Equal(Path.GetFullPath(guide), WikiLinkResolver.Resolve("Guide#安装", current, [_root]));
+    }
+
+    [Fact]
+    public void Resolve_MatchesAllDocumentExtensionsAndAmbiguates()
+    {
+        var current = Path.Combine(_root, "current.md");
+        File.WriteAllText(current, "x");
+        var markdown = Path.Combine(_root, "page.markdown");
+        File.WriteAllText(markdown, "m");
+        Assert.Equal(Path.GetFullPath(markdown), WikiLinkResolver.Resolve("page", current, [_root]));
+        File.Delete(markdown);
+        var nested = Directory.CreateDirectory(Path.Combine(_root, "n")).FullName;
+        File.WriteAllText(Path.Combine(nested, "page.mdown"), "d");
+        Assert.Equal(Path.GetFullPath(Path.Combine(nested, "page.mdown")), WikiLinkResolver.Resolve("page", current, [_root]));
+        File.WriteAllText(Path.Combine(nested, "page.markdown"), "m2");
+        Assert.Null(WikiLinkResolver.Resolve("page", current, [_root]));
+        Assert.Equal(Path.GetFullPath(Path.Combine(nested, "page.mdown")), WikiLinkResolver.Resolve("page.mdown", current, [_root]));
+    }
+
+    [Fact]
     public void Resolve_PrefersSiblingThenFallsBackToWorkspaceScan()
     {
         var nested = Directory.CreateDirectory(Path.Combine(_root, "nested")).FullName;

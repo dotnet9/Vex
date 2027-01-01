@@ -1,0 +1,15 @@
+@using Vex.Modules.Workspace.Services
+@using Vex.Modules.Workspace.ViewModels
+
+<div class="@(Selected ? "history-item selected" : "history-item")" role="option" aria-selected="@Selected" @onclick="Select">
+    <text class="h-time">@Vm.HistoryTime(Entry)</text>
+    <text class="h-lines">@Vm.HistorySize(Entry)</text>
+</div>
+
+@code {
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    public DocumentHistoryEntry Entry { get; set; } = null!;
+    public bool Selected { get; set; }
+
+    private void Select() => Vm.SelectHistoryEntry(Entry);
+}

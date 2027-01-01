@@ -19,21 +19,20 @@
                 </div>
                 @foreach (var entry in Vm.HistoryEntries)
                 {
-                    var current = entry;
-                    <div @key="entry.StorageName" class="@(Vm.SelectedHistoryEntry == entry ? "history-item selected" : "history-item")" role="option" aria-selected="@(Vm.SelectedHistoryEntry == entry ? "true" : "false")" @onclick="() => Select(current)">
-                        <text class="h-time">@entry.SavedAt.ToString("MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture)</text>
-                        <text class="h-lines">@FormatSize(entry.Length)</text>
-                    </div>
+                    <HistoryRow @key="entry.StorageName" Vm="@Vm" Entry="@entry" Selected="@(Vm.SelectedHistoryEntry == entry)" />
                 }
             </div>
             <div class="history-diff" role="list" aria-label="@T(Lang.WorkbenchView.HistoryDiffLabel)">
                 @for (var lineIndex = 0; lineIndex < Vm.HistoryDiffLines.Count; lineIndex++)
                 {
-                    var row = lineIndex;
                     var line = Vm.HistoryDiffLines[lineIndex];
-                    <div @key="@($"diff-{row}-{line.Kind}-{line.Text}")" class="@(line.Kind switch { "del" => "h-line h-del", "add" => "h-line h-add", _ => "h-line" })">
+                    <div @key="@($"diff-{lineIndex}-{line.Kind}-{line.Text}")" class="@(line.Kind switch { "del" => "h-line h-del", "add" => "h-line h-add", _ => "h-line" })">
                         <text class="h-text">@line.Text</text>
                     </div>
+                }
+                @if (Vm.HistoryDiffTruncated)
+                {
+                    <text class="h-truncated">@T(Lang.WorkbenchView.HistoryDiffTruncated)</text>
                 }
             </div>
         </div>
@@ -49,12 +48,6 @@
     public Action? Closed { get; set; }
 
     private string T(string key) => Vm.T(key);
-
-    private static string FormatSize(long length) =>
-        length >= 1024 ? (length / 1024d).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " KB"
-        : length.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " B";
-
-    private void Select(DocumentHistoryEntry entry) => Vm.SelectHistoryEntry(entry);
 
     private void Restore()
     {

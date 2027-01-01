@@ -788,7 +788,25 @@ public sealed class WorkbenchViewModel : ObservableObject
             SetStatus(T(Lang.WorkbenchView.WikiLinkMissingFormat, target));
             return;
         }
-        _ = OpenPathAsync(resolved);
+        if (DocumentRequested is { } request)
+        {
+            request(resolved);
+            return;
+        }
+        _ = OpenWikiPathSafeAsync(resolved);
+    }
+
+    private async Task OpenWikiPathSafeAsync(string resolved)
+    {
+        try
+        {
+            await OpenPathAsync(resolved);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[WikiLink] {Path.GetFileName(resolved)}: {error.Message}", error);
+            SetStatus(T(Lang.WorkbenchView.ErrorMessageActionFailed));
+        }
     }
 
     public void InsertLinkAtSelection()
@@ -1449,6 +1467,17 @@ public sealed class WorkbenchViewModel : ObservableObject
     public IReadOnlyList<DocumentHistoryEntry> HistoryEntries { get; private set; } = [];
     public DocumentHistoryEntry? SelectedHistoryEntry { get; private set; }
     public IReadOnlyList<HistoryDiffLine> HistoryDiffLines { get; private set; } = [];
+
+    public bool HistoryDiffTruncated =>
+        HistoryDiffLines.Count >= Vex.Modules.Workspace.Services.DocumentHistoryDiff.MaxLines;
+
+    public string HistoryTime(DocumentHistoryEntry entry) =>
+        entry.SavedAt.ToString("MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+
+    public string HistorySize(DocumentHistoryEntry entry) =>
+        entry.Length >= 1024
+            ? (entry.Length / 1024d).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " KB"
+            : entry.Length.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " B";
 
     public void OpenDocumentHistory()
     {
@@ -2991,6 +3020,23 @@ public sealed class WorkbenchViewModel : ObservableObject
     public async Task OpenPathAsync(string path, bool discardChanges = false, Encoding? selectedEncoding = null)
     {
         if (IsGuiding) return;
+        long fileLength;
+        try
+        {
+            var info = new FileInfo(path);
+            if (!info.Exists)
+            {
+                SetStatus(T(Lang.WorkbenchView.ErrorMessageCannotOpenFile));
+                return;
+            }
+            fileLength = info.Length;
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[Open] {Path.GetFileName(path)}: {error.Message}", error);
+            SetStatus(T(Lang.WorkbenchView.ErrorMessageCannotOpenFile));
+            return;
+        }
         var id = Store.DocumentId;
         var content = Store.Markdown;
         if (!discardChanges) await FlushDraftNow();
@@ -2998,7 +3044,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         RecordHistorySnapshot();
         lock (_historyGate) _lastHistoryContent = null;
         _pendingReadingOffset = null;
-        var advice = Vex.Core.Services.LargeFilePolicy.Advise(new FileInfo(path).Length);
+        var advice = Vex.Core.Services.LargeFilePolicy.Advise(fileLength);
         var progress = new Progress<double>(percent =>
             SetStatus(T(Lang.WorkbenchView.WorkbenchOpeningFormat,
                 percent.ToString("0", System.Globalization.CultureInfo.InvariantCulture))));
