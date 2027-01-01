@@ -97,4 +97,44 @@ public sealed class FindReplaceServiceTests
         var matches = FindReplaceService.FindAll("维刻是编辑器，维刻支持查找。", "维刻", new FindOptions());
         Assert.Equal(2, matches.Count);
     }
+
+    [Fact]
+    public void FindAll_RegexZeroWidthMatchesAreSkipped()
+    {
+        var matches = FindReplaceService.FindAll("bab", "a*", new FindOptions { UseRegex = true });
+        Assert.Single(matches);
+        Assert.Equal(1, matches[0].Start);
+        Assert.Equal(1, matches[0].Length);
+    }
+
+    [Fact]
+    public void ReplaceAll_InvalidRegexReturnsOriginalText()
+    {
+        var result = FindReplaceService.ReplaceAll(Sample, "([", "x", new FindOptions { UseRegex = true });
+        Assert.Equal(Sample, result);
+    }
+
+    [Fact]
+    public void FindAll_RegexRespectsCaseSensitivity()
+    {
+        var sensitive = FindReplaceService.FindAll(Sample, "beta", new FindOptions { UseRegex = true, CaseSensitive = true });
+        Assert.Equal(2, sensitive.Count);
+        var insensitive = FindReplaceService.FindAll(Sample, "beta", new FindOptions { UseRegex = true });
+        Assert.Equal(3, insensitive.Count);
+    }
+
+    [Fact]
+    public void FindAll_RegexDotDoesNotCrossNewline()
+    {
+        Assert.Empty(FindReplaceService.FindAll("line1\nline2", "line1.line2", new FindOptions { UseRegex = true }));
+        Assert.Single(FindReplaceService.FindAll("line1-line2", "line1.line2", new FindOptions { UseRegex = true }));
+    }
+
+    [Fact]
+    public void FindAll_CatastrophicBacktrackingTimesOut()
+    {
+        var matches = FindReplaceService.FindAll(new string('a', 50), @"(a+)+b", new FindOptions { UseRegex = true }, out var error);
+        Assert.Empty(matches);
+        Assert.False(string.IsNullOrEmpty(error));
+    }
 }
