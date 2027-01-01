@@ -8,28 +8,6 @@ namespace Vex.Core.Services;
 
 public sealed record QuickNoteCard(string TimestampText, string Content);
 
-public interface IGlobalHotkey : IDisposable
-{
-    bool TryRegister(string gesture);
-    void Unregister();
-    event Action? Pressed;
-}
-
-public sealed class NullGlobalHotkey : IGlobalHotkey
-{
-    public event Action? Pressed { add { } remove { } }
-
-    public bool TryRegister(string gesture) => false;
-
-    public void Unregister()
-    {
-    }
-
-    public void Dispose()
-    {
-    }
-}
-
 public sealed class QuickNoteService
 {
     private const string CardHeaderStart = "## ";
@@ -43,6 +21,64 @@ public sealed class QuickNoteService
     }
 
     public string FilePath => _filePath;
+
+    private string DraftPath
+    {
+        get
+        {
+            var directory = Path.GetDirectoryName(_filePath);
+            return Path.Combine(directory ?? ".", "quick-notes.draft.md");
+        }
+    }
+
+    public bool Exists => File.Exists(_filePath);
+
+    public void SaveDraft(string content)
+    {
+        lock (_gate)
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(DraftPath) ?? ".");
+                File.WriteAllText(DraftPath, content, new UTF8Encoding(false));
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[QuickNote] draft save: {error.Message}", error);
+            }
+        }
+    }
+
+    public string ReadDraft()
+    {
+        lock (_gate)
+        {
+            try
+            {
+                return File.Exists(DraftPath) ? File.ReadAllText(DraftPath) : string.Empty;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[QuickNote] draft read: {error.Message}", error);
+                return string.Empty;
+            }
+        }
+    }
+
+    public void ClearDraft()
+    {
+        lock (_gate)
+        {
+            try
+            {
+                if (File.Exists(DraftPath)) File.Delete(DraftPath);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                CodeWF.Toolkit.Logging.Logger.Warn($"[QuickNote] draft clear: {error.Message}", error);
+            }
+        }
+    }
 
     public bool Append(string content, DateTime? timestamp = null)
     {

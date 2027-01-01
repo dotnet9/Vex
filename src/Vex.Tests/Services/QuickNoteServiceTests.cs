@@ -63,9 +63,24 @@ public sealed class QuickNoteServiceTests : IDisposable
     }
 
     [Fact]
-    public void NullHotkeyNeverRegisters()
+    public void DraftRoundTripsAndClears()
     {
-        using var hotkey = new NullGlobalHotkey();
-        Assert.False(hotkey.TryRegister("Ctrl+Alt+Q"));
+        var service = new QuickNoteService(Path.Combine(_root, "notes.md"));
+        Assert.Empty(service.ReadDraft());
+        service.SaveDraft("未提交的草稿");
+        Assert.Equal("未提交的草稿", service.ReadDraft());
+        service.ClearDraft();
+        Assert.Empty(service.ReadDraft());
+    }
+
+    [Fact]
+    public void ExistsReflectsAppendStorage()
+    {
+        var service = new QuickNoteService(Path.Combine(_root, "notes.md"));
+        Assert.False(service.Exists);
+        service.Append("第一条");
+        Assert.True(service.Exists);
+        service.Clear();
+        Assert.False(service.Exists);
     }
 }
