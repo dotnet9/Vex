@@ -123,6 +123,18 @@ public sealed class AppSettingsStoreCompatTests : IDisposable
     }
 
     [Fact]
+    public void UpdatePersistsShortcutOverrides()
+    {
+        var store = new AppSettingsStore();
+        const string payload = """{"file.save":"Ctrl+Shift+S"}""";
+        store.Update(s => s with { ShortcutOverrides = payload });
+
+        var reloaded = new AppSettingsStore().Current;
+
+        Assert.Equal(payload, reloaded.ShortcutOverrides);
+    }
+
+    [Fact]
     public void PartialUpdateKeepsOtherFields()
     {
         var store = new AppSettingsStore();

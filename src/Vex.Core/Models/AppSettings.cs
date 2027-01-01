@@ -60,6 +60,7 @@ public sealed record AppSettings
 
     public string? LastWorkspaceFolderPath { get; init; }
     public string? LastDocumentPath { get; init; }
+    public string? ShortcutOverrides { get; init; }
 
         public IReadOnlyList<string>? WorkspaceExtraFolders { get; init; }
 

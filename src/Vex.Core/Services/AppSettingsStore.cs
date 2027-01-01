@@ -77,6 +77,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
     private const string RestoreWorkspace = nameof(AppSettings.RestoreWorkspace);
     private const string AutoCheckUpdates = nameof(AppSettings.AutoCheckUpdates);
     private const string LastDocumentPath = nameof(AppSettings.LastDocumentPath);
+    private const string ShortcutOverrides = nameof(AppSettings.ShortcutOverrides);
     private const string AutoSave = nameof(AppSettings.AutoSave);
     private const string AutoSaveDelay = nameof(AppSettings.AutoSaveDelay);
     private const string RecoveryDrafts = nameof(AppSettings.RecoveryDrafts);
@@ -215,6 +216,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
             RestoreWorkspace = Get<bool?>(configuration, RestoreWorkspace),
             AutoCheckUpdates = Get<bool?>(configuration, AutoCheckUpdates),
             LastDocumentPath = Get<string>(configuration, LastDocumentPath),
+            ShortcutOverrides = Get<string>(configuration, ShortcutOverrides),
             AutoSave = Get<bool?>(configuration, AutoSave),
             AutoSaveDelay = Get<int?>(configuration, AutoSaveDelay),
             RecoveryDrafts = Get<bool?>(configuration, RecoveryDrafts),
@@ -354,6 +356,7 @@ public sealed class AppSettingsStore : IAppSettingsStore
                 [RestoreWorkspace] = settings.RestoreWorkspace,
                 [AutoCheckUpdates] = settings.AutoCheckUpdates,
                 [LastDocumentPath] = settings.LastDocumentPath,
+                [ShortcutOverrides] = settings.ShortcutOverrides,
                 [AutoSave] = settings.AutoSave,
                 [AutoSaveDelay] = settings.AutoSaveDelay,
                 [RecoveryDrafts] = settings.RecoveryDrafts,
