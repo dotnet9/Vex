@@ -1,0 +1,66 @@
+@using Vex.Modules.Workspace.Services
+@using Vex.Modules.Workspace.ViewModels
+
+<div class="overlay-layer history-layer">
+    <div class="app-dialog history-dialog" role="dialog" aria-modal="true" aria-label="@T(Lang.WorkbenchView.HistoryTitle)">
+        <DialogScope Cancel="Close" />
+        <div class="dlg-titlebar">
+            <text class="dlg-title">@T(Lang.WorkbenchView.HistoryTitle) · @(System.IO.Path.GetFileName(Vm.FilePath ?? string.Empty))</text>
+            <Button Class="dlg-close close-history" AriaLabel="@T(Lang.WorkbenchView.Close)" @onclick="Close">
+                <svg class="dlg-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                    <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+            </Button>
+        </div>
+        <div class="dlg-body history-body">
+            <div class="history-list" role="listbox" aria-label="@T(Lang.WorkbenchView.HistoryTitle)">
+                <div class="history-current">
+                    <span class="history-tag">@T(Lang.WorkbenchView.HistoryCurrent)</span>
+                </div>
+                @foreach (var entry in Vm.HistoryEntries)
+                {
+                    var current = entry;
+                    <div @key="entry.StorageName" class="@(Vm.SelectedHistoryEntry == entry ? "history-item selected" : "history-item")" role="option" aria-selected="@(Vm.SelectedHistoryEntry == entry ? "true" : "false")" @onclick="() => Select(current)">
+                        <text class="h-time">@entry.SavedAt.ToString("MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture)</text>
+                        <text class="h-lines">@FormatSize(entry.Length)</text>
+                    </div>
+                }
+            </div>
+            <div class="history-diff" role="list" aria-label="@T(Lang.WorkbenchView.HistoryDiffLabel)">
+                @for (var lineIndex = 0; lineIndex < Vm.HistoryDiffLines.Count; lineIndex++)
+                {
+                    var row = lineIndex;
+                    var line = Vm.HistoryDiffLines[lineIndex];
+                    <div @key="@($"diff-{row}-{line.Kind}-{line.Text}")" class="@(line.Kind switch { "del" => "h-line h-del", "add" => "h-line h-add", _ => "h-line" })">
+                        <text class="h-text">@line.Text</text>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="dlg-actions">
+            <Button Class="dlg-btn history-cancel" @onclick="Close">@T(Lang.WorkbenchView.Cancel)</Button>
+            <Button Class="dlg-btn primary history-restore" @onclick="Restore">@T(Lang.WorkbenchView.HistoryRestore)</Button>
+        </div>
+    </div>
+</div>
+
+@code {
+    public WorkbenchViewModel Vm { get; set; } = null!;
+    public Action? Closed { get; set; }
+
+    private string T(string key) => Vm.T(key);
+
+    private static string FormatSize(long length) =>
+        length >= 1024 ? (length / 1024d).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " KB"
+        : length.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " B";
+
+    private void Select(DocumentHistoryEntry entry) => Vm.SelectHistoryEntry(entry);
+
+    private void Restore()
+    {
+        if (Vm.SelectedHistoryEntry is { } entry) Vm.RestoreHistoryEntry(entry);
+        Closed?.Invoke();
+    }
+
+    private void Close() => Closed?.Invoke();
+}

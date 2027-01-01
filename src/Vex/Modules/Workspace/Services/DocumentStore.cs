@@ -22,6 +22,15 @@ public sealed class DocumentStore
 {
     private static readonly string[] SupportedExtensions = [".md", ".markdown", ".mdown", ".txt"];
 
+    private static readonly string[] PlainTextExtensions =
+    [
+        ".bat", ".c", ".cc", ".conf", ".cpp", ".cs", ".csproj", ".css", ".csv", ".go", ".h", ".hpp", ".ini",
+        ".java", ".js", ".json", ".jsx", ".kt", ".log", ".php", ".props", ".ps1", ".py", ".rb", ".rs", ".sh",
+        ".sql", ".svg", ".swift", ".targets", ".toml", ".ts", ".tsx", ".vue", ".xml", ".yaml", ".yml",
+    ];
+
+    private static readonly string[] PlainTextFileNames = [".gitattributes", ".dockerfile", ".editorconfig", ".gitignore"];
+
     private readonly DocumentHistory _history = new();
     private static readonly object CommitLock = new();
     private readonly System.Threading.SemaphoreSlim _writes = new(1, 1);
@@ -136,6 +145,17 @@ public sealed class DocumentStore
     {
         var extension = Path.GetExtension(path);
         return SupportedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
+    }
+
+    public static bool IsPlainTextFile(string path)
+    {
+        var name = Path.GetFileName(path);
+        if (name.StartsWith('.'))
+        {
+            return PlainTextFileNames.Contains(name, StringComparer.OrdinalIgnoreCase);
+        }
+        var extension = Path.GetExtension(path);
+        return extension.Length > 0 && PlainTextExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
     }
 
     public static bool IsAttachmentFile(string path)

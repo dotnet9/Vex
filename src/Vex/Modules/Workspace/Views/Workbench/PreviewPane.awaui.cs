@@ -313,8 +313,17 @@ public sealed partial class PreviewPane
                 HookViewportScroll();
                 HighlightPreview();
                 Pipeline.NotifyDocumentChanged();
+                RestorePendingReadingOffset();
             });
         }
+    }
+
+    private void RestorePendingReadingOffset()
+    {
+        if (_view is null) return;
+        if (Vm.ConsumePendingReadingOffset() is not { } offset) return;
+        var origin = Vm.Markdown.Length - Vm.PreviewMarkdown.Length;
+        _view.ScrollToSourceOffset(Math.Max(0, offset - origin));
     }
 
     private void OnImageClicked(object? sender, ImageClickedEventArgs args)
@@ -397,6 +406,7 @@ public sealed partial class PreviewPane
         if (_view?.FirstVisibleSourceOffset() is not { } offset) return;
         var origin = Vm.Markdown.Length - (_preview?.Peek().Length ?? Vm.Markdown.Length);
         Vm.UpdateOutlineFollow(Math.Max(0, offset + origin));
+        Vm.RecordReadingPosition(offset + origin);
     }
 
     private void HighlightPreview()

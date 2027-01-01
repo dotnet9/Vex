@@ -259,6 +259,10 @@
             </div>
         </div>
     }
+    @if (Vm.IsHistoryVisible)
+    {
+        <HistoryDialog Vm="@Vm" Closed="CloseHistory" />
+    }
     @if (_importPreview.Value is { } importPreview)
     {
         <div class="overlay-layer">

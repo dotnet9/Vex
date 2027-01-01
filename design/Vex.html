@@ -387,7 +387,40 @@
       </div>
     </div>
 
-                 
+    <div class="overlay win-layer" id="layer-history" hidden>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="history-title">
+        <div class="mini-titlebar"><span id="history-title"><span data-l10n="HistoryTitle">本地历史</span> · <span id="history-title-name">设计笔记.md</span></span><span class="caption-btns"><button class="caption-btn close" data-close data-l10n-title="Close"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></span></div>
+        <div class="dialog-content">
+        <div class="history-body">
+          <div class="history-list" id="history-list" role="listbox" aria-label="历史版本">
+            <div class="history-current"><span class="history-tag" data-l10n="HistoryCurrent">当前</span><span>刚刚保存</span></div>
+            <div class="history-item selected" data-version="1" role="option" aria-selected="true"><span class="h-time">12-31 18:42</span><span class="h-lines">38 行</span></div>
+            <div class="history-item" data-version="2" role="option" aria-selected="false"><span class="h-time">12-31 09:15</span><span class="h-lines">35 行</span></div>
+            <div class="history-item" data-version="3" role="option" aria-selected="false"><span class="h-time">12-30 21:07</span><span class="h-lines">31 行</span></div>
+          </div>
+          <div class="history-diff" id="history-diff" aria-label="版本对比">
+            <div class="diff-head"><span data-l10n="HistoryDiffPrefix">对比 当前 ↔ 选中版本</span> <span id="history-diff-time">12-31 18:42</span></div>
+            <div class="h-line"><span class="h-no">1</span><span># 设计笔记</span></div>
+            <div class="h-line"><span class="h-no">2</span><span></span></div>
+            <div class="h-line h-del" data-change="del"><span class="h-no">3</span><span>-初稿方向：以卡片流呈现。</span></div>
+            <div class="h-line h-add" data-change="add"><span class="h-no">3</span><span>+定稿方向：以章节地图呈现，配合大纲跳转。</span></div>
+            <div class="h-line"><span class="h-no">4</span><span></span></div>
+            <div class="h-line"><span class="h-no">5</span><span>## 排版基调</span></div>
+            <div class="h-line"><span class="h-no">6</span><span>正文 15px / 行高 1.9 / 段距 18。</span></div>
+            <div class="h-line h-del" data-change="del"><span class="h-no">7</span><span>-代码字号 12px。</span></div>
+            <div class="h-line h-add" data-change="add"><span class="h-no">7</span><span>+代码字号 12.5px，与正文基线对齐。</span></div>
+          </div>
+        </div>
+        <div class="dlg-actions">
+          <span class="h-meta"><span data-l10n="HistorySelected">选中</span> <span id="history-meta-time">12-31 18:42</span> · <span id="history-meta-lines">38</span> <span data-l10n="HistoryLinesUnit">行</span> · <span data-l10n="HistoryMetaSaved">保存于关闭文档时</span></span>
+          <span class="h-spacer"></span>
+          <button class="btn" data-close="已关闭本地历史" data-l10n="Close">关闭</button>
+          <button class="btn primary" id="history-restore" data-l10n="HistoryRestore">恢复此版本</button>
+        </div>
+        </div>
+      </div>
+    </div>
+
     <div class="overlay win-layer" id="layer-delete" hidden>
       <div class="mini-window" role="dialog" aria-modal="true" aria-labelledby="delete-title" data-l10n-label="删除确认">
         <div class="mini-titlebar">
@@ -645,7 +678,7 @@
   <button data-action="presentation-exit" data-l10n-name="退出演示" aria-label="退出演示" title="退出演示">×</button>
 </div>
 <link rel="stylesheet" href="assets/workbench/presentation.css?v=20261117l">
-<script src="assets/workbench/document-operations.js?v=20261117l"></script><script src="assets/workbench/editor.js?v=20261117l"></script><script src="assets/workbench/writing-chrome.js?v=20261117l"></script><script src="assets/workbench/element-menu.js?v=20261117l"></script><script src="assets/workbench/selection-menu.js?v=20261229a"></script><script src="assets/workbench/presentation-labels.js?v=20261117l"></script><script src="assets/workbench/presentation.js?v=20261117l"></script>
+<script src="assets/workbench/document-operations.js?v=20261117l"></script><script src="assets/workbench/editor.js?v=20261117l"></script><script src="assets/workbench/writing-chrome.js?v=20261117l"></script><script src="assets/workbench/element-menu.js?v=20261117l"></script><script src="assets/workbench/selection-menu.js?v=20261229a"></script><script src="assets/workbench/presentation-labels.js?v=20261117l"></script><script src="assets/workbench/presentation.js?v=20261117l"></script><script src="assets/workbench/history.js?v=20270101a"></script>
 <input type="file" id="open-file-input" accept=".md,.markdown,.mdown,.txt" hidden>
 <input type="file" id="open-folder-input" accept=".md,.markdown,.mdown,.txt" webkitdirectory directory multiple hidden>
 <script src="assets/workbench/vex-data.js?v=20261229b"></script><script src="assets/workbench/localization.js?v=20261229b"></script><script src="assets/prototype/project-info.js?v=20261117l"></script><script src="assets/workbench/typography.js?v=20261117l"></script><script src="assets/workbench/interact.js?v=20261117l"></script><script src="assets/workbench/mindmap.js?v=20261117l"></script><script src="assets/workbench/code-fence.js?v=20261117l"></script><script src="assets/vendor/katex/katex.min.js?v=20261117l"></script><script src="assets/vendor/katex/mhchem.min.js?v=20261117l"></script><script src="assets/vendor/mermaid/mermaid.min.js?v=20261117l"></script><script src="assets/workbench/extra-diagrams.js?v=20261213a"></script><script src="assets/workbench/diagram-rendering.js?v=20261117l"></script><script src="assets/workbench/rendering.js?v=20261117l"></script><script src="assets/workbench/samples.js?v=20261117l"></script><script src="assets/workbench/typewriter.js?v=20261117l"></script><script src="assets/workbench/instant-editor.js?v=20261117l"></script><script src="assets/workbench/source-highlight.js?v=20261117l"></script><script src="assets/workbench/workbench.js?v=20261117l"></script><script src="assets/workbench/guide.js?v=20261117l"></script>

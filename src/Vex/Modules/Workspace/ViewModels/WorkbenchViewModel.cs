@@ -29,6 +29,13 @@ public sealed class WorkbenchViewModel : ObservableObject
     private readonly I18nService _i18n;
     private readonly RecentFilesService _recentFiles;
     private readonly RecentFolderStore _recentFolders;
+    private readonly ReadingPositionStore _readingPositions;
+    private readonly DocumentHistoryStore _documentHistory;
+    private readonly System.Threading.Timer _historyTimer;
+    private readonly object _historyGate = new();
+    private DateTime _lastHistorySnapshotAt = DateTime.UtcNow;
+    private int? _pendingReadingOffset;
+    private string? _lastHistoryContent;
     private readonly AutoSaveDraftService _drafts;
     private readonly WorkspaceRootsService _rootsService;
     private readonly TypographyService _typographyService;
@@ -165,13 +172,18 @@ public sealed class WorkbenchViewModel : ObservableObject
     public WorkbenchViewModel(DocumentStore store, FileTreeService fileTree, I18nService i18n,
         RecentFilesService recentFiles, AutoSaveDraftService drafts, ThemeService themeService,
         WorkspaceRootsService rootsService, TypographyService typographyService, AttachmentService attachmentService,
-        WorkspaceGitStatusService? gitStatusService = null, RecentFolderStore? recentFolders = null)
+        WorkspaceGitStatusService? gitStatusService = null, RecentFolderStore? recentFolders = null,
+        ReadingPositionStore? readingPositions = null, DocumentHistoryStore? documentHistory = null)
     {
         Store = store;
         _fileTree = fileTree;
         _i18n = i18n;
         _recentFiles = recentFiles;
         _recentFolders = recentFolders ?? new RecentFolderStore();
+        _readingPositions = readingPositions ?? new ReadingPositionStore();
+        _documentHistory = documentHistory ?? new DocumentHistoryStore(Path.Combine(Vex.Core.Services.VexData.Root, "history"));
+        _historyTimer = new System.Threading.Timer(_ => MaybeSnapshotPeriodicHistory(DateTime.UtcNow),
+            null, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
         _drafts = drafts;
         _themeService = themeService;
         _rootsService = rootsService;
@@ -202,7 +214,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         var files = new FileTreeService(store);
         var child = new WorkbenchViewModel(store, files, _i18n, _recentFiles, _drafts.CreateSession(),
             _themeService, new WorkspaceRootsService(files), _typographyService, new AttachmentService(),
-            recentFolders: _recentFolders);
+            recentFolders: _recentFolders, readingPositions: _readingPositions, documentHistory: _documentHistory);
         child.SetEditorPreferences(EditorFontSize, EditorFontFamily);
         child.ConfigureWriting(Writing);
         child.SetDocumentDefaults(DefaultEncoding, DefaultNewline);
@@ -863,6 +875,17 @@ public sealed class WorkbenchViewModel : ObservableObject
         return true;
     }
 
+    public bool ResizeBlockTableColumn(InstantBlock block, int column, int dashes)
+    {
+        var source = Store.Markdown;
+        if (block.Start < 0 || block.End > source.Length || block.Start > block.End
+            || !source.AsSpan(block.Start, block.End - block.Start).SequenceEqual(block.Raw)) return false;
+        if (DocumentTable.TryParse(source.Substring(block.Start, block.End - block.Start)) is not { } parsed) return false;
+        if (parsed.ResizeColumn(column, dashes) is not { } raw) return false;
+        Store.CommitContent(source[..block.Start] + raw + source[block.End..]);
+        return true;
+    }
+
     public bool ApplyTableAction(MarkdownTableAction action)
     {
         var markdown = Store.Markdown;
@@ -1243,6 +1266,7 @@ public sealed class WorkbenchViewModel : ObservableObject
 
     public async Task CheckForUpdateSilentlyAsync()
     {
+        if (!AutoCheckUpdates) return;
         try
         {
             await Task.Delay(TimeSpan.FromSeconds(8));
@@ -1377,6 +1401,106 @@ public sealed class WorkbenchViewModel : ObservableObject
     }
 
     public DocumentStore Store { get; }
+
+    public ReadingPositionStore ReadingPositions => _readingPositions;
+
+    public void RecordReadingPosition(int offset)
+    {
+        if (!Store.HasPath) return;
+        var text = Store.Markdown;
+        _readingPositions.Record(Store.FilePath!, Math.Clamp(offset, 0, text.Length));
+    }
+
+    public int? ConsumePendingReadingOffset()
+    {
+        var value = _pendingReadingOffset;
+        _pendingReadingOffset = null;
+        return value;
+    }
+
+    public bool IsHistoryVisible { get; private set; }
+    public int HistoryVersion { get; private set; }
+    public IReadOnlyList<DocumentHistoryEntry> HistoryEntries { get; private set; } = [];
+    public DocumentHistoryEntry? SelectedHistoryEntry { get; private set; }
+    public IReadOnlyList<HistoryDiffLine> HistoryDiffLines { get; private set; } = [];
+
+    public void OpenDocumentHistory()
+    {
+        if (!Store.HasPath) return;
+        RecordHistorySnapshot();
+        HistoryEntries = _documentHistory.List(Store.FilePath!);
+        if (HistoryEntries.Count == 0)
+        {
+            SetStatus(T(Lang.WorkbenchView.HistoryEmpty));
+            return;
+        }
+        IsHistoryVisible = true;
+        RaisePropertyChanged(nameof(IsHistoryVisible));
+        SelectHistoryEntry(HistoryEntries[0]);
+    }
+
+    public void CloseDocumentHistory()
+    {
+        if (!IsHistoryVisible) return;
+        IsHistoryVisible = false;
+        RaisePropertyChanged(nameof(IsHistoryVisible));
+    }
+
+    public void SelectHistoryEntry(DocumentHistoryEntry entry)
+    {
+        var content = _documentHistory.Read(Store.FilePath ?? string.Empty, entry);
+        if (content is null) return;
+        SelectedHistoryEntry = entry;
+        HistoryDiffLines = DocumentHistoryDiff.DiffLines(Store.Markdown, content);
+        HistoryVersion++;
+        RaisePropertyChanged(nameof(SelectedHistoryEntry));
+        RaisePropertyChanged(nameof(HistoryDiffLines));
+        RaisePropertyChanged(nameof(HistoryVersion));
+    }
+
+    public void RestoreHistoryEntry(DocumentHistoryEntry entry)
+    {
+        var content = _documentHistory.Read(Store.FilePath ?? string.Empty, entry);
+        if (content is null) return;
+        CloseDocumentHistory();
+        Markdown = content;
+        SetStatus(T(Lang.WorkbenchView.HistoryRestored));
+    }
+
+    private void RecordHistorySnapshot()
+    {
+        if (!Store.HasPath) return;
+        lock (_historyGate)
+        {
+            var content = Store.Markdown;
+            if (content == _lastHistoryContent) return;
+            _lastHistoryContent = content;
+            _lastHistorySnapshotAt = DateTime.UtcNow;
+            _documentHistory.Record(Store.FilePath!, content);
+        }
+    }
+
+    internal void MaybeSnapshotPeriodicHistory(DateTime now)
+    {
+        string content;
+        lock (_historyGate)
+        {
+            if (!Store.HasPath) return;
+            if (Store.Markdown == _lastHistoryContent) return;
+            if (now - _lastHistorySnapshotAt < TimeSpan.FromMinutes(5)) return;
+            content = Store.Markdown;
+            _lastHistoryContent = content;
+            _lastHistorySnapshotAt = now;
+        }
+        try
+        {
+            _documentHistory.Record(Store.FilePath!, content);
+        }
+        catch (Exception error)
+        {
+            CodeWF.Toolkit.Logging.Logger.Warn($"[DocumentHistory.Periodic] {error.Message}", error);
+        }
+    }
 
     public I18nService I18n => _i18n;
 
@@ -2820,6 +2944,9 @@ public sealed class WorkbenchViewModel : ObservableObject
     internal void SelectEditorRange(int offset, int length) =>
         EventBus.Default.Publish(new FindMatchNavigatedCommand(offset, length) { DocumentSource = Store.SourceId });
 
+    private bool _plainTextViewing;
+    private string? _layoutBeforePlainText;
+
     public void RequestOpen(string? path)
     {
         if (DocumentRequested is { } request) request(path);
@@ -2833,6 +2960,9 @@ public sealed class WorkbenchViewModel : ObservableObject
         var content = Store.Markdown;
         if (!discardChanges) await FlushDraftNow();
         if (Store.DocumentId != id || Store.Markdown != content || IsGuiding) return;
+        RecordHistorySnapshot();
+        lock (_historyGate) _lastHistoryContent = null;
+        _pendingReadingOffset = null;
         await Store.OpenAsync(path, selectedEncoding: selectedEncoding);
         CancelScheduledWrites();
         _restoring = null;
@@ -2851,6 +2981,23 @@ public sealed class WorkbenchViewModel : ObservableObject
             if (RecoveryDrafts) _drafts.ClearDraft(path);
         }
         _recentFiles.Record(path);
+        _pendingReadingOffset = _readingPositions.TryRead(path);
+        if (DocumentStore.IsPlainTextFile(path))
+        {
+            if (!_plainTextViewing)
+            {
+                _layoutBeforePlainText = Layout;
+                _plainTextViewing = true;
+            }
+            SetLayout("source");
+        }
+        else if (_plainTextViewing)
+        {
+            _plainTextViewing = false;
+            var restored = _layoutBeforePlainText;
+            _layoutBeforePlainText = null;
+            if (restored is not null) SetLayout(restored);
+        }
         var documentDirectory = Path.GetDirectoryName(Path.GetFullPath(path));
         if (!string.IsNullOrEmpty(documentDirectory) && !_rootsService.Roots.Any(root => WorkspaceRootsService.ContainsFile(root.Path, path)))
         {
@@ -3150,6 +3297,7 @@ public sealed class WorkbenchViewModel : ObservableObject
         foreach (var watcher in _watchers.Values) watcher.Dispose();
         _watchers.Clear();
         CancelScheduledWrites();
+        _historyTimer.Dispose();
     }
 
     private bool EnsureWatcher(string directory)
@@ -3400,6 +3548,14 @@ public sealed class WorkbenchViewModel : ObservableObject
         RaisePropertyChanged(nameof(RestoreWorkspace));
     }
 
+    public bool AutoCheckUpdates { get; private set; } = true;
+
+    public void SetAutoCheckUpdates(bool enabled)
+    {
+        AutoCheckUpdates = enabled;
+        RaisePropertyChanged(nameof(AutoCheckUpdates));
+    }
+
     public bool RecoveryDrafts { get; private set; } = true;
     public bool DraftWriteFailed { get; private set; }
     private CancellationTokenSource? _draftDelay;
@@ -3625,6 +3781,7 @@ public sealed class WorkbenchViewModel : ObservableObject
     private void Handle(DocumentSavedCommand command)
     {
         if (command.DocumentSource is { } source && source != Store.SourceId) return;
+        RecordHistorySnapshot();
         RefreshIdentity();
         RaisePropertyChanged(nameof(IsDirty));
         StatusText = T(Lang.WorkbenchViewModel.WorkbenchSavedFormat, DateTime.Now.ToString("t", _i18n.FormatCulture));

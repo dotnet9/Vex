@@ -145,6 +145,12 @@
                             <span class="switch-knob"></span>
                         </Button>
                     </div>
+                    <div class="pref-row">
+                        <text class="pref-label">@T(Lang.SettingsPane.PrefAutoUpdate)</text>
+                        <Button Class="@(Vm.AutoCheckUpdates ? "pref-switch on" : "pref-switch")" @onclick="() => Vm.SetAutoCheckUpdates(!Vm.AutoCheckUpdates)">
+                            <span class="switch-knob"></span>
+                        </Button>
+                    </div>
                     <Button Class="pref-data-folder" @onclick="OpenDataFolder">@T(Lang.SettingsPane.PrefOpenDataFolder)</Button>
                 }
                 else if (_section.Value == 1)
@@ -734,7 +740,9 @@
                                     <text class="ai-provider-name">@provider.Name</text>
                                     <text class="ai-provider-count">@T(Lang.SettingsPane.AiModelsAvailable, provider.Models.Count(m => m.Enabled))</text>
                                     <span class="ai-provider-del" role="button" tabindex="0" aria-label="@T(Lang.SettingsPane.AiDeleteProvider)" title="@T(Lang.SettingsPane.AiDeleteProvider)" @onclick='() => RemoveAiProvider(provider.Id)'>
-                                        <svg class="ai-provider-del-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                                        <svg class="ai-provider-del-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                            <path d="M6 6l12 12M18 6 6 18" />
+                                        </svg>
                                     </span>
                                 </div>
                             }
@@ -784,7 +792,9 @@
                                             <text class="ai-model-name">@model.Name</text>
                                             <div class="ai-model-actions">
                                                 <span class="ai-model-del" role="button" tabindex="0" aria-label="@T(Lang.SettingsPane.AiDeleteModel)" title="@T(Lang.SettingsPane.AiDeleteModel)" @onclick='() => RemoveAiModel(model.Id)'>
-                                                    <svg class="ai-provider-del-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                                                    <svg class="ai-provider-del-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                                                        <path d="M6 6l12 12M18 6 6 18" />
+                                                    </svg>
                                                 </span>
                                                 <Button Class="@(model.Enabled ? "pref-switch on" : "pref-switch")" AriaLabel="@model.Name" @onclick="() => SetAiModelEnabled(model.Id, !model.Enabled)">
                                                     <span class="switch-knob"></span>

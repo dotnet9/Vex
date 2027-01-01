@@ -28,7 +28,6 @@
                 </span>
                 <text class="folder-title">@T(Lang.FileTreeView.EmptyWorkspaceRoot)</text>
                 <text class="folder-count">0</text>
-
             </div>
             <text class="tree-empty-hint">@T(Lang.FileTreeView.EmptyWorkspaceHint)</text>
         </div>

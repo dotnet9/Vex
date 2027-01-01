@@ -120,7 +120,7 @@ public sealed partial class WorkbenchView
 
     private TemplateCenterViewModel EnsureTemplates() => _templates ??= new TemplateCenterViewModel(Vm, Templates ?? new DocumentTemplates(
         Path.Combine(AppContext.BaseDirectory, "Templates"),
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "Templates")));
+        Path.Combine(Vex.Core.Services.VexData.Root, "Templates")));
 
     private void SaveTemplateForFile(string path)
     {
@@ -160,7 +160,7 @@ public sealed partial class WorkbenchView
         (100 * (1 - ratio)).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture) + "%");
     private Vex.Modules.Mcp.Services.McpHostService? _mcpHost;
     private readonly Vex.Modules.Mcp.Services.McpAuditService _mcpAudit =
-        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex", "mcp-audit.jsonl"));
+        new(Path.Combine(Vex.Core.Services.VexData.Root, "mcp-audit.jsonl"));
     private readonly State<bool> _mcpConfirmVisible = new(false);
     private readonly State<string> _mcpConfirmTool = new(string.Empty);
     private readonly State<string> _mcpConfirmArgs = new(string.Empty);
@@ -592,6 +592,11 @@ public sealed partial class WorkbenchView
         _importPreview.Value = null;
     }
 
+    private void CloseHistory()
+    {
+        Vm.CloseDocumentHistory();
+    }
+
     private void ConfirmImport()
     {
         var preview = _importPreview.Value;
@@ -703,6 +708,7 @@ public sealed partial class WorkbenchView
         Vm.RegisterCommand("file.clear-recent", Lang.TitleBar.ClearRecent, Vm.ClearRecent);
         Vm.RegisterCommand("file.templates", Lang.TitleBar.TemplateFromNewMenu, () => OpenTemplates(false));
         Vm.RegisterCommand("file.save-template", Lang.FileTreeView.TemplateSaveAsMenu, () => OpenTemplates(true));
+        Vm.RegisterCommand("file.history", Lang.WorkbenchView.MenuDocumentHistory, () => Vm.OpenDocumentHistory());
         Vm.RegisterCommand("file.open-folder", Lang.FileTreeView.OpenFolder, () => _ = OpenFolderAsync());
         Vm.RegisterCommand("file.add-folder", Lang.TitleBar.AddFolderToWorkspace, () => _ = OpenFolderAsync());
         Vm.RegisterCommand("file.save", Lang.TitleBar.WorkbenchSave, SaveDocument);
@@ -2693,9 +2699,9 @@ public sealed partial class WorkbenchView
         }
     }
 
-    private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
+    private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)    {
         if (e.PropertyName is nameof(WorkbenchViewModel.DraftWriteFailed) or nameof(WorkbenchViewModel.StatusBarVisible)) Invalidate();
+        if (e.PropertyName is nameof(WorkbenchViewModel.IsHistoryVisible) or nameof(WorkbenchViewModel.HistoryVersion)) Invalidate();
         if (e.PropertyName == nameof(WorkbenchViewModel.RecoveryDrafts)) _noticeDrafts.Value = Vm.OtherDrafts;
         if (e.PropertyName is nameof(WorkbenchViewModel.Writing) or nameof(WorkbenchViewModel.FindBarVisible)) Invalidate();
         if (e.PropertyName == nameof(WorkbenchViewModel.StatusText))

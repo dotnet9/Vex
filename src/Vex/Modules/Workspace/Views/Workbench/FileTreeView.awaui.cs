@@ -422,6 +422,10 @@ public sealed partial class FileTreeView
         {
             Vm.RequestOpen(path);
         }
+        else if (DocumentStore.IsPlainTextFile(path))
+        {
+            Vm.RequestOpen(path);
+        }
         else if (Vex.Core.Import.ImportService.IsImportCandidate(path))
         {
             ImportRequested?.Invoke(path);

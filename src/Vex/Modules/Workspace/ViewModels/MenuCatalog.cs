@@ -72,6 +72,7 @@ public static class MenuCatalog
             Cmd(source, source.T(Lang.TitleBar.WorkbenchSave), "file.save", "Meta+S"),
             Cmd(source, source.T(Lang.WorkbenchView.WorkbenchSaveAs), "file.save-as", "Meta+Shift+S"),
             Cmd(source, source.T(Lang.FileTreeView.TemplateSaveAsMenu), "file.save-template"),
+            Cmd(source, source.T(Lang.WorkbenchView.MenuDocumentHistory), "file.history"),
             Sub(source.T(Lang.MenuBar.Export),
             [
                 Cmd(source, source.T(Lang.SettingsPane.WorkbenchExportMd), "file.export-md"),

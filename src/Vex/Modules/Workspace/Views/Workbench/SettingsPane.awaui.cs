@@ -140,7 +140,7 @@ public sealed partial class SettingsPane
 
     private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(WorkbenchViewModel.RecoveryDrafts) or nameof(WorkbenchViewModel.RestoreWorkspace)) Invalidate();
+        if (e.PropertyName is nameof(WorkbenchViewModel.RecoveryDrafts) or nameof(WorkbenchViewModel.RestoreWorkspace) or nameof(WorkbenchViewModel.AutoCheckUpdates)) Invalidate();
         if (e.PropertyName == nameof(WorkbenchViewModel.LanguageVersion))
         {
             UpdateLabels();

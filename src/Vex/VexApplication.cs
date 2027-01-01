@@ -82,7 +82,7 @@ public sealed class VexApplication : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        var dataRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vex");
+        var dataRoot = Vex.Core.Services.VexData.Root;
         RegisterLanguageEngine();
         var services = new ServiceCollection();
         services.AddSingleton<I18nService>();
@@ -96,6 +96,8 @@ public sealed class VexApplication : Application
         services.AddSingleton<Vex.Core.Ai.IAiChatClient>(new Vex.Core.Ai.OpenAiCompatibleChatClient());
         services.AddSingleton(new RecentFilesService(Path.Combine(dataRoot, "recent-files.json")));
         services.AddSingleton(new AutoSaveDraftService(Path.Combine(dataRoot, "Drafts")));
+        services.AddSingleton(new ReadingPositionStore(Path.Combine(dataRoot, "reading-positions.json")));
+        services.AddSingleton(new DocumentHistoryStore(Path.Combine(dataRoot, "history")));
         services.AddSingleton<WorkbenchViewModel>();
         var provider = services.BuildServiceProvider();
         var themeService = provider.GetRequiredService<ThemeService>();
@@ -162,6 +164,7 @@ public sealed class VexApplication : Application
             savedSettings.GitAutoCommitInterval ?? 10,
             savedSettings.GitAutoCommitMessage ?? "chore: auto commit {date}");
         workbenchVm.SetRestoreWorkspace(savedSettings.RestoreWorkspace ?? true);
+        workbenchVm.SetAutoCheckUpdates(savedSettings.AutoCheckUpdates ?? true);
         workbenchVm.SetRecoveryDrafts(savedSettings.RecoveryDrafts ?? true);
         workbenchVm.SetDocumentDefaults(savedSettings.DefaultEncoding ?? "utf-8", savedSettings.DefaultNewline ?? "system");
         workbenchVm.SetExportDefaults(
@@ -210,17 +213,29 @@ public sealed class VexApplication : Application
             workbenchVm.SetMcpRoots(DeserializeAssignments(savedSettings.McpAllowedRoots).Where(pair => pair.Value == "allow").Select(pair => pair.Key));
         var fileIndex = Array.IndexOf(LaunchArgs, "--file");
         var fileArgument = fileIndex >= 0 && fileIndex + 1 < LaunchArgs.Length
-            ? LaunchArgs[fileIndex + 1] : LaunchArgs.FirstOrDefault(arg => !arg.StartsWith("--") && File.Exists(arg) && DocumentStore.IsMarkdownFile(arg));
+            ? LaunchArgs[fileIndex + 1] : LaunchArgs.FirstOrDefault(arg => !arg.StartsWith("--") && File.Exists(arg)
+                && (DocumentStore.IsMarkdownFile(arg) || DocumentStore.IsPlainTextFile(arg)));
         if (fileArgument is not null && File.Exists(fileArgument))
         {
             _ = workbenchVm.OpenPathAsync(Path.GetFullPath(fileArgument));
         }
-        if (folderArgument is null && fileArgument is null && new Vex.Core.Services.UpdateResumeMarker().TryConsume())
+        var resumedDocument = false;
+        if (folderArgument is null && fileArgument is null)
         {
-            var recent = provider.GetRequiredService<RecentFilesService>().GetRecent().FirstOrDefault(File.Exists);
-            if (recent is not null)
+            if (new Vex.Core.Services.UpdateResumeMarker().TryConsume())
             {
-                _ = workbenchVm.OpenPathAsync(Path.GetFullPath(recent));
+                var recent = provider.GetRequiredService<RecentFilesService>().GetRecent().FirstOrDefault(File.Exists);
+                if (recent is not null)
+                {
+                    resumedDocument = true;
+                    _ = workbenchVm.OpenPathAsync(Path.GetFullPath(recent));
+                }
+            }
+            else if (savedSettings.RestoreWorkspace != false
+                && savedSettings.LastDocumentPath is { } lastPath && File.Exists(lastPath))
+            {
+                resumedDocument = true;
+                _ = workbenchVm.OpenPathAsync(Path.GetFullPath(lastPath));
             }
         }
         _ = workbenchVm.CheckForUpdateSilentlyAsync();
@@ -228,7 +243,7 @@ public sealed class VexApplication : Application
         {
             workbenchVm.NewDocument();
         }
-        else if (fileArgument is null && folderArgument is null)
+        else if (fileArgument is null && folderArgument is null && !resumedDocument)
         {
             workbenchVm.ShowWelcome();
         }
@@ -237,6 +252,8 @@ public sealed class VexApplication : Application
             if (workbenchVm.IsGuiding) return;
             if (e.PropertyName == nameof(WorkbenchViewModel.RestoreWorkspace))
                 appSettings.Update(s => s with { RestoreWorkspace = workbenchVm.RestoreWorkspace });
+            if (e.PropertyName == nameof(WorkbenchViewModel.AutoCheckUpdates))
+                appSettings.Update(s => s with { AutoCheckUpdates = workbenchVm.AutoCheckUpdates });
             if (e.PropertyName == nameof(WorkbenchViewModel.RecoveryDrafts))
                 appSettings.Update(s => s with { RecoveryDrafts = workbenchVm.RecoveryDrafts });
             if (e.PropertyName == nameof(WorkbenchViewModel.Layout))
@@ -308,6 +325,8 @@ public sealed class VexApplication : Application
                     LastWorkspaceFolderPath = workbenchVm.RootPath,
                 });
             }
+            if (e.PropertyName is nameof(WorkbenchViewModel.FileName) or nameof(WorkbenchViewModel.FilePath))
+                appSettings.Update(s => s with { LastDocumentPath = workbenchVm.FilePath });
             if (e.PropertyName == nameof(WorkbenchViewModel.MapLayout))
                 appSettings.Update(s => s with { MindMapLayout = workbenchVm.MapLayout });
             if (e.PropertyName == nameof(WorkbenchViewModel.MapSettingsVersion))

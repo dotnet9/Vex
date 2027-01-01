@@ -93,6 +93,7 @@
       { label: '另存为…', gesture: 'Ctrl+Shift+S', action: 'save-as' },
       { label: '另存为模板…', action: 'save-as-template' },
       { label: '重命名', act: 'dlg-rename' },
+      { label: '本地历史…', act: 'dlg-history' },
       { sep: true },
       { label: '导出', sub: [
         { label: '导出 HTML', action: 'export-html' }, { label: '导出 MD', action: 'export-md' }, { label: '导出 PDF', action: 'export-pdf' },

@@ -1866,6 +1866,10 @@
         renameTargetIndex = state.doc;
         if ($('rename-input')) { $('rename-input').value = docs[state.doc].name; syncRenameState(); }
       }
+      if (action === 'dlg-history') {
+        if ($('history-title-name')) $('history-title-name').textContent = docs[state.doc].name;
+        VexHistory.reset();
+      }
       if (action === 'dlg-doc') {
         if (!VexDocumentWindow.open({builtin:item && item.arg === '鸣谢' ? 'thanks' : 'changelog'})) VexProto.toastKey('ToastAllowPopups');
       } else openLayer(action.slice(4));

@@ -120,6 +120,10 @@
                         <text class="tb-tick"></text>
                         <text class="tb-label">@T(Lang.FileTreeView.TemplateSaveAsMenu)</text>
                     </Button>
+                    <Button Class="tb-item file-history" IsEnabled="@Vm.HasPath" @onclick='() => RunCommand("file.history")' @onpointerenter="CloseSubmenu">
+                        <text class="tb-tick"></text>
+                        <text class="tb-label">@T(Lang.WorkbenchView.MenuDocumentHistory)</text>
+                    </Button>
                     <Button Class="tb-item file-rename" IsEnabled="@Vm.HasPath" @onclick='() => RunCommand("file.rename")' @onpointerenter="CloseSubmenu">
                         <text class="tb-tick"></text>
                         <text class="tb-label">@T(Lang.FileTreeView.Rename)</text>
