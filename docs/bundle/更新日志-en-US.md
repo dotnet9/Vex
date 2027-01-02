@@ -1,5 +1,15 @@
 ﻿# Changelog (Vex)
 
+## V3.0.3.4（2027-01-02）
+
+- ✨[Added]-Open txt / html / docx files and convert them into Markdown in one step: the converted document and its image attachments land next to the source file, ready for typography and export; the CLI convert command accepts docx input too.
+- ✨[Added]-Exports match the in-app rendering: typography themes, code highlighting, Mermaid diagrams and math formulas flow into EPUB, HTML and PDF, and EPUB table-of-contents entries jump to their sections.
+- ✨[Added]-Menu shortcut labels refresh after rebinding, every editing chord joins conflict detection, and the settings shortcut list validates each row independently.
+- 🐛[Fixed]-Overwriting an existing EPUB no longer fails; the version dialog announces when a diff exceeds 400 lines.
+- 🐛[Fixed]-Wiki links no longer convert fenced code content, escaping or out-of-bounds targets give clear feedback, and unsaved changes are confirmed first.
+- 🐛[Fixed]-GBK / GB2312 web pages import without mojibake, quick note drafts survive window closes, and opening a missing file shows a status instead of an error.
+- ⚡[Optimized]-Upgraded the UI framework and dependencies (AwAUI 0.4.2 family) for the newer typography features.
+
 ## V3.0.3.3（2026-12-30）
 
 - 🐛[Fixed]-The title bar drags again: fixed the dead title bar and the missing double-click maximize on Windows Server 2022 RDP; the whole bar is draggable, and dragging a maximized window restores it under the pointer and keeps following it.

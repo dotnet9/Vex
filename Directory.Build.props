@@ -5,7 +5,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <IsAotCompatible>true</IsAotCompatible>
     <AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
-    <Version>3.0.3.3</Version>
+    <Version>3.0.3.4</Version>
     <BaseIntermediateOutputPath Condition="'$(AwAUIHarmonyOS)' == 'true'">$(MSBuildProjectDirectory)/obj/harmony/</BaseIntermediateOutputPath>
     <BaseOutputPath Condition="'$(AwAUIHarmonyOS)' == 'true'">$(MSBuildProjectDirectory)/bin/harmony/</BaseOutputPath>
   </PropertyGroup>
