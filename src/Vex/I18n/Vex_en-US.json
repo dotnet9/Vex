@@ -1416,8 +1416,8 @@
       "UpdateTagOpt": "Improved",
       "UpdateTagFix": "Fixed",
       "UpdateTagRemove": "Removed",
-      "UpdateTagSourceNew": "New",
-      "UpdateTagSourceOpt": "Improved",
+      "UpdateTagSourceNew": "New|Added",
+      "UpdateTagSourceOpt": "Improved|Optimized",
       "UpdateTagSourceFix": "Fixed",
       "UpdateTagSourceRemove": "Removed"
     },

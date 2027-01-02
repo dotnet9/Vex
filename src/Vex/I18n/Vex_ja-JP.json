@@ -1416,7 +1416,7 @@
       "UpdateTagOpt": "改善",
       "UpdateTagFix": "修正",
       "UpdateTagRemove": "削除",
-      "UpdateTagSourceNew": "新機能",
+      "UpdateTagSourceNew": "新機能|追加",
       "UpdateTagSourceOpt": "改善",
       "UpdateTagSourceFix": "修正",
       "UpdateTagSourceRemove": "削除"
